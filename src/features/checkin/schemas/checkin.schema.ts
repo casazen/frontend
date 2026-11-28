@@ -79,6 +79,7 @@ export function requiredStatisticalFields(requiredGuestFields: readonly string[]
 export const MAX_STAY_GUESTS = 30;
 export const MAX_FIRST_NAME_LENGTH = 30;
 export const MAX_LAST_NAME_LENGTH = 50;
+export const EARLIEST_BIRTH_DATE = '1900-01-01';
 export const MAX_DOCUMENT_NUMBER_LENGTH = 20;
 export const MAX_LABEL_LENGTH = 100;
 
@@ -311,6 +312,8 @@ function addPersonalIssues(
 ): void {
   if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) > todayInRome()) {
     issue('dateOfBirth', 'checkin.validation.dateOfBirth.future');
+  } else if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) < EARLIEST_BIRTH_DATE) {
+    issue('dateOfBirth', 'checkin.validation.dateOfBirth.invalid');
   }
   if (guest.bornInItaly === 'yes') {
     if (!guest.birthComuneName.trim() && !guest.birthComuneCode) issue('birthComuneName', 'checkin.validation.birthComune.required');
@@ -359,6 +362,8 @@ function addDocumentIssues(guest: GuestValues, issue: (path: string, message: st
     issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.invalid');
   } else if (issued && expires && isValidDay(issued) && expires < issued) {
     issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.beforeIssue');
+  } else if (expires && expires < todayInRome()) {
+    issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.expired');
   }
 }
 

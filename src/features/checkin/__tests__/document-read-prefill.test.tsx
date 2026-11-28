@@ -57,7 +57,7 @@ const openContext: PublicCheckInContextDto = {
 function zonedAnswer(overrides: Partial<CheckInDocumentReadResult> = {}): CheckInDocumentReadResult {
   return {
     read: true,
-    side: 'front',
+    side: 'single',
     guestPosition: 0,
     confirmGuest: false,
     guest: {
@@ -219,7 +219,7 @@ describe('document-read-prefill: the answer of the server and what the page make
     expect(confirmed.guest?.gender).toBeNull();
     expect(confirmed.guest?.citizenship).toBe('Italia');
     expect(confirmed.guestPosition).toBe(0);
-    expect(confirmed.side).toBe('front');
+    expect(confirmed.side).toBe('single');
     expect(answer.guest?.dateOfBirth).toBe('1990-05-15');
   });
 
@@ -305,6 +305,23 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-document-pick-ai')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-document-pick')).toBeEnabled();
+  });
+
+  it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheBackIsAsked', () => {
+    renderStep({ prefill: null, readCount: 1, pendingSide: 'back' });
+
+    expect(screen.getByTestId('checkin-scan-continue')).toBeDisabled();
+    expect(screen.getByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.getByTestId('checkin-document-pick')).toHaveTextContent(text('checkin.scanSend.back'));
+    expect(screen.getByTestId('checkin-enter-manually')).toBeEnabled();
+  });
+
+  it('DocumentReadStep_BothSidesWereRead_NextIsOpenAndNothingIsAsked', () => {
+    renderStep({ prefill: null, readCount: 2, pendingSide: null });
+
+    expect(screen.getByTestId('checkin-scan-continue')).toBeEnabled();
+    expect(screen.queryByTestId('checkin-document-pending-side')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-document-pick')).toHaveTextContent(text('checkin.scanAnother'));
   });
 
   it('DocumentReadStep_AReading_MarksEveryValueReadFromTheDocumentAndKeepsItEditable', () => {
@@ -486,6 +503,18 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     await chooseDocument();
 
     expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: false });
+  });
+
+  it('CheckInPage_OnlyTheFrontOfTheCardWasSent_AsksTheBackAndHoldsNextBack', async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue(zonedAnswer({ side: 'front' }));
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    fireEvent.click(await screen.findByTestId('checkin-prefill-confirm'));
+
+    expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.getByTestId('checkin-scan-continue')).toBeDisabled();
   });
 
   it('CheckInPage_AiFilledSomeFields_TellsTheGuestToCheckThem', async () => {

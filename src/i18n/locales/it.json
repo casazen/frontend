@@ -6325,7 +6325,8 @@
       },
       "dateOfBirth": {
         "required": "Data di nascita obbligatoria",
-        "future": "La data di nascita non può essere nel futuro"
+        "future": "La data di nascita non può essere nel futuro",
+        "invalid": "La data di nascita non è valida"
       },
       "placeOfBirth": {
         "required": "Luogo di nascita obbligatorio",
@@ -6395,6 +6396,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "La scadenza non può essere prima del rilascio",
+        "expired": "Il documento risulta scaduto: usa un documento in corso di validità",
         "invalid": "Inserisci una data di scadenza valida"
       },
       "documentIssuedOn": {
@@ -6515,7 +6517,15 @@
     "aiReviewChooseLocal": "Carica senza intelligenza artificiale",
     "aiReviewFilled": "Alcuni dati sono stati completati da un servizio di intelligenza artificiale: controllali prima di continuare.",
     "scanReading": "Lettura del documento…",
-    "scanAnother": "Carica il retro o il documento di un altro ospite",
+    "scanAnother": "Carica di nuovo la foto",
+    "scanSend": {
+      "front": "Carica il fronte del documento",
+      "back": "Carica il retro del documento"
+    },
+    "scanNeedSide": {
+      "front": "Per continuare carica anche il fronte dello stesso documento.",
+      "back": "Per continuare carica anche il retro dello stesso documento."
+    },
     "scanManual": "Inserisci i dati a mano",
     "scanReadOk": "Dati letti per {{name}}. Controllali prima di inviare.",
     "invoiceHostManaged": "Puoi completare i dati mancanti. Per correggere i dati già inseriti dall’host, contattalo.",

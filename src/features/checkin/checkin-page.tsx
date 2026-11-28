@@ -47,7 +47,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
     identity, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
-    aiReviewOffered, aiReviewConsent, setAiReviewConsent,
+    aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
     readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, zonedReading, setZonedReading, proceedWithReading, confirmPrefill, readDocument, moveFromScan,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   } = useGuestCheckInFlow({ token, embedded, onCompleted, t });
@@ -150,6 +150,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onConfirmPrefill={(values) => { void confirmPrefill(values); }}
                     onDiscardPrefill={() => setZonedReading(null)}
                     onFile={(file) => { void readDocument(file); }}
+                    pendingSide={pendingSide}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={moveFromScan}
                     onContinue={moveFromScan}

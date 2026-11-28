@@ -13,6 +13,7 @@ import {
   ALLOGGIATI_GENDERS,
   DOCUMENT_KINDS,
   LEADER_TYPES,
+  EARLIEST_BIRTH_DATE,
   MAX_DOCUMENT_NUMBER_LENGTH,
   MAX_RESIDENCE_CITY_LENGTH,
   MAX_RESIDENCE_POSTAL_CODE_LENGTH,
@@ -216,7 +217,7 @@ export function StayGuestPersonalFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}</Label>
-          <Input type="date" {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
+          <Input type="date" min={EARLIEST_BIRTH_DATE} max={todayInRome()} {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
           <FormFieldError id={`${id('dateOfBirth')}-error`} error={errorOf('dateOfBirth')} />
         </div>
         <div className="space-y-2">
@@ -537,6 +538,7 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
               <Label htmlFor={id('documentExpiresOn')}>{t('checkin.documentExpiresOn.label')}</Label>
               <Input
                 type="date"
+                min={todayInRome()}
                 className={TOUCH_INPUT}
                 {...register(`guests.${index}.documentExpiresOn`)}
                 {...a11y(FIELD.documentExpiresOn)}

@@ -47,7 +47,8 @@
       },
       "dateOfBirth": {
         "required": "La date de naissance est obligatoire",
-        "future": "La date de naissance ne peut pas être dans le futur"
+        "future": "La date de naissance ne peut pas être dans le futur",
+        "invalid": "La date de naissance n'est pas valide"
       },
       "gender": {
         "required": "Sélectionnez le sexe"
@@ -104,6 +105,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "La date d'expiration ne peut pas être antérieure à la date de délivrance",
+        "expired": "Le document a expiré : utilisez un document en cours de validité",
         "invalid": "Saisissez une date d'expiration valide"
       },
       "documentIssuedOn": {
@@ -189,7 +191,15 @@
     "aiReviewChooseLocal": "Téléverser sans intelligence artificielle",
     "aiReviewFilled": "Certaines informations ont été complétées par un service d’intelligence artificielle : vérifiez-les avant de continuer.",
     "scanReading": "Lecture du document…",
-    "scanAnother": "Charger le verso ou le document d’un autre voyageur",
+    "scanAnother": "Téléverser à nouveau la photo",
+    "scanSend": {
+      "front": "Téléverser le recto du document",
+      "back": "Téléverser le verso du document"
+    },
+    "scanNeedSide": {
+      "front": "Pour continuer, téléversez aussi le recto du même document.",
+      "back": "Pour continuer, téléversez aussi le verso du même document."
+    },
     "scanManual": "Saisir les données à la main",
     "scanReadOk": "Données lues pour {{name}}. Vérifiez-les avant d'envoyer.",
     "invoiceHostManaged": "Vous pouvez compléter les coordonnées manquantes. Pour corriger celles déjà saisies par votre hôte, contactez-le.",

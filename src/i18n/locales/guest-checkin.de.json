@@ -47,7 +47,8 @@
       },
       "dateOfBirth": {
         "required": "Das Geburtsdatum ist erforderlich",
-        "future": "Das Geburtsdatum darf nicht in der Zukunft liegen"
+        "future": "Das Geburtsdatum darf nicht in der Zukunft liegen",
+        "invalid": "Das Geburtsdatum ist ungültig"
       },
       "gender": {
         "required": "Bitte das Geschlecht auswählen"
@@ -104,6 +105,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "Das Ablaufdatum darf nicht vor dem Ausstellungsdatum liegen",
+        "expired": "Das Dokument ist abgelaufen: Verwenden Sie ein gültiges Dokument",
         "invalid": "Bitte ein gültiges Ablaufdatum eingeben"
       },
       "documentIssuedOn": {
@@ -189,7 +191,15 @@
     "aiReviewChooseLocal": "Ohne künstliche Intelligenz hochladen",
     "aiReviewFilled": "Einige Angaben wurden von einem Dienst für künstliche Intelligenz ergänzt: Bitte prüfen Sie sie, bevor Sie fortfahren.",
     "scanReading": "Dokument wird gelesen…",
-    "scanAnother": "Rückseite oder Dokument eines weiteren Gastes hochladen",
+    "scanAnother": "Foto erneut hochladen",
+    "scanSend": {
+      "front": "Vorderseite des Dokuments hochladen",
+      "back": "Rückseite des Dokuments hochladen"
+    },
+    "scanNeedSide": {
+      "front": "Laden Sie zum Fortfahren auch die Vorderseite desselben Dokuments hoch.",
+      "back": "Laden Sie zum Fortfahren auch die Rückseite desselben Dokuments hoch."
+    },
     "scanManual": "Daten von Hand eingeben",
     "scanReadOk": "Daten gelesen für {{name}}. Prüfen Sie sie vor dem Senden.",
     "invoiceHostManaged": "Sie können fehlende Angaben ergänzen. Um bereits von Ihrem Gastgeber eingetragene Daten zu ändern, kontaktieren Sie ihn.",

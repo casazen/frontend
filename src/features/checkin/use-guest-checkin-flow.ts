@@ -87,6 +87,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [readingDocument, setReadingDocument] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
+  const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
   const verifyingPhoto = useRef<File | null>(null);
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
   // The values the local reading gave (self-hosted flow, E71/F02/US01/T02), for the guest to check before they go into the form. Personal data: in memory only, never in a storage, an address or a log,
@@ -125,6 +126,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       setSearchParams(next, { replace: true });
     }
   }
+
+  const pendingSide: 'front' | 'back' | null = !sidesRead
+    ? null
+    : sidesRead.sides.includes('front') && !sidesRead.sides.includes('back')
+      ? 'back'
+      : sidesRead.sides.includes('back') && !sidesRead.sides.includes('front')
+        ? 'front'
+        : null;
 
   const moveFromScan = () => {
     setReview(null);
@@ -334,6 +343,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       bindOfficial(index, 'luoghi', guest.issuePlace, 'documentIssuePlaceName', 'documentIssuePlaceCode'),
     ]);
     setDocumentsRead((count) => count + 1);
+    if (result.side) {
+      const side = result.side;
+      setSidesRead((previous) => ({ guest: index, sides: [...new Set([...(previous?.guest === index ? previous.sides : []), side])] }));
+    }
     setScanMessage(t('checkin.scanReadOk', { name: [booked.firstName, booked.lastName].join(' ') }));
   };
 
@@ -466,7 +479,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
     identity, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
-    aiReviewOffered, aiReviewConsent, setAiReviewConsent,
+    aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
     readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, zonedReading, setZonedReading, proceedWithReading, confirmPrefill, readDocument, moveFromScan,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   };

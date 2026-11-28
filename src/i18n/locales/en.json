@@ -6325,7 +6325,8 @@
       },
       "dateOfBirth": {
         "required": "Date of birth is required",
-        "future": "The date of birth cannot be in the future"
+        "future": "The date of birth cannot be in the future",
+        "invalid": "The date of birth is not valid"
       },
       "placeOfBirth": {
         "required": "Place of birth is required",
@@ -6395,6 +6396,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "The expiry date cannot be before the issue date",
+        "expired": "The document has expired: use a document that is still valid",
         "invalid": "Enter a valid expiry date"
       },
       "documentIssuedOn": {
@@ -6515,7 +6517,15 @@
     "aiReviewChooseLocal": "Upload without artificial intelligence",
     "aiReviewFilled": "Some details were completed by an artificial intelligence service: check them before you continue.",
     "scanReading": "Reading the document…",
-    "scanAnother": "Upload the reverse side or another guest’s document",
+    "scanAnother": "Upload the photo again",
+    "scanSend": {
+      "front": "Upload the front of the document",
+      "back": "Upload the back of the document"
+    },
+    "scanNeedSide": {
+      "front": "To continue, also upload the front of the same document.",
+      "back": "To continue, also upload the back of the same document."
+    },
     "scanManual": "Enter the details by hand",
     "scanReadOk": "Details read for {{name}}. Check them before sending.",
     "invoiceHostManaged": "You can add missing details. Contact your host to change details they have already entered.",

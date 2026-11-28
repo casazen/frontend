@@ -41,6 +41,8 @@ interface DocumentReadStepProps {
   onDiscardPrefill?: () => void;
   /** Offered when an AI provider may read the fields the server cannot: the guest chooses between the automatic validation (the consent is the choice itself, never a box ticked beforehand) and the reading on the server alone. */
   aiReview?: { consent: boolean; onConsentChange: (consent: boolean) => void };
+  /** The side of a two-sided document still to send: the step goes on only when both are read. */
+  pendingSide?: 'front' | 'back' | null;
 }
 
 export function DocumentReadStep({
@@ -57,6 +59,7 @@ export function DocumentReadStep({
   onConfirmPrefill,
   onDiscardPrefill,
   aiReview,
+  pendingSide = null,
 }: DocumentReadStepProps) {
   const { t } = useTranslation();
   const inputId = useId();
@@ -183,7 +186,7 @@ export function DocumentReadStep({
                 aria-describedby={hintId}
                 data-testid="checkin-document-pick"
               >
-                {reading ? t('checkin.scanReading') : readCount > 0 ? t('checkin.scanAnother') : t('checkin.scanButton')}
+                {reading ? t('checkin.scanReading') : pendingSide ? t(`checkin.scanSend.${pendingSide}`) : readCount > 0 ? t('checkin.scanAnother') : t('checkin.scanButton')}
               </Button>
             )}
             <p id={hintId} className="text-xs text-foreground/70" data-testid="checkin-document-hint">{t('checkin.scanHint')}</p>
@@ -202,6 +205,11 @@ export function DocumentReadStep({
         <p>{review}</p>
         <Button type="button" onClick={onConfirm} disabled={reading}>{t('checkin.scanConfirmButton')}</Button>
       </div>}
+      {pendingSide && !review && !prefill && (
+        <p className="text-sm font-medium" role="status" data-testid="checkin-document-pending-side">
+          {t(`checkin.scanNeedSide.${pendingSide}`)}
+        </p>
+      )}
       {message && (
         <p className="text-sm" role="status" data-testid="checkin-document-message">
           {message}
@@ -212,7 +220,7 @@ export function DocumentReadStep({
           {t('checkin.scanManual')}
         </Button>
         {readCount > 0 && (
-          <Button type="button" disabled={reading || !!review || !!prefill} onClick={onContinue} data-testid="checkin-scan-continue">
+          <Button type="button" disabled={reading || !!review || !!prefill || pendingSide !== null} onClick={onContinue} data-testid="checkin-scan-continue">
             {t('checkin.next')}
           </Button>
         )}
