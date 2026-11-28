@@ -12,6 +12,9 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
     if (url.endsWith('/catalog')) {
       return [{ id: 'tour', name: 'Tour in barca', supplier: 'Lago', hostOrigin: false, commissionBasisPoints: 1250 }];
     }
+    if (url.endsWith('/marketplace')) {
+      return { suppliers: [], services: [] };
+    }
     return {
       offers: [{ id: 'offer', serviceId: 'transfer', serviceName: 'Transfer', supplierName: 'Mario',
         hostOrigin: true, accepted: true, enabled: true, commissionBasisPoints: 400, version: 1 }],
