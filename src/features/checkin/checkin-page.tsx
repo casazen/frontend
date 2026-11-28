@@ -149,9 +149,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     prefill={zonedReading?.prefill ?? null}
                     onConfirmPrefill={(values) => { void confirmPrefill(values); }}
                     onDiscardPrefill={() => setZonedReading(null)}
-                    onFile={(file) => { void readDocument(file); }}
+                    onPhoto={async (file) => { await readDocument(file); return true; }}
                     pendingSide={pendingSide}
-                    guidedCamera={identity.progress?.selfHosted ? { onPhoto: async (file) => { await readDocument(file); return true; } } : undefined}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={moveFromScan}
                     onContinue={moveFromScan}

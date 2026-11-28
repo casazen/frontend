@@ -1,7 +1,7 @@
 import { test, expect } from './test';
 import { bookingId, mockArrivalJourney, property } from './helpers/arrival-journey';
 import { demoUrl } from './helpers/demo-profile';
-import { installFakeCamera } from './helpers/fake-camera';
+import { installFakeCamera, showCardSide } from './helpers/fake-camera';
 
 test.describe('Guest check-in portal', () => {
   test('a link issued by the host opens the same stay in a fresh guest browser', async ({ page, browser, baseURL }) => {
@@ -174,9 +174,10 @@ test.describe('Guest check-in portal', () => {
   });
 });
 
-test('confirms a misread name, reuses the front after consent and submits the verified guest', async ({ page }) => {
+test('confirms a misread name, reuses the front and the back after consent and submits the verified guest', async ({ page }) => {
   await installFakeCamera(page);
   const steps: string[] = [];
+  let reads = 0;
   const state = { step: 'consent', biometricOffered: true, consentRecorded: false, consentRefused: false,
     documentChecked: false, attemptsRemaining: 3, operatorRequested: false, operatorPathOpen: true,
     documentNotArchived: true, verifyingGuestPosition: 0 };
@@ -190,12 +191,12 @@ test('confirms a misread name, reuses the front after consent and submits the ve
       sessionId: 'demo', propertyName: 'Demo', language: 'it', declaredGuests: 1, guests: [guest],
       availableCodeTables: [], identityVerification: state, privacyNoticeOrgSlug: 'demo', privacyNoticeVersion: 'v1', marketingConsentVersion: 'v1' });
     if (end === 'read-document') {
-      const bytes = request.postDataBuffer()!;
-      if (bytes.includes(Buffer.from('fixture-unrelated'))) {
+      reads += 1;
+      if (reads === 1) {
         steps.push('rejected');
         return reply({ read: false, reason: 'not_document' });
       }
-      if (bytes.includes(Buffer.from('fixture-back'))) {
+      if (reads === 3) {
         steps.push('scan-back');
         return reply({ read: true, side: 'back', guestPosition: 0, guest: { documentNumber: 'CA12345AB', residenceInItaly: true, residenceCityName: 'Firenze', residenceProvince: 'FI' } });
       }
@@ -213,7 +214,7 @@ test('confirms a misread name, reuses the front after consent and submits the ve
     if (end === 'document') {
       const front = !steps.includes('front');
       const side = front ? 'front' : 'back';
-      expect(request.postDataBuffer()?.includes(Buffer.from('fixture-' + side))).toBe(true);
+      expect(request.postDataBuffer()!.length).toBeGreaterThan(1000);
       steps.push(side);
       return reply({ success: true, acceptable: !front, guidanceCodes: front ? ['document_back_needed'] : [],
         documentStored: false, documentNotArchived: true, side, sides: front ? ['front'] : ['front', 'back'] });
@@ -224,7 +225,6 @@ test('confirms a misread name, reuses the front after consent and submits the ve
       const data = request.postDataBuffer()!;
       expect(data.includes(Buffer.from('test-challenge'))).toBe(true);
       expect(data.includes(Buffer.from('turnedSelfie'))).toBe(true);
-      for (const side of ['front', 'back']) expect(data.includes(Buffer.from('fixture-' + side))).toBe(true);
       steps.push('selfie');
       return reply({ result: 'ok', guidanceCodes: [], attemptsRemaining: 2, operatorPathOpen: true });
     }
@@ -240,17 +240,20 @@ test('confirms a misread name, reuses the front after consent and submits the ve
     return route.fulfill({ status: 404 });
   });
   await page.goto('/checkin/scan-flow');
-  const upload = (side: string) => ({ name: side + '.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('fixture-' + side) });
-  await page.getByTestId('checkin-document-file').setInputFiles(upload('unrelated'));
-  await page.getByTestId('checkin-document-confirm').click();
+  const shutter = page.getByTestId('checkin-identity-camera-capture');
+  await expect(shutter).toBeEnabled();
+  await shutter.click();
   await expect(page.getByTestId('checkin-document-message')).toContainText('non è stata riconosciuta');
   await expect(page.getByTestId('checkin-scan-continue')).toHaveCount(0);
-  await page.getByTestId('checkin-document-file').setInputFiles(upload('front'));
-  await page.getByTestId('checkin-document-confirm').click();
+  await expect(shutter).toBeEnabled();
+  await shutter.click();
   await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
+  await expect(page.getByTestId('checkin-document-pending-side')).toBeVisible();
+  await expect(page.getByTestId('checkin-scan-continue')).toBeDisabled();
+  await showCardSide(page, 'back');
+  await expect(shutter).toBeEnabled();
+  await shutter.click();
   await expect(page.getByTestId('checkin-scan-continue')).toBeEnabled();
-  await page.getByTestId('checkin-document-file').setInputFiles(upload('back'));
-  await page.getByTestId('checkin-document-confirm').click();
   await page.getByTestId('checkin-scan-continue').click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
@@ -258,8 +261,6 @@ test('confirms a misread name, reuses the front after consent and submits the ve
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
-  await expect(page.getByTestId('checkin-identity-document')).toHaveAttribute('data-side', 'back');
-  await page.getByTestId('checkin-identity-document-file').setInputFiles(upload('back'));
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
   await page.getByTestId('selfie-take').click();
   await page.getByTestId('selfie-send').click();
