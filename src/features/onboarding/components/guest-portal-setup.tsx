@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check } from 'lucide-react';
+import { Check, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ApiClient } from '@/api/client';
@@ -41,6 +41,8 @@ type SetupView = {
 
 const steps = ['brand', 'guide', 'extras', 'suppliers', 'chat', 'reviews', 'ota'] as const;
 type Step = (typeof steps)[number];
+
+const LOCAL_SUGGESTION_TIMEOUT_MS = 60_000;
 
 function completed(view: SetupView) {
   const setup = view.setup;
@@ -121,8 +123,12 @@ function PropertySetup({ propertyId }: { propertyId: string }) {
   const [choice, setChoice] = useState<boolean>();
   const [guideDraft, setGuideDraft] = useState<HouseGuide>();
   const generate = useMutation({
-    mutationFn: (kind: string) => ApiClient.post<Suggestion>(`${endpoint}/suggestions/${kind}`),
+    mutationFn: (kind: string) => kind === 'local'
+      ? ApiClient.post<Suggestion>(`${endpoint}/suggestions/${kind}`, undefined, { timeout: LOCAL_SUGGESTION_TIMEOUT_MS })
+      : ApiClient.post<Suggestion>(`${endpoint}/suggestions/${kind}`),
   });
+  const localPending = generate.isPending && generate.variables === 'local';
+  const suggestPending = generate.isPending && !localPending;
   const save = useMutation({
     mutationFn: ({ step, value }: { step: Step; value?: boolean }) =>
       ApiClient.put<SetupView>(`${endpoint}/${step}`, { choice: value }),
@@ -184,19 +190,23 @@ function PropertySetup({ propertyId }: { propertyId: string }) {
           )}
           {(step === 'guide' || step === 'extras' || step === 'suppliers') && (
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" className="min-h-11" loading={generate.isPending}
-                disabled={save.isPending} onClick={() => generate.mutate(step)}>
+              <Button type="button" variant="outline" className="min-h-11" loading={suggestPending}
+                disabled={save.isPending || localPending} onClick={() => generate.mutate(step)}>
+                <Sparkles aria-hidden="true" className="size-4" />
                 {t('guestPortal.setup.suggest')}
               </Button>
               {step === 'guide' && (
-                <Button type="button" variant="outline" className="min-h-11" disabled={generate.isPending || save.isPending}
-                  onClick={() => generate.mutate('local')}>{t('guestPortal.setup.suggestLocal')}</Button>
+                <Button type="button" variant="outline" className="min-h-11" loading={localPending}
+                  disabled={save.isPending || suggestPending} onClick={() => generate.mutate('local')}>
+                  <Sparkles aria-hidden="true" className="size-4" />
+                  {t(localPending ? 'guestPortal.setup.suggestLocalBusy' : 'guestPortal.setup.suggestLocal')}
+                </Button>
               )}
             </div>
           )}
           {generate.isError && <p role="alert">{t('guestPortal.setup.suggestionsUnavailable')}</p>}
           {generate.isSuccess && !generate.data?.guide && !generate.data?.extras?.length && !generate.data?.categories?.length &&
-            <p role="status">{t('guestPortal.setup.suggestionsUnavailable')}</p>}
+            <p role="status">{t(generate.variables === 'local' ? 'guestPortal.setup.localUnavailable' : 'guestPortal.setup.suggestionsUnavailable')}</p>}
           {generate.data?.guide && (
             <div className="space-y-2 rounded-lg border p-3">
               <ul className="space-y-2">{Object.entries(generate.data.guide).map(([key, text]) => typeof text === 'string' && text && (
