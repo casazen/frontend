@@ -10,11 +10,10 @@ import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-f
 import { propertyPath } from '@/features/properties/properties-paths';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
-import { formatStayDate } from '@/lib/stay-dates';
 import { useWorkPhoto } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestWorkPhoto } from '@/types/service-request';
-import { historyEvents, PRICE_BASIS_KEYS, priceText, whenText } from '../long-rent/long-rent-request-model';
-import { phoneHref } from './intervention-model';
+import { historyEvents, priceText, whenText } from '../long-rent/long-rent-request-model';
+import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel } from './intervention-model';
 
 const URGENCY_KEYS = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -22,26 +21,16 @@ const URGENCY_KEYS = {
   Emergency: 'serviceRequest.urgencyEmergency',
 } as const;
 
-const PAYMENT_MODE_KEYS: Readonly<Record<string, string>> = {
-  Online: 'longRentRequests.detail.paymentMode.Online',
-  Manual: 'longRentRequests.detail.paymentMode.Manual',
-};
-
-const PAYMENT_MODE_KNOWN = new Set(['PresoInCarico', 'InCorso', 'Completato', 'Pagato']);
-
-const STAY_DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-
 export function InterventionFacts({ request, compact = false }: { request: ServiceRequest; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const when = whenText(request, language, t, true);
   const price = priceText(request, language);
-  const basis = request.price?.basis;
-  const basisKey = basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
-  const paymentKey = PAYMENT_MODE_KNOWN.has(request.status) && request.paymentMode ? PAYMENT_MODE_KEYS[request.paymentMode] : undefined;
+  const basisKey = priceBasisKey(request);
+  const paymentKey = paymentModeKey(request);
   const urgency = URGENCY_KEYS[request.urgency];
   const stay = request.stay;
-  const place = [request.propertyName?.trim() || t('longRentRequests.detail.propertyFallback'), request.propertyCity?.trim()].filter(Boolean).join(' · ');
+  const place = placeLabel(request, t);
 
   return (
     <Facts>
@@ -55,9 +44,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
       {stay ? (
         <Fact label={t('interventions.detail.stay')}>
           <Link to={`/app/short-rent/bookings/${stay.bookingId}`} className={FACT_LINK} data-testid="intervention-stay-link">
-            {[stay.guestName.trim(), t('interventions.detail.stayDates', { from: formatStayDate(stay.checkIn, language, STAY_DAY), to: formatStayDate(stay.checkOut, language, STAY_DAY) })]
-              .filter(Boolean)
-              .join(' · ')}
+            {stayLabel(stay, language, t)}
           </Link>
         </Fact>
       ) : null}

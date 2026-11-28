@@ -13,7 +13,7 @@ const GOOD_STATES: ReadonlySet<MemberState> = new Set(['tookTheJob', 'accepted']
  * the suppliers contacted, the one the host chose first, each with what it is doing. The host chose one supplier and the others are
  * backups: they take the job only if the chosen one does not, so the page never shows them as requests of their own.
  */
-export function InterventionGroup({ group }: { group: ServiceRequestGroup }) {
+export function InterventionGroup({ group, flat = false }: { group: ServiceRequestGroup; flat?: boolean }) {
   const { t, i18n } = useTranslation();
   const stage = groupStageOf(group);
   const fallback = t('longRentRequests.detail.supplierFallback');
@@ -27,13 +27,13 @@ export function InterventionGroup({ group }: { group: ServiceRequestGroup }) {
       <p className="break-words" data-testid="intervention-group-summary">
         {t(`interventions.group.stage.${stage}`, { supplier: chosen, taker, time })}
       </p>
-      <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-border" data-testid="intervention-group-members">
+      <ul className={cn('divide-y', !flat && 'overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-border')} data-testid="intervention-group-members">
         {group.members.map((member) => {
           const state = memberStateOf(member);
           return (
             <li
               key={member.requestId}
-              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3"
+              className={cn('flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1', flat ? 'py-2.5' : 'px-4 py-3')}
               data-testid={`intervention-group-member-${member.requestId}`}
               data-state={state}
             >

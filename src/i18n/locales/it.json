@@ -11667,6 +11667,10 @@
       "reasonHint": "Il fornitore legge il motivo. Al massimo {{max}} caratteri.",
       "title": "Annullare l'intervento?"
     },
+    "card": {
+      "whenWhere": "Quando e dove",
+      "work": "Il lavoro"
+    },
     "description": "Le richieste che hai fatto ai fornitori: cosa, dove, quando, a che punto sono e cosa devi fare tu.",
     "detail": {
       "backToList": "Tutti gli interventi",
