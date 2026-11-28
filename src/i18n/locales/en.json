@@ -6796,8 +6796,7 @@
             "dark": "There is too little light: move somewhere brighter.",
             "edges": "Show the whole document, with all four edges inside the frame.",
             "glare": "Glare on the document: tilt it slightly or move away from the light.",
-            "orientation": "Turn your phone to landscape.",
-            "ready": "The framing is right: you can take the photo.",
+            "ready": "Framing is right: taking the photo…",
             "settling": "Hold the phone still…",
             "waiting": "Opening the camera…"
           },

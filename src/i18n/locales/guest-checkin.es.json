@@ -398,8 +398,7 @@
             "dark": "Hay poca luz: pase a un lugar más luminoso.",
             "edges": "Muestre todo el documento, con los cuatro bordes dentro del marco.",
             "glare": "Reflejo en el documento: inclínelo un poco o aléjese de la luz.",
-            "orientation": "Gire el teléfono en horizontal.",
-            "ready": "El encuadre es correcto: puede hacer la foto.",
+            "ready": "Encuadre correcto: haciendo la foto…",
             "settling": "Mantenga quieto el teléfono…",
             "waiting": "Abriendo la cámara…"
           },

@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -25,6 +25,18 @@ vi.mock('@/api/checkin.api', () => ({
     requestOperator: vi.fn(),
   },
 }));
+
+const automatic = vi.hoisted(() => ({ allowed: false }));
+
+// The tests of the button take the photo by hand: the guide takes it by itself unless a test of the automatic capture says so.
+vi.mock('../components/document-camera-guide', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../components/document-camera-guide')>();
+  return {
+    ...actual,
+    DocumentCameraGuide: (props: ComponentProps<typeof actual.DocumentCameraGuide>) =>
+      createElement(actual.DocumentCameraGuide, { ...props, autoCapture: automatic.allowed ? props.autoCapture : false }),
+  };
+});
 
 const camera = {
   frame: goodFrame() as SyntheticFrame,
@@ -96,6 +108,7 @@ function renderCapture(overrides: Partial<CaptureProps> = {}) {
     onPhoto,
     looksLikeTheFront,
     onRequestOperator,
+    autoCapture: false,
     ...overrides,
   };
   const view = render(<IdentityDocumentCapture {...props} />);
@@ -202,7 +215,6 @@ describe('identity-document-camera: the live checks and the button of the photo 
     ['glare', glareFrame, { width: 1280, height: 720 }],
     ['blur', blurredFrame, { width: 1280, height: 720 }],
     ['edges', farFrame, { width: 1280, height: 720 }],
-    ['orientation', uprightFrame, { width: 720, height: 1280 }],
   ] as const)('DocumentCameraGuide_The%sCheckFails_ThePageSaysItAndTheButtonStaysAsleep', async (check, frame, size) => {
     stubCamera();
     camera.frame = frame();
@@ -265,16 +277,90 @@ describe('identity-document-camera: the live checks and the button of the photo 
 
     camera.frame = uprightFrame();
     camera.size = { width: 720, height: 1280 };
-    await advanceUntil(() => hint().getAttribute('data-hint') === 'orientation');
-    expect(button()).toBeDisabled();
+    await advance(1_000);
+    expect(button()).toBeEnabled();
     expect(screen.getByTestId('checkin-identity-document')).toHaveAttribute('data-side', 'back');
 
     camera.frame = goodFrame();
     camera.size = { width: 1280, height: 720 };
-    await advanceUntil(() => !button().disabled);
+    await advance(1_000);
+    expect(button()).toBeEnabled();
     expect(rig.getUserMedia).toHaveBeenCalledTimes(1);
     expect(rig.stop).not.toHaveBeenCalled();
     expect(button()).toHaveTextContent(text('checkin.identity.document.camera.captureBack'));
+  });
+
+  it('DocumentCameraGuide_APhoneHeldUpright_IsNeverAskedToTurnAndTheDocumentIsRead', async () => {
+    stubCamera();
+    camera.frame = uprightFrame();
+    camera.size = { width: 720, height: 1280 };
+    renderCapture();
+    await settle();
+
+    await advanceUntil(() => !button().disabled);
+    await advance(600);
+    expect(hint().getAttribute('data-hint')).toBe('ready');
+  });
+});
+
+describe('identity-document-camera: the photo is taken by itself (automatic capture)', () => {
+  beforeEach(() => {
+    automatic.allowed = true;
+  });
+
+  afterEach(() => {
+    automatic.allowed = false;
+  });
+
+  it('DocumentCameraGuide_TheDocumentHoldsSteady_TakesAndSendsThePhotoWithoutAnyClick', async () => {
+    stubCamera();
+    const view = renderCapture({ autoCapture: true });
+    await settle();
+
+    await advanceUntil(() => view.onPhoto.mock.calls.length > 0);
+    await advance(3_000);
+
+    expect(view.onPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('DocumentCameraGuide_AutomaticCaptureOff_NeverTakesThePhotoByItself', async () => {
+    stubCamera();
+    const view = renderCapture({ autoCapture: false });
+    await waitForTheButton();
+    await advance(5_000);
+
+    expect(view.onPhoto).not.toHaveBeenCalled();
+  });
+
+  it('DocumentCameraGuide_AfterAPhotoTheNextOneWaitsForTheDocumentToMove_SoARefusedPhotoIsNotTakenAgainAndAgain', async () => {
+    stubCamera();
+    const view = renderCapture({ autoCapture: true });
+    await settle();
+    await advanceUntil(() => view.onPhoto.mock.calls.length === 1);
+
+    await advance(5_000);
+    expect(view.onPhoto).toHaveBeenCalledTimes(1);
+
+    camera.frame = darkFrame();
+    await advance(2_000);
+    camera.frame = goodFrame();
+    await advanceUntil(() => view.onPhoto.mock.calls.length === 2);
+    expect(view.onPhoto).toHaveBeenCalledTimes(2);
+  });
+
+  it('DocumentCameraGuide_TheBack_IsNotTakenByItselfWhileTheFrontIsStillInTheFrame_UntilTheCardHasBeenTurned', async () => {
+    stubCamera();
+    const view = renderCapture({ autoCapture: true, side: 'back' });
+    await settle();
+
+    await advance(5_000);
+    expect(view.onPhoto).not.toHaveBeenCalled();
+
+    camera.frame = darkFrame();
+    await advance(2_000);
+    camera.frame = goodFrame();
+    await advanceUntil(() => view.onPhoto.mock.calls.length === 1);
+    expect(view.onPhoto).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -109,18 +109,18 @@ describe('assessFrame: what the live guidance finds wrong', () => {
     expect(report.metrics.edgeShares.top).toBeGreaterThan(0.5);
   });
 
-  it('assessFrame_APhoneHeldUpright_SaysOrientationFirst', () => {
+  it('assessFrame_APhoneHeldUpright_IsNotAFault', () => {
     const report = assessFrame(uprightFrame());
 
-    expect(report.first).toBe('orientation');
-    expect(report.failing).toEqual(['orientation']);
+    expect(report.first).toBeNull();
+    expect(report.failing).toEqual([]);
   });
 
   it('assessFrame_SeveralFaults_AreListedInTheOrderOfTheHintsAndTheFirstIsTheOneSaid', () => {
     const report = assessFrame(makeFrame({ width: 270, height: 480, background: 8, card: 40, texture: 6 }));
 
-    expect(report.first).toBe('orientation');
-    expect(report.failing.indexOf('orientation')).toBeLessThan(report.failing.indexOf('dark'));
+    expect(report.first).toBe('dark');
+    expect(report.failing).not.toContain('orientation' as never);
     expect([...report.failing].sort((a, b) => GUIDE_CHECKS.indexOf(a) - GUIDE_CHECKS.indexOf(b))).toEqual(report.failing);
   });
 

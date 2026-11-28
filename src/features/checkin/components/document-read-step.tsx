@@ -84,7 +84,7 @@ export function DocumentReadStep({
           </div>
         </div>
       ) : (
-        <DocumentCameraGuide side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
+        <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
       )}
       {notArchived && (
         <p className="text-xs font-medium" data-testid="checkin-document-not-archived">

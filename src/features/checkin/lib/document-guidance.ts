@@ -62,7 +62,7 @@ export interface GuideRect {
  * What the live guidance can find wrong, in the order the hint takes them: the first that fails is the one said, because it is the one that makes the others
  * meaningless (a phone held upright, a dark room) or the one the guest can fix first.
  */
-export const GUIDE_CHECKS = ['orientation', 'dark', 'bright', 'edges', 'glare', 'blur'] as const;
+export const GUIDE_CHECKS = ['dark', 'bright', 'edges', 'glare', 'blur'] as const;
 export type GuideCheck = (typeof GUIDE_CHECKS)[number];
 
 export interface GuideMetrics {
@@ -204,7 +204,6 @@ export function assessFrame(frame: GuideFrame): GuideReport {
   const edgeShares = edgeSharesOf(gray, width, height, area);
 
   const failing: GuideCheck[] = [];
-  if (height > width) failing.push('orientation');
   if (meanLuminance < MIN_MEAN_LUMINANCE) failing.push('dark');
   else if (meanLuminance > MAX_MEAN_LUMINANCE) failing.push('bright');
   if (Object.values(edgeShares).some((share) => share < MIN_EDGE_SHARE)) failing.push('edges');
