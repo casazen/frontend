@@ -247,14 +247,11 @@ test('confirms a misread name, reuses the front and the back after consent and s
   // After a photo that was refused the next one is taken by hand (or when the card has left the frame and comes back).
   await expect(shutter).toBeEnabled();
   await shutter.click();
-  await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
   await expect(page.getByTestId('checkin-document-pending-side')).toBeVisible();
-  await expect(page.getByTestId('checkin-scan-continue')).toBeDisabled();
   await showCardSide(page, 'back');
   await expect(shutter).toBeEnabled();
   await shutter.click();
-  await expect(page.getByTestId('checkin-scan-continue')).toBeEnabled();
-  await page.getByTestId('checkin-scan-continue').click();
+  await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
   await page.getByTestId('checkin-next').click();

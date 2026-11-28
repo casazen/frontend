@@ -169,3 +169,27 @@ export function prefillFieldKey(name: string): string {
   const known = [...PREFILL_ROWS, 'lastName', 'firstName'] as readonly string[];
   return known.includes(name) ? `checkin.prefill.field.${name}` : 'checkin.prefill.field.other';
 }
+
+/**
+ * The two readings of one card in one: the values of the back (the lines of letters with their check digits) win over the same ones read from the printed front, which a
+ * background can spoil, and what the front read alone stays. The zoned answers are joined, a value of the lines of letters before a printed one, and what is still missing is what
+ * neither photo gave. The guest and the confirmation asked are the ones of the back.
+ */
+export function mergeDocumentReadings(front: CheckInDocumentReadResult, back: CheckInDocumentReadResult): CheckInDocumentReadResult {
+  const given = (guest: CheckInDocumentReadResult['guest']) =>
+    Object.fromEntries(Object.entries(guest ?? {}).filter(([, value]) => value !== null && value !== undefined && value !== ''));
+  const guest = { ...front.guest, ...given(back.guest) };
+  const aiFilled = [...new Set([...(front.aiFilled ?? []), ...(back.aiFilled ?? [])])];
+  const confirmGuest = Boolean(front.confirmGuest || back.confirmGuest);
+  const merged: CheckInDocumentReadResult = { ...back, guest, confirmGuest, ...(aiFilled.length > 0 ? { aiFilled } : {}) };
+
+  if (!Array.isArray(front.fields) || !Array.isArray(back.fields) || !Array.isArray(front.missing) || !Array.isArray(back.missing)) return merged;
+
+  const byName = new Map<string, CheckInZonedField>();
+  for (const field of [...front.fields, ...back.fields]) {
+    const held = byName.get(field.name);
+    if (!held || (field.source === 'mrz' && held.source !== 'mrz')) byName.set(field.name, field);
+  }
+  const backMissing = back.missing;
+  return { ...merged, fields: [...byName.values()], missing: front.missing.filter((name) => backMissing.includes(name)) };
+}
