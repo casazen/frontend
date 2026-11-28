@@ -6325,7 +6325,8 @@
       },
       "dateOfBirth": {
         "required": "Date of birth is required",
-        "future": "The date of birth cannot be in the future"
+        "future": "The date of birth cannot be in the future",
+        "invalid": "The date of birth is not valid"
       },
       "placeOfBirth": {
         "required": "Place of birth is required",
@@ -6395,6 +6396,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "The expiry date cannot be before the issue date",
+        "expired": "The document has expired: use a document that is still valid",
         "invalid": "Enter a valid expiry date"
       },
       "documentIssuedOn": {
@@ -6501,20 +6503,16 @@
     },
     "stepScan": "Document",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
-    "scanHint": "JPG, PNG or WebP, up to 5 MB. If you choose online verification and give consent, you can use the same photo to verify your document.",
-    "scanButton": "Take or upload a photo",
-    "scanOrientationIntro": "Upload the photo with the document the right way up: the text must read left to right, straight, not upside down. If the photo is sideways, turn it before sending it.",
-    "scanPreviewAlt": "Preview of the document photo",
-    "scanRotateLeft": "Rotate left",
-    "scanRotateRight": "Rotate right",
-    "scanUsePhoto": "Use this photo",
-    "scanChooseOther": "Choose another photo",
-    "aiReviewConsent": "I agree to an artificial intelligence service reading the photo of my document",
-    "aiReviewConsentDetail": "If the system cannot read some detail from the document, the photo is sent to an artificial intelligence service that tries to complete it. CasaZen does not store the photo. You can decline: in that case enter the details by hand.",
-    "aiReviewConsentRequired": "To upload the photo you need to agree above. Otherwise use “Enter the details by hand”.",
+    "scanLiveIntro": "Frame the document with the camera, upright and with the text readable left to right: the photo must be taken live, it cannot be uploaded from the gallery.",
+    "aiReviewIntro": "How would you like your document to be validated?",
+    "aiReviewConsentDetail": "With the automatic validation, by choosing “I agree and upload…”, you agree to an artificial intelligence service reading the photo of your document to complete the details the system cannot read by itself. CasaZen does not store the photo. Without artificial intelligence the document is read only by our own system and you enter the missing details.",
+    "aiReviewChooseAi": "I agree and upload with automatic validation (recommended)",
+    "aiReviewChooseLocal": "Upload without artificial intelligence",
     "aiReviewFilled": "Some details were completed by an artificial intelligence service: check them before you continue.",
-    "scanReading": "Reading the document…",
-    "scanAnother": "Upload the reverse side or another guest’s document",
+    "scanNeedSide": {
+      "front": "To continue, also upload the front of the same document.",
+      "back": "To continue, also upload the back of the same document."
+    },
     "scanManual": "Enter the details by hand",
     "scanReadOk": "Details read for {{name}}. Check them before sending.",
     "invoiceHostManaged": "You can add missing details. Contact your host to change details they have already entered.",
@@ -6527,7 +6525,7 @@
     "privacyRead": "I have read the privacy notice.",
     "marketingOptIn": "I would like to receive promotional messages.",
     "documentNumberPlausibility": "Check the number printed on the document. Enter at least four characters including a digit.",
-    "scanNotDocument": "We could not identify a document in this photo. Upload it again the right way up, with the text readable left to right. If it is sideways, use the buttons to turn it and send it again.",
+    "scanNotDocument": "We could not identify a document in this photo. Frame the whole document, upright and with the text readable left to right, and take the photo again.",
     "scanUnread": "The document could not be read. Upload another photo or enter the details by hand.",
     "scanUnavailable": "Automatic reading is unavailable right now. Enter the details by hand.",
     "stepGuests": "Guests",
@@ -22525,7 +22523,8 @@
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
-          "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions."
+          "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
+          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing."
         ]
       },
       "compliance": {

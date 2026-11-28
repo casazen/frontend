@@ -80,8 +80,24 @@ describe('stayGuestFormSchema with the new fields (NF-40)', () => {
     expect(issuesOf(validGuest({ documentIssuedOn: '2020-05-10', documentExpiresOn: '2020-05-09' }))).toEqual([
       'documentExpiresOn: checkin.validation.documentExpiresOn.beforeIssue',
     ]);
-    expect(issuesOf(validGuest({ documentIssuedOn: '2020-05-10', documentExpiresOn: '2020-05-10' }))).toEqual([]);
-    expect(issuesOf(validGuest({ documentExpiresOn: '2001-01-01' }))).toEqual([]);
+    expect(issuesOf(validGuest({ documentIssuedOn: '2020-05-10', documentExpiresOn: '2040-05-10' }))).toEqual([]);
+    expect(issuesOf(validGuest({ documentExpiresOn: '2040-01-01' }))).toEqual([]);
+  });
+
+  it('stayGuestFormSchema_ExpiredDocument_IsRefused', () => {
+    freezeClock(NOON_UTC);
+
+    expect(issuesOf(validGuest({ documentExpiresOn: '2001-01-01' }))).toEqual([
+      'documentExpiresOn: checkin.validation.documentExpiresOn.expired',
+    ]);
+  });
+
+  it('stayGuestFormSchema_DateOfBirthBefore1900_IsRefused', () => {
+    freezeClock(NOON_UTC);
+
+    expect(issuesOf(validGuest({ dateOfBirth: '1850-01-01' }))).toEqual([
+      'dateOfBirth: checkin.validation.dateOfBirth.invalid',
+    ]);
   });
 
   it('stayGuestFormSchema_DocumentDatesOfAMember_AreNotChecked', () => {

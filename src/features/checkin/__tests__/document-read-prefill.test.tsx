@@ -21,6 +21,15 @@ vi.mock('@/api/checkin.api', () => ({
   publicCheckinApi: { getContext: vi.fn(), requestInvoice: vi.fn(), readDocument: vi.fn(), submit: vi.fn(), searchCodes: vi.fn(), setLanguage: vi.fn() },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('../components/document-camera-guide', () => ({
+  DocumentCameraGuide: ({ onPhoto, side }: { onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>; side: string }) =>
+    createElement('button', {
+      type: 'button',
+      'data-testid': 'checkin-identity-camera-capture',
+      'data-side': side,
+      onClick: () => void onPhoto(new File(['frame'], 'frame.jpg', { type: 'image/jpeg' }), null),
+    }, 'shot'),
+}));
 
 configure({ asyncUtilTimeout: 15_000 });
 
@@ -57,7 +66,7 @@ const openContext: PublicCheckInContextDto = {
 function zonedAnswer(overrides: Partial<CheckInDocumentReadResult> = {}): CheckInDocumentReadResult {
   return {
     read: true,
-    side: 'front',
+    side: 'single',
     guestPosition: 0,
     confirmGuest: false,
     guest: {
@@ -97,7 +106,6 @@ function legacyAnswer(): CheckInDocumentReadResult {
 
 const nothingFilled = () => false;
 const text = (key: string) => i18n.t(key);
-const photo = () => new File(['document'], 'document.jpg', { type: 'image/jpeg' });
 
 beforeAll(async () => {
   await i18n.changeLanguage('it');
@@ -219,7 +227,7 @@ describe('document-read-prefill: the answer of the server and what the page make
     expect(confirmed.guest?.gender).toBeNull();
     expect(confirmed.guest?.citizenship).toBe('Italia');
     expect(confirmed.guestPosition).toBe(0);
-    expect(confirmed.side).toBe('front');
+    expect(confirmed.side).toBe('single');
     expect(answer.guest?.dateOfBirth).toBe('1990-05-15');
   });
 
@@ -258,7 +266,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
       onConfirm: vi.fn(),
       message: null,
       readCount: 1,
-      onFile: vi.fn(),
+      onPhoto: vi.fn(async () => true),
       onManual: vi.fn(),
       onContinue: vi.fn(),
       prefill: prefill(),
@@ -275,35 +283,64 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     return { ...view, props, onSubmit };
   }
 
-  it('DocumentReadStep_AiReviewOffered_WithoutTheConsentThePhotoCannotBeChosenAndManualEntryStaysOpen', () => {
+  it('DocumentReadStep_AiReviewOffered_TheChoiceComesFirstAndNothingIsChosenBeforehand', () => {
     const onConsentChange = vi.fn();
-    const { props } = renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
+    renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
-    expect(screen.getByTestId('checkin-ai-consent-checkbox')).not.toBeChecked();
-    expect(screen.getByTestId('checkin-document-pick')).toBeDisabled();
-    expect(screen.getByTestId('checkin-document-file')).toBeDisabled();
-    expect(screen.getByTestId('checkin-ai-consent-required')).toBeInTheDocument();
-    expect(screen.getByTestId('checkin-enter-manually')).toBeEnabled();
-
-    fireEvent.click(screen.getByTestId('checkin-ai-consent-checkbox'));
-    expect(onConsentChange).toHaveBeenCalledWith(true);
-    expect(props.onFile).not.toHaveBeenCalled();
+    expect(screen.getByTestId('checkin-ai-consent')).toHaveTextContent(text('checkin.aiReviewIntro'));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-document-pick-ai')).toHaveTextContent(text('checkin.aiReviewChooseAi'));
+    expect(screen.getByTestId('checkin-document-pick-local')).toHaveTextContent(text('checkin.aiReviewChooseLocal'));
+    expect(screen.queryByTestId('checkin-identity-camera-capture')).not.toBeInTheDocument();
+    expect(onConsentChange).not.toHaveBeenCalled();
   });
 
-  it('DocumentReadStep_AiReviewOffered_WithTheConsentThePhotoCanBeChosen', () => {
-    renderStep({ prefill: null, readCount: 0, aiReview: { consent: true, onConsentChange: vi.fn() } });
+  it.each([[true, 'checkin-document-pick-ai'], [false, 'checkin-document-pick-local']])(
+    'DocumentReadStep_AiReviewOffered_TheChoice_%s_IsRecordedAndTheCameraOpens',
+    (consent, button) => {
+      const onConsentChange = vi.fn();
+      renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
-    expect(screen.getByTestId('checkin-ai-consent-checkbox')).toBeChecked();
-    expect(screen.getByTestId('checkin-document-pick')).toBeEnabled();
-    expect(screen.getByTestId('checkin-document-file')).toBeEnabled();
-    expect(screen.queryByTestId('checkin-ai-consent-required')).not.toBeInTheDocument();
-  });
+      fireEvent.click(screen.getByTestId(button));
 
-  it('DocumentReadStep_AiReviewNotOffered_ShowsNoConsentAndAsksNothing', () => {
+      expect(onConsentChange).toHaveBeenLastCalledWith(consent);
+      expect(screen.getByTestId('checkin-identity-camera-capture')).toBeInTheDocument();
+      expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
+      expect(screen.getByTestId('checkin-enter-manually')).toBeEnabled();
+    },
+  );
+
+  it('DocumentReadStep_AiReviewNotOffered_ShowsTheCameraAtOnceAndNoUpload', () => {
     renderStep({ prefill: null, readCount: 0 });
 
     expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
-    expect(screen.getByTestId('checkin-document-pick')).toBeEnabled();
+    expect(screen.getByTestId('checkin-identity-camera-capture')).toBeInTheDocument();
+    expect(screen.getByTestId('checkin-document-live')).toHaveTextContent(text('checkin.scanLiveIntro'));
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+  });
+
+  it('DocumentReadStep_TheCameraFrame_IsHandedOn', async () => {
+    const { props } = renderStep({ prefill: null, readCount: 0 });
+
+    fireEvent.click(screen.getByTestId('checkin-identity-camera-capture'));
+
+    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null));
+  });
+
+  it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheCameraAsksTheBack', () => {
+    renderStep({ prefill: null, readCount: 1, pendingSide: 'back' });
+
+    expect(screen.getByTestId('checkin-scan-continue')).toBeDisabled();
+    expect(screen.getByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.getByTestId('checkin-identity-camera-capture')).toHaveAttribute('data-side', 'back');
+    expect(screen.getByTestId('checkin-enter-manually')).toBeEnabled();
+  });
+
+  it('DocumentReadStep_BothSidesWereRead_NextIsOpenAndNothingIsAsked', () => {
+    renderStep({ prefill: null, readCount: 2, pendingSide: null });
+
+    expect(screen.getByTestId('checkin-scan-continue')).toBeEnabled();
+    expect(screen.queryByTestId('checkin-document-pending-side')).not.toBeInTheDocument();
   });
 
   it('DocumentReadStep_AReading_MarksEveryValueReadFromTheDocumentAndKeepsItEditable', () => {
@@ -451,23 +488,29 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   }
 
   const chooseDocument = async () => {
-    fireEvent.change(screen.getByTestId('checkin-document-file'), { target: { files: [photo()] } });
-    fireEvent.click(screen.getByTestId('checkin-document-confirm'));
+    fireEvent.click(await screen.findByTestId('checkin-identity-camera-capture'));
     await waitFor(() => expect(publicCheckinApi.readDocument).toHaveBeenCalled());
   };
   const guestCard = () => within(screen.getByTestId('stay-guest-0'));
 
-  it('CheckInPage_AiReviewOffered_ThePhotoIsSentWithTheConsentOnlyWhenTheGuestGaveIt', async () => {
+  it('CheckInPage_AiReviewOffered_ChoosingTheAutomaticValidationSendsThePhotoWithTheConsent', async () => {
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
-    expect(screen.getByTestId('checkin-document-file')).toBeDisabled();
-    fireEvent.click(screen.getByTestId('checkin-ai-consent-checkbox'));
-    await waitFor(() => expect(screen.getByTestId('checkin-document-file')).toBeEnabled());
-
+    fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
     await chooseDocument();
 
     expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: true });
+  });
+
+  it('CheckInPage_AiReviewOffered_WithoutTheChoiceOfTheAiThePhotoGoesWithoutTheConsent', async () => {
+    renderPage({ checkInAiDocumentReview: true });
+    await screen.findByTestId('checkin-document-step');
+
+    fireEvent.click(screen.getByTestId('checkin-document-pick-local'));
+    await chooseDocument();
+
+    expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: false });
   });
 
   it('CheckInPage_AiReviewNotOffered_ThePhotoIsNeverSentWithTheConsent', async () => {
@@ -480,12 +523,23 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), { aiReviewConsent: false });
   });
 
+  it('CheckInPage_OnlyTheFrontOfTheCardWasSent_AsksTheBackAndHoldsNextBack', async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue(zonedAnswer({ side: 'front' }));
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    fireEvent.click(await screen.findByTestId('checkin-prefill-confirm'));
+
+    expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.getByTestId('checkin-scan-continue')).toBeDisabled();
+  });
+
   it('CheckInPage_AiFilledSomeFields_TellsTheGuestToCheckThem', async () => {
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), aiFilled: ['dateOfBirth'] });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
-    fireEvent.click(screen.getByTestId('checkin-ai-consent-checkbox'));
-    await waitFor(() => expect(screen.getByTestId('checkin-document-file')).toBeEnabled());
+    fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
 
     await chooseDocument();
 

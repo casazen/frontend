@@ -13,6 +13,7 @@ import {
   ALLOGGIATI_GENDERS,
   DOCUMENT_KINDS,
   LEADER_TYPES,
+  EARLIEST_BIRTH_DATE,
   MAX_DOCUMENT_NUMBER_LENGTH,
   MAX_RESIDENCE_CITY_LENGTH,
   MAX_RESIDENCE_POSTAL_CODE_LENGTH,
@@ -29,7 +30,7 @@ import {
   type SwissStayRules,
 } from '../schemas/checkin.schema';
 import { CodeTableInput } from './code-table-input';
-import { isListAvailable, type CodeTableSource, type CodeTableValue } from './code-table';
+import { type CodeTableSource, type CodeTableValue } from './code-table';
 
 export const selectClassName =
   'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
@@ -216,7 +217,7 @@ export function StayGuestPersonalFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}</Label>
-          <Input type="date" {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
+          <Input type="date" min={EARLIEST_BIRTH_DATE} max={todayInRome()} {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
           <FormFieldError id={`${id('dateOfBirth')}-error`} error={errorOf('dateOfBirth')} />
         </div>
         <div className="space-y-2">
@@ -461,7 +462,6 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
   const guest = useWatch<StayGuestsFormShape, `guests.${number}`>({ name: `guests.${index}` });
   if (!guest) return null;
 
-  const documentTable = isListAvailable(source, 'documenti');
   const full = level === 'full';
   const maskedDocumentNumber = guest.documentNumberOnFile;
 
@@ -473,28 +473,21 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor={id('documentType')}>{t('checkin.documentTypeLabel')}</Label>
-          {documentTable ? (
-            <CodeTableInput
-              id={id('documentType')}
-              list="documenti"
-              source={source}
-              name={guest.documentTypeLabel}
-              code={guest.documentTypeCode}
-              aria-invalid={!!errorOf('documentType')}
-              aria-describedby={`${id('documentType')}-error`}
-              onValueChange={(value) => {
-                setCoded('documentTypeLabel', 'documentTypeCode', value);
-                setValue(`guests.${index}.documentType`, '', { shouldDirty: true });
-              }}
-            />
-          ) : (
-            <select {...register(`guests.${index}.documentType`)} {...a11y(FIELD.documentType)} className={selectClassName}>
-              <option value="">{t('checkin.selectDocumentType')}</option>
-              {DOCUMENT_KINDS.map((value) => (
-                <option key={value} value={value}>{getDocumentTypeLabel(value, t)}</option>
-              ))}
-            </select>
-          )}
+          <select
+            {...register(`guests.${index}.documentType`, {
+              onChange: () => {
+                setValue(`guests.${index}.documentTypeCode`, null, { shouldDirty: true });
+                setValue(`guests.${index}.documentTypeLabel`, '', { shouldDirty: true });
+              },
+            })}
+            {...a11y(FIELD.documentType)}
+            className={selectClassName}
+          >
+            <option value="">{t('checkin.selectDocumentType')}</option>
+            {DOCUMENT_KINDS.map((value) => (
+              <option key={value} value={value}>{getDocumentTypeLabel(value, t)}</option>
+            ))}
+          </select>
           <FormFieldError id={`${id('documentType')}-error`} error={errorOf('documentType')} />
         </div>
         <div className={full ? 'space-y-2' : 'space-y-2 sm:col-span-2'}>
@@ -545,6 +538,7 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
               <Label htmlFor={id('documentExpiresOn')}>{t('checkin.documentExpiresOn.label')}</Label>
               <Input
                 type="date"
+                min={todayInRome()}
                 className={TOUCH_INPUT}
                 {...register(`guests.${index}.documentExpiresOn`)}
                 {...a11y(FIELD.documentExpiresOn)}
