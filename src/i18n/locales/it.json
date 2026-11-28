@@ -6796,8 +6796,7 @@
             "dark": "C'è poca luce: spostati in un posto più luminoso.",
             "edges": "Inquadra tutto il documento, con i quattro bordi dentro la cornice.",
             "glare": "Riflesso sul documento: inclinalo leggermente o allontanati dalla luce.",
-            "orientation": "Ruota il telefono in orizzontale.",
-            "ready": "Inquadratura pronta: puoi scattare.",
+            "ready": "Inquadratura giusta: scatto in corso…",
             "settling": "Tieni fermo il telefono…",
             "waiting": "Apertura della fotocamera…"
           },

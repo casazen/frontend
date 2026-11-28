@@ -398,8 +398,7 @@
             "dark": "Es ist zu dunkel: Gehen Sie an einen helleren Ort.",
             "edges": "Zeigen Sie das ganze Dokument mit allen vier Kanten im Rahmen.",
             "glare": "Spiegelung auf dem Dokument: Neigen Sie es leicht oder gehen Sie vom Licht weg.",
-            "orientation": "Drehen Sie das Handy ins Querformat.",
-            "ready": "Der Bildausschnitt passt: Sie können das Foto aufnehmen.",
+            "ready": "Bildausschnitt passt: Foto wird aufgenommen …",
             "settling": "Halten Sie das Handy ruhig…",
             "waiting": "Kamera wird geöffnet…"
           },

@@ -14,6 +14,8 @@ interface DocumentCameraGuideProps {
   busy: boolean;
   onPhoto: (photo: File, fingerprint: string | null) => Promise<boolean>;
   looksLikeTheFront: (fingerprint: string) => boolean;
+  /** The photo is taken by itself when the document holds steady in the frame; off, only the button takes it. */
+  autoCapture?: boolean;
 }
 
 type CameraProblem = 'denied' | 'not_found' | 'unsupported' | 'unknown';
@@ -35,7 +37,6 @@ const HINT_TEXT: Record<GuideHint, string> = {
   waiting: 'checkin.identity.document.camera.hint.waiting',
   settling: 'checkin.identity.document.camera.hint.settling',
   ready: 'checkin.identity.document.camera.hint.ready',
-  orientation: 'checkin.identity.document.camera.hint.orientation',
   dark: 'checkin.identity.document.camera.hint.dark',
   bright: 'checkin.identity.document.camera.hint.bright',
   edges: 'checkin.identity.document.camera.hint.edges',
@@ -44,6 +45,9 @@ const HINT_TEXT: Record<GuideHint, string> = {
 };
 
 const SAMPLE_INTERVAL_MS = 200;
+
+/** How long the document has to be out of the checks before the next photo is taken by itself: longer than the first frames of a camera that opens again. */
+const REARM_AFTER_MS = 1_500;
 
 const DEFAULT_FRAME = { width: 16, height: 9 };
 
@@ -81,7 +85,7 @@ function watchForTheEnd(stream: MediaStream, onEnd: () => void) {
  * camera (denied, not found, not supported) it says why and the screen around it keeps the file of the phone and the way to a person. A back that looks like the front just taken is held for a
  * question first: take it again, or send it anyway.
  */
-export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront }: DocumentCameraGuideProps) {
+export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, autoCapture = true }: DocumentCameraGuideProps) {
   const { t } = useTranslation();
   const hintId = useId();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -206,9 +210,23 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront }: 
       hintState.current = nextHint(hintState.current, report.first ?? (holding ? 'ready' : 'settling'));
       setHint(hintState.current.shown);
       setReady(holding);
+      // The photo is taken by itself as soon as the document sits in the frame and holds steady and in focus: nobody has to find the button. After a photo the next one waits
+      // for the document to leave the checks (moved or turned), so a photo that is refused is not taken again and again while the guest reads why.
+      if (passing) {
+        leftTheChecksAt.current = null;
+      } else {
+        leftTheChecksAt.current ??= now;
+        if (now - leftTheChecksAt.current >= REARM_AFTER_MS) armed.current = true;
+      }
+      if (autoCapture && holding && armed.current) captureNow.current();
     }, SAMPLE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [camera]);
+  }, [camera, autoCapture]);
+
+  const captureNow = useRef<() => void>(() => undefined);
+  // The back starts disarmed: right after the front the same card is still in the frame, and it is not photographed again until it has been turned.
+  const armed = useRef(side !== 'back');
+  const leftTheChecksAt = useRef<number | null>(null);
 
   const letGoOfTheShot = (canvas: HTMLCanvasElement | null = shotRef.current) => {
     emptyCanvas(canvas);
@@ -243,13 +261,20 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront }: 
   };
 
   const takePhoto = () => {
+    if (!ready) return;
+    captureNow.current();
+  };
+
+  const capture = () => {
     const video = videoRef.current;
     const shot = shotRef.current;
-    if (!video || !shot || state !== 'live' || !ready || busy || held !== 'none' || submitting.current) return;
+    if (!video || !shot || state !== 'live' || busy || held !== 'none' || submitting.current) return;
     if (!video.videoWidth || !video.videoHeight) return;
     const context = shot.getContext('2d');
     if (!context) return;
 
+    armed.current = false;
+    leftTheChecksAt.current = null;
     shot.width = video.videoWidth;
     shot.height = video.videoHeight;
     context.drawImage(video, 0, 0, shot.width, shot.height);
@@ -264,6 +289,8 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront }: 
     }
     void sendShot();
   };
+
+  captureNow.current = capture;
 
   const takeItAgain = () => {
     if (submitting.current) return;

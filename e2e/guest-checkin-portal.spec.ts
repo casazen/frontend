@@ -241,10 +241,10 @@ test('confirms a misread name, reuses the front and the back after consent and s
   });
   await page.goto('/checkin/scan-flow');
   const shutter = page.getByTestId('checkin-identity-camera-capture');
-  await expect(shutter).toBeEnabled();
-  await shutter.click();
+  // The first photo is taken by itself once the card holds steady in the frame; the server does not take it for a document.
   await expect(page.getByTestId('checkin-document-message')).toContainText('non è stata riconosciuta');
   await expect(page.getByTestId('checkin-scan-continue')).toHaveCount(0);
+  // After a photo that was refused the next one is taken by hand (or when the card has left the frame and comes back).
   await expect(shutter).toBeEnabled();
   await shutter.click();
   await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();

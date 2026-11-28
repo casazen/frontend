@@ -350,9 +350,8 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('biometric-consent')[0].json).toEqual({ consentGiven: true, consentVersion: version });
 
     await expect(documentOf(page)).toHaveAttribute('data-side', 'front', FIRST);
-    const shutter = page.getByTestId('checkin-identity-camera-capture');
-    await expect(shutter).toBeEnabled(FIRST);
-    await shutter.click();
+    // The front is taken by itself once the card holds steady in the frame.
+    await expect.poll(() => identity.calls('document').length, FIRST).toBe(1);
     // The camera for the back opens when the answer arrives: the card is turned before that.
     await showCardSide(page, 'back');
 
@@ -361,8 +360,11 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('document')[0].fields.side).toBe('front');
     expect(identity.calls('document')[0].parts.document).toBe(1);
     expect(identity.calls('document')[0].picturesAreJpeg).toBe(true);
-    await expect(shutter).toBeEnabled(FIRST);
-    await shutter.click();
+    // The back is not taken by itself while the front may still be in the frame: the button does it by hand. A muted video that is off the screen is paused by the browser,
+    // so the camera of the back is brought into view first.
+    await page.getByTestId('checkin-identity-camera-view').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('checkin-identity-camera-capture')).toBeEnabled(FIRST);
+    await page.getByTestId('checkin-identity-camera-capture').click();
 
     await expectStage(page, 'presence');
     expect(identity.calls('document')).toHaveLength(2);
@@ -458,7 +460,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await connectionBreaksDuringTheUpload(page);
   });
 
-  test('(e) a double tap on the shutter sends one photo', async ({ page }) => {
+  test('(e) the front taken by itself is sent once, and a double tap on the shutter of the back sends one photo', async ({ page }) => {
     test.slow();
     const identity = await mockIdentityApi(page, { startAt: 'document', documentDelayMs: 600 });
     await installFakeCamera(page);
@@ -466,15 +468,16 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
 
     const shutter = page.getByTestId('checkin-identity-camera-capture');
     await expect(documentOf(page)).toHaveAttribute('data-side', 'front', FIRST);
-    await expect(shutter).toBeEnabled(FIRST);
-    await shutter.dblclick();
+    // The front is taken by itself, once, while the answer is held back.
+    await expect.poll(() => identity.calls('document').length, FIRST).toBe(1);
     await showCardSide(page, 'back');
     await expect(documentOf(page)).toHaveAttribute('data-side', 'back', FIRST);
-    // The answer was held back, so the second tap came while the first photo was on its way.
     expect(identity.calls('document')).toHaveLength(1);
 
+    await page.getByTestId('checkin-identity-camera-view').scrollIntoViewIfNeeded();
     await expect(shutter).toBeEnabled(FIRST);
-    await shutter.click();
+    await shutter.dblclick();
+    // The answer was held back, so the second tap came while the photo of the back was on its way.
     await expectStage(page, 'presence');
     expect(identity.calls('document').map((call) => call.fields.side)).toEqual(['front', 'back']);
     await expect(page.getByTestId('checkin-identity-problem')).toHaveCount(0);
@@ -591,9 +594,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await installFakeCamera(page);
     await page.goto(identity.link);
 
-    const shutter = page.getByTestId('checkin-identity-camera-capture');
-    await expect(shutter).toBeEnabled(FIRST);
-    await shutter.click();
+    // The front is taken by itself once the card holds steady in the frame, and read once.
     await expect(page.getByTestId('checkin-prefill')).toBeVisible(FIRST);
     await expect(page.getByTestId('checkin-prefill-missing-item')).toHaveCount(4);
     await expect(page.getByTestId('checkin-prefill-value-documentNumber')).toBeVisible();

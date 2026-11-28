@@ -23,6 +23,8 @@ interface IdentityDocumentCaptureProps {
    */
   onPhoto: (file: File, fingerprint?: string | null) => Promise<boolean> | void;
   looksLikeTheFront?: (fingerprint: string) => boolean;
+  /** The guided camera takes the photo by itself when the document holds steady in the frame (on unless a test turns it off). */
+  autoCapture?: boolean;
   /** The guest asks for a person: the way out of a document that cannot be read (GDPR art. 22). */
   onRequestOperator: () => void;
 }
@@ -36,7 +38,7 @@ interface IdentityDocumentCaptureProps {
  * On a self-hosted verification (E71/F02/US01/T01, NF-189) the photo is taken with the guided camera: the rear camera with the outline of the card and a line that says what to change; a guest
  * with no camera (denied, missing, not supported) is told why and has the file of the phone and the way to a person, with the same checks on the photo. The server stays the authority on the photo.
  */
-export function IdentityDocumentCapture({ refused, guidanceCodes, side, twoSided, frontReceived, busy, selfHosted = false, onPhoto, looksLikeTheFront, onRequestOperator }: IdentityDocumentCaptureProps) {
+export function IdentityDocumentCapture({ refused, guidanceCodes, side, twoSided, frontReceived, busy, selfHosted = false, onPhoto, looksLikeTheFront, autoCapture = true, onRequestOperator }: IdentityDocumentCaptureProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const inputId = useId();
@@ -121,6 +123,7 @@ export function IdentityDocumentCapture({ refused, guidanceCodes, side, twoSided
           busy={busy}
           onPhoto={async (photo, fingerprint) => (await onPhoto(photo, fingerprint)) !== false}
           looksLikeTheFront={looksLikeTheFront ?? (() => false)}
+          autoCapture={autoCapture}
         />
       )}
 
