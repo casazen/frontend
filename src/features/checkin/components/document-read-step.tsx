@@ -4,8 +4,10 @@ import { BadgeCheck, Camera, RotateCcw, RotateCw } from 'lucide-react';
 import { rotateDocumentPhoto } from '@/lib/image-capture';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { getDocumentTypeLabel, getGenderLabel } from '@/lib/i18n-labels';
 import {
@@ -39,6 +41,8 @@ interface DocumentReadStepProps {
   prefill?: DocumentPrefill | null;
   onConfirmPrefill?: (values: PrefillValues) => void;
   onDiscardPrefill?: () => void;
+  /** Offered when an AI provider may read the fields the server cannot: the guest consents before choosing the photo, and refusing leaves the data to type by hand. */
+  aiReview?: { consent: boolean; onConsentChange: (consent: boolean) => void };
 }
 
 export function DocumentReadStep({
@@ -54,9 +58,13 @@ export function DocumentReadStep({
   prefill = null,
   onConfirmPrefill,
   onDiscardPrefill,
+  aiReview,
 }: DocumentReadStepProps) {
   const { t } = useTranslation();
   const inputId = useId();
+  const consentId = useId();
+  const consentDetailId = useId();
+  const photoLocked = aiReview !== undefined && !aiReview.consent;
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<ChosenPhoto | null>(null);
@@ -91,12 +99,29 @@ export function DocumentReadStep({
     <div className="space-y-4" data-testid="checkin-document-step">
       <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
       <p className="text-sm" data-testid="checkin-document-orientation">{t('checkin.scanOrientationIntro')}</p>
+      {aiReview && (
+        <div className="space-y-2 rounded-md border p-3" data-testid="checkin-ai-consent">
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id={consentId}
+              checked={aiReview.consent}
+              disabled={reading}
+              onCheckedChange={(value) => aiReview.onConsentChange(value === true)}
+              aria-describedby={consentDetailId}
+              data-testid="checkin-ai-consent-checkbox"
+            />
+            <Label htmlFor={consentId} className="text-sm font-medium leading-snug">{t('checkin.aiReviewConsent')}</Label>
+          </div>
+          <p id={consentDetailId} className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
+          {photoLocked && <p className="text-xs font-medium" data-testid="checkin-ai-consent-required">{t('checkin.aiReviewConsentRequired')}</p>}
+        </div>
+      )}
       <div className="rounded-md border border-dashed p-6 text-center space-y-3">
         <Camera className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
         <input
           ref={inputRef}
           id={inputId}
-          disabled={reading}
+          disabled={reading || photoLocked}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
@@ -141,7 +166,7 @@ export function DocumentReadStep({
             <Button
               type="button"
               variant={readCount > 0 ? 'outline' : 'default'}
-              disabled={reading}
+              disabled={reading || photoLocked}
               onClick={() => inputRef.current?.click()}
               aria-describedby={hintId}
               data-testid="checkin-document-pick"
