@@ -529,10 +529,10 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     await screen.findByTestId('checkin-document-step');
 
     await chooseDocument();
-    fireEvent.click(await screen.findByTestId('checkin-prefill-confirm'));
 
     expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
-    expect(screen.getByTestId('checkin-scan-continue')).toBeDisabled();
+    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
   });
 
   it('CheckInPage_AiFilledSomeFields_TellsTheGuestToCheckThem', async () => {
@@ -574,8 +574,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     fireEvent.change(within(panel).getByTestId('checkin-prefill-value-documentNumber'), { target: { value: 'CA99999ZZ' } });
     fireEvent.click(within(panel).getByTestId('checkin-prefill-confirm'));
     await waitFor(() => expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument());
-    await screen.findByTestId('checkin-document-message');
-    fireEvent.click(screen.getByTestId('checkin-scan-continue'));
+    await screen.findByTestId('stay-guest-0');
     await screen.findByTestId('stay-guest-0');
 
     expect(setItem).not.toHaveBeenCalled();
@@ -607,9 +606,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     fireEvent.change(within(panel).getByTestId('checkin-prefill-value-dateOfBirth'), { target: { value: '1991-06-16' } });
     fireEvent.click(within(panel).getByTestId('checkin-prefill-confirm'));
 
-    expect(await screen.findByTestId('checkin-document-message')).toHaveTextContent('Dati letti per Mario Rossi');
     expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('checkin-scan-continue'));
 
     await screen.findByTestId('stay-guest-0');
     await waitFor(() => expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1991-06-16'));
@@ -646,12 +643,12 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   it('CheckInPage_ASecondPhotoOfTheCard_AsksOnlyWhatIsStillMissingAfterTheFirst', { timeout: 30_000 }, async () => {
     renderPage();
     await screen.findByTestId('checkin-page');
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValueOnce(zonedAnswer({ side: 'front' }));
     await chooseDocument();
-    const first = await screen.findByTestId('checkin-prefill');
-    fireEvent.click(within(first).getByTestId('checkin-prefill-confirm'));
-    await screen.findByTestId('checkin-document-message');
+    expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
 
-    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue(
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValueOnce(
       zonedAnswer({ side: 'back', guest: { issuePlace: 'Roma' }, fields: [], missing: ['dateOfBirth', 'gender', 'issuePlace'] }),
     );
     await chooseDocument();

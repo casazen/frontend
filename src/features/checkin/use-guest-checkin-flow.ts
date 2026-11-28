@@ -16,7 +16,7 @@ import { isListAvailable, type CodeTableSource } from './components/code-table';
 import { countFieldErrors, documentPaths, emptyForm, firstStepWithProblems, personalPaths, toFormPath, type FormPath } from './lib/checkin-form-paths';
 import { STEP_CONSENTS, STEP_DOCUMENT, STEP_GUESTS, STEP_IDENTITY, STEP_SCAN, STEP_TAX, stepAfterGone, stepsOf } from './lib/checkin-steps';
 import { IDENTITY_STEP_PARAM } from './lib/door-model';
-import { buildPrefill, withConfirmedValues, type DocumentPrefill, type PrefillValues } from './lib/document-prefill';
+import { buildPrefill, mergeDocumentReadings, withConfirmedValues, type DocumentPrefill, type PrefillValues } from './lib/document-prefill';
 import { guestProblemMessage, translateGuestServerCode } from './lib/guest-errors';
 import { offeredGuestLocales, resolveGuestLocale, useGuestPageLocale, type GuestLocale } from './lib/guest-locale';
 import { blocksNextStep, guestTaxAvailability, withoutPaymentReturn } from './lib/tourist-tax-model';
@@ -88,6 +88,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
+  const frontRead = useRef<{ result: CheckInDocumentReadResult; file: File } | null>(null);
+  const bothSidesRead = useRef(false);
   const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
   // The values the local reading gave (self-hosted flow, E71/F02/US01/T02), for the guest to check before they go into the form. Personal data: in memory only, never in a storage, an address or a log,
@@ -136,6 +138,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         : null;
 
   const moveFromScan = () => {
+    frontRead.current = null;
+    bothSidesRead.current = false;
     setReview(null);
     setZonedReading(null);
     goToStep(STEP_GUESTS);
@@ -381,8 +385,13 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const proceedWithReading = async (result: CheckInDocumentReadResult, file: File) => {
     const index = result.guestPosition;
     const prefill = index == null ? null : buildPrefill(result, (name) => formHolds(index, name));
-    if (prefill) setZonedReading({ prefill, result, file });
-    else await applyDocument(result, file);
+    if (prefill) {
+      setZonedReading({ prefill, result, file });
+      return;
+    }
+    await applyDocument(result, file);
+    // Both sides of a card read and confirmed: the form is next. A single answer without a summary keeps the step it always had.
+    if (bothSidesRead.current) moveFromScan();
   };
 
   const confirmPrefill = async (values: PrefillValues) => {
@@ -395,6 +404,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     } finally {
       setReadingDocument(false);
     }
+    // The summary of what was read is the last word of the document step: once the guest confirms it the form is next, already filled.
+    if (!result.side || result.side === 'single' || bothSidesRead.current) moveFromScan();
   };
 
   const readDocument = async (file: File) => {
@@ -414,9 +425,23 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         setScanMessage(t(result.reason === 'guest_mismatch' || result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason)));
         return;
       }
-      if (result.confirmGuest) setReview({ result, file: photo });
-      else await proceedWithReading(result, photo);
-      if (result.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
+      const index = result.guestPosition;
+      if (result.side === 'front') {
+        // The front waits for its back: the summary comes once, with the two readings together, and the camera asks for the other side meanwhile.
+        frontRead.current = { result, file: photo };
+        if (context?.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current.front = photo;
+        setSidesRead({ guest: index, sides: ['front'] });
+        return;
+      }
+      let reading = result;
+      if (result.side === 'back' && frontRead.current?.result.guestPosition === index) {
+        reading = mergeDocumentReadings(frontRead.current.result, result);
+        frontRead.current = null;
+        bothSidesRead.current = true;
+      }
+      if (reading.confirmGuest) setReview({ result: reading, file: photo });
+      else await proceedWithReading(reading, photo);
+      if (reading.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
     } catch (error) {
       setScanMessage(getProblemMessage(error, t) ?? t('checkin.scanUnread'));
     } finally {

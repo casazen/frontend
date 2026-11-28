@@ -18,6 +18,9 @@ import {
 import { ALLOGGIATI_GENDERS } from '../schemas/checkin.schema';
 import { DocumentCameraGuide } from './document-camera-guide';
 
+// A long label wraps on a phone instead of running off the screen.
+const WRAPPING_BUTTON = 'h-auto min-h-11 w-full whitespace-normal py-2.5 text-center sm:w-auto';
+
 interface DocumentReadStepProps {
   reading: boolean;
   review: string | null;
@@ -75,15 +78,15 @@ export function DocumentReadStep({
             <p className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Button type="button" disabled={reading} onClick={() => choose(true)} data-testid="checkin-document-pick-ai">
+            <Button type="button" disabled={reading} onClick={() => choose(true)} className={WRAPPING_BUTTON} data-testid="checkin-document-pick-ai">
               {t('checkin.aiReviewChooseAi')}
             </Button>
-            <Button type="button" variant="outline" disabled={reading} onClick={() => choose(false)} data-testid="checkin-document-pick-local">
+            <Button type="button" variant="outline" disabled={reading} onClick={() => choose(false)} className={WRAPPING_BUTTON} data-testid="checkin-document-pick-local">
               {t('checkin.aiReviewChooseLocal')}
             </Button>
           </div>
         </div>
-      ) : (
+      ) : !prefill && !review && (
         <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
       )}
       {notArchived && (

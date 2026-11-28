@@ -594,10 +594,9 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await installFakeCamera(page);
     await page.goto(identity.link);
 
-    // The front is taken by itself once the card holds steady in the frame, and read once.
-    await expect(page.getByTestId('checkin-prefill')).toBeVisible(FIRST);
-    await expect(page.getByTestId('checkin-prefill-missing-item')).toHaveCount(4);
-    await expect(page.getByTestId('checkin-prefill-value-documentNumber')).toBeVisible();
+    // The front is taken by itself once the card holds steady in the frame, and read once: the back is asked before any summary.
+    await expect(page.getByTestId('checkin-document-pending-side')).toBeVisible(FIRST);
+    await expect(page.getByTestId('checkin-prefill')).toHaveCount(0);
 
     const readings = identity.calls('read-document');
     expect(readings).toHaveLength(1);
