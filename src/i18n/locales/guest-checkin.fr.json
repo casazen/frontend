@@ -192,6 +192,8 @@
     "aiReviewFilled": "Certaines informations ont été complétées par un service d’intelligence artificielle : vérifiez-les avant de continuer.",
     "scanReading": "Lecture du document…",
     "scanAnother": "Téléverser à nouveau la photo",
+    "scanCameraProblem": "Je ne peux pas utiliser l’appareil photo",
+    "scanUploadInstead": "Ou téléverser une photo depuis la galerie",
     "scanSend": {
       "front": "Téléverser le recto du document",
       "back": "Téléverser le verso du document"

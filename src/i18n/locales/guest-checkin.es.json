@@ -192,6 +192,8 @@
     "aiReviewFilled": "Un servicio de inteligencia artificial ha completado algunos datos: revísalos antes de continuar.",
     "scanReading": "Leyendo el documento…",
     "scanAnother": "Subir de nuevo la foto",
+    "scanCameraProblem": "No puedo usar la cámara",
+    "scanUploadInstead": "O sube una foto de la galería",
     "scanSend": {
       "front": "Subir el anverso del documento",
       "back": "Subir el reverso del documento"

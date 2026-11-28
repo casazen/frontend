@@ -6518,6 +6518,8 @@
     "aiReviewFilled": "Some details were completed by an artificial intelligence service: check them before you continue.",
     "scanReading": "Reading the document…",
     "scanAnother": "Upload the photo again",
+    "scanCameraProblem": "I cannot use the camera",
+    "scanUploadInstead": "Or upload a photo from your gallery",
     "scanSend": {
       "front": "Upload the front of the document",
       "back": "Upload the back of the document"

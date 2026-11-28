@@ -307,6 +307,35 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     expect(screen.getByTestId('checkin-document-pick')).toBeEnabled();
   });
 
+  it('DocumentReadStep_GuidedCamera_TheAiChoiceComesFirstThenTheCameraAndNoUploadUntilTheGuestCannotUseIt', () => {
+    const onConsentChange = vi.fn();
+    const { props } = renderStep({
+      prefill: null,
+      readCount: 0,
+      aiReview: { consent: false, onConsentChange },
+      guidedCamera: { onPhoto: vi.fn(async () => true) },
+    });
+
+    expect(screen.queryByTestId('checkin-identity-camera')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
+    expect(onConsentChange).toHaveBeenLastCalledWith(true);
+
+    expect(screen.getByTestId('checkin-identity-camera')).toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-document-pick')).not.toBeInTheDocument();
+    expect(props.onFile).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('checkin-document-camera-problem'));
+    expect(screen.getByTestId('checkin-document-pick')).toHaveTextContent(text('checkin.scanUploadInstead'));
+    expect(screen.getByTestId('checkin-enter-manually')).toBeEnabled();
+  });
+
+  it('DocumentReadStep_GuidedCameraWithoutTheAiChoice_ShowsTheCameraAtOnce', () => {
+    renderStep({ prefill: null, readCount: 0, guidedCamera: { onPhoto: vi.fn(async () => true) } });
+
+    expect(screen.getByTestId('checkin-identity-camera')).toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-document-pick')).not.toBeInTheDocument();
+  });
+
   it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheBackIsAsked', () => {
     renderStep({ prefill: null, readCount: 1, pendingSide: 'back' });
 

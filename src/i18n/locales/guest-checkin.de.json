@@ -192,6 +192,8 @@
     "aiReviewFilled": "Einige Angaben wurden von einem Dienst für künstliche Intelligenz ergänzt: Bitte prüfen Sie sie, bevor Sie fortfahren.",
     "scanReading": "Dokument wird gelesen…",
     "scanAnother": "Foto erneut hochladen",
+    "scanCameraProblem": "Ich kann die Kamera nicht verwenden",
+    "scanUploadInstead": "Oder ein Foto aus der Galerie hochladen",
     "scanSend": {
       "front": "Vorderseite des Dokuments hochladen",
       "back": "Rückseite des Dokuments hochladen"

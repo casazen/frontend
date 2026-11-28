@@ -6518,6 +6518,8 @@
     "aiReviewFilled": "Alcuni dati sono stati completati da un servizio di intelligenza artificiale: controllali prima di continuare.",
     "scanReading": "Lettura del documento…",
     "scanAnother": "Carica di nuovo la foto",
+    "scanCameraProblem": "Non riesco a usare la fotocamera",
+    "scanUploadInstead": "Oppure carica una foto dalla galleria",
     "scanSend": {
       "front": "Carica il fronte del documento",
       "back": "Carica il retro del documento"

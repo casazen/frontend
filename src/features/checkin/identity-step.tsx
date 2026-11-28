@@ -14,7 +14,7 @@ import type { IdentityVerificationController } from './use-identity-verification
 interface IdentityStepProps {
   identity: IdentityVerificationController;
   token: string;
-  takeFront?: () => File | null;
+  takePhoto?: (side: 'front' | 'back') => File | null;
 }
 
 /**
@@ -30,7 +30,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, takeFront }: IdentityStepProps) {
+export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -55,10 +55,11 @@ export function IdentityStep({ identity, token, takeFront }: IdentityStepProps) 
   }, [openNotice, readTextsAgain, selfHosted, shownConsentVersion, stage]);
 
   useEffect(() => {
-    if (stage !== 'document' || progress?.documentSideNeeded !== 'front' || identity.busy) return;
-    const front = takeFront?.();
-    if (front) void identity.sendDocument(front);
-  }, [stage, progress?.documentSideNeeded, identity, takeFront]);
+    const needed = progress?.documentSideNeeded;
+    if (stage !== 'document' || (needed !== 'front' && needed !== 'back') || identity.busy) return;
+    const photo = takePhoto?.(needed);
+    if (photo) void identity.sendDocument(photo);
+  }, [stage, progress?.documentSideNeeded, identity, takePhoto]);
 
   const handoffStarted = useRef(false);
   useEffect(() => {

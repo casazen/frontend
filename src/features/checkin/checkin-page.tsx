@@ -151,6 +151,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onDiscardPrefill={() => setZonedReading(null)}
                     onFile={(file) => { void readDocument(file); }}
                     pendingSide={pendingSide}
+                    guidedCamera={identity.progress?.selfHosted ? { onPhoto: async (file) => { await readDocument(file); return true; } } : undefined}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={moveFromScan}
                     onContinue={moveFromScan}
@@ -193,7 +194,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onCannotPayChange={setTaxCannotPay}
                   />
                 )}
-                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} takeFront={takeVerifyingPhoto} />}
+                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} takePhoto={takeVerifyingPhoto} />}
                 {current === STEP_CONSENTS && (
                   <CheckInConsentsStep
                     context={context}

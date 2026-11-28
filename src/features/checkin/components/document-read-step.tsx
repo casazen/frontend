@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BadgeCheck, Camera, RotateCcw, RotateCw } from 'lucide-react';
 import { rotateDocumentPhoto } from '@/lib/image-capture';
+import { DocumentCameraGuide } from './document-camera-guide';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -43,6 +44,8 @@ interface DocumentReadStepProps {
   aiReview?: { consent: boolean; onConsentChange: (consent: boolean) => void };
   /** The side of a two-sided document still to send: the step goes on only when both are read. */
   pendingSide?: 'front' | 'back' | null;
+  /** With the identity verification on, the photo is taken with the guided camera (the one the verification asks for), so the same pictures serve the reading and the verification. */
+  guidedCamera?: { onPhoto: (file: File, fingerprint: string | null) => Promise<boolean> };
 }
 
 export function DocumentReadStep({
@@ -60,12 +63,17 @@ export function DocumentReadStep({
   onDiscardPrefill,
   aiReview,
   pendingSide = null,
+  guidedCamera,
 }: DocumentReadStepProps) {
   const { t } = useTranslation();
   const inputId = useId();
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<ChosenPhoto | null>(null);
+  const [aiChosen, setAiChosen] = useState(false);
+  const [uploadAllowed, setUploadAllowed] = useState(false);
+  const choosingAi = Boolean(guidedCamera && aiReview && !aiChosen);
+  const showAiChoice = choosingAi || Boolean(aiReview && !guidedCamera);
   const previewUrl = useRef<string | null>(null);
 
   useEffect(() => () => {
@@ -103,6 +111,20 @@ export function DocumentReadStep({
           <p className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
         </div>
       )}
+      {guidedCamera && !chosen && !choosingAi && (
+        <DocumentCameraGuide
+          side={pendingSide ?? 'front'}
+          busy={reading}
+          onPhoto={guidedCamera.onPhoto}
+          looksLikeTheFront={() => false}
+        />
+      )}
+      {guidedCamera && !chosen && !choosingAi && !uploadAllowed && (
+        <Button type="button" variant="ghost" onClick={() => setUploadAllowed(true)} data-testid="checkin-document-camera-problem">
+          {t('checkin.scanCameraProblem')}
+        </Button>
+      )}
+      {(!guidedCamera || uploadAllowed || chosen || choosingAi) && (
       <div className="rounded-md border border-dashed p-6 text-center space-y-3">
         <Camera className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
         <input
@@ -150,14 +172,15 @@ export function DocumentReadStep({
           </div>
         ) : (
           <>
-            {aiReview ? (
+            {showAiChoice && aiReview ? (
               <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
                 <Button
                   type="button"
                   disabled={reading}
                   onClick={() => {
                     aiReview.onConsentChange(true);
-                    inputRef.current?.click();
+                    if (guidedCamera) setAiChosen(true);
+                    else inputRef.current?.click();
                   }}
                   aria-describedby={hintId}
                   data-testid="checkin-document-pick-ai"
@@ -170,7 +193,8 @@ export function DocumentReadStep({
                   disabled={reading}
                   onClick={() => {
                     aiReview.onConsentChange(false);
-                    inputRef.current?.click();
+                    if (guidedCamera) setAiChosen(true);
+                    else inputRef.current?.click();
                   }}
                   data-testid="checkin-document-pick-local"
                 >
@@ -180,13 +204,13 @@ export function DocumentReadStep({
             ) : (
               <Button
                 type="button"
-                variant={readCount > 0 ? 'outline' : 'default'}
+                variant={readCount > 0 || guidedCamera ? 'outline' : 'default'}
                 disabled={reading}
                 onClick={() => inputRef.current?.click()}
                 aria-describedby={hintId}
                 data-testid="checkin-document-pick"
               >
-                {reading ? t('checkin.scanReading') : pendingSide ? t(`checkin.scanSend.${pendingSide}`) : readCount > 0 ? t('checkin.scanAnother') : t('checkin.scanButton')}
+                {reading ? t('checkin.scanReading') : guidedCamera ? t('checkin.scanUploadInstead') : pendingSide ? t(`checkin.scanSend.${pendingSide}`) : readCount > 0 ? t('checkin.scanAnother') : t('checkin.scanButton')}
               </Button>
             )}
             <p id={hintId} className="text-xs text-foreground/70" data-testid="checkin-document-hint">{t('checkin.scanHint')}</p>
@@ -198,6 +222,7 @@ export function DocumentReadStep({
           </p>
         )}
       </div>
+      )}
       {prefill && onConfirmPrefill && (
         <DocumentPrefillPanel prefill={prefill} busy={reading} onConfirm={onConfirmPrefill} onDiscard={onDiscardPrefill} />
       )}
