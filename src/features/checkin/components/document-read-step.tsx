@@ -1,13 +1,10 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, Camera, RotateCcw, RotateCw } from 'lucide-react';
-import { rotateDocumentPhoto } from '@/lib/image-capture';
+import { BadgeCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { getDocumentTypeLabel, getGenderLabel } from '@/lib/i18n-labels';
 import {
@@ -19,13 +16,7 @@ import {
   type PrefillValues,
 } from '../lib/document-prefill';
 import { ALLOGGIATI_GENDERS } from '../schemas/checkin.schema';
-
-interface ChosenPhoto {
-  file: File;
-  url: string;
-  /** Quarter turns the guest asked for, clockwise. */
-  turns: number;
-}
+import { DocumentCameraGuide } from './document-camera-guide';
 
 interface DocumentReadStepProps {
   reading: boolean;
@@ -33,7 +24,8 @@ interface DocumentReadStepProps {
   onConfirm: () => void;
   message: string | null;
   readCount: number;
-  onFile: (file: File) => void;
+  /** A frame of the document the guided camera took: the document is photographed live, a photo from the gallery is not accepted. Resolves `true` when the frame was handled. */
+  onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>;
   onManual: () => void;
   onContinue: () => void;
   /** The property keeps no image of the document (canton Ticino, decision D6): the step says the photo is not stored. Nothing is said otherwise. */
@@ -41,8 +33,10 @@ interface DocumentReadStepProps {
   prefill?: DocumentPrefill | null;
   onConfirmPrefill?: (values: PrefillValues) => void;
   onDiscardPrefill?: () => void;
-  /** Offered when an AI provider may read the fields the server cannot: the guest consents before choosing the photo, and refusing leaves the data to type by hand. */
+  /** Offered when an AI provider may read the fields the server cannot: the guest chooses between the automatic validation (the consent is the choice itself, never a box ticked beforehand) and the reading on the server alone. */
   aiReview?: { consent: boolean; onConsentChange: (consent: boolean) => void };
+  /** The side of a two-sided document still to send: the step goes on only when both are read. */
+  pendingSide?: 'front' | 'back' | null;
 }
 
 export function DocumentReadStep({
@@ -51,7 +45,7 @@ export function DocumentReadStep({
   reading,
   message,
   readCount,
-  onFile,
+  onPhoto,
   onManual,
   onContinue,
   notArchived = false,
@@ -59,129 +53,44 @@ export function DocumentReadStep({
   onConfirmPrefill,
   onDiscardPrefill,
   aiReview,
+  pendingSide = null,
 }: DocumentReadStepProps) {
   const { t } = useTranslation();
-  const inputId = useId();
-  const consentId = useId();
-  const consentDetailId = useId();
-  const photoLocked = aiReview !== undefined && !aiReview.consent;
-  const hintId = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [chosen, setChosen] = useState<ChosenPhoto | null>(null);
-  const previewUrl = useRef<string | null>(null);
+  const [aiChosen, setAiChosen] = useState(false);
+  const choosingAi = Boolean(aiReview && !aiChosen);
 
-  useEffect(() => () => {
-    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-  }, []);
-
-  const choose = (file: File) => {
-    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-    previewUrl.current = URL.createObjectURL(file);
-    setChosen({ file, url: previewUrl.current, turns: 0 });
-  };
-
-  const send = async () => {
-    if (!chosen) return;
-    const photo = chosen;
-    if (previewUrl.current) URL.revokeObjectURL(previewUrl.current);
-    previewUrl.current = null;
-    setChosen(null);
-    let ready = photo.file;
-    try {
-      ready = await rotateDocumentPhoto(photo.file, photo.turns);
-    } catch {
-      // A browser that cannot turn the picture sends it as it is: the reading tells whether it is upright.
-    }
-    onFile(ready);
+  const choose = (consent: boolean) => {
+    aiReview?.onConsentChange(consent);
+    setAiChosen(true);
   };
 
   return (
     <div className="space-y-4" data-testid="checkin-document-step">
       <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
-      <p className="text-sm" data-testid="checkin-document-orientation">{t('checkin.scanOrientationIntro')}</p>
-      {aiReview && (
-        <div className="space-y-2 rounded-md border p-3" data-testid="checkin-ai-consent">
-          <div className="flex items-start gap-3">
-            <Checkbox
-              id={consentId}
-              checked={aiReview.consent}
-              disabled={reading}
-              onCheckedChange={(value) => aiReview.onConsentChange(value === true)}
-              aria-describedby={consentDetailId}
-              data-testid="checkin-ai-consent-checkbox"
-            />
-            <Label htmlFor={consentId} className="text-sm font-medium leading-snug">{t('checkin.aiReviewConsent')}</Label>
+      <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
+      {choosingAi ? (
+        <div className="space-y-3 rounded-md border p-3" data-testid="checkin-ai-consent">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">{t('checkin.aiReviewIntro')}</p>
+            <p className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
           </div>
-          <p id={consentDetailId} className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
-          {photoLocked && <p className="text-xs font-medium" data-testid="checkin-ai-consent-required">{t('checkin.aiReviewConsentRequired')}</p>}
-        </div>
-      )}
-      <div className="rounded-md border border-dashed p-6 text-center space-y-3">
-        <Camera className="mx-auto h-8 w-8 text-muted-foreground" aria-hidden />
-        <input
-          ref={inputRef}
-          id={inputId}
-          disabled={reading || photoLocked}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label={t('checkin.scanButton')}
-          data-testid="checkin-document-file"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) choose(file);
-          }}
-        />
-        {chosen ? (
-          <div className="space-y-3" data-testid="checkin-document-preview">
-            <img
-              src={chosen.url}
-              alt={t('checkin.scanPreviewAlt')}
-              className="mx-auto max-h-64 max-w-full rounded-md object-contain transition-transform"
-              style={{ transform: `rotate(${chosen.turns * 90}deg)` }}
-            />
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button type="button" variant="outline" onClick={() => setChosen({ ...chosen, turns: chosen.turns - 1 })} data-testid="checkin-document-rotate-left">
-                <RotateCcw className="size-4" aria-hidden="true" />
-                {t('checkin.scanRotateLeft')}
-              </Button>
-              <Button type="button" variant="outline" onClick={() => setChosen({ ...chosen, turns: chosen.turns + 1 })} data-testid="checkin-document-rotate-right">
-                <RotateCw className="size-4" aria-hidden="true" />
-                {t('checkin.scanRotateRight')}
-              </Button>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button type="button" disabled={reading} onClick={() => void send()} data-testid="checkin-document-confirm">
-                {t('checkin.scanUsePhoto')}
-              </Button>
-              <Button type="button" variant="ghost" disabled={reading} onClick={() => inputRef.current?.click()} data-testid="checkin-document-choose-other">
-                {t('checkin.scanChooseOther')}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <Button
-              type="button"
-              variant={readCount > 0 ? 'outline' : 'default'}
-              disabled={reading || photoLocked}
-              onClick={() => inputRef.current?.click()}
-              aria-describedby={hintId}
-              data-testid="checkin-document-pick"
-            >
-              {reading ? t('checkin.scanReading') : readCount > 0 ? t('checkin.scanAnother') : t('checkin.scanButton')}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" disabled={reading} onClick={() => choose(true)} data-testid="checkin-document-pick-ai">
+              {t('checkin.aiReviewChooseAi')}
             </Button>
-            <p id={hintId} className="text-xs text-foreground/70" data-testid="checkin-document-hint">{t('checkin.scanHint')}</p>
-          </>
-        )}
-        {notArchived && (
-          <p className="text-xs font-medium" data-testid="checkin-document-not-archived">
-            {t('checkin.identity.documentNotArchived')}
-          </p>
-        )}
-      </div>
+            <Button type="button" variant="outline" disabled={reading} onClick={() => choose(false)} data-testid="checkin-document-pick-local">
+              {t('checkin.aiReviewChooseLocal')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <DocumentCameraGuide side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
+      )}
+      {notArchived && (
+        <p className="text-xs font-medium" data-testid="checkin-document-not-archived">
+          {t('checkin.identity.documentNotArchived')}
+        </p>
+      )}
       {prefill && onConfirmPrefill && (
         <DocumentPrefillPanel prefill={prefill} busy={reading} onConfirm={onConfirmPrefill} onDiscard={onDiscardPrefill} />
       )}
@@ -189,6 +98,11 @@ export function DocumentReadStep({
         <p>{review}</p>
         <Button type="button" onClick={onConfirm} disabled={reading}>{t('checkin.scanConfirmButton')}</Button>
       </div>}
+      {pendingSide && !review && !prefill && (
+        <p className="text-sm font-medium" role="status" data-testid="checkin-document-pending-side">
+          {t(`checkin.scanNeedSide.${pendingSide}`)}
+        </p>
+      )}
       {message && (
         <p className="text-sm" role="status" data-testid="checkin-document-message">
           {message}
@@ -199,7 +113,7 @@ export function DocumentReadStep({
           {t('checkin.scanManual')}
         </Button>
         {readCount > 0 && (
-          <Button type="button" disabled={reading || !!review || !!prefill} onClick={onContinue} data-testid="checkin-scan-continue">
+          <Button type="button" disabled={reading || !!review || !!prefill || pendingSide !== null} onClick={onContinue} data-testid="checkin-scan-continue">
             {t('checkin.next')}
           </Button>
         )}

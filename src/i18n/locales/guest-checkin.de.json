@@ -47,7 +47,8 @@
       },
       "dateOfBirth": {
         "required": "Das Geburtsdatum ist erforderlich",
-        "future": "Das Geburtsdatum darf nicht in der Zukunft liegen"
+        "future": "Das Geburtsdatum darf nicht in der Zukunft liegen",
+        "invalid": "Das Geburtsdatum ist ungültig"
       },
       "gender": {
         "required": "Bitte das Geschlecht auswählen"
@@ -104,6 +105,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "Das Ablaufdatum darf nicht vor dem Ausstellungsdatum liegen",
+        "expired": "Das Dokument ist abgelaufen: Verwenden Sie ein gültiges Dokument",
         "invalid": "Bitte ein gültiges Ablaufdatum eingeben"
       },
       "documentIssuedOn": {
@@ -175,10 +177,16 @@
     },
     "stepScan": "Dokument",
     "scanIntro": "Übernehmen Sie die Angaben aus einem Dokumentenfoto oder geben Sie sie von Hand ein. Vor dem Senden an die Unterkunft können Sie alles prüfen.",
-    "scanHint": "JPG, PNG oder WebP, maximal 5 MB. Wenn Sie die Online-Verifizierung wählen und einwilligen, können Sie dasselbe Foto zur Prüfung Ihres Dokuments verwenden.",
-    "scanButton": "Foto aufnehmen oder hochladen",
-    "scanReading": "Dokument wird gelesen…",
-    "scanAnother": "Rückseite oder Dokument eines weiteren Gastes hochladen",
+    "scanLiveIntro": "Halten Sie das Dokument mit der Kamera aufrecht und mit waagerecht lesbarem Text ins Bild: Das Foto muss live aufgenommen werden, ein Hochladen aus der Galerie ist nicht möglich.",
+    "aiReviewIntro": "Wie möchten Sie Ihr Dokument prüfen lassen?",
+    "aiReviewConsentDetail": "Mit der automatischen Prüfung stimmen Sie durch Auswahl von „Ich stimme zu und lade hoch …“ zu, dass ein Dienst für künstliche Intelligenz das Foto Ihres Dokuments liest, um Angaben zu ergänzen, die das System nicht selbst lesen kann. CasaZen speichert das Foto nicht. Ohne künstliche Intelligenz wird das Dokument nur von unserem eigenen System gelesen und Sie geben fehlende Angaben selbst ein.",
+    "aiReviewChooseAi": "Ich stimme zu und lade mit automatischer Prüfung hoch (empfohlen)",
+    "aiReviewChooseLocal": "Ohne künstliche Intelligenz hochladen",
+    "aiReviewFilled": "Einige Angaben wurden von einem Dienst für künstliche Intelligenz ergänzt: Bitte prüfen Sie sie, bevor Sie fortfahren.",
+    "scanNeedSide": {
+      "front": "Laden Sie zum Fortfahren auch die Vorderseite desselben Dokuments hoch.",
+      "back": "Laden Sie zum Fortfahren auch die Rückseite desselben Dokuments hoch."
+    },
     "scanManual": "Daten von Hand eingeben",
     "scanReadOk": "Daten gelesen für {{name}}. Prüfen Sie sie vor dem Senden.",
     "invoiceHostManaged": "Sie können fehlende Angaben ergänzen. Um bereits von Ihrem Gastgeber eingetragene Daten zu ändern, kontaktieren Sie ihn.",
@@ -191,7 +199,7 @@
     "privacyRead": "Ich habe die Datenschutzhinweise gelesen.",
     "marketingOptIn": "Ich möchte Werbenachrichten erhalten.",
     "documentNumberPlausibility": "Prüfen Sie die aufgedruckte Dokumentnummer. Geben Sie mindestens vier Zeichen und eine Ziffer ein.",
-    "scanNotDocument": "Auf diesem Foto wurde kein Ausweisdokument erkannt. Laden Sie ein Foto eines Personalausweises, Reisepasses oder Führerscheins hoch.",
+    "scanNotDocument": "Auf diesem Foto wurde kein Dokument erkannt. Halten Sie das ganze Dokument aufrecht und mit waagerecht lesbarem Text ins Bild und nehmen Sie das Foto erneut auf.",
     "scanUnread": "Das Dokument konnte nicht gelesen werden. Laden Sie ein anderes Foto hoch oder geben Sie die Daten von Hand ein.",
     "scanUnavailable": "Das automatische Lesen ist gerade nicht verfügbar. Geben Sie die Daten von Hand ein.",
     "stepGuests": "Gäste",

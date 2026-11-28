@@ -47,7 +47,8 @@
       },
       "dateOfBirth": {
         "required": "La fecha de nacimiento es obligatoria",
-        "future": "La fecha de nacimiento no puede estar en el futuro"
+        "future": "La fecha de nacimiento no puede estar en el futuro",
+        "invalid": "La fecha de nacimiento no es válida"
       },
       "gender": {
         "required": "Seleccione el sexo"
@@ -104,6 +105,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "La fecha de caducidad no puede ser anterior a la de expedición",
+        "expired": "El documento ha caducado: usa un documento en vigor",
         "invalid": "Introduzca una fecha de caducidad válida"
       },
       "documentIssuedOn": {
@@ -175,10 +177,16 @@
     },
     "stepScan": "Documento",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
-    "scanHint": "JPG, PNG o WebP, máximo 5 MB. Si eliges la verificación en línea y das tu consentimiento, podrás usar la misma foto para verificar tu documento.",
-    "scanButton": "Hacer o cargar la foto",
-    "scanReading": "Leyendo el documento…",
-    "scanAnother": "Subir el reverso o el documento de otro huésped",
+    "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
+    "aiReviewIntro": "¿Cómo quieres validar tu documento?",
+    "aiReviewConsentDetail": "Con la validación automática, al elegir «Acepto y subo…», aceptas que un servicio de inteligencia artificial lea la foto de tu documento para completar los datos que el sistema no puede leer por sí solo. CasaZen no conserva la foto. Sin inteligencia artificial, el documento lo lee únicamente nuestro propio sistema y tú introduces los datos que falten.",
+    "aiReviewChooseAi": "Acepto y subo con validación automática (recomendado)",
+    "aiReviewChooseLocal": "Subir sin inteligencia artificial",
+    "aiReviewFilled": "Un servicio de inteligencia artificial ha completado algunos datos: revísalos antes de continuar.",
+    "scanNeedSide": {
+      "front": "Para continuar, sube también el anverso del mismo documento.",
+      "back": "Para continuar, sube también el reverso del mismo documento."
+    },
     "scanManual": "Introducir los datos a mano",
     "scanReadOk": "Datos leídos de {{name}}. Revíselos antes de enviar.",
     "invoiceHostManaged": "Puedes completar los datos que faltan. Para corregir los que ya introdujo tu anfitrión, ponte en contacto con él.",
@@ -191,7 +199,7 @@
     "privacyRead": "He leído el aviso de privacidad.",
     "marketingOptIn": "Deseo recibir mensajes promocionales.",
     "documentNumberPlausibility": "Comprueba el número impreso en el documento. Introduce al menos cuatro caracteres y un dígito.",
-    "scanNotDocument": "No se ha reconocido un documento en esta foto. Suba una foto de un documento de identidad, pasaporte o permiso de conducir.",
+    "scanNotDocument": "No se ha reconocido ningún documento en esta foto. Encuadra el documento entero, derecho y con el texto legible en horizontal, y haz la foto de nuevo.",
     "scanUnread": "No he podido leer el documento. Cargue otra foto o introduzca los datos a mano.",
     "scanUnavailable": "La lectura automática no está disponible ahora. Introduzca los datos a mano.",
     "stepGuests": "Huéspedes",

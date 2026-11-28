@@ -6325,7 +6325,8 @@
       },
       "dateOfBirth": {
         "required": "Data di nascita obbligatoria",
-        "future": "La data di nascita non può essere nel futuro"
+        "future": "La data di nascita non può essere nel futuro",
+        "invalid": "La data di nascita non è valida"
       },
       "placeOfBirth": {
         "required": "Luogo di nascita obbligatorio",
@@ -6395,6 +6396,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "La scadenza non può essere prima del rilascio",
+        "expired": "Il documento risulta scaduto: usa un documento in corso di validità",
         "invalid": "Inserisci una data di scadenza valida"
       },
       "documentIssuedOn": {
@@ -6501,20 +6503,16 @@
     },
     "stepScan": "Documento",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
-    "scanHint": "JPG, PNG o WebP, massimo 5 MB. Se scegli la verifica online e dai il consenso, potrai usare la stessa foto per verificare il documento.",
-    "scanButton": "Scatta o carica la foto",
-    "scanOrientationIntro": "Carica la foto con il documento nel senso giusto: il testo deve leggersi in orizzontale, dritto, senza capovolgerlo. Se la foto è girata, ruotala prima di inviarla.",
-    "scanPreviewAlt": "Anteprima della foto del documento",
-    "scanRotateLeft": "Ruota a sinistra",
-    "scanRotateRight": "Ruota a destra",
-    "scanUsePhoto": "Usa questa foto",
-    "scanChooseOther": "Scegli un’altra foto",
-    "aiReviewConsent": "Acconsento a far leggere la foto del mio documento da un servizio di intelligenza artificiale",
-    "aiReviewConsentDetail": "Se il sistema non riesce a leggere qualche dato dal documento, la foto viene inviata a un servizio di intelligenza artificiale che prova a completarlo. CasaZen non archivia la foto. Puoi non acconsentire: in quel caso inserisci i dati a mano.",
-    "aiReviewConsentRequired": "Per caricare la foto serve il consenso qui sopra. In alternativa usa «Inserisci i dati a mano».",
+    "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
+    "aiReviewIntro": "Come vuoi far validare il documento?",
+    "aiReviewConsentDetail": "Con la validazione automatica, scegliendo «Acconsento e carica…», acconsenti a far leggere la foto del documento da un servizio di intelligenza artificiale, che completa i dati che il sistema non riesce a leggere da solo. CasaZen non archivia la foto. Senza intelligenza artificiale il documento è letto solo dal nostro sistema e i dati mancanti li inserisci tu.",
+    "aiReviewChooseAi": "Acconsento e carica con validazione automatica (consigliato)",
+    "aiReviewChooseLocal": "Carica senza intelligenza artificiale",
     "aiReviewFilled": "Alcuni dati sono stati completati da un servizio di intelligenza artificiale: controllali prima di continuare.",
-    "scanReading": "Lettura del documento…",
-    "scanAnother": "Carica il retro o il documento di un altro ospite",
+    "scanNeedSide": {
+      "front": "Per continuare carica anche il fronte dello stesso documento.",
+      "back": "Per continuare carica anche il retro dello stesso documento."
+    },
     "scanManual": "Inserisci i dati a mano",
     "scanReadOk": "Dati letti per {{name}}. Controllali prima di inviare.",
     "invoiceHostManaged": "Puoi completare i dati mancanti. Per correggere i dati già inseriti dall’host, contattalo.",
@@ -6527,7 +6525,7 @@
     "privacyRead": "Ho preso visione dell’informativa.",
     "marketingOptIn": "Desidero ricevere comunicazioni promozionali.",
     "documentNumberPlausibility": "Controlla il numero stampato sul documento. Deve contenere almeno quattro caratteri e una cifra.",
-    "scanNotDocument": "Questa foto non è stata riconosciuta come documento. Ricaricala nel senso giusto, con il testo leggibile in orizzontale. Se è girata, usa i pulsanti per ruotarla e poi inviala di nuovo.",
+    "scanNotDocument": "Questa foto non è stata riconosciuta come documento. Inquadra il documento intero, dritto e con il testo leggibile in orizzontale, e scatta di nuovo.",
     "scanUnread": "Non sono riuscito a leggere il documento. Puoi caricarne un altro o inserire i dati a mano.",
     "scanUnavailable": "La lettura automatica non è disponibile in questo momento. Inserisci i dati a mano.",
     "stepGuests": "Ospiti",
@@ -22529,7 +22527,8 @@
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
-          "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso."
+          "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
+          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare."
         ]
       },
       "compliance": {
