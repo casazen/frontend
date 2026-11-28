@@ -4311,6 +4311,8 @@
     "setup": {
       "suggest": "Generate suggestions",
       "suggestLocal": "Find local tips",
+      "suggestLocalBusy": "Searching the web…",
+      "localUnavailable": "I could not find sources about the area. Write the tips in the guide yourself.",
       "applySuggestion": "Use in the draft guide",
       "suggestionsUnavailable": "There are no suggestions available. You can continue setup manually.",
       "manageSuppliers": "Manage trusted suppliers",
@@ -31629,7 +31631,26 @@
       "loadingProperties": "Loading properties…",
       "propertiesError": "Could not load the properties to assign.",
       "browseMarketplace": "Find suppliers in the CasaZen marketplace",
-      "supplierLabel": "Supplier {{id}}"
+      "supplierLabel": "Supplier {{id}}",
+      "marketSuppliers": "CasaZen suppliers",
+      "marketRecommended": "Recommended",
+      "marketServices": "Services",
+      "marketSearch": "Search",
+      "marketBack": "All suppliers",
+      "marketViewServices": "View services",
+      "marketServicesCount_one": "{{count}} service",
+      "marketServicesCount_other": "{{count}} services",
+      "marketPriceFrom": "From {{price}}",
+      "marketPriceOnQuote": "Price on request",
+      "marketPurchased_one": "Purchased {{count}} time",
+      "marketPurchased_other": "Purchased {{count}} times",
+      "marketAdd": "Add",
+      "marketActive": "Active",
+      "marketDisable": "Turn off",
+      "marketEnable": "Turn on",
+      "marketLoading": "Loading the marketplace…",
+      "marketLoadError": "Could not load the marketplace.",
+      "marketEmpty": "No suppliers available at the moment."
     }
   },
   "supplierShowcase": {

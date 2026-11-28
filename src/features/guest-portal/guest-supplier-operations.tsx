@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { SupplierOrderFiles } from './guest-supplier-files';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
+import { MarketplaceBrowser } from './guest-supplier-marketplace';
 import { SupplierInviteIdentityFields } from '@/features/supplier/supplier-invite-identity-fields';
 import { readSupplierInviteIdentity } from '@/features/supplier/read-supplier-invite-identity';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiClient } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,10 +69,14 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
       order.focus();
     }
   }, [scope.role, query.data]);
+  const queryClient = useQueryClient();
   const change = useMutation({
     mutationFn: ({ suffix, body, method }: { suffix: string; body: object; method?: 'put' }) =>
       method === 'put' ? ApiClient.put(`${endpoint}${suffix}`, body) : ApiClient.post(`${endpoint}${suffix}`, body),
-    onSuccess: () => { void query.refetch(); },
+    onSuccess: () => {
+      void query.refetch();
+      void queryClient.invalidateQueries({ queryKey: ['guest-supplier-marketplace-view', endpoint] });
+    },
   });
   if (query.isPending) return <p role="status">Caricamento ordini ospiti…</p>;
   if (query.isError) return getHttpStatus(query.error) === 404 || getHttpStatus(query.error) === 403
@@ -196,7 +201,7 @@ function ConfigureOffer({ endpoint, offers, busy, save }: {
   const found = useQuery({
     queryKey: ['guest-supplier-catalog', endpoint, term, origin],
     queryFn: ({ signal }) => ApiClient.get<CatalogMatch[]>(`${endpoint}/catalog`, { search: term, origin }, { signal }),
-    enabled: term.length >= 2,
+    enabled: origin === 'host' && term.length >= 2,
     retry: false,
   });
 
@@ -210,23 +215,26 @@ function ConfigureOffer({ endpoint, offers, busy, save }: {
       <Button type="button" aria-pressed={!hostOrigin} variant={hostOrigin ? 'outline' : 'default'} onClick={() => setOrigin('marketplace')}>{t('supplier.trusted.marketplace')}</Button>
     </div>
     <p>{hostOrigin ? t('supplier.trusted.hostTerms') : t('supplier.trusted.marketplaceTerms')}</p>
-    {hostOrigin && <InviteTrustedSupplier endpoint={endpoint} />}
-    <h3 className="font-semibold">{t('supplier.trusted.configured')}</h3>
-    {configured.length === 0 && <p>{t('supplier.trusted.noneConfigured')}</p>}
-    {configured.map((offer) => <ServiceOfferForm key={offer.id + ':' + offer.version}
-      item={{ id: offer.serviceId, name: offer.serviceName, supplier: offer.supplierName, hostOrigin, commissionBasisPoints: offer.commissionBasisPoints }}
-      offer={offer} busy={busy} save={save} />)}
-    <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
-      event.preventDefault();
-      setTerm(String(new FormData(event.currentTarget).get('search')).trim());
-    }}>
-      <label>{t('supplier.trusted.findServices')}<Input name="search" required minLength={2} maxLength={100} /></label>
-      <Button className="self-end" variant="outline">Cerca</Button>
-    </form>
-    {found.isFetching && <p role="status">Ricerca in corso…</p>}
-    {found.isError && <p role="alert">Ricerca non riuscita.</p>}
-    {available?.length === 0 && <p role="status">{t('supplier.trusted.noMatches')}</p>}
-    {available?.map((item) => <ServiceOfferForm key={item.id} item={item} busy={busy} save={save} />)}
+    {!hostOrigin && <MarketplaceBrowser endpoint={endpoint} busy={busy} save={save} />}
+    {hostOrigin && <>
+      <InviteTrustedSupplier endpoint={endpoint} />
+      <h3 className="font-semibold">{t('supplier.trusted.configured')}</h3>
+      {configured.length === 0 && <p>{t('supplier.trusted.noneConfigured')}</p>}
+      {configured.map((offer) => <ServiceOfferForm key={offer.id + ':' + offer.version}
+        item={{ id: offer.serviceId, name: offer.serviceName, supplier: offer.supplierName, hostOrigin, commissionBasisPoints: offer.commissionBasisPoints }}
+        offer={offer} busy={busy} save={save} />)}
+      <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+        event.preventDefault();
+        setTerm(String(new FormData(event.currentTarget).get('search')).trim());
+      }}>
+        <label>{t('supplier.trusted.findServices')}<Input name="search" required minLength={2} maxLength={100} /></label>
+        <Button className="self-end" variant="outline">Cerca</Button>
+      </form>
+      {found.isFetching && <p role="status">Ricerca in corso…</p>}
+      {found.isError && <p role="alert">Ricerca non riuscita.</p>}
+      {available?.length === 0 && <p role="status">{t('supplier.trusted.noMatches')}</p>}
+      {available?.map((item) => <ServiceOfferForm key={item.id} item={item} busy={busy} save={save} />)}
+    </>}
   </section>;
 }
 

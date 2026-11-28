@@ -4311,6 +4311,8 @@
     "setup": {
       "suggest": "Genera suggerimenti",
       "suggestLocal": "Cerca consigli sulla zona",
+      "suggestLocalBusy": "Cerco sul web…",
+      "localUnavailable": "Non ho trovato fonti sulla zona. Scrivi tu i consigli nella guida.",
       "applySuggestion": "Usa nella bozza della guida",
       "suggestionsUnavailable": "Nessun suggerimento disponibile. Puoi continuare con la configurazione manuale.",
       "manageSuppliers": "Gestisci i fornitori abituali",
@@ -31629,7 +31631,26 @@
       "loadingProperties": "Caricamento delle proprietà…",
       "propertiesError": "Impossibile caricare le proprietà da assegnare.",
       "browseMarketplace": "Cerca fornitori nel marketplace CasaZen",
-      "supplierLabel": "Fornitore {{id}}"
+      "supplierLabel": "Fornitore {{id}}",
+      "marketSuppliers": "Fornitori CasaZen",
+      "marketRecommended": "Consigliati",
+      "marketServices": "Servizi",
+      "marketSearch": "Cerca",
+      "marketBack": "Tutti i fornitori",
+      "marketViewServices": "Vedi servizi",
+      "marketServicesCount_one": "{{count}} servizio",
+      "marketServicesCount_other": "{{count}} servizi",
+      "marketPriceFrom": "Da {{price}}",
+      "marketPriceOnQuote": "Su preventivo",
+      "marketPurchased_one": "Acquistato {{count}} volta",
+      "marketPurchased_other": "Acquistato {{count}} volte",
+      "marketAdd": "Aggiungi",
+      "marketActive": "Attivo",
+      "marketDisable": "Disattiva",
+      "marketEnable": "Attiva",
+      "marketLoading": "Caricamento del marketplace…",
+      "marketLoadError": "Impossibile caricare il marketplace.",
+      "marketEmpty": "Nessun fornitore disponibile al momento."
     }
   },
   "supplierShowcase": {
