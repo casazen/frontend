@@ -6509,9 +6509,10 @@
     "scanRotateRight": "Rotate right",
     "scanUsePhoto": "Use this photo",
     "scanChooseOther": "Choose another photo",
-    "aiReviewConsent": "I agree to an artificial intelligence service reading the photo of my document",
-    "aiReviewConsentDetail": "If the system cannot read some detail from the document, the photo is sent to an artificial intelligence service that tries to complete it. CasaZen does not store the photo. You can decline: in that case enter the details by hand.",
-    "aiReviewConsentRequired": "To upload the photo you need to agree above. Otherwise use “Enter the details by hand”.",
+    "aiReviewIntro": "How would you like your document to be validated?",
+    "aiReviewConsentDetail": "With the automatic validation, by choosing “I agree and upload…”, you agree to an artificial intelligence service reading the photo of your document to complete the details the system cannot read by itself. CasaZen does not store the photo. Without artificial intelligence the document is read only by our own system and you enter the missing details.",
+    "aiReviewChooseAi": "I agree and upload with automatic validation (recommended)",
+    "aiReviewChooseLocal": "Upload without artificial intelligence",
     "aiReviewFilled": "Some details were completed by an artificial intelligence service: check them before you continue.",
     "scanReading": "Reading the document…",
     "scanAnother": "Upload the reverse side or another guest’s document",
@@ -22525,7 +22526,8 @@
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
-          "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions."
+          "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
+          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing."
         ]
       },
       "compliance": {

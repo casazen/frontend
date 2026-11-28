@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { addInvoiceDataIssues, emptyInvoiceDataForm, hasTypedInvoiceData, invoiceDataFormShape, normalizeInvoiceData } from '@/lib/invoice-data-schema';
 import { todayInRome } from '@/lib/stay-dates';
 import { isItalianProvince } from '../components/italian-provinces';
+import { isPlausibleDocumentNumber } from '../lib/document-number';
 import type {
   AlloggiatiDocumentKind,
   AlloggiatiGender,
@@ -333,7 +334,8 @@ function addDocumentKindAndNumberIssues(guest: GuestValues, issue: (path: string
   const number = normalizeDocumentNumber(guest.documentNumber);
   if (!number) {
     issue('documentNumber', 'checkin.validation.documentNumber.required');
-  } else if (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)) {
+  } else if (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)
+    || !isPlausibleDocumentNumber(number, guest.documentType, guest.citizenshipCode)) {
     issue('documentNumber', 'checkin.validation.documentNumber.invalid');
   }
 }

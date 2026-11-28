@@ -6509,9 +6509,10 @@
     "scanRotateRight": "Ruota a destra",
     "scanUsePhoto": "Usa questa foto",
     "scanChooseOther": "Scegli un’altra foto",
-    "aiReviewConsent": "Acconsento a far leggere la foto del mio documento da un servizio di intelligenza artificiale",
-    "aiReviewConsentDetail": "Se il sistema non riesce a leggere qualche dato dal documento, la foto viene inviata a un servizio di intelligenza artificiale che prova a completarlo. CasaZen non archivia la foto. Puoi non acconsentire: in quel caso inserisci i dati a mano.",
-    "aiReviewConsentRequired": "Per caricare la foto serve il consenso qui sopra. In alternativa usa «Inserisci i dati a mano».",
+    "aiReviewIntro": "Come vuoi far validare il documento?",
+    "aiReviewConsentDetail": "Con la validazione automatica, scegliendo «Acconsento e carica…», acconsenti a far leggere la foto del documento da un servizio di intelligenza artificiale, che completa i dati che il sistema non riesce a leggere da solo. CasaZen non archivia la foto. Senza intelligenza artificiale il documento è letto solo dal nostro sistema e i dati mancanti li inserisci tu.",
+    "aiReviewChooseAi": "Acconsento e carica con validazione automatica (consigliato)",
+    "aiReviewChooseLocal": "Carica senza intelligenza artificiale",
     "aiReviewFilled": "Alcuni dati sono stati completati da un servizio di intelligenza artificiale: controllali prima di continuare.",
     "scanReading": "Lettura del documento…",
     "scanAnother": "Carica il retro o il documento di un altro ospite",
@@ -22525,7 +22526,8 @@
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
-          "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso."
+          "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
+          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare."
         ]
       },
       "compliance": {
