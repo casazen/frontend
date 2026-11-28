@@ -55,6 +55,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [searchParams, setSearchParams] = useSearchParams();
   const { flags } = useFeatureFlags();
   const taxOffered = isFeatureEnabled(flags, 'touristTaxOnlinePayment');
+  const aiReviewOffered = isFeatureEnabled(flags, 'checkInAiDocumentReview');
+  const [aiReviewConsent, setAiReviewConsent] = useState(false);
   const taxRead = useGuestTouristTax(token, taxOffered && Boolean(context));
   const taxAvailability = guestTaxAvailability({
     enabled: taxOffered,
@@ -394,13 +396,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         return;
       }
       const photo = prepared.blob === file ? file : new File([prepared.blob], 'document.jpg', { type: prepared.blob.type });
-      const result = await publicCheckinApi.readDocument(token, photo);
+      const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !context?.guests?.[result.guestPosition]) {
         setScanMessage(t(result.reason === 'guest_mismatch' || result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason)));
         return;
       }
       if (result.confirmGuest) setReview({ result, file: photo });
       else await proceedWithReading(result, photo);
+      if (result.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
     } catch (error) {
       setScanMessage(getProblemMessage(error, t) ?? t('checkin.scanUnread'));
     } finally {
@@ -463,6 +466,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
     identity, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
+    aiReviewOffered, aiReviewConsent, setAiReviewConsent,
     readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, zonedReading, setZonedReading, proceedWithReading, confirmPrefill, readDocument, moveFromScan,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   };

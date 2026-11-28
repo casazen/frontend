@@ -34,6 +34,7 @@ export type FeatureFlagKey =
   | 'checkInIdentitySelfHosted'
   | 'checkInIdentityAutoApproval'
   | 'checkInIdentityReviewEvidence'
+  | 'checkInAiDocumentReview'
   | 'scheduledMessages'
   | 'whiteLabelHost'
   | 'auth0HostSync'
@@ -224,6 +225,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * `checkInIdentityVerification` on. No screen of this client reads it yet: the screens of the review come with their own tasks. The key exists so that every flag the server publishes is typed here.
    */
   checkInIdentityReviewEvidence: false,
+  /**
+   * The AI review of the document of the check-in (backend `CheckInAiDocumentReview`), off by default. On, the guest is asked for an explicit consent before choosing the photo of the document, and
+   * the photo is sent to an AI provider only with it, to fill the fields the server could not read. The fields it fills are marked for the guest to check.
+   */
+  checkInAiDocumentReview: false,
   /**
    * The scheduled messages of the routines (backend `ScheduledMessages`, E05/F07, NF-71, MSG-11, ADR-022), off until the product owner confirms the send window and the retry times and on in the
    * test environment only: it turns the routine action `MessageToGuest` into real sending. It decides what the host sees on the page of a booking: the section «Messaggi programmati» of the tab

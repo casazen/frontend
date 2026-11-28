@@ -215,8 +215,10 @@ export interface CheckInDocumentReadResult {
   fields?: CheckInZonedField[] | null;
   /** The fields of the check-in the photo did not give (see {@link CheckInPrefillFieldName}). Self-hosted flow only; absent otherwise. */
   missing?: string[] | null;
-  /** `local` when the photo was read on the server and nowhere else. Self-hosted flow only; absent otherwise. */
+  /** `local` when the photo was read on the server. Self-hosted flow only; absent otherwise. */
   source?: string | null;
+  /** The fields (see {@link CheckInPrefillFieldName}) an AI provider read, after the guest consented; absent when it filled none. */
+  aiFilled?: string[] | null;
   guest?: {
     firstName?: string | null;
     lastName?: string | null;
