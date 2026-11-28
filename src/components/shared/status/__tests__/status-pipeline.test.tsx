@@ -113,3 +113,62 @@ describe("StatusPipeline", () => {
     }
   });
 });
+
+describe("StatusPipeline as steps", () => {
+  const stepPositions = () => screen.getAllByRole("listitem").map((item) => item.getAttribute("data-position"));
+
+  it("StatusPipeline_Steps_KeepTheSamePositionsAsThePills", () => {
+    render(<StatusPipeline kind="request" status="InCorso" variant="steps" />);
+
+    expect(screen.getByRole("list", { name: "Avanzamento" })).toHaveAttribute("data-status-pipeline", "steps");
+    expect(stepPositions()).toEqual(["done", "done", "current", "todo", "todo"]);
+    expect(screen.getAllByRole("listitem").map((item) => item.getAttribute("aria-current"))).toEqual([null, null, "step", null, null]);
+  });
+
+  it("StatusPipeline_Steps_SayTheirPositionInWordsAndHideTheirDecorations", () => {
+    render(<StatusPipeline kind="request" status="PresoInCarico" variant="steps" />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("(completato)");
+    expect(items[1]).toHaveTextContent("(stato attuale)");
+    expect(items[2]).toHaveTextContent("(da fare)");
+    expect(items[0].querySelector("svg")?.getAttribute("class")).toContain("lucide-check");
+    for (const item of items) {
+      for (const decoration of item.querySelectorAll("[aria-hidden='true']")) expect(decoration).not.toHaveTextContent(/\S/);
+    }
+  });
+
+  it("StatusPipeline_Steps_ShowTheCaptionOfEveryStepReachedAndNeverOfOneAhead", () => {
+    render(<StatusPipeline kind="request" status="PresoInCarico" variant="steps" captions={{ Richiesto: "28 nov, 22:17", PresoInCarico: "29 nov, 09:05", Pagato: "1 dic, 18:00" }} />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("28 nov, 22:17");
+    expect(items[1]).toHaveTextContent("29 nov, 09:05");
+    expect(screen.queryByText("1 dic, 18:00")).not.toBeInTheDocument();
+  });
+
+  it("StatusPipeline_Steps_TheLineBehindAStepIsDrawnOnlyUpToTheCurrentOne", () => {
+    render(<StatusPipeline kind="request" status="InCorso" variant="steps" />);
+
+    const lines = screen.getAllByRole("listitem").map((item) => item.querySelector("span[aria-hidden='true'].absolute")?.className ?? null);
+    expect(lines[0]).toBeNull();
+    expect(lines.slice(1, 3).every((line) => line?.includes("bg-primary"))).toBe(true);
+    expect(lines.slice(3).every((line) => line?.includes("bg-border"))).toBe(true);
+  });
+
+  it("StatusPipeline_Steps_StateOffThePath_IsShownByItselfAsWithThePills", () => {
+    const { container } = render(<StatusPipeline kind="request" status="Annullato" variant="steps" />);
+
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(container.querySelector("[data-status-pipeline='off-path']")).toHaveTextContent("Annullato");
+  });
+
+  it("StatusPipeline_Steps_SupplierPointOfView_NamesTheStepsAsTheSupplierKnowsThem", () => {
+    render(<StatusPipeline kind="request" status="Completato" perspective="supplier" variant="steps" />);
+
+    const items = screen.getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent("Nuova");
+    expect(items[3]).toHaveTextContent("In attesa di pagamento");
+    expect(stepPositions()).toEqual(["done", "done", "done", "current", "todo"]);
+  });
+});

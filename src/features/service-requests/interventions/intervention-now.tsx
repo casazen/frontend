@@ -26,6 +26,7 @@ interface BlockProps {
   primary: CalmAction;
   secondary?: CalmAction;
   then?: string;
+  until?: string;
   turn: 'you' | 'supplier' | null;
 }
 
@@ -44,13 +45,14 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
   const ifAllowed = (action: string, calm: CalmAction): CalmAction => (mayDo(action, permissions) ? calm : allRequests);
   const contact: CalmAction | undefined = phone ? { label: t('interventions.action.contact'), href: phoneHref(phone) } : undefined;
 
-  const block = ({ tone, title, body, primary, secondary, then, turn }: BlockProps) => (
+  const block = ({ tone, title, body, primary, secondary, then, until, turn }: BlockProps) => (
     <FocusBlock
       tone={tone}
       kicker={t('longRentRequests.next.kicker')}
       title={title}
       body={body}
       who={turn ? t(`longRentRequests.next.who.${turn}`) : undefined}
+      when={until}
       primary={primary}
       secondary={secondary}
       then={then}
@@ -76,7 +78,6 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
       body: (
         <>
           <span className="block">{t('longRentRequests.next.waiting.body')}</span>
-          {by ? <span className="mt-1 block">{t('longRentRequests.next.waiting.respondBy', { when: by })}</span> : null}
           {request.group?.phase === 'PrimaryWindow' || request.group?.phase === 'BackupWindow' ? (
             <span className="mt-1 block text-foreground/70" data-testid="intervention-next-step-backups">
               {t(request.group.phase === 'PrimaryWindow' ? 'interventions.group.waitingNote' : 'interventions.group.waitingNoteOpen')}
@@ -88,6 +89,7 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
       primary,
       secondary: contact,
       then: t('longRentRequests.next.waiting.then'),
+      until: by ? t('longRentRequests.next.waiting.respondBy', { when: by }) : undefined,
       turn: 'supplier',
     });
   };

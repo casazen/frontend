@@ -6843,7 +6843,7 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto).
-4. Nella pagina leggi in ordine: lo stato, il percorso già fatto, il riquadro «Prossimo passo», i «Dettagli», le «Foto del lavoro» (se il fornitore le ha caricate), il «Fornitore» con telefono ed e-mail, e la «Cronologia».
+4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono ed e-mail), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
 

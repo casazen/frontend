@@ -11665,6 +11665,10 @@
       "reasonHint": "The supplier reads the reason. {{max}} characters at most.",
       "title": "Cancel the job?"
     },
+    "card": {
+      "whenWhere": "When and where",
+      "work": "The job"
+    },
     "description": "The requests you made to suppliers: what, where, when, how far they are and what is up to you.",
     "detail": {
       "backToList": "All jobs",

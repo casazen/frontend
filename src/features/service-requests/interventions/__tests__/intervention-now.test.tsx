@@ -90,4 +90,20 @@ describe('InterventionNow (SR-08)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Conferma/ }));
     expect(steps.confirmAmount).toHaveBeenCalledWith(request);
   });
+
+  it('InterventionNow_WaitingForTheSupplier_SaysUntilWhenItCanAnswerOnTheLineOfTheClock', () => {
+    renderBlock({ ...BASE, status: 'Richiesto', hostAction: null, respondBy: '2099-11-28T22:17:00Z' }, MANAGER);
+
+    const until = screen.getByText(/^Ha tempo per rispondere fino a /);
+    expect(until.closest('li')).not.toBeNull();
+    expect(until.closest('li')?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Tocca al fornitore').closest('ul')).toBe(until.closest('ul'));
+  });
+
+  it('InterventionNow_WaitingForTheSupplierWhoseTimeHasPassed_SaysNothingAboutTheTime', () => {
+    renderBlock({ ...BASE, status: 'Richiesto', hostAction: null, respondBy: '2020-01-01T10:00:00Z' }, MANAGER);
+
+    expect(screen.queryByText(/Ha tempo per rispondere/)).not.toBeInTheDocument();
+    expect(screen.getByText('Tocca al fornitore')).toBeInTheDocument();
+  });
 });

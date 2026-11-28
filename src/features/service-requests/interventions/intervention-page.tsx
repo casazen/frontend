@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { ClipboardCheck, Building2, CalendarDays, Phone, Wrench, XCircle } from 'lucide-react';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
-import { PlainSection } from '@/components/shared/calm';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -19,10 +18,9 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { useIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
 import { whenText } from '../long-rent/long-rent-request-model';
-import { InterventionGroup } from './intervention-group';
-import { canDo, phoneHref } from './intervention-model';
+import { InterventionCards } from './intervention-cards';
+import { canDo, phoneHref, stepCaptions } from './intervention-model';
 import { InterventionNow } from './intervention-now';
-import { InterventionFacts, InterventionHistory, InterventionPhotos, InterventionSupplier } from './intervention-parts';
 import { INTERVENTIONS_PATH } from './paths';
 import { useHostPermissions } from './use-host-permissions';
 import { useInterventionActions } from './use-intervention-actions';
@@ -36,11 +34,12 @@ function DetailSkeleton({ label }: { label: string }) {
           <Skeleton className="h-8 w-2/3 max-w-sm motion-reduce:animate-none" />
           <Skeleton className="h-4 w-1/2 max-w-xs motion-reduce:animate-none" />
         </div>
+        <Skeleton className="h-16 w-full max-w-3xl rounded-xl motion-reduce:animate-none" />
         <Skeleton className="h-36 w-full rounded-xl motion-reduce:animate-none" />
-        <div className="space-y-2">
-          <Skeleton className="h-4 w-full motion-reduce:animate-none" />
-          <Skeleton className="h-4 w-11/12 motion-reduce:animate-none" />
-          <Skeleton className="h-4 w-2/3 motion-reduce:animate-none" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="h-44 w-full rounded-xl motion-reduce:animate-none" />
+          <Skeleton className="hidden h-44 w-full rounded-xl motion-reduce:animate-none lg:block" />
         </div>
       </div>
     </div>
@@ -63,7 +62,6 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
   const when = whenText(request, i18n.language, t, true);
   const phone = request.supplierContact?.phone?.trim();
   const mayCancel = permissions.canManage && canDo(request, 'cancel');
-  const hasPhotos = (request.workPhotos ?? []).length > 0;
 
   const menu: PageHeaderMenuItem[] = [
     { label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath(request.propertyId), testId: 'intervention-open-property' },
@@ -88,7 +86,7 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
         secondary={menu}
       />
 
-      <StatusPipeline kind="request" status={request.status} />
+      <StatusPipeline kind="request" status={request.status} variant="steps" captions={stepCaptions(request, i18n.language)} className="max-w-3xl" />
 
       {awaitingStripe ? (
         <Alert variant="info" data-testid="intervention-pay-processing">
@@ -103,31 +101,7 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={paymentSent} />
 
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
-        {request.group ? (
-          <PlainSection title={t('interventions.group.title')} data-testid="intervention-group-section">
-            <InterventionGroup group={request.group} />
-          </PlainSection>
-        ) : null}
-
-        <PlainSection title={t('longRentRequests.detail.detailsTitle')} data-testid="intervention-details">
-          <InterventionFacts request={request} />
-        </PlainSection>
-
-        {hasPhotos ? (
-          <PlainSection title={t('interventions.photos.title')} data-testid="intervention-photos-section">
-            <InterventionPhotos request={request} />
-          </PlainSection>
-        ) : null}
-
-        <PlainSection title={t('interventions.detail.supplierTitle')} data-testid="intervention-supplier">
-          <InterventionSupplier request={request} />
-        </PlainSection>
-
-        <PlainSection title={t('longRentRequests.detail.historyTitle')} data-testid="intervention-history-section">
-          <InterventionHistory request={request} />
-        </PlainSection>
-      </div>
+      <InterventionCards request={request} />
 
       {actions.dialogs}
     </div>
@@ -137,8 +111,8 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
 /**
  * `/app/short-rent/interventions/:id`: one intervention of the host (SR-08). The header says what it is and where, with its state and the
  * menu «⋯» (the property, the stay, a call to the supplier and «Annulla intervento» while it can still be cancelled); under it the way
- * it has gone, the one highlighted block «Prossimo passo», its details, the photos of the work, the supplier and the history. A request
- * outside the host's scope is not found, as on the server.
+ * it has gone with the date of each step, the one highlighted block «Prossimo passo», then the cards: when and where, the supplier, the
+ * price, the job, the photos of the work and the history. A request outside the host's scope is not found, as on the server.
  *
  * The «Da fare» `StateCleaningVat` of a cleaning recharged to the owner opens this page with the question «La ditta di pulizie ha applicato
  * l'IVA su questa fattura?» over it (`?cleaningVat=<request>`, FIX/FE-CLEANING-VAT-QUESTION), for who may write the properties.

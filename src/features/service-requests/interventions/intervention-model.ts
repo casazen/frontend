@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { parseDateRange, type ListState } from '@/components/shared/list-view/list-state';
 import type { ListSort } from '@/components/shared/list-view/list-types';
+import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import type {
   HostActionKind,
   InterventionFilterParams,
@@ -9,6 +10,7 @@ import type {
   ServiceRequest,
   ServiceRequestStatus,
 } from '@/types/service-request';
+import { PRICE_BASIS_KEYS } from '../long-rent/long-rent-request-model';
 import { requestInterventionPath } from './paths';
 
 export const INTERVENTIONS_PAGE_SIZE = 20;
@@ -147,6 +149,71 @@ export function againPathOf(request: Pick<ServiceRequest, 'propertyId' | 'catego
 
 export function phoneHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, '')}`;
+}
+
+export function placeLabel(request: Pick<ServiceRequest, 'propertyName' | 'propertyCity'>, t: TFunction): string {
+  return [request.propertyName?.trim() || t('longRentRequests.detail.propertyFallback'), request.propertyCity?.trim()].filter(Boolean).join(' · ');
+}
+
+const STAY_DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
+
+export function stayLabel(stay: NonNullable<ServiceRequest['stay']>, language: string, t: TFunction): string {
+  const dates = t('interventions.detail.stayDates', { from: formatStayDate(stay.checkIn, language, STAY_DAY), to: formatStayDate(stay.checkOut, language, STAY_DAY) });
+  return [stay.guestName.trim(), dates].filter(Boolean).join(' · ');
+}
+
+const PAYMENT_MODE_KEYS: Readonly<Record<string, string>> = {
+  Online: 'longRentRequests.detail.paymentMode.Online',
+  Manual: 'longRentRequests.detail.paymentMode.Manual',
+};
+
+const PAYMENT_MODE_KNOWN: ReadonlySet<string> = new Set(['PresoInCarico', 'InCorso', 'Completato', 'Pagato']);
+
+export function paymentModeKey(request: Pick<ServiceRequest, 'status' | 'paymentMode'>): string | undefined {
+  const mode = request.paymentMode;
+  return PAYMENT_MODE_KNOWN.has(request.status) && mode && Object.prototype.hasOwnProperty.call(PAYMENT_MODE_KEYS, mode) ? PAYMENT_MODE_KEYS[mode] : undefined;
+}
+
+export function priceBasisKey(request: Pick<ServiceRequest, 'price'>): string | null {
+  const basis = request.price?.basis;
+  return basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
+}
+
+const STEP_CAPTION: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+
+export function stepCaptions(request: Pick<ServiceRequest, 'history'>, language: string): Partial<Record<ServiceRequestStatus, string>> {
+  const captions: Partial<Record<ServiceRequestStatus, string>> = {};
+  for (const entry of request.history ?? []) {
+    const text = formatRomeDateTime(entry.at, language, STEP_CAPTION);
+    if (text) captions[entry.status] = text;
+  }
+  return captions;
+}
+
+export type NoteBlock = { kind: 'list'; items: string[] } | { kind: 'text'; text: string };
+
+const BULLET = /^[-*•–—]\s+(.+)$/;
+
+export function noteBlocks(notes: string | null | undefined): NoteBlock[] {
+  const blocks: NoteBlock[] = [];
+  let open: NoteBlock | null = null;
+  for (const raw of (notes ?? '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) {
+      open = null;
+      continue;
+    }
+    const item = BULLET.exec(line)?.[1];
+    if (item !== undefined) {
+      if (open?.kind === 'list') open.items.push(item);
+      else blocks.push((open = { kind: 'list', items: [item] }));
+    } else if (open?.kind === 'text') {
+      open.text += `\n${line}`;
+    } else {
+      blocks.push((open = { kind: 'text', text: line }));
+    }
+  }
+  return blocks;
 }
 
 export function remindWaitText(request: Pick<ServiceRequest, 'hostAction'>, t: TFunction, now: number = Date.now()): string | null {
