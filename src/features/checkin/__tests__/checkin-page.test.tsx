@@ -198,10 +198,10 @@ describe('CheckInPage', () => {
     const [, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
     expect(payload).not.toHaveProperty('gdprConsent');
     expect(payload.marketingConsentEmail).toBe(false);
-    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingConsentWhatsApp).toBe(true);
   });
 
-  it('marketingConsent_offeredWithAVersion_isOptionalAndSentOnlyWhenTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it('marketingConsent_offeredWithAVersion_isTickedByDefaultNeedsNoAddressAndIsSentOnlyWhileTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, marketingConsentVersion: 'marketing-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
@@ -214,17 +214,16 @@ describe('CheckInPage', () => {
     const marketing = screen.getByTestId('checkin-marketing-consent');
     expect(marketing).toHaveTextContent('Facoltativo. Versione del testo: marketing-2026-10');
     const checkboxes = within(marketing).getAllByRole('checkbox');
-    expect(checkboxes[0]).not.toBeChecked();
+    expect(checkboxes[0]).toBeChecked();
+    expect(screen.queryByLabelText(/il tuo indirizzo email/i)).not.toBeInTheDocument();
     fireEvent.click(checkboxes[0]);
-
-    const emailInput = await screen.findByLabelText(/il tuo indirizzo email/i);
-    fireEvent.change(emailInput, { target: { value: 'guest@example.com' } });
 
     acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentEmail).toBe(true);
+    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentWhatsApp).toBe(false);
+    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentEmail).toBe(false);
   });
 
   it('marketingConsent_versionNotConfigured_isNotOffered', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

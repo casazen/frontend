@@ -186,7 +186,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     reset({
       guests: initialStayGuests(context.guests, context.declaredGuests),
       marketingConsentEmail: false,
-      marketingConsentWhatsApp: false,
+      marketingConsentWhatsApp: true,
       marketingEmail: '',
     });
   }, [context, reset]);
