@@ -232,7 +232,8 @@ test('confirms a misread name, reuses the front and the back after consent and s
       const body = request.postDataJSON();
       expect(body.guests).toHaveLength(1);
       expect(body.guests[0]).toMatchObject({ firstName: 'Luca', documentNumber: 'CA12345AB', documentIssuedOn: '2022-03-11', residenceComuneName: 'Firenze', residenceProvince: 'FI' });
-      expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: false });
+      // The WhatsApp consent is ticked by default and the guest unticks it; the e-mail channel is not offered.
+      expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: true });
       expect(body).not.toHaveProperty('invoice');
       steps.push('submit');
       return reply({ sessionId: 'demo', message: 'ok' });
@@ -244,7 +245,9 @@ test('confirms a misread name, reuses the front and the back after consent and s
   // The first photo is taken by itself once the card holds steady in the frame; the server does not take it for a document.
   await expect(page.getByTestId('checkin-document-message')).toContainText('non è stata riconosciuta');
   await expect(page.getByTestId('checkin-scan-continue')).toHaveCount(0);
-  // After a photo that was refused the next one is taken by hand (or when the card has left the frame and comes back).
+  // A refused photo stops the camera: "retake" starts it again, and the next shot is taken by hand (the automatic one waits for the card to leave the frame).
+  await expect(page.getByTestId('checkin-identity-camera-failed')).toBeVisible();
+  await page.getByTestId('checkin-identity-camera-retake').click();
   await expect(shutter).toBeEnabled();
   await shutter.click();
   await expect(page.getByTestId('checkin-document-pending-side')).toBeVisible();

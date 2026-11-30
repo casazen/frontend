@@ -21,13 +21,15 @@ vi.mock('@/api/checkin.api', () => ({
   publicCheckinApi: { getContext: vi.fn(), requestInvoice: vi.fn(), readDocument: vi.fn(), submit: vi.fn(), searchCodes: vi.fn(), setLanguage: vi.fn() },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const photoAnswers = vi.hoisted(() => [] as boolean[]);
+
 vi.mock('../components/document-camera-guide', () => ({
   DocumentCameraGuide: ({ onPhoto, side }: { onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>; side: string }) =>
     createElement('button', {
       type: 'button',
       'data-testid': 'checkin-identity-camera-capture',
       'data-side': side,
-      onClick: () => void onPhoto(new File(['frame'], 'frame.jpg', { type: 'image/jpeg' }), null),
+      onClick: () => void onPhoto(new File(['frame'], 'frame.jpg', { type: 'image/jpeg' }), null).then((answered) => photoAnswers.push(answered)),
     }, 'shot'),
 }));
 
@@ -533,6 +535,18 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
     expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
+  });
+
+  it('CheckInPage_ARefusedPhoto_IsNotAnsweredAsTakenSoTheCameraWaitsForANewShot', async () => {
+    photoAnswers.length = 0;
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), read: false, reason: 'not_document' });
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+
+    await waitFor(() => expect(photoAnswers).toEqual([false]));
+    expect(publicCheckinApi.readDocument).toHaveBeenCalledTimes(1);
   });
 
   it('CheckInPage_AiFilledSomeFields_TellsTheGuestToCheckThem', async () => {

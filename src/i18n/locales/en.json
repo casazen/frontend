@@ -6521,6 +6521,7 @@
     "invoiceSave": "Save answer",
     "invoiceFinished": "Done.",
     "scanMismatch": "This document could not be matched to a named guest on the booking. Check the photo or contact the property to correct a name.",
+    "scanNameMismatch": "The name on the document does not match any guest on this booking. If the document is yours, ask the property to correct the name on the booking, then try again.",
     "scanConfirm": "The document reads “{{read}}”. Is this {{name}} on the booking?",
     "scanConfirmButton": "Confirm the booked name",
     "privacyOpen": "Read the property’s privacy notice",

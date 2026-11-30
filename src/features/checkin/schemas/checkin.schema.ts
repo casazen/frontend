@@ -538,14 +538,14 @@ export function createPublicCheckInFormSchema(required: readonly StatisticalGues
           ctx.addIssue({ code: 'custom', path: ['guests', index, 'documentNumber'], message: 'checkin.documentNumberPlausibility' });
         }
       });
-      if ((data.marketingConsentEmail || data.marketingConsentWhatsApp) && !data.marketingEmail?.trim()) {
+      if (data.marketingConsentEmail && !data.marketingEmail?.trim()) {
         ctx.addIssue({
           code: 'custom',
           path: ['marketingEmail'],
           message: 'checkin.validation.marketingEmail.required',
         });
       }
-      if ((data.marketingConsentEmail || data.marketingConsentWhatsApp) && data.marketingEmail?.trim()) {
+      if (data.marketingConsentEmail && data.marketingEmail?.trim()) {
         const email = data.marketingEmail.trim();
         if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           ctx.addIssue({

@@ -92,7 +92,7 @@ export function emptyForm(): PublicCheckInFormValues {
   return {
     guests: [stayGuestDefaults('SingleGuest')],
     marketingConsentEmail: false,
-    marketingConsentWhatsApp: false,
+    marketingConsentWhatsApp: true,
     marketingEmail: '',
   };
 }

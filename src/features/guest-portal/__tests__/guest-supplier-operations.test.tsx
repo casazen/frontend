@@ -13,7 +13,12 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
       return [{ id: 'tour', name: 'Tour in barca', supplier: 'Lago', hostOrigin: false, commissionBasisPoints: 1250 }];
     }
     if (url.endsWith('/marketplace')) {
-      return { suppliers: [], services: [] };
+      return {
+        suppliers: [],
+        services: [{ id: 'tour', name: 'Tour in barca', category: 'tour', supplierOrgId: 'lago', supplierName: 'Lago', supplierLogoUrl: null,
+          description: null, photoUrl: null, priceFromCents: null, priceOnQuote: true, durationMinutes: null, purchaseCount: 0, rankingScore: null,
+          commissionBasisPoints: 1250, configured: true, enabled: false }],
+      };
     }
     return {
       offers: [{ id: 'offer', serviceId: 'transfer', serviceName: 'Transfer', supplierName: 'Mario',
@@ -32,9 +37,9 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
     fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'tour' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cerca' }));
     await screen.findByText('Commissione CasaZen: 12.5%');
-    expect(get).toHaveBeenCalledWith(endpoint + '/catalog', { origin: 'marketplace', search: 'tour' }, expect.anything());
+    expect(get).toHaveBeenCalledWith(endpoint + '/marketplace', { search: 'tour' }, expect.anything());
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Salva servizio' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Attiva' }));
     await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/tour', { commissionBasisPoints: 1250, enabled: true }));
   } finally {
     get.mockRestore();

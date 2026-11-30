@@ -107,7 +107,7 @@ export function DocumentReadStep({
         </p>
       )}
       {message && (
-        <p className="text-sm" role="status" data-testid="checkin-document-message">
+        <p className="text-sm font-medium" role="alert" data-testid="checkin-document-message">
           {message}
         </p>
       )}

@@ -149,7 +149,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     prefill={zonedReading?.prefill ?? null}
                     onConfirmPrefill={(values) => { void confirmPrefill(values); }}
                     onDiscardPrefill={() => setZonedReading(null)}
-                    onPhoto={async (file) => { await readDocument(file); return true; }}
+                    onPhoto={(file) => readDocument(file)}
                     pendingSide={pendingSide}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={moveFromScan}
