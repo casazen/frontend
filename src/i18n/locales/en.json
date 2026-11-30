@@ -6524,6 +6524,7 @@
     "scanNameMismatch": "The name on the document does not match any guest on this booking. If the document is yours, ask the property to correct the name on the booking, then try again.",
     "scanConfirm": "The document reads “{{read}}”. Is this {{name}} on the booking?",
     "scanConfirmButton": "Confirm the booked name",
+    "scanRejectButton": "The name on the document is not mine",
     "privacyOpen": "Read the property’s privacy notice",
     "privacyRead": "I have read the privacy notice.",
     "marketingOptIn": "I would like to receive promotional messages.",

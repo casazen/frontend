@@ -146,6 +146,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                       try { await proceedWithReading(review.result, review.file); }
                       finally { setReadingDocument(false); }
                     }}
+                    onReject={moveFromScan}
                     prefill={zonedReading?.prefill ?? null}
                     onConfirmPrefill={(values) => { void confirmPrefill(values); }}
                     onDiscardPrefill={() => setZonedReading(null)}

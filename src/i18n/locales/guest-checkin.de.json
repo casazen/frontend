@@ -196,6 +196,7 @@
     "scanNameMismatch": "Der Name auf dem Dokument stimmt mit keinem Gast dieser Buchung überein. Wenn das Dokument Ihnen gehört, bitten Sie die Unterkunft, den Namen in der Buchung zu korrigieren, und versuchen Sie es dann erneut.",
     "scanConfirm": "Gelesen wurde „{{read}}“. Ist dies {{name}} aus der Buchung?",
     "scanConfirmButton": "Gebuchten Namen bestätigen",
+    "scanRejectButton": "Der Name auf dem Dokument ist nicht meiner",
     "privacyOpen": "Datenschutzhinweise der Unterkunft lesen",
     "privacyRead": "Ich habe die Datenschutzhinweise gelesen.",
     "marketingOptIn": "Ich möchte Werbenachrichten erhalten.",

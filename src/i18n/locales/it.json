@@ -6524,6 +6524,7 @@
     "scanNameMismatch": "Il nome sul documento non corrisponde a nessun ospite di questa prenotazione. Se il documento è il tuo, chiedi alla struttura di correggere il nome nella prenotazione, poi riprova.",
     "scanConfirm": "Sul documento è stato letto «{{read}}». Confermi che si tratta di {{name}}, come nella prenotazione?",
     "scanConfirmButton": "Confermo il nominativo della prenotazione",
+    "scanRejectButton": "Il nome sul documento non è il mio",
     "privacyOpen": "Apri l’informativa della struttura",
     "privacyRead": "Ho preso visione dell’informativa.",
     "marketingOptIn": "Desidero ricevere comunicazioni promozionali.",
