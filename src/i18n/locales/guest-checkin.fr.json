@@ -196,6 +196,7 @@
     "scanNameMismatch": "Le nom figurant sur le document ne correspond à aucun voyageur de cette réservation. Si le document est le vôtre, demandez à l’hébergement de corriger le nom de la réservation, puis réessayez.",
     "scanConfirm": "Le document indique « {{read}} ». S’agit-il de {{name}} sur la réservation ?",
     "scanConfirmButton": "Confirmer le nom réservé",
+    "scanRejectButton": "Le nom du document n’est pas le mien",
     "privacyOpen": "Lire la notice de confidentialité de l’hébergement",
     "privacyRead": "J’ai pris connaissance de la notice de confidentialité.",
     "marketingOptIn": "Je souhaite recevoir des messages promotionnels.",

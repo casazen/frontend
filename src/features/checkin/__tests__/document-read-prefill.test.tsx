@@ -701,4 +701,16 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
     expect(await screen.findByTestId('checkin-prefill')).toBeInTheDocument();
   });
+
+  it('CheckInPage_TheGuestSaysTheNameIsNotTheirs_TheReadingIsDroppedAndNothingIsPutInTheForm', { timeout: 30_000 }, async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue(zonedAnswer({ confirmGuest: true, guest: { ...zonedAnswer().guest, firstName: 'Mario', lastName: 'Rossy' } }));
+    renderPage();
+    await screen.findByTestId('checkin-page');
+
+    await chooseDocument();
+    fireEvent.click(await screen.findByTestId('checkin-scan-reject'));
+
+    expect(screen.queryByTestId('checkin-scan-reject')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
+  });
 });

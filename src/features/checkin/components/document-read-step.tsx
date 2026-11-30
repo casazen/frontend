@@ -25,6 +25,8 @@ interface DocumentReadStepProps {
   reading: boolean;
   review: string | null;
   onConfirm: () => void;
+  /** The guest says the name read on the document is not theirs: the reading is dropped and the data are typed by hand. */
+  onReject: () => void;
   message: string | null;
   readCount: number;
   /** A frame of the document the guided camera took: the document is photographed live, a photo from the gallery is not accepted. Resolves `true` when the frame was handled. */
@@ -45,6 +47,7 @@ interface DocumentReadStepProps {
 export function DocumentReadStep({
   review,
   onConfirm,
+  onReject,
   reading,
   message,
   readCount,
@@ -99,7 +102,12 @@ export function DocumentReadStep({
       )}
       {review && <div role="status" className="space-y-2">
         <p>{review}</p>
-        <Button type="button" onClick={onConfirm} disabled={reading}>{t('checkin.scanConfirmButton')}</Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="button" onClick={onConfirm} disabled={reading} className={WRAPPING_BUTTON}>{t('checkin.scanConfirmButton')}</Button>
+          <Button type="button" variant="outline" onClick={onReject} disabled={reading} className={WRAPPING_BUTTON} data-testid="checkin-scan-reject">
+            {t('checkin.scanRejectButton')}
+          </Button>
+        </div>
       </div>}
       {pendingSide && !review && !prefill && (
         <p className="text-sm font-medium" role="status" data-testid="checkin-document-pending-side">
