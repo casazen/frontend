@@ -408,7 +408,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     if (!result.side || result.side === 'single' || bothSidesRead.current) moveFromScan();
   };
 
-  const readDocument = async (file: File) => {
+  // Resolves `true` when the photo was read and taken into the step; `false` when it was refused, so the camera waits for a new shot instead of reading the same card again.
+  const readDocument = async (file: File): Promise<boolean> => {
     setReadingDocument(true);
     setScanMessage(null);
     setReview(null);
@@ -417,13 +418,13 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       const prepared = await prepareDocumentPhoto(file, { withSelfie: true });
       if (!prepared.ok) {
         setScanMessage(t(`checkin.identity.problem.${prepared.problem}`));
-        return;
+        return false;
       }
       const photo = prepared.blob === file ? file : new File([prepared.blob], 'document.jpg', { type: prepared.blob.type });
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !context?.guests?.[result.guestPosition]) {
         setScanMessage(t(result.reason === 'guest_mismatch' || result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason)));
-        return;
+        return false;
       }
       const index = result.guestPosition;
       if (result.side === 'front') {
@@ -431,7 +432,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         frontRead.current = { result, file: photo };
         if (context?.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current.front = photo;
         setSidesRead({ guest: index, sides: ['front'] });
-        return;
+        return true;
       }
       let reading = result;
       if (result.side === 'back' && frontRead.current?.result.guestPosition === index) {
@@ -442,8 +443,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       if (reading.confirmGuest) setReview({ result: reading, file: photo });
       else await proceedWithReading(reading, photo);
       if (reading.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
+      return true;
     } catch (error) {
       setScanMessage(getProblemMessage(error, t) ?? t('checkin.scanUnread'));
+      return false;
     } finally {
       setReadingDocument(false);
     }
