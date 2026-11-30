@@ -193,6 +193,7 @@
     "invoiceSave": "Guardar respuesta",
     "invoiceFinished": "Operación completada.",
     "scanMismatch": "El documento no coincide con un huésped identificado en la reserva. Comprueba la foto o contacta con el alojamiento para corregir un nombre.",
+    "scanNameMismatch": "El nombre del documento no coincide con ningún huésped de esta reserva. Si el documento es tuyo, pide al alojamiento que corrija el nombre en la reserva y vuelve a intentarlo.",
     "scanConfirm": "En el documento se lee «{{read}}». ¿Se trata de {{name}} en la reserva?",
     "scanConfirmButton": "Confirmar el nombre de la reserva",
     "privacyOpen": "Leer el aviso de privacidad del alojamiento",

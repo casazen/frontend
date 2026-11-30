@@ -6521,6 +6521,7 @@
     "invoiceSave": "Salva risposta",
     "invoiceFinished": "Operazione completata.",
     "scanMismatch": "Il documento non corrisponde a un ospite identificabile nella prenotazione. Controlla la foto. Per correggere un nominativo contatta la struttura.",
+    "scanNameMismatch": "Il nome sul documento non corrisponde a nessun ospite di questa prenotazione. Se il documento è il tuo, chiedi alla struttura di correggere il nome nella prenotazione, poi riprova.",
     "scanConfirm": "Sul documento è stato letto «{{read}}». Confermi che si tratta di {{name}}, come nella prenotazione?",
     "scanConfirmButton": "Confermo il nominativo della prenotazione",
     "privacyOpen": "Apri l’informativa della struttura",

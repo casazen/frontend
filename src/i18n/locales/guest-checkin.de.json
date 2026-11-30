@@ -193,6 +193,7 @@
     "invoiceSave": "Antwort speichern",
     "invoiceFinished": "Vorgang abgeschlossen.",
     "scanMismatch": "Das Dokument lässt sich keinem namentlich gebuchten Gast zuordnen. Prüfen Sie das Foto oder kontaktieren Sie die Unterkunft, um einen Namen zu berichtigen.",
+    "scanNameMismatch": "Der Name auf dem Dokument stimmt mit keinem Gast dieser Buchung überein. Wenn das Dokument Ihnen gehört, bitten Sie die Unterkunft, den Namen in der Buchung zu korrigieren, und versuchen Sie es dann erneut.",
     "scanConfirm": "Gelesen wurde „{{read}}“. Ist dies {{name}} aus der Buchung?",
     "scanConfirmButton": "Gebuchten Namen bestätigen",
     "privacyOpen": "Datenschutzhinweise der Unterkunft lesen",

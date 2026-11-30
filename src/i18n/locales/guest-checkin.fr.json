@@ -193,6 +193,7 @@
     "invoiceSave": "Enregistrer la réponse",
     "invoiceFinished": "Opération terminée.",
     "scanMismatch": "Ce document ne correspond pas à un voyageur nommé dans la réservation. Vérifiez la photo ou contactez l’hébergement pour corriger un nom.",
+    "scanNameMismatch": "Le nom figurant sur le document ne correspond à aucun voyageur de cette réservation. Si le document est le vôtre, demandez à l’hébergement de corriger le nom de la réservation, puis réessayez.",
     "scanConfirm": "Le document indique « {{read}} ». S’agit-il de {{name}} sur la réservation ?",
     "scanConfirmButton": "Confirmer le nom réservé",
     "privacyOpen": "Lire la notice de confidentialité de l’hébergement",

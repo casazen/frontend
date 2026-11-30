@@ -423,7 +423,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       const photo = prepared.blob === file ? file : new File([prepared.blob], 'document.jpg', { type: prepared.blob.type });
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !context?.guests?.[result.guestPosition]) {
-        setScanMessage(t(result.reason === 'guest_mismatch' || result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason)));
+        const key = result.reason === 'guest_mismatch' ? 'checkin.scanNameMismatch' : result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason);
+        setScanMessage(t(key));
         return false;
       }
       const index = result.guestPosition;
