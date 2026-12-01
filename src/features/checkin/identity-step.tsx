@@ -12,7 +12,7 @@ interface IdentityStepProps {
   identity: IdentityVerificationController;
   /** The token of the check-in link: the legal texts of the stay are asked with it. */
   token: string;
-  takeFront?: () => File | null;
+  takePhoto?: (side: 'front' | 'back') => File | null;
 }
 
 /**
@@ -21,7 +21,7 @@ interface IdentityStepProps {
  * sides of a card) with the guidance of what to change, the selfie with the camera only, and the answer. One topic at a time, one stay one selfie: the other adults of the stay are
  * never asked for one. Whatever is typed in the other steps of the page is untouched by anything that happens here.
  */
-export function IdentityStep({ identity, token, takeFront }: IdentityStepProps) {
+export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress } = identity;
   const stage = progress?.stage;
@@ -37,10 +37,10 @@ export function IdentityStep({ identity, token, takeFront }: IdentityStepProps) 
   }, [textsChanged, readTextsAgain]);
 
   useEffect(() => {
-    if (stage !== 'document' || progress?.documentSideNeeded !== 'front' || identity.busy) return;
-    const front = takeFront?.();
-    if (front) void identity.sendDocument(front);
-  }, [stage, progress?.documentSideNeeded, identity, takeFront]);
+    if (stage !== 'document' || !progress?.documentSideNeeded || identity.busy) return;
+    const photo = takePhoto?.(progress.documentSideNeeded);
+    if (photo) void identity.sendDocument(photo);
+  }, [stage, progress?.documentSideNeeded, identity, takePhoto]);
 
   const handoffStarted = useRef(false);
   useEffect(() => {

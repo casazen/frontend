@@ -14,6 +14,13 @@ import type { PublicCheckInContextDto, PublicCheckInGuestPrefill } from '@/types
 vi.mock('@/api/checkin.api', () => ({
   publicCheckinApi: { getContext: vi.fn(), requestInvoice: vi.fn(), readDocument: vi.fn(), submit: vi.fn(), searchCodes: vi.fn(), setLanguage: vi.fn() },
 }));
+vi.mock('../components/live-document-camera', () => ({
+  LiveDocumentCamera: ({ onPhoto }: { onPhoto: (file: File) => void }) =>
+    createElement('button', {
+      type: 'button',
+      onClick: () => onPhoto(new File(['document'], 'document.jpg', { type: 'image/jpeg' })),
+    }, 'Test camera frame'),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const TOKEN = 'tok-123';
@@ -181,6 +188,36 @@ beforeEach(() => {
 });
 
 describe('CheckInPage', () => {
+  it('reads both sides and waits for confirmation before prefilling an exact guest match', async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValueOnce({
+      read: true,
+      guestPosition: 0,
+      guest: { firstName: 'Mario', lastName: 'Rossi', dateOfBirth: '1992-03-08', documentNumber: 'CA123456' },
+    });
+    renderPage();
+    const scanner = await screen.findByTestId('checkin-document-step');
+    expect(scanner.querySelector('input[type=file]')).toBeNull();
+    const openCamera = () => fireEvent.click(screen.getByTestId('checkin-document-camera-pick'));
+    const capture = () => fireEvent.click(screen.getByText('Test camera frame'));
+    openCamera();
+    capture();
+    expect(publicCheckinApi.readDocument).not.toHaveBeenCalled();
+    expect(screen.getByTestId('checkin-document-camera-pick')).toHaveTextContent('Inquadra il retro');
+    openCamera();
+    capture();
+
+    const review = await screen.findByTestId('checkin-scan-review');
+    expect(within(review).getByLabelText('Numero documento')).toHaveValue('CA123456');
+    fireEvent.change(within(review).getByLabelText('Data di nascita'), { target: { value: '1991-03-08' } });
+    expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), expect.any(File));
+    expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('checkin-scan-confirm'));
+    fireEvent.click(await screen.findByTestId('checkin-scan-continue'));
+    const guest = within(await screen.findByTestId('stay-guest-0'));
+    expect(guest.getByLabelText(/^Data di nascita/)).toHaveValue('1991-03-08');
+  });
+
   it('consentStep_alloggiatiIsALegalObligation_requiresAcknowledgementBeforeSubmitting', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, privacyNoticeVersion: 'notice-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });

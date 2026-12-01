@@ -54,16 +54,24 @@ test.describe('Guest check-in portal', () => {
   });
 });
 
-test('confirms a misread name, reuses the front after consent and submits the verified guest', async ({ page }) => {
+test('captures both sides live, confirms the OCR fields, reuses both sides and submits the verified guest', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   // The browser exercises camera capture with generated pixels. The API outcomes below are fixtures.
   await page.addInitScript(() => {
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => {
       const canvas = document.createElement('canvas');
       canvas.width = 640;
-      canvas.height = 480;
+      canvas.height = 900;
       const stream = canvas.captureStream(10);
       const ctx = canvas.getContext('2d')!;
-      const timer = setInterval(() => ctx.fillRect(0, 0, 640, 480), 100);
+      let clipped = true;
+      window.addEventListener('test-camera-fit-document', () => { clipped = false; }, { once: true });
+      const timer = setInterval(() => {
+        ctx.fillStyle = '#303030';
+        ctx.fillRect(0, 0, 640, 900);
+        ctx.fillStyle = '#eeeeee';
+        ctx.fillRect(clipped ? 15 : 96, 310, 448, 280);
+      }, 60);
       stream.getVideoTracks()[0].addEventListener('ended', () => clearInterval(timer));
       return stream;
     } });
@@ -82,6 +90,8 @@ test('confirms a misread name, reuses the front after consent and submits the ve
       sessionId: 'demo', propertyName: 'Demo', language: 'it', declaredGuests: 1, guests: [guest],
       availableCodeTables: [], identityVerification: state, privacyNoticeOrgSlug: 'demo', privacyNoticeVersion: 'v1', marketingConsentVersion: 'v1' });
     if (end === 'read-document') {
+      expect(request.postDataBuffer()?.includes(Buffer.from('name="file"'))).toBe(true);
+      expect(request.postDataBuffer()?.includes(Buffer.from('name="back"'))).toBe(true);
       steps.push('scan');
       return reply({ read: true, confirmGuest: true, guestPosition: 0, guest: { ...guest, firstName: 'Euca', documentKind: 'IdentityCard',
         documentNumber: 'CA12345AB', issuePlace: 'Roma', documentIssuedOn: '2022-03-11', documentExpiresOn: '2032-03-11' } });
@@ -96,14 +106,15 @@ test('confirms a misread name, reuses the front after consent and submits the ve
     if (end === 'document') {
       const front = !steps.includes('front');
       const side = front ? 'front' : 'back';
-      expect(request.postDataBuffer()?.includes(Buffer.from('fixture-' + side))).toBe(true);
+      expect(request.postDataBuffer()?.includes(Buffer.from([0xff, 0xd8, 0xff]))).toBe(true);
       steps.push(side);
       return reply({ success: true, acceptable: !front, guidanceCodes: front ? ['document_back_needed'] : [],
         documentStored: false, documentNotArchived: true, side, sides: front ? ['front'] : ['front', 'back'] });
     }
     if (end === 'selfie') {
       const data = request.postDataBuffer()!;
-      for (const side of ['front', 'back']) expect(data.includes(Buffer.from('fixture-' + side))).toBe(true);
+      expect(data.includes(Buffer.from('name="documentPhoto"'))).toBe(true);
+      expect(data.includes(Buffer.from('name="documentPhotoBack"'))).toBe(true);
       steps.push('selfie');
       return reply({ result: 'ok', guidanceCodes: [], attemptsRemaining: 2, operatorPathOpen: true });
     }
@@ -119,9 +130,23 @@ test('confirms a misread name, reuses the front after consent and submits the ve
     return route.fulfill({ status: 404 });
   });
   await page.goto('/checkin/scan-flow');
-  const upload = (side: string) => ({ name: side + '.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('fixture-' + side) });
-  await page.getByTestId('checkin-document-file').setInputFiles(upload('front'));
-  await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
+  const camera = page.getByTestId('checkin-document-camera-pick');
+  await camera.click();
+  const video = page.getByTestId('checkin-document-video');
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
+  await expect(camera).toBeHidden({ timeout: 1500 });
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 600)));
+  await expect(video).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event('test-camera-fit-document')));
+  await expect(camera).toHaveText('Inquadra il retro');
+  expect(steps).toEqual([]);
+  await camera.click();
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('test-camera-fit-document')));
+  await expect(page.getByTestId('checkin-scan-review').getByLabel('Numero documento')).toHaveValue('CA12345AB');
+  await expect(page.getByTestId('checkin-scan-continue')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByTestId('checkin-scan-confirm').click();
   await page.getByTestId('checkin-scan-continue').click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
@@ -129,8 +154,6 @@ test('confirms a misread name, reuses the front after consent and submits the ve
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
-  await expect(page.getByTestId('checkin-identity-document')).toHaveAttribute('data-side', 'back');
-  await page.getByTestId('checkin-identity-document-file').setInputFiles(upload('back'));
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
   await page.getByTestId('selfie-take').click();
   await page.getByTestId('selfie-send').click();

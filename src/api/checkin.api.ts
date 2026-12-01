@@ -54,10 +54,11 @@ export const publicCheckinApi = {
   searchCodes: (token: string, list: AlloggiatiCodeList, q: string) =>
     ApiClient.get<AlloggiatiCodeEntryDto[]>(`/public/checkin/${token}/codes`, { list, q }, { public: true }),
 
-  /** Reads one identity-document photo. The photo is not stored. */
-  readDocument: async (token: string, file: File) => {
+  /** Reads the front and optional back of an identity document. Photos are processed in memory. */
+  readDocument: async (token: string, front: File, back?: File) => {
     const body = new FormData();
-    body.append('file', file);
+    body.append('file', front);
+    if (back) body.append('back', back);
     const response = await axios.post<CheckInDocumentReadResult>(`/public/checkin/${token}/read-document`, body, {
       public: true,
       headers: { 'Content-Type': 'multipart/form-data' },
