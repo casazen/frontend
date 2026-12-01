@@ -122,7 +122,8 @@ test.describe('Guest check-in portal', () => {
     await expect(page.getByTestId('checkin-resumed')).toBeVisible();
     await expect(name).toHaveValue('Alba');
     await expect(birthDate).toHaveValue('');
-    await expect(page.locator('[aria-current=step]')).toHaveAccessibleName('Ospiti');
+    await expect(page.getByRole('heading', { name: 'Documento', exact: true })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: 'Check-in ospite' })).toHaveAttribute('aria-valuenow', '1');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
