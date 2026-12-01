@@ -38,7 +38,8 @@ import {
   initialStepOf,
   statisticalFieldsOf,
   stepOfGuestField,
-  toGuestsPayload,
+  swissRulesOfState,
+  toGuestsSave,
   wizardValuesFromState,
   type CheckInWizardStepId,
   type CheckInWizardValues,
@@ -52,16 +53,6 @@ import { GuestsStep } from './steps/guests-step';
 import { SendStep } from './steps/send-step';
 import { TaxStep } from './steps/tax-step';
 
-/** The page of a booking: where "Save and exit" and the no-show leave to. */
-function stayPath(bookingId: string): string {
-  return `${BOOKINGS_PATH}/${bookingId}`;
-}
-
-/**
- * Puts the problems the server found in the data of the guests on the fields of the form of the wizard (the form is where this is rendered).
- * A refused save opens the step the field is on, and the shell clears the errors of the form each time the step changes, in the same pass as
- * this effect: so the problems are put on the fields once that pass is over, and again at every change of step.
- */
 function ApplyFieldProblems({ problems }: { problems: readonly GuestFieldProblem[] }) {
   const { setError } = useFormContext<CheckInWizardValues>();
   const stepId = useOptionalWizard()?.stepId;
@@ -84,7 +75,6 @@ interface SaveAndExitProps {
   problem: string | null;
 }
 
-/** "Save and exit" (NF-06): saves what the current step owns with the same call as "Continue", then leaves to the booking. On every step. */
 function SaveAndExit({ onSaveAndExit, busy, problem }: SaveAndExitProps) {
   const { t } = useTranslation();
   const { getValues } = useFormContext<CheckInWizardValues>();
@@ -110,7 +100,6 @@ function SaveAndExit({ onSaveAndExit, busy, problem }: SaveAndExitProps) {
   );
 }
 
-/** The question mark of a step: what the step is for, in two sentences (UI-07). */
 function StepHelp({ step }: { step: CheckInWizardStepId }) {
   const { t } = useTranslation();
   return (
@@ -122,10 +111,10 @@ function StepHelp({ step }: { step: CheckInWizardStepId }) {
 
 interface NoShowActionProps {
   bookingId: string;
+  returnPath: string;
 }
 
-/** "The guest did not arrive" (NF-45): asks for a confirmation, marks the stay as a no-show and leaves to the booking. */
-function NoShowAction({ bookingId }: NoShowActionProps) {
+function NoShowAction({ bookingId, returnPath }: NoShowActionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const noShow = useMarkNoShow(bookingId);
@@ -137,7 +126,7 @@ function NoShowAction({ bookingId }: NoShowActionProps) {
     try {
       await noShow.mutateAsync();
       setOpen(false);
-      navigate(stayPath(bookingId));
+      navigate(returnPath);
     } catch (error) {
       setProblem(getProblemMessage(error, t) ?? t('checkin.wizard.noShow.failed'));
     }
@@ -187,45 +176,40 @@ function NoShowAction({ bookingId }: NoShowActionProps) {
 
 interface CheckInWizardFormProps {
   bookingId: string;
+  returnPath: string;
   state: CheckInWizardState;
 }
 
-/** The five steps of an open wizard, on the state the server gave when it opened. */
-function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
+function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [, setSearchParams] = useSearchParams();
+  const [params, setSearchParams] = useSearchParams();
   const wizard = useCheckInWizardState(bookingId, true, false);
   const save = useSaveCheckInGuests(bookingId);
   const confirm = useConfirmCheckIn(bookingId);
   const source = useHostCodeSource(bookingId);
 
-  // What the steps show is the latest state (each save answers with the new one); the form starts from the one the wizard opened with.
   const latest = wizard.data ?? state;
   const statisticalFields = useMemo(() => statisticalFieldsOf(state), [state]);
+  const swiss = useMemo(() => swissRulesOfState(state), [state]);
   const [initialValues] = useState(() => wizardValuesFromState(state));
   // What the server holds, as the text of the request that saved it: a step saves only when the host changed something since.
-  const [savedSignature, setSavedSignature] = useState(() => guestsSignature(initialValues, statisticalFields));
+  const [savedSignature, setSavedSignature] = useState(() => guestsSignature(initialValues, statisticalFields, swiss));
   const [fieldProblems, setFieldProblems] = useState<GuestFieldProblem[]>([]);
   const [exitProblem, setExitProblem] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
 
   const blocking = latest.issues.filter((issue) => issue.blocking).length;
   const warnings = latest.issues.length - blocking;
-  const isUnchanged = (values: CheckInWizardValues) => guestsSignature(values, statisticalFields) === savedSignature;
+  const isUnchanged = (values: CheckInWizardValues) => guestsSignature(values, statisticalFields, swiss) === savedSignature;
 
-  /**
-   * Saves the guests when the host changed something (the same call for "Continue" and "Save and exit"). The guests step defers the save
-   * while a document is still to type: the server saves no head without it, and the next step asks for it. A refused save puts its field
-   * errors on the fields and opens the step they are on.
-   */
   const saveGuests = async (stepId: 'guests' | 'documents', values: CheckInWizardValues): Promise<void> => {
     if (isUnchanged(values)) return;
-    if (stepId === 'guests' && !documentsReadyToSave(values)) return;
+    if (stepId === 'guests' && !documentsReadyToSave(values, swiss)) return;
     setFieldProblems([]);
     try {
-      await save.mutateAsync(toGuestsPayload(values, statisticalFields));
-      setSavedSignature(guestsSignature(values, statisticalFields));
+      await save.mutateAsync(toGuestsSave(values, statisticalFields, swiss));
+      setSavedSignature(guestsSignature(values, statisticalFields, swiss));
     } catch (error) {
       const problems = guestFieldProblemsOf(error, values.guests.length, t('checkin.validation.invalidValue'));
       setFieldProblems(problems);
@@ -245,7 +229,7 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
   const saveAndExit = async (values: CheckInWizardValues): Promise<void> => {
     setExitProblem(null);
     if (!isUnchanged(values)) {
-      const complete = guestsStepSchema(statisticalFields).safeParse(values).success && documentsReadyToSave(values);
+      const complete = guestsStepSchema(statisticalFields, swiss).safeParse(values).success && documentsReadyToSave(values, swiss);
       if (!complete) {
         setExitProblem(t('checkin.wizard.exitIncomplete'));
         return;
@@ -260,7 +244,7 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
         setExiting(false);
       }
     }
-    navigate(stayPath(bookingId));
+    navigate(returnPath);
   };
 
   const stepText = (id: CheckInWizardStepId) => ({
@@ -273,7 +257,7 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
     {
       id: 'guests',
       ...stepText('guests'),
-      schema: guestsStepSchema(statisticalFields),
+      schema: guestsStepSchema(statisticalFields, swiss),
       beforeNext: (values) => saveGuests('guests', values),
       render: ({ form }) => (
         <>
@@ -285,7 +269,7 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
     {
       id: 'documents',
       ...stepText('documents'),
-      schema: documentsStepSchema(isUnchanged),
+      schema: documentsStepSchema(isUnchanged, swiss),
       beforeNext: (values) => saveGuests('documents', values),
       render: ({ form }) => (
         <>
@@ -330,13 +314,10 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
   ];
 
   const onFinish = async (values: CheckInWizardValues): Promise<CheckInConfirmation> => {
-    // What the host typed and has not saved yet (a step reached from the list of steps, not with "Continue") is saved before it is confirmed:
-    // the server confirms what it holds, and the summary the host read is the form.
     await saveGuests('documents', values);
     try {
       return await confirm.mutateAsync();
     } catch (error) {
-      // 422 `checkin_not_ready`: the data changed under the host's hands. The checks show what is missing now.
       const code = isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
       if (code === CHECKIN_NOT_READY_CODE) {
         void wizard.refetch();
@@ -359,13 +340,17 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
       finishLabel={t('checkin.wizard.confirmAndSend')}
       finishFailedMessage={t('checkin.wizard.confirmFailed')}
       onFinish={onFinish}
-      // The server is the draft: each step saves what it owns before moving on, and no personal data sit in the browser.
       draft={false}
       renderDone={({ result, values }) => {
-        if (!result) return <Navigate to={{ search: '' }} replace />;
+        if (!result) {
+          const next = new URLSearchParams(params);
+          next.delete('step');
+          next.delete(FOCUS_PARAM);
+          return <Navigate to={{ search: next.toString() }} replace />;
+        }
         const first = values.guests[0];
         const guestName = `${first?.firstName ?? ''} ${first?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
-        return <CheckInWizardDone bookingId={bookingId} guestName={guestName} result={result} />;
+        return <CheckInWizardDone bookingId={bookingId} guestName={guestName} result={result} returnPath={returnPath} />;
       }}
       aboveFooter={
         <>
@@ -384,22 +369,17 @@ function CheckInWizardForm({ bookingId, state }: CheckInWizardFormProps) {
   );
 }
 
-/**
- * The host wizard "Guest check-in" of a booking (E03/F01/US04/T02, NF-40, NF-45, NF-46): guests, documents, checks, tax and send, on the
- * `WizardShell`, ending on "What happens now". The route is `/app/short-rent/bookings/:id/check-in`. The server is the draft: each step saves
- * what it owns before moving on and the browser keeps nothing. While the wizard is open the only ways out are "Save and exit" and the
- * no-show action; a stay for which no check-in is expected (a pending or cancelled booking, a no-show) says so and leads back.
- */
 export function CheckInWizardPage() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const bookingId = id!;
+  const [params] = useSearchParams();
+  const returnPath = `${BOOKINGS_PATH}/${bookingId}${params.get('return') === 'documents' ? '?tab=guest' : ''}`;
   const stateQuery = useCheckInWizardState(bookingId);
   const state = stateQuery.data;
 
   if (stateQuery.isLoading) return <LoadingScreen message={t('checkin.wizard.loading')} />;
 
-  // A failed first read stops the page; a failed read again of a state already on screen does not (the form would be lost).
   if (!state) {
     const notFound = getHttpStatus(stateQuery.error) === 404;
     return (
@@ -423,7 +403,7 @@ export function CheckInWizardPage() {
 
   const toBooking = (
     <Button variant="ghost" asChild>
-      <Link to={stayPath(bookingId)}>
+      <Link to={returnPath}>
         <ArrowLeft className="mr-2 h-4 w-4" />
         {t('checkin.wizard.toBooking')}
       </Link>
@@ -457,9 +437,9 @@ export function CheckInWizardPage() {
         <PageHeader
           title={t('checkin.wizard.title')}
           description={t('checkin.wizard.description', { property: state.booking.propertyName, dates })}
-          action={state.capabilities.canMarkNoShow ? <NoShowAction bookingId={bookingId} /> : undefined}
+          action={state.capabilities.canMarkNoShow ? <NoShowAction bookingId={bookingId} returnPath={returnPath} /> : undefined}
         />
-        <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} />
+        <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} returnPath={returnPath} />
       </div>
     </AppShell>
   );

@@ -10,7 +10,6 @@
 /** One TD17 of the list: the holder, the foreign portal that charges the commission, the month, the day it is to be issued by, the amounts and the state towards the SDI. */
 export interface SelfBillingListItem {
   id: string;
-  /** Who holds the account of the portal and so is the issuer of the TD17 (backend `SelfBillingHolderKind`): `Agency` (V2) or `Owner` (V1, a company); any other code is shown as an unknown holder. */
   holderKind: string;
   holderOwnerId: string | null;
   holderName: string;
@@ -21,13 +20,24 @@ export interface SelfBillingListItem {
   dueDate: string;
   number: string | null;
   issueDate: string | null;
-  /** `Draft`, `Issued` or `Discarded` (backend `FiscalDocumentStatus`). */
   status: string;
   taxableBase: number;
   vatAmount: number;
   total: number;
   currency: string;
   sdiStatus: string;
+  /**
+   * «Correggi e rimanda» (`POST api/fiscal/self-billing/{id}/correct`) is offered: the TD17 is issued, rejected by the SDI, numbered and has no issued credit note (backend `SelfBillingRules.IsCorrectable`).
+   * The server decides it; the client never works it out from the other members.
+   */
+  canCorrect: boolean;
+  replacesDocumentId: string | null;
+  replacedByDocumentId: string | null;
+  keptReason: string | null;
+  closedReason: string | null;
+  closedAt: string | null;
+  closedBy: string | null;
+  closedNote: string | null;
 }
 
 /** A line of a TD17: the commission of one property, its net, the rate and the VAT integrated on it. */
@@ -52,7 +62,6 @@ export interface SelfBillingDetail {
   lines: SelfBillingLine[];
 }
 
-/** One TD17 of a generation: `result` is `created`, `updated` or `already_issued`. */
 export interface SelfBillingOutcome {
   documentId: string;
   holderKind: string;
@@ -64,7 +73,6 @@ export interface SelfBillingOutcome {
   changedSinceIssue: boolean;
 }
 
-/** A holder that needs a TD17 and cannot get one: the code of the reason and the fields its issuer profile misses. */
 export interface SelfBillingFailure {
   holderKind: string;
   holderOwnerId: string | null;
@@ -73,7 +81,6 @@ export interface SelfBillingFailure {
   fields: string[];
 }
 
-/** Commissions of the month that are not self-billed: the reason, the channel, the number of stays and their commission. */
 export interface SelfBillingNotDue {
   reason: string;
   channel: string;
@@ -82,10 +89,19 @@ export interface SelfBillingNotDue {
   currency: string;
 }
 
+export interface SelfBillingKept {
+  documentId: string;
+  holderKind: string;
+  holderOwnerId: string | null;
+  portalName: string;
+  number: string | null;
+  reason: string;
+}
+
 /**
  * What the drafts of a month did: how many were made, made again, left alone because they were issued already and dropped because the ledger no longer supports them, one row for each TD17, the holders
- * that need one and cannot get one yet, the commissions that are not self-billed with the reason, and whether the owner ledger of the month is posted (`ledgerPosted` false: the drafts read the ledger,
- * so the month has to be posted by the owner accounting first).
+ * that need one and cannot get one yet, the commissions that are not self-billed with the reason, the drafts that hold the number of a rejected TD17 and are kept (`kept`), and whether the owner ledger of the month is
+ * posted (`ledgerPosted` false: the drafts read the ledger, so the month has to be posted by the owner accounting first).
  */
 export interface SelfBillingGeneration {
   year: number;
@@ -97,10 +113,15 @@ export interface SelfBillingGeneration {
   drafts: SelfBillingOutcome[];
   failed: SelfBillingFailure[];
   notDue: SelfBillingNotDue[];
+  kept: SelfBillingKept[];
   ledgerPosted: boolean;
 }
 
-/** `POST api/fiscal/self-billing/{id}/issue`: the confirmation, and the acceptance of the estimated part of the amount when there is one (without it the server refuses and numbers nothing). */
 export interface SelfBillingIssueRequest {
   acceptEstimate: boolean;
+}
+
+export interface SelfBillingCloseRequest {
+  reason: string;
+  note?: string;
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   applyMandateTemplate,
   canChangeBillingSetup,
+  confirmPortalTouristTaxComuni,
   getBillingPreview,
   getBillingSetup,
   getChannelAccountHolders,
@@ -13,6 +14,13 @@ import {
 } from '@/api/billing-setup.api';
 import { fiscalApi, type FiscalTaxProfileUpdate } from '@/api/fiscal.api';
 import { touristTaxApi } from '@/api/tourist-tax.api';
+import {
+  italianTouristTaxOf,
+  PortalComuniNotSentError,
+  portalComuniFailureOf,
+  portalComuniRequest,
+  type PortalComuniChange,
+} from '@/features/fiscal/billing-wizard/billing-wizard-model';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import type {
   BillingSetup,
@@ -21,6 +29,7 @@ import type {
   ChannelCommissionRuleInput,
   OwnerMandateTemplate,
   PortalAccountSettingsRequest,
+  PortalTouristTaxComune,
   SaveBillingSetupSectionRequest,
 } from '@/types';
 import { FISCAL_DOCUMENTS_KEY } from './use-fiscal-documents';
@@ -28,7 +37,6 @@ import { invalidateOnboarding } from './use-onboarding-plan';
 
 /** The billing setup of the organization. A save changes it, and the part «Fatturazione» of the onboarding guide counts its sections. */
 export const BILLING_SETUP_KEY = ['billing-setup'] as const;
-/** Not under {@link BILLING_SETUP_KEY}: a save that refreshes the setup must not ask who may change it again. */
 const BILLING_ACCESS_KEY = ['billing-setup-access'] as const;
 const HOLDERS_KEY = ['billing-setup-account-holders'] as const;
 const COMMISSION_RULES_KEY = ['billing-setup-commission-rules'] as const;
@@ -50,11 +58,6 @@ export function useBillingSetup() {
   });
 }
 
-/**
- * Whether the person may change the setup, for a person whose role may (`property.write`): `false` when their reach is only some of the properties. It reads and writes
- * nothing (`canChangeBillingSetup`), is asked again whenever a page opens and is not kept. A failed answer is not an answer: the wizard then lets the person write and the
- * server decides at the first save.
- */
 export function useBillingAccess(enabled: boolean) {
   return useQuery({
     queryKey: BILLING_ACCESS_KEY,
@@ -68,7 +71,6 @@ export function useBillingAccess(enabled: boolean) {
   });
 }
 
-/** The setup with one section replaced by the one a save answered: the answer is on screen before the whole setup is read again. */
 function withSection(current: BillingSetup | undefined, saved: BillingSetupSection): BillingSetup | undefined {
   if (!current) return current;
   const sections = current.sections.map((section) => (section.section === saved.section ? saved : section));
@@ -116,6 +118,50 @@ export function useSaveBillingSection() {
 }
 
 /**
+ * The portals the person confirms as the ones that collect and pay the tourist tax in a comune (`PUT api/billing-setup/touristTax/portal-comuni`): the whole list of the pairs, which
+ * the server takes in place of the one it had. It is an answer of its own, not saved by «Continua». What the mutation takes is what the person did (`PortalComuniChange`), and the
+ * list is made HERE, from the setup read again just before the call, never from what the page kept: another window, another person, or a call whose answer was lost may have changed
+ * what the server holds, and a list made from an old reading would take those confirmations away. When that reading fails or does not hold the confirmed portals in full nothing is sent
+ * (`PortalComuniNotSentError`). Like the other saves of the wizard the mutation is dropped as soon as nothing observes it (`gcTime: 0`) and a failure keeps only the status and the body
+ * of the answer (`withoutRequest`). The server answers the section `touristTax` as saved: it is on screen (the question that was confirmed leaves, the confirmed pair is listed) before
+ * the whole setup is read again. A refusal saved nothing and the list was read just before it, so nothing on screen is old; any other failure (the read, or a call whose outcome is not
+ * known) leaves the page with a list that may be old, so the setup is read again.
+ */
+export function useConfirmPortalTouristTaxComuni() {
+  const queryClient = useQueryClient();
+  const afterSave = useAfterSave();
+
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async (change: PortalComuniChange) => {
+      let confirmed: PortalTouristTaxComune[] | null;
+      try {
+        // No retries: the person is waiting, and a read that fails is told as such (they can try again). The reading also replaces the setup the page shows.
+        const fresh = await queryClient.fetchQuery({ queryKey: BILLING_SETUP_KEY, queryFn: () => getBillingSetup(), staleTime: 0, retry: false });
+        confirmed = italianTouristTaxOf(fresh)?.confirmed ?? null;
+      } catch {
+        confirmed = null;
+      }
+      if (confirmed === null) throw new PortalComuniNotSentError();
+
+      try {
+        return await confirmPortalTouristTaxComuni(portalComuniRequest(confirmed, change));
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
+    onSuccess: (saved) => {
+      queryClient.setQueryData<BillingSetup | undefined>(BILLING_SETUP_KEY, (current) => withSection(current, saved));
+      afterSave();
+    },
+    onError: (error) => {
+      const failure = portalComuniFailureOf(error);
+      if (failure === 'failed' || failure === 'notSent') void queryClient.invalidateQueries({ queryKey: BILLING_SETUP_KEY });
+    },
+  });
+}
+
+/**
  * The VAT number or the fiscal code of the organization, written to its tax profile (`PUT api/fiscal/tax-profile`), where they live: the step «IVA» of the wizard adds what the
  * profile does not have yet. A fiscal code is personal data, so the mutation is dropped as soon as nothing observes it (`gcTime: 0`) and a refusal is kept without the request
  * that was sent (`withoutRequest`). The tax profile and the setup are read again.
@@ -140,7 +186,10 @@ export function useSaveTaxIdentity() {
   });
 }
 
-/** Who holds the accounts of the portals by default and whether their commissions are recharged (`PUT api/billing-setup/channels`). */
+/**
+ * Who holds the accounts of the portals by default and whether their commissions are recharged (`PUT api/billing-setup/channels`). A save that starts the waiver of the recharge is refused
+ * (422 `recharge_waiver_not_acknowledged`) unless its request carries `acknowledgeRechargeWaiver: true`, which the caller adds only after the person confirmed.
+ */
 export function useSavePortalAccountSettings() {
   const afterSave = useAfterSave();
 
@@ -157,7 +206,6 @@ export function useSavePortalAccountSettings() {
   });
 }
 
-/** The listings where the holder of a portal account differs from the default of the organization. Asked only while the flag `ownerInvoicing` is on. */
 export function useChannelAccountHolders(enabled: boolean) {
   return useQuery({
     queryKey: HOLDERS_KEY,
@@ -169,16 +217,20 @@ export function useChannelAccountHolders(enabled: boolean) {
   });
 }
 
-/** Writes the holders of many listings at once (`PUT api/billing-setup/channel-account-holders`). */
+interface SaveChannelAccountHoldersRequest {
+  changes: readonly ChannelAccountHolderChange[];
+  acknowledgeRechargeWaiver?: true;
+}
+
 export function useSaveChannelAccountHolders() {
   const queryClient = useQueryClient();
   const afterSave = useAfterSave();
 
   return useMutation({
     gcTime: 0,
-    mutationFn: async (changes: readonly ChannelAccountHolderChange[]) => {
+    mutationFn: async ({ changes, acknowledgeRechargeWaiver }: SaveChannelAccountHoldersRequest) => {
       try {
-        return await saveChannelAccountHolders(changes);
+        return acknowledgeRechargeWaiver ? await saveChannelAccountHolders(changes, true) : await saveChannelAccountHolders(changes);
       } catch (error) {
         throw withoutRequest(error);
       }
@@ -190,7 +242,6 @@ export function useSaveChannelAccountHolders() {
   });
 }
 
-/** The commission rules of the portals and what applies today to each. Asked only for an agency whose role may read the statements. */
 export function useChannelCommissionRules(enabled: boolean) {
   return useQuery({
     queryKey: COMMISSION_RULES_KEY,
@@ -202,7 +253,6 @@ export function useChannelCommissionRules(enabled: boolean) {
   });
 }
 
-/** Replaces the commission rules of the portals with the whole list. */
 export function useSaveChannelCommissionRules() {
   const queryClient = useQueryClient();
   const afterSave = useAfterSave();
@@ -223,7 +273,6 @@ export function useSaveChannelCommissionRules() {
   });
 }
 
-/** «Applica ai proprietari senza mandato»: the standard mandate for every owner that has none. */
 export function useApplyMandateTemplate() {
   const afterSave = useAfterSave();
 
@@ -240,7 +289,6 @@ export function useApplyMandateTemplate() {
   });
 }
 
-/** The tax rule in force for the issuer, for the summary of the wizard. Read again at every visit: a save of the regime changes it. */
 export function useBillingPreview() {
   return useQuery({
     queryKey: PREVIEW_KEY,
@@ -251,7 +299,6 @@ export function useBillingPreview() {
   });
 }
 
-/** The tourist tax rates of the comuni (`GET api/tourist-tax-rates`, read by every signed-in account), for the Italian step of the tourist tax. */
 export function useMunicipalTouristTaxRates(enabled: boolean) {
   return useQuery({
     queryKey: MUNICIPAL_RATES_KEY,

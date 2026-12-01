@@ -10,11 +10,10 @@ import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-f
 import { propertyPath } from '@/features/properties/properties-paths';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
-import { formatStayDate } from '@/lib/stay-dates';
 import { useWorkPhoto } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestWorkPhoto } from '@/types/service-request';
-import { historyEvents, PRICE_BASIS_KEYS, priceText, whenText } from '../long-rent/long-rent-request-model';
-import { phoneHref } from './intervention-model';
+import { historyEvents, priceText, whenText } from '../long-rent/long-rent-request-model';
+import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel } from './intervention-model';
 
 const URGENCY_KEYS = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -22,31 +21,16 @@ const URGENCY_KEYS = {
   Emergency: 'serviceRequest.urgencyEmergency',
 } as const;
 
-const PAYMENT_MODE_KEYS: Readonly<Record<string, string>> = {
-  Online: 'longRentRequests.detail.paymentMode.Online',
-  Manual: 'longRentRequests.detail.paymentMode.Manual',
-};
-
-/** From the take on, the request has the way it is paid fixed; before it, `Manual` is only the default of the API. */
-const PAYMENT_MODE_KNOWN = new Set(['PresoInCarico', 'InCorso', 'Completato', 'Pagato']);
-
-const STAY_DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-
-/**
- * What an intervention says (SR-08), one fact per row: the job, the property and its city, the stay it is for (the guest is the host's),
- * when, how urgent, the price and what it is, how it is paid, the notes. In the drawer (`compact`) the secondary ones are left out.
- */
 export function InterventionFacts({ request, compact = false }: { request: ServiceRequest; compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const when = whenText(request, language, t, true);
   const price = priceText(request, language);
-  const basis = request.price?.basis;
-  const basisKey = basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
-  const paymentKey = PAYMENT_MODE_KNOWN.has(request.status) && request.paymentMode ? PAYMENT_MODE_KEYS[request.paymentMode] : undefined;
+  const basisKey = priceBasisKey(request);
+  const paymentKey = paymentModeKey(request);
   const urgency = URGENCY_KEYS[request.urgency];
   const stay = request.stay;
-  const place = [request.propertyName?.trim() || t('longRentRequests.detail.propertyFallback'), request.propertyCity?.trim()].filter(Boolean).join(' · ');
+  const place = placeLabel(request, t);
 
   return (
     <Facts>
@@ -60,9 +44,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
       {stay ? (
         <Fact label={t('interventions.detail.stay')}>
           <Link to={`/app/short-rent/bookings/${stay.bookingId}`} className={FACT_LINK} data-testid="intervention-stay-link">
-            {[stay.guestName.trim(), t('interventions.detail.stayDates', { from: formatStayDate(stay.checkIn, language, STAY_DAY), to: formatStayDate(stay.checkOut, language, STAY_DAY) })]
-              .filter(Boolean)
-              .join(' · ')}
+            {stayLabel(stay, language, t)}
           </Link>
         </Fact>
       ) : null}
@@ -93,7 +75,6 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
   );
 }
 
-/** The supplier and, from the moment it took the request, how to reach it. Before it, the name only: the contact is given at the take. */
 export function InterventionSupplier({ request }: { request: ServiceRequest }) {
   const { t } = useTranslation();
   const contact = request.supplierContact;
@@ -122,7 +103,6 @@ export function InterventionSupplier({ request }: { request: ServiceRequest }) {
   );
 }
 
-/** The steps of the request, with their dates and who made them (the supplier's team members are never named to the host). */
 export function InterventionHistory({ request, limit = Infinity }: { request: ServiceRequest; limit?: number }) {
   const { t } = useTranslation();
   return (
@@ -137,7 +117,6 @@ export function InterventionHistory({ request, limit = Infinity }: { request: Se
   );
 }
 
-/** One photo of the work: the file is private, so it is read with the token and shown from the object URL of what came. */
 function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceRequestWorkPhoto; index: number; count: number; onOpen: (src: string) => void }) {
   const { t } = useTranslation();
   const { data: src, isError } = useWorkPhoto(photo.url);
@@ -165,7 +144,6 @@ function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceReques
   );
 }
 
-/** The photos the supplier left of the work (at most six): thumbnails, and each one larger in a window. Nothing when there are none. */
 export function InterventionPhotos({ request }: { request: ServiceRequest }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);

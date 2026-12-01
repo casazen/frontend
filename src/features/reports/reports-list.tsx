@@ -7,7 +7,6 @@ import type { ReportDefinition, ReportType } from '@/features/reports/report-cat
 import { todayInRome } from '@/lib/stay-dates';
 
 interface ReportsListOptions {
-  /** The person asked to download this report: the page opens the dialog of the days and the format. */
   onDownload: (report: ReportDefinition) => void;
 }
 
@@ -17,11 +16,10 @@ const TYPE_ICONS: Record<ReportType, LucideIcon> = {
   financial: Wallet,
 };
 
-/** The kind of a report, with an icon: the word says it, the icon only helps the eye. */
 const typeCell = (type: ReportType, label: string) => {
   const Icon = TYPE_ICONS[type];
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold">
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {label}
     </span>
@@ -60,7 +58,7 @@ export function useReportsList({ onDownload }: ReportsListOptions) {
           sort: name,
           render: (report) => (
             <div className="min-w-0">
-              <span className="font-medium">{name(report)}</span>
+              <span className="font-semibold">{name(report)}</span>
               <span className="mt-0.5 block break-words text-sm text-foreground/70">{description(report)}</span>
             </div>
           ),
@@ -84,13 +82,12 @@ export function useReportsList({ onDownload }: ReportsListOptions) {
       },
       chips: [
         { id: 'all', label: t('reports.chips.all') },
-        { id: 'fiscal', label: t('reports.chips.fiscal'), test: (report) => report.type === 'fiscal' },
-        { id: 'operational', label: t('reports.chips.operational'), test: (report) => report.type === 'operational' },
-        { id: 'financial', label: t('reports.chips.financial'), test: (report) => report.type === 'financial' },
+        { id: 'fiscal', icon: Landmark, label: t('reports.chips.fiscal'), test: (report) => report.type === 'fiscal' },
+        { id: 'operational', icon: ClipboardList, label: t('reports.chips.operational'), test: (report) => report.type === 'operational' },
+        { id: 'financial', icon: Wallet, label: t('reports.chips.financial'), test: (report) => report.type === 'financial' },
       ],
       defaultChip: 'all',
 
-      // The one thing to do about a row, always in sight: download it, or open the page that already has it.
       primaryAction: (report): ListRowAction =>
         report.source.kind === 'page'
           ? { id: 'open', label: t('reports.open'), icon: ArrowRight, href: report.source.href(today), variant: 'outline' }

@@ -1,5 +1,5 @@
 import axios from '@/lib/axios';
-import { UnexpectedApiResponseError } from '@/lib/api-errors';
+import { getHttpStatus, UnexpectedApiResponseError } from '@/lib/api-errors';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { ApiClient } from './client';
 import type { DownloadedFile } from './file.api';
@@ -13,21 +13,23 @@ import type { DownloadedFile } from './file.api';
  * the token, which no cache, no state and no log may keep.
  */
 
-/** What the guest sees of the document: nothing else is in the answer. */
 export interface PublicFiscalDocument {
   id: string;
-  /** `Invoice`, `Receipt` or `CreditNote`: the name of the kind as the API writes it (a value this page does not know is shown as a plain «document»). */
   kind: string;
   number: string;
-  /** The day of the issue, `yyyy-MM-dd`. */
   issueDate: string;
   total: number;
-  /** The ISO code of the currency of the document (`EUR`, `CHF`); `null` when the answer carries none: the page then says so and shows no symbol. */
   currency: string | null;
 }
 
-/** A PDF is a few hundred kB: more than the 30 s of every other call, on a connection that is not fast (as for the host's own download). */
 const DOWNLOAD_TIMEOUT_MS = 120_000;
+
+const LINK_REFUSAL_STATUSES: readonly number[] = [401, 403, 404];
+
+export function isLinkRefusal(error: unknown): boolean {
+  const status = getHttpStatus(error);
+  return status !== undefined && LINK_REFUSAL_STATUSES.includes(status);
+}
 
 const enc = encodeURIComponent;
 
@@ -35,10 +37,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/**
- * The name the API gave the file (`Content-Disposition`, whatever the case of the header), or `null` when the page cannot read it: a browser reads a header of
- * another origin only if the API exposes it, and the caller then saves under the name it built.
- */
 function dispositionOf(headers: unknown): string | null {
   if (!isRecord(headers)) return null;
   for (const [name, value] of Object.entries(headers)) {
@@ -68,20 +66,12 @@ function summaryOf(value: unknown): PublicFiscalDocument | null {
   return { id: value.id, kind: value.kind, number: value.number, issueDate: value.issueDate, total: value.total, currency };
 }
 
-/**
- * The name a PDF is saved under when the page cannot read the one the API gave it (`Content-Disposition`): `documento-A-12.pdf`, from the number of
- * the document and nothing else. Never the name of the guest: a file name is shown in the folder of downloads and kept there.
- */
 export function pdfFileNameOf(number: string): string {
   const slug = number.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|-+$/g, '');
   return slug ? `documento-${slug}.pdf` : 'documento.pdf';
 }
 
 export const publicFiscalDocumentsApi = {
-  /**
-   * The summary of the document of the link (`POST api/public/fiscal-documents/{id}`, token in the body). 404 `document_link_invalid` for a wrong, expired or
-   * foreign token, a document that is not there and one that cannot be sent: the same answer for all, and nothing of the document in it.
-   */
   getDocument: async (documentId: string, token: string): Promise<PublicFiscalDocument> => {
     const path = `/public/fiscal-documents/${enc(documentId)}`;
     try {
@@ -93,10 +83,6 @@ export const publicFiscalDocumentsApi = {
     }
   },
 
-  /**
-   * The PDF of the document of the link (`POST api/public/fiscal-documents/{id}/pdf`, token in the body), in the language of the page (`Accept-Language`: the
-   * API draws the PDF in the language of the request). An answer that is not a PDF is a failure, never a file saved as one.
-   */
   downloadPdf: async (documentId: string, token: string, language: string): Promise<DownloadedFile> => {
     const path = `/public/fiscal-documents/${enc(documentId)}/pdf`;
     try {

@@ -33,7 +33,7 @@ export function resolveConnectUiStatus(status: ConnectStatus | undefined): Conne
  * (503, Stripe busy or unreachable) and `stripe_connect_account_unavailable` (409, the next attempt links a new account)
  * are worth a retry; the configuration errors are not.
  */
-export const CONNECT_ERROR_CODES = {
+const CONNECT_ERROR_CODES = {
   unavailable: 'stripe_connect_unavailable',
   accountUnavailable: 'stripe_connect_account_unavailable',
   notConfigured: 'stripe_connect_not_configured',
@@ -45,7 +45,6 @@ const NOT_RETRYABLE_CODES = new Set<string>([
   CONNECT_ERROR_CODES.returnUrlNotConfigured,
 ]);
 
-/** True when retrying a failed Connect call may succeed: Stripe temporarily unavailable, network error, generic 5xx. */
 export function isRetryableConnectError(error: unknown): boolean {
   if (!isAxiosError(error)) return false;
   const code = getProblemCode(error.response?.data);

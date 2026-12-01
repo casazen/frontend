@@ -3,20 +3,17 @@ import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useTranslateMessage } from '@/queries/use-message-thread';
 import type { MessageTranslationRequest } from '@/types';
 
-/** What is translated: a message of the conversation (by its id, the server holds the text) or the text the host is writing. */
 export type TranslateSource = { messageId: string } | { text: string };
 
 interface TranslateButtonProps {
   threadKey: string;
   source: TranslateSource;
-  /** One of the languages of the listing (`it`, `en`, …). */
   targetLanguage: string;
-  /** What the button says: «Traduci». */
   label: string;
-  /** For a draft: puts the translation in the place of the text. Without it the translation is only read. */
   onUse?: (text: string) => void;
   size?: 'sm' | 'default';
 }
@@ -34,6 +31,10 @@ export function TranslateButton({ threadKey, source, targetLanguage, label, onUs
   const { t } = useTranslation();
   const translate = useTranslateMessage();
   const [shown, setShown] = useState(false);
+  const { flags } = useFeatureFlags();
+  const channelCanTranslate = 'messageId' in source && threadKey.startsWith('ota:');
+  if (!flags.messageTranslationAi && !channelCanTranslate) return null;
+
   const translated = translate.data;
   const kept = 'messageId' in source && translate.isSuccess;
 

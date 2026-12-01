@@ -6,11 +6,8 @@ export type AlertVariant = "info" | "success" | "warning" | "danger";
 
 export interface AlertProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   variant?: AlertVariant;
-  /** A short line in bold above the text. */
   title?: React.ReactNode;
-  /** What to do about it: one or two buttons or links (`Button size="sm"`). They go under the text. */
   action?: React.ReactNode;
-  /** Replaces the icon of the variant. It is decorative: the title and the text carry the meaning. */
   icon?: LucideIcon;
 }
 
@@ -41,10 +38,6 @@ const VARIANTS: Record<AlertVariant, { box: string; icon: string; Icon: LucideIc
   },
 };
 
-/**
- * A notice inside the page. Only `danger` is announced at once (`role="alert"`); the others are `role="status"`, read
- * when the screen reader is idle. A box that is already there when the page opens is not announced either way.
- */
 const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   ({ variant = "info", title, action, icon, className, children, ...props }, ref) => {
     const { box, icon: iconTone, Icon: VariantIcon } = VARIANTS[variant];
@@ -54,14 +47,16 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       <div
         ref={ref}
         role={variant === "danger" ? "alert" : "status"}
-        className={cn("flex min-w-0 items-start gap-3 rounded-md p-3 text-sm leading-relaxed text-foreground ring-1 ring-inset", box, className)}
+        className={cn("flex min-w-0 items-start gap-3 rounded-md p-4 text-sm leading-relaxed text-foreground ring-1 ring-inset", box, className)}
         {...props}
       >
-        <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", iconTone)} />
+        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-card/80">
+          <Icon aria-hidden="true" className={cn("size-5", iconTone)} />
+        </span>
         <div className="min-w-0 flex-1 break-words">
-          {title && <p className="font-semibold">{title}</p>}
+          {title && <p className="font-semibold leading-snug">{title}</p>}
           {children && <div className={cn(title && "mt-0.5")}>{children}</div>}
-          {action && <div className="mt-2 flex flex-wrap items-center gap-2">{action}</div>}
+          {action && <div className="mt-3 flex flex-wrap items-center gap-2">{action}</div>}
         </div>
       </div>
     );

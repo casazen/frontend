@@ -14,19 +14,24 @@ import type {
   DoorCheckInResponse,
   DoorQr,
   IdentityDocumentResponse,
+  IdentityOpenRequest,
+  IdentityOpenResponse,
   IdentityOperatorResponse,
+  IdentityPresenceResponse,
   IdentitySelfieResponse,
+  PresenceChallenge,
+  PresenceSequence,
   PublicCheckInContextDto,
   PublicCheckInInvoiceRequest,
   PublicCheckInLanguageResponse,
   PublicCheckInSubmitRequest,
 } from '@/types/public-checkin.types';
 
-/**
- * The anonymous upload of a picture: `multipart/form-data` must be said, or the instance (JSON by default) turns the form into JSON and the API
- * gets no file. The browser adds the boundary.
- */
 const PUBLIC_MULTIPART: ApiRequestOptions = { public: true, headers: { 'Content-Type': 'multipart/form-data' } };
+
+const PRESENCE_UPLOAD_TIMEOUT_MS = 45_000;
+
+export interface SelfiePose { turnedSelfie: Blob; challengeToken: string }
 
 export const publicCheckinApi = {
   requestInvoice: async (token: string, request: PublicCheckInInvoiceRequest) => {
@@ -39,7 +44,6 @@ export const publicCheckinApi = {
   getContext: (token: string) =>
     ApiClient.get<PublicCheckInContextDto>(`/public/checkin/${token}`, undefined, { public: true }),
 
-  /** Saves the language the guest chose on the page (`it`, `en`, `de`, `fr` or `es`); the page and the emails of the session use it. */
   setLanguage: (token: string, language: string) =>
     ApiClient.put<PublicCheckInLanguageResponse>(`/public/checkin/${token}/language`, { language }, { public: true }),
 
@@ -50,41 +54,32 @@ export const publicCheckinApi = {
   submit: (token: string, data: PublicCheckInSubmitRequest) =>
     ApiClient.post<{ sessionId: string; message: string; accessCode?: string | null }>(`/public/checkin/${token}`, data, { public: true }),
 
-  /** Official Alloggiati codes matching `q` (empty until an admin imports the tables). */
   searchCodes: (token: string, list: AlloggiatiCodeList, q: string) =>
     ApiClient.get<AlloggiatiCodeEntryDto[]>(`/public/checkin/${token}/codes`, { list, q }, { public: true }),
 
-  /** Reads the front and optional back of an identity document. Photos are processed in memory. */
-  readDocument: async (token: string, front: File, back?: File) => {
+  readDocument: async (token: string, file: File, options: { aiReviewConsent?: boolean } = {}) => {
     const body = new FormData();
-    body.append('file', front);
-    if (back) body.append('back', back);
+    body.append('file', file);
+    if (options.aiReviewConsent) body.append('aiReviewConsent', 'true');
     const response = await axios.post<CheckInDocumentReadResult>(`/public/checkin/${token}/read-document`, body, {
       public: true,
+      timeout: 60_000,
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data;
   },
 
-  /**
-   * The guest's answer to the biometric consent (E03/F04/US03/T01, ADR-013-R9): explicit, separate from the privacy notice, refusable. A refusal, or a
-   * verification that is not offered, answers `result: operator`: a person verifies and the operators are told at once.
-   */
   postBiometricConsent: (token: string, request: BiometricConsentRequest) =>
     ApiClient.post<BiometricConsentResponse>(`/public/checkin/${token}/biometric-consent`, request, { public: true }),
 
-  /**
-   * The legal texts of the identity step for the stay of the link (E22/F01/US02/T02): the consent to the face check and, for a property that keeps no document (Ticino), the notice, each with
-   * the `version` the consent posts back and `isDraft` (a draft is served outside production only). `language` is the one of the page (`it`, `en`, `de`, `fr`, `es`); the server serves the closest
-   * language it has and says which. 404 for a link that is not open. Behind the flag `checkInIdentityVerification`.
-   */
+  openIdentity: (token: string, noticeVersion: string) => {
+    const request: IdentityOpenRequest = { noticeVersion };
+    return ApiClient.post<IdentityOpenResponse>(`/public/checkin/${token}/identity/open`, request, { public: true });
+  },
+
   getLegalTexts: (token: string, language: string) =>
     ApiClient.get<CheckInLegalTextsResponse>(`/public/checkin/${token}/legal-texts`, { lang: language }, { public: true }),
 
-  /**
-   * The guest at the door of the property (E22/F01/US02/T01): the booking code (or the surname of the main guest) and the arrival date find the stay and answer the token of its check-in link.
-   * The one answer for everything that does not open is the 404 `door_checkin_not_found`; 429 over five attempts a minute. The data is in the body, never in the address.
-   */
   openDoor: (doorToken: string, request: DoorCheckInRequest) =>
     ApiClient.post<DoorCheckInResponse>(`/public/checkin/door/${encodeURIComponent(doorToken)}`, request, { public: true }),
 
@@ -107,12 +102,51 @@ export const publicCheckinApi = {
    * The selfie of the guest who verifies (ADR-013-R1: compared in the request, ADR-013-R2: nothing of it is kept). For a property in Ticino the photo
    * of the document comes again with it (`documentPhoto`, and `documentPhotoBack` for a document of two sides). The answer is `ok` (with the lock code), `retry` or `operator`.
    */
-  postSelfie: (token: string, selfie: Blob, documentPhoto?: Blob | null, documentPhotoBack?: Blob | null) => {
+  startSelfieChallenge: (token: string) =>
+    ApiClient.post<{ challengeToken: string; noseToRight: boolean; expiresAt: string }>(
+      `/public/checkin/${token}/selfie-challenge`, undefined, { public: true }),
+
+  postSelfie: (token: string, selfie: Blob, documentPhoto?: Blob | null, documentPhotoBack?: Blob | null, pose?: SelfiePose) => {
     const body = new FormData();
     body.append('selfie', selfie, 'selfie.jpg');
+    if (pose) {
+      body.append('turnedSelfie', pose.turnedSelfie, 'turned.jpg');
+      body.append('challengeToken', pose.challengeToken);
+    }
     if (documentPhoto) body.append('documentPhoto', documentPhoto, 'document.jpg');
     if (documentPhotoBack) body.append('documentPhotoBack', documentPhotoBack, 'document-back.jpg');
     return ApiClient.post<IdentitySelfieResponse>(`/public/checkin/${token}/selfie`, body, PUBLIC_MULTIPART);
+  },
+
+  /**
+   * The challenge of the presence of a self-hosted verification (E72/F02/US01/T01, NF-192), which takes the place of `startSelfieChallenge`: the moves to follow and for how long, when it expires and how the frames
+   * are to be taken. A challenge is consumed only by the server, when it closes the verification, so asking for another one is always fine. 409 `presence_challenge_unavailable` (the automatic check cannot be done
+   * for this session: a person verifies, and the state in the body says why) and 409 `identity_already_closed` (the verification is over; unlike the one of the other steps this 409 carries NO state in the body, so the
+   * caller reads the state of the link, `getContext`, to know how it ended). Never cached: it is private to the attempt.
+   */
+  startPresenceChallenge: (token: string) =>
+    ApiClient.post<PresenceChallenge>(`/public/checkin/${token}/presence-challenge`, undefined, { public: true }),
+
+  /**
+   * The sequence of frames of the presence (E72/F02/US01/T01, NF-192, ADR-013-R11): the JPEG frames as `frames` parts in order, `timestamps` (a JSON array of whole numbers of milliseconds, the first 0) and the `challengeToken`
+   * they answer; for a property that keeps no document (Ticino) the picture(s) of the document come again as `documentPhoto` and `documentPhotoBack`, as with the legacy selfie. `idempotencyKey` (8-64 of letters, digits and
+   * hyphens) is made once for each recording and goes in the `Idempotency-Key` header: a request that reached the server and is sent again with the same key gets the stored answer, so a repeat never decides twice.
+   * 400 `idempotency_key_required`; 409 `presence_challenge_required`, `presence_challenge_expired`, `identity_already_closed` (with the state); 413 `presence_sequence_too_large`; 422 `presence_sequence_invalid`.
+   * The sequence of a phone on a slow network is a few megabytes, so the call waits longer than the default. `signal` is the guest stopping the upload (E72/F02/US01/T02): the request that is on its way is cancelled with it.
+   */
+  postPresence: (token: string, sequence: PresenceSequence, idempotencyKey: string, signal?: AbortSignal) => {
+    const body = new FormData();
+    sequence.frames.forEach((frame, index) => body.append('frames', frame, `frame-${index}.jpg`));
+    body.append('timestamps', JSON.stringify(sequence.timestamps));
+    body.append('challengeToken', sequence.challengeToken);
+    if (sequence.documentPhoto) body.append('documentPhoto', sequence.documentPhoto, 'document.jpg');
+    if (sequence.documentPhotoBack) body.append('documentPhotoBack', sequence.documentPhotoBack, 'document-back.jpg');
+    return ApiClient.post<IdentityPresenceResponse>(`/public/checkin/${token}/presence`, body, {
+      public: true,
+      timeout: PRESENCE_UPLOAD_TIMEOUT_MS,
+      headers: { 'Content-Type': 'multipart/form-data', 'Idempotency-Key': idempotencyKey },
+      ...(signal ? { signal } : {}),
+    });
   },
 
   /** The guest asks for a person, at any step, also after a retry or a failed attempt (GDPR art. 22, AC-NF51-11): the operators are told at once. */
@@ -150,9 +184,12 @@ export const publicCheckinApi = {
  * The QR code of the door of a property, for the host (E22/F01/US02/T01): it leads the guest who arrives to `/checkin/porta/{doorToken}`. The token is made the first time it is asked and
  * is replaced by `rotate` («Rigenera»), after which the printed code stops working at once. `property.write` is needed (403 otherwise; 404 `property_not_found` for another org's property).
  * Behind the flag `checkInIdentityVerification` (404 while it is off). The answers hold the door token: private, never cached.
+ *
+ * The read keeps a 403 on its page (`localAuthRecovery`): the page tells that the permission is missing, as it does for the people the permission of the context already leaves out, instead of
+ * the app opening «no access» for a read of a property the person may see but not write (a collaborator «Solo alcuni» without it).
  */
 export const propertyDoorQrApi = {
-  get: (propertyId: string) => ApiClient.get<DoorQr>(`/properties/${encodeURIComponent(propertyId)}/door-qr`),
+  get: (propertyId: string) => ApiClient.get<DoorQr>(`/properties/${encodeURIComponent(propertyId)}/door-qr`, undefined, { localAuthRecovery: true }),
 
   rotate: (propertyId: string) => ApiClient.post<DoorQr>(`/properties/${encodeURIComponent(propertyId)}/door-qr/rotate`),
 };

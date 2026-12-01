@@ -41,17 +41,13 @@ export function DocumentsPage() {
   const [address, setAddress] = useSearchParams();
   const pageSize = readArchivePageSize(address);
   const [exporting, setExporting] = useState(false);
-  // The rows whose file the server could not find: they say so, and the button is gone from them.
   const [withoutFile, setWithoutFile] = useState<ReadonlySet<string>>(() => new Set());
 
   const properties = useProperties({}, { fresh: true });
   const propertyList = Array.isArray(properties.data) ? properties.data : NO_PROPERTIES;
 
-  // The types the caller may read, asked with no filter: the chips are the definition of the list, and the list cannot be defined from what
-  // its own filters give. The numbers on the chips are the second call below, which does follow the filters.
   const offered = useDocumentTypes({});
   const offeredTypes = offered.data ?? NO_TYPES;
-  // The first read waits for what the filters are made of: the properties (an old `?f_property=` is checked against them) and the types (so is `?chip=`).
   const ready = !properties.isLoading && !offered.isLoading;
 
   const { mutate: downloadDocument, isPending: downloading } = useDownloadArchiveDocument();
@@ -83,7 +79,8 @@ export function DocumentsPage() {
           title={t('documentArchive.title')}
           description={t('documentArchive.description')}
           primary={{ label: t('documentArchive.export.open'), icon: FileArchive, onClick: () => setExporting(true), testId: 'archive-export-open' }}
-          mobilePrimary="none"
+          crumbs="auto"
+          mobilePrimary="bar"
         />
 
         <ListView
@@ -100,12 +97,11 @@ export function DocumentsPage() {
           errorTitle={t('documentArchive.error')}
           onRetry={retry}
           testId="documents-list"
-          // The button of a row is 44 px high whatever the pointer: the table is where the mouse is, and the targets are for fingers too.
           className="[&_td_button]:min-h-11"
         />
 
         {(documents.data?.totalCount ?? 0) > ARCHIVE_PAGE_SIZES[0] ? (
-          <div className="flex justify-end">
+          <div className="flex justify-end rounded-xl border bg-card p-3">
             <Field label={t('documentArchive.pageSize')} className="w-full sm:w-52">
               <Select
                 size="sm"

@@ -1,3 +1,4 @@
+import { FileText, Network, Send } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -6,15 +7,15 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { Label } from '@/components/ui/label';
 import { IstatCoverageNotice } from '@/features/compliance/components/istat-coverage-notice';
+import { useIstatClaim } from '@/features/compliance/lib/use-istat-claim';
 import type { PropertySender } from '@/types';
 import { SenderStateBadge } from '../sender-state-badge';
-import { delegationTextKey, isAutomaticSender, outcomeOfSender, senderOptions, type SenderWizardValues } from '../sender-wizard-model';
+import { autoSendInForce, delegationTextKey, isAutomaticSender, outcomeOfSender, senderOptions, type SenderWizardValues } from '../sender-wizard-model';
 
 interface SenderChoiceStepProps {
   read: PropertySender;
 }
 
-/** The delegation of the transmission: two sentences that say what it is, the text in force and the box that records the consent. */
 function DelegationConsent({ read }: SenderChoiceStepProps) {
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<SenderWizardValues>();
@@ -47,14 +48,12 @@ function DelegationConsent({ read }: SenderChoiceStepProps) {
               }
               data-testid="sender-delegation-consent"
             />
-            {/* The label is the target to press: at least 44 px high, the whole line. */}
             <Label htmlFor="sender-delegation-consent" className="flex min-h-11 flex-1 cursor-pointer items-center break-words text-sm font-medium leading-snug">
               {t('compliance.sender.delegation.consent')}
             </Label>
           </div>
         </>
       ) : (
-        // A text this page cannot show is never consented to: the person reloads, and the page that shows the text in force is the one that asks.
         <Alert variant="warning" data-testid="sender-delegation-unknown">
           {t('compliance.sender.delegation.unknownVersion')}
         </Alert>
@@ -74,31 +73,47 @@ export function SenderChoiceStep({ read }: SenderChoiceStepProps) {
   const chosen = useWatch({ control, name: 'sender' });
   const options = senderOptions(read);
   const automatic = isAutomaticSender(chosen);
+  const istatClaim = useIstatClaim(read.propertyId);
+  const directActive = read.sender === 'CasaZen' && read.state !== 'Inactive';
 
   return (
     <div className="flex flex-col gap-6" data-testid="sender-choice-step">
       {read.source === 'OrganizationDefault' ? <Alert variant="info">{t('orgComplianceSender.inherited')} <Link className="underline underline-offset-4" to="/app/short-rent/onboarding">{t('orgComplianceSender.editAccount')}</Link></Alert> : null}
       {/* Whether the channel manager sends the ISTAT of the region of the property, said at once, before anything is asked (CHK-05 point 3). Behind the flag of the activation: with it off nothing is drawn. */}
-      <IstatCoverageNotice propertyId={read.propertyId} />
+      <IstatCoverageNotice propertyId={read.propertyId} inWizard senderOpen />
 
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-testid="sender-current">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-muted/40 px-4 py-3 text-sm" data-testid="sender-current">
         <span className="text-foreground/70">
           {t('compliance.sender.choice.now', { sender: t(`compliance.sender.choice.options.${read.sender}.title`) })}
         </span>
         <SenderStateBadge outcome={outcomeOfSender(read)} testId="sender-current-state" />
       </div>
+      {read.sender === 'ChannelManager' && !autoSendInForce(read) ? (
+        <p className="break-words text-sm text-foreground/70" data-testid="sender-auto-send-off">
+          {t('compliance.sender.choice.autoSendOff')}
+        </p>
+      ) : null}
 
       <ChoiceGroup legend={t('compliance.sender.choice.legend')} minCardWidth={15}>
         {options.map(({ sender, available }) => (
           <ChoiceCard
             key={sender}
+            icon={sender === 'ChannelManager' ? Network : sender === 'CasaZen' ? Send : FileText}
             name="sender"
             value={sender}
             checked={chosen === sender}
             disabled={!available}
             onChange={() => setValue('sender', sender, { shouldDirty: true, shouldTouch: true })}
             title={t(`compliance.sender.choice.options.${sender}.title`)}
-            description={available ? t(`compliance.sender.choice.options.${sender}.description`) : t('compliance.sender.choice.notAvailable')}
+            description={
+              available
+                ? t(`compliance.sender.choice.options.${sender}.description`)
+                : directActive
+                  ? t('compliance.sender.choice.directActive')
+                  : sender === 'CasaZen'
+                    ? t('compliance.sender.choice.options.CasaZen.unavailable')
+                    : t('compliance.sender.choice.notAvailable')
+            }
             data-testid={`sender-option-${sender}`}
           />
         ))}
@@ -111,8 +126,9 @@ export function SenderChoiceStep({ read }: SenderChoiceStepProps) {
         </p>
       ) : null}
 
+      {/* The same sender «si occupa anche dell'ISTAT» only where the table says the channel manager sends it: otherwise the notice above is what to read (a state that is not checked is never said). */}
       <p className="break-words text-sm text-foreground/70" data-testid="sender-istat-note">
-        {t('compliance.sender.choice.istat')}
+        {istatClaim === 'seeNotice' ? t('compliance.sender.choice.istatSeeNotice') : t('compliance.sender.choice.istat')}
       </p>
     </div>
   );

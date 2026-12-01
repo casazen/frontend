@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -43,7 +44,6 @@ export function OwnerCalendar() {
   const cancel = useCancelOwnerStay();
   const busy = request.isPending || cancel.isPending;
 
-  // The last answer of each read, never an earlier one a refusal left in the cache (a property of an access that was withdrawn stays out).
   const propertiesNow = currentData(properties);
   const staysNow = currentData(stays);
   const choices = useMemo<PropertyChoice[]>(() => {
@@ -53,7 +53,6 @@ export function OwnerCalendar() {
     return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [propertiesNow, staysNow]);
 
-  // The address wins; without one, the first property. An id that is not one of the owner's is not drawn: it is «not found», never somebody else's calendar.
   const selected = routeProperty ?? choices[0]?.id;
   const known = selected ? choices.find((choice) => choice.id === selected) : undefined;
   const choicesReady = properties.isSuccess && stays.isSuccess;
@@ -66,7 +65,6 @@ export function OwnerCalendar() {
 
   if (properties.isLoading || stays.isLoading) return <PortalLoading label={t('ownerPortal.calendar.loading')} />;
 
-  // The list of the properties could not be read: say so, whatever an earlier read left in memory (a refusal is a refusal, and the calendar of nobody is not «no properties»).
   if (properties.isError) {
     return (
       <PortalReadProblem
@@ -80,7 +78,7 @@ export function OwnerCalendar() {
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading title={t('ownerPortal.calendar.title')} description={t('ownerPortal.calendar.description')} />
+      <PortalPageHeading icon={CalendarDays} title={t('ownerPortal.calendar.title')} description={t('ownerPortal.calendar.description')} />
 
       {choices.length === 0 && !stays.isError ? (
         <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground" data-testid="owner-calendar-no-properties">
@@ -124,7 +122,7 @@ export function OwnerCalendar() {
           </div>
 
           <section aria-labelledby="owner-calendar-title" className="space-y-3">
-            <h2 id="owner-calendar-title" className="text-xl font-semibold text-[#1f3a3d]">
+            <h2 id="owner-calendar-title" className="text-xl font-semibold">
               {t('ownerPortal.calendar.sectionTitle', { property: known.name })}
             </h2>
             <p className="text-sm text-muted-foreground">{t('ownerPortal.calendar.privacyNote')}</p>
@@ -143,7 +141,7 @@ export function OwnerCalendar() {
           </section>
 
           <section aria-labelledby="owner-stay-request-title" className="space-y-3">
-            <h2 id="owner-stay-request-title" className="text-xl font-semibold text-[#1f3a3d]">
+            <h2 id="owner-stay-request-title" className="text-xl font-semibold">
               {t('ownerPortal.stays.sectionTitle')}
             </h2>
             {rule.isLoading ? (
@@ -166,7 +164,7 @@ export function OwnerCalendar() {
       ) : null}
 
       <section aria-labelledby="owner-stays-title" className="space-y-3">
-        <h2 id="owner-stays-title" className="text-xl font-semibold text-[#1f3a3d]">
+        <h2 id="owner-stays-title" className="text-xl font-semibold">
           {t('ownerPortal.stays.listTitle')}
         </h2>
         {stays.isError ? (

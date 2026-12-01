@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { forwardRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Baby, Cigarette, KeyRound, PartyPopper, PawPrint, SlidersHorizontal, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,13 +12,12 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { usePortalRootProps } from '@/features/public-site/site-appearance-context';
-import { formatPrice } from '@/features/public-site/stay/stay-format';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { listAmenities } from '@/lib/public-amenities';
 import { siteLocale } from '@/lib/site-language';
 import { cn } from '@/lib/utils';
 import { PRICE_STEP, AREA_STEP, dropUnsupported, isUnsupported } from './filters-model';
-import type { SearchFacets } from './search-facets';
+import { writeFacetPrice, type SearchFacets } from './search-facets';
 import { useScopedStays, type SearchScope } from './search-scope';
 import {
   FILTER_AMENITIES,
@@ -31,7 +30,6 @@ import {
 } from './search-state';
 import type { useSearchState } from './use-search-state';
 
-/** The sliders wait for a pause of the finger before they ask the server how many homes are left. */
 const COUNT_DELAY_MS = 250;
 const ROOM_CHOICES = [1, 2, 3];
 const BATH_CHOICES = [1, 2];
@@ -45,21 +43,12 @@ const RULE_ICONS: Record<FilterRule, LucideIcon> = {
 };
 
 interface FiltersSheetProps {
-  /** Where the homes are searched: a booking site, or all of them. */
   scope: SearchScope;
   state: ReturnType<typeof useSearchState>;
-  /** How far the sliders go: from every home of the site, or from the server for the place asked. */
   facets: SearchFacets;
 }
 
-/**
- * The filters of the results (DB-07c): the button with the number of filters that are on and the window they open (a sheet from the
- * bottom on a phone). The window works on a draft; «Mostra N case» says how many homes the draft leaves, and it follows the
- * choices as they are made (the server is asked after a short pause, so a slider is not a flood of calls, and the number is
- * announced to a screen reader). Nothing is applied until that button is pressed.
- */
 export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
-  const { t } = useTranslation();
   const portal = usePortalRootProps();
   const [open, setOpen] = useState(false);
   const count = activeFilterCount(state.search.filters);
@@ -67,15 +56,7 @@ export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className="sr-filter" data-testid="search-filters-open">
-          <SlidersHorizontal aria-hidden="true" />
-          <span>{t('siteSearch.filters.open')}</span>
-          {count > 0 ? (
-            <b className="sr-filter__n" aria-label={t('siteSearch.filters.active', { count })}>
-              {count}
-            </b>
-          ) : null}
-        </button>
+        <FiltersButton count={count} />
       </DialogTrigger>
       <DialogContent {...portal} className={cn(portal.className, 'sr-filters sm:max-w-2xl')}>
         {open ? <FiltersForm scope={scope} state={state} facets={facets} onClose={() => setOpen(false)} /> : null}
@@ -84,16 +65,47 @@ export function FiltersSheet({ scope, state, facets }: FiltersSheetProps) {
   );
 }
 
-function FiltersForm({ scope, state, facets, onClose }: FiltersSheetProps & { onClose: () => void }) {
+const FiltersButton = forwardRef<HTMLButtonElement, { count: number } & ButtonHTMLAttributes<HTMLButtonElement>>(function FiltersButton({ count, ...props }, ref) {
+  const { t } = useTranslation();
+  return (
+    <button ref={ref} type="button" className="sr-filter" data-testid="search-filters-open" {...props}>
+      <SlidersHorizontal aria-hidden="true" />
+      <span>{t('siteSearch.filters.open')}</span>
+      {count > 0 ? (
+        <b className="sr-filter__n" aria-label={t('siteSearch.filters.active', { count })}>
+          {count}
+        </b>
+      ) : null}
+    </button>
+  );
+});
+
+const FILTERS_PANEL_ID = 'sr-filters-panel';
+
+export const FiltersPanelButton = forwardRef<HTMLButtonElement, Pick<FiltersSheetProps, 'state'> & { open: boolean; onToggle: () => void }>(function FiltersPanelButton(
+  { state, open, onToggle },
+  ref,
+) {
+  return <FiltersButton ref={ref} count={activeFilterCount(state.search.filters)} aria-expanded={open} aria-controls={FILTERS_PANEL_ID} onClick={onToggle} />;
+});
+
+export function FiltersPanel({ scope, state, facets, open, onClose }: FiltersSheetProps & { open: boolean; onClose: () => void }) {
+  if (!open) return null;
+  return (
+    <section id={FILTERS_PANEL_ID} className="sr-filters sr-filters--panel" aria-labelledby="sr-filters-title" data-testid="search-filters-panel">
+      <FiltersForm inline scope={scope} state={state} facets={facets} onClose={onClose} />
+    </section>
+  );
+}
+
+function FiltersForm({ scope, state, facets, onClose, inline = false }: FiltersSheetProps & { onClose: () => void; inline?: boolean }) {
   const { t, i18n } = useTranslation();
   const locale = siteLocale(i18n.language);
   const { stay, search, setSearch } = state;
   const hasDates = Boolean(stay.checkIn && stay.checkOut);
   const [draft, setDraft] = useState<SearchFilters>(search.filters);
 
-  // How many homes the draft leaves: the same call as the list, with the draft in place of the filters.
   const settled = useDebouncedValue(draft, COUNT_DELAY_MS);
-  // Across all the sites it only needs the counts: a page of one home.
   const preview = useScopedStays(scope, toStaysQuery(stay, { ...search, filters: settled }), { keepPrevious: true, pageSize: 1 });
   const unsupported = preview.data?.unsupportedFilters ?? [];
   const clean = dropUnsupported(draft, unsupported);
@@ -105,10 +117,7 @@ function FiltersForm({ scope, state, facets, onClose }: FiltersSheetProps & { on
   const { prices, areas } = facets;
   const update = (patch: Partial<SearchFilters>) => setDraft((current) => ({ ...current, ...patch }));
   const toggle = <T extends string>(list: T[], value: T): T[] => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
-  // Written in the currency of the homes (francs in Switzerland).
-  const euros = (value: number) => formatPrice(value * 100, facets.currency, locale);
-  // The icon and the words of each service are the catalog of the site (the same as on the page of a home).
-  // What the server could not apply is not offered.
+  const euros = (value: number) => writeFacetPrice(value, facets, locale, t);
   const amenityOptions = FILTER_AMENITIES.flatMap((name) => {
     const meta = listAmenities([name])[0];
     return meta && !isUnsupported(unsupported, 'amenities', name) ? [{ name, meta }] : [];
@@ -124,12 +133,47 @@ function FiltersForm({ scope, state, facets, onClose }: FiltersSheetProps & { on
           ? t('siteSearch.filters.priceUpTo', { price: euros(draft.maxPrice) })
           : t('siteSearch.filters.any');
 
+  const clear = (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={() => setDraft({ ...NO_FILTERS, tags: draft.tags })}
+      disabled={activeFilterCount(draft) === 0}
+      data-testid="search-filters-clear"
+    >
+      {t('siteSearch.filters.clear')}
+    </Button>
+  );
+  const apply = (
+    <Button
+      type="button"
+      className="public-site-cta border-0"
+      aria-busy={waiting || undefined}
+      onClick={() => {
+        setSearch({ filters: clean });
+        onClose();
+      }}
+      data-testid="search-filters-apply"
+    >
+      {button}
+    </Button>
+  );
+
   return (
     <>
-      <DialogHeader>
-        <DialogTitle className="public-display text-xl">{t('siteSearch.filters.title')}</DialogTitle>
-        <DialogDescription className="sr-only">{t('siteSearch.filters.description')}</DialogDescription>
-      </DialogHeader>
+      {inline ? (
+        <header className="sr-filters__head">
+          <h2 id="sr-filters-title" className="public-display text-xl">
+            {t('siteSearch.filters.title')}
+          </h2>
+          <p className="sr-only">{t('siteSearch.filters.description')}</p>
+        </header>
+      ) : (
+        <DialogHeader>
+          <DialogTitle className="public-display text-xl">{t('siteSearch.filters.title')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('siteSearch.filters.description')}</DialogDescription>
+        </DialogHeader>
+      )}
 
       <form className="sr-ff" onSubmit={(event) => event.preventDefault()} noValidate data-testid="search-filters-form">
         {prices ? (
@@ -222,38 +266,24 @@ function FiltersForm({ scope, state, facets, onClose }: FiltersSheetProps & { on
         </Group>
       </form>
 
-      {/* The number the button says, for a screen reader, once it has settled. */}
       <p className="sr-only" role="status" aria-live="polite">
         {waiting ? '' : button}
       </p>
-      <DialogFooter className="sr-filters__foot">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => setDraft({ ...NO_FILTERS, tags: draft.tags })}
-          disabled={activeFilterCount(draft) === 0}
-          data-testid="search-filters-clear"
-        >
-          {t('siteSearch.filters.clear')}
-        </Button>
-        <Button
-          type="button"
-          className="public-site-cta border-0"
-          aria-busy={waiting || undefined}
-          onClick={() => {
-            setSearch({ filters: clean });
-            onClose();
-          }}
-          data-testid="search-filters-apply"
-        >
-          {button}
-        </Button>
-      </DialogFooter>
+      {inline ? (
+        <div className="sr-filters__foot sr-filters__foot--panel">
+          {clear}
+          {apply}
+        </div>
+      ) : (
+        <DialogFooter className="sr-filters__foot">
+          {clear}
+          {apply}
+        </DialogFooter>
+      )}
     </>
   );
 }
 
-/** A group of the form: a legend, the value it stands at on the right, and what it holds. */
 function Group({ legend, output, children }: { legend: string; output?: string; children: ReactNode }) {
   return (
     <fieldset className="sr-fs">

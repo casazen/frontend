@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { ApiClient } from '@/api/client';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
@@ -13,11 +15,10 @@ import { hasInternationalPrefix } from '@/features/public-booking/checkout/detai
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { useGuestMarketing, useResendMarketingConfirmation, useSaveGuestMarketing } from '@/queries/use-guest-marketing';
 import type { GuestBookingDetails, GuestSession } from '@/types';
-import type { GuestMarketingState } from '@/types/guest-marketing.types';
+import type { GuestMarketing as Marketing, GuestMarketingChange, GuestMarketingResend, GuestMarketingState } from '@/types/guest-marketing.types';
 
 type Channel = 'email' | 'whatsapp';
 
-/** The codes of the change that say the address or the number the guest gave (or the booking has) cannot be used: the field for it is asked for. */
 const EMAIL_INVALID_CODE = 'guest_marketing_email_invalid';
 const PHONE_INVALID_CODE = 'guest_marketing_phone_invalid';
 const CONSENT_OUTDATED_CODE = 'guest_marketing_consent_outdated';
@@ -32,9 +33,7 @@ const STATES: Record<GuestMarketingState, { labelKey: string; detailKey: string 
   withdrawn: { labelKey: 'publicBooking.guestMarketing.state.withdrawn', detailKey: 'publicBooking.guestMarketing.stateDetail.withdrawn' },
 };
 
-/** The states in which a channel receives (or is about to receive) offers: the guest can say they do not want them. */
 const ACTIVE_STATES: readonly GuestMarketingState[] = ['pending', 'confirmed', 'soft_opt_in'];
-/** The states in which a channel receives nothing and the guest has not objected: the guest can switch it on. */
 const OFFERABLE_STATES: readonly GuestMarketingState[] = ['none', 'service_only'];
 
 interface GuestMarketingSectionProps {
@@ -60,19 +59,15 @@ interface ChannelRowProps {
   channel: Channel;
   name: string;
   state: GuestMarketingState;
-  /** The address or number the choice is about, masked; null when there is none to show. */
   masked: string | null;
-  /** The guest can switch it on: the channel is off, not objected to, and the server has a version of the consent text. */
   canTurnOn: boolean;
   ticked: boolean;
   busy: boolean;
   onTick: (ticked: boolean) => void;
   onWithdraw: () => void;
-  /** Under the state: the field to type an address or a number, the resend of the confirmation. */
   children?: ReactNode;
 }
 
-/** One channel: its name, where it stands, and what the guest can do about it. */
 function ChannelRow({ channel, name, state, masked, canTurnOn, ticked, busy, onTick, onWithdraw, children }: ChannelRowProps) {
   const { t } = useTranslation();
   const switchId = useId();
@@ -90,8 +85,6 @@ function ChannelRow({ channel, name, state, masked, canTurnOn, ticked, busy, onT
           ) : (
             <p className="text-sm font-medium">{name}</p>
           )}
-          {/* Always shown, whatever the state: `service_only` is also what the server gives to a real address or number the stay was booked
-              with, and the guest must see which one the offers would go to before switching the channel on. */}
           {masked ? (
             <p className="break-all font-mono text-xs text-muted-foreground" data-testid={`guest-marketing-${channel}-value`}>
               {masked}
@@ -141,20 +134,50 @@ interface GuestMarketingProps {
 }
 
 function GuestMarketing({ session, code }: GuestMarketingProps) {
-  const { t, i18n } = useTranslation();
-  const headingId = useId();
   const marketing = useGuestMarketing(session, code);
   const save = useSaveGuestMarketing(session, code);
   const withdraw = useSaveGuestMarketing(session, code);
   const resend = useResendMarketingConfirmation(session, code);
-  // What the guest switched on and typed here, not yet sent: nothing starts ticked, whatever the server knows.
+  return <GuestMarketingForm {...{ marketing, save, withdraw, resend }} />;
+}
+
+export function PortalGuestMarketingSection({ path }: { path: string }) {
+  const endpoint = `${path}/privacy/marketing`;
+  const marketing = useQuery({
+    queryKey: ['guest-portal-marketing', endpoint],
+    queryFn: ({ signal }) => ApiClient.get<Marketing>(endpoint, undefined, { public: true, signal }),
+    gcTime: 0,
+    retry: false,
+  });
+  const options = {
+    mutationFn: (change: GuestMarketingChange) => ApiClient.put<Marketing>(endpoint, change, { public: true }),
+    onSettled: () => marketing.refetch(),
+  };
+  const save = useMutation(options);
+  const withdraw = useMutation(options);
+  const resend = useMutation({
+    mutationFn: () => ApiClient.post<GuestMarketingResend>(`${endpoint}/resend-confirmation`, undefined, { public: true }),
+    onSuccess: () => marketing.refetch(),
+  });
+  return <GuestMarketingForm {...{ marketing, save, withdraw, resend }} />;
+}
+
+interface GuestMarketingFormProps {
+  marketing: ReturnType<typeof useGuestMarketing>;
+  save: ReturnType<typeof useSaveGuestMarketing>;
+  withdraw: ReturnType<typeof useSaveGuestMarketing>;
+  resend: ReturnType<typeof useResendMarketingConfirmation>;
+}
+
+function GuestMarketingForm({ marketing, save, withdraw, resend }: GuestMarketingFormProps) {
+  const { t, i18n } = useTranslation();
+  const headingId = useId();
   const [ticked, setTicked] = useState<Record<Channel, boolean>>({ email: false, whatsapp: false });
   const [address, setAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [attempted, setAttempted] = useState(false);
   const [withdrawing, setWithdrawing] = useState<Channel | null>(null);
 
-  // No choices for this booking (it is not the guest's, or there is nothing to show): nothing, not even a placeholder.
   if (marketing.isError && getHttpStatus(marketing.error) === 404) return null;
 
   const data = marketing.data;
@@ -177,7 +200,6 @@ function GuestMarketing({ session, code }: GuestMarketingProps) {
   const wantWhatsapp = whatsappOffered && ticked.whatsapp;
   const addressMissing = wantEmail && needsAddress && address.trim() === '';
   const phoneMissing = wantWhatsapp && needsPhone && phone.trim() === '';
-  // The server puts its own calling code in front of a number that does not say its country (`+` or `00`): the consent would be for a stranger's number.
   const phoneWithoutPrefix = wantWhatsapp && needsPhone && phone.trim() !== '' && !hasInternationalPrefix(phone);
 
   const clearTicks = () => {
@@ -201,7 +223,6 @@ function GuestMarketing({ session, code }: GuestMarketingProps) {
       },
       {
         onSuccess: clearTicks,
-        // The text changed while the guest was reading: what they switched on was for the old one. The new one is shown, switched off.
         onError: (error) => {
           if (isAxiosError(error) && getProblemCode(error.response?.data) === CONSENT_OUTDATED_CODE) clearTicks();
         },
@@ -297,7 +318,6 @@ function GuestMarketing({ session, code }: GuestMarketingProps) {
               ) : null}
               {data.email.state === 'pending' ? (
                 <div className="space-y-1">
-                  {/* Once a message is sent the limits may not allow another for a while: the button goes, what the call said stays. */}
                   {data.email.canResend ? (
                     <Button
                       type="button"

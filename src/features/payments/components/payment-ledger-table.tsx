@@ -19,18 +19,9 @@ import {
   providerCurrencyOf,
   type LedgerRow,
 } from '../lib/payment-ledger';
+import { MissingValue } from '@/components/shared/missing-value';
 
 const LINK = 'rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
-/** A figure the server did not give: a dash for the eye and the words for a screen reader, never a 0 (a real 0 is a figure and is drawn as one). */
-function Missing({ label, testId }: { label: string; testId?: string }) {
-  return (
-    <span data-missing="true" data-testid={testId}>
-      <span aria-hidden="true">—</span>
-      <span className="sr-only">{label}</span>
-    </span>
-  );
-}
 
 function Figure({ testId, children }: { testId: string; children: ReactNode }) {
   return (
@@ -40,16 +31,14 @@ function Figure({ testId, children }: { testId: string; children: ReactNode }) {
   );
 }
 
-/** The words that say where the money comes from; a kind this client has no words for (the server is newer) is shown as it came. */
 function sourceWords(t: TFunction, line: PaymentLedgerLine): string {
   const key = ledgerSourceKey(line);
   return key ? t(key) : line.kind;
 }
 
-/** The fiscal document of the booking: what it is, its number when it has one, its status and whether it was collected; a link when the page of the documents can be opened. */
 function LedgerDocument({ document, href }: { document: PaymentLedgerDocument | null | undefined; href: string | null }) {
   const { t } = useTranslation();
-  if (!document) return <Missing label={t('paymentLedger.document.none')} testId="payment-ledger-document-none" />;
+  if (!document) return <MissingValue label={t('paymentLedger.document.none')} testId="payment-ledger-document-none" />;
 
   const word = (part: 'kind' | 'status' | 'paymentState', code: string) => {
     const key = ledgerDocumentKey(part, code);
@@ -76,25 +65,17 @@ function LedgerDocument({ document, href }: { document: PaymentLedgerDocument | 
 }
 
 interface PaymentLedgerTableProps {
-  /** The lines of the ledger, as the server sent them and in its order (newest first). */
   lines: readonly PaymentLedgerLine[];
-  /** The name of the table for a screen reader. */
   label: string;
-  /** The code of the booking of each line, as a link to it: for the ledger of a period. The ledger of one booking leaves it out. */
   showBooking?: boolean;
-  /** The page of the fiscal documents, when it can be opened from here (`documentLinkOf`); without it the document is told in words. */
   documentHref?: string | null;
   isLoading?: boolean;
   isError?: boolean;
   error?: unknown;
-  /** What failed to load, already translated. */
   errorTitle?: string;
   onRetry?: () => void;
-  /** The rows on screen are being read again (the next page, a payment just recorded): they stay, quieter, until the new ones are there. */
   isRefreshing?: boolean;
-  /** What the table says when the ledger has no line: the props of an `EmptyState`. */
   empty?: ComponentProps<typeof EmptyState>;
-  /** Under the table: the pages. */
   footer?: ReactNode;
   testId?: string;
 }
@@ -134,19 +115,19 @@ export function PaymentLedgerTable({
       typeof line.providerFee === 'number' ? (
         <Figure testId="payment-ledger-fee">{formatLedgerFee(line.providerFee, providerCurrencyOf(line), language)}</Figure>
       ) : (
-        <Missing label={notAvailable} testId="payment-ledger-fee" />
+        <MissingValue label={notAvailable} testId="payment-ledger-fee" />
       );
     const net = ({ line }: LedgerRow) =>
       typeof line.net === 'number' ? (
         <Figure testId="payment-ledger-net">{formatLedgerAmount(line.net, providerCurrencyOf(line), language)}</Figure>
       ) : (
-        <Missing label={notAvailable} testId="payment-ledger-net" />
+        <MissingValue label={notAvailable} testId="payment-ledger-net" />
       );
     const credit = ({ line }: LedgerRow) =>
       line.creditDate ? (
         <Figure testId="payment-ledger-credit">{formatLedgerDay(line.creditDate, language)}</Figure>
       ) : (
-        <Missing label={notAvailable} testId="payment-ledger-credit" />
+        <MissingValue label={notAvailable} testId="payment-ledger-credit" />
       );
 
     return [
@@ -204,7 +185,7 @@ export function PaymentLedgerTable({
     const detail = (name: string, value: ReactNode) => (
       <div className="min-w-0">
         <dt className="text-foreground/70">{name}</dt>
-        <dd className="mt-0.5 text-foreground">{value}</dd>
+        <dd className="mt-0.5 font-semibold tabular-nums text-foreground">{value}</dd>
       </div>
     );
     return (
@@ -221,14 +202,14 @@ export function PaymentLedgerTable({
           </div>
           <StateBadge line={line} />
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl bg-surface-2 p-3 text-sm">
           {detail(t('paymentLedger.columns.gross'), <Figure testId="payment-ledger-gross">{formatLedgerAmount(line.gross, line.currency, language)}</Figure>)}
           {detail(
             t('paymentLedger.columns.fee'),
             typeof line.providerFee === 'number' ? (
               <Figure testId="payment-ledger-fee">{formatLedgerFee(line.providerFee, feeCurrency, language)}</Figure>
             ) : (
-              <Missing label={notAvailable} testId="payment-ledger-fee" />
+              <MissingValue label={notAvailable} testId="payment-ledger-fee" />
             ),
           )}
           {detail(
@@ -236,12 +217,12 @@ export function PaymentLedgerTable({
             typeof line.net === 'number' ? (
               <Figure testId="payment-ledger-net">{formatLedgerAmount(line.net, feeCurrency, language)}</Figure>
             ) : (
-              <Missing label={notAvailable} testId="payment-ledger-net" />
+              <MissingValue label={notAvailable} testId="payment-ledger-net" />
             ),
           )}
           {detail(
             t('paymentLedger.columns.credit'),
-            line.creditDate ? <Figure testId="payment-ledger-credit">{formatLedgerDay(line.creditDate, language)}</Figure> : <Missing label={notAvailable} testId="payment-ledger-credit" />,
+            line.creditDate ? <Figure testId="payment-ledger-credit">{formatLedgerDay(line.creditDate, language)}</Figure> : <MissingValue label={notAvailable} testId="payment-ledger-credit" />,
           )}
         </dl>
         <div className="text-sm">
@@ -273,10 +254,6 @@ export function PaymentLedgerTable({
   );
 }
 
-/**
- * The state of a line: the badge the payments already use, with the same words, so «Da incassare» is one thing everywhere. Only `Paid` is shown as collected;
- * a code this client does not know goes to the badge as it came and is drawn neutral.
- */
 function StateBadge({ line }: { line: PaymentLedgerLine }) {
   return <StatusBadge kind="payment" status={ledgerBadgeStatus(line.state)} data-testid="payment-ledger-state" data-state={line.state} />;
 }

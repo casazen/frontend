@@ -1,3 +1,4 @@
+import { withPlanPart } from '@/features/onboarding/plan-return';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +11,6 @@ import { useWizardDraft } from '@/hooks/use-wizard-draft';
 import { CONNECT_WIZARD_DEFAULTS, MIXED_SCENARIO, isWizardScenario, type WizardScenario } from '@/features/integrations/octorate/inventory-scenario';
 import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
 
-/** The draft of the connect wizard of E02: the answer to its first question is the same draft, so the person resumes where they left (UX-03). */
 const CONNECT_WIZARD_DRAFT_ID = 'octorate-connect';
 
 interface Choice {
@@ -55,7 +55,6 @@ export function PartEntryQuestion() {
 
   const choose = (scenario: WizardScenario) => {
     setPicked(scenario);
-    // Over what the wizard already holds (the channels, the import, the decisions): only the answer changes.
     draft.save({ step: 'scenario', values: { ...CONNECT_WIZARD_DEFAULTS, ...draft.restored?.values, scenario } });
     draft.flush();
   };
@@ -97,7 +96,7 @@ export function PartEntryQuestion() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         {chosen ? (
           <Button asChild className={TOUCH_TARGET} iconRight={<ArrowRight />}>
-            <Link to={`${OCTORATE_CONNECT_PATH}?scenario=${encodeURIComponent(chosen)}`} data-testid="part-entry-continue">
+            <Link to={withPlanPart(`${OCTORATE_CONNECT_PATH}?scenario=${encodeURIComponent(chosen)}`, 'octorateConnection')} data-testid="part-entry-continue">
               {t('onboardingPlan.launch.entry.continue')}
             </Link>
           </Button>

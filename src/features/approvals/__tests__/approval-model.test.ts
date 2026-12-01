@@ -17,6 +17,7 @@ import {
   finalTextOf,
   firstLineOf,
   isEdited,
+  isReviewReply,
   itemIsGone,
   originActionErrorOf,
   originErrorMessage,
@@ -57,7 +58,6 @@ function httpError(status: number, data: Record<string, unknown>): AxiosError {
   return new AxiosError('failed', String(status), undefined, undefined, { status, data, statusText: '', headers: {}, config: {} as never });
 }
 
-/** Whether a key of a locale file is a text. */
 function textOf(locale: unknown, key: string): string | undefined {
   const value = key.split('.').reduce<unknown>((node, part) => (node !== null && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined), locale);
   return typeof value === 'string' ? value : undefined;
@@ -75,8 +75,14 @@ describe('approval model (NF-68)', () => {
     expect(approvalTypeLabel('Campaign', t())).toBe('Campagna');
     expect(approvalTypeLabel('Routine', t())).toBe('Routine');
     expect(approvalTypeLabel('AiText', t())).toBe('Testo AI');
-    // A type a later version of the server adds is not shown as an identifier.
-    expect(approvalTypeLabel('ReviewReply', t())).toBe('Altro');
+    expect(approvalTypeLabel('ReviewReply', t())).toBe('Risposta a una recensione');
+    expect(approvalTypeLabel('SomethingNew', t())).toBe('Altro');
+  });
+
+  it('isReviewReply_OnlyTheDraftOfTheReplyToAReview', () => {
+    expect(isReviewReply(item({ itemType: 'ReviewReply' }))).toBe(true);
+    expect(isReviewReply(item({ itemType: 'MessageDraft' }))).toBe(false);
+    expect(isReviewReply(item({ itemType: 'Campaign' }))).toBe(false);
   });
 
   it('confidenceView_Score_IsHighFromTheThresholdAndLowBelowIt', () => {
@@ -172,6 +178,15 @@ describe('approval model (NF-68)', () => {
       expect(editProblem(campaign, fields('Offerta', ' \n '))).toEqual({ field: 'body', key: 'approval.edit.error.bodyRequired' });
     });
 
+    it('editProblem_ReplyToAReview_AtMost800CharactersNotTheLimitOfAMessage', () => {
+      const reply = item({ itemType: 'ReviewReply' });
+      const fields = (text: string) => ({ text, subject: '', body: '' });
+
+      expect(editProblem(reply, fields('x'.repeat(800)))).toBeNull();
+      expect(editProblem(reply, fields('x'.repeat(801)))).toEqual({ field: 'text', key: 'approval.edit.error.tooLong', max: 800 });
+      expect(editProblem(reply, fields(' \n '))).toEqual({ field: 'text', key: 'approval.edit.error.empty' });
+    });
+
     it('editProblem_OtherTypes_OnlyHaveToSaySomething', () => {
       const routine = item({ itemType: 'Routine' });
       expect(editProblem(routine, { text: 'x'.repeat(5000), subject: '', body: '' })).toBeNull();
@@ -195,9 +210,17 @@ describe('approval model (NF-68)', () => {
       expect(outcome('ManualVerify')).toEqual({ key: 'approval.action.executed.messageVerify', tone: 'warning' });
     });
 
+    it('approvalOutcome_ReplyToAReview_IsTheReplyThatWasPublishedNotAMessageToTheGuestAndAnUnknownOutcomeIsAWarning', () => {
+      const reply = (result: ApprovalOriginActionResult | null) => approvalOutcome({ itemType: 'ReviewReply', originActionResult: result, originActionStatus: 'Executed' });
+
+      expect(reply('Sent')).toEqual({ key: 'approval.action.executed.review', tone: 'success' });
+      expect(reply('ManualVerify')).toEqual({ key: 'approval.action.executed.reviewVerify', tone: 'warning' });
+      expect(reply(null)).toEqual({ key: 'approval.action.executed.already', tone: 'success' });
+      expect(approvalOutcome({ itemType: 'MessageDraft', originActionResult: 'Sent', originActionStatus: 'Executed' })).toEqual({ key: 'approval.action.executed.message', tone: 'success' });
+    });
+
     it('approvalOutcome_NoResult_IsNoActionLinkedOrAlreadyApproved', () => {
       expect(outcome(null, 'NotRequired')).toEqual({ key: 'approval.action.executed.none', tone: 'success' });
-      // The same item approved a second time: nothing was sent again, and the page says so.
       expect(outcome(null, 'Executed')).toEqual({ key: 'approval.action.executed.already', tone: 'success' });
     });
   });
@@ -273,6 +296,12 @@ describe('approval model (NF-68)', () => {
       'approval.action.executed.campaignApproved',
       'approval.action.executed.already',
       'approval.action.executed.none',
+      'approval.action.executed.review',
+      'approval.action.executed.reviewVerify',
+      'approval.action.approveAndPublish',
+      'approval.edit.descriptionReview',
+      'approval.hint.reviewReply',
+      'approval.review.open',
       'approval.edit.error.empty',
       'approval.edit.error.tooLong',
       'approval.edit.error.subjectRequired',
@@ -283,6 +312,7 @@ describe('approval model (NF-68)', () => {
       'approval.type.campaign',
       'approval.type.routine',
       'approval.type.aiText',
+      'approval.type.reviewReply',
       'approval.type.other',
       ...[
         'check_in_time',

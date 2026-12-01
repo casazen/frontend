@@ -16,25 +16,27 @@ import {
   useFiscalDocumentsContext,
   useIssueFiscalDocument,
   useIssuedNumbers,
+  useSendFiscalDocumentEmail,
 } from '@/queries/use-fiscal-documents';
+import type { FiscalDocumentEmailQueued } from '@/types';
 import {
   CREDIT_REASON_MAX,
   creditProblemOf,
   creditRequestOf,
   documentKindWords,
   documentNameOf,
+  emailProblemOf,
   formatDocumentAmount,
   numberingOf,
   seriesOf,
   type CreditForm,
   type CreditProblem,
+  type EmailProblem,
   type Numbering,
 } from './document-model';
 
-/** What the confirmation of a credit note says of its series and its number: nothing. */
 const NO_NUMBERING: Numbering = { series: null, last: null, next: null };
 
-/** What a dialog needs to know of the document it is about: its kind and number for its name, and its total in its own currency. */
 export interface DialogDocument {
   id: string;
   kind: string;
@@ -48,7 +50,6 @@ interface DialogProps {
   onClose: () => void;
 }
 
-/** One line of the summary of a dialog: what it is and what it says. */
 function SummaryRow({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-4">
@@ -73,7 +74,6 @@ export function IssueDocumentDialog({ document, onClose, onIssued, replaces }: D
   const { hasPermission } = useWorkspace();
   const issue = useIssueFiscalDocument();
   const [problem, setProblem] = useState<string | null>(null);
-  // The setting that holds the series is read by who may read payments and properties, like the page of the documents.
   const canReadSetting = hasPermission('short-rent', 'payment.read') && hasPermission('short-rent', 'property.read');
   // A credit note is issued in the series of the document it corrects, which may be another year's: nothing is said of its series or number, and nothing is read for them.
   // The replacement of an invoice the SDI rejected (`replaces`, E17/F03/US01/T02) holds the number of the rejected one from the start: the issue gives it that number and not the next one, so no number is
@@ -89,7 +89,6 @@ export function IssueDocumentDialog({ document, onClose, onIssued, replaces }: D
     <ConfirmationDialog
       open
       onOpenChange={(open) => {
-        // While the call is on its way the dialog stays (Esc, the cross and a click outside included): closed, it would leave a failure with nowhere to be told.
         if (!open && !issue.isPending) onClose();
       }}
       title={t('fiscalDocuments.issue.title')}
@@ -102,7 +101,6 @@ export function IssueDocumentDialog({ document, onClose, onIssued, replaces }: D
         try {
           await issue.mutateAsync({ documentId: document.id });
         } catch (error) {
-          // The dialog stays open (the confirmation does not close on a rejection) and says why.
           setProblem(getProblemMessage(error, t) ?? t('fiscalDocuments.issue.failed'));
           throw error;
         }
@@ -132,7 +130,6 @@ export function IssueDocumentDialog({ document, onClose, onIssued, replaces }: D
           {t('fiscalDocuments.issue.lastNumber', { number: numbering.last })}
         </p>
       ) : null}
-      {/* What was told of the number comes from the documents the person sees in the list: it may leave some out, so it is an indication and says so. */}
       {numbering.next || numbering.last ? (
         <p className="text-sm text-foreground/70" data-testid="fiscal-document-issue-note">
           {t('fiscalDocuments.issue.numberNote')}
@@ -147,7 +144,6 @@ export function IssueDocumentDialog({ document, onClose, onIssued, replaces }: D
   );
 }
 
-/** What a draft that is dropped says: it consumed no number, and the booking may have a new draft. */
 export function DiscardDraftDialog({ document, onClose, onDiscarded }: DialogProps & { onDiscarded?: (id: string) => void }) {
   const { t } = useTranslation();
   const discard = useDiscardFiscalDocument();
@@ -186,6 +182,55 @@ export function DiscardDraftDialog({ document, onClose, onDiscarded }: DialogPro
 }
 
 /**
+ * The e-mail of an issued document to the guest of its booking (E12/F01/US02/T01): the e-mail goes to a real person, so the host confirms it here. The dialog says what happens: the guest gets an e-mail with a link
+ * to open the document (never the document attached), and every confirmation sends one more e-mail with a new link. The server QUEUES the e-mail and never says it was delivered, so what is told afterwards
+ * (a toast, and the note next to the button) is «in coda», never «consegnata». A refusal (a draft, a document that is not the guest's, a guest with no address that can be written to...) is told here in the words of its
+ * code, and the dialog stays open: when asking again can change something (no answer, a server that failed, a queue that could not take the e-mail) the button reads «Riprova»; otherwise it is off until the person
+ * closes the dialog and fixes what the words name. `resend` is whether this screen already queued an e-mail for the document (the server keeps no «sent» state): only the words change, the call is the same.
+ */
+export function SendDocumentEmailDialog({
+  document,
+  resend,
+  onClose,
+  onQueued,
+}: DialogProps & { resend: boolean; onQueued?: (queued: FiscalDocumentEmailQueued) => void }) {
+  const { t } = useTranslation();
+  const send = useSendFiscalDocumentEmail();
+  const [problem, setProblem] = useState<EmailProblem | null>(null);
+
+  return (
+    <ConfirmationDialog
+      open
+      onOpenChange={(open) => {
+        // While the call is on its way the dialog stays (a second confirmation would send a second e-mail), so that a failure is told in it.
+        if (!open && !send.isPending) onClose();
+      }}
+      title={t(resend ? 'fiscalDocuments.email.resendTitle' : 'fiscalDocuments.email.sendTitle')}
+      description={t('fiscalDocuments.email.description', { document: documentNameOf(t, document) })}
+      confirmLabel={problem?.retry ? t('shared.errorState.retry') : t(resend ? 'fiscalDocuments.email.resendConfirm' : 'fiscalDocuments.email.sendConfirm')}
+      consequences={[t('fiscalDocuments.email.consequenceReal'), t('fiscalDocuments.email.consequenceAgain')]}
+      isLoading={send.isPending}
+      confirmDisabled={problem !== null && !problem.retry}
+      onConfirm={async () => {
+        setProblem(null);
+        try {
+          onQueued?.(await send.mutateAsync({ documentId: document.id }));
+        } catch (error) {
+          setProblem(emailProblemOf(error, t));
+          throw error;
+        }
+      }}
+    >
+      {problem ? (
+        <Alert variant="danger" data-testid="fiscal-document-email-problem" data-retry={problem.retry}>
+          {problem.message}
+        </Alert>
+      ) : null}
+    </ConfirmationDialog>
+  );
+}
+
+/**
  * The credit note of an issued document (E12/F02/US01/T01): the whole document or a part of it, and why. The amount is typed in the currency of the document and the dialog says which; before it is
  * asked of the server it must be above zero and not above the total of the document, and the reason is required (the server cuts it at 200 characters). What is left to credit is the server's:
  * other credit notes may exist, so the cap is checked there and its refusal is told here, in words, with the dialog still open. The credit note is issued at once, so pressing the button is the
@@ -197,13 +242,11 @@ export function CreditNoteDialog({ document, onClose, onCredited }: DialogProps 
   const [form, setForm] = useState<CreditForm>({ scope: 'whole', amount: '', reason: '' });
   const [asked, setAsked] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  // What is wrong is told once the person has pressed the button, not while they are still typing.
   const check: CreditProblem | null = asked ? creditProblemOf(form, document.total) : null;
   const total = formatDocumentAmount(document.total, document.currency, i18n.language);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    // The dialog is drawn outside the page but sits inside it for React: its submit must not reach a form around it.
     event.stopPropagation();
     setAsked(true);
     if (creditProblemOf(form, document.total) !== null || credit.isPending) return;

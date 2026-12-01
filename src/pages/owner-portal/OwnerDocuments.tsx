@@ -1,3 +1,4 @@
+import { FolderOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { DocumentsList } from '@/features/owner-portal/documents-list';
 import { PortalLoading, PortalPageHeading, PortalReadProblem } from '@/features/owner-portal/portal-parts';
@@ -14,7 +15,7 @@ export function OwnerDocuments() {
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading title={t('ownerPortal.documents.title')} description={t('ownerPortal.documents.description')} />
+      <PortalPageHeading icon={FolderOpen} title={t('ownerPortal.documents.title')} description={t('ownerPortal.documents.description')} />
       {documents.isLoading ? (
         <PortalLoading label={t('ownerPortal.documents.loading')} />
       ) : documents.isError ? (
@@ -25,7 +26,7 @@ export function OwnerDocuments() {
           testId="owner-documents-error"
         />
       ) : documents.data ? (
-        <DocumentsList documents={documents.data.documents} emptyText={t('ownerPortal.documents.empty')} headingAs="h2" />
+        <DocumentsList documents={documents.data.documents} emptyText={t('ownerPortal.documents.empty')} emptyHint={t('ownerPortal.documents.emptyHint')} headingAs="h2" />
       ) : null}
     </div>
   );

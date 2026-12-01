@@ -65,6 +65,9 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
 
   return {
     plugins,
+    // The deployment this bundle is for (`VERCEL_ENV`: production, preview, development), written into the code at build time: the console links the download of the plugin for
+    // WordPress of its own channel with it (`src/config/deploy-env.ts`), so nobody has to set a variable. Empty outside Vercel (a local or CI build).
+    define: { __CASAZEN_DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? '') },
     server: {
       host: true,
       port: 5173,
@@ -100,8 +103,9 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
-      // Exclude Playwright E2E tests — they are run separately via `npm run test:e2e`
-      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**', '**/.worktrees/**'],
+      // Exclude Playwright E2E tests — they are run separately via `npm run test:e2e`.
+      // `integrations/**` is the WordPress plugin: its tests (PHPUnit, and the Node tests of its tools) run in its own workflow.
+      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**', 'integrations/**', '**/.worktrees/**'],
     },
   }
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { confirmWorkspaceAccess } from './confirm-workspace-access';
 import { CommercialSignupWizard } from './commercial-signup-wizard';
@@ -8,15 +8,17 @@ import { toast } from 'sonner';
 import { isAxiosError } from 'axios';
 import { useAuth } from '@/hooks/use-auth';
 import { useCompleteOnboarding, useMe } from '@/queries/use-users';
-import type { OnboardingResponse, RentalType } from '@/types';
+import type { OnboardingResponse, RentalType, UserDetail } from '@/types';
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import { ROLES_CLAIM } from '@/lib/auth-roles';
-import { useUserRoles } from '@/hooks/use-user-roles';
+import { useUserRoles, useUserRoleState } from '@/hooks/use-user-roles';
 import {
   canEditOnboarding,
+  getHomeRouteForRentalType,
   getHomeRouteForUser,
   getPostOnboardingRoute,
   getProfilePageForRentalType,
+  getRentalTypeOfHostSetUpByServer,
   getStaleConsentDocuments,
   isExemptFromHostOnboarding,
   isLinkedSupplier,
@@ -45,10 +47,8 @@ const RENTAL_TYPES: RentalType[] = ['ShortTerm', 'LongTerm', 'Both'];
 
 const WIZARD_STEPS: WizardStep[] = ['role', 'consents'];
 
-/** 422 code of `PUT /users/onboarding` from a user without org and without consents (backend A1-01). */
 const CONSENTS_REQUIRED_CODE = 'consents_required';
 
-/** Two screens at most: the rental type, then the legal consents. The plan is never asked here: the org starts on Starter. */
 type WizardStep = 'role' | 'consents';
 
 interface PendingAccess {
@@ -58,12 +58,24 @@ interface PendingAccess {
 
 export function OnboardingPage() {
   const { data: profile, isLoading, error } = useMe();
+  if (isLoading) return <LoadingScreen />;
+  if (!profile && error && isProfileLoadFailure(error)) return <ExistingOnboardingPage />;
+  return <OnboardingRoute key={JSON.stringify([profile?.id, profile?.orgId])} profile={profile} />;
+}
+
+function OnboardingRoute({ profile }: { profile: UserDetail | undefined }) {
   const [params] = useSearchParams();
   const roles = useUserRoles();
-  const legacy = params.get('mode') === 'edit' || (profile?.commercialSetupRequired !== true &&
+  const [startedInPayment] = useState(profile?.commercialSetupRequired === true);
+  const returningFromCheckout =
+    params.get('checkout') === 'success' && !!profile?.commercialSignup && !needsConsentRenewal(profile);
+  const commercial =
+    profile?.commercialSetupRequired === true ||
+    returningFromCheckout ||
+    (startedInPayment && !!profile?.commercialSignup && !needsConsentRenewal(profile));
+  const legacy = params.get('mode') === 'edit' || (!commercial &&
     (isExemptFromHostOnboarding(roles) || isLinkedSupplier(profile) || !!profile?.orgId));
-  if (isLoading) return <LoadingScreen />;
-  if (legacy || (!profile && error && isProfileLoadFailure(error))) return <ExistingOnboardingPage />;
+  if (legacy) return <ExistingOnboardingPage />;
   return <CommercialSignupWizard profile={profile} />;
 }
 
@@ -76,7 +88,6 @@ export function ExistingOnboardingPage() {
   const isEditMode = searchParams.get('mode') === 'edit';
   const locationState = location.state as { from?: string; completeStep?: boolean } | null;
   const from = locationState?.from ?? null;
-  // The activation checklist sent the user here to finish a step it still shows as "todo": stay, never bounce to the home.
   const completingChecklistStep = locationState?.completeStep === true;
   const { refreshAccessToken } = useAuth();
   const client = useQueryClient();
@@ -89,31 +100,34 @@ export function ExistingOnboardingPage() {
   } = useMe();
   const completeOnboarding = useCompleteOnboarding();
   const reloadLegalDocuments = useReloadLegalDocuments();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState<WizardStep>('role');
   const [selectedType, setSelectedType] = useState<RentalType | null>(null);
   const [consents, setConsents] = useState<OnboardingConsentsPayload | null>(null);
-  // Remounts the consents step (checkboxes cleared) when the accepted versions turned out to be outdated (A1-39).
   const [consentsAttempt, setConsentsAttempt] = useState(0);
   const [failedType, setFailedType] = useState<RentalType | null>(null);
   const [consentsForced, setConsentsForced] = useState(false);
   const [pendingAccess, setPendingAccess] = useState<PendingAccess | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
 
-  const roles = useUserRoles();
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step, consentsAttempt, profileLoading, isLeaving]);
+
+  const { roles, isResolved: rolesResolved } = useUserRoleState();
   const hasRoles = roles.length > 0;
   const hasOrg = !needsOrgSetup(profile);
-  // Linked in the database (invite, registration, claim) even when the Supplier role is not in the token yet.
   const linkedSupplier = isLinkedSupplier(profile);
   const homeRoute = getHomeRouteForUser({ [ROLES_CLAIM]: roles }, profile);
-  // PL-02: the backend withholds the host features until the onboarding and the current consents.
+  // A host the server has set up owns its workspace through the persisted memberships even while the access token has no role claims
+  // (issued before the memberships existed, or the roles could not be synced): back from the payment the claims must not keep it on
+  // this wizard. Its area is the one of its rental type, which the claims of the token cannot say.
+  const setUpHostRentalType = !hasRoles && rolesResolved ? getRentalTypeOfHostSetUpByServer(profile) : null;
+  const finishedRoute = hasRoles || linkedSupplier ? homeRoute : setUpHostRentalType ? getHomeRouteForRentalType(setUpHostRentalType) : null;
   const hostAccessWithheld = profile?.onboardingRequired === true;
-  // A completed onboarding whose legal documents changed: only the consents step, then the same rental type.
   const renewsConsents = needsConsentRenewal(profile) && !isEditMode;
-  // A1-01: PUT (no consents) only when the backend already has a completed onboarding with an org and current consents.
-  // Any other case, with JWT roles or not, goes through the consents step and the POST.
   const isUpdate = canEditOnboarding(profile) && !consentsForced && !lacksCurrentConsents(profile);
   const needsConsentsStep = !isUpdate;
-  // Admins and supplier-only users do not need a host org: they may leave the wizard.
   const canSkip = !isEditMode && isExemptFromHostOnboarding(roles) && (!hasOrg || hostAccessWithheld);
 
   useEffect(() => {
@@ -124,16 +138,14 @@ export function ExistingOnboardingPage() {
       return;
     }
 
-    // A linked supplier belongs to the supplier console, never to the host wizard (A4-02). A host whose host features
-    // are withheld by the backend (PL-02) stays here: its home would answer onboarding_required again.
     if (
       !isEditMode &&
       !completingChecklistStep &&
       hasOrg &&
-      (hasRoles || linkedSupplier) &&
+      finishedRoute &&
       (!hostAccessWithheld || homeRoute === SUPPLIER_HOME_ROUTE)
     ) {
-      navigate(homeRoute, { replace: true });
+      navigate(finishedRoute, { replace: true });
       return;
     }
 
@@ -152,8 +164,7 @@ export function ExistingOnboardingPage() {
     profile,
     profileLoading,
     hasOrg,
-    hasRoles,
-    linkedSupplier,
+    finishedRoute,
     homeRoute,
     hostAccessWithheld,
     isEditMode,
@@ -169,7 +180,6 @@ export function ExistingOnboardingPage() {
       // Host policies and this bootstrap both resolve persisted DB memberships. Auth0 role synchronization is
       // separate: a failed M2M call must not block a workspace the server has already authorized.
       await confirmWorkspaceAccess(client, target);
-      // Keep SDK claims fresh when possible, without forcing a new sign-in or delaying access.
       void refreshAccessToken().catch(() => undefined);
       navigate(target, { replace: true });
     } catch {
@@ -207,7 +217,6 @@ export function ExistingOnboardingPage() {
       });
     } catch (error) {
       if (isAxiosError(error) && getProblemCode(error.response?.data) === CONSENTS_REQUIRED_CODE) {
-        // The profile was stale: the backend has no org for this user yet, which needs the consents first.
         setConsentsForced(true);
         setStep('consents');
         toast.error(t('onboarding.consentRequiredToast'));
@@ -229,8 +238,6 @@ export function ExistingOnboardingPage() {
     }
 
     if (result.orgProvisioned) {
-      // SE-03: the first onboarding created the org, the attribution captured on /signup can be sent now. Awaited
-      // before leaving (the page reloads); a failure keeps it for the next page load, never blocks the onboarding.
       markSignupAttributionReady();
       await syncSignupAttribution();
     }
@@ -244,7 +251,6 @@ export function ExistingOnboardingPage() {
 
   const handleRentalSelect = (rentalType: RentalType) => {
     setSelectedType(rentalType);
-    // In edit mode the choice is confirmed with the save button of the role step.
     if (isEditMode) return;
     if (needsConsentsStep) {
       setStep('consents');
@@ -275,7 +281,7 @@ export function ExistingOnboardingPage() {
 
   if (pendingAccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-background to-muted/40 px-4 py-12">
+      <div className="min-h-dvh border-t-4 border-primary bg-muted/40 px-4 py-6 sm:py-12">
         <WorkspaceAccessError
           onRetry={() => void leaveTo(pendingAccess.target, pendingAccess.rentalType)}
         />
@@ -304,9 +310,9 @@ export function ExistingOnboardingPage() {
   const showStepper = !isEditMode && !renewsConsents;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/40 px-4 py-12">
-      <div className="mx-auto max-w-5xl space-y-10 text-center">
-        <div className="space-y-3">
+    <div className="min-h-dvh border-t-4 border-primary bg-muted/40 px-4 py-6 sm:py-12">
+      <div className="mx-auto max-w-5xl space-y-6">
+        <div className="space-y-3 rounded-2xl border bg-card p-5 sm:p-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t('onboarding.casaZen')}</p>
           {showStepper ? (
             <>
@@ -317,7 +323,7 @@ export function ExistingOnboardingPage() {
                 })}
               </p>
               <ol
-                className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm"
+                className="flex flex-wrap items-center gap-2 text-sm"
                 aria-label={t('onboarding.stepsLabel')}
                 data-testid="onboarding-steps"
               >
@@ -328,7 +334,7 @@ export function ExistingOnboardingPage() {
                     <li
                       key={wizardStep}
                       aria-current={current ? 'step' : undefined}
-                      className={current ? 'font-semibold text-foreground' : done ? 'text-primary' : 'text-muted-foreground'}
+                      className={current ? 'rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground' : done ? 'rounded-full bg-muted px-3 py-1.5 text-primary' : 'rounded-full px-3 py-1.5 text-muted-foreground'}
                     >
                       <span className="mr-1">{index + 1}.</span>
                       {t(`onboarding.steps.${wizardStep}`)}
@@ -338,7 +344,7 @@ export function ExistingOnboardingPage() {
               </ol>
             </>
           ) : null}
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{heading}</h1>
+          <h1 ref={headingRef} tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none sm:text-4xl">{heading}</h1>
           <p className="text-muted-foreground">{subheading}</p>
         </div>
 

@@ -134,7 +134,7 @@ async function sendRequest(page: Page, what: string, note: string): Promise<void
 
   await expect(page.getByRole('heading', { name: 'Controlla e invia' })).toBeVisible();
   await expect(page.getByTestId('maintenance-confirm-what')).toHaveText(what);
-  await expect(page.getByTestId('maintenance-confirm-urgency')).toHaveText('Normale');
+  await expect(page.getByTestId('maintenance-confirm-urgency')).toHaveText('Alta');
   await expectActionInView(page, page.getByTestId('maintenance-submit'));
   await expectNoHorizontalScroll(page);
   await page.getByTestId('maintenance-submit').click();

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { addInvoiceDataIssues, emptyInvoiceDataForm, hasTypedInvoiceData, invoiceDataFormShape, normalizeInvoiceData } from '@/lib/invoice-data-schema';
 import { todayInRome } from '@/lib/stay-dates';
 import { isItalianProvince } from '../components/italian-provinces';
+import { isPlausibleDocumentNumber } from '../lib/document-number';
 import type {
   AlloggiatiDocumentKind,
   AlloggiatiGender,
@@ -26,17 +27,12 @@ export const STAY_GUEST_TYPES = [
   'GroupMember',
 ] as const satisfies readonly StayGuestType[];
 
-/** Kinds that open a unit of the stay (and carry the document): the first guest is always one of these. */
 export const LEADER_TYPES = ['SingleGuest', 'HeadOfFamily', 'HeadOfGroup'] as const satisfies readonly StayGuestType[];
 export type LeaderType = (typeof LEADER_TYPES)[number];
 
 /** Document kinds offered when the official document table is not imported (`Other` has no Alloggiati value). */
 export const DOCUMENT_KINDS = ['Passport', 'IdentityCard', 'DriversLicense'] as const satisfies readonly AlloggiatiDocumentKind[];
 
-/**
- * The three statistical fields of a guest (NF-40), by the name the form and the API use. They are asked only where the region of the
- * property requires them (`requiredGuestFields` of the public view): a field the region does not require is neither shown nor sent.
- */
 export const STATISTICAL_GUEST_FIELDS = ['tourismType', 'travelWay', 'educationLevel'] as const;
 export type StatisticalGuestField = (typeof STATISTICAL_GUEST_FIELDS)[number];
 
@@ -68,17 +64,12 @@ export const STATISTICAL_FIELD_OPTIONS: Record<StatisticalGuestField, ReadonlyAr
   ],
 };
 
-/** The message of a required statistical field that was not chosen (an i18n key, written out for the i18n test). */
 const STATISTICAL_REQUIRED_MESSAGES: Record<StatisticalGuestField, string> = {
   tourismType: 'checkin.validation.tourismType.required',
   travelWay: 'checkin.validation.travelWay.required',
   educationLevel: 'checkin.validation.educationLevel.required',
 };
 
-/**
- * The statistical fields of the form that the API asks for, from its `requiredGuestFields` (`TourismType`, `TravelWay`,
- * `EducationLevel`; the camelCase spelling is accepted too). A name the form does not know is ignored.
- */
 export function requiredStatisticalFields(requiredGuestFields: readonly string[] | null | undefined): StatisticalGuestField[] {
   const wanted = new Set((requiredGuestFields ?? []).map((name) => name.charAt(0).toLowerCase() + name.slice(1)));
   return STATISTICAL_GUEST_FIELDS.filter((field) => wanted.has(field));
@@ -88,25 +79,24 @@ export function requiredStatisticalFields(requiredGuestFields: readonly string[]
 export const MAX_STAY_GUESTS = 30;
 export const MAX_FIRST_NAME_LENGTH = 30;
 export const MAX_LAST_NAME_LENGTH = 50;
+export const EARLIEST_BIRTH_DATE = '1900-01-01';
 export const MAX_DOCUMENT_NUMBER_LENGTH = 20;
 export const MAX_LABEL_LENGTH = 100;
 
-/** The oldest day a document can have been issued (the API refuses an earlier one). */
+export const MAX_RESIDENCE_STREET_LENGTH = 200;
+export const MAX_RESIDENCE_POSTAL_CODE_LENGTH = 20;
+export const MAX_RESIDENCE_CITY_LENGTH = 100;
+export const MAX_VEHICLE_PLATE_LENGTH = 20;
+
 const EARLIEST_DOCUMENT_DATE = '1900-01-01';
 
 const DOCUMENT_NUMBER_PATTERN = /^[A-Za-z0-9]+$/;
 const CALENDAR_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Single guests and heads of family or group carry the identity document; family and group members do not. */
 export function requiresDocument(type: StayGuestType): boolean {
   return type === 'SingleGuest' || type === 'HeadOfFamily' || type === 'HeadOfGroup';
 }
 
-/** Kind of the guests added after the first one: members of the family or group, or other single guests. */
-/**
- * When an official table is imported, a typed name without the chosen code is not accepted.
- * Empty optional fields (the residence) stay empty.
- */
 export function officialListIssues(
   guests: readonly StayGuestFormValues[],
   tables: readonly string[],
@@ -146,7 +136,6 @@ export function isLeaderType(type: StayGuestType): type is LeaderType {
   return (LEADER_TYPES as readonly StayGuestType[]).includes(type);
 }
 
-/** True when the guest is under 18 on the arrival date; null without both dates. */
 export function isMinorOn(dateOfBirth: string, arrivalDate: string | undefined): boolean | null {
   if (!dateOfBirth || !arrivalDate) return null;
   const birth = dateOfBirth.slice(0, 10);
@@ -159,9 +148,90 @@ export function isMinorOn(dateOfBirth: string, arrivalDate: string | undefined):
   return age < 18;
 }
 
-/** Document number as the record wants it: no spaces, uppercase. */
 export function normalizeDocumentNumber(value: string): string {
   return value.replace(/\s+/g, '').toUpperCase();
+}
+
+/**
+ * The guest fields a property in Switzerland asks on top of the Alloggiati record (NF-132, backend `TicinoCheckInFields`), by the name the form uses.
+ * The page asks exactly the ones its `requiredGuestFields` names: the document of every adult and the home (street, postal code, town and the
+ * state of residence, all optional).
+ */
+export const SWISS_GUEST_FIELDS = [
+  'documentType',
+  'documentNumber',
+  'residenceStreet',
+  'residencePostalCode',
+  'residenceCityName',
+  'residenceCountryName',
+] as const;
+export type SwissGuestField = (typeof SWISS_GUEST_FIELDS)[number];
+
+export const SWISS_HOME_FIELDS = ['residenceStreet', 'residencePostalCode', 'residenceCityName'] as const satisfies readonly SwissGuestField[];
+export type SwissHomeField = (typeof SWISS_HOME_FIELDS)[number];
+
+/** What a stay asks of its guests on top of the Alloggiati record: the Swiss fields the regime names and the arrival day, which says who is an adult. */
+export interface SwissStayRules {
+  readonly asked: ReadonlySet<SwissGuestField>;
+  readonly arrivalDate?: string;
+}
+
+export const NO_SWISS_RULES: SwissStayRules = { asked: new Set<SwissGuestField>() };
+
+export function swissRulesOf(requiredGuestFields: readonly string[] | null | undefined, arrivalDate?: string | null): SwissStayRules {
+  const wanted = new Set((requiredGuestFields ?? []).map((name) => name.charAt(0).toLowerCase() + name.slice(1)));
+  const asked = new Set(SWISS_GUEST_FIELDS.filter((field) => wanted.has(field)));
+  return asked.size === 0 ? NO_SWISS_RULES : { asked, arrivalDate: arrivalDate ?? undefined };
+}
+
+export function asksSwissDocument(rules: SwissStayRules): boolean {
+  return rules.asked.has('documentType') || rules.asked.has('documentNumber');
+}
+
+export function asksSwissResidence(rules: SwissStayRules): boolean {
+  return SWISS_HOME_FIELDS.some((field) => rules.asked.has(field)) || rules.asked.has('residenceCountryName');
+}
+
+const GROUP_MIN_SIZE = 6;
+
+function groupLeaderIndex(guests: readonly Pick<StayGuestFormValues, 'type'>[]): number | null {
+  if (guests.length < GROUP_MIN_SIZE || guests.some((guest) => guest.type !== 'HeadOfGroup' && guest.type !== 'GroupMember')) return null;
+  const leaders = guests.flatMap((guest, index) => (guest.type === 'HeadOfGroup' ? [index] : []));
+  return leaders.length === 1 ? leaders[0] : null;
+}
+
+export function notifiedGuestIndexes(
+  guests: readonly Pick<StayGuestFormValues, 'type' | 'dateOfBirth'>[],
+  arrivalDate: string | undefined,
+): ReadonlySet<number> {
+  const leader = groupLeaderIndex(guests);
+  if (leader !== null) return new Set([leader]);
+
+  const aged = guests.flatMap((guest, index) => {
+    const minor = isMinorOn(guest.dateOfBirth, arrivalDate);
+    return minor === null ? [] : [{ index, adult: !minor }];
+  });
+  const adults = aged.filter((guest) => guest.adult);
+  return new Set((adults.length > 0 ? adults : aged).map((guest) => guest.index));
+}
+
+export type DocumentLevel = 'full' | 'basic';
+
+export function documentLevelsOf(
+  guests: readonly Pick<StayGuestFormValues, 'type' | 'dateOfBirth'>[],
+  swiss: SwissStayRules = NO_SWISS_RULES,
+): (DocumentLevel | null)[] {
+  const notified = asksSwissDocument(swiss) ? notifiedGuestIndexes(guests, swiss.arrivalDate) : null;
+  return guests.map((guest, index) => (requiresDocument(guest.type) ? 'full' : notified?.has(index) ? 'basic' : null));
+}
+
+export function normalizeVehiclePlate(value: string): string {
+  return value.replace(/\s+/g, '').toUpperCase();
+}
+
+export function isValidVehiclePlate(value: string): boolean {
+  const plate = normalizeVehiclePlate(value);
+  return plate === '' || (plate.length <= MAX_VEHICLE_PLATE_LENGTH && /^[\p{L}\p{Nd}-]+$/u.test(plate) && /[\p{L}\p{Nd}]/u.test(plate));
 }
 
 /**
@@ -198,27 +268,25 @@ const guestShape = {
     .min(1, 'checkin.validation.citizenship.required')
     .max(MAX_LABEL_LENGTH, 'checkin.validation.label.maxLength'),
   citizenshipCode: z.string().nullable(),
-  /** Residence (NF-40, optional): `yes` in Italy (comune and province), `no` abroad (state), empty when not said. */
   residenceInItaly: z.string(),
   residenceComuneName: z.string().max(MAX_LABEL_LENGTH, 'checkin.validation.label.maxLength'),
   residenceComuneCode: z.string().nullable(),
   residenceProvince: z.string(),
   residenceCountryName: z.string().max(MAX_LABEL_LENGTH, 'checkin.validation.label.maxLength'),
   residenceCountryCode: z.string().nullable(),
-  /** The statistical fields (NF-40): a code of the closed list, empty when not chosen. Asked only where the region requires them. */
+  residenceStreet: z.string().max(MAX_RESIDENCE_STREET_LENGTH, 'checkin.validation.residenceStreet.maxLength'),
+  residencePostalCode: z.string().max(MAX_RESIDENCE_POSTAL_CODE_LENGTH, 'checkin.validation.residencePostalCode.maxLength'),
+  residenceCityName: z.string().max(MAX_RESIDENCE_CITY_LENGTH, 'checkin.validation.label.maxLength'),
   tourismType: z.string(),
   travelWay: z.string(),
   educationLevel: z.string(),
   documentType: z.string(),
   documentTypeCode: z.string().nullable(),
-  /** Label of the chosen official document type (form only, not sent). */
   documentTypeLabel: z.string(),
   documentNumber: z.string(),
-  /** Masked number already on file (`*****567`), shown as a hint (form only, not sent). */
   documentNumberOnFile: z.string().nullable(),
   documentIssuePlaceName: z.string().max(MAX_LABEL_LENGTH, 'checkin.validation.label.maxLength'),
   documentIssuePlaceCode: z.string().nullable(),
-  /** Issue and expiry days of the document (`YYYY-MM-DD`, NF-40, optional): empty when not given. */
   documentIssuedOn: z.string(),
   documentExpiresOn: z.string(),
   /**
@@ -229,7 +297,6 @@ const guestShape = {
   taxExemptionCode: z.string(),
 };
 
-/** Which rules a schema of a guest checks: everything, only the personal data, or only the identity document. */
 export type GuestSchemaScope = 'all' | 'personal' | 'document';
 
 type GuestValues = z.input<z.ZodObject<typeof guestShape>>;
@@ -245,6 +312,8 @@ function addPersonalIssues(
 ): void {
   if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) > todayInRome()) {
     issue('dateOfBirth', 'checkin.validation.dateOfBirth.future');
+  } else if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) < EARLIEST_BIRTH_DATE) {
+    issue('dateOfBirth', 'checkin.validation.dateOfBirth.invalid');
   }
   if (guest.bornInItaly === 'yes') {
     if (!guest.birthComuneName.trim() && !guest.birthComuneCode) issue('birthComuneName', 'checkin.validation.birthComune.required');
@@ -253,11 +322,9 @@ function addPersonalIssues(
   if (guest.bornInItaly === 'no' && !guest.birthCountryName.trim() && !guest.birthCountryCode) {
     issue('birthCountryName', 'checkin.validation.birthCountry.required');
   }
-  // The residence is optional: only its shape is checked (a province, when given, is two letters).
   if (guest.residenceInItaly === 'yes' && guest.residenceProvince.trim() && !isItalianProvince(guest.residenceProvince)) {
     issue('residenceProvince', 'checkin.validation.residenceProvince.invalid');
   }
-  // A statistical field is asked only where the region requires it, and then it has to be chosen.
   for (const field of required) {
     if (!STATISTICAL_FIELD_OPTIONS[field].some((option) => option.code === guest[field])) {
       issue(field, STATISTICAL_REQUIRED_MESSAGES[field]);
@@ -265,21 +332,25 @@ function addPersonalIssues(
   }
 }
 
-function addDocumentIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
-  if (!requiresDocument(guest.type)) return;
-
+function addDocumentKindAndNumberIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
   if (!guest.documentType && !guest.documentTypeCode) issue('documentType', 'checkin.validation.documentType.required');
   const number = normalizeDocumentNumber(guest.documentNumber);
   if (!number) {
     issue('documentNumber', 'checkin.validation.documentNumber.required');
-  } else if (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)) {
+  } else if (number.length > MAX_DOCUMENT_NUMBER_LENGTH || !DOCUMENT_NUMBER_PATTERN.test(number)
+    || !isPlausibleDocumentNumber(number, guest.documentType, guest.citizenshipCode)) {
     issue('documentNumber', 'checkin.validation.documentNumber.invalid');
   }
+}
+
+function addDocumentIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
+  if (!requiresDocument(guest.type)) return;
+
+  addDocumentKindAndNumberIssues(guest, issue);
   if (!guest.documentIssuePlaceName.trim() && !guest.documentIssuePlaceCode) {
     issue('documentIssuePlaceName', 'checkin.validation.documentIssuePlace.required');
   }
 
-  // The dates are optional: the issue day is a real day, not in the future and not before 1900, the expiry is not before the issue.
   const issued = guest.documentIssuedOn;
   const expires = guest.documentExpiresOn;
   if (issued && (!isValidDay(issued) || issued < EARLIEST_DOCUMENT_DATE)) {
@@ -291,13 +362,11 @@ function addDocumentIssues(guest: GuestValues, issue: (path: string, message: st
     issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.invalid');
   } else if (issued && expires && isValidDay(issued) && expires < issued) {
     issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.beforeIssue');
+  } else if (expires && expires < todayInRome()) {
+    issue('documentExpiresOn', 'checkin.validation.documentExpiresOn.expired');
   }
 }
 
-/**
- * The schema of one guest of the form. `required` lists the statistical fields the region requires (they have to be chosen; the others
- * are not asked and nothing else becomes mandatory). `scope` lets a wizard check the personal data and the document one step at a time.
- */
 export function createStayGuestFormSchema(required: readonly StatisticalGuestField[] = [], scope: GuestSchemaScope = 'all') {
   return z.object(guestShape).superRefine((guest, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
@@ -306,15 +375,10 @@ export function createStayGuestFormSchema(required: readonly StatisticalGuestFie
   });
 }
 
-/** One guest of the form, with no statistical field required. */
 export const stayGuestFormSchema = createStayGuestFormSchema();
 
 export type StayGuestFormValues = z.input<typeof stayGuestFormSchema>;
 
-/**
- * Order of the guests (RS-1): a family member follows its head of family, a group member its head of group, and a head
- * has at least one member. The error goes on the kind of the guest at fault.
- */
 export function compositionIssues(types: readonly StayGuestType[]): { index: number; message: string }[] {
   const issues: { index: number; message: string }[] = [];
   let leader: StayGuestType | null = null;
@@ -341,13 +405,23 @@ export function compositionIssues(types: readonly StayGuestType[]): { index: num
   return issues.sort((a, b) => a.index - b.index);
 }
 
-/** Every guest of the stay, in record order, with the order checked. */
-export function createStayGuestListSchema(required: readonly StatisticalGuestField[] = [], scope: GuestSchemaScope = 'all', allowGroupLeaderOnly = false) {
+export function createStayGuestListSchema(
+  required: readonly StatisticalGuestField[] = [],
+  scope: GuestSchemaScope = 'all',
+  swiss: SwissStayRules = NO_SWISS_RULES,
+  allowGroupLeaderOnly = false,
+) {
   return z
     .array(createStayGuestFormSchema(required, scope))
     .min(1, 'checkin.validation.guests.count')
     .max(MAX_STAY_GUESTS, 'checkin.validation.guests.count')
     .superRefine((guests, ctx) => {
+      if (scope !== 'personal') {
+        documentLevelsOf(guests, swiss).forEach((level, index) => {
+          if (level !== 'basic') return;
+          addDocumentKindAndNumberIssues(guests[index], (path, message) => ctx.addIssue({ code: 'custom', path: [index, path], message }));
+        });
+      }
       if (scope === 'document' || (allowGroupLeaderOnly && guests.length === 1 && guests[0].type === 'HeadOfGroup')) return;
       for (const { index, message } of compositionIssues(guests.map((g) => g.type))) {
         ctx.addIssue({ code: 'custom', path: [index, 'type'], message });
@@ -355,16 +429,17 @@ export function createStayGuestListSchema(required: readonly StatisticalGuestFie
     });
 }
 
-/** Host form of the guests of a stay (`PUT /alloggiati/{bookingId}/stay-guests`). */
-export function createStayGuestsFormSchema(required: readonly StatisticalGuestField[] = []) {
-  return z.object({ guests: createStayGuestListSchema(required) });
+export const stayVehiclePlateSchema = z.string().refine(isValidVehiclePlate, 'checkin.validation.vehiclePlate.invalid').optional();
+
+/** Host form of the guests of a stay (`PUT /alloggiati/{bookingId}/stay-guests`), with the plate where the regime asks it. */
+export function createStayGuestsFormSchema(required: readonly StatisticalGuestField[] = [], swiss: SwissStayRules = NO_SWISS_RULES) {
+  return z.object({ guests: createStayGuestListSchema(required, 'all', swiss), vehiclePlate: stayVehiclePlateSchema });
 }
 
 export const stayGuestsFormSchema = createStayGuestsFormSchema();
 
 export type StayGuestsFormValues = z.input<typeof stayGuestsFormSchema>;
 
-/** Server fields shown on another input of the form: a code on the input of its name. */
 const SERVER_FIELD_ALIASES: Record<string, keyof StayGuestFormValues> = {
   birthComuneCode: 'birthComuneName',
   birthCountryCode: 'birthCountryName',
@@ -375,10 +450,6 @@ const SERVER_FIELD_ALIASES: Record<string, keyof StayGuestFormValues> = {
   documentIssuePlaceCode: 'documentIssuePlaceName',
 };
 
-/**
- * Form path of a server field error of a guest (`guests.1.documentTypeCode` → `guests.1.documentType`), or null when
- * the path is not a field of an existing guest.
- */
 export function guestFormPathOf(serverPath: string, guestCount: number): `guests.${number}.${keyof StayGuestFormValues}` | null {
   const match = /^guests\.(\d+)\.(\w+)$/.exec(serverPath);
   if (!match) return null;
@@ -402,23 +473,16 @@ export const invoiceStepSchema = z.object({ answer: z.enum(INVOICE_ANSWERS), ...
   if (values.answer === 'yes') addInvoiceDataIssues(values, { requireIdentification: true, onlyWhenTyped: true }, context);
 });
 
-/** What the guest has answered and typed at the invoice step. */
 export type InvoiceStepValues = z.input<typeof invoiceStepSchema>;
 
-/** The invoice step with the given answer and nothing written: a private person in Italy. */
 export function emptyInvoiceStep(answer: InvoiceAnswer = ''): InvoiceStepValues {
   return { answer, ...emptyInvoiceDataForm() };
 }
 
-/**
- * The invoice step as the page starts it: «yes» is already answered when the guest said so before and the booking has no data yet (the fields are
- * then asked); in any other case there is no answer, and the guest may go on without one.
- */
 export function initialInvoiceStep(context: Pick<PublicCheckInContextDto, 'invoiceRequested' | 'hasInvoiceData'> | undefined): InvoiceStepValues {
   return emptyInvoiceStep(context?.invoiceRequested === true && context.hasInvoiceData !== true ? 'yes' : '');
 }
 
-/** The texts of the invoice block, in the order of the form: the kind and the country go with them. */
 const INVOICE_BLOCK_TEXT_FIELDS = [
   'name',
   'fiscalCode',
@@ -453,38 +517,36 @@ export function toPublicCheckInInvoice(step: InvoiceStepValues | undefined): Pub
 /**
  * The guest portal form. No consent is asked for the Alloggiati registration (CO-15, A5-15): it is a legal obligation
  * (art. 109 TULPS, art. 6.1.c GDPR) and receipt of the privacy notice is acknowledged separately. The marketing consent is optional (NF-05).
- * `required` lists the statistical fields the region requires (the `requiredGuestFields` of the public view).
+ * `required` lists the statistical fields the region requires (the `requiredGuestFields` of the public view); `swiss` what a property in Switzerland
+ * asks on top (NF-132): the document of every adult, whose number has to look like one too, and the plate of the car.
  */
-export function createPublicCheckInFormSchema(required: readonly StatisticalGuestField[] = []) {
+export function createPublicCheckInFormSchema(required: readonly StatisticalGuestField[] = [], swiss: SwissStayRules = NO_SWISS_RULES) {
   return z
     .object({
-      guests: createStayGuestListSchema(required, 'all', true),
+      guests: createStayGuestListSchema(required, 'all', swiss, swiss.asked.size === 0),
       /** The optional answer to «Ti serve la fattura?» and the data of a «yes» (FIS-01). */
       invoice: invoiceStepSchema.optional(),
-      /** Guest ticked the email marketing channel (NF-05). */
       marketingConsentEmail: z.boolean().optional(),
-      /** Guest ticked the WhatsApp marketing channel (NF-05). */
       marketingConsentWhatsApp: z.boolean().optional(),
-      /** Marketing email address (required when any channel is ticked, NF-05). */
       marketingEmail: z.string().optional(),
+      vehiclePlate: stayVehiclePlateSchema,
     })
     .superRefine((data, ctx) => {
+      const levels = documentLevelsOf(data.guests, swiss);
       data.guests.forEach((guest, index) => {
         const number = normalizeDocumentNumber(guest.documentNumber);
-        if (requiresDocument(guest.type) && number && (number.length < 4 || !/\d/.test(number))) {
+        if (levels[index] !== null && number && (number.length < 4 || !/\d/.test(number))) {
           ctx.addIssue({ code: 'custom', path: ['guests', index, 'documentNumber'], message: 'checkin.documentNumberPlausibility' });
         }
       });
-      // Marketing email is required when any channel is ticked (NF-05).
-      if ((data.marketingConsentEmail || data.marketingConsentWhatsApp) && !data.marketingEmail?.trim()) {
+      if (data.marketingConsentEmail && !data.marketingEmail?.trim()) {
         ctx.addIssue({
           code: 'custom',
           path: ['marketingEmail'],
           message: 'checkin.validation.marketingEmail.required',
         });
       }
-      // Validate email format when provided.
-      if ((data.marketingConsentEmail || data.marketingConsentWhatsApp) && data.marketingEmail?.trim()) {
+      if (data.marketingConsentEmail && data.marketingEmail?.trim()) {
         const email = data.marketingEmail.trim();
         if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           ctx.addIssue({
@@ -497,16 +559,10 @@ export function createPublicCheckInFormSchema(required: readonly StatisticalGues
     });
 }
 
-/** The guest portal form of a region that requires no statistical field. */
 export const publicCheckInFormSchema = createPublicCheckInFormSchema();
 
 export type PublicCheckInFormValues = z.input<typeof publicCheckInFormSchema>;
 
-/**
- * `[Required]` properties of the API DTOs `PublicCheckInSubmitRequest` and `StayGuestSubmitDto`
- * (`Casazen.Web/DTOs/CheckIn/PublicCheckInDtos.cs`). `satisfies` makes the build fail if the request type misses one;
- * the backend test `PublicCheckInSubmitContractTests` keeps the same lists, so change both together.
- */
 export const PUBLIC_CHECKIN_REQUIRED_FIELDS = ['guests'] as const satisfies readonly (keyof PublicCheckInSubmitRequest)[];
 
 export const STAY_GUEST_REQUIRED_FIELDS = [
@@ -525,7 +581,6 @@ function residenceChoiceOf(prefill: PublicCheckInGuestPrefill | null | undefined
   return '';
 }
 
-/** Form values of a guest: from the guest on file, or empty. The document number is never prefilled (masked by the API). */
 export function stayGuestDefaults(type: StayGuestType, prefill?: PublicCheckInGuestPrefill | null): StayGuestFormValues {
   const documentType = prefill?.documentType ?? '';
   return {
@@ -548,6 +603,9 @@ export function stayGuestDefaults(type: StayGuestType, prefill?: PublicCheckInGu
     residenceProvince: prefill?.residenceProvince ?? '',
     residenceCountryName: prefill?.residenceCountryName ?? '',
     residenceCountryCode: prefill?.residenceCountryCode ?? null,
+    residenceStreet: prefill?.residenceStreet ?? '',
+    residencePostalCode: prefill?.residencePostalCode ?? '',
+    residenceCityName: prefill?.residenceCityName ?? '',
     tourismType: prefill?.tourismType ?? '',
     travelWay: prefill?.travelWay ?? '',
     educationLevel: prefill?.educationLevel ?? '',
@@ -564,10 +622,6 @@ export function stayGuestDefaults(type: StayGuestType, prefill?: PublicCheckInGu
   };
 }
 
-/**
- * Guests the form starts with: the ones on file (first one the booker) and, up to the guests declared on the booking,
- * empty members of the first guest's family or group.
- */
 export function initialStayGuests(
   prefills: readonly PublicCheckInGuestPrefill[] | undefined,
   declaredGuests: number | undefined,
@@ -580,9 +634,7 @@ export function initialStayGuests(
   return guests;
 }
 
-/** What a request to the API carries beyond the data every entry has. */
 export interface StayGuestSubmitOptions {
-  /** The statistical fields the region requires: only these are sent, the others are left out of the request. */
   statisticalFields?: readonly StatisticalGuestField[];
   /**
    * The host's entries send the tourist tax exemption they received, because the server takes the list as the whole truth. The guest
@@ -595,6 +647,13 @@ export interface StayGuestSubmitOptions {
    * fields the region requires.
    */
   keepStatistical?: boolean;
+  /**
+   * What a property in Switzerland asks (NF-132): the home (street, postal code, town) is sent, an empty one as `null`, wherever the regime names it,
+   * because the server takes the list as the whole truth and a save that left it out would erase it. An Italian stay never has it.
+   */
+  swiss?: SwissStayRules;
+  keepResidenceAddress?: boolean;
+  documentLevel?: DocumentLevel | null;
 }
 
 function textOrNull(value: string): string | null {
@@ -602,15 +661,15 @@ function textOrNull(value: string): string | null {
   return text === '' ? null : text;
 }
 
-/** One guest of the request body, every key present. Place and document fields that do not apply are sent empty. */
 export function toStayGuestSubmit(values: StayGuestFormValues, options: StayGuestSubmitOptions = {}): StayGuestSubmit {
   const bornInItaly = values.bornInItaly === 'yes';
-  const withDocument = requiresDocument(values.type);
+  const withDocument = options.documentLevel === undefined ? requiresDocument(values.type) : options.documentLevel !== null;
   const residenceInItaly = values.residenceInItaly === 'yes' ? true : values.residenceInItaly === 'no' ? false : null;
   const statistical = options.statisticalFields ?? [];
-  // A required field is always sent (empty as null); a held one only where the host's entry sends back what it received.
   const sends = (field: StatisticalGuestField) =>
     statistical.includes(field) || (options.keepStatistical === true && textOrNull(values[field]) !== null);
+  const sendsHome = (field: SwissHomeField) =>
+    options.swiss?.asked.has(field) === true || (options.keepResidenceAddress === true && textOrNull(values[field]) !== null);
   return {
     type: values.type,
     firstName: values.firstName.trim(),
@@ -638,6 +697,9 @@ export function toStayGuestSubmit(values: StayGuestFormValues, options: StayGues
     residenceProvince: residenceInItaly === true ? textOrNull(values.residenceProvince)?.toUpperCase() ?? null : null,
     residenceCountryName: residenceInItaly === false ? textOrNull(values.residenceCountryName) : null,
     residenceCountryCode: residenceInItaly === false ? values.residenceCountryCode : null,
+    ...(sendsHome('residenceStreet') ? { residenceStreet: textOrNull(values.residenceStreet) } : {}),
+    ...(sendsHome('residencePostalCode') ? { residencePostalCode: textOrNull(values.residencePostalCode) } : {}),
+    ...(sendsHome('residenceCityName') ? { residenceCityName: textOrNull(values.residenceCityName) } : {}),
     ...(sends('tourismType') ? { tourismType: textOrNull(values.tourismType) } : {}),
     ...(sends('travelWay') ? { travelWay: textOrNull(values.travelWay) } : {}),
     ...(sends('educationLevel') ? { educationLevel: textOrNull(values.educationLevel) } : {}),
@@ -645,18 +707,31 @@ export function toStayGuestSubmit(values: StayGuestFormValues, options: StayGues
   };
 }
 
-/** Request body sent by the guest portal for valid form values. */
+export function toStayGuestSubmits(guests: readonly StayGuestFormValues[], options: StayGuestSubmitOptions = {}): StayGuestSubmit[] {
+  const levels = documentLevelsOf(guests, options.swiss);
+  return guests.map((guest, index) => toStayGuestSubmit(guest, { ...options, documentLevel: levels[index] }));
+}
+
+/**
+ * The plate a host's entry sends with the guests (NF-132): the plate as the API stores it, an empty one to clear it, and nothing (`undefined`)
+ * when the form does not ask for a plate, so that the stored one stays.
+ */
+export function hostVehiclePlateOf(values: { vehiclePlate?: string }): string | undefined {
+  return values.vehiclePlate === undefined ? undefined : normalizeVehiclePlate(values.vehiclePlate);
+}
+
 export function toPublicCheckInSubmitRequest(
   values: PublicCheckInFormValues,
-  options: Pick<StayGuestSubmitOptions, 'statisticalFields'> = {},
+  options: Pick<StayGuestSubmitOptions, 'statisticalFields' | 'swiss'> = {},
 ): PublicCheckInSubmitRequest {
   const invoice = toPublicCheckInInvoice(values.invoice);
+  const vehiclePlate = normalizeVehiclePlate(values.vehiclePlate ?? '');
   return {
-    guests: values.guests.map((guest) => toStayGuestSubmit(guest, options)),
+    guests: toStayGuestSubmits(values.guests, options),
     marketingConsentEmail: values.marketingConsentEmail ?? false,
     marketingConsentWhatsApp: values.marketingConsentWhatsApp ?? false,
     marketingEmail: values.marketingEmail?.trim() || null,
-    // The invoice block only for a «yes» (FIS-01): the key is not there for a guest who skipped the step or said no.
     ...(invoice ? { invoice } : {}),
+    ...(vehiclePlate ? { vehiclePlate } : {}),
   };
 }

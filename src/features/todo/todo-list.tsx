@@ -11,12 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useActivities, useActivityCount } from '@/queries/internalActivities';
 import { useProperties } from '@/queries/use-properties';
-import { TodoActivityCard } from './activity-card';
+import { TodoActivityCard, todoActionRoute } from './activity-card';
 import { TODO_LIST_LIMIT, countUrgent, isTruncatedList, typeTitle, urgentCountOf } from './lib/todo-model';
 
-/** The value of a filter that lets everything through. */
 const ALL = 'all';
-/** The property filter's value for the items of the whole account, the ones that name no property. */
 const ACCOUNT = 'account';
 
 /**
@@ -38,8 +36,6 @@ export function TodoListPage() {
   const [property, setProperty] = useState(ALL);
 
   const items = useMemo(() => (Array.isArray(activities.data) ? activities.data : []), [activities.data]);
-  // An answer that is not a list (a server or a proxy that sends a page where the API should be) is a failed load: "nothing to do" would
-  // reassure about a list that may hold a deadline of the law.
   const notAList = activities.data !== undefined && !Array.isArray(activities.data);
   const propertyNames = useMemo(
     () => new Map((Array.isArray(properties.data) ? properties.data : []).map((candidate) => [candidate.id, candidate.name] as const)),
@@ -49,16 +45,14 @@ export function TodoListPage() {
   const propertyIds = useMemo(() => [...new Set(items.flatMap((item) => (item.propertyId ? [item.propertyId] : [])))], [items]);
   const hasAccountItems = items.some((item) => !item.propertyId);
 
-  // `filter` keeps the order of the array it is given.
   const visible = items.filter(
     (item) =>
       (type === ALL || item.activityType === type) &&
       (property === ALL || (property === ACCOUNT ? !item.propertyId : item.propertyId === property)),
   );
   const filtered = type !== ALL || property !== ALL;
-  // The line counts the whole list while no filter is on, and its urgent items are the ones of the menu; with a filter it counts what is left.
+  const firstWithAction = visible.find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
   const urgent = filtered ? countUrgent(visible) : urgentCountOf(items, urgentActivities.data?.count);
-  // A list of the length the server cuts at may have more items behind it: it is told as "the first 50", never as a total.
   const truncated = isTruncatedList(items.length);
   let summary: string;
   if (!truncated) summary = t('activity.todo.summary.total', { count: visible.length });
@@ -87,7 +81,16 @@ export function TodoListPage() {
   } else {
     content = (
       <>
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('activity.todo.filter.label')} data-testid="todo-filters">
+        <p className="sr-only" aria-live="polite" data-testid="todo-summary">
+          {summary}
+          {urgent !== null && urgent > 0 ? (
+            <>
+              {' · '}
+              <span data-testid="todo-urgent-count">{t('activity.todo.summary.urgent', { count: urgent })}</span>
+            </>
+          ) : null}
+        </p>
+        <div className="flex flex-wrap items-center gap-2 empty:hidden" role="group" aria-label={t('activity.todo.filter.label')} data-testid="todo-filters">
           {types.length > 1 ? (
             <Select
               size="sm"
@@ -125,22 +128,18 @@ export function TodoListPage() {
           ) : null}
         </div>
 
-        <p className="text-sm text-foreground/70" aria-live="polite" data-testid="todo-summary">
-          {summary}
-          {urgent !== null && urgent > 0 ? (
-            <>
-              {' · '}
-              <strong className="font-semibold text-danger-foreground" data-testid="todo-urgent-count">
-                {t('activity.todo.summary.urgent', { count: urgent })}
-              </strong>
-            </>
-          ) : null}
-        </p>
+
 
         {visible.length > 0 ? (
           <ul className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">
             {visible.map((activity) => (
-              <TodoActivityCard key={activity.id} activity={activity} propertyNames={propertyNames} hasPermission={hasPermission} />
+              <TodoActivityCard
+                key={activity.id}
+                activity={activity}
+                propertyNames={propertyNames}
+                hasPermission={hasPermission}
+                primary={activity.id === firstWithAction}
+              />
             ))}
           </ul>
         ) : (

@@ -1,14 +1,14 @@
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { istatApi } from '@/api/istat.api';
 import type { IstatRegionRule, SaveIstatRegionRequest } from '@/types/istat.types';
 
 /** Root of the query key of the ISTAT region table of the staff. */
-export const ISTAT_REGIONS_KEY = ['admin', 'istat-regions'] as const;
+const ISTAT_REGIONS_KEY = ['admin', 'istat-regions'] as const;
 
 /** Root of the query key of the ISTAT coverage of a property: one key for each property. */
-export const ISTAT_COVERAGE_KEY = 'istat-coverage';
+const ISTAT_COVERAGE_KEY = 'istat-coverage';
 
-/** The same territory: the region code and, for the two autonomous provinces of Trentino-Alto Adige, the plate code. */
 const sameTerritory = (first: Pick<IstatRegionRule, 'regionIstatCode' | 'provinceCode'>, second: Pick<IstatRegionRule, 'regionIstatCode' | 'provinceCode'>): boolean =>
   first.regionIstatCode === second.regionIstatCode && (first.provinceCode ?? null) === (second.provinceCode ?? null);
 
@@ -23,6 +23,12 @@ export function useIstatRegions() {
     refetchOnMount: 'always',
     staleTime: 30_000,
   });
+}
+
+export function useRereadIstatRegions() {
+  const queryClient = useQueryClient();
+
+  return useCallback(() => queryClient.fetchQuery({ queryKey: ISTAT_REGIONS_KEY, queryFn: () => istatApi.listRegions(), staleTime: 0 }), [queryClient]);
 }
 
 /**

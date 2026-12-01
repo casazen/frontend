@@ -36,12 +36,12 @@ import {
   type ActionAvailability,
   type ActionDraft,
 } from '@/lib/routine-model';
-import type { CreateRoutineDto, Routine, RoutineActionType, RoutineCondition, RoutineEventType, UpdateRoutineDto } from '@/types';
+import type { CreateRoutineDto, Routine, RoutineActionType, RoutineCondition, RoutineEventType, RoutineLibraryTemplate, UpdateRoutineDto } from '@/types';
 
 interface RoutineEditorProps {
   initialObjective?: string;
   routine?: Routine;
-  /** What the catalog says of each action (`GET api/routines/actions`): the ones that cannot run yet are disabled, and a routine that holds one is not switched on. */
+  template?: RoutineLibraryTemplate;
   availability?: ActionAvailability;
   onSave: (dto: CreateRoutineDto | UpdateRoutineDto) => void;
   onCancel: () => void;
@@ -54,25 +54,25 @@ function offsetOf(eventConfig: string | undefined): { days: string; hours: strin
   return { days: String(days + Math.floor(hours / 24)), hours: String(hours % 24) };
 }
 
-export function RoutineEditor({ routine, availability, onSave, onCancel, isSaving, initialObjective }: RoutineEditorProps) {
+export function RoutineEditor({ routine, template, availability, onSave, onCancel, isSaving, initialObjective }: RoutineEditorProps) {
   const { t } = useTranslation();
 
-  // The initial values come from the routine once: the editor is mounted again each time its dialog opens, so it starts from the stored routine every time.
   const [initial] = useState(() => {
-    const read = readCondition(routine?.conditionJson);
+    const read = readCondition(routine?.conditionJson ?? JSON.stringify(template?.condition));
+    const steps = routine ? parseActions(routine.actionsJson) : template?.actions ?? [];
     return {
-      name: routine?.name ?? '',
-      eventType: routine?.eventType ?? ('BookingConfirmed' as RoutineEventType),
-      ...offsetOf(routine?.eventConfig),
+      name: routine?.name ?? template?.name ?? '',
+      eventType: routine?.eventType ?? template?.eventType ?? ('BookingConfirmed' as RoutineEventType),
+      ...offsetOf(routine?.eventConfig ?? JSON.stringify(template?.eventConfig)),
       conditionUnsupported: read.kind === 'unsupported',
       condition: read.kind === 'rules' ? { operator: read.operator, rules: read.rules } : { operator: 'AND' as const, rules: [] },
-      actions: routine ? parseActions(routine.actionsJson).map((action, index) => actionToDraft(index + 1, action)) : [],
-      testMode: routine?.testMode ?? false,
-      active: routine?.active ?? true,
+      actions: steps.map((action, index) => actionToDraft(index + 1, action)),
+      testMode: routine?.testMode ?? Boolean(template),
+      active: routine?.active ?? !template,
     };
   });
 
-  const [objective, setObjective] = useState(routine?.agentObjective ?? initialObjective ?? '');
+  const [objective, setObjective] = useState(routine?.agentObjective ?? template?.agentObjective ?? initialObjective ?? '');
   const [name, setName] = useState(initial.name);
   const [eventType, setEventType] = useState<RoutineEventType>(initial.eventType);
   const [days, setDays] = useState(initial.days);
@@ -103,7 +103,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
   });
   const unavailable = unavailableActionTypes(availability, actions.flatMap(({ type }) => type ? [{ type }] : []));
   const anyActionUnavailableInCatalog = ACTION_TYPES.some((action) => isActionUnavailable(availability, action.type));
-  // A routine that runs for real holds only actions that can run: it is switched off for the person, who is told why, and can still save it (in test mode it runs as a simulation).
   const activationBlocked = unavailable.length > 0 && !testMode;
   const effectiveActive = active && !activationBlocked;
 
@@ -124,7 +123,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
     event.preventDefault();
     if (!valid) return;
 
-    // A condition the editor cannot show whole is left out, so the server keeps it as it is; "none" is an empty object.
     const conditionToSend: RoutineCondition | Record<string, never> | undefined = initial.conditionUnsupported ? undefined : (builtCondition ?? {});
 
     const dto: CreateRoutineDto | UpdateRoutineDto = {
@@ -142,7 +140,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-      {/* Name */}
       <div className="space-y-2">
         <Label htmlFor="routine-name">{t('routines.name')}</Label>
         <Input
@@ -164,7 +161,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
         <p id="agent-objective-hint" className="text-xs text-muted-foreground">{t('aiSettings.hint')}</p>
       </div>
 
-      {/* Event Type */}
       <div className="space-y-2">
         <Label htmlFor="event-type">{t('routines.eventType')}</Label>
         <Select id="event-type" value={eventType} onChange={(e) => setEventType(e.target.value as RoutineEventType)} data-testid="event-type-select">
@@ -176,7 +172,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
         </Select>
       </div>
 
-      {/* Timing for time-based events */}
       {isTimeBasedEvent && (
         <div className="space-y-2">
           <Label>{t('routines.timing')}</Label>
@@ -224,7 +219,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
         </div>
       )}
 
-      {/* Conditions: the five fields a routine reads */}
       <div className="space-y-2">
         <Label>{t('routines.conditions')}</Label>
         {initial.conditionUnsupported ? (
@@ -249,7 +243,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
         )}
       </div>
 
-      {/* Actions */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label>{t('routines.actions')}</Label>
@@ -277,7 +270,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
                     <Select
                       aria-label={t('routines.actionOf', { position: index + 1 })}
                       value={action.type}
-                      // Another type starts from nothing: what was typed for the old one means nothing for the new one.
                       onChange={(e) => changeAction(action.key, (draft) => newActionDraft(draft.key, e.target.value as RoutineActionType))}
                       data-testid={`action-type-select-${index}`}
                     >
@@ -327,7 +319,6 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
                   </div>
                 )}
 
-                {/* Action-specific configuration */}
                 {action.type === 'Wait' && (
                   <div className="mt-3 space-y-1">
                     <div className="flex gap-4">
@@ -451,8 +442,7 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
         )}
       </div>
 
-      {/* Toggles */}
-      <div className="space-y-4 border-t pt-4">
+      {template ? <p className="rounded-lg bg-muted p-4 text-sm">{t('routines.flow.savedPaused')}</p> : <div className="space-y-4 border-t pt-4">
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-0.5">
             <Label htmlFor="test-mode">{t('routines.testMode')}</Label>
@@ -473,14 +463,14 @@ export function RoutineEditor({ routine, availability, onSave, onCancel, isSavin
           </div>
           <Switch id="active" checked={effectiveActive} disabled={activationBlocked} onCheckedChange={setActive} data-testid="active-switch" />
         </div>
-      </div>
+      </div>}
 
-      <div className="flex justify-end gap-2 pt-2">
+      <div className="flex flex-wrap justify-end gap-2 pt-2">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isSaving}>
           {t('common.cancel')}
         </Button>
         <Button type="submit" disabled={isSaving || !valid} data-testid="save-routine-button">
-          {isSaving ? t('common.saving') : routine ? t('common.save') : t('routines.create')}
+          {isSaving ? t('common.saving') : template ? t('routines.flow.savePaused') : routine ? t('common.save') : t(active && !testMode && !activationBlocked ? 'routines.flow.createLive' : 'routines.create')}
         </Button>
       </div>
     </form>

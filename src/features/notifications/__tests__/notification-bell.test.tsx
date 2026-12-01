@@ -15,7 +15,6 @@ const auth = vi.hoisted(() => ({
 }));
 const realtime = vi.hoisted(() => ({
   state: 'connected' as 'connected' | 'connecting' | 'disconnected',
-  /** What the bell handed to the hook: the test plays the server by calling `onNewNotification`. */
   options: undefined as { onNewNotification?: (change: NotificationsChange) => void } | undefined,
 }));
 const toastMock = vi.hoisted(() => vi.fn());
@@ -154,6 +153,19 @@ describe('NotificationBell (UI-12)', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/app/supplier/inbox/sr-1');
   });
 
+  it('NotificationBell_ClickOnATicinoNotification_MarksItReadAndOpensTheLayerOfThePropertyOverTheCockpit', async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue({ items: [note('t1', 'ticino-notification-overdue', 'p-1')], totalCount: 1, page: 1, pageSize: 20 });
+    renderBell();
+    fireEvent.click(await screen.findByTestId('notification-bell'));
+    const row = (await screen.findAllByTestId('notification-row'))[0];
+    expect(within(row).getByText('Sono passate le 24 ore per notificare alla polizia cantonale gli ospiti di un arrivo in Ticino.')).toBeInTheDocument();
+    fireEvent.click(row);
+
+    await waitFor(() => expect(notificationsApi.markRead).toHaveBeenCalledWith('t1'));
+    expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/compliance?detail=ticino:p-1');
+    expect(screen.queryByTestId('notification-panel')).not.toBeInTheDocument();
+  });
+
   it('NotificationBell_UnknownType_MarksItReadAndStaysWhereItIs', async () => {
     renderBell();
     fireEvent.click(await screen.findByTestId('notification-bell'));
@@ -243,7 +255,6 @@ describe('NotificationBell (UI-12)', () => {
   });
 
   describe('the pop-up of a new notification', () => {
-    /** The server tells the open session about a new notification: the hook calls what the bell gave it. */
     const arrives = (change: NotificationsChange) => act(() => realtime.options?.onNewNotification?.(change));
 
     type ToastOptions = { id: string; duration: number; action?: { label: string; onClick: () => void } };
@@ -265,6 +276,22 @@ describe('NotificationBell (UI-12)', () => {
       expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent');
       act(() => options.action?.onClick());
       expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/bookings/b-1?tab=guest');
+    });
+
+    it.each([
+      ['ticino-notification-due', 'Gli ospiti di un arrivo in Ticino vanno notificati alla polizia cantonale entro 24 ore.'],
+      ['ticino-notification-overdue', 'Sono passate le 24 ore per notificare alla polizia cantonale gli ospiti di un arrivo in Ticino.'],
+      ['ticino-notification-declared', 'Qualcuno del tuo team ha aggiornato la notifica alla polizia di un arrivo in Ticino.'],
+    ])('NotificationBell_%s_ShowsAPopUpWithAnOpenButtonThatOpensTheLayerOfTheProperty', async (type, sentence) => {
+      renderBell();
+      await screen.findByTestId('notification-bell');
+
+      arrives({ unreadCount: 4, type, entityId: 'p-1' });
+
+      expect(lastToast().message).toBe(sentence);
+      expect(lastToast().options.action?.label).toBe('Apri');
+      act(() => lastToast().options.action?.onClick());
+      expect(screen.getByTestId('where')).toHaveTextContent('/app/short-rent/compliance?detail=ticino:p-1');
     });
 
     it('NotificationBell_English_TheSentenceAndTheButtonAreInEnglish', async () => {

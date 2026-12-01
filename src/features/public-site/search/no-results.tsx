@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarX, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useEmbed } from '@/features/embed/embed-context';
 import { ContactHostDialog } from '@/features/public-site/contact/contact-host-dialog';
 import { formatStayRange } from '@/features/public-site/stay/stay-format';
 import { siteLocale } from '@/lib/site-language';
@@ -12,16 +13,11 @@ export type NoResultsReason = 'capacity' | 'dates' | 'filters' | 'favorites' | '
 
 interface NoResultsProps {
   reason: NoResultsReason;
-  /** A site can be written to (its host); across all the sites there is no one host, so the words and the button are other. */
   scope: SearchScope;
-  /** The party asked and the most guests any home of the site takes, for the sentence when the party is too big. */
   guests: number;
   maxGuests?: number;
-  /** Up to three nearby ranges with free homes, from the server (the same length as the stay). */
   alternatives: readonly PublicStayAlternative[];
-  /** The link that sets the dates of a nearby range (the page keeps the rest of the search). */
   alternativeHref: (alternative: PublicStayAlternative) => string;
-  /** The guest has some filter on (the labels, the sheet): «Togli i filtri» shows. */
   canClearFilters: boolean;
   onClearFilters: () => void;
 }
@@ -30,18 +26,27 @@ interface NoResultsProps {
  * When there is nothing to show (DB-07c): a title that says why (no home for so many guests, none free on those dates, none with
  * these filters, no heart saved), up to three nearby dates with homes that are free, a way to remove the filters in one press and
  * a way to ask the host. Never an empty page: every case has something to do next.
+ *
+ * Inside the frame of an embeddable widget (NF-144) there is no way to write to the host: it is a form with personal data in a dialog, and those pages hold
+ * neither (the host answers where the guest books).
  */
 export function NoResults({ reason, scope, guests, maxGuests, alternatives, alternativeHref, canClearFilters, onClearFilters }: NoResultsProps) {
   const { t, i18n } = useTranslation();
+  const embed = useEmbed();
   const locale = siteLocale(i18n.language);
   const words = scope.kind === 'org' ? 'siteSearch.none' : 'platformSearch.none';
+  const writesToTheHost = scope.kind === 'org' && (reason === 'capacity' || reason === 'dates' || reason === 'none');
+  const text =
+    embed && writesToTheHost
+      ? t(`embed.booking.noResults.${reason}`, { count: maxGuests ?? guests })
+      : t(`${words}.${reason}.text`, { count: maxGuests ?? guests, host: scope.kind === 'org' ? scope.hostName : '' });
 
   return (
     <div className="sr-state" data-testid="search-no-results" data-reason={reason}>
       <CalendarX aria-hidden="true" />
       <div>
         <h2>{t(`${words}.${reason}.title`, { guests })}</h2>
-        <p>{t(`${words}.${reason}.text`, { count: maxGuests ?? guests, host: scope.kind === 'org' ? scope.hostName : '' })}</p>
+        <p>{text}</p>
       </div>
       {alternatives.length > 0 ? (
         <ul className="sr-alts" aria-label={t('siteSearch.none.alternatives')}>
@@ -61,7 +66,7 @@ export function NoResults({ reason, scope, guests, maxGuests, alternatives, alte
             {t('siteSearch.none.clear')}
           </Button>
         ) : null}
-        {scope.kind === 'org' ? (
+        {scope.kind === 'org' && !embed ? (
           <ContactHostDialog
             site={scope.slug}
             hostName={scope.hostName}

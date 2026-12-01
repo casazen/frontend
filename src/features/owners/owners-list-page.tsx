@@ -1,28 +1,25 @@
 import { useState } from 'react';
+import { ArrowRight, Building2, FileSignature, Search, UserRound, Users } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { PlainSection } from '@/components/shared/calm';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { todayInRome } from '@/lib/stay-dates';
-import { useOwnerMandates, useOwnerNames, useOwnerProfileFacts } from '@/queries/use-owner-accounting';
+import { useOwnerMandates, useOwnerNames } from '@/queries/use-owner-accounting';
 import type { PropertyOwnerSummary } from '@/types';
 import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
-import { OWNER_ONBOARDING_PATH, mandateStateOn, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
+import { OWNER_ONBOARDING_PATH, mandateOfRow, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
+import { IconTile, StateChip } from './components/owner-ui';
 
-/** The owners drawn before «Mostra tutti»: each row reads its own mandate and profile, so a long registry does not ask for all of them at once. */
 const VISIBLE_OWNERS = 20;
 
-/**
- * «Proprietari» of the Amministrazione (E13/F02/US01/T01, NF-110, NF-115): the owners of the properties the agency manages, each with its kind, its settlement currency and the mandate in
- * force (the commission, or «manca il mandato»), and the way to its financial page, where the mandate and the billing address are written. It is the page of the agency plan and of the
- * owner and the administrators of the organization, like the other pages of the agency's money: the role and the plan are checked before anything is read (`AgencyFinanceGate`).
- */
 export function OwnersListPage() {
   const { t } = useTranslation();
   return (
@@ -38,7 +35,8 @@ function OwnersBody() {
   const { t } = useTranslation();
   const owners = useOwnerNames();
   const [showAll, setShowAll] = useState(false);
-  const header = <PageHeader title={t('owners.title')} description={t('owners.description')} crumbs="auto" />;
+  const [query, setQuery] = useState('');
+  const header = <PageHeader title={t('owners.title')} icon={Users} description={t('owners.description')} crumbs="auto" />;
 
   if (owners.isPending) {
     return (
@@ -48,7 +46,6 @@ function OwnersBody() {
       </div>
     );
   }
-  // A failed read keeps the old list: a 404 is still «not found», and any failure is told as one, never as an empty registry.
   if (owners.isError || !owners.data || getHttpStatus(owners.error) === 404) {
     return (
       <div className="space-y-6" data-testid="owners-page">
@@ -60,60 +57,55 @@ function OwnersBody() {
 
   const list = owners.data;
   if (list.length === 0) return <Navigate to={OWNER_ONBOARDING_PATH} replace />;
-  const shown = showAll ? list : list.slice(0, VISIBLE_OWNERS);
+  const filtered = list.filter(owner => matchesSearch(nameOf(owner, id => t('ownerAccounting.owner.unnamed', { id })), query));
+  const shown = showAll ? filtered : filtered.slice(0, VISIBLE_OWNERS);
 
   return (
     <div className="space-y-6" data-testid="owners-page">
       {header}
-      {list.length === 0 ? (
-        <div className="space-y-3" data-testid="owners-empty">
-          <p className="break-words text-sm text-foreground/70">{t('owners.empty')}</p>
-          <Button asChild size="sm" variant="outline">
-            <Link to={OWNER_ONBOARDING_PATH}>{t('owners.emptyAction')}</Link>
-          </Button>
-        </div>
-      ) : (
-        <PlainSection title={t('owners.list.title')} count={list.length} data-testid="owners-list">
-          <ul role="list" className="divide-y divide-border">
-            {shown.map((owner) => (
-              <OwnerRow key={owner.id} owner={owner} />
-            ))}
+      <PlainSection title={t('owners.list.title')} count={filtered.length} data-testid="owners-list">
+        <label className="relative block max-w-md">
+          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70" />
+          <span className="sr-only">{t('commandPalette.title')} · {t('owners.title')}</span>
+          <Input type="search" className="min-h-11 rounded-full ps-9" value={query} placeholder={t('commandPalette.title')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} />
+        </label>
+        {shown.length ? (
+          <ul role="list" className="grid gap-3 pt-1 lg:grid-cols-2">
+            {shown.map(owner => <OwnerRow key={owner.id} owner={owner} />)}
           </ul>
-          {list.length > VISIBLE_OWNERS ? (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll((current) => !current)} data-testid="owners-show-all">
-              {showAll ? t('owners.list.showLess') : t('owners.list.showAll', { count: list.length })}
-            </Button>
-          ) : null}
-        </PlainSection>
-      )}
+        ) : <p role="status" className="rounded-xl border bg-surface-2 p-4 text-sm">{t('listView.noResults.title')}</p>}
+        {filtered.length > VISIBLE_OWNERS ? (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowAll(current => !current)} data-testid="owners-show-all">
+            {showAll ? t('owners.list.showLess') : t('owners.list.showAll', { count: filtered.length })}
+          </Button>
+        ) : null}
+      </PlainSection>
     </div>
   );
 }
 
-/**
- * One owner: the name that opens its financial page, its kind and settlement currency (from the profile in force), and the mandate in force today. Each fact is read here, for the rows on
- * screen: a fact that could not be read is told as such and never as «no mandate», and a loading row says so. Nothing is written from the list.
- */
 function OwnerRow({ owner }: { owner: PropertyOwnerSummary }) {
   const { t } = useTranslation();
   const { date, percent } = useOwnerFormat();
-  const mandates = useOwnerMandates(owner.id);
-  const facts = useOwnerProfileFacts(owner.id);
   const today = todayInRome();
+  const settled = owner.mandateInForce ?? null;
+  const mandates = useOwnerMandates(owner.id, settled === null);
   const name = nameOf(owner, (id) => t('ownerAccounting.owner.unnamed', { id }));
-  const state = mandates.data && !mandates.isError ? mandateStateOn(mandates.data, today) : null;
+  const state = mandateOfRow(settled, mandates.isError ? undefined : mandates.data, today);
 
-  let profileLine: string;
-  if (facts.isPending) profileLine = t('owners.row.loading');
-  else if (facts.isError) profileLine = t('owners.row.profileError');
-  else if (facts.data === null || facts.data === undefined) profileLine = t('owners.row.noProfile');
-  else {
-    const kind = t(`ownerProfile.options.entityKind.${facts.data.entityKind}`);
-    profileLine = facts.data.settlementCurrency ? t('owners.row.kindAndCurrency', { kind, currency: facts.data.settlementCurrency }) : t('owners.row.kindNoCurrency', { kind });
+  const facts: string[] = [];
+  if (owner.entityKind === null) facts.push(t('owners.row.noProfile'));
+  else if (owner.entityKind !== undefined) {
+    const kind = t(`ownerProfile.options.entityKind.${owner.entityKind}`);
+    facts.push(owner.settlementCurrency ? t('owners.row.kindAndCurrency', { kind, currency: owner.settlementCurrency }) : t('owners.row.kindNoCurrency', { kind }));
   }
+  if (typeof owner.propertyCount === 'number') {
+    facts.push(owner.propertyCount > 0 ? t('owners.row.properties', { count: owner.propertyCount }) : t('owners.row.noProperties'));
+  }
+  const profileLine = facts.join(' · ');
 
   let mandateLine;
-  if (mandates.isPending) {
+  if (settled === null && mandates.isPending) {
     mandateLine = <span>{t('owners.row.mandateLoading')}</span>;
   } else if (state === null) {
     mandateLine = (
@@ -141,27 +133,34 @@ function OwnerRow({ owner }: { owner: PropertyOwnerSummary }) {
       </span>
     );
   } else {
-    mandateLine = <Badge variant="warning" data-state="missing">{t('owners.row.mandateMissing')}</Badge>;
+    mandateLine = <StateChip tone="warning" data-state="missing">{t('owners.row.mandateMissing')}</StateChip>;
   }
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between" data-testid="owner-row" data-owner={owner.id}>
-      <div className="min-w-0 space-y-1">
-        <h3 className="break-words text-base font-semibold">
-          <Link to={ownerFinancialPath(owner.id)} className="underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
-            {name}
-          </Link>
-        </h3>
-        <p className="break-words text-sm text-foreground/70" data-testid="owner-profile-line">
-          {profileLine}
-        </p>
-        <p className="break-words text-sm" data-testid="owner-mandate-line">
-          {mandateLine}
-        </p>
+    <li className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:p-5" data-testid="owner-row" data-owner={owner.id}>
+      <div className="flex min-w-0 items-start gap-3">
+        <IconTile icon={owner.entityKind === 'LegalEntity' ? Building2 : UserRound} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <h3 className="break-words text-base font-semibold">
+            <Link to={ownerFinancialPath(owner.id)} className="min-w-0 break-words underline-offset-4 hover:underline" data-testid={`owner-${owner.id}-open`}>
+              {name}
+            </Link>
+          </h3>
+          {profileLine ? (
+            <p className="break-words text-sm text-foreground/70" data-testid="owner-profile-line">
+              {profileLine}
+            </p>
+          ) : null}
+        </div>
+      </div>
+      <div className="flex min-w-0 items-start gap-2 text-sm" data-testid="owner-mandate-line">
+        {state?.kind === 'missing' ? null : <FileSignature aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />}
+        <div className="min-w-0 break-words">{mandateLine}</div>
       </div>
       <Button asChild size="sm" variant="outline" className="self-start">
         <Link to={ownerFinancialPath(owner.id)} aria-label={t('owners.row.openLabel', { owner: name })}>
           {t('owners.row.open')}
+          <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </Button>
     </li>

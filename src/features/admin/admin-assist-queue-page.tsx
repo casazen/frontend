@@ -14,10 +14,8 @@ import { useAssistQueue, useUpdateAssistRequest } from '@/queries/use-admin-onbo
 import type { AssistRequestStatus, AssistUpdateStatus, PagedAssistRequests } from '@/types/onboarding.types';
 import { AssistRequestRow } from './components/assist-request-row';
 
-/** The page size of the queue: a staff queue is read, not scrolled through; the server takes at most 100. */
 const PAGE_SIZE = 25;
 
-/** What the filter can ask: the open requests (the default: requested and in progress), one status, or all of them. */
 type QueueFilter = 'open' | 'requested' | 'inProgress' | 'done' | 'cancelled' | 'all';
 const FILTERS: readonly QueueFilter[] = ['open', 'requested', 'inProgress', 'done', 'cancelled', 'all'];
 const FILTER_STATUS: Partial<Record<QueueFilter, AssistRequestStatus>> = {
@@ -28,7 +26,6 @@ const FILTER_STATUS: Partial<Record<QueueFilter, AssistRequestStatus>> = {
 };
 
 interface QueueSectionProps {
-  /** The title of the list when the page shows two (the open view): «Da prendere in carico», «In corso». */
   title?: string;
   query: UseQueryResult<PagedAssistRequests>;
   page: number;
@@ -37,7 +34,6 @@ interface QueueSectionProps {
   busy: boolean;
   onUpdate: (id: string, status: AssistUpdateStatus, note?: string) => Promise<unknown>;
   testId: string;
-  /** The line of a list with nothing in it, when the page does not say it for both lists. */
   empty?: string;
 }
 
@@ -109,7 +105,7 @@ function QueueSection({ title, query, page, onPage, now, busy, onUpdate, testId,
   }
 
   return (
-    <section className="min-w-0 space-y-3" aria-label={title ?? t('onboardingPlan.assist.listLabel')} data-testid={testId}>
+    <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4" aria-label={title ?? t('onboardingPlan.assist.listLabel')} data-testid={testId}>
       {title ? <h2 className="text-lg font-semibold">{title}</h2> : null}
       {body}
     </section>
@@ -180,7 +176,7 @@ export function AdminAssistQueuePage() {
     <div className="space-y-6" data-testid="admin-assist-queue-page">
       <PageHeader title={t('onboardingPlan.assist.title')} description={t('onboardingPlan.assist.description')} />
 
-      <div className="space-y-1 text-sm text-foreground/70" data-testid="assist-notes">
+      <div className="space-y-1 rounded-xl bg-surface-2 p-4 text-sm text-foreground/80" data-testid="assist-notes">
         <p>{t('onboardingPlan.assist.hostSees')}</p>
         <p>{t('onboardingPlan.assist.askTheUser')}</p>
       </div>

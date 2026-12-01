@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { MessageSquarePlus } from 'lucide-react';
+import { Mail, MessageSquarePlus } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { NewConversationForm } from '@/features/owner-portal/new-conversation-form';
@@ -14,7 +14,6 @@ import { useOwnerConversations, useOwnerInboxPreferences, useSetOwnerInboxPrefer
 
 const WHEN: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
 
-/** The notification preference: an e-mail when the agency writes. The e-mail only says that there is a message and links back here, never its words. */
 function InboxPreferences() {
   const { t } = useTranslation();
   const preferences = useOwnerInboxPreferences();
@@ -59,12 +58,11 @@ export function OwnerInbox() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const conversations = useOwnerConversations();
-  // The address asks for a form with a topic; the person can also open it. Not kept anywhere: the address is the only memory.
   const [formOpen, setFormOpen] = useState(() => searchParams.has('topic'));
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading
+      <PortalPageHeading icon={Mail}
         title={t('ownerPortal.inbox.title')}
         description={t('ownerPortal.inbox.description')}
         actions={
@@ -82,7 +80,7 @@ export function OwnerInbox() {
       <InboxPreferences />
 
       <section aria-labelledby="owner-conversations-title" className="space-y-3">
-        <h2 id="owner-conversations-title" className="text-xl font-semibold text-[#1f3a3d]">
+        <h2 id="owner-conversations-title" className="text-xl font-semibold">
           {t('ownerPortal.inbox.listTitle')}
         </h2>
         {conversations.isLoading ? (

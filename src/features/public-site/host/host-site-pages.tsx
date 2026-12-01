@@ -1,14 +1,16 @@
 import { useEffect } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { getPublicSiteOrigin } from '@/config/public-site';
+import { ownerPortalPaths } from '@/features/owner-portal/paths';
+import { useAuth } from '@/hooks/use-auth';
 import { getHostSite } from '@/lib/host-site';
 import { useSeoMeta } from '@/lib/seo-meta';
+import { useCheckInContext } from '@/queries/use-checkin';
 
-/** What the start-up shows while it is still asking the backend which site the host serves, or why it cannot show one. */
 export type HostBootstrapState = 'loading' | 'not-found' | 'error';
 
 /**
@@ -50,7 +52,6 @@ export function HostSiteBootstrapPage({ state, onRetry }: { state: HostBootstrap
   );
 }
 
-/** A page of an org's own host that does not exist (inside the router): offers the way back to the site's landing page. */
 export function HostSiteNotFoundPage() {
   const { t } = useTranslation();
   useSeoMeta({ title: t('hostSite.pageNotFound.title'), noindex: true });
@@ -67,11 +68,6 @@ export function HostSiteNotFoundPage() {
   );
 }
 
-/**
- * An org's own host only ever shows its own org (BK-16, A3-08): `/book/:orgSlug` of another org, reached by typing or
- * following a link on this domain, is "not found" here, so a domain can never be made to show another host's site under
- * its name.
- */
 export function HostOrgGuard({ children }: { children: ReactNode }) {
   const { orgSlug } = useParams<{ orgSlug: string }>();
   const hostSite = getHostSite();
@@ -80,10 +76,29 @@ export function HostOrgGuard({ children }: { children: ReactNode }) {
 }
 
 /**
- * The legal documents are CasaZen's, not the host's: they live on the public web app (`VITE_PUBLIC_SITE_URL`). The footer of
- * an org's own site links them by their path; on its host they lead there. Without the variable nothing is shown (decision
- * D3: no default domain).
+ * The same rule for the check-in page of an org's own host (NF-140): a link of another agency's guest, typed or followed on this domain, is «not found» here, so a domain never shows
+ * another agency's page under its name. The answer of the link names the agency it belongs to (`orgSlug`, sent for every usable link whether or not the agency has a published privacy notice);
+ * an answer of a backend that does not send that field yet names it only through the privacy notice the link carries (`privacyNoticeOrgSlug`), which is the fallback. When the slug is there and is
+ * not the host's the page is not shown. It reads the answer with the hook of the page itself (`useCheckInContext`), so the two share one request and the check-in page is not touched. While the
+ * answer is not here, or when it fails, or when it carries no slug at all (an old backend with a link that has no privacy notice, or an answer that holds no data), the page decides what it
+ * shows, as it always did; a cached answer of another agency stays «not found» whatever a later failure says.
  */
+export function HostCheckInGuard({ children }: { children: ReactNode }) {
+  const { token = '' } = useParams<{ token: string }>();
+  const { data: context } = useCheckInContext(token);
+  const hostSite = getHostSite();
+
+  const linkSlug = (context?.orgSlug ?? context?.privacyNoticeOrgSlug)?.toLowerCase();
+  const ofAnotherAgency = Boolean(linkSlug) && linkSlug !== hostSite?.slug.toLowerCase();
+  return hostSite && !ofAnotherAgency ? <>{children}</> : <HostSiteNotFoundPage />;
+}
+
+export function HostOwnerPortalGate({ children }: { children: ReactNode }) {
+  const { isLoading, isAuthenticated } = useAuth();
+
+  return !isLoading && !isAuthenticated ? <Navigate to={ownerPortalPaths.signIn} replace /> : <>{children}</>;
+}
+
 export function HostLegalRedirect() {
   const { pathname, search } = useLocation();
   const origin = getPublicSiteOrigin();

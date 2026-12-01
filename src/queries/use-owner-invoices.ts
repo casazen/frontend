@@ -5,11 +5,11 @@ import type { OwnerInvoiceCriteria } from '@/types';
 import { OWNER_ACCOUNTING_KEY } from './use-owner-accounting';
 import { saveDownload } from './save-download';
 
-/** Root of the query keys of the invoices to the owners: a write that makes or issues one invalidates everything under it. */
-export const OWNER_INVOICES_KEY = 'owner-invoices';
+const OWNER_INVOICES_KEY = 'owner-invoices';
 
-export const ownerInvoiceKeys = {
+const ownerInvoiceKeys = {
   list: (criteria: OwnerInvoiceCriteria) => [OWNER_INVOICES_KEY, 'list', criteria.period ?? 'all', criteria.ownerId ?? 'all'] as const,
+  detail: (invoiceId: string) => [OWNER_INVOICES_KEY, 'detail', invoiceId] as const,
 };
 
 /**
@@ -37,10 +37,16 @@ export function useOwnerInvoices(criteria: OwnerInvoiceCriteria, enabled = true)
   });
 }
 
-/**
- * Makes the draft of the invoice of a version, or makes the draft the month already has again from it. The mutation is dropped as soon as nothing watches it (`gcTime: 0`) and keeps
- * of a failure the answer of the server without the request (`withoutRequest`).
- */
+export function useOwnerInvoice(invoiceId: string | null, enabled = true) {
+  return useQuery({
+    queryKey: ownerInvoiceKeys.detail(invoiceId ?? ''),
+    queryFn: () => ownerInvoicesApi.get(invoiceId ?? ''),
+    enabled: enabled && invoiceId !== null,
+    refetchOnMount: 'always' as const,
+    staleTime: 30_000,
+  });
+}
+
 export function useCreateOwnerInvoiceDraft() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -56,7 +62,6 @@ export function useCreateOwnerInvoiceDraft() {
   });
 }
 
-/** Issues the draft the person confirmed: the number is given by the server, once. */
 export function useIssueOwnerInvoice() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -72,7 +77,6 @@ export function useIssueOwnerInvoice() {
   });
 }
 
-/** Saves the PDF of an invoice under the name the server gave it, or under `fileName` when the page cannot read the header; the bytes are not kept. */
 export function useDownloadOwnerInvoicePdf() {
   return useMutation({
     mutationFn: ({ invoiceId, fileName }: { invoiceId: string; fileName: string }) => saveDownload(ownerInvoicesApi.downloadPdf(invoiceId), fileName),

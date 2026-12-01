@@ -47,13 +47,13 @@ function renderAt(path: string, element: ReactNode) {
 async function fillWizard(what = 'Rubinetto del bagno') {
   fireEvent.change(await screen.findByTestId('maintenance-what'), { target: { value: what } });
   fireEvent.click(screen.getByTestId('maintenance-next'));
-  fireEvent.click(screen.getByRole('radio', { name: /Normale/ }));
+  fireEvent.click(screen.getByRole('radio', { name: /Alta/ }));
   fireEvent.click(screen.getByTestId('maintenance-next'));
   fireEvent.change(screen.getByTestId('maintenance-note'), { target: { value: 'Gocciola da ieri' } });
   fireEvent.click(screen.getByTestId('maintenance-next'));
   fireEvent.click(screen.getByTestId('maintenance-next'));
   expect(screen.getByTestId('maintenance-confirm-what')).toHaveTextContent(what);
-  expect(screen.getByTestId('maintenance-confirm-urgency')).toHaveTextContent('Normale');
+  expect(screen.getByTestId('maintenance-confirm-urgency')).toHaveTextContent('Alta');
   fireEvent.click(screen.getByTestId('maintenance-submit'));
 }
 
@@ -85,6 +85,21 @@ describe('tenant maintenance wizard', () => {
     const [url, body] = post.mock.calls[0];
     expect(url).toBe('/leases/lease-1/maintenance-requests');
     expect(body).toEqual({ what: 'Rubinetto del bagno', urgency: 'High', note: 'Gocciola da ieri' });
+  });
+
+  it('names the urgency like the rest of the app and says that «Emergenza» is not an emergency call', async () => {
+    renderAt('/portale-conduttore/contratti/lease-1/richiesta-manutenzione', <TenantMaintenanceRequestPage />);
+    fireEvent.change(await screen.findByTestId('maintenance-what'), { target: { value: 'Rubinetto del bagno' } });
+    fireEvent.click(screen.getByTestId('maintenance-next'));
+
+    expect(screen.getByRole('radio', { name: /Normale/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Alta/ })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Bassa/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('maintenance-emergency-notice')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: /Emergenza/ }));
+
+    expect(screen.getByTestId('maintenance-emergency-notice')).toHaveTextContent(i18n.t('shared.emergencyNotice'));
   });
 
   it('does not offer a second send when the list cache is still empty', async () => {
@@ -164,6 +179,15 @@ describe('landlord maintenance approval', () => {
     expect(post.mock.calls[0][0]).toBe('/leases/lease-1/maintenance-requests/mr-1/decision');
     expect(post.mock.calls[0][1]).toEqual({ decision: 'Approved' });
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('returns keyboard focus to the reject action when the reason is cancelled', async () => {
+    renderAt('/app/long-rent/leases/lease-1/manutenzione', <LandlordMaintenancePage />);
+    fireEvent.click(await screen.findByTestId('maintenance-reject'));
+    expect(screen.getByTestId('maintenance-reject-reason')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Annulla' }));
+    expect(screen.getByTestId('maintenance-reject')).toHaveFocus();
+    expect(post).not.toHaveBeenCalled();
   });
 
   it('rejects with a reason and keeps pay hidden', async () => {

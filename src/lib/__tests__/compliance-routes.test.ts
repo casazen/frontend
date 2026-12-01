@@ -13,7 +13,6 @@ import {
 const PROPERTY_ID = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 const BOOKING_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 
-/** An item as the API sends it: the id of the target in `propertyId` or `bookingId` (CO-04). */
 function itemFor(action: ComplianceCockpitAction): ComplianceSummaryItem {
   const onProperty = COMPLIANCE_ACTION_TARGETS[action].target === 'property';
   return {
@@ -25,7 +24,6 @@ function itemFor(action: ComplianceCockpitAction): ComplianceSummaryItem {
   };
 }
 
-/** The manifest entry the router renders for a URL (same matching as the router: whole path). */
 function manifestEntryOf(url: string) {
   const { pathname, search } = new URL(url, 'https://app.test');
   const entry = ROUTE_MANIFEST.find((candidate) => matchPath({ path: candidate.path, end: true }, pathname));
@@ -37,27 +35,30 @@ const permissions =
   (contextKey: AppContextKey, permission: string): boolean =>
     contextKey === 'short-rent' && granted.includes(permission);
 
-const EXPECTED: Record<ComplianceCockpitAction, string> = {
+const NO_PAGE_ACTIONS = ['EnterMunicipalityTaxRate'] as const;
+type NoPageAction = (typeof NO_PAGE_ACTIONS)[number];
+const ACTIONS_WITH_A_PAGE = COMPLIANCE_COCKPIT_ACTIONS.filter((action): action is Exclude<ComplianceCockpitAction, NoPageAction> => !(NO_PAGE_ACTIONS as readonly string[]).includes(action));
+
+const EXPECTED: Record<Exclude<ComplianceCockpitAction, NoPageAction>, string> = {
   ActivateProperty: `/app/short-rent/properties/${PROPERTY_ID}/activation`,
   CompleteGuestCheckIn: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   CheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
   SendAlloggiati: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   ResolveAlloggiatiFailure: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   ConfirmPropertyReady: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
-  // CHK-12 (NF-52): without a month the archive opens on the kind and the property only.
   VerifyIdentity: `/app/short-rent/bookings/${BOOKING_ID}?tab=guest`,
   UploadAlloggiatiReceipt: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
-  // The wizard that activates the police send of the property (E03/F01/US02/T02); who may only read the property is led to its section (E03/F03/US02/T01).
   ActivateOctorateSend: `/app/short-rent/compliance/sender?property=${PROPERTY_ID}`,
   SendAlloggiatiManually: `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`,
   UploadIstatProof: `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}`,
-  EnterMunicipalityTaxRate: `/app/short-rent/properties/${PROPERTY_ID}`,
   DeclareTouristTax: `/app/short-rent/alloggiati/reports?kind=TouristTaxDeclaration&property=${PROPERTY_ID}`,
   RenewPoliceCredentials: '/app/short-rent/alloggiati',
+  NotifyTicinoPolice: `/app/short-rent/compliance?detail=ticino:${PROPERTY_ID}`,
+  NotifyGuestsAuthority: `/app/short-rent/compliance?detail=swiss-notification:${PROPERTY_ID}`,
 };
 
 describe('complianceActionRoute (CO-04, A5-09)', () => {
-  it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionRoute_%s_IsAShortRentRouteOfTheManifest', (action) => {
+  it.each(ACTIONS_WITH_A_PAGE)('complianceActionRoute_%s_IsAShortRentRouteOfTheManifest', (action) => {
     const route = complianceActionRoute(itemFor(action));
 
     expect(route).not.toBeNull();
@@ -69,8 +70,15 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
     if (tab !== null) expect(BOOKING_TABS).toContain(tab);
   });
 
-  it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionRoute_%s_OpensTheScreenOfTheAction', (action) => {
+  it.each(ACTIONS_WITH_A_PAGE)('complianceActionRoute_%s_OpensTheScreenOfTheAction', (action) => {
     expect(complianceActionRoute(itemFor(action))).toBe(EXPECTED[action]);
+  });
+
+  it.each(NO_PAGE_ACTIONS)('complianceActionRoute_%s_HasNoPageAndOffersNoButtonToAnyone', (action) => {
+    expect(COMPLIANCE_ACTION_TARGETS[action].noPage).toBe(true);
+    expect(complianceActionRoute(itemFor(action))).toBeNull();
+    expect(complianceActionRoute(itemFor(action), permissions(['property.read', 'property.write', 'booking.read', 'booking.write']))).toBeNull();
+    expect(complianceActionRoute({ ...itemFor(action), period: '2026-09' })).toBeNull();
   });
 
   it.each(COMPLIANCE_COCKPIT_ACTIONS)('complianceActionTargets_%s_FallbackIsAManifestRoute', (action) => {
@@ -81,7 +89,6 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   });
 
   it('complianceActionRoute_CompleteGuestCheckIn_IsTheGuestDataLinkOfTheApp', () => {
-    // One place where the host completes the guest data: the cockpit, the arrival and the check-out agree (CO-08).
     expect(complianceActionRoute(itemFor('CompleteGuestCheckIn'))).toBe(guestDataCompletionPath(BOOKING_ID));
   });
 
@@ -100,7 +107,7 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   it('complianceActionRoute_WithTheWritePermissions_OpensTheScreenOfTheAction', () => {
     const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write']);
 
-    for (const action of COMPLIANCE_COCKPIT_ACTIONS) {
+    for (const action of ACTIONS_WITH_A_PAGE) {
       expect(complianceActionRoute(itemFor(action), writer)).toBe(EXPECTED[action]);
     }
   });
@@ -123,19 +130,18 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   });
 
   it('complianceActionTargets_EveryAction_SaysWhichPermissionDoesWhatItAsks', () => {
-    // Whoever lacks it is led to the page and told "Apri" (the cockpit), never asked to do what the page will not let them do.
     expect(COMPLIANCE_ACTION_TARGETS.ActivateProperty.write).toBe('property.write');
     expect(COMPLIANCE_ACTION_TARGETS.SendAlloggiati.write).toBe('booking.write');
     expect(COMPLIANCE_ACTION_TARGETS.EnterMunicipalityTaxRate.write).toBe('property.write');
-    // A tax receipt is a record of money.
     expect(COMPLIANCE_ACTION_TARGETS.DeclareTouristTax.write).toBe('payment.write');
+    // The archive of the proofs lets only who may submit the Alloggiati upload one: reading the bookings opens the page, and no more (the notice of the ISTAT asks the same permission).
+    expect(COMPLIANCE_ACTION_TARGETS.UploadIstatProof.write).toBe('alloggiati.submit');
     for (const action of COMPLIANCE_COCKPIT_ACTIONS) {
-      expect(['property.write', 'booking.write', 'payment.write']).toContain(COMPLIANCE_ACTION_TARGETS[action].write);
+      expect(['property.write', 'booking.write', 'payment.write', 'alloggiati.submit']).toContain(COMPLIANCE_ACTION_TARGETS[action].write);
     }
   });
 
   it('complianceActionRoute_OldBackendPaths_AreNotRoutesOfTheManifest', () => {
-    // The links of the old API (A5-09): neither a page nor a legacy redirect, the router sent them to the dashboard.
     const known = ROUTE_MANIFEST.flatMap((entry) => [entry.path, ...(entry.legacyPaths ?? [])]);
     for (const old of [
       `/properties/${PROPERTY_ID}/compliance/activation`,
@@ -158,7 +164,6 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     const url = complianceActionRoute(periodItem(action, '2026-09'));
 
     expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=${kind}&property=${PROPERTY_ID}&period=2026-09`);
-    // The archive is a page of the manifest, and the address carries what the page filters on.
     const { entry } = manifestEntryOf(url!);
     expect(entry?.path).toBe('/app/short-rent/alloggiati/reports');
     const query = new URL(url!, 'https://app.test').searchParams;
@@ -173,9 +178,48 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     expect(url).toBe(`/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}`);
   });
 
+  it('complianceActionRoute_NotifyTicinoPolice_OpensTheLayerOfTheCockpitOnThePropertyAndTheArrivalDay', () => {
+    const url = complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11-19'));
+
+    expect(url).toBe(`/app/short-rent/compliance?detail=ticino:${PROPERTY_ID}:2026-11-19`);
+    expect(manifestEntryOf(url!).entry?.path).toBe('/app/short-rent/compliance');
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11'))).toBe(EXPECTED.NotifyTicinoPolice);
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-02-31'))).toBe(EXPECTED.NotifyTicinoPolice);
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11-19/../x'))).toBe(EXPECTED.NotifyTicinoPolice);
+  });
+
+  it('complianceActionRoute_NotifyTicinoPolice_NeedsWhatTheCockpitNeeds_AndWhoMayNotDeclareIsStillLedToTheLayer', () => {
+    const reader = permissions(['property.read', 'booking.read']);
+
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11-19'), reader)).toBe(`/app/short-rent/compliance?detail=ticino:${PROPERTY_ID}:2026-11-19`);
+    expect(COMPLIANCE_ACTION_TARGETS.NotifyTicinoPolice.write).toBe('alloggiati.submit');
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11-19'), permissions(['booking.read']))).toBeNull();
+    expect(complianceActionRoute(periodItem('NotifyTicinoPolice', '2026-11-19'), permissions(['property.read']))).toBeNull();
+  });
+
+  it('complianceActionRoute_NotifyGuestsAuthority_OpensTheLayerOfTheCockpitOnThePropertyAndTheArrivalDay', () => {
+    const url = complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11-19'));
+
+    expect(url).toBe(`/app/short-rent/compliance?detail=swiss-notification:${PROPERTY_ID}:2026-11-19`);
+    expect(manifestEntryOf(url!).entry?.path).toBe('/app/short-rent/compliance');
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11'))).toBe(EXPECTED.NotifyGuestsAuthority);
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-02-31'))).toBe(EXPECTED.NotifyGuestsAuthority);
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11-19/../x'))).toBe(EXPECTED.NotifyGuestsAuthority);
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', null))).toBe(EXPECTED.NotifyGuestsAuthority);
+  });
+
+  it('complianceActionRoute_NotifyGuestsAuthority_NeedsWhatTheCockpitNeeds_AndWhoMayNotDeclareIsStillLedToTheLayer', () => {
+    const reader = permissions(['property.read', 'booking.read']);
+
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11-19'), reader)).toBe(`/app/short-rent/compliance?detail=swiss-notification:${PROPERTY_ID}:2026-11-19`);
+    // Whoever lacks the permission to declare (`alloggiati.submit`) is told «Apri» by the row, never asked to declare what the layer will not let them.
+    expect(COMPLIANCE_ACTION_TARGETS.NotifyGuestsAuthority.write).toBe('alloggiati.submit');
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11-19'), permissions(['booking.read']))).toBeNull();
+    expect(complianceActionRoute(periodItem('NotifyGuestsAuthority', '2026-11-19'), permissions(['property.read']))).toBeNull();
+  });
+
   it('complianceActionRoute_PeriodOnAnActionThatTakesNone_IsNotInTheAddress', () => {
-    // Only the pages that open filtered take the month: the others are the same address whatever the item says.
-    expect(complianceActionRoute(periodItem('EnterMunicipalityTaxRate', '2026-09'))).toBe(EXPECTED.EnterMunicipalityTaxRate);
+    expect(complianceActionRoute(periodItem('ActivateOctorateSend', '2026-09'))).toBe(EXPECTED.ActivateOctorateSend);
     expect(complianceActionRoute(periodItem('SendAlloggiatiManually', '2026-09'))).toBe(EXPECTED.SendAlloggiatiManually);
   });
 
@@ -187,39 +231,25 @@ describe('complianceActionRoute of the periods (E03/F03/US01/T01, AC-NF52-5)', (
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), propertyOnly)).toBeNull();
     expect(complianceActionRoute(itemFor('RenewPoliceCredentials'), propertyOnly)).toBeNull();
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), bookingOnly)).toBeNull();
-    expect(complianceActionRoute(itemFor('EnterMunicipalityTaxRate'), bookingOnly)).toBeNull();
     expect(complianceActionRoute(periodItem('UploadIstatProof', '2026-09'), bookingOnly)).toBe(
       `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-09`,
     );
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), propertyOnly)).toBe(EXPECTED.ActivateOctorateSend);
-    // The wizard changes the sender (`property.write`): who may only read the property finds the section that tells it, never a page that would refuse them.
     expect(complianceActionRoute(itemFor('ActivateOctorateSend'), permissions(['property.read']))).toBe(`/app/short-rent/properties/${PROPERTY_ID}?section=connection-health`);
   });
 
   it('complianceActionRoute_PropertyItemWithoutItsProperty_HasNoLink', () => {
-    // A property item without its property has no target at all: no link, never the archive of the whole organisation.
     expect(complianceActionRoute({ ...periodItem('UploadIstatProof', '2026-09'), propertyId: null })).toBeNull();
   });
 });
 
-// A card on the page of the property must not offer a button that opens the page it is on (the tourist tax rate leads there; the police send opens its wizard, or its section for who may only read).
 describe('isCurrentAddress', () => {
   const propertyPage = `/app/short-rent/properties/${PROPERTY_ID}`;
-
-  it('isCurrentAddress_EnterMunicipalityTaxRate_IsThePageOfThePropertyWhateverTabItIsOn', () => {
-    const address = complianceActionRoute(itemFor('EnterMunicipalityTaxRate'))!;
-
-    expect(address).toBe(propertyPage);
-    expect(isCurrentAddress(address, { pathname: propertyPage, search: '' })).toBe(true);
-    // The tab is what a button may change, but the page of the property has no field for the rate in any tab: nothing to offer.
-    expect(isCurrentAddress(address, { pathname: propertyPage, search: '?tab=documents' })).toBe(true);
-  });
 
   it('isCurrentAddress_ActivateOctorateSend_IsTheWizardAndNeverThePageOfThePropertyTheCardIsOn', () => {
     const address = complianceActionRoute(itemFor('ActivateOctorateSend'))!;
 
     expect(address).toBe(`/app/short-rent/compliance/sender?property=${PROPERTY_ID}`);
-    // The card sits on the page of the property: the wizard is another page, so the button is offered whatever the tab is.
     expect(isCurrentAddress(address, { pathname: propertyPage, search: '' })).toBe(false);
     expect(isCurrentAddress(address, { pathname: propertyPage, search: '?section=connection-health' })).toBe(false);
     expect(isCurrentAddress(address, { pathname: '/app/short-rent/compliance/sender', search: `?property=${PROPERTY_ID}` })).toBe(true);
@@ -229,7 +259,6 @@ describe('isCurrentAddress', () => {
     const address = complianceActionRoute(itemFor('ActivateOctorateSend'), permissions(['property.read']))!;
 
     expect(address).toBe(`${propertyPage}?section=connection-health`);
-    // On the plain page the section is a place to go to: the button is offered. Once it is in the address there is nothing left to open.
     expect(isCurrentAddress(address, { pathname: propertyPage, search: '' })).toBe(false);
     expect(isCurrentAddress(address, { pathname: propertyPage, search: '?tab=documents' })).toBe(false);
     expect(isCurrentAddress(address, { pathname: propertyPage, search: '?section=connection-health' })).toBe(true);
@@ -238,7 +267,6 @@ describe('isCurrentAddress', () => {
   it('isCurrentAddress_AnotherPageOrAnotherTab_IsNotTheCurrentAddress', () => {
     expect(isCurrentAddress(propertyPage, { pathname: '/app/short-rent/properties', search: '' })).toBe(false);
     expect(isCurrentAddress(propertyPage, { pathname: '/app/short-rent/bookings/b1', search: '' })).toBe(false);
-    // The same page on another tab is somewhere to go: the tab of the address is a parameter the person is not on yet.
     const guestTab = complianceActionRoute(itemFor('VerifyIdentity'))!;
     expect(isCurrentAddress(guestTab, { pathname: `/app/short-rent/bookings/${BOOKING_ID}`, search: '' })).toBe(false);
     expect(isCurrentAddress(guestTab, { pathname: `/app/short-rent/bookings/${BOOKING_ID}`, search: '?tab=alloggiati' })).toBe(false);

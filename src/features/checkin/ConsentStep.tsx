@@ -5,10 +5,8 @@ import { ConsentForm } from './components/ConsentForm';
 interface ConsentStepProps {
   privacyRead: boolean;
   onPrivacyRead: (checked: boolean) => void;
-  /** Privacy notice version shown to the guest. */
   privacyNoticeVersion?: string;
   privacyNoticeOrgSlug?: string;
-  /** Marketing consent version; when absent, no consent is offered. */
   marketingConsentVersion?: string;
 }
 
@@ -18,7 +16,7 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
   return (
     <div className="space-y-4">
       <section
-        className="rounded-md border p-4 space-y-2 text-sm"
+        className="space-y-2 border-t pt-4 text-sm"
         aria-labelledby="checkin-privacy-notice-title"
         data-testid="checkin-privacy-notice"
       >
@@ -43,10 +41,9 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
         </label>
       </section>
 
-      {/* Marketing consent: optional, offered only when context has marketingConsentVersion */}
       {marketingConsentVersion && (
         <section
-          className="rounded-md border p-4 space-y-4"
+          className="space-y-4 border-t pt-4"
           aria-labelledby="checkin-marketing-consent-title"
           data-testid="checkin-marketing-consent"
         >

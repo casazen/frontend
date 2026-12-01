@@ -1,14 +1,25 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { AlertCircle } from 'lucide-react';
+import { FinanceSectionLinks } from '@/components/finance/finance-section-links';
+import { AlertCircle, Landmark, ListChecks } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { AgencyAccessRefused, AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { StaleReadNotice } from '@/components/finance/stale-read-notice';
 import { WireAccessLimited } from '@/components/finance/wire-access-limited';
 import { WireAmount } from '@/components/finance/wire-amount';
 import { WireBatchCard } from '@/components/finance/WireBatchCard';
-import { isPayable, ownerIdsOf, payableRows, readStateOf, WIRE_CURRENCIES, withoutIban, type PayableRow } from '@/components/finance/wire-model';
+import {
+  isListCapped,
+  isPayable,
+  ownerIdsOf,
+  payableRows,
+  readStateOf,
+  WIRE_CURRENCIES,
+  WIRE_PAYABLE_LIST_CAP,
+  withoutIban,
+  type PayableRow,
+} from '@/components/finance/wire-model';
 import { PlainSection } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
@@ -27,18 +38,14 @@ import type { CreateBatchResponse, WireBatch, WireCurrency } from '@/types';
 
 const NO_BATCHES: readonly WireBatch[] = [];
 
-/** What one request of the last attempt came to: the file the server made for a currency, or its refusal in words (and the owners it lists, by id and name). */
 interface Attempt {
   currency: WireCurrency;
-  /** The batch as the server answered it; `null` when the server refused. */
   batch: CreateBatchResponse | null;
   message: string;
   code: string | undefined;
-  /** The owners the refusal lists: the server sends their ids, the names are the ones the page had for them when the request was made. */
   owners: ReadonlyArray<{ id: string; name: string }>;
 }
 
-/** Where the list of the payable payouts of one currency stands: the states of a read, and the refusal of the server (403) as a state of its own. */
 type PayableState = 'loading' | 'notFound' | 'error' | 'refused' | 'ready';
 
 /**
@@ -49,8 +56,10 @@ type PayableState = 'loading' | 'notFound' | 'error' | 'refused' | 'ready';
  * of the org (the «Fatturazione» setup): the page never asks for an account and never shows one.
  *
  * What can be chosen comes from the server, one list for each currency (`payable-payouts?currency=CHF` and `...=EUR`, never mixed): the payouts that are confirmed, published
- * to the owner and in no file yet. A payout that went into a file leaves the list at once and does not come back after a reload; the refusals of the server stay as the second
- * line of defence. The server says only whether an owner has an IBAN, as a yes or a no: a payout of an owner without one is shown, blocked, with the reason.
+ * to the owner (with a net amount above zero) and in no file yet, the oldest first and at most `WIRE_PAYABLE_LIST_CAP` of them: a list that long says it may not be the whole of
+ * what can be paid. A payout that went into a file leaves the list at once and does not come back after a reload (nor in this visit, whatever a list read again says); the
+ * refusals of the server stay as the second line of defence. The server says only whether an owner has an IBAN, as a yes or a no: a payout of an owner without one is shown,
+ * blocked, with the reason.
  */
 export function WireTransferPage() {
   const { t } = useTranslation();
@@ -65,20 +74,15 @@ function WireTransferBody() {
   const { t } = useTranslation();
   const format = useOwnerFormat();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  // The payouts that went into a file in this visit: the page keeps them off the choice even when the list it read again has not come back yet (the server leaves them out
-  // of its list as soon as the file exists, and refuses them anyway, `payouts_already_in_batch`, also for the ones another visit or person put in a file).
   const [batchedIds, setBatchedIds] = useState<ReadonlySet<string>>(new Set());
   const [executionDate, setExecutionDate] = useState(() => todayInRome());
   const [confirming, setConfirming] = useState(false);
-  // What the person is asked to confirm, as it was when the confirmation opened: the files (one for each currency) and the payouts of each. What they confirm is what is sent,
-  // whatever the list does meanwhile, and the dialog does not change under them while the files are made.
   const [planned, setPlanned] = useState<ReadonlyArray<readonly [WireCurrency, readonly string[]]>>([]);
   const [running, setRunning] = useState(false);
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   // A request is on its way: the state of the mutation says it a moment later than the click, so a second one in between is stopped here.
   const sending = useRef(false);
 
-  // One read for each currency: the franc page of the list never holds a euro payout, and the other way round.
   const chfQuery = usePayablePayouts('CHF');
   const eurQuery = usePayablePayouts('EUR');
   const batchesQuery = useWireBatches();
@@ -94,7 +98,6 @@ function WireTransferBody() {
   }, [chfRows, eurRows]);
   const ownerName = (ownerId: string, name: string) => name || t('ownerAccounting.owner.unnamed', { id: shortId(ownerId) });
 
-  // What is chosen, by currency: only what a file can pay, and only what is still on the list (a read that took a payout away drops it from the choice).
   const chosenByCurrency = useMemo(() => {
     const byCurrency = new Map<WireCurrency, string[]>();
     for (const [currency, items] of groups) {
@@ -120,7 +123,6 @@ function WireTransferBody() {
     });
   };
 
-  /** Chooses every payout of a currency that a file can pay, or clears the choice when they are all chosen. */
   const toggleGroup = (items: readonly PayableRow[]) => {
     if (busy) return;
     const payable = items.filter(isPayable);
@@ -147,7 +149,6 @@ function WireTransferBody() {
     setRunning(true);
     setAttempts([]);
     const results: Attempt[] = [];
-    // The names of the owners as the page has them now: a refusal lists only their ids.
     const namesById = new Map(groups.flatMap(([, items]) => items.map((row) => [row.ownerId, ownerName(row.ownerId, row.ownerName)] as const)));
     try {
       for (const [currency, ids] of planned) {
@@ -185,7 +186,6 @@ function WireTransferBody() {
   };
 
   const dismissConfirmation = (open: boolean) => {
-    // The requests are on their way: the dialog stays until the server has answered them all.
     if (!open && !busy && !sending.current) setConfirming(false);
   };
 
@@ -201,10 +201,6 @@ function WireTransferBody() {
     );
   }
 
-  /**
-   * Where the list of one currency stands. A refusal (403) is a state of its own and is never an empty list; a 404 is «not found» whatever the cache holds (a failed read keeps
-   * the last answer); and a list that failed to refresh and has nothing to show is a failure, never «no payments to make».
-   */
   const payableStateOf = (currency: WireCurrency, rows: readonly PayableRow[]): PayableState => {
     const read = payableReads[currency];
     const state = readStateOf(read);
@@ -220,7 +216,6 @@ function WireTransferBody() {
   const retryFailed = () => {
     for (const read of [chfQuery, eurQuery, batchesQuery]) if (read.isError) void read.refetch();
   };
-  // A failed read with the last answer in memory (a 404 or nothing to show is told in its part): the figures may be out of date.
   const stale =
     WIRE_CURRENCIES.some((currency) => payableStates[currency] === 'ready' && payableReads[currency].isError) ||
     (batchesQuery.isError && Boolean(batchesQuery.data) && getHttpStatus(batchesQuery.error) !== 404);
@@ -229,13 +224,10 @@ function WireTransferBody() {
 
   const composeBody = () => {
     const states = WIRE_CURRENCIES.map((currency) => payableStates[currency]);
-    // The server refuses the payouts (403: the caller reaches only some properties): told where the payouts would be, not an empty list and not the page of no access.
     if (states.includes('refused')) return <WireAccessLimited testId="wire-payouts-refused" />;
     if (states.includes('notFound')) return <ErrorState title={t('wire.notFound')} onRetry={retryFailed} />;
     if (states.includes('loading')) return <SkeletonCard lines={4} label={t('wire.loading')} />;
 
-    // A list that could not be read is told, with a way to read it again, never as «no payments to make»: for its own currency when only one failed (the other is still
-    // offered), and once for the page when both did.
     const failed = WIRE_CURRENCIES.filter((currency) => payableStates[currency] === 'error');
     const failures =
       failed.length === WIRE_CURRENCIES.length ? (
@@ -284,7 +276,7 @@ function WireTransferBody() {
           const payable = items.filter(isPayable);
           const allChosen = payable.length > 0 && payable.every((row) => selected.has(row.id));
           return (
-            <div key={currency} className="space-y-3" data-testid={`wire-group-${currency}`}>
+            <div key={currency} className="space-y-3 rounded-2xl border bg-card p-4" data-testid={`wire-group-${currency}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-semibold">{t('wire.currencyGroup', { currency })}</h3>
                 {payable.length > 0 && (
@@ -293,6 +285,11 @@ function WireTransferBody() {
                   </Button>
                 )}
               </div>
+              {isListCapped(payableReads[currency].data) && (
+                <p className="text-sm text-muted-foreground" data-testid={`wire-cap-note-${currency}`}>
+                  {t('wire.payoutsCapNote', { limit: WIRE_PAYABLE_LIST_CAP, currency })}
+                </p>
+              )}
               <ul role="list" className="space-y-2">
                 {items.map((row) => {
                   const payableRow = isPayable(row);
@@ -348,7 +345,7 @@ function WireTransferBody() {
           );
         })}
 
-        <div className="space-y-4 border-t pt-6">
+        <div className="grid items-end gap-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:grid-cols-[minmax(12rem,20rem)_1fr]">
           <div className="max-w-xs">
             <Label htmlFor="wire-execution-date">{t('wire.executionDate')}</Label>
             <Input
@@ -372,7 +369,7 @@ function WireTransferBody() {
               {t('wire.create')}
             </Button>
             {chosenCount > 0 && (
-              <span className="text-sm text-muted-foreground" data-testid="wire-selection">
+              <span className="text-sm font-medium tabular-nums" role="status" data-testid="wire-selection">
                 {chosenSummary}
               </span>
             )}
@@ -411,7 +408,11 @@ function WireTransferBody() {
       {header}
       {stale && <StaleReadNotice onRetry={retryFailed} />}
 
-      <PlainSection title={t('wire.selectPayouts')} data-testid="wire-compose">
+      <FinanceSectionLinks label={t('wire.title')} links={[
+        { id: 'wire-compose', label: t('wire.selectPayouts'), icon: ListChecks },
+        { id: 'wire-batches', label: t('wire.batches.title'), icon: Landmark },
+      ]} />
+      <PlainSection id="wire-compose" className="scroll-mt-24" title={t('wire.selectPayouts')} data-testid="wire-compose">
         {composeBody()}
         {attempts.length > 0 && (
           <div className="mt-4 space-y-3" data-testid="wire-outcome">
@@ -451,7 +452,7 @@ function WireTransferBody() {
         )}
       </PlainSection>
 
-      <PlainSection title={t('wire.batches.title')} count={batches.length} data-testid="wire-batches">
+      <PlainSection id="wire-batches" className="scroll-mt-24" title={t('wire.batches.title')} count={batches.length} data-testid="wire-batches">
         {batchesBody()}
       </PlainSection>
 

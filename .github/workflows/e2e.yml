@@ -49,6 +49,43 @@ jobs:
         env:
           CI: true
 
+      - name: Compare the first setup screen with the base branch
+        # Only against develop: a release pull request to main has a base weeks older than the e2e helpers copied into it
+        # (they import fixtures that main does not have yet), so the "before" run can only fail there.
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'develop' && matrix.shard == 1
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth 1 origin "$BASE_SHA"
+          if git diff --quiet "$BASE_SHA" HEAD -- src/features/onboarding/onboarding-plan-page.tsx src/features/onboarding/components/org-sender-preference.tsx; then
+            exit 0
+          fi
+          before="$RUNNER_TEMP/casazen-setup-before"
+          git worktree add --detach "$before" "$BASE_SHA"
+          cp e2e/onboarding-plan-screen.spec.ts e2e/test.ts "$before/e2e/"
+          cp e2e/helpers/onboarding-plan-screen.ts "$before/e2e/helpers/"
+          cd "$before"
+          npm ci
+          npx playwright test e2e/onboarding-plan-screen.spec.ts --project=chromium --grep 'prima vista' --workers=1 --output="$RUNNER_TEMP/setup-before-results"
+
+      - name: Upload base branch setup screens
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'develop' && matrix.shard == 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: onboarding-plan-before
+          path: ${{ runner.temp }}/setup-before-results/**/piano-avvio-*
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Upload short-rent setup visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: onboarding-plan-visual-${{ matrix.shard }}
+          path: test-results/**/piano-avvio-*
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Upload owner onboarding visual evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -105,4 +142,44 @@ jobs:
           name: owner-profile-visual-${{ matrix.shard }}
           path: test-results/**/owner-profile-*.png
           if-no-files-found: ignore
+          retention-days: 7
+
+  # The cross-origin proof of the embeddable widgets (NF-150, E43): a page of ANOTHER origin loads the real built `embed.js`. Playwright builds the app and serves it
+  # (`webServer` of the mode E2E_EMBED), answers the two fictitious https origins itself (the agency's WordPress site and its booking domain) and mocks the API: no real
+  # network, no certificate. One job, outside the shard matrix: the six shards never run the spec (`testIgnore` of the default project).
+  e2e-embed:
+    name: E2E embed (cross-origin)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # The step builds the whole app: the `webServer` of Playwright runs `npm run build` and passes its environment on (`{ ...process.env, ...env }`).
+      # On Node 20 a process dies at about 2 GB of heap ("JavaScript heap out of memory", exit 134), and that build needs more at times, so that a
+      # rerun sometimes passes: the heap of every Node process of the job is raised to 4 GB.
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Build the app and run the cross-origin proof
+        run: npm run test:e2e:embed
+        env:
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-embed-report
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7

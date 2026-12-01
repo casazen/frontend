@@ -6,7 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { StayGuestDocumentFields } from '@/features/checkin/components/stay-guest-fields';
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
-import { requiresDocument } from '@/features/checkin/schemas/checkin.schema';
+import { asksSwissDocument, documentLevelsOf } from '@/features/checkin/schemas/checkin.schema';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useReadCheckInDocument } from '@/queries/use-checkin-wizard';
 import type { CheckInWizardState, DocumentReading } from '@/types/checkin-wizard.types';
@@ -14,21 +14,19 @@ import {
   ISSUE_FIELD_LABEL_KEYS,
   formValuesFromReading,
   mergeReading,
+  swissRulesOfState,
   type CheckInWizardValues,
   type ReadableGuestField,
   type ReadingMerge,
 } from '../lib/checkin-wizard-model';
 import { useFocusFromAddress } from '../lib/use-focus-from-address';
 
-/** The photo is read in memory by the server, which takes JPEG and PNG up to 10 MB. */
 const MAX_PHOTO_BYTES = 10_000_000;
 const PHOTO_TYPES = ['image/jpeg', 'image/png'];
 
-/** What a reading left for the host to look at. */
 interface ReadingReview {
   reading: DocumentReading;
   merge: ReadingMerge;
-  /** What the photo shows for the fields in conflict, until the host decides. */
   read: Partial<Record<ReadableGuestField, string>>;
 }
 
@@ -56,7 +54,6 @@ function DocumentPhotoReader({ bookingId, form, index }: DocumentPhotoReaderProp
 
   const readPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    // Emptied at once: the browser keeps no reference to the photo once the request has it.
     event.target.value = '';
     if (!file) return;
     setReview(null);
@@ -77,7 +74,6 @@ function DocumentPhotoReader({ bookingId, form, index }: DocumentPhotoReaderProp
       const values = formValuesFromReading(reading.fields);
       const current = form.getValues(`guests.${index}`);
       const merge = mergeReading(current, values);
-      // What was empty is filled; what the host typed differently waits for the host's answer.
       for (const name of merge.filled) form.setValue(field(name), values[name] ?? '', { shouldDirty: true });
       setReview({ reading, merge, read: values });
     } catch (error) {
@@ -102,8 +98,8 @@ function DocumentPhotoReader({ bookingId, form, index }: DocumentPhotoReaderProp
   const nothingRead = review !== null && (review.reading.method === 'None' || review.reading.fields == null);
 
   return (
-    <section className="space-y-3 rounded-md border border-dashed p-4" data-testid={`document-photo-${index}`}>
-      <div className="flex flex-wrap items-center gap-3">
+    <section className="space-y-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-4 sm:p-5" data-testid={`document-photo-${index}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           ref={fileInput}
           type="file"
@@ -202,14 +198,17 @@ interface DocumentsStepProps {
 }
 
 /**
- * The documents step: for each guest who needs a document (the single guest, the head of family or group) the photo, when the reading is
- * open, and the manual fields, which are always there and are the only way while the reading is closed.
+ * The documents step: for each guest who needs a document (the single guest, the head of family or group and, in Switzerland, every other guest the
+ * police file notifies, who gives the type and the number) the photo, when the reading is open, and the manual fields, which are always there and are
+ * the only way while the reading is closed.
  */
 export function DocumentsStep({ bookingId, form, state, source }: DocumentsStepProps) {
   const { t } = useTranslation();
   useFocusFromAddress();
   const guests = useWatch({ control: form.control, name: 'guests' });
-  const leaders = guests.map((guest, index) => ({ guest, index })).filter(({ guest }) => requiresDocument(guest.type));
+  const swiss = swissRulesOfState(state);
+  const levels = documentLevelsOf(guests, swiss);
+  const leaders = levels.flatMap((level, index) => (level === null ? [] : [{ index, level }]));
 
   if (leaders.length === 0) {
     return (
@@ -221,11 +220,13 @@ export function DocumentsStep({ bookingId, form, state, source }: DocumentsStepP
 
   return (
     <div className="space-y-4" data-testid="checkin-wizard-documents">
-      <p className="text-sm text-muted-foreground">{t('checkin.documentIntro')}</p>
-      {leaders.map(({ index }) => (
+      <p className="text-sm text-muted-foreground">
+        {asksSwissDocument(swiss) ? t('checkin.swiss.documentIntro') : t('checkin.documentIntro')}
+      </p>
+      {leaders.map(({ index, level }) => (
         <div key={index} className="space-y-3">
           {state.capabilities.documentReading && <DocumentPhotoReader bookingId={bookingId} form={form} index={index} />}
-          <StayGuestDocumentFields index={index} source={source} />
+          <StayGuestDocumentFields index={index} source={source} level={level} />
         </div>
       ))}
     </div>

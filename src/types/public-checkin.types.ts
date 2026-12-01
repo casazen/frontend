@@ -7,7 +7,6 @@ export type GuestCheckInSessionStatus =
   | 'AlloggiatiInviato'
   | 'Scaduto';
 
-/** Values of the API `Gender` enum. */
 export type GuestGender = 'Male' | 'Female' | 'Other';
 
 /**
@@ -22,16 +21,13 @@ export type AlloggiatiGender = Extract<GuestGender, 'Male' | 'Female'>;
  */
 export type StayGuestType = 'SingleGuest' | 'HeadOfFamily' | 'HeadOfGroup' | 'FamilyMember' | 'GroupMember';
 
-/** Official Alloggiati code tables (API enum `AlloggiatiCodeTable`). */
 export type AlloggiatiCodeTable = 'Comuni' | 'Stati' | 'Documenti' | 'TipiAlloggiato';
 
-/** Lists the forms search: `luoghi` = comuni and states (place of issue of a document). */
 export type AlloggiatiCodeList = 'comuni' | 'stati' | 'documenti' | 'luoghi';
 
 /** Document kinds offered when the official document table is not imported (`Other` has no Alloggiati value). */
 export type AlloggiatiDocumentKind = 'Passport' | 'IdentityCard' | 'DriversLicense';
 
-/** A guest on file (at least the booker), to prefill the form. The document number is never returned in full. */
 export interface PublicCheckInGuestPrefill {
   type: StayGuestType;
   firstName: string;
@@ -48,57 +44,53 @@ export interface PublicCheckInGuestPrefill {
   citizenshipName: string;
   documentType?: string | null;
   documentTypeCode?: string | null;
-  /** Document number on file with only its last characters visible (e.g. `*****567`), never the full number. */
   documentNumberMasked?: string | null;
   documentIssuePlaceCode?: string | null;
   documentIssuePlaceName: string;
-  /** Day the document was issued (`YYYY-MM-DD`), when on file (NF-40). */
   documentIssuedOn?: string | null;
-  /** Day the document expires (`YYYY-MM-DD`), when on file (NF-40). */
   documentExpiresOn?: string | null;
-  /** Residence (NF-40): in Italy the comune and the province, abroad the state. Null until the guest says. */
   residenceInItaly?: boolean | null;
   residenceComuneCode?: string | null;
   residenceComuneName?: string | null;
   residenceProvince?: string | null;
   residenceCountryCode?: string | null;
   residenceCountryName?: string | null;
-  /** Statistical fields (NF-40), codes of the closed lists, asked only where the region requires them. */
+  /**
+   * The home of the guest (NF-132, E30/F01/US02): street and house number, postal code, town; null when not on file. Given back with the
+   * guest so that a page that sends the guests whole does not clear them: the server takes the list as the whole truth.
+   */
+  residenceStreet?: string | null;
+  residencePostalCode?: string | null;
+  residenceCityName?: string | null;
   tourismType?: string | null;
   travelWay?: string | null;
   educationLevel?: string | null;
 }
 
-/**
- * Context of `GET /public/checkin/{token}`. Once the guest has submitted (`completed`), the API returns only
- * `completed` and `status`: no booking data and no guest data.
- */
 export interface PublicCheckInContextDto {
+  houseRules?: string | null;
+  houseRulesVersion?: string | null;
   completed: boolean;
   status: GuestCheckInSessionStatus;
   sessionId?: string;
   propertyName?: string;
   checkInDate?: string;
   checkOutDate?: string;
-  /** Guests declared on the booking: the form starts with as many. */
   declaredGuests?: number;
-  /** Guests on file in record order (head of family or group first). */
   guests?: PublicCheckInGuestPrefill[];
-  /** Official tables imported: only these offer codes in the form. */
   availableCodeTables?: AlloggiatiCodeTable[];
   /** Version of the privacy notice shown (art. 13 GDPR); absent when not configured. */
   privacyNoticeVersion?: string;
   privacyNoticeOrgSlug?: string;
-  /** Version of the optional marketing consent text; absent when the consent is not offered. */
-  marketingConsentVersion?: string;
   /**
-   * The statistical fields the region requires (`TourismType`, `TravelWay`, `EducationLevel`): the page asks these and no other
-   * (NF-40, data minimization). Empty when the region requires none.
+   * Slug of the agency the link belongs to (NF-140): sent for every usable link, whether or not the agency has a published privacy notice. The check-in page of an agency's own domain is
+   * shown only for the agency of that domain. Optional so that an answer of a backend that does not send it yet still types; the guard then reads `privacyNoticeOrgSlug`.
    */
+  orgSlug?: string;
+  marketingConsentVersion?: string;
   requiredGuestFields?: string[];
-  /** The language to open the page in (`it`, `en`, `de`, `fr`, `es`): the guest's earlier choice, else the browser's, else `it`. Open session only. */
+  askVehiclePlate?: boolean;
   language?: string;
-  /** The languages the guest can choose. Open session only. */
   supportedLanguages?: string[];
   /**
    * The answer to «Ti serve la fattura?» is already yes (FIS-01, E06/F02/US01/T03): the step starts with the question answered. Open session only.
@@ -106,21 +98,11 @@ export interface PublicCheckInContextDto {
    * a PEC, only this flag and `hasInvoiceData`.
    */
   invoiceRequested?: boolean;
-  /** The booking already has the data of an invoice recipient (the host wrote it, or the channel manager had it); never its content. Open session only. */
   hasInvoiceData?: boolean;
-  /**
-   * The property keeps no identity document (canton Ticino, ADR-013-R6, R15): the page says «Il documento non sarà archiviato» and the selfie
-   * step sends the photo of the document again. Sent with an open session while the identity verification is on (E03/F04/US02/T04).
-   */
   documentNotArchived?: boolean;
-  /**
-   * Where the identity verification of the session stands. Sent with an open session only while the verification is on (the feature flag of
-   * the API): absent, the page has no identity step and nothing of it changes.
-   */
   identityVerification?: IdentityVerificationState;
 }
 
-/** Answer of `PUT /public/checkin/{token}/language`: the language now saved on the session. */
 export interface PublicCheckInLanguageResponse {
   language: string;
 }
@@ -148,24 +130,26 @@ export interface StayGuestSubmit {
   documentNumber: string | null;
   documentIssuePlaceName: string | null;
   documentIssuePlaceCode: string | null;
-  /** Optional (NF-40): sent with the document, `null` when not given. */
   documentIssuedOn?: string | null;
   documentExpiresOn?: string | null;
-  /** Optional residence (NF-40): in Italy comune and province, abroad the state; `null` when not said. */
   residenceInItaly?: boolean | null;
   residenceComuneName?: string | null;
   residenceComuneCode?: string | null;
   residenceProvince?: string | null;
   residenceCountryName?: string | null;
   residenceCountryCode?: string | null;
+  /**
+   * The home of the guest (NF-132): street and house number, postal code, town. Present only where the regime asks them (`requiredGuestFields`)
+   * or, on the host's entries, where the host holds a value, so that a save never erases it: the server takes the list as the whole truth.
+   * `null` is an empty field the guest left blank. Absent on every Italian request.
+   */
+  residenceStreet?: string | null;
+  residencePostalCode?: string | null;
+  residenceCityName?: string | null;
   /** Statistical fields (NF-40): present only when the region requires them (absent otherwise, never sent empty). */
   tourismType?: string | null;
   travelWay?: string | null;
   educationLevel?: string | null;
-  /**
-   * The tourist tax exemption the host chose (a reason code, NF-46): sent by the host's entries only. The guest portal never sends it, and the
-   * server ignores it there.
-   */
   taxExemptionCode?: string | null;
 }
 
@@ -186,37 +170,55 @@ export interface PublicCheckInInvoiceRequest extends InvoiceDataText {
  * NF-05 adds per-channel consent with a separate marketing email.
  */
 export interface PublicCheckInSubmitRequest {
+  houseRulesVersion?: string;
   privacyNoticeAcknowledged?: boolean;
   guests: StayGuestSubmit[];
-  /** Guest ticked the email marketing channel (NF-05). */
   marketingConsentEmail: boolean;
-  /** Guest ticked the WhatsApp marketing channel (NF-05). */
   marketingConsentWhatsApp: boolean;
-  /** Marketing email address (required when any channel is ticked, NF-05). */
   marketingEmail?: string | null;
   /**
    * The optional answer to «Ti serve la fattura?» (FIS-01): present only when the guest said yes. A guest who skips the step, or says no, sends no
    * block at all, and the check-in is never blocked by it.
    */
   invoice?: PublicCheckInInvoiceRequest;
+  vehiclePlate?: string;
 }
 
-/** One entry of an official Alloggiati table. */
 export interface AlloggiatiCodeEntryDto {
   table: AlloggiatiCodeTable;
   code: string;
   description: string;
   province?: string | null;
-  /** Citizenship adjective (Italiano). Absent for a place. */
   citizenshipLabel?: string | null;
 }
 
-/** Answer of `POST /public/checkin/{token}/read-document`. The photo is not returned. */
+/**
+ * One value the zones of the card gave (`fields` of `read-document`, E71/F01/US03/T01, NF-190): what it is, the value, the side of the document it was read on, the zone of the format it came from and how far
+ * it is trusted. Personal data that goes to the guest who sent the photo and nowhere else: the page holds it in memory for the length of the step, never in a storage, an address or a log.
+ */
+export interface CheckInZonedField {
+  name: string;
+  value: string;
+  side: string;
+  zone: string;
+  confidence: number;
+  source: string;
+}
+
 export interface CheckInDocumentReadResult {
+  side?: 'front' | 'back' | 'single' | null;
   guestPosition?: number | null;
   confirmGuest?: boolean;
   read: boolean;
   reason?: string | null;
+  /** The values read by zone, with their side, zone, confidence and source. Self-hosted flow only; absent otherwise. */
+  fields?: CheckInZonedField[] | null;
+  /** The fields of the check-in the photo did not give (see {@link CheckInPrefillFieldName}). Self-hosted flow only; absent otherwise. */
+  missing?: string[] | null;
+  /** `local` when the photo was read on the server. Self-hosted flow only; absent otherwise. */
+  source?: string | null;
+  /** The fields (see {@link CheckInPrefillFieldName}) an AI provider read, after the guest consented; absent when it filled none. */
+  aiFilled?: string[] | null;
   guest?: {
     firstName?: string | null;
     lastName?: string | null;
@@ -224,6 +226,12 @@ export interface CheckInDocumentReadResult {
     dateOfBirth?: string | null;
     bornInItaly?: boolean | null;
     birthPlace?: string | null;
+    residenceStreet?: string | null;
+    residencePostalCode?: string | null;
+    residenceCityName?: string | null;
+    residenceProvince?: string | null;
+    residenceCountryName?: string | null;
+    residenceInItaly?: boolean | null;
     birthProvince?: string | null;
     citizenship?: string | null;
     documentKind?: string | null;
@@ -234,10 +242,8 @@ export interface CheckInDocumentReadResult {
   } | null;
 }
 
-/** Delivery of the check-in link by email (API enum `GuestCheckInLinkEmailStatus`, CO-09). */
 export type CheckInLinkEmailStatus = 'NotRequested' | 'Queued' | 'Sent' | 'Failed';
 
-/** Stable reasons of a failed link email (API `GuestCheckInLinkEmailErrors`). */
 export const CHECK_IN_LINK_EMAIL_ERRORS = [
   'no_recipient',
   'provider_not_configured',
@@ -248,29 +254,18 @@ export const CHECK_IN_LINK_EMAIL_ERRORS = [
   'link_not_usable',
 ] as const;
 
-/**
- * The check-in link of a booking as the host sees it (`GET /bookings/{id}/checkin-session`). Every field but
- * `canIssueLink` is null when no link was ever issued; `status` is `Scaduto` once the link is past its expiry.
- */
 export interface CheckInSessionStatusDto {
   sessionId?: string | null;
   status?: GuestCheckInSessionStatus | null;
   issuedAt?: string | null;
   expiresAt?: string | null;
-  /** When the email was handed to the provider; null when it was not. */
   sentAt?: string | null;
   completedAt?: string | null;
-  /** Null for links issued before the email outcome was recorded. */
   emailStatus?: CheckInLinkEmailStatus | null;
   emailError?: string | null;
-  /** The booking accepts a new link (confirmed or checked in, check-in not completed by the guest). */
   canIssueLink: boolean;
 }
 
-/**
- * A link the host just generated (`POST /bookings/{id}/checkin/link`) or sent (`POST .../checkin/resend-link`): the
- * link is always returned, with the real state of its email.
- */
 export interface CheckInLinkResponse {
   checkInLink: string;
   expiresAt: string;
@@ -278,10 +273,15 @@ export interface CheckInLinkResponse {
   emailError?: string | null;
 }
 
-/** The steps of the identity verification as the page shows them (API `IdentityVerificationSteps`). */
-export type IdentityVerificationStep = 'consent' | 'document' | 'selfie' | 'done' | 'operator';
+/**
+ * The steps of the identity verification as the API names them (`IdentityVerificationSteps`). `presence` is the step of the self-hosted flow (E70-E74) that takes the place of `selfie`: the guest follows the moves
+ * of a challenge while the browser records a timestamped sequence of frames (E72/F02/US01/T01). On a state that does not say `selfHosted`, and for any step of the future that is not named here, the page shows
+ * the way to a person instead of a screen it does not have.
+ */
+export type IdentityVerificationStep = 'consent' | 'document' | 'selfie' | 'presence' | 'done' | 'operator';
 
-/** What the guest is told after an attempt (API `IdentityVerificationGuestResults`): passed, try again, or a person verifies. */
+type IdentityChoice = 'automatic' | 'assisted';
+
 export type IdentityVerificationResultKind = 'ok' | 'retry' | 'operator';
 
 /**
@@ -291,39 +291,35 @@ export type IdentityVerificationResultKind = 'ok' | 'retry' | 'operator';
 export interface IdentityVerificationState {
   step: IdentityVerificationStep;
   result?: IdentityVerificationResultKind | null;
-  /** The face check is offered: not when the organization switched it off, the guest is a minor or refused the consent. */
   biometricOffered: boolean;
   consentRecorded: boolean;
   consentRefused: boolean;
   documentChecked: boolean;
   attemptsRemaining: number;
-  /** A person was asked to verify (the guest asked, the consent was refused, a review, the attempts are used). */
   operatorRequested: boolean;
   operatorPathOpen: boolean;
   documentNotArchived: boolean;
   verifyingGuestPosition: number;
-  /**
-   * The pictures of the document the server holds a read of (E22/F01/US01/T02): `['single']`, or `front` and `back` for those that were sent; empty before the first one. Add-only
-   * field: an older API omits it.
-   */
   documentSides?: string[];
-  /** The side of a document of two sides still to photograph (`front` or `back`), so a page that is opened again asks for it; null (or absent) when none is missing. */
   documentSideNeeded?: DocumentSide | null;
+  selfHosted?: boolean;
+  opened?: boolean;
+  noticeVersion?: string | null;
+  choice?: IdentityChoice | null;
+  formatId?: string | null;
+  /** The one guided retry of a correctable defect is still available. Add-only field. */
+  guidedRetryAvailable?: boolean;
+  closed?: boolean;
+  outcome?: IdentityVerificationResultKind | null;
 }
 
-/** The side of an identity document a picture is of: a card has the face on the front and, on the Italian electronic identity card, the lines of letters (MRZ) on the back. */
 export type DocumentSide = 'front' | 'back';
 
-/**
- * The guest's answer to the biometric consent (`POST /api/public/checkin/{token}/biometric-consent`, ADR-013-R9): explicit, separate from the
- * privacy notice and refusable. `consentVersion` (the version of the text shown, at most 50 characters) is required with a consent.
- */
 export interface BiometricConsentRequest {
   consentGiven: boolean;
   consentVersion?: string;
 }
 
-/** What the answer to the consent did: `consent_recorded` (go on with the document) or `operator` (refused, not offered, or already with a person). */
 export interface BiometricConsentResponse {
   consentRecorded: boolean;
   result: 'consent_recorded' | 'operator';
@@ -332,22 +328,13 @@ export interface BiometricConsentResponse {
   state: IdentityVerificationState;
 }
 
-/**
- * Answer of `POST /api/public/checkin/{token}/document` for the capture guidance: whether the photo can be compared and, when it cannot, the codes of
- * what to change. The API also sends the fields it read (`fields`): the identity step never uses them, so they are not part of this type.
- */
 export interface IdentityDocumentResponse {
   success: boolean;
-  /** The MRZ was read and the agent found nothing to change: the photo can be compared. */
   acceptable: boolean;
-  /** What to change in the photo (`show_whole_document`, `avoid_glare`, `hold_still`, `more_light`, ...): codes the page translates. */
   guidanceCodes: string[];
   documentStored: boolean;
-  /** The property keeps no document (Ticino): the selfie request carries the photo again (both sides of a document of two sides). */
   documentNotArchived: boolean;
-  /** The side that was just read (`single`, `front` or `back`). Add-only field: an older API omits it. */
   side?: string;
-  /** The pictures of the attempt the server has a read of (`['single']`, or `front` and `back`). Add-only field. */
   sides?: string[];
 }
 
@@ -368,20 +355,59 @@ export interface IdentitySelfieResponse {
   lockCodeHeld?: string | null;
 }
 
-/** Answer of `POST /api/public/checkin/{token}/request-operator`: the guest asked for a person and the operators are told. */
 export interface IdentityOperatorResponse {
   result: string;
   operatorPathOpen: boolean;
   state: IdentityVerificationState;
 }
 
-/** What a legal text of the identity step is for (API `CheckInLegalTextKinds`): the consent to the face check, and the notice for a property that keeps no document (Ticino). */
-export type CheckInLegalTextKind = 'biometric-consent' | 'ticino-notice';
+export interface IdentityOpenRequest {
+  noticeVersion: string;
+}
 
 /**
- * One legal text of the identity step as the registry serves it (`GET /api/public/checkin/{token}/legal-texts`, E22/F01/US02/T02): its `version` is the id the consent posts back, `language`
- * the one of the file served (the closest the registry has), `isDraft` that it is not approved yet (served outside production only), and `contentHtml` its text, already sanitized by the server.
+ * Answer of `POST /api/public/checkin/{token}/identity/open`: the state of the verification after the opening (`selfHosted`, `opened`, `noticeVersion`, `choice`, `closed`, `outcome` among the rest). The call is
+ * idempotent: later calls change nothing. A verification that is closed answers 409 `identity_already_closed` instead, with the same `state` in the body.
  */
+export interface IdentityOpenResponse {
+  state: IdentityVerificationState;
+}
+
+export type PresenceMove = 'turn_left' | 'turn_right' | 'look_up' | 'look_down';
+
+export interface PresenceChallenge {
+  challengeToken: string;
+  steps: PresenceMove[];
+  stepMs: number;
+  leadInMs: number;
+  expiresAt: string;
+  targetFps: number;
+  maxFrames: number;
+  maxFrameSide: number;
+}
+
+export interface PresenceSequence {
+  frames: Blob[];
+  timestamps: number[];
+  challengeToken: string;
+  documentPhoto?: Blob | null;
+  documentPhotoBack?: Blob | null;
+}
+
+/**
+ * Answer of `POST /api/public/checkin/{token}/presence`: `ok`, `retry` (with the codes of what to change, `presence_too_short`, `presence_timing`, `presence_quality`, `presence_single_face`,
+ * `presence_challenge_not_followed`) or `operator`, whether the one guided retry is still there, and the state of the verification. The server keeps the answer of an `Idempotency-Key` it has already
+ * processed and gives it again for the same key, also after the challenge has expired. Nothing of the frames comes back.
+ */
+export interface IdentityPresenceResponse {
+  result: IdentityVerificationResultKind;
+  guidance: string[];
+  guidedRetryAvailable: boolean;
+  state: IdentityVerificationState;
+}
+
+export type CheckInLegalTextKind = 'biometric-consent' | 'ticino-notice';
+
 export interface CheckInLegalText {
   kind: CheckInLegalTextKind | string;
   version: string;
@@ -390,36 +416,25 @@ export interface CheckInLegalText {
   contentHtml: string;
 }
 
-/** Answer of `GET /api/public/checkin/{token}/legal-texts?lang=`: the language asked for and the texts of the stay (the consent, and the Ticino notice where it applies). */
 export interface CheckInLegalTextsResponse {
   language: string;
   texts: CheckInLegalText[];
 }
 
-/**
- * What the guest types at the door (`POST /api/public/checkin/door/{doorToken}`, E22/F01/US02/T01): the booking code or, without one, the surname of the main guest, and the day the stay
- * begins (`yyyy-MM-dd`). The code wins when both are sent, so only one of them is ever sent.
- */
 export interface DoorCheckInRequest {
   bookingCode?: string;
   surname?: string;
   arrivalDate: string;
 }
 
-/** Answer of the door: the token of the check-in link of the stay, and nothing else. It opens `/checkin/{token}`. */
 export interface DoorCheckInResponse {
   token: string;
 }
 
-/** The address behind the QR code of the door of a property (`GET api/properties/{id}/door-qr` and `POST .../rotate`). */
 export interface DoorQr {
   url: string;
 }
 
-/**
- * Where the collection of the tourist tax of a stay stands (`TouristTaxCollectionStatus` of the API, E25/F01/US01/T01, NF-119). The guest page and the host's view of the tax
- * read the same states: what is still to collect, what the guest paid online, what the channel or the price of the booking already covers.
- */
 export type TouristTaxCollectionStatus =
   | 'ToCollect'
   | 'PaidOnline'
@@ -428,7 +443,6 @@ export type TouristTaxCollectionStatus =
   | 'IncludedInBookingPayment'
   | 'NotDue';
 
-/** Why nothing can be paid online now (`TouristTaxNotPayableReason` of the API); `None` when there is something to pay. */
 export type TouristTaxNotPayableReason =
   | 'None'
   | 'StayNotActive'
@@ -440,33 +454,21 @@ export type TouristTaxNotPayableReason =
   | 'NothingDue'
   | 'AlreadyPaidOnline';
 
-/** The tax of one guest as the guest page shows it: a position of the stay, never a person, and never the reason of an exemption. */
 export interface PublicTouristTaxGuest {
   position: number;
   taxableNights: number;
-  /** Null when the tax of the stay is not calculated. */
   amount: number | null;
   exempt: boolean;
 }
 
-/**
- * Answer of `GET /api/public/checkin/{token}/tourist-tax` (flag `touristTaxOnlinePayment`): what the guest can pay online now, in the currency of the property, and where the
- * collection stands. Every amount is the API's: the page adds up nothing. 404 while the flag is off or for a link that reaches no stay; 409 `tourist_tax_payment_not_available`
- * while the organization does not offer the payment or its account does not take payments.
- */
 export interface PublicTouristTax {
   status: TouristTaxCollectionStatus;
   reason: TouristTaxNotPayableReason;
-  /** What the guest can pay online now (0 when nothing). */
   payable: number;
-  /** The tax of the stay the host collects; null when it cannot be calculated (the host tells the amount). */
   amountDue: number | null;
-  /** What the guest already paid online. */
   collectedAmount: number;
-  /** `EUR` or `CHF`; empty when the API does not say: the amounts are then shown with no symbol. */
   currency: string;
   guests: PublicTouristTaxGuest[];
-  /** The organization asks for the tax before the lock code: the step cannot be left until it is paid. */
   requiredBeforeAccessCode: boolean;
 }
 

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { CheckCircle2, CircleDashed, type LucideIcon } from 'lucide-react';
 import { Link, Navigate } from 'react-router-dom';
+import { SectionJumps } from './components/section-jumps';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
@@ -36,10 +37,8 @@ import { Mark, OwnerReadinessTable, PropertyShareList, ReadyMark, ReasonLine } f
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
 
-/** How many properties and owners the outcome card names before it says «and N more»: the phases below hold the whole list. */
 const OUTCOME_LIST_LIMIT = 4;
 
-/** The summary path of the plan, where the traffic light of the flows of the properties is. */
 const PLAN_SUMMARY_PATH = `${ONBOARDING_PLAN_PATH}/summary`;
 
 interface OutcomesProps {
@@ -134,13 +133,13 @@ interface PhaseProps {
   children: ReactNode;
 }
 
-/** One of the four phases: its number and title, where it stands in words, what it is for and its content. The first one to complete is the highlighted block. */
 function Phase({ phase, index, state, highlighted, children }: PhaseProps) {
   const { t } = useTranslation();
   const headingId = useId();
   return (
     <li
-      className={cn('min-w-0 space-y-3 rounded-lg border p-4', highlighted && 'border-primary/30 bg-primary/5')}
+      className={cn('min-w-0 scroll-mt-24 space-y-3 rounded-2xl border bg-card p-4 sm:p-6', highlighted && 'border-primary/30 bg-primary/5')}
+      id={`phase-${phase}`} tabIndex={-1}
       data-testid={`owner-phase-${phase}`}
       data-state={state}
       data-highlighted={highlighted ? 'true' : undefined}
@@ -184,7 +183,6 @@ export function OwnerOnboardingPage() {
   const readiness = useOwnerReadiness(allowed);
   const plan = useOnboardingPlan({ enabled: allowed });
 
-  // The agency plan is off (the flag, or the plan of this org): this step does not exist, and the plan is where the person was.
   if (!flags.agencyTier || (!orgLoading && !isAgency)) return <Navigate to={ONBOARDING_PLAN_PATH} replace />;
 
   // An error of a read comes before the data it leaves in memory when it is a 404: «not found», whatever an older answer was (the module is off). Any other failure of the
@@ -256,6 +254,9 @@ export function OwnerOnboardingPage() {
           </Alert>
         ) : null}
 
+        <SectionJumps label={t('ownerOnboarding.title')} sections={OWNER_PHASES.map((phase) => ({
+          id: `phase-${phase}`, label: t(ownerPhaseTitleKey(phase)),
+        }))} />
         <ol role="list" className="space-y-4" data-testid="owner-phases">
           {OWNER_PHASES.map((phase, index) => (
             <Phase key={phase} phase={phase} index={index} state={states[phase]} highlighted={focus === phase}>
@@ -281,8 +282,6 @@ export function OwnerOnboardingPage() {
                     owners={report.owners}
                     dimensions={['ownership', 'mandate']}
                     properties={report.properties}
-                    // The mandate is completed in «Dati finanziari», which the table of the third phase leads to only for the fiscal and payment facts: an owner with nothing but the
-                    // mandate missing would have no way there. The shares are not completed there (the file puts them right), so they have no link.
                     canComplete={['mandate']}
                     allReadyLabel={t('ownerOnboarding.table.mandateAllReady')}
                     testId="owner-mandate-table"

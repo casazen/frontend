@@ -1,4 +1,4 @@
-import { useContext, useEffect, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
 import type { TFunction } from 'i18next';
@@ -22,7 +22,6 @@ import { KEEP, type DayRuleField, type DayRulesValues, type FieldAction, type Nu
 import { BULK_CHANGE_STEP, BULK_MAX_PROPERTIES, changedDaysOf, changedFields, firstInvalidStep, periodDays, toChangeRequest, type BulkChangeValues } from '../lib/bulk-change-model';
 import { useDayLayer } from '../lib/use-day-layer';
 
-/** A Monday: the weekday names are read from the days that follow it. */
 const A_MONDAY = '2026-01-05';
 
 /** The words of each value of a night, by key, written out so that the i18n test finds a missing translation. */
@@ -47,18 +46,11 @@ const NUMBER_UNIT: Record<NumberRuleField, 'currency' | 'nights' | 'days'> = {
 const FLAG_FIELDS: readonly DayRuleField[] = ['closedToArrival', 'closedToDeparture'];
 const FIELD_ORDER: readonly DayRuleField[] = ['price', 'minNights', 'maxNights', 'closedToArrival', 'closedToDeparture', 'minAdvanceDays', 'maxAdvanceDays'];
 
-/** The message of a field in error, in words (the schemas of the wizard give i18n keys). */
 function useErrorText() {
   const { t, i18n } = useTranslation();
   return (message: string | undefined) => translateValidationMessage(message, t, i18n);
 }
 
-/* --------------------------------------------------------------------------------------------------------------------- Properties */
-
-/**
- * Step 1: the short-rent properties the host may write (the page is for who has `property.write`, and the API narrows the list to what the caller reaches), several
- * choosable, each with whether it is connected to the channel manager. Where that is not known (the days could not be read, or the caller may not read them) nothing is said about it.
- */
 export function PropertiesStep() {
   const { t } = useTranslation();
   const errorText = useErrorText();
@@ -66,14 +58,18 @@ export function PropertiesStep() {
   const values = useWatch({ control }) as BulkChangeValues;
   const properties = useProperties({ mode: 'short' });
   const list = Array.isArray(properties.data) ? properties.data : [];
+  const [query, setQuery] = useState('');
+  const search = query.trim().toLocaleLowerCase();
+  const visible = list.filter((property) => [property.name, property.city].some((value) => value?.toLocaleLowerCase().includes(search)));
   const canRead = useContext(WorkspaceContext)?.hasPermission('short-rent', 'property.read') ?? false;
-  // With the connector of the channel manager off nothing is sent there: the step says nothing about it.
   const connectorOn = useFeatureFlags().flags.octorateConnector;
   const today = todayInRome();
   const { layer } = useDayLayer(canRead ? { from: today, to: today } : undefined, canRead);
   const chosen = values.propertyIds ?? [];
 
   const choose = (ids: string[]) => setValue('propertyIds', ids, { shouldDirty: true });
+  const selectVisible = () => choose([...new Set([...chosen, ...visible.map((property) => property.id)])].slice(0, BULK_MAX_PROPERTIES));
+  const clearVisible = () => choose(chosen.filter((id) => !visible.some((property) => property.id === id)));
   const toggle = (id: string, on: boolean) => choose(on ? [...chosen.filter((other) => other !== id), id] : chosen.filter((other) => other !== id));
   const message = errorText((errors.propertyIds as { message?: string } | undefined)?.message);
 
@@ -90,24 +86,26 @@ export function PropertiesStep() {
         </p>
       ) : null}
 
-      {list.length > 1 ? (
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={() => choose(list.slice(0, BULK_MAX_PROPERTIES).map((property) => property.id))} data-testid="bulk-select-all">
+      {list.length > 1 || query ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input type="search" className="min-w-40 flex-1" aria-label={t('property.list.search')} placeholder={t('property.list.search')} value={query} onChange={(event) => setQuery(event.target.value)} />
+          <Button type="button" size="sm" variant="outline" onClick={selectVisible} data-testid="bulk-select-all">
             {t('booking.calendar.bulk.properties.all')}
           </Button>
-          <Button type="button" size="sm" variant="outline" onClick={() => choose([])} data-testid="bulk-select-none">
+          <Button type="button" size="sm" variant="outline" onClick={clearVisible} data-testid="bulk-select-none">
             {t('booking.calendar.bulk.properties.none')}
           </Button>
         </div>
       ) : null}
 
-      <ul className="space-y-2" role="list">
-        {list.map((property) => {
+      {search && visible.length === 0 && <p role="status" className="rounded-xl bg-muted p-4 text-sm">{t('listView.noResults.title')}</p>}
+      <ul className="grid gap-2 sm:grid-cols-2" role="list">
+        {visible.map((property) => {
           const mirrored = connectorOn ? layer?.get(property.id)?.mirrored : undefined;
           const Icon = mirrored ? PlugZap : Plug;
           return (
             <li key={property.id}>
-              <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border px-3 py-2">
+              <label className="flex h-full min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 has-checked:border-primary/60 has-checked:bg-primary/5">
                 <input
                   type="checkbox"
                   className="mt-1 size-5 shrink-0 accent-[color:var(--color-primary)]"
@@ -140,9 +138,6 @@ export function PropertiesStep() {
   );
 }
 
-/* -------------------------------------------------------------------------------------------------------------------------- Period */
-
-/** Step 2: from and to (at most 366 days, not entirely over) and the weekdays to touch. */
 export function PeriodStep() {
   const { t, i18n } = useTranslation();
   const { control, register, setValue, formState: { errors } } = useFormContext<BulkChangeValues>();
@@ -197,19 +192,12 @@ export function PeriodStep() {
 
 const BULK_WEEKDAYS_FALLBACK = 'booking.calendar.bulk.errors.weekdaysRequired';
 
-/* ------------------------------------------------------------------------------------------------------------------------ Changes */
-
-/** The choices of a value: leave it as it is, set it (a flag is closed), clear it (a flag is opened again). */
 function actionLabel(flag: boolean, action: FieldAction, t: TFunction): string {
   if (action === 'Keep') return t('booking.calendar.bulk.changes.keep');
   if (action === 'Set') return t(flag ? 'booking.calendar.bulk.changes.close' : 'booking.calendar.bulk.changes.set');
   return t(flag ? 'booking.calendar.bulk.changes.reopen' : 'booking.calendar.bulk.changes.clear');
 }
 
-/**
- * Step 3: the seven values of a night, each "leave as is", "set" or "clear"; at least one must change. The price is typed as text and sent as the number typed, at most two
- * decimals between 0,01 and 100.000, exactly as in the panel of the days.
- */
 export function ChangesStep() {
   const { t } = useTranslation();
   const errorText = useErrorText();
@@ -226,7 +214,8 @@ export function ChangesStep() {
         const rule = rules[field];
         const unit = flag ? null : NUMBER_UNIT[field as NumberRuleField];
         return (
-          <div key={field} className="space-y-2" data-testid={`bulk-rule-${field}`}>
+          <div key={field} className="space-y-3 rounded-xl border bg-card p-4" data-testid={`bulk-rule-${field}`}>
+            <p className="font-semibold">{t(FIELD_KEYS[field].name)}</p>
             <Segmented<FieldAction>
               label={t(FIELD_KEYS[field].name)}
               value={rule.action}
@@ -237,7 +226,6 @@ export function ChangesStep() {
                 testId: `bulk-rule-${field}-${action}`,
               }))}
             />
-            <p className="text-sm font-medium">{t(FIELD_KEYS[field].name)}</p>
             {rule.action === 'Set' && unit ? (
               <Field
                 label={t(unit === 'currency' ? 'booking.calendar.bulk.changes.priceLabel' : unit === 'nights' ? 'booking.calendar.bulk.changes.nightsLabel' : 'booking.calendar.bulk.changes.daysLabel')}
@@ -265,11 +253,8 @@ export function ChangesStep() {
   );
 }
 
-/* ------------------------------------------------------------------------------------------------------------------------ Summary */
-
 type PreviewMutation = ReturnType<typeof usePreviewCalendarChange>;
 
-/** What a value is, in words, for the before and after of a sample night. */
 function valueText(field: DayRuleField, values: CalendarChangeValues, currency: string, language: string, t: TFunction): string {
   switch (field) {
     case 'price':
@@ -289,7 +274,6 @@ function valueText(field: DayRuleField, values: CalendarChangeValues, currency: 
   }
 }
 
-/** The values of a night that differ before and after, as "Prezzo: 100 € → 120 €". */
 function diffTexts(before: CalendarChangeValues, after: CalendarChangeValues, currency: string, language: string, t: TFunction): string[] {
   return FIELD_ORDER.filter((field) => valueText(field, before, currency, language, t) !== valueText(field, after, currency, language, t)).map((field) =>
     t('booking.calendar.bulk.summary.diff', {
@@ -300,7 +284,6 @@ function diffTexts(before: CalendarChangeValues, after: CalendarChangeValues, cu
   );
 }
 
-/** What the answers of the wizard are, as the lines of the summary ("Edit" goes back to the step that gives each). */
 function summaryItems(values: BulkChangeValues, names: (id: string) => string, t: TFunction, language: string): WizardSummaryItem[] {
   const days = periodDays(values.from, values.to);
   const period = `${formatStayDate(values.from, language)} - ${formatStayDate(values.to, language)} (${t('booking.calendar.bulk.period.days', { count: days })})`;
@@ -335,15 +318,9 @@ function summaryItems(values: BulkChangeValues, names: (id: string) => string, t
 }
 
 interface SummaryStepProps {
-  /** The preview, owned by the page: its state decides whether the last button is offered. */
   preview: PreviewMutation;
 }
 
-/**
- * Step 4, the summary (UX-05): the answers with "Edit", then what would happen, in plain words, from `POST /api/calendar/changes/preview`: what changes on how many days of how
- * many properties, which properties the change is also sent to the channel manager for (and about how many calls it would use: an estimate, said so) and which stay in CasaZen,
- * per property the days that change and the days skipped (past days, days with a booking), and the first changes as before and after. Nothing is sent before the last button.
- */
 export function SummaryStep({ preview }: SummaryStepProps) {
   const { t, i18n } = useTranslation();
   const { control } = useFormContext<BulkChangeValues>();
@@ -356,9 +333,7 @@ export function SummaryStep({ preview }: SummaryStepProps) {
   const connectorOn = useFeatureFlags().flags.octorateConnector;
   const propertyList = Array.isArray(properties.data) ? properties.data : [];
   const names = (id: string) => propertyList.find((property) => property.id === id)?.name ?? '';
-  // The prices of the preview are in cents of the currency of each property: the list of the properties says it (it is there whatever the caller may read), the day layer repeats it.
   const currencyOf = (id: string) => propertyList.find((property) => property.id === id)?.currency ?? layer?.get(id)?.currency ?? 'EUR';
-  // A draft or an address can open the wizard here with answers that do not meet the rules of the steps before: nothing is asked, and the step that is wrong is said.
   const invalidStep = firstInvalidStep(values);
   const requestKey = invalidStep ? null : JSON.stringify(toChangeRequest(values));
   const { mutate } = preview;
@@ -402,14 +377,12 @@ interface PreviewBodyProps {
   values: BulkChangeValues;
   names: (id: string) => string;
   currencyOf: (id: string) => string;
-  /** The connector of the channel manager is on: only then does the summary speak of the channel manager, of the room and of the quota. */
   connectorOn: boolean;
 }
 
 function PreviewBody({ preview, values, names, currencyOf, connectorOn }: PreviewBodyProps) {
   const { t, i18n } = useTranslation();
   const what = new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' }).format(changedFields(values.rules).map((field) => t(FIELD_KEYS[field].what)));
-  // The days that change, not the days the period covers (which count the days already over and the ones that already hold these values): of every property, added up.
   const changedDays = changedDaysOf(preview);
   const roomMissing = new Set(preview.warnings.filter((warning) => warning.code === 'room_not_chosen').map((warning) => warning.propertyId));
 

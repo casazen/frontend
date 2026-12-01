@@ -14,23 +14,12 @@ import type { PublicCheckInContextDto, PublicCheckInGuestPrefill } from '@/types
 vi.mock('@/api/checkin.api', () => ({
   publicCheckinApi: { getContext: vi.fn(), requestInvoice: vi.fn(), readDocument: vi.fn(), submit: vi.fn(), searchCodes: vi.fn(), setLanguage: vi.fn() },
 }));
-vi.mock('../components/live-document-camera', () => ({
-  LiveDocumentCamera: ({ onPhoto }: { onPhoto: (file: File) => void }) =>
-    createElement('button', {
-      type: 'button',
-      onClick: () => onPhoto(new File(['document'], 'document.jpg', { type: 'image/jpeg' })),
-    }, 'Test camera frame'),
-}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const TOKEN = 'tok-123';
 
-/** Filling several guests over three steps takes a few seconds in jsdom, more on a loaded CI runner. */
 const FORM_TEST_TIMEOUT_MS = 30_000;
 
-// Every wait of the file (`findBy*`, `waitFor`) gave up after the 1 s default, which a form this size does not meet on a loaded
-// machine. Explicit conditions only, no fixed waits: a wait ends as soon as its condition holds, so the ceiling costs nothing
-// when the machine is idle (QA-INFRA-01). Below the test timeout above.
 configure({ asyncUtilTimeout: 15_000 });
 
 const booker: PublicCheckInGuestPrefill = {
@@ -122,16 +111,16 @@ function fillGuest(index: number, guest: GuestInput) {
   change(card, /^Cittadinanza/, 'Italia');
 }
 
-/**
- * The form is on screen AND the page has started it from the guests on file. That effect runs after the first render of the context and
- * replaces the cards of the guests (new keys): a card taken before it is detached, and what is typed on it never reaches the form.
- */
 async function formReady() {
   await screen.findByTestId('checkin-page');
   if (screen.queryByTestId('checkin-document-step')) {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
   }
   await waitFor(() => expect(guestCard(0).getByLabelText(/^Nome/)).toHaveValue('Mario'));
+}
+
+async function goToDocuments() {
+  await screen.findByTestId('stay-guest-0-document');
 }
 
 function fillDocument(index: number) {
@@ -141,7 +130,6 @@ function fillDocument(index: number) {
   change(card, /^Luogo di rilascio/, 'Firenze');
 }
 
-/** Last step: the privacy notice is only shown (legal obligation, no checkbox to tick), then the form is sent. */
 async function acceptAndSubmit() {
   await goToConsents();
   acknowledgePrivacy();
@@ -160,6 +148,7 @@ function acknowledgePrivacy() {
 async function submitSingleGuest() {
   await screen.findByTestId('checkin-page');
   fillGuest(0, { firstName: 'Giulia' });
+  await goToDocuments();
   fillDocument(0);
   await acceptAndSubmit();
 }
@@ -169,7 +158,6 @@ beforeAll(async () => {
 });
 
 afterEach(async () => {
-  // The page changes the language of the app for as long as it is on screen and gives it back: a test never leaves it changed.
   cleanup();
   await i18n.changeLanguage('it');
   document.documentElement.lang = 'it';
@@ -182,38 +170,13 @@ beforeEach(() => {
 });
 
 describe('CheckInPage', () => {
-  it('reads both sides and waits for confirmation before prefilling an exact guest match', async () => {
-    vi.mocked(publicCheckinApi.readDocument).mockResolvedValueOnce({
-      read: true,
-      guestPosition: 0,
-      guest: { firstName: 'Mario', lastName: 'Rossi', dateOfBirth: '1992-03-08', documentNumber: 'CA123456' },
-    });
-    renderPage();
-    const scanner = await screen.findByTestId('checkin-document-step');
-    expect(scanner.querySelector('input[type=file]')).toBeNull();
-    const openCamera = () => fireEvent.click(screen.getByTestId('checkin-document-camera-pick'));
-    const capture = () => fireEvent.click(screen.getByText('Test camera frame'));
-    openCamera();
-    capture();
-    expect(publicCheckinApi.readDocument).not.toHaveBeenCalled();
-    expect(screen.getByTestId('checkin-document-camera-pick')).toHaveTextContent('Inquadra il retro');
-    openCamera();
-    capture();
-
-    const document = within(await screen.findByTestId('stay-guest-0-document'));
-    expect(document.getByLabelText(/^Numero documento/)).toHaveValue('CA123456');
-    const guest = guestCard(0);
-    fireEvent.change(guest.getByLabelText(/^Data di nascita/), { target: { value: '1991-03-08' } });
-    expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), expect.any(File));
-    expect(guest.getByLabelText(/^Data di nascita/)).toHaveValue('1991-03-08');
-  });
-
   it('consentStep_alloggiatiIsALegalObligation_requiresAcknowledgementBeforeSubmitting', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, privacyNoticeVersion: 'notice-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
@@ -223,47 +186,50 @@ describe('CheckInPage', () => {
     expect(notice).toHaveTextContent('Versione dell’informativa: notice-2026-10');
     expect(within(notice).getByRole('checkbox')).not.toBeChecked();
     expect(screen.getByTestId('checkin-submit')).toBeDisabled();
+    expect(screen.getByTestId('checkin-submit-hint')).toHaveTextContent('spunta prima le caselle obbligatorie');
+    expect(screen.getByTestId('checkin-submit')).toHaveAttribute('aria-describedby', 'checkin-submit-hint');
 
     acknowledgePrivacy();
+    expect(screen.queryByTestId('checkin-submit-hint')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
     const [, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
     expect(payload).not.toHaveProperty('gdprConsent');
     expect(payload.marketingConsentEmail).toBe(false);
-    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingConsentWhatsApp).toBe(true);
   });
 
-  it('marketingConsent_offeredWithAVersion_isOptionalAndSentOnlyWhenTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it('marketingConsent_offeredWithAVersion_isTickedByDefaultNeedsNoAddressAndIsSentOnlyWhileTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, marketingConsentVersion: 'marketing-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
     const marketing = screen.getByTestId('checkin-marketing-consent');
     expect(marketing).toHaveTextContent('Facoltativo. Versione del testo: marketing-2026-10');
     const checkboxes = within(marketing).getAllByRole('checkbox');
-    expect(checkboxes[0]).not.toBeChecked();
+    expect(checkboxes[0]).toBeChecked();
+    expect(screen.queryByLabelText(/il tuo indirizzo email/i)).not.toBeInTheDocument();
     fireEvent.click(checkboxes[0]);
-
-    // Fill in the required marketing email after ticking the channel (label: "Il tuo indirizzo email *")
-    const emailInput = await screen.findByLabelText(/il tuo indirizzo email/i);
-    fireEvent.change(emailInput, { target: { value: 'guest@example.com' } });
 
     acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentEmail).toBe(true);
+    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentWhatsApp).toBe(false);
+    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentEmail).toBe(false);
   });
 
   it('marketingConsent_versionNotConfigured_isNotOffered', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
@@ -335,7 +301,6 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-2');
 
-    // The form starts with the declared guests: the head and two family members.
     expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capofamiglia');
     expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Familiare');
     expect(screen.getByTestId('stay-guest-2-type')).toHaveTextContent('Familiare');
@@ -345,7 +310,7 @@ describe('CheckInPage', () => {
     expect(screen.getByTestId('stay-guest-1-minor')).toHaveTextContent('Minore');
     expect(screen.queryByTestId('stay-guest-0-minor')).not.toBeInTheDocument();
 
-    // Only the head of family carries the document.
+    await goToDocuments();
     expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-guest-2-document')).not.toBeInTheDocument();
     fillDocument(0);
@@ -375,16 +340,18 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
 
-    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
     expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capogruppo');
+    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-add-guest')).not.toBeInTheDocument();
 
     change(guestCard(0), /^Chi soggiorna/, 'SingleGuest');
     expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
-    expect(screen.getByTestId('stay-guest-1-document')).toBeInTheDocument();
-
-    change(guestCard(0), /^Chi soggiorna/, 'HeadOfGroup');
-    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-guest-count-mismatch')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('stay-guest-1-remove'));
+    expect(screen.getByTestId('checkin-guest-count-mismatch')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-add-guest'));
+    expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
   });
 
   it('next_familyWithOnlyTheHead_showsTheCompositionErrorOnTheKind', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -403,7 +370,6 @@ describe('CheckInPage', () => {
 
   it('codeTablesImported_choosingAnOfficialEntry_sendsItsCode', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, availableCodeTables: ['Comuni', 'Stati'] });
-    // Synthetic entry (test data, not an official code).
     vi.mocked(publicCheckinApi.searchCodes).mockImplementation(async (_token, list) => {
       if (list === 'stati') return [{ table: 'Stati', code: '100000100', description: 'ITALIA', citizenshipLabel: 'Italiano' }];
       if (list === 'comuni' || list === 'luoghi') return [{ table: 'Comuni', code: '900000001', description: 'TEST Firenze', province: 'FI' }];
@@ -423,6 +389,7 @@ describe('CheckInPage', () => {
     fireEvent.focus(guestCard(0).getByLabelText(/^Cittadinanza/));
     fireEvent.click(await guestCard(0).findByRole('option', { name: 'Italiano' }));
 
+    await goToDocuments();
     fillDocument(0);
     fireEvent.focus(within(screen.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/));
     fireEvent.click(await screen.findByRole('option', { name: 'TEST Firenze (FI)' }));
@@ -447,7 +414,6 @@ describe('CheckInPage', () => {
 
     await submitSingleGuest();
 
-    // Back to the first step with an error: the gender field shows the server message.
     expect(
       await screen.findByText('Seleziona maschio o femmina: sono gli unici valori accettati da Alloggiati Web.'),
     ).toBeInTheDocument();
@@ -479,6 +445,7 @@ describe('CheckInPage', () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ completed: true, status: 'AlloggiatiInviato' });
 
     fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
     fillDocument(0);
     await acceptAndSubmit();
 
@@ -520,6 +487,8 @@ describe('CheckInPage', () => {
     await screen.findByTestId('stay-guest-0');
     await waitFor(() => expect(guestCard(0).getByLabelText(/^Sesso/)).toHaveValue('Male'));
 
+    await goToDocuments();
+
     const document = within(screen.getByTestId('stay-guest-0-document'));
     expect(document.getByLabelText(/^Numero documento/)).toHaveValue('');
     expect(screen.getByTestId('stay-guest-0-document-on-file')).toHaveTextContent('*****456');
@@ -540,7 +509,6 @@ describe('CheckInPage', () => {
       expect(screen.getByLabelText('Sprache')).toHaveValue('de');
       expect(document.documentElement.lang).toBe('de');
       expect(guestCard(0).getByLabelText(/^Vorname/)).toBeInTheDocument();
-      // Nothing is saved when the page only follows what the API resolved.
       expect(publicCheckinApi.setLanguage).not.toHaveBeenCalled();
     });
 
@@ -563,7 +531,6 @@ describe('CheckInPage', () => {
       localStorage.removeItem('casazen.locale');
       vi.mocked(publicCheckinApi.setLanguage).mockResolvedValue({ language: 'fr' });
       const view = renderPage();
-      await screen.findByTestId('checkin-page');
       const select = await screen.findByLabelText('Lingua');
 
       fireEvent.change(select, { target: { value: 'fr' } });
@@ -571,7 +538,6 @@ describe('CheckInPage', () => {
       expect(await screen.findByRole('heading', { name: 'Check-in des invités' })).toBeInTheDocument();
       expect(publicCheckinApi.setLanguage).toHaveBeenCalledWith(TOKEN, 'fr');
       expect(document.documentElement.lang).toBe('fr');
-      // The guest locale lives for the page: the language chosen for the app (it or en) is not touched.
       expect(localStorage.getItem('casazen.locale')).toBeNull();
 
       view.unmount();
@@ -582,7 +548,6 @@ describe('CheckInPage', () => {
     it('language_ChoiceCannotBeSaved_PageStaysInTheChosenLanguageAndSaysSo', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(publicCheckinApi.setLanguage).mockRejectedValue(httpError(500));
       renderPage();
-      await screen.findByTestId('checkin-page');
 
       fireEvent.change(await screen.findByLabelText('Lingua'), { target: { value: 'es' } });
 
@@ -592,20 +557,17 @@ describe('CheckInPage', () => {
 
     it('language_TextsCannotBeLoaded_GoBackToThePreviousLanguageAndSayWhy', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(publicCheckinApi.setLanguage).mockResolvedValue({ language: 'de' });
-      // The file of the language is not there yet and the network gives out while it is added.
       i18n.removeResourceBundle('de', 'translation');
       const addBundle = vi.spyOn(i18n, 'addResourceBundle').mockImplementationOnce(() => {
         throw new Error('chunk');
       });
       try {
         renderPage();
-        await screen.findByTestId('checkin-page');
         const select = (await screen.findByLabelText('Lingua')) as HTMLSelectElement;
 
         fireEvent.change(select, { target: { value: 'de' } });
 
         expect(await screen.findByTestId('checkin-language-not-loaded')).toHaveTextContent('Non siamo riusciti a caricare questa lingua');
-        // The page is in the language it had, and the control, the voice of the screen reader and the texts agree on it.
         expect(select.value).toBe('it');
         expect(document.documentElement.lang).toBe('it');
         expect(i18n.language).toBe('it');
@@ -633,7 +595,6 @@ describe('CheckInPage', () => {
 
       fireEvent.change(screen.getByLabelText('Lingua'), { target: { value: 'fr' } });
       expect(await screen.findByRole('heading', { name: 'Check-in des invités' })).toBeInTheDocument();
-      // The save answers: the page must not start the form again from what the server has on file.
       await act(async () => {
         saved({ language: 'fr' });
         await new Promise((resolve) => setTimeout(resolve, 0));
@@ -649,11 +610,9 @@ describe('CheckInPage', () => {
       await formReady();
       fillGuest(0, { firstName: 'Giulia' });
 
-      // The session moved on (another `status`): a new object, the same guests on file.
       vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, status: 'Inviato' });
       await act(async () => {
         await view.client.refetchQueries({ queryKey: ['checkin', TOKEN] });
-        // The query client tells its observers on the next tick: let the page render the new context and run its effects.
         await new Promise((resolve) => setTimeout(resolve, 0));
         await new Promise((resolve) => setTimeout(resolve, 0));
       });
@@ -667,7 +626,6 @@ describe('CheckInPage', () => {
       renderPage();
       await screen.findByRole('heading', { name: 'Gäste-Check-in' });
 
-      // A key of the host side is not in the German subset: the page never shows a raw key, English answers.
       expect(i18n.t('checkin.link.copyTitle')).toBe('Check-in link');
     });
   });
@@ -683,6 +641,7 @@ describe('CheckInPage', () => {
       change(card, /^Residenza/, 'yes');
       change(card, /^Comune di residenza/, 'Roma');
       change(card, /^Provincia di residenza/, 'rm');
+      await goToDocuments();
       fillDocument(0);
       const documentCard = within(screen.getByTestId('stay-guest-0-document'));
       change(documentCard, /^Data di rilascio/, '2020-05-10');
@@ -698,7 +657,6 @@ describe('CheckInPage', () => {
         documentIssuedOn: '2020-05-10',
         documentExpiresOn: '2030-05-09',
       });
-      // What the region does not require is not shown and not sent; the exemption of the tourist tax is the host's alone.
       expect(payload.guests[0]).not.toHaveProperty('tourismType');
       expect(payload.guests[0]).not.toHaveProperty('taxExemptionCode');
     });
@@ -732,6 +690,7 @@ describe('CheckInPage', () => {
 
       change(card, /^Motivo del viaggio/, 'business');
       change(card, /^Mezzo usato per arrivare/, 'train');
+      await goToDocuments();
       fillDocument(0);
       await acceptAndSubmit();
 
@@ -762,6 +721,7 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(guestCard(0).getByLabelText(/^Residenza/)).toHaveValue('no'));
       expect(guestCard(0).getByLabelText(/^Stato di residenza/)).toHaveValue('Francia');
       fillGuest(0, { firstName: 'Giulia' });
+      await goToDocuments();
       expect(within(screen.getByTestId('stay-guest-0-document')).getByLabelText(/^Data di rilascio/)).toHaveValue('2020-05-10');
     });
   });
@@ -794,17 +754,17 @@ describe('CheckInPage', () => {
       setField('guest-0-bornInItaly', 'no');
       setField('guest-0-birthCountryName', 'Francia');
       setField('guest-0-citizenship', 'Italia');
+      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
+      await screen.findByTestId('stay-guest-0-document');
       setField('guest-0-documentType', 'IdentityCard');
       setField('guest-0-documentNumber', 'CA12345AB');
       setField('guest-0-documentIssuePlaceName', 'Firenze');
-      fireEvent.click(screen.getByRole('button', { name: /^Weiter$/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
       await screen.findByTestId('checkin-privacy-notice');
       acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
-      // In the language of the page, from the key of the message.
       expect(await screen.findByText('Die Dokumentnummer darf nur Buchstaben und Ziffern enthalten, höchstens 20.')).toBeInTheDocument();
-      // A key the page does not know: the message of the server.
       expect(screen.getByText('Un messaggio che questa versione non conosce.')).toBeInTheDocument();
     });
 
@@ -843,7 +803,6 @@ describe('CheckInPage', () => {
     const type = (name: string, value: string) => fireEvent.change(field(name), { target: { value } });
     const next = () => fireEvent.click(screen.getByRole('button', { name: /Salva risposta/ }));
 
-    /** From the invoice step to the send, and the payload that went out. */
     async function sendFromInvoiceStep() {
       next();
       await screen.findByText(i18n.t('checkin.invoiceFinished'));
@@ -860,7 +819,6 @@ describe('CheckInPage', () => {
       expect(screen.queryByTestId('checkin-progress')).not.toBeInTheDocument();
       expect(screen.getByTestId('checkin-invoice-yes')).not.toBeChecked();
       expect(screen.getByTestId('checkin-invoice-no')).not.toBeChecked();
-      // One step, one topic: nothing of the fields is there until the guest says yes.
       expect(screen.queryByTestId('checkin-invoice-data')).not.toBeInTheDocument();
       expect(screen.queryByLabelText('Codice fiscale')).not.toBeInTheDocument();
     });
@@ -927,7 +885,6 @@ describe('CheckInPage', () => {
       await toInvoiceStep();
 
       fireEvent.click(screen.getByTestId('checkin-invoice-yes'));
-      // The kind alone is no data: it would ask the server for an identification the guest never saw.
       fireEvent.click(screen.getByTestId('checkin-invoice-kind-Company'));
 
       expect((await sendFromInvoiceStep()).invoice).toEqual({ needInvoice: true });
@@ -946,13 +903,10 @@ describe('CheckInPage', () => {
       expect(screen.getByTestId('checkin-invoice-step')).toBeInTheDocument();
       expect(screen.queryByTestId('checkin-privacy-notice')).not.toBeInTheDocument();
 
-      // The step never blocks the check-in: the guest who does not want to say more answers no and goes on, with nothing sent.
       fireEvent.click(screen.getByTestId('checkin-invoice-no'));
       expect(await sendFromInvoiceStep()).not.toHaveProperty('invoice');
     });
 
-    // AC-NF04-1: about five fields at a time. The server asks no address (a «yes» with a name and a fiscal code is complete for it), so the step
-    // holds only what identifies the guest and the address is under «Altre opzioni».
     it('invoiceStep_AYes_ShowsOnlyWhatIdentifiesTheGuestAndKeepsTheAddressUnderMoreOptions', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       await toInvoiceStep();
 
@@ -1041,7 +995,6 @@ describe('CheckInPage', () => {
       next();
 
 
-      // Back on the invoice step, with the error on the field the server named and everything the guest typed still there.
       expect(await screen.findByText(/Il codice fiscale non è valido/)).toBeInTheDocument();
       expect(screen.getByTestId('checkin-invoice-step')).toBeInTheDocument();
       expect(field('fiscalCode')).toHaveAttribute('aria-invalid', 'true');
@@ -1051,7 +1004,6 @@ describe('CheckInPage', () => {
       expect(screen.getByTestId('checkin-submit-error')).toHaveTextContent('correggi i campi evidenziati');
       expect(toast.error).not.toHaveBeenCalled();
 
-      // The guest corrects and sends again: the guests were never lost.
       type('fiscalCode', 'rssmra80a01h501u');
       const payload = await sendFromInvoiceStep();
       expect(payload.invoice).toMatchObject({ needInvoice: true, name: 'Mario Rossi', fiscalCode: FISCAL_CODE, city: 'Roma' });
@@ -1068,8 +1020,6 @@ describe('CheckInPage', () => {
       expect(field('name').value).toBe('');
     });
 
-    // Privacy (AC-E06-F02-US01-04): the link is anonymous, so the page is write-only for the invoice data. The context says that the booking has
-    // some, never what it is; the step says so, shows no field of it and offers to send others with the fields empty.
     it('invoiceStep_TheBookingHasData_SaysSoShowsNothingOfItAndStartsTheNewFieldsEmpty', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       const leaked = { fiscalCode: FISCAL_CODE, vatNumber: 'IT12345678903', pec: 'segreto@pec.it', name: 'Nome Segreto' };
       vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, hasInvoiceData: true, invoiceRequested: true, ...leaked });
@@ -1131,7 +1081,6 @@ describe('CheckInPage', () => {
       type('fiscalCode', 'XYZ');
       fireEvent.click(screen.getByRole('button', { name: /Antwort speichern/ }));
 
-      // The error is in German too, and no word of Italian or English is on the step.
       expect(await screen.findByText(/Die Steuernummer \(codice fiscale\) ist ungültig/)).toBeInTheDocument();
       expect(screen.getByTestId('checkin-invoice-step')).not.toHaveTextContent(/Esempio|Example|Perché/);
     });

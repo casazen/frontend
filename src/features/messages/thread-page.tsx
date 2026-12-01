@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { FROM_DESKTOP_QUERY, FROM_WIDE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
+import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { usePageVisible } from '@/hooks/use-page-visible';
 import { usePageTitle } from '@/hooks/use-page-title';
@@ -30,9 +30,10 @@ import { InboxPane } from './components/inbox-pane';
 import { MessageBubble, type BubbleActions } from './components/message-bubble';
 import { ReplyComposer } from './components/reply-composer';
 import { guestProfilePath } from './lib/guest-profile';
+import { isReviewThreadKey } from './lib/review-model';
 import { buildThreadItems, resendKeyOf, resentMessageIds, type HubThreadItem } from './lib/thread-items';
+import { ReviewThreadView } from './review-thread-page';
 
-/** The sentence for a conversation the host can read and not answer, from the reason the server gives. */
 function cannotReplyKey(reason: string | null | undefined): string {
   if (reason === 'mapping_not_confirmed') return 'messages.actions.mappingNotConfirmed';
   if (reason === 'thread_closed') return 'messages.actions.threadClosed';
@@ -53,7 +54,6 @@ function ThreadSkeleton({ label }: { label: string }) {
   );
 }
 
-/** What stands in the place of the box when the host can read the conversation and not answer it: the one sentence that says why. */
 function CannotReply({ children }: { children: ReactNode }) {
   return (
     <div className="rounded-lg border bg-muted/40 p-3 text-sm" role="status" data-testid="thread-cannot-reply">
@@ -78,7 +78,6 @@ interface ConversationProps {
   busy: boolean;
 }
 
-/** The middle column: where the conversation comes from, its messages oldest first, and the box that answers it, or why there is none. */
 function Conversation({ threadKey, thread, title, listPath, bookingDetails, items, actions, resent, canWrite, draft, onDraft, onSend, busy }: ConversationProps) {
   const { t, i18n } = useTranslation();
   const online = useOnlineStatus();
@@ -174,7 +173,6 @@ function ThreadView({ threadKey }: { threadKey: string }) {
   const canWrite = hasPermission('short-rent', 'booking.write');
   const visible = usePageVisible();
   const withList = useMediaQuery(FROM_DESKTOP_QUERY);
-  const withBookingPane = useMediaQuery(FROM_WIDE_QUERY);
   const thread = useMessageThread(threadKey);
   const { mutate: markAsRead } = useMarkHubThreadRead(threadKey);
   const { pending, send, retry, discard } = useSendHubReply(threadKey);
@@ -208,8 +206,6 @@ function ThreadView({ threadKey }: { threadKey: string }) {
     checking: thread.isFetching,
     onRetryPending: retry,
     onEditPending: (item) => {
-      // The box stays open while a message is refused, so the host may have typed another one: that is not thrown away, the refused
-      // words go in front of it.
       setDraft(draft.trim() ? `${item.text}\n\n${draft}` : item.text);
       discard(item.key);
     },
@@ -256,7 +252,7 @@ function ThreadView({ threadKey }: { threadKey: string }) {
       </p>
     );
     content = (
-      <div className="grid min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] 2xl:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)_minmax(16rem,23%)]" data-testid="messages-workspace">
+      <div className="grid min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]" data-testid="messages-workspace">
         {withList ? (
           <aside aria-label={t('messages.inbox.title')} className="flex min-h-0 min-w-0 flex-col">
             <InboxPane selectedKey={threadKey} compact canWrite={canWrite} />
@@ -267,7 +263,7 @@ function ThreadView({ threadKey }: { threadKey: string }) {
           thread={data}
           title={title}
           listPath={listPath}
-          bookingDetails={withBookingPane ? null : (
+          bookingDetails={(
             <Dialog>
               <DialogTrigger asChild>
                 <Button type="button" variant="outline" size="sm" className="min-h-11 shrink-0">
@@ -293,7 +289,6 @@ function ThreadView({ threadKey }: { threadKey: string }) {
           }}
           busy={busy}
         />
-        {withBookingPane ? <aside aria-label={t('messages.bookingCard.details')} className="min-h-0 min-w-0 overflow-y-auto border-l bg-muted/20 p-3">{booking}</aside> : null}
       </div>
     );
   }
@@ -314,13 +309,17 @@ function ThreadView({ threadKey }: { threadKey: string }) {
 }
 
 /**
- * `/app/short-rent/messages/:threadKey`: one conversation (NF-61, NF-63, NF-64). The messages in the middle, oldest first, with the inbox beside them on desktop and the booking in a third pane on wide screens. On narrower screens the booking opens on demand. A conversation with no booking yet is a «Richiesta», and offers
+ * `/app/short-rent/messages/:threadKey`: one conversation (NF-61, NF-63, NF-64). The messages in the middle, oldest first, with the inbox beside them on desktop. Booking details open on demand at every width. A conversation with no booking yet is a «Richiesta», and offers
  * only what its channel allows. It reads again when it opens, on return to the window and every minute while visible, and marks the
  * guest's messages as read once it is in front of the host.
  *
  * The state of the page (the draft, what was sent again) belongs to the conversation: another one starts clean.
+ *
+ * A key that starts with `otareview:` or `review:` is not a conversation but a review of a guest (E05/F06/US02, NF-69): the page is then `ReviewThreadView`, with its own reading and its own
+ * actions. The endpoints of a conversation answer 404 to such a key, so none of them is asked.
  */
 export function ThreadPage() {
   const { threadKey = '' } = useParams<{ threadKey: string }>();
+  if (isReviewThreadKey(threadKey)) return <ReviewThreadView key={threadKey} threadKey={threadKey} />;
   return <ThreadView key={threadKey} threadKey={threadKey} />;
 }

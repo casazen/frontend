@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Wrench } from 'lucide-react';
-import { PageHeader } from '@/components/layout/page-header';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
@@ -58,14 +58,10 @@ function InterventionsListPage() {
     categories: categories.data ?? NO_CODES,
   });
   const { state } = useListState(list);
-  // The property and the category of an address are choices of a filter, which drops what it does not know: the first request waits
-  // until the filters know them. A catalog or a list of properties that does not come must not hold the page back (`isLoading` ends).
   const ready = !properties.isLoading && !categories.isLoading;
   const rows = useInterventions(interventionListParams(state, { bookingId }), { enabled: ready });
   const counts = useInterventionCounts(interventionFilterParams(state, { bookingId }), { enabled: ready });
 
-  // The list cannot tell "no intervention at all" from "none in this chip", and its toolbar goes away with it: the page says it from
-  // the counters, which count every chip.
   const narrowed = state.q.trim() !== '' || Object.keys(state.filters).length > 0 || bookingId !== undefined;
   const nothingAtAll = !narrowed && counts.data?.all === 0 && !counts.isPlaceholderData;
   const { icon: emptyIcon, ...empty } = list.empty;
@@ -80,7 +76,8 @@ function InterventionsListPage() {
 
   return (
     <div className="min-w-0 space-y-6" data-testid="interventions-page">
-      <PageHeader
+      <ServicePageHeader
+        icon={Wrench}
         crumbs="auto"
         title={t('interventions.title')}
         description={t('interventions.description')}
@@ -129,10 +126,6 @@ function InterventionsListPage() {
   );
 }
 
-/**
- * `/app/short-rent/interventions`. An address of the page as the old links wrote it (`?status=Completato`, `?propertyId=…`) becomes the
- * address of this list (`?chip=topay`, `?f_property=…`) and the list opens on it.
- */
 export function InterventionsPage() {
   const [address] = useSearchParams();
   const current = currentInterventionsSearch(address);

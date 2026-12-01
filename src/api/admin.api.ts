@@ -1,12 +1,20 @@
 import { ApiClient } from '@/api/client';
 import type { AdminStats, CinComplianceItem, JobStatus, Entitlement } from '@/types';
 
-/** Backend PagedResultDto<T> (camelCase JSON) */
 interface BackendPagedResult<T> {
   items: T[];
   totalCount: number;
   page: number;
   pageSize: number;
+}
+
+export type AdminOtaStatus = 'failed' | 'neverSynced' | 'synced';
+
+interface AdminOtaSyncItem {
+  id: string;
+  propertyName: string;
+  platform: string;
+  lastSyncAt: string | null;
 }
 
 export interface CinComplianceQuery {
@@ -63,6 +71,9 @@ export const AdminApi = {
         pageSize: res.pageSize ?? 20,
       }),
     ),
+
+  getOtaSync: (status: AdminOtaStatus, page: number, pageSize: number) =>
+    ApiClient.get<BackendPagedResult<AdminOtaSyncItem>>('/admin/ota-sync', { status, page, pageSize }),
 
   getJobs: (): Promise<JobStatus[]> =>
     ApiClient.get<JobStatus[]>('/admin/jobs'),

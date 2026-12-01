@@ -1,8 +1,10 @@
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, FilePlus2, Pencil } from 'lucide-react';
+import { Building2, FilePlus2, Pencil, Files, FileSignature, Wallet, Wrench, ClipboardList, Info } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
+import { PropertyPhotoCarousel } from '../components/property-photo-carousel';
+import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { DemoTourContact } from '@/components/shared/demo-tour-contact';
@@ -28,7 +30,8 @@ import { longRentPropertyPanelOf, longRentPropertyPanels, type LongRentPropertyP
 import { longRentPropertyRows } from './long-rent-property-rows';
 import { LONG_RENT_PROPERTIES_PATH, longRentPropertyEditPath, newLeaseForPropertyPath } from './paths';
 
-/** The page while the property loads: the shape of the page, no spinner in the middle of nothing. */
+const panelIcons = { contracts: FileSignature, expenses: Wallet, maintenance: Wrench, documents: Files, requests: ClipboardList, data: Info };
+
 function PropertyDetailSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" className="min-w-0 space-y-6" data-testid="long-rent-property-loading">
@@ -66,16 +69,12 @@ export function LongRentPropertyDetailPage() {
   const documents = usePropertyDocuments(id);
   const canReadLeases = hasPermission('long-rent', 'lease.read');
   const canCreateLease = hasPermission('long-rent', 'lease.create');
-  // The leases of this property only: the server narrows them (LR-01). Read again when the page opens, a lease is made elsewhere.
   const leases = useLeases({ propertyId: id }, { enabled: canReadLeases && id !== '', refetchOnMount: 'always' });
-  // What the server says of the property that the two lists do not: the lease that holds it even when it renewed by itself (LR-07a).
   const aggregate = useLongRentPropertyAggregate({ fresh: true, canReadLeases });
-  // "Cambia modalità" in the menu "⋯" (PM-03): none for who may not write the property.
   const modeChangeItems = useModeChangeMenuItems('long-rent', id);
 
   if (isLoading) return <PropertyDetailSkeleton label={t('longRentProperties.detail.loading')} />;
 
-  // An API error is never shown as "not found" (only a 404 is).
   if (isError && getHttpStatus(error) !== 404) {
     return (
       <div className="min-w-0 space-y-6">
@@ -99,7 +98,6 @@ export function LongRentPropertyDetailPage() {
     );
   }
 
-  // A short-rent property lives in the short-rent section only.
   if (property.rentalMode === 'Short') return <Navigate to={`/app/short-rent/properties/${property.id}`} replace />;
 
   // What the leases say of the property, with the rule of the list: let when a registered lease is in force, free otherwise.
@@ -107,7 +105,6 @@ export function LongRentPropertyDetailPage() {
   const row = visibleLeases ? longRentPropertyRows([property], visibleLeases, todayInRome(), aggregate.data)[0] : null;
   const leasesFailed = canReadLeases && leases.isError && leases.data === undefined;
 
-  // A free property without a lease has its "Crea contratto" in the highlighted block; any other has it here, for another tenant.
   const blockCreatesLease = row?.status === 'Free' && !leaseOfRow(row);
   const menu: PageHeaderMenuItem[] = [
     ...(hasPermission('long-rent', 'property.write')
@@ -123,13 +120,13 @@ export function LongRentPropertyDetailPage() {
   const panel = longRentPropertyPanelOf(searchParams.get('tab'), panels);
   const tabs: TabItem<LongRentPropertyPanel>[] = panels.map((value) => ({
     value,
+    icon: panelIcons[value],
     label: t(`longRentProperties.detail.tabs.${value}`),
     testId: `long-rent-property-tab-${value}`,
   }));
 
   return (
     <div className="min-w-0 space-y-6" data-testid="long-rent-property-page">
-      {/* The trail (Affitti lunghi › Immobili › this property) and, on a phone, the link back to the list (UI-05). */}
       <PageHeader
         crumbs="auto"
         title={property.name}
@@ -140,6 +137,8 @@ export function LongRentPropertyDetailPage() {
 
       <ScheduledChangeNotice area="long-rent" propertyId={property.id} />
 
+      <div className={property.photoUrls?.some(isDisplayableMediaUrl) ? 'grid items-start gap-4 lg:grid-cols-2' : undefined}>
+      {property.photoUrls?.some(isDisplayableMediaUrl) && <PropertyPhotoCarousel photoUrls={property.photoUrls} name={property.name} />}
       {leases.isLoading ? (
         <div role="status" aria-busy="true" data-testid="long-rent-property-next-step-loading">
           <span className="sr-only">{t('longRentProperties.detail.loading')}</span>
@@ -157,9 +156,10 @@ export function LongRentPropertyDetailPage() {
         <LongRentPropertyNextStep row={row} canCreateLease={canCreateLease} />
       ) : null}
 
+      </div>
+
       {row && <DemoTourContact area="long" />}
 
-      {/* UI-07 Tabs: links with the tab in the address (`?tab=`), a menu on a phone. */}
       <Tabs label={t('longRentProperties.detail.tabsLabel')} items={tabs} value={panel} selectTestId="long-rent-property-tabs-select">
         {panel === 'contracts' && <ContractsPanel leases={visibleLeases} propertyId={property.id} canCreateLease={canCreateLease} />}
         {panel === 'expenses' && <CondominiumManagement propertyId={property.id} />}

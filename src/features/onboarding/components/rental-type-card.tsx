@@ -29,7 +29,6 @@ const CARD_META: Record<RentalType, CardMetaEntry> = {
   },
 };
 
-/** What the host does after this choice, in order. Keys of `onboarding.paths.*`. */
 const PATH_STEPS: Record<RentalType, readonly string[]> = {
   ShortTerm: ['onboarding.paths.short.property', 'onboarding.paths.short.payments', 'onboarding.paths.short.share'],
   LongTerm: ['onboarding.paths.long.property', 'onboarding.paths.long.ape', 'onboarding.paths.long.lease'],
@@ -49,33 +48,33 @@ export function RentalTypeCard({ rentalType, onSelect, isLoading, selectedType }
   const Icon = meta.icon;
   const isSelected = selectedType === rentalType;
 
-  // Five rows, the same in the three cards (`AlignedCard`): a title on two lines, or a longer list, moves the three cards alike.
   return (
     <AlignedCard
       rows={5}
       className={cn(
-        'transition-shadow hover:shadow-md',
+        'rounded-2xl transition-shadow hover:shadow-md',
         isSelected && 'ring-2 ring-primary',
       )}
     >
       <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
         <Icon className="h-6 w-6" aria-hidden />
       </div>
-      <CardTitle className="mb-1.5">{t(meta.titleKey)}</CardTitle>
+      <CardTitle id={`rental-type-${rentalType}`} className="mb-1.5">{t(meta.titleKey)}</CardTitle>
       <CardDescription className="mb-6">{t(meta.descriptionKey)}</CardDescription>
-      <div className="mb-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('onboarding.then')}</p>
+      <details className="mb-4">
+        <summary className="cursor-pointer rounded py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring">{t('onboarding.then')}</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-4 text-sm text-muted-foreground">
           {PATH_STEPS[rentalType].map((key) => (
             <li key={key}>{t(key)}</li>
           ))}
         </ol>
-      </div>
+      </details>
       <Button
         type="button"
-        className="w-full"
+        className="w-full rounded-full"
         disabled={isLoading}
         onClick={() => onSelect(rentalType)}
+        aria-describedby={`rental-type-${rentalType}`}
       >
         {isLoading && isSelected ? t('onboarding.configuring') : t('onboarding.choose')}
       </Button>

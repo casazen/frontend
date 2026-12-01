@@ -6,6 +6,7 @@ import { RentComposition } from '@/features/leases/components/rent-composition';
 import { rentBreakdown, type RentBreakdown } from '@/features/leases/lib/rent-breakdown';
 import { bankLinkDebitAvailable } from '@/features/bank-transfer/bank-link-currency';
 import { TenantSepaSettings, TenantSepaPayment } from './tenant-sepa';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,7 +26,6 @@ import { useTenantContractPage } from './use-tenant-contract';
 
 const PAY_BUTTON = 'h-auto min-h-11 w-full whitespace-normal sm:w-auto';
 
-/** Below one cent the due is settled: a credit that covers the installment is not a payment to start. */
 const CENT = 0.01;
 
 function notable(value: number | null): value is number {
@@ -44,6 +44,10 @@ function dueStatusKey(status: string): string {
   return ['Scheduled', 'Processing', 'Paid', 'Failed', 'Cancelled'].includes(status) ? status : 'Scheduled';
 }
 
+function openDue(due: TenantDue): boolean {
+  return !closedDue(due) && !settledDue(rentBreakdown(due));
+}
+
 export function TenantDuesPage() {
   const { t } = useTranslation();
   const { dueId } = useParams();
@@ -52,25 +56,29 @@ export function TenantDuesPage() {
   const area = page.area;
   const dues = area.dues.map(withoutUnacceptedExtraordinary);
   const selected = dueId ? dues.find((due) => due.id === dueId) : undefined;
-  const next = dues.find((due) => {
-    if (closedDue(due)) return false;
-    return !settledDue(rentBreakdown(due));
-  });
+  const open = dues.filter(openDue);
+  const next = open[0];
 
   return (
     <div className="space-y-4" data-testid="tenant-dues">
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold">{t('tenantArea.dues.title')}</h1>
-        <p className="text-sm text-foreground/70">{t('tenantArea.dues.lead')}</p>
-      </header>
+      <PageHeader title={t('tenantArea.dues.title')} />
       {(area.condominiumReports ?? []).map(report => <section key={report.id} className="space-y-2 rounded-md border p-4" data-testid="tenant-condominium-report">
         <h2 className="font-semibold">{t('condoBook.tenantReport', { year: report.periodLabel })}</h2>
         <p>{t('condoBook.tenantReportAmounts', { final: formatCurrency(report.recoverable, 'EUR'), advances: formatCurrency(report.advances, 'EUR'), prior: formatCurrency(report.prior, 'EUR'), balance: formatCurrency(report.balance, 'EUR') })}</p>
         <p className="text-sm">{t('condoBook.tenantAdjustment')}</p>
         {dues.filter(due => due.periodStart > report.periodEnd && due.components?.some(c => c.kind === 'CondominiumAdvance' && c.description?.includes('conguaglio esercizio precedente'))).slice(0, 1).map(due => <p key={due.id} className="font-medium">{t('condoBook.tenantNewAmount', { date: formatDate(due.periodStart), advance: formatCurrency(rentBreakdown(due).condominiumAdvance ?? 0, due.currency), total: formatCurrency(due.amount, due.currency) })}</p>)}
       </section>)}
-      <TenantSepaSettings leaseId={area.contract.id} />
-      {dues.length > 0 ? <PaymentReport dues={dues} /> : null}
+      {open.length > 1 ? <PaymentReport dues={dues} open={open} /> : null}
+      {dueId && !selected ? (
+        <p role="alert" data-testid="tenant-due-missing" className="text-sm">
+          {t('tenantArea.dues.missing')}{' '}
+          <Link to={tenantDuesPath(area.contract.id)} className="font-medium text-primary underline underline-offset-2">
+            {t('tenantArea.dues.backToList')}
+          </Link>
+        </p>
+      ) : null}
+      {!selected && next ? <NextDue leaseId={area.contract.id} due={next} /> : null}
+      {selected ? <TenantDueDetail key={selected.id} leaseId={area.contract.id} due={selected} /> : null}
       {dues.length === 0 ? (
         <div data-testid="tenant-dues-empty">
           <EmptyState icon={Receipt} title={t('tenantArea.dues.emptyTitle')} description={t('tenantArea.dues.emptyDescription')} />
@@ -82,24 +90,14 @@ export function TenantDuesPage() {
           ))}
         </ul>
       )}
-      {dueId && !selected ? (
-        <p role="alert" data-testid="tenant-due-missing" className="text-sm">
-          {t('tenantArea.dues.missing')}{' '}
-          <Link to={tenantDuesPath(area.contract.id)} className="font-medium text-primary underline underline-offset-2">
-            {t('tenantArea.dues.backToList')}
-          </Link>
-        </p>
-      ) : null}
-      {!selected && next ? <NextDue leaseId={area.contract.id} due={next} /> : null}
-      {selected ? <TenantDueDetail key={selected.id} leaseId={area.contract.id} due={selected} /> : null}
+      <TenantSepaSettings leaseId={area.contract.id} />
     </div>
   );
 }
 
-function PaymentReport({ dues }: { dues: TenantDue[] }) {
+function PaymentReport({ dues, open }: { dues: TenantDue[]; open: TenantDue[] }) {
   const { t } = useTranslation();
   const currency = dues[0]?.currency ?? 'EUR';
-  const open = dues.filter((due) => !closedDue(due) && !settledDue(rentBreakdown(due)));
   const paid = dues.filter((due) => due.status === 'Paid');
   const openSum = open.reduce((total, due) => total + rentBreakdown(due).residual, 0);
   const paidSum = paid.reduce((total, due) => total + rentBreakdown(due).paid, 0);
@@ -109,16 +107,16 @@ function PaymentReport({ dues }: { dues: TenantDue[] }) {
       <h2 id="tenant-report-title" className="sr-only">
         {t('tenantArea.dues.reportTitle')}
       </h2>
-      <div className="min-w-0 rounded-md border border-border p-3">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/70">{t('tenantArea.dues.reportOpen')}</p>
-        <p className="break-words text-lg font-semibold" data-testid="tenant-report-open">
+        <p className="break-words text-2xl font-semibold tabular-nums" data-testid="tenant-report-open">
           {formatCurrency(openSum, currency)}
         </p>
         <p className="text-sm text-foreground/70">{t('tenantArea.dues.reportCount', { count: open.length })}</p>
       </div>
-      <div className="min-w-0 rounded-md border border-border p-3">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4">
         <p className="text-sm text-foreground/70">{t('tenantArea.dues.reportPaid')}</p>
-        <p className="break-words text-lg font-semibold" data-testid="tenant-report-paid">
+        <p className="break-words text-2xl font-semibold tabular-nums" data-testid="tenant-report-paid">
           {formatCurrency(paidSum, currency)}
         </p>
         <p className="text-sm text-foreground/70">{t('tenantArea.dues.reportCount', { count: paid.length })}</p>
@@ -276,7 +274,7 @@ function TenantDueDetail({ leaseId, due }: { leaseId: string; due: TenantDue }) 
           <h2 id="tenant-manual-title" className="text-base font-semibold">
             {t('tenantArea.dues.manualTitle')}
           </h2>
-          <p className="text-sm text-foreground/70">{t('tenantArea.dues.manualHint')}</p>
+          <p className="text-sm text-foreground/70">{due.bank ? t('tenantArea.dues.manualHint') : t('tenantArea.dues.manualHintNoBank')}</p>
           {due.bank ? <TenantBankDetailsCard bank={due.bank} currency={due.currency} /> : (
             <p role="status" className="text-sm" data-testid="tenant-no-bank">
               {t('tenantArea.dues.noBank')}
@@ -289,7 +287,7 @@ function TenantDueDetail({ leaseId, due }: { leaseId: string; due: TenantDue }) 
             </p>
           ) : null}
           {canDeclare ? (
-            <DeclarationForm key={due.id} due={due} onSubmit={(input) => declare.mutate(input)} pending={declare.isPending} />
+            <DeclarationForm key={due.id} due={due} primary={!showStripe} onSubmit={(input) => declare.mutate(input)} pending={declare.isPending} />
           ) : null}
           {canDeclare ? (
             <p className="text-sm text-muted-foreground" data-testid="tenant-declaration-note">
@@ -322,10 +320,13 @@ function DeclarationStatus({ declaration }: { declaration: TenantPaymentDeclarat
 
 function DeclarationForm({
   due,
+  primary,
   onSubmit,
   pending,
 }: {
   due: TenantDue;
+  /** The declaration is the screen's one filled button (no SEPA payment offered); otherwise it is an outline button. */
+  primary: boolean;
   onSubmit: (input: { amount: number; transferDate: string; bankReference?: string; note?: string; receipt?: File | null }) => void;
   pending: boolean;
 }) {
@@ -381,7 +382,7 @@ function DeclarationForm({
           onChange={(event) => setReceipt(event.target.files?.[0] ?? null)}
         />
       </div>
-      <Button type="submit" disabled={!valid || pending} className={PAY_BUTTON} data-testid="tenant-declare-transfer">
+      <Button type="submit" variant={primary ? 'default' : 'outline'} disabled={!valid || pending} className={PAY_BUTTON} data-testid="tenant-declare-transfer">
         {t('tenantArea.declaration.submit')}
       </Button>
     </form>

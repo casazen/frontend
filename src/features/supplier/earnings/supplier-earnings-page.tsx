@@ -1,7 +1,7 @@
-import { Download } from 'lucide-react';
+import { Wallet, Download } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { PageHeader } from '@/components/layout/page-header';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { StatStrip, StatTile } from '@/components/shared/calm';
 import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
@@ -18,13 +18,6 @@ import { useSupplierEarningsList } from './supplier-earnings-list';
 const PAGE_SIZE = 20;
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * The earnings of the supplier (SP-16b): what is owed to it and what it has been paid, job by job, with gross, commission and net, and a
- * file for the accountant. Three quiet numbers (to collect, paid this month, the commission of CasaZen this month), the list of the jobs
- * with the tabs of the server and a period, and the commission that applies now. Every figure is the server's: nothing is computed here, and
- * no date of payout is promised. It only reads (and downloads): it asks nobody for a payment. The page is behind `SupplierOnlinePayments`.
- * A load that fails says it and offers "Riprova". With `?clientId=` (from the page of the customers) only the jobs of that customer.
- */
 export function SupplierEarningsPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -50,11 +43,11 @@ export function SupplierEarningsPage() {
 
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-earnings-page">
-      <PageHeader
+      <ServicePageHeader
+        icon={Wallet}
         title={t('supplier.earnings.title')}
         description={t('supplier.earnings.description')}
         crumbs="auto"
-        /* The file is not the thing a phone is for: the button stays in the header, not fixed above the bottom bar. */
         mobilePrimary="none"
         primary={{
           label: t('supplier.earnings.export'),
@@ -62,33 +55,34 @@ export function SupplierEarningsPage() {
           onClick: () => download.mutate(params),
           disabled: download.isPending,
           testId: 'supplier-earnings-export',
+          variant: 'outline',
         }}
       />
 
       {summary ? (
-        <>
-          <StatStrip label={t('supplier.earnings.numbers.label')}>
-            <StatTile
-              data-testid="supplier-earnings-to-collect"
-              label={t('supplier.earnings.numbers.toCollect')}
-              value={formatMoney(summary.toCollectNetCents, locale)}
-              delta={t('supplier.earnings.numbers.toCollectJobs', { count: summary.toCollectJobs })}
-            />
-            <StatTile data-testid="supplier-earnings-paid" label={t('supplier.earnings.numbers.paid')} value={formatMoney(summary.paidThisMonthNetCents, locale)} />
-            <StatTile
-              data-testid="supplier-earnings-commission"
-              label={t('supplier.earnings.numbers.commission')}
-              value={formatMoney(summary.commissionThisMonthCents, locale)}
-            />
-          </StatStrip>
-          <p className="text-sm text-foreground/70" data-testid="supplier-earnings-rate">
-            {freeEnds
-              ? t('supplier.earnings.rate.free', { day: formatRomeDateTime(freeEnds, locale, { day: 'numeric', month: 'long', year: 'numeric' }) })
-              : summary.commission.percent === 0
-                ? t('supplier.earnings.rate.none')
-                : t('supplier.earnings.rate.normal', { percent: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(summary.commission.percent) })}
-          </p>
-        </>
+        // The numbers sit on the page, as on every home (UX round 2026-11): no box around the strip, and the rate of the commission is the
+        // line under its own number instead of a sentence of its own.
+        <StatStrip label={t('supplier.earnings.numbers.label')}>
+          <StatTile
+            data-testid="supplier-earnings-to-collect"
+            label={t('supplier.earnings.numbers.toCollect')}
+            value={formatMoney(summary.toCollectNetCents, locale)}
+            delta={t('supplier.earnings.numbers.toCollectJobs', { count: summary.toCollectJobs })}
+          />
+          <StatTile data-testid="supplier-earnings-paid" label={t('supplier.earnings.numbers.paid')} value={formatMoney(summary.paidThisMonthNetCents, locale)} />
+          <StatTile
+            data-testid="supplier-earnings-commission"
+            label={t('supplier.earnings.numbers.commission')}
+            value={formatMoney(summary.commissionThisMonthCents, locale)}
+            delta={
+              freeEnds
+                ? t('supplier.earnings.rate.free', { day: formatRomeDateTime(freeEnds, locale, { day: 'numeric', month: 'long', year: 'numeric' }) })
+                : summary.commission.percent === 0
+                  ? t('supplier.earnings.rate.none')
+                  : t('supplier.earnings.rate.normal', { percent: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(summary.commission.percent) })
+            }
+          />
+        </StatStrip>
       ) : earnings.isLoading ? (
         <SkeletonLine lines={3} label={t('supplier.earnings.loading')} />
       ) : null}

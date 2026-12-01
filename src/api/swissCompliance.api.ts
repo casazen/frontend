@@ -1,22 +1,59 @@
 import { ApiClient } from './client';
 import axios from '@/lib/axios';
+import { fileApi, type DownloadedFile } from './file.api';
+import { withJsonErrorBody } from '@/lib/file-download';
 import type {
+  DeclareSwissDayRequest,
+  DeclareTicinoDayRequest,
+  SwissDeclaration,
+  SwissNotificationDay,
+  TicinoDeclaration,
+  TicinoNotificationDay,
   TicinoNotificationRequest,
-  OtrReportRequest,
-  SwissComplianceFileResponse,
   UploadSwissReceiptForm,
   SwissReceiptResponse,
 } from '@/types/swissCompliance.types';
 
-export const swissComplianceApi = {
-  generatePoliceXml: (propertyId: string, request: TicinoNotificationRequest) =>
-    ApiClient.post<SwissComplianceFileResponse>(
-      `/properties/${propertyId}/swiss/ticino-notification`,
-      request
-    ),
+const swissPath = (propertyId: string) => `/properties/${encodeURIComponent(propertyId)}/swiss`;
 
-  generateOtrCsv: (propertyId: string, request: OtrReportRequest) =>
-    ApiClient.post<SwissComplianceFileResponse>(`/properties/${propertyId}/swiss/otr-report`, request),
+export const swissComplianceApi = {
+  getTicinoDay: (propertyId: string, date?: string) =>
+    ApiClient.get<TicinoNotificationDay>(`/properties/${propertyId}/swiss/ticino-notification`, date ? { date } : undefined),
+
+  downloadTicinoFile: async (propertyId: string, request: TicinoNotificationRequest): Promise<Blob> => {
+    try {
+      const response = await axios.post<Blob>(`/properties/${propertyId}/swiss/ticino-notification`, request, { responseType: 'blob' });
+      return response.data;
+    } catch (error) {
+      throw await withJsonErrorBody(error);
+    }
+  },
+
+  downloadGroupSheet: (propertyId: string, bookingId: string): Promise<DownloadedFile> =>
+    fileApi.get(`/properties/${propertyId}/swiss/ticino-notification/group-sheet`, { bookingId }),
+
+  /**
+   * Says the file of an arrival day was uploaded to the portal, with or without the receipt (E30/F02/US02/T01, NF-128): the day is closed, and the other hosts of the property are told.
+   * Idempotent: a day declared already answers the declaration that exists (`created: false`). Needs `alloggiati.submit`.
+   */
+  declareTicinoDay: (propertyId: string, request: DeclareTicinoDayRequest) =>
+    ApiClient.post<TicinoDeclaration>(`/properties/${propertyId}/swiss/ticino-notification/declare`, request),
+
+  /** Undoes the declaration of a day: it is to notify again unless a receipt of the portal closes it. Idempotent (204 also when nothing was declared). */
+  undeclareTicinoDay: (propertyId: string, arrivalDay: string) =>
+    ApiClient.delete<void>(`/properties/${propertyId}/swiss/ticino-notification/declare?arrivalDay=${encodeURIComponent(arrivalDay)}`),
+
+  getSwissDay: (propertyId: string, date?: string) => ApiClient.get<SwissNotificationDay>(`${swissPath(propertyId)}/notification-day`, date ? { date } : undefined),
+
+  /**
+   * Says the host notified the guests of an arrival day to the authority (decision D10): the day is closed and the other hosts of the property are told. Idempotent: a day declared
+   * already answers the declaration that exists (`created: false`). Needs `alloggiati.submit`; 422 `swiss_declaration_day_in_future` for a day that has not started.
+   */
+  declareSwissDay: (propertyId: string, request: DeclareSwissDayRequest) => ApiClient.post<SwissDeclaration>(`${swissPath(propertyId)}/notification-declare`, request),
+
+  /** Takes the declaration of a day back: the day is to notify again. Idempotent (204 also when nothing was declared). */
+  undeclareSwissDay: (propertyId: string, arrivalDay: string) =>
+    ApiClient.delete<void>(`${swissPath(propertyId)}/notification-declare?arrivalDay=${encodeURIComponent(arrivalDay)}`),
 
   uploadReceipt: async (propertyId: string, form: UploadSwissReceiptForm): Promise<SwissReceiptResponse> => {
     const formData = new FormData();

@@ -12,25 +12,8 @@
  * page, the cache of the queries or a log.
  */
 
-/** The kinds of a stored document (backend `FiscalDocumentKind`): not the kind a regime asks for (`FiscalDocumentKind` of the issuer setting). */
-export const FISCAL_DOCUMENT_ENTRY_KINDS = ['Invoice', 'CreditNote', 'Receipt', 'Proforma'] as const;
-export type FiscalDocumentEntryKind = (typeof FISCAL_DOCUMENT_ENTRY_KINDS)[number];
-
-/** Who issued a document: CasaZen, for a direct booking, or the channel manager (imported, read-only). */
-export const FISCAL_DOCUMENT_SOURCES = ['CasaZen', 'Octorate'] as const;
-export type FiscalDocumentSource = (typeof FISCAL_DOCUMENT_SOURCES)[number];
-
-/** The life of a document: a draft has no number, an issued one is immutable, a discarded draft consumed no number. */
-export const FISCAL_DOCUMENT_STATUSES = ['Draft', 'Issued', 'Discarded'] as const;
-export type FiscalDocumentStatus = (typeof FISCAL_DOCUMENT_STATUSES)[number];
-
-/** Whether the amount of a document was collected. `Unknown`: an imported document that says nothing. */
-export const FISCAL_DOCUMENT_PAYMENT_STATES = ['Unknown', 'ToCollect', 'Paid'] as const;
-export type FiscalDocumentPaymentState = (typeof FISCAL_DOCUMENT_PAYMENT_STATES)[number];
-
 /** The states of a document on the SDI (the Italian exchange system of electronic invoices), as the server writes them. */
 export const FISCAL_DOCUMENT_SDI_STATUSES = ['not_applicable', 'to_send', 'submitted', 'delivered', 'rejected', 'manual_declared', 'unknown'] as const;
-export type FiscalDocumentSdiStatus = (typeof FISCAL_DOCUMENT_SDI_STATUSES)[number];
 
 /**
  * One document of the list, reduced to what the page shows. `kind`, `source`, `status`, `paymentState` and `sdiStatus` are the codes above (a code this client does
@@ -43,7 +26,6 @@ export interface FiscalDocumentEntry {
   source: string;
   kind: string;
   status: string;
-  /** The series and the number in it that the server gave the document when it issued it (`number` is the two together): a draft has none. */
   series: string | null;
   sequenceNumber: number | null;
   number: string | null;
@@ -56,18 +38,11 @@ export interface FiscalDocumentEntry {
   sdiErrorCode: string | null;
   hasXml: boolean;
   octoratePdfAvailable: boolean;
-  /**
-   * What the document is for (E17/F01/US01/T02): `GuestStay`, `OwnerInvoice` (the invoice of the property manager to an owner) or `SelfBilling` (a TD17). Only there when the server sends it; a purpose this client does
-   * not know is shown as it came. An owner invoice and a self-billed invoice are never changed with the endpoints of the guest documents (the server refuses with 422), so the screens do not offer it.
-   */
   purpose?: string;
-  /** The rejected document that this draft replaces, when it is the replacement a correction made (it keeps the number of the rejected one): `null` or absent for any other document. */
   replacesDocumentId?: string | null;
-  /** Who issued the document, by name, when the server says it (several documents of a booking may have several issuers: the owner, the agency): absent when it does not. */
   issuerName?: string | null;
 }
 
-/** One page of the list, newest first, as the server pages and counts it. */
 export interface FiscalDocumentPage {
   items: FiscalDocumentEntry[];
   totalCount: number;
@@ -75,10 +50,6 @@ export interface FiscalDocumentPage {
   pageSize: number;
 }
 
-/**
- * What narrows the list and the files (`from` and `to` are Europe/Rome days of the issue, both included). What is not set is not sent. The files (CSV, Excel) hold the
- * issued documents only and do not read `status`.
- */
 export interface FiscalDocumentCriteria {
   from?: string;
   to?: string;
@@ -87,7 +58,6 @@ export interface FiscalDocumentCriteria {
   status?: string;
 }
 
-/** The two files of the list. */
 export type FiscalDocumentExportFormat = 'csv' | 'xlsx';
 
 /**
@@ -98,20 +68,14 @@ export interface FiscalDocumentsContext {
   mode: string | null;
   casazenIssuanceEnabled: boolean;
   sdiProviderConfigured: boolean;
-  /**
-   * The pattern of the series of the documents of the guests, as the setting holds it (`{year}` stands for the year of the issue). `''`: the setting has none, so the server uses the
-   * year. Left out (or `null`) when the setting could not say, and nothing is claimed about the series then.
-   */
   guestDocumentSeries?: string | null;
 }
 
-/** A file the API sent back: its bytes and the name it gave it (`Content-Disposition`, when the page may read it). */
 export interface FiscalDocumentFile {
   blob: Blob;
   contentDisposition: string | null;
 }
 
-/** What a line of a document is (backend `FiscalLineType`): the words are written for these codes, any other one is shown as it came. */
 export const FISCAL_DOCUMENT_LINE_TYPES = ['Accommodation', 'AdvancedExpense', 'Cleaning', 'Commission', 'ExtraService', 'Other', 'Recharge', 'TouristTax'] as const;
 
 /**
@@ -128,9 +92,9 @@ export interface FiscalDocumentLine {
   vatNatureCode: string | null;
   lineType: string | null;
   vatAmount: number | null;
+  toCollectAtProperty?: boolean;
 }
 
-/** Who issued the document as it was when it was issued (the snapshot), as far as the server says it: `null` while the answer carries none. */
 export interface FiscalDocumentIssuer {
   legalName: string | null;
   vatNumber: string | null;
@@ -149,15 +113,30 @@ export interface FiscalDocumentDetail extends FiscalDocumentEntry {
   lines: FiscalDocumentLine[];
   paymentChannel: string | null;
   issuer: FiscalDocumentIssuer | null;
+  /**
+   * What the portal collected of the guest document of a booking whose portal left the tourist tax to the host, and the part of that tax still to pay at the property: both in `currency`, as the server wrote
+   * them (FIX/BE-PORTAL-TAXLINE). They are there only when the server says the document is split that way, and both are left out of every other document and of every answer of an older server, which
+   * then says what it said. The client never works them out, and never adds them to anything: they do not always add up to `total` (a part of the tax that the collection of the stay records as collected is
+   * on neither), and `paymentState` stays the one the server stored.
+   */
+  amountPaidViaPortal?: number;
+  amountToCollectAtProperty?: number;
 }
 
-/** What a write on a document answers, reduced to what the screens use: the document and the number it has now (a draft has none). */
 export interface FiscalDocumentChange {
   id: string;
   number: string | null;
 }
 
-/** One document of a bulk issue: issued with its number, or not with the stable code of why (`errorCode`). */
+/**
+ * What `POST api/fiscal/documents/{id}/send-email` answers when the e-mail with the link to the document is QUEUED for the guest of the booking: never that it was delivered (the queue delivers it, and
+ * retries). `linkExpiresAt` is the last instant (UTC, ISO 8601) the link in the e-mail opens. The answer holds no address and no token, and nothing else of it is kept.
+ */
+export interface FiscalDocumentEmailQueued {
+  documentId: string;
+  linkExpiresAt: string;
+}
+
 export interface FiscalDocumentBatchRow {
   id: string;
   issued: boolean;
@@ -165,7 +144,6 @@ export interface FiscalDocumentBatchRow {
   errorCode: string | null;
 }
 
-/** The answer of a bulk issue: one row per document, how many were issued, how many were not, and how many more drafts the selection matched beyond what one request issues. */
 export interface FiscalDocumentBatchResult {
   rows: FiscalDocumentBatchRow[];
   issued: number;
@@ -173,13 +151,11 @@ export interface FiscalDocumentBatchResult {
   remaining: number;
 }
 
-/** What a credit note is asked for: the amount (the whole document when left out) and why. The confirmation is the host pressing the button. */
 export interface FiscalCreditNoteRequest {
   amount?: number;
   reason: string;
 }
 
-/** One document of a booking as its card shows it (`GET api/bookings/{id}/fiscal-documents`): no recipient and no line. */
 export interface BookingFiscalDocument {
   id: string;
   kind: string;
@@ -190,9 +166,6 @@ export interface BookingFiscalDocument {
   paymentState: string;
   issueDate: string | null;
 }
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-// The SDI: state, submission, declaration, correction (E17/F01/US02, E17/F03/US01/T02, NF-116, NF-86)
 
 /**
  * Whose endpoints the SDI state of a document is read and changed through: the documents of the guests (and a self-billed invoice) are on `api/fiscal/documents/{id}/sdi` behind `payment.read` and
@@ -219,9 +192,7 @@ export interface FiscalDocumentSdiState {
   canCorrect: boolean;
 }
 
-/** The answer of «Invia»: what it did and the state of the document now. */
 export interface SdiSubmitResult {
-  /** What the submission did (backend `SdiSubmitOutcome`): `NotConfigured`, `Submitted`, `Refused` or `AlreadySubmitted`. `Submitted` is the only one that says the channel took the file; a code this client does not know is never read as a success. */
   outcome: string;
   state: FiscalDocumentSdiState;
 }

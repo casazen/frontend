@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
@@ -11,12 +10,12 @@ import { formatStayDate } from '@/lib/stay-dates';
 import { useCancelWithLink, useLinkCancellationPreview } from '@/queries/use-guest-cancellation';
 import type { PublicOrgDto } from '@/types';
 import { CancellationClosed, CancellationPanel } from './components/cancellation-panel';
+import { LinkProblem } from '@/components/shared/link-problem';
 
 interface PublicBookingContext {
   org: PublicOrgDto;
 }
 
-/** The answers that say the link does not work (a token that is missing, wrong, expired or already spent; a booking that is not there). */
 const LINK_REFUSED_STATUSES: readonly number[] = [400, 404, 422];
 
 /**
@@ -57,7 +56,6 @@ export function GuestCancelLinkPage() {
 
   if (!bookingId || !token) return <LinkProblem message={t('guestCancellation.link.invalid')} action={myBookings} testId="guest-cancel-link-invalid" />;
 
-  // What is on screen stays when a later read fails (a network blip on returning to the tab): a refused cancellation says why on its own.
   const data = preview.data;
   if (!data && !preview.isError) {
     return (
@@ -112,16 +110,6 @@ export function GuestCancelLinkPage() {
       </div>
 
       {!data.cancellable && <div className="flex justify-center">{backToSite}</div>}
-    </div>
-  );
-}
-
-function LinkProblem({ message, action, testId }: { message: string; action: ReactNode; testId: string }) {
-  return (
-    <div className="mx-auto max-w-lg space-y-4 text-center" data-testid={testId}>
-      <AlertCircle className="mx-auto size-10 text-destructive" aria-hidden="true" />
-      <p role="alert">{message}</p>
-      <div className="flex justify-center">{action}</div>
     </div>
   );
 }

@@ -23,6 +23,7 @@ describe('tenant SEPA consent and amounts', () => {
     vi.mocked(ApiClient.post).mockResolvedValue({ clientSecret: 'seti_secret', publishableKey: 'pk_test', stripeAccountId: '' });
     vi.mocked(ApiClient.put).mockResolvedValue({ ...settings, authorized: true });
     show(<TenantSepaSettings leaseId="lease-1" />);
+    expect(await screen.findByRole('button', { name: 'Autorizza mandato con Stripe' })).toHaveClass('border-input');
     fireEvent.click(await screen.findByRole('button', { name: 'Autorizza mandato con Stripe' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Stripe consent' }));
     expect(ApiClient.put).not.toHaveBeenCalled();

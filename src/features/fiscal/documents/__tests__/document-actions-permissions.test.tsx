@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
+import { toast } from 'sonner';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { BookingFiscalDocumentCard } from '@/features/bookings/components/booking-fiscal-document-card';
@@ -26,6 +27,7 @@ vi.mock('@/api/fiscal-documents.api', async (importOriginal) => {
     issueDocument: vi.fn(),
     createCreditNote: vi.fn(),
     discardDraft: vi.fn(),
+    sendDocumentEmail: vi.fn(),
     issueBatch: vi.fn(),
     listDraftsForBatch: vi.fn(),
     downloadPdf: vi.fn(),
@@ -51,12 +53,12 @@ const READ = ['payment.read', 'property.read', 'booking.read'];
 const WRITE = [...READ, 'payment.write'];
 const BOOKING_ID = 'b0000000-0000-4000-8000-000000000001';
 
-/** Every button and box that changes a document or starts to: the draft, the issued invoice, the bulk issue. None of them may be drawn without the right to write payments. */
 const CHANGING = [
   'fiscal-document-issue',
   'fiscal-document-refresh',
   'fiscal-document-discard',
   'fiscal-document-credit',
+  'fiscal-document-email',
   'fiscal-document-select',
   'fiscal-documents-select-page',
   'fiscal-documents-select-period',
@@ -99,7 +101,6 @@ describe('no write action without payment.write (permission rule)', () => {
 
     const table = await screen.findByRole('table');
     expect(within(table).getAllByTestId('fiscal-document-row')).toHaveLength(2);
-    // Reading is not touched: the issued invoice still has its PDF.
     expect(within(table).getByTestId('fiscal-document-pdf')).toBeInTheDocument();
     expect(changingButtonsIn(globalThis.document)).toEqual([]);
   });
@@ -123,7 +124,6 @@ describe('no write action without payment.write (permission rule)', () => {
     for (const testId of ['fiscal-document-issue', 'fiscal-document-refresh', 'fiscal-document-discard', 'fiscal-document-select'])
       expect(within(draftRow).getByTestId(testId), testId).toBeInTheDocument();
     expect(within(draftRow).queryByTestId('fiscal-document-credit')).not.toBeInTheDocument();
-    // An issued invoice is credited, never issued again, discarded or made again.
     expect(within(issuedRow).getByTestId('fiscal-document-credit')).toBeInTheDocument();
     for (const testId of ['fiscal-document-issue', 'fiscal-document-refresh', 'fiscal-document-discard', 'fiscal-document-select'])
       expect(within(issuedRow).queryByTestId(testId), testId).not.toBeInTheDocument();
@@ -137,6 +137,79 @@ describe('no write action without payment.write (permission rule)', () => {
 
     const [row] = within(await screen.findByRole('table')).getAllByTestId('fiscal-document-row');
     expect(changingButtonsIn(row)).toEqual([]);
+  });
+});
+
+describe('the e-mail of an issued document to its guest (permission rule: only who may write payments, and only an issued document)', () => {
+  const ISSUED_ID = document().id;
+  const DRAFT_ID = draft().id;
+
+  async function openTheEmailOfTheIssuedRow() {
+    const [draftRow, issuedRow] = within(await screen.findByRole('table')).getAllByTestId('fiscal-document-row');
+    fireEvent.click(within(issuedRow).getByTestId('fiscal-document-email'));
+    return { draftRow, dialog: await screen.findByRole('dialog') };
+  }
+
+  it('FiscalDocumentsPage_WithTheRightToWrite_OffersTheEmailOnTheIssuedDocumentNotOnTheDraft_AndTheClickSendsNothingBeforeTheConfirmation', async () => {
+    env.permissions = new Set(WRITE);
+    renderInProviders(createElement(FiscalDocumentsPage));
+
+    const { draftRow, dialog } = await openTheEmailOfTheIssuedRow();
+
+    expect(within(draftRow).queryByTestId('fiscal-document-email')).not.toBeInTheDocument();
+    expect(within(dialog).getByText('Inviare il documento al cliente?')).toBeInTheDocument();
+    expect(api.sendDocumentEmail).not.toHaveBeenCalled();
+  });
+
+  it('FiscalDocumentsPage_TheConfirmedEmail_GoesOutForTheIssuedDocumentAndNeverForTheDraft_SaysQueuedNeverDeliveredAndOffersToSendItAgain', async () => {
+    env.permissions = new Set(WRITE);
+    vi.mocked(api.sendDocumentEmail).mockResolvedValue({ documentId: ISSUED_ID, linkExpiresAt: '2026-12-19T10:00:00Z' });
+    renderInProviders(createElement(FiscalDocumentsPage));
+
+    const { dialog } = await openTheEmailOfTheIssuedRow();
+    fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('fiscalDocuments.email.sendConfirm') }));
+
+    await waitFor(() => expect(api.sendDocumentEmail).toHaveBeenCalledTimes(1));
+    expect(api.sendDocumentEmail).toHaveBeenCalledWith(ISSUED_ID);
+    expect(api.sendDocumentEmail).not.toHaveBeenCalledWith(DRAFT_ID);
+    await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1));
+    const told = String(vi.mocked(toast.success).mock.calls[0]?.[0]);
+    expect(told).toContain('E-mail in coda');
+    expect(told).toMatch(/19 dic/);
+    expect(told).not.toMatch(/consegnat/i);
+    await waitFor(() => expect(vi.mocked(api.listDocuments).mock.calls.length).toBeGreaterThan(1));
+    const [, issuedRow] = within(await screen.findByRole('table')).getAllByTestId('fiscal-document-row');
+    expect(await within(issuedRow).findByTestId('fiscal-document-email-queued')).toHaveTextContent('E-mail in coda');
+    expect(within(issuedRow).getByTestId('fiscal-document-email-queued')).not.toHaveTextContent(/consegnat/i);
+    expect(within(issuedRow).getByTestId('fiscal-document-email')).toHaveTextContent('Rinvia e-mail');
+  });
+
+  it('FiscalDocumentsPage_ADocumentTheServerRefusesToSend_IsToldInTheDialogNeverAsQueued', async () => {
+    env.permissions = new Set(WRITE);
+    vi.mocked(api.sendDocumentEmail).mockRejectedValue(new Error('refused'));
+    renderInProviders(createElement(FiscalDocumentsPage));
+
+    const { dialog } = await openTheEmailOfTheIssuedRow();
+    fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('fiscalDocuments.email.sendConfirm') }));
+
+    expect(await within(dialog).findByTestId('fiscal-document-email-problem')).toBeInTheDocument();
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('fiscal-document-email-queued')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a draft', draft()],
+    ['an invoice the SDI rejected', document({ sdiStatus: 'rejected', sdiErrorCode: '00404' })],
+    ['an invoice of an owner', document({ purpose: 'OwnerInvoice' })],
+    ['a self-billed invoice', document({ purpose: 'SelfBilling' })],
+    ['a document of the channel manager', document({ source: 'Octorate' })],
+  ])('FiscalDocumentsPage_%s_HasNoEmailEvenForWhoMayWrite', async (_case, candidate) => {
+    env.permissions = new Set(WRITE);
+    vi.mocked(api.listDocuments).mockResolvedValue(page([candidate]));
+    renderInProviders(createElement(FiscalDocumentsPage));
+
+    const [row] = within(await screen.findByRole('table')).getAllByTestId('fiscal-document-row');
+    expect(within(row).queryByTestId('fiscal-document-email')).not.toBeInTheDocument();
   });
 });
 
@@ -158,6 +231,36 @@ describe('the card of the booking (permission and flag rule)', () => {
     vi.mocked(api.listBookingDocuments).mockResolvedValue([]);
     renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID }));
     expect(await screen.findByTestId('booking-fiscal-document-create')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['issuer_profile_incomplete', '/app/short-rent/fiscal/setup?step=issuer'],
+    ['document_rule_not_configured', '/app/short-rent/fiscal/setup?step=vat'],
+    ['document_invoice_data_missing', null],
+  ])('offers the relevant correction when the server reports %s', async (code, href) => {
+    env.permissions = new Set(WRITE);
+    vi.mocked(api.listBookingDocuments).mockResolvedValue([]);
+    vi.mocked(api.createDraft).mockRejectedValue({ isAxiosError: true, response: { status: 422, data: { code } } });
+    const edit = vi.fn();
+    renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID, onEditRecipient: edit }));
+    fireEvent.click(await screen.findByTestId('booking-fiscal-document-create'));
+    const blocker = await screen.findByTestId('booking-fiscal-document-blocker');
+    if (href) {
+      expect(within(blocker).getByRole('link')).toHaveAttribute('href', href);
+    } else {
+      fireEvent.click(within(blocker).getByRole('button'));
+      expect(edit).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('keeps the setup refusal visible without linking to a settings route outside the caller permissions', async () => {
+    env.permissions = new Set(['payment.read', 'payment.write']);
+    vi.mocked(api.listBookingDocuments).mockResolvedValue([]);
+    vi.mocked(api.createDraft).mockRejectedValue({ isAxiosError: true, response: { status: 422, data: { code: 'issuer_profile_incomplete' } } });
+    renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID }));
+    fireEvent.click(await screen.findByTestId('booking-fiscal-document-create'));
+    const blocker = await screen.findByTestId('booking-fiscal-document-blocker');
+    expect(within(blocker).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('BookingFiscalDocumentCard_WhileTheIssuanceIsOff_IsNotThereAndAsksNothing', () => {
@@ -183,7 +286,7 @@ describe('nothing is written without the right to write', () => {
     renderInProviders(createElement(FiscalDocumentsPage));
     await screen.findByRole('table');
 
-    for (const write of [api.createDraft, api.refreshDraft, api.issueDocument, api.createCreditNote, api.discardDraft, api.issueBatch, api.listDraftsForBatch])
+    for (const write of [api.createDraft, api.refreshDraft, api.issueDocument, api.createCreditNote, api.discardDraft, api.sendDocumentEmail, api.issueBatch, api.listDraftsForBatch])
       expect(write).not.toHaveBeenCalled();
   });
 });

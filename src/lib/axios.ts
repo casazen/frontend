@@ -12,36 +12,24 @@ declare module 'axios' {
      * requires a token and is not sent at all when none can be obtained.
      */
     public?: boolean;
-    /** The calling screen handles authentication failures without a global redirect. */
     localAuthRecovery?: boolean;
-    /** Internal: the request was already replayed once after a forced token refresh. */
     authRetried?: boolean;
   }
 }
 
 export interface ApiAuthHandlers {
-  /** Returns the access token; throws (e.g. Auth0 `login_required`) when there is none. */
   getAccessToken: () => Promise<string | undefined>;
-  /** Fetches a fresh token bypassing the cache; used once after a 401 before re-login. */
   refreshAccessToken?: () => Promise<string | undefined>;
-  /** Starts an interactive re-login (Auth0 redirect). */
   onSessionExpired?: () => void;
 }
 
-/** Path of the existing "no access" page used for 403 on protected reads. */
 export const NO_ACCESS_PATH = '/app/no-access';
 
-/**
- * Page shown on a 403 `account_inactive` (PL-03), for reads and writes alike: outside the workspace and the onboarding
- * guard, it calls no API.
- */
 export const ACCOUNT_INACTIVE_PATH = '/account-inactive';
 
-/** A second re-login inside this window means the redirect did not help: stop to avoid a loop. */
 export const RELOGIN_GUARD_MS = 60_000;
 export const RELOGIN_GUARD_STORAGE_KEY = 'cz-api-relogin-at';
 
-/** Auth0 token errors that only an interactive login can solve. */
 const INTERACTIVE_LOGIN_ERRORS = new Set([
   'login_required',
   'consent_required',
@@ -50,13 +38,8 @@ const INTERACTIVE_LOGIN_ERRORS = new Set([
   'invalid_grant',
 ]);
 
-/** 403 bodies with these codes (or none) mean "no access"; any other code is a business rule. */
 const GENERIC_FORBIDDEN_CODES = new Set(['forbidden', 'access_denied']);
 
-/**
- * 403 `code` of the backend host onboarding gate (PL-02): the host features wait for the onboarding and the current
- * legal consents. Handled for reads and writes alike by the onboarding handler, never as "no access".
- */
 export const ONBOARDING_REQUIRED_CODE = 'onboarding_required';
 
 let authHandlers: ApiAuthHandlers | null = null;
@@ -65,22 +48,18 @@ let accountInactiveHandler: (() => void) | null = null;
 let onboardingRequiredHandler: (() => void) | null = null;
 let reloginRequested = false;
 
-/** Registered by the auth bridge (Auth0 or demo); `null` when no auth provider is mounted. */
 export function setApiAuthHandlers(handlers: ApiAuthHandlers | null): void {
   authHandlers = handlers;
 }
 
-/** Registered by the app shell: navigates to the no-access page. */
 export function setApiForbiddenHandler(handler: (() => void) | null): void {
   forbiddenHandler = handler;
 }
 
-/** Registered by the app shell: opens the "account disabled" page on a 403 `account_inactive` (PL-03). */
 export function setApiAccountInactiveHandler(handler: (() => void) | null): void {
   accountInactiveHandler = handler;
 }
 
-/** Registered by the app shell: opens the onboarding on a 403 `onboarding_required` (PL-02). */
 export function setApiOnboardingRequiredHandler(handler: (() => void) | null): void {
   onboardingRequiredHandler = handler;
 }
@@ -103,7 +82,6 @@ function writeLastRelogin(timestamp: number): void {
   }
 }
 
-/** Starts at most one re-login per page, and none if the previous one was less than a minute ago. */
 function requestRelogin(): void {
   const onSessionExpired = authHandlers?.onSessionExpired;
   if (!onSessionExpired || reloginRequested) return;
@@ -150,7 +128,6 @@ async function attachAccessToken(config: InternalAxiosRequestConfig): Promise<In
 }
 
 function isAccessDenied(config: InternalAxiosRequestConfig, data: unknown): boolean {
-  // Only reads: a forbidden write keeps the user on the page and is reported by the mutation.
   const method = (config.method ?? 'get').toLowerCase();
   if (method !== 'get' && method !== 'head') return false;
   const code = getProblemCode(data);
@@ -158,14 +135,34 @@ function isAccessDenied(config: InternalAxiosRequestConfig, data: unknown): bool
 }
 
 /**
- * Create axios instance with base configuration
+ * The two 403 of an account that the app answers with a page of its own, whatever the method: the account that was deactivated (`account_inactive`, PL-03) and the host who
+ * has not finished the onboarding (`onboarding_required`, PL-02). Runs the handler of the one the body names and says whether it was one; `account_inactive` goes first, an
+ * inactive account takes precedence over every other 403 code. The response interceptor below calls it for a rejected 403. A read that takes a 403 as an answer
+ * (`validateStatus`) never reaches that interceptor, which only sees rejected responses: such a read calls this itself, before it tells the refusal in its own words.
  */
+export function handleAccountStateForbidden(data: unknown): boolean {
+  const code = getProblemCode(data);
+  if (code === ACCOUNT_INACTIVE_CODE) {
+    accountInactiveHandler?.();
+    return true;
+  }
+  if (code === ONBOARDING_REQUIRED_CODE) {
+    onboardingRequiredHandler?.();
+    return true;
+  }
+  return false;
+}
+
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: apiConfig.baseURL,
   timeout: apiConfig.timeout,
   headers: {
     'Content-Type': 'application/json',
   },
+  // The API takes a bearer token and never a cookie, so there is no XSRF token to look for. Left on, axios reads `document.cookie` for one on every request to the origin
+  // of the page (an API under the host of the page: the dev server, the L2 suite, the cross-origin proof of the widgets), and a page of `/embed/*` reads no cookie
+  // (NF-144, AC-NF144-3): where the browser refuses the cookie that read throws and takes every request with it, the widget never loads.
+  withXSRFToken: false,
 });
 
 async function handleResponseError(error: unknown): Promise<AxiosResponse> {
@@ -186,17 +183,10 @@ async function handleResponseError(error: unknown): Promise<AxiosResponse> {
       } catch {
         refreshed = undefined;
       }
-      // Replay once: the request interceptor attaches the refreshed (now cached) token.
       if (refreshed) return axiosInstance.request(config);
     }
     requestRelogin();
-  } else if (status === 403 && getProblemCode(data) === ACCOUNT_INACTIVE_CODE) {
-    // Deactivated account (PL-03): whatever the method, never the no-access page nor a re-login. Keep this branch
-    // before every other 403 code (onboarding_required included): an inactive account takes precedence.
-    accountInactiveHandler?.();
-  } else if (status === 403 && getProblemCode(data) === ONBOARDING_REQUIRED_CODE) {
-    onboardingRequiredHandler?.();
-  } else if (status === 403 && isAccessDenied(config, data)) {
+  } else if (status === 403 && !handleAccountStateForbidden(data) && isAccessDenied(config, data)) {
     forbiddenHandler?.();
   }
 

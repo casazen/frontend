@@ -12,7 +12,6 @@ import { BookingLinkDialog } from './booking-link-dialog';
 
 interface VetrinaPropertyRowProps {
   property: Property;
-  /** Where the links of the site are (its own host or the platform): the address the row copies and opens is on it, not on the address of this page. */
   bookingSite: OrgBookingSite;
   isSelected: boolean;
   onSelect: (id: string) => void;
@@ -30,10 +29,7 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
     complianceStatus: property.complianceStatus ?? undefined,
   });
 
-  // The address is copied once it is known: while the settings of the site are on their way nothing is, and when they could not be read the host is told that what it
-  // got is the address of CasaZen (`copySiteAddress`).
-  const handleCopy = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleCopy = async () => {
     if (!(await copySiteAddress(propertyUrl, bookingSite.status, t))) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -41,18 +37,21 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
 
   return (
     <>
-      <button
-        type="button"
-        data-testid="vetrina-property-row"
-        onClick={() => onSelect(property.id)}
-        className={`w-full flex items-start gap-2 rounded-lg border px-3 py-2.5 text-left transition-colors hover:bg-muted/50 ${
-          isSelected ? 'border-primary bg-primary/5' : 'border-transparent bg-transparent'
+      <div
+        className={`flex items-center gap-1 rounded-lg border px-2 transition-colors focus-within:bg-muted/50 hover:bg-muted/50 ${
+          isSelected ? 'border-primary bg-primary/5' : 'border-transparent'
         }`}
       >
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{property.name}</p>
-          <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-            <p className="truncate text-xs text-muted-foreground">{property.city}</p>
+        <button
+          type="button"
+          data-testid="vetrina-property-row"
+          aria-pressed={isSelected}
+          onClick={() => onSelect(property.id)}
+          className="min-h-11 min-w-0 flex-1 rounded-md px-1 py-2 text-left focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <span className="block truncate text-sm font-medium">{property.name}</span>
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-xs text-muted-foreground">{property.city}</span>
             <Badge
               variant={publishable ? 'success' : 'secondary'}
               className="shrink-0 px-1.5 py-0 text-[10px]"
@@ -60,8 +59,8 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
             >
               {publishable ? t('directBooking.published') : t('directBooking.notPublished')}
             </Badge>
-          </div>
-        </div>
+          </span>
+        </button>
 
         <div className="flex shrink-0 items-center gap-1">
           <Button
@@ -77,7 +76,6 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
             {copied ? <Check className="h-3.5 w-3.5 text-green-600" /> : <Copy className="h-3.5 w-3.5" />}
           </Button>
 
-          {/* The link for the website of the agency (NF-123): dates, guests, language and campaign, with its QR. */}
           <Button
             type="button"
             variant="ghost"
@@ -85,10 +83,7 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
             className="h-7 w-7"
             aria-label={t('directBooking.bookingLink.open', { name: property.name })}
             data-testid="vetrina-property-booking-link"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLinkOpen(true);
-            }}
+            onClick={() => setLinkOpen(true)}
           >
             <Link2 className="h-3.5 w-3.5" />
           </Button>
@@ -97,16 +92,14 @@ export function VetrinaPropertyRow({ property, bookingSite, isSelected, onSelect
             href={propertyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
             aria-label={t('directBooking.openPropertyPage')}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:size-11"
           >
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
-      </button>
+      </div>
 
-      {/* Beside the row and not inside it: a press in the dialog never reaches the row, which would select the home. */}
       <BookingLinkDialog open={linkOpen} onOpenChange={setLinkOpen} property={property} publishable={publishable} bookingSite={bookingSite} />
     </>
   );

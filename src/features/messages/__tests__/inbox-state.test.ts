@@ -56,9 +56,28 @@ describe('the state of the list of the messages (NF-61)', () => {
     const [path, query] = messagesOfBookingPath(BOOKING).split('?');
 
     expect(path).toBe('/app/short-rent/messages');
-    // Every conversation of the booking, answered or not (not only «Da rispondere»), and nothing else narrows the list.
     expect(parseInboxState(new URLSearchParams(query))).toEqual({ view: 'all', channel: null, propertyId: null, bookingId: BOOKING, q: '', page: 1 });
     expect(inboxFilters(parseInboxState(new URLSearchParams(query)))).toEqual({ bookingId: BOOKING, page: 1, pageSize: INBOX_PAGE_SIZE });
+  });
+
+  it('inboxFilters_Reviews_AsksForTheReviewsOfTheGuestsAndNothingElseWhileEveryOtherViewNeverAsksForOne', () => {
+    expect(inboxFilters(parseInboxState(new URLSearchParams('view=reviews')))).toEqual({ kind: 'Review', page: 1, pageSize: INBOX_PAGE_SIZE });
+    expect(inboxFilters(parseInboxState(new URLSearchParams('view=reviews&channel=Airbnb&q=rossi&page=2')))).toEqual({
+      kind: 'Review',
+      channel: 'Airbnb',
+      q: 'rossi',
+      page: 2,
+      pageSize: INBOX_PAGE_SIZE,
+    });
+    for (const search of ['', 'view=all', 'view=unread']) {
+      expect(inboxFilters(parseInboxState(new URLSearchParams(search))), search).not.toHaveProperty('kind');
+    }
+  });
+
+  it('withInboxState_Reviews_IsWrittenInTheAddressAndTheDefaultViewTakesItOut', () => {
+    expect(withInboxState(new URLSearchParams(''), { view: 'reviews' }).toString()).toBe('view=reviews');
+    expect(parseInboxState(withInboxState(new URLSearchParams('page=3'), { view: 'reviews' })).view).toBe('reviews');
+    expect(withInboxState(new URLSearchParams('view=reviews'), { view: 'toRespond' }).toString()).toBe('');
   });
 
   it('inboxFilters_UnreadWithChannelPropertyBookingAndSearch_CombinesThemAll', () => {

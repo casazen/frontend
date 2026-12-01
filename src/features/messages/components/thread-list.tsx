@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Inbox, SearchX } from 'lucide-react';
+import { Inbox, SearchX, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -17,6 +17,7 @@ import { hasInboxFilters, type InboxState } from '../lib/inbox-state';
 import { formatListTime, formatStayRange } from '../lib/thread-format';
 import { ChannelBadge } from './channel-badge';
 import { GuestAvatar } from './guest-avatar';
+import { ReviewRow } from './review-row';
 
 interface ThreadRowProps {
   thread: MessageHubThread;
@@ -24,18 +25,11 @@ interface ThreadRowProps {
   /** The query string the row keeps, so that the page of the conversation draws the same list. */
   search: string;
   now: Date;
-  /** The words «Da rispondere» on the row: the view «Da rispondere» says it for all of them. */
   showNeedsReply: boolean;
   compact: boolean;
-  /** The reader may copy the check-in link (`booking.write`): without it the link in the preview of an automatic message is hidden. */
   canWrite: boolean;
 }
 
-/**
- * One conversation of the list: the guest, the start of the last message, when it was, the channel in one word, the booking code or
- * «Richiesta» when there is no booking yet, the property and the days of the stay, and how many messages wait to be read. The whole
- * row opens the conversation.
- */
 function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, canWrite }: ThreadRowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -49,7 +43,6 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         : origin === 'Automation'
           ? t('messages.thread.sender.automation')
           : null;
-  // The preview of an automatic message of CasaZen (the check-in link) holds the link, a secret that the host gets only if it may copy it (`booking.write`): who may not reads it without.
   const start = thread.preview?.trim();
   const text = start && origin === 'Automation' && !canWrite ? hideCheckInLink(start, t('messages.thread.linkHidden')) : start;
   const preview = text ? (prefix ? `${prefix}: ${text}` : text) : t('messages.thread.fileOnly');
@@ -65,8 +58,8 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         data-testid="message-thread-row"
         data-thread-key={thread.threadKey}
         className={cn(
-          'grid min-h-11 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          selected ? 'bg-accent ring-1 ring-inset ring-primary/30' : unread ? 'bg-muted/35' : 'bg-card',
+          'grid min-h-11 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg px-3 py-4 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          selected ? 'bg-accent ring-1 ring-inset ring-primary/30' : unread ? 'bg-primary-soft/40' : 'bg-card',
         )}
       >
         <GuestAvatar name={thread.guestName} className="row-span-2" />
@@ -103,24 +96,15 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
 
 interface ThreadListProps {
   page: MessageHubPage | undefined;
-  /** The first reading: there is no row to show yet. */
   loading: boolean;
   error: unknown;
   onRetry: () => void;
   state: InboxState;
-  /** The query string every row keeps (`?view=unread`). */
   search: string;
-  /** The conversation that is open beside the list: its row is the marked one. */
   selectedKey?: string;
-  /** The column beside an open conversation: shorter rows. */
   compact?: boolean;
   onChange: (changes: Partial<InboxState>) => void;
-  /** What stands in for an empty list when it is the one of a booking that has no conversation yet (how the guest can be reached). */
   noConversation?: ReactNode;
-  /**
-   * The reader may copy the check-in link (`booking.write`, the rule of the guest panel of the booking). Without it (the default) the link that the preview of an automatic message
-   * of CasaZen holds is hidden: it is a secret the server gives only to who may copy it.
-   */
   canWrite?: boolean;
 }
 
@@ -141,16 +125,20 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
   if (items.length === 0) {
     const className = compact ? 'py-8' : undefined;
     if (state.bookingId && noConversation) return <>{noConversation}</>;
+    const reviews = state.view === 'reviews';
     if (hasInboxFilters(state)) {
       return (
         <EmptyState
           className={className}
           icon={SearchX}
-          title={t('messages.empty.noMatch')}
-          description={t('messages.empty.noMatchHint')}
+          title={reviews ? t('reviews.hub.noMatch') : t('messages.empty.noMatch')}
+          description={reviews ? t('reviews.hub.noMatchHint') : t('messages.empty.noMatchHint')}
           action={{ label: t('messages.filter.clear'), onClick: () => onChange({ channel: null, propertyId: null, bookingId: null, q: '' }) }}
         />
       );
+    }
+    if (reviews) {
+      return <EmptyState className={className} icon={Star} title={t('reviews.hub.empty')} description={t('reviews.hub.emptyHint')} />;
     }
     if (state.view === 'toRespond') {
       return (
@@ -180,19 +168,23 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
           {t('messages.loadError')}
         </p>
       ) : null}
-      <ul aria-label={t('messages.inbox.listLabel')} className="space-y-1">
-        {items.map((thread) => (
-          <ThreadRow
-            key={thread.threadKey}
-            thread={thread}
-            selected={thread.threadKey === selectedKey}
-            search={search}
-            now={now}
-            showNeedsReply={state.view !== 'toRespond'}
-            compact={compact}
-            canWrite={canWrite}
-          />
-        ))}
+      <ul aria-label={t('messages.inbox.listLabel')} className="divide-y divide-border">
+        {items.map((thread) =>
+          thread.kind === 'Review' ? (
+            <ReviewRow key={thread.threadKey} thread={thread} selected={thread.threadKey === selectedKey} search={search} now={now} compact={compact} />
+          ) : (
+            <ThreadRow
+              key={thread.threadKey}
+              thread={thread}
+              selected={thread.threadKey === selectedKey}
+              search={search}
+              now={now}
+              showNeedsReply={state.view !== 'toRespond'}
+              compact={compact}
+              canWrite={canWrite}
+            />
+          ),
+        )}
       </ul>
       {page ? <ListPagination page={page.page} pageSize={page.pageSize} totalCount={page.totalCount} onPageChange={(next) => onChange({ page: next })} /> : null}
     </div>

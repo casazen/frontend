@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
@@ -15,16 +15,42 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { contextOf } from '@/test/org-contexts';
 import { expectNoAxeViolations } from '@/test/axe';
-import type { BiometricSettings, BiometricsStatus } from '@/types/biometric-settings.types';
+import type { BiometricSettings, BiometricsStatus, IdentitySegment, IdentitySegments } from '@/types/biometric-settings.types';
 import { BiometricSettingsCard } from '../components/biometric-settings-card';
 import { MODEL_REASON_CODES, MODEL_STATES, modelReasonKey, modelStateKey, validateBiometricForm } from '../lib/biometric-settings-model';
+import { BIOMETRIC_SETTINGS_QUERY_KEY } from '../use-biometric-settings';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/biometric-settings.api', () => ({
-  biometricSettingsApi: { get: vi.fn(), update: vi.fn(), getModelsStatus: vi.fn() },
+  biometricSettingsApi: { get: vi.fn(), update: vi.fn(), getModelsStatus: vi.fn(), getSegments: vi.fn(), createSegment: vi.fn(), updateSegment: vi.fn() },
 }));
 
 configure({ asyncUtilTimeout: 5_000 });
+
+const segment: IdentitySegment = {
+  id: 'segment-1',
+  propertyId: null,
+  propertyName: null,
+  formatId: 'it-cie',
+  channel: 'web:ios-safari',
+  mode: 'observation',
+  qualified: false,
+  qualificationReason: 'segment_not_qualified',
+  qualifiedPolicyVersion: null,
+  qualifiedAt: null,
+  autoApprovalAllowed: false,
+  autoApprovalReason: 'segment_observation',
+  requiredAssurance: 'consistency',
+  suspendedReason: null,
+};
+
+const segments: IdentitySegments = {
+  segments: [segment],
+  formats: [{ id: 'it-cie', label: "Carta d'identità elettronica italiana" }],
+  channels: ['web:ios-safari', 'web:android-chrome'],
+  activePolicy: { version: '2026.11-1', provisional: false },
+  autoApprovalEnabled: true,
+};
 
 const settings = (overrides: Partial<BiometricSettings> = {}): BiometricSettings => ({
   enabled: true,
@@ -56,18 +82,18 @@ function workspaceOf(contexts: ContextBootstrapDto[]): WorkspaceContextValue {
   return { contexts, activeContext: 'short-rent', isReady: true, setActiveContext: vi.fn(), hasPermission: () => true, getDefaultRoute: () => '/app/short-rent' };
 }
 
-function renderCard({ flag = true, contexts = [contextOf('short-rent')] }: { flag?: boolean; contexts?: ContextBootstrapDto[] } = {}) {
+function renderCard({ flag = true, selfHosted = false, contexts = [contextOf('short-rent')] }: { flag?: boolean; selfHosted?: boolean; contexts?: ContextBootstrapDto[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const wrap = (children: ReactNode) => (
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: flag }, isLoading: false }}>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInIdentityVerification: flag, checkInIdentitySelfHosted: selfHosted }, isLoading: false }}>
           <WorkspaceContext.Provider value={workspaceOf(contexts)}>{children}</WorkspaceContext.Provider>
         </FeatureFlagsContext.Provider>
       </QueryClientProvider>
     </I18nextProvider>
   );
-  return render(wrap(<BiometricSettingsCard />));
+  return { ...render(wrap(<BiometricSettingsCard />)), client };
 }
 
 const field = (testId: string) => screen.getByTestId(testId) as HTMLInputElement;
@@ -80,6 +106,7 @@ beforeEach(async () => {
   vi.mocked(biometricSettingsApi.get).mockResolvedValue(settings());
   vi.mocked(biometricSettingsApi.update).mockImplementation(async (request) => settings({ ...request, provisional: true }));
   vi.mocked(biometricSettingsApi.getModelsStatus).mockResolvedValue(models);
+  vi.mocked(biometricSettingsApi.getSegments).mockResolvedValue(segments);
   await i18n.changeLanguage('it');
 });
 
@@ -94,10 +121,10 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     expect(screen.queryByTestId('biometric-settings-card')).not.toBeInTheDocument();
     expect(biometricSettingsApi.get).not.toHaveBeenCalled();
     expect(biometricSettingsApi.getModelsStatus).not.toHaveBeenCalled();
+    expect(biometricSettingsApi.getSegments).not.toHaveBeenCalled();
   });
 
   it('BiometricSettingsCard_NotTheOrgAdministrator_ShowsNothingAndAsksNothing', () => {
-    // The API answers 403 to a member of the org who is not its administrator: the card is not drawn for them.
     renderCard({ contexts: [contextOf('short-rent', 'property_manager')] });
 
     expect(screen.queryByTestId('biometric-settings-card')).not.toBeInTheDocument();
@@ -112,13 +139,10 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     expect(field('biometric-escalate').value).toBe('0.7');
     expect(field('biometric-attempts').value).toBe('3');
     expect(screen.getByTestId('biometric-enabled')).toBeChecked();
-    // The brief's words: under the first threshold the operator decides.
     expect(screen.getByText(/Sotto questa soglia decide l'operatore\./)).toBeInTheDocument();
     expect(screen.getByTestId('biometric-provisional')).toHaveTextContent('Soglie provvisorie');
     expect(screen.getByTestId('biometric-provisional-explain')).toBeInTheDocument();
-    // Nothing to save until something changes.
     expect(screen.getByTestId('biometric-save')).toBeDisabled();
-    // The status of the models is for the platform administrators only.
     expect(screen.queryByTestId('biometric-models')).not.toBeInTheDocument();
     expect(biometricSettingsApi.getModelsStatus).not.toHaveBeenCalled();
   });
@@ -195,6 +219,22 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     await loaded();
   });
 
+  it('BiometricSettingsCard_AReadThatFailsAfterAGoodOne_IsAnErrorAndTheProvisionalLabelOfTheOldAnswerIsNotDrawn', async () => {
+    const { client } = renderCard();
+    await loaded();
+    expect(screen.getByTestId('biometric-provisional')).toBeInTheDocument();
+
+    vi.mocked(biometricSettingsApi.get).mockRejectedValue(httpError(403));
+    await act(async () => {
+      await client.refetchQueries({ queryKey: BIOMETRIC_SETTINGS_QUERY_KEY });
+    });
+
+    expect(client.getQueryData(BIOMETRIC_SETTINGS_QUERY_KEY)).toBeDefined();
+    expect(await screen.findByTestId('biometric-settings-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('biometric-settings-form')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('biometric-provisional')).not.toBeInTheDocument();
+  });
+
   it('BiometricSettingsCard_NoRowOfItsOwn_SaysTheDefaultsAreInForce', async () => {
     vi.mocked(biometricSettingsApi.get).mockResolvedValue(settings({ isDefault: true }));
     renderCard();
@@ -217,7 +257,6 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
     expect(rows[1]).toHaveTextContent('AuraFace');
     expect(rows[1]).toHaveTextContent(i18n.t('biometricSettings.models.reason.hash_not_configured'));
     expect(rows[1]).toHaveTextContent(i18n.t('biometricSettings.models.notPinned'));
-    // No path, no hash, no address: the API does not send them and the card has no place for them.
     expect(screen.getByTestId('biometric-models').textContent ?? '').not.toMatch(/[A-Za-z]:\\|\/models\/|sha256:/i);
   });
 
@@ -227,6 +266,61 @@ describe('the card «Verifica dell\'identità» of the organization settings (E2
 
     expect(await screen.findByTestId('biometric-models-error')).toBeInTheDocument();
     expect(screen.getByTestId('biometric-settings-form')).toBeInTheDocument();
+  });
+
+  it('BiometricSettingsCard_SelfHostedFlagOff_IsTheCardItAlwaysWasAndAsksNothingOfTheSegments', async () => {
+    renderCard({ selfHosted: false });
+
+    await loaded();
+    expect(screen.queryByTestId('identity-segments-section')).not.toBeInTheDocument();
+    expect(biometricSettingsApi.getSegments).not.toHaveBeenCalled();
+  });
+
+  it('BiometricSettingsCard_SelfHostedFlagOn_HoldsTheSegmentsBelowTheSettings', async () => {
+    renderCard({ selfHosted: true });
+
+    await loaded();
+    const section = await screen.findByTestId('identity-segments-section');
+    expect(within(screen.getByTestId('biometric-settings-card')).getByTestId('identity-segments-section')).toBe(section);
+    expect(await screen.findAllByTestId('identity-segment')).toHaveLength(1);
+    expect(biometricSettingsApi.getSegments).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('biometric-settings-form')).toBeInTheDocument();
+  });
+
+  it('BiometricSettingsCard_SelfHostedFlagOnButNotTheOrgAdministrator_ShowsNothingAndAsksNothing', () => {
+    renderCard({ selfHosted: true, contexts: [contextOf('short-rent', 'property_manager')] });
+
+    expect(screen.queryByTestId('biometric-settings-card')).not.toBeInTheDocument();
+    expect(biometricSettingsApi.getSegments).not.toHaveBeenCalled();
+  });
+
+  it('BiometricSettingsCard_ASegmentIsBeingSaved_KeepsTheControlsOfTheSettingsOffToo', async () => {
+    let answer: (value: IdentitySegment) => void = () => undefined;
+    vi.mocked(biometricSettingsApi.updateSegment).mockReturnValue(
+      new Promise<IdentitySegment>((resolve) => {
+        answer = resolve;
+      }),
+    );
+    renderCard({ selfHosted: true });
+    await loaded();
+    typeInto('biometric-attempts', '4');
+    expect(screen.getByTestId('biometric-save')).toBeEnabled();
+
+    fireEvent.click(await screen.findByRole('radio', { name: 'Sospesa' }));
+    fireEvent.click(await screen.findByTestId('identity-segment-apply'));
+    fireEvent.change(await screen.findByTestId('identity-segment-suspend-reason'), { target: { value: 'Prova' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sospendi il segmento' }));
+
+    await waitFor(() => expect(biometricSettingsApi.updateSegment).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId('biometric-save')).toBeDisabled());
+    expect(field('biometric-attempts')).toBeDisabled();
+    expect(screen.getByTestId('biometric-enabled')).toBeDisabled();
+
+    await act(async () => {
+      answer({ ...segment, mode: 'suspended', suspendedReason: 'Prova' });
+    });
+    await waitFor(() => expect(screen.getByTestId('biometric-save')).toBeEnabled());
+    expect(field('biometric-attempts').value).toBe('4');
   });
 
   it('BiometricSettingsCard_TheCard_HasNoAccessibilityViolations', async () => {

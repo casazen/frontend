@@ -10,18 +10,18 @@ import type { OwnerDocument, OwnerMessage } from '@/types';
 
 vi.mock('@/api/ownerPortal.api', () => ({ ownerPortalApi: { downloadDocument: vi.fn(), downloadAttachment: vi.fn() } }));
 vi.mock('@/lib/file-download', () => ({ saveBlobAs: vi.fn(), withJsonErrorBody: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
+import { toast } from 'sonner';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 
 const api = vi.mocked(ownerPortalApi);
 
-/** A refusal as the API client raises it: the status and a ProblemDetails body with the code. */
 function refusal(status: number, code: string): AxiosError {
   const config = { headers: new AxiosHeaders() };
   return new AxiosError('refused', 'ERR_BAD_REQUEST', config, null, { status, statusText: '', headers: {}, config, data: { status, code } });
 }
 
-/** A mandate with two versions: the one in force, whose file carries a double extension, and the one it replaced. */
 const DOCUMENT: OwnerDocument = {
   id: 'd1',
   orgId: 'o1',
@@ -53,7 +53,7 @@ const DOCUMENT: OwnerDocument = {
 function renderDocuments(documents: OwnerDocument[] = [DOCUMENT]) {
   return render(
     <MemoryRouter>
-      <DocumentsList documents={documents} emptyText="Nessun documento" />
+      <DocumentsList documents={documents} emptyText="Nessun documento" emptyHint="Qui compariranno i documenti." />
     </MemoryRouter>,
   );
 }
@@ -75,17 +75,40 @@ describe('the documents of the owner: the version in force, its dates and its ex
     expect(card.textContent).toContain('Mandato di gestione');
     expect(card.textContent).toContain('Mandato');
     expect(card.textContent).toContain('Casa Mare');
-    // The expiry of the document, and the state of the version in force with its number, the day it holds from, the day it lapses and the size of its file.
     expect(within(card).getByTestId('owner-document-expiry').textContent).toMatch(/In scadenza il 1 dic\.? 2026/);
-    expect(card.textContent).toContain('In vigore');
     expect(card.textContent).toContain('Versione 2');
     expect(card.textContent).toMatch(/In vigore dal 1 gen\.? 2026/);
     expect(card.textContent).toMatch(/Scade il 1 dic\.? 2026/);
     expect(card.textContent).toContain('2 KB');
-    // The version it replaced is kept, with its own word.
+    expect(within(card).queryByText('In vigore')).toBeNull();
+    expect(within(card).queryByTestId('owner-document-version-state')).toBeNull();
     expect(card.textContent).toContain('1 versione precedente');
     expect(card.textContent).toContain('Sostituita');
     expect(card.textContent).toContain('Versione 1');
+  });
+
+  it('OwnerDocuments_AVersionThatIsNotTheOneInForce_SaysSoWithItsPill', () => {
+    const [current] = DOCUMENT.versions;
+    renderDocuments([{ ...DOCUMENT, versions: [{ ...current, state: 'upcoming' }] }]);
+
+    expect(within(screen.getByTestId('owner-document')).getByTestId('owner-document-version-state')).toHaveTextContent('Non ancora in vigore');
+  });
+
+  it('OwnerDocuments_TheOlderVersionsAreNotABoxInsideTheCard', () => {
+    renderDocuments();
+
+    const older = screen.getByTestId('owner-document').querySelector('details');
+    expect(older).not.toBeNull();
+    expect(older?.className).not.toMatch(/\bborder\b|\bbg-/);
+  });
+
+  it('OwnerDocuments_NoDocument_IsTheEmptyStateOfTheAppWithAWordOfWhatToExpect', () => {
+    renderDocuments([]);
+
+    const empty = screen.getByTestId('owner-documents-empty');
+    expect(empty).toHaveTextContent('Nessun documento');
+    expect(empty).toHaveTextContent('Qui compariranno i documenti.');
+    expect(within(empty).getByRole('heading', { level: 3, name: 'Nessun documento' })).toBeInTheDocument();
   });
 
   it('OwnerDocuments_ADownloadAsksForTheVersionTheOwnerChose_AndSavesItUnderANameMadeSafe', async () => {
@@ -96,12 +119,10 @@ describe('the documents of the owner: the version in force, its dates and its ex
     fireEvent.click(screen.getByTestId('owner-document-download'));
     await waitFor(() => expect(saveBlobAs).toHaveBeenCalledTimes(1));
 
-    // The version in force is asked for by its id (the audit of the download is the server's), and its file is saved under the name of the agency made safe: no second extension.
     expect(api.downloadDocument).toHaveBeenCalledWith('d1', 'v2');
     expect(saveBlobAs).toHaveBeenCalledWith(blob, 'mandato_pdf.pdf');
     cleanup();
 
-    // The older version has its own button, and its own file.
     const older = new Blob(['%PDF-1.3']);
     api.downloadDocument.mockResolvedValue(older);
     renderDocuments();
@@ -121,7 +142,6 @@ describe('the documents of the owner: the version in force, its dates and its ex
     fireEvent.click(buttons[0]);
     await waitFor(() => expect(buttons[0]).toBeDisabled());
     expect(buttons[1]).toBeDisabled();
-    // A click on the other one while the first works asks for nothing.
     fireEvent.click(buttons[1]);
     expect(api.downloadDocument).toHaveBeenCalledTimes(1);
 
@@ -136,8 +156,8 @@ describe('the documents of the owner: the version in force, its dates and its ex
 
     fireEvent.click(screen.getByTestId('owner-document-download'));
 
-    const failed = await screen.findByTestId('owner-document-download-failed');
-    expect(failed.textContent).toContain('Questo documento non è disponibile');
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Questo documento non è disponibile')));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(saveBlobAs).not.toHaveBeenCalled();
     await waitFor(() => expect(screen.getByTestId('owner-document-download')).toBeEnabled());
   });
@@ -174,7 +194,7 @@ describe('the attachment of a message is downloaded from the authenticated API u
 
     fireEvent.click(screen.getByTestId('owner-attachment-download'));
 
-    expect((await screen.findByTestId('owner-attachment-failed')).textContent).toContain('Questo allegato non è disponibile');
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringContaining('Questo allegato non è disponibile')));
     expect(saveBlobAs).not.toHaveBeenCalled();
   });
 });

@@ -9,15 +9,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { FormFieldError } from '@/components/shared/form-field-error';
 import { formatCurrency } from '@/lib/utils';
-import { formatStayDate } from '@/lib/stay-dates';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useBooking, useBookingCancellationQuote, useCancelBooking, useRetryOctorateSync } from '@/queries/use-bookings';
-import { parseRefundAmount, toCents } from '@/features/payments/lib/refund-amount';
 import { RefundOutcomeMessage } from '@/features/payments/components/refund-outcome';
 import type { Booking, BookingCancellationQuote, BookingChangeOptions, CancelBookingResult } from '@/types';
 import { channelGuidanceOf, channelRefusalOf } from '../lib/booking-change';
@@ -30,8 +26,6 @@ interface CancelBookingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-type RefundChoice = 'full' | 'partial';
 
 /**
  * Host cancellation of a booking (BK-02, #51, E08/F03/US02, NF-76). The booking is read when the dialog opens, because what the host may do depends on it: a booking CasaZen holds
@@ -49,12 +43,9 @@ export function CancelBookingDialog({ bookingId, open, onOpenChange }: CancelBoo
 function CancelBookingBody({ bookingId, onClose }: { bookingId: string; onClose: () => void }) {
   const { t } = useTranslation();
   const watch = useSyncWatch();
-  // The booking says whether it is one of a channel (`changeOptions`) and whether it is mirrored on the channel manager (`octorateSync`); the line of the channel manager is read
-  // again while its answer is to come. A booking that cannot be read is taken for one CasaZen holds: the server decides the path anyway.
   const booking = useBooking(bookingId, { fresh: true, refetchInterval: (current) => watch.interval(current?.octorateSync) });
   const options = booking.data?.changeOptions;
   const isChannel = !!options?.channel;
-  // The dialog stopped asking for a cancellation that never answered: «Check again» reads the booking once more and waits for one more minute.
   const checkAgain = () => {
     watch.ask();
     void booking.refetch();
@@ -91,11 +82,6 @@ interface ChannelCancelProps {
   onClose: () => void;
 }
 
-/**
- * The cancellation of a booking that came from a channel (NF-76): the host asks the channel manager, which asks the channel, and the booking is cancelled in CasaZen only when it
- * confirmed (the API answers 200 only then). No money moves from here and there is no refund to choose. Where the channel is closed there is no button, only the sentence that says
- * how to ask the guest or the channel; a refusal (the channel is closed, the channel manager refused, it did not answer) leaves the booking as it was and says so, with that sentence.
- */
 function ChannelCancel({ bookingId, options, onClose }: ChannelCancelProps) {
   const { t } = useTranslation();
   const cancel = useCancelBooking();
@@ -106,7 +92,6 @@ function ChannelCancel({ bookingId, options, onClose }: ChannelCancelProps) {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    // A dialog rendered inside a form must not submit it (the portal passes the event on).
     event.stopPropagation();
     cancel.mutate({ id: bookingId, data: { reason: reason.trim() || undefined } }, { onSuccess: () => setDone(true) });
   };
@@ -127,7 +112,6 @@ function ChannelCancel({ bookingId, options, onClose }: ChannelCancelProps) {
     );
   }
 
-  // Closed for the cancellation (or not cancellable at all): no action, only what to do.
   if (!options.canCancel) {
     return (
       <div className="space-y-3 py-2">
@@ -184,19 +168,17 @@ function ChannelCancel({ bookingId, options, onClose }: ChannelCancelProps) {
 
 interface MoneyCancelProps {
   bookingId: string;
-  /** The booking as it was read; `undefined` when it could not be. */
   booking: Booking | undefined;
   watch: ReturnType<typeof useSyncWatch>;
-  /** The booking is being read again (what «Check again» asked for). */
   checking: boolean;
-  /** «Check again» for a cancellation the channel manager has not answered: read the booking once more and wait for one more minute. */
   onCheckAgain: () => void;
   onClose: () => void;
 }
 
 /**
- * Host cancellation of a booking with its money on Stripe (BK-02, #51). When something was paid the host chooses a full or partial refund, never below the minimum of the rule shown to
- * the guest (free cancellation deadline, property policy) and never above what was paid. After confirming, each refund is shown as Stripe left it: confirmed, waiting for Stripe, or
+ * Host cancellation of a booking with its money on Stripe (BK-02, #51). When the host cancels, the guest always gets back everything that was paid by card, whatever the cancellation
+ * policy says (PO 2026-10-08: the server refunds it all and ignores any amount): the dialog shows the total refund and says it cannot be undone, and offers no choice of amount.
+ * After confirming, each refund is shown as Stripe left it: confirmed, waiting for Stripe, or
  * not done; and, for a booking that is mirrored on the channel manager, one line for it (E08/F03/US02, NF-76): being sent, cancelled there too, or failed with "Retry now". The
  * cancellation is made in CasaZen first: the refunds never wait for that line.
  */
@@ -205,10 +187,7 @@ function MoneyCancel({ bookingId, booking, watch, checking, onCheckAgain, onClos
   const quote = useBookingCancellationQuote(bookingId, true);
   const cancel = useCancelBooking();
   const retry = useRetryOctorateSync();
-  const [choice, setChoice] = useState<RefundChoice>('full');
-  const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
-  const [amountError, setAmountError] = useState<string | null>(null);
   const [result, setResult] = useState<CancelBookingResult | null>(null);
   const [retryError, setRetryError] = useState<string | null>(null);
   const mirrored = booking?.octorateSync != null;
@@ -228,39 +207,14 @@ function MoneyCancel({ bookingId, booking, watch, checking, onCheckAgain, onClos
 
   const handleSubmit = (event: FormEvent, data: BookingCancellationQuote) => {
     event.preventDefault();
-    // A dialog rendered inside a form must not submit it (the portal passes the event on).
     event.stopPropagation();
-    let refundAmount: number | undefined;
+    const refundAmount = data.requiresRefundDecision ? data.refundableAmount : undefined;
 
-    if (data.requiresRefundDecision) {
-      if (choice === 'full') {
-        refundAmount = data.refundableAmount;
-      } else {
-        const parsed = parseRefundAmount(amount);
-        if (parsed === null || Number.isNaN(parsed)) {
-          setAmountError(t('booking.cancel.errors.amountInvalid'));
-          return;
-        }
-        if (toCents(parsed) < toCents(data.minimumRefundAmount) || toCents(parsed) > toCents(data.refundableAmount)) {
-          setAmountError(
-            t('booking.cancel.errors.amountOutOfRange', {
-              min: formatCurrency(data.minimumRefundAmount, data.currency),
-              max: formatCurrency(data.refundableAmount, data.currency),
-            }),
-          );
-          return;
-        }
-        refundAmount = parsed;
-      }
-    }
-
-    setAmountError(null);
     cancel.mutate(
       { id: bookingId, data: { refundAmount, reason: reason.trim() || undefined } },
       {
         onSuccess: (cancelled) => {
           setResult(cancelled);
-          // The cancellation is sent to the channel manager after it is made: the page asks for its answer.
           if (mirrored) watch.ask();
         },
       },
@@ -323,19 +277,7 @@ function MoneyCancel({ bookingId, booking, watch, checking, onCheckAgain, onClos
               <p>{t('booking.cancel.offlinePaid', { amount: formatCurrency(data.offlinePaidAmount, data.currency) })}</p>
             )}
 
-            {data.requiresRefundDecision && (
-              <RefundDecision
-                data={data}
-                choice={choice}
-                onChoiceChange={(next) => {
-                  setChoice(next);
-                  setAmountError(null);
-                }}
-                amount={amount}
-                onAmountChange={setAmount}
-                amountError={amountError}
-              />
-            )}
+            {data.requiresRefundDecision && <FullRefund data={data} />}
 
             <div className="space-y-2">
               <Label htmlFor="cancel-reason">{t('booking.cancel.reason')}</Label>
@@ -349,7 +291,6 @@ function MoneyCancel({ bookingId, booking, watch, checking, onCheckAgain, onClos
               <p className="text-xs text-muted-foreground">{t('booking.cancel.guestNotified')}</p>
             </div>
 
-            {/* The channel manager is told after the cancellation, and the refunds above do not wait for it. */}
             {mirrored && (
               <p className="text-muted-foreground" data-testid="cancel-sync-note">
                 {t('booking.cancel.sync.willUpdate')}
@@ -377,32 +318,9 @@ function MoneyCancel({ bookingId, booking, watch, checking, onCheckAgain, onClos
   );
 }
 
-interface RefundDecisionProps {
-  data: BookingCancellationQuote;
-  choice: RefundChoice;
-  onChoiceChange: (choice: RefundChoice) => void;
-  amount: string;
-  onAmountChange: (amount: string) => void;
-  amountError: string | null;
-}
-
-function RefundDecision({ data, choice, onChoiceChange, amount, onAmountChange, amountError }: RefundDecisionProps) {
-  const { t, i18n } = useTranslation();
+function FullRefund({ data }: { data: BookingCancellationQuote }) {
+  const { t } = useTranslation();
   const money = (value: number) => formatCurrency(value, data.currency);
-  // A rule that grants everything leaves nothing to choose.
-  const partialAllowed = toCents(data.minimumRefundAmount) < toCents(data.refundableAmount);
-
-  const ruleText =
-    data.rule === 'FreeCancellationDeadline'
-      ? t('booking.cancel.rule.freeCancellation', {
-          date: formatStayDate((data.freeCancellationUntil ?? '').slice(0, 10), i18n.language),
-        })
-      : data.rule === 'PropertyCancellationPolicy'
-        ? t('booking.cancel.rule.policy', {
-            name: data.cancellationPolicyName ?? '',
-            amount: money(data.minimumRefundAmount),
-          })
-        : t('booking.cancel.rule.none', { amount: money(data.refundableAmount) });
 
   return (
     <div className="space-y-3">
@@ -429,54 +347,11 @@ function RefundDecision({ data, choice, onChoiceChange, amount, onAmountChange, 
         </div>
       </dl>
 
-      <p>{ruleText}</p>
-
-      <fieldset className="space-y-2">
-        <legend className="sr-only">{t('booking.cancel.refundChoice')}</legend>
-        <label className="flex items-center gap-2">
-          <input
-            type="radio"
-            name="refund-choice"
-            value="full"
-            checked={choice === 'full'}
-            onChange={() => onChoiceChange('full')}
-          />
-          {t('booking.cancel.refundFull', { amount: money(data.refundableAmount) })}
-        </label>
-        {partialAllowed && (
-          <label className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="refund-choice"
-              value="partial"
-              checked={choice === 'partial'}
-              onChange={() => onChoiceChange('partial')}
-            />
-            {t('booking.cancel.refundPartial')}
-          </label>
-        )}
-      </fieldset>
-
-      {choice === 'partial' && partialAllowed && (
-        <div className="space-y-2">
-          <Label htmlFor="cancel-refund-amount">{t('booking.cancel.partialLabel')}</Label>
-          <Input
-            id="cancel-refund-amount"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => onAmountChange(e.target.value)}
-            aria-invalid={amountError ? true : undefined}
-            aria-describedby="cancel-refund-amount-hint"
-          />
-          <p id="cancel-refund-amount-hint" className="text-xs text-muted-foreground">
-            {t('booking.cancel.partialHint', {
-              min: money(data.minimumRefundAmount),
-              max: money(data.refundableAmount),
-            })}
-          </p>
-          <FormFieldError message={amountError} />
-        </div>
-      )}
+      <p className="font-medium" data-testid="cancel-full-refund">
+        {t('booking.cancel.refundFull', { amount: money(data.refundableAmount) })}
+      </p>
+      <p>{t('booking.cancel.hostRefundsAll')}</p>
+      <p data-testid="cancel-irreversible">{t('booking.cancel.irreversible')}</p>
     </div>
   );
 }

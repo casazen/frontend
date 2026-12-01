@@ -55,6 +55,7 @@ describe('NavSectionTabs (UI-04a)', () => {
       ['Prenotazioni', '/app/short-rent/bookings'],
       ['Ospiti', '/app/short-rent/guests'],
       ['Recensioni', '/app/short-rent/reviews'],
+      ['Flusso', '/app/short-rent/bookings/flow'],
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(links.slice(1).every((link) => !link.hasAttribute('aria-current'))).toBe(true);
@@ -66,7 +67,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   ])('NavSectionTabs_PageOfTheSection_%s_HasTheSameTabsAndMarksItself_%s', (path, current) => {
     renderAt(path);
 
-    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni']);
+    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni', 'Flusso']);
     const open = tabs('Sezioni di Prenotazioni').filter((link) => link.getAttribute('aria-current') === 'page');
     expect(open.map((link) => link.textContent)).toEqual([current]);
   });
@@ -74,7 +75,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_SectionOfThePayments_NamesTheSectionAfterItsEntry', () => {
     renderAt('/app/short-rent/fiscal');
 
-    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale', 'Stripe Connect']);
+    expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
   });
 
   it.each(['/app/long-rent/fiscal', '/app/long-rent/tenants', '/app/long-rent/deadlines', '/app/long-rent/leases'])('keeps %s free of the redundant contract-list tabs', (path) => {
@@ -86,7 +87,7 @@ describe('NavSectionTabs (UI-04a)', () => {
     await i18n.changeLanguage('en');
     renderAt('/app/short-rent/guests');
 
-    expect(labelsOf('Sections of Bookings')).toEqual(['Bookings', 'Guests', 'Reviews']);
+    expect(labelsOf('Sections of Bookings')).toEqual(['Bookings', 'Guests', 'Reviews', 'Flow']);
   });
 
   it('NavSectionTabs_UserWhoMayNotOpenAPage_DoesNotSeeItsTab', () => {
@@ -95,26 +96,32 @@ describe('NavSectionTabs (UI-04a)', () => {
     expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
   });
 
-  it('NavSectionTabs_OtaChannels_AreATabOnlyWhileTheirFlagIsOn', () => {
+  it('NavSectionTabs_OtaChannels_AppearInSectionNavigationOnlyWhileTheirFlagIsOn', () => {
     renderAt('/app/short-rent/channels', { flags: { otaPartnerApi: false } });
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Canali e calendari']);
+    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
 
     cleanup();
     renderAt('/app/short-rent/channels', { flags: { otaPartnerApi: true } });
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Canali e calendari', 'OTA']);
+    const section = screen.getByRole('navigation', { name: 'Sezioni di Immobili' });
+    const select = within(section).getByRole('combobox', { name: 'Sezioni di Immobili' });
+    expect(within(select).getAllByRole('option').map(option => option.textContent))
+      .toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione', 'OTA']);
   });
 
-  it('NavSectionTabs_TrustedSuppliers_AreATabOnlyOnTheAgencyPlan', () => {
+  it('NavSectionTabs_TrustedSuppliers_RequireAnOrganizationAdministratorOnEveryPlan', () => {
     renderAt('/app/short-rent/channels', { flags: { agencyTier: false } });
+    expect(labelsOf('Sezioni di Immobili')).toContain('Fornitori fidati');
+
+    cleanup();
+    renderAt('/app/short-rent/channels', { hasPermission: (_, permission) => permission !== 'org.billing.admin', flags: { agencyTier: true } });
     expect(labelsOf('Sezioni di Immobili')).not.toContain('Fornitori fidati');
 
     cleanup();
     renderAt('/app/short-rent/channels', { flags: { agencyTier: true } });
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari']);
+    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
   });
 
   it('NavSectionTabs_UserWhoMayNotOpenTheEntry_SeesNoTabs', () => {
-    // Without payment.read the pages of Incassi are entries of "Altro" of their own: the tabs would lead to pages the menu does not group.
     renderAt('/app/short-rent/fiscal', { hasPermission: (_ctx, permission) => permission !== 'payment.read' });
 
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
@@ -138,7 +145,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_Impostazioni_NamesTheTabOfThePageNotTheSection', () => {
     renderAt('/app/short-rent/settings/organization', { flags: { octorateOnboarding: true, messageAssistant: true } });
 
-    expect(labelsOf('Sezioni di Impostazioni')).toEqual(['Organizzazione', 'Integrazione', 'AI']);
+    expect(screen.getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/short-rent/settings');
   });
 
   it('NavSectionTabs_StaffConsoleAndAmministrazione_HaveTabsTooAndTheSupplierAreaKeepsItsLinks', () => {
@@ -150,16 +157,14 @@ describe('NavSectionTabs (UI-04a)', () => {
     expect(labelsOf('Sezioni di Chiusura mensile')).toEqual(['Chiusura mensile', 'Rendiconti', "Ritenute d'acconto", 'Bonifici proprietari', 'Commissioni dei canali']);
     cleanup();
 
-    // The supplier area keeps the links to its sub-pages in the header of the page of the entry (`NavChildLinks`).
     const { container } = renderAt('/app/supplier/availability');
     expect(container).toBeEmptyDOMElement();
   });
 
-  // An isolated test of a page renders it without the workspace or the router (as the pages' own tests do).
   it('NavSectionTabs_NoWorkspace_ShowsEveryPageOfTheSection', () => {
     renderAt('/app/short-rent/bookings', { withWorkspace: false });
 
-    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni']);
+    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni', 'Flusso']);
   });
 
   it('NavSectionTabs_NoRouter_ShowsNothingAndDoesNotFail', () => {
@@ -183,7 +188,6 @@ describe('PageHeader draws the tabs of its section (UI-04a)', () => {
 
     const heading = screen.getByRole('heading', { level: 1, name: 'Ospiti' });
     const nav = screen.getByRole('navigation', { name: 'Sezioni di Prenotazioni' });
-    // The strip follows the head in the page.
     expect(heading.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(nav).getByRole('link', { name: 'Ospiti' })).toHaveAttribute('aria-current', 'page');
   });
@@ -192,7 +196,7 @@ describe('PageHeader draws the tabs of its section (UI-04a)', () => {
     renderAt('/app/short-rent/properties', { children: <PageHeader title="Immobili" crumbs="auto" /> });
 
     expect(screen.getByTestId('page-header')).toBeInTheDocument();
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Canali e calendari']);
+    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
   });
 
   it('PageHeader_PageOutsideAnySection_IsTheHeadItAlwaysWas', () => {
@@ -210,20 +214,16 @@ describe('PageHeader draws the tabs of its section (UI-04a)', () => {
   });
 });
 
-// The tabs are drawn by the head of each page of a section: a page of a section that has no `PageHeader` would leave its tab bar
-// off, and the user with no way to the other pages of the section but the menu. The rental areas have no other way in.
 describe('every page of a section has the head that draws the tabs', () => {
   const sources = import.meta.glob<string>(['/src/**/*.tsx', '!/src/**/*.test.tsx', '!/src/**/__tests__/**'], {
     query: '?raw',
     import: 'default',
     eager: true,
   });
-  // The manifest and the list it spreads (the pages of the activation, `onboarding-routes.ts`): a page of a section may be in either.
   const manifest = Object.values(
     import.meta.glob<string>(['/src/config/route-manifest.ts', '/src/config/onboarding-routes.ts'], { query: '?raw', import: 'default', eager: true }),
   ).join('\n');
 
-  /** The sources of the component of a page of the manifest: where the exported name it lazy-loads is defined. */
   function componentSources(path: string): string[] {
     const start = manifest.indexOf(`path: '${path}',`);
     const block = manifest.slice(start, manifest.indexOf('\n  },', start));
@@ -255,6 +255,7 @@ describe('every page of a section has the head that draws the tabs', () => {
     const files = componentSources(path);
 
     expect(files.length, `no component found for ${path}`).toBeGreaterThan(0);
-    expect(files.some((source) => source.includes('<PageHeader')), `${path} has no <PageHeader>: its section has no tabs there`).toBe(true);
+    expect(files.some((source) => /<(PageHeader|ServicePageHeader)\b/.test(source)),
+      `${path} has no page header that renders the section tabs`).toBe(true);
   });
 });

@@ -1,4 +1,5 @@
 import { SwissRegistrationGuidance } from '@/features/properties/components/swiss-registration-guidance';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ import { TouristTaxStepInfo } from '@/features/compliance/components/tourist-tax
 import { SafetyChecklistForm } from '@/features/compliance/components/safety-checklist-form';
 import { PropertyForm } from '@/features/properties/components/property-form';
 import {
+  ORIGIN_STEP_PARAM,
   REVIEW_STEP_ID,
   stepHref,
   changedPropertyFields,
@@ -40,13 +42,14 @@ import { getPropertyDocumentTypeLabel } from '@/lib/i18n-labels';
 import type { ActivationBlocker, ComplianceActivationResult, ComplianceStepStatus } from '@/types/compliance.types';
 import type { CreatePropertyDto, Property } from '@/types';
 import { useWizardOpenFlag } from '@/store/use-wizard-open-flag';
+import { GUEST_REGISTRATION_STEP_ID } from '@/types/guest-registration.types';
 import { useStepTexts } from './use-activation-step-texts';
+import { GuestRegistrationStep } from './components/guest-registration-step';
 import { StepStatusIcon, StepIndicator, BlockerList, StepWarnings, StepBlockers, StepPanel } from './components/activation-progress';
 export function PropertyActivationWizard() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
   const propertyId = id!;
-  // The popup alerts wait in their queue while the activation is on screen, its loading included (ADR-025-R7): this page has no `WizardShell`.
   useWizardOpenFlag();
 
   const propertyQuery = useProperty(propertyId, { fresh: true });
@@ -54,8 +57,6 @@ export function PropertyActivationWizard() {
 
   const failed = propertyQuery.isError || activationQuery.isError;
   const fetching = propertyQuery.isFetching || activationQuery.isFetching;
-  // The steps are always read again from the server before the wizard starts (never a stale cache). Once started,
-  // the wizard stays mounted: a failed refresh never drops what the host typed in the steps.
   const ready =
     !!propertyQuery.data && !!activationQuery.data && activationQuery.isFetchedAfterMount && !activationQuery.isError;
   const [started, setStarted] = useState(false);
@@ -134,8 +135,8 @@ function ActivationWizardContent({
   const completeActivation = useCompleteComplianceActivation(propertyId);
   const updateProperty = useUpdateProperty();
   const updateCin = useUpdatePropertyCin();
+  const { flags } = useFeatureFlags();
 
-  // Opens on the first blocking step still open, or on the summary when everything is complete (from the server).
   const [initialStep] = useState(() => initialStepId(steps));
   const requestedStep = searchParams.get('step');
   const currentStepId =
@@ -146,8 +147,13 @@ function ActivationWizardContent({
         : stepIds[0];
   const currentIdx = stepIds.indexOf(currentStepId);
   const currentStep = steps.find((s) => s.id === currentStepId);
+  const swissStep = steps.find((s) => s.id === GUEST_REGISTRATION_STEP_ID);
+  const originId = searchParams.get(ORIGIN_STEP_PARAM);
+  const origin =
+    currentStepId === GUEST_REGISTRATION_STEP_ID && originId && originId !== currentStepId && stepIds.includes(originId)
+      ? { id: originId, title: texts.title(originId) }
+      : null;
 
-  // Base data: the form starts from the stored property and sends only what the host changed.
   const [baseSnapshot, setBaseSnapshot] = useState(property);
   const [baseFormVersion, setBaseFormVersion] = useState(0);
   const [baseDirty, setBaseDirty] = useState(false);
@@ -157,7 +163,6 @@ function ActivationWizardContent({
     setBaseFormVersion((v) => v + 1);
   }
 
-  // CIN: null = not edited, the input shows the stored CIN.
   const [cinDraft, setCinDraft] = useState<string | null>(null);
   const [cinError, setCinError] = useState<string | null>(null);
   const cinChanged = cinDraft !== null && normalizeCin(cinDraft) !== normalizeCin(property.cinCode);
@@ -174,7 +179,6 @@ function ActivationWizardContent({
     openBlockers.length === 0 && tosAccepted && (!remindersOpen || remindersAccepted) && !completeActivation.isPending;
 
   const onNavigate = () => {
-    // The 409 list refers to the last attempt: after a step is opened the summary shows the fresh server state.
     setBlockedBlockers(null);
     refetchActivation();
   };
@@ -184,6 +188,8 @@ function ActivationWizardContent({
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.set('step', stepId);
+      if (stepId !== GUEST_REGISTRATION_STEP_ID) next.delete(ORIGIN_STEP_PARAM);
+      else if (stepId !== currentStepId) next.set(ORIGIN_STEP_PARAM, currentStepId);
       return next;
     });
   };
@@ -204,7 +210,7 @@ function ActivationWizardContent({
       try {
         await updateProperty.mutateAsync({ id: propertyId, data: changes });
       } catch {
-        return; // Toast from the mutation (getProblemMessage); the form keeps what the host typed.
+        return;
       }
       setBaseDirty(false);
     }
@@ -231,7 +237,7 @@ function ActivationWizardContent({
     try {
       await updateCin.mutateAsync({ propertyId, cinCode: normalized });
     } catch {
-      return; // Toast from the mutation (getProblemMessage), the input keeps the value.
+      return;
     }
     setCinDraft(normalized ?? '');
     goNext();
@@ -256,7 +262,6 @@ function ActivationWizardContent({
             : blocked.incompleteBlockers.map((step) => ({ step, code: '', message: '' })),
         );
       }
-      // Other errors: toast from the mutation with getProblemMessage.
       refetchActivation();
     }
   };
@@ -291,7 +296,7 @@ function ActivationWizardContent({
           </div>
         )}
 
-        {!requiresItalianCin(property.country) ? <SwissRegistrationGuidance /> : null}
+        {!requiresItalianCin(property.country) && !flags.guestRegistrationRegimes ? <SwissRegistrationGuidance propertyId={propertyId} variant="wizard" /> : null}
 
         <StepIndicator
           stepIds={stepIds}
@@ -304,7 +309,7 @@ function ActivationWizardContent({
         <Card>
           <CardHeader>
             <CardTitle>{texts.title(currentStepId)}</CardTitle>
-            {currentStep && currentStep.id !== 'safety' && currentStep.id !== 'tourist-tax' && (
+            {currentStep && currentStep.id !== 'safety' && currentStep.id !== 'tourist-tax' && currentStep.id !== GUEST_REGISTRATION_STEP_ID && (
               <StepBlockers step={currentStep} />
             )}
             {currentStep && <StepWarnings step={currentStep} />}
@@ -409,6 +414,22 @@ function ActivationWizardContent({
               <IcalSettings propertyId={propertyId} />
             </StepPanel>
 
+            {swissStep ? (
+              <StepPanel active={currentStepId === GUEST_REGISTRATION_STEP_ID} stepId={GUEST_REGISTRATION_STEP_ID}>
+                <GuestRegistrationStep
+                  propertyId={propertyId}
+                  step={swissStep}
+                  ticino={detail?.isInTicino === true}
+                  onFixMunicipality={() => goTo('base-data')}
+                  onChanged={refetchActivation}
+                  origin={origin}
+                  onBackToOrigin={() => {
+                    if (origin) goTo(origin.id);
+                  }}
+                />
+              </StepPanel>
+            ) : null}
+
             {currentStepId === REVIEW_STEP_ID && (
               <div className="space-y-6" data-testid="activation-review">
                 <p className="text-sm text-muted-foreground">{t('compliance.activation.review.intro')}</p>
@@ -437,7 +458,7 @@ function ActivationWizardContent({
                     {steps.map((step) => (
                       <li key={step.id} className="flex items-center gap-2" data-testid={`activation-review-step-${step.id}`}>
                         <StepStatusIcon status={step.status} current={false} />
-                        <Link to={stepHref(step.id)} onClick={onNavigate} className="hover:underline">
+                        <Link to={stepHref(step.id, REVIEW_STEP_ID)} onClick={onNavigate} className="hover:underline">
                           {texts.title(step.id)}
                         </Link>
                         <span className="text-muted-foreground">
@@ -455,12 +476,12 @@ function ActivationWizardContent({
                     data-testid="activation-blocked"
                   >
                     <p className="font-medium">{t('compliance.activation.blockerList.blockedTitle')}</p>
-                    <BlockerList blockers={blockedBlockers} steps={steps} stepIds={stepIds} onNavigate={onNavigate} />
+                    <BlockerList blockers={blockedBlockers} steps={steps} stepIds={stepIds} onNavigate={onNavigate} from={REVIEW_STEP_ID} />
                   </div>
                 ) : openBlockers.length > 0 ? (
                   <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm" data-testid="activation-known-blockers">
                     <p className="font-medium">{t('compliance.activation.blockerList.knownTitle')}</p>
-                    <BlockerList blockers={openBlockers} steps={steps} stepIds={stepIds} onNavigate={onNavigate} />
+                    <BlockerList blockers={openBlockers} steps={steps} stepIds={stepIds} onNavigate={onNavigate} from={REVIEW_STEP_ID} />
                   </div>
                 ) : (
                   <p className="flex items-center gap-2 text-sm text-green-700" data-testid="activation-no-blockers">

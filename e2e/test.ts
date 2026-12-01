@@ -3,7 +3,7 @@ import { installDemoUserMeMock, mockPlansCatalog } from './helpers/org-api-mock'
 import { mockPropertiesApi } from './helpers/properties-api-mock';
 import { mockCinComplianceApi } from './helpers/cin-mock';
 
-async function installDefaultDemoApiMocks(page: import('@playwright/test').Page): Promise<void> {
+export async function installDefaultDemoApiMocks(page: import('@playwright/test').Page): Promise<void> {
   const emptyServiceRequests = { items: [], total: 0, page: 1, pageSize: 50 };
   const emptySuppliers = { items: [], totalCount: 0, page: 1, pageSize: 50 };
   const emptyList = { count: 0, items: [] };
@@ -67,8 +67,6 @@ async function installDefaultDemoApiMocks(page: import('@playwright/test').Page)
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
   });
 
-  // PL-15: an activated host. The activation checklist of the dashboard hides once every step is done, so the specs
-  // that do not test it see the dashboard as before.
   await page.route('**/api/onboarding/status**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.fallback();
@@ -186,6 +184,20 @@ async function installDefaultDemoApiMocks(page: import('@playwright/test').Page)
       return;
     }
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
+  });
+
+  // The reviews of a booking (E05/F06/US02) are asked by the section «Recensioni» of the tab Soggiorno (a stay of the site that is over, or a stay of a portal while the connector is on): none,
+  // unless a spec answers otherwise. The section then draws nothing for a stay nobody asked about.
+  await page.route('**/api/bookings/*/reviews', async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ bookingId: '', channel: 'Direct', channelCapabilities: { canRead: true, canReply: true, canHostReview: false }, items: [] }),
+    });
   });
 
   await page.route('**/api/payments**', async (route) => {
@@ -314,7 +326,6 @@ async function mockLegalDocuments(page: import('@playwright/test').Page): Promis
     effectiveAt: '2026-01-01T00:00:00Z',
     title: 'Test Document',
     summary: 'E2E test document.',
-    // D3: the public footer only renders privacy/terms when the backend sends an http(s) documentUrl.
     documentUrl: 'https://example.com/legal/document',
   };
 

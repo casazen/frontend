@@ -15,13 +15,14 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { DnsInstructionsPanel } from './dns-instructions-panel';
 import { DomainStatusBadge } from './domain-status-badge';
 import { DomainStatusPanel } from './domain-status-panel';
+import { DomainSurfacesPanel } from './domain-surfaces-panel';
 import { useOrgDomain, useSetOrgDomain, useVerifyOrgDomain } from './use-org-domain';
 
 export function CustomDomainSettingsPage() {
   const { t } = useTranslation();
   const { org, user } = useCurrentUser();
   const { data: entitlement } = useEntitlement();
-  const { data: domainConfig, isLoading, isError, error, refetch } = useOrgDomain(org?.id);
+  const { data: domainConfig, isLoading, isError, error, refetch } = useOrgDomain(org?.id, true, { fresh: true });
   const setDomain = useSetOrgDomain(org?.id);
   const verifyDomain = useVerifyOrgDomain(org?.id);
 
@@ -29,10 +30,12 @@ export function CustomDomainSettingsPage() {
   const [subdomain, setSubdomain] = useState('');
   const [customDomain, setCustomDomain] = useState('');
 
-  // Sync the form from the server config whenever it (re)loads (adjusting state during render).
-  const [syncedConfig, setSyncedConfig] = useState(domainConfig);
-  if (domainConfig !== syncedConfig) {
-    setSyncedConfig(domainConfig);
+  const savedMode = domainConfig
+    ? JSON.stringify([domainConfig.publicHostMode, domainConfig.subdomain ?? '', domainConfig.customDomain ?? ''])
+    : null;
+  const [syncedMode, setSyncedMode] = useState<string | null>(null);
+  if (savedMode !== syncedMode) {
+    setSyncedMode(savedMode);
     if (domainConfig) {
       setHostMode(domainConfig.publicHostMode);
       setSubdomain(domainConfig.subdomain ?? '');
@@ -55,7 +58,6 @@ export function CustomDomainSettingsPage() {
   const canUseCustomDomain = entitlement?.canUseCustomDomain ?? domainConfig?.canUseCustomDomain ?? false;
   const effectiveMode = domainConfig?.publicHostMode ?? hostMode;
 
-  // `mutate`, not `mutateAsync`: the hook already tells the user why a save failed.
   const handleSave = () => {
     setDomain.mutate({
       hostMode,
@@ -223,6 +225,9 @@ export function CustomDomainSettingsPage() {
                 </CardContent>
               </Card>
             )}
+
+            {/* The one block of the page that is new (E40/F02/US02): there only with the surfaces from the backend and a verified domain, otherwise the page is as it was. */}
+            {domainConfig && <DomainSurfacesPanel orgId={org.id} config={domainConfig} />}
           </div>
         )}
       </div>

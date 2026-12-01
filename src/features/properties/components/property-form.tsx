@@ -1,5 +1,15 @@
-import { useEffect, useMemo } from 'react';
-import { useForm, type FieldErrors, type Resolver, type UseFormRegister, type UseFormSetValue, type UseFormWatch } from 'react-hook-form';
+import { House, MapPin, BedDouble, ListChecks, ClipboardList, BadgeCheck } from 'lucide-react';
+import { useEffect, useMemo, type ChangeEvent } from 'react';
+import {
+  useForm,
+  useWatch,
+  type Control,
+  type FieldErrors,
+  type Resolver,
+  type UseFormRegister,
+  type UseFormSetValue,
+  type UseFormWatch,
+} from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -20,6 +30,7 @@ import { AmenityChecklist } from './amenity-checklist';
 import type { CreatePropertyDto, Property } from '@/types';
 import { FormFieldError } from '@/components/shared/form-field-error';
 import { ComunePicker } from '@/components/shared/comune-picker';
+import { SwissLocalityPicker } from './swiss-locality-picker';
 import { useCancellationPolicies } from '@/queries/use-properties';
 import { getProblemMessage } from '@/lib/api-errors';
 import { currencyLabel } from '@/lib/utils';
@@ -28,15 +39,12 @@ import { isDuplicateAddressError } from '../property-errors';
 const selectClassName =
   'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
-/** Number inputs: an empty field is NaN, reported by the schema with the field's own message. */
 const asNumber = { valueAsNumber: true } as const;
 
-/** Optional override: blank means the catalog policy window, not zero. */
 const optionalNumber = {
   setValueAs: (value: unknown) => (value === '' || value == null ? null : Number(value)),
 } as const;
 
-/** IANA time zones of the browser, Europe/Rome first; the current value is always an option. */
 function timeZoneOptions(current: string | undefined): string[] {
   let zones: string[] = [];
   try {
@@ -50,10 +58,6 @@ function timeZoneOptions(current: string | undefined): string[] {
 
 interface PropertyFormProps {
   property?: Property;
-  /**
-   * The API body: every field the form shows (the update keeps the others, A2-04). May return the promise of the save: a
-   * 409 `duplicate_property_address` is then shown under the unit field (the mutation already toasted it).
-   */
   onSubmit: (data: CreatePropertyDto) => void | Promise<unknown>;
   onCancel?: () => void;
   isLoading?: boolean;
@@ -64,7 +68,6 @@ interface PropertyFormProps {
    * already on the property are kept as they are.
    */
   variant?: 'short-rent' | 'long-rent';
-  /** Called when the form gets or loses unsaved changes (the activation wizard keeps them across its steps). */
   onDirtyChange?: (dirty: boolean) => void;
 }
 
@@ -86,6 +89,7 @@ export function PropertyForm({
     watch,
     setValue,
     setError,
+    control,
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(shortStay ? propertyFormSchema : longRentPropertyFormSchema) as Resolver<PropertyFormValues>,
     defaultValues: propertyFormDefaults(property, variant),
@@ -100,7 +104,6 @@ export function PropertyForm({
       await onSubmit(toPropertyPayload(values, variant));
     } catch (error) {
       if (isDuplicateAddressError(error)) {
-        // Another apartment of the same building needs its own interno / scala: say it where it is fixed.
         setError('unit', { type: 'server', message: 'property.validation.unit.duplicate' });
         return;
       }
@@ -108,7 +111,6 @@ export function PropertyForm({
     }
   };
   const currentTimezone = watch('timezone');
-  // Same option elements between renders: the ~400 zones are not re-rendered at every keystroke.
   const timezoneOptionElements = useMemo(
     () => timeZoneOptions(currentTimezone).map((zone) => <option key={zone} value={zone}>{zone}</option>),
     [currentTimezone],
@@ -116,9 +118,15 @@ export function PropertyForm({
 
   const selectedAmenities = watch('amenities') || [];
   const comuneIstatCode = watch('comuneIstatCode') || null;
+  const swissMunicipalityCode = watch('swissMunicipalityCode') || null;
   const country = watch('country');
-  // The prices are asked in the currency of the country (CHF-MONEY): francs for a house in Switzerland.
   const currency = country === 'CH' ? 'CHF' : 'EUR';
+  const swissPlaceProperty = country === 'CH' ? property : undefined;
+  const swissPlaceConfirmed = !!swissPlaceProperty && !!swissMunicipalityCode;
+
+  const onCountryChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    if (event.target.value !== 'CH') setValue('swissMunicipalityCode', '', { shouldDirty: true });
+  };
 
   const toggleAmenity = (amenity: string) => {
     const current = selectedAmenities;
@@ -128,20 +136,17 @@ export function PropertyForm({
     setValue('amenities', updated, { shouldDirty: true });
   };
 
-  // Auto-update currency when country changes
   useEffect(() => {
     setValue('currency', currency, { shouldDirty: true });
   }, [currency, setValue]);
 
-  // noValidate: the schema validates with translated messages; min/step only drive the number spinners.
   return (
-    // The columns follow the width of the form, not the one of the screen: the form is also a step of the activation wizard, in a card.
     <form onSubmit={handleSubmit(submit)} className="@container space-y-6" noValidate>
       <div className={CONTAINER_COLUMNS}>
         <div className={PAGE_COLUMN}>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('property.form.basicInfo.title')}</CardTitle>
+          <Card className="overflow-hidden rounded-2xl">
+            <CardHeader className="mb-4 border-b bg-muted/30">
+              <CardTitle className="flex items-center gap-3"><House className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.basicInfo.title')}</CardTitle>
               <CardDescription>{t('property.form.basicInfo.description')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -174,9 +179,9 @@ export function PropertyForm({
           </Card>
 
           {shortStay && country === 'IT' && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('property.form.cin.title')}</CardTitle>
+            <Card className="overflow-hidden rounded-2xl">
+              <CardHeader className="mb-4 border-b bg-muted/30">
+                <CardTitle className="flex items-center gap-3"><BadgeCheck className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.cin.title')}</CardTitle>
                 <CardDescription>{t('property.form.cin.description')}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -187,9 +192,9 @@ export function PropertyForm({
             </Card>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('property.form.location.title')}</CardTitle>
+          <Card className="overflow-hidden rounded-2xl">
+            <CardHeader className="mb-4 border-b bg-muted/30">
+              <CardTitle className="flex items-center gap-3"><MapPin className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.location.title')}</CardTitle>
               <CardDescription>{t('property.form.location.description')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -207,7 +212,6 @@ export function PropertyForm({
                   disabled={disabled}
                   describedBy="comune-hint"
                   onChange={(comune) => {
-                    // The comune chosen from the official list gives the city (its name) and, through the API, the region.
                     setValue('comuneIstatCode', comune?.istatCode ?? '', { shouldDirty: true, shouldValidate: true });
                     if (comune) setValue('city', comune.name, { shouldDirty: true, shouldValidate: true });
                   }}
@@ -220,10 +224,20 @@ export function PropertyForm({
                 )}
                 <FormFieldError error={errors.comuneIstatCode} />
               </div> : null}
+              {swissPlaceProperty ? (
+                <SwissPlaceField
+                  control={control}
+                  setValue={setValue}
+                  property={swissPlaceProperty}
+                  municipalityCode={swissMunicipalityCode}
+                  disabled={!!disabled || !!isLoading}
+                  error={errors.swissMunicipalityCode}
+                />
+              ) : null}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="country">{t('property.country')}</Label>
-                  <select id="country" className={selectClassName} {...register('country')}>
+                  <select id="country" className={selectClassName} {...register('country', { onChange: onCountryChange })}>
                     <option value="" disabled>{t('property.form.chooseCountry')}</option>
                     <option value="IT">{t('property.country.it')}</option>
                     <option value="CH">{t('property.country.ch')}</option>
@@ -254,18 +268,29 @@ export function PropertyForm({
                   <Input
                     id="city"
                     {...register('city')}
-                    readOnly={country === 'IT' && !!comuneIstatCode}
-                    aria-describedby={country === 'IT' && comuneIstatCode ? 'city-from-comune' : undefined}
+                    readOnly={(country === 'IT' && !!comuneIstatCode) || swissPlaceConfirmed}
+                    aria-describedby={
+                      country === 'IT' && comuneIstatCode ? 'city-from-comune' : swissPlaceConfirmed ? 'city-from-swiss-place' : undefined
+                    }
                     placeholder={t('property.form.placeholder.city')}
                   />
                   {country === 'IT' && comuneIstatCode && (
                     <p id="city-from-comune" className="text-xs text-muted-foreground">{t('property.form.comune.cityFromComune')}</p>
                   )}
+                  {swissPlaceConfirmed && (
+                    <p id="city-from-swiss-place" className="text-xs text-muted-foreground">{t('swissPlace.form.cityFromPlace')}</p>
+                  )}
                   <FormFieldError error={errors.city} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="postalCode">{t('property.form.postalCode')}</Label>
-                  <Input id="postalCode" {...register('postalCode')} placeholder={t('property.form.placeholder.postalCode')} />
+                  <Input
+                    id="postalCode"
+                    {...register('postalCode')}
+                    readOnly={swissPlaceConfirmed}
+                    aria-describedby={swissPlaceConfirmed ? 'city-from-swiss-place' : undefined}
+                    placeholder={t('property.form.placeholder.postalCode')}
+                  />
                   <FormFieldError error={errors.postalCode} />
                 </div>
               </div>
@@ -294,9 +319,9 @@ export function PropertyForm({
         </div>
 
         <div className={PAGE_COLUMN}>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('property.form.details.title')}</CardTitle>
+          <Card className="overflow-hidden rounded-2xl">
+            <CardHeader className="mb-4 border-b bg-muted/30">
+              <CardTitle className="flex items-center gap-3"><BedDouble className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.details.title')}</CardTitle>
               <CardDescription>{t(shortStay ? 'property.form.details.description' : 'property.form.details.longRentDescription')}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -346,9 +371,9 @@ export function PropertyForm({
           </Card>
 
           {shortStay && (
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('property.form.stayRules.title')}</CardTitle>
+            <Card className="overflow-hidden rounded-2xl">
+              <CardHeader className="mb-4 border-b bg-muted/30">
+                <CardTitle className="flex items-center gap-3"><ClipboardList className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.stayRules.title')}</CardTitle>
                 <CardDescription>{t('property.form.stayRules.description')}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -381,12 +406,11 @@ export function PropertyForm({
             </Card>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('property.form.amenities.title')}</CardTitle>
+          <Card className="overflow-hidden rounded-2xl">
+            <CardHeader className="mb-4 border-b bg-muted/30">
+              <CardTitle className="flex items-center gap-3"><ListChecks className="size-5 shrink-0 text-primary" aria-hidden="true" />{t('property.form.amenities.title')}</CardTitle>
               <CardDescription>{t('property.form.amenities.description')}</CardDescription>
             </CardHeader>
-            {/* The columns follow the width of the card (it is half a page on a wide screen), not the one of the screen. */}
             <CardContent className="@container">
               <AmenityChecklist selected={selectedAmenities} onToggle={toggleAmenity} />
             </CardContent>
@@ -394,7 +418,7 @@ export function PropertyForm({
         </div>
       </div>
 
-      <div className="flex justify-end gap-4">
+      <div className="flex flex-wrap justify-end gap-3 rounded-2xl border bg-card p-3">
         <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>{t('property.form.cancel')}</Button>
         <Button type="submit" disabled={isLoading || disabled}>
           {isLoading ? t('property.form.saving') : property ? t('property.form.update') : t('property.form.create')}
@@ -404,17 +428,59 @@ export function PropertyForm({
   );
 }
 
+interface SwissPlaceFieldProps {
+  control: Control<PropertyFormValues>;
+  setValue: UseFormSetValue<PropertyFormValues>;
+  property: Property;
+  municipalityCode: string | null;
+  disabled: boolean;
+  error?: { message?: string };
+}
+
+/**
+ * The place of a house in Switzerland (E29/F01/US02/T01, NF-124), picked or confirmed from the official directory: it fills the postal
+ * code, the city and the municipality (its BFS number, from which the canton follows) that every rule of the guests reads. It never
+ * blocks the save: a place that is not confirmed is only asked for.
+ */
+function SwissPlaceField({ control, setValue, property, municipalityCode, disabled, error }: SwissPlaceFieldProps) {
+  const { t } = useTranslation();
+  const [postalCode, city] = useWatch({ control, name: ['postalCode', 'city'] });
+
+  return (
+    <div className="space-y-2" data-testid="property-swiss-place-field">
+      <Label htmlFor="swissPlace">{t('swissPlace.form.label')}</Label>
+      <SwissLocalityPicker
+        id="swissPlace"
+        municipalityCode={municipalityCode}
+        postalCode={postalCode ?? ''}
+        city={city ?? ''}
+        stored={{
+          municipalityCode: property.swissMunicipalityCode,
+          municipalityName: property.swissMunicipalityName,
+          cantonCode: property.swissCantonCode,
+        }}
+        disabled={disabled}
+        describedBy="swiss-place-hint"
+        onChange={(place) => {
+          setValue('swissMunicipalityCode', place?.municipalityCode ?? '', { shouldDirty: true, shouldValidate: true });
+          if (place) {
+            setValue('city', place.name, { shouldDirty: true, shouldValidate: true });
+            setValue('postalCode', place.postalCode, { shouldDirty: true, shouldValidate: true });
+          }
+        }}
+      />
+      <p id="swiss-place-hint" className="text-xs text-muted-foreground">{t('swissPlace.form.hint')}</p>
+      <FormFieldError error={error} />
+    </div>
+  );
+}
+
 interface CancellationPolicyFieldProps {
-  /** Selected policy id, '' for none. */
   value: string;
   onChange: (value: string) => void;
   error?: { message?: string };
 }
 
-/**
- * Cancellation policy of the property, from the policies of the API. The select is controlled, so the value never
- * changes while the options load; a load error is shown as such (never as "no policy") and the value is kept.
- */
 function CancellationPolicyField({ value, onChange, error }: CancellationPolicyFieldProps) {
   const { t } = useTranslation();
   const policies = useCancellationPolicies();
@@ -463,9 +529,6 @@ interface CancellationOverridesProps {
   errors: FieldErrors<PropertyFormValues>;
 }
 
-/**
- * Host customisation of catalog refund windows and type. Stays of 28 nights or more keep the catalog policy.
- */
 function CancellationOverrides({ register, watch, setValue, errors }: CancellationOverridesProps) {
   const { t } = useTranslation();
   const refundType = watch('cancellationRefundType') ?? 'Percent';

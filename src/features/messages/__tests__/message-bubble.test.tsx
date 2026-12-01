@@ -32,11 +32,11 @@ function actionsMock(): BubbleActions {
   return { onResend: vi.fn(), onCheck: vi.fn(), checking: false, onRetryPending: vi.fn(), onEditPending: vi.fn() };
 }
 
-function renderBubble(item: HubThreadItem, actions = actionsMock(), props: { canWrite?: boolean; resent?: ReadonlySet<string> } = {}) {
+function renderBubble(item: HubThreadItem, actions = actionsMock(), props: { canWrite?: boolean; resent?: ReadonlySet<string>; threadKey?: string } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <MessageBubble item={item} threadKey={THREAD} hostLanguage="it" canWrite={props.canWrite ?? true} resent={props.resent ?? new Set()} actions={actions} />
+      <MessageBubble item={item} threadKey={props.threadKey ?? THREAD} hostLanguage="it" canWrite={props.canWrite ?? true} resent={props.resent ?? new Set()} actions={actions} />
     </QueryClientProvider>,
   );
   return actions;
@@ -77,8 +77,6 @@ describe('MessageBubble: the state of a message and what can be done about it (N
     expect(actions.onResend).toHaveBeenCalledWith(msg);
   });
 
-  // E23/F01/US01/T01: the check-in link that CasaZen writes in the chat of the portal is nobody's words. It is told apart, and a refused one is not sent again by hand (the copy would be
-  // the message of a person, which answers the guest's last question for good): the link waits in the «Da fare» list with «Copia link».
   it('MessageBubble_AutomaticMessageTheChannelRefused_IsToldApartSaysWhatHappenedAndIsNotSentAgainByHand', () => {
     const msg = message({ origin: 'Automation', deliveryState: 'Error', text: 'Ecco il link del check-in' });
     const actions = renderBubble(itemOf(msg, 'Messaggio automatico'));
@@ -194,7 +192,6 @@ describe('MessageBubble: files and translation of a message', () => {
 
     expect(await screen.findByTestId('message-attachment-unavailable')).toHaveTextContent('Allegato non più disponibile');
     expect(screen.queryByTestId('message-attachment-image')).not.toBeInTheDocument();
-    // It was asked through the API, by the id of the message: no address of the channel is in the page.
     expect(messageHubApi.openAttachment).toHaveBeenCalledWith('m-1');
   });
 
@@ -216,7 +213,6 @@ describe('MessageBubble: files and translation of a message', () => {
     expect(await screen.findByTestId('message-translation')).toHaveTextContent('Che ore sono il check-in?');
     expect(screen.getByTestId('message-translation')).toHaveTextContent('Traduzione automatica');
     expect(messageHubApi.translate).toHaveBeenCalledWith({ threadKey: THREAD, messageId: 'm-1', targetLanguage: 'it' });
-    // The original stays; the button now hides the translation, and asks nothing again.
     expect(screen.getByText('What time is check-in?')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('translate-button'));
     await waitFor(() => expect(screen.queryByTestId('message-translation')).not.toBeInTheDocument());
@@ -230,6 +226,12 @@ describe('MessageBubble: files and translation of a message', () => {
     fireEvent.click(screen.getByTestId('translate-button'));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('La traduzione non è disponibile in questo momento.');
+  });
+
+  it('hides translation for a portal message when AI translation is disabled', () => {
+    renderBubble(itemOf(message({ direction: 'Inbound', origin: 'Guest', text: 'Hello', deliveryState: null }), 'Anna'), actionsMock(), { threadKey: 'direct:6f1c9a52-1111-4222-8333-944455556666' });
+    expect(screen.queryByTestId('translate-button')).not.toBeInTheDocument();
+    expect(messageHubApi.translate).not.toHaveBeenCalled();
   });
 
   it('MessageBubble_MessageOfTheHost_HasNoTranslateButton', () => {

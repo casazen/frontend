@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Calendar } from 'lucide-react';
+import { Calendar, ReceiptText } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
@@ -39,12 +39,8 @@ export function PaymentCreatePage() {
   const wanted = searchParams.get('bookingId') ?? undefined;
   const initialBookingId = options.some((option) => option.id === wanted) ? wanted : undefined;
   const backToList = () => navigate(PAYMENTS_PATH);
-  // A payment just recorded is collected: the list opens on «Incassati», where it is whatever the stay. The page opens on «In arrivo»,
-  // which leaves out the stays that are over, and the host would not find the payment it just recorded.
   const toRecordedPayment = () => navigate(`${PAYMENTS_PATH}?chip=collected`);
 
-  // A payment is recorded against a booking: while they load, when they fail to load and when there are none, the form
-  // would be a dead end (an empty list is never shown as if nothing was wrong, A4-25).
   let body;
   if (bookingsQuery.isError) {
     body = (
@@ -69,11 +65,12 @@ export function PaymentCreatePage() {
   } else {
     body = (
       <Card className={cn(FOCUS_COLUMN)}>
-        <CardHeader>
+        <CardHeader className="border-b bg-muted/30">
+          <ReceiptText aria-hidden="true" className="mb-1 size-6 text-primary" />
           <CardTitle>{t('payment.create.paymentDetails')}</CardTitle>
           <CardDescription>{t('payment.create.paymentDetailsDescription')}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-5">
           <RecordPaymentForm options={options} initialBookingId={initialBookingId} onRecorded={toRecordedPayment} onCancel={backToList} />
         </CardContent>
       </Card>
@@ -83,7 +80,7 @@ export function PaymentCreatePage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <PageHeader title={t('payment.create.title')} description={t('payment.create.description')} />
+        <PageHeader title={t('payment.create.title')} description={t('payment.create.description')} crumbs="auto" />
 
         {body}
       </div>

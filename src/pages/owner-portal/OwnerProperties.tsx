@@ -2,10 +2,11 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Building2, Calendar, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ErrorState } from '@/components/shared/error-state';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
-import { PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
+import { PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-portal/portal-parts';
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { useOwnerProperties } from '@/queries/ownerPortal';
 import { formatStayDate, parseStayDate } from '@/lib/stay-dates';
@@ -70,48 +71,38 @@ export function OwnerProperties() {
             {t('ownerPortal.properties.backToDashboard')}
           </Link>
         </Button>
-        <div className="min-w-0">
-          <h1 className="flex min-w-0 items-start gap-2 break-words text-2xl font-bold text-[#1f3a3d] sm:text-3xl">
-            <Building2 aria-hidden="true" className="mt-1 h-7 w-7 shrink-0" />
-            <span className="min-w-0">{property.propertyName}</span>
-          </h1>
-          <p className="mt-1 break-words text-muted-foreground">{property.address}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild className={TOUCH}>
-            <Link to={ownerPortalPaths.calendar(property.propertyId)} data-testid="owner-property-calendar">
-              <Calendar aria-hidden="true" className="h-4 w-4" />
-              {t('ownerPortal.properties.openCalendar')}
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className={TOUCH}>
-            <Link to={`${ownerPortalPaths.messages}?topic=property&propertyId=${encodeURIComponent(property.propertyId)}`} data-testid="owner-property-message">
-              <MessageSquare aria-hidden="true" className="h-4 w-4" />
-              {t('ownerPortal.properties.writeToAgency')}
-            </Link>
-          </Button>
-        </div>
+        <PortalPageHeading
+          icon={Building2}
+          title={property.propertyName}
+          description={property.address}
+          actions={
+            <>
+              <Button asChild className={TOUCH}>
+                <Link to={ownerPortalPaths.calendar(property.propertyId)} data-testid="owner-property-calendar">
+                  <Calendar aria-hidden="true" className="h-4 w-4" />
+                  {t('ownerPortal.properties.openCalendar')}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className={TOUCH}>
+                <Link to={`${ownerPortalPaths.messages}?topic=property&propertyId=${encodeURIComponent(property.propertyId)}`} data-testid="owner-property-message">
+                  <MessageSquare aria-hidden="true" className="h-4 w-4" />
+                  {t('ownerPortal.properties.writeToAgency')}
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </div>
 
-      {/* Property summary */}
       <h2 className="sr-only">{t('ownerPortal.properties.summaryTitle')}</h2>
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">{t('ownerPortal.properties.totalBookings')}</CardTitle>
-            <Calendar aria-hidden="true" className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{property.totalBookings}</div>
-          </CardContent>
-        </Card>
-      </div>
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm" data-testid="owner-property-total-bookings">
+        <span className="text-muted-foreground">{t('ownerPortal.properties.totalBookings')}</span>
+        <span className="text-xl font-semibold tabular-nums">{property.totalBookings}</span>
+      </p>
 
-      {/* Recent bookings: dates, channel and state only, never a guest and never an amount (the answer has no currency and no share of the owner) */}
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">{t('ownerPortal.properties.recentBookings')}</CardTitle>
-          <CardDescription>{t('ownerPortal.properties.recentBookingsDescription')}</CardDescription>
         </CardHeader>
         <CardContent>
           {property.recentBookings.length === 0 ? (
@@ -123,7 +114,6 @@ export function OwnerProperties() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-sm">
                       <Calendar aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      {/* The answer writes a booking day as an instant (the stored UTC midnight of the day, `…T00:00:00Z`): the day is read as written, never as an instant in the browser time zone. */}
                       <span className="font-medium">
                         {formatStayDate(parseStayDate(booking.checkInDate), locale)} - {formatStayDate(parseStayDate(booking.checkOutDate), locale)}
                       </span>
@@ -132,7 +122,7 @@ export function OwnerProperties() {
                       {t('ownerPortal.properties.channel')}: {booking.channel}
                     </div>
                   </div>
-                  <div className="text-sm text-muted-foreground sm:text-right">{t(`bookingStatus.${booking.status}`)}</div>
+                  <StatusBadge kind="booking" status={booking.status} className="w-fit sm:self-center" />
                 </li>
               ))}
             </ul>

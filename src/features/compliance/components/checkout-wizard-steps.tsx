@@ -25,22 +25,21 @@ import type { CheckoutAnswers } from '../checkout-wizard-model';
 import { alloggiatiNow } from '../lib/checkout-result';
 
 const selectClass =
-  'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 type DraftChange = (change: Partial<CheckoutAnswers>) => void;
 
 function SummaryRow({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
-    <div className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+    <div className="grid min-w-0 gap-1 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium" data-testid={testId}>
+      <dd className="min-w-0 break-words font-semibold" data-testid={testId}>
         {value}
       </dd>
     </div>
   );
 }
 
-/** Step 1: the stay being closed and the confirmation that the guest left. */
 export function StaySummaryStep({
   state,
   draft,
@@ -55,7 +54,7 @@ export function StaySummaryStep({
 
   return (
     <div className="space-y-4" data-testid="checkout-step-panel-stay-summary">
-      <dl className="divide-y rounded-md border px-4 py-2">
+      <dl className="divide-y rounded-xl border bg-muted/30 px-4 py-2">
         <SummaryRow label={t('compliance.checkout.stay.guest')} value={stay.guestName || t('compliance.checkout.guestFallback')} />
         <SummaryRow label={t('compliance.checkout.stay.property')} value={stay.propertyName} testId="checkout-stay-property" />
         <SummaryRow
@@ -143,10 +142,6 @@ export function AlloggiatiStep({ state, onCompleteGuestData }: { state: Checkout
   );
 }
 
-/**
- * Step 3: cleaning request to a supplier active in the property's comune for the category, or "skip". The request is
- * created with the check-out, tied to the stay (SU-07); the requests already sent for the stay are listed.
- */
 export function CleaningStep({
   state,
   draft,
@@ -173,9 +168,10 @@ export function CleaningStep({
             {t('serviceRequest.listLoading')}
           </p>
         ) : existing.isError ? (
-          <p role="alert" className="text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
             {getProblemMessage(existing.error, t) ?? t('serviceRequest.listLoadError')}
-          </p>
+            <Button type="button" size="sm" variant="outline" onClick={() => void existing.refetch()}>{t('serviceRequest.retry')}</Button>
+          </div>
         ) : (existing.data?.items.length ?? 0) === 0 ? (
           <p className="text-sm text-muted-foreground" data-testid="checkout-cleaning-existing-empty">
             {t('serviceRequest.emptyForStay')}
@@ -193,7 +189,7 @@ export function CleaningStep({
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('compliance.checkout.cleaning.question')}</legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-cleaning"
@@ -203,7 +199,7 @@ export function CleaningStep({
           />
           {t('compliance.checkout.cleaning.request')}
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-cleaning"
@@ -255,7 +251,7 @@ export function CleaningStep({
                 <option value="">{t('serviceRequest.selectSupplier')}</option>
                 {supplierOptions.map((supplier) => (
                   <option key={supplier.orgId} value={supplier.orgId}>
-                    {supplier.legalName}
+                    {supplier.legalName}{supplier.hostOrigin !== undefined && ` · ${t(supplier.hostOrigin ? 'supplier.trusted.privateSupplier' : 'supplier.trusted.marketplace')}`}
                   </option>
                 ))}
               </select>
@@ -277,10 +273,6 @@ export function CleaningStep({
   );
 }
 
-/**
- * Step 4: the tourist tax recorded on the booking (BK-03) and how it was collected. Without an amount CasaZen says so
- * and never invents one; the host declares the collection anyway.
- */
 export function TouristTaxStep({
   state,
   draft,
@@ -336,7 +328,6 @@ export function TouristTaxStep({
   );
 }
 
-/** Step 5: the property is ready for the next guest, or not yet (it stays in the cockpit), with notes. */
 export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers; onChange: DraftChange }) {
   const { t } = useTranslation();
 
@@ -344,7 +335,7 @@ export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers;
     <div className="space-y-4" data-testid="checkout-step-panel-property-ready">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('compliance.checkout.propertyReady.question')}</legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-property-ready"
@@ -354,7 +345,7 @@ export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers;
           />
           {t('compliance.checkout.propertyReady.yes')}
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-property-ready"

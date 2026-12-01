@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
@@ -57,14 +57,14 @@ function problem(status: number, data: unknown = {}): AxiosError {
 
 const text = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
 
-/** What the server holds: the fake of the endpoints applies the save to it, as the real one does (it replaces the row). */
 let table: IstatRegionRule[];
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(
+  const view = render(
     createElement(QueryClientProvider, { client }, createElement(IstatRegionsPage)),
   );
+  return { client, ...view };
 }
 
 async function openDialog(rowId: string) {
@@ -74,7 +74,6 @@ async function openDialog(rowId: string) {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  // Only the clock: the timers stay real, so the dialog and the queries settle as they do.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-11-15T10:00:00Z'));
   await i18n.changeLanguage('it');
@@ -104,7 +103,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// E21/F01/US02/T01 (NF-44, NF-52): the staff page of the region table.
 describe('IstatRegionsPage', () => {
   it('IstatRegionsPage_Table_ShowsEveryRowWithItsCoverageAndWhatIsNotVerifiedAsToVerify', async () => {
     renderPage();
@@ -117,7 +115,6 @@ describe('IstatRegionsPage', () => {
     expect(within(lombardia).getByText(text('istatRegions.deadline.monthly', { day: 5 }))).toBeInTheDocument();
     expect(within(lombardia).getByTestId('istat-region-portal-link-03')).toHaveAttribute('href', 'https://ross1000.example.com/guida');
 
-    // The autonomous province has its own row, named with its plate code, and what the staff verified says so.
     const bolzano = screen.getByTestId('istat-region-row-04-BZ');
     expect(bolzano).toHaveTextContent('Bolzano (BZ)');
     expect(within(bolzano).getByTestId('istat-region-coverage-04-BZ')).toHaveTextContent(text('istatRegions.coverage.Covered'));
@@ -150,7 +147,6 @@ describe('IstatRegionsPage', () => {
     renderPage();
     const dialog = await openDialog('03');
 
-    // The form starts from the row, and the day of the check starts as today.
     expect(within(dialog).getByTestId('istat-region-system')).toHaveValue('Ross1000');
     expect(within(dialog).getByTestId('istat-region-source')).toHaveValue('https://fonte.example.com/lombardia');
     expect(within(dialog).getByTestId('istat-region-verified-at')).toHaveValue('2026-11-15');
@@ -160,7 +156,6 @@ describe('IstatRegionsPage', () => {
     fireEvent.click(within(dialog).getByTestId('istat-region-save'));
 
     await waitFor(() => expect(istatApi.saveRegion).toHaveBeenCalledTimes(1));
-    // A save REPLACES the row: everything it holds goes, so nothing is erased by leaving it out («not verified» stays null, not an empty list).
     expect(istatApi.saveRegion).toHaveBeenCalledWith({
       regionIstatCode: '03',
       provinceCode: null,
@@ -176,7 +171,6 @@ describe('IstatRegionsPage', () => {
     });
     await waitFor(() => expect(screen.queryByTestId('istat-region-dialog')).not.toBeInTheDocument());
     expect(toast.success).toHaveBeenCalledTimes(1);
-    // The table shows the row as saved: verified today and not covered.
     await waitFor(() => expect(screen.getByTestId('istat-region-coverage-03')).toHaveTextContent(text('istatRegions.coverage.NotCovered')));
     expect(screen.getByTestId('istat-region-verified-03')).toHaveTextContent('15/11/2026');
   });
@@ -251,7 +245,6 @@ describe('IstatRegionsPage', () => {
     expect(screen.getByTestId('istat-region-dialog')).toBeInTheDocument();
     expect(within(screen.getByTestId('istat-region-dialog')).getByTestId('istat-region-notes')).toHaveValue('Nota di prova');
     expect(toast.success).not.toHaveBeenCalled();
-    // Nothing of the table changed: the row is still «da verificare».
     expect(screen.getByTestId('istat-region-coverage-03')).toHaveTextContent(text('istatRegions.coverage.Unknown'));
   });
 
@@ -263,6 +256,7 @@ describe('IstatRegionsPage', () => {
 
     fireEvent.click(within(dialog).getByTestId('istat-region-save'));
 
+    await waitFor(() => expect(istatApi.saveRegion).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(within(dialog).getByTestId('istat-region-save')).toBeDisabled());
     expect(within(dialog).getByTestId('istat-region-cancel')).toBeDisabled();
     expect(within(dialog).getByTestId('istat-region-coverage')).toBeDisabled();
@@ -271,5 +265,88 @@ describe('IstatRegionsPage', () => {
 
     finish({ ...LOMBARDIA, verifiedAt: '2026-11-15T00:00:00.000Z' });
     await waitFor(() => expect(screen.queryByTestId('istat-region-dialog')).not.toBeInTheDocument());
+  });
+
+  describe('a save is never made from an old read of the table', () => {
+    const LATER = '2026-11-15T17:30:00Z';
+
+    it('IstatRegionsPage_Edit_StartsFromTheRowTheServerHoldsNowAndNotFromTheOlderRead', async () => {
+      renderPage();
+      await screen.findByTestId('istat-regions-table');
+      table[0] = { ...table[0], system: 'Ross1000 bis', updatedAt: LATER };
+
+      const dialog = await openDialog('03');
+
+      expect(within(dialog).getByTestId('istat-region-system')).toHaveValue('Ross1000 bis');
+    });
+
+    it('IstatRegionsPage_EditWhileTheTableCannotBeReadAgain_OpensNothingAndSaysSo', async () => {
+      renderPage();
+      await screen.findByTestId('istat-regions-table');
+      vi.mocked(istatApi.listRegions).mockRejectedValueOnce(problem(500));
+
+      fireEvent.click(screen.getByTestId('istat-region-edit-03'));
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(text('istatRegions.toast.rereadFailed')));
+      expect(screen.queryByTestId('istat-region-dialog')).not.toBeInTheDocument();
+      expect(await screen.findByTestId('istat-regions-error')).toBeInTheDocument();
+      expect(screen.queryByTestId('istat-regions-table')).not.toBeInTheDocument();
+    });
+
+    it('IstatRegionsPage_SaveOfARowSomeoneElseChangedMeanwhile_SendsNothingAndAsksToOpenItAgain', async () => {
+      renderPage();
+      const dialog = await openDialog('03');
+      fireEvent.change(within(dialog).getByTestId('istat-region-notes'), { target: { value: 'Nota di prova' } });
+      table[0] = { ...table[0], octorateCoverage: 'NotCovered', updatedAt: LATER };
+
+      fireEvent.click(within(dialog).getByTestId('istat-region-save'));
+
+      expect(await within(dialog).findByTestId('istat-region-stale')).toHaveAttribute('data-reason', 'changed');
+      expect(within(dialog).getByTestId('istat-region-stale')).toHaveTextContent(text('istatRegions.stale.changed'));
+      expect(istatApi.saveRegion).not.toHaveBeenCalled();
+      expect(within(dialog).getByTestId('istat-region-save')).toBeDisabled();
+      expect(within(dialog).getByTestId('istat-region-notes')).toHaveValue('Nota di prova');
+      expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('IstatRegionsPage_SaveWhileTheTableCannotBeReadAgain_SendsNothingAndSaysSo', async () => {
+      renderPage();
+      const dialog = await openDialog('03');
+      vi.mocked(istatApi.listRegions).mockRejectedValueOnce(problem(500));
+
+      fireEvent.click(within(dialog).getByTestId('istat-region-save'));
+
+      expect(await within(dialog).findByTestId('istat-region-stale')).toHaveAttribute('data-reason', 'unreadable');
+      expect(within(dialog).getByTestId('istat-region-stale')).toHaveTextContent(text('istatRegions.stale.unreadable'));
+      expect(istatApi.saveRegion).not.toHaveBeenCalled();
+      expect(within(dialog).getByTestId('istat-region-save')).toBeDisabled();
+    });
+
+    it('IstatRegionsPage_ReadOfTheTableFailsInTheBackgroundWhileTheFormIsOpen_StopsTheSave', async () => {
+      const { client } = renderPage();
+      const dialog = await openDialog('03');
+
+      vi.mocked(istatApi.listRegions).mockRejectedValueOnce(problem(500));
+      await act(async () => {
+        await client.refetchQueries({ queryKey: ['admin', 'istat-regions'] });
+      });
+
+      expect(await within(dialog).findByTestId('istat-region-stale')).toHaveAttribute('data-reason', 'unreadable');
+      expect(within(dialog).getByTestId('istat-region-save')).toBeDisabled();
+      fireEvent.submit(within(dialog).getByTestId('istat-region-save').closest('form') as HTMLFormElement);
+      expect(istatApi.saveRegion).not.toHaveBeenCalled();
+    });
+
+    it('IstatRegionsPage_RowThatDidNotChange_IsSavedAfterTheTableWasReadAgain', async () => {
+      renderPage();
+      const dialog = await openDialog('03');
+      const readsBefore = vi.mocked(istatApi.listRegions).mock.calls.length;
+
+      fireEvent.click(within(dialog).getByTestId('istat-region-save'));
+
+      await waitFor(() => expect(istatApi.saveRegion).toHaveBeenCalledTimes(1));
+      expect(vi.mocked(istatApi.listRegions).mock.calls.length).toBeGreaterThan(readsBefore);
+      expect(within(dialog).queryByTestId('istat-region-stale')).not.toBeInTheDocument();
+    });
   });
 });

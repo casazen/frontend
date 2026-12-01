@@ -5,6 +5,9 @@ import './i18n/config'
 import './styles/globals.css'
 import App from './App.tsx'
 import { HostAwareRoot } from '@/features/public-site/host/host-aware-root'
+import { enableEntranceMotion } from '@/lib/motion'
+
+enableEntranceMotion()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

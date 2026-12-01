@@ -1,79 +1,61 @@
 /* eslint-disable react-refresh/only-export-components -- ACTION_ROUTE_MAP (ADR-026-R6) is declared in this file and the task that raises a "To do" of a new action appends its entry here: fast refresh falls back to a full reload of this file, nothing else. */
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, AlertTriangle, Clock, Info, type LucideIcon } from 'lucide-react';
-import type { ActivityUrgency, TodoActivity } from '@/api/internal-activities.api';
-import { Badge, type BadgeProps } from '@/components/ui/badge';
+import { AlertCircle, Clock } from 'lucide-react';
+import type { TodoActivity } from '@/api/internal-activities.api';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getManifestEntry, hasEntryPermission, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
 import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
+import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-accounting/cleaning-vat-model';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
 import { describeTodo } from './lib/todo-model';
 
-/**
- * Whose id fills the `:id` of a page: the id of the entity the item is about, or the id of its property. `thread` is the page of a conversation of the hub of messages
- * (`:threadKey`): its key is made from the kind of conversation (`threadKind`) and the id of the entity the item is about.
- */
 export type TodoRouteTarget = 'entity' | 'property' | 'thread';
 
-/** A page of the ROUTE_MANIFEST (a pattern with `:id` when `target` says whose id fills it), optionally on a tab or a step of it. */
 export interface TodoRoute {
   path: string;
   target?: TodoRouteTarget;
-  /**
-   * The kind of entity an item must be about for `target: 'entity'` to fill the page with its id (`Booking` for the page of a booking).
-   * The id of an item about anything else (a queue item, a message thread) is not the id of a booking: it gets no address from this route.
-   */
+  idParam?: string;
   entityType?: string;
-  /** A tab of the page of a booking (`?tab=`). */
   tab?: BookingTab;
-  /** Other parameters of the address, for a step of a wizard (`?step=`). */
   search?: Readonly<Record<string, string>>;
-  /**
-   * The name of the parameter of the address that carries the id of the property the item is about (`propertyId` for the wizard «Aggiungi
-   * immobile» reopened on a property): a page that does not take the id in its path. Like `target: 'property'`, it needs an item that names one.
-   */
   propertyParam?: string;
   /**
    * The kinds of entity an item must be about for this route to apply: several kinds of item share one action (`ResumeWizard` is the wizard of a
    * property and every step of the activation with Octorate), and each opens its own page. An item of another kind skips the route.
    */
   onlyFor?: readonly string[];
-  /** The name of the parameter of the address that carries the id of the entity the item is about (`step` of a guided step of the panel), for a page that finds the rest from it. */
   entityParam?: string;
   /**
-   * For `target: 'thread'`: the kind of conversation the key starts with, `ota` (a conversation of a channel, the id of its thread) or `direct` (a direct booking, the id of
-   * the booking), as the hub gives them (`ota:{id}`, `direct:{bookingId}`).
+   * The permissions the person needs besides the ones of the page (`requiredPermissions` of its entry), in the area of the page: a page can be read by who cannot do what its item asks (the page of an intervention is read with
+   * `property.read`, the question of the VAT of a cleaning is answered with `property.write`), and the button is offered only to who can do it. Without them in the predicate of the person the route is skipped.
    */
+  permissions?: readonly string[];
   threadKind?: 'ota' | 'direct';
 }
 
 export interface TodoActionTarget {
-  /** Where "Do now" leads. */
   route: TodoRoute;
-  /**
-   * Where it leads a person who cannot open `route`, or an item that lacks the id `route` needs: a page that tells the same thing in
-   * read-only. Several pages are tried in order, the first the person can open wins.
-   */
   fallback?: TodoRoute | readonly TodoRoute[];
 }
 
-/** The `entityType` the server sends for an item about a booking. */
 const BOOKING = 'Booking';
 
-/** The `entityType` of an item about a conversation of a channel (the thread of the copy of the channel's messages). */
+const SERVICE_REQUEST = 'ServiceRequest';
+
 const OTA_THREAD = 'OtaMessageThread';
 
-/** The `entityType` of the items of the activation with Octorate: a guided step of the panel, a part of the plan, a «Fallo per me» request. */
 const PANEL_STEP = 'OnboardingPanelStep';
 const ONBOARDING_PART = 'OnboardingPart';
 const ASSIST_REQUEST = 'OnboardingAssistRequest';
 const ONBOARDING_FLOW = 'OnboardingFlow';
 
-/** The `entityType` of the items about a fiscal document (`FiscalDocumentTodos.EntityType`): the id of the entity is the document. */
 const FISCAL_DOCUMENT = 'FiscalDocument';
+
+const OWNER_STATEMENT_VERSION = 'OwnerStatementVersion';
 
 /**
  * Where the "Do now" button of an item leads, by the `action` the server sends (ADR-026-R6): the single registry of the app. The task that
@@ -96,13 +78,17 @@ const FISCAL_DOCUMENT = 'FiscalDocument';
  *   (epic E10), told apart by the entity (`onlyFor`): a guided step of the panel opens its own page (it finds its kind from the id of the step), a
  *   part put off or left half way, and a «Fallo per me» request, open the plan (their items know the id of a stored row, not the part). The flow to
  *   complete opens the summary of the activation (its item knows a derived id, not the flow, so the table opens on all the flows);
- * - `CopyCheckInLink`: the tab Documenti of the booking (`?tab=guest`), where the panel of the check-in link says where the link stands and has «Copia link» (E23/F01, NF-122).
+ * - `CopyCheckInLink`: the tab Documenti of the booking (`?tab=guest`), where the panel of the check-in link says where the link stands and has «Copia link» (E23/F01, NF-122);
+ * - `FixScheduledMessage`: the page of the booking, whose tab Soggiorno (the first one) holds the timeline of its scheduled messages with what a blocked one waits for and «Modifica», «Salta» and «Invia ora» (E05/F07, NF-71).
  *
  * A route filled with the id of the entity (`target: 'entity'`) names the kind of entity the item must be about (`entityType`, `Booking`
  * for the page of a booking): `ApproveAiDraft` may be about a queue item, whose id is not a booking's, so such an item gets no booking address from it (the button is left
  * out and the row leads to the list). A conversation is opened through its key (`target: 'thread'`), which the kind of entity tells apart.
  */
 export const ACTION_ROUTE_MAP = {
+  ReviewImportedProperty: {
+    route: { path: '/app/short-rent/activation', propertyParam: 'propertyId', onlyFor: ['PropertyImportReview'] },
+  },
   ReviewBooking: {
     route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING },
   },
@@ -166,13 +152,20 @@ export const ACTION_ROUTE_MAP = {
     route: { path: '/app/short-rent/fiscal/documents', onlyFor: [FISCAL_DOCUMENT], entityParam: 'document', search: { step: 'correct' } },
     fallback: { path: '/app/short-rent/fiscal' },
   },
+  // A self-billed invoice (TD17) waits for the agency (FIX/BE-TD17-ALERTS, `ActivityAction` 32): one the SDI rejected (`SelfBillingRejected`, about the document) or the drafts of a month to check and issue
+  // (`SelfBillingDraftsToReview`, about the month): the page of the self-billed invoices of the account. That page takes no document and no month in its address, so the address carries none. It is the page
+  // of the organization billing administrator (`orgBillingAdmin`, no other permission: the owner and the administrators hold `agency.invoice.manage`, the permission the server asks to list these items), and it has no
+  // read-only twin: whoever is not one is offered no button.
+  ReviewSelfBilling: {
+    route: { path: '/app/account/self-billing' },
+  },
   // The actions the traffic light of the cockpit raises (E03/F02/US01/T03, NF-52): the feeder opens a "To do" for each red or yellow item, with the
   // action of the cockpit. They lead where the cockpit leads (`COMPLIANCE_ACTION_TARGETS` of `lib/compliance-routes.ts`), so the «Adesso» block of the
   // Home and the page of the adempimenti end in the same place. `UploadIstatProof` and `VerifyIdentity` above were there before it.
   // - `SendAlloggiatiManually`: the Alloggiati section of the booking (the item is about the stay);
   // - `ActivateOctorateSend`: the wizard that activates the send of the property (E03/F01/US02/T02, `?property=<id>`: the police send is the property's), or, for who may not
   //   change the sender, the page of the property on the section of its connection health;
-  // - `EnterMunicipalityTaxRate`: the page of the property (the tourist tax rate is the property's; no page enters it yet);
+  // - `EnterMunicipalityTaxRate`: no entry, so no button: the tourist tax rate is the property's but it is entered in the guided check-in of a stay, and the item names no stay (INC-14);
   // - `RenewPoliceCredentials`: the Alloggiati dashboard;
   // - `DeclareTouristTax`: the archive of the proofs, on the tax declaration of the property (the month is in the entity type of the item,
   //   `PropertyPeriod:yyyy-MM`; the archive reads `kind` and `property` from the address).
@@ -186,16 +179,33 @@ export const ACTION_ROUTE_MAP = {
   RenewPoliceCredentials: {
     route: { path: '/app/short-rent/alloggiati' },
   },
-  EnterMunicipalityTaxRate: {
-    route: { path: '/app/short-rent/properties/:id', target: 'property' },
-  },
   DeclareTouristTax: {
     route: { path: '/app/short-rent/alloggiati/reports', propertyParam: 'property', search: { kind: 'TouristTaxDeclaration' } },
   },
-  // The check-in link of a stay from a portal has not reached the guest (E23/F01/US01/T01, `ActivityAction` 110, NF-122): the guest tab of the booking, where the panel of the link says
-  // why it has not gone by itself and has «Copia link». The item is about the booking.
   CopyCheckInLink: {
     route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'guest' },
+  },
+  FixScheduledMessage: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING },
+  },
+  // The owner could not be told by e-mail that a statement was published (E13/F01/US02/T02, `ActivityAction` 50, type `OwnerStatementNoticeFailed`): the statement of that version, in the Amministrazione
+  // (`/app/account/owner-close/versions/:versionId`), where the agency sees what the owner was to be told and tells the owner by hand. The item is about the version of the statement (`OwnerStatementVersion`),
+  // never a booking. The page is the one of the organization administrator (`orgBillingAdmin`, on the agency plan): anyone else gets no button, and no other page stands in for it.
+  ReviewOwnerStatement: {
+    route: { path: '/app/account/owner-close/versions/:versionId', target: 'entity', entityType: OWNER_STATEMENT_VERSION, idParam: 'versionId' },
+  },
+  // A cleaning recharged to an owner at its cost whose VAT nobody stated (FIX/FE-CLEANING-VAT-QUESTION, backend FIX/BE-CLEANING-VAT, `ActivityAction` 140, type `CleaningVatToState`): the item is about the cleaning request
+  // (`ServiceRequest`), and «Fallo ora» opens the page of that request in the interventions with the question «La ditta di pulizie ha applicato l'IVA su questa fattura?» over it (`?cleaningVat=<request>`, the pattern of
+  // `?decision=<booking>`). The page is read with `property.read` and the question is answered with `property.write` (what the endpoint asks): the button is for who may answer, and no other page stands in for it.
+  // The items raised before that action existed (`ReviewBooking`, type `CleaningVatToState`) keep the button of their own action.
+  StateCleaningVat: {
+    route: {
+      path: '/app/short-rent/interventions/:id',
+      target: 'entity',
+      entityType: SERVICE_REQUEST,
+      entityParam: CLEANING_VAT_PARAM,
+      permissions: [CLEANING_VAT_PERMISSION],
+    },
   },
 } satisfies Record<string, TodoActionTarget>;
 
@@ -208,6 +218,10 @@ export const ACTION_ROUTE_MAP = {
  *   rule are told and the regime is recorded (the page of the booking decides nothing); for an item that names no booking, the page of the booking is the fallback of its action.
  */
 const ROUTE_MAP_BY_TYPE = {
+  GuestInvoiceCorrectionRequested: {
+    route: { path: '/app/short-rent/fiscal/documents', onlyFor: [FISCAL_DOCUMENT], entityParam: 'document' },
+    fallback: { path: '/app/short-rent/fiscal' },
+  },
   TouristTaxRefundDue: {
     route: { path: '/app/short-rent/bookings/:id/check-in', target: 'entity', entityType: BOOKING, search: { step: 'tax' } },
   },
@@ -216,10 +230,8 @@ const ROUTE_MAP_BY_TYPE = {
   },
 } satisfies Record<string, TodoActionTarget>;
 
-/** An action this version of the app opens. The server may send one it does not know yet: it has no button. */
 export type TodoAction = keyof typeof ACTION_ROUTE_MAP;
 
-/** The id a guid-valued field has when the server had nothing to put there. */
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
 type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType'>>;
@@ -228,13 +240,11 @@ function usable(id: string | null | undefined): id is string {
   return Boolean(id) && id !== NO_ID;
 }
 
-/** The property an item is about: the one it names, or the entity itself when the entity is a property. */
 function propertyOf(activity: TodoRouteSubject): string | null {
   if (usable(activity.propertyId)) return activity.propertyId;
   return activity.entityType === 'Property' && usable(activity.entityId) ? activity.entityId : null;
 }
 
-/** The id of the entity an item is about, for a page of that kind of entity (`route.entityType`): none for an item about anything else. */
 function entityOf(route: TodoRoute, activity: TodoRouteSubject): string | null {
   if (route.entityType !== undefined && activity.entityType !== route.entityType) return null;
   return usable(activity.entityId) ? activity.entityId : null;
@@ -244,20 +254,18 @@ function buildRoute(route: TodoRoute, activity: TodoRouteSubject, hasPermission?
   if (route.onlyFor && !route.onlyFor.includes(activity.entityType)) return null;
   const entry = getManifestEntry(route.path);
   if (!entry) return null;
-  // The same test the menu and the route use: the permissions of the page and, for the page of the organization administrator (`orgBillingAdmin`, like the withholding), being one. A person who is not is sent
-  // to the next page of the item (the booking), never to a page that tells them to ask an administrator.
   if (hasPermission && !hasEntryPermission(entry, hasPermission)) return null;
+  if (hasPermission && route.permissions?.some((permission) => !hasPermission(entry.context, permission))) return null;
 
   let path = entry.path;
   if (route.target === 'thread') {
-    // The key of a conversation is `ota:{id}` or `direct:{bookingId}`; the address carries it escaped, like every link to a conversation.
     const id = entityOf(route, activity);
     if (!id || !route.threadKind) return null;
     path = messageThreadPath(`${route.threadKind}:${id}`);
   } else if (route.target) {
     const id = route.target === 'property' ? propertyOf(activity) : entityOf(route, activity);
     if (!id) return null;
-    path = generatePath(entry.path, { id });
+    path = generatePath(entry.path, { [route.idParam ?? 'id']: id });
   }
 
   const query = new URLSearchParams();
@@ -298,15 +306,8 @@ export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: Perm
   return null;
 }
 
-const URGENCY_STYLE: Record<ActivityUrgency, { variant: NonNullable<BadgeProps['variant']>; Icon: LucideIcon }> = {
-  High: { variant: 'destructive', Icon: AlertCircle },
-  Medium: { variant: 'warning', Icon: AlertTriangle },
-  Low: { variant: 'secondary', Icon: Info },
-};
-
 interface TodoActivityCardProps {
   activity: TodoActivity;
-  /** The names of the host's properties, by id (the item carries the id only). */
   propertyNames: ReadonlyMap<string, string>;
   /**
    * Decides what the person may do. Whether they may open the page "Do now" leads to (without it the button is always offered), and
@@ -314,18 +315,13 @@ interface TodoActivityCardProps {
    * such button: what cannot be checked is not offered).
    */
   hasPermission?: PermissionPredicate;
+  primary?: boolean;
 }
 
-/**
- * One item of the host's list: what needs attention and the action that resolves its source process.
- * Completion follows the saved business state; this card cannot dismiss a deadline or unfinished process.
- * Manual staff work keeps its separate status controls in `components/activities/ActivityCard`.
- */
-export function TodoActivityCard({ activity, propertyNames, hasPermission }: TodoActivityCardProps) {
+export function TodoActivityCard({ activity, propertyNames, hasPermission, primary = false }: TodoActivityCardProps) {
   const { t, i18n } = useTranslation();
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
   const route = todoActionRoute(activity, hasPermission);
-  const { variant, Icon } = URGENCY_STYLE[text.urgency];
 
   return (
     <li
@@ -343,10 +339,12 @@ export function TodoActivityCard({ activity, propertyNames, hasPermission }: Tod
             {text.object}
           </p>
         </div>
-        <Badge variant={variant} className="gap-1" data-testid="todo-urgency">
-          <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-          {text.urgencyLabel}
-        </Badge>
+        {text.urgency === 'High' ? (
+          <Badge variant="destructive" className="gap-1" data-testid="todo-urgency">
+            <AlertCircle aria-hidden="true" className="size-3.5 shrink-0" />
+            {text.urgencyLabel}
+          </Badge>
+        ) : null}
       </div>
 
       {text.deadline ? (
@@ -368,7 +366,7 @@ export function TodoActivityCard({ activity, propertyNames, hasPermission }: Tod
 
       {route ? (
         <div className="flex flex-wrap gap-2">
-          <Button asChild size="sm" className="min-h-11 md:min-h-0">
+          <Button asChild size="sm" variant={primary ? 'default' : 'outline'} className="min-h-11 md:min-h-0">
             <Link to={route} aria-label={t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
               {t('activity.todo.actions.doNow')}
             </Link>

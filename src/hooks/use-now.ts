@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-/** The time now (ms), again every `intervalMs`: a countdown does not stay at "42 minutes" on a page that is left open. */
 export function useNow(intervalMs: number = 60_000): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -8,4 +7,9 @@ export function useNow(intervalMs: number = 60_000): number {
     return () => clearInterval(timer);
   }, [intervalMs]);
   return now;
+}
+
+export function useNowDate(intervalMs: number = 60_000): Date {
+  const now = useNow(intervalMs);
+  return useMemo(() => new Date(now), [now]);
 }

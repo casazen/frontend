@@ -1,11 +1,9 @@
 import type { RentLedgerComponent } from './rent.types';
 
-/** Role of the signed-in person on the contract they can open. */
-export type TenantAccessRole = 'TenantPrimary' | 'Tenant';
+type TenantAccessRole = 'TenantPrimary' | 'Tenant';
 
-export type TenantDeclarationStatus = 'Submitted' | 'Verified' | 'Rejected' | 'Superseded';
+type TenantDeclarationStatus = 'Submitted' | 'Verified' | 'Rejected' | 'Superseded';
 
-/** What the tenant is allowed to see of a maintenance request. Never a supplier price or a commercial term. */
 export type TenantMaintenanceStatus =
   | 'Sent'
   | 'InReview'
@@ -40,7 +38,6 @@ export interface TenantContract {
   role: TenantAccessRole;
 }
 
-/** Bank details of one due. The amount is what to transfer; it does not mark the installment paid. */
 export interface TenantBankDetails {
   accountHolder: string;
   iban: string;
@@ -67,7 +64,6 @@ export interface TenantDue {
   amount: number;
   amountPaid: number | null;
   residual: number | null;
-  /** Installment state. A declaration never changes this to `Paid`. */
   status: string;
   isOverdue: boolean;
   components: RentLedgerComponent[] | null;
@@ -75,18 +71,17 @@ export interface TenantDue {
   declaration: TenantPaymentDeclaration | null;
 }
 
-export type TenantDocumentKind = 'Budget' | 'Settlement' | 'Statement' | 'Report' | 'Other';
+type TenantDocumentKind = 'Budget' | 'Settlement' | 'Statement' | 'Report' | 'Other';
 
 export interface TenantDocument {
   id: string;
   name: string;
   kind: TenantDocumentKind | string;
   sharedAt: string | null;
-  /** Extraordinary documents stay hidden until someone accepts them. */
   accepted?: boolean;
 }
 
-export interface TenantEmergencyContact {
+interface TenantEmergencyContact {
   name: string;
   phone: string;
 }
@@ -96,8 +91,7 @@ export interface TenantEmergency {
   contacts: TenantEmergencyContact[];
 }
 
-/** `GET /tenant-area/contracts/:leaseId`: only this contract and its property. */
-export interface TenantCondominiumReport {
+interface TenantCondominiumReport {
   id: string; periodLabel: string; periodEnd: string; recoverable: number; advances: number; prior: number; balance: number;
 }
 export interface TenantContractArea {
@@ -116,7 +110,7 @@ export interface TenantMaintenanceUpdate {
   text: string;
 }
 
-export interface TenantMaintenanceAttachment {
+interface TenantMaintenanceAttachment {
   id: string;
   name: string;
 }

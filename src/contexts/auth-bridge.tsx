@@ -22,7 +22,6 @@ const AUTH_PARAMS = {
 
 type LoginOptions = {
   authorizationParams?: Record<string, string>;
-  /** Path of this app to open after the login (e.g. back to an invite page); default: the app root. */
   returnTo?: string;
   /**
    * Extra values carried through the redirect in the SDK `appState` (kept in this browser, never sent to Auth0) and
@@ -39,8 +38,9 @@ export type AuthBridgeValue = {
   kind: 'auth0' | 'anonymous' | 'demo';
   isLoading: boolean;
   isAuthenticated: boolean;
+  error?: Error;
   user: ReturnType<typeof useAuth0>['user'] | ReturnType<typeof getDemoUser> | undefined;
-  login: (options?: LoginOptions) => void;
+  login: (options?: LoginOptions) => void | Promise<void>;
   logout: () => void;
   logoutToLogin: () => void;
   forceReauth: () => void;
@@ -61,7 +61,6 @@ export function useAuthBridge(): AuthBridgeValue {
 }
 
 function DemoAuthBridge({ children }: { children: ReactNode }) {
-  // Re-read the persona when the E2E `?demoProfile=` URL changes.
   const href = typeof window !== 'undefined' ? window.location.href : '';
   const demoUser = useMemo(() => getDemoUser(href), [href]);
 
@@ -69,7 +68,6 @@ function DemoAuthBridge({ children }: { children: ReactNode }) {
   const refreshAccessToken = useCallback(async () => 'demo-token', []);
 
   useEffect(() => {
-    // Demo tokens never expire: no re-login handler.
     setApiAuthHandlers({ getAccessToken, refreshAccessToken });
     return () => setApiAuthHandlers(null);
   }, [getAccessToken, refreshAccessToken]);
@@ -80,7 +78,6 @@ function DemoAuthBridge({ children }: { children: ReactNode }) {
       isLoading: false,
       isAuthenticated: true,
       user: demoUser,
-      // Demo mode: the demo user is always signed in, login and logout have nothing to do.
       login: () => {},
       logout: () => {},
       logoutToLogin: () => window.location.replace('/login'),
@@ -125,6 +122,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
   const {
     isLoading,
     isAuthenticated,
+    error,
     user,
     loginWithRedirect,
     logout: auth0Logout,
@@ -147,7 +145,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
         ...options?.appState,
         ...(options?.returnTo ? { returnTo: options.returnTo } : {}),
       };
-      void loginWithRedirect({
+      return loginWithRedirect({
         authorizationParams: {
           ...AUTH_PARAMS,
           ...options?.authorizationParams,
@@ -162,14 +160,12 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
     setApiAuthHandlers({
       getAccessToken,
       refreshAccessToken,
-      // 401 after a token refresh (or Auth0 `login_required`): Auth0 redirect, loop-guarded by the client.
       onSessionExpired: () => login({ returnTo: currentReturnTo(window.location) }),
     });
     return () => setApiAuthHandlers(null);
   }, [getAccessToken, refreshAccessToken, login]);
 
   const logout = useCallback(() => {
-    // What was typed in a guided flow (a draft in this tab) does not outlive the session.
     clearAllWizardDrafts();
     auth0Logout({
       logoutParams: { returnTo: window.location.origin },
@@ -194,6 +190,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
       kind: 'auth0',
       isLoading,
       isAuthenticated,
+      error,
       user,
       login,
       logout,
@@ -205,6 +202,7 @@ function Auth0AuthBridge({ children }: { children: ReactNode }) {
     [
       isLoading,
       isAuthenticated,
+      error,
       user,
       login,
       logout,
@@ -223,7 +221,6 @@ export function AuthAppProviders({
   onRedirectCallback,
 }: {
   children: ReactNode;
-  /** Called by the SDK after the Auth0 redirect, with the `appState` passed to `login` (e.g. `returnTo`). */
   onRedirectCallback?: (appState?: AppState) => void;
 }) {
   if (isDemoMode) {
@@ -233,8 +230,6 @@ export function AuthAppProviders({
   return (
     <Auth0Provider
       {...authConfig}
-      // The SDK takes any address with a `code` and a `state` for the end of its own login and would fail on these. The page the
-      // channel manager sends the host back to carries a code and a state of its own: they are not Auth0's, the SDK leaves them alone.
       skipRedirectCallback={isOctorateCallbackPath(window.location.pathname)}
       onRedirectCallback={onRedirectCallback}
     >

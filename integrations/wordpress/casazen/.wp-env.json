@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"plugins": [ "." ],
+	"config": {
+		"WP_DEBUG": true,
+		"WP_DEBUG_LOG": true,
+		"WP_DEBUG_DISPLAY": false
+	},
+	"env": {
+		"development": {
+			"config": {
+				"CASAZEN_APP_ORIGIN": "https://app.example.com"
+			},
+			"mappings": {
+				"wp-content/mu-plugins": "./tests/smoke/mu-plugins"
+			}
+		}
+	}
+}

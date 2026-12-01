@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePlanReturn } from '@/features/onboarding/plan-return';
 import { CalendarDays } from 'lucide-react';
 import { toast } from 'sonner';
 import { propertyIcalApi } from '@/api/property-ical.api';
@@ -15,18 +16,7 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { useCalendarOverview, useSyncCalendarFeed } from '@/queries/use-property-ical';
 import { CalendarRowItem } from './calendar-row';
 import { buildCalendarRows, type FeedRow } from './lib/calendar-rows';
-
-const TICK_MS = 60_000;
-
-/** The time now, again every minute: "3 minuti fa" does not stay "ora" on a page that is left open. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), TICK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
+import { useNowDate } from '@/hooks/use-now';
 
 /**
  * `/app/short-rent/channels`: the calendars of every property in one list (SR-10b, the reduced version of the reviewer): one row for
@@ -41,15 +31,15 @@ function useNow(): Date {
  */
 export function ChannelsPage() {
   const { t } = useTranslation();
+  const planReturn = usePlanReturn();
   const overview = useCalendarOverview();
   const { mutate: syncFeed, isPending: syncRequested, variables: syncVariables } = useSyncCalendarFeed();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
-  const tick = useNow();
+  const tick = useNowDate();
   const canWrite = hasPermission('short-rent', 'property.write');
 
   const data = overview.data;
-  // The clock of the page, never behind the answer it just got.
   const now = useMemo(() => new Date(Math.max(tick.getTime(), overview.dataUpdatedAt)), [tick, overview.dataUpdatedAt]);
   const rows = useMemo(() => (data ? buildCalendarRows(data) : []), [data]);
 
@@ -58,7 +48,6 @@ export function ChannelsPage() {
   const handleCopyLink = useCallback(
     async (row: FeedRow) => {
       try {
-        // A property whose link nobody asked for yet has none in the overview: the single read creates it.
         const url = row.exportUrl ?? (await propertyIcalApi.getExportUrl(row.propertyId)).exportUrl;
         await navigator.clipboard.writeText(url);
         toast.success(t('ical.copied'), { description: t('ical.exportPrivate') });
@@ -72,7 +61,8 @@ export function ChannelsPage() {
   return (
     <AppShell>
       <div className="space-y-6" data-testid="channels-page">
-        <PageHeader title={t('channels.title')} description={t('channels.description')} />
+        <PageHeader title={t('channels.title')} description={t('channels.description')}
+          crumbs={planReturn ? [{ label: t('onboardingPlan.launch.backToPlan'), to: planReturn }, { label: t('channels.title') }] : undefined} />
 
         {overview.isError && !data ? (
           <ErrorState title={t('channels.loadError')} error={overview.error} onRetry={() => void overview.refetch()} testId="channels-error-state" />
@@ -90,7 +80,7 @@ export function ChannelsPage() {
           />
         ) : (
           <>
-            <div className="space-y-2 text-sm text-foreground/80" data-testid="channels-intro">
+            <div className="space-y-2 rounded-xl border-s-4 border-primary bg-primary-soft p-4 text-sm text-primary-text" data-testid="channels-intro">
               <p>
                 {t('channels.intro', { count: data.syncEveryMinutes })}{' '}
                 <HelpTip title={t('channels.help.title')} learnMoreHref="/help/ical" learnMoreLabel={t('ical.helpLink')}>
@@ -100,7 +90,7 @@ export function ChannelsPage() {
               <p>{t('channels.privacy')}</p>
             </div>
 
-            <ul role="list" className="divide-y divide-border border-y border-border" data-testid="channels-list">
+            <ul role="list" className="divide-y divide-border rounded-xl border bg-card px-4" data-testid="channels-list">
               {rows.map((row) => (
                 <CalendarRowItem
                   key={row.key}

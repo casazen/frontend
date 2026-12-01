@@ -13,30 +13,41 @@ import {
   ALLOGGIATI_GENDERS,
   DOCUMENT_KINDS,
   LEADER_TYPES,
+  EARLIEST_BIRTH_DATE,
   MAX_DOCUMENT_NUMBER_LENGTH,
+  MAX_RESIDENCE_CITY_LENGTH,
+  MAX_RESIDENCE_POSTAL_CODE_LENGTH,
+  MAX_RESIDENCE_STREET_LENGTH,
+  MAX_VEHICLE_PLATE_LENGTH,
+  NO_SWISS_RULES,
   STATISTICAL_FIELD_OPTIONS,
+  asksSwissDocument,
+  asksSwissResidence,
   isMinorOn,
+  type DocumentLevel,
   type StatisticalGuestField,
   type StayGuestFormValues,
+  type SwissStayRules,
 } from '../schemas/checkin.schema';
 import { CodeTableInput } from './code-table-input';
-import { isListAvailable, type CodeTableSource, type CodeTableValue } from './code-table';
+import { type CodeTableSource, type CodeTableValue } from './code-table';
 
 export const selectClassName =
   'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
-/** The controls added for NF-40 are at least 44 px high (touch target, WCAG 2.2 AA). */
 const touchSelectClassName = selectClassName.replace('h-10', 'h-11');
 const TOUCH_INPUT = 'h-11';
 
-/** Shape shared by the guest portal and the host form: the guests of the stay at `guests`. */
 export interface StayGuestsFormShape {
   guests: StayGuestFormValues[];
 }
 
+export interface StayVehiclePlateFormShape {
+  vehiclePlate?: string;
+}
+
 type GuestField = keyof StayGuestFormValues;
 
-/** Field names used for ids and errors (kept out of the JSX). */
 const FIELD = {
   type: 'type',
   firstName: 'firstName',
@@ -47,6 +58,9 @@ const FIELD = {
   birthProvince: 'birthProvince',
   residenceInItaly: 'residenceInItaly',
   residenceProvince: 'residenceProvince',
+  residenceStreet: 'residenceStreet',
+  residencePostalCode: 'residencePostalCode',
+  residenceCityName: 'residenceCityName',
   documentType: 'documentType',
   documentNumber: 'documentNumber',
   documentIssuedOn: 'documentIssuedOn',
@@ -69,7 +83,6 @@ type CodedCodeField =
   | 'documentTypeCode'
   | 'documentIssuePlaceCode';
 
-/** The label of each statistical field (an i18n key, written out for the i18n test). */
 const STATISTICAL_LABEL_KEYS: Record<StatisticalGuestField, string> = {
   tourismType: 'checkin.tourismType.label',
   travelWay: 'checkin.travelWay.label',
@@ -102,7 +115,7 @@ interface StayGuestPersonalFieldsProps {
    * they have to be chosen. None by default, as the host form of the guests of the Alloggiati tab has none.
    */
   requiredFields?: readonly StatisticalGuestField[];
-  /** First guest only: the kind of the whole stay changed (single, family, group). */
+  swiss?: SwissStayRules;
   onLeaderTypeChange?: (type: StayGuestType) => void;
   bookedName?: { firstName?: string | null; lastName?: string | null };
   onRemove?: () => void;
@@ -111,13 +124,14 @@ interface StayGuestPersonalFieldsProps {
 /**
  * Personal data of one guest (all kinds): the kind of stay on the first guest, names, sex, date of birth (minors
  * flagged), place of birth (comune and province in Italy, state abroad), citizenship, the residence (optional) and the
- * statistical fields the region requires.
+ * statistical fields the region requires. In Switzerland the residence is the home: street, postal code, town and state.
  */
 export function StayGuestPersonalFields({
   index,
   arrivalDate,
   source,
   requiredFields = [],
+  swiss = NO_SWISS_RULES,
   onLeaderTypeChange,
   bookedName,
   onRemove,
@@ -129,10 +143,22 @@ export function StayGuestPersonalFields({
 
   const minor = isMinorOn(guest.dateOfBirth, arrivalDate);
   const typeRegistration = register(`guests.${index}.type`);
+  const swissResidence = asksSwissResidence(swiss);
+  const asksStreet = swiss.asked.has('residenceStreet');
+  const asksPostalCode = swiss.asked.has('residencePostalCode');
+  const asksCity = swiss.asked.has('residenceCityName');
+  const asksCountry = swiss.asked.has('residenceCountryName');
+  // The state of residence says whether the guest lives abroad: the Swiss form never asks «in Italy or abroad». A state typed means abroad;
+  // when the field is emptied the answer goes back to «not said», unless it was something else (a residence on file in Italy stays as it is).
+  const setResidenceCountry = (value: CodeTableValue) => {
+    setCoded('residenceCountryName', 'residenceCountryCode', value);
+    if (value.name.trim()) setValue(`guests.${index}.residenceInItaly`, 'no', { shouldDirty: true });
+    else if (guest.residenceInItaly === 'no') setValue(`guests.${index}.residenceInItaly`, '', { shouldDirty: true });
+  };
 
   return (
-    <fieldset className="space-y-4 rounded-md border p-4" data-testid={`stay-guest-${index}`}>
-      <legend className="flex items-center gap-2 px-1 text-sm font-semibold">
+    <fieldset className="min-w-0 space-y-4 rounded-2xl border bg-card px-4 pb-5 pt-3 sm:px-5" data-testid={`stay-guest-${index}`}>
+      <legend className="flex max-w-full flex-wrap items-center gap-2 rounded-xl border bg-muted px-3 py-1 text-sm font-semibold">
         {t('checkin.guestHeading', { index: index + 1 })}
         <Badge variant="secondary" data-testid={`stay-guest-${index}-type`}>
           {t(`checkin.guestKind.${guest.type}`)}
@@ -160,7 +186,9 @@ export function StayGuestPersonalFields({
               <option key={value} value={value}>{t(`checkin.stayKind.${value}`)}</option>
             ))}
           </select>
-          <p className="text-xs text-muted-foreground">{t('checkin.stayKindHint')}</p>
+          <p className="text-xs text-muted-foreground">
+            {asksSwissDocument(swiss) ? t('checkin.swiss.stayKindHint') : t('checkin.stayKindHint')}
+          </p>
           <FormFieldError id={`${id('type')}-error`} error={errorOf('type')} />
         </div>
       )}
@@ -189,7 +217,7 @@ export function StayGuestPersonalFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}</Label>
-          <Input type="date" {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
+          <Input type="date" min={EARLIEST_BIRTH_DATE} max={todayInRome()} {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
           <FormFieldError id={`${id('dateOfBirth')}-error`} error={errorOf('dateOfBirth')} />
         </div>
         <div className="space-y-2">
@@ -261,25 +289,92 @@ export function StayGuestPersonalFields({
           <FormFieldError id={`guest-${index}-citizenship-error`} error={errorOf('citizenshipName')} />
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor={id('residenceInItaly')}>{t('checkin.residence.label')}</Label>
-          <select
-            {...register(`guests.${index}.residenceInItaly`)}
-            {...a11y(FIELD.residenceInItaly)}
-            className={touchSelectClassName}
-            aria-describedby={`${id('residenceInItaly')}-hint ${id('residenceInItaly')}-error`}
-          >
-            <option value="">{t('checkin.choose')}</option>
-            <option value="yes">{t('checkin.residence.inItaly')}</option>
-            <option value="no">{t('checkin.residence.abroad')}</option>
-          </select>
-          <p id={`${id('residenceInItaly')}-hint`} className="text-xs text-muted-foreground">
-            {t('checkin.residence.hint')}
-          </p>
-          <FormFieldError id={`${id('residenceInItaly')}-error`} error={errorOf('residenceInItaly')} />
-        </div>
+        {swissResidence && (
+          <>
+            <p className="text-xs text-muted-foreground sm:col-span-2" data-testid={`stay-guest-${index}-home-hint`}>
+              {t('checkin.residence.homeHint')}
+            </p>
+            {asksStreet && (
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor={id('residenceStreet')}>{t('checkin.residence.street')}</Label>
+                <Input
+                  autoComplete="street-address"
+                  maxLength={MAX_RESIDENCE_STREET_LENGTH}
+                  className={TOUCH_INPUT}
+                  {...register(`guests.${index}.residenceStreet`)}
+                  {...a11y(FIELD.residenceStreet)}
+                />
+                <FormFieldError id={`${id('residenceStreet')}-error`} error={errorOf('residenceStreet')} />
+              </div>
+            )}
+            {asksPostalCode && (
+              <div className="space-y-2">
+                <Label htmlFor={id('residencePostalCode')}>{t('checkin.residence.postalCode')}</Label>
+                <Input
+                  autoComplete="postal-code"
+                  maxLength={MAX_RESIDENCE_POSTAL_CODE_LENGTH}
+                  className={TOUCH_INPUT}
+                  {...register(`guests.${index}.residencePostalCode`)}
+                  {...a11y(FIELD.residencePostalCode)}
+                />
+                <FormFieldError id={`${id('residencePostalCode')}-error`} error={errorOf('residencePostalCode')} />
+              </div>
+            )}
+            {asksCity && (
+              <div className="space-y-2">
+                <Label htmlFor={id('residenceCityName')}>{t('checkin.residence.city')}</Label>
+                <Input
+                  autoComplete="address-level2"
+                  maxLength={MAX_RESIDENCE_CITY_LENGTH}
+                  className={TOUCH_INPUT}
+                  {...register(`guests.${index}.residenceCityName`)}
+                  {...a11y(FIELD.residenceCityName)}
+                />
+                <FormFieldError id={`${id('residenceCityName')}-error`} error={errorOf('residenceCityName')} />
+              </div>
+            )}
+            {asksCountry && (
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
+                <CodeTableInput
+                  id={id('residenceCountryName')}
+                  list="stati"
+                  source={source}
+                  name={guest.residenceCountryName}
+                  code={guest.residenceCountryCode}
+                  autoComplete="country"
+                  className={TOUCH_INPUT}
+                  aria-invalid={!!errorOf('residenceCountryName')}
+                  aria-describedby={`${id('residenceCountryName')}-error`}
+                  onValueChange={setResidenceCountry}
+                />
+                <FormFieldError id={`${id('residenceCountryName')}-error`} error={errorOf('residenceCountryName')} />
+              </div>
+            )}
+          </>
+        )}
 
-        {guest.residenceInItaly === 'yes' && (
+        {!swissResidence && (
+          <div className="space-y-2">
+            <Label htmlFor={id('residenceInItaly')}>{t('checkin.residence.label')}</Label>
+            <select
+              {...register(`guests.${index}.residenceInItaly`)}
+              {...a11y(FIELD.residenceInItaly)}
+              className={touchSelectClassName}
+              aria-describedby={`${id('residenceInItaly')}-hint ${id('residenceInItaly')}-error`}
+            >
+              <option value="">{t('checkin.choose')}</option>
+              <option value="yes">{t('checkin.residence.inItaly')}</option>
+              <option value="no">{t('checkin.residence.abroad')}</option>
+            </select>
+            <p id={`${id('residenceInItaly')}-hint`} className="text-xs text-muted-foreground">
+              {t('checkin.residence.hint')}
+            </p>
+            <FormFieldError id={`${id('residenceInItaly')}-error`} error={errorOf('residenceInItaly')} />
+          </div>
+        )}
+
+        {!swissResidence && guest.residenceInItaly === 'yes' && (
           <>
             <div className="space-y-2">
               <Label htmlFor={id('residenceComuneName')}>{t('checkin.residence.comune')}</Label>
@@ -311,7 +406,7 @@ export function StayGuestPersonalFields({
             </div>
           </>
         )}
-        {guest.residenceInItaly === 'no' && (
+        {!swissResidence && guest.residenceInItaly === 'no' && (
           <div className="space-y-2">
             <Label htmlFor={id('residenceCountryName')}>{t('checkin.residence.country')}</Label>
             <CodeTableInput
@@ -358,55 +453,44 @@ export function StayGuestPersonalFields({
 interface StayGuestDocumentFieldsProps {
   index: number;
   source: CodeTableSource;
+  level?: DocumentLevel;
 }
 
-/**
- * Identity document of a single guest or of a head of family or group: kind (or official type), number, place of issue, and the
- * issue and expiry days (optional).
- */
-export function StayGuestDocumentFields({ index, source }: StayGuestDocumentFieldsProps) {
+export function StayGuestDocumentFields({ index, source, level = 'full' }: StayGuestDocumentFieldsProps) {
   const { t } = useTranslation();
   const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
   const guest = useWatch<StayGuestsFormShape, `guests.${number}`>({ name: `guests.${index}` });
   if (!guest) return null;
 
-  const documentTable = isListAvailable(source, 'documenti');
-  // Masked number on file (CO-02): a hint only, the guest types the full number again.
+  const full = level === 'full';
   const maskedDocumentNumber = guest.documentNumberOnFile;
 
   return (
-    <fieldset className="space-y-4 rounded-md border p-4" data-testid={`stay-guest-${index}-document`}>
+    <fieldset className="min-w-0 space-y-4 rounded-2xl border bg-card px-4 pb-5 pt-3 sm:px-5" data-testid={`stay-guest-${index}-document`}>
       <legend className="px-1 text-sm font-semibold">
         {t('checkin.documentOf', { name: `${guest.firstName} ${guest.lastName}`.trim() || t('checkin.guestHeading', { index: index + 1 }) })}
       </legend>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor={id('documentType')}>{t('checkin.documentTypeLabel')}</Label>
-          {documentTable ? (
-            <CodeTableInput
-              id={id('documentType')}
-              list="documenti"
-              source={source}
-              name={guest.documentTypeLabel}
-              code={guest.documentTypeCode}
-              aria-invalid={!!errorOf('documentType')}
-              aria-describedby={`${id('documentType')}-error`}
-              onValueChange={(value) => {
-                setCoded('documentTypeLabel', 'documentTypeCode', value);
-                setValue(`guests.${index}.documentType`, '', { shouldDirty: true });
-              }}
-            />
-          ) : (
-            <select {...register(`guests.${index}.documentType`)} {...a11y(FIELD.documentType)} className={selectClassName}>
-              <option value="">{t('checkin.selectDocumentType')}</option>
-              {DOCUMENT_KINDS.map((value) => (
-                <option key={value} value={value}>{getDocumentTypeLabel(value, t)}</option>
-              ))}
-            </select>
-          )}
+          <select
+            {...register(`guests.${index}.documentType`, {
+              onChange: () => {
+                setValue(`guests.${index}.documentTypeCode`, null, { shouldDirty: true });
+                setValue(`guests.${index}.documentTypeLabel`, '', { shouldDirty: true });
+              },
+            })}
+            {...a11y(FIELD.documentType)}
+            className={selectClassName}
+          >
+            <option value="">{t('checkin.selectDocumentType')}</option>
+            {DOCUMENT_KINDS.map((value) => (
+              <option key={value} value={value}>{getDocumentTypeLabel(value, t)}</option>
+            ))}
+          </select>
           <FormFieldError id={`${id('documentType')}-error`} error={errorOf('documentType')} />
         </div>
-        <div className="space-y-2">
+        <div className={full ? 'space-y-2' : 'space-y-2 sm:col-span-2'}>
           <Label htmlFor={id('documentNumber')}>{t('checkin.documentNumber')}</Label>
           <Input
             autoComplete="off"
@@ -421,44 +505,76 @@ export function StayGuestDocumentFields({ index, source }: StayGuestDocumentFiel
           )}
           <FormFieldError id={`${id('documentNumber')}-error`} error={errorOf('documentNumber')} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('documentIssuePlaceName')}>{t('checkin.documentIssuePlace')}</Label>
-          <CodeTableInput
-            id={id('documentIssuePlaceName')}
-            list="luoghi"
-            source={source}
-            name={guest.documentIssuePlaceName}
-            code={guest.documentIssuePlaceCode}
-            aria-invalid={!!errorOf('documentIssuePlaceName')}
-            aria-describedby={`${id('documentIssuePlaceName')}-error`}
-            onValueChange={(value) => setCoded('documentIssuePlaceName', 'documentIssuePlaceCode', value)}
-          />
-          <p className="text-xs text-muted-foreground">{t('checkin.documentIssuePlaceHint')}</p>
-          <FormFieldError id={`${id('documentIssuePlaceName')}-error`} error={errorOf('documentIssuePlaceName')} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('documentIssuedOn')}>{t('checkin.documentIssuedOn.label')}</Label>
-          <Input
-            type="date"
-            min="1900-01-01"
-            max={todayInRome()}
-            className={TOUCH_INPUT}
-            {...register(`guests.${index}.documentIssuedOn`)}
-            {...a11y(FIELD.documentIssuedOn)}
-          />
-          <FormFieldError id={`${id('documentIssuedOn')}-error`} error={errorOf('documentIssuedOn')} />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('documentExpiresOn')}>{t('checkin.documentExpiresOn.label')}</Label>
-          <Input
-            type="date"
-            className={TOUCH_INPUT}
-            {...register(`guests.${index}.documentExpiresOn`)}
-            {...a11y(FIELD.documentExpiresOn)}
-          />
-          <FormFieldError id={`${id('documentExpiresOn')}-error`} error={errorOf('documentExpiresOn')} />
-        </div>
+        {full && (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor={id('documentIssuePlaceName')}>{t('checkin.documentIssuePlace')}</Label>
+              <CodeTableInput
+                id={id('documentIssuePlaceName')}
+                list="luoghi"
+                source={source}
+                name={guest.documentIssuePlaceName}
+                code={guest.documentIssuePlaceCode}
+                aria-invalid={!!errorOf('documentIssuePlaceName')}
+                aria-describedby={`${id('documentIssuePlaceName')}-error`}
+                onValueChange={(value) => setCoded('documentIssuePlaceName', 'documentIssuePlaceCode', value)}
+              />
+              <p className="text-xs text-muted-foreground">{t('checkin.documentIssuePlaceHint')}</p>
+              <FormFieldError id={`${id('documentIssuePlaceName')}-error`} error={errorOf('documentIssuePlaceName')} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={id('documentIssuedOn')}>{t('checkin.documentIssuedOn.label')}</Label>
+              <Input
+                type="date"
+                min="1900-01-01"
+                max={todayInRome()}
+                className={TOUCH_INPUT}
+                {...register(`guests.${index}.documentIssuedOn`)}
+                {...a11y(FIELD.documentIssuedOn)}
+              />
+              <FormFieldError id={`${id('documentIssuedOn')}-error`} error={errorOf('documentIssuedOn')} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={id('documentExpiresOn')}>{t('checkin.documentExpiresOn.label')}</Label>
+              <Input
+                type="date"
+                min={todayInRome()}
+                className={TOUCH_INPUT}
+                {...register(`guests.${index}.documentExpiresOn`)}
+                {...a11y(FIELD.documentExpiresOn)}
+              />
+              <FormFieldError id={`${id('documentExpiresOn')}-error`} error={errorOf('documentExpiresOn')} />
+            </div>
+          </>
+        )}
       </div>
     </fieldset>
+  );
+}
+
+export function VehiclePlateField() {
+  const { t } = useTranslation();
+  const { register, formState } = useFormContext<StayVehiclePlateFormShape>();
+  const error = formState.errors.vehiclePlate;
+
+  return (
+    <div className="space-y-2" data-testid="stay-vehicle-plate">
+      <Label htmlFor="stay-vehicle-plate-input">{t('checkin.vehiclePlate.label')}</Label>
+      <Input
+        id="stay-vehicle-plate-input"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        maxLength={MAX_VEHICLE_PLATE_LENGTH + 12}
+        className={`${TOUCH_INPUT} uppercase`}
+        aria-invalid={!!error}
+        aria-describedby="stay-vehicle-plate-hint stay-vehicle-plate-error"
+        {...register('vehiclePlate')}
+      />
+      <p id="stay-vehicle-plate-hint" className="text-xs text-muted-foreground">
+        {t('checkin.vehiclePlate.hint')}
+      </p>
+      <FormFieldError id="stay-vehicle-plate-error" error={error} />
+    </div>
   );
 }

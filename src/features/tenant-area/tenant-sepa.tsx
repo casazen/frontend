@@ -53,9 +53,9 @@ export function TenantSepaSettings({ leaseId }: { leaseId: string }) {
             onSubmitted={(status) => { if (status === 'succeeded') setSetupDone(true); }}
             onError={() => setup.reset()} /> : setupDone || returnedFromSetup ? <>
               <p>{t('tenantSepa.chooseMode')}</p>
-              <Button disabled={mode.isPending} onClick={() => mode.mutate(false)}>{t('tenantSepa.manual')}</Button>{' '}
+              <Button variant="outline" disabled={mode.isPending} onClick={() => mode.mutate(false)}>{t('tenantSepa.manual')}</Button>{' '}
               <Button disabled={mode.isPending} onClick={() => mode.mutate(true)}>{t('tenantSepa.enableAutomatic')}</Button>
-            </> : <Button disabled={setup.isPending} onClick={() => setup.mutate()}>{t('tenantSepa.authorize')}</Button>}
+            </> : <Button variant="outline" disabled={setup.isPending} onClick={() => setup.mutate()}>{t('tenantSepa.authorize')}</Button>}
         </>}
       </> : null}
       {[settings.error, setup.error, mode.error].filter(Boolean).map((error, index) => <p key={index} role="alert" className="text-sm text-destructive">{getProblemMessage(error, t) ?? t('tenantSepa.error')}</p>)}
@@ -63,7 +63,6 @@ export function TenantSepaSettings({ leaseId }: { leaseId: string }) {
   </Card>;
 }
 
-/** A manual payment remains a separate, explicit confirmation even while automatic collection is enabled. */
 export function TenantSepaPayment({ leaseId, dueId, amount, currency }: { leaseId: string; dueId: string; amount: number; currency: string }) {
   const { t } = useTranslation();
   const qc = useQueryClient();

@@ -1,118 +1,248 @@
-import { useCallback, useRef, useState } from 'react';
+import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Camera } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { getDocumentTypeLabel } from '@/lib/i18n-labels';
-import type { DocumentSide } from '@/types/public-checkin.types';
-import { LiveDocumentCamera } from './live-document-camera';
+import { Field } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { getDocumentTypeLabel, getGenderLabel } from '@/lib/i18n-labels';
+import {
+  PREFILL_DOCUMENT_KINDS,
+  PREFILL_INPUT,
+  prefillFieldKey,
+  type DocumentPrefill,
+  type PrefillRow,
+  type PrefillValues,
+} from '../lib/document-prefill';
+import { ALLOGGIATI_GENDERS } from '../schemas/checkin.schema';
+import { DocumentCameraGuide } from './document-camera-guide';
 
-const DOCUMENT_TYPES = ['IdentityCard', 'Passport', 'DriversLicense'] as const;
-export type ScannedDocumentType = typeof DOCUMENT_TYPES[number];
-export type DocumentPhotos = { front: File; back?: File };
+// A long label wraps on a phone instead of running off the screen.
+const WRAPPING_BUTTON = 'h-auto min-h-11 w-full whitespace-normal py-2.5 text-center sm:w-auto';
 
 interface DocumentReadStepProps {
   reading: boolean;
-  onDiscard: () => void;
+  review: string | null;
+  onConfirm: () => void;
+  /** The guest says the name read on the document is not theirs: the reading is dropped and the data are typed by hand. */
+  onReject: () => void;
   message: string | null;
-  onPhotos: (photos: DocumentPhotos, type: ScannedDocumentType) => void;
+  readCount: number;
+  /** A frame of the document the guided camera took: the document is photographed live, a photo from the gallery is not accepted. Resolves `true` when the frame was handled. */
+  onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>;
   onManual: () => void;
+  onContinue: () => void;
+  /** The property keeps no image of the document (canton Ticino, decision D6): the step says the photo is not stored. Nothing is said otherwise. */
+  notArchived?: boolean;
+  prefill?: DocumentPrefill | null;
+  onConfirmPrefill?: (values: PrefillValues) => void;
+  onDiscardPrefill?: () => void;
+  /** Offered when an AI provider may read the fields the server cannot: the guest chooses between the automatic validation (the consent is the choice itself, never a box ticked beforehand) and the reading on the server alone. */
+  aiReview?: { consent: boolean; onConsentChange: (consent: boolean) => void };
+  /** The side of a two-sided document still to send: the step goes on only when both are read. */
+  pendingSide?: 'front' | 'back' | null;
 }
 
-const actionClassName = 'h-auto min-h-12 rounded-xl whitespace-normal px-3 py-2 text-center';
-
-export function DocumentReadStep({ onDiscard, reading, message, onPhotos, onManual }: DocumentReadStepProps) {
+export function DocumentReadStep({
+  review,
+  onConfirm,
+  onReject,
+  reading,
+  message,
+  readCount,
+  onPhoto,
+  onManual,
+  onContinue,
+  notArchived = false,
+  prefill = null,
+  onConfirmPrefill,
+  onDiscardPrefill,
+  aiReview,
+  pendingSide = null,
+}: DocumentReadStepProps) {
   const { t } = useTranslation();
-  const [type, setType] = useState<ScannedDocumentType>('IdentityCard');
-  const [side, setSide] = useState<DocumentSide>('front');
-  const [cameraOpen, setCameraOpen] = useState(false);
-  const [cameraFailed, setCameraFailed] = useState(false);
-  const front = useRef<File | null>(null);
-  const twoSided = type !== 'Passport';
+  const [aiChosen, setAiChosen] = useState(false);
+  const choosingAi = Boolean(aiReview && !aiChosen);
 
-  const reset = () => {
-    front.current = null;
-    setSide('front');
-    setCameraOpen(false);
-    setCameraFailed(false);
+  const choose = (consent: boolean) => {
+    aiReview?.onConsentChange(consent);
+    setAiChosen(true);
   };
-
-  const onPhoto = useCallback((photo: File) => {
-    setCameraOpen(false);
-    if (side === 'front' && twoSided) {
-      front.current = photo;
-      setSide('back');
-      return;
-    }
-    const first = side === 'back' ? front.current : photo;
-    front.current = null;
-    setSide('front');
-    if (first) onPhotos({ front: first, back: side === 'back' ? photo : undefined }, type);
-  }, [onPhotos, side, twoSided, type]);
-
-  const onCameraError = useCallback(() => {
-    setCameraOpen(false);
-    setCameraFailed(true);
-  }, []);
-
-  const scanningBack = side === 'back';
 
   return (
     <div className="space-y-4" data-testid="checkin-document-step">
-      <p className="text-sm text-muted-foreground">{t('checkin.scanLiveIntro')}</p>
-      {!reading && !cameraOpen && !scanningBack && (
-        <div className="space-y-2">
-          <Label htmlFor="checkin-scan-type">{t('checkin.documentTypeLabel')}</Label>
-          <select
-            id="checkin-scan-type"
-            className="min-h-12 w-full rounded-lg border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            value={type}
-            onChange={event => {
-              reset();
-              setType(event.target.value as ScannedDocumentType);
-            }}
-          >
-            {DOCUMENT_TYPES.map(value => <option key={value} value={value}>{getDocumentTypeLabel(value, t)}</option>)}
-          </select>
+      <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
+      <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
+      {choosingAi ? (
+        <div className="space-y-3 rounded-md border p-3" data-testid="checkin-ai-consent">
+          <div className="space-y-1">
+            <p className="text-sm font-medium">{t('checkin.aiReviewIntro')}</p>
+            <p className="text-xs text-foreground/70">{t('checkin.aiReviewConsentDetail')}</p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" disabled={reading} onClick={() => choose(true)} className={WRAPPING_BUTTON} data-testid="checkin-document-pick-ai">
+              {t('checkin.aiReviewChooseAi')}
+            </Button>
+            <Button type="button" variant="outline" disabled={reading} onClick={() => choose(false)} className={WRAPPING_BUTTON} data-testid="checkin-document-pick-local">
+              {t('checkin.aiReviewChooseLocal')}
+            </Button>
+          </div>
         </div>
+      ) : !prefill && !review && (
+        <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
       )}
-      {cameraOpen && (
-        <LiveDocumentCamera onPhoto={onPhoto} onError={onCameraError} />
+      {notArchived && (
+        <p className="text-xs font-medium" data-testid="checkin-document-not-archived">
+          {t('checkin.identity.documentNotArchived')}
+        </p>
       )}
-      {scanningBack && <p role="status" className="rounded-lg border bg-muted/30 p-3 text-sm">{t('checkin.scanBackHint')}</p>}
-      {cameraFailed && <p role="alert" className="rounded-lg border p-3 text-sm">{t('checkin.scanCameraFailed')}</p>}
-      {reading && <p role="status" className="text-sm">{t('checkin.scanReading')}</p>}
-      {message && !cameraOpen && !scanningBack && (
-        <p className="break-words rounded-lg border bg-muted/30 p-3 text-sm" role="status" data-testid="checkin-document-message">
+      {prefill && onConfirmPrefill && (
+        <DocumentPrefillPanel prefill={prefill} busy={reading} onConfirm={onConfirmPrefill} onDiscard={onDiscardPrefill} />
+      )}
+      {review && <div role="status" className="space-y-2">
+        <p>{review}</p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button type="button" onClick={onConfirm} disabled={reading} className={WRAPPING_BUTTON}>{t('checkin.scanConfirmButton')}</Button>
+          <Button type="button" variant="outline" onClick={onReject} disabled={reading} className={WRAPPING_BUTTON} data-testid="checkin-scan-reject">
+            {t('checkin.scanRejectButton')}
+          </Button>
+        </div>
+      </div>}
+      {pendingSide && !review && !prefill && (
+        <p className="text-sm font-medium" role="status" data-testid="checkin-document-pending-side">
+          {t(`checkin.scanNeedSide.${pendingSide}`)}
+        </p>
+      )}
+      {message && (
+        <p className="text-sm font-medium" role="alert" data-testid="checkin-document-message">
           {message}
         </p>
       )}
-      <footer className="grid grid-cols-1 gap-2 border-t pt-3">
-        {!cameraOpen && (
-          <Button
-            type="button"
-            className={actionClassName}
-            disabled={reading}
-            onClick={() => {
-              onDiscard();
-              setCameraFailed(false);
-              setCameraOpen(true);
-            }}
-            data-testid="checkin-document-camera-pick"
-          >
-            <Camera className="size-4 shrink-0" aria-hidden />
-            {t(scanningBack ? 'checkin.scanBackAction' : 'checkin.scanFrontAction')}
-          </Button>
-        )}
-        {(cameraOpen || scanningBack) && (
-          <Button type="button" variant="outline" className={actionClassName} onClick={reset}>
-            {t('checkin.scanCancelCamera')}
-          </Button>
-        )}
-        <Button type="button" variant="ghost" className={actionClassName} disabled={reading} onClick={onManual} data-testid="checkin-enter-manually">
+      <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
+        <Button type="button" variant="ghost" disabled={reading} onClick={onManual} data-testid="checkin-enter-manually">
           {t('checkin.scanManual')}
         </Button>
-      </footer>
+        {readCount > 0 && (
+          <Button type="button" disabled={reading || !!review || !!prefill || pendingSide !== null} onClick={onContinue} data-testid="checkin-scan-continue">
+            {t('checkin.next')}
+          </Button>
+        )}
+      </div>
     </div>
+  );
+}
+
+interface DocumentPrefillPanelProps {
+  prefill: DocumentPrefill;
+  busy: boolean;
+  onConfirm: (values: PrefillValues) => void;
+  onDiscard?: () => void;
+}
+
+/**
+ * What the local reading of the document gave, for the guest to check (E71/F02/US01/T02, NF-190): every value is marked «read from the document» and can be changed, and the data the reading did not give
+ * are listed, so that the guest knows what the next steps will ask and nothing else. The values are in the state of this panel only: not in a storage, not in the address, and they are gone when the
+ * guest confirms (the page puts them in the form, in memory) or drops the reading.
+ */
+function DocumentPrefillPanel({ prefill, busy, onConfirm, onDiscard }: DocumentPrefillPanelProps) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const [values, setValues] = useState<PrefillValues>(() => Object.fromEntries(prefill.rows.map((row) => [row.name, row.value])));
+
+  const change = (name: PrefillRow['name'], value: string) => setValues((current) => ({ ...current, [name]: value }));
+
+  const keepTheFormUnsent = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') event.preventDefault();
+  };
+
+  const asked = [...new Map(prefill.missing.map((name) => [prefillFieldKey(name), name])).entries()];
+
+  return (
+    <section className="space-y-4 rounded-md border p-4" aria-labelledby={titleId} onKeyDown={keepTheFormUnsent} data-testid="checkin-prefill">
+      <div className="space-y-1">
+        <h3 id={titleId} className="text-base font-semibold">
+          {t('checkin.prefill.title')}
+        </h3>
+        <p className="text-sm text-muted-foreground">{t('checkin.prefill.intro')}</p>
+      </div>
+
+      {prefill.rows.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {prefill.rows.map((row) => (
+            <Field
+              key={row.name}
+              label={t(prefillFieldKey(row.name))}
+              hint={
+                <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Badge variant="outline" className="gap-1" data-testid={`checkin-prefill-marker-${row.name}`}>
+                    <BadgeCheck className="size-3.5" aria-hidden="true" />
+                    {t('checkin.prefill.readFromDocument')}
+                  </Badge>
+                  {row.source === 'viz' && <span>{t('checkin.prefill.checkIt')}</span>}
+                </span>
+              }
+            >
+              {PREFILL_INPUT[row.name] === 'gender' ? (
+                <Select value={values[row.name] ?? ''} onChange={(event) => change(row.name, event.target.value)} data-testid={`checkin-prefill-value-${row.name}`}>
+                  <option value="">{t('checkin.selectGender')}</option>
+                  {ALLOGGIATI_GENDERS.map((gender) => (
+                    <option key={gender} value={gender}>
+                      {getGenderLabel(gender, t)}
+                    </option>
+                  ))}
+                </Select>
+              ) : PREFILL_INPUT[row.name] === 'kind' ? (
+                <Select value={values[row.name] ?? ''} onChange={(event) => change(row.name, event.target.value)} data-testid={`checkin-prefill-value-${row.name}`}>
+                  <option value="">{t('checkin.selectDocumentType')}</option>
+                  {PREFILL_DOCUMENT_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {getDocumentTypeLabel(kind, t)}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <Input
+                  type={PREFILL_INPUT[row.name] === 'date' ? 'date' : 'text'}
+                  value={values[row.name] ?? ''}
+                  onChange={(event) => change(row.name, event.target.value)}
+                  autoComplete="off"
+                  data-testid={`checkin-prefill-value-${row.name}`}
+                />
+              )}
+            </Field>
+          ))}
+        </div>
+      )}
+
+      {asked.length > 0 ? (
+        <div className="space-y-1 rounded-md bg-muted p-3 text-sm" data-testid="checkin-prefill-missing">
+          <p className="font-medium">{t('checkin.prefill.missingTitle')}</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            {asked.map(([key, name]) => (
+              <li key={key} data-testid="checkin-prefill-missing-item" data-field={name}>
+                {t(key)}
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground">{t('checkin.prefill.missingText')}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground" data-testid="checkin-prefill-complete">
+          {t('checkin.prefill.complete')}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="button" size="lg" disabled={busy} onClick={() => onConfirm(values)} data-testid="checkin-prefill-confirm">
+          {t('checkin.prefill.confirm')}
+        </Button>
+        {onDiscard && (
+          <Button type="button" size="lg" variant="outline" disabled={busy} onClick={onDiscard} data-testid="checkin-prefill-discard">
+            {t('checkin.prefill.discard')}
+          </Button>
+        )}
+      </div>
+    </section>
   );
 }

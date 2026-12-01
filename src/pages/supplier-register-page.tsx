@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
-import { Home, Loader2 } from 'lucide-react';
+import { Store, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PublicAccessFrame, type AccessContent } from './public-access-frame';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ComunePicker } from '@/components/shared/comune-picker';
@@ -20,23 +20,19 @@ import {
 import { useRegisterSupplier, useSupplierInvite, useSupplierRegistrationOptions } from '@/queries/supplier/use-registration';
 import type { SupplierInvitePreview } from '@/services/supplier-api';
 
-/** Where a registered supplier completes the profile (activation wizard). */
 const ACTIVATION_PATH = '/app/supplier/activation';
 const SELF_SERVE_PATH = '/register';
 
-/** Invite errors that retrying cannot fix. */
 const FINAL_INVITE_CODES = new Set([
   'supplier_invite_invalid',
   'supplier_invite_expired',
   'supplier_invite_used',
-  // An admin revoked it (SU-12): only a new invite helps.
   'supplier_invite_revoked',
 ]);
 
 type RegistrationDone = {
   authenticated: boolean;
   email: string;
-  /** Anonymous registration: the claim that links the account created next (SU-02). */
   claim?: PendingSupplierClaim | null;
 };
 
@@ -72,7 +68,7 @@ function InviteRegistration({ token }: { token: string }) {
     const final = code !== undefined && FINAL_INVITE_CODES.has(code);
     return (
       <RegisterLayout title={t('supplier.register.inviteErrorTitle')}>
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           {getProblemMessage(invite.error, t) ?? t('supplier.register.inviteErrorGeneric')}
         </p>
         {!final && (
@@ -104,7 +100,6 @@ function InviteRegistration({ token }: { token: string }) {
     </div>
   );
 
-  // Back to this page after the Auth0 login, with the invited email pre-filled.
   const loginForInvite = (authorizationParams: Record<string, string>) =>
     login({
       returnTo: currentReturnTo(location),
@@ -133,7 +128,7 @@ function InviteRegistration({ token }: { token: string }) {
     return (
       <RegisterLayout title={t('supplier.register.title')} description={t('supplier.register.inviteDescription')}>
         {summary}
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           {t('supplier.register.inviteWrongAccount', { account: accountEmail, invited: data.email })}
         </p>
         <Button className="w-full" onClick={() => loginForInvite({ prompt: 'login' })}>
@@ -186,7 +181,7 @@ function SelfServeRegistration() {
   if (options.isError) {
     return (
       <RegisterLayout title={t('supplier.register.title')}>
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           {getProblemMessage(options.error, t) ?? t('supplier.register.optionsError')}
         </p>
         <Button className="w-full" variant="outline" onClick={() => void options.refetch()}>
@@ -213,7 +208,6 @@ function SelfServeRegistration() {
       { payload: values, authenticated: isAuthenticated },
       {
         onSuccess: (result) => {
-          // Anonymous: keep the claim token until the Auth0 account exists (SU-02, A4-02).
           const claim = isAuthenticated
             ? null
             : parsePendingSupplierClaim({
@@ -258,7 +252,6 @@ function SelfServeRegistration() {
 type RegistrationValues = { email: string; comuneCode: string; legalName: string; phone: string };
 
 type ComuneField =
-  /** The comune of an invite: fixed. */
   | { kind: 'locked'; code: string; label: string }
   /** Any comune of the official ISTAT list, searched by name (the list is public and loaded in the background). */
   | { kind: 'picker' };
@@ -271,7 +264,6 @@ function RegistrationForm({
   error,
   onSubmit,
 }: {
-  /** Set when the email cannot change (invite, or the signed-in account). */
   email?: string;
   emailHint?: string;
   comune: ComuneField;
@@ -302,7 +294,7 @@ function RegistrationForm({
   const message = missingFields ? t('supplier.register.errorFields') : error;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="grid gap-5" noValidate>
       <div className="space-y-2">
         <Label htmlFor="email">{t('supplier.register.email')}</Label>
         {lockedEmail !== undefined ? (
@@ -366,7 +358,7 @@ function RegistrationForm({
       </div>
 
       {message && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
           {message}
         </p>
       )}
@@ -391,7 +383,6 @@ function RegistrationSuccess({ done }: { done: RegistrationDone }) {
   const navigate = useNavigate();
   const opened = useRef(false);
 
-  // Back to the claim page after the Auth0 signup or login; the claim also travels in appState.
   function loginToClaim(authorizationParams: Record<string, string>) {
     login({
       returnTo: SUPPLIER_CLAIM_PATH,
@@ -400,13 +391,10 @@ function RegistrationSuccess({ done }: { done: RegistrationDone }) {
     });
   }
 
-  // A signed-in supplier is already linked: nothing to confirm, the wizard is the next screen.
   const authenticated = done.authenticated;
   useEffect(() => {
     if (!authenticated || opened.current) return;
     opened.current = true;
-    // The Supplier role was just added in Auth0: get a token that carries it (best effort, the API
-    // already authorizes the supplier through the account link).
     void refreshAccessToken()
       .catch(() => undefined)
       .then(() => navigate(ACTIVATION_PATH, { replace: true }));
@@ -435,47 +423,12 @@ function LoadingCard({ message }: { message: string }) {
   return (
     <RegisterLayout title={message}>
       <div className="flex justify-center py-4" role="status" aria-label={message}>
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="size-7 animate-spin motion-reduce:animate-none text-muted-foreground" />
       </div>
     </RegisterLayout>
   );
 }
 
-function RegisterLayout({
-  title,
-  description,
-  success = false,
-  children,
-}: {
-  title: string;
-  description?: string;
-  success?: boolean;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div
-            className={
-              success
-                ? 'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-green-700'
-                : 'mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground'
-            }
-          >
-            {success ? (
-              <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
-            ) : (
-              <Home className="h-8 w-8" />
-            )}
-          </div>
-          <CardTitle className="text-2xl">{title}</CardTitle>
-          {description && <CardDescription>{description}</CardDescription>}
-        </CardHeader>
-        {children && <CardContent className="space-y-4">{children}</CardContent>}
-      </Card>
-    </div>
-  );
+function RegisterLayout(props: AccessContent) {
+  return <PublicAccessFrame icon={Store} {...props} />;
 }

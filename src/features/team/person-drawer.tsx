@@ -1,4 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiClient } from '@/api/client';
+import { MarketingError } from '@/components/campaigns/MarketingInputs';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PlainSection } from '@/components/shared/calm';
 import {
   registerDetail,
@@ -19,16 +23,10 @@ import { orgRoleDescription } from './team-labels';
 import { personPreviewPath } from './team-paths';
 import { dayOf } from './team-dates';
 
-/** What the address calls the drawer of a person of the page: `?detail=org-person:<key of the row>`. */
 export const PERSON_DRAWER_KIND = 'org-person';
 
-/**
- * The person of the drawer, read from the list of the people: the same queries as the page, so there is no second request, and what
- * changes in one changes in both.
- */
 function useRowOfTheList(key: string) {
   const { rows, isLoading, isError, error, refetch } = usePeopleRows();
-  // The one who looks is the row that is itself: the owner or an administrator, which decides what it may do to the others.
   const callerRole = rows?.find((candidate) => candidate.isMe && candidate.kind === 'member')?.role ?? null;
   return { row: rows?.find((candidate) => candidate.key === key), callerRole, isLoading, isError, error, refetch };
 }
@@ -38,11 +36,9 @@ export function PersonDrawerTitle({ id }: DetailTitleProps) {
   return <>{row?.name ?? ''}</>;
 }
 
-/** Which properties the person reaches: all of them, or the ones it was given (named when the member's own list can be read). */
 function PropertiesValue({ row }: { row: PersonRow }) {
   const { t } = useTranslation();
   const someOfThem = row.propertyScope === 'Selected';
-  // Only a member with «Solo alcuni» has a list of its own to read; an invitation carries the ids, not the names.
   const own = useOrgMemberProperties(row.id, row.kind === 'member' && someOfThem);
 
   if (!someOfThem) return <>{t('team.drawer.allProperties')}</>;
@@ -56,7 +52,6 @@ function PropertiesValue({ row }: { row: PersonRow }) {
   return <>{granted.length > 0 ? granted.join(', ') : t('team.drawer.noProperties')}</>;
 }
 
-/** «Cosa vede»: the matrix of the roles tells what the role does, the areas of the person tell where. */
 function PreviewBody({ row }: { row: PersonRow }) {
   const { t } = useTranslation();
   const roles = useOrgRoles();
@@ -76,7 +71,27 @@ function PreviewBody({ row }: { row: PersonRow }) {
   return <AccessPreview role={role} areas={row.areas} deactivated={row.status === 'Deactivated'} />;
 }
 
+function MemberMarketingPermission({id}: {id:string}) {
+  const { t } = useTranslation();
+  const cache = useQueryClient();
+  const path = '/orgs/me/members/' + id + '/marketing';
+  const queryKey = ['member-marketing', id];
+  const read = useQuery({queryKey, queryFn: () => ApiClient.get<{enabled:boolean}>(path)});
+  const change = useMutation({
+    mutationFn: (enabled:boolean) => ApiClient.put<{enabled:boolean}>(path, {enabled}),
+    onSuccess: (data) => cache.setQueryData(queryKey,data),
+  });
+  return <div>
+    <label className="flex min-h-11 items-center gap-2">
+      <input type="checkbox" checked={read.data?.enabled ?? false} disabled={!read.data || change.isPending} onChange={e=>change.mutate(e.target.checked)}/>
+      {t('marketingStudio.delegate')}
+    </label>
+    <MarketingError error={read.error ?? change.error}/>
+  </div>;
+}
+
 function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole: OrgRole | null; close: () => void }) {
+  const { flags } = useFeatureFlags();
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
@@ -97,9 +112,10 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
       <StatusExplainer kind="member" status={row.status} />
 
       <PersonActions row={row} callerRole={callerRole} close={close} />
+      {flags.crmMarketing && callerRole === 'Owner' && row.kind === 'member' && row.role === 'Collaborator' && row.status === 'Active' && <MemberMarketingPermission id={row.id}/>}
 
       <PlainSection title={t('team.drawer.data')}>
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+        <dl className="grid grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] gap-x-3 gap-y-3 rounded-xl border bg-surface-2 p-4 text-sm">
           <dt className="text-foreground/70">{t('team.drawer.email')}</dt>
           <dd className="break-words">{row.email}</dd>
           <dt className="text-foreground/70">{t('team.drawer.role')}</dt>
@@ -166,8 +182,6 @@ export function PersonDrawerContent({ id, close }: DetailContentProps) {
   return <PersonDetails row={row} callerRole={callerRole} close={close} />;
 }
 
-// Registered when this module is loaded, which the list of the people does (it imports this file): the drawer opens from the list and
-// from a shared address (`?detail=org-person:<key>`) on that page.
 registerDetail(PERSON_DRAWER_KIND, {
   title: PersonDrawerTitle,
   Content: PersonDrawerContent,

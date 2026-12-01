@@ -1,19 +1,33 @@
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { INTEGRATION_GROUPS, type IntegrationEntry, type IntegrationGroup, type IntegrationGroupId } from '../integrations-catalog';
 import { Section } from './site-blocks';
 
-/** The best known sales channels, in the order they are shown right under the first screen of the home page. */
+function navigateTabs(event: KeyboardEvent<HTMLDivElement>) {
+  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const index = tabs.findIndex(tab => tab === event.target);
+  if (index < 0) return;
+  let next: number;
+  switch (event.key) {
+    case 'ArrowRight': next = (index + 1) % tabs.length; break;
+    case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+    case 'Home': next = 0; break;
+    case 'End': next = tabs.length - 1; break;
+    default: return;
+  }
+  event.preventDefault();
+  tabs[next].focus();
+  tabs[next].click();
+}
+
 const MAIN_CHANNELS = ['Booking.com', 'Airbnb', 'Vrbo', 'Expedia', 'Agoda', 'Hotels.com', 'HomeToGo', 'Holidu'] as const;
 
 const OTA = INTEGRATION_GROUPS.find((group) => group.id === 'ota')?.entries ?? [];
 
-/** Number of channels and tools of the whole catalogue, rounded down to the hundred ("oltre 300"). */
 const CATALOGUE_SIZE = INTEGRATION_GROUPS.reduce((total, group) => total + group.entries.length, 0);
 const CATALOGUE_ROUNDED = Math.floor(CATALOGUE_SIZE / 100) * 100;
 
-/** Logos shown at once in a category: the rest opens in "Mostra tutti". */
 const VISIBLE_LOGOS = 12;
 
 function LogoTile({ entry, size = 'md' }: { entry: IntegrationEntry & { logo: string }; size?: 'md' | 'lg' }) {
@@ -32,7 +46,6 @@ function hasLogo(entry: IntegrationEntry): entry is IntegrationEntry & { logo: s
   return Boolean(entry.logo);
 }
 
-/** The panel of one category: the first logos, then "Mostra tutti" with the rest of the logos and the names without a logo. */
 function CategoryPanel({ group, active }: { group: IntegrationGroup; active: boolean }) {
   const { t } = useTranslation();
   const logos = group.entries.filter(hasLogo);
@@ -40,7 +53,7 @@ function CategoryPanel({ group, active }: { group: IntegrationGroup; active: boo
   const first = logos.slice(0, VISIBLE_LOGOS);
   const rest = logos.slice(VISIBLE_LOGOS);
   return (
-    <div role="tabpanel" id={`channels-${group.id}`} aria-labelledby={`channels-tab-${group.id}`} hidden={!active}>
+    <div role="tabpanel" tabIndex={0} id={`channels-${group.id}`} aria-labelledby={`channels-tab-${group.id}`} hidden={!active}>
       <p className="mb-5 max-w-3xl text-ink-500">{t(`site.home.channels.groups.${group.id}.intro`)}</p>
       {first.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -78,10 +91,6 @@ function CategoryPanel({ group, active }: { group: IntegrationGroup; active: boo
   );
 }
 
-/**
- * The main sales channels as logos, right under the first screen of the home page (and of the short-rental page): what CasaZen
- * connects to, at a glance. The whole catalogue is `ChannelsCatalogue`. The copy is in `site.home.channels.*`.
- */
 export function ChannelsStrip() {
   const { t } = useTranslation();
   return (
@@ -105,27 +114,24 @@ export function ChannelsStrip() {
   );
 }
 
-/**
- * The whole catalogue of sales channels and tools by category, with "Mostra tutti" for the long ones (no page of its own: it
- * is a block of the home page). A name with no logo is shown as text. Without a script every panel but the first is hidden.
- */
 export function ChannelsCatalogue() {
   const { t } = useTranslation();
   const [active, setActive] = useState<IntegrationGroupId>('ota');
   return (
     <Section title={t('site.home.channels.catalogTitle')} intro={t('site.home.channels.catalogIntro')} tone="cream">
       <div id="integrazioni" className="scroll-mt-24">
-        <div role="tablist" aria-label={t('site.home.channels.tabs')} className="mb-6 flex flex-wrap gap-2">
+        <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="mb-6 flex flex-wrap gap-2">
           {INTEGRATION_GROUPS.map((group) => (
             <button
               key={group.id}
               type="button"
               role="tab"
               id={`channels-tab-${group.id}`}
+              tabIndex={active === group.id ? 0 : -1}
               aria-selected={active === group.id}
               aria-controls={`channels-${group.id}`}
               onClick={() => setActive(group.id)}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
+              className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
                 active === group.id
                   ? 'border-ink-800 bg-ink-800 text-white'
                   : 'border-ink-700/15 bg-white text-ink-700 hover:border-terra-500 hover:text-terra-800'
@@ -145,10 +151,9 @@ export function ChannelsCatalogue() {
   );
 }
 
-/** A screenshot of the app in a browser window: the images are the app with example data, never a mock-up. */
 export function BrowserFrame({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-700/15 bg-white shadow-lift">
+    <div className="cz-media-frame border border-ink-700/15 bg-white shadow-soft">
       <div aria-hidden="true" className="flex items-center gap-1.5 border-b border-ink-700/10 bg-cream-100 px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-ink-200" />
         <span className="size-2.5 rounded-full bg-ink-200" />
@@ -169,19 +174,17 @@ const EXPLORER_TABS: readonly { key: ExplorerKey; image?: string }[] = [
   { key: 'lease', image: '/site/lease.webp' },
 ];
 
-/** The guest check-in on a phone: a short muted loop, with its first frame as the poster (and for those who cannot play it). */
 function PhoneVideo({ label }: { label: string }) {
   return (
-    <div className="mx-auto w-[240px] overflow-hidden rounded-[2.2rem] border-[7px] border-ink-900 bg-ink-900 shadow-lift sm:w-[270px]">
+    <div className="mx-auto w-full max-w-[240px] overflow-hidden rounded-[2.2rem] border-[7px] border-ink-900 bg-ink-900 shadow-soft sm:max-w-[270px]">
       <video
         className="block h-auto w-full"
         width={390}
         height={780}
         poster="/site/checkin-poster.webp"
         aria-label={label}
-        autoPlay
+        controls
         muted
-        loop
         playsInline
         preload="metadata"
       >
@@ -204,17 +207,18 @@ export function ProductShowcase({ only }: { only?: readonly ExplorerKey[] } = {}
   const tab = tabs.find((candidate) => candidate.key === active) ?? tabs[0];
   return (
     <Section title={t('site.home.showcase.title')} intro={t('site.home.showcase.intro')}>
-      <div role="tablist" aria-label={t('site.home.showcase.title')} className="mb-8 flex flex-wrap gap-2">
+      <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.showcase.title')} className="mb-8 flex flex-wrap gap-2">
         {tabs.map((item) => (
           <button
             key={item.key}
             type="button"
             role="tab"
             id={`showcase-tab-${item.key}`}
+            tabIndex={active === item.key ? 0 : -1}
             aria-selected={active === item.key}
             aria-controls="showcase-panel"
             onClick={() => setActive(item.key)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
+            className={`min-h-11 rounded-full border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
               active === item.key
                 ? 'border-terra-600 bg-terra-600 text-white'
                 : 'border-ink-700/15 bg-white text-ink-700 hover:border-terra-500 hover:text-terra-800'
@@ -225,6 +229,7 @@ export function ProductShowcase({ only }: { only?: readonly ExplorerKey[] } = {}
         ))}
       </div>
       <div
+        tabIndex={0}
         role="tabpanel"
         id="showcase-panel"
         aria-labelledby={`showcase-tab-${active}`}
@@ -247,10 +252,6 @@ export function ProductShowcase({ only }: { only?: readonly ExplorerKey[] } = {}
   );
 }
 
-/**
- * "Esempi di siti vetrina": the public site of a host (booking site) and the one of a supplier (showcase), recorded from the app
- * with example data (invented names). The copy is in `site.home.examples.*`.
- */
 export function SiteExamples() {
   const { t } = useTranslation();
   const items = [

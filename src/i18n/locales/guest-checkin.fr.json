@@ -12,6 +12,31 @@
       "Female": "Femme",
       "Other": "Autre"
     },
+    "prefill": {
+      "checkIt": "Vérifiez-le : lu dans le texte imprimé.",
+      "complete": "Tout ce que ce document donne a été lu : vérifiez et confirmez.",
+      "confirm": "Confirmer ces données",
+      "discard": "Reprendre la photo",
+      "field": {
+        "birthPlace": "Lieu de naissance",
+        "citizenship": "Nationalité",
+        "dateOfBirth": "Date de naissance",
+        "documentExpiresOn": "Date d'expiration",
+        "documentIssuedOn": "Date de délivrance",
+        "documentKind": "Type de document",
+        "documentNumber": "Numéro du document",
+        "firstName": "Prénom",
+        "gender": "Sexe",
+        "issuePlace": "Lieu de délivrance",
+        "lastName": "Nom",
+        "other": "Autres données"
+      },
+      "intro": "Vérifiez les données lues sur le document et corrigez celles qui sont fausses. Aux étapes suivantes, nous ne demanderons que celles que nous n'avons pas pu lire.",
+      "missingText": "Ces données n'ont pas pu être lues sur la photo : vous les saisirez aux étapes suivantes.",
+      "missingTitle": "Nous demanderons encore",
+      "readFromDocument": "Lu sur le document",
+      "title": "Données lues sur le document"
+    },
     "validation": {
       "firstName": {
         "required": "Le prénom est obligatoire",
@@ -23,7 +48,8 @@
       },
       "dateOfBirth": {
         "required": "La date de naissance est obligatoire",
-        "future": "La date de naissance ne peut pas être dans le futur"
+        "future": "La date de naissance ne peut pas être dans le futur",
+        "invalid": "La date de naissance n'est pas valide"
       },
       "gender": {
         "required": "Sélectionnez le sexe"
@@ -80,6 +106,7 @@
       },
       "documentExpiresOn": {
         "beforeIssue": "La date d'expiration ne peut pas être antérieure à la date de délivrance",
+        "expired": "Le document a expiré : utilisez un document en cours de validité",
         "invalid": "Saisissez une date d'expiration valide"
       },
       "documentIssuedOn": {
@@ -89,19 +116,35 @@
       "educationLevel": {
         "required": "Sélectionnez le niveau d'études"
       },
+      "residencePostalCode": {
+        "maxLength": "20 caractères au maximum"
+      },
       "residenceProvince": {
         "invalid": "Saisissez le code de deux lettres (p. ex. RM)"
+      },
+      "residenceStreet": {
+        "maxLength": "200 caractères au maximum"
       },
       "tourismType": {
         "required": "Sélectionnez le motif du voyage"
       },
       "travelWay": {
         "required": "Sélectionnez le moyen de transport"
+      },
+      "vehiclePlate": {
+        "invalid": "Saisissez une plaque valide : lettres, chiffres et tirets, 20 caractères au maximum."
       }
     },
     "loading": "Chargement du check-in…",
+    "reopen": {
+      "loadTitle": "Enregistrement temporairement indisponible",
+      "loadHint": "Vérifiez votre connexion et réessayez avec ce lien.",
+      "retry": "Réessayer",
+      "nextStep": "Ensuite · {{name}}",
+      "resumed": "Les informations déjà enregistrées par l’établissement sont préremplies. Saisissez à nouveau les modifications que vous n’aviez pas envoyées."
+    },
     "invalidLink": "Lien non valide",
-    "invalidLinkDescription": "Le lien de check-in n'est pas valide ou a expiré. Contactez le gestionnaire du logement.",
+    "invalidLinkDescription": "Ce lien est invalide ou a expiré. Demandez un nouveau lien à l’établissement via votre réservation.",
     "guestCheckIn": "Check-in des invités",
     "birthDate": "Date de naissance *",
     "genderLabel": "Sexe *",
@@ -120,9 +163,10 @@
     "next": "Suivant",
     "back": "Retour",
     "submit": "Envoyer le check-in",
+    "submitHint": "Pour envoyer, cochez d’abord les cases obligatoires ci-dessus.",
     "fixHighlightedFields": "Certaines informations ne sont pas valides : corrigez les champs signalés puis envoyez de nouveau.",
     "successTitle": "Check-in terminé !",
-    "successDescription": "Vos informations ont été enregistrées. Merci !",
+    "successDescription": "L’établissement a reçu les informations sur votre séjour. Pour les corriger, contactez-le via votre réservation.",
     "alreadyCompletedTitle": "Check-in déjà terminé",
     "alreadyCompletedDescription": "Les informations de ce séjour ont déjà été envoyées. Pour protéger votre vie privée, elles ne sont plus affichées. Pour les corriger, contactez le gestionnaire du logement.",
     "marketingConsentVersion": "Facultatif. Version du texte : {{version}}",
@@ -132,37 +176,33 @@
       "body": "L’hébergement utilise ces informations pour enregistrer votre séjour et le déclarer aux autorités compétentes. Contactez-le via votre réservation pour consulter sa notice complète ou exercer vos droits.",
       "version": "Version de l'information : {{version}}"
     },
-    "stepScan": "Document et données des voyageurs",
-    "scanIntro": "Commencez par la photo du document de chaque personne. Les données sont lues automatiquement : vous les vérifiez à l'étape suivante.",
-    "scanLiveIntro": "Capturez le document avec la caméra. La photo est prise lorsque les quatre bords sont dans le cadre.",
-    "scanFrontAction": "Cadrer le recto",
-    "scanBackAction": "Cadrer le verso",
-    "scanBackHint": "Recto capturé. Retournez le document.",
-    "scanHoldStill": "Ne bougez pas le document",
-    "scanCameraFailed": "Caméra indisponible. Vérifiez les autorisations du navigateur.",
-    "scanCancelCamera": "Annuler la capture",
-    "scanEditNames": "Le nom et le prénom sont liés à la réservation. Contactez l’établissement pour les corriger.",
-    "scanReviewTitle": "Vérifier les données extraites",
-    "scanReviewConfirm": "Confirmer les données",
-    "scanBirthCountry": "Naissance en Italie",
-    "scanBirthPlace": "Lieu de naissance",
-    "scanFraming": "Cadrez les quatre coins du document",
-    "scanTakeAnother": "Prendre une autre photo",
-    "scanHint": "Posez le document à plat et évitez les reflets.",
-    "scanButton": "Prendre ou charger la photo",
-    "scanReading": "Lecture du document…",
-    "scanAnother": "Charger le document d'une autre personne",
+    "stepScan": "Document",
+    "scanIntro": "Vous pouvez remplir les informations à partir d’une photo du document ou les saisir à la main. Vous les vérifierez avant de les envoyer à l’établissement.",
+    "scanLiveIntro": "Cadrez le document avec l’appareil photo, à l’endroit et avec le texte lisible à l’horizontale : la photo doit être prise en direct, elle ne peut pas être téléversée depuis la galerie.",
+    "aiReviewIntro": "Comment souhaitez-vous faire valider votre document ?",
+    "aiReviewConsentDetail": "Avec la validation automatique, en choisissant « J’accepte et je téléverse… », vous acceptez qu’un service d’intelligence artificielle lise la photo de votre document pour compléter les informations que le système ne peut pas lire seul. CasaZen ne conserve pas la photo. Sans intelligence artificielle, le document est lu uniquement par notre propre système et vous saisissez vous-même les informations manquantes.",
+    "aiReviewChooseAi": "J’accepte et je téléverse avec la validation automatique (recommandé)",
+    "aiReviewChooseLocal": "Téléverser sans intelligence artificielle",
+    "aiReviewFilled": "Certaines informations ont été complétées par un service d’intelligence artificielle : vérifiez-les avant de continuer.",
+    "scanNeedSide": {
+      "front": "Pour continuer, téléversez aussi le recto du même document.",
+      "back": "Pour continuer, téléversez aussi le verso du même document."
+    },
     "scanManual": "Saisir les données à la main",
     "scanReadOk": "Données lues pour {{name}}. Vérifiez-les avant d'envoyer.",
+    "invoiceHostManaged": "Vous pouvez compléter les coordonnées manquantes. Pour corriger celles déjà saisies par votre hôte, contactez-le.",
     "invoiceSave": "Enregistrer la réponse",
     "invoiceFinished": "Opération terminée.",
     "scanMismatch": "Ce document ne correspond pas à un voyageur nommé dans la réservation. Vérifiez la photo ou contactez l’hébergement pour corriger un nom.",
+    "scanNameMismatch": "Le nom figurant sur le document ne correspond à aucun voyageur de cette réservation. Si le document est le vôtre, demandez à l’hébergement de corriger le nom de la réservation, puis réessayez.",
     "scanConfirm": "Le document indique « {{read}} ». S’agit-il de {{name}} sur la réservation ?",
     "scanConfirmButton": "Confirmer le nom réservé",
+    "scanRejectButton": "Le nom du document n’est pas le mien",
     "privacyOpen": "Lire la notice de confidentialité de l’hébergement",
     "privacyRead": "J’ai pris connaissance de la notice de confidentialité.",
     "marketingOptIn": "Je souhaite recevoir des messages promotionnels.",
     "documentNumberPlausibility": "Vérifiez le numéro imprimé sur le document. Saisissez au moins quatre caractères dont un chiffre.",
+    "scanNotDocument": "Aucun document n’a été reconnu sur cette photo. Cadrez le document entier, à l’endroit et avec le texte lisible à l’horizontale, puis reprenez la photo.",
     "scanUnread": "Le document n'a pas pu être lu. Chargez une autre photo ou saisissez les données à la main.",
     "scanUnavailable": "La lecture automatique n'est pas disponible pour le moment. Saisissez les données à la main.",
     "stepGuests": "Invités",
@@ -193,6 +233,11 @@
     "biometric": {
       "capture": {
         "attemptsRemaining": "Essais restants : {{count}}",
+        "neutral": "Regardez la caméra de face pour la première photo. Suivez ensuite la consigne.",
+        "turnRight": "Gardez la caméra immobile. Dans l’aperçu, tournez la tête d’environ 30°, le nez vers la droite →.",
+        "turnLeft": "Gardez la caméra immobile. Dans l’aperçu, tournez la tête d’environ 30°, le nez vers la gauche ←.",
+        "restartPose": "Recommencer",
+        "challengeFailed": "Vérification indisponible. Réessayez ou demandez de l’aide.",
         "cameraDenied": "Le navigateur a bloqué la caméra. Pour l'autoriser, touchez l'icône du cadenas ou de la caméra à côté de l'adresse web, choisissez « Autoriser » pour la caméra, puis appuyez sur « Réessayer ».",
         "cameraNotFound": "Aucune caméra n'a été trouvée sur cet appareil.",
         "cameraTitle": "La caméra n'est pas disponible",
@@ -308,7 +353,8 @@
       "statisticalValueInvalid": "La valeur choisie ne fait pas partie des valeurs autorisées.",
       "summary_one": "1 champ à vérifier",
       "summary_other": "{{count}} champs à vérifier",
-      "tooManyRequests": "Trop de demandes en peu de temps : patientez un instant puis réessayez."
+      "tooManyRequests": "Trop de demandes en peu de temps : patientez un instant puis réessayez.",
+      "vehiclePlateInvalid": "La plaque n'est pas valide : utilisez des lettres, des chiffres et des tirets, 20 caractères au maximum."
     },
     "guestKind": {
       "FamilyMember": "Membre de la famille",
@@ -318,6 +364,18 @@
       "SingleGuest": "Invité individuel"
     },
     "identity": {
+      "choice": {
+        "assisted": {
+          "hint": "Une personne contrôle votre identité, sans comparaison automatique du visage. Le consentement au contrôle du visage n'est pas nécessaire.",
+          "label": "Vérification par une personne",
+          "switch": "Passer à la vérification par une personne"
+        },
+        "automatic": {
+          "hint": "Vous photographiez votre pièce d'identité et vous montrez votre visage à la caméra. Votre consentement, indiqué ci-dessus, est nécessaire.",
+          "label": "Vérification automatique"
+        },
+        "title": "Comment voulez-vous faire vérifier votre identité ?"
+      },
       "document": {
         "back": {
           "fileLabel": "Photo du verso de la pièce d'identité",
@@ -325,6 +383,40 @@
           "instructions": "Retournez maintenant la carte et photographiez le verso, où se trouvent les lignes de lettres et de chiffres (la zone lue par une machine). Montrez-le en entier, bien à plat et sans reflets.",
           "pick": "Photographier le verso",
           "pickAgain": "Photographier de nouveau le verso"
+        },
+        "camera": {
+          "captureBack": "Photographier le verso",
+          "captureFront": "Photographier le recto",
+          "chooseFile": "Choisir une photo sur le téléphone",
+          "chooseHint": "Vous pouvez aussi utiliser une photo déjà prise ou l'appareil photo de votre téléphone.",
+          "duplicate": {
+            "send": "Envoyer quand même",
+            "text": "Cette photo ressemble à celle du recto. Retournez le document et reprenez la photo, ou envoyez-la quand même : nous la vérifions après l'envoi.",
+            "title": "On dirait le même côté"
+          },
+          "heldLabel": "La photo du document que vous avez prise",
+          "hint": {
+            "blur": "L'image est floue : tenez le téléphone immobile.",
+            "bright": "Il y a trop de lumière : placez-vous sous une lumière plus douce.",
+            "dark": "Il n'y a pas assez de lumière : placez-vous dans un endroit plus lumineux.",
+            "edges": "Montrez tout le document, avec les quatre bords dans le cadre.",
+            "glare": "Reflet sur le document : inclinez-le un peu ou éloignez-vous de la lumière.",
+            "ready": "Cadrage correct : prise de la photo…",
+            "settling": "Tenez le téléphone immobile…",
+            "waiting": "Ouverture de la caméra…"
+          },
+          "previewLabel": "Aperçu de la caméra avec le contour du document",
+          "problem": {
+            "denied": "Le navigateur a bloqué la caméra. Pour l'autoriser, touchez l'icône du cadenas ou de la caméra à côté de l'adresse web, choisissez « Autoriser » pour la caméra, puis appuyez sur « Réessayer la caméra ».",
+            "fallback": "Vous pouvez choisir ci-dessous une photo du document sur votre téléphone, ou continuer avec une personne.",
+            "not_found": "Aucune caméra n'a été trouvée sur cet appareil.",
+            "title": "La caméra n'est pas disponible",
+            "unknown": "La caméra n'a pas pu être démarrée.",
+            "unsupported": "Cette page ne peut pas utiliser la caméra dans ce navigateur."
+          },
+          "retake": "Reprendre la photo",
+          "retryCamera": "Réessayer la caméra",
+          "sendAgain": "Envoyer de nouveau"
         },
         "fileLabel": "Photo de la pièce d'identité",
         "frontReceived": "Le côté avec votre photo a bien été reçu.",
@@ -340,13 +432,34 @@
       "guidance": {
         "avoid_glare": "Évitez les reflets : inclinez un peu le document ou éloignez-vous de la lumière.",
         "document_back_needed": "Photographiez maintenant le verso de la carte, où se trouvent les lignes de lettres.",
+        "active_pose_retry": "Reprenez les deux photos en suivant la direction indiquée.",
+        "document_blur": "La photo est floue : tenez le téléphone immobile et réessayez.",
+        "document_edges_not_visible": "Montrez tout le document, avec les quatre bords visibles.",
+        "document_format_unsupported": "Document non pris en charge : continuez avec une personne.",
+        "document_glare": "Reflet sur la photo : inclinez légèrement le document.",
+        "document_layout_mismatch": "Nous ne reconnaissons pas la disposition du document : tenez-le droit, entier et immobile, puis réessayez.",
+        "document_not_found": "Nous ne voyons pas de document sur cette photo : posez-le sur une surface plane et montrez-le en entier.",
+        "document_not_recognized": "Aucun document reconnu sur cette photo. Chargez une photo de votre carte d’identité, passeport ou permis de conduire.",
         "document_front_needed": "Photographiez le côté de la carte avec votre photo.",
+        "document_orientation": "Le document est tourné : tenez-le droit, en format paysage.",
+        "document_portrait_missing": "Nous ne voyons pas votre photo sur le document : montrez le côté avec la photo, sans la cacher.",
+        "document_side_duplicate": "Vous avez photographié deux fois le même côté : photographiez maintenant l'autre côté du document.",
+        "document_unreadable": "Nous ne parvenons pas à lire le document : continuez avec une personne.",
+        "document_wrong_side": "Cette photo montre l'autre côté du document : photographiez le côté demandé.",
+        "document_wrong_side_back": "Ceci est le recto : photographiez maintenant le verso, où se trouvent les lignes de lettres et de chiffres.",
+        "document_wrong_side_front": "Ceci est le verso : photographiez le recto, où se trouve votre photo.",
         "hold_still": "Tenez le téléphone immobile : la photo est floue.",
         "less_light": "Il y a trop de lumière : placez-vous sous une lumière plus douce.",
         "more_light": "Il n'y a pas assez de lumière : placez-vous dans un endroit plus lumineux.",
         "move_closer": "Rapprochez-vous : votre visage est trop petit sur l'image.",
         "one_face_only": "Vous devez être seul sur l'image.",
         "other": "Veuillez reprendre la photo.",
+        "presence_again": "Refaites l'enregistrement en suivant les indications à l'écran.",
+        "presence_challenge_not_followed": "Nous n'avons pas vu tous les mouvements demandés : suivez les indications à l'écran, dans l'ordre.",
+        "presence_quality": "L'enregistrement n'était pas assez net : cherchez plus de lumière, tenez le téléphone immobile et gardez votre visage dans l'ovale.",
+        "presence_single_face": "Seul votre visage doit apparaître dans l'enregistrement, et toujours visible : personne d'autre derrière vous.",
+        "presence_timing": "Le déroulement de l'enregistrement ne correspond pas : suivez les indications l'une après l'autre, sans vous arrêter, puis réessayez.",
+        "presence_too_short": "L'enregistrement était trop court : restez devant la caméra jusqu'à la fin des indications.",
         "retake_picture": "L'image n'a pas pu être lue : veuillez la reprendre.",
         "retake_selfie": "Reprenez le selfie en regardant droit la caméra.",
         "show_document_photo": "Montrez le côté du document avec votre photo.",
@@ -364,6 +477,41 @@
         "ask": "Demander la vérification par une personne",
         "requested": "Nous avons prévenu l'hôte. Il vérifiera votre identité et le code d'accès vous parviendra après sa décision."
       },
+      "presence": {
+        "camera": {
+          "busy": "Une autre application utilise la caméra. Fermez-la puis appuyez sur « Réessayer ».",
+          "fallback": "Vous pouvez réessayer, ou continuer avec une personne qui vérifie votre identité."
+        },
+        "cancel": "Annuler et demander une personne",
+        "cancelling": "Interruption de l'envoi…",
+        "instructions": "Placez-vous dans un endroit bien éclairé et gardez votre visage dans l'ovale. Appuyez sur « Commencer » et suivez les indications à l'écran : vous allez tourner la tête et lever ou baisser les yeux. Cela ne dure que quelques secondes.",
+        "kept": {
+          "offline": "Pas de connexion. Nous n'avons pas pu envoyer votre enregistrement, mais il est toujours là : quand la connexion revient, appuyez sur « Envoyer de nouveau ».",
+          "sendAgain": "Envoyer de nouveau",
+          "server": "Le service ne répond pas pour le moment. Votre enregistrement est toujours là : dans un instant, appuyez sur « Envoyer de nouveau »."
+        },
+        "leadIn": "Regardez la caméra",
+        "move": {
+          "lookDown": "Baissez les yeux",
+          "lookUp": "Levez les yeux",
+          "turnToTheLeft": "Tournez la tête vers la gauche",
+          "turnToTheRight": "Tournez la tête vers la droite"
+        },
+        "notice": {
+          "expired": "Le temps de la vérification est écoulé. Nous recommençons avec un nouvel enregistrement : appuyez sur « Commencer ».",
+          "hidden": "La page est passée en arrière-plan pendant l'enregistrement, nous l'avons donc annulé. Appuyez sur « Commencer » pour le refaire.",
+          "lost": "Nous n'avons pas pu envoyer l'enregistrement et nous l'avons supprimé. Quand vous êtes connecté, appuyez sur « Commencer » pour le refaire, ou continuez avec une personne.",
+          "not_prepared": "Nous n'avons pas pu enregistrer les images. Appuyez sur « Commencer » pour réessayer.",
+          "rotated": "L'écran a été tourné ou redimensionné pendant l'enregistrement, nous l'avons donc annulé. Tenez le téléphone immobile et appuyez sur « Commencer » pour le refaire."
+        },
+        "preparing": "Préparation de la vérification…",
+        "retry": "Réessayer",
+        "secondsLeft": "Secondes restantes : {{count}}",
+        "start": "Commencer",
+        "step": "Étape {{current}} sur {{total}}",
+        "title": "Montrez votre visage à la caméra",
+        "waitingForConnection": "En attente du retour de la connexion…"
+      },
       "problem": {
         "consent_required": "Nous avons d'abord besoin de votre réponse sur la vérification du visage.",
         "consent_text_changed": "Le texte du consentement a été mis à jour. Veuillez le relire avant de répondre.",
@@ -372,12 +520,18 @@
         "failed": "Un problème est survenu. Veuillez réessayer.",
         "link_unavailable": "Ce lien n'est plus valide, ou l'enregistrement est déjà terminé. Demandez un nouveau lien à votre hôte.",
         "network": "Nous n'avons pas pu joindre le serveur. Rien n'a été enregistré : vérifiez votre connexion et réessayez.",
+        "presence_expired": "Le temps de cette vérification est écoulé. Recommencez avec un nouvel enregistrement.",
+        "presence_invalid": "L'enregistrement n'est pas valide. Réessayez avec un nouvel enregistrement, ou demandez la vérification par une personne.",
+        "presence_required": "Cette vérification a changé : rechargez la page, ou demandez la vérification par une personne.",
+        "presence_too_large": "L'enregistrement est trop volumineux pour être envoyé. Réessayez avec un nouvel enregistrement.",
+        "presence_unavailable": "La vérification automatique n'est pas disponible pour le moment : une personne vérifiera votre identité.",
         "processing": "Nous n'avons pas pu traiter la photo. Veuillez réessayer.",
         "too_large": "La photo est trop volumineuse. Reprenez-la avec une résolution plus basse.",
         "too_many_requests": "Trop de tentatives en peu de temps. Attendez un instant puis réessayez.",
         "unsupported": "Ce type de fichier n'est pas pris en charge. Utilisez une photo JPEG ou PNG."
       },
       "result": {
+        "closed": "Cette vérification était déjà terminée : voici comment elle s'est passée.",
         "ok": {
 
           "codeHeldTouristTax": "Votre identité est vérifiée. Le code d'accès vous parviendra après le paiement de la taxe de séjour.",
@@ -393,11 +547,16 @@
         "retry": {
           "again": "Reprendre le selfie",
           "againDocument": "Photographier de nouveau le document",
+          "againPresence": "Réessayer",
           "attempts": "Essais restants : {{count}}",
           "intro": "La vérification n'a pas abouti cette fois. Voici ce qu'il faut changer :",
           "noReason": "La vérification n'a pas abouti cette fois.",
           "title": "Nous n'avons pas encore pu vous vérifier"
         }
+      },
+      "unsupported": {
+        "text": "Cette page ne peut pas encore effectuer cette étape de la vérification. Vous pouvez demander qu'une personne contrôle votre identité : l'hôte sera prévenu.",
+        "title": "Cette étape nécessite une personne"
       }
     },
     "invoice": {
@@ -497,12 +656,21 @@
     },
     "residence": {
       "abroad": "À l'étranger",
+      "city": "Localité",
       "comune": "Commune de résidence",
       "country": "Pays de résidence",
       "hint": "Facultatif : où l'invité habite habituellement.",
+      "homeHint": "Facultatif : l'adresse où l'invité habite. Elle fait partie de la déclaration du séjour à la police.",
       "inItaly": "En Italie",
       "label": "Résidence",
-      "province": "Province de résidence (deux lettres)"
+      "postalCode": "Code postal",
+      "province": "Province de résidence (deux lettres)",
+      "street": "Rue et numéro"
+    },
+    "swiss": {
+      "documentIntro": "Type et numéro du document d'identité de chaque adulte. Le chef de famille ou de groupe indique aussi le lieu de délivrance.",
+      "guestsIntro": "Saisissez tous les invités qui séjournent, mineurs compris. Chaque adulte indique aussi son document d'identité à l'étape suivante.",
+      "stayKindHint": "Pour une famille ou un groupe, le premier invité est le chef de famille ou de groupe. Le document d'identité est demandé à chaque adulte (pour un groupe de six personnes ou plus, au chef de groupe seulement)."
     },
     "toast": {
       "saved": "Informations du check-in enregistrées.",
@@ -557,6 +725,10 @@
       "plane": "Avion",
       "ship": "Bateau",
       "train": "Train"
+    },
+    "vehiclePlate": {
+      "hint": "Une seule plaque pour tout le séjour, si vous venez en voiture. Lettres, chiffres et tirets.",
+      "label": "Plaque de votre voiture (facultatif)"
     }
   }
 }

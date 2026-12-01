@@ -1,3 +1,4 @@
+import { installmentAnchor } from '../lib/rent-breakdown';
 import { useContext, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ import {
 import type { ConfigureRentScheduleInput, RentCadence, RentInstallment, RentLedger } from '@/types';
 import { monthName, monthOfDate, trackFromMonths } from '../lib/rent-register';
 import { MarkRentPaidDialog } from './mark-rent-paid-dialog';
+import { RentFocus } from './rent-focus';
 import { RentComposition } from './rent-composition';
 import { RentManualNotices } from './rent-manual-notices';
 
@@ -35,19 +37,16 @@ const RENT_CADENCES: RentCadence[] = ['Monthly', 'Bimonthly', 'Quarterly', 'Semi
 
 const MONTHS_PER: Record<RentCadence, number> = { Monthly: 1, Bimonthly: 2, Quarterly: 3, Semiannual: 6 };
 
-/** Payments settings page, where the Stripe Connect onboarding happens (BK-09). */
 const PAYMENTS_SETTINGS_PATH = '/app/short-rent/settings/payments';
 
 interface RentSchedulePanelProps {
   leaseId: string;
-  /** Status of the lease: when it changes (e.g. signed) the ledger is read again. */
   leaseStatus?: string;
   /**
    * The days the lease starts and ends (`YYYY-MM-DD`). With them the plan of a lease that is running can be tracked from a month
    * («Traccia da», LR-04a) instead of from the start, so no past period is born late; without them the field is not offered.
    */
   term?: LeaseTerm;
-  /** Called when the plan has been saved: a window that holds the panel closes then. */
   onConfigured?: () => void;
 }
 
@@ -115,15 +114,14 @@ function RentLedgerContent({
   onConfigured?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  // The page of the payments settings is the short-rent one: who cannot open it (a landlord with only long-term leases) gets the
-  // words and no link to a page that would refuse them. Outside the workspace (a page on its own) the link stays.
   const workspace = useContext(WorkspaceContext);
   const canOpenPaymentsSettings = workspace ? workspace.hasPermission('short-rent', 'property.write') : true;
+  const canWriteRent = workspace?.hasPermission('long-rent', 'lease.create') ?? false;
   const [editing, setEditing] = useState(false);
   const disable = useDisableRentSchedule(leaseId);
   const schedule = ledger.schedule;
 
-  if (!ledger.canConfigure && !schedule) {
+  if (!ledger.canConfigure && !schedule && ledger.installments.length === 0) {
     return (
       <p className="text-sm text-muted-foreground" data-testid="rent-not-signed">
         {t('rent.notSignedYet')}
@@ -131,10 +129,12 @@ function RentLedgerContent({
     );
   }
 
-  const showForm = ledger.canConfigure && (!schedule || editing || !schedule.isActive);
+  const showForm = canWriteRent && ledger.canConfigure && (!schedule || editing || !schedule.isActive);
 
   return (
     <div className="space-y-4">
+      {!canWriteRent && !schedule && <p className="text-sm text-muted-foreground">{t('rent.focus.noPlan')}</p>}
+      {!editing && <RentFocus installments={ledger.installments} />}
       {!ledger.onlinePaymentsAvailable && (
         <Alert variant="warning" data-testid="rent-online-unavailable">
           {t('rent.onlineUnavailable')}
@@ -164,14 +164,14 @@ function RentLedgerContent({
                 day: schedule.billingDayOfMonth,
               })}
             </p>
-            <div className="flex gap-2">
+            {canWriteRent && ledger.canConfigure && <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
                 {t('rent.edit')}
               </Button>
               <Button size="sm" variant="outline" onClick={() => disable.mutate()} disabled={disable.isPending}>
                 {t('rent.disable')}
               </Button>
-            </div>
+            </div>}
           </div>
           {schedule.trackFrom ? (
             <p className="text-sm text-foreground/70" data-testid="rent-track-from-summary">
@@ -213,8 +213,8 @@ function RentLedgerContent({
         </p>
       )}
 
-      {schedule && <InstallmentsTable leaseId={leaseId} ledger={ledger} />}
-      <RentManualNotices leaseId={leaseId} notices={ledger.manualNotices ?? []} />
+      {(schedule || ledger.installments.length > 0) && <InstallmentsTable leaseId={leaseId} ledger={ledger} canWrite={canWriteRent} />}
+      <RentManualNotices leaseId={leaseId} notices={ledger.manualNotices ?? []} canSend={canWriteRent} />
     </div>
   );
 }
@@ -222,7 +222,6 @@ function RentLedgerContent({
 interface RentScheduleFormProps {
   leaseId: string;
   ledger: RentLedger;
-  /** When the lease starts and ends: without it «Traccia da» is not offered. */
   term?: LeaseTerm;
   onDone: () => void;
   onCancel?: () => void;
@@ -235,9 +234,6 @@ function RentScheduleForm({ leaseId, ledger, term, onDone, onCancel }: RentSched
   const [billingDay, setBillingDay] = useState(ledger.schedule ? String(ledger.schedule.billingDayOfMonth) : '');
   const [amount, setAmount] = useState(ledger.schedule ? String(ledger.schedule.amount) : '');
 
-  // «Traccia da» (LR-04a, LR-D17): a lease that already started is tracked from this month, so the months before it are not born
-  // late. `trackedMonth` is what the server has ('' = from the start of the lease); the field starts there for an existing plan
-  // and at this month for a new one. Only a change is sent: a missing day keeps the one the plan has.
   const leaseStart = parseStayDate(term?.startDate);
   const leaseEnd = parseStayDate(term?.endDate);
   const today = todayInRome();
@@ -246,7 +242,6 @@ function RentScheduleForm({ leaseId, ledger, term, onDone, onCancel }: RentSched
   const started = leaseStart !== '' && leaseStart <= today;
   const running = started && (leaseEnd === '' || leaseEnd >= today);
   const startMonth = leaseStart === '' ? '' : monthOfDate(leaseStart);
-  // A lease that is over can only be tracked up to its last month (a day after its end is refused).
   const lastMonth = leaseEnd !== '' && monthOfDate(leaseEnd) < currentMonth ? monthOfDate(leaseEnd) : currentMonth;
   const [trackFrom, setTrackFrom] = useState(ledger.schedule ? trackedMonth : running && currentMonth > startMonth ? currentMonth : '');
   const trackMonths = startMonth === '' ? [] : trackFromMonths(startMonth, lastMonth, trackFrom);
@@ -266,8 +261,6 @@ function RentScheduleForm({ leaseId, ledger, term, onDone, onCancel }: RentSched
 
   function submit() {
     if (!canSubmit) return;
-    // The day and the amount of the plan go again with every save: the server works out the ones that are missing from the lease, so
-    // a custom amount that was left out would come back as the default.
     const input: ConfigureRentScheduleInput = {
       cadence,
       billingDayOfMonth: billingDay === '' ? undefined : dayNumber,
@@ -417,7 +410,7 @@ function InstallmentActions({
   );
 }
 
-function InstallmentsTable({ leaseId, ledger }: { leaseId: string; ledger: RentLedger }) {
+function InstallmentsTable({ leaseId, ledger, canWrite }: { leaseId: string; ledger: RentLedger; canWrite: boolean }) {
   const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [markPaidFor, setMarkPaidFor] = useState<RentInstallment | null>(null);
@@ -445,11 +438,11 @@ function InstallmentsTable({ leaseId, ledger }: { leaseId: string; ledger: RentL
       <div className="min-w-0">
         <ul className="space-y-3" data-testid="rent-installments">
           {ledger.installments.map((installment) => (
-            <li key={installment.id} className="min-w-0 space-y-2 rounded-md border border-border p-3" data-testid="rent-installment">
-              <p className="break-words text-sm">
+            <li key={installment.id} id={installmentAnchor(installment.id)} tabIndex={-1} className="min-w-0 scroll-mt-20 space-y-2 rounded-lg border border-border p-4 focus-visible:ring-2 focus-visible:ring-ring" data-testid="rent-installment">
+              <p className="break-words text-sm font-semibold">
                 {formatDate(installment.periodStart)} – {formatDate(installment.periodEnd)}
               </p>
-              <p className="text-sm text-foreground/70">{formatDate(installment.dueDate)}</p>
+              <p className="text-sm text-muted-foreground">{t('rent.focus.due', { date: formatDate(installment.dueDate) })}</p>
               <RentComposition row={installment} currency={installment.currency} />
               <div className="flex flex-wrap items-center gap-1">
                 <Badge variant={STATUS_VARIANT[installment.status]} data-testid="rent-installment-status">
@@ -462,7 +455,7 @@ function InstallmentsTable({ leaseId, ledger }: { leaseId: string; ledger: RentL
                 )}
               </div>
               <InstallmentDetail installment={installment} />
-              <InstallmentActions leaseId={leaseId} ledger={ledger} installment={installment} onMarkPaid={setMarkPaidFor} />
+              {canWrite && <InstallmentActions leaseId={leaseId} ledger={ledger} installment={installment} onMarkPaid={setMarkPaidFor} />}
             </li>
           ))}
         </ul>
@@ -486,7 +479,7 @@ function InstallmentsTable({ leaseId, ledger }: { leaseId: string; ledger: RentL
         </thead>
         <tbody>
           {ledger.installments.map((installment) => (
-              <tr key={installment.id} className="border-b align-top" data-testid="rent-installment">
+              <tr key={installment.id} id={installmentAnchor(installment.id)} tabIndex={-1} className="scroll-mt-20 border-b align-top focus-visible:outline-2 focus-visible:outline-ring" data-testid="rent-installment">
                 <td className="py-2 pr-3">
                   {formatDate(installment.periodStart)} – {formatDate(installment.periodEnd)}
                 </td>
@@ -508,7 +501,7 @@ function InstallmentsTable({ leaseId, ledger }: { leaseId: string; ledger: RentL
                   <InstallmentDetail installment={installment} />
                 </td>
                 <td className="sticky right-0 bg-card py-2">
-                  <InstallmentActions leaseId={leaseId} ledger={ledger} installment={installment} onMarkPaid={setMarkPaidFor} />
+                  {canWrite && <InstallmentActions leaseId={leaseId} ledger={ledger} installment={installment} onMarkPaid={setMarkPaidFor} />}
                 </td>
               </tr>
           ))}

@@ -1,5 +1,6 @@
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 import type { Property } from '@/types';
@@ -8,7 +9,7 @@ import { PropertyWizard } from '../property-wizard';
 import type { WizardListingSeed } from '../property-wizard-model';
 
 const { flags, createMock, saveMock, saveTextsMock, ownerReadinessMock, entitlement, org, workspace, activation, toast, ADOPTED } = vi.hoisted(() => ({
-  flags: { octorateConnector: false },
+  flags: { octorateConnector: false, octorateOnboarding: true },
   createMock: vi.fn(),
   ownerReadinessMock: vi.fn(),
   entitlement: { data: undefined as { isAgency: boolean } | undefined },
@@ -18,7 +19,6 @@ const { flags, createMock, saveMock, saveTextsMock, ownerReadinessMock, entitlem
   saveMock: vi.fn(),
   saveTextsMock: vi.fn(),
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
-  // What the server holds after the host took the descriptions of the channel manager («Prendi la nuova versione»).
   ADOPTED: {
     property: { listingTitle: 'Trullo con piscina', description: 'Descrizione presa dal canale', houseRules: 'Regole prese dal canale' },
     siteProfile: { translations: { en: { title: 'Trullo with pool', description: 'Description taken from the channel' } } },
@@ -62,8 +62,6 @@ vi.mock('@/queries/use-comuni', () => ({
   useComuneSearch: () => ({ data: undefined, isFetching: false, isError: false, isSuccess: false, refetch: vi.fn() }),
   useComune: () => ({ data: undefined, isError: false }),
 }));
-// The steps that talk about the texts are not under test here, only what the wizard keeps of them between one step and the next: the
-// channels step stands in for the choice about a change made outside CasaZen, the other two have no fields (the form holds the values).
 vi.mock('../steps/channels-step', () => ({
   ChannelsStep: (props: { onAdopted?: (adopted: unknown) => void; goTo: (stepId: string) => void }) => (
     <div>
@@ -106,20 +104,30 @@ const SEED: WizardListingSeed = {
   siteProfile: { translations: { en: { title: 'Old title', description: 'Old description written in CasaZen' } } } as unknown as WizardListingSeed['siteProfile'],
 };
 
+const inventoryWorkspace: WorkspaceContextValue = {
+  contexts: [], activeContext: 'short-rent', isReady: true, setActiveContext: () => undefined,
+  hasPermission: () => true, getDefaultRoute: () => '/app/short-rent',
+};
+
+function PlanLocation() {
+  return <p data-testid="plan-arrival">{useLocation().hash}</p>;
+}
+
 function open(search = '') {
   return render(
-    <MemoryRouter initialEntries={[`/app/short-rent/properties/create${search}`]}>
+    <WorkspaceContext.Provider value={inventoryWorkspace}>
+      <MemoryRouter initialEntries={[`/app/short-rent/properties/create${search}`]}>
       <Routes>
         <Route path="/app/short-rent/properties/create" element={<PropertyWizard />} />
         <Route path="/app/short-rent/properties" element={<p>Elenco immobili</p>} />
+        <Route path="/app/short-rent/onboarding" element={<PlanLocation />} />
       </Routes>
-    </MemoryRouter>,
+      </MemoryRouter>
+    </WorkspaceContext.Provider>,
   );
 }
 
-/** The wizard reopened on a property that is already on the channels, at the step of the channels. */
 function openOnTheChannels() {
-  // The wizard keeps the property in the address of the browser (not the router's): in a test they must say the same, or `?step=` is dropped.
   window.history.replaceState({}, '', '/app/short-rent/properties/create?propertyId=p1&step=channels');
   return render(
     <MemoryRouter initialEntries={['/app/short-rent/properties/create?propertyId=p1&step=channels']}>
@@ -186,6 +194,13 @@ describe('PropertyWizard (E02/F03/US01)', () => {
     expect(saveMock).not.toHaveBeenCalled();
   });
 
+  it('returns to the exact inventory task when the property wizard was opened from the plan', () => {
+    open('?planPart=listings');
+    fireEvent.click(screen.getByTestId('property-wizard-save-close'));
+    expect(screen.getByTestId('plan-arrival')).toHaveTextContent('#passo-listings');
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
   it('firstStep_SaveAndExitIsThereToo_NothingIsSavedSoItOnlyExits', () => {
     open();
 
@@ -193,14 +208,12 @@ describe('PropertyWizard (E02/F03/US01)', () => {
     fireEvent.click(screen.getByTestId('property-wizard-save-close'));
 
     expect(screen.getByText('Elenco immobili')).toBeInTheDocument();
-    // Nothing is created by leaving, and the host is not told that something was saved.
     expect(createMock).not.toHaveBeenCalled();
     expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Le risposte del primo passo restano qui'));
   });
 
   it('steps_TheChannelsStepIsThereOnlyWhereTheChannelManagerIsConnected', () => {
     const { unmount } = open();
-    // Not connected (the production default): the wizard has the steps it always had, plus the texts.
     for (const label of ['Dati base', 'Foto', 'Dotazioni', 'Testi', 'Regole', 'Prezzi', 'Attivazione']) {
       expect(screen.getAllByText(label).length, label).toBeGreaterThan(0);
     }
@@ -213,13 +226,11 @@ describe('PropertyWizard (E02/F03/US01)', () => {
   });
 
   it('descriptions_TheTextsAreRequiredOnlyWhereTheChannelManagerIsConnected', () => {
-    // Not connected (the production default): the step can be left out, as the title and the description of the photos step always could.
     const { unmount } = open('?step=descriptions');
     expect(step()).toBe('descriptions');
     expect(screen.getByTestId('wizard-skip')).toBeInTheDocument();
     unmount();
 
-    // Connected: the channels take no listing without them, so the step cannot be skipped.
     flags.octorateConnector = true;
     open('?step=descriptions');
     expect(step()).toBe('descriptions');
@@ -227,7 +238,6 @@ describe('PropertyWizard (E02/F03/US01)', () => {
   });
 
   it('descriptionsEmpty_WithTheChannelManagerOff_AvantiAsksNothing_WithItOnItNamesWhatIsMissing', async () => {
-    // The wizard reopened on a property with no title and no description at all, at the step of the texts.
     const empty = { ...PROPERTY, listingTitle: null, description: '', houseRules: null } as unknown as Property;
     window.history.replaceState({}, '', '/app/short-rent/properties/create?propertyId=p1&step=descriptions');
     const reopen = () =>
@@ -242,7 +252,6 @@ describe('PropertyWizard (E02/F03/US01)', () => {
     const { unmount } = reopen();
     fireEvent.click(screen.getByTestId('property-wizard-next'));
     await waitFor(() => expect(step()).toBe('rules'));
-    // Nothing was asked for, and the host's empty texts are saved as they are (the listing then uses the name).
     expect(saveMock).toHaveBeenCalledWith({ id: 'p1', data: { listingTitle: null, description: '' } });
     unmount();
 
@@ -258,7 +267,6 @@ describe('PropertyWizard (E02/F03/US01)', () => {
     openOnTheChannels();
     expect(step()).toBe('channels');
 
-    // «Prendi la nuova versione»: the server now holds the texts of the channel manager; then the host goes back to read them.
     fireEvent.click(screen.getByTestId('stub-take'));
     fireEvent.click(screen.getByTestId('stub-to-texts'));
     await waitFor(() => expect(step()).toBe('descriptions'));
@@ -266,7 +274,6 @@ describe('PropertyWizard (E02/F03/US01)', () => {
     fireEvent.click(screen.getByTestId('property-wizard-next'));
     await waitFor(() => expect(step()).toBe('rules'));
     expect(saveMock).toHaveBeenCalledWith({ id: 'p1', data: { listingTitle: 'Trullo con piscina', description: 'Descrizione presa dal canale' } });
-    // The texts of the other languages are the ones the server holds as well: nothing to send.
     expect(saveTextsMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('property-wizard-next'));

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -19,10 +19,10 @@ import { OwnerAccountingError } from '@/features/owner-accounting/components/own
 import { OWNER_CLOSE_PATH, messageOf, parsePeriod, periodParam, shiftPeriod, shortId, statementPath } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { InvoiceSettlement } from './invoice-settlement';
+import { OwnerInvoiceDrawer } from './owner-invoice-drawer';
 import { isDraft, isIssued } from './owner-invoice-model';
 import { hasNoCurrency, useInvoiceMoney } from './use-invoice-money';
 
-/** The months the filter of the period offers, counting back from the current one: older invoices are still in the list, under «Tutti i mesi». */
 const MONTHS_OFFERED = 24;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -45,7 +45,6 @@ function OwnerInvoicesBody() {
   const [params, setParams] = useSearchParams();
   const today = todayInRome();
   const thisMonth = useMemo(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }), [today]);
-  // The address is the filter: whatever it says is what the list shows (a month that is not a month, or an owner that is not an id, is no filter).
   const periodValue = parsePeriod(params.get('period'), { year: 0, month: 0 });
   const period = periodValue.year === 0 ? undefined : periodParam(periodValue);
   const ownerParam = params.get('owner') ?? '';
@@ -54,6 +53,7 @@ function OwnerInvoicesBody() {
   const owners = useOwnerNames();
   const invoices = useOwnerInvoices({ period, ownerId });
   const pdf = useDownloadOwnerInvoicePdf();
+  const [opened, setOpened] = useState<string | null>(null);
   const header = <PageHeader title={t('ownerInvoice.page.title')} description={t('ownerInvoice.page.description')} crumbs="auto" />;
 
   const setFilter = (key: 'period' | 'owner', value: string) => {
@@ -65,7 +65,6 @@ function OwnerInvoicesBody() {
 
   let content;
   if (getHttpStatus(invoices.error) === 404) {
-    // A 404 is the module being off at the server, whatever the cache still holds: said, never an empty list.
     content = (
       <p className="break-words text-sm text-foreground/70" data-testid="owner-invoices-unavailable">
         {t('ownerInvoice.page.unavailable')}
@@ -101,6 +100,7 @@ function OwnerInvoicesBody() {
                 invoice={invoice}
                 downloading={pdf.isPending && pdf.variables?.invoiceId === invoice.id}
                 locked={pdf.isPending}
+                onOpen={() => setOpened(invoice.id)}
                 onPdf={() =>
                   pdf.mutate(
                     { invoiceId: invoice.id, fileName: `fattura-${(invoice.number ?? invoice.id).replace(/[\\/]/g, '-')}.pdf` },
@@ -126,6 +126,7 @@ function OwnerInvoicesBody() {
         onOwner={(value) => setFilter('owner', value)}
       />
       {content}
+      <OwnerInvoiceDrawer invoiceId={opened} onClose={() => setOpened(null)} />
     </div>
   );
 }
@@ -139,7 +140,6 @@ interface FilterBarProps {
   onOwner: (value: string) => void;
 }
 
-/** The month and the owner the list is narrowed to; «tutti» is no limit. A month or an owner that the address names and the options do not hold is added to them, so the address wins. */
 function FilterBar({ period, ownerId, thisMonth, owners, onPeriod, onOwner }: FilterBarProps) {
   const { t } = useTranslation();
   const { month } = useOwnerFormat();
@@ -149,7 +149,7 @@ function FilterBar({ period, ownerId, thisMonth, owners, onPeriod, onOwner }: Fi
   if (ownerId !== '' && !ownerOptions.some((option) => option.id === ownerId)) ownerOptions.unshift({ id: ownerId, label: t('ownerAccounting.owner.unnamed', { id: shortId(ownerId) }) });
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 sm:max-w-2xl" data-testid="owner-invoices-filters">
+    <div className="grid gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-2" data-testid="owner-invoices-filters">
       <Field label={t('ownerInvoice.page.filterPeriod')}>
         <Select value={period} onChange={(event) => onPeriod(event.target.value)} data-testid="owner-invoices-filter-period">
           <option value="">{t('ownerInvoice.page.allMonths')}</option>
@@ -179,22 +179,20 @@ function FilterBar({ period, ownerId, thisMonth, owners, onPeriod, onOwner }: Fi
 
 interface InvoiceRowProps {
   invoice: OwnerInvoiceListItem;
-  /** This invoice's PDF is being saved. */
   downloading: boolean;
-  /** Some PDF is being saved: the others wait for it. */
   locked: boolean;
+  onOpen: () => void;
   onPdf: () => void;
 }
 
-/** One invoice: its number (a draft has none yet), owner and month, the total in its own currency, its state and how it is paid, and the PDF of an issued one. */
-function InvoiceRow({ invoice, downloading, locked, onPdf }: InvoiceRowProps) {
+function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowProps) {
   const { t } = useTranslation();
   const { month } = useOwnerFormat();
   const money = useInvoiceMoney();
   const owner = invoice.ownerName?.trim() || t('ownerAccounting.owner.unnamed', { id: shortId(invoice.ownerId) });
 
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between" data-testid="owner-invoice-row" data-status={invoice.status} data-invoice={invoice.id}>
+    <li className="flex flex-col gap-3 rounded-xl p-4 even:bg-muted/40 sm:flex-row sm:items-start sm:justify-between" data-testid="owner-invoice-row" data-status={invoice.status} data-invoice={invoice.id}>
       <div className="min-w-0 space-y-1">
         <h3 className="break-words text-base font-semibold" data-testid="owner-invoice-row-number">
           {invoice.number ? t('ownerInvoice.page.row.number', { number: invoice.number }) : t('ownerInvoice.page.row.draft')}
@@ -203,7 +201,7 @@ function InvoiceRow({ invoice, downloading, locked, onPdf }: InvoiceRowProps) {
           {t('ownerInvoice.page.row.ownerAndMonth', { owner, month: month(invoice.periodYear, invoice.periodMonth) })}
         </p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="font-medium tabular-nums" data-testid="owner-invoice-row-total">
+          <span className="text-lg font-semibold tracking-tight tabular-nums" data-testid="owner-invoice-row-total">
             {money(invoice.total, invoice.currency)}
           </span>
           {invoice.creditedInFull ? (
@@ -219,6 +217,17 @@ function InvoiceRow({ invoice, downloading, locked, onPdf }: InvoiceRowProps) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2 self-start">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={locked}
+          onClick={onOpen}
+          data-testid="owner-invoice-row-open"
+          aria-label={t('ownerInvoice.detail.openLabel', { name: invoice.number ? t('ownerInvoice.page.row.number', { number: invoice.number }) : t('ownerInvoice.page.row.draft') })}
+        >
+          {t('ownerInvoice.detail.open')}
+        </Button>
         {isIssued(invoice) ? (
           <Button type="button" size="sm" variant="outline" loading={downloading} disabled={locked && !downloading} onClick={onPdf} data-testid="owner-invoice-row-pdf" aria-label={t('ownerInvoice.page.row.pdfLabel', { number: invoice.number ?? '' })}>
             {t('ownerInvoice.panel.pdf')}

@@ -12,7 +12,7 @@ import { ReservedPage } from './reserved-page';
 interface ContextRouteGuardProps {
   contextKey: AppContextKey;
   requiredPermissions?: string[];
-  /** Route behind a backend feature flag (or a list of them, met while any is on): redirects to the context home while the flag is off. */
+  permissionMode?: 'any';
   featureFlag?: FeatureFlagRule;
   /**
    * The same page in other contexts (plan and billing, PL-16): a user without `contextKey` who works in one of them is
@@ -31,6 +31,7 @@ interface ContextRouteGuardProps {
 export function ContextRouteGuard({
   contextKey,
   requiredPermissions = [],
+  permissionMode,
   featureFlag,
   alternatePaths,
   homeWhenDenied = false,
@@ -43,7 +44,6 @@ export function ContextRouteGuard({
   const current = contexts.find((ctx) => ctx.contextKey === contextKey);
 
   if (!isReady || (featureFlag && flagsLoading)) {
-    // Inside the content region of the shell: the spinner fills it, not the viewport.
     return <LoadingScreen message={t('shared.auth.loadingWorkspace')} className="h-auto flex-1" />;
   }
 
@@ -56,21 +56,19 @@ export function ContextRouteGuard({
     return <Navigate to={alternate ? `${alternate}${search}` : contexts[0].defaultRoute} replace />;
   }
 
-  // A page behind a flag that is off does not exist yet, for anyone: back to the home of the area.
   const featureEnabled = isFeatureRuleEnabled(flags, featureFlag);
   if (!featureEnabled) {
     return <Navigate to={getDefaultRoute(current.contextKey)} replace />;
   }
 
   // The user is in the area but the role lacks the permission of this page (UI-03): say so, instead of a silent redirect.
-  const hasAllPermissions = requiredPermissions.every((permission) => current.permissions.includes(permission));
-  if (!hasAllPermissions) {
+  const hasRequiredPermission = (permission: string) => current.permissions.includes(permission);
+  const allowed = permissionMode === 'any' ? requiredPermissions.some(hasRequiredPermission) : requiredPermissions.every(hasRequiredPermission);
+  if (!allowed) {
     if (homeWhenDenied) {
       const home = getContextHomeRoute(current.contextKey, hasPermission, flags);
       if (home !== pathname) return <Navigate to={`${home}${search}${hash}`} replace />;
     }
-    // The reserved page stays on screen and in the history: on the callback page of the channel manager the code and the state, which this
-    // role can never use, do not stay in the address with it.
     const kept = searchWithoutOctorateCallback(pathname, search);
     if (kept !== search) return <Navigate to={{ pathname, search: kept, hash }} replace />;
     return <ReservedPage contextKey={current.contextKey} homePath={getDefaultRoute(current.contextKey)} />;

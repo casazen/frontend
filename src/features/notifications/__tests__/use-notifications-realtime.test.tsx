@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { createElement } from 'react';
 import { getInvoiceData } from '@/api/invoice-data.api';
 import { COMPLIANCE_KEY } from '@/features/compliance/use-compliance';
+import { ORG_DOMAIN_QUERY_KEY } from '@/features/settings/domain/use-org-domain';
 import { INTERNAL_ACTIVITIES_KEY } from '@/lib/query-client';
 import { COMPLIANCE_ARCHIVE_KEY } from '@/queries/compliance-archive';
 import { COMPLIANCE_HEALTH_KEY } from '@/queries/compliance-health';
@@ -21,6 +22,11 @@ import { FISCAL_DOCUMENTS_KEY } from '@/queries/use-fiscal-documents';
 import { INVOICE_DATA_KEY, useInvoiceData } from '@/queries/use-invoice-data';
 import { NOTIFICATIONS_QUERY, UNREAD_COUNT_KEY } from '@/queries/use-notifications';
 import { PAYMENTS_KEY } from '@/queries/use-payments';
+import { PROPERTIES_KEY } from '@/queries/use-properties';
+import { SCHEDULED_MESSAGES_KEY } from '@/queries/use-scheduled-messages';
+import { GUEST_REGISTER_KEY } from '@/queries/guestRegister';
+import { SWISS_NOTIFICATION_KEY, TICINO_POLICE_KEY } from '@/queries/swissCompliance';
+import { TOURIST_TAX_SUMMARY_KEY } from '@/queries/use-tourist-tax-summary';
 import { VERIFICATION_KEY } from '@/queries/verification';
 import type { PendingAlert } from '@/types/alert';
 import type { NotificationsChange, RealtimeClient, RealtimeState } from '../realtime-client';
@@ -153,17 +159,13 @@ describe('useNotificationsRealtime', () => {
     act(() => client.setState('connecting'));
     act(() => client.setState('connected'));
 
-    // A check-in completed while the socket was down sent no message: the pages that show its data are read again.
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([BOOKINGS_KEY]);
     expect(keys).toContainEqual([CHECKIN_SESSION_KEY]);
-    // The invoice data the guest wrote at that check-in (FIS-01) is one of them.
     expect(keys).toContainEqual([INVOICE_DATA_KEY]);
-    // So is the coverage report of the archive of the proofs, which an open «Riepilogo» shows (E03/F03/US02).
     expect(keys).toContainEqual([COMPLIANCE_ARCHIVE_KEY, 'report']);
   });
 
-  // E23/F01/US01/T01: a link that did not reach the guest while the socket was down sent no message either: where the link stands and the «To do» list are read again.
   it('useNotificationsRealtime_ReconnectAfterAGap_AlsoReadsAgainWhereTheCheckInLinkStandsAndTheTodoList', () => {
     const { queryClient, wrapper } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -189,7 +191,6 @@ describe('useNotificationsRealtime', () => {
     act(() => client.setState('connecting'));
     act(() => client.setState('connected'));
 
-    // A guest handed a verification to an operator while the socket was down: the console open in front of the operator reads it again.
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([VERIFICATION_KEY]);
   });
@@ -204,7 +205,6 @@ describe('useNotificationsRealtime', () => {
     act(() => client.setState('connecting'));
     act(() => client.setState('connected'));
 
-    // A host asked for help while the socket was down: the queue open in front of the staff reads it again.
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...ADMIN_ASSIST_KEY]);
   });
@@ -219,7 +219,6 @@ describe('useNotificationsRealtime', () => {
     act(() => client.setState('connecting'));
     act(() => client.setState('connected'));
 
-    // Support closed a request while the socket was down: the page of the host reads the request and its step again.
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...ASSIST_REQUESTS_KEY]);
     expect(keys).toContainEqual([...PANEL_STEPS_KEY]);
@@ -235,9 +234,176 @@ describe('useNotificationsRealtime', () => {
     act(() => client.setState('connecting'));
     act(() => client.setState('connected'));
 
-    // A document issued while the socket was down sent no message: the pages that show it read the documents again.
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...FISCAL_DOCUMENTS_KEY]);
+    expect(keys).toContainEqual([TOURIST_TAX_SUMMARY_KEY]);
+  });
+
+  it('useNotificationsRealtime_ReconnectAfterAGap_AlsoReadsAgainTheScheduledMessagesAndTheTodoList', () => {
+    const { queryClient, wrapper } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+
+    act(() => client.setState('connected'));
+    act(() => client.setState('connecting'));
+    act(() => client.setState('connected'));
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([SCHEDULED_MESSAGES_KEY]);
+    expect(keys).toContainEqual([INTERNAL_ACTIVITIES_KEY]);
+  });
+
+  it('useNotificationsRealtime_ScheduledMessageIssueArrives_TellsTheBellAndReadsTheTimelineOfThatBookingAndTheTodoListOnly', () => {
+    const { queryClient, wrapper } = setup();
+    queryClient.setQueryData(UNREAD_COUNT_KEY, 0);
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    const onNewNotification = vi.fn();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'host-1', getAccessToken, client, onNewNotification }), { wrapper });
+
+    const change = { unreadCount: 1, type: 'scheduled-message-issue', entityId: 'b-1' };
+    act(() => client.emit(change));
+
+    expect(onNewNotification).toHaveBeenCalledWith(change);
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([SCHEDULED_MESSAGES_KEY, 'b-1']);
+    expect(keys).toContainEqual([INTERNAL_ACTIVITIES_KEY]);
+    expect(keys).not.toContainEqual([SCHEDULED_MESSAGES_KEY]);
+    for (const root of [BOOKINGS_KEY, CHECKIN_SESSION_KEY, CHECKIN_LINK_DELIVERY_KEY, ALLOGGIATI_KEY, COMPLIANCE_KEY]) expect(keys, root).not.toContainEqual([root]);
+  });
+
+  it('applyNotificationsChange_ScheduledMessageIssue_AnOpenTimelineShowsTheNewStateWithoutAReload_AndTheTimelineOfAnotherBookingIsLeftAlone', async () => {
+    const { queryClient, wrapper } = setup();
+    const readThisBooking = vi.fn().mockResolvedValue([]);
+    const readAnotherBooking = vi.fn().mockResolvedValue([]);
+    renderHook(
+      () => ({
+        mine: useQuery({ queryKey: [SCHEDULED_MESSAGES_KEY, 'b-1'], queryFn: readThisBooking }),
+        other: useQuery({ queryKey: [SCHEDULED_MESSAGES_KEY, 'b-2'], queryFn: readAnotherBooking }),
+      }),
+      { wrapper },
+    );
+    await waitFor(() => expect(readThisBooking).toHaveBeenCalledTimes(1));
+
+    act(() => applyNotificationsChange(queryClient, { unreadCount: 1, type: 'scheduled-message-issue', entityId: 'b-1' }));
+
+    await waitFor(() => expect(readThisBooking).toHaveBeenCalledTimes(2));
+    expect(readAnotherBooking).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['ticino-notification-due', 'ticino-notification-overdue', 'ticino-notification-declared'])(
+    'useNotificationsRealtime_%sArrives_TellsTheBellAndReadsTheCockpitTheDaysOfThatPropertyAndThePropertiesOnly',
+    (type) => {
+      const { queryClient, wrapper } = setup();
+      queryClient.setQueryData(UNREAD_COUNT_KEY, 0);
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+      const client = fakeClient();
+      const onNewNotification = vi.fn();
+      renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'host-1', getAccessToken, client, onNewNotification }), { wrapper });
+
+      const change = { unreadCount: 1, type, entityId: 'p-1' };
+      act(() => client.emit(change));
+
+      expect(onNewNotification).toHaveBeenCalledWith(change);
+      const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+      expect(keys).toContainEqual([COMPLIANCE_KEY]);
+      expect(keys).toContainEqual([TICINO_POLICE_KEY, 'p-1']);
+      expect(keys).toContainEqual([PROPERTIES_KEY]);
+      expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'p-1']);
+      expect(keys).not.toContainEqual([TICINO_POLICE_KEY]);
+      for (const root of [BOOKINGS_KEY, CHECKIN_SESSION_KEY, ALLOGGIATI_KEY, DASHBOARD_KEY, SCHEDULED_MESSAGES_KEY]) expect(keys, root).not.toContainEqual([root]);
+    },
+  );
+
+  it.each(['swiss-notification-due', 'swiss-notification-overdue', 'swiss-notification-declared'])(
+    'useNotificationsRealtime_%sArrives_TellsTheBellAndReadsTheCockpitTheDaysOfThatPropertyAndThePropertiesOnly',
+    (type) => {
+      const { queryClient, wrapper } = setup();
+      queryClient.setQueryData(UNREAD_COUNT_KEY, 0);
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+      const client = fakeClient();
+      const onNewNotification = vi.fn();
+      renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'host-1', getAccessToken, client, onNewNotification }), { wrapper });
+
+      const change = { unreadCount: 1, type, entityId: 'p-1' };
+      act(() => client.emit(change));
+
+      expect(onNewNotification).toHaveBeenCalledWith(change);
+      const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+      expect(keys).toContainEqual([COMPLIANCE_KEY]);
+      expect(keys).toContainEqual([SWISS_NOTIFICATION_KEY, 'p-1']);
+      expect(keys).toContainEqual([PROPERTIES_KEY]);
+      expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'p-1']);
+      expect(keys).not.toContainEqual([SWISS_NOTIFICATION_KEY]);
+      expect(keys).not.toContainEqual([TICINO_POLICE_KEY]);
+      for (const root of [BOOKINGS_KEY, CHECKIN_SESSION_KEY, ALLOGGIATI_KEY, DASHBOARD_KEY, SCHEDULED_MESSAGES_KEY]) expect(keys, root).not.toContainEqual([root]);
+    },
+  );
+
+  it('useNotificationsRealtime_ReconnectAfterAGap_AlsoReadsAgainTheAssistedNotification', () => {
+    const { queryClient, wrapper } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+
+    act(() => client.setState('connected'));
+    act(() => client.setState('connecting'));
+    act(() => client.setState('connected'));
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([COMPLIANCE_KEY]);
+    expect(keys).toContainEqual([SWISS_NOTIFICATION_KEY]);
+    expect(keys).toContainEqual([PROPERTIES_KEY]);
+  });
+
+  it('useNotificationsRealtime_ReconnectAfterAGap_AlsoReadsAgainTheTicinoNotification', () => {
+    const { queryClient, wrapper } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+
+    act(() => client.setState('connected'));
+    act(() => client.setState('connecting'));
+    act(() => client.setState('connected'));
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([COMPLIANCE_KEY]);
+    expect(keys).toContainEqual([TICINO_POLICE_KEY]);
+    expect(keys).toContainEqual([PROPERTIES_KEY]);
+  });
+
+  it.each(['domain-verified', 'owner-login-ready', 'owner-login-failed'])('useNotificationsRealtime_%sArrives_TellsTheBellAndReadsTheDomainSettingsOnly', (type) => {
+    const { queryClient, wrapper } = setup();
+    queryClient.setQueryData(UNREAD_COUNT_KEY, 0);
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    const onNewNotification = vi.fn();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'admin-1', getAccessToken, client, onNewNotification }), { wrapper });
+
+    const change = { unreadCount: 1, type, entityId: 'org-1' };
+    act(() => client.emit(change));
+
+    expect(onNewNotification).toHaveBeenCalledWith(change);
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([ORG_DOMAIN_QUERY_KEY]);
+    expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'org-1']);
+    expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY]);
+    for (const root of [BOOKINGS_KEY, CHECKIN_SESSION_KEY, ALLOGGIATI_KEY, DASHBOARD_KEY, COMPLIANCE_KEY, PROPERTIES_KEY]) expect(keys, root).not.toContainEqual([root]);
+  });
+
+  it('useNotificationsRealtime_ReconnectAfterAGap_AlsoReadsAgainTheDomainSettings', () => {
+    const { queryClient, wrapper } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    const client = fakeClient();
+    renderHook(() => useNotificationsRealtime({ enabled: true, userId: 'u1', getAccessToken, client }), { wrapper });
+
+    act(() => client.setState('connected'));
+    act(() => client.setState('connecting'));
+    act(() => client.setState('connected'));
+
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([ORG_DOMAIN_QUERY_KEY]);
   });
 
   it('useNotificationsRealtime_AssistRequestedArrives_ReadsTheStaffQueueAgainAndTellsTheBell', () => {
@@ -251,7 +417,6 @@ describe('useNotificationsRealtime', () => {
     const change = { unreadCount: 1, type: 'assist-requested', entityId: 'ar-1' };
     act(() => client.emit(change));
 
-    // The staff are told at once (the pop-up of the bell, with the way to the queue), and the queue that is open shows the request.
     expect(onNewNotification).toHaveBeenCalledWith(change);
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...ADMIN_ASSIST_KEY]);
@@ -268,7 +433,6 @@ describe('useNotificationsRealtime', () => {
     const change = { unreadCount: 1, type, entityId: 'ar-1' };
     act(() => client.emit(change));
 
-    // The administrator is told at once (the pop-up of the bell), and the page that is open shows the request and its step as support left them.
     expect(onNewNotification).toHaveBeenCalledWith(change);
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...ASSIST_REQUESTS_KEY]);
@@ -390,8 +554,6 @@ describe('useNotificationsRealtime', () => {
     });
 
     it('useNotificationsRealtime_AlertsOnly_LeavesTheNotificationsToTheBell', () => {
-      // The popup shares the channel with the bell: if both applied a change, the one that came second would see the count already
-      // grown and the bell would miss that a notification is new.
       const { queryClient, wrapper } = setup();
       queryClient.setQueryData(UNREAD_COUNT_KEY, 1);
       const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -435,15 +597,11 @@ describe('applyNotificationsChange', () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     applyNotificationsChange(queryClient, { unreadCount: 1, type: 'guest-checkin-completed', entityId: 'b-1' });
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
-    // Where the link stands on its way to the guest ends with the check-in (E23/F01/US01/T01): the guest panel stops saying that it waits.
     for (const root of [BOOKINGS_KEY, CHECKIN_SESSION_KEY, CHECKIN_LINK_DELIVERY_KEY, ALLOGGIATI_KEY, COMPLIANCE_KEY, DASHBOARD_KEY, 'guests', INVOICE_DATA_KEY])
       expect(keys, root).toContainEqual([root]);
-    // The entity is a booking, so its thread is read again too, as for any booking event.
     expect(keys).toContainEqual([BOOKING_THREAD_QUERY, 'b-1']);
   });
 
-  // E03/F03/US02: the guests of a stay change what the coverage report of the archive of the proofs says about it, and an open «Riepilogo» shows it
-  // without a reload; the files of the archive are not touched by a check-in.
   it('applyNotificationsChange_GuestCheckInCompleted_ReadsAgainTheCoverageReportOfTheArchiveAndNotItsFiles', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -454,7 +612,6 @@ describe('applyNotificationsChange', () => {
     expect(keys).not.toContainEqual([COMPLIANCE_ARCHIVE_KEY, 'list']);
   });
 
-  // NF-52: a light of the cockpit changes with an alert, and a page of the adempimenti, a booking or a property that is open shows it without a reload.
   it.each([
     'guest-data-missing',
     'alloggiati-deadline',
@@ -473,12 +630,10 @@ describe('applyNotificationsChange', () => {
     applyNotificationsChange(queryClient, { unreadCount: 1, type, entityId: 'b-1' });
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([COMPLIANCE_KEY]);
-    // It is the cockpit that moves: not the rest of what a completed check-in changes.
     expect(keys).not.toContainEqual([BOOKINGS_KEY]);
     expect(keys).not.toContainEqual([INVOICE_DATA_KEY]);
   });
 
-  // E03/F03/US02: an open archive of the proofs shows the new row of its report without a reload; the files of the archive are not touched by an alert.
   it.each(['receipt-missing', 'istat-deadline', 'connection-inactive'])('applyNotificationsChange_ComplianceAlert_%s_ReadsTheCoverageReportOfTheArchiveAgain', (type) => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -511,6 +666,82 @@ describe('applyNotificationsChange', () => {
     await waitFor(() => expect(readSummary).toHaveBeenCalledTimes(2));
   });
 
+  it.each(['ticino-notification-due', 'ticino-notification-overdue', 'ticino-notification-declared'])(
+    'applyNotificationsChange_%s_AnOpenCockpitAndAnOpenDayReadTheNewStateWithoutAReload_AndTheDayOfAnotherPropertyIsLeftAlone',
+    async (type) => {
+      const { queryClient, wrapper } = setup();
+      const readSummary = vi.fn().mockResolvedValue({ ticinoNotifications: { count: 1, items: [] } });
+      const readThisProperty = vi.fn().mockResolvedValue({ alreadyDeclared: false });
+      const readAnotherProperty = vi.fn().mockResolvedValue({ alreadyDeclared: false });
+      renderHook(
+        () => ({
+          summary: useQuery({ queryKey: [COMPLIANCE_KEY, 'summary'], queryFn: readSummary }),
+          mine: useQuery({ queryKey: [TICINO_POLICE_KEY, 'p-1', '2026-11-19'], queryFn: readThisProperty }),
+          other: useQuery({ queryKey: [TICINO_POLICE_KEY, 'p-2', '2026-11-19'], queryFn: readAnotherProperty }),
+        }),
+        { wrapper },
+      );
+      await waitFor(() => expect(readThisProperty).toHaveBeenCalledTimes(1));
+
+      act(() => applyNotificationsChange(queryClient, { unreadCount: 1, type, entityId: 'p-1' }));
+
+      await waitFor(() => expect(readSummary).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(readThisProperty).toHaveBeenCalledTimes(2));
+      expect(readAnotherProperty).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('applyNotificationsChange_TicinoNotification_AnEventThatNamesNoPropertyReadsTheDaysOfEveryProperty', () => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    applyNotificationsChange(queryClient, { unreadCount: 1, type: 'ticino-notification-declared', entityId: null });
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([TICINO_POLICE_KEY]);
+    expect(keys).toContainEqual([BOOKING_THREAD_QUERY]);
+  });
+
+  it('applyNotificationsChange_GuestCheckInCompleted_ReadsAgainTheDaysOfTheTicinoNotification', () => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    applyNotificationsChange(queryClient, { unreadCount: 1, type: 'guest-checkin-completed', entityId: 'b-1' });
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([TICINO_POLICE_KEY]);
+  });
+
+  it('applyNotificationsChange_GuestCheckInCompleted_ReadsAgainTheDaysOfTheAssistedNotificationAndTheCountOfTheGuestRegister', () => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    applyNotificationsChange(queryClient, { unreadCount: 1, type: 'guest-checkin-completed', entityId: 'b-1' });
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([SWISS_NOTIFICATION_KEY]);
+    expect(keys).toContainEqual([GUEST_REGISTER_KEY]);
+  });
+
+  it.each(['swiss-notification-due', 'swiss-notification-overdue', 'swiss-notification-declared'])(
+    'applyNotificationsChange_%s_AnOpenCockpitAndAnOpenDayReadTheNewStateWithoutAReload_AndTheDayOfAnotherPropertyIsLeftAlone',
+    async (type) => {
+      const { queryClient, wrapper } = setup();
+      const readSummary = vi.fn().mockResolvedValue({ swissNotifications: { count: 1, items: [] } });
+      const readThisProperty = vi.fn().mockResolvedValue({ alreadyDeclared: false });
+      const readAnotherProperty = vi.fn().mockResolvedValue({ alreadyDeclared: false });
+      renderHook(
+        () => ({
+          summary: useQuery({ queryKey: [COMPLIANCE_KEY, 'summary'], queryFn: readSummary }),
+          mine: useQuery({ queryKey: [SWISS_NOTIFICATION_KEY, 'p-1', '2026-11-19'], queryFn: readThisProperty }),
+          other: useQuery({ queryKey: [SWISS_NOTIFICATION_KEY, 'p-2', '2026-11-19'], queryFn: readAnotherProperty }),
+        }),
+        { wrapper },
+      );
+      await waitFor(() => expect(readThisProperty).toHaveBeenCalledTimes(1));
+
+      act(() => applyNotificationsChange(queryClient, { unreadCount: 1, type, entityId: 'p-1' }));
+
+      await waitFor(() => expect(readSummary).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(readThisProperty).toHaveBeenCalledTimes(2));
+      expect(readAnotherProperty).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('applyNotificationsChange_VerificationRequired_ReadsAgainTheQueueTheFiguresAndTheCockpit', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -518,11 +749,9 @@ describe('applyNotificationsChange', () => {
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([VERIFICATION_KEY]);
     expect(keys).toContainEqual([COMPLIANCE_KEY]);
-    // It is not a completed check-in: the booking data is not read again.
     expect(keys).not.toContainEqual([INVOICE_DATA_KEY]);
   });
 
-  // E10/F03/US03/T03: a host asked CasaZen support to do a step. The entity is the request of help: it is not read as a booking.
   it('applyNotificationsChange_AssistRequested_ReadsTheStaffQueueAgainAndNothingOfABooking', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -538,7 +767,6 @@ describe('applyNotificationsChange', () => {
   it('applyNotificationsChange_AssistRequested_AnOpenStaffQueueReadsTheNewRequestWithoutAReload', async () => {
     const { queryClient, wrapper } = setup();
     const readQueue = vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 });
-    // What the open page of the staff queue keeps mounted (`useAssistQueue`): one page of the list of a status.
     renderHook(() => useQuery({ queryKey: [...ADMIN_ASSIST_KEY, 'list', { status: 'Requested', page: 1 }], queryFn: readQueue }), { wrapper });
     await waitFor(() => expect(readQueue).toHaveBeenCalledTimes(1));
 
@@ -547,7 +775,6 @@ describe('applyNotificationsChange', () => {
     await waitFor(() => expect(readQueue).toHaveBeenCalledTimes(2));
   });
 
-  // E20/F03/US01/T02: support closed a request of the host. The entity is the request of help: it is not read as a booking, and the staff queue has nothing to read again.
   it.each(['assist-verified', 'assist-declared'])('applyNotificationsChange_%s_ReadsTheRequestsOfTheHostTheStepsAndNothingOfABookingOrOfTheStaffQueue', (type) => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -565,7 +792,6 @@ describe('applyNotificationsChange', () => {
     const { queryClient, wrapper } = setup();
     const readRequests = vi.fn().mockResolvedValue([]);
     const readStep = vi.fn().mockResolvedValue({ id: 'step-1' });
-    // What the open page of a guided step keeps mounted: the requests of the host (`useAssistRequests`) and the step it follows (`usePanelStepStatus`).
     renderHook(
       () => [
         useQuery({ queryKey: [...ASSIST_REQUESTS_KEY], queryFn: readRequests }),
@@ -582,7 +808,35 @@ describe('applyNotificationsChange', () => {
     await waitFor(() => expect(readStep).toHaveBeenCalledTimes(2));
   });
 
-  // E20/F03/US01/T02: the host reopened a request: for the staff it is a request to handle again, as a new one.
+  it('applyNotificationsChange_OwnerLoginReady_InvalidatesTheOrgDomainQuery', () => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    applyNotificationsChange(queryClient, { unreadCount: 1, type: 'owner-login-ready', entityId: 'org-1' });
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).toContainEqual([ORG_DOMAIN_QUERY_KEY]);
+    expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'org-1']);
+    expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY]);
+  });
+
+  it('applyNotificationsChange_DomainEvent_AnOpenDomainSettingsPageReadsTheNewStateWithoutAReload', async () => {
+    const { queryClient, wrapper } = setup();
+    const readDomain = vi.fn().mockResolvedValue({ orgId: 'org-1' });
+    renderHook(() => useQuery({ queryKey: [ORG_DOMAIN_QUERY_KEY, 'org-1'], queryFn: readDomain }), { wrapper });
+    await waitFor(() => expect(readDomain).toHaveBeenCalledTimes(1));
+
+    act(() => applyNotificationsChange(queryClient, { unreadCount: 1, type: 'owner-login-failed', entityId: 'org-1' }));
+
+    await waitFor(() => expect(readDomain).toHaveBeenCalledTimes(2));
+  });
+
+  it.each(['guest-message', 'new-booking', 'guest-checkin-completed', 'assist-requested', 'ticino-notification-due'])('applyNotificationsChange_%s_DoesNotReadTheDomainSettings', (type) => {
+    const { queryClient } = setup();
+    const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+    applyNotificationsChange(queryClient, { unreadCount: 1, type, entityId: 'x-1' });
+    const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+    expect(keys).not.toContainEqual([ORG_DOMAIN_QUERY_KEY]);
+  });
+
   it('applyNotificationsChange_AssistReopened_ReadsTheStaffQueueAgainAndNothingOfABookingOrOfTheHost', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -595,7 +849,6 @@ describe('applyNotificationsChange', () => {
     expect(keys).not.toContainEqual([...ASSIST_REQUESTS_KEY]);
   });
 
-  // E12/F02/US01/T01: a document of a booking was issued (the push `fiscal-document-issued`, whose entity is the booking): the pages of the documents show it without a reload.
   it('applyNotificationsChange_FiscalDocumentIssued_ReadsAgainTheDocumentsAndTheLedgerAndNothingOfTheCheckIn', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
@@ -603,8 +856,8 @@ describe('applyNotificationsChange', () => {
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     expect(keys).toContainEqual([...FISCAL_DOCUMENTS_KEY]);
     expect(keys).toContainEqual([PAYMENTS_KEY]);
-    // The summary of the page «Commercialista» counts the documents issued to the guests (E15/F02/US01/T01): an open page reads it again too.
     expect(keys).toContainEqual([ACCOUNTANT_PACKAGE_KEY]);
+    expect(keys).toContainEqual([TOURIST_TAX_SUMMARY_KEY]);
     expect(keys).not.toContainEqual([CHECKIN_SESSION_KEY]);
     expect(keys).not.toContainEqual([VERIFICATION_KEY]);
   });
@@ -613,7 +866,6 @@ describe('applyNotificationsChange', () => {
     const { queryClient, wrapper } = setup();
     const readList = vi.fn().mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 });
     const readCard = vi.fn().mockResolvedValue([]);
-    // What the open page of the documents (`useFiscalDocuments`) and the card of the booking (`useBookingFiscalDocuments`) keep mounted.
     renderHook(
       () => [
         useQuery({ queryKey: [...FISCAL_DOCUMENTS_KEY, 'list', {}, 1, 20], queryFn: readList }),
@@ -674,24 +926,19 @@ describe('applyNotificationsChange', () => {
     },
   );
 
-  // E23/F01/US01/T01 (NF-122): the automatic delivery of the check-in link of a booking failed for good (the push `checkin-link-failed`, whose entity is the booking). The page of the
-  // booking that is open shows where the link stands and «Copia link», and the «To do» list the item that asks the host to carry the link, without a reload.
   it('applyNotificationsChange_CheckInLinkFailed_ReadsAgainWhereTheLinkStandsTheSessionTheBookingAndTheTodoListAndNothingElseOfTheCheckIn', () => {
     const { queryClient } = setup();
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
     applyNotificationsChange(queryClient, { unreadCount: 1, type: 'checkin-link-failed', entityId: 'b-1' });
     const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
     for (const root of [CHECKIN_LINK_DELIVERY_KEY, CHECKIN_SESSION_KEY, BOOKINGS_KEY, INTERNAL_ACTIVITIES_KEY]) expect(keys, root).toContainEqual([root]);
-    // The entity is a booking, as for any booking event.
     expect(keys).toContainEqual([BOOKING_THREAD_QUERY, 'b-1']);
-    // No guest completed anything: the guests of the stay, the invoice data and the cockpit are not read again.
     for (const root of [ALLOGGIATI_KEY, COMPLIANCE_KEY, INVOICE_DATA_KEY]) expect(keys, root).not.toContainEqual([root]);
   });
 
   it('applyNotificationsChange_CheckInLinkFailed_AnOpenGuestPanelReadsWhereTheLinkStandsAgainWithoutAReload', async () => {
     const { queryClient, wrapper } = setup();
     const readDelivery = vi.fn().mockResolvedValue({ channel: 'PortalChat', state: 'Sending', attempts: 1, ended: false });
-    // What the open guest tab of booking b-1 keeps mounted (`useCheckInLinkDelivery`).
     renderHook(() => useQuery({ queryKey: [CHECKIN_LINK_DELIVERY_KEY, 'b-1'], queryFn: readDelivery }), { wrapper });
     await waitFor(() => expect(readDelivery).toHaveBeenCalledTimes(1));
 
@@ -705,7 +952,6 @@ describe('applyNotificationsChange', () => {
     const readBooking = vi.fn().mockResolvedValue({ id: 'b-1' });
     const readLink = vi.fn().mockResolvedValue({ status: 'InCompilazione' });
     const readCompliance = vi.fn().mockResolvedValue({ unresolved: 0 });
-    // What the open page of booking b-1 keeps mounted (`useBooking`, `useBookingCheckInSession`) and the counter of the menu.
     renderHook(
       () => ({
         booking: useQuery({ queryKey: [BOOKINGS_KEY, 'b-1'], queryFn: readBooking }),

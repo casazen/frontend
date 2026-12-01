@@ -1,16 +1,14 @@
-// Re-export all types for easy imports
-export * from './user.types';
 export * from './property.types';
 export * from './booking.types';
 export * from './payment.types';
 export * from './payment-ledger.types';
 export * from './ota.types';
 export * from './api.types';
-export * from './guest.types';  // ✅ New
+export * from './guest.types';
 export * from './gdpr.types';
-export * from './tourist-tax.types';  // ✅ New
+export * from './tourist-tax.types';
 export * from './tourist-tax-summary.types';
-export * from './calendar.types';  // ✅ New
+export * from './calendar.types';
 export * from './pricing-adapter.types';
 export * from './price-suggestion.types';
 export * from './lease.types';
@@ -33,6 +31,8 @@ export * from './alloggiati.types';
 export * from './billing.types';
 export * from './campaign.types';
 export * from './comune.types';
+export * from './swiss-places.types';
+export * from './guest-registration.types';
 export * from './review.types';
 export * from './guest-message.types';
 export * from './guest-cancellation.types';
@@ -49,6 +49,7 @@ export * from './owner-accounting.types';
 export * from './owner-invoice.types';
 export * from './owner-issuer-profile.types';
 export * from './owner-tax-checks.types';
+export * from './cleaning-vat.types';
 export * from './withholding.types';
 export * from './routine.types';
 export * from './wire-transfer.types';
@@ -57,6 +58,8 @@ export * from './octorate.types';
 export * from './listing.types';
 export * from './notification-preferences.types';
 export * from './message-hub.types';
+export * from './ota-reviews.types';
+export * from './scheduled-messages.types';
 export * from './assistant-drafts.types';
 export * from './assistant-settings.types';
 export * from './fiscal-issuer.types';

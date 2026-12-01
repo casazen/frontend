@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import { RegisterSearch } from './components/register-search';
+import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,7 +29,6 @@ const VERIFICATION_BADGE: Record<TouristTaxRateVerification, string> = {
   ThirdParty: 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200',
 };
 
-/** Host name of the source, as link text (the full URL is in the title and the href). */
 function sourceLabel(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, '');
@@ -89,7 +90,6 @@ export function AdminTaxRatesPage() {
     },
   });
 
-  // Rejects on API errors (already shown by onError) so the form stays open.
   const handleSubmit = async (data: CreateTouristTaxRateDto) => {
     if (editingRate) {
       await updateMutation.mutateAsync({ id: editingRate.id, data });
@@ -98,7 +98,9 @@ export function AdminTaxRatesPage() {
     }
   };
 
+  const [query, setQuery] = useState('');
   const items = rates ?? [];
+  const visible = items.filter(rate => matchesSearch([rate.city, rate.regionCode, rate.accommodationCategory].filter(Boolean).join(' '), query));
   const isFormLoading = createMutation.isPending || updateMutation.isPending;
 
   return (
@@ -121,11 +123,11 @@ export function AdminTaxRatesPage() {
         />
 
         <Card>
-          <CardHeader>
+          <CardHeader className="space-y-3 border-b bg-surface-2">
             <CardTitle>{t('taxRates.listTitle')}</CardTitle>
+            {items.length > 0 && <RegisterSearch value={query} onChange={setQuery} label={t('taxRates.city') + ' / ' + t('taxRates.region')} />}
           </CardHeader>
           <CardContent>
-            {/* Loading State */}
             {isLoading && (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -133,7 +135,6 @@ export function AdminTaxRatesPage() {
               </div>
             )}
 
-            {/* Error State */}
             {isError && !isLoading && (
               <div className="py-12 text-center">
                 <p className="text-destructive mb-4">{t('taxRates.loadError')}</p>
@@ -148,7 +149,6 @@ export function AdminTaxRatesPage() {
               </div>
             )}
 
-            {/* Empty State */}
             {!isLoading && !isError && items.length === 0 && (
               <EmptyState
                 icon={Coins}
@@ -164,7 +164,6 @@ export function AdminTaxRatesPage() {
               />
             )}
 
-            {/* Table */}
             {!isLoading && !isError && items.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -197,7 +196,8 @@ export function AdminTaxRatesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {items.map((rate) => (
+                    {visible.length === 0 && <tr><td colSpan={9} className="p-5 text-center text-muted-foreground" role="status">{t('listView.noResults.title')}</td></tr>}
+                    {visible.map((rate) => (
                       <tr
                         key={rate.id}
                         className="border-b last:border-0 hover:bg-muted/30 transition-colors"
@@ -291,7 +291,6 @@ export function AdminTaxRatesPage() {
         </Card>
       </div>
 
-      {/* Create/Edit Form Dialog */}
       <TaxRateForm
         open={formOpen}
         onOpenChange={setFormOpen}
@@ -300,7 +299,6 @@ export function AdminTaxRatesPage() {
         existing={editingRate}
       />
 
-      {/* Delete Confirmation */}
       <ConfirmationDialog
         open={deletingRate !== null}
         onOpenChange={(open) => {

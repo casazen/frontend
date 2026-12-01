@@ -1,3 +1,4 @@
+import { WorkspaceContext } from '@/contexts/workspace-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -60,21 +61,23 @@ function sync(changes: Partial<BookingOctorateSync> = {}): BookingOctorateSync {
   return { state: 'Synced', lastOperation: 'Create', lastSyncedAt: '2026-09-20T08:00:00Z', errorCode: null, canRetry: false, ...changes };
 }
 
-/** What the page passes to the result: whether the booking is on the channel manager, from the mirror it already read (the result reads nothing itself). */
-function renderDone(completion: CheckoutWizardCompleteResult, options: { connector?: boolean; mirror?: BookingOctorateSync | null } = {}) {
+function renderDone(completion: CheckoutWizardCompleteResult, options: { connector?: boolean; mirror?: BookingOctorateSync | null; permissions?: string[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const flags = { ...DEFAULT_FEATURE_FLAGS, octorateConnector: options.connector ?? false };
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
         createElement(FeatureFlagsContext.Provider, { value: { flags, isLoading: false } },
-          createElement(MemoryRouter, null,
+          createElement(WorkspaceContext.Provider, { value: {
+            contexts: [], activeContext: 'short-rent', isReady: true, setActiveContext: vi.fn(), getDefaultRoute: () => '/app/short-rent',
+            hasPermission: (_, permission) => (options.permissions ?? []).includes(permission),
+          } }, createElement(MemoryRouter, null,
             createElement(CheckoutDone, {
               bookingId: 'b-1',
               guestName: 'Mario Rossi',
               result: completion,
               channelManager: channelManagerLinked(options.mirror),
-            }))))),
+            })))))),
   );
 }
 
@@ -110,6 +113,18 @@ describe('CheckoutDone', () => {
       "L'immobile è segnato come pronto per il prossimo ospite.",
     ]);
     expect(tones()).toEqual(['done', 'done', 'done', 'done', 'done']);
+  });
+
+  it('links a permitted reader to the actual housekeeping receipt after checkout', () => {
+    renderDone(result({ serviceRequestId: 'sr-1' }), { permissions: ['property.read'] });
+    expect(screen.getByTestId('checkout-done-cleaning')).toHaveAttribute('href', '/app/short-rent/interventions/sr-1');
+  });
+
+  it('starts a fresh linked request when checkout could not send housekeeping and the host can write', () => {
+    renderDone(result({}, { cleaning: { choice: 'Request', supplierOrgId: 's-1', category: 'cleaning', notes: null, requestId: null } }),
+      { permissions: ['servicerequest.write'] });
+    expect(screen.getByTestId('checkout-done-cleaning')).toHaveAttribute('href',
+      '/app/short-rent/interventions/request?propertyId=p-1&bookingId=b-1&type=cleaning');
   });
 
   it('CheckoutDone_WhatIsNotCompleted_IsSaidAsSuchAndNeverAsDone', () => {
@@ -161,8 +176,6 @@ describe('CheckoutDone', () => {
   });
 
   it('CheckoutDone_Text_NeverSaysTheCheckOutIsCompletedLikeTheToastDoes', () => {
-    // The toast of the completion says it already ("Check-out completato…"), and the journey of the CI looks for that one text:
-    // the screen must not repeat it, or the page would have two of them.
     const { container } = renderDone(result({ propertyReady: false }, { alloggiati: { status: 'Errore', sent: false, deadlineAt: '2026-09-22T22:00:00Z', isOverdue: false, dataComplete: true } }));
 
     expect(container.textContent).not.toMatch(/check-out completato/i);
@@ -228,7 +241,6 @@ describe('CheckoutDone: the channel manager', () => {
       'Imposta di soggiorno dichiarata: Riscossa in struttura.',
       "L'immobile è segnato come pronto per il prossimo ospite.",
     ]);
-    // Neither the check mark of a done point nor the colour of a problem: the outcome is not known here.
     expect(tones()[1]).toBe('attention');
   });
 
@@ -251,7 +263,6 @@ describe('CheckoutDone: the channel manager', () => {
     'CheckoutDone_MirrorOfTheBookingIs%s_TheResultShowsNoStateOfTheChannelManager',
     async (state) => {
       renderDone(result(), { connector: true, mirror: sync({ state, errorCode: 'octorate_unavailable', canRetry: true }) });
-      // Nothing is read or polled meanwhile: the result has no request of its own for the channel manager.
       await new Promise((resolve) => setTimeout(resolve, 50));
 
       const text = document.body.textContent ?? '';
@@ -262,7 +273,6 @@ describe('CheckoutDone: the channel manager', () => {
       expect(screen.queryByTestId(/^checkout-done-channel-manager/)).not.toBeInTheDocument();
       expect(bookingsApi.getById).not.toHaveBeenCalled();
       expect(bookingsApi.retryOctorateSync).not.toHaveBeenCalled();
-      // The only thing said about the channel manager is the neutral line, and only for a booking that is on it (`Synced`).
       expect(points().filter((point) => /channel manager/i.test(point ?? ''))).toEqual(state === 'Synced' ? [NEUTRAL_LINE] : []);
     },
   );

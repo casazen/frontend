@@ -1,3 +1,4 @@
+import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -56,13 +57,18 @@ function ledger(overrides: Partial<RentLedger> = {}): RentLedger {
   };
 }
 
-function renderPanel() {
+const writer: WorkspaceContextValue = {
+  contexts: [], activeContext: 'long-rent', isReady: true, getDefaultRoute: () => '/app/long-rent', setActiveContext: () => {},
+  hasPermission: (_area, permission) => permission === 'lease.create',
+};
+
+function renderPanel(workspace = writer) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
         <MemoryRouter>
-          <RentSchedulePanel leaseId="lease-1" />
+          <WorkspaceContext.Provider value={workspace}><RentSchedulePanel leaseId="lease-1" /></WorkspaceContext.Provider>
         </MemoryRouter>
       </I18nextProvider>
     </QueryClientProvider>,
@@ -73,6 +79,22 @@ describe('RentSchedulePanel (LT-06)', () => {
   beforeEach(async () => {
     freezeClock('2026-10-10T08:00:00Z');
     await i18n.changeLanguage('it');
+  });
+
+  it('leads a reader to the oldest unresolved installment and hides write actions', async () => {
+    get.mockResolvedValue({ data: ledger({
+      installments: [
+        installment({ id: 'later', dueDate: '2026-11-07' }),
+        installment({ id: 'late', isOverdue: true, residual: 225 }),
+        installment({ id: 'paid', dueDate: '2026-08-01', status: 'Paid' }),
+      ],
+    }) });
+    renderPanel({ ...writer, hasPermission: () => false });
+    const focus = await screen.findByTestId('rent-focus');
+    expect(within(focus).getByRole('link')).toHaveAttribute('href', '#rent-installment-late');
+    expect(focus).toHaveTextContent(/225,00/);
+    expect(document.getElementById('rent-installment-late')).toHaveAttribute('tabindex', '-1');
+    expect(screen.queryByRole('button', { name: i18n.t('rent.edit') })).not.toBeInTheDocument();
   });
 
   afterEach(() => {
@@ -229,7 +251,6 @@ describe('RentSchedulePanel (LT-06)', () => {
     expect(rows[2]).toHaveTextContent('card_declined');
     expect(within(rows[3]).getByTestId('rent-installment-status')).toHaveTextContent('Pagamento in corso');
     expect(within(rows[4]).getByTestId('rent-installment-status')).toHaveTextContent('Da incassare');
-    // Paid or in flight: no action; to collect or failed: link and offline payment.
     expect(within(rows[0]).queryByRole('button')).not.toBeInTheDocument();
     expect(within(rows[3]).queryByRole('button')).not.toBeInTheDocument();
     expect(within(rows[2]).getByRole('button', { name: 'Segna come pagata' })).toBeInTheDocument();
@@ -239,7 +260,10 @@ describe('RentSchedulePanel (LT-06)', () => {
   it('render_WithoutStripeAccount_OffersOnlyTheOfflinePaymentAndLinksToPayments', async () => {
     get.mockResolvedValue({ data: ledger({ onlinePaymentsAvailable: false }) });
 
-    renderPanel();
+    renderPanel({
+      ...writer,
+      hasPermission: (area, permission) => writer.hasPermission(area, permission) || (area === 'short-rent' && permission === 'property.write'),
+    });
 
     const notice = await screen.findByTestId('rent-online-unavailable');
     expect(within(notice).getByRole('link', { name: 'Impostazioni Stripe' })).toHaveAttribute('href', '/app/short-rent/settings/payments');
@@ -313,8 +337,6 @@ describe('RentSchedulePanel (LT-06)', () => {
     await waitFor(() => expect(get.mock.calls.filter(([url]) => url === RENT_URL).length).toBeGreaterThan(1));
   });
   it('render_LeaseGetsSigned_ReadsTheLedgerAgainAndOffersTheSchedule', async () => {
-    // A7-29 (found by the e2e): the panel was rendered while the lease was a draft and kept "not signed yet" after the
-    // landlord uploaded the signed contract, until a reload.
     let signed = false;
     get.mockImplementation((url: string) => {
       if (String(url).includes('bank-links')) return Promise.resolve({ data: { linked: false } });
@@ -327,7 +349,7 @@ describe('RentSchedulePanel (LT-06)', () => {
       <QueryClientProvider client={client}>
         <I18nextProvider i18n={i18n}>
           <MemoryRouter>
-            <RentSchedulePanel leaseId="lease-1" leaseStatus={status} />
+            <WorkspaceContext.Provider value={writer}><RentSchedulePanel leaseId="lease-1" leaseStatus={status} /></WorkspaceContext.Provider>
           </MemoryRouter>
         </I18nextProvider>
       </QueryClientProvider>

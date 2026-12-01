@@ -197,8 +197,7 @@ test.describe('Phone portals: tenant and landlord', () => {
       await pay.click();
 
       await expect(page.getByRole('heading', { name: 'Pagamenti', exact: true })).toBeVisible();
-      await expect(page.getByTestId('tenant-report-open')).toContainText('970,00');
-      await expect(page.getByTestId('tenant-report-paid')).toContainText('900,00');
+      await expect(page.getByTestId('tenant-payment-report')).toHaveCount(0);
       await expect(page.getByTestId('tenant-advance-note')).toContainText('acconto condominiale');
       await expect(page.getByTestId('tenant-settlement-note')).toContainText('credito');
       await expect(page.getByText('Facciata non confermata')).toHaveCount(0);
@@ -322,7 +321,6 @@ test.describe('Phone portals: tenant and landlord', () => {
       await expect(page.getByTestId('long-rent-payments-contracts')).toHaveCount(0);
       await expect(page.getByTestId('condominium-management')).toBeVisible();
 
-      // Canoni are no longer linked from Conto SEPA. The reminder still lives on the rent register.
       await page.goto(demoUrl('/app/long-rent/rents', 'long-term'));
       await expect(page.getByTestId('rents-page')).toBeVisible();
       await expect(page.getByTestId('condominium-bank-link')).toHaveCount(0);
@@ -351,6 +349,7 @@ async function mockLandlord(page: Page) {
     endDate: '2027-12-31',
     monthlyRent: 900,
     securityDeposit: 1800,
+    createdAt: '2025-12-10T09:00:00Z',
     concordatoAssessment: null,
     stipulaDate: '2026-01-01',
     registrationDeadline: null,

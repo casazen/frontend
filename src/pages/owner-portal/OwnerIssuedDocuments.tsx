@@ -1,8 +1,8 @@
+import { FileStack } from 'lucide-react';
 import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { IssuedDocumentsExport } from '@/features/owners/components/issued-documents-export';
@@ -19,7 +19,6 @@ import type { OwnerPortalIssuedDocument } from '@/types';
 
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
-/** The documents drawn before «Mostra tutti»: an owner with several flats has hundreds of them in a year, and the ZIP for the accountant is the way to have them all. */
 const VISIBLE = 30;
 
 /** The colour of each state towards the SDI that has words; any other state is neutral and is shown as it came. */
@@ -32,7 +31,6 @@ const SDI_TONE: Readonly<Record<string, PillTone>> = {
   manual_declared: 'info',
 };
 
-/** What a failed export says, in words: the permission the owner did not give, a part that is not open, and the sentence of the code of any other (a period that is not one, a ZIP that would be too large). */
 function exportProblemOf(error: unknown, t: TFunction): string {
   const state = ownerReadStateOf(error);
   if (state === 'permission') return t('ownerPortal.states.permission.description');
@@ -54,7 +52,7 @@ export function OwnerIssuedDocuments() {
 
   return (
     <div className="space-y-6">
-      <PortalPageHeading title={t('ownerPortal.issued.title')} description={t('ownerPortal.issued.description')} />
+      <PortalPageHeading icon={FileStack} title={t('ownerPortal.issued.title')} description={t('ownerPortal.issued.description')} />
       {isLoading ? <PortalLoading label={t('ownerPortal.issued.loading')} /> : open ? <IssuedDocumentsBody /> : <PortalNotice state="unavailable" testId="owner-issued-not-open" />}
     </div>
   );
@@ -66,11 +64,8 @@ function IssuedDocumentsBody() {
   const exporter = useOwnerIssuedDocumentsExport();
   const downloads = useOwnerDownload();
   const [showAll, setShowAll] = useState(false);
-  // Drawn only while the last answer is good: after a refusal nothing of the answer before it stays under the notice.
   const list = currentData(documents) ?? [];
   const shown = showAll ? list : list.slice(0, VISIBLE);
-  // The part that says no (the permission the owner did not give, a part that is not open) offers no file either: the notice of the list says why, and a button that can only be refused is not drawn. A list that
-  // merely failed to load (no answer, a server error) leaves the export, which is a call of its own.
   const refusal = documents.isError ? ownerReadStateOf(documents.error) : null;
   const filesOpen = refusal === null || refusal === 'failed';
 
@@ -82,7 +77,7 @@ function IssuedDocumentsBody() {
 
       {filesOpen ? (
         <section aria-labelledby="owner-issued-export-title" className="space-y-3">
-          <h2 id="owner-issued-export-title" className="text-xl font-semibold text-[#1f3a3d]">
+          <h2 id="owner-issued-export-title" className="text-xl font-semibold">
             {t('ownerPortal.issued.export.title')}
           </h2>
           <IssuedDocumentsExport
@@ -95,7 +90,7 @@ function IssuedDocumentsBody() {
       ) : null}
 
       <section aria-labelledby="owner-issued-list-title" className="space-y-3">
-        <h2 id="owner-issued-list-title" className="text-xl font-semibold text-[#1f3a3d]">
+        <h2 id="owner-issued-list-title" className="text-xl font-semibold">
           {t('ownerPortal.issued.listTitle')}
         </h2>
         {documents.isLoading ? (
@@ -128,14 +123,13 @@ function IssuedDocumentsBody() {
 /** One document issued in the name of the owner: its kind and number, its day, the agency that issues it for the owner, its total in its own currency, where it stands with the SDI and its files. */
 function IssuedDocumentCard({ document, downloads }: { document: OwnerPortalIssuedDocument; downloads: ReturnType<typeof useOwnerDownload> }) {
   const { t, i18n } = useTranslation();
-  const { download, busyKey, failure } = downloads;
+  const { download, busyKey } = downloads;
   const language = i18n.language;
   const kind = invoiceKindOf(document.kind);
   const title = t('ownerPortal.issued.cardTitle', { kind: t(`ownerPortal.accounting.pmInvoices.kind.${kind}`), number: document.number, date: formatStayDate(document.issueDate, language, DATE) });
   const stem = document.number.replace(/[^A-Za-z0-9_-]+/g, '-');
   const pdfKey = `issued:${document.documentId}:pdf`;
   const xmlKey = `issued:${document.documentId}:xml`;
-  const failed = failure !== null && (failure.key === pdfKey || failure.key === xmlKey) ? failure : null;
   const sdiKnown = Object.hasOwn(SDI_TONE, document.sdiStatus);
 
   return (
@@ -180,11 +174,6 @@ function IssuedDocumentCard({ document, downloads }: { document: OwnerPortalIssu
           />
         ) : null}
       </div>
-      {failed ? (
-        <Alert variant="danger" data-testid="owner-issued-download-failed">
-          {failed.message}
-        </Alert>
-      ) : null}
     </li>
   );
 }

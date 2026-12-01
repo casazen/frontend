@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Lock } from 'lucide-react';
+import { useTrackBeginCheckout } from '@/features/host-tracking/use-track-ecommerce';
 import { useBooking } from '@/features/public-booking/booking/booking-context';
+import { quoteTotalCents } from '@/features/public-booking/booking/quote-helpers';
 import { CheckoutSteps } from '@/features/public-booking/checkout/checkout-steps';
 import { SummaryBar, StaySummary } from '@/features/public-booking/checkout/stay-summary';
 import { StepDetails } from '@/features/public-booking/checkout/step-details';
@@ -34,13 +36,23 @@ const shallowEqual = (a: DetailsValues, b: DetailsValues) => (Object.keys(a) as 
 export function CheckoutFlow({ org, orgSlug, draft, onDraft }: CheckoutFlowProps) {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { property, stay, hostLabel } = useBooking();
-  // Once the booking exists the page is its payment: the stay and the data are fixed, and any step of the address shows the payment.
+  const { property, stay, hostLabel, quote } = useBooking();
+  useTrackBeginCheckout(
+    quote.status === 'ready'
+      ? {
+          propertyId: property.id,
+          propertyName: property.name,
+          place: property.city,
+          stay,
+          currency: quote.quote.currency || property.currency,
+          total: quoteTotalCents(quote.quote) / 100,
+        }
+      : null,
+  );
   const [booking, setBooking] = useState<DirectBookingResponse | null>(null);
   const booked = booking !== null;
   const title = useRef<HTMLHeadingElement>(null);
   const step = booking ? 3 : parseStep(searchParams.get('step'));
-  // The last step of a request is not a payment: it has its own title and lead.
   const textKey = step === 3 && draft.mode === 'request' ? 'step3Request' : `step${step}`;
 
   const goTo = useCallback(
@@ -59,7 +71,6 @@ export function CheckoutFlow({ org, orgSlug, draft, onDraft }: CheckoutFlowProps
     [setSearchParams],
   );
 
-  // The title of the step takes the focus when the step changes (not on the first visit): a keyboard or a screen reader starts at the top.
   const previous = useRef(step);
   useEffect(() => {
     if (previous.current !== step) title.current?.focus();
@@ -138,11 +149,11 @@ export function CheckoutFlow({ org, orgSlug, draft, onDraft }: CheckoutFlowProps
         </div>
 
         <aside className="co__aside" aria-label={t('publicCheckout.summary.title')}>
-          <StaySummary mode={draft.mode} onEdit={editStay} />
+          <StaySummary mode={draft.mode} extras={draft.extras} onEdit={editStay} />
         </aside>
       </div>
 
-      <SummaryBar mode={draft.mode} onEdit={editStay} />
+      <SummaryBar mode={draft.mode} extras={draft.extras} onEdit={editStay} />
 
       <footer className="co-foot" data-testid="checkout-footer">
         <span>

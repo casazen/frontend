@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LEGAL_QUERY_KEY } from '@/queries/use-legal';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -32,7 +32,6 @@ const CONSENTS: OnboardingConsentsPayload = {
   subprocessorsVersion: '2026-06-v1',
 };
 
-// The consents step has its own tests: here it only hands its result to the page.
 vi.mock('../components/consents-step', () => ({
   ConsentsStep: ({ onContinue }: { onContinue: (payload: OnboardingConsentsPayload) => void }) => (
     <button type="button" data-testid="accept-consents" onClick={() => onContinue(CONSENTS)}>
@@ -45,7 +44,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { confirmWorkspaceAccess } from '../confirm-workspace-access';
 import { UsersApi } from '@/api/users.api';
 import { toast } from 'sonner';
-// Compatibility editor and consent-renewal coverage. The new signup is covered in commercial-signup-wizard.test.tsx and the browser flow.
 vi.mock('../commercial-signup-wizard', () => ({ CommercialSignupWizard: () => <p data-testid="commercial-wizard">payment</p> }));
 import { ExistingOnboardingPage as OnboardingPage, OnboardingPage as RoutedOnboardingPage } from '../onboarding-page';
 import { CONSENT_STORAGE_KEY } from '@/lib/cookie-consent';
@@ -56,18 +54,23 @@ const refreshAccessToken = vi.fn(async () => 'fresh-token');
 const forceReauth = vi.fn();
 const assign = vi.fn();
 
-function mockAuth(roles: string[]) {
+function mockAuth(roles: string[], getAccessToken: () => Promise<string | undefined> = vi.fn(async () => undefined)) {
   vi.mocked(useAuth).mockReturnValue({
     isLoading: false,
     isAuthenticated: true,
     user: { [ROLES_CLAIM]: roles },
-    getAccessToken: vi.fn(async () => undefined),
+    getAccessToken,
     refreshAccessToken,
     forceReauth,
     login: vi.fn(),
     logout: vi.fn(),
     logoutToLogin: vi.fn(),
   } as unknown as ReturnType<typeof useAuth>);
+}
+
+function accessToken(roles: string[]): string {
+  const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '');
+  return `${encode({ alg: 'none' })}.${encode({ [ROLES_CLAIM]: roles })}.signature`;
 }
 
 function profile(overrides: Partial<UserDetail> = {}): UserDetail {
@@ -110,6 +113,7 @@ function renderPage(entry: string | { pathname: string; search?: string; state?:
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/app/admin" element={<p data-testid="admin-area">admin</p>} />
           <Route path="/app/short-rent" element={<p data-testid="short-rent-home">home</p>} />
+          <Route path="/app/long-rent" element={<p data-testid="long-rent-home">home</p>} />
           <Route path="/app/supplier/activation" element={<p data-testid="supplier-activation">activation</p>} />
           <Route path="/register" element={<p data-testid="supplier-register">register</p>} />
           <Route path="/register/claim" element={<p data-testid="supplier-claim">claim</p>} />
@@ -124,14 +128,12 @@ function renderPage(entry: string | { pathname: string; search?: string; state?:
 
 async function chooseShortTermWithConsents() {
   fireEvent.click((await screen.findAllByRole('button', { name: i18n.t('onboarding.choose') }))[0]);
-  // The plan is never asked: the consents are the last screen, the org starts on Starter.
   fireEvent.click(await screen.findByTestId('accept-consents'));
 }
 
 describe('OnboardingPage (PL-01)', () => {
   beforeEach(() => {
     vi.stubGlobal('location', { ...window.location, assign });
-    // The visitor allowed statistics: without that the attribution is neither kept nor sent (`cookie-consent.test.ts` proves it).
     window.localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted');
   });
 
@@ -168,7 +170,6 @@ describe('OnboardingPage (PL-01)', () => {
   });
 
   it('OnboardingPage_FirstOnboardingCreatesTheOrg_SendsTheSignupAttributionBeforeLeaving', async () => {
-    // SE-03: captured on /signup before the Auth0 signup.
     captureSignupAttribution(
       { pathname: '/signup', search: '?comune=como&utm_source=seo-compliance&utm_medium=cta', origin: 'https://site.test' },
       '',
@@ -181,7 +182,6 @@ describe('OnboardingPage (PL-01)', () => {
     renderPage();
     await chooseShortTermWithConsents();
 
-    // A new org starts with its first property, not on an empty dashboard.
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/short-rent/properties/create?first=1'));
     expect(UsersApi.recordSignupAttribution).toHaveBeenCalledWith({
       utmSource: 'seo-compliance',
@@ -203,7 +203,6 @@ describe('OnboardingPage (PL-01)', () => {
     await chooseShortTermWithConsents();
 
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/short-rent/properties/create?first=1'));
-    // Kept for the next page load (the onboarding guard sends it again).
     expect(readPendingSignupAttribution()).toEqual({ utmSource: 'google', landingPath: '/signup' });
   });
 
@@ -256,12 +255,10 @@ describe('OnboardingPage (PL-01)', () => {
 
     fireEvent.click(await screen.findByTestId('accept-consents'));
 
-    // Edit mode has no plan step (A1-15): the consents are sent with the type chosen on the role step.
     await waitFor(() =>
       expect(UsersApi.postOnboarding).toHaveBeenCalledWith({ rentalType: 'LongTerm', planTier: undefined, consents: CONSENTS }),
     );
     expect(toast.error).toHaveBeenCalledWith(i18n.t('onboarding.consentRequiredToast'));
-    // PL-06: edit mode returns to the profile of the saved rental type (not the legacy /profile alias).
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/long-rent/profile'));
   });
 
@@ -272,7 +269,6 @@ describe('OnboardingPage (PL-01)', () => {
 
     renderPage('/onboarding?mode=edit');
 
-    // A1-15: the role step, never the plan selector whose choice the backend ignores for an existing org.
     expect(await screen.findByText(i18n.t('onboarding.editOperatorType'))).toBeInTheDocument();
     expect(screen.getByText(i18n.t('onboarding.editRoleDescription'))).toBeInTheDocument();
 
@@ -280,7 +276,6 @@ describe('OnboardingPage (PL-01)', () => {
     expect(UsersApi.putOnboarding).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('onboarding-edit-save'));
 
-    // PL-06: after saving LongTerm in edit mode, open the long-rent profile (not the plan page).
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/long-rent/profile'));
     expect(UsersApi.putOnboarding).toHaveBeenCalledWith({ rentalType: 'LongTerm', planTier: undefined });
     expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
@@ -388,8 +383,6 @@ describe('OnboardingPage (PL-01)', () => {
   });
 
   it('OnboardingPage_OnboardedWithOrgButNoRentalTypeAndOldConsents_CollectsTheConsentsInsteadOfAPlainUpdate', async () => {
-    // The loop of the checklist: onboarding completed and an org, but no rental type yet and the legal documents not
-    // accepted (backend consentsAccepted=false). A plain update records no consent, so the step would stay open for good.
     mockAuth(['PropertyOwner']);
     vi.mocked(UsersApi.getMe).mockResolvedValue(
       profile({
@@ -414,7 +407,6 @@ describe('OnboardingPage (PL-01)', () => {
   });
 
   it('OnboardingPage_HostWithOrgButOnboardingRequired_StaysOnTheWizard', async () => {
-    // Org created before PL-02 without the onboarding: the roles and the org no longer skip the wizard.
     mockAuth(['PropertyOwner']);
     vi.mocked(UsersApi.getMe).mockResolvedValue(
       profile({ orgId: 'org-legacy', onboardingRequired: true, consentsAccepted: false }),
@@ -425,7 +417,7 @@ describe('OnboardingPage (PL-01)', () => {
     await chooseShortTermWithConsents();
 
     await waitFor(() => expect(continuation).toHaveBeenCalledWith('/app/short-rent'));
-    expect(screen.queryByTestId('short-rent-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('short-rent-home')).toBeInTheDocument();
     expect(UsersApi.postOnboarding).toHaveBeenCalledWith({
       rentalType: 'ShortTerm',
       consents: CONSENTS,
@@ -439,6 +431,90 @@ describe('OnboardingPage (PL-01)', () => {
     renderPage();
 
     expect(await screen.findByTestId('short-rent-home')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['ShortTerm', 'short-rent-home'],
+    ['LongTerm', 'long-rent-home'],
+  ] as const)(
+    'OnboardingPage_BackFromThePaymentWithoutRolesInTheToken_GoesToTheAreaOfTheRentalTypeTheServerSetUp (%s)',
+    async (rentalType, area) => {
+      mockAuth([]);
+      vi.mocked(UsersApi.getMe).mockResolvedValue({
+        ...ONBOARDED, rentalType, onboardingRequired: false, consentsAccepted: true, commercialSetupRequired: false,
+      });
+
+      renderPage('/onboarding?checkout=success');
+
+      expect(await screen.findByTestId(area)).toBeInTheDocument();
+      expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
+      expect(UsersApi.putOnboarding).not.toHaveBeenCalled();
+    },
+  );
+
+  it('OnboardingPage_NoRolesInTheTokenAndTheServerDoesNotConfirmTheSetup_StaysOnTheWizard (the host features are withheld)', async () => {
+    const getAccessToken = vi.fn(async () => undefined);
+    mockAuth([], getAccessToken);
+    vi.mocked(UsersApi.getMe).mockResolvedValue({ ...ONBOARDED, commercialSetupRequired: false, onboardingRequired: true, consentsAccepted: false });
+
+    renderPage('/onboarding?checkout=success');
+
+    // A host whose legal documents changed has its rental type already: it is asked the consents only. The choice of the type is on screen for the
+    // first render of the profile alone (the consents step is set by an effect of the page), so that is not what the test waits for.
+    expect(await screen.findByTestId('accept-consents')).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('onboarding.consentsRenewalTitle'))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: i18n.t('onboarding.choose') })).not.toBeInTheDocument();
+    await waitFor(() => expect(getAccessToken).toHaveBeenCalled());
+    await act(async () => undefined);
+    expect(continuation).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('short-rent-home')).not.toBeInTheDocument();
+    expect(screen.getByTestId('accept-consents')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['the payment is still pending', { commercialSetupRequired: true }],
+    ['the onboarding is not finished', { onboardingCompletedAt: null }],
+  ] as const)('OnboardingPage_NoRolesInTheTokenAndTheServerDoesNotConfirmTheSetup_StaysOnTheWizard (%s)', async (_case, overrides) => {
+    const getAccessToken = vi.fn(async () => undefined);
+    mockAuth([], getAccessToken);
+    vi.mocked(UsersApi.getMe).mockResolvedValue({ ...ONBOARDED, commercialSetupRequired: false, ...overrides });
+
+    renderPage('/onboarding?checkout=success');
+
+    expect((await screen.findAllByRole('button', { name: i18n.t('onboarding.choose') })).length).toBeGreaterThan(0);
+    await waitFor(() => expect(getAccessToken).toHaveBeenCalled());
+    await act(async () => undefined);
+    expect(continuation).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('short-rent-home')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: i18n.t('onboarding.choose') }).length).toBeGreaterThan(0);
+  });
+
+  it('OnboardingPage_RolesOnlyInTheAccessToken_WaitsForThemAndOpensTheAreaTheySayNotTheOneOfTheRentalType', async () => {
+    // The ID token has no roles, the access token says Admin. The profile is the one of a host the server has set up (an org, a rental type, the current
+    // consents, no payment waiting), which with no roles at all opens the area of its rental type: while the token is not read yet the roles are not known,
+    // and an Admin must not be sent to the short-rent area first.
+    let readTheToken: (token: string) => void = () => undefined;
+    const token = new Promise<string>((resolve) => {
+      readTheToken = resolve;
+    });
+    const getAccessToken = vi.fn(() => token);
+    mockAuth([], getAccessToken);
+    vi.mocked(UsersApi.getMe).mockResolvedValue({ ...ONBOARDED, onboardingRequired: false, consentsAccepted: true, commercialSetupRequired: false });
+
+    renderPage();
+
+    expect((await screen.findAllByRole('button', { name: i18n.t('onboarding.choose') })).length).toBeGreaterThan(0);
+    await waitFor(() => expect(getAccessToken).toHaveBeenCalled());
+    await act(async () => undefined);
+    expect(continuation).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('short-rent-home')).not.toBeInTheDocument();
+
+    await act(async () => readTheToken(accessToken(['Admin'])));
+
+    expect(await screen.findByTestId('admin-area')).toBeInTheDocument();
+    expect(continuation).toHaveBeenCalledWith('/app/admin');
+    expect(continuation).not.toHaveBeenCalledWith('/app/short-rent');
+    expect(screen.queryByTestId('short-rent-home')).not.toBeInTheDocument();
   });
 
   it('OnboardingPage_AdminOpensItFromAnOpenChecklistStep_StaysOnTheWizard', async () => {
@@ -530,7 +606,6 @@ describe('OnboardingPage supplier option (SU-02)', () => {
   });
 
   it('OnboardingPage_LinkedSupplierWithHostFeaturesWithheld_StillGoesToSupplierConsole (PL-02)', async () => {
-    // A supplier never completed the host onboarding: the backend flag must not keep it in the host wizard.
     mockAuth([]);
     vi.mocked(UsersApi.getMe).mockResolvedValue(
       profile({ orgId: 'supplier-org', supplierOrgId: 'supplier-org', onboardingRequired: true, consentsAccepted: false }),
