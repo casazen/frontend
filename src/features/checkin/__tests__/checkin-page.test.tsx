@@ -292,7 +292,7 @@ describe('CheckInPage', () => {
   it.each([
     { bookedType: 'HeadOfFamily' as const, head: 'HeadOfFamily', member: 'FamilyMember', headLabel: 'Capofamiglia', memberLabel: 'Familiare' },
     { bookedType: 'SingleGuest' as const, head: 'HeadOfGroup', member: 'GroupMember', headLabel: 'Capogruppo', memberLabel: 'Membro del gruppo' },
-  ])('submit_$head_sendsOneEntryPerGuestAndDocumentOnlyForTheHead', { timeout: FORM_TEST_TIMEOUT_MS }, async ({ bookedType, head, member, headLabel, memberLabel }) => {
+  ])('submits $head with one entry per guest and document details only for the head', { timeout: FORM_TEST_TIMEOUT_MS }, async ({ bookedType, head, member, headLabel, memberLabel }) => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
       ...openContext,
       declaredGuests: 3,
