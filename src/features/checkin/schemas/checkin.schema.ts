@@ -342,13 +342,13 @@ export function compositionIssues(types: readonly StayGuestType[]): { index: num
 }
 
 /** Every guest of the stay, in record order, with the order checked. */
-export function createStayGuestListSchema(required: readonly StatisticalGuestField[] = [], scope: GuestSchemaScope = 'all') {
+export function createStayGuestListSchema(required: readonly StatisticalGuestField[] = [], scope: GuestSchemaScope = 'all', allowGroupLeaderOnly = false) {
   return z
     .array(createStayGuestFormSchema(required, scope))
     .min(1, 'checkin.validation.guests.count')
     .max(MAX_STAY_GUESTS, 'checkin.validation.guests.count')
     .superRefine((guests, ctx) => {
-      if (scope === 'document') return;
+      if (scope === 'document' || (allowGroupLeaderOnly && guests.length === 1 && guests[0].type === 'HeadOfGroup')) return;
       for (const { index, message } of compositionIssues(guests.map((g) => g.type))) {
         ctx.addIssue({ code: 'custom', path: [index, 'type'], message });
       }
@@ -458,7 +458,7 @@ export function toPublicCheckInInvoice(step: InvoiceStepValues | undefined): Pub
 export function createPublicCheckInFormSchema(required: readonly StatisticalGuestField[] = []) {
   return z
     .object({
-      guests: createStayGuestListSchema(required),
+      guests: createStayGuestListSchema(required, 'all', true),
       /** The optional answer to «Ti serve la fattura?» and the data of a «yes» (FIS-01). */
       invoice: invoiceStepSchema.optional(),
       /** Guest ticked the email marketing channel (NF-05). */

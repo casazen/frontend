@@ -143,15 +143,9 @@ test('captures both sides live, confirms the OCR fields, reuses both sides and s
   await camera.click();
   await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.videoWidth)).toBeGreaterThan(0);
   await page.evaluate(() => window.dispatchEvent(new Event('test-camera-fit-document')));
-  await expect(page.getByTestId('checkin-scan-review').getByLabel('Numero documento')).toHaveValue('CA12345AB');
-  await expect(page.getByTestId('checkin-scan-continue')).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await page.getByTestId('checkin-scan-confirm').click();
-  await page.getByTestId('checkin-scan-continue').click();
-  await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
-  await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
-  await page.getByTestId('checkin-next').click();
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
+  await expect(page.getByText('Passo 1 di 3')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);

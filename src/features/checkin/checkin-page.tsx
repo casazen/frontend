@@ -51,19 +51,16 @@ type FormPath = FieldPath<PublicCheckInFormValues>;
 const COMPLETE_STATUSES = new Set(['Completo', 'AlloggiatiInviato']);
 
 const STEP_SCAN = 1;
-const STEP_GUESTS = 2;
-const STEP_DOCUMENT = 3;
 const STEP_CONSENTS = 5;
 const STEP_IDENTITY = 6;
 const STEP_TAX = 7;
 
 /** Every step in the order the page shows them: the steps that are not in `stepsOf` are skipped, and the step that follows one that went away is found here. */
-const STEP_ORDER: readonly number[] = [STEP_SCAN, STEP_GUESTS, STEP_DOCUMENT, STEP_TAX, STEP_IDENTITY, STEP_CONSENTS];
+const STEP_ORDER: readonly number[] = [STEP_SCAN, STEP_IDENTITY, STEP_TAX, STEP_CONSENTS];
 
 /**
  * The steps of the page in order. The identity step is there only while the API offers the identity verification (`identityVerification` in the
- * context), the tax step only while it offers the tourist tax payment (the flag on, the organization offering it, its account ready): with both off the
- * page has the steps it has always had.
+ * context), the tax step only while it offers the tourist tax payment (the flag on, the organization offering it, its account ready).
  */
 function stepsOf(identity: boolean, tax: boolean): readonly number[] {
   return STEP_ORDER.filter((candidate) => (candidate === STEP_IDENTITY ? identity : candidate === STEP_TAX ? tax : true));
@@ -147,9 +144,17 @@ function firstStepWithProblems(errors: FieldErrors<PublicCheckInFormValues>, sta
   const guestErrors: unknown = errors.guests;
   const entries = Array.isArray(guestErrors) ? (guestErrors as Array<Record<string, unknown> | undefined>) : [];
   const fieldsInError = new Set(entries.flatMap((entry) => (entry ? Object.keys(entry) : [])));
-  if ([...PERSONAL_FIELDS, ...statistical].some((field) => fieldsInError.has(field))) return STEP_GUESTS;
-  if (DOCUMENT_FIELDS.some((field) => fieldsInError.has(field))) return STEP_DOCUMENT;
-  return null;
+  return [...PERSONAL_FIELDS, ...statistical, ...DOCUMENT_FIELDS].some(field => fieldsInError.has(field)) ? STEP_SCAN : null;
+}
+
+function initialStayGuestsForCheckIn(...args: Parameters<typeof initialStayGuests>): StayGuestFormValues[] {
+  const guests = initialStayGuests(...args);
+  const savedType = args[0]?.[0]?.type;
+  if (guests.length > 1 && savedType !== 'HeadOfFamily' && savedType !== 'HeadOfGroup') {
+    guests[0].type = 'HeadOfGroup';
+    for (const guest of guests.slice(1)) guest.type = followerTypeOf('HeadOfGroup');
+  }
+  return guests;
 }
 
 function emptyForm(): PublicCheckInFormValues {
@@ -187,10 +192,11 @@ function GuestCheckInFlow({ token }: { token: string }) {
     hasData: taxRead.data !== undefined,
   });
   const taxView = taxAvailability === 'ready' ? (taxRead.data ?? null) : null;
-  const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed');
+  const [showDetails, setShowDetails] = useState(false);
   // The step the guest moved to; `null` until they move. The guest who came through the door of the property (`?step=identity`, E22/F02/US01/T01) starts at the identity step once the API offers one;
   // any other address starts at the first step. From the first move on, the guest's own choice is what counts.
   const [step, setStep] = useState<number | null>(null);
+  const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed');
   const startStep = searchParams.get('step') === IDENTITY_STEP_PARAM && steps.includes(STEP_IDENTITY) ? STEP_IDENTITY : STEP_SCAN;
   const wantedStep = step ?? startStep;
   // A step that went away (the verification or the tax payment was switched off while the page was open) leaves the guest at the step that follows it.
@@ -211,9 +217,8 @@ function GuestCheckInFlow({ token }: { token: string }) {
   const [focusRequest, setFocusRequest] = useState(0);
   const [readingDocument, setReadingDocument] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
-  const [documentsRead, setDocumentsRead] = useState(0);
   const verifyingPhotos = useRef<Partial<DocumentPhotos> | null>(null);
-  const [review, setReview] = useState<{ result: CheckInDocumentReadResult; photos: DocumentPhotos } | null>(null);
+  const savedCompanions = useRef<StayGuestFormValues[]>([]);
   const [privacyRead, setPrivacyRead] = useState(false);
   useEffect(() => {
     if (!identity.progress || identity.concluded || submitted) verifyingPhotos.current = null;
@@ -248,7 +253,7 @@ function GuestCheckInFlow({ token }: { token: string }) {
     defaultValues: emptyForm(),
   });
   const { control, handleSubmit, setValue, setError, getValues, trigger, reset } = form;
-  const { fields, append, remove } = useFieldArray({ control, name: 'guests' });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: 'guests' });
 
   // The form starts from what the server has on file (the guests and how many are declared) and is set again only when that changes: a
   // new `context` object with the same data (a refetch, another field of the context) must never wipe what the guest has typed. The invoice
@@ -260,8 +265,11 @@ function GuestCheckInFlow({ token }: { token: string }) {
     const onFile = JSON.stringify([context.guests ?? null, context.declaredGuests ?? null]);
     if (startedFrom.current === onFile) return;
     startedFrom.current = onFile;
+    const initial = initialStayGuestsForCheckIn(context.guests, context.declaredGuests);
+    const onlyHead = initial[0].type === 'HeadOfGroup' && (context.declaredGuests ?? 1) > 1;
+    savedCompanions.current = onlyHead ? initial.slice(1) : [];
     reset({
-      guests: initialStayGuests(context.guests, context.declaredGuests),
+      guests: onlyHead ? initial.slice(0, 1) : initial,
       marketingConsentEmail: false,
       marketingConsentWhatsApp: false,
       marketingEmail: '',
@@ -302,18 +310,22 @@ function GuestCheckInFlow({ token }: { token: string }) {
   };
 
   const changeLeaderType = (type: StayGuestType) => {
-    const follower = followerTypeOf(type);
-    getValues('guests').forEach((_, index) => {
-      if (index > 0) setValue(`guests.${index}.type`, follower, { shouldDirty: true });
-    });
+    const [head, ...companions] = getValues('guests');
+    if (type === 'HeadOfGroup' && (context?.declaredGuests ?? 1) > 1) {
+      if (companions.length) savedCompanions.current = companions;
+      replace([{ ...head, type }]);
+      return;
+    }
+    const others = companions.length ? companions : savedCompanions.current;
+    replace([{ ...head, type }, ...others.map(guest => ({ ...guest, type: followerTypeOf(type) }))]);
+    savedCompanions.current = [];
   };
 
   const addGuest = () => append(stayGuestDefaults(followerTypeOf(getValues('guests.0.type'))));
 
   const stepPaths = (currentStep: number): FormPath[] => {
     const current = getValues('guests');
-    if (currentStep === STEP_GUESTS) return personalPaths(current, statisticalFields);
-    if (currentStep === STEP_DOCUMENT) return documentPaths(current);
+    if (currentStep === STEP_SCAN) return [...personalPaths(current, statisticalFields), ...documentPaths(current)];
     if (currentStep === STEP_CONSENTS) return ['marketingConsentEmail', 'marketingConsentWhatsApp', 'marketingEmail'];
     return [];
   };
@@ -322,25 +334,27 @@ function GuestCheckInFlow({ token }: { token: string }) {
   const reportProblems = () => setFocusRequest((n) => n + 1);
   const problemCount = countFieldErrors(form.formState.errors);
 
-  const goNext = async () => {
-    if (current === STEP_SCAN) {
-      setStep(STEP_GUESTS);
-      return;
+  const declaredGuests = guests?.[0]?.type === 'HeadOfGroup' ? 1 : (context?.declaredGuests ?? 1);
+  const validateDetails = async () => {
+    const valid = await trigger(stepPaths(STEP_SCAN));
+    const extra = officialListIssues(getValues('guests'), context?.availableCodeTables ?? []);
+    extra.forEach(issue => setError(`guests.${issue.index}.${issue.field}`, { type: 'official', message: issue.message }));
+    const entries = getValues('guests');
+    const expected = Math.min(MAX_STAY_GUESTS, context?.declaredGuests ?? 1);
+    if (entries[0]?.type === 'HeadOfGroup' && expected === 1) {
+      setError('guests.0.type', { type: 'validate', message: 'checkin.validation.type.headWithoutMembers' });
+      return false;
     }
+    return valid && extra.length === 0 && entries.length === declaredGuests;
+  };
+
+  const goNext = async () => {
     // The identity check goes on only when it is over: it passed, or a person was asked and has it (the way to a person is always open).
     if (current === STEP_IDENTITY && !identity.concluded) return;
     // The tax the organization asks for before the lock code goes on only when the server has recorded it, and nothing goes on while the payment is being confirmed.
     if (taxBlocksNext || taxPaying) return;
-    // The official lists belong to the two steps of the guests; the invoice step has none (and is never in the way of the check-in without a reason).
-    const extra =
-      current === STEP_GUESTS || current === STEP_DOCUMENT
-        ? officialListIssues(getValues('guests'), context?.availableCodeTables ?? []).filter((issue) =>
-            current === STEP_GUESTS ? issue.field !== 'documentIssuePlaceName' : issue.field === 'documentIssuePlaceName',
-          )
-        : [];
-    const valid = await trigger(stepPaths(current));
-    extra.forEach((issue) => setError(`guests.${issue.index}.${issue.field}`, { type: 'official', message: issue.message }));
-    if (valid && extra.length === 0) setStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
+    const valid = current === STEP_SCAN ? await validateDetails() : await trigger(stepPaths(current));
+    if (valid) setStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
     else reportProblems();
   };
 
@@ -410,14 +424,12 @@ function GuestCheckInFlow({ token }: { token: string }) {
       bindOfficial(index, 'stati', guest.citizenship, 'citizenshipName', 'citizenshipCode'),
       bindOfficial(index, 'luoghi', guest.issuePlace, 'documentIssuePlaceName', 'documentIssuePlaceCode'),
     ]);
-    setDocumentsRead((count) => count + 1);
     setScanMessage(t('checkin.scanReadOk', { name: [booked.firstName, booked.lastName].join(' ') }));
   };
 
   const readDocument = async (photos: DocumentPhotos, type: ScannedDocumentType) => {
     setReadingDocument(true);
     setScanMessage(null);
-    setReview(null);
     try {
       const prepare = async (file: File) => {
         const result = await prepareDocumentPhoto(file, { withSelfie: true });
@@ -431,14 +443,23 @@ function GuestCheckInFlow({ token }: { token: string }) {
         return;
       }
       const result = await publicCheckinApi.readDocument(token, front.file, back?.file);
-      if (!result.read || !result.guest || result.guestPosition == null || !context?.guests?.[result.guestPosition]) {
+      if (!result.read || !result.guest || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
         setScanMessage(t(result.reason === 'guest_mismatch' || result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason)));
         return;
       }
-      setReview({
-        result: { ...result, guest: { ...result.guest, documentKind: result.guest.documentKind ?? type } },
-        photos: { front: front.file, back: back?.file },
-      });
+      await applyDocument(
+        { ...result, guest: { ...result.guest, documentKind: result.guest.documentKind ?? type } },
+        { front: front.file, back: back?.file },
+      );
+      if (result.confirmGuest) {
+        const booked = context.guests[result.guestPosition];
+        setScanMessage(t('checkin.scanConfirm', {
+          read: [result.guest.firstName, result.guest.lastName].join(' '),
+          name: [booked.firstName, booked.lastName].join(' '),
+        }));
+      }
+      setShowDetails(true);
+      if (!(await validateDetails())) reportProblems();
     } catch (error) {
       setScanMessage(getHttpStatus(error) === 413
         ? t('checkin.identity.problem.too_large')
@@ -473,11 +494,12 @@ function GuestCheckInFlow({ token }: { token: string }) {
           .filter((entry): entry is { path: FormPath; message: string } => entry.path !== null);
         invalid.forEach(({ path, message }) => setError(path, { type: 'server', message }));
 
-        const firstInvalidStep = [STEP_GUESTS, STEP_DOCUMENT, STEP_CONSENTS].find((candidate) => {
+        const firstInvalidStep = [STEP_SCAN, STEP_CONSENTS].find((candidate) => {
           const paths = stepPaths(candidate);
           return invalid.some(({ path }) => paths.includes(path));
         });
         if (firstInvalidStep) {
+          if (firstInvalidStep === STEP_SCAN) setShowDetails(true);
           setStep(firstInvalidStep);
           setSubmitError(t('checkin.fixHighlightedFields'));
           reportProblems();
@@ -489,6 +511,7 @@ function GuestCheckInFlow({ token }: { token: string }) {
     (errors) => {
       // The fields in error may be on a step the guest has left, or never reached: they are taken to the first one that has something to correct.
       const target = firstStepWithProblems(errors, statisticalFields);
+      if (target === STEP_SCAN) setShowDetails(true);
       if (target !== null && target !== current) setStep(target);
       reportProblems();
     },
@@ -570,7 +593,6 @@ function GuestCheckInFlow({ token }: { token: string }) {
     );
   }
 
-  const declaredGuests = context.declaredGuests ?? 1;
   const leaders = fields
     .map((field, index) => ({ field, index }))
     .filter(({ index }) => guests[index] && requiresDocument(guests[index].type));
@@ -597,8 +619,6 @@ function GuestCheckInFlow({ token }: { token: string }) {
           <CardDescription className="text-primary">{t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}</CardDescription>
           <CardTitle className="text-2xl leading-tight">
             {current === STEP_SCAN && t('checkin.stepScan')}
-            {current === STEP_GUESTS && t('checkin.stepGuests')}
-            {current === STEP_DOCUMENT && t('checkin.stepDocument')}
             {current === STEP_TAX && t('checkin.touristTax.title')}
             {current === STEP_IDENTITY && t('checkin.stepIdentity')}
             {current === STEP_CONSENTS && t('checkin.stepConsents')}
@@ -612,35 +632,21 @@ function GuestCheckInFlow({ token }: { token: string }) {
               <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
                 {focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
               </p>
-              {current === STEP_SCAN && (
+              {current === STEP_SCAN && !showDetails && (
                 <DocumentReadStep
                   reading={readingDocument}
                   message={scanMessage}
-                  readCount={documentsRead}
-                  review={review?.result.guest ? {
-                    guest: review.result.guest,
-                    matchingNote: review.result.confirmGuest ? t('checkin.scanConfirm', {
-                      read: [review.result.guest.firstName, review.result.guest.lastName].join(' '),
-                      name: [context.guests?.[review.result.guestPosition!]?.firstName, context.guests?.[review.result.guestPosition!]?.lastName].join(' '),
-                    }) : null,
-                  } : null}
-                  onEdit={(guest) => setReview(current => current ? { ...current, result: { ...current.result, guest } } : current)}
-                  onConfirm={async () => {
-                    if (!review) return;
-                    setReadingDocument(true);
-                    setReview(null);
-                    try { await applyDocument(review.result, review.photos); }
-                    finally { setReadingDocument(false); }
-                  }}
-                  onDiscard={() => { setReview(null); setScanMessage(null); }}
+                  onDiscard={() => setScanMessage(null)}
                   onPhotos={(photos, type) => { void readDocument(photos, type); }}
-                  onManual={() => { setReview(null); setStep(STEP_GUESTS); }}
-                  onContinue={() => setStep(STEP_GUESTS)}
+                  onManual={() => setShowDetails(true)}
                 />
               )}
-              {current === STEP_GUESTS && (
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">{t('checkin.guestsIntro')}</p>
+              {current === STEP_SCAN && showDetails && (
+                <div className="space-y-4 [&_[aria-invalid=true]]:border-destructive">
+                  {scanMessage && <p role="status" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
+                  <Button type="button" variant="outline" onClick={() => setShowDetails(false)}>
+                    {t('checkin.scanTakeAnother')}
+                  </Button>
                   {fields.length !== declaredGuests && (
                     <p className="text-sm text-orange-700" data-testid="checkin-guest-count-mismatch">
                       {t('checkin.guestCountMismatch', { count: declaredGuests })}
@@ -664,11 +670,6 @@ function GuestCheckInFlow({ token }: { token: string }) {
                       {t('checkin.addGuest')}
                     </Button>
                   )}
-                </div>
-              )}
-              {current === STEP_DOCUMENT && (
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">{t('checkin.documentIntro')}</p>
                   {leaders.map(({ field, index }) => (
                     <StayGuestDocumentFields key={field.id} index={index} source={codeSource} />
                   ))}
@@ -699,11 +700,11 @@ function GuestCheckInFlow({ token }: { token: string }) {
                   {submitError}
                 </p>
               )}
-              {current !== STEP_SCAN && (
+              {(current !== STEP_SCAN || showDetails) && (
               <div className="flex flex-wrap justify-between gap-2 border-t pt-3">
-                <Button type="button" variant="outline" onClick={() => setStep(steps[Math.max(0, stepIndex - 1)])} disabled={identity.busy || taxPaying}>
+                {stepIndex > 0 && <Button type="button" variant="outline" onClick={() => setStep(steps[Math.max(0, stepIndex - 1)])} disabled={identity.busy || taxPaying}>
                   <ChevronLeft className="mr-1 h-4 w-4" />{t('checkin.back')}
-                </Button>
+                </Button>}
                 {current !== STEP_CONSENTS ? (
                   // Own key: the same DOM button must not turn from "button" to "submit" during the click that moves
                   // to the last step, or the browser submits the form and the privacy notice is never shown.
@@ -711,7 +712,7 @@ function GuestCheckInFlow({ token }: { token: string }) {
                     key="checkin-next"
                     type="button"
                     onClick={goNext}
-                    disabled={(current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || taxBlocksNext || taxPaying}
+                    disabled={(current === STEP_SCAN && readingDocument) || (current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || taxBlocksNext || taxPaying}
                     data-testid="checkin-next"
                   >
                     {t('checkin.next')}<ChevronRight className="ml-1 h-4 w-4" />

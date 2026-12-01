@@ -5659,7 +5659,7 @@
       "AlloggiatiInviato": "Alloggiati submitted",
       "Scaduto": "Expired"
     },
-    "stepScan": "Document",
+    "stepScan": "Document and guest details",
     "scanIntro": "Start by uploading a photo of each guest's identity document. The details are read automatically: you check and correct them on the next step.",
     "scanLiveIntro": "Capture your document with the camera. It takes a photo when all four edges are inside the guide.",
     "scanFrontAction": "Frame the front",
@@ -5700,11 +5700,11 @@
     "minor": "Minor",
     "stayKindLabel": "Who is staying *",
     "stayKind": {
-      "SingleGuest": "Single guests (each with their own document)",
+      "SingleGuest": "Each guest individually",
       "HeadOfFamily": "Family: head of family and family members",
-      "HeadOfGroup": "Group: head of group and group members"
+      "HeadOfGroup": "Group leader (their details only)"
     },
-    "stayKindHint": "For a family or a group the first guest is the head of family or group: only they need a document.",
+    "stayKindHint": "For a group leader, complete one guest form. For individual check-in, complete one form per guest.",
     "bornInLabel": "Place of birth *",
     "selectBornIn": "Select",
     "bornIn": {

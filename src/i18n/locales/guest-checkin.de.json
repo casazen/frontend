@@ -131,7 +131,7 @@
       "body": "Die Unterkunft verwendet diese Angaben, um Ihren Aufenthalt zu registrieren und den zuständigen Behörden zu melden. Kontaktieren Sie die Unterkunft über Ihre Buchung, um die vollständigen Datenschutzhinweise zu erhalten oder Ihre Rechte auszuüben.",
       "version": "Version des Hinweises: {{version}}"
     },
-    "stepScan": "Dokument",
+    "stepScan": "Dokument und Gästedaten",
     "scanIntro": "Laden Sie zuerst ein Foto des Ausweises jedes Gastes hoch. Die Daten werden automatisch gelesen: Im nächsten Schritt prüfen und korrigieren Sie sie.",
     "scanLiveIntro": "Erfassen Sie das Dokument mit der Kamera. Das Foto wird automatisch aufgenommen, wenn alle vier Ränder im Rahmen liegen.",
     "scanFrontAction": "Vorderseite erfassen",
@@ -172,11 +172,11 @@
     "minor": "Minderjährig",
     "stayKindLabel": "Wer übernachtet *",
     "stayKind": {
-      "SingleGuest": "Einzelgäste (jeweils mit eigenem Dokument)",
+      "SingleGuest": "Jeder Gast einzeln",
       "HeadOfFamily": "Familie: Familienoberhaupt und Familienmitglieder",
-      "HeadOfGroup": "Gruppe: Gruppenleiter und Gruppenmitglieder"
+      "HeadOfGroup": "Gruppenleiter (nur eigene Daten)"
     },
-    "stayKindHint": "Bei einer Familie oder Gruppe ist der erste Gast das Familienoberhaupt bzw. der Gruppenleiter: Nur diese Person benötigt ein Dokument.",
+    "stayKindHint": "Für den Gruppenleiter füllen Sie ein Formular aus. Beim Einzel-Check-in füllen Sie ein Formular pro Gast aus.",
     "bornInLabel": "Geburtsort *",
     "selectBornIn": "Auswählen",
     "bornIn": {

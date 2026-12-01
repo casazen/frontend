@@ -123,8 +123,6 @@ async function formReady() {
 async function goToTheStepAfterTheDocument() {
   await formReady();
   fillGuest(0, 'Giulia');
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
-  await screen.findByTestId('stay-guest-0-document');
   fillDocument(0);
   fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
 }
@@ -155,8 +153,8 @@ describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => 
     await goToTheStepAfterTheDocument();
 
     await screen.findByTestId('checkin-identity-step');
-    expect(stepLabel()).toBe('Passo 4 di 5');
-    expect(screen.getByTestId('checkin-progress').children).toHaveLength(5);
+    expect(stepLabel()).toBe('Passo 2 di 3');
+    expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(200 / 3);
     expect(screen.getByRole('heading', { name: i18n.t('checkin.stepIdentity') })).toBeInTheDocument();
     // One consent, once: whatever the guests of the stay are, only the guest who leaves the document does this step.
     expect(screen.getAllByTestId('checkin-biometric-consent')).toHaveLength(1);
@@ -172,9 +170,9 @@ describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => 
     await goToTheStepAfterTheDocument();
 
     await screen.findByTestId('checkin-privacy-notice');
-    expect(stepLabel()).toBe('Passo 4 di 4');
+    expect(stepLabel()).toBe('Passo 2 di 2');
     expect(screen.queryByTestId('checkin-identity-step')).not.toBeInTheDocument();
-    expect(screen.getByTestId('checkin-progress').children).toHaveLength(4);
+    expect(screen.getByTestId('checkin-progress').firstElementChild).toHaveStyle({ width: '100%' });
   });
 
   it('identityStep_TheGuestRefusesTheConsent_APersonHasItSoTheGuestGoesOnToTheInvoice', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -194,7 +192,7 @@ describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => 
     fireEvent.click(screen.getByTestId('checkin-next'));
 
     await screen.findByTestId('checkin-privacy-notice');
-    expect(stepLabel()).toBe('Passo 5 di 5');
+    expect(stepLabel()).toBe('Passo 3 di 3');
     expect(publicCheckinApi.postBiometricConsent).toHaveBeenCalledWith(TOKEN, { consentGiven: false });
   });
 
@@ -238,7 +236,6 @@ describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => 
     fillGuest(0, 'Giulia', '1982-05-01');
     fillGuest(1, 'Marco', '2018-07-21');
     fillGuest(2, 'Anna', '1950-01-02');
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     await screen.findByTestId('stay-guest-0-document');
     // Only the head carries the document.
     expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
@@ -281,7 +278,7 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
     renderPage('?step=identity');
 
     await screen.findByTestId('checkin-identity-step');
-    expect(stepLabel()).toBe('Passo 4 di 5');
+    expect(stepLabel()).toBe('Passo 2 di 3');
     expect(await screen.findByTestId('checkin-consent-text')).toHaveTextContent('Il tuo selfie non viene mai salvato.');
     expect(publicCheckinApi.getLegalTexts).toHaveBeenCalledWith(TOKEN, 'it');
   });
@@ -291,7 +288,7 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
 
     await screen.findByTestId('checkin-page');
     expect(screen.queryByTestId('checkin-identity-step')).not.toBeInTheDocument();
-    expect(stepLabel()).toBe('Passo 1 di 5');
+    expect(stepLabel()).toBe('Passo 1 di 3');
   });
 
   it('doorEntry_TheVerificationIsOffForTheStay_StartsAtTheFirstStepWhateverTheAddressSays', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -300,7 +297,7 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
 
     await screen.findByTestId('checkin-page');
     expect(screen.queryByTestId('checkin-identity-step')).not.toBeInTheDocument();
-    expect(stepLabel()).toBe('Passo 1 di 4');
+    expect(stepLabel()).toBe('Passo 1 di 2');
   });
 
   it('doorEntry_SendingWithTheDataNeverTyped_TakesTheGuestToTheStepThatHoldsIt', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -321,7 +318,7 @@ describe('CheckInPage opened through the door of the property (E22/F02/US01/T01)
 
     // The page does not stay at a button that seems to do nothing: it takes the guest to the first step with a field to correct.
     await screen.findByTestId('stay-guest-0');
-    expect(stepLabel()).toBe('Passo 2 di 5');
+    expect(stepLabel()).toBe('Passo 1 di 3');
     expect(publicCheckinApi.submit).not.toHaveBeenCalled();
   });
 });

@@ -5659,7 +5659,7 @@
       "AlloggiatiInviato": "Alloggiati inviato",
       "Scaduto": "Scaduto"
     },
-    "stepScan": "Documento",
+    "stepScan": "Documento e dati degli ospiti",
     "scanIntro": "Per prima cosa carica la foto del documento di ogni ospite. I dati vengono letti in automatico: nel passo successivo li controlli e li correggi.",
     "scanLiveIntro": "Acquisisci il documento con la fotocamera. Lo scatto parte quando tutti e quattro i bordi sono nel riquadro.",
     "scanFrontAction": "Inquadra il fronte",
@@ -5700,11 +5700,11 @@
     "minor": "Minore",
     "stayKindLabel": "Chi soggiorna *",
     "stayKind": {
-      "SingleGuest": "Ospiti singoli (ognuno con il proprio documento)",
+      "SingleGuest": "Ognuno per sé",
       "HeadOfFamily": "Famiglia: capofamiglia e familiari",
-      "HeadOfGroup": "Gruppo: capogruppo e membri del gruppo"
+      "HeadOfGroup": "Capogruppo (solo i suoi dati)"
     },
-    "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo: è l'unico a cui serve il documento.",
+    "stayKindHint": "Con Capogruppo compili una sola scheda. Con Ognuno per sé compili una scheda per ogni ospite.",
     "bornInLabel": "Luogo di nascita *",
     "selectBornIn": "Seleziona",
     "bornIn": {

@@ -131,7 +131,7 @@
       "body": "El alojamiento utiliza estos datos para registrar tu estancia y comunicarla a las autoridades competentes. Contacta con el alojamiento a través de tu reserva para consultar el aviso completo o ejercer tus derechos.",
       "version": "Versión del aviso: {{version}}"
     },
-    "stepScan": "Documento",
+    "stepScan": "Documento y datos de huéspedes",
     "scanIntro": "Empiece con la foto del documento de cada huésped. Los datos se leen solos: en el paso siguiente los revisa y los corrige.",
     "scanLiveIntro": "Capture el documento con la cámara. La foto se hace cuando los cuatro bordes están dentro del marco.",
     "scanFrontAction": "Encuadrar el anverso",
@@ -172,11 +172,11 @@
     "minor": "Menor",
     "stayKindLabel": "Quién se aloja *",
     "stayKind": {
-      "SingleGuest": "Huéspedes individuales (cada uno con su documento)",
+      "SingleGuest": "Cada huésped por separado",
       "HeadOfFamily": "Familia: cabeza de familia y familiares",
-      "HeadOfGroup": "Grupo: jefe de grupo y miembros del grupo"
+      "HeadOfGroup": "Jefe de grupo (solo sus datos)"
     },
-    "stayKindHint": "En una familia o un grupo, el primer huésped es el cabeza de familia o el jefe de grupo: solo él necesita un documento.",
+    "stayKindHint": "Complete una ficha para el jefe de grupo o una ficha por huésped para el registro individual.",
     "bornInLabel": "Lugar de nacimiento *",
     "selectBornIn": "Seleccionar",
     "bornIn": {

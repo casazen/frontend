@@ -134,11 +134,6 @@ async function formReady() {
   await waitFor(() => expect(guestCard(0).getByLabelText(/^Nome/)).toHaveValue('Mario'));
 }
 
-async function goToDocuments() {
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
-  await screen.findByTestId('stay-guest-0-document');
-}
-
 function fillDocument(index: number) {
   const card = within(screen.getByTestId(`stay-guest-${index}-document`));
   change(card, /^Tipo documento/, 'IdentityCard');
@@ -165,7 +160,6 @@ function acknowledgePrivacy() {
 async function submitSingleGuest() {
   await screen.findByTestId('checkin-page');
   fillGuest(0, { firstName: 'Giulia' });
-  await goToDocuments();
   fillDocument(0);
   await acceptAndSubmit();
 }
@@ -206,15 +200,11 @@ describe('CheckInPage', () => {
     openCamera();
     capture();
 
-    const review = await screen.findByTestId('checkin-scan-review');
-    expect(within(review).getByLabelText('Numero documento')).toHaveValue('CA123456');
-    fireEvent.change(within(review).getByLabelText('Data di nascita'), { target: { value: '1991-03-08' } });
+    const document = within(await screen.findByTestId('stay-guest-0-document'));
+    expect(document.getByLabelText(/^Numero documento/)).toHaveValue('CA123456');
+    const guest = guestCard(0);
+    fireEvent.change(guest.getByLabelText(/^Data di nascita/), { target: { value: '1991-03-08' } });
     expect(publicCheckinApi.readDocument).toHaveBeenCalledWith(TOKEN, expect.any(File), expect.any(File));
-    expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('checkin-scan-confirm'));
-    fireEvent.click(await screen.findByTestId('checkin-scan-continue'));
-    const guest = within(await screen.findByTestId('stay-guest-0'));
     expect(guest.getByLabelText(/^Data di nascita/)).toHaveValue('1991-03-08');
   });
 
@@ -224,7 +214,6 @@ describe('CheckInPage', () => {
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
-    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
@@ -251,7 +240,6 @@ describe('CheckInPage', () => {
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
-    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
@@ -276,7 +264,6 @@ describe('CheckInPage', () => {
     renderPage();
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
-    await goToDocuments();
     fillDocument(0);
     await goToConsents();
 
@@ -316,7 +303,7 @@ describe('CheckInPage', () => {
     const gender = guestCard(0).getByLabelText(/^Sesso/);
     expect(gender).toHaveAttribute('aria-invalid', 'true');
     expect(gender).toHaveAttribute('aria-describedby', 'guest-0-gender-error');
-    expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
   });
 
   it('bornInItaly_conditionalFields_comuneAndProvinceInItalyStateAbroad', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -358,7 +345,6 @@ describe('CheckInPage', () => {
     expect(screen.getByTestId('stay-guest-1-minor')).toHaveTextContent('Minore');
     expect(screen.queryByTestId('stay-guest-0-minor')).not.toBeInTheDocument();
 
-    await goToDocuments();
     // Only the head of family carries the document.
     expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
     expect(screen.queryByTestId('stay-guest-2-document')).not.toBeInTheDocument();
@@ -389,18 +375,16 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
 
-    expect(screen.queryByTestId('checkin-add-guest')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('stay-guest-1-remove'));
-    fireEvent.click(screen.getByTestId('checkin-add-guest'));
+    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capogruppo');
+
+    change(guestCard(0), /^Chi soggiorna/, 'SingleGuest');
     expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
+    expect(screen.getByTestId('stay-guest-1-document')).toBeInTheDocument();
 
     change(guestCard(0), /^Chi soggiorna/, 'HeadOfGroup');
-    await waitFor(() => expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Membro del gruppo'));
-    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capogruppo');
+    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-guest-count-mismatch')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('stay-guest-1-remove'));
-    await waitFor(() => expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument());
   });
 
   it('next_familyWithOnlyTheHead_showsTheCompositionErrorOnTheKind', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -414,7 +398,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
 
     expect(await screen.findByText(/Aggiungi almeno un familiare o un membro del gruppo/)).toBeInTheDocument();
-    expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
   });
 
   it('codeTablesImported_choosingAnOfficialEntry_sendsItsCode', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -439,7 +423,6 @@ describe('CheckInPage', () => {
     fireEvent.focus(guestCard(0).getByLabelText(/^Cittadinanza/));
     fireEvent.click(await guestCard(0).findByRole('option', { name: 'Italiano' }));
 
-    await goToDocuments();
     fillDocument(0);
     fireEvent.focus(within(screen.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/));
     fireEvent.click(await screen.findByRole('option', { name: 'TEST Firenze (FI)' }));
@@ -471,7 +454,6 @@ describe('CheckInPage', () => {
     expect(guestCard(0).getByLabelText(/^Sesso/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByTestId('checkin-submit-error')).toHaveTextContent('correggi i campi evidenziati');
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     const document = within(await screen.findByTestId('stay-guest-0-document'));
     expect(document.getByText('Campo obbligatorio.')).toBeInTheDocument();
     expect(document.getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true');
@@ -497,7 +479,6 @@ describe('CheckInPage', () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ completed: true, status: 'AlloggiatiInviato' });
 
     fillGuest(0, { firstName: 'Giulia' });
-    await goToDocuments();
     fillDocument(0);
     await acceptAndSubmit();
 
@@ -538,8 +519,6 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
     await waitFor(() => expect(guestCard(0).getByLabelText(/^Sesso/)).toHaveValue('Male'));
-
-    await goToDocuments();
 
     const document = within(screen.getByTestId('stay-guest-0-document'));
     expect(document.getByLabelText(/^Numero documento/)).toHaveValue('');
@@ -584,6 +563,7 @@ describe('CheckInPage', () => {
       localStorage.removeItem('casazen.locale');
       vi.mocked(publicCheckinApi.setLanguage).mockResolvedValue({ language: 'fr' });
       const view = renderPage();
+      await screen.findByTestId('checkin-page');
       const select = await screen.findByLabelText('Lingua');
 
       fireEvent.change(select, { target: { value: 'fr' } });
@@ -602,6 +582,7 @@ describe('CheckInPage', () => {
     it('language_ChoiceCannotBeSaved_PageStaysInTheChosenLanguageAndSaysSo', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(publicCheckinApi.setLanguage).mockRejectedValue(httpError(500));
       renderPage();
+      await screen.findByTestId('checkin-page');
 
       fireEvent.change(await screen.findByLabelText('Lingua'), { target: { value: 'es' } });
 
@@ -618,6 +599,7 @@ describe('CheckInPage', () => {
       });
       try {
         renderPage();
+        await screen.findByTestId('checkin-page');
         const select = (await screen.findByLabelText('Lingua')) as HTMLSelectElement;
 
         fireEvent.change(select, { target: { value: 'de' } });
@@ -701,7 +683,6 @@ describe('CheckInPage', () => {
       change(card, /^Residenza/, 'yes');
       change(card, /^Comune di residenza/, 'Roma');
       change(card, /^Provincia di residenza/, 'rm');
-      await goToDocuments();
       fillDocument(0);
       const documentCard = within(screen.getByTestId('stay-guest-0-document'));
       change(documentCard, /^Data di rilascio/, '2020-05-10');
@@ -747,11 +728,10 @@ describe('CheckInPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
       expect(await screen.findByText('Seleziona il motivo del viaggio')).toBeInTheDocument();
       expect(screen.getByText('Seleziona il mezzo usato per arrivare')).toBeInTheDocument();
-      expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+      expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
 
       change(card, /^Motivo del viaggio/, 'business');
       change(card, /^Mezzo usato per arrivare/, 'train');
-      await goToDocuments();
       fillDocument(0);
       await acceptAndSubmit();
 
@@ -782,7 +762,6 @@ describe('CheckInPage', () => {
       await waitFor(() => expect(guestCard(0).getByLabelText(/^Residenza/)).toHaveValue('no'));
       expect(guestCard(0).getByLabelText(/^Stato di residenza/)).toHaveValue('Francia');
       fillGuest(0, { firstName: 'Giulia' });
-      await goToDocuments();
       expect(within(screen.getByTestId('stay-guest-0-document')).getByLabelText(/^Data di rilascio/)).toHaveValue('2020-05-10');
     });
   });
@@ -815,12 +794,10 @@ describe('CheckInPage', () => {
       setField('guest-0-bornInItaly', 'no');
       setField('guest-0-birthCountryName', 'Francia');
       setField('guest-0-citizenship', 'Italia');
-      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
-      await screen.findByTestId('stay-guest-0-document');
       setField('guest-0-documentType', 'IdentityCard');
       setField('guest-0-documentNumber', 'CA12345AB');
       setField('guest-0-documentIssuePlaceName', 'Firenze');
-      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
+      fireEvent.click(screen.getByRole('button', { name: /^Weiter$/ }));
       await screen.findByTestId('checkin-privacy-notice');
       acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
