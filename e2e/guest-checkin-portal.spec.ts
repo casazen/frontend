@@ -125,7 +125,7 @@ test('captures both sides live, confirms the OCR fields, reuses both sides and s
       expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: false });
       expect(body).not.toHaveProperty('invoice');
       steps.push('submit');
-      return reply({ sessionId: 'demo', message: 'ok' });
+      return reply({ sessionId: 'demo', message: 'ok', accessCode: '4821' });
     }
     return route.fulfill({ status: 404 });
   });
@@ -157,5 +157,6 @@ test('captures both sides live, confirms the OCR fields, reuses both sides and s
   await page.locator('#privacy-read').check();
   await page.getByTestId('checkin-submit').click();
   await expect(page.getByTestId('checkin-success')).toBeVisible();
+  await expect(page.getByTestId('checkin-completed-access-code')).toHaveText('4821');
   expect(steps).toEqual(['scan', 'consent', 'front', 'back', 'selfie', 'submit']);
 });

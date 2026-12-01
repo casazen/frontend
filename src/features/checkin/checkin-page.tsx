@@ -210,6 +210,7 @@ function GuestCheckInFlow({ token }: { token: string }) {
   const stepIndex = steps.indexOf(current);
   const totalSteps = steps.length;
   const [submitted, setSubmitted] = useState(false);
+  const [completedAccessCode, setCompletedAccessCode] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [languageNotSaved, setLanguageNotSaved] = useState(false);
   const [languageNotLoaded, setLanguageNotLoaded] = useState(false);
@@ -474,7 +475,12 @@ function GuestCheckInFlow({ token }: { token: string }) {
       if (current !== STEP_CONSENTS || !privacyRead || (identity.progress && !identity.concluded)) return;
       setSubmitError(null);
       try {
-        await submitCheckIn.mutateAsync({ ...toPublicCheckInSubmitRequest(values, { statisticalFields }), privacyNoticeAcknowledged: privacyRead });
+        const result = await submitCheckIn.mutateAsync({
+          ...toPublicCheckInSubmitRequest(values, { statisticalFields }),
+          privacyNoticeAcknowledged: privacyRead,
+        });
+        setCompletedAccessCode(result.accessCode ?? null);
+        submitCheckIn.reset();
         setSubmitted(true);
       } catch (error) {
         // Already submitted (e.g. from another tab): reload the context, which now shows the completed state.
@@ -577,6 +583,12 @@ function GuestCheckInFlow({ token }: { token: string }) {
               {submitted ? t('checkin.successDescription') : t('checkin.alreadyCompletedDescription')}
             </p>
             {context.propertyName && <p className="text-sm font-medium">{context.propertyName}</p>}
+            {completedAccessCode && (
+              <section className="space-y-2" aria-labelledby="completed-access-code-heading">
+                <h2 id="completed-access-code-heading" className="font-medium">{t('checkin.identity.result.ok.codeLabel')}</h2>
+                <p className="break-all rounded-xl bg-muted p-4 font-mono text-3xl font-bold" data-testid="checkin-completed-access-code">{completedAccessCode}</p>
+              </section>
+            )}
           </CardContent>
         </Card>
         {taxStillToSay && (

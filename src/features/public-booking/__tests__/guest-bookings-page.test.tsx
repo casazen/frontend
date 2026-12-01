@@ -10,7 +10,7 @@ import { GuestBookingsPage } from '../guest-bookings-page';
 import type { GuestBookingDetails, GuestSession, PublicOrgDto } from '@/types';
 
 vi.mock('@/api/guest-session.api', () => ({
-  guestSessionApi: { openSession: vi.fn(), getBooking: vi.fn() },
+  guestSessionApi: { openSession: vi.fn(), getBooking: vi.fn(), getAccessCode: vi.fn() },
 }));
 vi.mock('@/api/public-booking.api', () => ({
   publicBookingApi: { sendGuestCheckInLink: vi.fn() },
@@ -101,6 +101,23 @@ describe('GuestBookingsPage', () => {
   afterEach(() => {
     cleanup();
     window.sessionStorage.clear();
+  });
+
+  it('shows the access code on request after check-in using the guest session', async () => {
+    vi.mocked(guestSessionApi.getBooking).mockResolvedValue(booking({
+      checkIn: { status: 'Completed', opensOn: null, linkSentAt: null },
+    }));
+    vi.mocked(guestSessionApi.getAccessCode).mockResolvedValue({ accessCode: '4821' });
+    renderPage();
+
+    fill(CODE, EMAIL);
+    const reveal = await screen.findByRole('button', { name: 'Mostra il codice' });
+    expect(guestSessionApi.getAccessCode).not.toHaveBeenCalled();
+    fireEvent.click(reveal);
+
+    expect(await screen.findByText('4821')).toBeInTheDocument();
+    expect(guestSessionApi.getAccessCode).toHaveBeenCalledWith(session().accessToken, CODE);
+    expect(window.sessionStorage.getItem(STORAGE_KEY)).not.toContain('4821');
   });
 
   it('GuestBookingsPage_LinkOfTheEmail_PrefillsTheCodeAndShowsNothingBeforeTheEmail', () => {

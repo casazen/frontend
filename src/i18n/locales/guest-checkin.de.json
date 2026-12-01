@@ -1,5 +1,6 @@
 {
   "checkin": {
+    "access": {"code_title": "Zugangscode", "showCode": "Zugangscode anzeigen", "unavailable": "Der Zugangscode ist nicht verfügbar.", "error": "Der Zugangscode konnte nicht geladen werden. Versuchen Sie es erneut."},
     "documentType": {
       "Passport": "Reisepass",
       "IdentityCard": "Personalausweis",
@@ -378,7 +379,7 @@
       },
       "result": {
         "ok": {
-          "codeEmail": "Wenn Ihre Buchung eine E-Mail-Adresse hat, haben wir den Code auch dorthin gesendet.",
+
           "codeHeldTouristTax": "Ihre Identität ist bestätigt. Den Zugangscode erhalten Sie, nachdem die Ortstaxe bezahlt ist.",
           "codeLabel": "Ihr Zugangscode",
           "noCode": "Ihre Identität ist bestätigt. Wenn Ihre Buchung eine E-Mail-Adresse hat, haben wir den Zugangscode dorthin gesendet; andernfalls teilt Ihr Gastgeber Ihnen die Zugangshinweise mit.",

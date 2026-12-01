@@ -150,6 +150,7 @@ export function useSubmitGuestCheckIn(token: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    gcTime: 0,
     mutationFn: (data: PublicCheckInSubmitRequest) => publicCheckinApi.submit(token, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CHECKIN_KEY, token] });

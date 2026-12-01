@@ -1,5 +1,6 @@
 {
   "checkin": {
+    "access": {"code_title": "Código de acceso", "showCode": "Mostrar el código", "unavailable": "El código de acceso no está disponible.", "error": "No se pudo cargar el código. Inténtalo de nuevo."},
     "documentType": {
       "Passport": "Pasaporte",
       "IdentityCard": "Documento de identidad",
@@ -378,7 +379,7 @@
       },
       "result": {
         "ok": {
-          "codeEmail": "Si su reserva tiene una dirección de correo electrónico, también hemos enviado allí el código.",
+
           "codeHeldTouristTax": "Su identidad está verificada. El código de acceso le llegará después de pagar la tasa turística.",
           "codeLabel": "Su código de acceso",
           "noCode": "Su identidad está verificada. Si su reserva tiene una dirección de correo electrónico, el código de acceso se envió allí; si no, su anfitrión le dará las instrucciones de acceso.",

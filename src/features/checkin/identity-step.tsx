@@ -106,8 +106,6 @@ export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) 
       {(progress.stage === 'retry' || progress.stage === 'operator' || progress.stage === 'done') && (
         <IdentityResult
           kind={progress.stage === 'done' ? 'ok' : progress.stage}
-          lockCode={progress.lockCode}
-          lockCodeHeld={progress.lockCodeHeld ?? null}
           guidanceCodes={progress.guidanceCodes}
           attemptsRemaining={progress.attemptsRemaining}
           operatorRequested={progress.operatorRequested}

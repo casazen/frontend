@@ -552,10 +552,8 @@ describe('IdentityStep: the selfie (AC-NF50-1, ADR-013-R11, R12)', () => {
 
     await takeAndSendSelfie();
 
-    const code = await screen.findByTestId('identity-lock-code');
-    expect(code).toHaveTextContent('4821');
-    expect(code.className).toContain('text-4xl');
-    expect(screen.getByTestId('identity-code-email')).toHaveTextContent(i18n.t('checkin.identity.result.ok.codeEmail'));
+    expect(await screen.findByTestId('identity-result-ok')).toBeInTheDocument();
+    expect(screen.queryByText('4821')).not.toBeInTheDocument();
     expect(screen.getByTestId('harness-concluded')).toHaveTextContent('true');
   });
 
@@ -566,7 +564,7 @@ describe('IdentityStep: the selfie (AC-NF50-1, ADR-013-R11, R12)', () => {
 
     await takeAndSendSelfie();
 
-    expect(await screen.findByTestId('identity-no-code')).toBeInTheDocument();
+    expect(await screen.findByTestId('identity-result-ok')).toBeInTheDocument();
     expect(screen.queryByTestId('identity-lock-code')).not.toBeInTheDocument();
     expect(screen.queryByTestId('identity-code-email')).not.toBeInTheDocument();
   });
@@ -585,7 +583,7 @@ describe('IdentityStep: the selfie (AC-NF50-1, ADR-013-R11, R12)', () => {
 
     await takeAndSendSelfie();
 
-    expect(await screen.findByTestId('identity-code-held')).toHaveTextContent(i18n.t('checkin.identity.result.ok.codeHeldTouristTax'));
+    expect(await screen.findByTestId('identity-result-ok')).toBeInTheDocument();
     expect(screen.queryByTestId('identity-no-code')).not.toBeInTheDocument();
     expect(screen.queryByTestId('identity-lock-code')).not.toBeInTheDocument();
     expect(screen.queryByTestId('identity-code-email')).not.toBeInTheDocument();
@@ -812,7 +810,7 @@ describe('IdentityStep: nothing of the pictures or of the code is kept', () => {
     renderStep(state({ step: 'selfie', consentRecorded: true, documentChecked: true }));
 
     await takeAndSendSelfie();
-    await screen.findByTestId('identity-lock-code');
+    await screen.findByTestId('identity-result-ok');
 
     expect(local).not.toHaveBeenCalled();
     expect(window.location.href).not.toContain('4821');
@@ -885,7 +883,7 @@ describe('IdentityStep: the camera and the picture are let go (ADR-013-R2, R11)'
     const canvas = await takePicture();
 
     fireEvent.click(await screen.findByTestId('selfie-send'));
-    await screen.findByTestId('identity-lock-code');
+    await screen.findByTestId('identity-result-ok');
 
     // Nothing of the picture stays on a canvas a phone could keep.
     expect(canvas.width).toBe(0);
