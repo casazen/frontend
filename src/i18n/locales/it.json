@@ -6507,6 +6507,7 @@
       "Scaduto": "Scaduto"
     },
     "stepScan": "Documento",
+    "scanTakeAnother": "Acquisisci di nuovo il documento",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
     "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
     "aiReviewIntro": "Come vuoi far validare il documento?",

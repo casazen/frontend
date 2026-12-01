@@ -1,6 +1,5 @@
 {
   "checkin": {
-    "access": {"code_title": "Code d’accès", "showCode": "Afficher le code", "unavailable": "Le code d’accès est indisponible.", "error": "Le code d’accès n’a pas pu être chargé. Réessayez."},
     "documentType": {
       "Passport": "Passeport",
       "IdentityCard": "Carte d'identité",
@@ -177,6 +176,7 @@
       "version": "Version de l'information : {{version}}"
     },
     "stepScan": "Document",
+    "scanTakeAnother": "Scanner à nouveau le document",
     "scanIntro": "Vous pouvez remplir les informations à partir d’une photo du document ou les saisir à la main. Vous les vérifierez avant de les envoyer à l’établissement.",
     "scanLiveIntro": "Cadrez le document avec l’appareil photo, à l’endroit et avec le texte lisible à l’horizontale : la photo doit être prise en direct, elle ne peut pas être téléversée depuis la galerie.",
     "aiReviewIntro": "Comment souhaitez-vous faire valider votre document ?",

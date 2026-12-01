@@ -6507,6 +6507,7 @@
       "Scaduto": "Expired"
     },
     "stepScan": "Document",
+    "scanTakeAnother": "Scan the document again",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanLiveIntro": "Frame the document with the camera, upright and with the text readable left to right: the photo must be taken live, it cannot be uploaded from the gallery.",
     "aiReviewIntro": "How would you like your document to be validated?",

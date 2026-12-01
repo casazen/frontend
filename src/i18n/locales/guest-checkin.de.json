@@ -1,6 +1,5 @@
 {
   "checkin": {
-    "access": {"code_title": "Zugangscode", "showCode": "Zugangscode anzeigen", "unavailable": "Der Zugangscode ist nicht verfügbar.", "error": "Der Zugangscode konnte nicht geladen werden. Versuchen Sie es erneut."},
     "documentType": {
       "Passport": "Reisepass",
       "IdentityCard": "Personalausweis",
@@ -177,6 +176,7 @@
       "version": "Version des Hinweises: {{version}}"
     },
     "stepScan": "Dokument",
+    "scanTakeAnother": "Dokument erneut aufnehmen",
     "scanIntro": "Übernehmen Sie die Angaben aus einem Dokumentenfoto oder geben Sie sie von Hand ein. Vor dem Senden an die Unterkunft können Sie alles prüfen.",
     "scanLiveIntro": "Halten Sie das Dokument mit der Kamera aufrecht und mit waagerecht lesbarem Text ins Bild: Das Foto muss live aufgenommen werden, ein Hochladen aus der Galerie ist nicht möglich.",
     "aiReviewIntro": "Wie möchten Sie Ihr Dokument prüfen lassen?",

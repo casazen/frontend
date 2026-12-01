@@ -1,6 +1,5 @@
 {
   "checkin": {
-    "access": {"code_title": "Código de acceso", "showCode": "Mostrar el código", "unavailable": "El código de acceso no está disponible.", "error": "No se pudo cargar el código. Inténtalo de nuevo."},
     "documentType": {
       "Passport": "Pasaporte",
       "IdentityCard": "Documento de identidad",
@@ -177,6 +176,7 @@
       "version": "Versión del aviso: {{version}}"
     },
     "stepScan": "Documento",
+    "scanTakeAnother": "Volver a escanear el documento",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
     "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
     "aiReviewIntro": "¿Cómo quieres validar tu documento?",
