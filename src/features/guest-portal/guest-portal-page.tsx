@@ -162,6 +162,7 @@ interface StayDetails {
   houseRules: string;
   arrivalTime: string | null;
   checkInAvailable: boolean;
+  accessCodeAvailable?: boolean;
   canEditArrival: boolean;
   bookingChannel?: string | null;
   reviewAvailable?: boolean;
@@ -372,7 +373,7 @@ function GuestPortalPage({ token }: { token: string }) {
                   </p>
                 ) : null}
                 {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
-                {stay.address && flags.checkInIdentityVerification && (
+                {stay.accessCodeAvailable && (
                   <div className="stay-access">
                     <button type="button" disabled={accessCode.isPending} onClick={() => accessCode.mutate()}>{text('accessCode')}</button>
                     {accessCode.data?.code && <p role="status" className="stay-access-code">{accessCode.data.code}</p>}
