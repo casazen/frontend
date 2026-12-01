@@ -289,6 +289,8 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     const onConsentChange = vi.fn();
     renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
+    expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     expect(screen.getByTestId('checkin-ai-consent')).toHaveTextContent(text('checkin.aiReviewIntro'));
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-document-pick-ai')).toHaveTextContent(text('checkin.aiReviewChooseAi'));
@@ -303,6 +305,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
       const onConsentChange = vi.fn();
       renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
+      fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
       fireEvent.click(screen.getByTestId(button));
 
       expect(onConsentChange).toHaveBeenLastCalledWith(consent);
@@ -312,9 +315,11 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     },
   );
 
-  it('DocumentReadStep_AiReviewNotOffered_ShowsTheCameraAtOnceAndNoUpload', () => {
+  it('DocumentReadStep_AiReviewNotOffered_OpensTheCameraAfterDocumentChoiceAndOffersNoUpload', () => {
     renderStep({ prefill: null, readCount: 0 });
 
+    expect(screen.queryByTestId('checkin-identity-camera-capture')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-scan-type-Passport'));
     expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-identity-camera-capture')).toBeInTheDocument();
     expect(screen.getByTestId('checkin-document-live')).toHaveTextContent(text('checkin.scanLiveIntro'));
@@ -324,6 +329,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
   it('DocumentReadStep_TheCameraFrame_IsHandedOn', async () => {
     const { props } = renderStep({ prefill: null, readCount: 0 });
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-identity-camera-capture'));
 
     await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null));
@@ -490,6 +496,8 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   }
 
   const chooseDocument = async () => {
+    const kind = screen.queryByTestId('checkin-scan-type-IdentityCard');
+    if (kind) fireEvent.click(kind);
     fireEvent.click(await screen.findByTestId('checkin-identity-camera-capture'));
     await waitFor(() => expect(publicCheckinApi.readDocument).toHaveBeenCalled());
   };
@@ -499,6 +507,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
     await chooseDocument();
 
@@ -509,6 +518,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-local'));
     await chooseDocument();
 
@@ -553,6 +563,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), aiFilled: ['dateOfBirth'] });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
 
     await chooseDocument();

@@ -16,6 +16,7 @@ interface DocumentCameraGuideProps {
   looksLikeTheFront: (fingerprint: string) => boolean;
   /** The photo is taken by itself when the document holds steady in the frame; off, only the button takes it. */
   autoCapture?: boolean;
+  readingGuide?: { ratio: number };
 }
 
 type CameraProblem = 'denied' | 'not_found' | 'unsupported' | 'unknown';
@@ -78,14 +79,16 @@ function watchForTheEnd(stream: MediaStream, onEnd: () => void) {
 /**
  * The rear camera that guides the photo of a side of the identity document (E71/F02/US01/T01, NF-189): the live picture with the outline of an ID-1 card on it and one line that says what to
  * change (the first thing that fails: the phone is upright, too little or too much light, the card is not on the outline, a reflection, a blurred picture). The button of the photo wakes up
- * when everything has held for half a second; there is no automatic shutter. The checks are a GUIDE: the server decides on the photo that is sent, and its codes come back after the upload.
+ * when the frame passes the live checks. The document reading also allows a manual live capture, and the server validates the uploaded photo.
  *
  * The frame is drawn on a canvas, encoded as a JPEG with the limits of the document photo and sent through `onPhoto`; the canvas is emptied once the API has answered, and nothing of the frame
  * is kept anywhere else (no storage, no address, no log). Every stream is stopped when the frame is taken, when the page is hidden, when the camera fails and when this screen goes. Without a
  * camera (denied, not found, not supported) it says why and the screen around it keeps the file of the phone and the way to a person. A back that looks like the front just taken is held for a
  * question first: take it again, or send it anyway.
  */
-export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, autoCapture = true }: DocumentCameraGuideProps) {
+export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, autoCapture = true, readingGuide }: DocumentCameraGuideProps) {
+  const ratio = readingGuide?.ratio;
+  const isReadingGuide = readingGuide !== undefined;
   const { t } = useTranslation();
   const hintId = useId();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -201,12 +204,12 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
       const context = canvas.getContext('2d', { willReadFrequently: true });
       if (!context) return;
       context.drawImage(video, 0, 0, size.width, size.height);
-      const report = assessFrame(context.getImageData(0, 0, size.width, size.height));
+      const report = assessFrame(context.getImageData(0, 0, size.width, size.height), ratio, isReadingGuide);
 
       const now = Date.now();
       const passing = report.first === null;
       steady.current = steadySince(steady.current, passing, now);
-      const holding = passing && isSteady(steady.current, now);
+      const holding = passing && isSteady(steady.current, now, isReadingGuide ? SAMPLE_INTERVAL_MS : undefined);
       hintState.current = nextHint(hintState.current, report.first ?? (holding ? 'ready' : 'settling'));
       setHint(hintState.current.shown);
       setReady(holding);
@@ -221,7 +224,7 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
       if (autoCapture && holding && armed.current) captureNow.current();
     }, SAMPLE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [camera, autoCapture]);
+  }, [camera, autoCapture, ratio, isReadingGuide]);
 
   const captureNow = useRef<() => void>(() => undefined);
   // The back starts disarmed: right after the front the same card is still in the frame, and it is not photographed again until it has been turned.
@@ -261,7 +264,7 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
   };
 
   const takePhoto = () => {
-    if (!ready) return;
+    if (!ready && !isReadingGuide) return;
     captureNow.current();
   };
 
@@ -301,8 +304,8 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
   };
 
   const view = frame ?? DEFAULT_FRAME;
-  const outline = overlayOf(view.width, view.height);
-  const canTake = state === 'live' && ready && held === 'none' && !busy;
+  const outline = overlayOf(view.width, view.height, ratio);
+  const canTake = state === 'live' && (ready || (isReadingGuide && frame !== null)) && held === 'none' && !busy;
 
   if (problem) {
     return (
@@ -329,7 +332,7 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
     <div className="space-y-3" data-testid="checkin-identity-camera" data-camera={state} data-held={held}>
       <div
         className="relative mx-auto w-full overflow-hidden rounded-lg bg-black"
-        style={{ aspectRatio: `${view.width} / ${view.height}`, maxWidth: `calc(70vh * ${view.width / view.height})` }}
+        style={{ aspectRatio: `${view.width} / ${view.height}`, maxWidth: `calc(${isReadingGuide ? "56svh" : "70vh"} * ${view.width / view.height})` }}
         data-testid="checkin-identity-camera-view"
       >
         <video

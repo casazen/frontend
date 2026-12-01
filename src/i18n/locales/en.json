@@ -6508,6 +6508,7 @@
     },
     "stepScan": "Document",
     "scanTakeAnother": "Scan the document again",
+    "scanChooseDocument": "Which document do you want to scan?",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanLiveIntro": "Frame the document with the camera, upright and with the text readable left to right: the photo must be taken live, it cannot be uploaded from the gallery.",
     "aiReviewIntro": "How would you like your document to be validated?",
@@ -22531,6 +22532,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
+          "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",

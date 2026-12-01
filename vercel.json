@@ -60,7 +60,7 @@
   ],
   "headers": [
     {
-      "source": "/((?!book/|fornitori/|checkin/|embed/).*)",
+      "source": "/((?!book/|fornitori/|checkin/|s/[A-Za-z0-9_-]{32}/?$|embed/).*)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
@@ -74,7 +74,7 @@
       ]
     },
     {
-      "source": "/checkin/(.*)",
+      "source": "/(checkin/.*|s/[A-Za-z0-9_-]{32}/?)",
       "headers": [
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },

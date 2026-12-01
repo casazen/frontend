@@ -177,6 +177,7 @@
     },
     "stepScan": "Documento",
     "scanTakeAnother": "Volver a escanear el documento",
+    "scanChooseDocument": "¿Qué documento quieres escanear?",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
     "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
     "aiReviewIntro": "¿Cómo quieres validar tu documento?",
