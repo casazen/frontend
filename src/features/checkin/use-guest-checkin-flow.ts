@@ -90,7 +90,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
-  const savedCompanions = useRef<StayGuestFormValues[]>([]);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
@@ -202,10 +201,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     const initial = initialStayGuests(context.guests, context.declaredGuests);
     const savedType = context.guests?.[0]?.type;
     const group = swiss.asked.size === 0 && initial.length > 1 && savedType !== 'HeadOfFamily';
-    if (group) initial[0].type = 'HeadOfGroup';
-    savedCompanions.current = group ? initial.slice(1) : [];
+    if (group) {
+      initial[0].type = 'HeadOfGroup';
+      initial.slice(1).forEach(guest => { guest.type = 'GroupMember'; });
+    }
     reset({
-      guests: group ? initial.slice(0, 1) : initial,
+      guests: initial,
       marketingConsentEmail: false,
       marketingConsentWhatsApp: true,
       marketingEmail: '',
@@ -244,14 +245,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
 
   const changeLeaderType = (type: StayGuestType) => {
     const [head, ...companions] = getValues('guests');
-    if (type === 'HeadOfGroup' && swiss.asked.size === 0) {
-      if (companions.length > 0) savedCompanions.current = companions;
-      replace([{ ...head, type }]);
-      return;
-    }
-    const restored = companions.length > 0 ? companions : savedCompanions.current;
-    replace([{ ...head, type }, ...restored.map(guest => ({ ...guest, type: followerTypeOf(type) }))]);
-    savedCompanions.current = [];
+    replace([{ ...head, type }, ...companions.map(guest => ({ ...guest, type: followerTypeOf(type) }))]);
   };
 
   const addGuest = () => append(stayGuestDefaults(followerTypeOf(getValues('guests.0.type'))));
@@ -275,14 +269,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     const entries = getValues('guests');
     const extra = officialListIssues(entries, context?.availableCodeTables ?? []);
     extra.forEach(issue => setError(`guests.${issue.index}.${issue.field}`, { type: 'official', message: issue.message }));
-    const declared = context?.declaredGuests ?? 1;
-    const groupLeaderOnly = entries[0]?.type === 'HeadOfGroup' && swiss.asked.size === 0;
-    if (groupLeaderOnly && declared < 2) {
-      setError('guests.0.type', { type: 'validate', message: 'checkin.validation.type.headWithoutMembers' });
-      return false;
-    }
-    const expected = groupLeaderOnly ? 1 : declared;
-    return valid && extra.length === 0 && entries.length === expected;
+    return valid && extra.length === 0 && entries.length === (context?.declaredGuests ?? 1);
   };
 
   const goNext = async () => {

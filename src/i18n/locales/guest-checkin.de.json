@@ -215,9 +215,9 @@
     "stayKind": {
       "SingleGuest": "Jeder Gast einzeln",
       "HeadOfFamily": "Familie: Familienoberhaupt und Familienmitglieder",
-      "HeadOfGroup": "Gruppenleiter (nur eigene Daten)"
+      "HeadOfGroup": "Gruppe: Gruppenleiter und Mitglieder"
     },
-    "stayKindHint": "Für den Gruppenleiter füllen Sie ein Formular aus. Beim Einzel-Check-in füllen Sie ein Formular pro Gast aus.",
+    "stayKindHint": "Geben Sie die Personendaten aller Gäste ein. Bei Familien und Gruppen werden die Ausweisdaten des Familienoberhaupts oder Gruppenleiters erfasst.",
     "bornInLabel": "Geburtsort *",
     "selectBornIn": "Auswählen",
     "bornIn": {

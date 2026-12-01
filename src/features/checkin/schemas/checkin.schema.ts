@@ -409,7 +409,6 @@ export function createStayGuestListSchema(
   required: readonly StatisticalGuestField[] = [],
   scope: GuestSchemaScope = 'all',
   swiss: SwissStayRules = NO_SWISS_RULES,
-  allowGroupLeaderOnly = false,
 ) {
   return z
     .array(createStayGuestFormSchema(required, scope))
@@ -422,7 +421,7 @@ export function createStayGuestListSchema(
           addDocumentKindAndNumberIssues(guests[index], (path, message) => ctx.addIssue({ code: 'custom', path: [index, path], message }));
         });
       }
-      if (scope === 'document' || (allowGroupLeaderOnly && guests.length === 1 && guests[0].type === 'HeadOfGroup')) return;
+      if (scope === 'document') return;
       for (const { index, message } of compositionIssues(guests.map((g) => g.type))) {
         ctx.addIssue({ code: 'custom', path: [index, 'type'], message });
       }
@@ -523,7 +522,7 @@ export function toPublicCheckInInvoice(step: InvoiceStepValues | undefined): Pub
 export function createPublicCheckInFormSchema(required: readonly StatisticalGuestField[] = [], swiss: SwissStayRules = NO_SWISS_RULES) {
   return z
     .object({
-      guests: createStayGuestListSchema(required, 'all', swiss, swiss.asked.size === 0),
+      guests: createStayGuestListSchema(required, 'all', swiss),
       /** The optional answer to «Ti serve la fattura?» and the data of a «yes» (FIS-01). */
       invoice: invoiceStepSchema.optional(),
       marketingConsentEmail: z.boolean().optional(),

@@ -215,9 +215,9 @@
     "stayKind": {
       "SingleGuest": "Cada huésped por separado",
       "HeadOfFamily": "Familia: cabeza de familia y familiares",
-      "HeadOfGroup": "Jefe de grupo (solo sus datos)"
+      "HeadOfGroup": "Grupo: jefe y miembros"
     },
-    "stayKindHint": "Complete una ficha para el jefe de grupo o una ficha por huésped para el registro individual.",
+    "stayKindHint": "Introduce los datos personales de todos. Para familias y grupos, indica los datos del documento del cabeza de familia o del jefe de grupo.",
     "bornInLabel": "Lugar de nacimiento *",
     "selectBornIn": "Seleccionar",
     "bornIn": {

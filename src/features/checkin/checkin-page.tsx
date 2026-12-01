@@ -91,7 +91,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
     );
   }
 
-  const declaredGuests = guests?.[0]?.type === 'HeadOfGroup' && swiss.asked.size === 0 ? 1 : (context.declaredGuests ?? 1);
+  const declaredGuests = context.declaredGuests ?? 1;
   const documentLevels = documentLevelsOf(guests ?? [], swiss);
   const leaders = fields
     .map((field, index) => ({ field, index, level: documentLevels[index] ?? null }))

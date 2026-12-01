@@ -289,11 +289,14 @@ describe('CheckInPage', () => {
     expect(card.queryByLabelText(/^Comune di nascita/)).not.toBeInTheDocument();
   });
 
-  it('submit_familyOfThreeWithAMinor_sendsOneEntryPerGuestHeadFirstAndDocumentOnlyForTheHead', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it.each([
+    { bookedType: 'HeadOfFamily' as const, head: 'HeadOfFamily', member: 'FamilyMember', headLabel: 'Capofamiglia', memberLabel: 'Familiare' },
+    { bookedType: 'SingleGuest' as const, head: 'HeadOfGroup', member: 'GroupMember', headLabel: 'Capogruppo', memberLabel: 'Membro del gruppo' },
+  ])('submit_$head_sendsOneEntryPerGuestAndDocumentOnlyForTheHead', { timeout: FORM_TEST_TIMEOUT_MS }, async ({ bookedType, head, member, headLabel, memberLabel }) => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
       ...openContext,
       declaredGuests: 3,
-      guests: [{ ...booker, type: 'HeadOfFamily' }],
+      guests: [{ ...booker, type: bookedType }],
     });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
@@ -301,9 +304,9 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-2');
 
-    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capofamiglia');
-    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Familiare');
-    expect(screen.getByTestId('stay-guest-2-type')).toHaveTextContent('Familiare');
+    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent(headLabel);
+    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent(memberLabel);
+    expect(screen.getByTestId('stay-guest-2-type')).toHaveTextContent(memberLabel);
     fillGuest(0, { firstName: 'Giulia', dateOfBirth: '1982-05-01' });
     fillGuest(1, { firstName: 'Marco', gender: 'Male', dateOfBirth: '2018-07-21', bornIn: 'no', place: 'Francia' });
     fillGuest(2, { firstName: 'Anna', dateOfBirth: '1950-01-02' });
@@ -319,7 +322,7 @@ describe('CheckInPage', () => {
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
     const [token, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
     expect(token).toBe(TOKEN);
-    expect(payload.guests.map((g) => g.type)).toEqual(['HeadOfFamily', 'FamilyMember', 'FamilyMember']);
+    expect(payload.guests.map((g) => g.type)).toEqual([head, member, member]);
     expect(payload.guests.map((g) => g.firstName)).toEqual(['Giulia', 'Marco', 'Anna']);
     expect(payload.guests[0]).toMatchObject({ documentType: 'IdentityCard', documentNumber: 'CA12345AB', documentIssuePlaceName: 'Firenze' });
     expect(payload.guests[1]).toMatchObject({
@@ -341,7 +344,8 @@ describe('CheckInPage', () => {
     await screen.findByTestId('stay-guest-0');
 
     expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capogruppo');
-    expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Membro del gruppo');
+    expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-add-guest')).not.toBeInTheDocument();
 
     change(guestCard(0), /^Chi soggiorna/, 'SingleGuest');

@@ -6545,9 +6545,9 @@
     "stayKind": {
       "SingleGuest": "Each guest individually",
       "HeadOfFamily": "Family: head of family and family members",
-      "HeadOfGroup": "Group leader (their details only)"
+      "HeadOfGroup": "Group: leader and members"
     },
-    "stayKindHint": "For a group leader, complete one guest form. For individual check-in, complete one form per guest.",
+    "stayKindHint": "Enter personal details for everyone. For families and groups, enter document details for the head of family or group leader only.",
     "bornInLabel": "Place of birth *",
     "selectBornIn": "Select",
     "bornIn": {
@@ -22530,6 +22530,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
+          "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
