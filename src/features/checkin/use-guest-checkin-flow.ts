@@ -90,6 +90,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
+  const [checkingBackForName, setCheckingBackForName] = useState(false);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
@@ -127,7 +128,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     }
   }
 
-  const pendingSide: 'front' | 'back' | null = !sidesRead
+  const pendingSide: 'front' | 'back' | null = checkingBackForName ? 'back' : !sidesRead
     ? null
     : sidesRead.sides.includes('front') && !sidesRead.sides.includes('back')
       ? 'back'
@@ -137,6 +138,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
 
   const moveFromScan = () => {
     firstSide.current = null;
+    setCheckingBackForName(false);
     setSidesRead(null);
     setReview(null);
     setShowDetails(true);
@@ -381,7 +383,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   };
 
   // Resolves `true` when the photo was read and taken into the step; `false` when it was refused, so the camera waits for a new shot instead of reading the same card again.
-  const readDocument = async (file: File): Promise<boolean> => {
+  const readDocument = async (file: File, canTryBack: boolean): Promise<boolean> => {
     setReadingDocument(true);
     setScanMessage(null);
     setReview(null);
@@ -394,8 +396,16 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       const photo = prepared.blob === file ? file : new File([prepared.blob], 'document.jpg', { type: prepared.blob.type });
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
+        if (canTryBack && result.reason === 'guest_mismatch') {
+          setCheckingBackForName(true);
+          return true;
+        }
         const key = result.reason === 'guest_mismatch' ? 'checkin.scanNameMismatch' : result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason);
         setScanMessage(t(key));
+        return false;
+      }
+      if (checkingBackForName && result.side !== 'back') {
+        setScanMessage(t('checkin.scanNeedSide.back'));
         return false;
       }
       const index = result.guestPosition;
@@ -407,12 +417,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           return false;
         }
         if (context.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current[result.side] = photo;
-        if (!held) {
+        if (!held && !checkingBackForName) {
           firstSide.current = result;
           setSidesRead({ guest: index, sides: [result.side] });
           return true;
         }
-        reading = result.side === 'back' ? mergeDocumentReadings(held, result) : mergeDocumentReadings(result, held);
+        if (held) reading = result.side === 'back' ? mergeDocumentReadings(held, result) : mergeDocumentReadings(result, held);
       } else if (firstSide.current) {
         setScanMessage(t('checkin.scanMismatch'));
         return false;

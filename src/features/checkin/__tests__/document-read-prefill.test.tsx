@@ -332,7 +332,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-identity-camera-capture'));
 
-    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null));
+    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null, true));
   });
 
   it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheCameraAsksTheBack', () => {
@@ -545,6 +545,22 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
     expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
+  });
+
+  it('asks for the back after a name mismatch on the front and uses a matched back', async () => {
+    vi.mocked(publicCheckinApi.readDocument)
+      .mockResolvedValueOnce({ read: false, reason: 'guest_mismatch' })
+      .mockResolvedValueOnce(zonedAnswer({ side: 'back' }));
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.queryByTestId('stay-guest-0')).not.toBeInTheDocument();
+
+    await chooseDocument();
+    await screen.findByTestId('stay-guest-0');
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15');
   });
 
   it('CheckInPage_ARefusedPhoto_IsNotAnsweredAsTakenSoTheCameraWaitsForANewShot', async () => {

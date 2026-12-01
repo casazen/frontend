@@ -147,7 +147,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                       finally { setReadingDocument(false); }
                     }}
                     onReject={enterDetailsManually}
-                    onPhoto={(file) => readDocument(file)}
+                    onPhoto={(file, _fingerprint, canTryBack) => readDocument(file, canTryBack)}
                     pendingSide={pendingSide}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={enterDetailsManually}

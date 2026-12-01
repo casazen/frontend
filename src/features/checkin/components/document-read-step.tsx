@@ -31,7 +31,7 @@ interface DocumentReadStepProps {
   message: string | null;
   readCount: number;
   /** A frame of the document the guided camera took: the document is photographed live, a photo from the gallery is not accepted. Resolves `true` when the frame was handled. */
-  onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>;
+  onPhoto: (file: File, fingerprint: string | null, canTryBack: boolean) => Promise<boolean>;
   onManual: () => void;
   onContinue: () => void;
   /** The property keeps no image of the document (canton Ticino, decision D6): the step says the photo is not stored. Nothing is said otherwise. */
@@ -105,7 +105,9 @@ export function DocumentReadStep({
         <>
           <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
           <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading}
-            onPhoto={onPhoto} looksLikeTheFront={() => false}
+            onPhoto={(file, fingerprint) => onPhoto(file, fingerprint,
+              pendingSide === null && (documentKind === 'IdentityCard' || documentKind === 'DriversLicense'))}
+            looksLikeTheFront={() => false}
             readingGuide={{ ratio: documentKind === 'Passport' ? 125 / 88 : ID1_CARD_RATIO }} />
         </>
       )}
