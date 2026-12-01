@@ -157,7 +157,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                 {current === STEP_SCAN && showDetails && (
                   <div className="space-y-4 [&_[aria-invalid=true]]:border-destructive">
                     {scanMessage && <p role="status" data-testid="checkin-document-message" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
-                    <Button type="button" variant="outline" onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
+                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
                     <CheckInGuestsStep
                       resumed={resumed}
                       step={step}
