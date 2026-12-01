@@ -22530,7 +22530,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
-          "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest.",
+          "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
