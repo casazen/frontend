@@ -120,7 +120,6 @@ async function formReady() {
 }
 
 async function goToDocuments() {
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
   await screen.findByTestId('stay-guest-0-document');
 }
 
@@ -270,7 +269,7 @@ describe('CheckInPage', () => {
     const gender = guestCard(0).getByLabelText(/^Sesso/);
     expect(gender).toHaveAttribute('aria-invalid', 'true');
     expect(gender).toHaveAttribute('aria-describedby', 'guest-0-gender-error');
-    expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
   });
 
   it('bornInItaly_conditionalFields_comuneAndProvinceInItalyStateAbroad', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -290,11 +289,14 @@ describe('CheckInPage', () => {
     expect(card.queryByLabelText(/^Comune di nascita/)).not.toBeInTheDocument();
   });
 
-  it('submit_familyOfThreeWithAMinor_sendsOneEntryPerGuestHeadFirstAndDocumentOnlyForTheHead', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it.each([
+    { bookedType: 'HeadOfFamily' as const, head: 'HeadOfFamily', member: 'FamilyMember', headLabel: 'Capofamiglia', memberLabel: 'Familiare' },
+    { bookedType: 'SingleGuest' as const, head: 'HeadOfGroup', member: 'GroupMember', headLabel: 'Capogruppo', memberLabel: 'Membro del gruppo' },
+  ])('submits $head with one entry per guest and document details only for the head', { timeout: FORM_TEST_TIMEOUT_MS }, async ({ bookedType, head, member, headLabel, memberLabel }) => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
       ...openContext,
       declaredGuests: 3,
-      guests: [{ ...booker, type: 'HeadOfFamily' }],
+      guests: [{ ...booker, type: bookedType }],
     });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
@@ -302,9 +304,9 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-2');
 
-    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capofamiglia');
-    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Familiare');
-    expect(screen.getByTestId('stay-guest-2-type')).toHaveTextContent('Familiare');
+    expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent(headLabel);
+    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent(memberLabel);
+    expect(screen.getByTestId('stay-guest-2-type')).toHaveTextContent(memberLabel);
     fillGuest(0, { firstName: 'Giulia', dateOfBirth: '1982-05-01' });
     fillGuest(1, { firstName: 'Marco', gender: 'Male', dateOfBirth: '2018-07-21', bornIn: 'no', place: 'Francia' });
     fillGuest(2, { firstName: 'Anna', dateOfBirth: '1950-01-02' });
@@ -320,7 +322,7 @@ describe('CheckInPage', () => {
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
     const [token, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
     expect(token).toBe(TOKEN);
-    expect(payload.guests.map((g) => g.type)).toEqual(['HeadOfFamily', 'FamilyMember', 'FamilyMember']);
+    expect(payload.guests.map((g) => g.type)).toEqual([head, member, member]);
     expect(payload.guests.map((g) => g.firstName)).toEqual(['Giulia', 'Marco', 'Anna']);
     expect(payload.guests[0]).toMatchObject({ documentType: 'IdentityCard', documentNumber: 'CA12345AB', documentIssuePlaceName: 'Firenze' });
     expect(payload.guests[1]).toMatchObject({
@@ -341,18 +343,19 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
 
-    expect(screen.queryByTestId('checkin-add-guest')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('stay-guest-1-remove'));
-    fireEvent.click(screen.getByTestId('checkin-add-guest'));
-    expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
-
-    change(guestCard(0), /^Chi soggiorna/, 'HeadOfGroup');
-    await waitFor(() => expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Membro del gruppo'));
     expect(screen.getByTestId('stay-guest-0-type')).toHaveTextContent('Capogruppo');
+    expect(screen.getByTestId('stay-guest-1-type')).toHaveTextContent('Membro del gruppo');
+    expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-add-guest')).not.toBeInTheDocument();
+
+    change(guestCard(0), /^Chi soggiorna/, 'SingleGuest');
+    expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
     expect(screen.queryByTestId('checkin-guest-count-mismatch')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('stay-guest-1-remove'));
-    await waitFor(() => expect(screen.queryByTestId('stay-guest-1')).not.toBeInTheDocument());
+    expect(screen.getByTestId('checkin-guest-count-mismatch')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-add-guest'));
+    expect(await screen.findByTestId('stay-guest-1-type')).toHaveTextContent('Ospite singolo');
   });
 
   it('next_familyWithOnlyTheHead_showsTheCompositionErrorOnTheKind', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -366,7 +369,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
 
     expect(await screen.findByText(/Aggiungi almeno un familiare o un membro del gruppo/)).toBeInTheDocument();
-    expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
   });
 
   it('codeTablesImported_choosingAnOfficialEntry_sendsItsCode', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
@@ -421,7 +424,6 @@ describe('CheckInPage', () => {
     expect(guestCard(0).getByLabelText(/^Sesso/)).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByTestId('checkin-submit-error')).toHaveTextContent('correggi i campi evidenziati');
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     const document = within(await screen.findByTestId('stay-guest-0-document'));
     expect(document.getByText('Campo obbligatorio.')).toBeInTheDocument();
     expect(document.getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true');
@@ -688,7 +690,7 @@ describe('CheckInPage', () => {
       fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
       expect(await screen.findByText('Seleziona il motivo del viaggio')).toBeInTheDocument();
       expect(screen.getByText('Seleziona il mezzo usato per arrivare')).toBeInTheDocument();
-      expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+      expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
 
       change(card, /^Motivo del viaggio/, 'business');
       change(card, /^Mezzo usato per arrivare/, 'train');

@@ -52,7 +52,7 @@ export const publicCheckinApi = {
    * or, when its data is not valid, answers 422 `invoice_data_*` with the `field` (and the list of `errors`) and saves nothing.
    */
   submit: (token: string, data: PublicCheckInSubmitRequest) =>
-    ApiClient.post<{ sessionId: string; message: string }>(`/public/checkin/${token}`, data, { public: true }),
+    ApiClient.post<{ sessionId: string; message: string; accessCode?: string | null }>(`/public/checkin/${token}`, data, { public: true }),
 
   searchCodes: (token: string, list: AlloggiatiCodeList, q: string) =>
     ApiClient.get<AlloggiatiCodeEntryDto[]>(`/public/checkin/${token}/codes`, { list, q }, { public: true }),

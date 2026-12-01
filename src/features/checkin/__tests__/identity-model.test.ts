@@ -382,7 +382,6 @@ describe('the words of the identity step in the five languages of the page', () 
       'checkin.identity.documentNotArchived',
       'checkin.identity.result.ok.title',
       'checkin.identity.result.ok.codeLabel',
-      'checkin.identity.result.ok.codeEmail',
       'checkin.identity.result.retry.attempts',
       'checkin.identity.result.operator.text',
       'checkin.biometric.consent.accept',

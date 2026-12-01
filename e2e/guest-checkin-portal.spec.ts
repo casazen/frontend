@@ -122,7 +122,8 @@ test.describe('Guest check-in portal', () => {
     await expect(page.getByTestId('checkin-resumed')).toBeVisible();
     await expect(name).toHaveValue('Alba');
     await expect(birthDate).toHaveValue('');
-    await expect(page.locator('[aria-current=step]')).toHaveAccessibleName('Ospiti');
+    await expect(page.getByRole('heading', { name: 'Documento', exact: true })).toBeVisible();
+    await expect(page.getByRole('progressbar', { name: 'Check-in ospite' })).toHaveAttribute('aria-valuenow', '1');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 
@@ -236,7 +237,7 @@ test('confirms a misread name, reuses the front and the back after consent and s
       expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: true });
       expect(body).not.toHaveProperty('invoice');
       steps.push('submit');
-      return reply({ sessionId: 'demo', message: 'ok' });
+      return reply({ sessionId: 'demo', message: 'ok', accessCode: '4821' });
     }
     return route.fulfill({ status: 404 });
   });
@@ -257,7 +258,6 @@ test('confirms a misread name, reuses the front and the back after consent and s
   await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
-  await page.getByTestId('checkin-next').click();
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
@@ -274,5 +274,6 @@ test('confirms a misread name, reuses the front and the back after consent and s
   await page.locator('#privacy-read').check();
   await page.getByTestId('checkin-submit').click();
   await expect(page.getByTestId('checkin-success')).toBeVisible();
+  await expect(page.getByTestId('checkin-completed-access-code')).toHaveText('4821');
   expect(steps).toEqual(['rejected', 'scan', 'scan-back', 'consent', 'front', 'back', 'selfie', 'submit']);
 });

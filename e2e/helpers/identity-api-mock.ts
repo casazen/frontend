@@ -15,7 +15,6 @@ import type {
 
 const CONSENT_VERSION = 'checkin-biometric-e2e-1';
 
-export const LOCK_CODE = '482913';
 
 // Short on purpose: the recordings are real and last as long as the prompts.
 export const PRESENCE_PLAN = { leadInMs: 600, stepMs: 700, steps: ['turn_left', 'look_up'] } as const satisfies Pick<PresenceChallenge, 'leadInMs' | 'stepMs' | 'steps'>;
@@ -354,7 +353,7 @@ export async function mockIdentityApi(page: Page, options: IdentityMockOptions =
           return reply(answer);
         }
         change({ step: 'done', result: 'ok', closed: true, outcome: 'ok' });
-        const answer: IdentityPresenceResponse & { lockCode: string } = { result: 'ok', guidance: [], guidedRetryAvailable: false, state: snapshot(), lockCode: LOCK_CODE };
+        const answer: IdentityPresenceResponse = { result: 'ok', guidance: [], guidedRetryAvailable: false, state: snapshot() };
         return reply(answer);
       }
 

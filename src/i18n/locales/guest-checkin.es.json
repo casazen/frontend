@@ -176,6 +176,7 @@
       "version": "Versión del aviso: {{version}}"
     },
     "stepScan": "Documento",
+    "scanTakeAnother": "Volver a escanear el documento",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
     "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
     "aiReviewIntro": "¿Cómo quieres validar tu documento?",
@@ -212,11 +213,11 @@
     "minor": "Menor",
     "stayKindLabel": "Quién se aloja *",
     "stayKind": {
-      "SingleGuest": "Huéspedes individuales (cada uno con su documento)",
+      "SingleGuest": "Cada huésped por separado",
       "HeadOfFamily": "Familia: cabeza de familia y familiares",
-      "HeadOfGroup": "Grupo: jefe de grupo y miembros del grupo"
+      "HeadOfGroup": "Grupo: jefe y miembros"
     },
-    "stayKindHint": "En una familia o un grupo, el primer huésped es el cabeza de familia o el jefe de grupo: solo él necesita un documento.",
+    "stayKindHint": "Introduce los datos personales de todos. Para familias y grupos, indica los datos del documento del cabeza de familia o del jefe de grupo.",
     "bornInLabel": "Lugar de nacimiento *",
     "selectBornIn": "Seleccionar",
     "bornIn": {
@@ -532,7 +533,7 @@
       "result": {
         "closed": "Esta verificación ya había terminado: así fue.",
         "ok": {
-          "codeEmail": "Si su reserva tiene una dirección de correo electrónico, también hemos enviado allí el código.",
+
           "codeHeldTouristTax": "Su identidad está verificada. El código de acceso le llegará después de pagar la tasa turística.",
           "codeLabel": "Su código de acceso",
           "noCode": "Su identidad está verificada. Si su reserva tiene una dirección de correo electrónico, el código de acceso se envió allí; si no, su anfitrión le dará las instrucciones de acceso.",

@@ -176,6 +176,7 @@
       "version": "Version de l'information : {{version}}"
     },
     "stepScan": "Document",
+    "scanTakeAnother": "Scanner à nouveau le document",
     "scanIntro": "Vous pouvez remplir les informations à partir d’une photo du document ou les saisir à la main. Vous les vérifierez avant de les envoyer à l’établissement.",
     "scanLiveIntro": "Cadrez le document avec l’appareil photo, à l’endroit et avec le texte lisible à l’horizontale : la photo doit être prise en direct, elle ne peut pas être téléversée depuis la galerie.",
     "aiReviewIntro": "Comment souhaitez-vous faire valider votre document ?",
@@ -212,11 +213,11 @@
     "minor": "Mineur",
     "stayKindLabel": "Qui séjourne *",
     "stayKind": {
-      "SingleGuest": "Invités individuels (chacun avec son document)",
+      "SingleGuest": "Chaque voyageur individuellement",
       "HeadOfFamily": "Famille : chef de famille et membres de la famille",
-      "HeadOfGroup": "Groupe : chef de groupe et membres du groupe"
+      "HeadOfGroup": "Groupe : chef et membres"
     },
-    "stayKindHint": "Pour une famille ou un groupe, le premier invité est le chef de famille ou de groupe : lui seul doit fournir un document.",
+    "stayKindHint": "Saisissez les données personnelles de chacun. Pour les familles et les groupes, indiquez les données du document du chef de famille ou de groupe.",
     "bornInLabel": "Lieu de naissance *",
     "selectBornIn": "Sélectionner",
     "bornIn": {
@@ -532,7 +533,7 @@
       "result": {
         "closed": "Cette vérification était déjà terminée : voici comment elle s'est passée.",
         "ok": {
-          "codeEmail": "Si votre réservation comporte une adresse e-mail, nous y avons aussi envoyé le code.",
+
           "codeHeldTouristTax": "Votre identité est vérifiée. Le code d'accès vous parviendra après le paiement de la taxe de séjour.",
           "codeLabel": "Votre code d'accès",
           "noCode": "Votre identité est vérifiée. Si votre réservation comporte une adresse e-mail, le code d'accès y a été envoyé ; sinon, votre hôte vous donnera les instructions d'accès.",

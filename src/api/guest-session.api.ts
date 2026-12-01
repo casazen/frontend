@@ -20,4 +20,9 @@ export const guestSessionApi = {
       public: true,
       headers: guestSessionHeaders(accessToken),
     }),
+  getAccessCode: (accessToken: string, bookingCode: string) =>
+    ApiClient.get<{ accessCode: string } | undefined>(`/public/guest/bookings/${encodeURIComponent(bookingCode)}/access-code`, undefined, {
+      public: true,
+      headers: guestSessionHeaders(accessToken),
+    }),
 };

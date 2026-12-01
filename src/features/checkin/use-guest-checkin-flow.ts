@@ -16,7 +16,7 @@ import { isListAvailable, type CodeTableSource } from './components/code-table';
 import { countFieldErrors, documentPaths, emptyForm, firstStepWithProblems, personalPaths, toFormPath, type FormPath } from './lib/checkin-form-paths';
 import { STEP_CONSENTS, STEP_DOCUMENT, STEP_GUESTS, STEP_IDENTITY, STEP_SCAN, STEP_TAX, stepAfterGone, stepsOf } from './lib/checkin-steps';
 import { IDENTITY_STEP_PARAM } from './lib/door-model';
-import { buildPrefill, mergeDocumentReadings, withConfirmedValues, type DocumentPrefill, type PrefillValues } from './lib/document-prefill';
+import { mergeDocumentReadings } from './lib/document-prefill';
 import { guestProblemMessage, translateGuestServerCode } from './lib/guest-errors';
 import { offeredGuestLocales, resolveGuestLocale, useGuestPageLocale, type GuestLocale } from './lib/guest-locale';
 import { blocksNextStep, guestTaxAvailability, withoutPaymentReturn } from './lib/tourist-tax-model';
@@ -68,9 +68,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const taxView = taxAvailability === 'ready' ? (taxRead.data ?? null) : null;
   const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed');
   const [resumed] = useState(() => searchParams.get('resume') === 'guests');
+  const [showDetails, setShowDetails] = useState(resumed);
   const [step, setStep] = useState<number | null>(null);
   const doorIdentity = searchParams.get('step') === IDENTITY_STEP_PARAM && steps.includes(STEP_IDENTITY);
-  const startStep = doorIdentity ? STEP_IDENTITY : resumed ? STEP_GUESTS : STEP_SCAN;
+  const startStep = doorIdentity ? STEP_IDENTITY : STEP_SCAN;
   const wantedStep = step ?? startStep;
   const current = steps.includes(wantedStep) ? wantedStep : stepAfterGone(wantedStep, steps);
   const [taxCannotPay, setTaxCannotPay] = useState(false);
@@ -79,6 +80,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const stepIndex = steps.indexOf(current);
   const totalSteps = steps.length;
   const [submitted, setSubmitted] = useState(false);
+  const [completedAccessCode, setCompletedAccessCode] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [languageNotSaved, setLanguageNotSaved] = useState(false);
   const [languageNotLoaded, setLanguageNotLoaded] = useState(false);
@@ -88,13 +90,9 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
-  const frontRead = useRef<{ result: CheckInDocumentReadResult; file: File } | null>(null);
-  const bothSidesRead = useRef(false);
+  const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
-  // The values the local reading gave (self-hosted flow, E71/F02/US01/T02), for the guest to check before they go into the form. Personal data: in memory only, never in a storage, an address or a log,
-  // and gone as soon as the guest confirms them, drops them or leaves the step.
-  const [zonedReading, setZonedReading] = useState<{ prefill: DocumentPrefill; result: CheckInDocumentReadResult; file: File } | null>(null);
   const [privacyRead, setPrivacyRead] = useState(false);
   const [acceptedRulesVersion, setAcceptedRulesVersion] = useState<string | undefined>();
   const activeRulesVersion = context?.houseRulesVersion ?? undefined;
@@ -122,7 +120,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     setStep(nextStep);
     if (current === STEP_SCAN || nextStep === STEP_SCAN) {
       const next = new URLSearchParams(searchParams);
-      if (nextStep === STEP_SCAN) next.delete('resume');
+      if (nextStep === STEP_SCAN && !showDetails) next.delete('resume');
       else next.set('resume', 'guests');
       next.delete('step');
       setSearchParams(next, { replace: true });
@@ -138,11 +136,28 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         : null;
 
   const moveFromScan = () => {
-    frontRead.current = null;
-    bothSidesRead.current = false;
+    firstSide.current = null;
+    setSidesRead(null);
     setReview(null);
-    setZonedReading(null);
-    goToStep(STEP_GUESTS);
+    setShowDetails(true);
+    const resume = new URLSearchParams(searchParams);
+    resume.set('resume', 'guests');
+    setSearchParams(resume, { replace: true });
+  };
+
+  const enterDetailsManually = () => {
+    verifyingPhotos.current = { front: null, back: null };
+    moveFromScan();
+  };
+
+  const returnToCamera = () => {
+    verifyingPhotos.current = { front: null, back: null };
+    setDocumentsRead(0);
+    setScanMessage(null);
+    setShowDetails(false);
+    const next = new URLSearchParams(searchParams);
+    next.delete('resume');
+    setSearchParams(next, { replace: true });
   };
 
   const portalLanguage = embedded ? offeredGuestLocales(context?.supportedLanguages).find((language) => language === searchParams.get('lang')) : undefined;
@@ -171,7 +186,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     defaultValues: emptyForm(),
   });
   const { control, handleSubmit, setValue, setError, getValues, trigger, reset } = form;
-  const { fields, append, remove } = useFieldArray({ control, name: 'guests' });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: 'guests' });
 
   // The form starts from what the server has on file (the guests and how many are declared) and is set again only when that changes: a
   // new `context` object with the same data (a refetch, another field of the context) must never wipe what the guest has typed. The invoice
@@ -183,13 +198,20 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     const onFile = JSON.stringify([context.guests ?? null, context.declaredGuests ?? null]);
     if (startedFrom.current === onFile) return;
     startedFrom.current = onFile;
+    const initial = initialStayGuests(context.guests, context.declaredGuests);
+    const savedType = context.guests?.[0]?.type;
+    const group = swiss.asked.size === 0 && initial.length > 1 && savedType !== 'HeadOfFamily';
+    if (group) {
+      initial[0].type = 'HeadOfGroup';
+      initial.slice(1).forEach(guest => { guest.type = 'GroupMember'; });
+    }
     reset({
-      guests: initialStayGuests(context.guests, context.declaredGuests),
+      guests: initial,
       marketingConsentEmail: false,
       marketingConsentWhatsApp: true,
       marketingEmail: '',
     });
-  }, [context, reset]);
+  }, [context, reset, swiss]);
 
   useEffect(() => {
     if (focusRequest === 0) return;
@@ -222,18 +244,19 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   };
 
   const changeLeaderType = (type: StayGuestType) => {
-    const follower = followerTypeOf(type);
-    getValues('guests').forEach((_, index) => {
-      if (index > 0) setValue(`guests.${index}.type`, follower, { shouldDirty: true });
-    });
+    const [head, ...companions] = getValues('guests');
+    replace([{ ...head, type }, ...companions.map(guest => ({ ...guest, type: followerTypeOf(type) }))]);
   };
 
   const addGuest = () => append(stayGuestDefaults(followerTypeOf(getValues('guests.0.type'))));
 
   const stepPaths = (currentStep: number): FormPath[] => {
     const current = getValues('guests');
-    if (currentStep === STEP_GUESTS) return [...personalPaths(current, statisticalFields), ...(askVehiclePlate ? (['vehiclePlate'] as const) : [])];
-    if (currentStep === STEP_DOCUMENT) return documentPaths(documentLevelsOf(current, swiss));
+    if (currentStep === STEP_SCAN) return [
+      ...personalPaths(current, statisticalFields),
+      ...documentPaths(documentLevelsOf(current, swiss)),
+      ...(askVehiclePlate ? (['vehiclePlate'] as const) : []),
+    ];
     if (currentStep === STEP_CONSENTS) return ['marketingConsentEmail', 'marketingConsentWhatsApp', 'marketingEmail'];
     return [];
   };
@@ -241,22 +264,19 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const reportProblems = () => setFocusRequest((n) => n + 1);
   const problemCount = countFieldErrors(form.formState.errors);
 
+  const validateDetails = async () => {
+    const valid = await trigger(stepPaths(STEP_SCAN));
+    const entries = getValues('guests');
+    const extra = officialListIssues(entries, context?.availableCodeTables ?? []);
+    extra.forEach(issue => setError(`guests.${issue.index}.${issue.field}`, { type: 'official', message: issue.message }));
+    return valid && extra.length === 0 && entries.length === (context?.declaredGuests ?? 1);
+  };
+
   const goNext = async () => {
-    if (current === STEP_SCAN) {
-      moveFromScan();
-      return;
-    }
     if (current === STEP_IDENTITY && !identity.concluded) return;
     if (taxBlocksNext || taxPaying) return;
-    const extra =
-      current === STEP_GUESTS || current === STEP_DOCUMENT
-        ? officialListIssues(getValues('guests'), context?.availableCodeTables ?? []).filter((issue) =>
-            current === STEP_GUESTS ? issue.field !== 'documentIssuePlaceName' : issue.field === 'documentIssuePlaceName',
-          )
-        : [];
-    const valid = await trigger(stepPaths(current));
-    extra.forEach((issue) => setError(`guests.${issue.index}.${issue.field}`, { type: 'official', message: issue.message }));
-    if (valid && extra.length === 0) goToStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
+    const valid = current === STEP_SCAN ? await validateDetails() : await trigger(stepPaths(current));
+    if (valid) goToStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
     else reportProblems();
   };
 
@@ -294,7 +314,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     const booked = context?.guests?.[index];
     if (!booked) return;
     if (context?.identityVerification?.verifyingGuestPosition === index) {
-      verifyingPhotos.current[result.side === 'back' ? 'back' : 'front'] = file;
+      if (!firstSide.current) verifyingPhotos.current[result.side === 'back' ? 'back' : 'front'] = file;
     }
     const write = (field: keyof StayGuestFormValues, value: string | null | undefined) => {
       if (value) setValue(`guests.${index}.${field}`, value, { shouldDirty: true });
@@ -354,58 +374,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     setScanMessage(t('checkin.scanReadOk', { name: [booked.firstName, booked.lastName].join(' ') }));
   };
 
-  const formHolds = (index: number, name: string): boolean => {
-    const guest = getValues('guests')[index];
-    if (!guest) return false;
-    const held = (value: unknown) => typeof value === 'string' && value.trim() !== '';
-    switch (name) {
-      case 'lastName':
-        return held(guest.lastName);
-      case 'firstName':
-        return held(guest.firstName);
-      case 'gender':
-        return held(guest.gender);
-      case 'dateOfBirth':
-        return held(guest.dateOfBirth);
-      case 'birthPlace':
-        return held(guest.birthComuneName) || held(guest.birthCountryName);
-      case 'citizenship':
-        return held(guest.citizenshipName);
-      case 'documentKind':
-        return held(guest.documentType);
-      case 'documentNumber':
-        return held(guest.documentNumber);
-      case 'issuePlace':
-        return held(guest.documentIssuePlaceName);
-      default:
-        return false;
-    }
-  };
-
   const proceedWithReading = async (result: CheckInDocumentReadResult, file: File) => {
-    const index = result.guestPosition;
-    const prefill = index == null ? null : buildPrefill(result, (name) => formHolds(index, name));
-    if (prefill) {
-      setZonedReading({ prefill, result, file });
-      return;
-    }
     await applyDocument(result, file);
-    // Both sides of a card read and confirmed: the form is next. A single answer without a summary keeps the step it always had.
-    if (bothSidesRead.current) moveFromScan();
-  };
-
-  const confirmPrefill = async (values: PrefillValues) => {
-    if (!zonedReading) return;
-    const { result, file } = zonedReading;
-    setZonedReading(null);
-    setReadingDocument(true);
-    try {
-      await applyDocument(withConfirmedValues(result, values), file);
-    } finally {
-      setReadingDocument(false);
-    }
-    // The summary of what was read is the last word of the document step: once the guest confirms it the form is next, already filled.
-    if (!result.side || result.side === 'single' || bothSidesRead.current) moveFromScan();
+    moveFromScan();
+    if (!(await validateDetails())) reportProblems();
   };
 
   // Resolves `true` when the photo was read and taken into the step; `false` when it was refused, so the camera waits for a new shot instead of reading the same card again.
@@ -413,7 +385,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     setReadingDocument(true);
     setScanMessage(null);
     setReview(null);
-    setZonedReading(null);
     try {
       const prepared = await prepareDocumentPhoto(file, { withSelfie: true });
       if (!prepared.ok) {
@@ -422,24 +393,29 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       }
       const photo = prepared.blob === file ? file : new File([prepared.blob], 'document.jpg', { type: prepared.blob.type });
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
-      if (!result.read || result.guestPosition == null || !context?.guests?.[result.guestPosition]) {
+      if (!result.read || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
         const key = result.reason === 'guest_mismatch' ? 'checkin.scanNameMismatch' : result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason);
         setScanMessage(t(key));
         return false;
       }
       const index = result.guestPosition;
-      if (result.side === 'front') {
-        // The front waits for its back: the summary comes once, with the two readings together, and the camera asks for the other side meanwhile.
-        frontRead.current = { result, file: photo };
-        if (context?.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current.front = photo;
-        setSidesRead({ guest: index, sides: ['front'] });
-        return true;
-      }
       let reading = result;
-      if (result.side === 'back' && frontRead.current?.result.guestPosition === index) {
-        reading = mergeDocumentReadings(frontRead.current.result, result);
-        frontRead.current = null;
-        bothSidesRead.current = true;
+      if (result.side === 'front' || result.side === 'back') {
+        const held = firstSide.current;
+        if (held && (held.guestPosition !== index || held.side === result.side)) {
+          setScanMessage(t(held.guestPosition !== index ? 'checkin.scanMismatch' : `checkin.scanNeedSide.${held.side === 'front' ? 'back' : 'front'}`));
+          return false;
+        }
+        if (context.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current[result.side] = photo;
+        if (!held) {
+          firstSide.current = result;
+          setSidesRead({ guest: index, sides: [result.side] });
+          return true;
+        }
+        reading = result.side === 'back' ? mergeDocumentReadings(held, result) : mergeDocumentReadings(result, held);
+      } else if (firstSide.current) {
+        setScanMessage(t('checkin.scanMismatch'));
+        return false;
       }
       if (reading.confirmGuest) setReview({ result: reading, file: photo });
       else await proceedWithReading(reading, photo);
@@ -458,7 +434,9 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       if (current !== STEP_CONSENTS || !privacyRead || !rulesAccepted || (identity.progress && !identity.concluded)) return;
       setSubmitError(null);
       try {
-        await submitCheckIn.mutateAsync({ ...toPublicCheckInSubmitRequest(values, { statisticalFields, swiss }), privacyNoticeAcknowledged: privacyRead, houseRulesVersion: acceptedRulesVersion });
+        const result = await submitCheckIn.mutateAsync({ ...toPublicCheckInSubmitRequest(values, { statisticalFields, swiss }), privacyNoticeAcknowledged: privacyRead, houseRulesVersion: acceptedRulesVersion });
+        setCompletedAccessCode(result.accessCode ?? null);
+        submitCheckIn.reset();
         setSubmitted(true);
         onCompleted?.();
       } catch (error) {
@@ -481,11 +459,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           .filter((entry): entry is { path: FormPath; message: string } => entry.path !== null);
         invalid.forEach(({ path, message }) => setError(path, { type: 'server', message }));
 
-        const firstInvalidStep = [STEP_GUESTS, STEP_DOCUMENT, STEP_CONSENTS].find((candidate) => {
+        const firstInvalidStep = [STEP_SCAN, STEP_CONSENTS].find((candidate) => {
           const paths = stepPaths(candidate);
           return invalid.some(({ path }) => paths.includes(path));
         });
         if (firstInvalidStep) {
+          if (firstInvalidStep === STEP_SCAN) setShowDetails(true);
           setStep(firstInvalidStep);
           setSubmitError(t('checkin.fixHighlightedFields'));
           reportProblems();
@@ -496,20 +475,23 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     },
     (errors) => {
       const target = firstStepWithProblems(errors, statisticalFields);
-      if (target !== null && target !== current) setStep(target);
+      if (target === STEP_GUESTS || target === STEP_DOCUMENT) {
+        setShowDetails(true);
+        setStep(STEP_SCAN);
+      } else if (target !== null && target !== current) setStep(target);
       reportProblems();
     },
   );
 
   return {
-    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
-    steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step,
+    steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails, setShowDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
     identity, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
-    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, zonedReading, setZonedReading, proceedWithReading, confirmPrefill, readDocument, moveFromScan,
+    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   };
 }

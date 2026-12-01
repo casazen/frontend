@@ -9,7 +9,8 @@ import type { PublicCheckInContextDto, PublicTouristTax } from '@/types/public-c
 import { guestTaxOutlook, isShownOnCompletedCheckIn } from '../lib/tourist-tax-model';
 import { TouristTaxStep } from '../tourist-tax-step';
 
-export function CheckInReceipt({ submitted, receiptHeading, context, next, taxView, taxRead, token }: {
+export function CheckInReceipt({ accessCode, submitted, receiptHeading, context, next, taxView, taxRead, token }: {
+  accessCode?: string | null;
   submitted: boolean;
   receiptHeading: RefObject<HTMLHeadingElement | null>;
   context: PublicCheckInContextDto;
@@ -33,6 +34,12 @@ export function CheckInReceipt({ submitted, receiptHeading, context, next, taxVi
             {submitted ? t('checkin.successDescription') : t('checkin.alreadyCompletedDescription')}
           </p>
           {context.propertyName && <p className="text-sm font-medium">{context.propertyName}</p>}
+          {accessCode && (
+            <section className="space-y-2" aria-label={t('checkin.identity.result.ok.codeLabel')}>
+              <h2 className="font-medium">{t('checkin.identity.result.ok.codeLabel')}</h2>
+              <p className="break-all rounded-xl bg-muted p-4 font-mono text-3xl font-bold" data-testid="checkin-completed-access-code">{accessCode}</p>
+            </section>
+          )}
           {next && (
             <Button asChild variant={taxToPay ? 'outline' : 'default'} className="w-full sm:w-auto">
               <Link to={next.href} data-testid="checkin-success-next">{next.label}</Link>

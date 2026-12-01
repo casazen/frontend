@@ -110,7 +110,6 @@ async function openGuestsStep(lastCard: number) {
 }
 
 async function goToDocuments() {
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
   await screen.findByTestId('stay-guest-0-document');
 }
 
@@ -298,7 +297,7 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
 
     expect(await screen.findByText(/Inserisci una targa valida/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Targa/)).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.queryByTestId('stay-guest-0-document')).not.toBeInTheDocument();
+    expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
   });
 
   it('submit_Ticino_APlateTheServerRefusesIsShownOnItsFieldInTheLanguageOfThePage', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

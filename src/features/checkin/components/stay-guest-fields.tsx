@@ -194,7 +194,7 @@ export function StayGuestPersonalFields({
       )}
       {index > 0 && <FormFieldError id={`${id('type')}-error`} error={errorOf('type')} />}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor={id('firstName')}>{t('checkin.firstName')}</Label>
           <Input readOnly={!!bookedName?.firstName?.trim()} {...register(`guests.${index}.firstName`)} {...a11y(FIELD.firstName)} />
@@ -470,7 +470,7 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
       <legend className="px-1 text-sm font-semibold">
         {t('checkin.documentOf', { name: `${guest.firstName} ${guest.lastName}`.trim() || t('checkin.guestHeading', { index: index + 1 }) })}
       </legend>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2 sm:col-span-2">
           <Label htmlFor={id('documentType')}>{t('checkin.documentTypeLabel')}</Label>
           <select

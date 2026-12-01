@@ -162,6 +162,7 @@ interface StayDetails {
   houseRules: string;
   arrivalTime: string | null;
   checkInAvailable: boolean;
+  accessCodeAvailable?: boolean;
   canEditArrival: boolean;
   bookingChannel?: string | null;
   reviewAvailable?: boolean;
@@ -188,6 +189,7 @@ export function GuestPortalEntry({ hostOnly = false }: { hostOnly?: boolean }) {
 
 function GuestPortalPage({ token }: { token: string }) {
   const [params, setParams] = useSearchParams();
+  const [completedHere, setCompletedHere] = useState(false);
   const path = `/public/guest-portal/${token}`;
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -322,7 +324,7 @@ function GuestPortalPage({ token }: { token: string }) {
               {home ? <span className="stay-phase" data-testid="guest-stay-phase">{phaseLabel}</span> : (
                 <Link to={href()} className="stay-back"><ArrowLeft aria-hidden="true" />{text('back')}</Link>
               )}
-              {(!checkingIn || !stay.checkInAvailable) && <h1>{checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
+              {(!checkingIn || !(stay.checkInAvailable || completedHere)) && <h1>{checkingIn ? text('checkInSection') : extras ? extraLabels[language][0] : text(services ? 'servicesAndExtras' : supplierOrders ? 'supplierOrders' : guide ? 'guide' : details ? 'booking' : chat ? 'chat' : documents ? 'documents' : payments ? 'payments' : review ? 'review' : cancellation ? 'cancellation' : privacy ? 'privacy' : 'title')}</h1>}
               {home ? (
                 <dl className="stay-itinerary">
                   {([['arrivalDate', stay.checkIn], ['departureDate', stay.checkOut]] as const).map(([label, value]) => (
@@ -341,7 +343,8 @@ function GuestPortalPage({ token }: { token: string }) {
               )}
             </div>
             {checkingIn ? (
-              stay.checkInAvailable ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
+              (stay.checkInAvailable || completedHere) ? <GuestCheckInFlow token={`stay_${token}`} embedded next={{ href: href('guide'), label: text('openGuide') }} onCompleted={() => {
+                setCompletedHere(true);
                 void queryClient.invalidateQueries({ queryKey: ['guest-portal', token] });
                 void queryClient.invalidateQueries({ queryKey });
               }} /> : <p className="stay-card">{text(overview?.checkInCompleted ? 'done' : 'checkInWait')}</p>
@@ -370,7 +373,7 @@ function GuestPortalPage({ token }: { token: string }) {
                   </p>
                 ) : null}
                 {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
-                {stay.address && flags.checkInIdentityVerification && (
+                {stay.accessCodeAvailable && (
                   <div className="stay-access">
                     <button type="button" disabled={accessCode.isPending} onClick={() => accessCode.mutate()}>{text('accessCode')}</button>
                     {accessCode.data?.code && <p role="status" className="stay-access-code">{accessCode.data.code}</p>}

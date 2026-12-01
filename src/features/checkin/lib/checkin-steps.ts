@@ -13,7 +13,7 @@ export const STEP_LABEL: Record<number, string> = {
   [STEP_CONSENTS]: 'checkin.stepConsents',
 };
 
-const STEP_ORDER: readonly number[] = [STEP_SCAN, STEP_GUESTS, STEP_DOCUMENT, STEP_TAX, STEP_IDENTITY, STEP_CONSENTS];
+const STEP_ORDER: readonly number[] = [STEP_SCAN, STEP_IDENTITY, STEP_TAX, STEP_CONSENTS];
 
 /**
  * The steps of the page in order. The identity step is there only while the API offers the identity verification (`identityVerification` in the

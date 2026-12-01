@@ -19,10 +19,10 @@ export function CheckInStepActions({ steps, stepIndex, current, identity, taxPay
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex justify-between pt-4">
-      <Button type="button" variant="outline" onClick={() => goToStep(steps[Math.max(0, stepIndex - 1)])} disabled={identity.busy || taxPaying}>
+    <div className="flex flex-wrap justify-end gap-2 pt-4">
+      {stepIndex > 0 && <Button type="button" variant="outline" className="mr-auto" onClick={() => goToStep(steps[stepIndex - 1])} disabled={identity.busy || taxPaying}>
         <ChevronLeft className="mr-1 h-4 w-4" />{t('checkin.back')}
-      </Button>
+      </Button>}
       {current !== STEP_CONSENTS ? (
         <Button
           key="checkin-next"

@@ -572,7 +572,6 @@ async function fillGuestAndDocument() {
   change(card, /^Comune di nascita/, 'Firenze');
   change(card, /^Provincia/, 'FI');
   change(card, /^Cittadinanza/, 'Italia');
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
   await screen.findByTestId('stay-guest-0-document');
   const document_ = within(screen.getByTestId('stay-guest-0-document'));
   change(document_, /^Tipo documento/, 'IdentityCard');
@@ -591,7 +590,7 @@ describe('CheckInPage and the tourist tax', () => {
     renderPage();
     await screen.findByTestId('checkin-page');
 
-    expect(screen.getByTestId('checkin-progress').children).toHaveLength(4);
+    expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(50);
     expect(publicCheckinApi.getTouristTax).not.toHaveBeenCalled();
     expect(screen.queryByTestId('checkin-tourist-tax-step')).not.toBeInTheDocument();
   });
@@ -602,19 +601,19 @@ describe('CheckInPage and the tourist tax', () => {
     await screen.findByTestId('checkin-page');
     await waitFor(() => expect(publicCheckinApi.getTouristTax).toHaveBeenCalledWith(TOKEN));
 
-    expect(screen.getByTestId('checkin-progress').children).toHaveLength(4);
+    expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(50);
   });
 
   it('flagOn_TheStepComesAfterTheDocumentAndBeforeTheInvoiceAndTheConsents', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
-    await waitFor(() => expect(screen.getByTestId('checkin-progress').children).toHaveLength(5));
+    await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
 
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     const step = await screen.findByTestId('checkin-tourist-tax-step');
     expect(screen.getAllByText('Tassa di soggiorno').length).toBeGreaterThan(0);
     expect(step).not.toHaveTextContent(/Mario|Rossi|Giulia|Bianchi/);
-    expect(screen.getByText('Passo 4 di 5')).toBeInTheDocument();
+    expect(screen.getByText('Passo 2 di 3')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('checkin-next'));
     await screen.findByTestId('checkin-privacy-notice');
@@ -624,7 +623,7 @@ describe('CheckInPage and the tourist tax', () => {
     vi.mocked(publicCheckinApi.getTouristTax).mockResolvedValue(taxView({ requiredBeforeAccessCode: true }));
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
-    await waitFor(() => expect(screen.getByTestId('checkin-progress').children).toHaveLength(5));
+    await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
 
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     await screen.findByTestId('checkin-tourist-tax-step');
@@ -640,7 +639,7 @@ describe('CheckInPage and the tourist tax', () => {
     stripe.confirmPayment.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
-    await waitFor(() => expect(screen.getByTestId('checkin-progress').children).toHaveLength(5));
+    await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
 
     fireEvent.click(await screen.findByRole('button', { name: /^Paga 9,00\s*CHF$/ }));
@@ -665,7 +664,7 @@ describe('CheckInPage and the tourist tax', () => {
     stripe.confirmPayment.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
-    await waitFor(() => expect(screen.getByTestId('checkin-progress').children).toHaveLength(5));
+    await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
     fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
     const pay = await screen.findByRole('button', { name: /^Paga 9,00\s*CHF$/ });
     expect(screen.getByTestId('checkin-next')).toBeDisabled();

@@ -6277,7 +6277,10 @@
   "checkin": {
     "access": {
       "code_disclosure": "This code is provided by the agency and may be the same for multiple stays. CasaZen does not create or revoke access codes.",
-      "code_title": "Here is your access code"
+      "code_title": "Access code",
+      "showCode": "Show access code",
+      "unavailable": "The access code is unavailable.",
+      "error": "We could not load the access code. Try again."
     },
     "copyLink": "Copy link",
     "documentType": {
@@ -6504,6 +6507,7 @@
       "Scaduto": "Expired"
     },
     "stepScan": "Document",
+    "scanTakeAnother": "Scan the document again",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanLiveIntro": "Frame the document with the camera, upright and with the text readable left to right: the photo must be taken live, it cannot be uploaded from the gallery.",
     "aiReviewIntro": "How would you like your document to be validated?",
@@ -6540,11 +6544,11 @@
     "minor": "Minor",
     "stayKindLabel": "Who is staying *",
     "stayKind": {
-      "SingleGuest": "Single guests (each with their own document)",
+      "SingleGuest": "Each guest individually",
       "HeadOfFamily": "Family: head of family and family members",
-      "HeadOfGroup": "Group: head of group and group members"
+      "HeadOfGroup": "Group: leader and members"
     },
-    "stayKindHint": "For a family or a group the first guest is the head of family or group: only they need a document.",
+    "stayKindHint": "Enter personal details for everyone. For families and groups, enter document details for the head of family or group leader only.",
     "bornInLabel": "Place of birth *",
     "selectBornIn": "Select",
     "bornIn": {
@@ -6932,7 +6936,7 @@
       "result": {
         "closed": "This check was already finished: here is how it went.",
         "ok": {
-          "codeEmail": "If your booking has an email address, we also sent the code there.",
+
           "codeHeldTouristTax": "Your identity is verified. The access code will reach you after the tourist tax is paid.",
           "codeLabel": "Your access code",
           "noCode": "Your identity is verified. If your booking has an email address, we sent the access code there; otherwise your host will give you the access instructions.",
@@ -22527,6 +22531,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
+          "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",

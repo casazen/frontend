@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Clock, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GUIDANCE_ICONS } from './components/guidance-icons';
-import { assistedReasonOf, guidanceKey, LOCK_CODE_HELD_TOURIST_TAX, presenceGuidanceKey, retakeTargetOf } from './lib/identity-model';
+import { assistedReasonOf, guidanceKey, presenceGuidanceKey, retakeTargetOf } from './lib/identity-model';
 
 interface IdentityResultProps {
   kind: 'ok' | 'retry' | 'operator';
@@ -17,8 +17,6 @@ interface IdentityResultProps {
    * shows where it ended (E72/F02/US01/T02). It never says «passed» unless `kind` is `ok`, which only the server decides.
    */
   closed?: boolean;
-  lockCode: string | null;
-  lockCodeHeld?: string | null;
   /** What to change, as codes of the API (a `retry`). */
   guidanceCodes: readonly string[];
   attemptsRemaining: number;
@@ -28,17 +26,10 @@ interface IdentityResultProps {
   onRequestOperator: () => void;
 }
 
-/**
- * The answer of the identity check (CHK-11, NF-50): `ok` shows the lock code in large clear text and says it is also e-mailed; `retry` says in plain words
- * what to change and how many attempts are left; `operator` says that the host verifies and that the code comes after the decision. No code is ever
- * shown for any answer but `ok`. After a `retry` or an `operator` the button to ask a person for the verification is always there (GDPR art. 22).
- */
 export function IdentityResult({
   kind,
   presence = false,
   closed = false,
-  lockCode,
-  lockCodeHeld = null,
   guidanceCodes,
   attemptsRemaining,
   operatorRequested,
@@ -66,28 +57,6 @@ export function IdentityResult({
         {closed && (
           <p className="text-sm text-muted-foreground" data-testid="identity-closed-note">
             {t('checkin.identity.result.closed')}
-          </p>
-        )}
-        {lockCode ? (
-          <>
-            <p className="text-sm">{t('checkin.identity.result.ok.codeLabel')}</p>
-            <p
-              className="rounded-lg bg-muted p-6 text-center font-mono text-4xl font-bold tracking-wider break-all"
-              data-testid="identity-lock-code"
-            >
-              {lockCode}
-            </p>
-            <p className="text-sm text-muted-foreground" data-testid="identity-code-email">
-              {t('checkin.identity.result.ok.codeEmail')}
-            </p>
-          </>
-        ) : lockCodeHeld === LOCK_CODE_HELD_TOURIST_TAX ? (
-          <p className="text-sm text-muted-foreground" data-testid="identity-code-held">
-            {t('checkin.identity.result.ok.codeHeldTouristTax')}
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground" data-testid="identity-no-code">
-            {t('checkin.identity.result.ok.noCode')}
           </p>
         )}
       </section>

@@ -584,12 +584,8 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     await screen.findByTestId('checkin-page');
 
     await chooseDocument();
-    const panel = await screen.findByTestId('checkin-prefill');
-    fireEvent.change(within(panel).getByTestId('checkin-prefill-value-documentNumber'), { target: { value: 'CA99999ZZ' } });
-    fireEvent.click(within(panel).getByTestId('checkin-prefill-confirm'));
-    await waitFor(() => expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument());
-    await screen.findByTestId('stay-guest-0');
-    await screen.findByTestId('stay-guest-0');
+    const card = within(await screen.findByTestId('stay-guest-0-document'));
+    fireEvent.change(card.getByLabelText(/^Numero documento/), { target: { value: 'CA99999ZZ' } });
 
     expect(setItem).not.toHaveBeenCalled();
     expect(localStorage).toHaveLength(0);
@@ -602,56 +598,21 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     setItem.mockRestore();
   });
 
-  it('CheckInPage_ALocalReading_ShowsTheValuesMarkedAndEditableAsksOnlyWhatIsMissingAndPutsTheConfirmedValuesInTheForm', { timeout: 30_000 }, async () => {
+  it('CheckInPage_FillsOneEditableFormAndHighlightsMissingFields', async () => {
     renderPage();
     await screen.findByTestId('checkin-page');
-
     await chooseDocument();
-    const panel = await screen.findByTestId('checkin-prefill');
 
+    const document = within(await screen.findByTestId('stay-guest-0-document'));
     expect(publicCheckinApi.readDocument).toHaveBeenCalledTimes(1);
-    expect(within(panel).getByTestId('checkin-prefill-marker-documentNumber')).toHaveTextContent('Letto dal documento');
-    expect(within(panel).getByTestId('checkin-prefill-value-dateOfBirth')).toHaveValue('1990-05-15');
-    const asked = within(panel).getAllByTestId('checkin-prefill-missing-item');
-    expect(asked.map((item) => item.textContent)).toEqual(['Luogo di rilascio']);
-    expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('checkin-document-message')).not.toBeInTheDocument();
-
-    fireEvent.change(within(panel).getByTestId('checkin-prefill-value-dateOfBirth'), { target: { value: '1991-06-16' } });
-    fireEvent.click(within(panel).getByTestId('checkin-prefill-confirm'));
-
-    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
-
-    await screen.findByTestId('stay-guest-0');
-    await waitFor(() => expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1991-06-16'));
+    expect(document.getByLabelText(/^Numero documento/)).toHaveValue('CA12345AB');
+    await waitFor(() => expect(document.getByLabelText(/^Luogo di rilascio/)).toHaveAttribute('aria-invalid', 'true'));
+    const birthDate = guestCard().getByLabelText(/^Data di nascita/);
+    expect(birthDate).toHaveValue('1990-05-15');
+    fireEvent.change(birthDate, { target: { value: '1991-06-16' } });
+    expect(birthDate).toHaveValue('1991-06-16');
     expect(guestCard().getByLabelText(/^Sesso/)).toHaveValue('Male');
-    expect((guestCard().getByLabelText(/^Cittadinanza/) as HTMLInputElement).value).toMatch(/^Ital/);
-  });
-
-  it('CheckInPage_TheGuestDropsTheReading_NothingGoesIntoTheFormAndThePanelIsGone', { timeout: 30_000 }, async () => {
-    renderPage();
-    await screen.findByTestId('checkin-page');
-    await chooseDocument();
-    await screen.findByTestId('checkin-prefill');
-
-    fireEvent.click(screen.getByTestId('checkin-prefill-discard'));
-
-    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('checkin-document-message')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
-  });
-
-  it('CheckInPage_TheGuestTypesTheDataByHandInstead_TheReadingIsLeftBehindWithItsValues', { timeout: 30_000 }, async () => {
-    renderPage();
-    await screen.findByTestId('checkin-page');
-    await chooseDocument();
-    await screen.findByTestId('checkin-prefill');
-
-    fireEvent.click(screen.getByTestId('checkin-enter-manually'));
-
-    await screen.findByTestId('stay-guest-0');
-    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
-    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-progress')).toHaveAttribute('aria-valuenow', '1');
   });
 
   it('CheckInPage_ASecondPhotoOfTheCard_AsksOnlyWhatIsStillMissingAfterTheFirst', { timeout: 30_000 }, async () => {
@@ -666,11 +627,9 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
       zonedAnswer({ side: 'back', guest: { issuePlace: 'Roma' }, fields: [], missing: ['dateOfBirth', 'gender', 'issuePlace'] }),
     );
     await chooseDocument();
-    const second = await screen.findByTestId('checkin-prefill');
-
-    expect(within(second).queryAllByTestId('checkin-prefill-missing-item')).toHaveLength(0);
-    expect(within(second).getByTestId('checkin-prefill-complete')).toBeInTheDocument();
-    expect(within(second).getByTestId('checkin-prefill-value-issuePlace')).toHaveValue('Roma');
+    const document = within(await screen.findByTestId('stay-guest-0-document'));
+    expect(document.getByLabelText(/^Luogo di rilascio/)).toHaveValue('Roma');
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15');
   });
 
   it('CheckInPage_TheServerAnswersAsBefore_TheValuesGoStraightIntoTheFormWithNoPanel', { timeout: 30_000 }, async () => {
@@ -682,8 +641,6 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
     expect(await screen.findByTestId('checkin-document-message')).toHaveTextContent('Dati letti per Mario Rossi');
     expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
-    expect(screen.getByTestId('checkin-scan-continue')).toBeEnabled();
-    fireEvent.click(screen.getByTestId('checkin-scan-continue'));
     await screen.findByTestId('stay-guest-0');
     await waitFor(() => expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15'));
   });
@@ -699,7 +656,8 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
     fireEvent.click(screen.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }));
 
-    expect(await screen.findByTestId('checkin-prefill')).toBeInTheDocument();
+    await screen.findByTestId('stay-guest-0');
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15');
   });
 
   it('CheckInPage_TheGuestSaysTheNameIsNotTheirs_TheReadingIsDroppedAndNothingIsPutInTheForm', { timeout: 30_000 }, async () => {

@@ -142,8 +142,6 @@ export interface IdentityProgress {
   closed: boolean;
 }
 
-export const LOCK_CODE_HELD_TOURIST_TAX = 'tourist_tax_due';
-
 function isClosed(state: IdentityVerificationState): boolean {
   return state.closed === true;
 }

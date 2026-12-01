@@ -2,6 +2,7 @@ import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { formatDate } from '@/lib/utils';
@@ -16,7 +17,7 @@ import { CheckInReceipt } from './components/checkin-receipt';
 import { CheckInStepActions } from './components/checkin-step-actions';
 import { CheckInUnavailable } from './components/checkin-unavailable';
 import { GuestLanguageBar } from './components/guest-language-bar';
-import { STEP_CONSENTS, STEP_DOCUMENT, STEP_GUESTS, STEP_IDENTITY, STEP_LABEL, STEP_SCAN, STEP_TAX } from './lib/checkin-steps';
+import { STEP_CONSENTS, STEP_IDENTITY, STEP_LABEL, STEP_SCAN, STEP_TAX } from './lib/checkin-steps';
 import { withoutPaymentReturn } from './lib/tourist-tax-model';
 import { IdentityStep } from './identity-step';
 import { TouristTaxStep } from './tourist-tax-step';
@@ -41,14 +42,14 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
 }) {
   const { t } = useTranslation();
   const {
-    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, receiptHeading, searchParams,
+    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
-    steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step,
+    steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
     identity, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
-    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, zonedReading, setZonedReading, proceedWithReading, confirmPrefill, readDocument, moveFromScan,
+    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   } = useGuestCheckInFlow({ token, embedded, onCompleted, t });
 
@@ -85,7 +86,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
   if (completed) {
     return (
       <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-success">
-        <CheckInReceipt submitted={submitted} receiptHeading={receiptHeading} context={context} next={next} taxView={taxView} taxRead={taxRead} token={token} />
+        <CheckInReceipt accessCode={completedAccessCode} submitted={submitted} receiptHeading={receiptHeading} context={context} next={next} taxView={taxView} taxRead={taxRead} token={token} />
       </GuestPageFrame>
     );
   }
@@ -100,7 +101,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
   return (
     <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-page">
       <>
-        <div className={embedded ? 'space-y-2' : 'text-center space-y-2'}>
+        <Card className="mx-auto w-full max-w-[408px] gap-4 rounded-[20px] p-4 sm:p-5">
+        <div className="space-y-1">
           <h1 className="text-2xl font-bold">{t('checkin.guestCheckIn')}</h1>
           <p className="text-muted-foreground">{context.propertyName}</p>
           {context.checkInDate && context.checkOutDate && (
@@ -109,27 +111,25 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
             </p>
           )}
         </div>
-        <ol className="mx-auto flex max-w-md justify-center gap-2" aria-label={t('checkin.guestCheckIn')} data-testid="checkin-progress">
-          {steps.map((n, index) => (
-            <li key={n} aria-label={t(STEP_LABEL[n])} aria-current={n === current ? 'step' : undefined}
-              className={`h-2 min-w-0 flex-1 rounded-full ${index <= stepIndex ? 'bg-primary' : 'bg-border'}`} />
-          ))}
-        </ol>
-        <Card>
-          <CardHeader>
+        <div className="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar"
+          aria-label={t('checkin.guestCheckIn')} aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={stepIndex + 1}
+          data-testid="checkin-progress">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${(stepIndex + 1) * 100 / totalSteps}%` }} />
+        </div>
+          <CardHeader className="gap-1 px-0">
             <CardDescription>{t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}</CardDescription>
             <h2 ref={stepHeading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight">{t(STEP_LABEL[current])}</h2>
             {current !== STEP_SCAN && stepIndex + 1 < totalSteps && (
               <CardDescription>{t('checkin.reopen.nextStep', { name: t(STEP_LABEL[steps[stepIndex + 1]]) })}</CardDescription>
             )}
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-0">
             <FormProvider {...form}>
               <form ref={formElement} onSubmit={onSubmit} autoComplete="off" className="space-y-4" data-testid="guest-data-form">
                 <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
                   {focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
                 </p>
-                {current === STEP_SCAN && (
+                {current === STEP_SCAN && !showDetails && (
                   <DocumentReadStep
                     notArchived={context.documentNotArchived === true || swissDocuments}
                     reading={readingDocument}
@@ -146,36 +146,33 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                       try { await proceedWithReading(review.result, review.file); }
                       finally { setReadingDocument(false); }
                     }}
-                    onReject={moveFromScan}
-                    prefill={zonedReading?.prefill ?? null}
-                    onConfirmPrefill={(values) => { void confirmPrefill(values); }}
-                    onDiscardPrefill={() => setZonedReading(null)}
+                    onReject={enterDetailsManually}
                     onPhoto={(file) => readDocument(file)}
                     pendingSide={pendingSide}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
-                    onManual={moveFromScan}
-                    onContinue={moveFromScan}
+                    onManual={enterDetailsManually}
+                    onContinue={enterDetailsManually}
                   />
                 )}
-                {current === STEP_GUESTS && (
-                  <CheckInGuestsStep
-                    resumed={resumed}
-                    step={step}
-                    swissDocuments={swissDocuments}
-                    fields={fields}
-                    declaredGuests={declaredGuests}
-                    context={context}
-                    codeSource={codeSource}
-                    statisticalFields={statisticalFields}
-                    swiss={swiss}
-                    changeLeaderType={changeLeaderType}
-                    remove={remove}
-                    addGuest={addGuest}
-                    askVehiclePlate={askVehiclePlate}
+                {current === STEP_SCAN && showDetails && (
+                  <div className="space-y-4 [&_[aria-invalid=true]]:border-destructive">
+                    {scanMessage && <p role="status" data-testid="checkin-document-message" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
+                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
+                    <CheckInGuestsStep
+                      resumed={resumed}
+                      step={step}
+                      swissDocuments={swissDocuments}
+                      fields={fields}
+                      declaredGuests={declaredGuests}
+                      context={context}
+                      codeSource={codeSource}
+                      statisticalFields={statisticalFields}
+                      swiss={swiss}
+                      changeLeaderType={changeLeaderType}
+                      remove={remove}
+                      addGuest={addGuest}
+                      askVehiclePlate={askVehiclePlate}
                   />
-                )}
-                {current === STEP_DOCUMENT && (
-                  <div className="space-y-4">
                     <p className="text-sm text-muted-foreground">
                       {swissDocuments ? t('checkin.swiss.documentIntro') : t('checkin.documentIntro')}
                     </p>
@@ -210,7 +207,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     {submitError}
                   </p>
                 )}
-                {current !== STEP_SCAN && (
+                {(current !== STEP_SCAN || showDetails) && (
                   <CheckInStepActions
                     steps={steps}
                     stepIndex={stepIndex}

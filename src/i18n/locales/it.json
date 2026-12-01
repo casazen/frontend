@@ -6277,7 +6277,10 @@
   "checkin": {
     "access": {
       "code_disclosure": "Questo codice è fornito dall'agenzia e può essere lo stesso per più soggiorni. CasaZen non crea né revoca i codici d'accesso.",
-      "code_title": "Ecco il codice d'accesso"
+      "code_title": "Codice di accesso",
+      "showCode": "Mostra il codice",
+      "unavailable": "Il codice di accesso non è disponibile.",
+      "error": "Non siamo riusciti a caricare il codice. Riprova."
     },
     "copyLink": "Copia link",
     "documentType": {
@@ -6504,6 +6507,7 @@
       "Scaduto": "Scaduto"
     },
     "stepScan": "Documento",
+    "scanTakeAnother": "Acquisisci di nuovo il documento",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
     "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
     "aiReviewIntro": "Come vuoi far validare il documento?",
@@ -6540,11 +6544,11 @@
     "minor": "Minore",
     "stayKindLabel": "Chi soggiorna *",
     "stayKind": {
-      "SingleGuest": "Ospiti singoli (ognuno con il proprio documento)",
+      "SingleGuest": "Ognuno per sé",
       "HeadOfFamily": "Famiglia: capofamiglia e familiari",
-      "HeadOfGroup": "Gruppo: capogruppo e membri del gruppo"
+      "HeadOfGroup": "Gruppo: capogruppo e membri"
     },
-    "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo: è l'unico a cui serve il documento.",
+    "stayKindHint": "Compila l’anagrafica di tutti. Per famiglie e gruppi inserisci gli estremi del documento del solo capofamiglia o capogruppo.",
     "bornInLabel": "Luogo di nascita *",
     "selectBornIn": "Seleziona",
     "bornIn": {
@@ -6932,15 +6936,15 @@
       "result": {
         "closed": "Questa verifica era già conclusa: ecco com'è andata.",
         "ok": {
-          "codeEmail": "Se la tua prenotazione ha un indirizzo email, abbiamo inviato il codice anche lì.",
+
           "codeHeldTouristTax": "La tua identità è verificata. Il codice di accesso ti arriverà dopo il pagamento della tassa di soggiorno.",
           "codeLabel": "Il tuo codice di accesso",
           "noCode": "La tua identità è verificata. Se la tua prenotazione ha un indirizzo email, il codice di accesso è stato inviato lì; altrimenti chi gestisce la struttura ti darà le istruzioni per entrare.",
           "title": "Sei verificato"
         },
         "operator": {
-          "notOffered": "Per questo soggiorno il controllo del volto non si usa: la tua identità la verifica una persona. Chiedilo qui e chi gestisce la struttura verrà avvisato. Il codice di accesso ti arriva dopo la sua decisione.",
-          "text": "Chi gestisce la struttura verificherà la tua identità. Il codice di accesso ti arriva dopo la sua decisione.",
+          "notOffered": "Per questo soggiorno il controllo del volto non si usa: la tua identità la verifica una persona. Chiedilo qui e chi gestisce la struttura verrà avvisato. Dopo l’approvazione, il codice sarà disponibile in Le mie prenotazioni, se previsto.",
+          "text": "Chi gestisce la struttura verificherà la tua identità. Dopo l’approvazione, il codice sarà disponibile in Le mie prenotazioni, se previsto.",
           "title": "Una persona controllerà la tua identità"
         },
         "retry": {
@@ -22527,6 +22531,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione",
         "steps": [
+          "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
