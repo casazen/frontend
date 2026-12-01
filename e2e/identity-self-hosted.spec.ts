@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { devices, type Locator, type Page } from '@playwright/test';
 import { test, expect } from './test';
 import { installFakeCamera, liveCameraTracks, showCardSide } from './helpers/fake-camera';
-import { LOCK_CODE, PRESENCE_PLAN, mockIdentityApi, type IdentityApiMock, type IdentityCall } from './helpers/identity-api-mock';
+import { PRESENCE_PLAN, mockIdentityApi, type IdentityApiMock, type IdentityCall } from './helpers/identity-api-mock';
 
 let italian: unknown;
 
@@ -105,7 +105,7 @@ async function expectTheCameraReleased(page: Page): Promise<void> {
 
 async function expectNoPassShown(page: Page): Promise<void> {
   await expect(page.getByTestId('identity-result-ok')).toHaveCount(0);
-  await expect(page.getByTestId('identity-lock-code')).toHaveCount(0);
+  await expect(page.getByTestId('checkin-completed-access-code')).toHaveCount(0);
 }
 
 function listenToTheConsole(page: Page): string[] {
@@ -142,7 +142,7 @@ async function connectionBreaksDuringTheUpload(page: Page): Promise<void> {
   expect(lost.framesDigest).not.toBeNull();
   expect(resent.framesDigest).toBe(lost.framesDigest);
   expect(identity.challenges()).toHaveLength(challengesBefore);
-  await expect(page.getByTestId('identity-lock-code')).toHaveText(LOCK_CODE);
+  await expect(page.getByTestId('checkin-completed-access-code')).toHaveCount(0);
   await expect(page.getByTestId('checkin-identity-problem')).toHaveCount(0);
   await expectTheCameraReleased(page);
   expectAnonymousCallsAndCleanAddresses(identity);
@@ -239,14 +239,14 @@ function expectTheSecondTapMissedTheWayToAPerson(clicks: Click[], button: string
 
 async function expectOneRecordingAndNoPerson(page: Page, identity: IdentityApiMock, said: string[]): Promise<void> {
   await expect(page.getByTestId('identity-result-ok')).toBeVisible(AFTER_RECORDING);
-  await expect(page.getByTestId('identity-lock-code')).toHaveText(LOCK_CODE);
+  await expect(page.getByTestId('checkin-completed-access-code')).toHaveCount(0);
   expect(identity.calls('request-operator')).toHaveLength(0);
   const uploads = identity.calls('presence');
   expect(uploads).toHaveLength(1);
   expectARecording(uploads[0]);
   await expectTheCameraReleased(page);
   expectAnonymousCallsAndCleanAddresses(identity);
-  await expectNothingKept(page, said, [LOCK_CODE, uploads[0].headers['idempotency-key'], uploads[0].fields.challengeToken]);
+  await expectNothingKept(page, said, [uploads[0].headers['idempotency-key'], uploads[0].fields.challengeToken]);
 }
 
 // The new challenge comes late, so that the second tap of the double tap arrives while the guest is still waiting for it.
@@ -374,7 +374,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     await startRecording(page);
 
     await expect(page.getByTestId('identity-result-ok')).toBeVisible(AFTER_RECORDING);
-    await expect(page.getByTestId('identity-lock-code')).toHaveText(LOCK_CODE);
+    await expect(page.getByTestId('checkin-completed-access-code')).toHaveCount(0);
 
     const expected = expectedPrompts();
     expect((await prompts()).filter((text) => expected.includes(text))).toEqual(expected);
@@ -389,7 +389,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('selfie')).toHaveLength(0);
     await expectTheCameraReleased(page);
     expectAnonymousCallsAndCleanAddresses(identity);
-    await expectNothingKept(page, said, [LOCK_CODE, uploads[0].headers['idempotency-key'], uploads[0].fields.challengeToken]);
+    await expectNothingKept(page, said, [uploads[0].headers['idempotency-key'], uploads[0].fields.challengeToken]);
     await expect(page.getByTestId('checkin-identity-problem')).toHaveCount(0);
     await expect(page.getByTestId('checkin-next')).toBeEnabled();
   });
