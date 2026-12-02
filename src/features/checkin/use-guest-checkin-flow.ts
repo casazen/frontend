@@ -37,7 +37,13 @@ import { useIdentityVerification } from './use-identity-verification';
 
 const COMPLETE_STATUSES = new Set(['Completo', 'AlloggiatiInviato']);
 
+const captureGuidance: Readonly<Record<string, string>> = {
+  document_not_found: 'checkin.identity.guidance.document_not_found',
+  document_edges_not_visible: 'checkin.identity.guidance.document_edges_not_visible',
+};
+
 function scanReasonKey(reason?: string | null): string {
+  if (reason && Object.hasOwn(captureGuidance, reason)) return captureGuidance[reason];
   if (reason === 'not_document') return 'checkin.scanNotDocument';
   return reason === 'unavailable' || reason === 'budget' ? 'checkin.scanUnavailable' : 'checkin.scanUnread';
 }
@@ -388,6 +394,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         aiReviewConsent: aiReviewOffered && aiReviewConsent,
         ...(context?.identityVerification?.biometricOffered ? { captureSide } : {}),
       });
+      if (result.documentSaved === false) {
+        setScanMessage(t('checkin.scanSaveFailed'));
+        return false;
+      }
       if (!result.read || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
         if (canTryBack && result.reason === 'guest_mismatch') {
           setCheckingBackForName(true);

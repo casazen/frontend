@@ -6537,6 +6537,7 @@
     "documentNumberPlausibility": "Check the number printed on the document. Enter at least four characters including a digit.",
     "scanNotDocument": "We could not identify a document in this photo. Frame the whole document, upright and with the text readable left to right, and take the photo again.",
     "scanUnread": "The document could not be read. Upload another photo or enter the details by hand.",
+    "scanSaveFailed": "The photo was read but could not be saved. Try capturing it again.",
     "scanUnavailable": "Automatic reading is unavailable right now. Enter the details by hand.",
     "stepGuests": "Guests",
     "guestsIntro": "Enter every guest staying, minors included: the law (art. 109 TULPS) requires the data of each of them. Only the single guest, the head of family or the head of group needs an identity document.",

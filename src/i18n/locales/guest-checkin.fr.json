@@ -206,6 +206,7 @@
     "documentNumberPlausibility": "Vérifiez le numéro imprimé sur le document. Saisissez au moins quatre caractères dont un chiffre.",
     "scanNotDocument": "Aucun document n’a été reconnu sur cette photo. Cadrez le document entier, à l’endroit et avec le texte lisible à l’horizontale, puis reprenez la photo.",
     "scanUnread": "Le document n'a pas pu être lu. Chargez une autre photo ou saisissez les données à la main.",
+    "scanSaveFailed": "La photo a été lue, mais elle n’a pas pu être enregistrée. Prenez-la de nouveau.",
     "scanUnavailable": "La lecture automatique n'est pas disponible pour le moment. Saisissez les données à la main.",
     "stepGuests": "Invités",
     "guestsIntro": "Saisissez tous les invités qui séjournent, mineurs compris : la loi (art. 109 TULPS) exige les données de chacun d'eux. Seul l'invité individuel, le chef de famille ou le chef de groupe doit fournir une pièce d'identité.",

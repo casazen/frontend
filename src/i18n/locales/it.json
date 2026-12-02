@@ -6537,6 +6537,7 @@
     "documentNumberPlausibility": "Controlla il numero stampato sul documento. Deve contenere almeno quattro caratteri e una cifra.",
     "scanNotDocument": "Questa foto non è stata riconosciuta come documento. Inquadra il documento intero, dritto e con il testo leggibile in orizzontale, e scatta di nuovo.",
     "scanUnread": "Non sono riuscito a leggere il documento. Puoi caricarne un altro o inserire i dati a mano.",
+    "scanSaveFailed": "La foto è stata letta ma non è stata salvata. Riprova ad acquisirla.",
     "scanUnavailable": "La lettura automatica non è disponibile in questo momento. Inserisci i dati a mano.",
     "stepGuests": "Ospiti",
     "guestsIntro": "Inserisci tutti gli ospiti che soggiornano, compresi i minori: la legge (art. 109 TULPS) richiede i dati di ciascuno. Il documento serve solo all'ospite singolo, al capofamiglia o al capogruppo.",
