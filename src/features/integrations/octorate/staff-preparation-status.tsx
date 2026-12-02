@@ -34,11 +34,13 @@ export function StaffPreparationStatus({ connection, exitPath }: {
       {connection.staffPreparation.length > 0 && (
         <ul className="divide-y" aria-live="polite">
           {connection.staffPreparation.map((row) => {
-            const state = row.status === 'WaitingForLicense' && !row.hasSupplierReference ? 'AwaitingSupplierReference' : row.status;
+            const stateLabel = row.status === 'WaitingForLicense' && !row.hasSupplierReference
+              ? t(`${prefix}.states.AwaitingSupplierReference`)
+              : t(`${prefix}.states.${row.status}`);
             return (
               <li key={row.propertyId} className="grid gap-1 py-3 sm:grid-cols-2 sm:gap-4">
                 <span className="break-words font-medium">{row.propertyName}</span>
-                <span className="text-sm text-muted-foreground">{t(`${prefix}.states.${state}`)}</span>
+                <span className="text-sm text-muted-foreground">{stateLabel}</span>
               </li>
             );
           })}
