@@ -316,6 +316,10 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
       if (!canOpenCamera()) return 'unsupported';
       try {
         const stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
+        if (stream.getVideoTracks?.()[0]?.getSettings?.().facingMode === 'environment') {
+          stream.getTracks().forEach((track) => track.stop());
+          throw new DOMException('Front camera unavailable', 'NotFoundError');
+        }
         if (!isCurrent() || document.hidden) {
           stream.getTracks().forEach((track) => track.stop());
           if (isCurrent()) hiddenRef.current = true;

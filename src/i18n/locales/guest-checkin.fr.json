@@ -378,6 +378,8 @@
         "title": "Comment voulez-vous faire vérifier votre identité ?"
       },
       "document": {
+        "unavailableForSelfie": "La photo du document nécessaire à la comparaison est indisponible. Revenez à l’étape Document pour la compléter.",
+        "backToDocument": "Revenir au document",
         "back": {
           "fileLabel": "Photo du verso de la pièce d'identité",
           "illustration": "Le verso d'une carte d'identité : les lignes de lettres et de chiffres sont en bas, dans le cadre.",

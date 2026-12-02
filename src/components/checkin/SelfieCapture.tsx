@@ -62,6 +62,10 @@ export function SelfieCapture({ onCapture, instruction, confirmLabel, attemptsRe
   const startCamera = useCallback(async (isCurrent: () => boolean = () => mounted.current) => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      if (stream.getVideoTracks?.()[0]?.getSettings?.().facingMode === 'environment') {
+        stream.getTracks().forEach((track) => track.stop());
+        throw new DOMException('Front camera unavailable', 'NotFoundError');
+      }
       if (!isCurrent()) {
         stream.getTracks().forEach((track) => track.stop());
         return;

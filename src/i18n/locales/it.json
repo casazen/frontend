@@ -6781,6 +6781,8 @@
         "title": "Come vuoi farti verificare?"
       },
       "document": {
+        "unavailableForSelfie": "La foto del documento necessaria per il confronto non è disponibile. Torna al passaggio Documento per completarla.",
+        "backToDocument": "Torna al documento",
         "back": {
           "fileLabel": "Foto del retro del documento di identità",
           "illustration": "Il retro di una carta d'identità: le righe di lettere e numeri sono in basso, dentro il riquadro.",
@@ -22532,6 +22534,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione",
         "steps": [
+          "Se è attiva la verifica dell’identità, dopo il consenso l’ospite scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente.",
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
