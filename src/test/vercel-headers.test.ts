@@ -43,7 +43,7 @@ const APP_PATHS = [
   '/property/casa-mare/checkout',
   '/portale-proprietari/accedi',
 ];
-const CHECKIN_PATHS = ['/checkin/some-token', '/checkin/another-token'];
+const CHECKIN_PATHS = ['/checkin/some-token', '/checkin/another-token', '/s/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef', '/s/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef/'];
 const BOOKING_SITE_PATHS = ['/book/demo-org', '/book/demo-org/property/villa/checkout'];
 const SUPPLIER_SITE_PATHS = ['/fornitori/pulizie-roma', '/fornitori/pulizie-roma/servizi/pulizia-standard'];
 const EMBED_PAGE_PATHS = [
@@ -163,7 +163,8 @@ describe('vercel.json security headers', () => {
       rule.headers.some((header) => header.key.toLowerCase() === 'permissions-policy' && !header.value.includes('camera=()')),
     );
 
-    expect(opening.map((rule) => rule.source)).toEqual(['/checkin/(.*)']);
+    expect(opening.map((rule) => rule.source)).toEqual(['/(checkin/.*|s/[A-Za-z0-9_-]{32}/?)']);
+    expect(headersFor('/s/provider-showcase')['permissions-policy']).toContain('camera=()');
   });
 
   it('headers_checkinPage_differFromTheAppOnlyInTheCamera', () => {

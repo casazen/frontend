@@ -99,6 +99,19 @@ describe('assessFrame: what the live guidance finds wrong', () => {
     expect(Object.values(report.metrics.edgeShares).every((share) => share < 0.5)).toBe(true);
   });
 
+  it('accepts a slightly inset card for OCR and still requires every side', () => {
+    const outline = overlayOf(480, 270);
+    const inset = Math.round(outline.height * 0.065);
+    const frame = makeFrame({ cardRect: {
+      left: outline.left + inset, top: outline.top + inset,
+      width: outline.width - 2 * inset, height: outline.height - 2 * inset,
+    } });
+
+    expect(assessFrame(frame).first).toBe('edges');
+    expect(assessFrame(frame, ID1_CARD_RATIO, true).failing).toEqual([]);
+    expect(assessFrame(farFrame(), ID1_CARD_RATIO, true).first).toBe('edges');
+  });
+
   it('assessFrame_AMissingSideOfTheCard_IsAnEdgeThatFailsAlone', () => {
     const outline = overlayOf(480, 270);
     const report = assessFrame(makeFrame({ cardRect: { left: outline.left, top: outline.top, width: outline.width * 0.7, height: outline.height } }));

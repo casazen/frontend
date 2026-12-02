@@ -9,7 +9,7 @@
  * Android, a desktop browser: a manual follow-up of the qualification, D12). A change of any of them is a new `GUIDE_RULES_VERSION`.
  */
 
-export const GUIDE_RULES_VERSION = 'document-guide-2026.11-1';
+export const GUIDE_RULES_VERSION = 'document-guide-2026.12-1';
 
 const ID1_CARD_WIDTH_MM = 85.6;
 
@@ -78,12 +78,12 @@ export interface GuideReport {
   metrics: GuideMetrics;
 }
 
-export function overlayOf(width: number, height: number): GuideRect {
+export function overlayOf(width: number, height: number, ratio = ID1_CARD_RATIO): GuideRect {
   let cardWidth = width * OVERLAY_WIDTH_SHARE;
-  let cardHeight = cardWidth / ID1_CARD_RATIO;
+  let cardHeight = cardWidth / ratio;
   if (cardHeight > height * OVERLAY_HEIGHT_SHARE) {
     cardHeight = height * OVERLAY_HEIGHT_SHARE;
-    cardWidth = cardHeight * ID1_CARD_RATIO;
+    cardWidth = cardHeight * ratio;
   }
   return { left: (width - cardWidth) / 2, top: (height - cardHeight) / 2, width: cardWidth, height: cardHeight };
 }
@@ -150,8 +150,10 @@ function edgeSharesOf(
   width: number,
   height: number,
   area: { left: number; top: number; right: number; bottom: number },
+  insideTolerance: boolean,
 ): GuideMetrics['edgeShares'] {
   const band = Math.max(2, Math.round(Math.min(area.right - area.left, area.bottom - area.top) * EDGE_BAND_SHARE));
+  const innerBand = insideTolerance ? Math.round(Math.min(area.right - area.left, area.bottom - area.top) * 0.1) : band;
   const trimX = Math.round((area.right - area.left) * EDGE_CORNER_TRIM);
   const trimY = Math.round((area.bottom - area.top) * EDGE_CORNER_TRIM);
   const verticalGradient = (x: number, y: number) => Math.abs(gray[(y + 1) * width + x] - gray[(y - 1) * width + x]);
@@ -162,13 +164,14 @@ function edgeSharesOf(
     to: number,
     centre: number,
     limit: number,
+    inward: 1 | -1,
     gradientAt: (along: number, across: number) => number,
   ): number => {
     let hits = 0;
     let positions = 0;
     for (let along = from; along < to; along += 1) {
       positions += 1;
-      for (let across = Math.max(1, centre - band); across <= Math.min(limit - 2, centre + band); across += 1) {
+      for (let across = Math.max(1, centre - (inward === -1 ? innerBand : band)); across <= Math.min(limit - 2, centre + (inward === 1 ? innerBand : band)); across += 1) {
         if (gradientAt(along, across) >= EDGE_GRADIENT) {
           hits += 1;
           break;
@@ -179,10 +182,10 @@ function edgeSharesOf(
   };
 
   return {
-    top: shareOf(area.left + trimX, area.right - trimX, area.top, height, verticalGradient),
-    bottom: shareOf(area.left + trimX, area.right - trimX, area.bottom - 1, height, verticalGradient),
-    left: shareOf(area.top + trimY, area.bottom - trimY, area.left, width, (along, across) => horizontalGradient(across, along)),
-    right: shareOf(area.top + trimY, area.bottom - trimY, area.right - 1, width, (along, across) => horizontalGradient(across, along)),
+    top: shareOf(area.left + trimX, area.right - trimX, area.top, height, 1, verticalGradient),
+    bottom: shareOf(area.left + trimX, area.right - trimX, area.bottom - 1, height, -1, verticalGradient),
+    left: shareOf(area.top + trimY, area.bottom - trimY, area.left, width, 1, (along, across) => horizontalGradient(across, along)),
+    right: shareOf(area.top + trimY, area.bottom - trimY, area.right - 1, width, -1, (along, across) => horizontalGradient(across, along)),
   };
 }
 
@@ -192,16 +195,16 @@ const NOTHING_TO_SEE: GuideReport = {
   metrics: { meanLuminance: 0, glareShare: 0, sharpness: 0, edgeShares: { top: 0, right: 0, bottom: 0, left: 0 } },
 };
 
-export function assessFrame(frame: GuideFrame): GuideReport {
+export function assessFrame(frame: GuideFrame, ratio?: number, insideTolerance = false): GuideReport {
   const { width, height } = frame;
   if (width < MIN_FRAME_SIDE || height < MIN_FRAME_SIDE || frame.data.length < width * height * 4) return NOTHING_TO_SEE;
 
   const gray = grayOf(frame);
-  const area = wholePixels(overlayOf(width, height), width, height);
+  const area = wholePixels(overlayOf(width, height, ratio), width, height);
   const meanLuminance = meanOf(gray);
   const glareShare = saturatedShareOf(gray, width, area);
   const sharpness = laplacianVarianceOf(gray, width, area);
-  const edgeShares = edgeSharesOf(gray, width, height, area);
+  const edgeShares = edgeSharesOf(gray, width, height, area, insideTolerance);
 
   const failing: GuideCheck[] = [];
   if (meanLuminance < MIN_MEAN_LUMINANCE) failing.push('dark');
@@ -222,8 +225,8 @@ export function steadySince(previous: number | null, passing: boolean, nowMs: nu
   return previous ?? nowMs;
 }
 
-export function isSteady(since: number | null, nowMs: number): boolean {
-  return since !== null && nowMs - since >= GUIDE_STEADY_MS;
+export function isSteady(since: number | null, nowMs: number, minimumMs = GUIDE_STEADY_MS): boolean {
+  return since !== null && nowMs - since >= minimumMs;
 }
 
 export type GuideHint = GuideCheck | 'waiting' | 'settling' | 'ready';

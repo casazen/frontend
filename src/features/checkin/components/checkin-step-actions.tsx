@@ -5,7 +5,7 @@ import type { useSubmitGuestCheckIn } from '@/queries/use-checkin';
 import { STEP_CONSENTS, STEP_IDENTITY } from '../lib/checkin-steps';
 import type { useIdentityVerification } from '../use-identity-verification';
 
-export function CheckInStepActions({ steps, stepIndex, current, identity, taxPaying, taxBlocksNext, goToStep, goNext, submitCheckIn, consentsGiven }: {
+export function CheckInStepActions({ steps, stepIndex, current, identity, taxPaying, taxBlocksNext, goToStep, goNext, submitCheckIn, consentsGiven, detailsPending }: {
   steps: readonly number[];
   stepIndex: number;
   current: number;
@@ -16,6 +16,7 @@ export function CheckInStepActions({ steps, stepIndex, current, identity, taxPay
   goNext: () => Promise<void>;
   submitCheckIn: ReturnType<typeof useSubmitGuestCheckIn>;
   consentsGiven: boolean;
+  detailsPending: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -28,7 +29,7 @@ export function CheckInStepActions({ steps, stepIndex, current, identity, taxPay
           key="checkin-next"
           type="button"
           onClick={goNext}
-          disabled={(current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || taxBlocksNext || taxPaying}
+          disabled={(current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || taxBlocksNext || taxPaying || detailsPending}
           data-testid="checkin-next"
         >
           {t('checkin.next')}<ChevronRight className="ml-1 h-4 w-4" />

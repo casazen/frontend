@@ -54,7 +54,12 @@ test.describe('Guest check-in portal', () => {
         bookingCode: 'PORTAL-TEST', guests: 1, status: 'confirmed', isDirect: true },
       branding: { name: 'Casa Test', primaryColor: '#1F3A3D' }, language: 'it', checkInCompleted: completed,
     } }));
-    await page.route(api + '/stay', route => route.fulfill({ json: { checkInAvailable: true, guide: {} } }));
+    await page.route(api + '/stay*', route => route.fulfill({ json: { checkInAvailable: true, accessCodeAvailable: completed, guide: {} } }));
+    await page.route(api + '/access-code', route => {
+      expect(route.request().method()).toBe('POST');
+      expect(completed).toBe(true);
+      return route.fulfill({ json: { code: '4821' } });
+    });
     await page.route(api + '/host-extras?*', route => route.fulfill({ json: { offers: [], orders: [] } }));
     await page.route(`**/api/public/checkin/stay_${token}`, route => {
       expect(route.request().headers()).not.toHaveProperty('authorization');
@@ -63,6 +68,11 @@ test.describe('Guest check-in portal', () => {
         propertyName: 'Villa Test', declaredGuests: 1, guests: [{ type: 'SingleGuest', firstName: 'Alba', lastName: 'Rossi' }],
       } });
     });
+
+    const entryCode = page.getByRole('region', { name: 'Codice di ingresso' });
+    await page.goto(`${portal}?lang=it&page=guide`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('heading', { name: 'Guida della casa' })).toBeVisible();
+    await expect(entryCode).toHaveCount(0);
 
     await page.goto(`${portal}?lang=it`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('link', { name: 'Fai il check-in' }).click();
@@ -82,6 +92,16 @@ test.describe('Guest check-in portal', () => {
     await expect(page).toHaveURL(new RegExp(portal + '\\?lang=it&page=checkin$'));
     await expect(page.getByTestId('checkin-success')).toBeVisible();
     await expect(page.getByRole('navigation')).toBeVisible();
+    await page.getByTestId('checkin-success-next').click();
+    await expect(page.getByRole('heading', { name: 'Guida della casa' })).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(entryCode).toBeVisible();
+    await expect(entryCode.getByText('4821')).toHaveCount(0);
+    await entryCode.getByRole('button', { name: 'Mostra il codice di accesso' }).click();
+    await expect(entryCode.getByRole('status')).toHaveText('4821');
+    await entryCode.getByRole('button', { name: 'Nascondi il codice' }).click();
+    await expect(entryCode.getByText('4821')).toHaveCount(0);
+
   });
 
   test('shows invalid link for unknown token', async ({ page }) => {
@@ -242,6 +262,8 @@ test('confirms a misread name, reuses the front and the back after consent and s
     return route.fulfill({ status: 404 });
   });
   await page.goto('/checkin/scan-flow');
+  await expect(page.locator('video')).toHaveCount(0);
+  await page.getByTestId('checkin-scan-type-IdentityCard').click();
   const shutter = page.getByTestId('checkin-identity-camera-capture');
   // The first photo is taken by itself once the card holds steady in the frame; the server does not take it for a document.
   await expect(page.getByTestId('checkin-document-message')).toContainText('non è stata riconosciuta');
@@ -255,12 +277,16 @@ test('confirms a misread name, reuses the front and the back after consent and s
   await showCardSide(page, 'back');
   await expect(shutter).toBeEnabled();
   await shutter.click();
+  await expect(page.getByTestId('checkin-inline-name-review')).toBeVisible();
+  await expect(page.getByTestId('stay-guest-0')).toBeVisible();
   await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
+  await expect(page.getByTestId('selfie-take')).toBeVisible();
+  await expect(page.getByTestId('checkin-identity-document')).toHaveCount(0);
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
   await page.getByTestId('selfie-take').click();
   await page.getByTestId('selfie-send').click();

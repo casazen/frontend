@@ -110,7 +110,9 @@ const copy = {
   otaChanges: ['Per modificare o cancellare, usa il canale su cui hai prenotato.', 'To change or cancel, use the channel you booked with.', 'Ändere oder storniere über deinen Buchungskanal.', 'Pour modifier ou annuler, utilisez le canal de réservation.', 'Para modificar o cancelar, usa el canal en el que reservaste.'],
   refund: ['Rimborso previsto', 'Expected refund', 'Voraussichtliche Erstattung', 'Remboursement prévu', 'Reembolso previsto'],
   refundChanged: ['Controlla il rimborso aggiornato prima di confermare.', 'Review the updated refund before confirming.', 'Prüfe die neue Erstattung vor der Bestätigung.', 'Vérifiez le nouveau remboursement avant de confirmer.', 'Revisa el nuevo reembolso antes de confirmar.'],
+  accessCodeTitle: ['Codice di ingresso', 'Entry code', 'Zugangscode', 'Code d’entrée', 'Código de entrada'],
   accessCode: ['Mostra il codice di accesso', 'Show access code', 'Zugangscode anzeigen', 'Afficher le code d’accès', 'Mostrar código de acceso'],
+  hideAccessCode: ['Nascondi il codice', 'Hide code', 'Code ausblenden', 'Masquer le code', 'Ocultar el código'],
   attachAccount: ['Aggiungi al mio account', 'Add to my account', 'Meinem Konto hinzufügen', 'Ajouter à mon compte', 'Añadir a mi cuenta'],
   account: ['I miei soggiorni', 'My stays', 'Meine Aufenthalte', 'Mes séjours', 'Mis estancias'],
   privacy: ['Privacy e dati personali', 'Privacy and personal data', 'Datenschutz und personenbezogene Daten', 'Confidentialité et données personnelles', 'Privacidad y datos personales'],
@@ -357,6 +359,20 @@ function GuestPortalPage({ token }: { token: string }) {
               <GuestHostExtras path={path} language={language} />
             ) : guide ? (
               <div className="stay-card stay-content">
+                {stay.accessCodeAvailable && (
+                  <section className="stay-access" aria-labelledby="stay-access-title">
+                    <h2 id="stay-access-title">{text('accessCodeTitle')}</h2>
+                    <button type="button" className="stay-action-primary" disabled={accessCode.isPending}
+                      aria-busy={accessCode.isPending} aria-expanded={Boolean(accessCode.data?.code)} aria-controls="stay-access-value"
+                      onClick={() => accessCode.data?.code ? accessCode.reset() : accessCode.mutate()}>
+                      {text(accessCode.data?.code ? 'hideAccessCode' : 'accessCode')}
+                    </button>
+                    <div id="stay-access-value" role="status">
+                      {accessCode.data?.code && <p className="stay-access-code">{accessCode.data.code}</p>}
+                    </div>
+                    {accessCode.isError && <p role="alert">{text('error')}</p>}
+                  </section>
+                )}
                 <h2>{text('address')}</h2>
                 <p>{[stay.address, stay.city].filter(Boolean).join(', ')}</p>
                 {stay.address ? (
@@ -373,13 +389,6 @@ function GuestPortalPage({ token }: { token: string }) {
                   </p>
                 ) : null}
                 {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
-                {stay.accessCodeAvailable && (
-                  <div className="stay-access">
-                    <button type="button" disabled={accessCode.isPending} onClick={() => accessCode.mutate()}>{text('accessCode')}</button>
-                    {accessCode.data?.code && <p role="status" className="stay-access-code">{accessCode.data.code}</p>}
-                    {accessCode.isError && <p role="alert">{text('error')}</p>}
-                  </div>
-                )}
                 <HouseGuideSections guide={stay.guide} labels={guideLabels} stepLabel={guideStepLabel} />
                 {stay.houseRules && <><h2>{text('rules')}</h2><p className="stay-rules">{stay.houseRules}</p></>}
               </div>

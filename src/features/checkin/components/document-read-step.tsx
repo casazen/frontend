@@ -16,6 +16,7 @@ import {
   type PrefillValues,
 } from '../lib/document-prefill';
 import { ALLOGGIATI_GENDERS } from '../schemas/checkin.schema';
+import { ID1_CARD_RATIO } from '../lib/document-guidance';
 import { DocumentCameraGuide } from './document-camera-guide';
 
 // A long label wraps on a phone instead of running off the screen.
@@ -30,7 +31,7 @@ interface DocumentReadStepProps {
   message: string | null;
   readCount: number;
   /** A frame of the document the guided camera took: the document is photographed live, a photo from the gallery is not accepted. Resolves `true` when the frame was handled. */
-  onPhoto: (file: File, fingerprint: string | null) => Promise<boolean>;
+  onPhoto: (file: File, fingerprint: string | null, canTryBack: boolean) => Promise<boolean>;
   onManual: () => void;
   onContinue: () => void;
   /** The property keeps no image of the document (canton Ticino, decision D6): the step says the photo is not stored. Nothing is said otherwise. */
@@ -63,6 +64,8 @@ export function DocumentReadStep({
 }: DocumentReadStepProps) {
   const { t } = useTranslation();
   const [aiChosen, setAiChosen] = useState(false);
+  const [documentKind, setDocumentKind] = useState<(typeof PREFILL_DOCUMENT_KINDS)[number] | null>(null);
+  const choosingDocument = documentKind === null && !pendingSide && !prefill && !review && readCount === 0;
   const choosingAi = Boolean(aiReview && !aiChosen);
 
   const choose = (consent: boolean) => {
@@ -73,8 +76,17 @@ export function DocumentReadStep({
   return (
     <div className="space-y-4" data-testid="checkin-document-step">
       <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
-      <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
-      {choosingAi ? (
+      {choosingDocument ? (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 text-sm font-semibold">{t('checkin.scanChooseDocument')}</legend>
+          {PREFILL_DOCUMENT_KINDS.map(kind => (
+            <Button key={kind} type="button" variant="outline" className={WRAPPING_BUTTON}
+              data-testid={`checkin-scan-type-${kind}`} onClick={() => setDocumentKind(kind)}>
+              {getDocumentTypeLabel(kind, t)}
+            </Button>
+          ))}
+        </fieldset>
+      ) : choosingAi ? (
         <div className="space-y-3 rounded-md border p-3" data-testid="checkin-ai-consent">
           <div className="space-y-1">
             <p className="text-sm font-medium">{t('checkin.aiReviewIntro')}</p>
@@ -90,7 +102,14 @@ export function DocumentReadStep({
           </div>
         </div>
       ) : !prefill && !review && (
-        <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading} onPhoto={onPhoto} looksLikeTheFront={() => false} />
+        <>
+          <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
+          <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading}
+            onPhoto={(file, fingerprint) => onPhoto(file, fingerprint,
+              pendingSide === null && (documentKind === 'IdentityCard' || documentKind === 'DriversLicense'))}
+            looksLikeTheFront={() => false}
+            readingGuide={{ ratio: documentKind === 'Passport' ? 125 / 88 : ID1_CARD_RATIO }} />
+        </>
       )}
       {notArchived && (
         <p className="text-xs font-medium" data-testid="checkin-document-not-archived">

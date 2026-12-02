@@ -6508,6 +6508,7 @@
     },
     "stepScan": "Documento",
     "scanTakeAnother": "Acquisisci di nuovo il documento",
+    "scanChooseDocument": "Quale documento vuoi acquisire?",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
     "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
     "aiReviewIntro": "Come vuoi far validare il documento?",
@@ -22531,6 +22532,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione",
         "steps": [
+          "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",

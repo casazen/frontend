@@ -289,6 +289,8 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     const onConsentChange = vi.fn();
     renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
+    expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     expect(screen.getByTestId('checkin-ai-consent')).toHaveTextContent(text('checkin.aiReviewIntro'));
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-document-pick-ai')).toHaveTextContent(text('checkin.aiReviewChooseAi'));
@@ -303,6 +305,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
       const onConsentChange = vi.fn();
       renderStep({ prefill: null, readCount: 0, aiReview: { consent: false, onConsentChange } });
 
+      fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
       fireEvent.click(screen.getByTestId(button));
 
       expect(onConsentChange).toHaveBeenLastCalledWith(consent);
@@ -312,9 +315,11 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     },
   );
 
-  it('DocumentReadStep_AiReviewNotOffered_ShowsTheCameraAtOnceAndNoUpload', () => {
+  it('DocumentReadStep_AiReviewNotOffered_OpensTheCameraAfterDocumentChoiceAndOffersNoUpload', () => {
     renderStep({ prefill: null, readCount: 0 });
 
+    expect(screen.queryByTestId('checkin-identity-camera-capture')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('checkin-scan-type-Passport'));
     expect(screen.queryByTestId('checkin-ai-consent')).not.toBeInTheDocument();
     expect(screen.getByTestId('checkin-identity-camera-capture')).toBeInTheDocument();
     expect(screen.getByTestId('checkin-document-live')).toHaveTextContent(text('checkin.scanLiveIntro'));
@@ -324,9 +329,10 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
   it('DocumentReadStep_TheCameraFrame_IsHandedOn', async () => {
     const { props } = renderStep({ prefill: null, readCount: 0 });
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-identity-camera-capture'));
 
-    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null));
+    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null, true));
   });
 
   it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheCameraAsksTheBack', () => {
@@ -490,6 +496,8 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   }
 
   const chooseDocument = async () => {
+    const kind = screen.queryByTestId('checkin-scan-type-IdentityCard');
+    if (kind) fireEvent.click(kind);
     fireEvent.click(await screen.findByTestId('checkin-identity-camera-capture'));
     await waitFor(() => expect(publicCheckinApi.readDocument).toHaveBeenCalled());
   };
@@ -499,6 +507,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
     await chooseDocument();
 
@@ -509,6 +518,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
 
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-local'));
     await chooseDocument();
 
@@ -537,6 +547,36 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     expect(screen.queryByTestId('checkin-scan-continue')).not.toBeInTheDocument();
   });
 
+  it('asks for the back after a name mismatch on the front and uses a matched back', async () => {
+    vi.mocked(publicCheckinApi.readDocument)
+      .mockResolvedValueOnce({ read: false, reason: 'guest_mismatch' })
+      .mockResolvedValueOnce(zonedAnswer({ side: 'back' }));
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    expect(await screen.findByTestId('checkin-document-pending-side')).toHaveTextContent(text('checkin.scanNeedSide.back'));
+    expect(screen.queryByTestId('stay-guest-0')).not.toBeInTheDocument();
+
+    await chooseDocument();
+    await screen.findByTestId('stay-guest-0');
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15');
+  });
+
+  it('opens the editable form after both sides fail to match the booking', async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ read: false, reason: 'guest_mismatch' });
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    await screen.findByTestId('checkin-document-pending-side');
+    await chooseDocument();
+
+    await screen.findByTestId('stay-guest-0');
+    expect(screen.getByTestId('checkin-document-message')).toHaveTextContent(text('checkin.scanNameMismatch'));
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
+  });
+
   it('CheckInPage_ARefusedPhoto_IsNotAnsweredAsTakenSoTheCameraWaitsForANewShot', async () => {
     photoAnswers.length = 0;
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), read: false, reason: 'not_document' });
@@ -553,6 +593,7 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), aiFilled: ['dateOfBirth'] });
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');
+    fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-document-pick-ai'));
 
     await chooseDocument();
@@ -652,7 +693,9 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
     await chooseDocument();
     await screen.findByRole('button', { name: 'Confermo il nominativo della prenotazione' });
-    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-inline-name-review')).toBeVisible();
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
+    expect(screen.getByTestId('checkin-next')).toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }));
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActiveSelfieCapture } from './components/active-selfie-capture';
 import { BiometricConsent } from '@/components/checkin';
@@ -14,6 +14,7 @@ import type { IdentityVerificationController } from './use-identity-verification
 interface IdentityStepProps {
   identity: IdentityVerificationController;
   token: string;
+  hasPhoto?: (side: 'front' | 'back') => boolean;
   takePhoto?: (side: 'front' | 'back') => File | null;
 }
 
@@ -30,7 +31,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) {
+export function IdentityStep({ identity, token, hasPhoto, takePhoto }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -54,12 +55,22 @@ export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) 
     });
   }, [openNotice, readTextsAgain, selfHosted, shownConsentVersion, stage]);
 
+  const [reusingPhoto, setReusingPhoto] = useState(false);
+  const needed = progress?.documentSideNeeded;
+  const hasReusablePhoto = stage === 'document' && needed !== undefined && hasPhoto?.(needed);
+  const sendDocument = identity.sendDocument;
   useEffect(() => {
-    const needed = progress?.documentSideNeeded;
-    if (stage !== 'document' || (needed !== 'front' && needed !== 'back') || identity.busy) return;
-    const photo = takePhoto?.(needed);
-    if (photo) void identity.sendDocument(photo);
-  }, [stage, progress?.documentSideNeeded, identity, takePhoto]);
+    if (stage !== 'document' || needed === undefined || identity.busy || reusingPhoto) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const photo = takePhoto?.(needed);
+      if (!photo) return;
+      setReusingPhoto(true);
+      void sendDocument(photo).finally(() => setReusingPhoto(false));
+    });
+    return () => { active = false; };
+  }, [stage, needed, identity.busy, reusingPhoto, sendDocument, takePhoto]);
 
   const handoffStarted = useRef(false);
   useEffect(() => {
@@ -101,7 +112,10 @@ export function IdentityStep({ identity, token, takePhoto }: IdentityStepProps) 
         />
       )}
 
-      {progress.stage === 'document' && (
+      {progress.stage === 'document' && (hasReusablePhoto || reusingPhoto) && (
+        <p role="status" className="text-sm" data-testid="checkin-identity-reusing-document">{t('checkin.identity.document.sending')}</p>
+      )}
+      {progress.stage === 'document' && !hasReusablePhoto && !reusingPhoto && (
         <IdentityDocumentCapture
           refused={progress.documentRefused}
           guidanceCodes={progress.guidanceCodes}
