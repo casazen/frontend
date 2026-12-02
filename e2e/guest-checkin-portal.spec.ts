@@ -213,6 +213,7 @@ test('confirms a misread name, reuses the front and the back after consent and s
       availableCodeTables: [], identityVerification: state, privacyNoticeOrgSlug: 'demo', privacyNoticeVersion: 'v1', marketingConsentVersion: 'v1' });
     if (end === 'read-document') {
       reads += 1;
+      expect(request.postDataBuffer()!.toString()).toMatch(reads === 3 ? /name="captureSide"\r\n\r\nback/ : /name="captureSide"\r\n\r\nfront/);
       if (reads === 1) {
         steps.push('rejected');
         return reply({ read: false, reason: 'not_document' });

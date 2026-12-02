@@ -332,7 +332,7 @@ describe('document-read-prefill: the data step shows what was read (AC4)', () =>
     fireEvent.click(screen.getByTestId('checkin-scan-type-IdentityCard'));
     fireEvent.click(screen.getByTestId('checkin-identity-camera-capture'));
 
-    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null, true));
+    await waitFor(() => expect(props.onPhoto).toHaveBeenCalledWith(expect.any(File), null, true, 'front'));
   });
 
   it('DocumentReadStep_OnlyTheFrontWasRead_NextIsHeldBackAndTheCameraAsksTheBack', () => {
