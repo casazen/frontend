@@ -91,9 +91,14 @@ export const publicCheckinApi = {
    * (`front`, then `back` when the answer asks for it with `document_back_needed`); a passport sent as `front` is complete with that one picture. Without `side` the call is what it always was
    * (`single`: one picture with the face and the lines of letters).
    */
-  postDocument: (token: string, photo: Blob, side?: DocumentSide) => {
+  postDocument: (token: string, photo: Blob | null, side?: DocumentSide) => {
     const body = new FormData();
-    body.append('document', photo, 'document.jpg');
+    if (photo) {
+      body.append('document', photo, 'document.jpg');
+      body.append('saveTemporarily', 'true');
+    } else {
+      body.append('reuseScan', 'true');
+    }
     if (side) body.append('side', side);
     return ApiClient.post<IdentityDocumentResponse>(`/public/checkin/${token}/document`, body, PUBLIC_MULTIPART);
   },

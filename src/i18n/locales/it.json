@@ -6510,6 +6510,7 @@
     "scanTakeAnother": "Acquisisci di nuovo il documento",
     "scanChooseDocument": "Quale documento vuoi acquisire?",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
+    "scanTemporaryIdentityPhoto": "La foto del documento usata per la verifica d’identità rimane cifrata fino al completamento del check-in o alla scadenza del link.",
     "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
     "aiReviewIntro": "Come vuoi far validare il documento?",
     "aiReviewConsentDetail": "Con la validazione automatica, scegliendo «Acconsento e carica…», acconsenti a far leggere la foto del documento da un servizio di intelligenza artificiale, che completa i dati che il sistema non riesce a leggere da solo. CasaZen non archivia la foto. Senza intelligenza artificiale il documento è letto solo dal nostro sistema e i dati mancanti li inserisci tu.",

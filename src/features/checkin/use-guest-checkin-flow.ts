@@ -91,24 +91,13 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
   const [checkingBackForName, setCheckingBackForName] = useState(false);
-  const unmatchedFrontPhoto = useRef<File | null>(null);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
-  const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
-  const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
+  const [review, setReview] = useState<{ result: CheckInDocumentReadResult } | null>(null);
   const [privacyRead, setPrivacyRead] = useState(false);
   const [acceptedRulesVersion, setAcceptedRulesVersion] = useState<string | undefined>();
   const activeRulesVersion = context?.houseRulesVersion ?? undefined;
   const rulesAccepted = !activeRulesVersion || activeRulesVersion === acceptedRulesVersion;
   const consentsGiven = privacyRead && rulesAccepted;
-  useEffect(() => {
-    if (!identity.progress || identity.concluded || submitted) verifyingPhotos.current = { front: null, back: null };
-  }, [identity.progress, identity.concluded, submitted]);
-  const hasVerifyingPhoto = useCallback((side: 'front' | 'back') => verifyingPhotos.current[side] !== null, []);
-  const takeVerifyingPhoto = useCallback((side: 'front' | 'back') => {
-    const photo = verifyingPhotos.current[side];
-    verifyingPhotos.current[side] = null;
-    return photo;
-  }, []);
   const formElement = useRef<HTMLFormElement>(null);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const focusHeading = useRef(false);
@@ -139,7 +128,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         : null;
 
   const moveFromScan = (keepReview = false) => {
-    unmatchedFrontPhoto.current = null;
     firstSide.current = null;
     setCheckingBackForName(false);
     setSidesRead(null);
@@ -151,13 +139,11 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   };
 
   const enterDetailsManually = () => {
-    verifyingPhotos.current = { front: null, back: null };
     moveFromScan();
   };
 
   const returnToCamera = () => {
     setReview(null);
-    verifyingPhotos.current = { front: null, back: null };
     setDocumentsRead(0);
     setScanMessage(null);
     setShowDetails(false);
@@ -310,7 +296,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     if (hit.province && nameField === 'birthComuneName') setValue(`guests.${index}.birthProvince`, hit.province, { shouldDirty: true });
   };
 
-  const applyDocument = async (result: CheckInDocumentReadResult, file: File) => {
+  const applyDocument = async (result: CheckInDocumentReadResult) => {
     const index = result.guestPosition;
     const guest = result.guest;
     if (!guest || index == null || !getValues('guests')[index]) {
@@ -319,10 +305,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     }
     const booked = context?.guests?.[index];
     if (!booked) return;
-    if (context?.identityVerification?.verifyingGuestPosition === index) {
-      const side = result.side === 'back' ? 'back' : 'front';
-      verifyingPhotos.current[side] ??= file;
-    }
     const write = (field: keyof StayGuestFormValues, value: string | null | undefined) => {
       if (value) setValue(`guests.${index}.${field}`, value, { shouldDirty: true });
     };
@@ -381,8 +363,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     setScanMessage(t('checkin.scanReadOk', { name: [booked.firstName, booked.lastName].join(' ') }));
   };
 
-  const proceedWithReading = async (result: CheckInDocumentReadResult, file: File) => {
-    await applyDocument(result, file);
+  const proceedWithReading = async (result: CheckInDocumentReadResult) => {
+    await applyDocument(result);
     moveFromScan();
     if (!(await validateDetails())) reportProblems();
   };
@@ -402,7 +384,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
         if (canTryBack && result.reason === 'guest_mismatch') {
-          unmatchedFrontPhoto.current = photo;
           setCheckingBackForName(true);
           return true;
         }
@@ -426,10 +407,6 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           setScanMessage(t(held.guestPosition !== index ? 'checkin.scanMismatch' : `checkin.scanNeedSide.${held.side === 'front' ? 'back' : 'front'}`));
           return false;
         }
-        if (context.identityVerification?.verifyingGuestPosition === index) {
-          verifyingPhotos.current[result.side] = photo;
-          if (checkingBackForName) verifyingPhotos.current.front = unmatchedFrontPhoto.current;
-        }
         if (!held && !checkingBackForName) {
           firstSide.current = result;
           setSidesRead({ guest: index, sides: [result.side] });
@@ -441,10 +418,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         return false;
       }
       if (reading.confirmGuest) {
-        setReview({ result: reading, file: photo });
+        setReview({ result: reading });
         moveFromScan(true);
       } else {
-        await proceedWithReading(reading, photo);
+        await proceedWithReading(reading);
       }
       if (reading.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
       return true;
@@ -515,7 +492,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails, setShowDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
-    identity, hasVerifyingPhoto, takeVerifyingPhoto,
+    identity,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
     readingDocument, setReadingDocument, scanMessage, documentsRead, review, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,

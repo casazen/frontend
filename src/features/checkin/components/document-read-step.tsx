@@ -36,6 +36,7 @@ interface DocumentReadStepProps {
   onContinue: () => void;
   /** The property keeps no image of the document (canton Ticino, decision D6): the step says the photo is not stored. Nothing is said otherwise. */
   notArchived?: boolean;
+  keepsPhotoForIdentity?: boolean;
   prefill?: DocumentPrefill | null;
   onConfirmPrefill?: (values: PrefillValues) => void;
   onDiscardPrefill?: () => void;
@@ -56,6 +57,7 @@ export function DocumentReadStep({
   onManual,
   onContinue,
   notArchived = false,
+  keepsPhotoForIdentity = false,
   prefill = null,
   onConfirmPrefill,
   onDiscardPrefill,
@@ -76,6 +78,7 @@ export function DocumentReadStep({
   return (
     <div className="space-y-4" data-testid="checkin-document-step">
       <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
+      {keepsPhotoForIdentity && <p className="text-sm text-muted-foreground">{t('checkin.scanTemporaryIdentityPhoto')}</p>}
       {choosingDocument ? (
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold">{t('checkin.scanChooseDocument')}</legend>
