@@ -64,11 +64,15 @@ const withQueries = (children: ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>{children}</QueryClientProvider>
 );
 
-function Harness({ initial, onMissingDocument }: { initial: IdentityVerificationState; onMissingDocument?: () => void }) {
+function Harness({ initial, onMissingDocument, reuseScannedDocument }: {
+  initial: IdentityVerificationState;
+  onMissingDocument?: () => void;
+  reuseScannedDocument?: boolean;
+}) {
   const identity = useIdentityVerification(TOKEN, initial);
   return (
     <>
-      <IdentityStep identity={identity} token={TOKEN} onMissingDocument={onMissingDocument} />
+      <IdentityStep identity={identity} token={TOKEN} onMissingDocument={onMissingDocument} reuseScannedDocument={reuseScannedDocument} />
       <span data-testid="harness-concluded">{String(identity.concluded)}</span>
       <span data-testid="harness-busy">{String(identity.busy)}</span>
     </>
@@ -86,6 +90,18 @@ it('keeps the document camera out of the selfie step when an earlier photo is un
   expect(screen.queryByTestId('checkin-identity-document-file')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Torna al documento' }));
   expect(backToDocument).toHaveBeenCalledOnce();
+});
+
+
+it('resumes directly at the selfie when the server already verified its encrypted document', () => {
+  stubCamera();
+  render(withQueries(<Harness initial={state({
+    step: 'selfie', consentRecorded: true, documentChecked: true, documentNotArchived: true, usesSavedDocument: true,
+  })} reuseScannedDocument />));
+
+  expect(screen.getByTestId('selfie-take')).toBeInTheDocument();
+  expect(screen.queryByTestId('checkin-identity-document')).not.toBeInTheDocument();
+  expect(publicCheckinApi.postDocument).not.toHaveBeenCalled();
 });
 
 
@@ -414,6 +430,26 @@ describe('IdentityStep: the document (AC-NF51-1, AC-NF51-2)', () => {
     expect(publicCheckinApi.postDocument).toHaveBeenCalledTimes(1);
     expect(vi.mocked(publicCheckinApi.postDocument).mock.calls[0][0]).toBe(TOKEN);
     expect(document.querySelector('input[type="file"]')).toBeNull();
+  });
+
+  it('retries the acquired document after a network failure without reopening the document camera', async () => {
+    stubCamera();
+    vi.mocked(publicCheckinApi.postDocument)
+      .mockRejectedValueOnce(httpError(undefined, undefined, AxiosError.ERR_NETWORK))
+      .mockResolvedValueOnce({ success: true, acceptable: true, guidanceCodes: [], documentStored: true, documentNotArchived: false });
+    render(withQueries(<Harness initial={documentState} reuseScannedDocument onMissingDocument={vi.fn()} />));
+
+    const retry = await screen.findByRole('button', { name: 'Riprova' });
+    expect(screen.getByTestId('checkin-identity-document-unavailable')).toHaveTextContent(i18n.t('checkin.identity.problem.network'));
+    expect(screen.queryByTestId('checkin-identity-document')).not.toBeInTheDocument();
+    expect(publicCheckinApi.postDocument).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(retry);
+    await waitFor(() => expect(stage()).toBe('selfie'));
+    expect(publicCheckinApi.postDocument).toHaveBeenCalledTimes(2);
+    expect(publicCheckinApi.postDocument).toHaveBeenNthCalledWith(1, TOKEN, null, 'front');
+    expect(publicCheckinApi.postDocument).toHaveBeenNthCalledWith(2, TOKEN, null, 'front');
+    expect(screen.queryByTestId('checkin-identity-document')).not.toBeInTheDocument();
   });
 
   it('IdentityStep_DocumentCallFails_ShowsTheProblemAndKeepsTheStep', async () => {

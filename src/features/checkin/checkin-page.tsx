@@ -47,7 +47,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
-    identity, hasVerifyingPhoto, takeVerifyingPhoto,
+    identity,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
     readingDocument, setReadingDocument, scanMessage, documentsRead, review, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
@@ -132,6 +132,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                 </p>
                 {current === STEP_SCAN && !showDetails && (
                   <DocumentReadStep
+                    keepsPhotoForIdentity={context.identityVerification?.biometricOffered === true}
                     notArchived={context.documentNotArchived === true || swissDocuments}
                     reading={readingDocument}
                     message={scanMessage}
@@ -157,7 +158,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                         })}</p>
                         <Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal py-2" onClick={async () => {
                           setReadingDocument(true);
-                          try { await proceedWithReading(review.result, review.file); }
+                          try { await proceedWithReading(review.result); }
                           finally { setReadingDocument(false); }
                         }} disabled={readingDocument}>{t('checkin.scanConfirmButton')}</Button>
                         <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
@@ -200,7 +201,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onCannotPayChange={setTaxCannotPay}
                   />
                 )}
-                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} hasPhoto={hasVerifyingPhoto} takePhoto={takeVerifyingPhoto}
+                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
                   onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
                     goToStep(STEP_SCAN);
                     returnToCamera();

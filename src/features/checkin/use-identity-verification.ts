@@ -66,7 +66,7 @@ export interface IdentityVerificationController {
    * `false` when the photo could not be made ready or the call failed (`problem` says which). The guided camera hands in the difference hash of the frame it took (`fingerprint`, E71/F02/US01/T02): when the
    * photo is the face side and it is good, the hash is kept in memory for the length of the step, so that `looksLikeTheFront` can warn before a back that looks like it is sent. A photo with no hash keeps none.
    */
-  sendDocument: (file: File, fingerprint?: string | null) => Promise<boolean>;
+  sendDocument: (file: File | null, fingerprint?: string | null) => Promise<boolean>;
   looksLikeTheFront: (fingerprint: string) => boolean;
   sendSelfie: (selfie: Blob, pose?: SelfiePose) => Promise<boolean>;
   startPresence: (isCurrent?: () => boolean) => Promise<PresenceChallengeResult>;
@@ -272,28 +272,30 @@ export function useIdentityVerification(token: string, initial: IdentityVerifica
     await run(() => publicCheckinApi.postBiometricConsent(token, { consentGiven: false }), afterConsent);
   };
 
-  const sendDocument = (file: File, fingerprint: string | null = null) => {
+  const sendDocument = (file: File | null, fingerprint: string | null = null) => {
     const side: DocumentSide = progress?.documentSideNeeded ?? 'front';
     return run(
       async () => {
+        if (file === null) return publicCheckinApi.postDocument(token, null, side);
+
         const prepared = await prepareDocumentPhoto(file, { withSelfie: progress?.documentNotArchived === true });
         if (!prepared.ok) throw new PhotoNotReady(prepared.problem);
 
         const answer = await publicCheckinApi.postDocument(token, prepared.blob, side);
-        if (answer.documentNotArchived || progress?.documentNotArchived) documentPictures.current = { ...documentPictures.current, [side]: prepared.blob };
+        if (!answer.usesSavedDocument && (answer.documentNotArchived || progress?.documentNotArchived)) documentPictures.current = { ...documentPictures.current, [side]: prepared.blob };
         // The front that was taken keeps its hash, for the warning before a back that looks like it. A front with no hash leaves none, and a front that is taken again replaces the one before.
         if (frontWasTaken(answer, side)) frontFingerprint.current = fingerprint;
         if (!answer.acceptable && assistedReasonOf(answer.guidanceCodes) !== null) letGoOfThePictures();
         return answer;
       },
-      (current, answer) => afterDocument(current, answer, side),
+      (current, answer) => afterDocument(current, answer, side, answer.usesSavedDocument === true || file === null),
     );
   };
 
   const looksLikeTheFront = (fingerprint: string) => frontFingerprint.current !== null && looksLikeTheSameSide(frontFingerprint.current, fingerprint);
 
   const sendSelfie = async (selfie: Blob, pose?: SelfiePose): Promise<boolean> => {
-    const needsDocument = progress?.documentNotArchived === true;
+    const needsDocument = progress?.documentNotArchived === true && !progress.usesSavedDocument;
     const needsBack = needsDocument && progress?.documentTwoSided === true;
     const held = documentPictures.current;
     if (needsDocument && (!held.front || (needsBack && !held.back))) {
@@ -351,7 +353,7 @@ export function useIdentityVerification(token: string, initial: IdentityVerifica
   const sendPresence = async (sequence: PresenceSequence, idempotencyKey: string): Promise<PresenceSendResult> => {
     if (inFlight.current) return { kind: 'busy' };
 
-    const needsDocument = progress?.documentNotArchived === true;
+    const needsDocument = progress?.documentNotArchived === true && !progress.usesSavedDocument;
     const needsBack = needsDocument && progress?.documentTwoSided === true;
     const held = documentPictures.current;
     if (needsDocument && (!held.front || (needsBack && !held.back))) {

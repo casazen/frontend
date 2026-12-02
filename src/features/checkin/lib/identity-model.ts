@@ -130,6 +130,7 @@ export interface IdentityProgress {
   biometricOffered: boolean;
   attemptsRemaining: number;
   documentNotArchived: boolean;
+  usesSavedDocument?: boolean;
   guidanceCodes: readonly string[];
   documentRefused: boolean;
   documentSideNeeded: DocumentSide;
@@ -159,10 +160,10 @@ function stageOfState(state: IdentityVerificationState): IdentityStage {
     case 'document':
       return 'document';
     case 'selfie':
-      return state.documentNotArchived ? 'document' : 'selfie';
+      return state.documentNotArchived && !state.usesSavedDocument ? 'document' : 'selfie';
     case 'presence':
       if (state.selfHosted !== true) return 'unsupported';
-      return state.documentNotArchived ? 'document' : 'presence';
+      return state.documentNotArchived && !state.usesSavedDocument ? 'document' : 'presence';
     default:
       return 'unsupported';
   }
@@ -181,7 +182,7 @@ function documentFromState(state: IdentityVerificationState): Pick<IdentityProgr
   return {
     documentSideNeeded: state.documentSideNeeded ?? 'front',
     documentTwoSided: isTwoSided(state),
-    documentSidesTaken: state.documentNotArchived ? [] : sidesOnFile(state),
+    documentSidesTaken: state.documentNotArchived && !state.usesSavedDocument ? [] : sidesOnFile(state),
   };
 }
 
@@ -192,6 +193,7 @@ export function progressFromState(state: IdentityVerificationState): IdentityPro
     biometricOffered: state.biometricOffered,
     attemptsRemaining: state.attemptsRemaining,
     documentNotArchived: state.documentNotArchived,
+    usesSavedDocument: state.usesSavedDocument,
     guidanceCodes: [],
     documentRefused: false,
     lockCode: null,
@@ -228,6 +230,7 @@ export function identityStateOf(value: unknown): IdentityVerificationState | nul
     operatorRequested: flag('operatorRequested'),
     operatorPathOpen: value.operatorPathOpen !== false,
     documentNotArchived: flag('documentNotArchived'),
+    usesSavedDocument: flag('usesSavedDocument'),
     verifyingGuestPosition: count('verifyingGuestPosition'),
     documentSides: Array.isArray(value.documentSides) ? value.documentSides.filter((entry): entry is string => typeof entry === 'string') : [],
     documentSideNeeded: side === 'front' || side === 'back' ? side : null,
@@ -301,10 +304,11 @@ export function afterConsent(progress: IdentityProgress, response: BiometricCons
   if (response.result === 'consent_recorded') {
     return {
       ...progress,
-      stage: 'document',
+      stage: state.documentChecked && state.usesSavedDocument ? stageOfState(state) : 'document',
       biometricOffered: state.biometricOffered,
       attemptsRemaining: state.attemptsRemaining,
       documentNotArchived: state.documentNotArchived,
+      usesSavedDocument: state.usesSavedDocument,
       guidanceCodes: [],
       documentRefused: false,
       ...documentFromState(state),
@@ -329,7 +333,7 @@ function withSide(sides: readonly DocumentSide[], side: DocumentSide): DocumentS
  * it again with the guidance, or the other side when the answer asks for it (`document_back_needed`: the front was good and the card has its lines of letters on the back, so that is
  * not a refusal of the photo that was taken). A property that keeps no document gets the pictures again with the selfie, so the selfie waits until the page holds every side of the document.
  */
-export function afterDocument(progress: IdentityProgress, response: IdentityDocumentResponse, sent: DocumentSide = progress.documentSideNeeded): IdentityProgress {
+export function afterDocument(progress: IdentityProgress, response: IdentityDocumentResponse, sent: DocumentSide = progress.documentSideNeeded, usesSavedDocument = false): IdentityProgress {
   const codes = response.guidanceCodes;
   if (!response.acceptable && assistedReasonOf(codes) !== null) {
     return { ...progress, stage: 'operator', operatorRequested: true, guidanceCodes: codes, documentRefused: false, documentSidesTaken: [], lockCode: null, lockCodeHeld: null };
@@ -343,7 +347,7 @@ export function afterDocument(progress: IdentityProgress, response: IdentityDocu
   let next: DocumentSide | null = null;
   if (!response.acceptable) {
     next = asked ?? sent;
-  } else if (notArchived && twoSided) {
+  } else if (notArchived && !usesSavedDocument && twoSided) {
     next = (['front', 'back'] as const).find((side) => !taken.includes(side)) ?? null;
   }
 
@@ -351,6 +355,7 @@ export function afterDocument(progress: IdentityProgress, response: IdentityDocu
     ...progress,
     stage: next === null ? (progress.selfHosted ? 'presence' : 'selfie') : 'document',
     documentNotArchived: notArchived,
+    usesSavedDocument,
     documentTwoSided: twoSided,
     documentSidesTaken: taken,
     documentSideNeeded: next ?? progress.documentSideNeeded,

@@ -179,6 +179,7 @@
     "scanTakeAnother": "Volver a escanear el documento",
     "scanChooseDocument": "¿Qué documento quieres escanear?",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
+    "scanTemporaryIdentityPhoto": "La foto del documento para verificar tu identidad permanece cifrada hasta que completes el check-in o caduque el enlace.",
     "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
     "aiReviewIntro": "¿Cómo quieres validar tu documento?",
     "aiReviewConsentDetail": "Con la validación automática, al elegir «Acepto y subo…», aceptas que un servicio de inteligencia artificial lea la foto de tu documento para completar los datos que el sistema no puede leer por sí solo. CasaZen no conserva la foto. Sin inteligencia artificial, el documento lo lee únicamente nuestro propio sistema y tú introduces los datos que falten.",

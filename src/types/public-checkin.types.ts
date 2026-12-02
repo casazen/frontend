@@ -302,6 +302,7 @@ export interface IdentityVerificationState {
   verifyingGuestPosition: number;
   documentSides?: string[];
   documentSideNeeded?: DocumentSide | null;
+  usesSavedDocument?: boolean;
   selfHosted?: boolean;
   opened?: boolean;
   noticeVersion?: string | null;
@@ -333,6 +334,7 @@ export interface IdentityDocumentResponse {
   acceptable: boolean;
   guidanceCodes: string[];
   documentStored: boolean;
+  usesSavedDocument?: boolean;
   documentNotArchived: boolean;
   side?: string;
   sides?: string[];

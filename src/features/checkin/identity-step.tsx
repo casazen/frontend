@@ -9,14 +9,13 @@ import { IdentityDocumentCapture } from './components/identity-document-capture'
 import { PresenceSequenceCapture } from './components/presence-sequence-capture';
 import { IdentityResult } from './identity-result';
 import { resolveGuestLocale } from './lib/guest-locale';
-import { BIOMETRIC_CONSENT_KIND, TICINO_NOTICE_KIND, classifyIdentityError, legalTextOf, problemKey } from './lib/identity-model';
+import { BIOMETRIC_CONSENT_KIND, TICINO_NOTICE_KIND, classifyIdentityError, guidanceKey, legalTextOf, listedGuidance, problemKey } from './lib/identity-model';
 import type { IdentityVerificationController } from './use-identity-verification';
 
 interface IdentityStepProps {
   identity: IdentityVerificationController;
   token: string;
-  hasPhoto?: (side: 'front' | 'back') => boolean;
-  takePhoto?: (side: 'front' | 'back') => File | null;
+  reuseScannedDocument?: boolean;
   onMissingDocument?: () => void;
 }
 
@@ -33,7 +32,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDocument }: IdentityStepProps) {
+export function IdentityStep({ identity, token, reuseScannedDocument, onMissingDocument }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -58,21 +57,23 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDo
   }, [openNotice, readTextsAgain, selfHosted, shownConsentVersion, stage]);
 
   const [reusingPhoto, setReusingPhoto] = useState(false);
-  const needed = progress?.documentSideNeeded;
-  const hasReusablePhoto = stage === 'document' && needed !== undefined && hasPhoto?.(needed);
+  const [sentSides, setSentSides] = useState<Partial<Record<'front' | 'back', boolean>>>({});
+  const needed = stage === 'document' ? progress?.documentSideNeeded : undefined;
+  const canReuseScan = Boolean(needed && reuseScannedDocument);
+  const photoWasSent = Boolean(needed && canReuseScan && sentSides[needed]);
   const sendDocument = identity.sendDocument;
+
   useEffect(() => {
-    if (stage !== 'document' || needed === undefined || identity.busy || reusingPhoto) return;
+    if (!needed || !canReuseScan || photoWasSent || identity.busy || reusingPhoto) return;
     let active = true;
     queueMicrotask(() => {
       if (!active) return;
-      const photo = takePhoto?.(needed);
-      if (!photo) return;
+      setSentSides(previous => ({ ...previous, [needed]: true }));
       setReusingPhoto(true);
-      void sendDocument(photo).finally(() => setReusingPhoto(false));
+      void sendDocument(null).finally(() => setReusingPhoto(false));
     });
     return () => { active = false; };
-  }, [stage, needed, identity.busy, reusingPhoto, sendDocument, takePhoto]);
+  }, [needed, canReuseScan, photoWasSent, identity.busy, reusingPhoto, sendDocument]);
 
   const handoffStarted = useRef(false);
   useEffect(() => {
@@ -86,7 +87,10 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDo
   const textsStatus = texts.isError ? 'error' : texts.isSuccess ? 'ready' : 'loading';
   const consentText = textsStatus === 'ready' && !identity.automaticUnavailable ? legalTextOf(texts.data?.texts, BIOMETRIC_CONSENT_KIND) : null;
   const noticeText = textsStatus === 'ready' ? legalTextOf(texts.data?.texts, TICINO_NOTICE_KIND) : null;
-  const needsDocument = stage === 'document' && !hasReusablePhoto && !reusingPhoto;
+  const transferringPhoto = reusingPhoto || (canReuseScan && !photoWasSent);
+  const needsDocument = stage === 'document' && !transferringPhoto;
+  const problem = identity.problem;
+  const retryableProblem = photoWasSent && (problem === 'network' || problem === 'too_many_requests' || problem === 'processing' || problem === 'failed') ? problem : null;
   const assistedPathVisible = selfHosted && (progress.stage === 'selfie' || progress.stage === 'presence' || (progress.stage === 'document' && !progress.documentRefused));
 
   return (
@@ -115,12 +119,27 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDo
         />
       )}
 
-      {progress.stage === 'document' && (hasReusablePhoto || reusingPhoto) && (
+      {progress.stage === 'document' && transferringPhoto && (
         <p role="status" className="text-sm" data-testid="checkin-identity-reusing-document">{t('checkin.identity.document.sending')}</p>
       )}
       {needsDocument && onMissingDocument && (
         <div className="space-y-3 rounded-xl border p-3" data-testid="checkin-identity-document-unavailable">
-          <p role="status" className="text-sm">{t('checkin.identity.document.unavailableForSelfie')}</p>
+          <p role="status" className="text-sm">
+            {retryableProblem
+              ? t(problemKey(retryableProblem))
+              : t(photoWasSent && identity.problem !== 'document_required' ? 'checkin.identity.document.notAcceptable' : 'checkin.identity.document.unavailableForSelfie')}
+          </p>
+          {photoWasSent && progress.guidanceCodes.length > 0 && (
+            <ul className="list-disc space-y-1 ps-5 text-sm">
+              {listedGuidance(progress.guidanceCodes).map(code => <li key={code}>{t(guidanceKey(code, progress.documentSideNeeded))}</li>)}
+            </ul>
+          )}
+          {retryableProblem && needed && (
+            <Button type="button" disabled={identity.busy}
+              onClick={() => setSentSides(previous => ({ ...previous, [needed]: false }))}>
+              {t('checkin.identity.presence.retry')}
+            </Button>
+          )}
           <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
             disabled={identity.busy} onClick={onMissingDocument}>
             {t('checkin.identity.document.backToDocument')}
@@ -181,7 +200,7 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDo
         />
       )}
 
-      {identity.problem && (
+      {identity.problem && !(needsDocument && onMissingDocument && retryableProblem) && (
         <p role="alert" className="text-sm text-destructive" data-testid="checkin-identity-problem">
           {t(problemKey(identity.problem))}
         </p>

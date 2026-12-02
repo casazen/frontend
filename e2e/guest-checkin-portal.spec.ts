@@ -235,10 +235,13 @@ test('confirms a misread name, reuses the front and the back after consent and s
     if (end === 'document') {
       const front = !steps.includes('front');
       const side = front ? 'front' : 'back';
-      expect(request.postDataBuffer()!.length).toBeGreaterThan(1000);
+      const data = request.postDataBuffer()!.toString();
+      expect(data).toContain('name="reuseScan"');
+      expect(data).toContain(side);
+      expect(data).not.toContain('filename=');
       steps.push(side);
       return reply({ success: true, acceptable: !front, guidanceCodes: front ? ['document_back_needed'] : [],
-        documentStored: false, documentNotArchived: true, side, sides: front ? ['front'] : ['front', 'back'] });
+        documentStored: true, documentNotArchived: true, side, sides: front ? ['front'] : ['front', 'back'] });
     }
     if (end === 'selfie-challenge') return reply({ challengeToken: 'test-challenge', noseToRight: true,
       expiresAt: new Date(Date.now() + 120_000).toISOString() });
@@ -246,6 +249,7 @@ test('confirms a misread name, reuses the front and the back after consent and s
       const data = request.postDataBuffer()!;
       expect(data.includes(Buffer.from('test-challenge'))).toBe(true);
       expect(data.includes(Buffer.from('turnedSelfie'))).toBe(true);
+      expect(data.includes(Buffer.from('name="documentPhoto'))).toBe(false);
       steps.push('selfie');
       return reply({ result: 'ok', guidanceCodes: [], attemptsRemaining: 2, operatorPathOpen: true });
     }
