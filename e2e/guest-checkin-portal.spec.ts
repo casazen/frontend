@@ -277,12 +277,16 @@ test('confirms a misread name, reuses the front and the back after consent and s
   await showCardSide(page, 'back');
   await expect(shutter).toBeEnabled();
   await shutter.click();
+  await expect(page.getByTestId('checkin-inline-name-review')).toBeVisible();
+  await expect(page.getByTestId('stay-guest-0')).toBeVisible();
   await page.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }).click();
   await expect(page.locator('#guest-0-firstName')).toHaveValue('Luca');
   await expect(page.getByTestId('checkin-add-guest')).toHaveCount(0);
   await expect(page.locator('#guest-0-documentNumber')).toHaveValue('CA12345AB');
   await page.getByTestId('checkin-next').click();
   await page.getByTestId('checkin-biometric-accept').click();
+  await expect(page.getByTestId('selfie-take')).toBeVisible();
+  await expect(page.getByTestId('checkin-identity-document')).toHaveCount(0);
   await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
   await page.getByTestId('selfie-take').click();
   await page.getByTestId('selfie-send').click();

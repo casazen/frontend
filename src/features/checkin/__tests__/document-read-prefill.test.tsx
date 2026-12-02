@@ -563,6 +563,20 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('1990-05-15');
   });
 
+  it('opens the editable form after both sides fail to match the booking', async () => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ read: false, reason: 'guest_mismatch' });
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+
+    await chooseDocument();
+    await screen.findByTestId('checkin-document-pending-side');
+    await chooseDocument();
+
+    await screen.findByTestId('stay-guest-0');
+    expect(screen.getByTestId('checkin-document-message')).toHaveTextContent(text('checkin.scanNameMismatch'));
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
+  });
+
   it('CheckInPage_ARefusedPhoto_IsNotAnsweredAsTakenSoTheCameraWaitsForANewShot', async () => {
     photoAnswers.length = 0;
     vi.mocked(publicCheckinApi.readDocument).mockResolvedValue({ ...zonedAnswer(), read: false, reason: 'not_document' });
@@ -679,7 +693,9 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
 
     await chooseDocument();
     await screen.findByRole('button', { name: 'Confermo il nominativo della prenotazione' });
-    expect(screen.queryByTestId('checkin-prefill')).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-inline-name-review')).toBeVisible();
+    expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
+    expect(screen.getByTestId('checkin-next')).toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Confermo il nominativo della prenotazione' }));
 

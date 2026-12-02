@@ -91,6 +91,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const [documentsRead, setDocumentsRead] = useState(0);
   const [sidesRead, setSidesRead] = useState<{ guest: number; sides: string[] } | null>(null);
   const [checkingBackForName, setCheckingBackForName] = useState(false);
+  const unmatchedFrontPhoto = useRef<File | null>(null);
   const firstSide = useRef<CheckInDocumentReadResult | null>(null);
   const verifyingPhotos = useRef<{ front: File | null; back: File | null }>({ front: null, back: null });
   const [review, setReview] = useState<{ result: CheckInDocumentReadResult; file: File } | null>(null);
@@ -102,6 +103,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   useEffect(() => {
     if (!identity.progress || identity.concluded || submitted) verifyingPhotos.current = { front: null, back: null };
   }, [identity.progress, identity.concluded, submitted]);
+  const hasVerifyingPhoto = useCallback((side: 'front' | 'back') => verifyingPhotos.current[side] !== null, []);
   const takeVerifyingPhoto = useCallback((side: 'front' | 'back') => {
     const photo = verifyingPhotos.current[side];
     verifyingPhotos.current[side] = null;
@@ -136,11 +138,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         ? 'front'
         : null;
 
-  const moveFromScan = () => {
+  const moveFromScan = (keepReview = false) => {
+    unmatchedFrontPhoto.current = null;
     firstSide.current = null;
     setCheckingBackForName(false);
     setSidesRead(null);
-    setReview(null);
+    if (!keepReview) setReview(null);
     setShowDetails(true);
     const resume = new URLSearchParams(searchParams);
     resume.set('resume', 'guests');
@@ -153,6 +156,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   };
 
   const returnToCamera = () => {
+    setReview(null);
     verifyingPhotos.current = { front: null, back: null };
     setDocumentsRead(0);
     setScanMessage(null);
@@ -316,7 +320,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     const booked = context?.guests?.[index];
     if (!booked) return;
     if (context?.identityVerification?.verifyingGuestPosition === index) {
-      if (!firstSide.current) verifyingPhotos.current[result.side === 'back' ? 'back' : 'front'] = file;
+      const side = result.side === 'back' ? 'back' : 'front';
+      verifyingPhotos.current[side] ??= file;
     }
     const write = (field: keyof StayGuestFormValues, value: string | null | undefined) => {
       if (value) setValue(`guests.${index}.${field}`, value, { shouldDirty: true });
@@ -397,11 +402,16 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       const result = await publicCheckinApi.readDocument(token, photo, { aiReviewConsent: aiReviewOffered && aiReviewConsent });
       if (!result.read || result.guestPosition == null || !getValues('guests')[result.guestPosition] || !context?.guests?.[result.guestPosition]) {
         if (canTryBack && result.reason === 'guest_mismatch') {
+          unmatchedFrontPhoto.current = photo;
           setCheckingBackForName(true);
           return true;
         }
         const key = result.reason === 'guest_mismatch' ? 'checkin.scanNameMismatch' : result.read ? 'checkin.scanMismatch' : scanReasonKey(result.reason);
         setScanMessage(t(key));
+        if (result.reason === 'guest_mismatch') {
+          enterDetailsManually();
+          return true;
+        }
         return false;
       }
       if (checkingBackForName && result.side !== 'back') {
@@ -416,7 +426,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
           setScanMessage(t(held.guestPosition !== index ? 'checkin.scanMismatch' : `checkin.scanNeedSide.${held.side === 'front' ? 'back' : 'front'}`));
           return false;
         }
-        if (context.identityVerification?.verifyingGuestPosition === index) verifyingPhotos.current[result.side] = photo;
+        if (context.identityVerification?.verifyingGuestPosition === index) {
+          verifyingPhotos.current[result.side] = photo;
+          if (checkingBackForName) verifyingPhotos.current.front = unmatchedFrontPhoto.current;
+        }
         if (!held && !checkingBackForName) {
           firstSide.current = result;
           setSidesRead({ guest: index, sides: [result.side] });
@@ -427,8 +440,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         setScanMessage(t('checkin.scanMismatch'));
         return false;
       }
-      if (reading.confirmGuest) setReview({ result: reading, file: photo });
-      else await proceedWithReading(reading, photo);
+      if (reading.confirmGuest) {
+        setReview({ result: reading, file: photo });
+        moveFromScan(true);
+      } else {
+        await proceedWithReading(reading, photo);
+      }
       if (reading.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
       return true;
     } catch (error) {
@@ -498,10 +515,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails, setShowDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
-    identity, takeVerifyingPhoto,
+    identity, hasVerifyingPhoto, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
-    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
+    readingDocument, setReadingDocument, scanMessage, documentsRead, review, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   };
 }

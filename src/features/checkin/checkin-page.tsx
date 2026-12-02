@@ -46,10 +46,10 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
     locale, chooseLanguage, languageNotSaved, languageNotLoaded,
     steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
     taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
-    identity, takeVerifyingPhoto,
+    identity, hasVerifyingPhoto, takeVerifyingPhoto,
     form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
     aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
-    readingDocument, setReadingDocument, scanMessage, documentsRead, review, setReview, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
+    readingDocument, setReadingDocument, scanMessage, documentsRead, review, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
     activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
   } = useGuestCheckInFlow({ token, embedded, onCompleted, t });
 
@@ -135,17 +135,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     reading={readingDocument}
                     message={scanMessage}
                     readCount={documentsRead}
-                    review={review ? t('checkin.scanConfirm', {
-                      read: [review.result.guest?.firstName, review.result.guest?.lastName].join(' '),
-                      name: [context.guests?.[review.result.guestPosition!]?.firstName, context.guests?.[review.result.guestPosition!]?.lastName].join(' '),
-                    }) : null}
-                    onConfirm={async () => {
-                      if (!review) return;
-                      setReadingDocument(true);
-                      setReview(null);
-                      try { await proceedWithReading(review.result, review.file); }
-                      finally { setReadingDocument(false); }
-                    }}
+                    review={null}
+                    onConfirm={() => undefined}
                     onReject={enterDetailsManually}
                     onPhoto={(file, _fingerprint, canTryBack) => readDocument(file, canTryBack)}
                     pendingSide={pendingSide}
@@ -157,7 +148,24 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                 {current === STEP_SCAN && showDetails && (
                   <div className="space-y-4 [&_[aria-invalid=true]]:border-destructive">
                     {scanMessage && <p role="status" data-testid="checkin-document-message" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
-                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
+                    {review && (
+                      <div className="space-y-3 rounded-xl border p-3" data-testid="checkin-inline-name-review">
+                        <p>{t('checkin.scanConfirm', {
+                          read: [review.result.guest?.firstName, review.result.guest?.lastName].join(' '),
+                          name: [context.guests?.[review.result.guestPosition!]?.firstName, context.guests?.[review.result.guestPosition!]?.lastName].join(' '),
+                        })}</p>
+                        <Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal py-2" onClick={async () => {
+                          setReadingDocument(true);
+                          try { await proceedWithReading(review.result, review.file); }
+                          finally { setReadingDocument(false); }
+                        }} disabled={readingDocument}>{t('checkin.scanConfirmButton')}</Button>
+                        <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
+                          onClick={enterDetailsManually} disabled={readingDocument} data-testid="checkin-scan-reject">
+                          {t('checkin.scanRejectButton')}
+                        </Button>
+                      </div>
+                    )}
+                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" disabled={readingDocument} onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
                     <CheckInGuestsStep
                       resumed={resumed}
                       step={step}
@@ -191,7 +199,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onCannotPayChange={setTaxCannotPay}
                   />
                 )}
-                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} takePhoto={takeVerifyingPhoto} />}
+                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} hasPhoto={hasVerifyingPhoto} takePhoto={takeVerifyingPhoto} />}
                 {current === STEP_CONSENTS && (
                   <CheckInConsentsStep
                     context={context}
@@ -219,6 +227,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     goNext={goNext}
                     submitCheckIn={submitCheckIn}
                     consentsGiven={consentsGiven}
+                    detailsPending={current === STEP_SCAN && (review !== null || readingDocument)}
                   />
                 )}
                 {current === STEP_CONSENTS && !consentsGiven && (
