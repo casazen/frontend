@@ -503,6 +503,19 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
   };
   const guestCard = () => within(screen.getByTestId('stay-guest-0'));
 
+  it.each([
+    [{ ...zonedAnswer(), documentSaved: false }, 'checkin.scanSaveFailed'],
+    [{ read: false, reason: 'document_edges_not_visible' }, 'checkin.identity.guidance.document_edges_not_visible'],
+  ] as const)('keeps the acquisition open when the server refuses the photo (%j)', async (answer, message) => {
+    vi.mocked(publicCheckinApi.readDocument).mockResolvedValue(answer);
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+    await chooseDocument();
+
+    await waitFor(() => expect(screen.getByTestId('checkin-document-message')).toHaveTextContent(i18n.t(message)));
+    expect(screen.queryByTestId('stay-guest-0')).not.toBeInTheDocument();
+  });
+
   it('CheckInPage_AiReviewOffered_ChoosingTheAutomaticValidationSendsThePhotoWithTheConsent', async () => {
     renderPage({ checkInAiDocumentReview: true });
     await screen.findByTestId('checkin-document-step');

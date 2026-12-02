@@ -88,6 +88,12 @@ export function overlayOf(width: number, height: number, ratio = ID1_CARD_RATIO)
   return { left: (width - cardWidth) / 2, top: (height - cardHeight) / 2, width: cardWidth, height: cardHeight };
 }
 
+export function documentCaptureArea(width: number, height: number, ratio: number): GuideRect {
+  const guide = overlayOf(width, height, ratio);
+  const cropHeight = Math.min(height, Math.ceil(guide.height * 1.6));
+  return { left: 0, top: Math.floor((height - cropHeight) / 2), width, height: cropHeight };
+}
+
 export function workingSizeOf(width: number, height: number): { width: number; height: number } {
   const scale = Math.min(1, GUIDE_WORKING_SIDE / Math.max(width, height, 1));
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };

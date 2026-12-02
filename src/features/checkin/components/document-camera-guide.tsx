@@ -7,7 +7,7 @@ import { frameToDocumentPhoto } from '@/lib/image-capture';
 import { cn } from '@/lib/utils';
 import type { DocumentSide } from '@/types/public-checkin.types';
 import { fingerprintOfCanvas } from '../lib/document-fingerprint';
-import { assessFrame, FIRST_HINT, isSteady, nextHint, overlayOf, steadySince, workingSizeOf, type GuideHint, type HintState } from '../lib/document-guidance';
+import { assessFrame, documentCaptureArea, FIRST_HINT, isSteady, nextHint, overlayOf, steadySince, workingSizeOf, type GuideHint, type HintState } from '../lib/document-guidance';
 
 interface DocumentCameraGuideProps {
   side: DocumentSide;
@@ -278,9 +278,12 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
 
     armed.current = false;
     leftTheChecksAt.current = null;
-    shot.width = video.videoWidth;
-    shot.height = video.videoHeight;
-    context.drawImage(video, 0, 0, shot.width, shot.height);
+    const area = ratio === undefined
+      ? { left: 0, top: 0, width: video.videoWidth, height: video.videoHeight }
+      : documentCaptureArea(video.videoWidth, video.videoHeight, ratio);
+    shot.width = area.width;
+    shot.height = area.height;
+    context.drawImage(video, area.left, area.top, area.width, area.height, 0, 0, shot.width, shot.height);
     stopCamera();
     setCamera('stopped');
     setNotPrepared(false);

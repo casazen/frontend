@@ -206,6 +206,7 @@
     "documentNumberPlausibility": "Prüfen Sie die aufgedruckte Dokumentnummer. Geben Sie mindestens vier Zeichen und eine Ziffer ein.",
     "scanNotDocument": "Auf diesem Foto wurde kein Dokument erkannt. Halten Sie das ganze Dokument aufrecht und mit waagerecht lesbarem Text ins Bild und nehmen Sie das Foto erneut auf.",
     "scanUnread": "Das Dokument konnte nicht gelesen werden. Laden Sie ein anderes Foto hoch oder geben Sie die Daten von Hand ein.",
+    "scanSaveFailed": "Das Foto wurde gelesen, konnte aber nicht gespeichert werden. Nehmen Sie es erneut auf.",
     "scanUnavailable": "Das automatische Lesen ist gerade nicht verfügbar. Geben Sie die Daten von Hand ein.",
     "stepGuests": "Gäste",
     "guestsIntro": "Geben Sie alle Gäste an, die übernachten, auch Minderjährige: Das Gesetz (Art. 109 TULPS) verlangt die Daten jeder einzelnen Person. Ein Ausweisdokument wird nur vom Einzelgast, vom Familienoberhaupt oder vom Gruppenleiter benötigt.",

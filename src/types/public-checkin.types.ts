@@ -209,6 +209,7 @@ export interface CheckInDocumentReadResult {
   side?: 'front' | 'back' | 'single' | null;
   guestPosition?: number | null;
   confirmGuest?: boolean;
+  documentSaved?: boolean | null;
   read: boolean;
   reason?: string | null;
   /** The values read by zone, with their side, zone, confidence and source. Self-hosted flow only; absent otherwise. */
@@ -302,6 +303,7 @@ export interface IdentityVerificationState {
   verifyingGuestPosition: number;
   documentSides?: string[];
   documentSideNeeded?: DocumentSide | null;
+  savedScanSides?: string[];
   usesSavedDocument?: boolean;
   selfHosted?: boolean;
   opened?: boolean;

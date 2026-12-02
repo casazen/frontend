@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assessFrame,
+  documentCaptureArea,
   FIRST_HINT,
   GUIDE_CHECKS,
   GUIDE_RULES_VERSION,
@@ -199,4 +200,13 @@ describe('nextHint: a hint changes only when it has been wanted twice in a row',
 
     expect(state).toEqual({ shown: 'blur', candidate: null, seen: 0 });
   });
+});
+
+it('preserves all edges in a portrait camera frame and leaves room around the guide', () => {
+  const guide = overlayOf(1080, 1920);
+  const capture = documentCaptureArea(1080, 1920, 1.586);
+
+  expect(guide.top).toBeGreaterThan(capture.top);
+  expect(guide.top + guide.height).toBeLessThan(capture.top + capture.height);
+  expect((guide.width * guide.height) / (capture.width * capture.height)).toBeGreaterThan(0.3);
 });

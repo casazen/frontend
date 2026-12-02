@@ -206,6 +206,7 @@
     "documentNumberPlausibility": "Comprueba el número impreso en el documento. Introduce al menos cuatro caracteres y un dígito.",
     "scanNotDocument": "No se ha reconocido ningún documento en esta foto. Encuadra el documento entero, derecho y con el texto legible en horizontal, y haz la foto de nuevo.",
     "scanUnread": "No he podido leer el documento. Cargue otra foto o introduzca los datos a mano.",
+    "scanSaveFailed": "La foto se ha leído, pero no se ha podido guardar. Intenta tomarla de nuevo.",
     "scanUnavailable": "La lectura automática no está disponible ahora. Introduzca los datos a mano.",
     "stepGuests": "Huéspedes",
     "guestsIntro": "Introduzca a todos los huéspedes que se alojan, menores incluidos: la ley (art. 109 TULPS) exige los datos de cada uno. Solo el huésped individual, el cabeza de familia o el jefe de grupo necesita un documento de identidad.",
