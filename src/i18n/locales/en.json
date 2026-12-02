@@ -6781,6 +6781,8 @@
         "title": "How would you like to be verified?"
       },
       "document": {
+        "unavailableForSelfie": "The document photo needed for the comparison is unavailable. Go back to the Document step to complete it.",
+        "backToDocument": "Back to document",
         "back": {
           "fileLabel": "Photo of the back of the identity document",
           "illustration": "The back of an identity card: the lines of letters and numbers are at the bottom, inside the frame.",
@@ -22532,6 +22534,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
+          "When identity verification is enabled, the guest takes a selfie with the front camera after consenting. CasaZen reuses the document captured in the previous step.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",

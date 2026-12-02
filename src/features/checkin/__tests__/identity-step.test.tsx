@@ -64,11 +64,11 @@ const withQueries = (children: ReactNode) => (
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>{children}</QueryClientProvider>
 );
 
-function Harness({ initial }: { initial: IdentityVerificationState }) {
+function Harness({ initial, onMissingDocument }: { initial: IdentityVerificationState; onMissingDocument?: () => void }) {
   const identity = useIdentityVerification(TOKEN, initial);
   return (
     <>
-      <IdentityStep identity={identity} token={TOKEN} />
+      <IdentityStep identity={identity} token={TOKEN} onMissingDocument={onMissingDocument} />
       <span data-testid="harness-concluded">{String(identity.concluded)}</span>
       <span data-testid="harness-busy">{String(identity.busy)}</span>
     </>
@@ -76,6 +76,18 @@ function Harness({ initial }: { initial: IdentityVerificationState }) {
 }
 
 const renderStep = (initial: IdentityVerificationState = state()) => render(withQueries(<Harness initial={initial} />));
+
+it('keeps the document camera out of the selfie step when an earlier photo is unavailable', () => {
+  const backToDocument = vi.fn();
+  render(withQueries(<Harness initial={state({ step: 'document', consentRecorded: true })} onMissingDocument={backToDocument} />));
+
+  expect(screen.getByTestId('checkin-identity-document-unavailable')).toBeVisible();
+  expect(screen.queryByTestId('checkin-identity-document')).not.toBeInTheDocument();
+  expect(screen.queryByTestId('checkin-identity-document-file')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Torna al documento' }));
+  expect(backToDocument).toHaveBeenCalledOnce();
+});
+
 
 function PageHarness({ initial }: { initial: IdentityVerificationState }) {
   const identity = useIdentityVerification(TOKEN, initial);

@@ -378,6 +378,8 @@
         "title": "¿Cómo quiere que verifiquemos su identidad?"
       },
       "document": {
+        "unavailableForSelfie": "La foto del documento necesaria para la comparación no está disponible. Vuelve al paso Documento para completarla.",
+        "backToDocument": "Volver al documento",
         "back": {
           "fileLabel": "Foto del reverso del documento de identidad",
           "illustration": "El reverso de un documento de identidad: las líneas de letras y números están abajo, dentro del recuadro.",

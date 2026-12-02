@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActiveSelfieCapture } from './components/active-selfie-capture';
+import { Button } from '@/components/ui/button';
 import { BiometricConsent } from '@/components/checkin';
 import { useGuestLegalTexts } from '@/queries/use-checkin';
 import { AssistedPathButton, UnsupportedIdentityStep } from './components/identity-assisted-path';
@@ -16,6 +17,7 @@ interface IdentityStepProps {
   token: string;
   hasPhoto?: (side: 'front' | 'back') => boolean;
   takePhoto?: (side: 'front' | 'back') => File | null;
+  onMissingDocument?: () => void;
 }
 
 /**
@@ -31,7 +33,7 @@ interface IdentityStepProps {
  * presence (E72/F02/US01/T01, NF-192): the guest follows the prompts of a challenge while the browser records a timestamped sequence of frames, sent once with a key made for the recording; the legacy selfie routes are never
  * called on this path.
  */
-export function IdentityStep({ identity, token, hasPhoto, takePhoto }: IdentityStepProps) {
+export function IdentityStep({ identity, token, hasPhoto, takePhoto, onMissingDocument }: IdentityStepProps) {
   const { t, i18n } = useTranslation();
   const { progress, openNotice } = identity;
   const stage = progress?.stage;
@@ -84,6 +86,7 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto }: IdentityS
   const textsStatus = texts.isError ? 'error' : texts.isSuccess ? 'ready' : 'loading';
   const consentText = textsStatus === 'ready' && !identity.automaticUnavailable ? legalTextOf(texts.data?.texts, BIOMETRIC_CONSENT_KIND) : null;
   const noticeText = textsStatus === 'ready' ? legalTextOf(texts.data?.texts, TICINO_NOTICE_KIND) : null;
+  const needsDocument = stage === 'document' && !hasReusablePhoto && !reusingPhoto;
   const assistedPathVisible = selfHosted && (progress.stage === 'selfie' || progress.stage === 'presence' || (progress.stage === 'document' && !progress.documentRefused));
 
   return (
@@ -115,7 +118,16 @@ export function IdentityStep({ identity, token, hasPhoto, takePhoto }: IdentityS
       {progress.stage === 'document' && (hasReusablePhoto || reusingPhoto) && (
         <p role="status" className="text-sm" data-testid="checkin-identity-reusing-document">{t('checkin.identity.document.sending')}</p>
       )}
-      {progress.stage === 'document' && !hasReusablePhoto && !reusingPhoto && (
+      {needsDocument && onMissingDocument && (
+        <div className="space-y-3 rounded-xl border p-3" data-testid="checkin-identity-document-unavailable">
+          <p role="status" className="text-sm">{t('checkin.identity.document.unavailableForSelfie')}</p>
+          <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
+            disabled={identity.busy} onClick={onMissingDocument}>
+            {t('checkin.identity.document.backToDocument')}
+          </Button>
+        </div>
+      )}
+      {needsDocument && !onMissingDocument && (
         <IdentityDocumentCapture
           refused={progress.documentRefused}
           guidanceCodes={progress.guidanceCodes}

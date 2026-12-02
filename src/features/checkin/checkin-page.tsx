@@ -1,3 +1,4 @@
+import { IDENTITY_STEP_PARAM } from './lib/door-model';
 import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -199,7 +200,11 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     onCannotPayChange={setTaxCannotPay}
                   />
                 )}
-                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} hasPhoto={hasVerifyingPhoto} takePhoto={takeVerifyingPhoto} />}
+                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} hasPhoto={hasVerifyingPhoto} takePhoto={takeVerifyingPhoto}
+                  onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
+                    goToStep(STEP_SCAN);
+                    returnToCamera();
+                  }} />}
                 {current === STEP_CONSENTS && (
                   <CheckInConsentsStep
                     context={context}
