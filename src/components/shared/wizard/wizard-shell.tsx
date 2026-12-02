@@ -94,6 +94,8 @@ export interface WizardShellProps<TValues extends FieldValues, TResult = void> {
   defaultValues: DefaultValues<TValues>;
   finishLabel: string;
   onFinish: (values: TValues) => Promise<TResult> | TResult;
+  /** Keep the current step and its draft when the submitted work still needs attention. */
+  shouldFinish?: (result: TResult) => boolean;
   renderDone: (context: { result: TResult | undefined; values: TValues }) => React.ReactNode;
   initialStepId?: string;
   onStepChange?: (change: { from: string; to: string; values: TValues }) => void;
@@ -217,6 +219,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   defaultValues,
   finishLabel,
   onFinish,
+  shouldFinish,
   renderDone,
   initialStepId,
   onStepChange,
@@ -385,6 +388,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
       }
     }
     const value = await onFinish(values);
+    if (shouldFinish && !shouldFinish(value)) return;
     draft.clear();
     setResult({ value });
   };

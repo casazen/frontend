@@ -9,6 +9,7 @@ import {
 } from '@/queries/use-octorate-connection';
 import { readOctorateCallback, withoutOctorateCallback } from './octorate-callback';
 import { isHttpsAddress } from '@/lib/onboarding-panel';
+import type { OctorateHostPreparation } from '@/types/octorate.types';
 
 /**
  * Where the consent stands, in the words of the screen:
@@ -30,6 +31,13 @@ export interface OctorateConnect {
   propertyCount: number | null;
   /** Why the connection did not open (`failed`). */
   error: unknown;
+  staffPreparation: OctorateHostPreparation[];
+  awaitingStaffAssignment: boolean;
+  staffConnectionUnavailable: boolean;
+  statusUnavailable: boolean;
+  statusRefreshFailed: boolean;
+  refreshingStatus: boolean;
+  refreshStatus: () => void;
   /**
    * Sends the host to the page of the channel manager, in the same tab. It settles only when it fails: when it works the page is left,
    * and a wizard that waited for it must not go on to another step in the meantime.
@@ -50,10 +58,10 @@ export function useOctorateConnect(): OctorateConnect {
   const profile = useCommercialProfile();
   const scope = connectReturnScope(profile?.id, profile?.org?.id);
   const [callback] = useState(() => readOctorateCallback(searchParams));
-  // Back from the channel manager the answer comes from the exchange of the code, not from a second reading of the state.
-  const connection = useOctorateConnection({ enabled: callback === null });
   const startConsent = useStartOctorateConnect();
   const { mutate: completeConsent, isSuccess, isError, error, data } = useCompleteOctorateConnect();
+  // After a failed exchange, the current status can explain why a new consent would also be refused.
+  const connection = useOctorateConnection({ enabled: callback?.kind !== 'granted' || isError });
   const handled = useRef(false);
 
   useEffect(() => {
@@ -93,5 +101,18 @@ export function useOctorateConnect(): OctorateConnect {
     await new Promise<never>(() => undefined);
   };
 
-  return { phase, returned: callback !== null, propertyCount: data?.propertyCount ?? null, error: isError ? error : null, start };
+  return {
+    phase,
+    returned: callback !== null,
+    propertyCount: data?.propertyCount ?? null,
+    error: isError ? error : null,
+    staffPreparation: connection.data?.staffPreparation ?? [],
+    awaitingStaffAssignment: connection.data?.awaitingStaffAssignment ?? false,
+    staffConnectionUnavailable: connection.data?.staffConnectionUnavailable ?? false,
+    statusUnavailable: connection.isLoadingError,
+    statusRefreshFailed: connection.isRefetchError,
+    refreshingStatus: connection.isFetching,
+    refreshStatus: () => { void connection.refetch(); },
+    start,
+  };
 }

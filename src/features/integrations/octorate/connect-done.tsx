@@ -1,14 +1,18 @@
+import { useEffect } from 'react';
 import { inventoryPlanPart, usePlanReturn, withPlanPart } from '@/features/onboarding/plan-return';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarSync, ClipboardCheck, Clock, ShieldCheck } from 'lucide-react';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { WizardDone } from '@/components/shared/wizard/wizard-done';
+import { Button } from '@/components/ui/button';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { useOctorateConnection } from '@/queries/use-octorate-connection';
+import { useExistingInventoryBatch } from '@/queries/use-existing-inventory-import';
 import { useFoundListings } from '@/queries/use-octorate-mapping';
 import { ConnectResult } from './connect-summary-step';
 import { ExistingImportResult, NewListingsCard } from './existing-import-result';
+import { isBatchComplete, isBatchUpdating } from './existing-inventory';
 import { resultRows, type ListingOutcome } from './mapping-model';
 import { OCTORATE_CONNECT_PATH } from './octorate-callback';
 
@@ -37,14 +41,38 @@ interface ConnectDoneProps {
  */
 export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }: ConnectDoneProps) {
   const { t } = useTranslation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const planReturn = usePlanReturn();
+  const savedBatchId = params.get('importBatch');
+  const resultBatchId = fresh ? batchId : savedBatchId ?? batchId;
   const connection = useOctorateConnection({ enabled: !fresh });
-  const listings = useFoundListings({ enabled: fresh || connection.data?.status === 'Connected' });
+  const connected = fresh || connection.data?.status === 'Connected';
+  const listings = useFoundListings({ enabled: connected });
+  const batch = useExistingInventoryBatch(resultBatchId, { enabled: connected, poll: isBatchUpdating });
+
+  // The wizard clears its draft once complete. The result address must still identify the import after a reload.
+  useEffect(() => {
+    if (!fresh || batchId === savedBatchId) return;
+    setParams((previous) => {
+      const current = new URLSearchParams(previous);
+      if (batchId) current.set('importBatch', batchId);
+      else current.delete('importBatch');
+      return current;
+    }, { replace: true });
+  }, [batchId, fresh, savedBatchId, setParams]);
 
   if (!fresh) {
     if (connection.isPending) return <LoadingScreen message={t('octorate.connect.consent.checking')} className="h-auto flex-1" />;
     if (connection.data?.status !== 'Connected') return <Navigate to={withPlanPart(OCTORATE_CONNECT_PATH, inventoryPlanPart(params))} replace />;
+  }
+  if (resultBatchId && batch.isPending) return <LoadingScreen message={t('octorate.connect.existing.progress.loading')} className="h-auto flex-1" />;
+  if (resultBatchId && (batch.isError || !isBatchComplete(batch.data))) {
+    return (
+      <div className="mx-auto w-full max-w-xl space-y-4">
+        <ExistingImportResult batchId={resultBatchId} />
+        <Button asChild variant="outline"><Link to={withPlanPart(OCTORATE_CONNECT_PATH, inventoryPlanPart(params))}>{t('octorate.connect.existing.result.returnToWizard')}</Link></Button>
+      </div>
+    );
   }
   if (listings.isPending) return <LoadingScreen message={t('octorate.connect.done.loading')} className="h-auto flex-1" />;
 
@@ -53,7 +81,7 @@ export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }:
 
   return (
     <WizardDone
-      title={t('octorate.connect.done.title')}
+      title={t(resultBatchId ? 'octorate.connect.existing.result.doneTitle' : 'octorate.connect.done.title')}
       whatNext={[
         { text: t('octorate.connect.done.reads'), icon: CalendarSync },
         { text: t('octorate.connect.done.confirm'), icon: ShieldCheck },
@@ -63,7 +91,7 @@ export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }:
       primary={{ label: t('octorate.connect.done.checkImported'), to: PROPERTIES_PATH }}
       secondary={{ label: t(planReturn ? 'onboardingPlan.launch.backToPlan' : 'octorate.connect.done.toHome'), to: planReturn ?? HOME_PATH }}
     >
-      {batchId ? <ExistingImportResult batchId={batchId} /> : null}
+      {resultBatchId ? <ExistingImportResult batchId={resultBatchId} /> : null}
       {listings.isSuccess ? <ConnectResult rows={rows} /> : null}
       {hasNew ? <NewListingsCard /> : null}
     </WizardDone>

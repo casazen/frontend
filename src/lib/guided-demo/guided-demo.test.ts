@@ -31,6 +31,20 @@ describe('guided tour reads', () => {
     await expect(guidedDemoAdapter({ url: '/missing', method: 'get', headers })).rejects.toMatchObject({ response: { status: 404 } });
     await expect(guidedDemoAdapter({ url: '/bookings', method: 'post', headers })).rejects.toMatchObject({ response: { status: 405 } });
   });
+
+  it('shows staff preparation states for demo administrators and blocks provider actions', async () => {
+    const path = '/admin/octorate-preparation';
+    const headers = new AxiosHeaders();
+    expect(readGuidedFixture(path, 'short-stay', day)).toBeUndefined();
+    expect(readGuidedFixture(path, 'admin', day)).toMatchObject([
+      { status: 'WaitingForLicense', supplierReference: null, errorCode: null },
+      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: null },
+      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_pending' },
+      { status: 'Ready' },
+    ]);
+    await expect(guidedDemoAdapter({ url: `${path}/TEST-B/resume`, method: 'post', headers }))
+      .rejects.toMatchObject({ response: { status: 405 } });
+  });
 });
 
 describe('invitation from the public example', () => {

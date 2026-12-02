@@ -912,6 +912,87 @@ describe('«Fallo per me» in the wizard: for the administrator and with the fla
 });
 
 describe('the existing listings: the progress of the import (E02/F01/US03/T02, D6)', () => {
+  it('resumes a verified channel that the server marked ImportingRooms before receiving the run command', async () => {
+    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    let current = batch([channel({ accessState: 'Verified', status: 'ImportingRooms' })], { status: 'ImportingRooms' });
+    vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
+    vi.mocked(octorateApi.runExistingInventoryBatch).mockImplementation(async () => {
+      current = batch([channel({ accessState: 'Verified', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN })], { status: 'AwaitingMapping' });
+      return current;
+    });
+
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-import`);
+
+    await onStep('mapping');
+    expect(octorateApi.runExistingInventoryBatch).toHaveBeenCalledExactlyOnceWith('batch-1', undefined);
+  });
+
+  it('keeps the summary and the draft when the server reports a stopped channel after submitting', async () => {
+    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, {
+      step: 'summary',
+      values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' },
+    });
+    let current = batch([channel({ accessState: 'Verified', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN })], { status: 'AwaitingMapping' });
+    vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
+    vi.mocked(octorateApi.continueExistingInventoryBatch).mockImplementation(async () => {
+      current = batch([channel({
+        accessState: 'Verified',
+        status: 'NeedsAttention',
+        roomsImportedAt: ROOMS_IN,
+        errorCode: 'd6_operation_unverified',
+      })], { status: 'NeedsAttention' });
+      return current;
+    });
+
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=summary`);
+    await onStep('summary');
+    const finish = await screen.findByTestId('octorate-connect-finish', undefined, WAIT);
+    await waitFor(() => expect(finish).toBeEnabled(), WAIT);
+    fireEvent.click(finish);
+
+    await waitFor(() => expect(screen.getByTestId('existing-result-booking_xml')).toHaveAttribute('data-status', 'NeedsAttention'), WAIT);
+    expect(screen.queryByTestId('wizard-done-primary')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('existing-result-booking_xml-retry')).not.toBeInTheDocument();
+    expect(finish).toBeDisabled();
+    expect(readWizardDraft(WIZARD_DRAFT_ID, SCOPE)?.values.batchId).toBe('batch-1');
+  });
+
+  it('reopens the completed OTA status using the result address after the draft is cleared', async () => {
+    vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
+      batch([channel({ accessState: 'Verified', status: 'Completed', roomsImportedAt: ROOMS_IN })], { status: 'Completed' }),
+    );
+
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=fatto&importBatch=batch-1`);
+
+    const result = await screen.findByTestId('existing-result-booking_xml', undefined, WAIT);
+    expect(result).toHaveTextContent(i18n.t('octorate.connect.existing.result.completedWithoutLinks'));
+    expect(octorateApi.getExistingInventoryBatch).toHaveBeenCalledWith('batch-1');
+  });
+
+  it('retries the room operation from the summary when no room import was recorded', async () => {
+    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, {
+      step: 'summary',
+      values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' },
+    });
+    let current = batch([channel({
+      accessState: 'Verified',
+      status: 'NeedsAttention',
+      errorCode: 'channel_connection_not_found',
+    })], { status: 'NeedsAttention' });
+    vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
+    vi.mocked(octorateApi.runExistingInventoryBatch).mockImplementation(async () => {
+      current = batch([channel({ accessState: 'Verified', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN })], { status: 'AwaitingMapping' });
+      return current;
+    });
+
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=summary`);
+    fireEvent.click(await screen.findByTestId('existing-result-booking_xml-retry', undefined, WAIT));
+
+    await waitFor(() => expect(screen.getByTestId('existing-result-booking_xml')).toHaveAttribute('data-status', 'AwaitingMapping'), WAIT);
+    expect(octorateApi.runExistingInventoryBatch).toHaveBeenCalledExactlyOnceWith('batch-1', undefined);
+    expect(octorateApi.continueExistingInventoryBatch).not.toHaveBeenCalled();
+  });
+
   /** The step of the import with one channel whose access is given and whose rooms are not in yet: the step starts the import by itself. */
   async function toTheImport() {
     writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });

@@ -40,7 +40,7 @@ export const IMPORT_SEQUENCE = ['rooms', 'mapping', 'reservations', 'calendar', 
 export type ImportSequenceStep = (typeof IMPORT_SEQUENCE)[number];
 
 /** `attention`: the step waits for the host (the mapping) or stopped with a code (a failed or stopped channel). */
-export type ImportStepState = 'done' | 'current' | 'pending' | 'attention';
+export type ImportStepState = 'done' | 'current' | 'pending' | 'attention' | 'skipped';
 
 /** The statuses in which CasaZen is working on a channel: the batch is read again while any channel is in one of them. */
 const WORKING: ReadonlySet<ExistingImportStatus> = new Set(['ImportingRooms', 'ImportingReservations', 'ImportingCalendar', 'MarkingConnected']);
@@ -71,11 +71,19 @@ function stoppedAt(channel: ExistingInventoryChannel): number {
 
 /**
  * The sequence «Annunci e camere», «Abbinamento», «Prenotazioni», «Calendario», «Collegamento completato» of a channel, each step done, current,
- * waiting for the host (`attention`) or not reached. The last one is done only when the server says the channel is `Completed`: the screen never
- * shows completion before that.
+ * waiting for the host (`attention`) or not reached. A finished batch can contain a channel where nothing was linked.
  */
 export function importSequence(channel: ExistingInventoryChannel): Array<{ id: ImportSequenceStep; state: ImportStepState }> {
-  if (channel.status === 'Completed') return IMPORT_SEQUENCE.map((id) => ({ id, state: 'done' }));
+  if (channel.status === 'Completed') {
+    const finishedSteps = {
+      rooms: Boolean(channel.roomsImportedAt),
+      mapping: channel.counts.confirmed > 0,
+      reservations: channel.counts.reservationsImported > 0,
+      calendar: channel.counts.calendarImported > 0,
+      connected: channel.counts.connected > 0,
+    };
+    return IMPORT_SEQUENCE.map((id) => ({ id, state: finishedSteps[id] ? 'done' : 'skipped' }));
+  }
 
   const stopped = isChannelStopped(channel);
   const reached = stopped ? stoppedAt(channel) : (SEQUENCE_INDEX[channel.status] ?? -1);
@@ -97,13 +105,47 @@ export function isImporting(batch: ExistingInventoryBatch | undefined): boolean 
   return batch?.channels.some((channel) => WORKING.has(channel.status)) ?? false;
 }
 
+export function isBatchUpdating(batch: ExistingInventoryBatch | undefined): boolean {
+  return isWaitingForAccess(batch) || isImporting(batch);
+}
+
+export type ChannelNextAction = 'access' | 'mapping' | 'run' | 'continue' | 'staff';
+
+/** Choose the command from the first unfinished operation. The batch endpoints do not retry an individual portal. */
+export function channelNextAction(channel: ExistingInventoryChannel): ChannelNextAction | undefined {
+  if (channel.status === 'Completed') return undefined;
+  if (!isAccessGiven(channel)) return 'access';
+  if (channel.errorCode === 'd6_operation_unverified') return 'staff';
+  if (channel.status === 'Draft' || channel.status === 'AwaitingChannelAccess' || channel.status === 'ImportingRooms') return 'run';
+  if (channel.status === 'AwaitingMapping') return 'mapping';
+  if (WORKING.has(channel.status)) return channel.roomsImportedAt ? 'continue' : undefined;
+  if (!isChannelStopped(channel)) return undefined;
+  if (!channel.roomsImportedAt || channel.items.some((item) => !item.roomsImported && item.errorCode)) return 'run';
+  if (channel.counts.pending > 0) return 'mapping';
+  return 'continue';
+}
+
+/** A completed import may have zero linked listings, for example when all were left for later. */
+export function isBatchComplete(batch: ExistingInventoryBatch | undefined): boolean {
+  return batch?.status === 'Completed' && batch.channels.length > 0 && batch.channels.every((channel) => channel.status === 'Completed');
+}
+
+export function canSubmitImportMapping(batch: ExistingInventoryBatch | undefined): boolean {
+  return isBatchComplete(batch) || Boolean(batch && !isImporting(batch) && batch.channels.some((channel) =>
+    channelNextAction(channel) === 'mapping' || (isAccessGiven(channel) && Boolean(channel.roomsImportedAt) && channel.counts.pending > 0),
+  ));
+}
+
 /**
  * True when the rooms of some channel still have to be imported and its access is given: the progress step starts the batch (`run`) for it. A
  * channel whose rooms are in (or that is already further along) is never asked again by itself, and a channel that stopped is run again by the
  * host's «Riprova», never by the screen.
  */
-export function shouldStartRun(batch: ExistingInventoryBatch | undefined): boolean {
-  return batch?.channels.some((channel) => isAccessGiven(channel) && (channel.status === 'Draft' || channel.status === 'AwaitingChannelAccess')) ?? false;
+export function channelsReadyToRun(batch: ExistingInventoryBatch | undefined): ExistingInventoryChannel[] {
+  // The server can persist ImportingRooms during access verification, before /run is called.
+  return batch?.channels.filter((channel) => isAccessGiven(channel) && !channel.roomsImportedAt && (
+    channel.status === 'Draft' || channel.status === 'AwaitingChannelAccess' || channel.status === 'ImportingRooms'
+  )) ?? [];
 }
 
 /** The accommodation ids of the listings whose last operation has an unknown result: the host checks the panel and asks again by naming them. */
@@ -113,7 +155,7 @@ export function unknownResultItems(channel: ExistingInventoryChannel): ExistingI
 
 /** True when the batch has reached the mapping on every channel whose access is given (some channel waits for the host, none is still importing). */
 export function isAtMapping(batch: ExistingInventoryBatch | undefined): boolean {
-  if (!batch || isImporting(batch)) return false;
+  if (!batch || isImporting(batch) || channelsReadyToRun(batch).length > 0) return false;
   return batch.channels.some((channel) => channel.status === 'AwaitingMapping');
 }
 
