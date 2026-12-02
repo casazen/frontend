@@ -57,10 +57,11 @@ export const publicCheckinApi = {
   searchCodes: (token: string, list: AlloggiatiCodeList, q: string) =>
     ApiClient.get<AlloggiatiCodeEntryDto[]>(`/public/checkin/${token}/codes`, { list, q }, { public: true }),
 
-  readDocument: async (token: string, file: File, options: { aiReviewConsent?: boolean } = {}) => {
+  readDocument: async (token: string, file: File, options: { aiReviewConsent?: boolean; captureSide?: DocumentSide | 'single' } = {}) => {
     const body = new FormData();
     body.append('file', file);
     if (options.aiReviewConsent) body.append('aiReviewConsent', 'true');
+    if (options.captureSide) body.append('captureSide', options.captureSide);
     const response = await axios.post<CheckInDocumentReadResult>(`/public/checkin/${token}/read-document`, body, {
       public: true,
       timeout: 60_000,

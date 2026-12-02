@@ -87,6 +87,7 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
   const textsStatus = texts.isError ? 'error' : texts.isSuccess ? 'ready' : 'loading';
   const consentText = textsStatus === 'ready' && !identity.automaticUnavailable ? legalTextOf(texts.data?.texts, BIOMETRIC_CONSENT_KIND) : null;
   const noticeText = textsStatus === 'ready' ? legalTextOf(texts.data?.texts, TICINO_NOTICE_KIND) : null;
+  const missingBack = needed === 'back' && progress.documentSidesTaken.includes('front') && identity.problem === 'document_required';
   const transferringPhoto = reusingPhoto || (canReuseScan && !photoWasSent);
   const needsDocument = stage === 'document' && !transferringPhoto;
   const problem = identity.problem;
@@ -127,7 +128,9 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
           <p role="status" className="text-sm">
             {retryableProblem
               ? t(problemKey(retryableProblem))
-              : t(photoWasSent && identity.problem !== 'document_required' ? 'checkin.identity.document.notAcceptable' : 'checkin.identity.document.unavailableForSelfie')}
+              : t(missingBack ? 'checkin.scanNeedSide.back'
+                : photoWasSent && identity.problem !== 'document_required' ? 'checkin.identity.document.notAcceptable'
+                  : 'checkin.identity.document.unavailableForSelfie')}
           </p>
           {photoWasSent && progress.guidanceCodes.length > 0 && (
             <ul className="list-disc space-y-1 ps-5 text-sm">

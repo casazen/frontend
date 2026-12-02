@@ -140,7 +140,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     review={null}
                     onConfirm={() => undefined}
                     onReject={enterDetailsManually}
-                    onPhoto={(file, _fingerprint, canTryBack) => readDocument(file, canTryBack)}
+                    onPhoto={(file, _fingerprint, canTryBack, captureSide) => readDocument(file, canTryBack, captureSide)}
                     pendingSide={pendingSide}
                     aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
                     onManual={enterDetailsManually}
@@ -167,7 +167,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                         </Button>
                       </div>
                     )}
-                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" disabled={readingDocument} onClick={returnToCamera}>{t('checkin.scanTakeAnother')}</Button>
+                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" disabled={readingDocument} onClick={() => returnToCamera()}>{t('checkin.scanTakeAnother')}</Button>
                     <CheckInGuestsStep
                       resumed={resumed}
                       step={step}
@@ -204,7 +204,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                 {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
                   onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
                     goToStep(STEP_SCAN);
-                    returnToCamera();
+                    returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'
+                      && identity.progress.documentSidesTaken.includes('front'));
                   }} />}
                 {current === STEP_CONSENTS && (
                   <CheckInConsentsStep

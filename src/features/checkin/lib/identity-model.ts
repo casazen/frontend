@@ -549,6 +549,7 @@ export function afterRetake(progress: IdentityProgress): IdentityProgress {
 
 export function afterProblem(progress: IdentityProgress, problem: IdentityProblem): IdentityProgress {
   if (problem === 'consent_required' || problem === 'consent_text_changed') return { ...progress, stage: 'consent', guidanceCodes: [], documentRefused: false };
+  if (problem === 'document_required' && progress.stage === 'document') return progress;
   if (problem === 'document_required' || problem === 'document_photo') {
     return { ...progress, stage: 'document', guidanceCodes: [], documentRefused: false, documentSideNeeded: 'front', documentSidesTaken: [] };
   }
