@@ -84,7 +84,6 @@ export async function guestCompletesCheckIn(page: Page, link: string): Promise<v
     if (birth === 'empty') await page.locator(`#guest-${i}-birthProvince`).fill('RM');
     await chooseOfficialCode(page, `guest-${i}-citizenship`, 'ITALIA', /Ital/i, undefined, seenCodes);
   }
-  await page.getByRole('button', { name: 'Conferma i dati e continua' }).click();
   await pickHeadOfFamilyDocumentType(page, seenCodes);
   await page.locator('#guest-0-documentNumber').fill('CA12345AB');
   await chooseOfficialCode(page, 'guest-0-documentIssuePlaceName', 'ITALIA', /^ITALIA\b/i, undefined, seenCodes);

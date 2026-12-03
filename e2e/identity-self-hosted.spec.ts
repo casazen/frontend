@@ -254,7 +254,7 @@ const LATE_CHALLENGE_MS = 500;
 
 async function breakTheChallenges(page: Page): Promise<() => void> {
   let broken = true;
-  await page.route('**/presence-challenge', async (route) => {
+  await page.route(url => url.pathname.endsWith('/presence-challenge'), async (route) => {
     if (broken) {
       await route.fulfill({ status: 500, json: { status: 500, code: 'presence_challenge_failed' } });
       return;
