@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { publicCheckinApi, type SelfiePose } from '@/api/checkin.api';
 import { getHttpStatus } from '@/lib/api-errors';
 import { prepareDocumentPhoto } from '@/lib/image-capture';
-import type { DocumentSide, IdentityVerificationState, PresenceChallenge, PresenceSequence } from '@/types/public-checkin.types';
+import type { DocumentSide, IdentityVerificationState, PresenceChallenge, PresencePose, PresenceSequence } from '@/types/public-checkin.types';
 import { looksLikeTheSameSide } from './lib/document-fingerprint';
 import {
+  PRESENCE_GUIDANCE_CODES,
   afterConsent,
   afterDocument,
   afterOperatorRequest,
@@ -47,6 +48,7 @@ export type PresenceSendResult =
   | { kind: 'answered' }
   | { kind: 'kept'; problem: IdentityProblem }
   | { kind: 'renew' }
+  | { kind: 'retry_moves' }
   | { kind: 'failed' }
   | { kind: 'busy' }
   | { kind: 'cancelled' };
@@ -69,6 +71,7 @@ export interface IdentityVerificationController {
   sendDocument: (file: File | null, fingerprint?: string | null) => Promise<boolean>;
   looksLikeTheFront: (fingerprint: string) => boolean;
   sendSelfie: (selfie: Blob, pose?: SelfiePose) => Promise<boolean>;
+  probePresencePose: (challengeToken: string, frame: Blob, signal: AbortSignal) => Promise<PresencePose | null>;
   startPresence: (isCurrent?: () => boolean) => Promise<PresenceChallengeResult>;
   /**
    * The sequence of the presence (E72/F02/US01/T02): sent with `idempotencyKey`, which belongs to the recording and is the same for every repeat of it. A network that drops, a timeout and a 5xx are repeated with the
@@ -385,6 +388,10 @@ export function useIdentityVerification(token: string, initial: IdentityVerifica
           setProblem('failed');
           return { kind: 'failed' };
         }
+        if (sequence.guided && answer.result === 'retry' && answer.guidance.length > 0
+          && answer.guidance.every((code) => PRESENCE_GUIDANCE_CODES.some((known) => known === code)))
+          return { kind: 'retry_moves' };
+
         // A pass or a person ends the step: the pictures of the document are let go. After a retry they are needed for the next recording.
         if (answer.result !== 'retry') letGoOfThePictures();
         update((current) => afterPresence(current, answer));
@@ -456,6 +463,7 @@ export function useIdentityVerification(token: string, initial: IdentityVerifica
     looksLikeTheFront,
     sendSelfie,
     startPresence,
+    probePresencePose: (challengeToken, frame, signal) => publicCheckinApi.probePresencePose(token, challengeToken, frame, signal),
     sendPresence,
     cancelPresence,
     askOperator,

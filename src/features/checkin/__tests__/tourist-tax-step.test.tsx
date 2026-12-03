@@ -609,7 +609,7 @@ describe('CheckInPage and the tourist tax', () => {
     await fillGuestAndDocument();
     await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
     const step = await screen.findByTestId('checkin-tourist-tax-step');
     expect(screen.getAllByText('Tassa di soggiorno').length).toBeGreaterThan(0);
     expect(step).not.toHaveTextContent(/Mario|Rossi|Giulia|Bianchi/);
@@ -625,7 +625,7 @@ describe('CheckInPage and the tourist tax', () => {
     await fillGuestAndDocument();
     await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
     await screen.findByTestId('checkin-tourist-tax-step');
 
     expect(screen.getByTestId('checkin-next')).toBeDisabled();
@@ -640,7 +640,7 @@ describe('CheckInPage and the tourist tax', () => {
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
     await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     fireEvent.click(await screen.findByRole('button', { name: /^Paga 9,00\s*CHF$/ }));
 
@@ -665,7 +665,7 @@ describe('CheckInPage and the tourist tax', () => {
     renderPage({ touristTaxOnlinePayment: true });
     await fillGuestAndDocument();
     await waitFor(() => expect(parseFloat((screen.getByTestId('checkin-progress').firstElementChild as HTMLElement).style.width)).toBeCloseTo(100 / 3));
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
     const pay = await screen.findByRole('button', { name: /^Paga 9,00\s*CHF$/ });
     expect(screen.getByTestId('checkin-next')).toBeDisabled();
 

@@ -423,7 +423,11 @@ export function readPresenceChallenge(value: unknown): PresenceChallenge | null 
   if (!isPositiveNumber(targetFps) || !isPositiveInteger(maxFrames) || !isPositiveInteger(maxFrameSide)) return null;
   if (typeof expiresAt !== 'string' || !Number.isFinite(Date.parse(expiresAt))) return null;
 
-  return { challengeToken, steps: [...steps], stepMs, leadInMs, expiresAt, targetFps, maxFrames, maxFrameSide };
+  if (value.guided === true && (steps.length !== 2 || !steps.includes('turn_left') || !steps.includes('turn_right') || !isPositiveNumber(value.turnMinYawDegrees))) return null;
+  const guided = value.guided === true && isPositiveNumber(value.turnMinYawDegrees)
+    ? { guided: true, turnMinYawDegrees: value.turnMinYawDegrees, neutralMaxDegrees: isPositiveNumber(value.neutralMaxDegrees) ? value.neutralMaxDegrees : 15 }
+    : {};
+  return { challengeToken, steps: [...steps], stepMs, leadInMs, expiresAt, targetFps, maxFrames, maxFrameSide, ...guided };
 }
 
 export interface PresenceAnswer {

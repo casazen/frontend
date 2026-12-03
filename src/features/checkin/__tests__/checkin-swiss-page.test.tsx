@@ -120,7 +120,7 @@ function fillDocument(scope: ReturnType<typeof within>, type: string, number: st
 }
 
 async function acceptAndSubmit() {
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+  fireEvent.click(screen.getByTestId('checkin-next'));
   await screen.findByTestId('checkin-privacy-notice');
   fireEvent.click(within(screen.getByTestId('checkin-privacy-notice')).getByRole('checkbox'));
   fireEvent.click(screen.getByTestId('checkin-submit'));
@@ -200,7 +200,7 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     await goToDocuments();
     fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     await waitFor(() => expect(documentCard(1).getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true'));
     expect(documentCard(1).getByLabelText(/^Tipo documento/)).toHaveAttribute('aria-invalid', 'true');
@@ -293,7 +293,7 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     fillGuest(1, 'Marco', '1984-02-02', 'Male');
     fireEvent.change(screen.getByLabelText(/^Targa/), { target: { value: 'non/una/targa' } });
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     expect(await screen.findByText(/Inserisci una targa valida/)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Targa/)).toHaveAttribute('aria-invalid', 'true');

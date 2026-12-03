@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useId, useReducer, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useEffectEvent, useId, useReducer, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Loader2, RefreshCw, ScanFace, Video, WifiOff, X, type LucideIcon } from 'lucide-react';
+import faceFront from '@/assets/checkin/face-front.png';
+import faceLeft from '@/assets/checkin/face-left.png';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import type { PresenceChallenge, PresenceMove, PresenceSequence } from '@/types/public-checkin.types';
+import type { PresenceChallenge, PresenceMove, PresencePose, PresenceSequence } from '@/types/public-checkin.types';
 import {
   createSequenceRecorder,
+  fitLongSide,
   phaseAt,
   releaseSequence,
   secondsLeft,
@@ -14,12 +17,14 @@ import {
   type PromptPlan,
   type SequenceRecorder,
 } from '../lib/frame-sequence';
-import { problemKey, type IdentityProblem } from '../lib/identity-model';
+import { observeGuidedPose, type GuidedProgress } from '../lib/guided-presence';
+import { presenceGuidanceKey, problemKey, type IdentityProblem } from '../lib/identity-model';
 import { newIdempotencyKey } from '../lib/presence-upload';
 import type { PresenceCancelResult, PresenceChallengeResult, PresenceSendResult } from '../use-identity-verification';
 
 interface PresenceSequenceCaptureProps {
   startChallenge: (isCurrent?: () => boolean) => Promise<PresenceChallengeResult>;
+  probePose?: (challengeToken: string, frame: Blob, signal: AbortSignal) => Promise<PresencePose | null>;
   sendSequence: (sequence: PresenceSequence, idempotencyKey: string) => Promise<PresenceSendResult>;
   /**
    * Stops the upload that is on its way and asks for a person (the hook of the step): the request is cancelled, and a person is asked for unless the server had already answered. The way to a person under the screen is
@@ -32,6 +37,8 @@ interface PresenceSequenceCaptureProps {
 const CAMERA_CONSTRAINTS: MediaStreamConstraints = { video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
 
 const TICK_MS = 100;
+const PROBE_INTERVAL_MS = 750;
+const MIN_GUIDED_RECORDING_MS = 4300;
 
 type CameraProblem = 'denied' | 'not_found' | 'busy' | 'unsupported' | 'unknown';
 
@@ -57,6 +64,22 @@ const MOVES: Record<PresenceMove, { text: string; Icon: LucideIcon }> = {
   look_up: { text: 'checkin.identity.presence.move.lookUp', Icon: ArrowUp },
   look_down: { text: 'checkin.identity.presence.move.lookDown', Icon: ArrowDown },
 };
+
+async function previewFrame(video: HTMLVideoElement, maxFrameSide: number): Promise<Blob | null> {
+  const size = fitLongSide(video.videoWidth, video.videoHeight, maxFrameSide);
+  const canvas = document.createElement('canvas');
+  canvas.width = size.width;
+  canvas.height = size.height;
+  try {
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(video, 0, 0, size.width, size.height);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.65));
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
 
 function cameraProblemOf(error: unknown): CameraProblem {
   const name = typeof error === 'object' && error !== null && 'name' in error ? String((error as { name: unknown }).name) : '';
@@ -108,7 +131,7 @@ const KEPT_TEXT: Partial<Record<IdentityProblem, string>> = {
   processing: 'checkin.identity.presence.kept.server',
 };
 
-type Notice = 'not_prepared' | 'expired' | 'hidden' | 'rotated' | 'lost';
+type Notice = 'not_prepared' | 'expired' | 'hidden' | 'rotated' | 'lost' | 'retry_moves';
 
 const NOTICE_TEXT: Record<Notice, string> = {
   not_prepared: 'checkin.identity.presence.notice.not_prepared',
@@ -116,6 +139,7 @@ const NOTICE_TEXT: Record<Notice, string> = {
   hidden: 'checkin.identity.presence.notice.hidden',
   rotated: 'checkin.identity.presence.notice.rotated',
   lost: 'checkin.identity.presence.notice.lost',
+  retry_moves: 'checkin.identity.presence.notice.retryMoves',
 };
 
 interface PromptView {
@@ -123,11 +147,13 @@ interface PromptView {
   index: number;
   total: number;
   move: PresenceMove | null;
-  seconds: number;
+  seconds: number | null;
 }
 
 interface CaptureState {
   phase: Phase;
+  guided: boolean;
+  hint: string | null;
   problem: CameraProblem | null;
   kept: IdentityProblem | null;
   notice: Notice | null;
@@ -137,10 +163,11 @@ interface CaptureState {
 
 type CaptureAction =
   | { type: 'preparing'; notice?: Notice | null }
-  | { type: 'ready' }
+  | { type: 'ready'; guided: boolean }
   | { type: 'starting' }
   | { type: 'recording'; prompt: PromptView | null }
   | { type: 'prompt'; prompt: PromptView | null }
+  | { type: 'hint'; hint: string | null }
   | { type: 'uploading' }
   | { type: 'cancelling' }
   | { type: 'kept'; problem: IdentityProblem }
@@ -148,24 +175,26 @@ type CaptureAction =
   | { type: 'failed' }
   | { type: 'frame'; width: number; height: number };
 
-const FIRST_STATE: CaptureState = { phase: 'preparing', problem: null, kept: null, notice: null, prompt: null, frame: null };
+const FIRST_STATE: CaptureState = { phase: 'preparing', guided: false, hint: null, problem: null, kept: null, notice: null, prompt: null, frame: null };
 
 function reduce(state: CaptureState, action: CaptureAction): CaptureState {
   switch (action.type) {
     case 'preparing':
       return { ...state, phase: 'preparing', problem: null, kept: null, notice: action.notice ?? null, prompt: null };
     case 'ready':
-      return { ...state, phase: 'ready', problem: null, kept: null, prompt: null };
+      return { ...state, phase: 'ready', guided: action.guided, problem: null, kept: null, prompt: null };
     case 'starting':
       return { ...state, phase: 'starting' };
     case 'recording':
-      return { ...state, phase: 'recording', problem: null, kept: null, notice: null, prompt: action.prompt };
+      return { ...state, phase: 'recording', hint: null, problem: null, kept: null, notice: null, prompt: action.prompt };
     case 'prompt': {
       const { prompt } = state;
       const next = action.prompt;
       if (prompt === next || (prompt && next && prompt.kind === next.kind && prompt.index === next.index && prompt.seconds === next.seconds)) return state;
       return { ...state, prompt: next };
     }
+    case 'hint':
+      return state.hint === action.hint ? state : { ...state, hint: action.hint };
     case 'uploading':
       return { ...state, phase: 'uploading', prompt: null };
     case 'cancelling':
@@ -186,6 +215,17 @@ interface Recording {
   plan: PromptPlan & { steps: PresenceMove[] };
   challengeToken: string;
   key: string;
+  guided?: GuidedProgress & {
+    recording: boolean;
+    lastStamp: number;
+    neutralLimit: number;
+    maxFrameSide: number;
+    previousHint: string | null;
+    threshold: number;
+    lastProbeAt: number;
+    pending: boolean;
+    request: AbortController;
+  };
 }
 
 interface Attempt {
@@ -207,25 +247,14 @@ function planOf(challenge: PresenceChallenge): Recording['plan'] {
 }
 
 function outlivesTheRecording(challenge: PresenceChallenge): boolean {
-  return Date.parse(challenge.expiresAt) > Date.now() + totalDurationMs(planOf(challenge));
+  const captureMs = challenge.guided
+    ? Math.ceil(1000 * challenge.maxFrames / challenge.targetFps)
+    : totalDurationMs(planOf(challenge));
+  return Date.parse(challenge.expiresAt) > Date.now() + captureMs;
 }
 
-/**
- * The presence of a self-hosted verification (E72/F02/US01/T01 and T02, NF-192, NF-198, D6, D13): it takes the place of the two selfies. The guest sees the camera, mirrored, with an oval for the face, and follows the
- * prompts of a challenge the server issued: a lead-in to look at the camera, then each move (`turn_left`, `turn_right`, `look_up`, `look_down`) for `stepMs`, with large words, an arrow and a countdown, announced to a
- * screen reader (`aria-live="assertive"`) and without any animation for a guest who asks for less motion. While the prompts run the browser takes a frame at `targetFps` (at most `maxFrames`, each at most
- * `maxFrameSide` px), times it and, at the end, sends the whole sequence once, with a key made for this recording.
- *
- * The frames are in memory only: never in a storage, an address, a log or a file. They are let go as soon as the API has answered, with the canvas, and every track of the camera is stopped when the prompts end, on a
- * failure, on an answer and when this screen goes. The guest never needs to decide anything the server decides: the answer (`ok`, `retry` with its guidance, `operator`) moves the step on by itself.
- *
- * It survives what a phone does to a guest (T02): no camera (denied, missing, busy, not supported) says why and the way to a person is the button the step keeps under it; a phone that is turned or a page that goes to the
- * background while recording throws the frames away, says why, and starts again with a new challenge; a challenge that runs out before the start is renewed without a word, and one that the server says ran out (409) starts a new
- * recording with a new key; a connection that drops is waited for and the same frames go again with the same key (the hook repeats the request), and when that is not enough the recording is kept in memory for ONE manual
- * retry with the same key and then let go; a second tap while something is on its way does nothing. While the sequence is on its way the way to a person under the screen is disabled (a second call of the step cannot start), so
- * the screen has a button of its own, «cancel and ask for a person», that stops the upload (the request is cancelled, nothing waits for the connection any more), lets the frames go at once and asks for a person.
- */
-export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSequence, busy }: PresenceSequenceCaptureProps) {
+// Pose feedback guides the guest. The decision always uses the complete recording, checked again by the server.
+export function PresenceSequenceCapture({ startChallenge, probePose, sendSequence, cancelSequence, busy }: PresenceSequenceCaptureProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const online = useIsOnline();
@@ -242,15 +271,16 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
   const startedAtRef = useRef(0);
   const landscapeAtStartRef = useRef(true);
   const startingRef = useRef(false);
+  const resumeGuidance = useRef(false);
   const uploadingRef = useRef(false);
   const cancellingRef = useRef(false);
   const hiddenRef = useRef(false);
   const phaseRef = useRef<Phase>('preparing');
   const mounted = useRef(false);
   const epoch = useRef(0);
-  const latest = useRef({ startChallenge, sendSequence, cancelSequence });
+  const latest = useRef({ startChallenge, probePose, sendSequence, cancelSequence });
   useEffect(() => {
-    latest.current = { startChallenge, sendSequence, cancelSequence };
+    latest.current = { startChallenge, probePose, sendSequence, cancelSequence };
     phaseRef.current = state.phase;
   });
 
@@ -273,6 +303,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
 
   const discardRecording = useCallback(() => {
     clearTimer();
+    recordingRef.current?.guided?.request.abort();
     recorderRef.current?.discard();
     recorderRef.current = null;
     recordingRef.current = null;
@@ -280,6 +311,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
 
   const interrupt = useCallback(
     (reason: Interruption): boolean => {
+      resumeGuidance.current = false;
       const current = phaseRef.current;
       if (uploadingRef.current || attemptRef.current) return false;
       const recording = recorderRef.current !== null;
@@ -367,7 +399,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
           return;
         }
       }
-      dispatch({ type: 'ready' });
+      dispatch({ type: 'ready', guided: challengeRef.current?.guided === true });
     },
     [openCamera, stopCamera],
   );
@@ -413,7 +445,8 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
           dispatch({ type: 'failed' });
           return;
         }
-        dispatch({ type: 'preparing', notice: result.kind === 'renew' ? 'expired' : 'lost' });
+        resumeGuidance.current = result.kind === 'retry_moves';
+        dispatch({ type: 'preparing', notice: result.kind === 'retry_moves' ? 'retry_moves' : result.kind === 'renew' ? 'expired' : 'lost' });
         void prepare();
       } finally {
         uploadingRef.current = false;
@@ -446,6 +479,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
     if (!recorder || !recording) return;
     recorderRef.current = null;
     recordingRef.current = null;
+    recording.guided?.request.abort();
     clearTimer();
     const mine = epoch.current;
 
@@ -460,23 +494,96 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
       void prepare();
       return;
     }
-    attemptRef.current = { key: recording.key, sequence: { ...sequence, challengeToken: recording.challengeToken }, manualRetriesLeft: 1 };
+    attemptRef.current = { key: recording.key, sequence: { ...sequence, challengeToken: recording.challengeToken, ...(recording.guided ? { guided: true } : {}) }, manualRetriesLeft: 1 };
     await upload();
   }, [clearTimer, prepare, stopCamera, upload]);
+
+  const tryGuidedMovement = useCallback(async (recording: Recording, guided: NonNullable<Recording['guided']>) => {
+    const video = videoRef.current;
+    const detect = latest.current.probePose;
+    if (!video?.videoWidth || !video.videoHeight || !detect || navigator.onLine === false) return;
+    guided.pending = true;
+    guided.lastProbeAt = performance.now();
+    try {
+      // Both sides use the first three usable frontal frames of the recording, even on a slow connection.
+      const afterStamp = guided.neutralYaw.length < 3 ? guided.lastStamp : undefined;
+      const sample = guided.recording ? recorderRef.current?.probeFrame(afterStamp) : null;
+      if (guided.recording && (!sample || sample.stamp === guided.lastStamp)) return;
+      const frame = sample?.blob ?? await previewFrame(video, guided.maxFrameSide);
+      if (!frame || recordingRef.current !== recording) return;
+      const pose = await detect(recording.challengeToken, frame, guided.request.signal);
+      if (recordingRef.current !== recording) return;
+      if (sample) guided.lastStamp = sample.stamp;
+      const hint = !pose ? 'show_your_face' : 'guidance' in pose ? pose.guidance : null;
+      if (!hint || hint === guided.previousHint) dispatch({ type: 'hint', hint });
+      guided.previousHint = hint;
+      const action = observeGuidedPose(guided, pose || null, sample?.stamp ?? null, recording.plan, guided.neutralLimit, guided.threshold);
+      if (action === 'wait') return;
+      if (action === 'restart') {
+        resumeGuidance.current = true;
+        discardRecording();
+        dispatch({ type: 'preparing', notice: 'retry_moves' });
+        void prepare();
+        return;
+      }
+      if (action === 'start') {
+        guided.recording = true;
+        guided.lastProbeAt = -Infinity;
+        startedAtRef.current = performance.now();
+        recorderRef.current?.start();
+        return;
+      }
+      const next = recording.plan.steps[guided.moveIndex];
+      if (next)
+        dispatch({ type: 'prompt', prompt: { kind: 'step', index: guided.moveIndex, total: recording.plan.steps.length, move: next, seconds: null } });
+    } catch (error) {
+      if (recordingRef.current === recording && !guided.request.signal.aborted) {
+        const status = (error as { response?: { status?: number } } | null)?.response?.status;
+        if (status === 409 || status === 503 || status === 404) {
+          resumeGuidance.current = status === 409;
+          discardRecording();
+          dispatch({ type: 'preparing', notice: 'retry_moves' });
+          void prepare();
+        } else {
+          guided.consecutive = 0;
+          dispatch({ type: 'hint', hint: 'connection' });
+        }
+      }
+    } finally {
+      guided.pending = false;
+    }
+  }, [discardRecording, prepare]);
 
   const tick = useCallback(() => {
     const recording = recordingRef.current;
     if (!recording || !recorderRef.current) return;
+    if (recording.guided) {
+      const guided = recording.guided;
+      if (guided.moveIndex >= recording.plan.steps.length) {
+        if (performance.now() - startedAtRef.current >= MIN_GUIDED_RECORDING_MS) void finishRecording();
+      } else if (!guided.pending && performance.now() - guided.lastProbeAt >= PROBE_INTERVAL_MS) {
+        void tryGuidedMovement(recording, guided);
+      }
+      return;
+    }
     const phase = phaseAt(performance.now() - startedAtRef.current, recording.plan);
     if (phase.kind === 'done') {
       void finishRecording();
       return;
     }
     dispatch({ type: 'prompt', prompt: promptOf(phase, recording.plan) });
-  }, [finishRecording]);
+  }, [finishRecording, tryGuidedMovement]);
 
   const beginRecording = (challenge: PresenceChallenge, video: HTMLVideoElement, canvas: HTMLCanvasElement) => {
     const recording: Recording = { plan: planOf(challenge), challengeToken: challenge.challengeToken, key: newIdempotencyKey() };
+    if (challenge.guided && probePose && challenge.turnMinYawDegrees) {
+      recording.guided = {
+        neutralYaw: [], baseline: null, consecutive: 0, moveIndex: -1,
+        neutralLimit: challenge.neutralMaxDegrees ?? 15, threshold: challenge.turnMinYawDegrees,
+        maxFrameSide: challenge.maxFrameSide, recording: false, lastStamp: -1,
+        lastProbeAt: -Infinity, pending: false, request: new AbortController(), previousHint: null,
+      };
+    }
     recordingRef.current = recording;
     recorderRef.current = createSequenceRecorder({
       video,
@@ -484,15 +591,30 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
       targetFps: challenge.targetFps,
       maxFrames: challenge.maxFrames,
       maxFrameSide: challenge.maxFrameSide,
-      onFull: () => void finishRecording(),
+      onFull: () => {
+        if (!recording.guided || recording.guided.moveIndex >= recording.plan.steps.length) {
+          void finishRecording();
+          return;
+        }
+        resumeGuidance.current = true;
+        discardRecording();
+        dispatch({ type: 'preparing', notice: 'retry_moves' });
+        void prepare();
+      },
       onResized: () => {
         if (interrupt('rotated')) void prepare();
       },
     });
     landscapeAtStartRef.current = isLandscape();
     startedAtRef.current = performance.now();
-    dispatch({ type: 'recording', prompt: promptOf(phaseAt(0, recording.plan), recording.plan) });
-    recorderRef.current.start();
+    dispatch({
+      type: 'recording',
+      prompt: recording.guided
+        ? { kind: 'lead-in', index: 0, total: recording.plan.steps.length, move: null, seconds: null }
+        : promptOf(phaseAt(0, recording.plan), recording.plan),
+    });
+    if (!recording.guided) recorderRef.current.start();
+    else void tryGuidedMovement(recording, recording.guided);
     timerRef.current = window.setInterval(tick, TICK_MS);
   };
 
@@ -523,6 +645,15 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
       startingRef.current = false;
     }
   };
+
+  const resumeWhenReady = useEffectEvent(() => {
+    if (!resumeGuidance.current) return;
+    resumeGuidance.current = false;
+    if (!document.hidden && state.guided) void start();
+  });
+  useEffect(() => {
+    if (state.phase === 'ready') resumeWhenReady();
+  }, [state.phase]);
 
   useEffect(() => {
     mounted.current = true;
@@ -577,8 +708,14 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
   const shape = frame ?? { width: 4, height: 3 };
   const move = prompt?.move ? MOVES[prompt.move] : null;
   const MoveIcon = move?.Icon ?? ScanFace;
+  const showExample = state.guided && phase === 'recording' && online && !state.hint && prompt &&
+    (prompt.kind === 'lead-in' || prompt.move === 'turn_left' || prompt.move === 'turn_right');
+  const exampleImage = prompt?.move === 'turn_right' ? faceLeft : faceFront;
   const announcement = (() => {
+    if (phase === 'recording' && state.guided && (!online || state.hint === 'connection')) return t('checkin.identity.presence.waitingForConnection');
+    if (phase === 'recording' && state.guided && state.hint) return t(state.hint === 'show_your_face' ? 'checkin.identity.presence.centreFace' : presenceGuidanceKey(state.hint));
     if (phase === 'recording' && prompt) return prompt.kind === 'lead-in' ? t('checkin.identity.presence.leadIn') : move ? t(move.text) : '';
+    if (phase === 'ready' && state.guided) return t('checkin.identity.presence.centreFace');
     if (phase === 'preparing') return t('checkin.identity.presence.preparing');
     if (phase === 'uploading') return online ? t('checkin.biometric.capture.sending') : t('checkin.identity.presence.waitingForConnection');
     if (phase === 'cancelling') return t('checkin.identity.presence.cancelling');
@@ -591,7 +728,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
         <h4 id={titleId} className="text-base font-semibold">
           {t('checkin.identity.presence.title')}
         </h4>
-        <p className="text-sm text-muted-foreground">{t('checkin.identity.presence.instructions')}</p>
+        <p className="text-sm text-muted-foreground">{t(state.guided ? 'checkin.identity.presence.guidedInstructions' : 'checkin.identity.presence.instructions')}</p>
       </div>
 
       <canvas ref={canvasRef} aria-hidden="true" className="hidden" data-testid="checkin-presence-canvas" />
@@ -610,19 +747,30 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
           )}
         </div>
       ) : (
-        <>
+        <div className="grid items-center gap-3 @2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @2xl:gap-x-6">
           <div
-            className="relative mx-auto w-full overflow-hidden rounded-lg bg-black"
-            style={{ aspectRatio: `${shape.width} / ${shape.height}`, maxWidth: `calc(60vh * ${shape.width / shape.height})` }}
+            className="relative mx-auto w-full overflow-hidden rounded-xl bg-black @2xl:row-span-2"
+            style={{ aspectRatio: `${shape.width} / ${shape.height}`, maxWidth: `calc(50svh * ${shape.width / shape.height})` }}
             data-testid="checkin-presence-view"
           >
+            {showExample && (
+              <div aria-hidden="true" className="absolute inset-0 grid place-items-center bg-[#c0cac6]">
+                <img src={faceFront} alt="" className="absolute size-full object-contain" />
+                <img key={prompt?.move ?? 'front'} src={exampleImage} alt="" className="relative size-full object-contain motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300" />
+                <span className="absolute bottom-2 start-2 rounded bg-black/70 px-2 py-0.5 text-xs font-medium text-white">
+                  {t('checkin.identity.presence.example')}
+                </span>
+              </div>
+            )}
             <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
               aria-label={t('checkin.biometric.capture.previewLabel')}
-              className="h-full w-full -scale-x-100 object-cover"
+              className={showExample
+                ? 'absolute end-2 top-2 h-1/4 w-1/4 -scale-x-100 rounded-md border border-white bg-black object-contain'
+                : 'h-full w-full -scale-x-100 object-cover'}
               data-testid="checkin-presence-video"
               onLoadedMetadata={(event) => dispatch({ type: 'frame', width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })}
               onResize={(event) => dispatch({ type: 'frame', width: event.currentTarget.videoWidth, height: event.currentTarget.videoHeight })}
@@ -630,6 +778,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
             <div
               aria-hidden="true"
               data-testid="checkin-presence-oval"
+              hidden={Boolean(showExample)}
               className="pointer-events-none absolute left-1/2 top-1/2 h-[78%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
             />
             {(phase === 'preparing' || phase === 'uploading' || phase === 'cancelling' || phase === 'kept') && (
@@ -643,21 +792,21 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
             )}
           </div>
 
-          <div className="min-h-28 space-y-2 text-center" data-testid="checkin-presence-panel">
+          <div className="min-h-28 space-y-2 text-center @2xl:self-end" data-testid="checkin-presence-panel">
             <p aria-live="assertive" aria-atomic="true" className="min-h-8 text-2xl font-semibold" data-testid="checkin-presence-prompt">
               {announcement}
             </p>
-            {phase === 'recording' && prompt && (
+            {phase === 'recording' && prompt && (!state.guided || (online && !state.hint)) && (
               <div className="flex items-center justify-center gap-4">
                 <MoveIcon className="size-12 motion-safe:animate-pulse" aria-hidden="true" data-testid="checkin-presence-arrow" data-move={prompt.move ?? 'lead-in'} />
-                <span
+                {prompt.seconds !== null && <span
                   role="timer"
                   aria-label={t('checkin.identity.presence.secondsLeft', { count: prompt.seconds })}
                   className="text-5xl font-bold tabular-nums"
                   data-testid="checkin-presence-countdown"
                 >
                   {prompt.seconds}
-                </span>
+                </span>}
               </div>
             )}
             {phase === 'recording' && prompt && prompt.kind === 'step' && (
@@ -668,7 +817,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
           </div>
 
           {/* Room for a button in every phase: when «Inizia» or «Riprova» goes, the way to a person below must not rise under the finger that taps a second time. */}
-          <div className="min-h-11" data-testid="checkin-presence-actions">
+          <div className="min-h-11 @2xl:self-start @2xl:text-center" data-testid="checkin-presence-actions">
             {(phase === 'ready' || phase === 'starting') && (
               <Button type="button" size="lg" disabled={busy || phase === 'starting'} onClick={() => void start()} className="w-full sm:w-auto" data-testid="checkin-presence-start">
                 <Video className="mr-2 h-4 w-4" aria-hidden="true" />
@@ -702,7 +851,7 @@ export function PresenceSequenceCapture({ startChallenge, sendSequence, cancelSe
               </Button>
             )}
           </div>
-        </>
+        </div>
       )}
 
       {/* Under the actions and not above the video: the notice leaves when a recording starts, and nothing at or above the actions may move then. */}

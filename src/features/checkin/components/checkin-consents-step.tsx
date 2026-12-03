@@ -24,8 +24,8 @@ export function CheckInConsentsStep({ context, activeRulesVersion, rulesAccepted
           >
             {context.houseRules}
           </div>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={rulesAccepted}
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-base">
+            <input className="size-5 shrink-0 accent-primary" type="checkbox" checked={rulesAccepted}
               onChange={(event) => setAcceptedRulesVersion(event.target.checked ? activeRulesVersion : undefined)} />
             {t('guestPortal.guide.acceptRules')}
           </label>

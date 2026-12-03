@@ -1,6 +1,9 @@
 import { useId, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck } from 'lucide-react';
+import { BadgeCheck, ChevronRight } from 'lucide-react';
+import cardFront from '@/assets/checkin/card-front.png';
+import cardBack from '@/assets/checkin/card-back.png';
+import passportPage from '@/assets/checkin/passport.png';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -77,17 +80,19 @@ export function DocumentReadStep({
 
   return (
     <div className="space-y-4" data-testid="checkin-document-step">
-      <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>
-      {keepsPhotoForIdentity && <p className="text-sm text-muted-foreground">{t('checkin.scanTemporaryIdentityPhoto')}</p>}
+      {choosingDocument && <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>}
+      {choosingDocument && keepsPhotoForIdentity && <p className="text-sm text-muted-foreground">{t('checkin.scanTemporaryIdentityPhoto')}</p>}
       {choosingDocument ? (
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold">{t('checkin.scanChooseDocument')}</legend>
-          {PREFILL_DOCUMENT_KINDS.map(kind => (
-            <Button key={kind} type="button" variant="outline" className={WRAPPING_BUTTON}
-              data-testid={`checkin-scan-type-${kind}`} onClick={() => setDocumentKind(kind)}>
-              {getDocumentTypeLabel(kind, t)}
-            </Button>
-          ))}
+          <div className="grid gap-2 @2xl:grid-cols-3">
+            {PREFILL_DOCUMENT_KINDS.map(kind => (
+              <Button key={kind} type="button" variant="outline" className="h-auto min-h-12 w-full justify-between gap-3 whitespace-normal rounded-xl px-4 py-3 text-start"
+                data-testid={`checkin-scan-type-${kind}`} onClick={() => setDocumentKind(kind)}>
+                {getDocumentTypeLabel(kind, t)}<ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+              </Button>
+            ))}
+          </div>
         </fieldset>
       ) : choosingAi ? (
         <div className="space-y-3 rounded-md border p-3" data-testid="checkin-ai-consent">
@@ -106,13 +111,24 @@ export function DocumentReadStep({
         </div>
       ) : !prefill && !review && (
         <>
-          <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 space-y-1" aria-live="polite">
+              <h3 className="text-lg font-semibold" data-testid={pendingSide ? 'checkin-document-pending-side' : undefined}>
+                {documentKind === 'DriversLicense'
+                  ? t(pendingSide === 'back' ? 'checkin.scanLicenceBack' : 'checkin.scanLicenceFront')
+                  : t(pendingSide ? `checkin.scanNeedSide.${pendingSide}` : documentKind === 'Passport' ? 'checkin.scanPassport' : 'checkin.scanFront')}
+              </h3>
+              <p className="text-sm" data-testid="checkin-document-live">{t('checkin.scanLiveIntro')}</p>
+            </div>
+            <img alt="" width={96} height={72} className="w-20 shrink-0 rounded-lg sm:w-24"
+              src={documentKind === 'Passport' ? passportPage : pendingSide === 'back' ? cardBack : cardFront} />
+          </div>
           <DocumentCameraGuide key={pendingSide ?? 'front'} side={pendingSide ?? 'front'} busy={reading}
             onPhoto={(file, fingerprint) => onPhoto(file, fingerprint,
               pendingSide === null && (documentKind === 'IdentityCard' || documentKind === 'DriversLicense'),
               pendingSide ?? (documentKind === 'Passport' ? 'single' : 'front'))}
             looksLikeTheFront={() => false}
-            readingGuide={{ ratio: documentKind === 'Passport' ? 125 / 88 : ID1_CARD_RATIO }} />
+            readingGuide={{ passport: documentKind === 'Passport', ratio: documentKind === 'Passport' ? 125 / 88 : ID1_CARD_RATIO }} />
         </>
       )}
       {notArchived && (
@@ -132,12 +148,7 @@ export function DocumentReadStep({
           </Button>
         </div>
       </div>}
-      {pendingSide && !review && !prefill && (
-        <p className="text-sm font-medium" role="status" data-testid="checkin-document-pending-side">
-          {t(`checkin.scanNeedSide.${pendingSide}`)}
-        </p>
-      )}
-      {message && (
+      {message && !(pendingSide && message === t(`checkin.scanNeedSide.${pendingSide}`)) && (
         <p className="text-sm font-medium" role="alert" data-testid="checkin-document-message">
           {message}
         </p>

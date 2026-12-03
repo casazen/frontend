@@ -20,6 +20,7 @@ import type {
   IdentityPresenceResponse,
   IdentitySelfieResponse,
   PresenceChallenge,
+  PresencePose,
   PresenceSequence,
   PublicCheckInContextDto,
   PublicCheckInInvoiceRequest,
@@ -124,6 +125,13 @@ export const publicCheckinApi = {
     return ApiClient.post<IdentitySelfieResponse>(`/public/checkin/${token}/selfie`, body, PUBLIC_MULTIPART);
   },
 
+  probePresencePose: (token: string, challengeToken: string, frame: Blob, signal: AbortSignal) => {
+    const body = new FormData();
+    body.append('challengeToken', challengeToken);
+    body.append('frame', frame, 'pose.jpg');
+    return ApiClient.post<PresencePose | null>(`/public/checkin/${token}/presence-pose`, body, { ...PUBLIC_MULTIPART, signal, timeout: 5000 });
+  },
+
   /**
    * The challenge of the presence of a self-hosted verification (E72/F02/US01/T01, NF-192), which takes the place of `startSelfieChallenge`: the moves to follow and for how long, when it expires and how the frames
    * are to be taken. A challenge is consumed only by the server, when it closes the verification, so asking for another one is always fine. 409 `presence_challenge_unavailable` (the automatic check cannot be done
@@ -131,7 +139,7 @@ export const publicCheckinApi = {
    * caller reads the state of the link, `getContext`, to know how it ended). Never cached: it is private to the attempt.
    */
   startPresenceChallenge: (token: string) =>
-    ApiClient.post<PresenceChallenge>(`/public/checkin/${token}/presence-challenge`, undefined, { public: true }),
+    ApiClient.post<PresenceChallenge>(`/public/checkin/${token}/presence-challenge?guided=true`, undefined, { public: true }),
 
   /**
    * The sequence of frames of the presence (E72/F02/US01/T01, NF-192, ADR-013-R11): the JPEG frames as `frames` parts in order, `timestamps` (a JSON array of whole numbers of milliseconds, the first 0) and the `challengeToken`
