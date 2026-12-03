@@ -61,6 +61,8 @@ export type PreparationCandidates = { items: PreparationCandidate[]; hasMore: bo
 export type PreparationRow = PreparationSelection & {
   id: string;
   batchId: string;
+  organizationName?: string | null;
+  canAuthorizeManagedConsent?: boolean;
   propertyName: string;
   status: 'Queued' | 'ReconcileCreation' | 'WaitingForLicense' | 'Ready' | 'NeedsReview';
   accommodationId: string | null;
@@ -82,6 +84,10 @@ export type PreparationOptions = {
 const preparationPath = '/admin/octorate-preparation';
 export const propertyPreparationApi = {
   recent: () => ApiClient.get<PreparationRow[]>(preparationPath),
+  startConsent: (orgId: string) => ApiClient.post<{ authorizationUrl: string }>(
+    `${preparationPath}/organizations/${encodeURIComponent(orgId)}/consent/start`, {}),
+  completeConsent: (orgId: string, code: string, state: string) => ApiClient.post<{ verifiedCount: number }>(
+    `${preparationPath}/organizations/${encodeURIComponent(orgId)}/consent/complete`, { code, state }),
   candidates: (search: string) => ApiClient.get<PreparationCandidates>(`${preparationPath}/candidates?search=${encodeURIComponent(search)}`),
   start: (properties: PreparationSelection[]) => ApiClient.post<PreparationBatch>(preparationPath, { properties }),
   resume: (batchId: string) => ApiClient.post<void>(`${preparationPath}/${batchId}/resume`, {}),

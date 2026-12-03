@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
 import { PreparationSelectionForm } from './preparation-selection';
+import { StaffOctorateConsent } from './staff-octorate-consent';
 
 type ImportRow = PreparationSelection & { snapshot: PropertyImportSnapshot };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -322,6 +323,7 @@ export function AdminPropertyPreparationPage() {
         </div>}
         <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold">{t('activationStaff.prepareTitle')}</h2>
+          {!readOnly && <StaffOctorateConsent rows={recent.data ?? []} />}
           {recent.isPending && <p role="status">{t('activationStaff.loadingBatches')}</p>}
           {recent.isError && <ErrorState title={t('activationStaff.loadError')} error={recent.error} onRetry={() => void recent.refetch()} />}
           {recent.isSuccess && batches.size === 0 && <p>{t('activationStaff.emptyBatches')}</p>}
