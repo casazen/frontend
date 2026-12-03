@@ -82,7 +82,7 @@
       "recent_other": "{{count}} strutture nelle pratiche recenti",
       "renew": "Rinnova l’accesso alle strutture",
       "authorize": "Autorizza l’accesso alle strutture",
-      "help": "Su Octorate accedi con un utente che può vedere tutte le strutture già registrate per {{name}}. Al ritorno CasaZen verifica gli ID di questa agenzia.",
+      "help": "CasaZen verifica automaticamente via API le strutture che crea. Se serve un nuovo consenso per {{name}}, accedi a Octorate come utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente Octorate quale profilo usare.",
       "checking": "Verifica dell’accesso alle strutture in corso…",
       "verified_one": "Accesso verificato per una struttura. CasaZen riprende la preparazione.",
       "verified_other": "Accesso verificato per {{count}} strutture. CasaZen riprende la preparazione.",
@@ -176,6 +176,7 @@
         "ReadConfiguration": "Verifica account principale",
         "ReadInventory": "Lettura inventario",
         "CreateAccommodation": "Creazione struttura",
+        "RefreshPropertyToken": "Autorizzazione API della struttura",
         "ReadAccommodation": "Lettura struttura",
         "ReadLicense": "Lettura licenza",
         "ReadRooms": "Lettura camere e tariffe",
@@ -183,14 +184,14 @@
       }
     },
     "reasons": {
-      "octorate_auth_failed": "Octorate ha rifiutato l’accesso. Per aggiornare i permessi usa «Autorizza l’accesso alle strutture» per questa agenzia.",
+      "octorate_auth_failed": "Octorate ha rifiutato l’accesso. Controlla il passaggio interrotto per questa struttura. Se serve un nuovo consenso per l’agenzia, usa «Autorizza l’accesso alle strutture».",
       "octorate_preparation_network_access_disabled": "Octorate segnala che l’accesso alla rete è disabilitato per questo ID. Chiedi di abilitarlo, poi riprova.",
       "octorate_preparation_network_mismatch": "La rete di fatturazione indicata da Octorate è diversa da quella configurata. Verifica la rete di questa struttura, poi riprova.",
-      "octorate_not_found": "Octorate non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e controlla la visibilità per l’account principale.",
+      "octorate_not_found": "Octorate non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e verifica l’accesso alla risorsa indicata.",
       "octorate_preparation_license_inactive": "La licenza restituita da Octorate non è attiva o non consente di gestire prodotti. Controlla il piano con Octorate.",
       "octorate_preparation_license_unconfirmed": "I dati ricevuti non bastano per confermare il piano. Chiedi a Octorate di verificare la licenza per questo ID.",
       "octorate_unavailable": "La richiesta a Octorate non è andata a buon fine. Consulta i dettagli e riprova.",
-      "octorate_not_connected": "Controlla il collegamento dell’account principale Octorate, poi riprova.",
+      "octorate_not_connected": "Controlla quale collegamento Octorate richiede il passaggio interrotto, poi riprova.",
       "octorate_wrong_environment": "Octorate segnala un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
       "octorate_rate_limited": "Il limite di richieste a Octorate è stato raggiunto. Attendi la riapertura della quota prima di riprovare.",
       "octorate_preparation_creation_uncertain": "Octorate non ha confermato la creazione. Controlla le strutture corrispondenti.",
@@ -17699,7 +17700,7 @@
     "connect": {
       "staffPreparation": {
         "title": "Preparazione degli immobili su Octorate",
-        "waiting": "Lo staff CasaZen sta preparando il collegamento. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
+        "waiting": "CasaZen verifica automaticamente l’accesso alle strutture create su Octorate. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
         "partial": "Puoi proseguire con gli immobili pronti. Lo staff CasaZen sta ancora preparando gli altri.",
         "ready": "Le strutture elencate sono associate. Apri l’attivazione di un immobile per gestire i suoi portali.",
         "readyCount": "{{ready}} di {{total}} immobili pronti per collegare i portali",
@@ -22836,7 +22837,7 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. Per gli ID già creati, il super admin può autorizzare l’accesso su Octorate per la tua agenzia. Dopo il consenso, CasaZen riprende i controlli.",
+          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

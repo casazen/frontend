@@ -116,6 +116,8 @@ describe('AdminPropertyPreparationPage', () => {
       { ...common, id: 'historical', propertyId: 'property-1', propertyName: 'Historic apartment', accommodationId: '101' },
       { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102',
         lastCheckedAt: '2026-12-03T10:00:00Z', lastFailedOperation: 'ReadLicense', lastUpstreamStatusCode: 403 },
+      { ...common, id: 'property-access', propertyId: 'property-4', propertyName: 'Apartment with API access refused',
+        accommodationId: '104', lastFailedOperation: 'RefreshPropertyToken', lastUpstreamStatusCode: 401 },
       { ...common, id: 'license', propertyId: 'property-3', propertyName: 'Apartment with inactive licence',
         accommodationId: '103', errorCode: 'octorate_preparation_license_inactive' },
     ]);
@@ -130,6 +132,10 @@ describe('AdminPropertyPreparationPage', () => {
     fireEvent.click(current.getByText('Dettagli tecnici'));
     expect(current.getByText('Lettura licenza')).toBeInTheDocument();
     expect(current.getByText('403')).toBeInTheDocument();
+    const propertyAccess = within(screen.getByText('Apartment with API access refused').closest('li')!);
+    fireEvent.click(propertyAccess.getByText('Dettagli tecnici'));
+    expect(propertyAccess.getByText('Autorizzazione API della struttura')).toBeInTheDocument();
+    expect(propertyAccess.getByText('401')).toBeInTheDocument();
     expect(screen.getByText('Licenza da attivare')).toBeInTheDocument();
     close();
   });

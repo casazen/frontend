@@ -82,7 +82,7 @@
       "recent_other": "{{count}} accommodations in recent preparations",
       "renew": "Renew accommodation access",
       "authorize": "Authorize accommodation access",
-      "help": "Sign in to Octorate as a user who can see all accommodations already registered for {{name}}. When you return, CasaZen will check this agency’s IDs.",
+      "help": "CasaZen automatically checks the accommodations it creates through the API. If {{name}} needs to grant consent, sign in to Octorate as an end user with access to all of the agency’s accommodations. If Octorate says only end users can continue, ask your Octorate contact which account to use.",
       "checking": "Checking accommodation access…",
       "verified_one": "Access verified for one accommodation. CasaZen is resuming setup.",
       "verified_other": "Access verified for {{count}} accommodations. CasaZen is resuming setup.",
@@ -176,6 +176,7 @@
         "ReadConfiguration": "Main account verification",
         "ReadInventory": "Read inventory",
         "CreateAccommodation": "Create property",
+        "RefreshPropertyToken": "Property API authorization",
         "ReadAccommodation": "Read property",
         "ReadLicense": "Read license",
         "ReadRooms": "Read rooms and rates",
@@ -183,14 +184,14 @@
       }
     },
     "reasons": {
-      "octorate_auth_failed": "Octorate denied access. Use “Authorize accommodation access” for this agency to update its permissions.",
+      "octorate_auth_failed": "Octorate refused access. Check which step failed for this property. If the agency needs to authorize access, use “Authorize accommodation access”.",
       "octorate_preparation_network_access_disabled": "Octorate reports that network access is disabled for this ID. Ask Octorate to enable it, then retry.",
       "octorate_preparation_network_mismatch": "The billing network reported by Octorate differs from the configured network. Check this property’s network, then retry.",
-      "octorate_not_found": "Octorate could not find the requested resource. Review the interrupted step and check access for the main account.",
+      "octorate_not_found": "Octorate could not find the requested resource. Review the interrupted step and check access to that resource.",
       "octorate_preparation_license_inactive": "The license reported by Octorate is inactive or does not allow products. Check the plan with Octorate.",
       "octorate_preparation_license_unconfirmed": "The response did not contain enough information to confirm the plan. Ask Octorate to verify the license for this ID.",
       "octorate_unavailable": "The Octorate request could not be completed. Review the details and retry.",
-      "octorate_not_connected": "Check the connection of the main Octorate account, then retry.",
+      "octorate_not_connected": "Check which Octorate connection the interrupted step requires, then try again.",
       "octorate_wrong_environment": "Octorate reports a different environment from the one configured. Correct the connection before retrying.",
       "octorate_rate_limited": "The Octorate request limit was reached. Wait for the quota to reset before retrying.",
       "octorate_preparation_creation_uncertain": "Octorate did not confirm creation. Review the matching properties.",
@@ -17699,7 +17700,7 @@
     "connect": {
       "staffPreparation": {
         "title": "Preparing properties on Octorate",
-        "waiting": "CasaZen staff are setting up the connection. You can connect booking channels once staff verify the licences and link the properties.",
+        "waiting": "CasaZen automatically checks access to the properties it creates on Octorate. You can connect booking channels once CasaZen verifies the licences and links the properties.",
         "partial": "You can continue with the properties that are ready. CasaZen staff are still preparing the others.",
         "ready": "The properties listed are linked. Open a property's activation page to manage its booking channels.",
         "readyCount": "{{ready}} of {{total}} properties ready to connect booking channels",
@@ -22836,7 +22837,7 @@
         "title": "Booking channels, calendars and iCal",
         "keywords": "airbnb booking ota sync",
         "steps": [
-          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. For existing accommodation IDs, the super admin can authorize Octorate access for your agency. CasaZen resumes its checks after consent.",
+          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
           "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
