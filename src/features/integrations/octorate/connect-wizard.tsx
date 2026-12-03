@@ -1,5 +1,5 @@
 import { inventoryPlanPart, usePlanReturn, withPlanPart } from '@/features/onboarding/plan-return';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { PANEL_STEP_PATH, isStepId } from '@/lib/onboarding-panel';
 import { cn } from '@/lib/utils';
-import { useContinueExistingInventory, useSetInventoryIntents } from '@/queries/use-existing-inventory-import';
+import { EXISTING_INVENTORY_KEY, useContinueExistingInventory, useSetInventoryIntents } from '@/queries/use-existing-inventory-import';
 import {
   fetchFoundListings,
   useConfirmMapping,
@@ -26,9 +26,11 @@ import { ChannelsFoundStep } from './channels-found-step';
 import { ConnectDone } from './connect-done';
 import { ConnectSummaryStep } from './connect-summary-step';
 import { ConsentStep } from './consent-step';
+import { StaffPreparationStatus } from './staff-preparation-status';
 import { ExistingChannelsStep } from './existing-channels-step';
 import { ExistingImportProgressStep } from './existing-import-progress-step';
-import { isAccessGiven, isAtMapping } from './existing-inventory';
+import { ExistingImportResult } from './existing-import-result';
+import { canSubmitImportMapping, isAccessGiven, isAtMapping, isBatchComplete } from './existing-inventory';
 import { InventoryScenarioStep } from './inventory-scenario-step';
 import {
   CONNECT_WIZARD_DEFAULTS,
@@ -80,6 +82,7 @@ const DRAFT_SERVER = { type: 'OnboardingActivation' } as const;
 /** What the last button hands to the confirmation: what it did, listing by listing. */
 interface WizardResult {
   outcomes: ListingOutcome[];
+  importComplete?: boolean;
 }
 
 /** What stops the host on a step, said in the words of the step (the shell shows the message of an error that has none of its own). */
@@ -170,6 +173,10 @@ function ConnectWizard() {
   // summary shows how far the run is and which listings did not go through.
   const [progress, setProgress] = useState<MappingProgress | null>(null);
   const [outcomes, setOutcomes] = useState<ListingOutcome[]>([]);
+  const [importSubmission, setImportSubmission] = useState<{ batchId: string; enabled: boolean } | null>(null);
+  const updateImportSubmission = useCallback((batchId: string, enabled: boolean) => {
+    setImportSubmission({ batchId, enabled });
+  }, []);
   // The buttons that can fail with no message of their own: which one, to say it right.
   const [failing, setFailing] = useState<Failing>('consent');
   // The step of the portals found the list empty (the cache of the channel manager's catalog is still being filled): it says so, and the main button waits.
@@ -198,6 +205,16 @@ function ConnectWizard() {
    */
   const applyMapping = async (values: ConnectWizardValues): Promise<WizardResult> => {
     setFailing('mapping');
+    const existing = includesOtas(values);
+    if (existing && !values.batchId) {
+      setFailing('import');
+      throw new StepBlockedError('The OTA import batch has not started');
+    }
+    const batch = existing && values.batchId ? await octorateApi.getExistingInventoryBatch(values.batchId) : undefined;
+    if (existing && !canSubmitImportMapping(batch)) {
+      void queryClient.invalidateQueries({ queryKey: EXISTING_INVENTORY_KEY });
+      return { outcomes, importComplete: false };
+    }
     const found = await fetchFoundListings(queryClient);
     const plan = buildMappingPlan(found, readDecisions(values.decisions));
     if (plan.actions.length > 0) setProgress({ done: 0, total: plan.actions.length });
@@ -212,8 +229,10 @@ function ConnectWizard() {
       setOutcomes(all);
       const failed = done.filter((outcome) => outcome.kind === 'failed').length;
       if (failed > 0) throw new MappingIncompleteError(failed);
-      if (values.batchId && includesOtas(values)) {
-        await continueImport.mutateAsync({ batchId: values.batchId, leaveForLater: plan.later.map((listing) => listing.octorateAccommodationId) });
+      if (existing && values.batchId) {
+        if (isBatchComplete(batch)) return { outcomes: all, importComplete: true };
+        const updated = await continueImport.mutateAsync({ batchId: values.batchId, leaveForLater: plan.later.map((listing) => listing.octorateAccommodationId) });
+        return { outcomes: all, importComplete: isBatchComplete(updated) };
       }
       return { outcomes: all };
     } finally {
@@ -319,7 +338,13 @@ function ConnectWizard() {
           throw new StepBlockedError('The listings are not in yet');
         }
       },
-      render: ({ goTo }) => <ExistingImportProgressStep onAdvance={() => goTo(MAPPING_STEP_ID)} />,
+      render: ({ goTo }) => (
+        <ExistingImportProgressStep
+          onAdvance={() => goTo(MAPPING_STEP_ID)}
+          onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
+          onReview={() => goTo(SUMMARY_STEP_ID)}
+        />
+      ),
     };
     const mappingStep: WizardStep<ConnectWizardValues> = {
       id: MAPPING_STEP_ID,
@@ -345,15 +370,26 @@ function ConnectWizard() {
       purpose: t('octorate.connect.steps.summary.purpose'),
       // The last button concludes the whole path and reads the channel manager: it waits for a connection that works (a draft taken up
       // again after a disconnection, or the address of this step, must not end in "Collegamento completato" with nothing connected).
-      nextDisabled: !connected,
+      nextDisabled: !connected || (onOtas && (importSubmission?.batchId !== values.batchId || !importSubmission?.enabled)),
       render: ({ goTo }) => (
-        <ConnectSummaryStep
-          progress={progress}
-          failures={outcomes.filter((outcome) => outcome.kind === 'failed')}
-          phase={connect.phase}
-          existing={onOtas}
-          onBackToConsent={() => goTo(CONSENT_STEP_ID)}
-        />
+        <div className="space-y-5">
+          <ConnectSummaryStep
+            progress={progress}
+            failures={outcomes.filter((outcome) => outcome.kind === 'failed')}
+            phase={connect.phase}
+            existing={onOtas}
+            onBackToConsent={() => goTo(CONSENT_STEP_ID)}
+          />
+          {onOtas && values.batchId && connected ? (
+            <ExistingImportResult
+              batchId={values.batchId}
+              submitting={Boolean(progress) || continueImport.isPending}
+              onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
+              onResolveMapping={() => goTo(MAPPING_STEP_ID)}
+              onCanSubmit={updateImportSubmission}
+            />
+          ) : null}
+        </div>
       ),
     };
     const newStep: WizardStep<ConnectWizardValues> = {
@@ -382,7 +418,11 @@ function ConnectWizard() {
     scenario: t('octorate.connect.errors.scenarioChangeRefused'),
   }[failing];
 
-  return (
+  if (connect.awaitingStaffAssignment || connect.staffConnectionUnavailable || (connect.statusUnavailable && !connect.returned)) {
+    return <StaffPreparationStatus connection={connect} exitPath={planReturn ?? PROPERTIES_PATH} />;
+  }
+
+  const wizard = (
     <WizardShell<ConnectWizardValues, WizardResult>
       id={WIZARD_ID}
       steps={stepsFor(CONNECT_WIZARD_DEFAULTS)}
@@ -403,6 +443,7 @@ function ConnectWizard() {
       finishLabel={t('octorate.connect.finishLabel')}
       finishFailedMessage={failedMessage}
       onFinish={applyMapping}
+      shouldFinish={(result) => result.importComplete !== false}
       onExit={() => navigate(planReturn ?? PROPERTIES_PATH)}
       aboveFooter={
         <SaveAndExit
@@ -429,6 +470,15 @@ function ConnectWizard() {
         finishError: 'octorate-connect-finish-error',
       }}
     />
+  );
+
+  return (
+    <>
+      {connected && connect.staffPreparation.some((row) => row.status !== 'Ready') && (
+        <StaffPreparationStatus connection={connect} />
+      )}
+      {wizard}
+    </>
   );
 }
 

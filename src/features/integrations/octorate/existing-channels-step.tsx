@@ -136,7 +136,7 @@ function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connec
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 break-words font-medium">{name}</p>
         <Badge variant={VIEW_BADGE[view]} className="whitespace-nowrap" data-testid={`existing-channel-${code}-state`}>
-          {t(`octorate.connect.existing.channels.state.${view}`)}
+          {t(`octorate.connect.existing.channels.state.${channel?.accessState === 'Confirmed' ? 'confirmed' : view}`)}
         </Badge>
       </div>
 
@@ -306,7 +306,11 @@ export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: Ex
     const wanted = getValues('channels');
     const existing = getValues('batchId');
     let current: ExistingInventoryBatch | undefined = batch.data;
-    if (existing && !current) current = (await refetch()).data;
+    if (existing && (!current || batch.isError)) {
+      const read = await refetch({ throwOnError: true });
+      current = read.data;
+      if (!current) throw new Error(t('octorate.connect.existing.progress.loadFailed'));
+    }
     // The batch has every channel chosen: it is used as it is. Otherwise a new one is made for all of them: the access already given is kept.
     if (existing && current && wanted.every((code) => batchChannelCodes(current).includes(code))) return existing;
     const created = await createBatch.mutateAsync({ channels: wanted, ...(group ? { group } : {}) });
@@ -325,7 +329,7 @@ export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: Ex
     return channel ? isAccessGiven(channel) : false;
   };
   const allGiven = selected.length > 0 && selected.every(given);
-  const judged = selected.length > 0 && (!batchId || batch.data !== undefined);
+  const judged = selected.length > 0 && !batch.isError && (!batchId || batch.data !== undefined);
   const sawPending = useRef(false);
   useEffect(() => {
     if (!judged) return;
@@ -408,12 +412,18 @@ export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: Ex
       <Alert variant="info" data-testid="existing-channels-credentials-note">
         {t('octorate.connect.existing.channels.credentials')}
       </Alert>
+      {batchId && batch.isPending ? (
+        <p role="status" className="text-sm text-muted-foreground">{t('octorate.connect.existing.progress.loading')}</p>
+      ) : null}
+      {batch.isError ? (
+        <StepProblem title={t('octorate.connect.existing.result.statusUnavailable')} error={batch.error} onRetry={() => void refetch()} testId="existing-channels-batch-load-error" />
+      ) : null}
 
       {selected.length === 0 ? (
         <p className={cn('text-sm text-muted-foreground')} data-testid="existing-channels-none">
           {t('octorate.connect.existing.channels.none')}
         </p>
-      ) : (
+      ) : !batchId || batch.data && !batch.isError ? (
         <ul className="space-y-3" role="list" aria-label={t('octorate.connect.existing.channels.listLabel')} data-testid="existing-channels-list">
           {selected.map((code) => (
             <ChannelRow
@@ -429,7 +439,7 @@ export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: Ex
             />
           ))}
         </ul>
-      )}
+      ) : null}
 
       {createBatch.isError ? (
         <p className="text-sm text-danger-foreground" role="alert" data-testid="existing-channels-batch-error">

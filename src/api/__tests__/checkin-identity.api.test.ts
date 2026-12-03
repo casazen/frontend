@@ -43,7 +43,8 @@ describe('the identity calls of the guest check-in (E03/F04/US03/T01)', () => {
     expect(options).toEqual({ public: true, headers: { 'Content-Type': 'multipart/form-data' } });
     expect(body).toBeInstanceOf(FormData);
     const form = body as FormData;
-    expect([...form.keys()]).toEqual(['document']);
+    expect([...form.keys()]).toEqual(['document', 'saveTemporarily']);
+    expect(form.get('saveTemporarily')).toBe('true');
     expect((form.get('document') as File).name).toBe('document.jpg');
     expect((form.get('document') as File).type).toBe('image/jpeg');
   });
@@ -105,7 +106,7 @@ describe('the document on two sides, the legal texts and the door (E22/F02/US01/
     await publicCheckinApi.postDocument(TOKEN, new Blob(['document'], { type: 'image/jpeg' }), side);
 
     const form = postCall().body as FormData;
-    expect([...form.keys()]).toEqual(['document', 'side']);
+    expect([...form.keys()]).toEqual(['document', 'saveTemporarily', 'side']);
     expect(form.get('side')).toBe(side);
   });
 

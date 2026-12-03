@@ -7,6 +7,12 @@ export type OctorateConnectionStatus = 'Connected' | 'Disconnected' | 'Error';
 
 export type OctorateEnvironment = 'Test' | 'Production';
 
+export interface OctorateHostPreparation {
+  propertyId: string;
+  propertyName: string;
+  status: 'Queued' | 'ReconcileCreation' | 'WaitingForLicense' | 'Ready' | 'NeedsReview';
+}
+
 export interface OctorateConnection {
   status: OctorateConnectionStatus;
   environment: OctorateEnvironment;
@@ -15,6 +21,9 @@ export interface OctorateConnection {
   quotaLimit: number | null;
   quotaRemaining: number | null;
   quotaWarning: boolean;
+  staffPreparation?: OctorateHostPreparation[];
+  awaitingStaffAssignment?: boolean;
+  staffConnectionUnavailable?: boolean;
 }
 
 export interface OctorateConnectStart {

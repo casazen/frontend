@@ -92,27 +92,54 @@
     "prepareTitle": "Lotti di strutture",
     "start": "Prepara gli immobili selezionati",
     "loadError": "Non riusciamo a caricare i lotti",
+    "loadingBatches": "Caricamento lotti…",
     "batch": "Lotto {{id}}",
+    "readyCount": "{{ready}} di {{total}} immobili pronti per collegare i portali",
     "status": {
       "Queued": "In coda",
       "ReconcileCreation": "Da riconciliare",
-      "WaitingForLicense": "In attesa di abilitazione",
-      "Ready": "Pronta per i collegamenti",
+      "WaitingForVerification": "Licenza in verifica",
+      "WaitingForProduct": "Prodotto in attesa",
+      "WaitingForLicense": "Abilitazione non confermata",
+      "Ready": "Pronto per collegare i portali",
       "NeedsReview": "Da verificare"
     },
+    "nextAction": {
+      "Queued": "CasaZen deve creare la struttura in Octorate.",
+      "ReconcileCreation": "Cerca la struttura in Octorate e inserisci l’ID che corrisponde a questo immobile.",
+      "WaitingForVerification": "CasaZen verifica la licenza via API e associa la struttura quando è pronta.",
+      "WaitingForProduct": "CasaZen attende che il prodotto sia disponibile via API.",
+      "Ready": "CasaZen ha verificato la licenza e associato l’immobile. Controlla il collegamento e la sincronizzazione di ogni portale in Canali e calendari.",
+      "NeedsReview": "Controlla i dati di questo immobile e riprendi la preparazione."
+    },
     "externalId": "ID struttura Octorate",
-    "reconcile": "Rileggi e associa",
-    "reference": "Riferimento della richiesta a Octorate",
+    "externalIdValue": "ID Octorate {{id}}",
+    "updated": "Aggiornato il",
+    "reconcile": "Verifica e registra l’ID",
+    "reference": "Riferimento della richiesta a Octorate (facoltativo)",
+    "referenceHelp": "CasaZen controlla la licenza automaticamente. Se apri una richiesta a Octorate, puoi annotare qui il riferimento.",
+    "contactOctorate": "Scrivi all’assistenza Octorate",
+    "referenceSavedHelp": "CasaZen continuerà a controllare la licenza automaticamente.",
     "save": "Salva il riferimento",
     "resume": "Riprendi e verifica",
-    "saved": "Operazione registrata.",
+    "checkLicenses": "Verifica le licenze",
+    "feedback": {
+      "reference": "Riferimento salvato.",
+      "resume": "Verifica richiesta. Gli stati si aggiornano quando CasaZen riceve l’esito.",
+      "reconcile": "Controllo dell’ID richiesto. Lo stato si aggiorna quando CasaZen riceve l’esito."
+    },
+    "unknownReason": "Il controllo richiede una verifica dello staff. Codice per l’assistenza {{code}}.",
     "reasons": {
       "octorate_preparation_creation_uncertain": "Verifica l’esistenza della struttura in Octorate e indica il suo ID.",
       "octorate_preparation_candidate_found": "È stata trovata una struttura simile. Verifica e indica l’ID corretto.",
-      "octorate_preparation_license_pending": "Attendi la conferma della licenza.",
-      "octorate_preparation_already_linked": "La struttura è già associata.",
-      "octorate_preparation_product_required": "Verifica le camere e le tariffe della struttura.",
-      "octorate_preparation_invalid_data": "Verifica indirizzo, coordinate e contatti CasaZen."
+      "octorate_preparation_license_pending": "Octorate non ha ancora confermato la licenza o l’accesso alla rete. CasaZen riprova automaticamente.",
+      "octorate_preparation_already_linked": "Esiste già un’associazione. Verifica che corrisponda a questo immobile.",
+      "octorate_preparation_product_required": "Verifica le camere e le tariffe della struttura in Octorate, poi riprendi il controllo.",
+      "octorate_preparation_invalid_data": "Controlla indirizzo, coordinate e contatti CasaZen prima di riprendere.",
+      "octorate_preparation_environment_mismatch": "L’account principale Octorate risponde da un ambiente diverso da quello configurato. Correggi il collegamento prima di riprovare.",
+      "octorate_preparation_master_check_failed": "CasaZen non ha potuto verificare l’account principale Octorate. Controlla il collegamento dello staff e riprova.",
+      "octorate_preparation_create_precondition_failed": "Octorate non ha confermato la creazione. Verifica la rete configurata e cerca la struttura prima di indicare un ID.",
+      "octorate_preparation_existing_account": "L’organizzazione usa già un account Octorate separato. Verifica il collegamento esistente prima di riprovare."
     }
   },
   "activationJourney": {
@@ -17460,6 +17487,23 @@
   },
   "octorate": {
     "connect": {
+      "staffPreparation": {
+        "title": "Preparazione degli immobili su Octorate",
+        "waiting": "Lo staff CasaZen sta preparando il collegamento. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
+        "partial": "Puoi proseguire con gli immobili pronti. Lo staff CasaZen sta ancora preparando gli altri.",
+        "staffConnectionUnavailable": "Il collegamento gestito da CasaZen richiede una verifica dello staff prima di proseguire con i portali.",
+        "unavailable": "Non siamo riusciti a leggere lo stato del collegamento a Octorate.",
+        "refresh": "Aggiorna stato",
+        "refreshing": "Aggiornamento…",
+        "exit": "Esci dalla procedura",
+        "states": {
+          "Queued": "In coda per la preparazione",
+          "ReconcileCreation": "Lo staff sta verificando la struttura su Octorate",
+          "WaitingForLicense": "Verifica automatica di licenza e struttura",
+          "Ready": "Struttura associata, pronta per collegare i portali",
+          "NeedsReview": "Serve una verifica dello staff CasaZen"
+        }
+      },
       "channelsFound": {
         "capacity_one": "fino a {{count}} ospite",
         "capacity_other": "fino a {{count}} ospiti",
@@ -17621,7 +17665,8 @@
           "showLess": "Mostra solo i principali",
           "showMore": "Visualizza altri portali ({{count}})",
           "state": {
-            "connected": "Collegato",
+            "confirmed": "Accesso confermato",
+            "connected": "Accesso verificato",
             "error": "Errore",
             "needsConfirmation": "Da confermare",
             "notStarted": "Da collegare",
@@ -17660,11 +17705,12 @@
             "attention": "serve la tua attenzione",
             "current": "in corso",
             "done": "fatto",
-            "pending": "da fare"
+            "pending": "da fare",
+            "skipped": "non eseguito"
           },
           "steps": {
             "calendar": "Calendario",
-            "connected": "Collegamento completato",
+            "connected": "Attivazione del collegamento",
             "mapping": "Abbinamento",
             "reservations": "Prenotazioni",
             "rooms": "Annunci e camere"
@@ -17672,8 +17718,19 @@
           "working": "Importazione in corso..."
         },
         "result": {
+          "attentionTitle": "Ci sono ancora passaggi da completare.",
+          "completedTitle": "Importazione completata. Qui sotto trovi l’esito per portale.",
+          "completedWithoutLinks": "Concluso senza collegamenti",
           "counts": "Collegati {{connected}} · lasciati per dopo {{leftForLater}} · non riusciti {{failed}}",
+          "doneTitle": "Importazione dei portali conclusa",
           "migrationNote": "Recensioni, posizionamento e storico dipendono dalla migrazione che fa il portale stesso: CasaZen non li promette.",
+          "refresh": "Aggiorna stato",
+          "resolveAccess": "Vai all’accesso al portale",
+          "resolveMapping": "Vai agli abbinamenti",
+          "retryRooms": "Riprendi l’importazione di annunci e camere",
+          "retrySync": "Riprendi la sincronizzazione",
+          "returnToWizard": "Torna al wizard",
+          "review": "Vedi lo stato della sincronizzazione",
           "status": {
             "AwaitingChannelAccess": "In attesa dell'accesso",
             "AwaitingMapping": "Da abbinare",
@@ -17686,7 +17743,11 @@
             "MarkingConnected": "Collego",
             "NeedsAttention": "Serve la tua attenzione"
           },
-          "title": "Annunci importati dai portali"
+          "statusUnavailable": "Non riusciamo ad aggiornare lo stato",
+          "statusUnknown": "Stato da verificare",
+          "title": "Stato della sincronizzazione dei portali",
+          "updatedAt": "Ultimo aggiornamento {{date}}",
+          "workingTitle": "Verifica dell’accesso o importazione in corso."
         },
         "summary": {
           "preserved": "Gli annunci importati mantengono i codici che hanno già sui portali: non ne pubblichiamo di nuovi."
@@ -22523,9 +22584,11 @@
         ]
       },
       "ical": {
-        "title": "Calendari esterni e iCal",
+        "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
+          "In Affitti brevi → Immobili → Attivazione apri Collega i tuoi canali. Per le strutture preparate dallo staff, CasaZen verifica automaticamente la licenza Octorate e associa gli immobili. Usa Aggiorna stato per vedere gli esiti e proseguire con gli immobili pronti.",
+          "Per gli annunci già sui portali, controlla il progresso di ogni portale prima di concludere. Se l’importazione o un’autorizzazione è ancora in sospeso, segui l’azione indicata oppure usa Salva ed esci per riprendere più tardi.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",

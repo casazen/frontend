@@ -1,4 +1,5 @@
 import { AxiosError, type AxiosAdapter } from 'axios';
+import type { PreparationRow } from '@/api/property-activation.api';
 import { getDemoProfileKey, type ExtendedDemoProfile } from '@/config/demo.config';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { addDays, endOfMonth, nightsBetween, startOfMonth, todayInRome } from '@/lib/stay-dates';
@@ -77,11 +78,28 @@ function longReads(path: string, day: string): unknown {
   }
 }
 
+function preparationExamples(day: string): PreparationRow[] {
+  const common = { orgId: 'DEMO-TEST-AGENCY', updatedAt: `${day}T08:30:00Z` };
+  return [
+    { ...common, id: 'TEST-1', batchId: 'TEST-A', propertyId: 'TEST-P1', propertyName: 'TEST — Appartamento Olmo',
+      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-1', supplierReference: null, errorCode: null },
+    { ...common, id: 'TEST-2', batchId: 'TEST-B', propertyId: 'TEST-P2', propertyName: 'TEST — Appartamento Pino',
+      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-2', supplierReference: 'TEST-TICKET-01', errorCode: null },
+    { ...common, id: 'TEST-3', batchId: 'TEST-B', propertyId: 'TEST-P3', propertyName: 'TEST — Appartamento Acero',
+      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-3', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_pending' },
+    { ...common, id: 'TEST-4', batchId: 'TEST-B', propertyId: 'TEST-P4', propertyName: 'TEST — Appartamento Faggio',
+      status: 'Ready', accommodationId: 'TEST-ACC-4', supplierReference: 'TEST-TICKET-01', errorCode: null },
+  ];
+}
+
 export function readGuidedFixture(path: string, persona: ExtendedDemoProfile, day: string, params: Record<string, string> = {}): unknown {
   if (path === '/public/features') return {};
   if (path === '/users/me') return buildDemoProfile(persona);
   if (path === '/onboarding/status') return { activated: true, roleChosen: true, orgProvisioned: true, consentsAccepted: true,
     propertyCreated: true, sitePublished: true, firstBookingTaken: true, steps: [] };
+  if ((persona === 'admin' || persona === 'triple') && path === '/admin/octorate-preparation') {
+    return preparationExamples(day);
+  }
   if (persona === 'dual' && path === '/properties') {
     if (params.mode === 'long') return [sampleFlat];
     if (params.mode === 'short') return [sampleVilla];

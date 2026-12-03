@@ -107,6 +107,28 @@ afterEach(() => {
 });
 
 describe('the consent: from CasaZen to the channel manager', () => {
+  it('shows staff preparation instead of consent and refreshes the persisted property state', async () => {
+    const property = { propertyId: 'property-1', propertyName: 'Appartamento Uno', status: 'WaitingForLicense' as const };
+    vi.mocked(octorateApi.getConnectionStatus)
+      .mockResolvedValueOnce(connection({
+        awaitingStaffAssignment: true,
+        staffPreparation: [property],
+      }))
+      .mockResolvedValueOnce(connection({
+        awaitingStaffAssignment: true,
+        staffPreparation: [{ ...property, status: 'NeedsReview' }],
+      }));
+
+    renderOnTheConsent();
+    expect(await screen.findByText(property.propertyName, undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.states.WaitingForLicense'))).toBeInTheDocument();
+    expect(screen.queryByTestId('octorate-connect-next')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('octorate.connect.staffPreparation.refresh') }));
+    expect(await screen.findByText(i18n.t('octorate.connect.staffPreparation.states.NeedsReview'), undefined, WAIT)).toBeInTheDocument();
+    expect(octorateApi.startConnect).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['?planPart=properties', '/app/short-rent/onboarding#passo-properties'],
     ['', '/app/short-rent/properties'],

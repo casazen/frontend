@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
@@ -7,9 +7,11 @@ import {
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isGuidedDemo } from '@/lib/guided-demo/session';
 
 type ImportRow = PreparationSelection & { snapshot: PropertyImportSnapshot };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -79,65 +81,150 @@ function ImportInventory({ onSaved }: { onSaved: () => void }) {
   );
 }
 
-function Batch({ rows }: { rows: PreparationRow[] }) {
-  const { t } = useTranslation();
+function needsReconciliation(row: PreparationRow) {
+  return !row.accommodationId && (
+    row.status === 'ReconcileCreation' ||
+    (row.status === 'NeedsReview' && row.errorCode !== 'octorate_preparation_environment_mismatch' &&
+      row.errorCode !== 'octorate_preparation_master_check_failed')
+  );
+}
+
+function canResume(row: PreparationRow) {
+  if (row.status === 'Ready') return false;
+  if (row.accommodationId) return true;
+  return row.status === 'Queued' ||
+    row.errorCode === 'octorate_preparation_invalid_data' ||
+    row.errorCode === 'octorate_preparation_environment_mismatch' ||
+    row.errorCode === 'octorate_preparation_master_check_failed' ||
+    row.errorCode === 'octorate_network_unknown';
+}
+
+function rowStatus(row: PreparationRow) {
+  if (row.status !== 'WaitingForLicense') return row.status;
+  if (row.errorCode === 'octorate_preparation_product_pending') return 'WaitingForProduct';
+  return row.errorCode === 'octorate_preparation_license_pending'
+    ? 'WaitingForLicense'
+    : 'WaitingForVerification';
+}
+
+type PreparationAction =
+  | { kind: 'resume' }
+  | { kind: 'reference'; reference: string }
+  | { kind: 'reconcile'; rowId: string; accommodationId: string };
+
+function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }) {
+  const { t, i18n } = useTranslation();
   const cache = useQueryClient();
+  const referenceHelpId = useId();
   const batchId = rows[0].batchId;
-  const [reference, setReference] = useState(rows[0].supplierReference ?? '');
+  const savedReference = rows.find((row) => row.supplierReference)?.supplierReference ?? '';
+  const [referenceDraft, setReferenceDraft] = useState<string | null>(null);
   const [reconciliation, setReconciliation] = useState<Record<string, string>>({});
+  const reference = referenceDraft ?? savedReference;
+  const readyCount = rows.filter((row) => row.status === 'Ready').length;
+  const allReady = readyCount === rows.length;
+  const showReference = !allReady && rows.every((row) => row.accommodationId);
+  const canCheckLicenses = rows.some((row) => row.status !== 'Ready' && row.accommodationId);
+  const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' });
   const job = useMutation({
-    mutationFn: async (action: { kind: 'resume' | 'reference' } | { kind: 'reconcile'; rowId: string }) => {
-      if (action.kind === 'reference') return propertyPreparationApi.supplierReference(batchId, reference.trim());
-      if (action.kind === 'reconcile') return propertyPreparationApi.reconcile(batchId, action.rowId, reconciliation[action.rowId].trim());
+    mutationFn: async (action: PreparationAction) => {
+      if (action.kind === 'reference') return propertyPreparationApi.supplierReference(batchId, action.reference);
+      if (action.kind === 'reconcile') return propertyPreparationApi.reconcile(batchId, action.rowId, action.accommodationId);
       return propertyPreparationApi.resume(batchId);
     },
-    onSuccess: () => cache.invalidateQueries({ queryKey: preparationKey }),
+    onSuccess: async (_result, action) => {
+      await cache.invalidateQueries({ queryKey: preparationKey });
+      if (action.kind === 'reference') setReferenceDraft(null);
+    },
   });
 
   return (
-    <section className="space-y-3 rounded-lg border p-4">
-      <h3 className="break-all font-semibold">{t('activationStaff.batch', { id: batchId })}</h3>
+    <section className="space-y-4 rounded-lg border p-4">
+      <header className="space-y-1">
+        <h3 className="break-words font-semibold">{t('activationStaff.batch', { id: batchId })}</h3>
+        <p className="text-sm text-muted-foreground">{t('activationStaff.readyCount', { ready: readyCount, total: rows.length })}</p>
+      </header>
       <ul className="divide-y">
         {rows.map((row) => {
-          const environmentMismatch = row.errorCode === 'octorate_preparation_environment_mismatch';
-          const masterCheckFailed = row.errorCode === 'octorate_preparation_master_check_failed';
-          const canReconcile = !row.accommodationId && (row.status === 'ReconcileCreation' ||
-            (row.status === 'NeedsReview' && !environmentMismatch && !masterCheckFailed));
+          const status = rowStatus(row);
+          const nextAction = t(`activationStaff.nextAction.${status}`, { defaultValue: '' });
+          const problem = row.errorCode && t(`activationStaff.reasons.${row.errorCode}`, {
+            defaultValue: t('activationStaff.unknownReason', { code: row.errorCode }),
+          });
+          const lastUpdate = new Date(row.updatedAt);
           return (
-            <li key={row.id} className="space-y-2 py-2">
-              <p className="font-medium">{row.propertyName || row.propertyId}</p>
-              <p className="text-sm text-muted-foreground">{t(`activationStaff.status.${row.status}`)}{row.accommodationId && ` · ${row.accommodationId}`}</p>
-              {environmentMismatch && <p className="text-sm">{t('apiErrors.codes.octorateWrongEnvironment')}</p>}
-              {masterCheckFailed && <p className="text-sm">{t('activationStaff.importFailure')}</p>}
-              {row.errorCode && !environmentMismatch && !masterCheckFailed && (
-                <p className="break-words text-sm">{t(`activationStaff.reasons.${row.errorCode}`, { defaultValue: row.errorCode })}</p>
-              )}
-              {canReconcile && (
-                <div className="flex flex-wrap gap-2">
-                  <Input className="w-56" aria-label={t('activationStaff.externalId')} placeholder={t('activationStaff.externalId')}
-                    value={reconciliation[row.id] ?? ''} onChange={(event) => setReconciliation((previous) => ({ ...previous, [row.id]: event.target.value }))} />
-                  <Button variant="outline" disabled={job.isPending || !reconciliation[row.id]?.trim()} onClick={() => job.mutate({ kind: 'reconcile', rowId: row.id })}>
+            <li key={row.id} className="space-y-2 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h4 className="min-w-0 break-words font-medium">{row.propertyName || row.propertyId}</h4>
+                <Badge variant={row.status === 'Ready' ? 'secondary' : 'outline'}>
+                  {t(`activationStaff.status.${status}`)}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                {row.accommodationId && <span>{t('activationStaff.externalIdValue', { id: row.accommodationId })}</span>}
+                {Number.isFinite(lastUpdate.getTime()) && (
+                  <span>{t('activationStaff.updated')} <time dateTime={row.updatedAt}>{dateFormatter.format(lastUpdate)}</time></span>
+                )}
+              </div>
+              {!!(problem || nextAction) && <p className="break-words text-sm">{problem || nextAction}</p>}
+              {!readOnly && needsReconciliation(row) && (
+                <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+                  event.preventDefault();
+                  const accommodationId = reconciliation[row.id]?.trim();
+                  if (accommodationId && !job.isPending) job.mutate({ kind: 'reconcile', rowId: row.id, accommodationId });
+                }}>
+                  <label className="w-full space-y-1 text-sm sm:w-56">
+                    <span>{t('activationStaff.externalId')}</span>
+                    <Input value={reconciliation[row.id] ?? ''} maxLength={64} disabled={job.isPending}
+                      onChange={(event) => setReconciliation((previous) => ({ ...previous, [row.id]: event.target.value }))} />
+                  </label>
+                  <Button type="submit" variant="outline" disabled={job.isPending || !reconciliation[row.id]?.trim()}
+                    loading={job.isPending && job.variables?.kind === 'reconcile' && job.variables.rowId === row.id}>
                     {t('activationStaff.reconcile')}
                   </Button>
-                </div>
+                </form>
               )}
             </li>
           );
         })}
       </ul>
-      {rows.every((row) => row.accommodationId) && (
-        <div className="flex flex-wrap items-end gap-2">
-          <label className="space-y-1">{t('activationStaff.reference')}
-            <Input value={reference} maxLength={120} onChange={(event) => setReference(event.target.value)} />
-          </label>
-          <Button variant="outline" disabled={job.isPending || !reference.trim()} onClick={() => job.mutate({ kind: 'reference' })}>{t('activationStaff.save')}</Button>
+      {!readOnly && showReference && (
+        <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
+          <p id={referenceHelpId} className="text-sm">
+            {t(savedReference ? 'activationStaff.referenceSavedHelp' : 'activationStaff.referenceHelp')}
+          </p>
+          {!savedReference && <a className="inline-block text-sm font-medium underline underline-offset-4" href="mailto:openapi@octorate.com">
+            {t('activationStaff.contactOctorate')}
+          </a>}
+          <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+            event.preventDefault();
+            if (!job.isPending && reference.trim() && reference.trim() !== savedReference) {
+              job.mutate({ kind: 'reference', reference: reference.trim() });
+            }
+          }}>
+            <label className="w-full space-y-1 text-sm font-medium sm:w-auto">
+              <span>{t('activationStaff.reference')}</span>
+              <Input value={reference} maxLength={120} aria-describedby={referenceHelpId} disabled={job.isPending}
+                onChange={(event) => setReferenceDraft(event.target.value)} />
+            </label>
+            <Button type="submit" variant="outline"
+              loading={job.isPending && job.variables?.kind === 'reference'}
+              disabled={job.isPending || !reference.trim() || reference.trim() === savedReference}>
+              {t('activationStaff.save')}
+            </Button>
+          </form>
         </div>
       )}
-      {rows.some((row) => row.status !== 'Ready') && (
-        <Button disabled={job.isPending} onClick={() => job.mutate({ kind: 'resume' })}>{t('activationStaff.resume')}</Button>
+      {!readOnly && rows.some(canResume) && (
+        <Button type="button" disabled={job.isPending} loading={job.isPending && job.variables?.kind === 'resume'}
+          onClick={() => job.mutate({ kind: 'resume' })}>
+          {t(canCheckLicenses ? 'activationStaff.checkLicenses' : 'activationStaff.resume')}
+        </Button>
       )}
-      {job.isError && <p role="alert">{getProblemMessage(job.error, t) ?? t('activationStaff.importFailure')}</p>}
-      {job.isSuccess && <p role="status">{t('activationStaff.saved')}</p>}
+      {job.isError && <p role="alert" className="text-sm">{getProblemMessage(job.error, t) ?? t('activationStaff.importFailure')}</p>}
+      {job.isSuccess && job.variables && (
+        <p role="status" className="text-sm">{t(`activationStaff.feedback.${job.variables.kind}`)}</p>
+      )}
     </section>
   );
 }
@@ -145,14 +232,15 @@ function Batch({ rows }: { rows: PreparationRow[] }) {
 export function AdminPropertyPreparationPage() {
   const { t } = useTranslation();
   const cache = useQueryClient();
+  const readOnly = isGuidedDemo();
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const deferredSearch = useDeferredValue(search.trim());
-  const candidates = useQuery({ queryKey: [...candidateKey, deferredSearch], queryFn: () => propertyPreparationApi.candidates(deferredSearch) });
+  const candidates = useQuery({ queryKey: [...candidateKey, deferredSearch], queryFn: () => propertyPreparationApi.candidates(deferredSearch), enabled: !readOnly });
   const available = candidates.data?.items ?? [];
   const selected = available.filter((row) => row.missingFields.length === 0 && selectedIds.includes(row.propertyId))
     .map(({ orgId, propertyId }) => ({ orgId, propertyId }));
-  const recent = useQuery({ queryKey: preparationKey, queryFn: propertyPreparationApi.recent, refetchInterval: 5000 });
+  const recent = useQuery({ queryKey: preparationKey, queryFn: propertyPreparationApi.recent, refetchInterval: readOnly ? false : 5000 });
   const start = useMutation({
     mutationFn: () => propertyPreparationApi.start(selected),
     onSuccess: async () => {
@@ -171,7 +259,7 @@ export function AdminPropertyPreparationPage() {
     <AppShell>
       <div className="space-y-5">
         <PageHeader title={t('activationStaff.title')} />
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {!readOnly && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold">{t('activationStaff.candidatesTitle')}</h2>
           <label className="block space-y-1">
@@ -206,12 +294,13 @@ export function AdminPropertyPreparationPage() {
           {start.isError && <p role="alert">{getProblemMessage(start.error, t) ?? t('activationStaff.importFailure')}</p>}
         </section>
         <ImportInventory onSaved={() => { void cache.invalidateQueries({ queryKey: candidateKey }); }} />
-        </div>
+        </div>}
         <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4 sm:p-6">
           <h2 className="text-lg font-semibold">{t('activationStaff.prepareTitle')}</h2>
+          {recent.isPending && <p role="status">{t('activationStaff.loadingBatches')}</p>}
           {recent.isError && <ErrorState title={t('activationStaff.loadError')} error={recent.error} onRetry={() => void recent.refetch()} />}
           {recent.isSuccess && batches.size === 0 && <p>{t('activationStaff.emptyBatches')}</p>}
-          {[...batches].map(([id, rows]) => <Batch key={id} rows={rows} />)}
+          {[...batches].map(([id, rows]) => <Batch key={id} rows={rows} readOnly={readOnly} />)}
         </section>
       </div>
     </AppShell>
