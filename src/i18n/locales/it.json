@@ -82,7 +82,7 @@
       "recent_other": "{{count}} strutture nelle pratiche recenti",
       "renew": "Rinnova l’accesso alle strutture",
       "authorize": "Autorizza l’accesso alle strutture",
-      "help": "Su Octorate accedi con un utente che può vedere tutte le strutture già registrate per {{name}}. Al ritorno CasaZen verifica gli ID di questa agenzia.",
+      "help": "Su Octorate accedi come utente finale con accesso a tutte le strutture di {{name}}. Se compare l’avviso «Solo gli utenti finali…», chiedi al referente Octorate dell’agenzia quale profilo usare. Al ritorno CasaZen verifica gli ID delle strutture.",
       "checking": "Verifica dell’accesso alle strutture in corso…",
       "verified_one": "Accesso verificato per una struttura. CasaZen riprende la preparazione.",
       "verified_other": "Accesso verificato per {{count}} strutture. CasaZen riprende la preparazione.",
@@ -22836,7 +22836,7 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. Per gli ID già creati, il super admin può autorizzare l’accesso su Octorate per la tua agenzia. Dopo il consenso, CasaZen riprende i controlli.",
+          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. Per le strutture già create, il super admin avvia il consenso da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia. Dopo il consenso, CasaZen riprende i controlli.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

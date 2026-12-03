@@ -82,7 +82,7 @@
       "recent_other": "{{count}} accommodations in recent preparations",
       "renew": "Renew accommodation access",
       "authorize": "Authorize accommodation access",
-      "help": "Sign in to Octorate as a user who can see all accommodations already registered for {{name}}. When you return, CasaZen will check this agency’s IDs.",
+      "help": "Sign in to Octorate as an end user with access to all accommodations for {{name}}. If Octorate says only end users can authorize access, ask the agency’s Octorate contact which account to use. When you return, CasaZen checks the accommodation IDs.",
       "checking": "Checking accommodation access…",
       "verified_one": "Access verified for one accommodation. CasaZen is resuming setup.",
       "verified_other": "Access verified for {{count}} accommodations. CasaZen is resuming setup.",
@@ -22836,7 +22836,7 @@
         "title": "Booking channels, calendars and iCal",
         "keywords": "airbnb booking ota sync",
         "steps": [
-          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. For existing accommodation IDs, the super admin can authorize Octorate access for your agency. CasaZen resumes its checks after consent.",
+          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. For existing accommodations, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations. CasaZen resumes its checks after consent.",
           "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
