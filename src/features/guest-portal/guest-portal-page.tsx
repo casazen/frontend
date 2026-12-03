@@ -57,6 +57,8 @@ const copy = {
   checkInHelp: ['Inserisci i dati degli ospiti per preparare il tuo arrivo.', 'Enter guest details to prepare for arrival.', 'Gib die Gästedaten für die Anreise ein.', 'Renseignez les données des voyageurs avant votre arrivée.', 'Introduce los datos de los huéspedes antes de llegar.'],
   checkInWait: ['L’host ti avviserà quando potrai fare il check-in.', 'Your host will let you know when check-in opens.', 'Dein Gastgeber informiert dich, sobald der Check-in öffnet.', 'Votre hôte vous indiquera quand le check-in sera ouvert.', 'Tu anfitrión te avisará cuando se abra el registro.'],
   payTax: ['Paga la tassa di soggiorno', 'Pay the tourist tax', 'Kurtaxe bezahlen', 'Payer la taxe de séjour', 'Paga la tasa turística'],
+  navGuide: ['Guida', 'Guide', 'Hausführer', 'Guide', 'Guía'],
+  navChat: ['Chat', 'Chat', 'Chat', 'Discussion', 'Chat'],
   guide: ['Guida della casa', 'House guide', 'Hausführer', 'Guide du logement', 'Guía del alojamiento'],
   stay: ['Soggiorno', 'Stay', 'Aufenthalt', 'Séjour', 'Estancia'],
   details: ['Informazioni sulla prenotazione', 'Booking details', 'Buchungsdetails', 'Détails de la réservation', 'Detalles de la reserva'],
@@ -494,8 +496,12 @@ function GuestPortalPage({ token }: { token: string }) {
           <nav className="stay-nav" aria-label={text('stay')}>
             <p>{text('stay')}</p>
             {nav.map(({ key, page, icon: Icon, current }) => key !== 'chat' || stay.status !== 'cancelled' ? (
-              <Link key={key} to={href(page)} aria-current={current ? 'page' : undefined}>
-                <Icon aria-hidden="true" />{text(key)}
+              <Link key={key} to={href(page)} aria-label={text(key)} aria-current={current ? 'page' : undefined}>
+                <Icon aria-hidden="true" />
+                {key === 'guide' || key === 'chat' ? <>
+                  <span className="stay-nav-short">{text(key === 'guide' ? 'navGuide' : 'navChat')}</span>
+                  <span className="stay-nav-full">{text(key)}</span>
+                </> : <span>{text(key)}</span>}
               </Link>
             ) : null)}
           </nav>

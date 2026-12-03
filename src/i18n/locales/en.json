@@ -6533,20 +6533,28 @@
       "AlloggiatiInviato": "Alloggiati submitted",
       "Scaduto": "Expired"
     },
+    "goToField": "Go to the first field to correct",
+    "confirmAndContinue": "Confirm details and continue",
+    "reviewGuestData": "Review guest details",
     "stepScan": "Document",
     "scanTakeAnother": "Scan the document again",
     "scanChooseDocument": "Which document do you want to scan?",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanTemporaryIdentityPhoto": "The document photo used to verify your identity is encrypted until you complete check-in or the link expires.",
-    "scanLiveIntro": "Frame the document with the camera, upright and with the text readable left to right: the photo must be taken live, it cannot be uploaded from the gallery.",
+    "scanFront": "Show the front with the photo",
+    "scanLicenceFront": "Show the front of your driving licence",
+    "scanLicenceBack": "Turn your driving licence over and show the back",
+    "scanPassportShutter": "Capture the photo page",
+    "scanPassport": "Open your passport to the photo page",
+    "scanLiveIntro": "Keep all four edges inside the frame. The camera takes the photo automatically.",
     "aiReviewIntro": "How would you like your document to be validated?",
     "aiReviewConsentDetail": "With the automatic validation, by choosing “I agree and upload…”, you agree to an artificial intelligence service reading the photo of your document to complete the details the system cannot read by itself. CasaZen does not store the photo. Without artificial intelligence the document is read only by our own system and you enter the missing details.",
     "aiReviewChooseAi": "I agree and upload with automatic validation (recommended)",
     "aiReviewChooseLocal": "Upload without artificial intelligence",
     "aiReviewFilled": "Some details were completed by an artificial intelligence service: check them before you continue.",
     "scanNeedSide": {
-      "front": "To continue, also upload the front of the same document.",
-      "back": "To continue, also upload the back of the same document."
+      "front": "Turn the document over and show the front",
+      "back": "Turn the document over and show the back"
     },
     "scanManual": "Enter the details by hand",
     "scanReadOk": "Details read for {{name}}. Check them before sending.",
@@ -6836,7 +6844,7 @@
             "dark": "There is too little light: move somewhere brighter.",
             "edges": "Show the whole document, with all four edges inside the frame.",
             "glare": "Glare on the document: tilt it slightly or move away from the light.",
-            "ready": "Framing is right: taking the photo…",
+            "ready": "The document is in the frame. You can take the photo.",
             "settling": "Hold the phone still…",
             "waiting": "Opening the camera…"
           },
@@ -6919,6 +6927,9 @@
         },
         "cancel": "Cancel and ask for a person",
         "cancelling": "Stopping the upload…",
+        "example": "Example",
+        "centreFace": "Centre your face in the oval",
+        "guidedInstructions": "Follow one arrow at a time. Hold the position until the instruction changes.",
         "instructions": "Stand somewhere well lit and keep your face inside the oval. Press “Start” and follow the instructions on the screen: you will turn your head and look up or down. It takes a few seconds.",
         "kept": {
           "offline": "No connection. We could not send your recording, but it is still here: when the connection is back press “Send again”.",
@@ -6933,6 +6944,7 @@
           "turnToTheRight": "Turn your head to the right"
         },
         "notice": {
+          "retryMoves": "We’ll start again with you facing the camera.",
           "expired": "Time for the check ran out. We start again with a new recording: press “Start”.",
           "hidden": "The page went to the background during the recording, so we cancelled it. Press “Start” to do it again.",
           "lost": "We could not send the recording and we deleted it. When you are connected press “Start” to do it again, or carry on with a person.",
@@ -22599,7 +22611,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
-          "When identity verification is enabled, the guest takes a selfie with the front camera after consenting. CasaZen reuses the document captured in the previous step.",
+          "When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",

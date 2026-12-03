@@ -175,20 +175,28 @@
       "body": "El alojamiento utiliza estos datos para registrar tu estancia y comunicarla a las autoridades competentes. Contacta con el alojamiento a través de tu reserva para consultar el aviso completo o ejercer tus derechos.",
       "version": "Versión del aviso: {{version}}"
     },
+    "goToField": "Ir al primer campo que corregir",
+    "confirmAndContinue": "Confirmar los datos y continuar",
+    "reviewGuestData": "Revisa los datos de los huéspedes",
     "stepScan": "Documento",
     "scanTakeAnother": "Volver a escanear el documento",
     "scanChooseDocument": "¿Qué documento quieres escanear?",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
     "scanTemporaryIdentityPhoto": "La foto del documento para verificar tu identidad permanece cifrada hasta que completes el check-in o caduque el enlace.",
-    "scanLiveIntro": "Encuadra el documento con la cámara, derecho y con el texto legible en horizontal: la foto debe hacerse en directo, no se puede subir desde la galería.",
+    "scanFront": "Encuadra el anverso con la foto",
+    "scanLicenceFront": "Encuadra el anverso del permiso de conducir",
+    "scanLicenceBack": "Dale la vuelta al permiso y encuadra el reverso",
+    "scanPassportShutter": "Fotografiar la página con la foto",
+    "scanPassport": "Abre el pasaporte por la página con la foto",
+    "scanLiveIntro": "Mantén los cuatro bordes dentro del marco. La foto se toma automáticamente.",
     "aiReviewIntro": "¿Cómo quieres validar tu documento?",
     "aiReviewConsentDetail": "Con la validación automática, al elegir «Acepto y subo…», aceptas que un servicio de inteligencia artificial lea la foto de tu documento para completar los datos que el sistema no puede leer por sí solo. CasaZen no conserva la foto. Sin inteligencia artificial, el documento lo lee únicamente nuestro propio sistema y tú introduces los datos que falten.",
     "aiReviewChooseAi": "Acepto y subo con validación automática (recomendado)",
     "aiReviewChooseLocal": "Subir sin inteligencia artificial",
     "aiReviewFilled": "Un servicio de inteligencia artificial ha completado algunos datos: revísalos antes de continuar.",
     "scanNeedSide": {
-      "front": "Para continuar, sube también el anverso del mismo documento.",
-      "back": "Para continuar, sube también el reverso del mismo documento."
+      "front": "Dale la vuelta al documento y encuadra el anverso",
+      "back": "Dale la vuelta al documento y encuadra el reverso"
     },
     "scanManual": "Introducir los datos a mano",
     "scanReadOk": "Datos leídos de {{name}}. Revíselos antes de enviar.",
@@ -406,7 +414,7 @@
             "dark": "Hay poca luz: pase a un lugar más luminoso.",
             "edges": "Muestre todo el documento, con los cuatro bordes dentro del marco.",
             "glare": "Reflejo en el documento: inclínelo un poco o aléjese de la luz.",
-            "ready": "Encuadre correcto: haciendo la foto…",
+            "ready": "El encuadre es correcto. Puedes tomar la foto.",
             "settling": "Mantenga quieto el teléfono…",
             "waiting": "Abriendo la cámara…"
           },
@@ -489,6 +497,9 @@
         },
         "cancel": "Cancelar y pedir una persona",
         "cancelling": "Cancelando el envío…",
+        "example": "Ejemplo",
+        "centreFace": "Centra la cara en el óvalo",
+        "guidedInstructions": "Sigue una flecha cada vez, sin prisa. Mantén la posición hasta la siguiente indicación.",
         "instructions": "Colóquese en un lugar bien iluminado y mantenga el rostro dentro del óvalo. Pulse «Empezar» y siga las indicaciones de la pantalla: tendrá que girar la cabeza y subir o bajar la mirada. Dura unos segundos.",
         "kept": {
           "offline": "Sin conexión. No hemos podido enviar su grabación, pero sigue aquí: cuando vuelva la conexión pulse «Enviar de nuevo».",
@@ -503,6 +514,7 @@
           "turnToTheRight": "Gire la cabeza hacia la derecha"
         },
         "notice": {
+          "retryMoves": "Empezamos de nuevo. Mire a la cámara.",
           "expired": "Se acabó el tiempo de la verificación. Empezamos de nuevo con una grabación nueva: pulse «Empezar».",
           "hidden": "La página pasó a segundo plano durante la grabación, así que la hemos cancelado. Pulse «Empezar» para repetirla.",
           "lost": "No hemos podido enviar la grabación y la hemos borrado. Cuando tenga conexión pulse «Empezar» para repetirla, o continúe con una persona.",

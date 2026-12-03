@@ -326,6 +326,31 @@ async function doubleTapOnStartWithANotice(page: Page): Promise<void> {
 const PHONES = ['iPhone 13', 'Pixel 7'] as const;
 
 test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () => {
+  test('guided mobile selfie waits for each turn and recovers when the guest leaves the frame', async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width: 390, height: 844 });
+    let pose: { yaw: number; pitch: number } | { guidance: string } = { yaw: 0, pitch: 0 };
+    const identity = await mockIdentityApi(page, { startAt: 'presence', guidedPose: () => pose, plan: { leadInMs: 2100, targetFps: 3 } });
+    await installFakeCamera(page);
+    await page.goto(identity.entry);
+    await startRecording(page);
+    const prompt = page.getByTestId('checkin-presence-prompt');
+    await expect(prompt).toHaveText(words('checkin.identity.presence.move.turnToTheRight'));
+    await expect(page.getByTestId('checkin-presence-countdown')).toHaveCount(0);
+    pose = { guidance: 'show_your_face' };
+    await expect(prompt).toHaveText(words('checkin.identity.presence.centreFace'));
+    pose = { yaw: 20, pitch: 0 };
+    await expect(prompt).toHaveText(words('checkin.identity.presence.move.turnToTheRight'));
+    expect(identity.calls('presence')).toHaveLength(0);
+    pose = { yaw: -20, pitch: 0 };
+    await expect(prompt).toHaveText(words('checkin.identity.presence.move.turnToTheLeft'));
+    pose = { yaw: 20, pitch: 0 };
+    await expect(page.getByTestId('identity-result-ok')).toBeVisible(AFTER_RECORDING);
+    expect(identity.calls('presence')).toHaveLength(1);
+    expectARecording(identity.calls('presence')[0]);
+    await expectTheCameraReleased(page);
+  });
+
   test('(a) a guest reads the notice, chooses the automatic check, photographs both sides of the card, follows the prompts and is verified', async ({ page }) => {
     test.slow();
     const said = listenToTheConsole(page);

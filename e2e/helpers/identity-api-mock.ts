@@ -10,6 +10,7 @@ import type {
   IdentityPresenceResponse,
   IdentityVerificationState,
   PresenceChallenge,
+  PresencePose,
   PublicCheckInContextDto,
 } from '../../src/types/public-checkin.types';
 
@@ -39,6 +40,7 @@ export interface IdentityMockOptions {
   refuseFirstDocument?: string[];
   documentDelayMs?: number;
   plan?: Partial<Pick<PresenceChallenge, 'leadInMs' | 'stepMs' | 'targetFps'>>;
+  guidedPose?: () => PresencePose;
 }
 
 export interface IdentityCall {
@@ -247,7 +249,8 @@ export async function mockIdentityApi(page: Page, options: IdentityMockOptions =
     issued.push(challengeToken);
     return {
       challengeToken,
-      steps: [...PRESENCE_PLAN.steps],
+      steps: options.guidedPose ? ['turn_left', 'turn_right'] : [...PRESENCE_PLAN.steps],
+      ...(options.guidedPose && { guided: true, turnMinYawDegrees: 8, neutralMaxDegrees: 15 }),
       stepMs: options.plan?.stepMs ?? PRESENCE_PLAN.stepMs,
       leadInMs: options.plan?.leadInMs ?? PRESENCE_PLAN.leadInMs,
       expiresAt: new Date(Date.now() + 120_000).toISOString(),
@@ -332,6 +335,10 @@ export async function mockIdentityApi(page: Page, options: IdentityMockOptions =
         return reply(challenge());
       }
 
+      if (method === 'POST' && endpoint === 'presence-pose' && options.guidedPose) {
+        if (call.fields.challengeToken !== issued.at(-1)) return problem(409, 'presence_challenge_required');
+        return reply(options.guidedPose());
+      }
       if (method === 'POST' && endpoint === 'presence') {
         const step = script[Math.min(presenceCalls, script.length - 1)];
         if (step === 'abort') {

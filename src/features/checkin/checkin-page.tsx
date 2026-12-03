@@ -1,3 +1,4 @@
+import { ScanLine } from 'lucide-react';
 import { IDENTITY_STEP_PARAM } from './lib/door-model';
 import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
@@ -101,32 +102,41 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
 
   return (
     <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-page">
-      <>
-        <Card className="mx-auto w-full max-w-[408px] gap-4 rounded-[20px] p-4 sm:p-5">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold">{t('checkin.guestCheckIn')}</h1>
-          <p className="text-muted-foreground">{context.propertyName}</p>
-          {context.checkInDate && context.checkOutDate && (
-            <p className="text-sm text-muted-foreground">
-              {formatDate(context.checkInDate)} – {formatDate(context.checkOutDate)}
+      <Card className="@container mx-auto w-full max-w-4xl wrap-anywhere rounded-[20px]">
+        <header className="space-y-3 rounded-t-[20px] border-b bg-muted/30 px-4 py-4 sm:px-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h1 className="text-xl font-bold">{t('checkin.guestCheckIn')}</h1>
+            <p className="min-w-0 break-words text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{context.propertyName}</span>
+              {context.checkInDate && context.checkOutDate && (
+                <span className="block @xl:inline @xl:ms-3">{formatDate(context.checkInDate)} – {formatDate(context.checkOutDate)}</span>
+              )}
             </p>
-          )}
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar"
-          aria-label={t('checkin.guestCheckIn')} aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={stepIndex + 1}
-          data-testid="checkin-progress">
-          <div className="h-full rounded-full bg-primary" style={{ width: `${(stepIndex + 1) * 100 / totalSteps}%` }} />
-        </div>
-          <CardHeader className="gap-1 px-0">
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar"
+            aria-label={t('checkin.guestCheckIn')} aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={stepIndex + 1}
+            aria-valuetext={t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}
+            data-testid="checkin-progress">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${(stepIndex + 1) * 100 / totalSteps}%` }} />
+          </div>
+          <ol className="hidden gap-4 @2xl:flex" aria-label={t('checkin.guestCheckIn')}>
+            {steps.map((id, i) => <li key={id} aria-current={id === current ? 'step' : undefined}
+              className="min-w-0 flex-1 text-sm text-muted-foreground aria-[current=step]:font-semibold aria-[current=step]:text-foreground">
+              {i + 1}. {t(STEP_LABEL[id])}
+            </li>)}
+          </ol>
+        </header>
+        <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-6">
+          <CardHeader className="gap-1 space-y-0 p-0 pb-4">
             <CardDescription>{t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}</CardDescription>
-            <h2 ref={stepHeading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight">{t(STEP_LABEL[current])}</h2>
+            <h2 ref={stepHeading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight">{t(current === STEP_SCAN && showDetails ? 'checkin.reviewGuestData' : STEP_LABEL[current])}</h2>
             {current !== STEP_SCAN && stepIndex + 1 < totalSteps && (
-              <CardDescription>{t('checkin.reopen.nextStep', { name: t(STEP_LABEL[steps[stepIndex + 1]]) })}</CardDescription>
+              <CardDescription className="@2xl:hidden">{t('checkin.reopen.nextStep', { name: t(STEP_LABEL[steps[stepIndex + 1]]) })}</CardDescription>
             )}
           </CardHeader>
-          <CardContent className="px-0">
+          <CardContent className="min-w-0 p-0">
             <FormProvider {...form}>
-              <form ref={formElement} onSubmit={onSubmit} autoComplete="off" className="space-y-4" data-testid="guest-data-form">
+              <form ref={formElement} onSubmit={onSubmit} autoComplete="off" className="space-y-4 [&_select]:min-h-11 [&_select]:text-base [&_input:not([type=checkbox]):not([type=radio]):not([type=hidden])]:min-h-11" data-testid="guest-data-form">
                 <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
                   {focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
                 </p>
@@ -148,11 +158,20 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                   />
                 )}
                 {current === STEP_SCAN && showDetails && (
-                  <div className="space-y-4 [&_[aria-invalid=true]]:border-destructive">
+                  <div className="space-y-5 [&_fieldset]:min-w-0 [&_input]:scroll-mt-6 [&_[aria-invalid=true]]:border-destructive [&_input:read-only]:bg-muted/50">
+                    {problemCount > 0 && (
+                      <div className="rounded-xl border border-destructive/40 p-3">
+                        <p className="text-sm font-medium">{t('checkin.errors.summary', { count: problemCount })}</p>
+                        <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal px-0 text-start"
+                          onClick={() => formElement.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()}>
+                          {t('checkin.goToField')}
+                        </Button>
+                      </div>
+                    )}
                     {scanMessage && <p role="status" data-testid="checkin-document-message" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
                     {review && (
-                      <div className="space-y-3 rounded-xl border p-3" data-testid="checkin-inline-name-review">
-                        <p>{t('checkin.scanConfirm', {
+                      <div className="grid gap-3 rounded-xl border p-3 sm:grid-cols-2" data-testid="checkin-inline-name-review">
+                        <p className="sm:col-span-2">{t('checkin.scanConfirm', {
                           read: [review.result.guest?.firstName, review.result.guest?.lastName].join(' '),
                           name: [context.guests?.[review.result.guestPosition!]?.firstName, context.guests?.[review.result.guestPosition!]?.lastName].join(' '),
                         })}</p>
@@ -167,7 +186,6 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                         </Button>
                       </div>
                     )}
-                    <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2 text-center" disabled={readingDocument} onClick={() => returnToCamera()}>{t('checkin.scanTakeAnother')}</Button>
                     <CheckInGuestsStep
                       resumed={resumed}
                       step={step}
@@ -189,6 +207,10 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     {leaders.map(({ field, index, level }) => (
                       <StayGuestDocumentFields key={field.id} index={index} source={codeSource} level={level} />
                     ))}
+                    <Button type="button" variant="ghost" className="h-auto min-h-11 w-full whitespace-normal sm:w-auto"
+                      disabled={readingDocument} onClick={() => returnToCamera()}>
+                      <ScanLine aria-hidden="true" />{t('checkin.scanTakeAnother')}
+                    </Button>
                   </div>
                 )}
                 {current === STEP_TAX && (
@@ -245,8 +267,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
               </form>
             </FormProvider>
           </CardContent>
-        </Card>
-      </>
+        </div>
+      </Card>
     </GuestPageFrame>
   );
 }

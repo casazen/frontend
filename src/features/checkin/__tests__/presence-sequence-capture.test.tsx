@@ -208,6 +208,97 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+it('waits after a wrong turn and advances only when it sees the requested movement', async () => {
+  stubCamera();
+  const challenge = challengeBody({ guided: true, turnMinYawDegrees: 8, steps: ['turn_left', 'turn_right'], leadInMs: 2100, targetFps: 3 });
+  const startChallenge: CaptureProps['startChallenge'] = async () => ({ kind: 'ready', challenge });
+  let yaw = 0;
+  const probePose = vi.fn(async () => ({ yaw, pitch: 0 }));
+  const { sendSequence, sent } = renderCapture({ startChallenge, probePose });
+
+  await waitForTheStart();
+  fireEvent.click(startButton());
+  await advanceUntil(() => screen.queryByTestId('checkin-presence-arrow')?.getAttribute('data-move') === 'turn_left');
+  expect(screen.queryByTestId('checkin-presence-countdown')).not.toBeInTheDocument();
+
+  yaw = 20;
+  await advance(2500);
+  expect(screen.getByTestId('checkin-presence-arrow')).toHaveAttribute('data-move', 'turn_left');
+  expect(sendSequence).not.toHaveBeenCalled();
+
+  yaw = -20;
+  await advanceUntil(() => screen.queryByTestId('checkin-presence-arrow')?.getAttribute('data-move') === 'turn_right');
+  await advance(1000);
+  expect(sendSequence).not.toHaveBeenCalled();
+
+  yaw = 20;
+  await advanceUntil(() => sent.length === 1);
+  expect(sent[0].frames.length).toBeGreaterThan(12);
+});
+
+it('holds the same turn through one spurious reading and explains a lost face before resuming', async () => {
+  stubCamera();
+  const challenge = challengeBody({ guided: true, turnMinYawDegrees: 8, neutralMaxDegrees: 10, steps: ['turn_left', 'turn_right'], leadInMs: 2100, targetFps: 3 });
+  let reading: Awaited<ReturnType<NonNullable<CaptureProps['probePose']>>> = { yaw: 12, pitch: 0 };
+  const probePose = vi.fn(async () => reading);
+  const { sent } = renderCapture({ startChallenge: async () => ({ kind: 'ready', challenge }), probePose });
+  const move = () => screen.queryByTestId('checkin-presence-arrow')?.getAttribute('data-move');
+  await waitForTheStart();
+  fireEvent.click(startButton());
+  await advance(2500);
+  expect(move()).toBe('lead-in');
+  reading = { yaw: 0, pitch: 0 };
+  await advanceUntil(() => move() === 'turn_left');
+  const probes = probePose.mock.calls.length;
+  reading = { yaw: -20, pitch: 0 };
+  await advanceUntil(() => probePose.mock.calls.length > probes);
+  expect(move()).toBe('turn_left');
+  reading = { guidance: 'show_your_face' };
+  await advanceUntil(() => prompt().textContent === text('checkin.identity.presence.centreFace'));
+  expect(sent).toHaveLength(0);
+  reading = { yaw: 0, pitch: 0 };
+  await advanceUntil(() => move() === 'turn_left');
+  reading = { yaw: -20, pitch: 0 };
+  await advanceUntil(() => move() === 'turn_right');
+  reading = { yaw: 20, pitch: 0 };
+  await advanceUntil(() => sent.length === 1);
+});
+
+it('renews a guided challenge before starting if it may expire during a slow turn', async () => {
+  stubCamera();
+  const challenge = challengeBody({ guided: true, turnMinYawDegrees: 8, steps: ['turn_left', 'turn_right'], leadInMs: 2100, targetFps: 3, maxFrames: 60 });
+  const startChallenge = vi.fn<CaptureProps['startChallenge']>()
+    .mockResolvedValueOnce({ kind: 'ready', challenge: { ...challenge, expiresAt: new Date(Date.now() + 10_000).toISOString() } })
+    .mockResolvedValue({ kind: 'ready', challenge });
+  const probePose = vi.fn(async () => ({ yaw: 0, pitch: 0 }));
+  renderCapture({ startChallenge, probePose });
+  await waitForTheStart();
+  fireEvent.click(startButton());
+  await advanceUntil(() => probePose.mock.calls.length > 0);
+  expect(startChallenge).toHaveBeenCalledTimes(2);
+});
+
+it('renews a full guided recording and resumes on the open camera without another tap', async () => {
+  const { getUserMedia } = stubCamera();
+  const challenge = challengeBody({ guided: true, turnMinYawDegrees: 8, steps: ['turn_left', 'turn_right'], leadInMs: 2100, targetFps: 3, maxFrames: 22 });
+  let round = 0;
+  let yaw = 0;
+  const startChallenge: CaptureProps['startChallenge'] = async () => ({ kind: 'ready', challenge: { ...challenge, challengeToken: 'round-' + ++round } });
+  const { sent } = renderCapture({ startChallenge, probePose: async () => ({ yaw, pitch: 0 }) });
+  await waitForTheStart();
+  fireEvent.click(startButton());
+  await advanceUntil(() => round === 2 && phase() === 'recording');
+  expect(sent).toHaveLength(0);
+  expect(getUserMedia).toHaveBeenCalledTimes(1);
+  const move = () => screen.queryByTestId('checkin-presence-arrow')?.getAttribute('data-move');
+  await advanceUntil(() => move() === 'turn_left');
+  yaw = -20;
+  await advanceUntil(() => move() === 'turn_right');
+  yaw = 20;
+  await advanceUntil(() => sent.length === 1);
+  expect(sent[0].challengeToken).toBe('round-2');
+});
+
 describe('presence-sequence-capture: the challenge, the camera and the preview (E72/F02/US01/T01, AC1)', () => {
   it('PresenceSequenceCapture_Opens_AsksForOneChallengeThenOpensTheFrontCameraWithTheSmallFramesOfTheBrief', async () => {
     const rig = stubCamera();

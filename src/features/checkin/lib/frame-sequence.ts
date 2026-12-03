@@ -47,6 +47,7 @@ export interface SequenceRecorderOptions {
 
 export interface SequenceRecorder {
   start: () => void;
+  probeFrame: (afterStamp?: number) => { stamp: number; blob: Blob } | null;
   finish: () => Promise<RecordedSequence>;
   discard: () => void;
 }
@@ -169,6 +170,18 @@ export function createSequenceRecorder(options: SequenceRecorderOptions): Sequen
       if (stopped) return;
       if (typeof video.requestVideoFrameCallback === 'function') scheduleNextFrame();
       else timer = setInterval(grab, interval);
+    },
+
+    probeFrame: (afterStamp) => {
+      if (afterStamp !== undefined) {
+        const next = taken.find((entry) => entry.stamp > afterStamp && entry.blob !== null);
+        return next?.blob ? { stamp: next.stamp, blob: next.blob } : null;
+      }
+      for (let index = taken.length - 1; index >= 0; index--) {
+        const { stamp, blob } = taken[index];
+        if (blob) return { stamp, blob };
+      }
+      return null;
     },
 
     finish: async () => {

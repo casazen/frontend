@@ -6533,20 +6533,28 @@
       "AlloggiatiInviato": "Alloggiati inviato",
       "Scaduto": "Scaduto"
     },
+    "goToField": "Vai al primo campo da correggere",
+    "confirmAndContinue": "Conferma i dati e continua",
+    "reviewGuestData": "Controlla i dati degli ospiti",
     "stepScan": "Documento",
     "scanTakeAnother": "Acquisisci di nuovo il documento",
     "scanChooseDocument": "Quale documento vuoi acquisire?",
     "scanIntro": "Puoi compilare i dati dalla foto di un documento oppure inserirli a mano. Li controllerai prima di inviarli alla struttura.",
     "scanTemporaryIdentityPhoto": "La foto del documento usata per la verifica d’identità rimane cifrata fino al completamento del check-in o alla scadenza del link.",
-    "scanLiveIntro": "Inquadra il documento con la fotocamera, dritto e con il testo leggibile in orizzontale: la foto va scattata dal vivo, non si può caricare dalla galleria.",
+    "scanFront": "Inquadra il fronte con la foto",
+    "scanLicenceFront": "Inquadra il fronte della patente",
+    "scanLicenceBack": "Gira la patente e inquadra il retro",
+    "scanPassportShutter": "Scatta la pagina con la foto",
+    "scanPassport": "Apri il passaporto alla pagina con la foto",
+    "scanLiveIntro": "Tieni i quattro bordi nel riquadro. La foto viene scattata automaticamente.",
     "aiReviewIntro": "Come vuoi far validare il documento?",
     "aiReviewConsentDetail": "Con la validazione automatica, scegliendo «Acconsento e carica…», acconsenti a far leggere la foto del documento da un servizio di intelligenza artificiale, che completa i dati che il sistema non riesce a leggere da solo. CasaZen non archivia la foto. Senza intelligenza artificiale il documento è letto solo dal nostro sistema e i dati mancanti li inserisci tu.",
     "aiReviewChooseAi": "Acconsento e carica con validazione automatica (consigliato)",
     "aiReviewChooseLocal": "Carica senza intelligenza artificiale",
     "aiReviewFilled": "Alcuni dati sono stati completati da un servizio di intelligenza artificiale: controllali prima di continuare.",
     "scanNeedSide": {
-      "front": "Per continuare carica anche il fronte dello stesso documento.",
-      "back": "Per continuare carica anche il retro dello stesso documento."
+      "front": "Gira il documento e inquadra il fronte",
+      "back": "Gira il documento e inquadra il retro"
     },
     "scanManual": "Inserisci i dati a mano",
     "scanReadOk": "Dati letti per {{name}}. Controllali prima di inviare.",
@@ -6836,7 +6844,7 @@
             "dark": "C'è poca luce: spostati in un posto più luminoso.",
             "edges": "Inquadra tutto il documento, con i quattro bordi dentro la cornice.",
             "glare": "Riflesso sul documento: inclinalo leggermente o allontanati dalla luce.",
-            "ready": "Inquadratura giusta: scatto in corso…",
+            "ready": "Inquadratura corretta. Puoi scattare.",
             "settling": "Tieni fermo il telefono…",
             "waiting": "Apertura della fotocamera…"
           },
@@ -6919,6 +6927,9 @@
         },
         "cancel": "Annulla e chiedi una persona",
         "cancelling": "Interrompo l'invio…",
+        "example": "Esempio",
+        "centreFace": "Metti il viso al centro dell’ovale",
+        "guidedInstructions": "Segui una freccia alla volta, con calma. Mantieni la posizione finché cambia l’indicazione.",
         "instructions": "Mettiti in un posto ben illuminato e tieni il viso dentro l'ovale. Premi «Inizia» e segui le indicazioni sullo schermo: dovrai girare la testa e alzare o abbassare lo sguardo. Dura pochi secondi.",
         "kept": {
           "offline": "Connessione assente. Non siamo riusciti a inviare la tua registrazione, ma è ancora qui: quando la connessione torna premi «Invia di nuovo».",
@@ -6933,6 +6944,7 @@
           "turnToTheRight": "Gira la testa a destra"
         },
         "notice": {
+          "retryMoves": "Ripartiamo dal viso rivolto verso la fotocamera.",
           "expired": "Il tempo per la verifica è scaduto. Ricominciamo con una nuova ripresa: premi «Inizia».",
           "hidden": "La pagina è andata in secondo piano durante la ripresa, quindi l'abbiamo annullata. Premi «Inizia» per rifarla.",
           "lost": "Non siamo riusciti a inviare la registrazione e l'abbiamo cancellata. Quando c'è connessione premi «Inizia» per rifarla, oppure continua con una persona.",
@@ -22599,7 +22611,7 @@
         "title": "Ospiti, check-in e privacy",
         "keywords": "documenti gdpr esportazione anonimizzazione",
         "steps": [
-          "Se è attiva la verifica dell’identità, dopo il consenso l’ospite scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente.",
+          "Se è attiva la verifica dell’identità, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio.",
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",

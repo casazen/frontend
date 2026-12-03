@@ -24,7 +24,7 @@ export function CheckInReceipt({ accessCode, submitted, receiptHeading, context,
   const taxToPay = taxView !== null && guestTaxOutlook(taxView) === 'payable';
   return (
     <>
-      <Card className="mx-auto w-full max-w-md text-center">
+      <Card className="mx-auto w-full max-w-2xl rounded-[20px] text-center">
         <CardContent className="pt-10 pb-8 space-y-4">
           <CheckCircle2 aria-hidden="true" className="h-16 w-16 text-green-600 mx-auto" />
           <h1 ref={receiptHeading} tabIndex={-1} className="text-2xl font-bold outline-none">
@@ -41,14 +41,14 @@ export function CheckInReceipt({ accessCode, submitted, receiptHeading, context,
             </section>
           )}
           {next && (
-            <Button asChild variant={taxToPay ? 'outline' : 'default'} className="w-full sm:w-auto">
+            <Button asChild variant={taxToPay ? 'outline' : 'default'} className="h-auto min-h-11 w-full whitespace-normal py-2 sm:w-auto">
               <Link to={next.href} data-testid="checkin-success-next">{next.label}</Link>
             </Button>
           )}
         </CardContent>
       </Card>
       {taxStillToSay && (
-        <Card className="mx-auto w-full max-w-md" data-testid="checkin-completed-tourist-tax">
+        <Card className="mx-auto w-full max-w-2xl rounded-[20px]" data-testid="checkin-completed-tourist-tax">
           <CardHeader>
             <CardTitle>{t('checkin.touristTax.title')}</CardTitle>
           </CardHeader>

@@ -35,8 +35,8 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
             {t('checkin.privacyNotice.version', { version: privacyNoticeVersion })}
           </p>
         )}
-        <label className="flex items-center gap-2" htmlFor="privacy-read">
-          <input id="privacy-read" type="checkbox" checked={privacyRead} onChange={event => onPrivacyRead(event.target.checked)} />
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-base" htmlFor="privacy-read">
+          <input id="privacy-read" className="size-5 shrink-0 accent-primary" type="checkbox" checked={privacyRead} onChange={event => onPrivacyRead(event.target.checked)} />
           {t('checkin.privacyRead')}
         </label>
       </section>

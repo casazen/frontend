@@ -388,12 +388,18 @@ export interface PresenceChallenge {
   targetFps: number;
   maxFrames: number;
   maxFrameSide: number;
+  guided?: boolean;
+  turnMinYawDegrees?: number;
+  neutralMaxDegrees?: number;
 }
+
+export type PresencePose = { yaw: number; pitch: number } | { guidance: string };
 
 export interface PresenceSequence {
   frames: Blob[];
   timestamps: number[];
   challengeToken: string;
+  guided?: boolean;
   documentPhoto?: Blob | null;
   documentPhotoBack?: Blob | null;
 }

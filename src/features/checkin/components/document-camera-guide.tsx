@@ -16,7 +16,7 @@ interface DocumentCameraGuideProps {
   looksLikeTheFront: (fingerprint: string) => boolean;
   /** The photo is taken by itself when the document holds steady in the frame; off, only the button takes it. */
   autoCapture?: boolean;
-  readingGuide?: { ratio: number };
+  readingGuide?: { ratio: number; passport?: boolean };
 }
 
 type CameraProblem = 'denied' | 'not_found' | 'unsupported' | 'unknown';
@@ -421,7 +421,7 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
           data-testid="checkin-identity-camera-capture"
         >
           <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
-          {t(side === 'back' ? 'checkin.identity.document.camera.captureBack' : 'checkin.identity.document.camera.captureFront')}
+          {t(readingGuide?.passport ? 'checkin.scanPassportShutter' : side === 'back' ? 'checkin.identity.document.camera.captureBack' : 'checkin.identity.document.camera.captureFront')}
         </Button>
       )}
     </div>

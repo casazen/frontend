@@ -184,6 +184,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
 
   const form = useForm<PublicCheckInFormValues>({
     resolver: zodResolver(schema),
+    mode: 'onTouched',
     defaultValues: emptyForm(),
   });
   const { control, handleSubmit, setValue, setError, getValues, trigger, reset } = form;

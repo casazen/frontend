@@ -179,6 +179,7 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
         <PresenceSequenceCapture
           key={token}
           startChallenge={identity.startPresence}
+          probePose={identity.probePresencePose}
           sendSequence={identity.sendPresence}
           cancelSequence={identity.cancelPresence}
           busy={identity.busy}
