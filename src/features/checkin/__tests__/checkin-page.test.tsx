@@ -758,12 +758,12 @@ describe('CheckInPage', () => {
       setField('guest-0-bornInItaly', 'no');
       setField('guest-0-birthCountryName', 'Francia');
       setField('guest-0-citizenship', 'Italia');
-      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Angaben bestätigen und weiter' }));
       await screen.findByTestId('stay-guest-0-document');
       setField('guest-0-documentType', 'IdentityCard');
       setField('guest-0-documentNumber', 'CA12345AB');
       setField('guest-0-documentIssuePlaceName', 'Firenze');
-      fireEvent.click(screen.getByRole('button', { name: /Weiter/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Angaben bestätigen und weiter' }));
       await screen.findByTestId('checkin-privacy-notice');
       acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));

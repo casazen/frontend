@@ -65,6 +65,12 @@ for (const viewport of [
     await page.getByTestId('checkin-enter-manually').click();
     await expect(page.getByRole('heading', { name: 'Controlla i dati degli ospiti' })).toBeVisible();
     await expect(page.locator('#guest-0-firstName')).toHaveValue('Alba');
+    await page.getByRole('button', { name: 'Conferma i dati e continua' }).click();
+    const firstInvalid = page.locator('form [aria-invalid="true"]').first();
+    const jump = page.getByRole('button', { name: 'Vai al primo campo da correggere' });
+    await expect(jump).toBeVisible();
+    await jump.click();
+    await expect(firstInvalid).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   });
 }

@@ -137,9 +137,11 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
           <CardContent className="min-w-0 p-0">
             <FormProvider {...form}>
               <form ref={formElement} onSubmit={onSubmit} autoComplete="off" className="space-y-4 [&_select]:min-h-11 [&_select]:text-base [&_input:not([type=checkbox]):not([type=radio]):not([type=hidden])]:min-h-11" data-testid="guest-data-form">
-                <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
-                  {!(current === STEP_SCAN && showDetails) && focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
-                </p>
+                {!(current === STEP_SCAN && showDetails) && (
+                  <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
+                    {focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
+                  </p>
+                )}
                 {current === STEP_SCAN && !showDetails && (
                   <DocumentReadStep
                     keepsPhotoForIdentity={context.identityVerification?.biometricOffered === true}
@@ -161,7 +163,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                   <div className="space-y-5 [&_fieldset]:min-w-0 [&_input]:scroll-mt-6 [&_[aria-invalid=true]]:border-destructive [&_input:read-only]:bg-muted/50">
                     {problemCount > 0 && (
                       <div className="rounded-xl border border-destructive/40 p-3">
-                        <p role="status" className="text-sm font-medium">{t('checkin.errors.summary', { count: problemCount })}</p>
+                        <p role="status" className="text-sm font-medium" data-testid="checkin-announcement">{t('checkin.errors.summary', { count: problemCount })}</p>
                         <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal px-0 text-start"
                           onClick={() => formElement.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()}>
                           {t('checkin.goToField')}
