@@ -71,7 +71,7 @@ export type PreparationRow = PreparationSelection & {
   updatedAt: string;
   lastCheckedAt?: string | null;
   lastFailedOperation?: 'ReadConfiguration' | 'ReadInventory' | 'CreateAccommodation' |
-    'ReadAccommodation' | 'ReadLicense' | 'ReadRooms' | 'CreateRoom' | null;
+    'RefreshPropertyToken' | 'ReadAccommodation' | 'ReadLicense' | 'ReadRooms' | 'CreateRoom' | null;
   lastUpstreamStatusCode?: number | null;
 };
 export type PreparationBatch = { id: string; rows: PreparationRow[] };
