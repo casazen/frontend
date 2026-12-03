@@ -134,7 +134,7 @@ export function ChannelsFoundStep({ phase, onBackToConsent }: ChannelsFoundStepP
                     <ListingStateBadge listing={listing} />
                   </div>
                   {hint ? <p className="break-words text-sm">{hint}</p> : null}
-                  <ChannelList listing={listing} />
+                  {listing.status === 'Confirmed' ? <ChannelList listing={listing} /> : null}
                 </li>
               );
             })}

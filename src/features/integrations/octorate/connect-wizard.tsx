@@ -1,4 +1,4 @@
-import { inventoryPlanPart, usePlanReturn, withPlanPart } from '@/features/onboarding/plan-return';
+import { usePlanReturn } from '@/features/onboarding/plan-return';
 import { useCallback, useState } from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -9,10 +9,13 @@ import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { readMarketplaceReturnTo } from '@/features/marketplace/lib/return-to';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { PANEL_STEP_PATH, isStepId } from '@/lib/onboarding-panel';
 import { cn } from '@/lib/utils';
 import { EXISTING_INVENTORY_KEY, useContinueExistingInventory, useSetInventoryIntents } from '@/queries/use-existing-inventory-import';
+import { fetchPropertyConnections } from '@/queries/use-property-connections';
+import type { ExistingInventoryBatch } from '@/types';
 import {
   fetchFoundListings,
   useConfirmMapping,
@@ -30,21 +33,20 @@ import { StaffPreparationStatus } from './staff-preparation-status';
 import { ExistingChannelsStep } from './existing-channels-step';
 import { ExistingImportProgressStep } from './existing-import-progress-step';
 import { ExistingImportResult } from './existing-import-result';
-import { canSubmitImportMapping, isAccessGiven, isAtMapping, isBatchComplete } from './existing-inventory';
+import { canSubmitImportMapping, hasConfirmedBatchScope, isAccessGiven, isAtMapping, isBatchComplete, listingsInPropertyScope } from './existing-inventory';
 import { InventoryScenarioStep } from './inventory-scenario-step';
 import {
   CONNECT_WIZARD_DEFAULTS,
-  MIXED_GROUP_NAMES,
   MIXED_STEP_SCHEMA,
   SCENARIO_STEP_SCHEMA,
   assignmentsOf,
   isWizardScenario,
   readGroups,
-  routeForScenario,
   scenariosOfGroups,
   type ConnectWizardValues,
   type WizardScenario,
 } from './inventory-scenario';
+import { LegacyInventoryGate } from './legacy-inventory-gate';
 import { MappingStep } from './mapping-step';
 import { MixedPortfolioStep } from './mixed-portfolio-step';
 import {
@@ -53,7 +55,7 @@ import {
   MAPPING_STEP_SCHEMA,
   MappingIncompleteError,
   SUMMARY_STEP_ID,
-  buildMappingPlan,
+  buildPropertyMappingPlan,
   decisionsAreReadable,
   mergeOutcomes,
   readDecisions,
@@ -64,6 +66,7 @@ import {
   type MappingRunner,
 } from './mapping-model';
 import { CONSENT_STEP_ID, EXISTING_CHANNELS_STEP_ID } from './octorate-callback';
+import { StructureFirstStep } from './structure-first-step';
 import { useOctorateConnect } from './use-octorate-connect';
 import { WhyConnectStep } from './why-connect-step';
 
@@ -74,7 +77,7 @@ const SCENARIO_STEP_ID = 'scenario';
 const WHY_STEP_ID = 'why';
 const MIXED_STEP_ID = 'mixed';
 const EXISTING_IMPORT_STEP_ID = 'existing-import';
-const NEW_STEP_ID = 'new';
+const STRUCTURE_STEP_ID = 'structure';
 
 /** The draft of the wizard on the server (ADR-024): the answer, the channels and the import are found again on any device. */
 const DRAFT_SERVER = { type: 'OnboardingActivation' } as const;
@@ -86,7 +89,7 @@ interface WizardResult {
 }
 
 /** What stops the host on a step, said in the words of the step (the shell shows the message of an error that has none of its own). */
-type Failing = 'consent' | 'mapping' | 'access' | 'noPortal' | 'import' | 'scenario';
+type Failing = 'consent' | 'mapping' | 'access' | 'import' | 'scenario' | 'scope' | 'target';
 
 /** A condition of a step that is not met: the host is told which, by the step's own words. */
 class StepBlockedError extends Error {}
@@ -107,13 +110,6 @@ function SaveAndExit({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-/** The road «new»: the only one that creates. It leads to the listing wizard, in place of this step, and never from any other road. */
-function NewInventoryStep() {
-  const [params] = useSearchParams();
-  const route = routeForScenario('newInventory');
-  return route.path ? <Navigate to={withPlanPart(route.path, inventoryPlanPart(params))} replace /> : null;
-}
-
 /** The answer asked for in the address (`?scenario=`), from the plan of the activation: it is the answer, and the question is not asked again. */
 function requestedScenario(params: URLSearchParams): WizardScenario | null {
   const value = params.get('scenario');
@@ -126,6 +122,7 @@ function requestedScenario(params: URLSearchParams): WizardScenario | null {
  */
 function stepAfterQuestion(scenario: WizardScenario): string {
   if (scenario === 'newInventory') return SCENARIO_STEP_ID;
+  if (scenario === 'onOtas') return STRUCTURE_STEP_ID;
   return scenario === 'mixed' ? MIXED_STEP_ID : WHY_STEP_ID;
 }
 
@@ -134,20 +131,8 @@ function includesOtas(values: Pick<ConnectWizardValues, 'scenario' | 'groups'>):
   return values.scenario === 'onOtas' || (values.scenario === 'mixed' && scenariosOfGroups(readGroups(values.groups)).has('onOtas'));
 }
 
-/**
- * «Collega i tuoi canali» (E02/F01/US01/T04, E02/F01/US03/T02, ADR-023): the guided connection of the inventory to the channel manager, a
- * `WizardShell` like the other wizards, with one road for each answer to «Dove si trovano oggi i tuoi annunci?»:
- *
- * - `onOctorate`: the consent of the channel manager (same tab, back to the same step), the listings and channels found, which CasaZen property
- *   each listing is, the summary;
- * - `onOtas`: the same consent, then the OTAs the host uses, the access to each one given on the panel of the channel manager (a handoff CasaZen
- *   owns: the step is stored first, the panel opens in a controlled window, the result is read and the wizard goes on by itself), the import with
- *   its durable progress, the mapping and the summary. Nothing is created or published on any of these roads;
- * - `newInventory`: the listing wizard, the only road that creates, reached only from this answer;
- * - `mixed`: each property says which situation it is in, and each situation follows its own road in the same wizard.
- *
- * The answer, the channels, the import and the decisions are the draft of the wizard, kept on the server too, so a reload, «Indietro», «Salva ed
- * esci», the return from the panel and another device resume the same step. Every step has «Salva ed esci».
+/** Account consent and structure matching happen here. New portal setup starts from the property's activation page.
+ * Drafts with a saved import batch can still resume once its property scope is confirmed.
  */
 function ConnectWizard() {
   const { t } = useTranslation();
@@ -155,6 +140,7 @@ function ConnectWizard() {
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const planReturn = usePlanReturn();
+  const returnTo = readMarketplaceReturnTo(searchParams.toString()) ?? planReturn ?? PROPERTIES_PATH;
   const connect = useOctorateConnect();
   const confirmMapping = useConfirmMapping();
   const importListing = useImportListing();
@@ -163,8 +149,10 @@ function ConnectWizard() {
   const continueImport = useContinueExistingInventory();
   const setIntents = useSetInventoryIntents();
   const asked = requestedScenario(searchParams);
+  const targetPropertyId = (asked === null || asked === 'onOctorate') ? searchParams.get('propertyId') : null;
 
   const connected = connect.phase === 'connected';
+  const canResumeImport = connected && !connect.statusRefreshFailed;
   // The listings the channel manager holds that a person has matched: with an import started, they make a change to «new» impossible.
   const listings = useFoundListings({ enabled: connected });
   const mappingExists = (listings.data ?? []).some((listing) => listing.status !== 'Rejected');
@@ -179,15 +167,21 @@ function ConnectWizard() {
   }, []);
   // The buttons that can fail with no message of their own: which one, to say it right.
   const [failing, setFailing] = useState<Failing>('consent');
-  // The step of the portals found the list empty (the cache of the channel manager's catalog is still being filled): it says so, and the main button waits.
-  const [portalListEmpty, setPortalListEmpty] = useState(false);
-
   const retry = connect.phase === 'attention' || connect.phase === 'denied' || connect.phase === 'failed';
   const working = connect.phase === 'checking' || connect.phase === 'completing';
 
   const startConsent = async () => {
     setFailing('consent');
     await connect.start();
+  };
+
+  const readScopedBatch = async (batchId: string | null) => {
+    if (batchId && canResumeImport) {
+      const [batch, confirmed] = await Promise.all([octorateApi.getExistingInventoryBatch(batchId), fetchPropertyConnections(queryClient)]);
+      if (hasConfirmedBatchScope(batch, confirmed)) return batch;
+    }
+    setFailing('scope');
+    throw new StepBlockedError('The saved import needs a confirmed Octorate scope');
   };
 
   const runner: MappingRunner = {
@@ -205,18 +199,14 @@ function ConnectWizard() {
    */
   const applyMapping = async (values: ConnectWizardValues): Promise<WizardResult> => {
     setFailing('mapping');
-    const existing = includesOtas(values);
-    if (existing && !values.batchId) {
-      setFailing('import');
-      throw new StepBlockedError('The OTA import batch has not started');
-    }
-    const batch = existing && values.batchId ? await octorateApi.getExistingInventoryBatch(values.batchId) : undefined;
+    const existing = includesOtas(values) && Boolean(values.batchId);
+    const batch = existing ? await readScopedBatch(values.batchId) : undefined;
     if (existing && !canSubmitImportMapping(batch)) {
       void queryClient.invalidateQueries({ queryKey: EXISTING_INVENTORY_KEY });
       return { outcomes, importComplete: false };
     }
-    const found = await fetchFoundListings(queryClient);
-    const plan = buildMappingPlan(found, readDecisions(values.decisions));
+    const found = listingsInPropertyScope(await fetchFoundListings(queryClient), batch?.propertyIds);
+    const plan = buildPropertyMappingPlan(found, readDecisions(values.decisions), batch ? null : targetPropertyId);
     if (plan.actions.length > 0) setProgress({ done: 0, total: plan.actions.length });
 
     try {
@@ -229,6 +219,13 @@ function ConnectWizard() {
       setOutcomes(all);
       const failed = done.filter((outcome) => outcome.kind === 'failed').length;
       if (failed > 0) throw new MappingIncompleteError(failed);
+      if (targetPropertyId && !batch) {
+        const connections = await fetchPropertyConnections(queryClient);
+        if (!connections.some((row) => row.propertyId === targetPropertyId && row.associationStatus === 'Linked')) {
+          setFailing('target');
+          throw new StepBlockedError('The selected property still needs an Octorate accommodation or room');
+        }
+      }
       if (existing && values.batchId) {
         if (isBatchComplete(batch)) return { outcomes: all, importComplete: true };
         const updated = await continueImport.mutateAsync({ batchId: values.batchId, leaveForLater: plan.later.map((listing) => listing.octorateAccommodationId) });
@@ -247,8 +244,8 @@ function ConnectWizard() {
     // With no answer yet (an address typed by hand, a draft that was dropped) the consent is what this wizard is for: the first road.
     const onOctorate = scenario === null || scenario === 'onOctorate' || situations?.has('onOctorate') === true;
     const onOtas = scenario === 'onOtas' || situations?.has('onOtas') === true;
-    const creates = scenario === 'newInventory' || (situations !== null && !onOctorate && !onOtas && situations.has('newInventory'));
-    const group = scenario === 'mixed' ? MIXED_GROUP_NAMES.onOtas : undefined;
+    const legacyBatchId = onOtas ? values.batchId : null;
+    const groups = scenario === 'mixed' ? readGroups(values.groups) : undefined;
 
     const questionStep: WizardStep<ConnectWizardValues> = {
       id: SCENARIO_STEP_ID,
@@ -311,18 +308,19 @@ function ConnectWizard() {
       title: t('octorate.connect.steps.existingChannels.title'),
       purpose: t('octorate.connect.steps.existingChannels.purpose'),
       nextLabel: t('octorate.connect.steps.existingChannels.next'),
-      // With no portal to choose from yet the list is still being loaded: the step says so and there is nothing to go on with.
-      nextDisabled: portalListEmpty,
       // The import goes on for the channels whose access CasaZen saw (or the host confirmed after a check that could not tell): at least one.
       beforeNext: async (answers) => {
-        const batch = answers.batchId ? await octorateApi.getExistingInventoryBatch(answers.batchId) : undefined;
-        if (!batch?.channels.some(isAccessGiven)) {
-          // «No portal has its access yet» is true only for portals that were chosen: with none chosen the answer is to choose one.
-          setFailing(answers.channels.length === 0 ? 'noPortal' : 'access');
+        const batch = await readScopedBatch(answers.batchId);
+        if (!batch.channels.some(isAccessGiven)) {
+          setFailing('access');
           throw new StepBlockedError('No channel has its access yet');
         }
       },
-      render: ({ goTo }) => <ExistingChannelsStep group={group} onAdvance={() => goTo(EXISTING_IMPORT_STEP_ID)} onPortalListEmpty={setPortalListEmpty} />,
+      render: ({ goTo }) => legacyBatchId ? (
+        <LegacyInventoryGate batchId={legacyBatchId} connected={canResumeImport}
+          renderReady={(batch) => <ExistingChannelsStep batch={batch} onAdvance={() => goTo(EXISTING_IMPORT_STEP_ID)} />}
+        />
+      ) : null,
     };
     const existingImportStep: WizardStep<ConnectWizardValues> = {
       id: EXISTING_IMPORT_STEP_ID,
@@ -332,19 +330,22 @@ function ConnectWizard() {
       nextLabel: t('octorate.connect.steps.existingImport.next'),
       // The mapping opens only when the listings are in (the batch says it waits for the host): never before, and never on a guess.
       beforeNext: async (answers) => {
-        const batch = answers.batchId ? await octorateApi.getExistingInventoryBatch(answers.batchId) : undefined;
+        const batch = await readScopedBatch(answers.batchId);
         if (!isAtMapping(batch)) {
           setFailing('import');
           throw new StepBlockedError('The listings are not in yet');
         }
       },
-      render: ({ goTo }) => (
-        <ExistingImportProgressStep
-          onAdvance={() => goTo(MAPPING_STEP_ID)}
-          onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
-          onReview={() => goTo(SUMMARY_STEP_ID)}
+      render: ({ goTo }) => legacyBatchId ? (
+        <LegacyInventoryGate batchId={legacyBatchId} connected={canResumeImport} renderReady={() => (
+          <ExistingImportProgressStep
+            onAdvance={() => goTo(MAPPING_STEP_ID)}
+            onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
+            onReview={() => goTo(SUMMARY_STEP_ID)}
+          />
+        )}
         />
-      ),
+      ) : null,
     };
     const mappingStep: WizardStep<ConnectWizardValues> = {
       id: MAPPING_STEP_ID,
@@ -352,16 +353,17 @@ function ConnectWizard() {
       title: t('octorate.connect.steps.mapping.title'),
       purpose: t('octorate.connect.steps.mapping.purpose'),
       schema: MAPPING_STEP_SCHEMA,
-      render: () => (
-        <div className="space-y-4">
-          {onOtas ? (
+      beforeNext: legacyBatchId ? async () => { await readScopedBatch(legacyBatchId); } : undefined,
+      render: () => legacyBatchId ? (
+        <LegacyInventoryGate batchId={legacyBatchId} connected={canResumeImport} renderReady={(batch) => (
+          <div className="space-y-4">
             <Alert variant="info" data-testid="octorate-mapping-existing-note">
               {t('octorate.connect.existing.mapping.note')}
             </Alert>
-          ) : null}
-          <MappingStep />
-        </div>
-      ),
+            <MappingStep propertyScope={batch.propertyIds} />
+          </div>
+        )} />
+      ) : <MappingStep targetPropertyId={targetPropertyId} />,
     };
     const summaryStep: WizardStep<ConnectWizardValues> = {
       id: SUMMARY_STEP_ID,
@@ -370,42 +372,57 @@ function ConnectWizard() {
       purpose: t('octorate.connect.steps.summary.purpose'),
       // The last button concludes the whole path and reads the channel manager: it waits for a connection that works (a draft taken up
       // again after a disconnection, or the address of this step, must not end in "Collegamento completato" with nothing connected).
-      nextDisabled: !connected || (onOtas && (importSubmission?.batchId !== values.batchId || !importSubmission?.enabled)),
-      render: ({ goTo }) => (
-        <div className="space-y-5">
-          <ConnectSummaryStep
-            progress={progress}
-            failures={outcomes.filter((outcome) => outcome.kind === 'failed')}
-            phase={connect.phase}
-            existing={onOtas}
-            onBackToConsent={() => goTo(CONSENT_STEP_ID)}
-          />
-          {onOtas && values.batchId && connected ? (
-            <ExistingImportResult
-              batchId={values.batchId}
-              submitting={Boolean(progress) || continueImport.isPending}
-              onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
-              onResolveMapping={() => goTo(MAPPING_STEP_ID)}
-              onCanSubmit={updateImportSubmission}
+      nextDisabled: !connected || Boolean(legacyBatchId && (importSubmission?.batchId !== legacyBatchId || !importSubmission?.enabled)),
+      render: ({ goTo }) => {
+        const renderSummary = (batch?: ExistingInventoryBatch) => (
+          <div className="space-y-5">
+            <ConnectSummaryStep
+              progress={progress}
+              failures={outcomes.filter((outcome) => outcome.kind === 'failed')}
+              phase={connect.phase}
+              existing={Boolean(batch)}
+              propertyScope={batch?.propertyIds}
+              targetPropertyId={batch ? null : targetPropertyId}
+              onBackToConsent={() => goTo(CONSENT_STEP_ID)}
             />
-          ) : null}
-        </div>
+            {batch ? (
+              <ExistingImportResult
+                batchId={batch.id}
+                submitting={Boolean(progress) || continueImport.isPending}
+                onResolveAccess={() => goTo(EXISTING_CHANNELS_STEP_ID)}
+                onResolveMapping={() => goTo(MAPPING_STEP_ID)}
+                onCanSubmit={updateImportSubmission}
+              />
+            ) : null}
+          </div>
+        );
+        return legacyBatchId
+          ? <LegacyInventoryGate batchId={legacyBatchId} connected={canResumeImport} renderReady={renderSummary} />
+          : renderSummary();
+      },
+    };
+    const structureStep: WizardStep<ConnectWizardValues> = {
+      id: STRUCTURE_STEP_ID,
+      label: t('octorate.connect.structure.label'),
+      title: t('octorate.connect.structure.title'),
+      purpose: t('octorate.connect.structure.purpose'),
+      hideNext: true,
+      render: () => (
+        <StructureFirstStep
+          propertyIds={groups?.flatMap((group) => group.propertyIds)}
+          allowCreate={!groups || groups.some((group) => group.propertyIds.length === 0)}
+        />
       ),
     };
-    const newStep: WizardStep<ConnectWizardValues> = {
-      id: NEW_STEP_ID,
-      label: t('octorate.connect.steps.new.label'),
-      title: t('octorate.connect.steps.new.title'),
-      purpose: t('octorate.connect.steps.new.purpose'),
-      render: () => <NewInventoryStep />,
-    };
 
-    const steps = [questionStep, scenario === 'mixed' ? mixedStep : whyStep];
-    if (onOctorate || onOtas) steps.push(consentStep);
+    const steps = [questionStep];
+    if (scenario === 'mixed') steps.push(mixedStep);
+    else if (onOctorate || legacyBatchId) steps.push(whyStep);
+    if (onOctorate || legacyBatchId) steps.push(consentStep);
     if (onOctorate) steps.push(foundStep);
-    if (onOtas) steps.push(existingChannelsStep, existingImportStep);
-    if (onOctorate || onOtas) steps.push(mappingStep, summaryStep);
-    if (creates) steps.push(newStep);
+    if (legacyBatchId) steps.push(existingChannelsStep, existingImportStep);
+    if (onOctorate || legacyBatchId) steps.push(mappingStep, summaryStep);
+    else steps.push(structureStep);
     return steps;
   };
 
@@ -413,18 +430,20 @@ function ConnectWizard() {
     consent: t('octorate.connect.finishFailed'),
     mapping: t('octorate.connect.summary.failed.generic'),
     access: t('octorate.connect.existing.errors.accessPending'),
-    noPortal: t('octorate.connect.existing.channels.none'),
     import: t('octorate.connect.existing.errors.notInYet'),
     scenario: t('octorate.connect.errors.scenarioChangeRefused'),
+    scope: t('octorate.connect.structure.legacyScopeRequired'),
+    target: t('octorate.connect.structure.targetLinkRequired'),
   }[failing];
 
   if (connect.awaitingStaffAssignment || connect.staffConnectionUnavailable || (connect.statusUnavailable && !connect.returned)) {
-    return <StaffPreparationStatus connection={connect} exitPath={planReturn ?? PROPERTIES_PATH} />;
+    return <StaffPreparationStatus connection={connect} exitPath={returnTo} />;
   }
 
   const wizard = (
     <WizardShell<ConnectWizardValues, WizardResult>
-      id={WIZARD_ID}
+      key={targetPropertyId ?? WIZARD_ID}
+      id={targetPropertyId ? `${WIZARD_ID}:${targetPropertyId}` : WIZARD_ID}
       steps={stepsFor(CONNECT_WIZARD_DEFAULTS)}
       stepsFor={stepsFor}
       // Back from the channel manager the answer to the first question is whatever the draft remembers (the consent belongs to three roads),
@@ -438,18 +457,18 @@ function ConnectWizard() {
         accept: (saved) =>
           (!connect.returned || saved.values.scenario === 'onOctorate' || saved.values.scenario === 'onOtas' || saved.values.scenario === 'mixed') &&
           decisionsAreReadable(saved.values.decisions),
-        server: DRAFT_SERVER,
+        server: targetPropertyId ? { ...DRAFT_SERVER, entityId: targetPropertyId } : DRAFT_SERVER,
       }}
       finishLabel={t('octorate.connect.finishLabel')}
       finishFailedMessage={failedMessage}
       onFinish={applyMapping}
       shouldFinish={(result) => result.importComplete !== false}
-      onExit={() => navigate(planReturn ?? PROPERTIES_PATH)}
+      onExit={() => navigate(returnTo)}
       aboveFooter={
         <SaveAndExit
           onLeave={() => {
             toast.success(t('octorate.connect.exit.saved'));
-            navigate(planReturn ?? PROPERTIES_PATH);
+            navigate(returnTo);
           }}
         />
       }
@@ -458,7 +477,7 @@ function ConnectWizard() {
           outcomes={result?.outcomes ?? null}
           fresh={result !== undefined}
           batchId={includesOtas(values) ? (values.batchId ?? null) : null}
-          hasNew={values.scenario === 'mixed' && scenariosOfGroups(readGroups(values.groups)).has('newInventory')}
+          structureGroups={values.scenario === 'mixed' ? readGroups(values.groups).filter((group) => group.scenario !== 'onOctorate') : undefined}
         />
       )}
       testIds={{
@@ -474,7 +493,7 @@ function ConnectWizard() {
 
   return (
     <>
-      {connected && connect.staffPreparation.some((row) => row.status !== 'Ready') && (
+      {connected && connect.staffPreparation.length > 0 && (
         <StaffPreparationStatus connection={connect} />
       )}
       {wizard}

@@ -7,7 +7,8 @@ import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
 import type { MarketplaceActivationMapping, MarketplaceActivationPlan, MarketplaceActivationState, MarketplaceChannelRoom, Property } from '@/types';
-import { CHANNELS_PAGE_PATH, MARKETPLACE_PATH } from '../../lib/marketplace-paths';
+import { PROPERTY_CONNECTION_JOURNEY_PATH } from '@/features/properties/properties-paths';
+import { MARKETPLACE_PATH } from '../../lib/marketplace-paths';
 import { ActivationWizardPage } from '../activation-wizard-page';
 import { activationWizardId } from '../activation-wizard-model';
 
@@ -99,7 +100,7 @@ export function renderActivation(url: string = ACTIVATION_PATH) {
           <Routes>
             <Route path="/app/short-rent/marketplace/activate/:kind/:code" element={<ActivationWizardPage />} />
             <Route path={MARKETPLACE_PATH} element={<div data-testid="marketplace-marker" />} />
-            <Route path={CHANNELS_PAGE_PATH} element={<div data-testid="channels-marker" />} />
+            <Route path={PROPERTY_CONNECTION_JOURNEY_PATH} element={<div data-testid="property-journey-marker" />} />
             <Route path="/app/short-rent/somewhere-else" element={<div data-testid="somewhere-else-marker" />} />
           </Routes>
         </MemoryRouter>

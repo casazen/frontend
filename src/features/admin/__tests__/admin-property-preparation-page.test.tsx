@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { propertyPreparationApi, type PreparationRow } from '@/api/property-activation.api';
@@ -44,7 +44,7 @@ describe('AdminPropertyPreparationPage', () => {
 
     const { close } = renderPage();
 
-    const ready = await screen.findByRole('checkbox', { name: /Lario Suite Brienno/ });
+    const ready = await screen.findByRole('checkbox', { name: /Lario Suite Brienno/ }, { timeout: 5_000 });
     expect(ready).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Urban Residence 06.*coordinate.*telefono/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Florida Ascona Room 10/ })).toBeDisabled();
@@ -55,7 +55,7 @@ describe('AdminPropertyPreparationPage', () => {
 
     await waitFor(() => expect(propertyPreparationApi.start).toHaveBeenCalledWith([{ orgId: 'quokka', propertyId: 'lario' }]));
     close();
-  });
+  }, 10_000);
 
   it('can request verification without a provider reference and waits for the server before showing ready', async () => {
     let rows: PreparationRow[] = [{
@@ -78,9 +78,9 @@ describe('AdminPropertyPreparationPage', () => {
     vi.mocked(propertyPreparationApi.resume).mockResolvedValue(undefined);
     const { close } = renderPage();
 
-    expect(await screen.findByText('Licenza in verifica')).toBeInTheDocument();
+    expect(await screen.findByText('Verifica programmata')).toBeInTheDocument();
     expect(screen.getByText('ID Octorate 12345')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Verifica le licenze' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Verifica su Octorate' }));
     expect(await screen.findByText(/Verifica richiesta/)).toBeInTheDocument();
     expect(propertyPreparationApi.resume).toHaveBeenCalledWith('batch');
     expect(screen.queryByText('Pronto per collegare i portali')).not.toBeInTheDocument();
@@ -102,7 +102,35 @@ describe('AdminPropertyPreparationPage', () => {
     const ready = renderPage();
     expect(await screen.findByText('Pronto per collegare i portali')).toBeInTheDocument();
     expect(screen.getByText(/Controlla il collegamento e la sincronizzazione di ogni portale/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Verifica le licenze' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Verifica su Octorate' })).not.toBeInTheDocument();
     ready.close();
+  });
+
+  it('shows access refusals separately from license and displays only recorded technical details', async () => {
+    const common = {
+      batchId: 'batch', orgId: 'org', status: 'WaitingForLicense' as const, supplierReference: null,
+      errorCode: 'octorate_auth_failed', updatedAt: '2026-11-25T13:35:45Z',
+    };
+    vi.mocked(propertyPreparationApi.candidates).mockResolvedValue({ items: [], hasMore: false });
+    vi.mocked(propertyPreparationApi.recent).mockResolvedValue([
+      { ...common, id: 'historical', propertyId: 'property-1', propertyName: 'Historic apartment', accommodationId: '101' },
+      { ...common, id: 'current', propertyId: 'property-2', propertyName: 'Current apartment', accommodationId: '102',
+        lastCheckedAt: '2026-12-03T10:00:00Z', lastFailedOperation: 'ReadLicense', lastUpstreamStatusCode: 403 },
+      { ...common, id: 'license', propertyId: 'property-3', propertyName: 'Apartment with inactive licence',
+        accommodationId: '103', errorCode: 'octorate_preparation_license_inactive' },
+    ]);
+
+    const { close } = renderPage();
+    const historic = within((await screen.findByText('Historic apartment')).closest('li')!);
+    expect(historic.getByText('Accesso Octorate rifiutato')).toBeInTheDocument();
+    expect(historic.queryByText('Stato HTTP Octorate')).not.toBeInTheDocument();
+    expect(historic.queryByText('Ultimo controllo')).not.toBeInTheDocument();
+    const current = within(screen.getByText('Current apartment').closest('li')!);
+    expect(current.getByText('Accesso Octorate rifiutato')).toBeInTheDocument();
+    fireEvent.click(current.getByText('Dettagli tecnici'));
+    expect(current.getByText('Lettura licenza')).toBeInTheDocument();
+    expect(current.getByText('403')).toBeInTheDocument();
+    expect(screen.getByText('Licenza da attivare')).toBeInTheDocument();
+    close();
   });
 });

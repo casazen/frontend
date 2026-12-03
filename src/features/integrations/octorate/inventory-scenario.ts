@@ -1,6 +1,5 @@
 import { z, type ZodType } from 'zod';
 import type { FieldValues } from 'react-hook-form';
-import { PROPERTY_CREATE_PATH } from '@/features/properties/properties-paths';
 import { INVENTORY_SCENARIO_CODES, type InventoryScenarioCode } from '@/types';
 import type { MappingDecision } from './mapping-model';
 
@@ -9,9 +8,8 @@ import type { MappingDecision } from './mapping-model';
  * exclude each other, and none of them ever means another one: "not on the channel manager" is not "new" (D6).
  *
  * - `onOctorate`: already on the channel manager. One consent, then the listings it finds (the first road of this wizard).
- * - `onOtas`: already on the OTAs, or on another channel manager. The access to each channel is given on the panel, the listings are imported with
- *   their own ids and mapped; nothing is created or published.
- * - `newInventory`: never published. The listing wizard creates the property: the only road that creates.
+ * - `onOtas`: already on portals. Establish the property association before connecting them.
+ * - `newInventory`: never published. Prepare the property's CasaZen record and its Octorate association first.
  *
  * A fourth answer is not a place but a situation: `mixed`, where each property says which of the three it is.
  */
@@ -58,23 +56,16 @@ export const CONNECT_WIZARD_DEFAULTS: ConnectWizardValues = {
   groups: [],
 };
 
-/**
- * Where an answer leads. Each scenario has its own kind, and no kind is shared: an answer that imports can never reach the path that
- * creates, nor the other way round (the no-duplicate rule of D6).
- */
+/** The account route associates existing Octorate structures. The other routes start with local property preparation. */
 export interface ScenarioRoute {
-  /** `consent`: the next steps of this wizard. `import`: the import of the listings that exist. `listing`: the wizard that creates the property. */
-  readonly kind: 'consent' | 'import' | 'listing';
-  /** Whether the host can take this path today. */
+  readonly kind: 'consent' | 'structure';
   readonly available: boolean;
-  /** Where the answer takes the host out of this wizard (`listing` only). */
-  readonly path?: string;
 }
 
 const ROUTES: Readonly<Record<InventoryScenario, ScenarioRoute>> = {
   onOctorate: { kind: 'consent', available: true },
-  onOtas: { kind: 'import', available: true },
-  newInventory: { kind: 'listing', available: true, path: PROPERTY_CREATE_PATH },
+  onOtas: { kind: 'structure', available: true },
+  newInventory: { kind: 'structure', available: true },
 };
 
 export function routeForScenario(scenario: InventoryScenario): ScenarioRoute {

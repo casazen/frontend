@@ -78,7 +78,7 @@ export function LicensedPropertyStep({ context }: LicensedPropertyStepProps) {
           />
         ))}
       </ChoiceGroup>
-      {chosen && list.isError ? <LicenseProblem error={list.error} onRetry={() => void list.refetch()} /> : null}
+      {chosen && list.isError ? <LicenseProblem propertyId={chosen} error={list.error} onRetry={() => void list.refetch()} /> : null}
       <FormFieldError error={formState.errors.propertyId} />
     </div>
   );

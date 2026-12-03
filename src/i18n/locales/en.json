@@ -1,4 +1,20 @@
 {
+  "preparationChoice": {
+    "openStructures": "Review matching properties",
+    "openRooms": "Choose an Octorate room",
+    "chooseStructure": "Which Octorate property matches {{name}}?",
+    "chooseRoom": "Which room matches {{name}}?",
+    "noStructure": "CasaZen found no available properties with this name and address.",
+    "noRoom": "Octorate returned no rooms to choose from. Check the property's rooms and resume preparation.",
+    "manual": "Use another verified property ID",
+    "id": "ID {{id}}",
+    "confirmRoom": "Confirm room",
+    "confirmStructure": "Confirm property",
+    "loading": "Checking Octorate…",
+    "failed": "CasaZen could not verify the details with Octorate.",
+    "retry": "Search again",
+    "saved": "Choice saved. CasaZen is verifying the connection."
+  },
   "institutionalPortals": {
     "verifyAccount": "Verify police credentials",
     "accountVerified": "The police service confirmed authentication.",
@@ -61,6 +77,7 @@
   "dashboardPrioritiesPartial": "Some priorities are unavailable.",
   "dashboardPendingHeading": "Operational priorities",
   "activationStaff": {
+    "openPreparation": "Open property preparation",
     "selectProperties": "Properties in this batch",
     "title": "Prepare properties",
     "candidatesTitle": "Properties to connect to Octorate",
@@ -98,16 +115,22 @@
     "status": {
       "Queued": "Queued",
       "ReconcileCreation": "Awaiting reconciliation",
-      "WaitingForVerification": "Checking license",
+      "WaitingForVerification": "Check scheduled",
       "WaitingForProduct": "Waiting for product",
+      "ProductNeedsReview": "Room needs linking",
       "WaitingForLicense": "Activation not confirmed",
+      "AccessRefused": "Octorate denied access",
+      "AccessUnconfirmed": "Property access needs verification",
+      "LicenseInactive": "License needs activation",
+      "LicenseUnconfirmed": "License details incomplete",
+      "VerificationUnavailable": "Verification incomplete",
       "Ready": "Ready to connect booking channels",
       "NeedsReview": "Needs review"
     },
     "nextAction": {
       "Queued": "CasaZen needs to create the property in Octorate.",
-      "ReconcileCreation": "Find the property in Octorate and enter the matching ID.",
-      "WaitingForVerification": "CasaZen checks the license through the API and links the property when it is ready.",
+      "ReconcileCreation": "Review the matching Octorate properties and confirm which one belongs to this property.",
+      "WaitingForVerification": "CasaZen automatically checks access, the license, and the product before linking the property.",
       "WaitingForProduct": "CasaZen is waiting for the product to become available through the API.",
       "Ready": "CasaZen verified the license and linked the property. Check each portal’s connection and sync status in Channels and calendars.",
       "NeedsReview": "Review this property’s details and resume preparation."
@@ -115,26 +138,52 @@
     "externalId": "Octorate property ID",
     "externalIdValue": "Octorate ID {{id}}",
     "updated": "Updated",
+    "lastChecked": "Last check",
     "reconcile": "Verify and record ID",
     "reference": "Octorate request reference (optional)",
-    "referenceHelp": "CasaZen checks the license automatically. If you contact Octorate, you can record the request reference here.",
+    "referenceHelp": "If you contact Octorate, record the request reference here for staff.",
     "contactOctorate": "Email Octorate support",
-    "referenceSavedHelp": "CasaZen will continue checking the license automatically.",
+    "referenceSavedHelp": "The reference helps staff follow up with Octorate.",
     "save": "Save reference",
     "resume": "Resume and verify",
-    "checkLicenses": "Check licenses",
+    "checkLicenses": "Check in Octorate",
     "feedback": {
       "reference": "Reference saved.",
       "resume": "Check requested. The statuses update when CasaZen receives the result.",
       "reconcile": "ID check requested. The status updates when CasaZen receives the result."
     },
-    "unknownReason": "This check needs staff review. Support code {{code}}.",
+    "unknownReason": "Open the check details and review the setup before retrying.",
+    "diagnostics": {
+      "title": "Technical details",
+      "operation": "Interrupted step",
+      "http": "Octorate HTTP status",
+      "code": "CasaZen code",
+      "operations": {
+        "ReadConfiguration": "Main account verification",
+        "ReadInventory": "Read inventory",
+        "CreateAccommodation": "Create property",
+        "ReadAccommodation": "Read property",
+        "ReadLicense": "Read license",
+        "ReadRooms": "Read rooms and rates",
+        "CreateRoom": "Create product"
+      }
+    },
     "reasons": {
-      "octorate_preparation_creation_uncertain": "Check whether the property exists in Octorate and enter its ID.",
-      "octorate_preparation_candidate_found": "A similar property was found. Check and enter its ID.",
+      "octorate_auth_failed": "Octorate denied access. Check that the main account can work with this property ID, then retry.",
+      "octorate_preparation_network_access_disabled": "Octorate reports that network access is disabled for this ID. Ask Octorate to enable it, then retry.",
+      "octorate_preparation_network_mismatch": "The billing network reported by Octorate differs from the configured network. Check this property’s network, then retry.",
+      "octorate_not_found": "Octorate could not find the requested resource. Review the interrupted step and check access for the main account.",
+      "octorate_preparation_license_inactive": "The license reported by Octorate is inactive or does not allow products. Check the plan with Octorate.",
+      "octorate_preparation_license_unconfirmed": "The response did not contain enough information to confirm the plan. Ask Octorate to verify the license for this ID.",
+      "octorate_unavailable": "The Octorate request could not be completed. Review the details and retry.",
+      "octorate_not_connected": "Check the connection of the main Octorate account, then retry.",
+      "octorate_wrong_environment": "Octorate reports a different environment from the one configured. Correct the connection before retrying.",
+      "octorate_rate_limited": "The Octorate request limit was reached. Wait for the quota to reset before retrying.",
+      "octorate_preparation_creation_uncertain": "Octorate did not confirm creation. Review the matching properties.",
+      "octorate_preparation_candidate_found": "CasaZen found a possible match. Compare the name and address before confirming.",
       "octorate_preparation_license_pending": "Octorate has yet to confirm the license or network access. CasaZen retries automatically.",
       "octorate_preparation_already_linked": "A link already exists. Verify that it belongs to this property.",
-      "octorate_preparation_product_required": "Check the property’s rooms and rates in Octorate, then retry the check.",
+      "octorate_preparation_product_required": "CasaZen needs to identify the room. Review the rooms available for this property.",
       "octorate_preparation_invalid_data": "Check the CasaZen address, coordinates and contacts before resuming.",
       "octorate_preparation_environment_mismatch": "The main Octorate account responded from a different environment. Correct the account connection before retrying.",
       "octorate_preparation_master_check_failed": "CasaZen could not verify the main Octorate account. Check the staff connection and retry.",
@@ -143,8 +192,25 @@
     }
   },
   "activationJourney": {
+    "connectionList": {
+      "linked": "Linked to Octorate",
+      "room": "Room selection needed",
+      "review": "Staff review needed",
+      "pending": "Octorate preparation in progress",
+      "unlinked": "To link to Octorate"
+    },
+    "openPreparation": "Open the Octorate connection",
+    "openPreparationFor": "Open the Octorate connection for {{name}}",
+    "returnToSetup": "Back to the previous setup",
     "preparation": {
-      "title": "Property preparation",
+      "Linked": "Property linked to Octorate. You can continue with the available channels.",
+      "NeedsRoom": "Property linked. Choose the room or unit to sync.",
+      "lastCheck": "Last connection check · {{time}}",
+      "haveAccount": "I already have a property on Octorate",
+      "chooseRoom": "Choose the room in CasaZen",
+      "created": "Property created. Connection pending.",
+      "staffPending": "CasaZen staff are following this check. You can leave and come back here.",
+      "title": "Property connection to Octorate",
       "NotStarted": "Not started",
       "Queued": "Preparing connections",
       "ReconcileCreation": "Staff is checking this property",
@@ -2182,6 +2248,8 @@
       "notificationChannelUnavailable": "This channel is not available yet: choose between phone, email and the bell.",
       "notificationLegalChannelRequired": "Legal deadlines cannot be left without a channel: keep at least one channel on.",
       "octorateAuthFailed": "Your channel manager refused CasaZen's access. Try again later; if it happens again, connect the account again.",
+      "octoratePreparationReconcile": "This ID no longer matches the property or is already assigned. Refresh the matches and check the name and address.",
+      "octoratePreparationProductRequired": "This room is unavailable for the current property. Refresh the available rooms before choosing.",
       "octorateCancelFailed": "The channel manager could not cancel the booking on the channel: the booking is unchanged.",
       "octorateConflict": "The channel manager reports a conflict: try again.",
       "octorateConnectionNeedsWholeOrg": "The channel manager connection covers all the properties of the organization: only someone who sees all of them can manage it.",
@@ -16526,6 +16594,7 @@
         "planError": "We could not read what {{name}} needs. Try again in a moment.",
         "portalUnknown": "This channel is not available to you.",
         "retry": "Try again",
+        "showPortfolio": "Show other properties",
         "selected_one": "{{count}} property chosen",
         "selected_other": "{{count}} properties chosen",
         "unread": "We could not read the status of: {{names}}. Try again to see them in the list."
@@ -17491,11 +17560,27 @@
         "title": "Preparing properties on Octorate",
         "waiting": "CasaZen staff are setting up the connection. You can connect booking channels once staff verify the licences and link the properties.",
         "partial": "You can continue with the properties that are ready. CasaZen staff are still preparing the others.",
+        "ready": "The properties listed are linked. Open a property's activation page to manage its booking channels.",
+        "readyCount": "{{ready}} of {{total}} properties ready to connect booking channels",
+        "openProperty": "Open activation",
+        "openPropertyName": "Open activation for {{name}}",
         "staffConnectionUnavailable": "CasaZen staff need to check the connection before you can continue with booking channels.",
         "unavailable": "We couldn’t load the Octorate connection status.",
         "refresh": "Refresh status",
         "refreshing": "Refreshing…",
         "exit": "Exit setup",
+        "lastChecked": "Last check",
+        "updated": "Status updated",
+        "reasons": {
+          "AccessRefused": "Octorate denied access. CasaZen staff need to check the connection.",
+          "AccessUnconfirmed": "CasaZen staff need to verify access to this property.",
+          "LicensePending": "The license recorded in Octorate is not ready to use. CasaZen staff are checking its activation.",
+          "LicenseUnconfirmed": "CasaZen is waiting for the details needed to confirm the license.",
+          "ProductPending": "CasaZen is waiting for Octorate to make the room and its rates available.",
+          "ProductNeedsReview": "CasaZen staff need to check which room and rates to link.",
+          "VerificationUnavailable": "The last check could not finish. CasaZen needs to complete verification.",
+          "StaffReview": "CasaZen staff need to review this property before setup can continue."
+        },
         "states": {
           "Queued": "Queued for preparation",
           "ReconcileCreation": "Staff are checking the property in Octorate",
@@ -17644,9 +17729,9 @@
             "reading": "Reading your properties..."
           },
           "confirmFailed": "We could not confirm. Try again.",
-          "confirmNo": "No, open it again",
-          "confirmQuestion": "Did you complete the access and see the portal as Activated?",
-          "confirmYes": "Yes, I did",
+          "confirmNo": "Open the panel again",
+          "confirmQuestion": "After authorizing Octorate on the channel, ask CasaZen to check access.",
+          "confirmYes": "Check access again",
           "connect": "Connect on Octorate",
           "credentials": "You enter the portal credentials only on Octorate or on the portal itself, never in CasaZen.",
           "empty": "The list of portals is still being loaded. Try again in a few minutes: once it is ready you can choose where your listings already are.",
@@ -17668,7 +17753,7 @@
             "confirmed": "Access confirmed",
             "connected": "Access verified",
             "error": "Error",
-            "needsConfirmation": "To confirm",
+            "needsConfirmation": "Access needs checking",
             "notStarted": "To connect",
             "verifying": "Checking",
             "waiting": "Waiting for the login"
@@ -17842,24 +17927,24 @@
       },
       "scenario": {
         "change": {
-          "ack": "I understand: I want to create new listings",
+          "ack": "I confirm that these listings are not published yet",
           "refused": "An import has already started or listings are matched to your properties. To avoid duplicates, you cannot move to new listings here.",
           "refusedTitle": "It cannot be changed now",
-          "text": "Before, you said your listings already exist. If you choose «not published yet» CasaZen will create new ones on Octorate and on the OTAs: it is not a way to recover from an import.",
+          "text": "You previously said these listings already exist. Change your answer only if these properties have yet to be listed.",
           "title": "You are changing your answer"
         },
         "confirm": {
           "mixed": "You will say which properties are in each situation: each follows its own road and at the end the summary puts them together.",
-          "newInventory": "CasaZen will create new listings on Octorate and on the OTAs you choose. Choose this road only if the listings do not exist yet.",
+          "newInventory": "Prepare the property in CasaZen and link it to Octorate first. Then you can choose your booking channels.",
           "onOctorate": "We will connect your Octorate account to CasaZen with an authorization and match the listings we find to your properties.",
-          "onOtas": "CasaZen will import the listings you already have on the OTAs and keep their codes. It will not publish replacement listings."
+          "onOtas": "First match the property to an Octorate accommodation. Then connect your booking channels using the listings you already have."
         },
         "legend": "Where are your listings today?",
         "mixed": {
           "title": "I have a mixed situation"
         },
         "newInventory": {
-          "description": "Start from scratch: we create your first listing together.",
+          "description": "Start with the property in CasaZen, then link it to Octorate.",
           "title": "Not published yet"
         },
         "onOctorate": {
@@ -17867,14 +17952,37 @@
           "title": "I'm already on Octorate"
         },
         "onOtas": {
-          "description": "We import the listings you already have, with their own codes, without publishing new ones.",
+          "description": "Connect your existing listings after matching the property to Octorate.",
           "soon": "Available soon: we will import the listings you already have, without publishing new ones.",
           "title": "I'm already on the OTAs or on another channel manager"
         }
       },
+      "structure": {
+        "associated": "Linked to an Octorate accommodation",
+        "createHint": "If this property is not in CasaZen yet, add its record.",
+        "createLocal": "Add a property in CasaZen",
+        "empty": "There are no properties available for these steps.",
+        "label": "Property",
+        "legacyLoadFailed": "Could not verify the properties in the saved import",
+        "legacyScopeRequired": "You can view the saved import. To continue, open the property's activation page and check its link to Octorate.",
+        "loadFailed": "Could not load properties",
+        "loading": "Loading properties…",
+        "needsRoom": "Match the Octorate room or rate plan",
+        "noMatches": "No properties match your search.",
+        "notAssociated": "Needs to be linked to Octorate",
+        "openPortals": "Manage booking channels",
+        "openPreparation": "Open property preparation",
+        "purpose": "Choose a property in CasaZen. You can configure booking channels once it is linked to an Octorate accommodation.",
+        "returnToActivation": "Back to activation",
+        "search": "Search properties",
+        "selectedUnavailable": "The specified property is unavailable. You can choose another property from the list.",
+        "statusUnknown": "Octorate link still to be checked",
+        "targetLinkRequired": "Match the selected property to an Octorate accommodation and choose its room or rate plan before continuing.",
+        "title": "Choose the property to prepare"
+      },
       "steps": {
         "channels": {
-          "label": "Channels found",
+          "label": "Properties found",
           "purpose": "Here are the listings in your channel manager. For now we only read them: the channels of each listing show up once it is linked.",
           "title": "What we found"
         },
@@ -22587,8 +22695,8 @@
         "title": "Booking channels, calendars and iCal",
         "keywords": "airbnb booking ota sync",
         "steps": [
-          "In Short-term rentals → Properties → Activation, open Connect your channels. For staff-managed setup, CasaZen checks Octorate licenses and links properties automatically. Use Refresh status to see results and continue with the properties that are ready.",
-          "For listings already on booking channels, check each channel’s progress before you finish. If an import or authorisation is still pending, follow the action shown or select Save and exit to resume later.",
+          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. When an Octorate ID already exists, CasaZen checks that accommodation.",
+          "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
           "iCal exchanges calendar occupancy; it does not guarantee prices, payments, messages or complete guest details. Review each stay and fill in missing information.",

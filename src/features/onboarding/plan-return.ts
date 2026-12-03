@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { readMarketplaceReturnTo } from '@/features/marketplace/lib/return-to';
 import { commercialPartAllowed } from './commercial-access';
 import { planResumeHref } from './plan-resume';
 
@@ -42,21 +43,40 @@ export function connectReturnScope(userId: string | undefined, orgId: string | u
   return userId && orgId ? `casazen:octorate-plan-return:${encodeURIComponent(userId)}:${encodeURIComponent(orgId)}` : null;
 }
 
-export function rememberConnectReturn(scope: string | null, part: InventoryPart | null): void {
+interface ConnectReturn {
+  part: InventoryPart | null;
+  propertyId: string | null;
+  returnTo: string | null;
+}
+
+function propertyIdOrNull(value: unknown): string | null {
+  return typeof value === 'string' && /^[a-z0-9-]{1,100}$/i.test(value) ? value : null;
+}
+
+export function rememberConnectReturn(scope: string | null, part: InventoryPart | null, params?: URLSearchParams): void {
   if (!scope) return;
   try {
-    if (part) sessionStorage.setItem(scope, JSON.stringify({ part, expiresAt: Date.now() + 60 * 60 * 1000 }));
+    const propertyId = propertyIdOrNull(params?.get('propertyId'));
+    const returnTo = params ? readMarketplaceReturnTo(params.toString()) : null;
+    if (part || propertyId || returnTo) sessionStorage.setItem(scope, JSON.stringify({ part, propertyId, returnTo, expiresAt: Date.now() + 60 * 60 * 1000 }));
     else sessionStorage.removeItem(scope);
   } catch { /* Storage-disabled browsers still return to the connection wizard. */ }
 }
 
-export function takeConnectReturn(scope: string | null): InventoryPart | null {
+export function takeConnectReturn(scope: string | null): ConnectReturn | null {
   if (!scope) return null;
   try {
     const raw = sessionStorage.getItem(scope);
     sessionStorage.removeItem(scope);
     if (!raw) return null;
     const saved = JSON.parse(raw);
-    return isInventoryPart(saved?.part) && Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now() ? saved.part : null;
+    if (!Number.isFinite(saved?.expiresAt) || saved.expiresAt <= Date.now()) return null;
+    const returnParams = new URLSearchParams();
+    if (typeof saved.returnTo === 'string') returnParams.set('returnTo', saved.returnTo);
+    return {
+      part: isInventoryPart(saved.part) ? saved.part : null,
+      propertyId: propertyIdOrNull(saved.propertyId),
+      returnTo: readMarketplaceReturnTo(returnParams.toString()),
+    };
   } catch { return null; }
 }

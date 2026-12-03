@@ -1274,7 +1274,7 @@ Sezione: Affitti brevi · Si trova in: Affitti brevi › Immobili › Canali e c
 
 ### In breve
 
-Se affitti la stessa casa su più portali (per esempio Airbnb e Booking.com), le date occupate devono parlarsi, altrimenti rischi una doppia prenotazione: due ospiti sulla stessa notte. CasaZen ti dà due strade: i calendari iCal (per tutti, semplici ma con un ritardo di minuti o ore) e il channel manager Octorate (su attivazione, vedi Cosa significa «Su attivazione»?; più completo). Solo dove è attivo c'è anche un collegamento diretto con i portali (pagina OTA).
+Se affitti la stessa casa su più portali (per esempio Airbnb e Booking.com), le date occupate devono parlarsi, altrimenti rischi una doppia prenotazione: due ospiti sulla stessa notte. CasaZen ti dà due strade: i calendari iCal (per tutti, semplici ma con un ritardo di minuti o ore) e il channel manager Octorate (su attivazione, vedi Cosa significa «Su attivazione»?; più completo). Per configurare un portale tramite Octorate parti dall’immobile in CasaZen.
 Con i soli calendari iCal CasaZen non fa da ponte tra i portali. CasaZen legge le date occupate di ogni portale (circa ogni 15 minuti) e ti dà un suo link da incollare sui portali, ma quel link contiene solo ciò che si prenota su CasaZen: le prenotazioni del tuo sito, quelle che inserisci tu e i tuoi blocchi manuali. Non contiene le prenotazioni di Airbnb né quelle di Booking.com. Quindi una prenotazione di Airbnb non chiude le date su Booking.com passando da CasaZen. Per non avere due prenotazioni sulla stessa notte devi anche far leggere a ogni portale il calendario degli altri: su Airbnb quello di Booking.com e su Booking.com quello di Airbnb. I passi sono in Evitare le doppie prenotazioni tra portali con i calendari iCal. Anche così resta un ritardo di minuti o ore.
 Con iCal le prenotazioni dei portali arrivano come date occupate, senza nome dell'ospite e senza prezzi: per mandargli il check-in online e preparare la comunicazione degli ospiti alla Questura trasforma il blocco in soggiorno (Creare un soggiorno da un blocco di un altro canale). Con Octorate arrivano le prenotazioni complete.
 
@@ -1292,16 +1292,14 @@ Funzionalità: Abbinamento degli annunci; Cosa fa: Dice a quale immobile CasaZen
 Funzionalità: Attiva un canale o uno strumento; Cosa fa: Collega un portale o uno strumento al tuo channel manager, immobile per immobile; Dove si trova: Marketplace › scheda › «Attiva»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Attivare un canale o uno strumento dal Marketplace
 Funzionalità: Richiedi una funzione; Cosa fa: Prepara la richiesta di una funzione che fa parte della licenza del channel manager; Dove si trova: Marketplace › scheda › «Richiedi»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Richiedere una funzione del channel manager
 Funzionalità: Attiva un partner; Cosa fa: Ti accompagna sul sito di un'azienda esterna e registra l'attivazione; Dove si trova: Marketplace › scheda del partner; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Disponibile; Come si usa: Attivare il servizio di un partner
-Funzionalità: OTA Sync; Cosa fa: Collegamento diretto con i portali e sincronizzazione delle prenotazioni; Dove si trova: Pagina OTA nel menu Immobili; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare la pagina OTA
+Funzionalità: OTA Sync; Cosa fa: Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate; Dove si trova: Pagina OTA nel menu Immobili; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare la pagina OTA
 
 ### Come funziona
 
-Tre modi per allineare le date.
-: A cosa serve; Calendari iCal: Scambiare le date occupate; Octorate: Gestire annunci, prenotazioni, calendario e prezzi su più portali da un solo punto; Pagina OTA: Collegare i portali con le loro chiavi di accesso
-: Cosa porta; Calendari iCal: Solo date occupate; Octorate: Prenotazioni, date, prezzi e restrizioni; Pagina OTA: Prenotazioni dei portali
-: Quanto è veloce; Calendari iCal: CasaZen legge ogni circa 15 minuti; ogni portale legge il link di CasaZen quando vuole, di solito ogni poche ore; Octorate: Date lette ogni 15 minuti; prenotazioni segnalate quando cambiano; Pagina OTA: Su richiesta
-: Disponibilità; Calendari iCal: Disponibile; Octorate: Su attivazione; Pagina OTA: Su attivazione
-Quale scelgo? Per cominciare usa i calendari iCal: sono disponibili per tutti e bastano per tenere allineate le date, tenendo presenti due limiti: c'è un ritardo e arrivano solo date occupate (niente nomi, niente prezzi). Scegli Octorate se hai più case o più portali e vuoi lavorare da un solo punto, con prenotazioni complete e con prezzi e restrizioni che partono da CasaZen. Octorate è un servizio a parte (serve un tuo account Octorate, con le sue condizioni di abbonamento) e in CasaZen è su attivazione. La pagina OTA è una terza strada, diretta, anch'essa su attivazione: serve a chi ha le chiavi di accesso dei portali.
+: Cosa puoi gestire; Calendari iCal: Date occupate; Octorate: Annunci, prenotazioni, calendario e prezzi per i portali attivati
+: Da dove inizi; Calendari iCal: Scheda immobile › Calendari iCal; Octorate: Affitti brevi › Immobili › Attivazione
+: Disponibilità; Calendari iCal: Disponibile; Octorate: Su attivazione
+Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite Octorate, associa prima ogni immobile alla sua struttura. La scheda di attivazione indica chi segue il collegamento.
 Come funziona iCal. iCal è un link a un calendario che contiene solo le date occupate. Funziona in due direzioni, separate:
 Direzione: Dal portale a CasaZen: tu incolli in CasaZen il link iCal del portale; Cosa passa: Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il nome del canale; occupano le notti anche sul tuo sito; Cosa non passa: Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato»
 Direzione: Da CasaZen al portale: tu incolli sul portale il link di CasaZen; Cosa passa: Le prenotazioni arrivate dal tuo sito, i soggiorni che inserisci tu e i tuoi blocchi manuali, sempre come «Occupato». Il portale rilegge il link ogni tanto (non subito) e chiude quelle date; Cosa non passa: Le prenotazioni dei portali (anche quelle che hai trasformato in soggiorno), le date importate dai calendari dei portali, prezzi, nomi, e-mail e note. Restano fuori anche le prenotazioni annullate e le richieste «Paga in struttura» finché non le accetti
@@ -1312,7 +1310,7 @@ Direzione: Da CasaZen al portale: tu incolli sul portale il link di CasaZen; Cos
 Limite reale di iCal: la finestra di ritardo. Tra la prenotazione su un portale e il momento in cui gli altri portali la vedono passa del tempo (CasaZen circa 15 minuti, i portali anche alcune ore). Se due ospiti prenotano la stessa notte in quella finestra, nessuno può impedirlo, nemmeno con i link incrociati. CasaZen rifiuta invece una prenotazione che inserisci tu su notti già occupate. Per ridurre il rischio usa un channel manager.
 Quando un calendario è «da ricontrollare». In Canali e calendari compare «Da ricontrollare» se l'ultimo tentativo è fallito o se non viene letto da più di 2 ore.
 Perché Octorate. Octorate è un channel manager: un servizio a parte, con il suo account e le sue condizioni di abbonamento, che gestisce annunci, calendari, prenotazioni e prezzi su molti portali e fa da punto unico anche per le date. Collegandolo, CasaZen diventa il punto da cui lavori; non servono i link incrociati tra i portali collegati a Octorate. CasaZen non vede mai la tua password: la inserisci solo sul sito di Octorate e dai il consenso lì.
-Come si ottiene Octorate in CasaZen. Questa parte è su attivazione: non si accende da un'impostazione del tuo account, la abilita CasaZen per l'installazione. Se non vedi «Collega i tuoi canali» o le schede del Marketplace per i collegamenti, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivare il collegamento con Octorate. L'account Octorate lo apri e lo paghi con Octorate; quanto costano i singoli collegamenti lo leggi nelle schede del Marketplace («Costo e chi fattura»).
+Come si ottiene Octorate in CasaZen. Questa parte è su attivazione: non si accende da un'impostazione del tuo account, la abilita CasaZen per l'installazione. Se non vedi «Collega i tuoi canali» o le schede del Marketplace per i collegamenti, scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza») e chiedi di attivare il collegamento con Octorate. Se il collegamento è gestito dallo staff puoi seguirne l’avanzamento dalla scheda dell’immobile. Se usi il tuo account Octorate, autorizza CasaZen ad accedere. Consulta «Costo e chi fattura» nelle schede del Marketplace.
 Cosa si sincronizza con Octorate (verificato per ogni voce):
 Cosa: Prenotazioni dei portali (nuove, cambiate, cancellate); Verso: Octorate → CasaZen; Quando: Quando Octorate le segnala; ogni 6 ore CasaZen ricontrolla ciò che è cambiato; ogni notte alle 02:00 importa le prenotazioni delle case collegate
 Cosa: Date occupate (calendario); Verso: Octorate → CasaZen; Quando: Ogni 15 minuti, per i prossimi 365 giorni. Le notti chiuse diventano blocchi «Octorate» nel calendario: non si tolgono da CasaZen, le riapri in Octorate
@@ -1327,7 +1325,7 @@ Il Marketplace dei collegamenti. Il Marketplace ha tre tipi di schede per i coll
 - Attiva: un canale o uno strumento che CasaZen collega al tuo channel manager per te.
 - Richiedi: una funzione che fa parte della licenza del channel manager; CasaZen non può accenderla, ti prepara il testo della richiesta.
 - Partner: un servizio di un'azienda esterna: l'attivazione si fa sul suo sito, CasaZen ti accompagna e registra che l'hai fatta.
-Pagina OTA. È un collegamento diretto con alcuni portali (Airbnb, Booking.com, Expedia, VRBO, TripAdvisor, Agoda) con le loro chiavi di accesso. Non è attiva per tutti: dove non lo è, la pagina Canali e calendari lo dice («Il collegamento diretto con i portali non è ancora attivo»).
+Pagina OTA. Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite Octorate usa la scheda di attivazione dell’immobile.
 Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura degli immobili. Collegare, sincronizzare, scollegare, copiare o rigenerare il link richiede il permesso di modifica degli immobili: senza, vedi lo stato e nessun pulsante. Collegare Octorate e attivare canali e funzioni richiede il permesso di gestire i canali (OTA); alcuni passaggi sul pannello del channel manager li può fare solo l'amministratore dell'organizzazione.
 
 ### Come fare
@@ -1395,21 +1393,11 @@ Attenzione: il vecchio link smette di funzionare subito. Fino a quando non aggio
 
 #### Collegare Octorate a CasaZen
 
-Su attivazione. Servono la funzione attiva e il permesso di gestire i canali. Se la funzione non compare, apri Guida e scegli «Scrivi all'assistenza». Puoi aprire «Collega i tuoi canali» da Affitti brevi › Immobili › Attivazione (scegli la casa e, in «Portali di prenotazione», premi «Collega»), dal Marketplace (link «Collega il channel manager») o dal passo «Canali» di «Aggiungi immobile» (pulsante «Vai al collegamento dei canali»).
-Se lo staff CasaZen gestisce il collegamento, «Preparazione degli immobili su Octorate» mostra lo stato di ogni immobile. CasaZen controlla automaticamente la licenza e associa la struttura quando è pronta. Usa «Aggiorna stato» per vedere gli ultimi esiti. Puoi proseguire con gli immobili già pronti.
-Se gestisci tu il collegamento, serve l'accesso al tuo account Octorate. Per alcuni passaggi nel pannello serve l'amministratore dell'organizzazione.
-1. Nella prima domanda, «Dove si trovano oggi i tuoi annunci?», scegli la risposta più vicina alla tua: «Sono già su Octorate», «Sono già sulle OTA o in un altro gestionale», «Non sono ancora stati pubblicati» oppure «Ho una situazione mista» (per ogni immobile dici in quale situazione è). Se una strada non è disponibile leggi «Questa strada non è ancora disponibile: scegli un'altra risposta».
-2. Leggi «Perché collegare» e vai avanti: collegare non cambia nulla sui tuoi annunci.
-3. Nel passo «Collegamento» premi «Vai al tuo channel manager». Si apre il sito di Octorate nella stessa scheda: accedi con le tue credenziali e autorizza CasaZen.
-4. Torni in automatico. Tieni aperta la pagina («Stiamo completando il collegamento»). Vedi «Il tuo channel manager è collegato» e quanti immobili CasaZen ha trovato nel tuo account.
-5. Se hai scelto «Sono già su Octorate» premi «Vedi i tuoi annunci»: nel passo «Canali trovati» ogni annuncio ha uno stato («Nuovo», «Da confermare», «Da scegliere», «Collegato», «Escluso»). Per ora li leggiamo soltanto.
-6. Se hai scelto «Sono già sulle OTA» premi «Scegli i portali»: scegli i portali dove hai annunci e per ognuno dai l'accesso dal pannello di Octorate con «Collega su Octorate». Il browser apre una finestra: se la blocca, consentila. Poi rispondi «Sì, ho fatto» alla domanda «Hai completato l'accesso e visto il portale come Attivato?» (o «No, riapri»). Per Booking.com, Expedia e altri puoi anche scrivere l'ID della struttura e fare l'ultimo passo sul sito del portale. Gli stati sono «Da collegare», «In attesa del login», «Verifica in corso», «Da confermare», «Collegato», «Errore». Quando almeno un portale è collegato premi «Importa gli annunci».
-7. Segui l'importazione («Annunci e camere», «Prenotazioni», «Calendario»): puoi uscire con «Salva ed esci», continua da sola. Quando gli annunci sono arrivati premi «Vai all'abbinamento».
-8. Abbina gli annunci (Abbinare gli annunci ai tuoi immobili).
-9. Nel «Riepilogo» («Controlla e conferma») leggi cosa succederà e premi «Conferma e concludi». Controlla l'esito per portale e per annuncio. Se un portale è ancora in lavorazione o richiede un intervento, la procedura mostra lo stato e l'azione disponibile. Puoi salvare e riprendere dallo stesso punto.
-10. Nel riepilogo trovi anche «I tuoi calendari iCal»: per ogni calendario già collegato ti dice cosa fare. Finché Octorate non ha letto il calendario una prima volta, CasaZen continua a leggere l'iCal; dopo, il calendario arriva da Octorate e puoi togliere dal portale il link iCal di CasaZen.
-In ogni passo c'è «Salva ed esci»: il punto raggiunto viene conservato, anche se riprendi da un altro dispositivo. Un consenso già dato resta dato.
-Se il collegamento non va a buon fine: «Collegamento non completato» (il consenso non è stato confermato) o «Il collegamento non è riuscito»; premi «Riprova il collegamento». Se leggi «Serve ricollegare il channel manager» il collegamento non è più valido e va rifatto.
+Apri Affitti brevi › Immobili › Attivazione e seleziona l’appartamento. Se la funzione è assente, in Guida scegli «Scrivi all’assistenza».
+1. Individua l’immobile. Se è già in CasaZen, usa la scheda esistente, anche se il suo annuncio è già su Booking.com o Airbnb. Crea una scheda CasaZen solo se l’immobile manca.
+2. Collega la struttura Octorate. Se lo staff gestisce l’associazione, segui la preparazione dell’appartamento. Quando Octorate restituisce un ID, CasaZen lo riutilizza per controllare l’accesso, la licenza e la camera. Se gestisci un tuo account Octorate, autorizza CasaZen, controlla gli annunci trovati e conferma l’abbinamento con l’immobile. Se ci sono più camere, scegli quella corrispondente.
+3. Controlla lo stato dell’appartamento. Se l’accesso è stato rifiutato, lo staff verifica il problema. Puoi uscire e tornare alla scheda oppure proseguire con un altro appartamento già collegato.
+4. Scegli il portale per l’immobile collegato. Nella scheda di attivazione apri il portale, per esempio Booking.com. CasaZen usa la struttura associata per configurare il canale tramite Octorate. Se il portale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni portale ha il proprio esito. Vedi Attivare un canale o uno strumento dal Marketplace.
 
 #### Abbinare gli annunci ai tuoi immobili
 
@@ -1428,9 +1416,9 @@ Su attivazione. Serve che il channel manager sia collegato e che gli immobili si
 2. Immobili. Scegli gli immobili da collegare. Quelli non ancora collegati al channel manager sono elencati come «Non ancora collegati», con il link «Collega gli immobili».
 3. Accesso. CasaZen ti chiede solo ciò che serve a quel canale: nome utente e password (usati una sola volta, CasaZen non li conserva e valgono per tutti gli immobili scelti), oppure l'identificativo dell'immobile sul canale, oppure il consenso sul pannello del channel manager. Il consenso sul pannello lo dà l'amministratore dell'organizzazione; dopo premi «Controlla di nuovo». Se non serve altro leggi «Per collegare … non serve altro: puoi andare avanti».
 4. Collegamento. CasaZen crea il collegamento nel channel manager, un immobile alla volta: «In attesa», «Collego…», «Collegato». Se un immobile non va, leggi il motivo e premi «Correggi i dati di accesso» o «Riprova».
-5. Importazione. Il channel manager porta qui camere, prenotazioni e calendario del canale. Puoi uscire: continua da solo.
+5. Importazione. CasaZen legge tramite Octorate le camere disponibili sul canale.
 6. Camere. Per ogni camera del canale scegli la camera corrispondente o «Non collegare questa camera». Le camere che non si possono gestire da CasaZen restano fuori. Premi «Salva e continua».
-7. Attivazione. Rileggi il riepilogo e premi «Attiva …».
+7. Attivazione. Rileggi il riepilogo e premi «Attiva …». Dopo l’abbinamento, CasaZen completa le operazioni previste per il portale, comprese prenotazioni ed eventuale calendario, e controlla l’esito.
 8. Il risultato è «Attivazione completata», «Attivazione quasi completata» o «Non siamo riusciti ad attivare», con «Correggi» per le case da sistemare. CasaZen controlla il collegamento ogni 30 minuti e, se qualcosa non va, te lo segnala in «Da fare».
 
 #### Richiedere una funzione del channel manager
@@ -1454,10 +1442,7 @@ Quello che imposti resta sul sito del partner: CasaZen non lo cambia. Se un gior
 
 #### Usare la pagina OTA
 
-Su attivazione. Serve il permesso di lettura dei canali OTA (e di scrittura per collegare).
-1. Apri Affitti brevi › Immobili › OTA. Ogni portale è una scheda con lo stato («Connesso», «Attenzione», «Disconnesso»), «Ultimo stato sync» e «Ultima sync».
-2. Per leggere subito le prenotazioni di un portale premi «Sincronizza ora». Per tutte premi «Sincronizza tutto» e poi «Avvia sync»: recupera le ultime prenotazioni, aggiorna quelle cambiate, crea le nuove ed evita i duplicati.
-3. Per collegare un portale premi «Aggiungi integrazione» (oppure «Connetti» su una scheda disconnessa): nella pagina «Aggiungi integrazione OTA» scegli la «Piattaforma», la «Proprietà», inserisci le chiavi («API Key», «API Secret») e l'«ID proprietà sulla piattaforma», e premi «Crea integrazione». Per iniziare subito lascia acceso «Attiva (inizia subito la sincronizzazione)».
+La pagina Affitti brevi › Immobili › OTA può essere visibile se CasaZen ha abilitato il modulo specifico. Le funzioni disponibili dipendono dalla piattaforma. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri Immobili › Attivazione e seleziona l’immobile.
 
 #### Risolvere gli errori dei calendari
 
@@ -1549,7 +1534,7 @@ Sì: finché Octorate non ha letto il calendario CasaZen continua con iCal; poi 
 
 #### Perché non vedo «Collega i tuoi canali» o il Marketplace dei canali?
 
-Sono funzioni su attivazione: compaiono solo se CasaZen le ha attivate. Scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza», e chiedi di attivare il collegamento con Octorate. Ti servirà anche un tuo account Octorate.
+Sono funzioni su attivazione: compaiono solo se CasaZen le ha attivate. Scrivi all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza», e chiedi di attivare il collegamento con Octorate. Se usi un tuo account Octorate, tieni pronto l’accesso per autorizzare CasaZen. Per le strutture gestite dallo staff segui lo stato dell’immobile in Attivazione.
 
 #### Perché «Attiva» mi chiede di collegare prima il channel manager?
 

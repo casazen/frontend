@@ -5,7 +5,7 @@ import { PlainSection } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import type { MarketplaceGroupId } from '@/types';
-import { CHANNELS_PAGE_PATH } from '../lib/marketplace-paths';
+import { usePropertyConnectionJourney } from '../lib/use-property-connection-journey';
 
 const GROUP_TEST_ID: Record<MarketplaceGroupId, string> = {
   salesChannels: 'marketplace-group-salesChannels',
@@ -37,12 +37,13 @@ export function MarketplaceCards({ children }: { children: ReactNode }) {
 /** Instead of the cards of a group that waits for the channel manager: why there are none, and the page where it is connected. */
 export function ChannelManagerOffNote({ groupId }: { groupId: MarketplaceGroupId }) {
   const { t } = useTranslation();
+  const journey = usePropertyConnectionJourney();
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2" data-testid={`marketplace-octorate-off-${groupId}`}>
       <p className="min-w-0 flex-1 text-sm">{t('marketplace.groups.octorateOff')}</p>
       <Button asChild variant="outline" size="sm">
-        <Link to={CHANNELS_PAGE_PATH}>{t('marketplace.groups.connectChannels')}</Link>
+        <Link to={journey()}>{t('activationJourney.openPreparation')}</Link>
       </Button>
     </div>
   );

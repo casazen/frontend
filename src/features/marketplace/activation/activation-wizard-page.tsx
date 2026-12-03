@@ -1,3 +1,6 @@
+import { useCurrentUser } from '@/queries/use-users';
+import { readWizardDraft } from '@/lib/wizard-draft';
+import { Button } from '@/components/ui/button';
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -99,9 +102,21 @@ function ActivationWizard({ kind, code }: { kind: MarketplaceConnectionKind; cod
   const [attempt, setAttempt] = useState(0);
   const [restart, setRestart] = useState<ActivationWizardValues | null>(null);
 
+  const requestedPropertyId = searchParams.get(MARKETPLACE_PROPERTY_PARAM);
+  const [showPortfolio, setShowPortfolio] = useState(false);
+  const { user, org } = useCurrentUser();
+  const userId = user?.id;
+  const orgId = org?.id ?? null;
+  const batchDraft = useMemo(() => {
+    if (!requestedPropertyId || !userId) return false;
+    const draft = readWizardDraft(returnKey, { userId, orgId }, { version: ACTIVATION_DRAFT_VERSION });
+    const ids = draft?.values.propertyIds;
+    return Array.isArray(ids) && ids.includes(requestedPropertyId) && ids.length > 1;
+  }, [requestedPropertyId, userId, orgId, returnKey]);
   const propertiesQuery = useProperties(SHORT_RENT);
   const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
-  const propertyIds = useMemo(() => properties.map((property) => property.id), [properties]);
+  const focusProperty = !showPortfolio && !batchDraft ? properties.find((property) => property.id === requestedPropertyId) : undefined;
+  const propertyIds = useMemo(() => focusProperty ? [focusProperty.id] : properties.map((property) => property.id), [focusProperty, properties]);
   const planQueries = useActivationPlans(kind, code, propertyIds);
   const plans = useMemo(() => {
     const read = new Map<string, MarketplaceActivationPlan>();
@@ -143,7 +158,6 @@ function ActivationWizard({ kind, code }: { kind: MarketplaceConnectionKind; cod
   // What the access step read of the activations (`panelAccessDone`) is in the cache of the wizard; the step tells the page when it read, so that «Continua» follows it.
   const [, noteActivationsRead] = useReducer((count: number) => count + 1, 0);
 
-  const requestedPropertyId = searchParams.get(MARKETPLACE_PROPERTY_PARAM);
   const name = channelName ?? t('marketplace.activation.thisChannel');
   const activationIdOf = (propertyId: string) => plans.get(propertyId)?.activationId ?? null;
   const panelAccessOf = (propertyId: string): PanelAccessStatus => {
@@ -198,9 +212,19 @@ function ActivationWizard({ kind, code }: { kind: MarketplaceConnectionKind; cod
       },
       nextDisabled:
         context.planError !== null ||
+        (!context.plansPending && ![...plans.values()].some((plan) => plan.propertyLinked)) ||
         [...plans.values()].some((plan) => !plan.creatable) ||
         (context.plansPending && values.propertyIds.some((propertyId) => !plans.has(propertyId))),
-      render: () => <PropertyStep context={context} />,
+      render: () => (
+        <div className="space-y-3">
+          <PropertyStep context={context} />
+          {focusProperty && properties.length > 1 && (
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => setShowPortfolio(true)}>
+              {t('marketplace.activation.property.showPortfolio')}
+            </Button>
+          )}
+        </div>
+      ),
     };
 
     const accessStep: WizardStep<ActivationWizardValues> = {

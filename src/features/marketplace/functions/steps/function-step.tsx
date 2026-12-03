@@ -100,7 +100,7 @@ export function FunctionStep({ context }: FunctionStepProps) {
               {t('marketplace.licensed.function.loadingLicense')}
             </p>
           ) : list.isError ? (
-            <LicenseProblem error={list.error} onRetry={() => void list.refetch()} />
+            <LicenseProblem propertyId={propertyId} error={list.error} onRetry={() => void list.refetch()} />
           ) : summary ? (
             <>
               <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">

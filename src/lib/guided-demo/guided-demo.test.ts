@@ -38,8 +38,9 @@ describe('guided tour reads', () => {
     expect(readGuidedFixture(path, 'short-stay', day)).toBeUndefined();
     expect(readGuidedFixture(path, 'admin', day)).toMatchObject([
       { status: 'WaitingForLicense', supplierReference: null, errorCode: null },
-      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: null },
-      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_pending' },
+      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_auth_failed',
+        lastFailedOperation: 'ReadAccommodation', lastUpstreamStatusCode: 403 },
+      { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_inactive' },
       { status: 'Ready' },
     ]);
     await expect(guidedDemoAdapter({ url: `${path}/TEST-B/resume`, method: 'post', headers }))

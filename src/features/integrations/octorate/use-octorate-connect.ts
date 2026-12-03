@@ -61,16 +61,18 @@ export function useOctorateConnect(): OctorateConnect {
   const startConsent = useStartOctorateConnect();
   const { mutate: completeConsent, isSuccess, isError, error, data } = useCompleteOctorateConnect();
   // After a failed exchange, the current status can explain why a new consent would also be refused.
-  const connection = useOctorateConnection({ enabled: callback?.kind !== 'granted' || isError });
+  const connection = useOctorateConnection({ enabled: callback?.kind !== 'granted' || isError, watchPreparation: true });
   const handled = useRef(false);
 
   useEffect(() => {
     if (!callback || handled.current) return;
     handled.current = true;
-    const part = takeConnectReturn(scope);
+    const target = takeConnectReturn(scope);
     setSearchParams(previous => {
       const next = withoutOctorateCallback(previous);
-      if (part) next.set('planPart', part);
+      if (target?.part) next.set('planPart', target.part);
+      if (target?.propertyId) next.set('propertyId', target.propertyId);
+      if (target?.returnTo) next.set('returnTo', target.returnTo);
       return next;
     }, { replace: true });
     if (callback.kind === 'granted') completeConsent({ code: callback.code, state: callback.state });
@@ -96,7 +98,7 @@ export function useOctorateConnect(): OctorateConnect {
   const start = async (): Promise<void> => {
     const { authorizationUrl } = await startConsent.mutateAsync();
     if (!isHttpsAddress(authorizationUrl)) throw new Error('The consent address is not an https address');
-    rememberConnectReturn(scope, inventoryPlanPart(searchParams));
+    rememberConnectReturn(scope, inventoryPlanPart(searchParams), searchParams);
     window.location.assign(authorizationUrl);
     await new Promise<never>(() => undefined);
   };

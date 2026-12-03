@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from '@/i18n/config';
+import { propertyActivationServicesApi } from '@/api/property-activation.api';
 import { octorateApi } from '@/api/octorate.api';
 import { onboardingApi } from '@/api/onboarding.api';
 import { propertiesApi } from '@/api/properties.api';
@@ -18,6 +19,10 @@ vi.mock('@/queries/use-users', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/queries/use-users')>()),
   useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }),
 }));
+vi.mock('@/api/property-activation.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/property-activation.api')>();
+  return { ...actual, propertyActivationServicesApi: { ...actual.propertyActivationServicesApi, connections: vi.fn() } };
+});
 vi.mock('@/api/octorate.api', () => ({
   octorateApi: {
     getConnectionStatus: vi.fn(),
@@ -50,7 +55,7 @@ const session = vi.hoisted(() => ({
   contexts: [{ contextKey: 'short-rent', roleKey: 'property_owner' }],
   flags: { octorateOnboarding: true },
 }));
-vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: session.contexts }) }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: session.contexts, hasPermission: () => true }) }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: session.flags, isLoading: false }) }));
 
 // A whole wizard is rendered in these tests: the 5 s of the default are not enough on a loaded CI runner.
@@ -111,9 +116,9 @@ function batch(channels: ExistingInventoryChannel[]): ExistingInventoryBatch {
   return {
     id: 'batch-1',
     scenario: 'onOtas',
-    scopeKind: 'AllInventory',
+    scopeKind: 'Properties',
     group: null,
-    propertyIds: [],
+    propertyIds: ['prop-1', 'prop-2'],
     status: 'AwaitingChannelAccess',
     errorCode: null,
     createdAt: '2026-11-14T10:00:00Z',
@@ -180,9 +185,13 @@ beforeEach(async () => {
   vi.mocked(onboardingApi.listAssistRequests).mockResolvedValue([]);
   vi.mocked(octorateApi.getConnectionStatus).mockResolvedValue(connection({ status: 'Connected' }));
   vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => server);
+  vi.mocked(propertyActivationServicesApi.connections).mockResolvedValue(['prop-1', 'prop-2'].map((propertyId) => ({
+    propertyId, associationStatus: 'Linked', preparationStatus: null, preparationReason: null, lastCheckedAt: null,
+  })));
   vi.mocked(octorateApi.getFoundListings).mockResolvedValue([
-    listing({ octorateAccommodationId: 'acc-1', name: 'Villa Rosa' }),
-    listing({ octorateAccommodationId: 'acc-2', name: 'Casa Blu' }),
+    listing({ octorateAccommodationId: 'acc-1', name: 'Villa Rosa', status: 'Confirmed' }),
+    listing({ octorateAccommodationId: 'acc-2', name: 'Casa Blu', status: 'Confirmed', proposedProperty: { id: 'prop-2', name: 'Casa Blu', address: '', city: 'Milano' } }),
+    listing({ octorateAccommodationId: 'acc-3', name: 'Fuori dal lotto', status: 'Confirmed', proposedProperty: { id: 'prop-3', name: 'Fuori dal lotto', address: '', city: 'Milano' } }),
   ]);
   vi.mocked(propertiesApi.getAll).mockResolvedValue([property()]);
   vi.mocked(propertyIcalApi.getFeeds).mockResolvedValue([]);
@@ -208,6 +217,7 @@ describe('a portal that needs only the id of each structure: «Collega» from Ca
     expect(within(row(BOOKING)).getAllByRole('textbox')).toHaveLength(2);
     expect(within(row(BOOKING)).getByRole('group', { name: 'Villa Rosa' })).toContainElement(first);
     expect(within(row(BOOKING)).getByRole('group', { name: 'Casa Blu' })).toContainElement(second);
+    expect(screen.queryByTestId(`existing-channel-${BOOKING}-id-acc-3`)).not.toBeInTheDocument();
     expect(first).toHaveAccessibleName(i18n.t('octorate.connect.existing.channels.byId.idLabel', { name: 'Booking.com' }));
     expect(screen.queryByTestId(`existing-channel-${BOOKING}-open`)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -298,15 +308,14 @@ describe('a portal that needs only the id of each structure: «Collega» from Ca
     expect(screen.queryByText(i18n.t('octorate.connect.existing.channels.waiting'))).not.toBeInTheDocument();
   });
 
-  it('ExistingChannels_PortalConnectedByIdWithNoStructure_SaysSoAndKeepsThePanelAsTheWay', async () => {
-    vi.mocked(octorateApi.getFoundListings).mockResolvedValue([]);
+  it('does not offer a handoff without a confirmed property in the saved batch', async () => {
+    vi.mocked(propertyActivationServicesApi.connections).mockResolvedValue([]);
     await toTheChannels([channel()]);
 
-    expect(await screen.findByTestId(`existing-channel-${BOOKING}-no-structures`, undefined, WAIT)).toHaveTextContent(i18n.t('octorate.connect.existing.channels.byId.noStructures'));
-
-    expect(screen.getByTestId(`existing-channel-${BOOKING}-open`)).toBeInTheDocument();
-    expect(within(row(BOOKING)).queryAllByRole('textbox')).toHaveLength(0);
-    expect(screen.getByTestId(`existing-channel-${BOOKING}-hint`)).toHaveTextContent(i18n.t('octorate.connect.existing.channels.panelHint.other', { name: 'Booking.com' }));
+    expect(await screen.findByTestId('octorate-legacy-scope-blocked', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId(`existing-channel-${BOOKING}-open`)).not.toBeInTheDocument();
+    expect(screen.queryByTestId(`existing-channel-${BOOKING}-id-acc-1`)).not.toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
   });
 });
 

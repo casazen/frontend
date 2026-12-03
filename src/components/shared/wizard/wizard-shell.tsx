@@ -54,6 +54,8 @@ export interface WizardStep<TValues extends FieldValues> {
   nextLabel?: string;
   beforeNext?: (values: TValues) => void | Promise<void>;
   nextDisabled?: boolean;
+  /** The step provides links or its own actions in place of the primary footer button. */
+  hideNext?: boolean;
   render: (context: WizardStepContext<TValues>) => React.ReactNode;
 }
 
@@ -394,7 +396,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   };
 
   const advance = async () => {
-    if (busy) return;
+    if (busy || step.hideNext) return;
     setBusy(true);
     setFinishError(null);
     try {
@@ -597,7 +599,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
                   {t("wizard.skip")}
                 </Button>
               )}
-              <Button
+              {!step.hideNext && <Button
                 type="submit"
                 form={formId}
                 loading={busy}
@@ -607,7 +609,7 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
                 iconRight={isLast ? <Check /> : <ArrowRight />}
               >
                 {isLast ? finishLabel : (step.nextLabel ?? t("wizard.continueTo", { step: nextStep?.label }))}
-              </Button>
+              </Button>}
             </div>
           </div>
           {serverOn ? (

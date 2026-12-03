@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import i18n from '@/i18n/config';
 import { getActivationPlan } from '@/api/marketplace.api';
 import { propertiesApi } from '@/api/properties.api';
-import { CHANNELS_PAGE_PATH } from '../../lib/marketplace-paths';
+import { PROPERTY_CONNECTION_JOURNEY_PATH } from '@/features/properties/properties-paths';
 import { readWizardDraft, writeWizardDraft } from '@/lib/wizard-draft';
 import { ACTIVATION_PATH, SCOPE, WAIT, WIZARD_DRAFT_ID, axiosError, currentLocation, onStep, plan, primaryButton, property, renderActivation } from './activation-fixtures';
 
@@ -86,7 +86,10 @@ describe('the first step: which properties', () => {
     renderActivation(`${ACTIVATION_PATH}?propertyId=prop-2`);
 
     await waitFor(() => expect(screen.getByTestId('activation-property-prop-2')).toBeChecked(), WAIT);
-    expect(screen.getByTestId('activation-property-prop-1')).not.toBeChecked();
+    expect(screen.queryByTestId('activation-property-prop-1')).not.toBeInTheDocument();
+    expect(getActivationPlan).not.toHaveBeenCalledWith('Channel', '142', 'prop-1');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('marketplace.activation.property.showPortfolio') }));
+    expect(await screen.findByTestId('activation-property-prop-1', {}, WAIT)).not.toBeChecked();
   });
 
   it('PropertyStep_DraftOfTheTabThatDoesNotNameThePropertyOfTheAddress_IsDroppedSoTheWizardOpensOnTheOneThePersonCameFor', async () => {
@@ -95,7 +98,7 @@ describe('the first step: which properties', () => {
     renderActivation(`${ACTIVATION_PATH}?propertyId=prop-2`);
 
     await waitFor(() => expect(screen.getByTestId('activation-property-prop-2')).toBeChecked(), WAIT);
-    expect(screen.getByTestId('activation-property-prop-1')).not.toBeChecked();
+    expect(screen.queryByTestId('activation-property-prop-1')).not.toBeInTheDocument();
     expect(screen.getByTestId('activation-property-count')).toHaveTextContent(i18n.t('marketplace.activation.property.selected', { count: 1 }));
   });
 
@@ -113,10 +116,9 @@ describe('the first step: which properties', () => {
     renderActivation(`${ACTIVATION_PATH}?propertyId=prop-3`);
 
     await screen.findByTestId('activation-not-linked-prop-3', {}, WAIT);
-    await waitFor(() => expect(screen.getByTestId('activation-property-count')).toHaveTextContent(i18n.t('marketplace.activation.property.selected', { count: 0 })), WAIT);
+    expect(screen.queryByTestId('activation-property-count')).not.toBeInTheDocument();
     await waitFor(() => expect(readWizardDraft(WIZARD_DRAFT_ID, SCOPE)?.values.propertyIds).toEqual([]), WAIT);
-    fireEvent.click(primaryButton());
-    expect((await screen.findAllByText(i18n.t('marketplace.activation.errors.noProperty'), {}, WAIT)).length).toBeGreaterThan(0);
+    expect(primaryButton()).toBeDisabled();
     await onStep('property');
   });
 
@@ -133,7 +135,7 @@ describe('the first step: which properties', () => {
 });
 
 describe('the first step: a property that cannot be chosen', () => {
-  it('PropertyStep_PropertyWithoutAConfirmedListing_IsToldWithOneSentenceAndALinkToTheChannelsPage', async () => {
+  it('PropertyStep_PropertyWithoutAConfirmedListing_IsToldWithOneSentenceAndALinkToItsActivationPage', async () => {
     givenProperties([ROSA, AZZURRA], ['prop-2']);
     renderActivation(ACTIVATION_PATH);
 
@@ -141,17 +143,20 @@ describe('the first step: a property that cannot be chosen', () => {
     expect(note).toHaveTextContent(`Casa Azzurra ${i18n.t('marketplace.activation.property.notLinked.item')}`);
     expect(screen.queryByTestId('activation-property-prop-2')).not.toBeInTheDocument();
     expect(screen.getByTestId('activation-property-prop-1')).toBeInTheDocument();
-    expect(screen.getByTestId('activation-link-properties')).toHaveAttribute('href', CHANNELS_PAGE_PATH);
+    const target = new URL(screen.getByTestId('activation-link-property-prop-2').getAttribute('href')!, location.origin);
+    expect(target.pathname).toBe(PROPERTY_CONNECTION_JOURNEY_PATH);
+    expect(target.searchParams.get('propertyId')).toBe('prop-2');
+    expect(target.searchParams.get('returnTo')).toContain(ACTIVATION_PATH);
   });
 
-  it('PropertyStep_TheLinkToTheChannelsPage_LeavesTheWizardThere', async () => {
+  it('PropertyStep_TheLinkToPreparation_OpensTheSameProperty', async () => {
     givenProperties([ROSA, AZZURRA], ['prop-2']);
     renderActivation(ACTIVATION_PATH);
 
-    fireEvent.click(await screen.findByTestId('activation-link-properties', {}, WAIT));
+    fireEvent.click(await screen.findByTestId('activation-link-property-prop-2', {}, WAIT));
 
-    expect(await screen.findByTestId('channels-marker', {}, WAIT)).toBeInTheDocument();
-    expect(currentLocation()).toBe(CHANNELS_PAGE_PATH);
+    expect(await screen.findByTestId('property-journey-marker', {}, WAIT)).toBeInTheDocument();
+    expect(new URL(currentLocation(), location.origin).searchParams.get('propertyId')).toBe('prop-2');
   });
 
   it('PropertyStep_ChannelManagerNotConnectedAtAll_IsToldInOneSentenceWithTheWayToFixIt', async () => {
@@ -161,7 +166,9 @@ describe('the first step: a property that cannot be chosen', () => {
 
     const notice = await screen.findByTestId('activation-not-connected', {}, WAIT);
     expect(notice).toHaveTextContent(i18n.t('marketplace.activation.property.notConnected.title'));
-    expect(screen.getByTestId('activation-connect-link')).toHaveAttribute('href', CHANNELS_PAGE_PATH);
+    const target = new URL(screen.getByTestId('activation-connect-link').getAttribute('href')!, location.origin);
+    expect(target.pathname).toBe(PROPERTY_CONNECTION_JOURNEY_PATH);
+    expect(target.searchParams.get('propertyId')).toBe('prop-1');
     expect(screen.queryByTestId('activation-property-prop-1')).not.toBeInTheDocument();
     expect(primaryButton()).toBeDisabled();
   });

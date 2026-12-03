@@ -20,6 +20,7 @@ import type { PropertyWizardValues } from '../property-wizard-model';
 interface FinishStepProps {
   form: UseFormReturn<PropertyWizardValues>;
   propertyId: string;
+  prepareStructure?: boolean;
   activation: ComplianceActivationResult | undefined;
   activationFailed: boolean;
   onRetryActivation: () => void;
@@ -39,6 +40,7 @@ interface FinishStepProps {
 export function FinishStep({
   form,
   propertyId,
+  prepareStructure = false,
   activation,
   activationFailed,
   onRetryActivation,
@@ -52,11 +54,11 @@ export function FinishStep({
   const property = useProperty(propertyId, { fresh: true });
   const steps = activation?.steps;
   const stage = finishStage(activation);
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const connectorOn = useFeatureFlags().flags.octorateConnector && !prepareStructure;
 
   return (
     <>
-      <details id="property-wizard-section-calendars" className="group min-w-0" data-testid="property-wizard-calendars">
+      {!prepareStructure && <details id="property-wizard-section-calendars" className="group min-w-0" data-testid="property-wizard-calendars">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block text-base font-semibold">{t('propertyWizard.last.calendars.title')}</span>
@@ -67,7 +69,7 @@ export function FinishStep({
         <div className="pt-3">
           <IcalSettings propertyId={propertyId} />
         </div>
-      </details>
+      </details>}
 
       {property.data && !requiresItalianCin(property.data.country) ? <SwissSection propertyId={propertyId} step={steps?.find((step) => step.id === GUEST_REGISTRATION_STEP_ID)} /> : <CinSection
         propertyId={propertyId}

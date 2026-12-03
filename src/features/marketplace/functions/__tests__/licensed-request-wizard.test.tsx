@@ -9,7 +9,8 @@ import { getLicensedFunctions, getMarketplaceEntry, refreshLicensedFunctions, re
 import { propertiesApi } from '@/api/properties.api';
 import { writeWizardDraft } from '@/lib/wizard-draft';
 import type { MarketplaceEntryDetail, MarketplaceFunction, MarketplaceFunctionList, Property } from '@/types';
-import { CHANNELS_PAGE_PATH, MARKETPLACE_MINE_PATH, MARKETPLACE_PATH } from '../../lib/marketplace-paths';
+import { PROPERTY_CONNECTION_JOURNEY_PATH } from '@/features/properties/properties-paths';
+import { MARKETPLACE_MINE_PATH, MARKETPLACE_PATH } from '../../lib/marketplace-paths';
 import { LicensedRequestWizardPage } from '../licensed-request-wizard-page';
 import { licensedWizardId } from '../licensed-request-model';
 
@@ -99,7 +100,7 @@ function renderWizard(url: string) {
             <Route path="/app/short-rent/marketplace/request/:moduleCode" element={<LicensedRequestWizardPage />} />
             <Route path={MARKETPLACE_PATH} element={<div data-testid="marketplace-marker" />} />
             <Route path={MARKETPLACE_MINE_PATH} element={<div data-testid="mine-marker" />} />
-            <Route path={CHANNELS_PAGE_PATH} element={<div data-testid="channels-marker" />} />
+            <Route path={PROPERTY_CONNECTION_JOURNEY_PATH} element={<div data-testid="channels-marker" />} />
             <Route path="/app/short-rent/somewhere-else" element={<div data-testid="somewhere-else-marker" />} />
           </Routes>
         </MemoryRouter>
@@ -200,7 +201,10 @@ describe('the property and the request', () => {
     fireEvent.click(await screen.findByTestId('licensed-property-prop-2', {}, WAIT));
 
     expect(await screen.findByTestId('licensed-not-linked', {}, WAIT)).toHaveTextContent(i18n.t('marketplace.licensed.problem.notLinked'));
-    expect(screen.getByTestId('licensed-channels-link')).toHaveAttribute('href', CHANNELS_PAGE_PATH);
+    const target = new URL(screen.getByTestId('licensed-channels-link').getAttribute('href')!, location.origin);
+    expect(target.pathname).toBe(PROPERTY_CONNECTION_JOURNEY_PATH);
+    expect(target.searchParams.get('propertyId')).toBe('prop-2');
+    expect(target.searchParams.get('returnTo')).toContain(PATH);
     fireEvent.click(primaryButton());
     expect(await screen.findByTestId('licensed-finish-error', {}, WAIT)).toHaveTextContent(i18n.t('apiErrors.codes.marketplacePropertyNotLinked'));
     await onStep('property');

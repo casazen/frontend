@@ -108,7 +108,10 @@ afterEach(() => {
 
 describe('the consent: from CasaZen to the channel manager', () => {
   it('shows staff preparation instead of consent and refreshes the persisted property state', async () => {
-    const property = { propertyId: 'property-1', propertyName: 'Appartamento Uno', status: 'WaitingForLicense' as const };
+    const property = {
+      propertyId: 'property-1', propertyName: 'Appartamento Uno', status: 'WaitingForLicense' as const,
+      reason: 'AccessRefused' as const, lastCheckedAt: '2026-12-03T09:15:00Z',
+    };
     vi.mocked(octorateApi.getConnectionStatus)
       .mockResolvedValueOnce(connection({
         awaitingStaffAssignment: true,
@@ -116,16 +119,29 @@ describe('the consent: from CasaZen to the channel manager', () => {
       }))
       .mockResolvedValueOnce(connection({
         awaitingStaffAssignment: true,
-        staffPreparation: [{ ...property, status: 'NeedsReview' }],
+        staffPreparation: [{ ...property, status: 'NeedsReview', reason: 'ProductNeedsReview' }],
+      }))
+      .mockResolvedValueOnce(connection({
+        status: 'Connected',
+        staffPreparation: [{ ...property, status: 'Ready', reason: null }],
       }));
 
     renderOnTheConsent();
     expect(await screen.findByText(property.propertyName, undefined, WAIT)).toBeInTheDocument();
-    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.states.WaitingForLicense'))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.reasons.AccessRefused'))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.lastChecked'))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.readyCount', { ready: 0, total: 1 }))).toBeInTheDocument();
     expect(screen.queryByTestId('octorate-connect-next')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('octorate.connect.staffPreparation.refresh') }));
-    expect(await screen.findByText(i18n.t('octorate.connect.staffPreparation.states.NeedsReview'), undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('octorate.connect.staffPreparation.reasons.ProductNeedsReview'), undefined, WAIT)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('octorate.connect.staffPreparation.refresh') }));
+    const openProperty = await screen.findByRole('link', {
+      name: i18n.t('octorate.connect.staffPreparation.openPropertyName', { name: property.propertyName }),
+    }, WAIT);
+    expect(openProperty).toHaveAttribute('href', '/app/short-rent/activation?propertyId=property-1');
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.readyCount', { ready: 1, total: 1 }))).toBeInTheDocument();
     expect(octorateApi.startConnect).not.toHaveBeenCalled();
   });
 
@@ -149,6 +165,17 @@ describe('the consent: from CasaZen to the channel manager', () => {
     expect(sessionStorage.getItem(scope)).toBeNull();
     fireEvent.click(screen.getByTestId('octorate-connect-save-exit'));
     await waitFor(() => expect(currentLocation()).toBe('/app/short-rent/onboarding#passo-octorateConnection'), WAIT);
+  });
+
+  it('restores the selected property and returns to its activation after Octorate consent', async () => {
+    const activation = '/app/short-rent/activation?propertyId=prop-1';
+    rememberConnectReturn(connectReturnScope(SCOPE.userId, SCOPE.orgId), null, new URLSearchParams({ propertyId: 'prop-1', returnTo: activation }));
+    renderWizard(CALLBACK_URL);
+
+    await screen.findByTestId('octorate-consent-connected', undefined, WAIT);
+    expect(currentLocation()).toContain('propertyId=prop-1');
+    fireEvent.click(screen.getByTestId('octorate-connect-save-exit'));
+    await waitFor(() => expect(currentLocation()).toBe(activation), WAIT);
   });
 
   it('OctorateConnectWizard_Consent_SaysWhatWillHappenBeforeAnythingHappens', async () => {

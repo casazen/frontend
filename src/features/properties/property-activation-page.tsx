@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
@@ -13,10 +14,15 @@ import {
   marketplaceActivationPath,
   marketplaceHref,
 } from '@/features/marketplace/lib/marketplace-paths';
-import { withReturnTo } from '@/features/marketplace/lib/return-to';
+import { propertyActivationServicesApi, type ActivationServicesState } from '@/api/property-activation.api';
+import { AssistRequestButton } from '@/features/onboarding/components/assist-request-button';
+import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
+import { formatRomeDateTime } from '@/lib/stay-dates';
+import { readMarketplaceReturnTo, withReturnTo } from '@/features/marketplace/lib/return-to';
 import { translateErrorCode } from '@/lib/api-errors';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { usePropertyConnections, type PropertyConnectionState } from '@/queries/use-property-connections';
 import { useMarketplaceCatalog } from '@/queries/use-marketplace';
 import { SHORT_PROPERTIES_OVERVIEW, useProperties } from '@/queries/use-properties';
 import type { Property } from '@/types/property.types';
@@ -30,12 +36,95 @@ interface PropertyJourneyProps {
   canEditProperty: boolean;
   canReadCatalog: boolean;
   canConnectChannels: boolean;
+  linkedProperties: ReadonlySet<string>;
 }
 
-function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnectChannels }: PropertyJourneyProps) {
+function propertyConnectionLabel(state: PropertyConnectionState) {
+  if (state.associationStatus === 'Linked') return 'activationJourney.connectionList.linked';
+  if (state.associationStatus === 'NeedsRoom') return 'activationJourney.connectionList.room';
+  if (state.preparationStatus === 'Ready' || state.preparationStatus === 'NeedsReview' || state.preparationReason === 'AccessRefused') {
+    return 'activationJourney.connectionList.review';
+  }
+  return state.preparationStatus ? 'activationJourney.connectionList.pending' : 'activationJourney.connectionList.unlinked';
+}
+
+function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
+  state: ActivationServicesState; propertyId: string; canConnect: boolean; returnTo: string;
+}) {
+  const { t, i18n } = useTranslation();
+  const linked = state.associationStatus === 'Linked';
+  const needsRoom = state.associationStatus === 'NeedsRoom';
+  const staff = state.managedByStaff || !!state.preparationStatus;
+  const phase = linked ? 'Linked' : needsRoom ? 'NeedsRoom'
+    : state.preparationStatus === 'Ready' ? 'NeedsReview'
+    : state.preparationStatus === 'WaitingForLicense' && state.preparationReason ? 'created' : state.preparationStatus ?? 'NotStarted';
+  const { flags } = useFeatureFlags();
+  const canStart = canConnect && !linked && state.associationStatus != null;
+  const wizardPath = marketplaceHref(OCTORATE_CONNECT_PATH, propertyId, { scenario: 'onOctorate' });
+  return (
+    <section className="space-y-2 border-t pt-4" aria-labelledby="property-connection-heading">
+      <h3 id="property-connection-heading" className="font-semibold">{t('activationJourney.preparation.title')}</h3>
+      <div role="status" className="space-y-1">
+        <p>{t(`activationJourney.preparation.${phase}`)}</p>
+        {!linked && state.preparationReason && (
+          <p className="text-sm">{t(`octorate.connect.staffPreparation.reasons.${state.preparationReason}`)}</p>
+        )}
+        {!linked && staff && state.preparationStatus && (
+          <p className="text-sm text-muted-foreground">{t('activationJourney.preparation.staffPending')}</p>
+        )}
+        {state.lastCheckedAt && (
+          <p className="text-sm text-muted-foreground">{t('activationJourney.preparation.lastCheck', {
+            time: formatRomeDateTime(state.lastCheckedAt, i18n.language, { dateStyle: 'short', timeStyle: 'short' }),
+          })}</p>
+        )}
+      </div>
+      {canStart && !state.preparationStatus && flags.octorateOnboarding && (
+        <AssistRequestButton part="octorateConnection" context="part" propertyId={propertyId} />
+      )}
+      {canStart && !staff && (
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to={withReturnTo(wizardPath, returnTo)}>
+            {t(needsRoom ? 'activationJourney.preparation.chooseRoom' : 'activationJourney.preparation.haveAccount')}
+          </Link>
+        </Button>
+      )}
+    </section>
+  );
+}
+
+function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnectChannels, linkedProperties }: PropertyJourneyProps) {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
+  const service = useQuery({
+    queryKey: ['property-activation-services', property.id],
+    queryFn: () => propertyActivationServicesApi.detail(property.id),
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    refetchInterval: ({ state }) => state.data?.preparationStatus && state.data.preparationStatus !== 'Ready' ? 30_000 : false,
+  });
   const catalog = useMarketplaceCatalog(property.id, { enabled: canReadCatalog });
+  const linked = service.data?.associationStatus === 'Linked';
+  const previousLink = useRef(linked);
+  const { refetch: refreshCatalog } = catalog;
+  useEffect(() => {
+    if (linked && !previousLink.current && canReadCatalog) void refreshCatalog();
+    previousLink.current = linked;
+  }, [linked, canReadCatalog, refreshCatalog]);
+  const journeyParams = new URLSearchParams(search);
+  journeyParams.delete('returnTo');
+  const journeyPath = pathname + '?' + journeyParams.toString();
+  const origin = readMarketplaceReturnTo(search);
+  function portalPath(channel: { kind: string; code: string }) {
+    const target = marketplaceActivationPath(channel.kind, channel.code);
+    if (origin) {
+      const source = new URL(origin, window.location.origin);
+      if (source.pathname === target && source.searchParams.get('propertyId') === property.id) return origin;
+    }
+    return withReturnTo(marketplaceHref(target, property.id), journeyPath);
+  }
+  const reviewPath = canEditProperty && property.siteVisibility !== 'Published'
+    ? withReturnTo(`${propertyWizardPath(property.id)}&prepareStructure=1`, pathname + search)
+    : propertyPath(property.id);
   const channels = catalog.data?.groups.find((group) => group.id === 'salesChannels')?.entries ?? [];
   const [portalSearch, setPortalSearch] = useState('');
   const channelQuery = portalSearch.trim().toLocaleLowerCase();
@@ -54,12 +143,18 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
         </div>
       </div>
 
+      {service.data ? (
+        <PropertyConnectionStatus state={service.data} propertyId={property.id} canConnect={canConnectChannels} returnTo={pathname + search} />
+      ) : service.isPending ? <SkeletonCard lines={2} /> : (
+        <ErrorState title={t('activationJourney.services.loadError')} error={service.error} onRetry={() => void service.refetch()} />
+      )}
+
       <div className="space-y-3 border-t pt-4">
         <h3 className="font-semibold">{t('activationJourney.reviewTitle')}</h3>
         <p className="text-sm text-muted-foreground">{t(`activationJourney.${status}`)}</p>
         <PropertyImportReview propertyId={property.id} canEdit={canEditProperty} />
         <Button asChild variant="outline" className="min-h-11">
-          <Link to={canEditProperty && status !== 'published' ? propertyWizardPath(property.id) : propertyPath(property.id)}>
+          <Link to={reviewPath}>
             {t(canEditProperty && status !== 'published' ? 'activationJourney.review' : 'activationJourney.openProperty')}
           </Link>
         </Button>
@@ -91,9 +186,9 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
                       <p className="text-sm text-muted-foreground">{translateErrorCode(channel.reason, t)}</p>
                     ) : null}
                   </div>
-                  {canConnectChannels && channel.connectByPropertyId && (channel.status === 'Pending' || channel.status === 'ToFix' || (channel.canActivate && channel.status === 'NotActive')) && (
+                  {linked && canConnectChannels && channel.connectByPropertyId && (channel.status === 'Pending' || channel.status === 'ToFix' || (channel.canActivate && channel.status === 'NotActive')) && (
                     <Button asChild size="sm" variant="outline" className="min-h-11">
-                      <Link to={withReturnTo(marketplaceHref(marketplaceActivationPath(channel.kind, channel.code), property.id), pathname + search)}
+                      <Link to={portalPath(channel)}
                         aria-label={t('activationJourney.openChannel', { name: channel.name })}>
                         {t(channel.status === 'NotActive' ? 'activationJourney.connect' : 'activationJourney.resume')}
                       </Link>
@@ -113,7 +208,7 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
           </div>
         </div>
       )}
-      <PropertyActivationServices propertyId={property.id} channels={channels} canSetPortals={canConnectChannels} canRequestHelp={canEditProperty} />
+      {service.data && <PropertyActivationServices state={service.data} propertyId={property.id} channels={channels} canSetPortals={canConnectChannels} linkedProperties={linkedProperties} canRequestHelp={canEditProperty} />}
     </section>
   );
 }
@@ -123,10 +218,14 @@ export function PropertyActivationPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const properties = useProperties(SHORT_PROPERTIES_OVERVIEW, { fresh: true });
+  const connections = usePropertyConnections({ enabled: flags.octorateConnector });
+  const states = new Map(connections.data?.map(row => [row.propertyId, row]));
+  const linkedProperties = new Set(connections.data?.filter(row => row.associationStatus === 'Linked').map(row => row.propertyId));
   const [params, setParams] = useSearchParams();
   const { key: locationKey } = useLocation();
   const search = useRef<HTMLInputElement>(null);
   const firstResult = useRef<HTMLAnchorElement>(null);
+  const returnTo = readMarketplaceReturnTo(params.toString());
   const routeQuery = params.get('q') ?? '';
   const [pendingSearch, setPendingSearch] = useState<{ locationKey: string; value: string }>();
   const query = pendingSearch?.locationKey === locationKey ? pendingSearch.value : routeQuery;
@@ -160,6 +259,11 @@ export function PropertyActivationPage() {
     <AppShell>
       <div className="min-w-0 space-y-6">
         <PageHeader title={t('activationJourney.title')} description={t('activationJourney.description')} />
+        {returnTo && (
+          <Button asChild variant="outline" className="min-h-11">
+            <Link to={returnTo}><ArrowLeft aria-hidden="true" />{t('activationJourney.returnToSetup')}</Link>
+          </Button>
+        )}
         {properties.isPending ? <SkeletonCard lines={3} /> : properties.isError ? (
           <ErrorState title={t('activationJourney.propertiesError')} error={properties.error} onRetry={() => void properties.refetch()} />
         ) : (
@@ -201,7 +305,8 @@ export function PropertyActivationPage() {
                         <PropertyThumb photoUrls={property.photoUrls} className="size-10" />
                         <span className="min-w-0 flex-1 break-words">
                           <span className="block font-medium">{property.name}</span>
-                          <span className="text-sm text-muted-foreground">{property.city}</span>
+                          <span className="block text-sm text-muted-foreground">{property.city}</span>
+                          {states.has(property.id) && <span className="block text-sm">{t(propertyConnectionLabel(states.get(property.id)!))}</span>}
                         </span>
                         <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
                       </Link>
@@ -216,7 +321,7 @@ export function PropertyActivationPage() {
                   <Link to={paramsFor()}><ArrowLeft aria-hidden="true" />{t('activationJourney.back')}</Link>
                 </Button>
                 <PropertyJourney key={selected.id} property={selected}
-                  canEditProperty={hasPermission('short-rent', 'property.write')}
+                  linkedProperties={linkedProperties} canEditProperty={hasPermission('short-rent', 'property.write')}
                   canReadCatalog={hasPermission('short-rent', 'booking.read')}
                   canConnectChannels={flags.octorateConnector && hasPermission('short-rent', 'ota.write')} />
               </div>

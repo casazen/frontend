@@ -1,20 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
-import { splitMainChannels } from '@/features/marketplace/lib/main-channels';
 import { AssistRequestButton } from '@/features/onboarding/components/assist-request-button';
 import { useExternalHandoff } from '@/features/onboarding/use-external-handoff';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { getProblemMessage, translateErrorCode } from '@/lib/api-errors';
-import { cn } from '@/lib/utils';
 import {
   useConfirmChannelAccess,
   useConnectChannel,
-  useCreateExistingInventoryBatch,
   useExistingInventoryBatch,
   useOtaChannelChoices,
   useStartChannelAccess,
@@ -23,8 +18,7 @@ import { useFoundListings } from '@/queries/use-octorate-mapping';
 import type { ExistingInventoryBatch, ExistingInventoryChannel, OctorateListing } from '@/types';
 import { channelRowMode, checkPortalIds, connectableStructures, portalGuide, type PortalIds } from './channel-connect-model';
 import { ChannelIdFields, ChannelLastStep } from './channel-connect-parts';
-import { batchChannelCodes, channelAccessView, channelOf, isAccessGiven, isWaitingForAccess, type ChannelAccessView } from './existing-inventory';
-import type { ConnectWizardValues } from './inventory-scenario';
+import { channelAccessView, isAccessGiven, isWaitingForAccess, type ChannelAccessView } from './existing-inventory';
 import { StepProblem } from './listing-parts';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
@@ -46,11 +40,9 @@ interface ChannelRowProps {
   code: string;
   name: string;
   channel: ExistingInventoryChannel | undefined;
-  /** Makes sure a batch exists that includes every channel chosen (it is created, or created again with the channels added) and gives its id. */
-  ensureBatch: () => Promise<string>;
   /** The batch is read again: the explicit trigger of a check of the access (the window closed, the tab came back). */
   onCheck: () => void;
-  batchId: string | null;
+  batchId: string;
   /** The portal needs only the id of each structure on it (the catalog says so): the host writes them here and approves the channel manager on the portal. */
   connectByPropertyId: boolean;
   /** The structures the channel manager holds, to ask the id of each one; `reading` while they are being read. */
@@ -67,7 +59,7 @@ interface ChannelRowProps {
  *
  * Both have the confirmation that is offered only after a check that could not tell, and «Fallo per me».
  */
-function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connectByPropertyId, structures }: ChannelRowProps) {
+function ChannelRow({ code, name, channel, onCheck, batchId, connectByPropertyId, structures }: ChannelRowProps) {
   const { t } = useTranslation();
   const startAccess = useStartChannelAccess();
   const confirmAccess = useConfirmChannelAccess();
@@ -89,8 +81,7 @@ function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connec
 
   const handoff = useExternalHandoff({
     start: async () => {
-      const id = await ensureBatch();
-      const started = await startAccess.mutateAsync({ batchId: id, channelCode: code });
+      const started = await startAccess.mutateAsync({ batchId, channelCode: code });
       return { handoffMode: started.handoffMode, panelUrl: started.panelUrl, alreadyComplete: started.alreadyComplete };
     },
     onTrigger: onCheck,
@@ -122,10 +113,9 @@ function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connec
     if (check.accommodations.length === 0 || check.invalid.length > 0) return;
     setSending(true);
     try {
-      const id = await ensureBatch();
-      await connectChannel.mutateAsync({ batchId: id, channelCode: code, accommodations: check.accommodations });
+      await connectChannel.mutateAsync({ batchId, channelCode: code, accommodations: check.accommodations });
     } catch {
-      // Said where the host is looking: the refusal of the server under the fields, a batch that could not be made at the foot of the step.
+      // The server error appears below the fields.
     } finally {
       setSending(false);
     }
@@ -229,8 +219,7 @@ function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connec
               size="sm"
               className={TOUCH_TARGET}
               loading={confirmAccess.isPending}
-              disabled={!batchId}
-              onClick={() => batchId && confirmAccess.mutate({ batchId, channelCode: code })}
+              onClick={() => confirmAccess.mutate({ batchId, channelCode: code })}
               data-testid={`existing-channel-${code}-confirm`}
             >
               {t('octorate.connect.existing.channels.confirmYes')}
@@ -262,74 +251,27 @@ function ChannelRow({ code, name, channel, ensureBatch, onCheck, batchId, connec
 }
 
 interface ExistingChannelsStepProps {
-  /** The group of a mixed portfolio the import is about; none is the whole inventory. */
-  group?: string;
-  /** Goes on to the import: every channel chosen has its access, which CasaZen saw by itself. */
+  batch: ExistingInventoryBatch;
   onAdvance: () => void;
-  /** Tells the wizard whether there is no portal to choose from yet (the list came back empty), so its main button waits for the list instead of failing. */
-  onPortalListEmpty?: (empty: boolean) => void;
 }
 
-/**
- * Step «Collega i canali» of the road `onOtas` (E02/F01/US03/T02, D6): the host chooses the OTAs where the listings are today, and for each one
- * gives CasaZen's channel manager the access. A portal that needs only the id of each structure on it is connected from CasaZen (the host writes the
- * ids, and the last step is the approval on the portal's own site); any other goes through the panel of the channel manager. CasaZen owns the handoff:
- * the step is stored before the panel opens, the panel opens in a controlled window while this step stays visible, the result is read at the pace the
- * server asks for, and when every channel has its access the wizard goes on by itself. «Da confermare» appears only after a check that could not tell.
- * Credentials are given on the panel of the channel manager or the OTA, never here: the only thing written here is the id of a structure on a portal,
- * which is an identifier and not a credential.
- */
-export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: ExistingChannelsStepProps) {
+export function ExistingChannelsStep({ batch: savedBatch, onAdvance }: ExistingChannelsStepProps) {
   const { t } = useTranslation();
-  const { control, setValue, getValues } = useFormContext<ConnectWizardValues>();
-  const selected = useWatch({ control, name: 'channels' }) ?? [];
-  const batchId = useWatch({ control, name: 'batchId' }) ?? null;
+  const batch = useExistingInventoryBatch(savedBatch.id, { poll: isWaitingForAccess });
   const catalog = useOtaChannelChoices();
-  const batch = useExistingInventoryBatch(batchId, { poll: isWaitingForAccess });
-  const createBatch = useCreateExistingInventoryBatch();
-  const { refetch } = batch;
-
+  const channels = batch.data?.channels ?? savedBatch.channels;
+  const scope = new Set(savedBatch.propertyIds);
   const choiceOf = (code: string) => catalog.choices.find((choice) => choice.code === code);
-  const nameOf = (code: string) => choiceOf(code)?.name ?? code;
-  const connectsById = (code: string) => choiceOf(code)?.connectByPropertyId === true;
-
-  // The structures of the channel manager are read only while a portal chosen needs the id of each one on it.
-  const found = useFoundListings({ enabled: selected.some(connectsById) });
-  const structures = { items: connectableStructures(found.data), reading: found.isLoading };
-
-  // The main portals at once, the others behind «Visualizza altri»: a portal already chosen is never hidden.
-  const [showAll, setShowAll] = useState(false);
-  const split = splitMainChannels(catalog.choices, (choice) => selected.includes(choice.code));
-  const shown = showAll ? [...split.main, ...split.others] : split.main;
-
-  const ensureBatch = async (): Promise<string> => {
-    const wanted = getValues('channels');
-    const existing = getValues('batchId');
-    let current: ExistingInventoryBatch | undefined = batch.data;
-    if (existing && (!current || batch.isError)) {
-      const read = await refetch({ throwOnError: true });
-      current = read.data;
-      if (!current) throw new Error(t('octorate.connect.existing.progress.loadFailed'));
-    }
-    // The batch has every channel chosen: it is used as it is. Otherwise a new one is made for all of them: the access already given is kept.
-    if (existing && current && wanted.every((code) => batchChannelCodes(current).includes(code))) return existing;
-    const created = await createBatch.mutateAsync({ channels: wanted, ...(group ? { group } : {}) });
-    setValue('batchId', created.id, { shouldDirty: true });
-    return created.id;
+  const found = useFoundListings({ enabled: channels.some((channel) => choiceOf(channel.channelCode)?.connectByPropertyId) });
+  const structures = {
+    items: connectableStructures(found.data?.filter((listing) =>
+      listing.status === 'Confirmed' && listing.proposedProperty && scope.has(listing.proposedProperty.id),
+    )),
+    reading: found.isLoading,
   };
 
-  const toggle = (code: string) => {
-    const current = getValues('channels');
-    setValue('channels', current.includes(code) ? current.filter((candidate) => candidate !== code) : [...current, code], { shouldDirty: true });
-  };
-
-  // When the last channel has its access (seen by CasaZen or confirmed), the wizard goes on by itself: only if this visit saw one still waiting.
-  const given = (code: string) => {
-    const channel = channelOf(batch.data, code);
-    return channel ? isAccessGiven(channel) : false;
-  };
-  const allGiven = selected.length > 0 && selected.every(given);
-  const judged = selected.length > 0 && !batch.isError && (!batchId || batch.data !== undefined);
+  const allGiven = channels.length > 0 && channels.every(isAccessGiven);
+  const judged = channels.length > 0 && !batch.isError;
   const sawPending = useRef(false);
   useEffect(() => {
     if (!judged) return;
@@ -342,109 +284,31 @@ export function ExistingChannelsStep({ group, onAdvance, onPortalListEmpty }: Ex
     onAdvance();
   }, [judged, allGiven, onAdvance]);
 
-  // The portals are the sales channels of the marketplace catalog, which CasaZen reads from its own cache of the channel manager's catalog; on a new environment
-  // that cache is filled a moment after the first start, so the list can come back empty. Read and empty (not while it loads, not when the read failed, and
-  // not when portals were chosen before) there is nothing to choose from: the step says the list is being loaded and to try again in a few minutes, and the
-  // main button of the wizard waits, instead of ending in «Nessun portale ha ancora l'accesso».
-  const waitingForList = !catalog.isPending && !catalog.isError && catalog.choices.length === 0 && selected.length === 0;
-  useEffect(() => {
-    onPortalListEmpty?.(waitingForList);
-    return () => onPortalListEmpty?.(false);
-  }, [waitingForList, onPortalListEmpty]);
-
-  if (waitingForList) {
-    return (
-      <div className="flex flex-col gap-4" data-testid="existing-channels-step">
-        <Alert
-          variant="info"
-          data-testid="existing-channels-empty"
-          action={
-            // `type="button"`: inside the form of the wizard a button with no type would submit it and move the host on.
-            <Button type="button" size="sm" variant="outline" loading={catalog.isFetching} onClick={() => void catalog.refetch()} data-testid="existing-channels-empty-retry">
-              {t('shared.errorState.retry')}
-            </Button>
-          }
-        >
-          {t('octorate.connect.existing.channels.empty')}
-        </Alert>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col gap-4" data-testid="existing-channels-step">
       {catalog.isError ? (
         <StepProblem title={t('octorate.connect.existing.channels.loadFailed')} error={catalog.error} onRetry={() => void catalog.refetch()} testId="existing-channels-load-error" />
-      ) : (
-        <>
-          <ChoiceGroup legend={t('octorate.connect.existing.channels.legend')} minCardWidth={12}>
-            {shown.map((choice) => (
-              <ChoiceCard
-                key={choice.code}
-                type="checkbox"
-                name="existing-channels"
-                value={choice.code}
-                checked={selected.includes(choice.code)}
-                onChange={() => toggle(choice.code)}
-                title={choice.name}
-                data-testid={`existing-channel-choice-${choice.code}`}
-              />
-            ))}
-          </ChoiceGroup>
-          {split.others.length > 0 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className={cn('self-start', TOUCH_TARGET)}
-              aria-expanded={showAll}
-              onClick={() => setShowAll((value) => !value)}
-              data-testid="existing-channels-show-more"
-            >
-              {showAll
-                ? t('octorate.connect.existing.channels.showLess')
-                : t('octorate.connect.existing.channels.showMore', { count: split.others.length })}
-            </Button>
-          ) : null}
-        </>
-      )}
-
+      ) : null}
       <Alert variant="info" data-testid="existing-channels-credentials-note">
         {t('octorate.connect.existing.channels.credentials')}
       </Alert>
-      {batchId && batch.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">{t('octorate.connect.existing.progress.loading')}</p>
-      ) : null}
       {batch.isError ? (
-        <StepProblem title={t('octorate.connect.existing.result.statusUnavailable')} error={batch.error} onRetry={() => void refetch()} testId="existing-channels-batch-load-error" />
-      ) : null}
-
-      {selected.length === 0 ? (
-        <p className={cn('text-sm text-muted-foreground')} data-testid="existing-channels-none">
-          {t('octorate.connect.existing.channels.none')}
-        </p>
-      ) : !batchId || batch.data && !batch.isError ? (
+        <StepProblem title={t('octorate.connect.existing.result.statusUnavailable')} error={batch.error} onRetry={() => void batch.refetch()} testId="existing-channels-batch-load-error" />
+      ) : !catalog.isPending && !catalog.isError ? (
         <ul className="space-y-3" role="list" aria-label={t('octorate.connect.existing.channels.listLabel')} data-testid="existing-channels-list">
-          {selected.map((code) => (
+          {channels.map((channel) => (
             <ChannelRow
-              key={code}
-              code={code}
-              name={nameOf(code)}
-              channel={channelOf(batch.data, code)}
-              ensureBatch={ensureBatch}
-              onCheck={() => void refetch()}
-              batchId={batchId}
-              connectByPropertyId={connectsById(code)}
+              key={channel.channelCode}
+              code={channel.channelCode}
+              name={choiceOf(channel.channelCode)?.name ?? channel.channelCode}
+              channel={channel}
+              onCheck={() => void batch.refetch()}
+              batchId={savedBatch.id}
+              connectByPropertyId={choiceOf(channel.channelCode)?.connectByPropertyId === true}
               structures={structures}
             />
           ))}
         </ul>
-      ) : null}
-
-      {createBatch.isError ? (
-        <p className="text-sm text-danger-foreground" role="alert" data-testid="existing-channels-batch-error">
-          {getProblemMessage(createBatch.error, t) ?? t('octorate.connect.existing.channels.batchFailed')}
-        </p>
       ) : null}
     </div>
   );

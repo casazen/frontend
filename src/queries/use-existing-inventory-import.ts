@@ -140,8 +140,8 @@ export function otaChannelChoices(entries: readonly MarketplaceCatalogEntry[] | 
     .map((entry) => ({ code: entry.code, name: entry.name, logoUrl: entry.logoUrl, connectByPropertyId: entry.connectByPropertyId === true }));
 }
 
-export function useOtaChannelChoices() {
-  const catalog = useMarketplaceCatalog(undefined);
+export function useOtaChannelChoices(options?: { enabled?: boolean }) {
+  const catalog = useMarketplaceCatalog(undefined, options);
   const choices = useMemo(() => otaChannelChoices(catalog.data?.groups.find((group) => group.id === 'salesChannels')?.entries), [catalog.data]);
 
   return { choices, isPending: catalog.isPending, isFetching: catalog.isFetching, isError: catalog.isError, error: catalog.error, refetch: catalog.refetch };

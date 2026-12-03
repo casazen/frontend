@@ -1,4 +1,18 @@
-import type { ChannelAccessState, ExistingImportStatus, ExistingInventoryBatch, ExistingInventoryChannel, ExistingInventoryItem } from '@/types';
+import type { ChannelAccessState, ExistingImportStatus, ExistingInventoryBatch, ExistingInventoryChannel, ExistingInventoryItem, OctorateListing } from '@/types';
+
+export function hasConfirmedBatchScope(
+  batch: ExistingInventoryBatch | undefined,
+  connections: readonly { propertyId: string; associationStatus: string }[] | undefined,
+): boolean {
+  const associated = new Set(connections?.filter((connection) => connection.associationStatus === 'Linked').map((connection) => connection.propertyId));
+  return Boolean(batch?.propertyIds.length && batch.propertyIds.every((id) => associated.has(id)));
+}
+
+export function listingsInPropertyScope(listings: OctorateListing[], propertyIds?: readonly string[]): OctorateListing[] {
+  if (!propertyIds) return listings;
+  const scope = new Set(propertyIds);
+  return listings.filter((listing) => listing.status === 'Confirmed' && listing.proposedProperty && scope.has(listing.proposedProperty.id));
+}
 
 /**
  * What the screens of the import of existing inventory (E02/F01/US03, D6) read from a batch: how the access to each channel reads in the list of
@@ -120,6 +134,7 @@ export function channelNextAction(channel: ExistingInventoryChannel): ChannelNex
   if (channel.status === 'AwaitingMapping') return 'mapping';
   if (WORKING.has(channel.status)) return channel.roomsImportedAt ? 'continue' : undefined;
   if (!isChannelStopped(channel)) return undefined;
+  if (channel.errorCode === 'channel_connection_not_found') return 'run';
   if (!channel.roomsImportedAt || channel.items.some((item) => !item.roomsImported && item.errorCode)) return 'run';
   if (channel.counts.pending > 0) return 'mapping';
   return 'continue';

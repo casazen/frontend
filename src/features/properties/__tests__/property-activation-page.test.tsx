@@ -1,10 +1,15 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ActivationServicesState, PropertyConnectionState } from '@/api/property-activation.api';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 import { PropertyActivationPage } from '../property-activation-page';
 
-const reads = vi.hoisted(() => ({ canWrite: true, catalog: vi.fn() }));
+const reads = vi.hoisted(() => ({ canWrite: true, catalog: vi.fn(), detail: vi.fn(), connections: vi.fn() }));
+vi.mock('@/api/property-activation.api', () => ({
+  propertyActivationServicesApi: { detail: reads.detail, connections: reads.connections },
+}));
 
 vi.mock('../property-import-review', () => ({ PropertyImportReview: () => null }));
 vi.mock('../property-activation-services', () => ({ PropertyActivationServices: () => null }));
@@ -44,11 +49,24 @@ vi.mock('@/queries/use-marketplace', () => ({
   },
 }));
 
-function openPage(search = '') {
-  return render(
+function openPage(search = '', override?: Partial<ActivationServicesState>) {
+  const detail: ActivationServicesState = {
+    associationStatus: 'Linked', managedByStaff: true, preparationStatus: 'Ready', preparationReason: null,
+    requiredPortals: null, pendingPortals: [], complianceAvailable: false, complianceApplies: false, ...override,
+  };
+  const rows: PropertyConnectionState[] = ['one', 'two'].map(propertyId => ({
+    propertyId, associationStatus: detail.associationStatus!, preparationStatus: detail.preparationStatus,
+    preparationReason: detail.preparationReason ?? null, lastCheckedAt: detail.lastCheckedAt ?? null,
+  }));
+  reads.detail.mockResolvedValue(detail);
+  reads.connections.mockResolvedValue(rows);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['property-activation-connections'], rows);
+  for (const id of ['one', 'two']) client.setQueryData(['property-activation-services', id], detail);
+  return render(<QueryClientProvider client={client}>
     <MemoryRouter initialEntries={[`/app/short-rent/activation${search}`]}>
       <PropertyActivationPage />
-    </MemoryRouter>,
+    </MemoryRouter></QueryClientProvider>,
   );
 }
 
@@ -75,6 +93,22 @@ describe('property activation overview', () => {
     expect(destination.searchParams.get('propertyId')).toBe('one');
     expect(destination.searchParams.get('returnTo')).toBe('/app/short-rent/activation?propertyId=one&q=Brienno');
     expect(screen.getByRole('link', { name: i18n.t('activationJourney.back') })).toHaveAttribute('href', '/app/short-rent/activation?q=Brienno');
+  });
+
+  it('reports the refused verification before listing portals, preserves the way back and suppresses access requests', () => {
+    reads.canWrite = true;
+    const back = '/app/short-rent/marketplace/activate/channel/142?propertyId=one';
+    openPage('?' + new URLSearchParams({ propertyId: 'one', returnTo: back }), {
+      associationStatus: 'Unlinked', preparationStatus: 'WaitingForLicense',
+      preparationReason: 'AccessRefused', lastCheckedAt: '2026-12-03T07:30:00Z',
+    });
+    const property = screen.getByRole('region', { name: 'Lario' });
+    expect(within(property).getByText(i18n.t('octorate.connect.staffPreparation.reasons.AccessRefused'))).toBeInTheDocument();
+    const headings = within(property).getAllByRole('heading').map(el => el.textContent);
+    expect(headings.indexOf(i18n.t('activationJourney.preparation.title'))).toBeLessThan(headings.indexOf(i18n.t('activationJourney.channels')));
+    expect(within(property).queryByRole('link', { name: i18n.t('activationJourney.preparation.haveAccount') })).not.toBeInTheDocument();
+    expect(within(property).queryByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: i18n.t('activationJourney.returnToSetup') })).toHaveAttribute('href', back);
   });
 
   it('shows progress without setup actions in read-only scope', () => {
