@@ -7,6 +7,7 @@ import {
   useOctorateConnection,
   useStartOctorateConnect,
 } from '@/queries/use-octorate-connection';
+import { forgetStaffConsentAgency } from '@/features/admin/staff-octorate-callback';
 import { readOctorateCallback, withoutOctorateCallback } from './octorate-callback';
 import { isHttpsAddress } from '@/lib/onboarding-panel';
 import type { OctorateHostPreparation } from '@/types/octorate.types';
@@ -98,6 +99,7 @@ export function useOctorateConnect(): OctorateConnect {
   const start = async (): Promise<void> => {
     const { authorizationUrl } = await startConsent.mutateAsync();
     if (!isHttpsAddress(authorizationUrl)) throw new Error('The consent address is not an https address');
+    forgetStaffConsentAgency();
     rememberConnectReturn(scope, inventoryPlanPart(searchParams), searchParams);
     window.location.assign(authorizationUrl);
     await new Promise<never>(() => undefined);

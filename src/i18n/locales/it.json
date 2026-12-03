@@ -77,6 +77,20 @@
   "dashboardPrioritiesPartial": "Alcune priorità non sono disponibili.",
   "dashboardPendingHeading": "Priorità operative",
   "activationStaff": {
+    "consent": {
+      "recent_one": "Una struttura nelle pratiche recenti",
+      "recent_other": "{{count}} strutture nelle pratiche recenti",
+      "renew": "Rinnova l’accesso alle strutture",
+      "authorize": "Autorizza l’accesso alle strutture",
+      "help": "Su Octorate accedi con un utente che può vedere tutte le strutture già registrate per {{name}}. Al ritorno CasaZen verifica gli ID di questa agenzia.",
+      "checking": "Verifica dell’accesso alle strutture in corso…",
+      "verified_one": "Accesso verificato per una struttura. CasaZen riprende la preparazione.",
+      "verified_other": "Accesso verificato per {{count}} strutture. CasaZen riprende la preparazione.",
+      "refused": "Octorate ha rifiutato la verifica. Controlla che l’utente autorizzato possa vedere tutte le strutture dell’agenzia.",
+      "cancelled": "Autorizzazione annullata su Octorate. Puoi riprovare per questa agenzia.",
+      "invalid": "La risposta di Octorate è incompleta o la richiesta è scaduta. Avvia una nuova autorizzazione per l’agenzia.",
+      "failed": "Non è stato possibile completare l’autorizzazione. Avvia una nuova richiesta per l’agenzia."
+    },
     "openPreparation": "Apri la preparazione della struttura",
     "selectProperties": "Immobili del lotto",
     "title": "Preparazione strutture",
@@ -169,7 +183,7 @@
       }
     },
     "reasons": {
-      "octorate_auth_failed": "Octorate ha rifiutato l’accesso. Controlla che l’account principale sia autorizzato a operare su questo ID, poi riprova.",
+      "octorate_auth_failed": "Octorate ha rifiutato l’accesso. Per aggiornare i permessi usa «Autorizza l’accesso alle strutture» per questa agenzia.",
       "octorate_preparation_network_access_disabled": "Octorate segnala che l’accesso alla rete è disabilitato per questo ID. Chiedi di abilitarlo, poi riprova.",
       "octorate_preparation_network_mismatch": "La rete di fatturazione indicata da Octorate è diversa da quella configurata. Verifica la rete di questa struttura, poi riprova.",
       "octorate_not_found": "Octorate non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e controlla la visibilità per l’account principale.",
@@ -2276,6 +2290,7 @@
       "octorateRequestRejected": "Il channel manager ha rifiutato la richiesta.",
       "octorateRoomInvalid": "La camera scelta non è una camera di questo annuncio. Torna indietro e scegli di nuovo.",
       "octorateRoomNotChosen": "Manca la camera di un annuncio: scegli quale.",
+      "octorateManagedConsentUnavailable": "Le strutture sono cambiate o questa agenzia usa un account Octorate indipendente. Aggiorna le pratiche e controlla il collegamento.",
       "octorateStateInvalid": "La richiesta di collegamento non è più valida (scaduta, già usata o avviata da un altro account). Ricomincia il collegamento.",
       "octorateSyncNotRetryable": "Questa prenotazione non ha un invio al channel manager da ripetere.",
       "octorateUnavailable": "Il tuo channel manager non risponde in questo momento. Riprova tra qualche minuto.",
@@ -22711,7 +22726,7 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. Se esiste già un ID Octorate, CasaZen riprende i controlli da quella struttura.",
+          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. Per gli ID già creati, il super admin può autorizzare l’accesso su Octorate per la tua agenzia. Dopo il consenso, CasaZen riprende i controlli.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

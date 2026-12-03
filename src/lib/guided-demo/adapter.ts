@@ -88,7 +88,7 @@ function longReads(path: string, day: string): unknown {
 }
 
 function preparationExamples(day: string): PreparationRow[] {
-  const common = { orgId: 'DEMO-TEST-AGENCY', updatedAt: `${day}T08:30:00Z` };
+  const common = { orgId: 'DEMO-TEST-AGENCY', organizationName: 'Agenzia Demo', canAuthorizeManagedConsent: false, updatedAt: `${day}T08:30:00Z` };
   return [
     { ...common, id: 'TEST-1', batchId: 'TEST-A', propertyId: 'TEST-P1', propertyName: 'TEST — Appartamento Olmo',
       status: 'WaitingForLicense', accommodationId: 'TEST-ACC-1', supplierReference: null, errorCode: null },
