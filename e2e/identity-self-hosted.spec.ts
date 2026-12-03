@@ -95,7 +95,7 @@ function expectARecording(upload: IdentityCall): void {
 function expectAnonymousCallsAndCleanAddresses(identity: IdentityApiMock): void {
   for (const call of identity.calls()) {
     expect(call.headers).not.toHaveProperty('authorization');
-    if (['document', 'presence', 'request-operator'].includes(call.endpoint)) expect(call.search).toBe('');
+    if (['document', 'document-reuse', 'presence', 'request-operator'].includes(call.endpoint)) expect(call.search).toBe('');
   }
 }
 
@@ -350,6 +350,7 @@ test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () 
     expect(identity.calls('biometric-consent')[0].json).toEqual({ consentGiven: true, consentVersion: version });
 
     await expect(documentOf(page)).toHaveAttribute('data-side', 'front', FIRST);
+    expect(identity.calls('document-reuse')[0]?.fields.side).toBe('front');
     // The front is taken by itself once the card holds steady in the frame.
     await expect.poll(() => identity.calls('document').length, FIRST).toBe(1);
     // The camera for the back opens when the answer arrives: the card is turned before that.

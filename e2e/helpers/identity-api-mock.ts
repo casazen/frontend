@@ -304,6 +304,10 @@ export async function mockIdentityApi(page: Page, options: IdentityMockOptions =
       }
 
       if (method === 'POST' && endpoint === 'document') {
+        if (call.fields.reuseScan === 'true') {
+          call.endpoint = 'document-reuse';
+          return problem(400, 'document_check_required');
+        }
         documentCalls += 1;
         if (options.documentDelayMs) await new Promise((resolve) => setTimeout(resolve, options.documentDelayMs));
         const side = call.fields.side === 'back' ? 'back' : 'front';
@@ -316,11 +320,11 @@ export async function mockIdentityApi(page: Page, options: IdentityMockOptions =
         if (side === 'front') {
           // Italian electronic identity card: the face is on the front, the lines of letters on the back, and the answer asks for the back.
           change({ documentSides: ['front'], documentSideNeeded: 'back', formatId: 'cie' });
-          const answer: IdentityDocumentResponse = { success: true, acceptable: false, guidanceCodes: ['document_back_needed'], documentStored: true, documentNotArchived: false, side, sides: ['front'] };
+          const answer: IdentityDocumentResponse = { success: true, acceptable: false, guidanceCodes: ['document_back_needed'], documentStored: true, usesSavedDocument: true, documentNotArchived: false, side, sides: ['front'] };
           return reply(answer);
         }
         change({ step: 'presence', documentChecked: true, documentSides: ['front', 'back'], documentSideNeeded: null });
-        const answer: IdentityDocumentResponse = { success: true, acceptable: true, guidanceCodes: [], documentStored: true, documentNotArchived: false, side, sides: ['front', 'back'] };
+        const answer: IdentityDocumentResponse = { success: true, acceptable: true, guidanceCodes: [], documentStored: true, usesSavedDocument: true, documentNotArchived: false, side, sides: ['front', 'back'] };
         return reply(answer);
       }
 
