@@ -1,3 +1,4 @@
+import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
 import { useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -49,6 +50,7 @@ export function GuestInvoiceForm({ token, context, save }: InvoiceFormProps) {
   });
   const Heading = save ? 'h2' : 'h1';
   return <section className="space-y-4 rounded-lg border bg-card p-6">
+    {form.formState.isSubmitting && <CheckInWaitOverlay message={t('checkin.saving')} />}
     <Heading className="text-xl font-semibold">{t('checkin.invoice.title')}</Heading>
     {done ? <div><p role="status">{t('checkin.invoiceFinished')}</p>
       {save && <Button type="button" variant="outline" onClick={() => {

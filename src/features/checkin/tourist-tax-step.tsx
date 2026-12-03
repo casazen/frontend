@@ -1,3 +1,4 @@
+import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -222,6 +223,7 @@ function PaymentArea({ token, view, refetch, fetching, onPayingChange, onCannotP
 
   const session = intent.data;
   if (!session) {
+    if (intent.isPending && !intent.isPaused) return <CheckInWaitOverlay message={t('checkin.touristTax.preparing')} />;
     return (
       <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="tourist-tax-preparing">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { AxiosError, isAxiosError } from 'axios';
 import { getHttpStatus, getProblemMessage, isTransientRequestError } from '@/lib/api-errors';
 
 type TranslateFn = (key: string) => string;
@@ -48,4 +49,15 @@ export function guestProblemMessage(error: unknown, t: TranslateFn): string {
   if (getHttpStatus(error) === undefined && isTransientRequestError(error)) return t('checkin.errors.network');
   if (getHttpStatus(error) === 429) return t('checkin.errors.tooManyRequests');
   return getProblemMessage(error, t) ?? t('checkin.toast.saveFailed');
+}
+
+export function documentReadProblemMessage(error: unknown, t: TranslateFn): string {
+  const status = getHttpStatus(error);
+  if (status === 408 || status === 504 || (isAxiosError(error) && !error.response &&
+    (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT))) {
+    return t('checkin.scanTimeout');
+  }
+  if (status !== undefined && status >= 500) return t('checkin.scanServiceError');
+  if (status === undefined && isTransientRequestError(error)) return t('checkin.scanConnectionLost');
+  return getProblemMessage(error, t) ?? t('checkin.scanUnread');
 }

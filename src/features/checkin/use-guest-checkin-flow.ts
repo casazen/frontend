@@ -6,7 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { publicCheckinApi } from '@/api/checkin.api';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
-import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
+import { getHttpStatus } from '@/lib/api-errors';
 import { getDocumentTypeLabel } from '@/lib/i18n-labels';
 import { prepareDocumentPhoto } from '@/lib/image-capture';
 import { getServerFieldErrorsByPath } from '@/lib/server-validation-errors';
@@ -17,7 +17,7 @@ import { countFieldErrors, documentPaths, emptyForm, firstStepWithProblems, pers
 import { STEP_CONSENTS, STEP_DOCUMENT, STEP_GUESTS, STEP_IDENTITY, STEP_SCAN, STEP_TAX, stepAfterGone, stepsOf } from './lib/checkin-steps';
 import { IDENTITY_STEP_PARAM } from './lib/door-model';
 import { mergeDocumentReadings } from './lib/document-prefill';
-import { guestProblemMessage, translateGuestServerCode } from './lib/guest-errors';
+import { documentReadProblemMessage, guestProblemMessage, translateGuestServerCode } from './lib/guest-errors';
 import { offeredGuestLocales, resolveGuestLocale, useGuestPageLocale, type GuestLocale } from './lib/guest-locale';
 import { blocksNextStep, guestTaxAvailability, withoutPaymentReturn } from './lib/tourist-tax-model';
 import {
@@ -446,7 +446,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       if (reading.aiFilled?.length) setScanMessage(t('checkin.aiReviewFilled'));
       return true;
     } catch (error) {
-      setScanMessage(getProblemMessage(error, t) ?? t('checkin.scanUnread'));
+      setScanMessage(documentReadProblemMessage(error, t));
       return false;
     } finally {
       setReadingDocument(false);

@@ -1,3 +1,4 @@
+import { CheckInWaitOverlay } from '../checkin/components/checkin-wait-overlay';
 import { ArrowLeft, BookOpen, CalendarDays, ChevronRight, Ellipsis, Globe2, House, MapPin, UsersRound, ClipboardCheck, CreditCard, FileText, Leaf, MessageCircle, ShoppingBag } from 'lucide-react';
 import { GuestSupplierOrders } from './guest-supplier-orders';
 import { useState, type CSSProperties, type FormEvent } from 'react';
@@ -315,6 +316,7 @@ function GuestPortalPage({ token }: { token: string }) {
         </div>
       </header>
       <main className="stay-width stay-main" data-checkin={checkingIn || undefined}>
+        {checkingIn && !stay && (query.isFetching || stayQuery.isFetching) && <CheckInWaitOverlay message={text('load')} />}
         {!stay && !failed && <p role="status">{text('load')}</p>}
         {failed && (
           <>

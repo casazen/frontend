@@ -1,3 +1,4 @@
+import { CheckInWaitOverlay } from './checkin-wait-overlay';
 import { useCallback, useEffect, useEffectEvent, useId, useReducer, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Loader2, RefreshCw, ScanFace, Video, WifiOff, X, type LucideIcon } from 'lucide-react';
@@ -731,6 +732,17 @@ export function PresenceSequenceCapture({ startChallenge, probePose, sendSequenc
         <p className="text-sm text-muted-foreground">{t(state.guided ? 'checkin.identity.presence.guidedInstructions' : 'checkin.identity.presence.instructions')}</p>
       </div>
 
+      {(phase === 'starting' || phase === 'uploading' || phase === 'cancelling') && (
+        <CheckInWaitOverlay message={phase === 'starting' ? t('checkin.identity.presence.preparing') : announcement}>
+          {phase === 'uploading' && (
+            <Button type="button" size="lg" variant="outline" onClick={() => void cancel()} className="h-auto min-h-11 whitespace-normal" data-testid="checkin-presence-cancel">
+              <X aria-hidden="true" />
+              {t('checkin.identity.presence.cancel')}
+            </Button>
+          )}
+        </CheckInWaitOverlay>
+      )}
+
       <canvas ref={canvasRef} aria-hidden="true" className="hidden" data-testid="checkin-presence-canvas" />
 
       {phase === 'camera-problem' && problem ? (
@@ -781,9 +793,9 @@ export function PresenceSequenceCapture({ startChallenge, probePose, sendSequenc
               hidden={Boolean(showExample)}
               className="pointer-events-none absolute left-1/2 top-1/2 h-[78%] w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-white/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
             />
-            {(phase === 'preparing' || phase === 'uploading' || phase === 'cancelling' || phase === 'kept') && (
+            {(phase === 'preparing' || phase === 'kept') && (
               <div className="absolute inset-0 grid place-items-center bg-black/60 text-white" data-testid="checkin-presence-wait">
-                {phase === 'kept' || (phase === 'uploading' && !online) ? (
+                {phase === 'kept' ? (
                   <WifiOff className="size-8" aria-hidden="true" />
                 ) : (
                   <Loader2 className="size-8 motion-safe:animate-spin" aria-hidden="true" />
@@ -822,13 +834,6 @@ export function PresenceSequenceCapture({ startChallenge, probePose, sendSequenc
               <Button type="button" size="lg" disabled={busy || phase === 'starting'} onClick={() => void start()} className="w-full sm:w-auto" data-testid="checkin-presence-start">
                 <Video className="mr-2 h-4 w-4" aria-hidden="true" />
                 {t('checkin.identity.presence.start')}
-              </Button>
-            )}
-
-            {phase === 'uploading' && (
-              <Button type="button" size="lg" variant="outline" onClick={() => void cancel()} className="w-full sm:w-auto" data-testid="checkin-presence-cancel">
-                <X className="mr-2 h-4 w-4" aria-hidden="true" />
-                {t('checkin.identity.presence.cancel')}
               </Button>
             )}
 
