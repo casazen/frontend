@@ -487,7 +487,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navKey: 'whatsAppSettings.title',
     featureFlag: 'whatsAppHub',
     navParent: '/app/short-rent/settings',
-    navOrder: 55,
+    navOrder: 87,
     icon: 'MessageSquare',
     component: async () => ({ default: (await import('@/features/settings/whatsapp/whatsapp-settings-page')).WhatsAppSettingsPage }),
   },

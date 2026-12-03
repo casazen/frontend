@@ -18,7 +18,7 @@ test.describe('Area navigation (UI-04a)', () => {
       await page.route(/\/api\/messages\?/, (route) => route.fulfill({ json: { items: [], totalCount: 0, page: 1, pageSize: 20 } }));
       await page.goto(demoUrl('/app/short-rent/messages', 'short-stay'));
 
-      await expect(page.getByText('Nessun messaggio a cui rispondere')).toBeVisible();
+      await expect(page.getByText('Non ci sono ancora conversazioni', { exact: true })).toBeVisible();
       const workspace = page.getByTestId('messages-workspace');
       await expect(workspace).toBeVisible();
       const box = await workspace.boundingBox();
