@@ -54,6 +54,19 @@
   --mobile-primary-height: 4.5rem;
 }
 
+/* Keep the WhatsApp reply field above the phone navigation while the history scrolls.
+   In a short landscape window the page can scroll as a whole. */
+@media (width < 64rem) and (min-height: 36rem) {
+  div:has(> main > [data-chat-viewport]) {
+    height: 100dvh;
+  }
+
+  main:has(> [data-chat-viewport]) {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
 .safe-area-top {
   padding-top: env(safe-area-inset-top, 0px);
 }

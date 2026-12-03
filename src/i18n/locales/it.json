@@ -333,6 +333,59 @@
     "integrations": "Integrazioni",
     "readyForReview": "Da rivedere prima della pubblicazione"
   },
+  "whatsAppSettings": {
+    "phoneId": "Phone Number ID",
+    "manage": "Gestisci numeri",
+    "title": "WhatsApp Business",
+    "intro": "Gestisci i numeri con cui l’agenzia o l’host scrive e riceve messaggi nell’hub di CasaZen.",
+    "instructions": "Dove trovo i dati su Meta?",
+    "step1": "In Meta for Developers apri la tua app, poi WhatsApp → Configurazione API. Copia il Phone Number ID della linea e l’ID dell’account WhatsApp Business (WABA).",
+    "step2": "In Impostazioni business assegna l’account WhatsApp a un utente di sistema. Genera un token per l’app CasaZen con i permessi whatsapp_business_management e whatsapp_business_messaging.",
+    "step3": "In WhatsApp Manager scegli un modello approvato con solo testo fisso. Quando scegli «Verifica e collega», CasaZen iscrive la propria app al WABA se necessario. Il gestore deve già aver attivato il campo messages sul webhook dell’app.",
+    "openMeta": "Apri Meta for Developers",
+    "loading": "Caricamento dei numeri…",
+    "loadFailed": "Impossibile caricare i numeri",
+    "platform": "Per collegare i numeri, il gestore di CasaZen deve prima configurare l’app Meta e il webhook sul server.",
+    "lines": "Numeri dell’organizzazione",
+    "add": "Collega numero",
+    "empty": "Nessun numero collegato. Collega la prima linea WhatsApp Business per usarla nell’hub.",
+    "lastVerified": "Verificato con Meta il {{date}}",
+    "serverManaged": "Configurato sul server",
+    "disconnected": "Scollegato",
+    "verify": "Verifica con Meta",
+    "edit": "Modifica numero",
+    "disconnect": "Scollega",
+    "reconnect": "Ricollega",
+    "working": "Operazione in corso…",
+    "verified": "Meta ha confermato la configurazione di {{number}}.",
+    "disconnectedNotice": "Il numero {{number}} è stato scollegato.",
+    "hub": "Apri hub messaggi",
+    "saved": "Numero verificato con Meta e collegato all’hub.",
+    "confirmTitle": "Scollegare {{number}}?",
+    "confirmBody": "CasaZen smetterà di ricevere e inviare messaggi per questa linea. Le conversazioni già presenti resteranno consultabili.",
+    "formIntro": "Inserisci gli identificativi della linea registrata in Meta. CasaZen controllerà l’accesso, il numero e il modello e, se necessario, iscriverà l’app al WABA per ricevere gli eventi.",
+    "waba": "ID account WhatsApp (WABA)",
+    "token": "Token dell’utente di sistema",
+    "tokenKeep": "Lascia vuoto per usare il token già configurato oppure inseriscine uno nuovo.",
+    "tokenHelp": "CasaZen conserva il token cifrato.",
+    "template": "Nome del modello di apertura",
+    "language": "Codice lingua",
+    "templateHelp": "Usa il nome e la lingua esatti del modello approvato, per esempio it oppure en_US. CasaZen recupera da Meta il testo da mostrare prima dell’invio.",
+    "save": "Verifica e collega",
+    "errors": {
+      "access": "Meta ha rifiutato l’accesso. Controlla validità del token, app e assegnazione del WABA.",
+      "permissions": "Il token deve avere i permessi whatsapp_business_management e whatsapp_business_messaging.",
+      "number": "Meta non trova una linea verificata con questo Phone Number ID nel WABA indicato.",
+      "template": "Scegli un modello approvato nella lingua indicata, composto dal solo corpo di testo senza variabili.",
+      "subscription": "L’app CasaZen non risulta iscritta a questo WABA. Apri Modifica numero e scegli Verifica e collega per ripristinare la sottoscrizione.",
+      "unavailable": "La verifica non è riuscita. Riprova fra poco.",
+      "edit": "Completa i dati del numero e ripeti la verifica.",
+      "platform": "Per collegare i numeri, il gestore di CasaZen deve prima configurare l’app Meta e il webhook sul server.",
+      "input": "Controlla gli ID, il token, il nome del modello e il codice lingua.",
+      "reserved": "Questo numero è già associato a un’altra organizzazione.",
+      "changed": "La configurazione è cambiata. Chiudi il modulo, aggiorna la pagina e riapri il numero."
+    }
+  },
   "agentPlayground": {
     "trainWithAi": "Addestra con l’AI",
     "trainWithAiHint": "Descrivi il comportamento atteso nelle istruzioni. L’AI genera esempi e verifica fino a 12 scenari distinti, inclusi casi limite ed eccezioni.",
@@ -17016,6 +17069,60 @@
     "counter": "{{count}}/{{max}}"
   },
   "messages": {
+    "whatsApp": {
+      "line": "Linea",
+      "invalidNumber": "Inserisci il numero con il prefisso internazionale, ad esempio +39 333 123 4567.",
+      "reply": "Scrivi una risposta su WhatsApp",
+      "context": {
+        "find": "Cerca in CasaZen",
+        "searchHint": "Nome, struttura o codice",
+        "clearSearch": "Cancella ricerca",
+        "searching": "Cerco in CasaZen…",
+        "showMore": "Mostra altre {{count}}",
+        "showLess": "Mostra meno",
+        "leadSaved": "Potenziale cliente salvato.",
+        "added": "Collegamento aggiunto per {{name}}.",
+        "removed": "Collegamento rimosso per {{name}}.",
+        "title": "Contesto della chat",
+        "linked": "Collegamenti",
+        "empty": "Nessun collegamento confermato.",
+        "searchLabel": "Cerca per nome, struttura o codice prenotazione",
+        "search": "Cerca",
+        "results": "Risultati della ricerca",
+        "suggested": "Corrispondenze suggerite",
+        "noMatches": "Nessuna corrispondenza.",
+        "link": "Collega",
+        "unlink": "Scollega",
+        "saveLead": "Salva come potenziale cliente",
+        "lastJob": "Ultimo intervento",
+        "requestJob": "Richiedi un intervento",
+        "bookingMessages": "Messaggi del soggiorno",
+        "newBooking": "Crea prenotazione",
+        "retry": "Riprova",
+        "loadError": "Impossibile caricare i collegamenti.",
+        "saveError": "Impossibile aggiornare il collegamento. Riprova.",
+        "returnChat": "Torna alla chat WhatsApp",
+        "linkFailure": "La prenotazione è stata creata. Il collegamento alla chat è ancora da salvare.",
+        "linkBooking": "Collega la prenotazione",
+        "leadMissing": "Il potenziale cliente non è più collegato a questa chat.",
+        "kinds": {
+          "Guest": "Ospite",
+          "Booking": "Prenotazione",
+          "Supplier": "Fornitore",
+          "Lead": "Potenziale cliente"
+        }
+      },
+      "channel": "WhatsApp Business",
+      "start": "Nuova chat WhatsApp",
+      "sender": "Numero mittente",
+      "recipient": "Numero del contatto (con prefisso internazionale)",
+      "opening": "Messaggio di apertura",
+      "send": "Invia messaggio",
+      "windowClosed": "Per inviare un altro messaggio prima della risposta del contatto, usa un modello approvato da Nuova chat WhatsApp.",
+      "disconnected": "Il numero WhatsApp è scollegato. La cronologia rimane disponibile.",
+      "contentUnavailable": "Meta ha comunicato lo stato dell’invio senza il contenuto del messaggio.",
+      "earlier": "Carica messaggi precedenti"
+    },
     "actions": {
       "anonymized": "I dati dell'ospite sono stati cancellati su sua richiesta.",
       "cannotReply": "Non puoi rispondere a questa conversazione.",
@@ -17121,6 +17228,9 @@
       "unreadHint": "Hai letto tutti i messaggi dei tuoi ospiti."
     },
     "filter": {
+      "options_zero": "Filtri",
+      "options_one": "Filtri ({{count}} attivo)",
+      "options_other": "Filtri ({{count}} attivi)",
       "all": "Tutte",
       "booking": "Solo una prenotazione",
       "bookingClear": "Mostra tutte le conversazioni",
@@ -17134,11 +17244,11 @@
       "unread": "Non lette"
     },
     "inbox": {
-      "description": "Tutte le conversazioni con i tuoi ospiti, quelle dei canali e quelle dirette, in un unico elenco.",
+      "description": "Messaggi dei portali, di CasaZen e dei numeri WhatsApp della tua organizzazione.",
       "listLabel": "Conversazioni",
       "loading": "Carico le conversazioni…",
       "noSelection": {
-        "description": "La leggi qui, con la prenotazione accanto, e rispondi senza uscire da CasaZen.",
+        "description": "Apri una chat per rispondere o consultare le schede collegate.",
         "title": "Scegli una conversazione"
       },
       "title": "Messaggi"
@@ -17159,7 +17269,7 @@
     },
     "search": {
       "label": "Cerca una conversazione",
-      "placeholder": "Cerca per ospite, codice o immobile"
+      "placeholder": "Cerca nome, codice o immobile"
     },
     "state": {
       "automaticErrorHint": "La chat del portale non ha accettato il messaggio. Il link del check-in è nella tua lista «Da fare»: copialo da lì e mandalo tu all'ospite.",
@@ -22767,7 +22877,8 @@
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
           "Nella scheda Pagamento della prenotazione trovi i Dati di fatturazione: a chi va intestata la fattura e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
-          "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo."
+          "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
+          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione."
         ]
       },
       "team": {

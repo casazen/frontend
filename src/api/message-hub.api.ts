@@ -2,12 +2,15 @@ import axios from '@/lib/axios';
 import { withJsonErrorBody } from '@/lib/file-download';
 import { ApiClient } from './client';
 import type {
+  WhatsAppContext,
+  WhatsAppContextKind,
   ChannelMessageTemplate,
   HostMessageTemplate,
   MessageChannelStatus,
   MessageContactOptions,
   MessageHubFilters,
   MessageHubPage,
+  MessageHubMessage,
   MessageHubRead,
   MessageHubReply,
   MessageHubThreadDetail,
@@ -19,6 +22,10 @@ import type {
 
 function threadPath(threadKey: string): string {
   return `/messages/threads/${encodeURIComponent(threadKey)}`;
+}
+
+function whatsAppContextPath(threadKey: string): string {
+  return `/messages/whatsapp/conversations/${encodeURIComponent(threadKey.slice(3))}/context`;
 }
 
 function bookingPath(bookingId: string): string {
@@ -36,6 +43,20 @@ function idempotent(idempotencyKey: string) {
  * are the guest's personal data: they go in the body, never in an address, and the answers are kept nowhere but in the memory of the page.
  */
 export const messageHubApi = {
+  whatsAppContext: (threadKey: string, search = '', signal?: AbortSignal) =>
+    ApiClient.post<WhatsAppContext>(`${whatsAppContextPath(threadKey)}/search`, { search }, { signal }),
+  setWhatsAppLink: (threadKey: string, kind: WhatsAppContextKind, id: string, linked: boolean) =>
+    ApiClient.put<void>(whatsAppContextPath(threadKey), { kind, id, linked }),
+  saveWhatsAppLead: (threadKey: string) => ApiClient.post<void>(`${whatsAppContextPath(threadKey)}/lead`),
+  earlierWhatsApp: (threadKey: string, before: string) =>
+    ApiClient.get<MessageHubMessage[]>(`/messages/whatsapp/conversations/${encodeURIComponent(threadKey.slice(3))}/history`, { before }),
+  whatsAppSenders: () => ApiClient.get<{ id: string; displayNumber: string; openingText: string }[]>('/messages/whatsapp/senders'),
+  startWhatsApp: (numberId: string, recipient: string, key: string) =>
+    ApiClient.post<MessageHubReply>('/messages/whatsapp/conversations', { numberId, recipient }, idempotent(key)),
+  /**
+   * `GET /api/messages?includeOta=true`: one page of the conversations, the latest message first. The same address without `includeOta`
+   * answers the direct threads only (the Home and the calendar badges of the bookings read that one: it is not changed).
+   */
   list: (filters: MessageHubFilters = {}) => ApiClient.get<MessageHubPage>('/messages', { ...filters, includeOta: true }),
 
   unread: () => ApiClient.get<MessageHubUnread>('/messages/unread', { includeOta: true }),

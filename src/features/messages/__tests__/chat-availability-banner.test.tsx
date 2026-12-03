@@ -12,7 +12,7 @@ import type { MessageChannelStatus, MessageChannelStatusItem, MessageHubPage } f
 import { InboxPage } from '../inbox-page';
 
 vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: { list: vi.fn(), unread: vi.fn(), getChannelStatus: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
+  messageHubApi: { whatsAppSenders: vi.fn().mockResolvedValue([]), list: vi.fn(), unread: vi.fn(), getChannelStatus: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
 }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
@@ -120,7 +120,7 @@ describe('InboxPage: the listings whose chat is not active yet (E23/F01/US02, NF
     await screen.findByTestId('messages-inbox');
     await statusDrawn();
     expect(screen.queryByTestId('chat-availability-banner')).not.toBeInTheDocument();
-    expect(await screen.findByText('Nessun messaggio a cui rispondere')).toBeInTheDocument();
+    expect(await screen.findByText('Non ci sono ancora conversazioni')).toBeInTheDocument();
   });
 
   it('InboxPage_StateOfTheChatsFailsToBeReadAfterAnAnswer_TakesTheBannerAwayAndShowsItAgainWhenAReadWorks', async () => {
@@ -146,7 +146,7 @@ describe('InboxPage: the listings whose chat is not active yet (E23/F01/US02, NF
     vi.mocked(messageHubApi.getChannelStatus).mockResolvedValue({ items: [listing('Casa Mare', 'waiting_permission', 1)] });
     renderInbox({ octorateConnector: false });
 
-    expect(await screen.findByText('Nessun messaggio a cui rispondere')).toBeInTheDocument();
+    expect(await screen.findByText('Non ci sono ancora conversazioni')).toBeInTheDocument();
     expect(messageHubApi.getChannelStatus).not.toHaveBeenCalled();
     expect(screen.queryByTestId('chat-availability-banner')).not.toBeInTheDocument();
   });
