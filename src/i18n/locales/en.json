@@ -17766,7 +17766,7 @@
           "unknown": "The import stopped on this portal. Try again or ask for help."
         },
         "mapping": {
-          "note": "For each imported listing you can confirm the proposed property, choose another one or import it as a CasaZen property: this last choice only creates the management record in CasaZen and does not create any new listing on the portal. You can leave the ambiguous ones for later: they stay blocked for writing."
+          "note": "This import contains properties that are already matched. If required, finish selecting the room or rate plan before resuming synchronization."
         },
         "new": {
           "action": "Create the new listings",
@@ -17904,7 +17904,7 @@
         "groupCount_other": "{{count}} properties in this situation",
         "groups": {
           "newInventory": {
-            "description": "They do not exist on the portals yet: we create them together, only when you decide.",
+            "description": "Prepare the property in CasaZen and match it to Octorate before choosing booking channels.",
             "none": "No property chosen: you add them later.",
             "title": "Not published yet"
           },
@@ -17914,8 +17914,8 @@
             "title": "Already on Octorate"
           },
           "onOtas": {
-            "description": "They already exist on the portals: we import the listings with their codes, without publishing new ones.",
-            "none": "No property chosen: the listings we import become CasaZen properties.",
+            "description": "The listings are already on booking channels. Match the property to Octorate before connecting the existing listings.",
+            "none": "No property chosen. You can add the property in CasaZen in the next step.",
             "title": "Already on OTAs or in another system"
           }
         },

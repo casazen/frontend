@@ -17904,7 +17904,7 @@
         "groupCount_other": "{{count}} immobili in questa situazione",
         "groups": {
           "newInventory": {
-            "description": "Non esistono ancora sui portali: li creiamo insieme, solo quando lo decidi tu.",
+            "description": "Prepara la scheda in CasaZen e associala a Octorate prima di scegliere i portali.",
             "none": "Nessun immobile scelto: li aggiungi dopo.",
             "title": "Non ancora pubblicati"
           },
@@ -17914,8 +17914,8 @@
             "title": "Già su Octorate"
           },
           "onOtas": {
-            "description": "Esistono già sui portali: importiamo gli annunci con i loro codici, senza pubblicarne di nuovi.",
-            "none": "Nessun immobile scelto: gli annunci che importiamo diventano immobili di CasaZen.",
+            "description": "Sono già sui portali. Associa prima l’immobile a Octorate per collegare gli annunci esistenti.",
+            "none": "Nessun immobile scelto: puoi aggiungere la scheda in CasaZen nel passaggio successivo.",
             "title": "Già sulle OTA o in un altro gestionale"
           }
         },

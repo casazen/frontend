@@ -173,13 +173,3 @@ export function isAtMapping(batch: ExistingInventoryBatch | undefined): boolean 
   if (!batch || isImporting(batch) || channelsReadyToRun(batch).length > 0) return false;
   return batch.channels.some((channel) => channel.status === 'AwaitingMapping');
 }
-
-/** The listings of a batch by channel code, for a channel that was asked for and has no row yet. */
-export function channelOf(batch: ExistingInventoryBatch | undefined, channelCode: string): ExistingInventoryChannel | undefined {
-  return batch?.channels.find((channel) => channel.channelCode === channelCode);
-}
-
-/** The channel codes of the batch, in the order the server gave them. */
-export function batchChannelCodes(batch: ExistingInventoryBatch | undefined): string[] {
-  return batch?.channels.map((channel) => channel.channelCode) ?? [];
-}

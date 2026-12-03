@@ -477,6 +477,7 @@ function ConnectWizard() {
           outcomes={result?.outcomes ?? null}
           fresh={result !== undefined}
           batchId={includesOtas(values) ? (values.batchId ?? null) : null}
+          targetPropertyId={targetPropertyId}
           structureGroups={values.scenario === 'mixed' ? readGroups(values.groups).filter((group) => group.scenario !== 'onOctorate') : undefined}
         />
       )}

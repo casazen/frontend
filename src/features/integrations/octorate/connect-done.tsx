@@ -30,6 +30,7 @@ interface ConnectDoneProps {
   /** The import of the listings that already exist on OTAs, when this wizard started one: its result is shown channel by channel. */
   batchId?: string | null;
   structureGroups?: readonly MixedGroup[];
+  targetPropertyId?: string | null;
 }
 
 /**
@@ -41,7 +42,7 @@ interface ConnectDoneProps {
  * Opened again on its address, it asks the server first: a connection that is not there sends the host back to the beginning, and the
  * rows say where each listing stands now (what only the visit that did it knew, such as which listing was imported, is not repeated).
  */
-export function ConnectDone({ outcomes, fresh, batchId = null, structureGroups }: ConnectDoneProps) {
+export function ConnectDone({ outcomes, fresh, batchId = null, structureGroups, targetPropertyId }: ConnectDoneProps) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const planReturn = usePlanReturn();
@@ -79,7 +80,9 @@ export function ConnectDone({ outcomes, fresh, batchId = null, structureGroups }
   }
   if (listings.isPending) return <LoadingScreen message={t('octorate.connect.done.loading')} className="h-auto flex-1" />;
 
-  const rows = listings.isSuccess ? resultRows(listings.data, outcomes) : [];
+  const rows = listings.isSuccess ? resultRows(listings.data.filter((listing) =>
+    !targetPropertyId || listing.proposedProperty?.id === targetPropertyId,
+  ), outcomes) : [];
   const kinds = new Set(rows.map((row) => row.kind));
 
   return (

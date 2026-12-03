@@ -42,7 +42,7 @@ export function StructureFirstStep({ propertyIds, allowCreate }: StructureFirstS
 
   if (properties.isPending) return <p role="status" className="text-sm text-muted-foreground">{t('octorate.connect.structure.loading')}</p>;
   if (properties.isError) {
-    return <StepProblem title={t('octorate.connect.structure.loadFailed')} error={properties.error} onRetry={() => void properties.refetch()} />;
+    return <StepProblem title={t('octorate.connect.structure.loadFailed')} error={properties.error} onRetry={() => void properties.refetch()} testId="octorate-structure-load-error" />;
   }
 
   return (

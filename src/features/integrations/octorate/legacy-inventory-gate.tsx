@@ -29,6 +29,7 @@ export function LegacyInventoryGate({ batchId, connected, renderReady }: LegacyI
         title={t('octorate.connect.structure.legacyLoadFailed')}
         error={batch.error ?? connections.error}
         onRetry={() => { void batch.refetch(); if (connected) void connections.refetch(); }}
+        testId="octorate-legacy-scope-load-error"
       />
     );
   }

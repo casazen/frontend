@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { octorateApi } from '@/api/octorate.api';
 import type {
   ConnectChannelAccommodation,
-  CreateExistingInventoryBatchRequest,
   ExistingInventoryBatch,
   InventoryIntentAssignment,
   MarketplaceCatalogEntry,
@@ -36,15 +35,6 @@ export function useExistingInventoryBatch(
     refetchOnWindowFocus: false,
     refetchInterval: (query) => (poll?.(query.state.data) ? BATCH_POLL_MS : false),
     refetchIntervalInBackground: false,
-  });
-}
-
-export function useCreateExistingInventoryBatch() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (request: CreateExistingInventoryBatchRequest) => octorateApi.createExistingInventoryBatch(request),
-    onSuccess: (batch) => remember(queryClient, batch),
   });
 }
 
