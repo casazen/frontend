@@ -72,6 +72,7 @@ export const PRESENCE_GUIDANCE_CODES = [
 
 /** The key of the words of a code of the guidance of the presence: the code's own, the one of a capture check when the server sends one of those, and otherwise the generic sentence of the presence. */
 export function presenceGuidanceKey(code: string): string {
+  if (code === 'verification_unavailable') return 'checkin.identity.guidance.verification_unavailable';
   if ((PRESENCE_GUIDANCE_CODES as readonly string[]).includes(code)) return `checkin.identity.guidance.${code}`;
   if ((GUIDANCE_CODES as readonly string[]).includes(code)) return guidanceKey(code);
   return 'checkin.identity.guidance.presence_again';
@@ -335,7 +336,7 @@ function withSide(sides: readonly DocumentSide[], side: DocumentSide): DocumentS
  */
 export function afterDocument(progress: IdentityProgress, response: IdentityDocumentResponse, sent: DocumentSide = progress.documentSideNeeded, usesSavedDocument = false): IdentityProgress {
   const codes = response.guidanceCodes;
-  if (!response.acceptable && assistedReasonOf(codes) !== null) {
+  if (!usesSavedDocument && !response.acceptable && assistedReasonOf(codes) !== null) {
     return { ...progress, stage: 'operator', operatorRequested: true, guidanceCodes: codes, documentRefused: false, documentSidesTaken: [], lockCode: null, lockCodeHeld: null };
   }
 

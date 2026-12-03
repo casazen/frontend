@@ -20,10 +20,12 @@ const STEP_ORDER: readonly number[] = [STEP_SCAN, STEP_IDENTITY, STEP_TAX, STEP_
  * context), the tax step only while it offers the tourist tax payment (the flag on, the organization offering it, its account ready): with both off the
  * page has the steps it has always had.
  */
-export function stepsOf(identity: boolean, tax: boolean): readonly number[] {
-  return STEP_ORDER.filter((candidate) => (candidate === STEP_IDENTITY ? identity : candidate === STEP_TAX ? tax : true));
+export function stepsOf(identity: boolean, tax: boolean, finishWithIdentity = false): readonly number[] {
+  const order = finishWithIdentity ? [STEP_SCAN, STEP_CONSENTS, STEP_TAX, STEP_IDENTITY] : STEP_ORDER;
+  return order.filter((candidate) => (candidate === STEP_IDENTITY ? identity : candidate === STEP_TAX ? tax : true));
 }
 
 export function stepAfterGone(gone: number, steps: readonly number[]): number {
+  if (gone === STEP_TAX && steps[steps.length - 1] === STEP_IDENTITY) return STEP_IDENTITY;
   return STEP_ORDER.slice(STEP_ORDER.indexOf(gone) + 1).find((candidate) => steps.includes(candidate)) ?? STEP_CONSENTS;
 }

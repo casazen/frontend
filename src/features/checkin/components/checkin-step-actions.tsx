@@ -24,13 +24,13 @@ export function CheckInStepActions({ steps, stepIndex, current, identity, taxPay
       {stepIndex > 0 && <Button type="button" variant="outline" className="mr-auto h-auto min-h-11 whitespace-normal py-2" onClick={() => goToStep(steps[stepIndex - 1])} disabled={identity.busy || taxPaying}>
         <ChevronLeft className="mr-1 h-4 w-4" />{t('checkin.back')}
       </Button>}
-      {current !== STEP_CONSENTS ? (
+      {stepIndex < steps.length - 1 ? (
         <Button
           className="h-auto min-h-11 flex-1 whitespace-normal py-2 sm:flex-none sm:min-w-32"
           key="checkin-next"
           type="button"
           onClick={goNext}
-          disabled={(current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || taxBlocksNext || taxPaying || detailsPending}
+          disabled={(current === STEP_IDENTITY && (!identity.concluded || identity.busy)) || (current === STEP_CONSENTS && !consentsGiven) || taxBlocksNext || taxPaying || detailsPending}
           data-testid="checkin-next"
         >
           {t(current === STEP_SCAN ? 'checkin.confirmAndContinue' : 'checkin.next')}<ChevronRight className="ml-1 h-4 w-4" />
@@ -40,7 +40,7 @@ export function CheckInStepActions({ steps, stepIndex, current, identity, taxPay
           className="h-auto min-h-11 flex-1 whitespace-normal py-2 sm:flex-none sm:min-w-32"
           key="checkin-submit"
           type="submit"
-          disabled={submitCheckIn.isPending || !consentsGiven}
+          disabled={submitCheckIn.isPending || !consentsGiven || (current === STEP_IDENTITY && (!identity.concluded || identity.busy))}
           aria-describedby={consentsGiven ? undefined : 'checkin-submit-hint'}
           data-testid="checkin-submit"
         >
