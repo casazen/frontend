@@ -5,11 +5,11 @@
  */
 import type { BookingStatus } from './booking.types';
 
-type MessageHubSource = 'Direct' | 'Ota' | 'Storefront' | 'Review' | 'OtaReview';
+type MessageHubSource = 'Direct' | 'Ota' | 'Storefront' | 'Review' | 'OtaReview' | 'WhatsApp';
 
-export type MessageHubChannel = 'Direct' | 'Airbnb' | 'Booking' | 'Vrbo' | 'Expedia' | 'Storefront';
+export type MessageHubChannel = 'Direct' | 'Airbnb' | 'Booking' | 'Vrbo' | 'Expedia' | 'Storefront' | 'WhatsApp';
 
-export const MESSAGE_HUB_CHANNELS: readonly MessageHubChannel[] = ['Direct', 'Airbnb', 'Booking', 'Vrbo', 'Expedia', 'Storefront'];
+export const MESSAGE_HUB_CHANNELS: readonly MessageHubChannel[] = ['Direct', 'Airbnb', 'Booking', 'Vrbo', 'Expedia', 'Storefront', 'WhatsApp'];
 
 type MessageHubThreadKind = 'Reservation' | 'Request' | 'Review';
 
@@ -25,6 +25,7 @@ export interface MessageHubThread {
   state: MessageHubThreadState;
   propertyId?: string | null;
   propertyName?: string | null;
+  businessNumber?: string | null;
   unassigned: boolean;
   bookingId?: string | null;
   bookingCode?: string | null;
@@ -138,6 +139,8 @@ export interface MessageHubThreadDetail {
   state: MessageHubThreadState;
   propertyId?: string | null;
   propertyName?: string | null;
+  businessNumber?: string | null;
+  contactNumber?: string | null;
   unassigned: boolean;
   guestName?: string | null;
   visitorEmail?: string | null;
@@ -156,7 +159,7 @@ export interface MessageHubRead {
   unreadCount: number;
 }
 
-export type MessageContactChannel = 'None' | 'Ota' | 'Direct' | 'Email';
+export type MessageContactChannel = 'None' | 'Ota' | 'Direct' | 'Email' | 'WhatsApp';
 
 /**
  * The answer to a send (`POST …/reply`: 200, or 202 when the state is `ManualVerify`). `replayed`: the same `Idempotency-Key` had already
@@ -223,4 +226,24 @@ export interface MessageTranslation {
   text: string;
   targetLanguage: string;
   machineTranslated: boolean;
+}
+
+export type WhatsAppContextKind = 'Guest' | 'Booking' | 'Supplier' | 'Lead';
+
+export interface WhatsAppContextItem {
+  kind: WhatsAppContextKind;
+  id: string;
+  name: string;
+  bookingCode?: string | null;
+  checkIn?: string | null;
+  property?: string | null;
+  propertyId?: string | null;
+  lastJobId?: string | null;
+}
+
+export interface WhatsAppContext {
+  linked: WhatsAppContextItem[];
+  candidates: WhatsAppContextItem[];
+  canSaveLead: boolean;
+  leadPhone?: string | null;
 }

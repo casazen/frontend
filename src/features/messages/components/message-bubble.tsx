@@ -212,17 +212,20 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
           className={cn(
             'max-w-[min(85%,60ch)] whitespace-pre-wrap rounded-2xl border px-3.5 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere]',
             item.mine ? 'rounded-tr-sm' : 'rounded-tl-sm',
-            automatic ? 'border-dashed bg-muted text-foreground' : item.mine ? 'border-primary/20 bg-primary-soft text-primary-text' : 'bg-card shadow-sm',
+            automatic ? 'border-dashed bg-muted text-foreground' : item.mine
+              ? threadKey.startsWith('wa:') ? 'border-success-border bg-success-soft text-foreground' : 'border-transparent bg-primary text-primary-foreground'
+              : 'bg-card shadow-sm',
             sending && 'opacity-70',
           )}
         >
           {text}
         </div>
       ) : null}
+      {!hasText && threadKey.startsWith('wa:') && <p className="text-sm text-muted-foreground">{t('messages.whatsApp.contentUnavailable')}</p>}
       {message?.attachment ? <MessageAttachment messageId={message.id} contentType={message.attachment.contentType} /> : null}
       {message ? <DeliveryProblem message={message} canWrite={canWrite} resent={resent.has(message.id)} actions={actions} /> : null}
       {pending?.status === 'failed' ? <PendingProblem pending={pending} actions={actions} /> : null}
-      {message && message.direction === 'Inbound' && hasText ? (
+      {message && !threadKey.startsWith('wa:') && message.direction === 'Inbound' && hasText ? (
         <div className="flex max-w-[85%] flex-wrap items-start gap-1">
           <TranslateButton threadKey={threadKey} source={{ messageId: message.id }} targetLanguage={hostLanguage} label={t('messages.thread.translate')} />
         </div>

@@ -1,5 +1,6 @@
 import { createElement } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import type { MessageHubChannel } from '@/types';
 import { channelIcon, channelLabel } from '../lib/channels';
@@ -14,7 +15,10 @@ const ICON_PROPS = { className: 'size-3', 'aria-hidden': true };
 export function ChannelBadge({ channel }: { channel: MessageHubChannel }) {
   const { t } = useTranslation();
   return (
-    <Badge variant="outline" className="gap-1 whitespace-nowrap font-medium" data-testid="channel-badge" data-channel={channel}>
+    <Badge variant="outline" className={cn('gap-1 whitespace-nowrap font-medium',
+      channel === 'WhatsApp' && 'border-success-border bg-success-soft text-success-foreground',
+      (channel === 'Booking' || channel === 'Expedia' || channel === 'Vrbo') && 'border-info-border bg-info-soft text-info-foreground',
+      channel === 'Airbnb' && 'border-primary/20 bg-primary-soft text-primary-text')} data-testid="channel-badge" data-channel={channel}>
       {createElement(channelIcon(channel), ICON_PROPS)}
       {channelLabel(channel, t)}
     </Badge>

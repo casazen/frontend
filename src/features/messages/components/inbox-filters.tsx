@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { Inbox, Mail, MessageCircleReply, Search, Star, X } from 'lucide-react';
+import { Search, Star, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,7 +59,7 @@ function InboxSearch({ value, onCommit }: InboxSearchProps) {
         autoComplete="off"
         enterKeyHint="search"
         placeholder={t('messages.search.placeholder')}
-        className="pl-9"
+        className="h-11 pl-9"
         data-testid="messages-search"
       />
     </div>
@@ -75,19 +75,32 @@ interface InboxFiltersProps {
 
 export function InboxFilters({ state, onChange, properties, compact = false }: InboxFiltersProps) {
   const { t } = useTranslation();
+  const filterId = useId();
+  const filterCount = Number(Boolean(state.channel)) + Number(Boolean(state.propertyId));
+  const [showFilters, setShowFilters] = useState(filterCount > 0);
   const commitSearch = useCallback((q: string) => onChange({ q }), [onChange]);
   const narrowed = state.channel !== null || state.propertyId !== null || state.q !== '';
   const reviewsOn = state.view === 'reviews';
   const views: SegmentedOption<InboxView>[] = [
-    { value: 'toRespond', icon: MessageCircleReply, label: t('messages.filter.toRespond'), testId: 'messages-view-toRespond' },
-    { value: 'all', icon: Inbox, label: t('messages.filter.all'), testId: 'messages-view-all' },
-    { value: 'unread', icon: Mail, label: t('messages.filter.unread'), testId: 'messages-view-unread' },
+    { value: 'all', label: t('messages.filter.all'), testId: 'messages-view-all' },
+    { value: 'unread', label: t('messages.filter.unread'), testId: 'messages-view-unread' },
+    { value: 'toRespond', label: t('messages.filter.toRespond'), testId: 'messages-view-toRespond' },
   ];
 
   return (
-    <div className="@container space-y-3" role="search" aria-label={t('messages.search.label')} data-testid="messages-filters">
-      <InboxSearch value={state.q} onCommit={commitSearch} />
-      <Segmented label={t('messages.filter.label')} options={views} value={state.view} onValueChange={(view) => onChange({ view })} className={cn("grid w-full grid-cols-3 [&_button]:min-w-0 [&_button]:flex-col [&_button]:gap-1 [&_button]:whitespace-normal [&_button]:px-1 [&_button]:py-2", !compact && "lg:grid-cols-1 lg:bg-transparent lg:p-0 lg:[&_button]:flex-row lg:[&_button]:justify-start lg:[&_button]:gap-3 lg:[&_button]:px-3")} />
+    <div className="space-y-3" role="search" aria-label={t('messages.search.label')} data-testid="messages-filters">
+      <div className={cn('flex flex-col gap-2', !compact && 'md:flex-row md:flex-wrap md:items-center md:justify-between')}>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1"><InboxSearch value={state.q} onCommit={commitSearch} /></div>
+          <Button type="button" variant={filterCount ? 'soft' : 'outline'} size="icon" className="size-11 shrink-0"
+            aria-label={t('messages.filter.options', { count: filterCount })} title={t('messages.filter.options', { count: filterCount })}
+            aria-expanded={showFilters} aria-controls={filterId} onClick={() => setShowFilters(open => !open)}>
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+        <Segmented label={t('messages.filter.label')} options={views} value={state.view} onValueChange={(view) => onChange({ view })} className="w-fit max-w-full" />
+      </div>
+
       <Button
         type="button"
         variant={reviewsOn ? 'soft' : 'outline'}
@@ -100,37 +113,39 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
         {t('reviews.hub.filter')}
       </Button>
 
-      <div className={cn('grid gap-2', properties.length >= 2 && '@min-[26rem]:grid-cols-2')}>
-        <Select
-          size="sm"
-          aria-label={t('messages.filter.channel')}
-          value={state.channel ?? ''}
-          onChange={(event) => onChange({ channel: (event.target.value || null) as MessageHubChannel | null })}
-          data-testid="messages-channel-filter"
-        >
-          <option value="">{t('messages.filter.channelAll')}</option>
-          {MESSAGE_HUB_CHANNELS.map((channel) => (
-            <option key={channel} value={channel}>
-              {channelLabel(channel, t)}
-            </option>
-          ))}
-        </Select>
-        {properties.length >= 2 ? (
+      <div id={filterId} hidden={!showFilters}>
+        <div className={cn('grid max-w-xl gap-2', properties.length >= 2 && !compact && 'sm:grid-cols-2')}>
           <Select
-            size="sm"
-            aria-label={t('messages.filter.property')}
-            value={state.propertyId ?? ''}
-            onChange={(event) => onChange({ propertyId: event.target.value || null })}
-            data-testid="messages-property-filter"
+            size="sm" className="min-h-11"
+            aria-label={t('messages.filter.channel')}
+            value={state.channel ?? ''}
+            onChange={(event) => onChange({ channel: (event.target.value || null) as MessageHubChannel | null })}
+            data-testid="messages-channel-filter"
           >
-            <option value="">{t('messages.filter.propertyAll')}</option>
-            {properties.map((property) => (
-              <option key={property.id} value={property.id}>
-                {property.name}
+            <option value="">{t('messages.filter.channelAll')}</option>
+            {MESSAGE_HUB_CHANNELS.map((channel) => (
+              <option key={channel} value={channel}>
+                {channelLabel(channel, t)}
               </option>
             ))}
           </Select>
-        ) : null}
+          {properties.length >= 2 ? (
+            <Select
+              size="sm" className="min-h-11"
+              aria-label={t('messages.filter.property')}
+              value={state.propertyId ?? ''}
+              onChange={(event) => onChange({ propertyId: event.target.value || null })}
+              data-testid="messages-property-filter"
+            >
+              <option value="">{t('messages.filter.propertyAll')}</option>
+              {properties.map((property) => (
+                <option key={property.id} value={property.id}>
+                  {property.name}
+                </option>
+              ))}
+            </Select>
+          ) : null}
+        </div>
       </div>
 
       {state.bookingId ? (

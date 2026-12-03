@@ -1,15 +1,21 @@
+import { Link } from 'react-router-dom';
+import { Settings2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { StartWhatsAppChat } from './components/start-whatsapp-chat';
 import { ChatAvailabilityBanner } from './components/chat-availability-banner';
 import { ContactOptionsPanel } from './components/contact-options-panel';
 import { InboxPane } from './components/inbox-pane';
 
 /**
  * `/app/short-rent/messages`: every conversation with the guests in one list, the ones of the channels and the direct ones (NF-61).
- * It starts on «Da rispondere»; the filters (all, not read, channel, property, one booking) and the search are in the address, and
- * each row opens the conversation. On desktop the inbox gives the queues a rail and the conversations a full list. Opening one keeps
+ * It starts on «Tutte»; the filters (all, not read, channel, property, one booking) and the search are in the address, and
+ * each row opens the conversation. On desktop the conversation opens with
  * the list beside it (`ThreadPage`); on a phone the list leads to the conversation.
  *
  * The chip «Recensioni» (`?view=reviews`, E05/F06/US02, NF-69) lists the reviews of the guests, of the booking site and of the channels, with their stars and «Senza risposta»;
@@ -28,14 +34,20 @@ import { InboxPane } from './components/inbox-pane';
 export function InboxPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const canWrite = hasPermission('short-rent', 'booking.write');
 
   return (
     <AppShell>
       <div className="flex flex-1 flex-col gap-4 lg:min-h-0" data-app-viewport data-testid="messages-inbox-page">
-        <PageHeader title={t('messages.inbox.title')} description={t('messages.inbox.description')} />
+        <PageHeader title={t('messages.inbox.title')} description={t('messages.inbox.description')} action={<div className="flex flex-wrap gap-2">
+          {flags.whatsAppHub && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && <Button asChild variant="outline" className="min-h-11">
+            <Link to="/app/short-rent/settings/whatsapp"><Settings2 aria-hidden="true" className="size-4" />{t('whatsAppSettings.manage')}</Link>
+          </Button>}
+          {flags.whatsAppHub && canWrite && <StartWhatsAppChat />}
+        </div>} />
         <ChatAvailabilityBanner />
-        <div className="flex min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem]" data-testid="messages-workspace">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card" data-testid="messages-workspace">
           <InboxPane canWrite={canWrite} noConversation={(state) => (state.bookingId ? <ContactOptionsPanel bookingId={state.bookingId} canWrite={canWrite} /> : null)} />
         </div>
       </div>

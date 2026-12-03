@@ -19,6 +19,7 @@ export type FeatureFlagKey =
   | 'guestRegistrationRegimes'
   | 'messageTranslationAi'
   | 'messageAssistant'
+  | 'whatsAppHub'
   | 'fiscalDocumentIssuance'
   | 'octorateDocumentImport'
   | 'ownerInvoicing'
@@ -136,6 +137,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   messageTranslationAi: false,
   messageAssistant: false,
+  whatsAppHub: false,
   fiscalDocumentIssuance: false,
   /**
    * The import of the documents the channel manager issued (backend `OctorateDocumentImport`, E06/F03/US02/T01, NF-84, FIS-04, D19), off until the documents list is proven on a structure

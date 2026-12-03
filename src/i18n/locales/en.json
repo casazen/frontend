@@ -319,6 +319,59 @@
     "integrations": "Integrations",
     "readyForReview": "Ready for publication review"
   },
+  "whatsAppSettings": {
+    "phoneId": "Phone Number ID",
+    "manage": "Manage numbers",
+    "title": "WhatsApp Business",
+    "intro": "Manage the numbers your agency or host uses to send and receive messages in the CasaZen inbox.",
+    "instructions": "Where do I find these details in Meta?",
+    "step1": "In Meta for Developers open your app, then WhatsApp → API Setup. Copy the Phone Number ID for the line and the WhatsApp Business Account ID (WABA).",
+    "step2": "In Business Settings assign the WhatsApp account to a system user. Generate a token for the CasaZen app with whatsapp_business_management and whatsapp_business_messaging permissions.",
+    "step3": "In WhatsApp Manager select an approved template with a static text body. When you choose Verify and connect, CasaZen subscribes its app to the WABA if needed. The app operator must already have enabled the messages webhook field.",
+    "openMeta": "Open Meta for Developers",
+    "loading": "Loading numbers…",
+    "loadFailed": "Could not load numbers",
+    "platform": "The CasaZen operator needs to configure the Meta app and webhook on the server before numbers can be connected.",
+    "lines": "Organization numbers",
+    "add": "Connect number",
+    "empty": "No numbers connected. Connect your first WhatsApp Business line to use it in the inbox.",
+    "lastVerified": "Verified with Meta on {{date}}",
+    "serverManaged": "Configured on server",
+    "disconnected": "Disconnected",
+    "verify": "Verify with Meta",
+    "edit": "Edit number",
+    "disconnect": "Disconnect",
+    "reconnect": "Reconnect",
+    "working": "Working…",
+    "verified": "Meta confirmed the configuration for {{number}}.",
+    "disconnectedNotice": "Disconnected {{number}}.",
+    "hub": "Open message inbox",
+    "saved": "Number verified with Meta and connected to the inbox.",
+    "confirmTitle": "Disconnect {{number}}?",
+    "confirmBody": "CasaZen will stop receiving and sending messages for this line. Existing conversations will remain available.",
+    "formIntro": "Enter the identifiers of the line registered with Meta. CasaZen will check access, the number and the template, and subscribe the app to the WABA to receive events if needed.",
+    "waba": "WhatsApp account ID (WABA)",
+    "token": "System user token",
+    "tokenKeep": "Leave blank to keep the current token, or enter a replacement.",
+    "tokenHelp": "CasaZen stores this token encrypted.",
+    "template": "Opening template name",
+    "language": "Language code",
+    "templateHelp": "Use the exact name and language of the approved template, such as it or en_US. CasaZen retrieves the text from Meta for the preview before you send.",
+    "save": "Verify and connect",
+    "errors": {
+      "access": "Meta denied access. Check the token, app and WABA assignment.",
+      "permissions": "The token needs whatsapp_business_management and whatsapp_business_messaging permissions.",
+      "number": "Meta could not find a verified line with this Phone Number ID in the selected WABA.",
+      "template": "Choose an approved template in this language with just a static text body and no variables.",
+      "subscription": "The CasaZen app is not subscribed to this WABA. Open Edit number and choose Verify and connect to restore the subscription.",
+      "unavailable": "Verification failed. Try again shortly.",
+      "edit": "Complete the details for this number and try again.",
+      "platform": "The CasaZen operator needs to configure the Meta app and webhook on the server before numbers can be connected.",
+      "input": "Check the IDs, token, template name and language code.",
+      "reserved": "This number already belongs to another organization.",
+      "changed": "The configuration has changed. Close the form, refresh the page and reopen the number."
+    }
+  },
   "agentPlayground": {
     "trainWithAi": "Train with AI",
     "trainWithAiHint": "Describe the expected behavior in the instructions. AI generates examples and checks up to 12 distinct scenarios, including edge cases and exceptions.",
@@ -17001,6 +17054,60 @@
     "counter": "{{count}}/{{max}}"
   },
   "messages": {
+    "whatsApp": {
+      "line": "Line",
+      "invalidNumber": "Enter the number with its country code, for example +39 333 123 4567.",
+      "reply": "Write a WhatsApp reply",
+      "context": {
+        "find": "Search CasaZen",
+        "searchHint": "Name, property or code",
+        "clearSearch": "Clear search",
+        "searching": "Searching CasaZen…",
+        "showMore": "Show {{count}} more",
+        "showLess": "Show less",
+        "leadSaved": "Prospective client saved.",
+        "added": "Added link for {{name}}.",
+        "removed": "Removed link for {{name}}.",
+        "title": "Chat context",
+        "linked": "Linked records",
+        "empty": "No confirmed links.",
+        "searchLabel": "Search by name, property or booking code",
+        "search": "Search",
+        "results": "Search results",
+        "suggested": "Suggested matches",
+        "noMatches": "No matches.",
+        "link": "Link",
+        "unlink": "Unlink",
+        "saveLead": "Save as a prospective client",
+        "lastJob": "Latest service request",
+        "requestJob": "Request a service",
+        "bookingMessages": "Messages for this stay",
+        "newBooking": "Create booking",
+        "retry": "Retry",
+        "loadError": "Could not load chat links.",
+        "saveError": "Could not update the link. Try again.",
+        "returnChat": "Return to WhatsApp chat",
+        "linkFailure": "The booking has been created. Its link to the chat still needs to be saved.",
+        "linkBooking": "Link booking",
+        "leadMissing": "The prospective client is no longer linked to this chat.",
+        "kinds": {
+          "Guest": "Guest",
+          "Booking": "Booking",
+          "Supplier": "Supplier",
+          "Lead": "Prospective client"
+        }
+      },
+      "channel": "WhatsApp Business",
+      "start": "New WhatsApp chat",
+      "sender": "Sending number",
+      "recipient": "Contact number (including country code)",
+      "opening": "Opening message",
+      "send": "Send message",
+      "windowClosed": "To send a message before the contact replies, use an approved template from New WhatsApp chat.",
+      "disconnected": "This WhatsApp number is disconnected. The conversation history is available.",
+      "contentUnavailable": "Meta reported the delivery status without the message content.",
+      "earlier": "Load earlier messages"
+    },
     "actions": {
       "anonymized": "The guest's data was erased at their request.",
       "cannotReply": "You cannot answer this conversation.",
@@ -17106,6 +17213,9 @@
       "unreadHint": "You have read every message from your guests."
     },
     "filter": {
+      "options_zero": "Filters",
+      "options_one": "Filters ({{count}} active)",
+      "options_other": "Filters ({{count}} active)",
       "all": "All",
       "booking": "One booking only",
       "bookingClear": "Show all conversations",
@@ -17119,11 +17229,11 @@
       "unread": "Unread"
     },
     "inbox": {
-      "description": "Every conversation with your guests, from the channels and direct, in one list.",
+      "description": "Messages from booking channels, CasaZen and your organization’s WhatsApp numbers.",
       "listLabel": "Conversations",
       "loading": "Loading conversations…",
       "noSelection": {
-        "description": "Read it here with the booking beside it, and answer without leaving CasaZen.",
+        "description": "Open a conversation to reply or view its linked records.",
         "title": "Choose a conversation"
       },
       "title": "Messages"
@@ -17144,7 +17254,7 @@
     },
     "search": {
       "label": "Search conversations",
-      "placeholder": "Search by guest, code or property"
+      "placeholder": "Search name, code or property"
     },
     "state": {
       "automaticErrorHint": "The portal chat did not accept the message. The check-in link is in your “To do” list: copy it from there and send it to the guest yourself.",
@@ -22752,7 +22862,8 @@
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
           "In the Payment tab of the booking you find the Invoice data: who the invoice is made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
-          "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text."
+          "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking."
         ]
       },
       "team": {

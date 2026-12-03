@@ -39,6 +39,7 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
   const touch = useMediaQuery('(pointer: coarse)');
   const [guestLanguage, setGuestLanguage] = useState(DEFAULT_GUEST_LANGUAGE);
   const [notice, setNotice] = useState<string | null>(null);
+  const isWhatsApp = threadKey.startsWith('wa:');
   const trimmed = value.trim();
   const blocked = Boolean(disabledReason);
   const canSend = trimmed.length > 0 && !blocked && !busy;
@@ -78,7 +79,7 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
       data-testid="reply-composer"
     >
       <label htmlFor={fieldId} className="block text-sm font-semibold text-foreground">
-        {t('messages.composer.label')}
+        {t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.label')}
       </label>
       <Textarea
         id={fieldId}
@@ -86,10 +87,10 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
         onChange={(event) => change(event.target.value)}
         onKeyDown={onKeyDown}
         maxLength={GUEST_MESSAGE_MAX_LENGTH}
-        rows={3}
-        placeholder={t('messages.composer.placeholder')}
+        rows={isWhatsApp ? 2 : 3}
+        placeholder={t(isWhatsApp ? 'messages.whatsApp.reply' : 'messages.composer.placeholder')}
         aria-describedby={hintId}
-        className="min-h-20 resize-y border-transparent bg-transparent px-1 shadow-none"
+        className={isWhatsApp ? 'min-h-14 resize-y border-transparent bg-transparent px-1 shadow-none' : 'min-h-20 resize-y border-transparent bg-transparent px-1 shadow-none'}
       />
       <div id={hintId} className="space-y-1 text-xs text-muted-foreground">
         {blocked ? (
@@ -104,24 +105,26 @@ export function ReplyComposer({ threadKey, withChannelTemplates, value, onChange
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-        <TemplatePicker threadKey={threadKey} withChannelTemplates={withChannelTemplates} onInsert={insert} />
-        <Select
-          size="sm"
-          wrapperClassName="w-32 max-w-full"
-          aria-label={t('messages.composer.language')}
-          value={guestLanguage}
-          onChange={(event) => setGuestLanguage(event.target.value)}
-          data-testid="translate-language"
-        >
-          {LISTING_LANGUAGES.map((language) => (
-            <option key={language} value={language}>
-              {t(`propertyWizard.descriptions.languages.${language}`)}
-            </option>
-          ))}
-        </Select>
-        {trimmed ? (
-          <TranslateButton threadKey={threadKey} source={{ text: trimmed }} targetLanguage={guestLanguage} label={t('messages.composer.translate')} onUse={change} />
-        ) : null}
+        {!isWhatsApp && <>
+          <TemplatePicker threadKey={threadKey} withChannelTemplates={withChannelTemplates} onInsert={insert} />
+          <Select
+            size="sm"
+            wrapperClassName="w-32 max-w-full"
+            aria-label={t('messages.composer.language')}
+            value={guestLanguage}
+            onChange={(event) => setGuestLanguage(event.target.value)}
+            data-testid="translate-language"
+          >
+            {LISTING_LANGUAGES.map((language) => (
+              <option key={language} value={language}>
+                {t(`propertyWizard.descriptions.languages.${language}`)}
+              </option>
+            ))}
+          </Select>
+          {trimmed ? (
+            <TranslateButton threadKey={threadKey} source={{ text: trimmed }} targetLanguage={guestLanguage} label={t('messages.composer.translate')} onUse={change} />
+          ) : null}
+        </>}
         <Button type="submit" className="ml-auto" disabled={!canSend} data-testid="reply-send">
           <Send className="size-4" aria-hidden="true" />
           {t('messages.composer.send')}

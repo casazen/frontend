@@ -14,7 +14,7 @@ export type InboxView = 'toRespond' | 'all' | 'unread' | 'reviews';
 
 export const INBOX_VIEWS: readonly InboxView[] = ['toRespond', 'all', 'unread', 'reviews'];
 
-export const DEFAULT_INBOX_VIEW: InboxView = 'toRespond';
+export const DEFAULT_INBOX_VIEW: InboxView = 'all';
 
 export const INBOX_PAGE_SIZE = 20;
 

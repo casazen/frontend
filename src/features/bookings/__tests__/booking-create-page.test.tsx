@@ -7,6 +7,7 @@ import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
+import { messageHubApi } from '@/api/message-hub.api';
 import { bookingsApi } from '@/api/bookings.api';
 import { ConnectApi } from '@/api/connect.api';
 import { propertiesApi } from '@/api/properties.api';
@@ -19,6 +20,7 @@ import type { DirectBookingQuote } from '@/types/direct-booking.types';
 import { BookingCreatePage } from '../booking-create-page';
 import { NEW_BOOKING_DRAFT_VERSION, emptyNewBooking, type NewBookingValues } from '../lib/new-booking-model';
 
+vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { whatsAppContext: vi.fn(), setWhatsAppLink: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/queries/use-users', () => ({
   useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }),
@@ -217,6 +219,32 @@ describe('BookingCreatePage', { timeout: 20000 }, () => {
     expect(bookingsApi.createManual).toHaveBeenCalledWith(expect.objectContaining({ paymentArrangement: 'bankTransfer' }));
     expect(screen.queryByTestId('booking-done-channel-manager')).not.toBeInTheDocument();
     expect(bookingsApi.getById).not.toHaveBeenCalled();
+  });
+
+  it('prefills a WhatsApp lead and retries a failed chat link without creating a second booking', async () => {
+    vi.mocked(messageHubApi.whatsAppContext).mockResolvedValue({
+      linked: [{ id: 'lead', kind: 'Lead', name: 'Sofia Marino' }], leadPhone: '+393341283753', canSaveLead: false, candidates: [],
+    });
+    vi.mocked(messageHubApi.setWhatsAppLink).mockRejectedValueOnce(new Error()).mockResolvedValue(undefined);
+    vi.mocked(bookingsApi.createManual).mockResolvedValue({ id: 'booking-1', status: 'Confirmed', source: 'Manual' } as ManualBooking);
+    renderPage('/app/short-rent/bookings/new?whatsAppChat=chat-1');
+    await fillStay();
+    next();
+    expect(await screen.findByDisplayValue('Sofia Marino')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('+393341283753')).toBeInTheDocument();
+    fireEvent.change(label('booking.create.guest.email'), { target: { value: 'sofia@example.com' } });
+    next();
+    await screen.findByTestId('booking-price-total', undefined, WAIT);
+    next();
+    await choosePayment();
+    next();
+    await screen.findByTestId('booking-summary-what-happens', undefined, WAIT);
+    fireEvent.click(screen.getByTestId('booking-create-button'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Collega la prenotazione' }, WAIT));
+    await waitFor(() => expect(messageHubApi.setWhatsAppLink).toHaveBeenCalledTimes(2));
+    expect(messageHubApi.setWhatsAppLink).toHaveBeenLastCalledWith('wa:chat-1', 'Booking', 'booking-1', true);
+    expect(bookingsApi.createManual).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('link', { name: 'Torna alla chat WhatsApp' })).toHaveAttribute('href', '/app/short-rent/messages/wa%3Achat-1');
   });
 
   it('BookingCreatePage_RatesExemptMinorsByAge_AsksMinorsAndAgesAndSendsThem', async () => {

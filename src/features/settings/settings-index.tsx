@@ -21,7 +21,7 @@ const groups = [
   { name: 'workspace', pages: ['organization', 'invitations'] },
   { name: 'website', pages: ['site-appearance', 'domain', 'embed', 'site-documents'] },
   { name: 'money', pages: ['payments', 'plan', 'billing'] },
-  { name: 'tools', pages: ['guest-portal', 'integration', 'ai'] },
+  { name: 'tools', pages: ['guest-portal', 'integration', 'whatsapp', 'ai'] },
 ];
 
 export function SettingsIndex() {

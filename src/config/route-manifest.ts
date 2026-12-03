@@ -480,6 +480,19 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     }),
   },
   {
+    path: '/app/short-rent/settings/whatsapp',
+    context: 'short-rent',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    navKey: 'whatsAppSettings.title',
+    featureFlag: 'whatsAppHub',
+    navParent: '/app/short-rent/settings',
+    navOrder: 55,
+    icon: 'MessageSquare',
+    component: async () => ({ default: (await import('@/features/settings/whatsapp/whatsapp-settings-page')).WhatsAppSettingsPage }),
+  },
+  {
+    // Public-site branding: logo, hero, color, tagline, theme (BK-12, A3-17). Short-rent only: it is the booking site.
     path: '/app/short-rent/settings/site-appearance',
     navParent: '/app/short-rent/settings',
     context: 'short-rent',

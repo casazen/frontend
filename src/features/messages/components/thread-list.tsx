@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Inbox, SearchX, Star } from 'lucide-react';
+import { ChevronRight, Inbox, SearchX, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -45,7 +45,7 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
           : null;
   const start = thread.preview?.trim();
   const text = start && origin === 'Automation' && !canWrite ? hideCheckInLink(start, t('messages.thread.linkHidden')) : start;
-  const preview = text ? (prefix ? `${prefix}: ${text}` : text) : t('messages.thread.fileOnly');
+  const preview = text ? (prefix ? `${prefix}: ${text}` : text) : t(thread.source === 'WhatsApp' ? 'messages.whatsApp.contentUnavailable' : 'messages.thread.fileOnly');
   const stay = formatStayRange(thread.checkInDate, thread.checkOutDate, locale);
   const unread = thread.unreadCount > 0;
   const stateWord = thread.state === 'Closed' ? t('messages.thread.closed') : thread.state === 'Archived' ? t('messages.thread.archived') : null;
@@ -58,28 +58,26 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         data-testid="message-thread-row"
         data-thread-key={thread.threadKey}
         className={cn(
-          'grid min-h-11 grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-lg px-3 py-4 outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-          selected ? 'bg-accent ring-1 ring-inset ring-primary/30' : unread ? 'bg-primary-soft/40' : 'bg-card',
+          'group relative grid min-h-11 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-3 py-3.5 outline-none transition-colors hover:bg-muted/65 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+          !compact && 'xl:grid-cols-[auto_minmax(12rem,1.35fr)_minmax(12rem,1fr)_6rem_auto] xl:gap-x-4 xl:px-5',
+          selected && 'bg-primary-soft before:absolute before:inset-y-4 before:left-0 before:w-1 before:rounded-full before:bg-primary',
         )}
       >
-        <GuestAvatar name={thread.guestName} className="row-span-2" />
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className={cn('truncate', unread ? 'font-bold' : 'font-semibold')}>{guest}</p>
-            <p className={cn('mt-0.5 line-clamp-2 break-words text-sm', unread ? 'font-medium text-foreground' : 'text-muted-foreground')}>{preview}</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <time dateTime={thread.lastMessageAt} className="text-xs text-foreground/70">
-              {formatListTime(thread.lastMessageAt, locale, now)}
-            </time>
-            <UnreadMessagesBadge count={thread.unreadCount} />
-          </div>
+        <GuestAvatar name={thread.guestName} className={cn('self-start', thread.source === 'WhatsApp' && 'bg-success-soft text-success-foreground')} />
+        <div className="min-w-0 self-start">
+          <p className={cn('truncate tracking-tight', unread ? 'font-bold' : 'font-semibold')}>{guest}</p>
+          <p className={cn('mt-0.5 line-clamp-2 break-words text-sm leading-5', unread ? 'font-medium text-foreground' : 'text-muted-foreground')}>{preview}</p>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground/70">
+        <div className={cn('col-start-3 row-start-1 flex flex-col items-end gap-1 self-start', !compact && 'xl:col-start-4 xl:self-center')}>
+          <time dateTime={thread.lastMessageAt} className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">{formatListTime(thread.lastMessageAt, locale, now)}</time>
+          <UnreadMessagesBadge count={thread.unreadCount} />
+        </div>
+        <div className={cn('col-span-2 col-start-2 mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', !compact && 'xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:mt-0')}>
           <ChannelBadge channel={thread.channel} />
+          {thread.businessNumber && <span className="whitespace-nowrap tabular-nums"><span className="sr-only">{t('messages.whatsApp.sender')} </span><bdi>{thread.businessNumber}</bdi></span>}
           {thread.bookingCode ? (
             <span>{thread.bookingCode}</span>
-          ) : !thread.bookingId ? (
+          ) : !thread.bookingId && thread.source !== 'WhatsApp' ? (
             <Badge variant="secondary" data-testid="thread-request-label">
               {t('messages.thread.request')}
             </Badge>
@@ -89,6 +87,7 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
           {stateWord ? <span>{stateWord}</span> : null}
           {showNeedsReply && thread.needsReply ? <Badge variant="warning">{t('messages.filter.toRespond')}</Badge> : null}
         </div>
+        {!compact && <ChevronRight aria-hidden="true" className="col-start-5 row-start-1 hidden size-4 text-muted-foreground xl:block" />}
       </Link>
     </li>
   );
@@ -168,7 +167,7 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
           {t('messages.loadError')}
         </p>
       ) : null}
-      <ul aria-label={t('messages.inbox.listLabel')} className="divide-y divide-border">
+      <ul aria-label={t('messages.inbox.listLabel')} className="divide-y divide-border/65">
         {items.map((thread) =>
           thread.kind === 'Review' ? (
             <ReviewRow key={thread.threadKey} thread={thread} selected={thread.threadKey === selectedKey} search={search} now={now} compact={compact} />

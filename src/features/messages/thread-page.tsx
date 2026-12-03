@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { messageHubApi } from '@/api/message-hub.api';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, SearchX } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Link2, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -18,10 +20,11 @@ import { usePageVisible } from '@/hooks/use-page-visible';
 import { usePageTitle } from '@/hooks/use-page-title';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
+import { WhatsAppContextPanel } from './components/whatsapp-context-panel';
 import { withListReturn } from '@/lib/list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useMarkHubThreadRead, useMessageThread, useSendHubReply } from '@/queries/use-message-thread';
-import type { MessageHubThreadDetail } from '@/types';
+import type { MessageHubMessage, MessageHubThreadDetail } from '@/types';
 import { BookingCard } from './components/booking-card';
 import { ChannelBadge } from './components/channel-badge';
 import { DraftPanel } from './components/draft-panel';
@@ -36,6 +39,8 @@ import { ReviewThreadView } from './review-thread-page';
 
 function cannotReplyKey(reason: string | null | undefined): string {
   if (reason === 'mapping_not_confirmed') return 'messages.actions.mappingNotConfirmed';
+  if (reason === 'whatsapp_window_closed') return 'messages.whatsApp.windowClosed';
+  if (reason === 'whatsapp_disconnected') return 'messages.whatsApp.disconnected';
   if (reason === 'thread_closed') return 'messages.actions.threadClosed';
   // The chat of the listing is not in the license of the channel manager yet: a reply would be refused, so the box says it instead of failing (E23/F01/US01/T03).
   if (reason === 'chat_not_licensed') return 'messages.actions.chatNotLicensed';
@@ -68,6 +73,7 @@ interface ConversationProps {
   title: string;
   listPath: string;
   bookingDetails?: ReactNode;
+  historyControl?: ReactNode;
   items: HubThreadItem[];
   actions: BubbleActions;
   resent: ReadonlySet<string>;
@@ -78,7 +84,8 @@ interface ConversationProps {
   busy: boolean;
 }
 
-function Conversation({ threadKey, thread, title, listPath, bookingDetails, items, actions, resent, canWrite, draft, onDraft, onSend, busy }: ConversationProps) {
+/** The middle column: where the conversation comes from, its messages oldest first, and the box that answers it, or why there is none. */
+function Conversation({ threadKey, thread, title, listPath, bookingDetails, historyControl, items, actions, resent, canWrite, draft, onDraft, onSend, busy }: ConversationProps) {
   const { t, i18n } = useTranslation();
   const online = useOnlineStatus();
   const hostLanguage = i18n.language.startsWith('en') ? 'en' : 'it';
@@ -89,15 +96,16 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, item
   return (
     <section className="flex min-h-0 min-w-0 flex-col lg:border-l" aria-label={t('messages.thread.title')} data-testid="messages-conversation">
       <header className="shrink-0 space-y-2 border-b px-4 py-3 sm:px-5">
-        <Link to={listPath} className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          {t('messages.thread.backToList')}
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex min-w-0 flex-1 basis-40 items-center gap-3">
-            <GuestAvatar name={thread.guestName ?? thread.booking?.guestName} />
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <Link to={listPath} aria-label={t('messages.thread.backToList')} title={t('messages.thread.backToList')}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
+            <ArrowLeft className="size-5" aria-hidden="true" />
+          </Link>
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+            <span className="hidden sm:inline-flex"><GuestAvatar name={thread.guestName ?? thread.booking?.guestName} /></span>
             <div className="min-w-0">
               <h1 className="break-words text-xl font-semibold tracking-tight">{title}</h1>
+              {thread.contactNumber && <p dir="ltr" className="text-sm text-muted-foreground">{thread.contactNumber}</p>}
               {thread.visitorEmail ? <p className="break-all text-sm text-muted-foreground">{thread.visitorEmail}</p> : null}
               {thread.propertyName ? <p className="break-words text-sm text-muted-foreground">{thread.propertyName}</p> : null}
             </div>
@@ -106,7 +114,8 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, item
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <ChannelBadge channel={thread.channel} />
-          {thread.kind === 'Request' ? (
+          {thread.businessNumber && <span className="inline-flex items-center gap-1 text-muted-foreground">{t('messages.whatsApp.line')} <bdi className="font-medium tabular-nums text-foreground">{thread.businessNumber}</bdi></span>}
+          {thread.kind === 'Request' && thread.source !== 'WhatsApp' ? (
             <Badge variant="secondary" data-testid="thread-request-label">
               {t('messages.thread.request')}
             </Badge>
@@ -116,21 +125,23 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, item
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2 p-3 sm:p-5">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 bg-muted/45 p-3 sm:p-4">
         {thread.anonymized ? (
           <p className="text-sm text-muted-foreground" data-testid="thread-anonymized">
             {t('messages.actions.anonymized')}
           </p>
         ) : null}
-        {thread.hasEarlierMessages ? <p className="text-xs text-muted-foreground">{t('messages.thread.earlier')}</p> : null}
+        {historyControl ?? (thread.hasEarlierMessages ? <p className="text-xs text-muted-foreground">{t('messages.thread.earlier')}</p> : null)}
 
         <MessageThread
           items={items}
           label={t('messages.thread.logLabel', { name })}
           emptyText={t('messages.thread.empty')}
-          className="max-h-[min(30rem,55dvh)] min-h-48 flex-1 rounded-xl border-transparent bg-muted/25 p-3 sm:p-4 lg:max-h-none lg:min-h-0 lg:overscroll-contain"
+          className={thread.source === 'WhatsApp'
+            ? 'min-h-24 max-h-none flex-1 overscroll-contain rounded-xl border-transparent bg-transparent p-1 sm:p-2'
+            : 'max-h-[min(30rem,55dvh)] min-h-48 flex-1 rounded-xl border-transparent bg-transparent p-1 sm:p-2 lg:max-h-none lg:min-h-0 lg:overscroll-contain'}
           renderItem={(item) => (
-            <MessageBubble item={item} threadKey={threadKey} hostLanguage={hostLanguage} canWrite={canWrite} resent={resent} actions={actions} />
+            <MessageBubble item={item} threadKey={threadKey} hostLanguage={hostLanguage} canWrite={canWrite && (thread.source !== 'WhatsApp' || allowedActions.canReply)} resent={resent} actions={actions} />
           )}
         />
       </div>
@@ -147,7 +158,7 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, item
         ) : (
           <>
             {/* The draft of the assistant (E05/F05/US04): only with the flag `messageAssistant` and the permission to decide approvals; it renders nothing otherwise. */}
-            {thread.source !== 'Storefront' ? <DraftPanel threadKey={threadKey} canAsk /> : null}
+            {(thread.source === 'Direct' || thread.source === 'Ota') ? <DraftPanel threadKey={threadKey} canAsk /> : null}
             <ReplyComposer
               threadKey={threadKey}
               withChannelTemplates={thread.source === 'Ota'}
@@ -173,6 +184,7 @@ function ThreadView({ threadKey }: { threadKey: string }) {
   const canWrite = hasPermission('short-rent', 'booking.write');
   const visible = usePageVisible();
   const withList = useMediaQuery(FROM_DESKTOP_QUERY);
+  const laptop = useMediaQuery('(width >= 80rem)');
   const thread = useMessageThread(threadKey);
   const { mutate: markAsRead } = useMarkHubThreadRead(threadKey);
   const { pending, send, retry, discard } = useSendHubReply(threadKey);
@@ -182,7 +194,19 @@ function ThreadView({ threadKey }: { threadKey: string }) {
   // A refused message offered again loses its «Riprova» at once (`resent`, this page) and for good (a later message of the host with the
   // same text: the conversation opened again lists it), and the key of the send is made from the message: a second click, from this page
   // or from another one, never writes it twice.
-  const messages = data?.messages;
+  const [earlier, setEarlier] = useState<MessageHubMessage[]>([]);
+  const [historyComplete, setHistoryComplete] = useState(false);
+  const history = useMutation({
+    mutationFn: (before: string) => messageHubApi.earlierWhatsApp(threadKey, before),
+    onSuccess: page => {
+      if (page.length === 0) setHistoryComplete(true);
+      else setEarlier(previous => [...page, ...previous]);
+    },
+  });
+  const messages = useMemo(() => {
+    if (!earlier.length) return data?.messages;
+    return [...new Map([...earlier, ...(data?.messages ?? [])].map(m => [m.id, m])).values()];
+  }, [earlier, data?.messages]);
   const alreadyResent = useMemo(() => new Set([...resent, ...resentMessageIds(messages ?? [])]), [resent, messages]);
 
   // The guest's messages are marked as read once the host has the conversation in front of it (the page visible, and the right to write:
@@ -211,7 +235,7 @@ function ThreadView({ threadKey }: { threadKey: string }) {
     },
   };
   const items = data
-    ? buildThreadItems(data, pending, {
+    ? buildThreadItems({ ...data, messages: messages ?? [] }, pending, {
         guest: t('messages.thread.sender.guest'),
         you: t('messages.thread.sender.you'),
         assistant: t('messages.thread.sender.assistant'),
@@ -240,7 +264,14 @@ function ThreadView({ threadKey }: { threadKey: string }) {
         <ErrorState testId="messages-thread-error" title={t('messages.thread.loadError')} error={thread.error} onRetry={() => void thread.refetch()} />
       );
   } else {
-    const booking = data.booking ? (
+    const isWhatsApp = data.source === 'WhatsApp';
+    const withBookingPane = isWhatsApp && laptop;
+    const DetailIcon = isWhatsApp ? Link2 : CalendarDays;
+    const detailsTitle = t(isWhatsApp ? 'messages.whatsApp.context.title' : 'messages.bookingCard.details');
+    const booking = isWhatsApp ? (
+      <WhatsAppContextPanel threadKey={threadKey} canWrite={canWrite} canSaveLead={hasPermission('short-rent', 'guest.write')}
+        canReadProperties={hasPermission('short-rent', 'property.read')} canRequestService={hasPermission('short-rent', 'servicerequest.write')} />
+    ) : data.booking ? (
       <BookingCard
         card={data.booking}
         bookingPath={`/app/short-rent/bookings/${encodeURIComponent(data.booking.bookingId)}`}
@@ -252,7 +283,7 @@ function ThreadView({ threadKey }: { threadKey: string }) {
       </p>
     );
     content = (
-      <div className="grid min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(18rem,22rem)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]" data-testid="messages-workspace">
+      <div className={`grid min-h-0 min-w-0 flex-1 overflow-hidden rounded-2xl border bg-card lg:min-h-[26rem] lg:grid-cols-[minmax(16rem,30%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] ${isWhatsApp ? 'xl:grid-cols-[minmax(15rem,25%)_minmax(0,1fr)_minmax(16rem,25%)]' : ''}`} data-testid="messages-workspace">
         {withList ? (
           <aside aria-label={t('messages.inbox.title')} className="flex min-h-0 min-w-0 flex-col">
             <InboxPane selectedKey={threadKey} compact canWrite={canWrite} />
@@ -263,20 +294,29 @@ function ThreadView({ threadKey }: { threadKey: string }) {
           thread={data}
           title={title}
           listPath={listPath}
-          bookingDetails={(
+          bookingDetails={withBookingPane ? null : (
             <Dialog>
               <DialogTrigger asChild>
-                <Button type="button" variant="outline" size="sm" className="min-h-11 shrink-0">
-                  <CalendarDays className="size-4" aria-hidden="true" />
-                  {t('messages.bookingCard.details')}
+                <Button type="button" variant="outline" size="sm" aria-label={detailsTitle} title={detailsTitle} className="min-h-11 min-w-11 shrink-0">
+                  <DetailIcon className="size-4" aria-hidden="true" />
+                  <span className="sm:hidden">{isWhatsApp ? t('messages.whatsApp.context.linked') : detailsTitle}</span>
+                  <span className="hidden sm:inline">{detailsTitle}</span>
                 </Button>
               </DialogTrigger>
               <DialogContent aria-describedby={undefined} className="sm:max-h-[85dvh] sm:overflow-y-auto">
-                <DialogHeader><DialogTitle>{t('messages.bookingCard.details')}</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{detailsTitle}</DialogTitle></DialogHeader>
                 {booking}
               </DialogContent>
             </Dialog>
           )}
+          historyControl={data.source === 'WhatsApp' && data.hasEarlierMessages ? (
+            <div>
+              {!historyComplete && <Button variant="ghost" disabled={history.isPending} onClick={() => messages?.[0] && history.mutate(messages[0].id)}>
+                {t('messages.whatsApp.earlier')}
+              </Button>}
+              {history.isError && <p role="alert">{t('messages.thread.loadError')}</p>}
+            </div>
+          ) : undefined}
           items={items}
           actions={actions}
           resent={alreadyResent}
@@ -289,13 +329,14 @@ function ThreadView({ threadKey }: { threadKey: string }) {
           }}
           busy={busy}
         />
+        {withBookingPane ? <aside aria-label={detailsTitle} className="min-h-0 min-w-0 overflow-y-auto border-l bg-muted/25 p-4">{booking}</aside> : null}
       </div>
     );
   }
 
   return (
     <AppShell>
-      <div className="flex flex-1 flex-col gap-4 lg:min-h-0" data-app-viewport data-testid="messages-thread-page">
+      <div className="flex min-h-0 flex-1 flex-col gap-4" data-chat-viewport={data?.source === 'WhatsApp' ? '' : undefined} data-app-viewport data-testid="messages-thread-page">
         {!data ? <PageHeader title={title} crumbs="auto" /> : null}
         {thread.isError && data ? (
           <p className="text-sm text-destructive" role="alert">

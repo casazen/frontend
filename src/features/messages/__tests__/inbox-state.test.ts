@@ -6,13 +6,13 @@ const PROPERTY = '6f1c9a52-1111-4222-8333-944455556666';
 const BOOKING = '0c9d2a10-aaaa-4bbb-8ccc-123456789abc';
 
 describe('the state of the list of the messages (NF-61)', () => {
-  it('parseInboxState_PlainAddress_IsTheViewToRespondOnTheFirstPage', () => {
-    expect(parseInboxState(new URLSearchParams(''))).toEqual({ view: 'toRespond', channel: null, propertyId: null, bookingId: null, q: '', page: 1 });
+  it('parseInboxState_PlainAddress_IsTheAllChatsOnTheFirstPage', () => {
+    expect(parseInboxState(new URLSearchParams(''))).toEqual({ view: 'all', channel: null, propertyId: null, bookingId: null, q: '', page: 1 });
   });
 
   it('parseInboxState_ValuesThatAreNotValid_AreIgnoredSoAStaleLinkNeverBreaksThePage', () => {
     const state = parseInboxState(new URLSearchParams(`view=everything&channel=Agoda&property=not-an-id&booking=${PROPERTY.slice(1)}&page=-3`));
-    expect(state).toEqual({ view: 'toRespond', channel: null, propertyId: null, bookingId: null, q: '', page: 1 });
+    expect(state).toEqual({ view: 'all', channel: null, propertyId: null, bookingId: null, q: '', page: 1 });
   });
 
   it('parseInboxState_EveryFilter_ReadsItFromTheAddress', () => {
@@ -27,7 +27,7 @@ describe('the state of the list of the messages (NF-61)', () => {
   it('withInboxState_ChangeOfView_GoesBackToTheFirstPageAndWritesNothingForTheDefault', () => {
     const start = new URLSearchParams('view=all&page=4&tab=other');
 
-    expect(withInboxState(start, { view: 'toRespond' }).toString()).toBe('tab=other');
+    expect(withInboxState(start, { view: 'all' }).toString()).toBe('tab=other');
     expect(withInboxState(start, { view: 'unread' }).toString()).toBe('view=unread&tab=other');
   });
 
@@ -45,7 +45,7 @@ describe('the state of the list of the messages (NF-61)', () => {
   });
 
   it('inboxFilters_ToRespond_AsksForTheConversationsThatWaitForAnAnswer', () => {
-    expect(inboxFilters(parseInboxState(new URLSearchParams('')))).toEqual({ needsReply: true, page: 1, pageSize: INBOX_PAGE_SIZE });
+    expect(inboxFilters(parseInboxState(new URLSearchParams('view=toRespond')))).toEqual({ needsReply: true, page: 1, pageSize: INBOX_PAGE_SIZE });
   });
 
   it('inboxFilters_All_AsksForNoViewFilterAndNeverSendsAnEmptySearch', () => {
@@ -77,7 +77,7 @@ describe('the state of the list of the messages (NF-61)', () => {
   it('withInboxState_Reviews_IsWrittenInTheAddressAndTheDefaultViewTakesItOut', () => {
     expect(withInboxState(new URLSearchParams(''), { view: 'reviews' }).toString()).toBe('view=reviews');
     expect(parseInboxState(withInboxState(new URLSearchParams('page=3'), { view: 'reviews' })).view).toBe('reviews');
-    expect(withInboxState(new URLSearchParams('view=reviews'), { view: 'toRespond' }).toString()).toBe('');
+    expect(withInboxState(new URLSearchParams('view=reviews'), { view: 'all' }).toString()).toBe('');
   });
 
   it('inboxFilters_UnreadWithChannelPropertyBookingAndSearch_CombinesThemAll', () => {

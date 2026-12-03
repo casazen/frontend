@@ -11,8 +11,9 @@ import { InboxPage } from '../inbox-page';
 const state = vi.hoisted(() => ({ properties: [] as Array<{ id: string; name: string }> }));
 
 vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: { list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
+  messageHubApi: { whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
 }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { whatsAppHub: true } }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: state.properties }) }));
 vi.mock('@/components/layout/app-shell', () => ({
@@ -72,13 +73,33 @@ describe('InboxPage (NF-61)', () => {
   });
   afterEach(() => cleanup());
 
-  it('InboxPage_Opens_OnDaRispondereAndAsksTheListWithTheOtaConversationsIncluded', async () => {
+  it('InboxPage_Opens_OnAllChatsAndAsksTheListWithTheOtaConversationsIncluded', async () => {
     renderInbox();
 
     expect(await screen.findByTestId('message-thread-row')).toBeInTheDocument();
-    expect(messageHubApi.list).toHaveBeenCalledWith({ needsReply: true, page: 1, pageSize: 20 });
-    expect(screen.getByTestId('messages-view-toRespond')).toHaveAttribute('aria-pressed', 'true');
+    expect(messageHubApi.list).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
+    expect(screen.getByTestId('messages-view-all')).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Messaggi');
+  });
+
+  it('starts a conversation from one of the agency numbers and leaves the inbox unfiltered', async () => {
+    vi.mocked(messageHubApi.whatsAppSenders).mockResolvedValueOnce([
+      { id: '123', displayNumber: '+390001', openingText: 'Benvenuto' },
+      { id: '456', displayNumber: '+390002', openingText: 'Come possiamo aiutarti?' },
+    ]);
+    vi.mocked(messageHubApi.startWhatsApp).mockResolvedValue({ channel: 'WhatsApp', state: 'Sent', replayed: false, threadKey: 'wa:1' });
+    renderInbox();
+    fireEvent.click(await screen.findByRole('button', { name: 'Nuova chat WhatsApp' }));
+    fireEvent.change(screen.getByLabelText('Numero mittente'), { target: { value: '456' } });
+    expect(screen.getByText('Come possiamo aiutarti?')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/Numero del contatto/), { target: { value: '333' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Invia messaggio' }));
+    expect(screen.getByLabelText(/Numero del contatto/)).toHaveAttribute('aria-invalid', 'true');
+    expect(messageHubApi.startWhatsApp).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Numero del contatto/), { target: { value: '0039 333 000 0001' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Invia messaggio' }));
+    await waitFor(() => expect(messageHubApi.startWhatsApp).toHaveBeenCalledWith('456', '+393330000001', expect.any(String)));
+    expect(lastFilters()).toEqual({ page: 1, pageSize: 20 });
   });
 
   it('InboxPage_Tutte_AsksForEveryConversation', async () => {
@@ -103,7 +124,7 @@ describe('InboxPage (NF-61)', () => {
   it('InboxPage_ChipRecensioni_ListsTheReviewsOfTheGuestsAndTurnsTheViewsOffAndTheDefaultViewHasNone', async () => {
     renderInbox();
     await screen.findByTestId('message-thread-row');
-    expect(lastFilters()).toEqual({ needsReply: true, page: 1, pageSize: 20 });
+    expect(lastFilters()).toEqual({ page: 1, pageSize: 20 });
     expect(screen.getByTestId('messages-view-reviews')).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(screen.getByTestId('messages-view-reviews'));
@@ -113,7 +134,7 @@ describe('InboxPage (NF-61)', () => {
     for (const view of ['toRespond', 'all', 'unread']) expect(screen.getByTestId(`messages-view-${view}`), view).toHaveAttribute('aria-pressed', 'false');
 
     fireEvent.click(screen.getByTestId('messages-view-reviews'));
-    await waitFor(() => expect(screen.getByTestId('messages-view-toRespond')).toHaveAttribute('aria-pressed', 'true'));
+    await waitFor(() => expect(screen.getByTestId('messages-view-all')).toHaveAttribute('aria-pressed', 'true'));
     expect(screen.getByTestId('messages-view-reviews')).toHaveAttribute('aria-pressed', 'false');
   });
 
@@ -132,9 +153,12 @@ describe('InboxPage (NF-61)', () => {
     renderInbox();
     await screen.findByTestId('message-thread-row');
 
+    const filterToggle = screen.getByRole('button', { name: 'Filtri' });
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(filterToggle);
     fireEvent.change(screen.getByTestId('messages-channel-filter'), { target: { value: 'Booking' } });
 
-    await waitFor(() => expect(lastFilters()).toEqual({ needsReply: true, channel: 'Booking', page: 1, pageSize: 20 }));
+    await waitFor(() => expect(lastFilters()).toEqual({ channel: 'Booking', page: 1, pageSize: 20 }));
   });
 
   it('InboxPage_Property_IsOfferedOnlyToWhoHasMoreThanOne', async () => {
@@ -149,9 +173,10 @@ describe('InboxPage (NF-61)', () => {
     ];
     renderInbox();
     await screen.findByTestId('message-thread-row');
+    fireEvent.click(screen.getByRole('button', { name: 'Filtri' }));
     fireEvent.change(screen.getByTestId('messages-property-filter'), { target: { value: PROPERTY_B } });
 
-    await waitFor(() => expect(lastFilters()).toEqual({ needsReply: true, propertyId: PROPERTY_B, page: 1, pageSize: 20 }));
+    await waitFor(() => expect(lastFilters()).toEqual({ propertyId: PROPERTY_B, page: 1, pageSize: 20 }));
   });
 
   it('InboxPage_Search_IsAppliedAfterTheLastKeyNotOnEveryOne', async () => {
@@ -164,7 +189,8 @@ describe('InboxPage (NF-61)', () => {
     fireEvent.change(box, { target: { value: 'rossi' } });
     expect(messageHubApi.list).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(lastFilters()).toEqual({ needsReply: true, q: 'rossi', page: 1, pageSize: 20 }));
+    await waitFor(() => expect(lastFilters()).toEqual({ q: 'rossi', page: 1, pageSize: 20 }));
+    // One request for the whole word, not one for each key.
     expect(vi.mocked(messageHubApi.list).mock.calls.filter(([filters]) => filters?.q === 'ro')).toHaveLength(0);
   });
 

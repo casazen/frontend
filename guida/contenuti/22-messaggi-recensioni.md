@@ -7,7 +7,7 @@ riassunto: Tutte le conversazioni con gli ospiti in un solo posto, i modelli di 
 chi: [gestore, amministratore]
 dove: Affitti brevi › Messaggi · Affitti brevi › Prenotazioni › Recensioni · Impostazioni › Assistente
 parole_chiave: [messaggi, conversazioni, chat, modelli, modello di messaggio, assistente, bozza, intelligenza artificiale, AI, Airbnb, Booking.com, recensioni, risposta, messaggi programmati, traduzione, non lette, rispondere agli ospiti, whatsapp, e-mail ospite, approva e invia]
-copre: [/app/short-rent/messages, /app/short-rent/messages/:threadKey, /app/short-rent/reviews, /app/short-rent/settings/assistant, /book/:orgSlug/booking/:bookingId/review]
+copre: [/app/short-rent/messages, /app/short-rent/messages/:threadKey, /app/short-rent/reviews, /app/short-rent/settings/assistant, /app/short-rent/settings/whatsapp, /book/:orgSlug/booking/:bookingId/review]
 stato: disponibile
 fonte_codice: [frontend/src/features/messages/inbox-page.tsx, frontend/src/features/messages/thread-page.tsx, frontend/src/features/messages/review-thread-page.tsx, frontend/src/features/messages/components/template-picker.tsx, frontend/src/features/reviews/host-reviews-page.tsx, frontend/src/features/reviews/review-link-page.tsx, frontend/src/features/assistant/assistant-settings-page.tsx, frontend/src/features/bookings/components/booking-scheduled-messages.tsx, backend/Casazen.Web/Controllers/HostMessagesController.cs, backend/Casazen.Web/Controllers/MessageThreadsController.cs, backend/Casazen.Web/Controllers/MessageTemplatesController.cs, backend/Casazen.Web/Controllers/AssistantDraftsController.cs, backend/Casazen.Web/Controllers/AssistantRulesController.cs, backend/Casazen.Web/Controllers/ScheduledMessagesController.cs, backend/Casazen.Web/Controllers/ReviewsController.cs, backend/Casazen.Infrastructure/Events/AssistantMessageHandler.cs, backend/Casazen.Infrastructure/Services/GuestMessageService.cs]
 ---
@@ -34,13 +34,18 @@ fonte_codice: [frontend/src/features/messages/inbox-page.tsx, frontend/src/featu
 
 ### Le conversazioni
 - **Quali vedi.** Le conversazioni dei portali arrivano dal tuo channel manager (Octorate): senza Octorate collegato non ci sono ([[canali-octorate]]). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
-- **Come si presenta l'elenco.** Si apre su «Da rispondere». Le altre viste sono «Non lette», «Tutte» e «Recensioni». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto.
+- **Come si presenta l'elenco.** Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto.
 - **Cosa vedi nella conversazione.** I messaggi con chi li ha scritti: «Ospite», «Tu», «Messaggio automatico» (mandato da una routine) o «Assistente CasaZen». Accanto, la scheda «Prenotazione»: soggiorno, persone, totale, già pagato, ancora da pagare, e per i portali commissione del canale e netto per te. Con «Apri la prenotazione» e «Apri il profilo dell'ospite» vai alle schede. Se l'ospite ha scritto prima di prenotare, la conversazione è una «Richiesta» e non c'è ancora una prenotazione.
 - **Stato di un messaggio che invii.** «In invio», «Inviato», «Non inviato» (con «Riprova») oppure «Da verificare»: non sappiamo se il canale l'ha ricevuto, controlla la conversazione sul portale prima di riscriverlo.
 - **Quando non puoi rispondere.** Puoi leggere ma non scrivere se la chat del portale non è ancora attiva per quell'annuncio, se l'annuncio non è ancora collegato a un tuo immobile, se la conversazione è chiusa, se non hai il permesso di rispondere, o se l'ospite ha chiesto la cancellazione dei suoi dati.
 - **Regole dei portali.** Prima della prenotazione molti portali non permettono link, indirizzi email o numeri di telefono: toglili dal messaggio. Il testo può avere al massimo 2000 caratteri. Se mandi molti messaggi in poco tempo, ti viene chiesto di aspettare qualche minuto.
 - **Messaggi diretti.** Se scrivi a un ospite del tuo sito, l'ospite riceve un'email che lo avvisa, **senza il testo**, e legge il messaggio nell'area della sua prenotazione. Non scrivere dati di pagamento. La conversazione di una prenotazione si chiude 7 giorni dopo la partenza.
-- **Cosa non c'è.** Nelle conversazioni con gli ospiti CasaZen non manda messaggi su WhatsApp né SMS e non telefona: le conversazioni sono quelle dei portali (tramite Octorate) e quelle del tuo sito.
+
+### Usare i numeri WhatsApp Business dell’organizzazione
+
+Se la funzione è attiva, il titolare o un amministratore apre **Messaggi → Gestisci numeri** oppure **Impostazioni → WhatsApp Business**. Con **Collega numero** inserisce gli ID della linea e dell’account WhatsApp Business, il token dell’utente di sistema e il nome e la lingua del modello approvato. **Verifica e collega** controlla i dati con Meta. Puoi ripetere l’operazione per ogni numero.
+
+In **Messaggi**, scegli **Nuova chat WhatsApp** per scrivere per primo usando il modello. I messaggi in entrata e in uscita fra lo stesso numero aziendale e lo stesso contatto appaiono nella stessa conversazione. In **Collegamenti** puoi confermare il cliente, il fornitore o la prenotazione a cui si riferisce la chat, oppure salvare un nuovo potenziale cliente.
 
 ### I modelli di messaggio
 Nella casella di risposta, «Modelli» mostra due elenchi:
@@ -192,7 +197,6 @@ Si scrive una volta sola. Se il portale non conferma l'invio, compare «Da verif
 - Risposta a una recensione: una sola, pubblica, non modificabile né ritirabile. Segnalazione a CasaZen: una sola per recensione.
 - Invito a recensire: una volta per prenotazione, entro 14 giorni dalla partenza, solo per le prenotazioni del tuo sito.
 - Chi ha accesso solo ad alcuni immobili vede solo le conversazioni e le recensioni di quelli.
-- Nelle conversazioni con gli ospiti non ci sono messaggi su WhatsApp né SMS: solo le conversazioni dei portali (tramite Octorate) e quelle del tuo sito.
 
 ## Domande frequenti
 
@@ -215,7 +219,7 @@ Non da solo. Puoi rispondere (una volta) e, per le recensioni del tuo sito, segn
 In questa versione l'app non ha una pagina per creare o modificare i modelli: «I tuoi modelli» mostra solo quelli già presenti nella tua organizzazione (se non ce ne sono compare «Non hai ancora modelli di messaggio»). Puoi scrivere il messaggio a mano o usare i «Modelli del canale», dove il portale li offre. Per i testi che l'assistente deve usare in una situazione (per esempio il Wi-Fi) scrivi il «Testo della risposta» in **Impostazioni › Assistente › Situazioni**. Le routine con un messaggio scelgono tra i modelli presenti ([[routine-ai-crm]]).
 
 ### Posso scrivere agli ospiti su WhatsApp o per SMS da CasaZen?
-No. CasaZen scrive per le conversazioni dei portali e del tuo sito e, per le campagne, per e-mail. Se vuoi mandare un link con WhatsApp o SMS, copialo e mandalo tu (per esempio il link del check-in: «Copia link»).
+Sì, su WhatsApp puoi usare una linea Business collegata all’organizzazione. Da Messaggi scegli Nuova chat WhatsApp per usare il modello di apertura, oppure apri la chat esistente. Per gli SMS puoi copiare il link e inviarlo dal telefono.
 
 ## Glossario
 - **Assistente**: la funzione che prepara bozze di risposta agli ospiti.
