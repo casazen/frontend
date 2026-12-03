@@ -16587,9 +16587,9 @@
         },
         "notCreatable": "{{name}} cannot be connected from CasaZen right now.",
         "notLinked": {
-          "item": "isn't linked to your channel manager yet.",
+          "item": "needs a complete Octorate property and room connection.",
           "link": "Link your properties",
-          "title": "Not linked yet"
+          "title": "Connection to complete"
         },
         "planError": "We could not read what {{name}} needs. Try again in a moment.",
         "portalUnknown": "This channel is not available to you.",

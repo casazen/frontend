@@ -16587,9 +16587,9 @@
         },
         "notCreatable": "{{name}} non si può collegare da CasaZen in questo momento.",
         "notLinked": {
-          "item": "non è ancora collegato al tuo channel manager.",
+          "item": "richiede ancora il collegamento della struttura o della camera su Octorate.",
           "link": "Collega gli immobili",
-          "title": "Non ancora collegati"
+          "title": "Collegamento da completare"
         },
         "planError": "Non riesco a leggere cosa serve per {{name}}. Riprova tra poco.",
         "portalUnknown": "Questo canale non è disponibile per te.",
