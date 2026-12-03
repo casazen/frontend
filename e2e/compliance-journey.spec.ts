@@ -428,11 +428,11 @@ test.describe('Italian Compliance Golden Path', () => {
       await expect(page.getByTestId('checkin-progress')).toBeVisible();
       await page.getByTestId('checkin-enter-manually').click();
 
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
+      await page.getByTestId('checkin-next').click();
       await page.locator('#guest-0-documentType').selectOption('IdentityCard');
       await page.locator('#guest-0-documentNumber').fill('AB1234567');
       await page.locator('#guest-0-documentIssuePlaceName').fill('Roma');
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
+      await page.getByTestId('checkin-next').click();
 
       await expect(page.getByTestId('checkin-privacy-notice')).toBeVisible();
       await expect(page.getByTestId('checkin-success')).toHaveCount(0);
@@ -468,12 +468,12 @@ test.describe('Italian Compliance Golden Path', () => {
       await page.locator('#guest-0-residenceCityName').fill('Lugano');
       await page.locator('#guest-0-residenceCountryName').fill('Svizzera');
       await page.locator('#stay-vehicle-plate-input').fill('ti 123 456');
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
+      await page.getByTestId('checkin-next').click();
 
       await page.locator('#guest-0-documentType').selectOption('Passport');
       await page.locator('#guest-0-documentNumber').fill('X1234567');
       await page.locator('#guest-0-documentIssuePlaceName').fill('Zurigo');
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
+      await page.getByTestId('checkin-next').click();
 
       await expect(page.getByTestId('checkin-privacy-notice')).toBeVisible();
       await page.locator('#privacy-read').check();

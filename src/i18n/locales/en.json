@@ -22611,7 +22611,7 @@
         "title": "Guests, check-in and privacy",
         "keywords": "documents gdpr export anonymise",
         "steps": [
-          "When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows.",
+          "When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",

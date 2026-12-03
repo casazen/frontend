@@ -122,7 +122,7 @@ async function goToTheStepAfterTheDocument() {
   await formReady();
   fillGuest(0, 'Giulia');
   fillDocument(0);
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+  fireEvent.click(screen.getByTestId('checkin-next'));
 }
 
 const stepLabel = () => screen.getByText(/^Passo \d+ di \d+$/).textContent;
@@ -233,7 +233,7 @@ describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => 
     await screen.findByTestId('stay-guest-0-document');
     expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
     fillDocument(0);
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     await screen.findByTestId('checkin-identity-step');
     expect(screen.getAllByTestId('checkin-biometric-consent')).toHaveLength(1);

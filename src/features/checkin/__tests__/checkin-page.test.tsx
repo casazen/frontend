@@ -137,7 +137,7 @@ async function acceptAndSubmit() {
 }
 
 async function goToConsents() {
-  fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+  fireEvent.click(screen.getByTestId('checkin-next'));
   await screen.findByTestId('checkin-privacy-notice');
 }
 
@@ -259,7 +259,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     expect(await screen.findByText('Seleziona il sesso')).toBeInTheDocument();
     expect(screen.getByText('Nome obbligatorio')).toBeInTheDocument();
@@ -366,7 +366,7 @@ describe('CheckInPage', () => {
     change(guestCard(0), /^Chi soggiorna/, 'HeadOfFamily');
     fillGuest(0, { firstName: 'Giulia' });
 
-    fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+    fireEvent.click(screen.getByTestId('checkin-next'));
 
     expect(await screen.findByText(/Aggiungi almeno un familiare o un membro del gruppo/)).toBeInTheDocument();
     expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
@@ -687,7 +687,7 @@ describe('CheckInPage', () => {
       expect(card.queryByLabelText(/^Titolo di studio/)).not.toBeInTheDocument();
 
       fillGuest(0, { firstName: 'Giulia' });
-      fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+      fireEvent.click(screen.getByTestId('checkin-next'));
       expect(await screen.findByText('Seleziona il motivo del viaggio')).toBeInTheDocument();
       expect(screen.getByText('Seleziona il mezzo usato per arrivare')).toBeInTheDocument();
       expect(screen.getByTestId('stay-guest-0-document')).toBeInTheDocument();
@@ -782,7 +782,7 @@ describe('CheckInPage', () => {
     fireEvent.click(screen.getByTestId('checkin-enter-manually'));
     await screen.findByTestId('stay-guest-0');
 
-      fireEvent.click(screen.getByRole('button', { name: /Avanti/ }));
+      fireEvent.click(screen.getByTestId('checkin-next'));
 
       await waitFor(() => expect(guestCard(0).getByLabelText(/^Nome/)).toHaveFocus());
       expect(await screen.findByTestId('checkin-announcement')).toHaveTextContent(/campi da controllare/);
