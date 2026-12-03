@@ -13,7 +13,7 @@ export interface WhatsAppNumberSetting {
   revision: string | null;
 }
 
-export type NumberForm = Pick<WhatsAppNumberSetting, 'businessAccountId' | 'openingTemplate' | 'languageCode' | 'revision'> & { accessToken: string | null };
+type NumberForm = Pick<WhatsAppNumberSetting, 'businessAccountId' | 'openingTemplate' | 'languageCode' | 'revision'> & { accessToken: string | null };
 
 const base = '/settings/whatsapp/numbers';
 const path = (id: string) => base + '/' + encodeURIComponent(id);

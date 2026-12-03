@@ -155,6 +155,7 @@ export function missingCodesOfProblem(data: unknown): string[] {
 
 const CHANNEL_KEYS: Readonly<Record<MessageContactChannel, string>> = {
   Ota: 'booking.scheduledMessages.channel.ota',
+  WhatsApp: 'messages.whatsApp.channel',
   Direct: 'booking.scheduledMessages.channel.direct',
   Email: 'booking.scheduledMessages.channel.email',
   None: 'booking.scheduledMessages.channel.none',

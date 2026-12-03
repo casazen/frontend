@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useState } from 'react';
 import { Search, Star, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Segmented, type SegmentedOption } from '@/components/ui/segmented';
@@ -75,6 +76,7 @@ interface InboxFiltersProps {
 
 export function InboxFilters({ state, onChange, properties, compact = false }: InboxFiltersProps) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const filterId = useId();
   const filterCount = Number(Boolean(state.channel)) + Number(Boolean(state.propertyId));
   const [showFilters, setShowFilters] = useState(filterCount > 0);
@@ -123,7 +125,7 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
             data-testid="messages-channel-filter"
           >
             <option value="">{t('messages.filter.channelAll')}</option>
-            {MESSAGE_HUB_CHANNELS.map((channel) => (
+            {MESSAGE_HUB_CHANNELS.filter(channel => channel !== 'WhatsApp' || flags.whatsAppHub).map((channel) => (
               <option key={channel} value={channel}>
                 {channelLabel(channel, t)}
               </option>
