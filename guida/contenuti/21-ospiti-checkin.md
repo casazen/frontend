@@ -197,7 +197,7 @@ Lo «Storico di informativa e consensi» mostra tutto quello che è successo, co
 
 ### Flusso: verifica automatica dell'identità
 1. **L'ospite** sceglie «Verifica automatica» e dà il consenso al controllo del volto. Se non lo dà, o sceglie «Passa alla verifica con una persona», a verificare è una persona.
-2. **L'ospite** fotografa il fronte e il retro del documento. Il retro è quello con le righe di lettere e numeri in basso.
+2. **L'ospite** fotografa il fronte e il retro del documento. Il retro è quello con le righe di lettere e numeri in basso. Durante la lettura compare un indicatore di attesa. Se la connessione si interrompe, l’ospite può premere «Invia di nuovo» per riprovare con la stessa foto.
 3. **L'ospite** preme «Inizia» e segue a schermo le indicazioni: gira la testa a sinistra e a destra, alza e abbassa lo sguardo. Dura pochi secondi.
 4. **CasaZen** approva da solo se il segmento è in modalità «Automatica» e tutti i controlli riescono. Se qualcosa non va, l'ospite può riprovare: la pagina dice quanti tentativi restano.
 5. **Tu** trovi in **Cruscotto › Verifiche** i casi che passano a una persona e decidi come descritto sopra.

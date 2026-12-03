@@ -6,7 +6,7 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
-import { LoadingScreen } from '@/components/shared/loading-screen';
+import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
 import { formatDate } from '@/lib/utils';
 import { asksSwissDocument, documentLevelsOf, type DocumentLevel } from './schemas/checkin.schema';
 import { StayGuestDocumentFields } from './components/stay-guest-fields';
@@ -68,7 +68,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
   if (isLoading) {
     return (
       <GuestPageFrame embedded={embedded} switcher={switcher}>
-        <LoadingScreen message={t('checkin.loading')} className="h-64" />
+        <CheckInWaitOverlay message={t('checkin.loading')} />
       </GuestPageFrame>
     );
   }
@@ -76,6 +76,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
   if (invalidLink || !context) {
     return (
       <GuestPageFrame embedded={embedded} switcher={switcher} testId={invalidLink ? 'checkin-invalid-link' : 'checkin-load-problem'}>
+        {isFetching && <CheckInWaitOverlay message={t('checkin.loading')} />}
         <CheckInUnavailable invalidLink={invalidLink} isFetching={isFetching} refetch={refetch} />
       </GuestPageFrame>
     );
@@ -102,6 +103,8 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
 
   return (
     <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-page">
+      {readingDocument && <CheckInWaitOverlay message={t('checkin.identity.document.sending')} />}
+      {submitCheckIn.isPending && !submitCheckIn.isPaused && <CheckInWaitOverlay message={t('checkin.saving')} />}
       <Card className="@container mx-auto w-full max-w-4xl wrap-anywhere rounded-[20px]">
         <header className="space-y-3 rounded-t-[20px] border-b bg-muted/30 px-4 py-4 sm:px-7">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

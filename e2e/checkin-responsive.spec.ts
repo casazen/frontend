@@ -30,9 +30,26 @@ for (const viewport of [
     } }));
     await page.route(portalApi + '/stay*', route => route.fulfill({ json: { checkInAvailable: true, guide: {} } }));
     await page.route(portalApi + '/host-extras?*', route => route.fulfill({ json: { offers: [], orders: [] } }));
-    await page.route(`**/api/public/checkin/stay_${token}`, route => route.fulfill({ json: stay }));
+    let finishLoading!: () => void;
+    const loading = new Promise<void>(resolve => { finishLoading = resolve; });
+    await page.route(`**/api/public/checkin/stay_${token}`, async route => {
+      await loading;
+      await route.fulfill({ json: stay });
+    });
     await page.goto(`/s/${token}?page=checkin&lang=it`);
 
+    const waiting = page.getByRole('dialog', { name: 'Caricamento check-in...' });
+    try {
+      await expect(waiting).toBeVisible();
+      const panel = await waiting.boundingBox();
+      expect(panel!.x).toBeGreaterThan(0);
+      expect(panel!.x + panel!.width).toBeLessThan(viewport.width);
+      await page.keyboard.press('Escape');
+      await expect(waiting).toBeFocused();
+    } finally {
+      finishLoading();
+    }
+    await expect(waiting).toBeHidden();
     const passport = page.getByTestId('checkin-scan-type-Passport');
     await expect(passport).toBeVisible();
     const currentStep = page.locator('li[aria-current="step"]');

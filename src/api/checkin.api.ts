@@ -30,6 +30,8 @@ import type {
 
 const PUBLIC_MULTIPART: ApiRequestOptions = { public: true, headers: { 'Content-Type': 'multipart/form-data' } };
 
+// Allow for mobile upload followed by local OCR, zone extraction and optional AI review.
+const DOCUMENT_READ_TIMEOUT_MS = 120_000;
 const PRESENCE_UPLOAD_TIMEOUT_MS = 45_000;
 
 export interface SelfiePose { turnedSelfie: Blob; challengeToken: string }
@@ -65,7 +67,7 @@ export const publicCheckinApi = {
     if (options.captureSide) body.append('captureSide', options.captureSide);
     const response = await axios.post<CheckInDocumentReadResult>(`/public/checkin/${token}/read-document`, body, {
       public: true,
-      timeout: 60_000,
+      timeout: DOCUMENT_READ_TIMEOUT_MS,
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return response.data;

@@ -1,3 +1,4 @@
+import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActiveSelfieCapture } from './components/active-selfie-capture';
@@ -96,6 +97,10 @@ export function IdentityStep({ identity, token, reuseScannedDocument, onMissingD
 
   return (
     <div className="space-y-4" data-testid="checkin-identity-step" data-stage={progress.stage}>
+      {progress.stage !== 'presence' && identity.busy && (
+        <CheckInWaitOverlay message={t(progress.stage === 'document' ? 'checkin.identity.document.sending'
+          : progress.stage === 'selfie' ? 'checkin.biometric.capture.sending' : 'checkin.saving')} />
+      )}
       <p className="text-sm text-muted-foreground">{t('checkin.identity.intro')}</p>
 
       {progress.documentNotArchived && (

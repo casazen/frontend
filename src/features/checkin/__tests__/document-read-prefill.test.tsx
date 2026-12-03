@@ -1,3 +1,4 @@
+import { AxiosError } from 'axios';
 import { createElement, type ComponentProps } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -588,6 +589,31 @@ describe('document-read-prefill: on the page of the guest (AC4, privacy)', () =>
     await screen.findByTestId('stay-guest-0');
     expect(screen.getByTestId('checkin-document-message')).toHaveTextContent(text('checkin.scanNameMismatch'));
     expect(guestCard().getByLabelText(/^Data di nascita/)).toHaveValue('');
+  });
+
+  it.each([
+    [new AxiosError('timeout', AxiosError.ECONNABORTED), 'checkin.scanTimeout'],
+    [new AxiosError('network', AxiosError.ERR_NETWORK), 'checkin.scanConnectionLost'],
+    [Object.assign(new AxiosError('service'), { response: { status: 503 } }), 'checkin.scanServiceError'],
+  ] as const)('releases the waiting screen and offers another send after %s', async (error, message) => {
+    let rejectRead!: (error: Error) => void;
+    vi.mocked(publicCheckinApi.readDocument)
+      .mockReturnValueOnce(new Promise((_, reject) => { rejectRead = reject; }))
+      .mockResolvedValueOnce(zonedAnswer({ side: 'front' }));
+    renderPage();
+    await screen.findByTestId('checkin-document-step');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await chooseDocument();
+    const waiting = await screen.findByRole('dialog', { name: text('checkin.identity.document.sending') });
+    expect(waiting).toHaveFocus();
+    fireEvent.keyDown(waiting, { key: 'Escape' });
+    expect(waiting).toBeVisible();
+    rejectRead(error);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.getByTestId('checkin-document-message')).toHaveTextContent(text(message));
+    await chooseDocument();
+    await screen.findByTestId('checkin-document-pending-side');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('CheckInPage_ARefusedPhoto_IsNotAnsweredAsTakenSoTheCameraWaitsForANewShot', async () => {
