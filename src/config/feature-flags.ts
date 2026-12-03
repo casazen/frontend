@@ -2,6 +2,7 @@ export type FeatureFlagKey =
   | 'otaPartnerApi'
   | 'octorateConnector'
   | 'octorateOnboarding'
+  | 'institutionalSenderSettings'
   | 'aiSupplierDiscovery'
   | 'rliProvider'
   | 'eSignProvider'
@@ -61,6 +62,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * every endpoint of the epic but the checklist of the activation.
    */
   octorateOnboarding: false,
+  institutionalSenderSettings: false,
   aiSupplierDiscovery: false,
   /**
    * LT-01 / D15: RLI filing through a provider, off. The lease page does not read it: it offers the provider only when

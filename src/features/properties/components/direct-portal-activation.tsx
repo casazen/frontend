@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { delegationTextKey } from '@/features/compliance/sender-wizard/sender-wizard-model';
 import { useTestConnection } from '@/queries/use-property-sender';
 import { getProblemCode } from '@/lib/api-errors';
-
 import { directRoutesKey, directRoutesPath, type DirectService, type DirectRoutes } from '@/queries/use-direct-routes';
+import type { ExpectedPropertySenders } from '@/types';
 
-export function DirectPortalActivation({ propertyId, service, routes, canWrite }: {
-  propertyId: string; service: DirectService; routes: DirectRoutes; canWrite: boolean;
+export function DirectPortalActivation({ propertyId, service, routes, canWrite, expectedSenders }: {
+  propertyId: string; service: DirectService; routes: DirectRoutes; canWrite: boolean; expectedSenders?: ExpectedPropertySenders;
 }) {
   const { t } = useTranslation();
   const cache = useQueryClient();
@@ -24,6 +24,7 @@ export function DirectPortalActivation({ propertyId, service, routes, canWrite }
   const needsConsent = service === 'alloggiati';
   const mutation = useMutation({
     mutationFn: () => ApiClient.put<DirectRoutes>(`${directRoutesPath(propertyId)}/${service}`, {
+      ...(expectedSenders && { expectedSenders }),
       previousSendersDisabled: disabled, periodReconciled: reconciled, delegationVersion: needsConsent ? consentVersion : null,
     }),
     onSuccess: (value) => {

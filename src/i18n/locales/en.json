@@ -15,6 +15,29 @@
     "retry": "Search again",
     "saved": "Choice saved. CasaZen is verifying the connection."
   },
+  "senderSettings": {
+    "title": "Reporting sender",
+    "loading": "Loading…",
+    "listError": "Unable to load properties.",
+    "empty": "There are no Italian short-term rental properties.",
+    "property": "Property",
+    "pickProperty": "Select a property",
+    "Manual": "Manual",
+    "CasaZen": "CasaZen",
+    "ChannelManager": "Octorate",
+    "change": "Who should submit reports for this property?",
+    "credentials": "Manage property credentials",
+    "policeUnavailable": "Alloggiati Web requires Questura credentials and the direct submission service to be enabled.",
+    "istatUnavailable": "Direct ROSS1000 submission is available in the province of Como and requires the service to be enabled, credentials and a property code.",
+    "alreadySelected": "Both services already use this sender.",
+    "octorateUnavailable": "To choose Octorate, connect this property to a confirmed listing with the connector enabled.",
+    "manualHint": "You will submit Alloggiati and ISTAT reports through their portals. This turns off direct CasaZen submissions for this property.",
+    "octorateHint": "Octorate will handle Alloggiati and ISTAT. Check the services enabled for the property and regional ISTAT coverage in Octorate. This turns off direct CasaZen submissions.",
+    "confirm": "I have checked the reports already submitted and disabled any external automatic submissions by the previous sender.",
+    "save": "Save sender",
+    "saved": "Sender saved for this property.",
+    "saveError": "Could not save the sender. Reload the settings and check the active sender."
+  },
   "institutionalPortals": {
     "verifyAccount": "Verify police credentials",
     "accountVerified": "The police service confirmed authentication.",
@@ -7374,6 +7397,7 @@
           "notConnected": "The guests were not sent to Octorate: the booking is not connected, or the connection is not ready.",
           "nothingToSend": "The guests are already on Octorate as they are now.",
           "partlyFailed": "Some guests are on Octorate, some are not: {{reason}}.",
+          "directSubmission": "CasaZen has already started a direct submission for this stay. Check its status in Alloggiati before proceeding.",
           "senderNotChannelManager": "The guests were not sent to Octorate: for this property the communication to the police does not go through the channel manager.",
           "sent": "The guests were sent to Octorate."
         },
@@ -22862,6 +22886,7 @@
         "title": "Alloggiati and reporting",
         "keywords": "police tourist tax ross1000 istat receipt",
         "steps": [
+          "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",

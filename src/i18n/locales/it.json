@@ -15,6 +15,29 @@
     "retry": "Riprova la ricerca",
     "saved": "Scelta salvata. CasaZen verifica il collegamento."
   },
+  "senderSettings": {
+    "title": "Mittente degli adempimenti",
+    "loading": "Caricamento in corso…",
+    "listError": "Impossibile caricare le strutture.",
+    "empty": "Nessuna struttura italiana per affitti brevi.",
+    "property": "Struttura",
+    "pickProperty": "Seleziona una struttura",
+    "Manual": "Manuale",
+    "CasaZen": "CasaZen",
+    "ChannelManager": "Octorate",
+    "change": "Chi deve inviare per questa struttura?",
+    "credentials": "Gestisci le credenziali della struttura",
+    "policeUnavailable": "Per attivare Alloggiati Web servono le credenziali della Questura e il servizio di invio diretto abilitato.",
+    "istatUnavailable": "Il collegamento diretto a ROSS1000 è disponibile per la provincia di Como e richiede il servizio abilitato, le credenziali e il codice struttura.",
+    "alreadySelected": "Questa modalità è già impostata per entrambi i servizi.",
+    "octorateUnavailable": "Per scegliere Octorate collega la struttura a un annuncio confermato con il connettore attivo.",
+    "manualHint": "Trasmetterai Alloggiati e ISTAT dai rispettivi portali. Questa scelta disattiva gli invii diretti CasaZen della struttura.",
+    "octorateHint": "Affidi Alloggiati e ISTAT a Octorate. Controlla nel suo pannello i servizi attivi per la struttura e la copertura ISTAT regionale. Questa scelta disattiva gli invii diretti CasaZen.",
+    "confirm": "Ho verificato gli invii già effettuati e disattivato eventuali automatismi esterni del mittente precedente.",
+    "save": "Salva mittente",
+    "saved": "Mittente salvato per la struttura.",
+    "saveError": "Impossibile salvare il mittente. Ricarica le impostazioni e verifica la modalità attiva."
+  },
   "institutionalPortals": {
     "verifyAccount": "Verifica le credenziali Questura",
     "accountVerified": "Autenticazione confermata dalla Questura.",
@@ -7374,6 +7397,7 @@
           "notConnected": "Gli ospiti non sono stati inviati a Octorate: la prenotazione non è collegata, o il collegamento non è pronto.",
           "nothingToSend": "Gli ospiti sono già su Octorate così come sono adesso.",
           "partlyFailed": "Alcuni ospiti sono su Octorate, altri no: {{reason}}.",
+          "directSubmission": "CasaZen ha già avviato un invio diretto per questo soggiorno. Controlla l’esito in Alloggiati prima di procedere.",
           "senderNotChannelManager": "Gli ospiti non sono stati inviati a Octorate: per questa struttura la comunicazione alla Questura non passa dal gestionale.",
           "sent": "Gli ospiti sono stati inviati a Octorate."
         },
@@ -22862,6 +22886,7 @@
         "title": "Alloggiati e adempimenti",
         "keywords": "questura tassa soggiorno ross1000 istat ricevuta",
         "steps": [
+          "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",

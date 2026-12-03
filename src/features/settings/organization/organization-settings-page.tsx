@@ -13,6 +13,8 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { InstitutionalSenderSettings } from './institutional-sender-settings';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { needsOrgSetup } from '@/lib/onboarding';
 import { translateErrorCode } from '@/lib/api-errors';
@@ -128,7 +130,8 @@ export function OrganizationSettingsContent({
 
 export function OrganizationSettings({ showSiteAppearanceLink = false }: { showSiteAppearanceLink?: boolean }) {
   const { t } = useTranslation();
-  const { contexts, activeContext } = useWorkspace();
+  const { contexts, activeContext, hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const isAdmin = isOrgBillingAdmin(contexts);
   const { user, org } = useCurrentUser();
   const settingsQuery = useOrgSettings(isAdmin);
@@ -171,6 +174,7 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
   const availabilityQuery = useOrgSlugAvailability(debouncedSlug, isAdmin && slugChanged && debouncedSlug === typedSlug);
   const slugUnavailable = slugChanged && availabilityQuery.data?.available === false;
 
+  const showSenderSettings = flags.institutionalSenderSettings && hasPermission('short-rent', 'property.read');
   const fieldErrors = submitted ? validate(form) : {};
 
   if (user && needsOrgSetup(user)) {
@@ -398,6 +402,9 @@ export function OrganizationSettings({ showSiteAppearanceLink = false }: { showS
           </p>
         ) : null}
       </form>
+      {showSenderSettings && (
+        <InstitutionalSenderSettings canWrite={hasPermission('short-rent', 'property.write')} />
+      )}
       <div className={FIELD_COLUMNS}>
         <ServiceRequestBackupsSetting />
       </div>

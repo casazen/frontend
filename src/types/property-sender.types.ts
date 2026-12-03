@@ -24,7 +24,7 @@ type SenderConnectionTestOutcome = (typeof SENDER_CONNECTION_TEST_OUTCOMES)[numb
 export interface PropertySender {
   propertyId: string;
   sender: ComplianceSenderType;
-  /** Who sends the ISTAT communications: always the same as `sender`. */
+  /** Direct activation can give ISTAT a different sender from Alloggiati. */
   istatSender: ComplianceSenderType;
   source: PropertySenderSource;
   applies: boolean;
@@ -57,8 +57,10 @@ export interface SenderConnectionTest {
   checkedAt: string;
 }
 
-/** Body of `PUT /properties/{id}/sender`. ISTAT always follows the sender: there is no field for it. */
+export type ExpectedPropertySenders = { alloggiati: ComplianceSenderType; istat: ComplianceSenderType };
+
 export interface SwitchSenderRequest {
+  expectedSenders?: ExpectedPropertySenders;
   sender: ComplianceSenderType;
   confirmed: boolean;
   delegationConsent: boolean;
