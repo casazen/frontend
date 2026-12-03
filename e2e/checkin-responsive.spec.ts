@@ -71,6 +71,10 @@ for (const viewport of [
     await expect(jump).toBeVisible();
     await jump.click();
     await expect(firstInvalid).toBeFocused();
+    const citizenship = page.locator('#guest-0-citizenship');
+    await expect(citizenship).toHaveAttribute('aria-invalid', 'true');
+    await citizenship.fill('Italia');
+    await expect(citizenship).toHaveAttribute('aria-invalid', 'false');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   });
 }

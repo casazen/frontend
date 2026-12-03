@@ -100,8 +100,10 @@ function useGuestField(index: number) {
     'aria-describedby': `${id(field)}-error`,
   });
   const setCoded = (nameField: CodedNameField, codeField: CodedCodeField, value: CodeTableValue) => {
-    setValue(`guests.${index}.${nameField}`, value.name, { shouldDirty: true });
+    const error = errorOf(nameField);
+    const shouldValidate = !!error && (error.type !== 'official' || !!value.code);
     setValue(`guests.${index}.${codeField}`, value.code, { shouldDirty: true });
+    setValue(`guests.${index}.${nameField}`, value.name, { shouldDirty: true, shouldValidate });
   };
   return { register, setValue, id, errorOf, a11y, setCoded };
 }
