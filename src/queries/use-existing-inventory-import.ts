@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { octorateApi } from '@/api/octorate.api';
 import type {
   ConnectChannelAccommodation,
-  CreateExistingInventoryBatchRequest,
   ExistingInventoryBatch,
   InventoryIntentAssignment,
   MarketplaceCatalogEntry,
@@ -36,15 +35,6 @@ export function useExistingInventoryBatch(
     refetchOnWindowFocus: false,
     refetchInterval: (query) => (poll?.(query.state.data) ? BATCH_POLL_MS : false),
     refetchIntervalInBackground: false,
-  });
-}
-
-export function useCreateExistingInventoryBatch() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (request: CreateExistingInventoryBatchRequest) => octorateApi.createExistingInventoryBatch(request),
-    onSuccess: (batch) => remember(queryClient, batch),
   });
 }
 
@@ -140,8 +130,8 @@ export function otaChannelChoices(entries: readonly MarketplaceCatalogEntry[] | 
     .map((entry) => ({ code: entry.code, name: entry.name, logoUrl: entry.logoUrl, connectByPropertyId: entry.connectByPropertyId === true }));
 }
 
-export function useOtaChannelChoices() {
-  const catalog = useMarketplaceCatalog(undefined);
+export function useOtaChannelChoices(options?: { enabled?: boolean }) {
+  const catalog = useMarketplaceCatalog(undefined, options);
   const choices = useMemo(() => otaChannelChoices(catalog.data?.groups.find((group) => group.id === 'salesChannels')?.entries), [catalog.data]);
 
   return { choices, isPending: catalog.isPending, isFetching: catalog.isFetching, isError: catalog.isError, error: catalog.error, refetch: catalog.refetch };

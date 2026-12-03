@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter } from 'axios';
-import type { PreparationRow } from '@/api/property-activation.api';
+import type { ActivationServicesState, PreparationRow, PropertyConnectionState } from '@/api/property-activation.api';
 import { getDemoProfileKey, type ExtendedDemoProfile } from '@/config/demo.config';
 import { buildDemoProfile } from '@/lib/demo-profile';
 import { addDays, endOfMonth, nightsBetween, startOfMonth, todayInRome } from '@/lib/stay-dates';
@@ -26,6 +26,15 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       } satisfies DashboardOverview;
     }
     case '/properties': return [sampleVilla];
+    case '/properties/activation-connections': return [{
+      propertyId: sampleVilla.id, associationStatus: 'Unlinked', preparationStatus: 'WaitingForLicense',
+      preparationReason: 'AccessRefused', lastCheckedAt: `${day}T08:30:00Z`,
+    }] satisfies PropertyConnectionState[];
+    case `/properties/${sampleVilla.id}/activation-services`: return {
+      associationStatus: 'Unlinked', preparationStatus: 'WaitingForLicense', preparationReason: 'AccessRefused',
+      lastCheckedAt: `${day}T08:30:00Z`, managedByStaff: true,
+      requiredPortals: null, pendingPortals: [], complianceAvailable: false, complianceApplies: true,
+    } satisfies ActivationServicesState;
     case `/properties/${sampleVilla.id}`: return sampleVilla;
     case '/bookings': return [booking];
     case `/bookings/${booking.id}`: return booking;
@@ -84,9 +93,11 @@ function preparationExamples(day: string): PreparationRow[] {
     { ...common, id: 'TEST-1', batchId: 'TEST-A', propertyId: 'TEST-P1', propertyName: 'TEST — Appartamento Olmo',
       status: 'WaitingForLicense', accommodationId: 'TEST-ACC-1', supplierReference: null, errorCode: null },
     { ...common, id: 'TEST-2', batchId: 'TEST-B', propertyId: 'TEST-P2', propertyName: 'TEST — Appartamento Pino',
-      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-2', supplierReference: 'TEST-TICKET-01', errorCode: null },
+      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-2', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_auth_failed',
+      lastCheckedAt: `${day}T08:30:00Z`, lastFailedOperation: 'ReadAccommodation', lastUpstreamStatusCode: 403 },
     { ...common, id: 'TEST-3', batchId: 'TEST-B', propertyId: 'TEST-P3', propertyName: 'TEST — Appartamento Acero',
-      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-3', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_pending' },
+      status: 'WaitingForLicense', accommodationId: 'TEST-ACC-3', supplierReference: 'TEST-TICKET-01',
+      errorCode: 'octorate_preparation_license_inactive', lastCheckedAt: `${day}T08:30:00Z` },
     { ...common, id: 'TEST-4', batchId: 'TEST-B', propertyId: 'TEST-P4', propertyName: 'TEST — Appartamento Faggio',
       status: 'Ready', accommodationId: 'TEST-ACC-4', supplierReference: 'TEST-TICKET-01', errorCode: null },
   ];

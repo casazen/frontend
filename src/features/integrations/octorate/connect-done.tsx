@@ -7,14 +7,17 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { WizardDone } from '@/components/shared/wizard/wizard-done';
 import { Button } from '@/components/ui/button';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
+import { readMarketplaceReturnTo } from '@/features/marketplace/lib/return-to';
 import { useOctorateConnection } from '@/queries/use-octorate-connection';
 import { useExistingInventoryBatch } from '@/queries/use-existing-inventory-import';
 import { useFoundListings } from '@/queries/use-octorate-mapping';
 import { ConnectResult } from './connect-summary-step';
-import { ExistingImportResult, NewListingsCard } from './existing-import-result';
+import { ExistingImportResult } from './existing-import-result';
 import { isBatchComplete, isBatchUpdating } from './existing-inventory';
 import { resultRows, type ListingOutcome } from './mapping-model';
 import { OCTORATE_CONNECT_PATH } from './octorate-callback';
+import { StructureFirstStep } from './structure-first-step';
+import type { MixedGroup } from './inventory-scenario';
 
 /** The home of the area. */
 const HOME_PATH = '/app/short-rent';
@@ -26,8 +29,8 @@ interface ConnectDoneProps {
   fresh: boolean;
   /** The import of the listings that already exist on OTAs, when this wizard started one: its result is shown channel by channel. */
   batchId?: string | null;
-  /** A mixed portfolio with properties that are new: the listing wizard is offered for them, never started by itself. */
-  hasNew?: boolean;
+  structureGroups?: readonly MixedGroup[];
+  targetPropertyId?: string | null;
 }
 
 /**
@@ -39,10 +42,11 @@ interface ConnectDoneProps {
  * Opened again on its address, it asks the server first: a connection that is not there sends the host back to the beginning, and the
  * rows say where each listing stands now (what only the visit that did it knew, such as which listing was imported, is not repeated).
  */
-export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }: ConnectDoneProps) {
+export function ConnectDone({ outcomes, fresh, batchId = null, structureGroups, targetPropertyId }: ConnectDoneProps) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const planReturn = usePlanReturn();
+  const returnTo = readMarketplaceReturnTo(params.toString());
   const savedBatchId = params.get('importBatch');
   const resultBatchId = fresh ? batchId : savedBatchId ?? batchId;
   const connection = useOctorateConnection({ enabled: !fresh });
@@ -69,14 +73,16 @@ export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }:
   if (resultBatchId && (batch.isError || !isBatchComplete(batch.data))) {
     return (
       <div className="mx-auto w-full max-w-xl space-y-4">
-        <ExistingImportResult batchId={resultBatchId} />
+        <ExistingImportResult batchId={resultBatchId} readOnly />
         <Button asChild variant="outline"><Link to={withPlanPart(OCTORATE_CONNECT_PATH, inventoryPlanPart(params))}>{t('octorate.connect.existing.result.returnToWizard')}</Link></Button>
       </div>
     );
   }
   if (listings.isPending) return <LoadingScreen message={t('octorate.connect.done.loading')} className="h-auto flex-1" />;
 
-  const rows = listings.isSuccess ? resultRows(listings.data, outcomes) : [];
+  const rows = listings.isSuccess ? resultRows(listings.data.filter((listing) =>
+    !targetPropertyId || listing.proposedProperty?.id === targetPropertyId,
+  ), outcomes) : [];
   const kinds = new Set(rows.map((row) => row.kind));
 
   return (
@@ -89,11 +95,19 @@ export function ConnectDone({ outcomes, fresh, batchId = null, hasNew = false }:
         ...(kinds.has('later') ? [{ text: t('octorate.connect.done.later'), icon: Clock }] : []),
       ]}
       primary={{ label: t('octorate.connect.done.checkImported'), to: PROPERTIES_PATH }}
-      secondary={{ label: t(planReturn ? 'onboardingPlan.launch.backToPlan' : 'octorate.connect.done.toHome'), to: planReturn ?? HOME_PATH }}
+      secondary={{
+        label: t(returnTo ? 'octorate.connect.structure.returnToActivation' : planReturn ? 'onboardingPlan.launch.backToPlan' : 'octorate.connect.done.toHome'),
+        to: returnTo ?? planReturn ?? HOME_PATH,
+      }}
     >
-      {resultBatchId ? <ExistingImportResult batchId={resultBatchId} /> : null}
+      {resultBatchId ? <ExistingImportResult batchId={resultBatchId} readOnly /> : null}
       {listings.isSuccess ? <ConnectResult rows={rows} /> : null}
-      {hasNew ? <NewListingsCard /> : null}
+      {structureGroups?.length ? (
+        <StructureFirstStep
+          propertyIds={structureGroups.flatMap((group) => group.propertyIds)}
+          allowCreate={structureGroups.some((group) => group.propertyIds.length === 0)}
+        />
+      ) : null}
     </WizardDone>
   );
 }

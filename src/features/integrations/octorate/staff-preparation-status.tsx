@@ -2,16 +2,21 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { formatRomeDateTime } from '@/lib/stay-dates';
+import { propertyConnectionJourneyPath } from '@/features/properties/properties-paths';
 import type { OctorateConnect } from './use-octorate-connect';
 
 export function StaffPreparationStatus({ connection, exitPath }: {
   connection: OctorateConnect;
   exitPath?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const prefix = 'octorate.connect.staffPreparation';
+  const total = connection.staffPreparation.length;
+  const ready = connection.staffPreparation.filter((row) => row.status === 'Ready').length;
   const description = connection.staffConnectionUnavailable ? 'staffConnectionUnavailable'
-    : connection.awaitingStaffAssignment ? 'waiting' : 'partial';
+    : connection.awaitingStaffAssignment ? 'waiting'
+      : total > 0 && ready === total ? 'ready' : 'partial';
 
   if (connection.statusUnavailable && !connection.returned) {
     return (
@@ -30,14 +35,32 @@ export function StaffPreparationStatus({ connection, exitPath }: {
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t(`${prefix}.${description}`)}
         </p>
+        {total > 0 && <p className="text-sm font-medium">{t(`${prefix}.readyCount`, { ready, total })}</p>}
       </div>
-      {connection.staffPreparation.length > 0 && (
+      {total > 0 && (
         <ul className="divide-y" aria-live="polite">
           {connection.staffPreparation.map((row) => {
+            const statusDate = row.lastCheckedAt ?? row.updatedAt;
+            const lastChange = statusDate ? formatRomeDateTime(statusDate, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '';
+            const state = t(`${prefix}.states.${row.status}`);
             return (
               <li key={row.propertyId} className="grid gap-1 py-3 sm:grid-cols-2 sm:gap-4">
-                <span className="break-words font-medium">{row.propertyName}</span>
-                <span className="text-sm text-muted-foreground">{t(`${prefix}.states.${row.status}`)}</span>
+                <span className="min-w-0 break-words font-medium">{row.propertyName}</span>
+                <div className="min-w-0 space-y-1 text-sm">
+                  <p>{row.reason ? t(`${prefix}.reasons.${row.reason}`, { defaultValue: state }) : state}</p>
+                  {lastChange && (
+                    <p className="text-muted-foreground">
+                      {t(`${prefix}.${row.lastCheckedAt ? 'lastChecked' : 'updated'}`)} <time dateTime={statusDate}>{lastChange}</time>
+                    </p>
+                  )}
+                  {row.status === 'Ready' && connection.phase === 'connected' && (
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={propertyConnectionJourneyPath(row.propertyId)} aria-label={t(`${prefix}.openPropertyName`, { name: row.propertyName })}>
+                        {t(`${prefix}.openProperty`)}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               </li>
             );
           })}

@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import type { MarketplaceActivationStatus, Property } from '@/types';
-import { CHANNELS_PAGE_PATH } from '../../lib/marketplace-paths';
+import { usePropertyConnectionJourney } from '../../lib/use-property-connection-journey';
 import { WIZARD_LINK_CLASS } from '../../components/wizard-frame';
 import { problemCodeOf, propertyAvailability, propertyNameOf, type ActivationContext, type ActivationWizardValues } from '../activation-wizard-model';
 
@@ -35,6 +35,7 @@ function addressOf(property: Property): string {
 
 function PlanProblem({ context }: { context: ActivationContext }) {
   const { t } = useTranslation();
+  const journey = usePropertyConnectionJourney();
   const code = problemCodeOf(context.planError);
   const name = context.channelName ?? t('marketplace.activation.thisChannel');
 
@@ -42,8 +43,8 @@ function PlanProblem({ context }: { context: ActivationContext }) {
     return (
       <Alert variant="warning" title={t('marketplace.activation.property.notConnected.title')} data-testid="activation-not-connected">
         <p>{t('marketplace.activation.property.notConnected.text', { name })}</p>
-        <Link to={CHANNELS_PAGE_PATH} className={WIZARD_LINK_CLASS} data-testid="activation-connect-link">
-          {t('marketplace.activation.property.notConnected.link')}
+        <Link to={journey(context.properties.length === 1 ? context.properties[0].id : undefined)} className={WIZARD_LINK_CLASS} data-testid="activation-connect-link">
+          {t('activationJourney.openPreparation')}
         </Link>
       </Alert>
     );
@@ -78,6 +79,7 @@ interface PropertyStepProps {
 export function PropertyStep({ context }: PropertyStepProps) {
   const { t } = useTranslation();
   const { control, setValue, getValues, formState } = useFormContext<ActivationWizardValues>();
+  const journey = usePropertyConnectionJourney();
   const chosen = useWatch({ control, name: 'propertyIds' }) ?? [];
   const { properties, plans, channelName } = context;
   const name = channelName ?? t('marketplace.activation.thisChannel');
@@ -227,13 +229,14 @@ export function PropertyStep({ context }: PropertyStepProps) {
           <ul className="space-y-1 text-sm" role="list">
             {notLinked.map((property) => (
               <li key={property.id} className="break-words" data-testid={`activation-not-linked-${property.id}`}>
-                <span className="font-medium">{property.name}</span> {t('marketplace.activation.property.notLinked.item')}
+                <span className="font-medium">{property.name}</span> {t('marketplace.activation.property.notLinked.item')}{' '}
+                <Link to={journey(property.id)} className={WIZARD_LINK_CLASS}
+                  aria-label={t('activationJourney.openPreparationFor', { name: property.name })} data-testid={`activation-link-property-${property.id}`}>
+                  {t('activationJourney.openPreparation')}
+                </Link>
               </li>
             ))}
           </ul>
-          <Link to={CHANNELS_PAGE_PATH} className={WIZARD_LINK_CLASS} data-testid="activation-link-properties">
-            {t('marketplace.activation.property.notLinked.link')}
-          </Link>
         </section>
       ) : null}
 

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
+import { useListingStatus } from '@/queries/use-listing-status';
 import type { ListingChannelStatus } from '@/types';
 import { PropertyWizardPage } from '../property-wizard-page';
 
@@ -19,7 +20,7 @@ vi.mock('@/queries/use-properties', () => ({
 vi.mock('@/features/compliance/use-compliance', () => ({
   useComplianceActivation: () => ({ data: { complianceStatus: 'Pending', steps: [] }, isError: false }),
 }));
-vi.mock('@/queries/use-listing-status', () => ({ useListingStatus: () => listingStatus }));
+vi.mock('@/queries/use-listing-status', () => ({ useListingStatus: vi.fn(() => listingStatus) }));
 vi.mock('../use-wizard-listing-seed', () => ({
   useWizardListingSeed: () => ({ seed: { rooms: [], stayDiscounts: [], siteProfile: null, photoMeta: [] }, failed: false, error: null, retry: vi.fn() }),
 }));
@@ -56,6 +57,16 @@ const open = (search = '?propertyId=p1') =>
   );
 
 const handedOver = () => JSON.parse(screen.getByTestId('wizard-props').textContent ?? '{}') as { onlySteps: string[] | null; initialStepId: string | null };
+
+it('resumes the same local property without requesting channel status during preparation', () => {
+  flags.octorateConnector = true;
+  onChannels(row('booking_xml', ['descriptions']));
+  open('?propertyId=p1&prepareStructure=1');
+
+  expect(handedOver().onlySteps).toBeNull();
+  expect(useListingStatus).toHaveBeenLastCalledWith('p1', { enabled: false });
+  expect(screen.queryByTestId('property-wizard-imported')).not.toBeInTheDocument();
+});
 
 describe('PropertyWizardPage: a listing that is already on the channels (NF-29)', () => {
   beforeEach(async () => {

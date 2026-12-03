@@ -7,10 +7,17 @@ export type OctorateConnectionStatus = 'Connected' | 'Disconnected' | 'Error';
 
 export type OctorateEnvironment = 'Test' | 'Production';
 
+export type OctoratePreparationReason =
+  | 'AccessRefused' | 'AccessUnconfirmed' | 'LicensePending' | 'LicenseUnconfirmed'
+  | 'ProductPending' | 'ProductNeedsReview' | 'VerificationUnavailable' | 'StaffReview';
+
 export interface OctorateHostPreparation {
   propertyId: string;
   propertyName: string;
   status: 'Queued' | 'ReconcileCreation' | 'WaitingForLicense' | 'Ready' | 'NeedsReview';
+  reason?: OctoratePreparationReason | null;
+  lastCheckedAt?: string | null;
+  updatedAt?: string;
 }
 
 export interface OctorateConnection {

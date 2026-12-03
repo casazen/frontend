@@ -1,11 +1,9 @@
 import { useEffect, useId } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AssistRequestButton } from '@/features/onboarding/components/assist-request-button';
-import { PROPERTY_CREATE_PATH } from '@/features/properties/properties-paths';
 import { getProblemMessage, translateErrorCode } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useContinueExistingInventory, useExistingInventoryBatch, useOtaChannelChoices, useRunExistingInventory } from '@/queries/use-existing-inventory-import';
@@ -17,6 +15,7 @@ const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading
 interface ExistingImportResultProps {
   batchId: string;
   submitting?: boolean;
+  readOnly?: boolean;
   onResolveAccess?: () => void;
   onResolveMapping?: () => void;
   onCanSubmit?: (batchId: string, value: boolean) => void;
@@ -29,11 +28,11 @@ interface ExistingImportResultProps {
  * what they already did, are not touched. Whether reviews, ranking and history are kept depends on the migration the OTA itself makes: CasaZen
  * does not promise it.
  */
-export function ExistingImportResult({ batchId, submitting = false, onResolveAccess, onResolveMapping, onCanSubmit }: ExistingImportResultProps) {
+export function ExistingImportResult({ batchId, submitting = false, readOnly = false, onResolveAccess, onResolveMapping, onCanSubmit }: ExistingImportResultProps) {
   const { t, i18n } = useTranslation();
   const titleId = useId();
-  const batch = useExistingInventoryBatch(batchId, { poll: isBatchUpdating });
-  const catalog = useOtaChannelChoices();
+  const batch = useExistingInventoryBatch(batchId, { poll: readOnly ? undefined : isBatchUpdating });
+  const catalog = useOtaChannelChoices({ enabled: !readOnly });
   const run = useRunExistingInventory();
   const next = useContinueExistingInventory();
 
@@ -81,7 +80,7 @@ export function ExistingImportResult({ batchId, submitting = false, onResolveAcc
       {batch.data ? <ul className="space-y-2" role="list">
         {batch.data.channels.map((channel) => {
           const stopped = isChannelStopped(channel);
-          const action = channelNextAction(channel);
+          const action = readOnly ? undefined : channelNextAction(channel);
           const mutation = action === 'run' ? run : next;
           const resolve = action === 'access' ? onResolveAccess : action === 'mapping' ? onResolveMapping : undefined;
           const unknown = unknownResultItems(channel).filter((item) => item.roomsImported === (action === 'continue'));
@@ -107,7 +106,7 @@ export function ExistingImportResult({ batchId, submitting = false, onResolveAcc
                 })}
               </p>
               {stopped ? <p className="text-warning-foreground">{why ?? t('octorate.connect.existing.errors.unknown')}</p> : null}
-              {!batch.isError && (resolve || canRetry || stopped) ? (
+              {!readOnly && !batch.isError && (resolve || canRetry || stopped) ? (
                 <div className="flex flex-wrap gap-2">
                   {resolve ? (
                     <Button type="button" size="sm" variant="outline" className={TOUCH_TARGET} disabled={busy} onClick={resolve}>
@@ -145,29 +144,6 @@ export function ExistingImportResult({ batchId, submitting = false, onResolveAcc
       <p className="text-sm text-muted-foreground" data-testid="existing-result-migration-note">
         {t('octorate.connect.existing.result.migrationNote')}
       </p>
-    </section>
-  );
-}
-
-/**
- * The properties of a mixed portfolio that are new: CasaZen creates their listings only when the host says so, in the listing wizard, never as
- * part of the import of the others.
- */
-export function NewListingsCard() {
-  const { t } = useTranslation();
-  const titleId = useId();
-
-  return (
-    <section aria-labelledby={titleId} className="space-y-2 rounded-lg bg-muted p-4 text-left" data-testid="new-listings-card">
-      <h3 id={titleId} className="text-base font-semibold">
-        {t('octorate.connect.existing.new.title')}
-      </h3>
-      <p className="text-sm">{t('octorate.connect.existing.new.text')}</p>
-      <Button asChild size="sm" className={TOUCH_TARGET}>
-        <Link to={PROPERTY_CREATE_PATH} data-testid="new-listings-link">
-          {t('octorate.connect.existing.new.action')}
-        </Link>
-      </Button>
     </section>
   );
 }

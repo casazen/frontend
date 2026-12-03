@@ -146,10 +146,10 @@ describe('channels found: what the channel manager holds (NF-28)', () => {
   });
 
   it('OctorateChannelsFound_ListingNotLinkedYet_NeverSaysItIsOnNoChannelBecauseTheServerHasNotReadThemYet', async () => {
-    // The server reads the channels of a listing when a person confirms or imports it: until then the list is empty for every listing
-    // found, and "no channel" would be a claim nobody has checked.
+    // The step explains when channels appear. Individual cards only report channel status for linked listings,
+    // even if an unlinked listing still carries channel data.
     vi.mocked(octorateApi.getFoundListings).mockResolvedValue([
-      listing(),
+      listing({ channels: linkedListing().channels }),
       listing({ octorateAccommodationId: 'acc-2', name: 'Casa Blu', status: 'Ambiguous', proposedProperty: null }),
       newListing(),
       listing({ octorateAccommodationId: 'acc-4', name: 'Casa Gialla', status: 'Rejected', proposedProperty: null }),
@@ -159,22 +159,19 @@ describe('channels found: what the channel manager holds (NF-28)', () => {
     await screen.findByTestId('octorate-channels-count', undefined, WAIT);
 
     const never = i18n.t('octorate.connect.channelsFound.noChannels');
-    const later = i18n.t('octorate.connect.channelsFound.channelsAfterLink');
+    expect(screen.getByText(i18n.t('octorate.connect.steps.channels.purpose'))).toBeInTheDocument();
     for (const id of ['acc-1', 'acc-2', 'acc-new']) {
       const card = within(screen.getByTestId(`octorate-channels-listing-${id}`));
-      expect(card.getByText(later)).toBeInTheDocument();
       expect(card.queryByText(never)).not.toBeInTheDocument();
       expect(card.queryByTestId('octorate-channel-142')).not.toBeInTheDocument();
     }
     // A listing the host excluded is not going to be linked: nothing about channels.
     const excluded = within(screen.getByTestId('octorate-channels-listing-acc-4'));
     expect(excluded.getByTestId('octorate-listing-state-excluded')).toBeInTheDocument();
-    expect(excluded.queryByText(later)).not.toBeInTheDocument();
     expect(excluded.queryByText(never)).not.toBeInTheDocument();
     // Only a listing that is linked, and read, with no channel is on none.
     const linked = within(screen.getByTestId('octorate-channels-listing-acc-6'));
     expect(linked.getByText(never)).toBeInTheDocument();
-    expect(linked.queryByText(later)).not.toBeInTheDocument();
     expect(screen.getAllByText(never)).toHaveLength(1);
   });
 

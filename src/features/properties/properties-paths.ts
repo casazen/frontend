@@ -6,6 +6,11 @@ export const PROPERTIES_PATH = propertiesListPath(AREA);
 
 export const PROPERTY_CREATE_PATH = `${propertiesListPath(AREA)}/create`;
 
+export const PROPERTY_CONNECTION_JOURNEY_PATH = '/app/short-rent/activation';
+
+export const propertyConnectionJourneyPath = (propertyId?: string | null) =>
+  propertyId ? `${PROPERTY_CONNECTION_JOURNEY_PATH}?${new URLSearchParams({ propertyId })}` : PROPERTY_CONNECTION_JOURNEY_PATH;
+
 export const PROPERTY_DRAWER_KIND = 'property';
 
 export const propertyPath = (id: string) => propertyDetailPath(AREA, id);

@@ -49,7 +49,7 @@ export function AskStep({ context, onChoose }: AskStepProps) {
       </div>
     );
   }
-  if (list.isError) return <LicenseProblem error={list.error} onRetry={() => void list.refetch()} />;
+  if (list.isError) return <LicenseProblem propertyId={propertyId} error={list.error} onRetry={() => void list.refetch()} />;
   if (!mine) {
     return (
       <Alert variant="warning" data-testid="licensed-unknown-function">

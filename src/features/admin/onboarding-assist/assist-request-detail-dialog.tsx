@@ -52,6 +52,12 @@ export function AssistRequestDetailDialog({ request, onClose }: AssistRequestDet
             {t('onboardingPlan.assist.detail.stale')}
           </p>
         ) : null}
+        {shown.part === 'octorateConnection' && shown.propertyId && (
+          <a className="inline-flex min-h-11 items-center underline"
+            href={`/app/admin/property-preparation?propertyId=${encodeURIComponent(shown.propertyId)}`}>
+            {t('activationStaff.openPreparation')}
+          </a>
+        )}
         <AssistChecklist request={detail.data.request} checklist={detail.data.checklist} />
       </>
     );

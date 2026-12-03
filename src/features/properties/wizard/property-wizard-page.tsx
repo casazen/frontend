@@ -59,9 +59,9 @@ function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) 
  * of its channels lists them, then the channels and the last step — the check of an imported listing (NF-29) — with «Mostra tutti i passi»
  * to see the rest. The list of steps is fixed when the wizard opens, so a step the host is on never disappears under them.
  */
-function ResumeWizard({ propertyId, stepNamed }: { propertyId: string; stepNamed: boolean }) {
+function ResumeWizard({ propertyId, stepNamed, prepareStructure }: { propertyId: string; stepNamed: boolean; prepareStructure: boolean }) {
   const { t } = useTranslation();
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const connectorOn = useFeatureFlags().flags.octorateConnector && !prepareStructure;
   const property = useProperty(propertyId, { fresh: true });
   const activation = useComplianceActivation(stepNamed ? '' : propertyId);
   const shortRent = property.data !== undefined && property.data.rentalMode !== 'Long';
@@ -84,7 +84,7 @@ function ResumeWizard({ propertyId, stepNamed }: { propertyId: string; stepNamed
     return <LoadingScreen message={t('propertyWizard.page.loading')} className="h-auto flex-1" />;
   }
 
-  const onlySteps = checked && !showAll ? checked : undefined;
+  const onlySteps = connectorOn && checked && !showAll ? checked : undefined;
   const initialStepId = onlySteps
     ? stepNamed
       ? undefined
@@ -95,7 +95,7 @@ function ResumeWizard({ propertyId, stepNamed }: { propertyId: string; stepNamed
 
   return (
     <>
-      {checked ? (
+      {connectorOn && checked ? (
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-lg bg-muted p-4" data-testid="property-wizard-imported">
           <p className="min-w-0 flex-1 text-sm">{showAll ? t('propertyWizard.imported.all') : t('propertyWizard.imported.only')}</p>
           <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
@@ -138,7 +138,12 @@ export function PropertyWizardPage() {
           crumbs={planReturn ? [{ label: t('onboardingPlan.launch.backToPlan'), to: planReturn }, { label: t('propertyWizard.page.title') }] : 'auto'}
         />
         {resumeId ? (
-          <ResumeWizard key={resumeId} propertyId={resumeId} stepNamed={searchParams.get('step') !== null} />
+          <ResumeWizard
+            key={resumeId}
+            propertyId={resumeId}
+            stepNamed={searchParams.get('step') !== null}
+            prepareStructure={searchParams.get('prepareStructure') === '1'}
+          />
         ) : (
           <PropertyWizard key={`new-${generation}`} onCreated={setCreatedHere} />
         )}

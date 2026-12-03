@@ -336,6 +336,20 @@ export function buildMappingPlan(listings: readonly OctorateListing[], decisions
   return { actions, later };
 }
 
+export function buildPropertyMappingPlan(
+  listings: readonly OctorateListing[],
+  decisions: readonly MappingDecision[],
+  targetPropertyId: string | null | undefined,
+): MappingPlan {
+  if (!targetPropertyId) return buildMappingPlan(listings, decisions);
+  const scoped = listings.filter((listing) => listing.status !== 'Confirmed' || listing.proposedProperty?.id === targetPropertyId);
+  const plan = buildMappingPlan(scoped, decisions);
+  return {
+    actions: plan.actions.filter((action) => action.kind === 'room' || (action.kind === 'confirm' && action.propertyId === targetPropertyId)),
+    later: [],
+  };
+}
+
 /** What became of a listing when the plan ran. */
 export type OutcomeKind = 'linked' | 'imported' | 'excluded' | 'room' | 'failed';
 

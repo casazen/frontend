@@ -1,3 +1,4 @@
+import type { OctoratePreparationReason } from '@/types/octorate.types';
 import { ApiClient } from './client';
 
 export type ImportFinding = {
@@ -66,8 +67,17 @@ export type PreparationRow = PreparationSelection & {
   supplierReference: string | null;
   errorCode: string | null;
   updatedAt: string;
+  lastCheckedAt?: string | null;
+  lastFailedOperation?: 'ReadConfiguration' | 'ReadInventory' | 'CreateAccommodation' |
+    'ReadAccommodation' | 'ReadLicense' | 'ReadRooms' | 'CreateRoom' | null;
+  lastUpstreamStatusCode?: number | null;
 };
 export type PreparationBatch = { id: string; rows: PreparationRow[] };
+export type PreparationOptions = {
+  address: string;
+  city: string;
+  items: { id: string; name: string | null; address: string | null; city: string | null }[];
+};
 
 const preparationPath = '/admin/octorate-preparation';
 export const propertyPreparationApi = {
@@ -78,6 +88,18 @@ export const propertyPreparationApi = {
   supplierReference: (batchId: string, reference: string) => ApiClient.put<void>(`${preparationPath}/${batchId}/supplier-reference`, { reference }),
   reconcile: (batchId: string, rowId: string, accommodationId: string) =>
     ApiClient.post<void>(`${preparationPath}/${batchId}/items/${rowId}/reconcile`, { accommodationId }),
+  options: (batchId: string, rowId: string) =>
+    ApiClient.get<PreparationOptions>(`${preparationPath}/${batchId}/items/${rowId}/options`),
+  selectRoom: (batchId: string, rowId: string, roomId: string) =>
+    ApiClient.put<void>(`${preparationPath}/${batchId}/items/${rowId}/room`, { roomId }),
+};
+
+export type PropertyConnectionState = {
+  propertyId: string;
+  associationStatus: 'Linked' | 'NeedsRoom' | 'Unlinked';
+  preparationStatus: PreparationRow['status'] | null;
+  preparationReason: OctoratePreparationReason | null;
+  lastCheckedAt: string | null;
 };
 
 export type ActivationServicesState = {
@@ -86,10 +108,15 @@ export type ActivationServicesState = {
   complianceAvailable: boolean;
   complianceApplies: boolean;
   preparationStatus: PreparationRow['status'] | null;
+  preparationReason?: OctoratePreparationReason | null;
+  lastCheckedAt?: string | null;
+  associationStatus?: 'Linked' | 'NeedsRoom' | 'Unlinked';
+  managedByStaff?: boolean;
 };
 
 const servicesPath = (id: string) => `/properties/${encodeURIComponent(id)}/activation-services`;
 export const propertyActivationServicesApi = {
+  connections: () => ApiClient.get<PropertyConnectionState[]>('/properties/activation-connections'),
   detail: (id: string) => ApiClient.get<ActivationServicesState>(servicesPath(id)),
   savePortals: (id: string, portals: string[]) => ApiClient.put<ActivationServicesState>(`${servicesPath(id)}/portals`, { portals }),
   request: (id: string, service: 'alloggiati' | 'istat') => ApiClient.post<{ id: string }>(`${servicesPath(id)}/compliance`, { service }),

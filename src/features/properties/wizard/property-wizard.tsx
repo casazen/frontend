@@ -1,6 +1,6 @@
 import { usePlanReturn } from '@/features/onboarding/plan-return';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useFormContext, type UseFormReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -27,6 +27,7 @@ import { clearWizardDraft } from '@/lib/wizard-draft';
 import { photoMetaSignature } from '@/lib/listing-photos';
 import { textDraftsChanged, textDraftsFromProfile } from '@/lib/listing-texts';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
+import { readMarketplaceReturnTo, withReturnTo } from '@/features/marketplace/lib/return-to';
 import { usePropertyRooms, useSavePropertyRooms, useSaveStayDiscounts } from '@/queries/use-listing-data';
 import type { AdoptedTexts } from '@/queries/use-listing-status';
 import { usePlanUsage } from '@/queries/use-properties';
@@ -34,7 +35,7 @@ import { useSaveListingTexts, useSavePhotoMeta } from '@/queries/use-site-profil
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
 import type { Property } from '@/types';
 import type { ActivationBlocker } from '@/types/compliance.types';
-import { PROPERTIES_PATH } from '../properties-paths';
+import { PROPERTIES_PATH, propertyConnectionJourneyPath } from '../properties-paths';
 import { finishActions, finishStage } from './finish/finish-model';
 import {
   EMPTY_LISTING_SEED,
@@ -168,6 +169,8 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const navigate = useNavigate();
   const planReturn = usePlanReturn();
   const [searchParams, setSearchParams] = useSearchParams();
+  const prepareStructure = searchParams.get('prepareStructure') === '1';
+  const setupReturnTo = prepareStructure ? readMarketplaceReturnTo(searchParams.toString()) : null;
   const { user, org } = useCurrentUser();
   const { contexts } = useWorkspace();
   const create = useWizardCreateProperty();
@@ -423,7 +426,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
       beforeNext: savePrices,
       render: ({ form }) => (propertyId ? <PricesStep form={form} propertyId={propertyId} /> : null),
     },
-    ...(connectorOn
+    ...(connectorOn && !prepareStructure
       ? [
           {
             id: 'channels',
@@ -464,6 +467,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
           <FinishStep
             form={form}
             propertyId={propertyId}
+            prepareStructure={prepareStructure}
             activation={activation.data}
             activationFailed={activation.isError}
             onRetryActivation={() => void activation.refetch()}
@@ -489,6 +493,12 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
     finish: async () => undefined,
   };
 
+  const afterPreparation = (id: string | null) => {
+    if (!id) return setupReturnTo ?? planReturn ?? PROPERTIES_PATH;
+    if (setupReturnTo?.split('?')[0] === propertyConnectionJourneyPath()) return setupReturnTo;
+    return withReturnTo(propertyConnectionJourneyPath(id), setupReturnTo ?? planReturn);
+  };
+
   return (
     <PropertyWizardShell
       id={WIZARD_ID}
@@ -504,18 +514,20 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
       finishFailedMessage={setupFailure ?? t('propertyWizard.errors.saveFailed')}
       onFinish={finish}
       draft={propertyId ? false : { accept: (saved) => saved.step === 'base' }}
-      onExit={() => navigate(planReturn ?? PROPERTIES_PATH)}
+      onExit={() => navigate(prepareStructure ? afterPreparation(propertyId) : planReturn ?? PROPERTIES_PATH)}
       aboveFooter={
         <SaveAndClose
           save={propertyId ? (stepId, values) => saveByStep[stepId]?.(values) ?? Promise.resolve() : undefined}
           onSaved={(step) => {
             if (propertyId && user?.id && org?.id) rememberPropertyStep({ userId: user.id, orgId: org.id }, propertyId, step);
             toast.success(t(propertyId ? 'propertyWizard.exit.saved' : 'propertyWizard.exit.kept'));
-            navigate(planReturn ?? PROPERTIES_PATH);
+            navigate(prepareStructure ? afterPreparation(propertyId) : planReturn ?? PROPERTIES_PATH);
           }}
         />
       }
-      renderDone={() => <PropertyWizardDone propertyId={propertyId ?? searchParams.get(PROPERTY_ID_PARAM)} />}
+      renderDone={() => prepareStructure ? (
+        <Navigate to={afterPreparation(propertyId ?? searchParams.get(PROPERTY_ID_PARAM))} replace />
+      ) : <PropertyWizardDone propertyId={propertyId ?? searchParams.get(PROPERTY_ID_PARAM)} />}
       testIds={{
         root: 'property-wizard',
         back: 'property-wizard-back',

@@ -12,11 +12,12 @@ import type { MarketplaceCatalogEntry } from '@/types/marketplace';
 
 const accountsKey = ['activation-accounts'];
 
-export function PropertyActivationAccounts({ propertyId, channels, canConnectChannels, complianceAvailable }: {
+export function PropertyActivationAccounts({ propertyId, channels, canConnectChannels, complianceAvailable, linkedProperties }: {
   propertyId: string;
   channels: MarketplaceCatalogEntry[];
   canConnectChannels: boolean;
   complianceAvailable: boolean;
+  linkedProperties: ReadonlySet<string>;
 }) {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
@@ -34,10 +35,13 @@ export function PropertyActivationAccounts({ propertyId, channels, canConnectCha
   }, []);
   const visible = properties.data ?? [];
   const names = new Map(visible.map((property) => [property.id, property.name]));
-  const selected = shared ? selection : [propertyId];
   const portals = canConnectChannels ? channels.filter((channel) => channel.requiresCredentials && channel.canActivate) : [];
-  const service = choice ?? (complianceAvailable ? 'alloggiati' : portals[0] ? `ota:${portals[0].code}` : '');
-  const choicesAvailable = complianceAvailable || portals.length > 0;
+  const services = [...(complianceAvailable ? ['alloggiati', 'istat'] : []), ...portals.map(channel => `ota:${channel.code}`)];
+  const service = choice && services.includes(choice) ? choice : services[0] ?? '';
+  const choicesAvailable = services.length > 0;
+  const isPortal = service.startsWith('ota:');
+  const eligible = isPortal ? visible.filter((property) => property.id === propertyId || linkedProperties.has(property.id)) : visible;
+  const selected = shared ? selection.filter((id) => eligible.some((property) => property.id === id)) : [propertyId];
 
   function serviceName(code: string) {
     return code.startsWith('ota:')
@@ -80,6 +84,7 @@ export function PropertyActivationAccounts({ propertyId, channels, canConnectCha
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!service || selected.length === 0) return;
     setResult(null);
     save.mutate(event.currentTarget);
   }
@@ -107,7 +112,7 @@ export function PropertyActivationAccounts({ propertyId, channels, canConnectCha
         </fieldset>
         {shared && <fieldset className="max-h-60 overflow-y-auto rounded-md border px-3">
           <legend className="px-1">{t('activationJourney.properties')}</legend>
-          {visible.map((property) => (
+          {eligible.map((property) => (
             <label key={property.id} className="flex min-h-11 items-center gap-2">
               <input type="checkbox" checked={selected.includes(property.id)}
                 onChange={(event) => setSelection(event.target.checked ? [...selected, property.id] : selected.filter((id) => id !== property.id))} />
@@ -132,7 +137,8 @@ export function PropertyActivationAccounts({ propertyId, channels, canConnectCha
             <p>{serviceName(account.service)}</p>
             <p className="text-sm text-muted-foreground">{t('activationJourney.accounts.expiry', { date: new Intl.DateTimeFormat(i18n.language).format(new Date(account.expiresAt)) })}</p>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" className="min-h-11" disabled={pending || Date.parse(account.expiresAt) <= now} onClick={() => run.mutate(account)}>{t('activationJourney.accounts.resume')}</Button>
+              <Button size="sm" variant="outline" className="min-h-11" disabled={pending || Date.parse(account.expiresAt) <= now
+                || (account.service.startsWith('ota:') && (!canConnectChannels || account.propertyIds.some(id => id !== propertyId && !linkedProperties.has(id))))} onClick={() => run.mutate(account)}>{t('activationJourney.accounts.resume')}</Button>
               <Button size="sm" variant="outline" className="min-h-11" disabled={pending} onClick={() => setConfirmRevoke(account.id)}>{t('activationJourney.accounts.revoke')}</Button>
               {confirmRevoke === account.id && (
                 <Button size="sm" className="min-h-11" disabled={pending} onClick={() => revoke.mutate(account.id)}>{t('activationJourney.accounts.confirmRevoke')}</Button>

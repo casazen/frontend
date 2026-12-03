@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
+import { PreparationSelectionForm } from './preparation-selection';
 
 type ImportRow = PreparationSelection & { snapshot: PropertyImportSnapshot };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -84,8 +85,10 @@ function ImportInventory({ onSaved }: { onSaved: () => void }) {
 function needsReconciliation(row: PreparationRow) {
   return !row.accommodationId && (
     row.status === 'ReconcileCreation' ||
-    (row.status === 'NeedsReview' && row.errorCode !== 'octorate_preparation_environment_mismatch' &&
-      row.errorCode !== 'octorate_preparation_master_check_failed')
+    (row.status === 'NeedsReview' && (row.errorCode === null || [
+      'octorate_preparation_creation_uncertain', 'octorate_preparation_candidate_found',
+      'octorate_preparation_create_precondition_failed', 'octorate_network_unknown',
+    ].includes(row.errorCode)))
   );
 }
 
@@ -96,21 +99,39 @@ function canResume(row: PreparationRow) {
     row.errorCode === 'octorate_preparation_invalid_data' ||
     row.errorCode === 'octorate_preparation_environment_mismatch' ||
     row.errorCode === 'octorate_preparation_master_check_failed' ||
+    row.errorCode === 'octorate_rate_limited' ||
     row.errorCode === 'octorate_network_unknown';
 }
 
 function rowStatus(row: PreparationRow) {
+  if (row.status === 'NeedsReview' && row.errorCode === 'octorate_preparation_product_required') return 'ProductNeedsReview';
   if (row.status !== 'WaitingForLicense') return row.status;
-  if (row.errorCode === 'octorate_preparation_product_pending') return 'WaitingForProduct';
-  return row.errorCode === 'octorate_preparation_license_pending'
-    ? 'WaitingForLicense'
-    : 'WaitingForVerification';
+  switch (row.errorCode) {
+    case 'octorate_auth_failed':
+      return 'AccessRefused';
+    case 'octorate_preparation_network_access_disabled':
+    case 'octorate_preparation_network_mismatch':
+      return 'AccessUnconfirmed';
+    case 'octorate_not_found':
+      return row.lastFailedOperation === 'ReadAccommodation' ? 'AccessUnconfirmed' : 'VerificationUnavailable';
+    case 'octorate_preparation_license_inactive':
+      return 'LicenseInactive';
+    case 'octorate_preparation_license_unconfirmed':
+      return 'LicenseUnconfirmed';
+    case 'octorate_preparation_product_pending':
+      return 'WaitingForProduct';
+    case 'octorate_preparation_license_pending':
+      return 'WaitingForLicense';
+    case null:
+      return 'WaitingForVerification';
+    default:
+      return 'VerificationUnavailable';
+  }
 }
 
 type PreparationAction =
   | { kind: 'resume' }
-  | { kind: 'reference'; reference: string }
-  | { kind: 'reconcile'; rowId: string; accommodationId: string };
+  | { kind: 'reference'; reference: string };
 
 function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }) {
   const { t, i18n } = useTranslation();
@@ -119,7 +140,6 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   const batchId = rows[0].batchId;
   const savedReference = rows.find((row) => row.supplierReference)?.supplierReference ?? '';
   const [referenceDraft, setReferenceDraft] = useState<string | null>(null);
-  const [reconciliation, setReconciliation] = useState<Record<string, string>>({});
   const reference = referenceDraft ?? savedReference;
   const readyCount = rows.filter((row) => row.status === 'Ready').length;
   const allReady = readyCount === rows.length;
@@ -129,7 +149,6 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   const job = useMutation({
     mutationFn: async (action: PreparationAction) => {
       if (action.kind === 'reference') return propertyPreparationApi.supplierReference(batchId, action.reference);
-      if (action.kind === 'reconcile') return propertyPreparationApi.reconcile(batchId, action.rowId, action.accommodationId);
       return propertyPreparationApi.resume(batchId);
     },
     onSuccess: async (_result, action) => {
@@ -149,9 +168,10 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
           const status = rowStatus(row);
           const nextAction = t(`activationStaff.nextAction.${status}`, { defaultValue: '' });
           const problem = row.errorCode && t(`activationStaff.reasons.${row.errorCode}`, {
-            defaultValue: t('activationStaff.unknownReason', { code: row.errorCode }),
+            defaultValue: nextAction || t('activationStaff.unknownReason'),
           });
-          const lastUpdate = new Date(row.updatedAt);
+          const lastChangeAt = row.lastCheckedAt ?? row.updatedAt;
+          const lastChange = new Date(lastChangeAt);
           return (
             <li key={row.id} className="space-y-2 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -162,27 +182,32 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 {row.accommodationId && <span>{t('activationStaff.externalIdValue', { id: row.accommodationId })}</span>}
-                {Number.isFinite(lastUpdate.getTime()) && (
-                  <span>{t('activationStaff.updated')} <time dateTime={row.updatedAt}>{dateFormatter.format(lastUpdate)}</time></span>
+                {Number.isFinite(lastChange.getTime()) && (
+                  <span>{t(row.lastCheckedAt ? 'activationStaff.lastChecked' : 'activationStaff.updated')} <time dateTime={lastChangeAt}>{dateFormatter.format(lastChange)}</time></span>
                 )}
               </div>
               {!!(problem || nextAction) && <p className="break-words text-sm">{problem || nextAction}</p>}
-              {!readOnly && needsReconciliation(row) && (
-                <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
-                  event.preventDefault();
-                  const accommodationId = reconciliation[row.id]?.trim();
-                  if (accommodationId && !job.isPending) job.mutate({ kind: 'reconcile', rowId: row.id, accommodationId });
-                }}>
-                  <label className="w-full space-y-1 text-sm sm:w-56">
-                    <span>{t('activationStaff.externalId')}</span>
-                    <Input value={reconciliation[row.id] ?? ''} maxLength={64} disabled={job.isPending}
-                      onChange={(event) => setReconciliation((previous) => ({ ...previous, [row.id]: event.target.value }))} />
-                  </label>
-                  <Button type="submit" variant="outline" disabled={job.isPending || !reconciliation[row.id]?.trim()}
-                    loading={job.isPending && job.variables?.kind === 'reconcile' && job.variables.rowId === row.id}>
-                    {t('activationStaff.reconcile')}
-                  </Button>
-                </form>
+              {!!(row.lastFailedOperation || row.lastUpstreamStatusCode || row.errorCode) && (
+                <details className="text-sm">
+                  <summary className="w-fit cursor-pointer font-medium">{t('activationStaff.diagnostics.title')}</summary>
+                  <dl className="grid gap-2 py-2 sm:grid-cols-3">
+                    {row.lastFailedOperation && <div>
+                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.operation')}</dt>
+                      <dd>{t(`activationStaff.diagnostics.operations.${row.lastFailedOperation}`)}</dd>
+                    </div>}
+                    {row.lastUpstreamStatusCode && <div>
+                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.http')}</dt>
+                      <dd>{row.lastUpstreamStatusCode}</dd>
+                    </div>}
+                    {row.errorCode && <div className="min-w-0">
+                      <dt className="text-muted-foreground">{t('activationStaff.diagnostics.code')}</dt>
+                      <dd className="break-all">{row.errorCode}</dd>
+                    </div>}
+                  </dl>
+                </details>
+              )}
+              {!readOnly && (needsReconciliation(row) || (row.status === 'NeedsReview' && !!row.accommodationId && row.errorCode === 'octorate_preparation_product_required')) && (
+                <PreparationSelectionForm key={row.accommodationId ?? row.id} row={row} />
               )}
             </li>
           );
@@ -233,7 +258,7 @@ export function AdminPropertyPreparationPage() {
   const { t } = useTranslation();
   const cache = useQueryClient();
   const readOnly = isGuidedDemo();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('propertyId') ?? '');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const deferredSearch = useDeferredValue(search.trim());
   const candidates = useQuery({ queryKey: [...candidateKey, deferredSearch], queryFn: () => propertyPreparationApi.candidates(deferredSearch), enabled: !readOnly });

@@ -14,11 +14,12 @@ import { useFoundListings, useIcalFeedsOfProperties, useShortRentProperties } fr
 import type { OctorateListing } from '@/types';
 import type { PropertyIcalFeed, PropertyIcalFeedChannel } from '@/types/property-ical';
 import type { ConnectWizardValues } from './inventory-scenario';
+import { listingsInPropertyScope } from './existing-inventory';
 import { channelName, listingName, roomName } from './listing-labels';
 import { StepNotice, StepProblem } from './listing-parts';
 import {
   MAPPING_STEP_ID,
-  buildMappingPlan,
+  buildPropertyMappingPlan,
   hasSeveralRooms,
   type ListingOutcome,
   type MappingProgress,
@@ -53,6 +54,8 @@ interface ConnectSummaryStepProps {
   onBackToConsent: () => void;
   /** The listings come from the import of the ones that already exist on OTAs: the summary says they keep their codes and that nothing is published. */
   existing?: boolean;
+  propertyScope?: readonly string[];
+  targetPropertyId?: string | null;
 }
 
 /**
@@ -66,7 +69,7 @@ interface ConnectSummaryStepProps {
  * After a run that did not do everything, the listings that failed are listed here with the reason in the words of the app, and a link
  * to fix them: the ones that were done stay done (they are not listings to do any more), so running again only does the rest.
  */
-export function ConnectSummaryStep({ progress, failures, phase, onBackToConsent, existing = false }: ConnectSummaryStepProps) {
+export function ConnectSummaryStep({ progress, failures, phase, onBackToConsent, existing = false, propertyScope, targetPropertyId }: ConnectSummaryStepProps) {
   const { t } = useTranslation();
   const connected = phase === 'connected';
   const listings = useFoundListings({ enabled: connected });
@@ -109,7 +112,7 @@ export function ConnectSummaryStep({ progress, failures, phase, onBackToConsent,
     );
   }
 
-  const found = listings.data;
+  const found = listingsInPropertyScope(listings.data, propertyScope);
   const byId = new Map(found.map((listing) => [listing.octorateAccommodationId, listing]));
   const nameOf = (listingId: string) => {
     const listing = byId.get(listingId);
@@ -122,7 +125,7 @@ export function ConnectSummaryStep({ progress, failures, phase, onBackToConsent,
   }
   for (const property of properties.data ?? []) propertyNames.set(property.id, property.name);
 
-  const plan = buildMappingPlan(found, decisions);
+  const plan = buildPropertyMappingPlan(found, decisions, targetPropertyId);
   // A failure of an earlier run is shown while its listing is still waiting to be done: an answer changed since, or a listing done
   // meanwhile, takes it away.
   const waiting = new Set(plan.actions.map((action) => action.listingId));

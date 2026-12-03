@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useMemo } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
@@ -9,6 +9,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useFoundListings, useShortRentProperties } from '@/queries/use-octorate-mapping';
 import type { OctorateListing, OctoratePropertySummary, Property } from '@/types';
 import type { ConnectWizardValues } from './inventory-scenario';
+import { listingsInPropertyScope } from './existing-inventory';
 import { capacityText, detailsLine, listingAddress, listingName, roomName } from './listing-labels';
 import { ListingStateBadge, StepProblem } from './listing-parts';
 import {
@@ -129,6 +130,7 @@ interface OpenListingRowProps {
   propertyError: FieldErrorInput;
   roomError: FieldErrorInput;
   onDecide: (next: MappingDecision | null) => void;
+  existingPropertyOnly: boolean;
 }
 
 /**
@@ -136,7 +138,7 @@ interface OpenListingRowProps {
  * At most about five things to read (NF-04): the listing (name, address and capacity), the proposed property (name, address and capacity).
  * The select of properties and the question about the room come only after the answer that needs them.
  */
-function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere, propertyError, roomError, onDecide }: OpenListingRowProps) {
+function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere, propertyError, roomError, onDecide, existingPropertyOnly }: OpenListingRowProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const groupName = useId();
@@ -214,9 +216,9 @@ function OpenListingRow({ listing, decision, properties, taken, chosenElsewhere,
           <legend className="sr-only">{t('octorate.connect.mapping.choice.legend', { name })}</legend>
           {confirmChoice}
           {otherChoice}
-          {importChoice}
+          {existingPropertyOnly ? null : importChoice}
           {laterChoice}
-          {rejected ? null : (
+          {rejected || existingPropertyOnly ? null : (
             <details open={choice === 'reject'} className="text-sm">
               <summary className="flex min-h-11 cursor-pointer items-center px-2 text-muted-foreground">
                 {t('octorate.connect.mapping.moreOptions')}
@@ -320,7 +322,7 @@ function LinkedListingRow({ listing, decision, roomError, onDecide }: LinkedList
  * Nothing is sent from here: the answers are the wizard's own (and its draft); the summary shows what they will do and the last button does
  * it. A property already confirmed to another listing cannot be picked, and the server's 409 is shown as a clear message if it happens.
  */
-export function MappingStep() {
+export function MappingStep({ propertyScope, targetPropertyId }: { propertyScope?: readonly string[]; targetPropertyId?: string | null }) {
   const { t } = useTranslation();
   const listings = useFoundListings();
   const properties = useShortRentProperties();
@@ -329,7 +331,9 @@ export function MappingStep() {
 
   // The listings move on while the host decides (or while a draft waits): an answer about a listing that is gone or confirmed already is
   // dropped, so that a rule about a row nobody can see never stops the step.
-  const loaded = listings.isSuccess ? listings.data : null;
+  const loaded = useMemo(() => listings.isSuccess ? listingsInPropertyScope(listings.data, propertyScope) : null, [
+    listings.data, listings.isSuccess, propertyScope,
+  ]);
   useEffect(() => {
     if (loaded === null) return;
     const current = pruneDecisions(decisions, loaded);
@@ -357,13 +361,15 @@ export function MappingStep() {
     );
   }
 
-  const found = forShortRent(listings.data, shortRentIdsOf(properties.data));
+  const availableProperties = targetPropertyId ? properties.data?.filter((property) => property.id === targetPropertyId) : properties.data;
+  const scopedListings = (loaded ?? []).filter((listing) => !targetPropertyId || listing.status !== 'Confirmed' || listing.proposedProperty?.id === targetPropertyId);
+  const found = forShortRent(scopedListings, shortRentIdsOf(availableProperties));
   const open = found.filter(isOpenListing);
   const linked = found.filter((listing) => !isOpenListing(listing));
   const choices: PropertyChoices = {
     state: properties.isError ? 'error' : 'ready',
-    all: properties.data ?? [],
-    byId: new Map((properties.data ?? []).map((property) => [property.id, property])),
+    all: availableProperties ?? [],
+    byId: new Map((availableProperties ?? []).map((property) => [property.id, property])),
   };
   const taken = propertiesTaken(found);
   const chosen = propertiesChosen(decisions);
@@ -429,6 +435,7 @@ export function MappingStep() {
                 propertyError={errors.property}
                 roomError={errors.room}
                 onDecide={(next) => decide(listing, next)}
+                existingPropertyOnly={Boolean(targetPropertyId)}
               />
             );
           })}

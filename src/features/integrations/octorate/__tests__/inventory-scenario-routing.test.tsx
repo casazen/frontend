@@ -1,16 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import i18n from '@/i18n/config';
+import { propertyActivationServicesApi } from '@/api/property-activation.api';
 import { octorateApi } from '@/api/octorate.api';
 import { onboardingApi } from '@/api/onboarding.api';
 import { propertiesApi } from '@/api/properties.api';
 import { propertyIcalApi } from '@/api/property-ical.api';
 import { listingStatusApi } from '@/api/listing-status.api';
 import { getMarketplaceCatalog } from '@/api/marketplace.api';
-import { PROPERTY_CREATE_PATH } from '@/features/properties/properties-paths';
+import { PROPERTY_CREATE_PATH, propertyConnectionJourneyPath } from '@/features/properties/properties-paths';
 import { expectNoAxeViolations } from '@/test/axe';
 import { readWizardDraft, writeWizardDraft } from '@/lib/wizard-draft';
-import type { ExistingInventoryBatch, ExistingInventoryChannel, ExistingInventoryCounts, OctorateListing } from '@/types';
+import type { ExistingInventoryBatch, ExistingInventoryChannel, ExistingInventoryCounts } from '@/types';
 import {
   INVENTORY_SCENARIOS,
   MIXED_GROUP_NAMES,
@@ -23,13 +24,17 @@ import {
   type PortfolioGroup,
 } from '../inventory-scenario';
 import { OCTORATE_CONNECT_PATH } from '../octorate-callback';
-import { SCOPE, WAIT, WIZARD_DRAFT_ID, axiosError, connection, currentLocation, linkedListing, listing, newListing, onStep, property, renderWizard } from './octorate-fixtures';
+import { SCOPE, WAIT, WIZARD_DRAFT_ID, axiosError, connection, currentLocation, linkedListing, listing, onStep, property, renderWizard } from './octorate-fixtures';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/queries/use-users', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/queries/use-users')>()),
   useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }),
 }));
+vi.mock('@/api/property-activation.api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/api/property-activation.api')>();
+  return { ...actual, propertyActivationServicesApi: { ...actual.propertyActivationServicesApi, connections: vi.fn() } };
+});
 vi.mock('@/api/octorate.api', () => ({
   octorateApi: {
     getConnectionStatus: vi.fn(),
@@ -70,7 +75,7 @@ const session = vi.hoisted(() => ({
   contexts: [] as Array<{ contextKey: string; roleKey: string }>,
   flags: { octorateOnboarding: true },
 }));
-vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: session.contexts }) }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: session.contexts, hasPermission: () => true }) }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: session.flags, isLoading: false }) }));
 
 // A whole wizard is rendered in these tests (and checked with axe): the 5 s of the default are not enough on a loaded CI runner.
@@ -116,9 +121,9 @@ function batch(channels: ExistingInventoryChannel[], overrides: Partial<Existing
   return {
     id: 'batch-1',
     scenario: 'onOtas',
-    scopeKind: 'AllInventory',
+    scopeKind: 'Properties',
     group: null,
-    propertyIds: [],
+    propertyIds: ['prop-1'],
     status: 'AwaitingChannelAccess',
     errorCode: null,
     createdAt: '2026-11-10T10:00:00Z',
@@ -158,6 +163,7 @@ beforeEach(async () => {
   vi.mocked(onboardingApi.listAssistRequests).mockResolvedValue([]);
   vi.mocked(octorateApi.getConnectionStatus).mockResolvedValue(connection({ status: 'Connected' }));
   vi.mocked(octorateApi.getFoundListings).mockResolvedValue([]);
+  vi.mocked(propertyActivationServicesApi.connections).mockResolvedValue([]);
   vi.mocked(octorateApi.refreshListings).mockResolvedValue([]);
   vi.mocked(octorateApi.setInventoryIntents).mockResolvedValue([]);
   vi.mocked(propertiesApi.getAll).mockResolvedValue([property({ id: 'p1', name: 'Casa Rosa' }), property({ id: 'p2', name: 'Casa Blu' })]);
@@ -189,44 +195,30 @@ function expectNoConnectionWrite() {
   expect(octorateApi.disconnect).not.toHaveBeenCalled();
 }
 
-/** From the first question to the step where the OTAs are chosen, on a connected channel manager. */
-async function toTheOtaChannels() {
-  renderWizard();
-  await onStep('scenario');
-  choose('onOtas');
-  next();
-  await onStep('why');
-  next();
-  await onStep('consent');
-  await waitFor(() => expect(screen.getByTestId('octorate-connect-next')).toBeEnabled(), WAIT);
-  await screen.findByTestId('octorate-consent-connected', undefined, WAIT);
-  next();
-  await onStep('existing-channels');
+function mockLinkedProperties(propertyIds: string[]) {
+  vi.mocked(propertyActivationServicesApi.connections).mockResolvedValue(propertyIds.map((propertyId) => ({
+    propertyId, associationStatus: 'Linked', preparationStatus: null, preparationReason: null, lastCheckedAt: null,
+  })));
 }
 
-describe('the answers to the first question (E02/F01/US01/T04, E02/F01/US03/T02, D6)', () => {
-  it('routeForScenario_EachAnswer_HasItsOwnKindOfPath', () => {
+function writeScopedImportDraft(step: string, channels = ['booking_xml']) {
+  mockLinkedProperties(['prop-1']);
+  vi.mocked(octorateApi.getFoundListings).mockResolvedValue([linkedListing()]);
+  writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step, values: { scenario: 'onOtas', channels, batchId: 'batch-1' } });
+}
+
+async function toTheOtaChannels() {
+  writeScopedImportDraft('existing-channels');
+  renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
+  await onStep('existing-channels');
+  await screen.findByTestId('existing-channel-booking_xml', undefined, WAIT);
+}
+
+describe('the answers to the first question', () => {
+  it('starts OTA-only and unpublished properties at preparation, and already-linked properties at account consent', () => {
     expect(routeForScenario('onOctorate')).toMatchObject({ kind: 'consent', available: true });
-    expect(routeForScenario('onOtas')).toMatchObject({ kind: 'import', available: true });
-    expect(routeForScenario('newInventory')).toMatchObject({ kind: 'listing', available: true, path: PROPERTY_CREATE_PATH });
-    // Three answers, three kinds: no path is shared.
-    expect(new Set(INVENTORY_SCENARIOS.map((scenario) => routeForScenario(scenario).kind)).size).toBe(INVENTORY_SCENARIOS.length);
-  });
-
-  it('routeForScenario_AnswerAlreadyOnTheOtas_NeverLeadsToTheCreationOfAListing', () => {
-    const route = routeForScenario('onOtas');
-
-    expect(route.kind).toBe('import');
-    expect(route.kind).not.toBe('listing');
-    expect(route.path).toBeUndefined();
-    expect(route.available).toBe(true);
-  });
-
-  it('routeForScenario_AnswerNotPublishedYet_NeverLeadsToAnImport', () => {
-    const route = routeForScenario('newInventory');
-
-    expect(route.kind).not.toBe('import');
-    expect(route.path).toBe(PROPERTY_CREATE_PATH);
+    expect(routeForScenario('onOtas')).toMatchObject({ kind: 'structure', available: true });
+    expect(routeForScenario('newInventory')).toMatchObject({ kind: 'structure', available: true });
   });
 
   it('assignPortfolio_AMixedPortfolio_GivesEveryGroupTheRouteOfItsOwnAnswerOnly', () => {
@@ -240,11 +232,10 @@ describe('the answers to the first question (E02/F01/US01/T04, E02/F01/US03/T02,
 
     expect(routes.map(({ groupId, route }) => [groupId, route.kind])).toEqual([
       ['milan', 'consent'],
-      ['rome', 'import'],
-      ['turin', 'listing'],
+      ['rome', 'structure'],
+      ['turin', 'structure'],
     ]);
     // The group that imports never gets the path that creates, and the one that creates never gets an import.
-    expect(routes.find(({ groupId }) => groupId === 'rome')?.route.path).toBeUndefined();
     expect(routes.find(({ groupId }) => groupId === 'turin')?.route.kind).not.toBe('import');
     expect(conflicts).toEqual([]);
   });
@@ -305,14 +296,12 @@ describe('the first step of the wizard "Collega i tuoi canali"', () => {
     for (const scenario of INVENTORY_SCENARIOS) expect(screen.getByTestId(`octorate-scenario-${scenario}`)).toBeEnabled();
     expect(screen.queryByTestId('octorate-scenario-confirm')).not.toBeInTheDocument();
 
-    // «On the OTAs»: imports and keeps the ids, publishes nothing. «New»: says out loud that CasaZen creates.
     choose('onOtas');
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveTextContent(i18n.t('octorate.connect.scenario.confirm.onOtas'));
-    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/importer/i);
-    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/non pubblicher/i);
+    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*Octorate.*poi.*portali/i);
     choose('newInventory');
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveTextContent(i18n.t('octorate.connect.scenario.confirm.newInventory'));
-    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/creer/i);
+    expect(screen.getByTestId('octorate-scenario-confirm').textContent).toMatch(/prima.*CasaZen.*Octorate.*poi/i);
     fireEvent.click(screen.getByTestId('octorate-scenario-mixed'));
     expect(screen.getByTestId('octorate-scenario-confirm')).toHaveAttribute('data-scenario', 'mixed');
     expect(screen.queryAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked)).toHaveLength(0);
@@ -369,46 +358,70 @@ describe('where each answer goes', () => {
     expectNoConnectionWrite();
   });
 
-  it('OctorateConnectWizard_AnswerNotPublishedYet_GoesToTheListingWizardAndNeverToAConsent', async () => {
+  it('prepares an existing CasaZen property before accessing portals when the user selects unpublished', async () => {
     renderWizard();
     await onStep('scenario');
-
     choose('newInventory');
     next();
-    await onStep('why');
-    next();
+    await onStep('structure');
 
-    expect(await screen.findByTestId('listing-wizard', undefined, WAIT)).toBeInTheDocument();
-    expect(currentLocation()).toBe(PROPERTY_CREATE_PATH);
-    expectNoConnectionWrite();
-  });
-
-  it('OctorateConnectWizard_AnswerOnTheOtas_ContinuesToTheChannelsAndNeverToTheListingWizard', async () => {
-    renderWizard();
-    await onStep('scenario');
-
-    choose('onOtas');
-    next();
-    await onStep('why');
-    next();
-    await onStep('consent');
-    await screen.findByTestId('octorate-consent-connected', undefined, WAIT);
-    next();
-    await onStep('existing-channels');
-
-    expect(screen.getByRole('heading', { level: 2, name: i18n.t('octorate.connect.steps.existingChannels.title') })).toBeInTheDocument();
+    const propertyLink = await screen.findByTestId('octorate-structure-p1', undefined, WAIT);
+    expect(propertyLink).toHaveAttribute('href', expect.stringContaining(propertyConnectionJourneyPath('p1')));
     expect(screen.queryByTestId('listing-wizard')).not.toBeInTheDocument();
-    expect(currentLocation()).not.toBe(PROPERTY_CREATE_PATH);
+    expect(screen.queryByTestId('octorate-connect-finish')).not.toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
     expectNoConnectionWrite();
+
+    fireEvent.click(screen.getByTestId('octorate-structure-create'));
+    expect(await screen.findByTestId('listing-wizard', undefined, WAIT)).toBeInTheDocument();
+    expect(currentLocation()).toContain(`${PROPERTY_CREATE_PATH}?prepareStructure=1`);
   });
 
-  it('OctorateConnectWizard_AnswerAskedForInTheAddress_IsTheAnswerAndTheQuestionIsNotAskedAgain', async () => {
-    renderWizard(`${OCTORATE_CONNECT_PATH}?scenario=onOtas`);
-
-    await onStep('why');
+  it('routes OTA-only direct links to the property preparation and never requests portal discovery', async () => {
+    const { container } = renderWizard(`${OCTORATE_CONNECT_PATH}?scenario=onOtas&step=existing-channels`);
+    await onStep('structure');
+    const propertyLink = await screen.findByTestId('octorate-structure-p1', undefined, WAIT);
+    expect(propertyLink).toHaveTextContent(i18n.t('octorate.connect.structure.openPreparation'));
+    expect(propertyLink).toHaveAttribute('href', expect.stringContaining(propertyConnectionJourneyPath('p1')));
+    expect(screen.queryByTestId('existing-channels-step')).not.toBeInTheDocument();
     expect(screen.queryByTestId('octorate-scenario-step')).not.toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
+    expect(octorateApi.createExistingInventoryBatch).not.toHaveBeenCalled();
+    expectNoConnectionWrite();
+    await expectNoAxeViolations(container);
+  });
+
+  it('uses the existing property when a confirmed Octorate accommodation is available', async () => {
+    mockLinkedProperties(['p1']);
+    renderWizard(`${OCTORATE_CONNECT_PATH}?scenario=onOtas&propertyId=p1`);
+    const propertyLink = await screen.findByTestId('octorate-structure-p1', undefined, WAIT);
+    await waitFor(() => expect(propertyLink).toHaveTextContent(i18n.t('octorate.connect.structure.openPortals')), WAIT);
+    expect(screen.queryByTestId('octorate-structure-p2')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('octorate-structure-create')).not.toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
+  });
+
+  it('associates only the already selected property when coming from its activation', async () => {
+    vi.mocked(octorateApi.getFoundListings).mockResolvedValue([
+      listing({ proposedProperty: { id: 'p2', name: 'Casa Blu', address: '', city: 'Como' } }),
+    ]);
+    vi.mocked(octorateApi.confirmMapping).mockImplementation(async () => {
+      mockLinkedProperties(['p1']);
+    });
+    renderWizard(`${OCTORATE_CONNECT_PATH}?scenario=onOctorate&propertyId=p1&step=mapping`);
+    await onStep('mapping');
+
+    fireEvent.click(await screen.findByTestId('octorate-mapping-other-acc-1', undefined, WAIT));
+    const selector = screen.getByTestId('octorate-mapping-property-acc-1');
+    expect(within(selector).queryByRole('option', { name: /Casa Blu/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('octorate-mapping-import-acc-1')).not.toBeInTheDocument();
+    fireEvent.change(selector, { target: { value: 'p1' } });
     next();
-    await onStep('consent');
+    await onStep('summary');
+    fireEvent.click(screen.getByTestId('octorate-connect-finish'));
+
+    await waitFor(() => expect(octorateApi.confirmMapping).toHaveBeenCalledWith('acc-1', 'p1', undefined), WAIT);
+    expect(octorateApi.importListing).not.toHaveBeenCalled();
   });
 
   it('OctorateConnectWizard_MixedAnswerAskedForInTheAddress_OpensTheGroupsAndNeverTheListingWizard', async () => {
@@ -430,7 +443,7 @@ describe('where each answer goes', () => {
   });
 
   it('OctorateConnectWizard_ADraftWithTheAnswerOnTheOtas_ResumesTheSameRoadAfterAReload', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-channels', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
 
@@ -487,7 +500,7 @@ describe('changing an answer to «new» (E02/F01/US03/T02)', () => {
 
     fireEvent.click(screen.getByTestId('octorate-scenario-change-ack'));
     next();
-    await onStep('why');
+    await onStep('structure');
   });
 
   it('OctorateConnectWizard_ChangeToNewAfterAnImportStarted_IsRefusedNotRecovered', async () => {
@@ -537,8 +550,10 @@ describe('the mixed portfolio', () => {
       { propertyId: 'p1', scenario: 'onOtas', group: MIXED_GROUP_NAMES.onOtas },
       { propertyId: 'p2', scenario: 'newInventory', group: MIXED_GROUP_NAMES.newInventory },
     ]);
-    // The group that imports has its consent and its channels; the group that is new waits for the host's word and never starts by itself.
-    await onStep('consent');
+    await onStep('structure');
+    expect(await screen.findByTestId('octorate-structure-p1', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByTestId('octorate-structure-p2')).toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
     expect(screen.queryByTestId('listing-wizard')).not.toBeInTheDocument();
   });
 
@@ -558,74 +573,45 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
   it('OctorateConnectWizard_ExistingChannels_ListTheOtasWithTheirStateAndStartTheAccessInAControlledWindow', async () => {
     const { win, navigated } = fakeWindow();
     vi.spyOn(window, 'open').mockImplementation(() => win as unknown as Window);
-    vi.mocked(octorateApi.createExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'NotStarted', status: 'Draft' })]));
     vi.mocked(octorateApi.startChannelAccess).mockResolvedValue({ channelCode: 'booking_xml', alreadyComplete: false, handoffMode: 'managedWindow', panelUrl: PANEL_URL });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     await toTheOtaChannels();
 
     // The OTAs of the catalog; the host says where the listings are, and presses the button of the channel.
-    fireEvent.click(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT));
-    expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'notStarted');
-    expect(screen.getByTestId('existing-channel-booking_xml-state')).toHaveTextContent(i18n.t('octorate.connect.existing.channels.state.notStarted'));
+    expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'waiting');
+    expect(screen.getByTestId('existing-channel-booking_xml-state')).toHaveTextContent(i18n.t('octorate.connect.existing.channels.state.waiting'));
     fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
 
     // Stored first, opened after: the batch, the handoff, then the exact address in the controlled window; the step stays on screen.
     await waitFor(() => expect(octorateApi.startChannelAccess).toHaveBeenCalledWith('batch-1', 'booking_xml'), WAIT);
-    expect(octorateApi.createExistingInventoryBatch).toHaveBeenCalledWith({ channels: ['booking_xml'] });
+    expect(octorateApi.createExistingInventoryBatch).not.toHaveBeenCalled();
     await waitFor(() => expect(navigated).toEqual([PANEL_URL]), WAIT);
     await waitFor(() => expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'waiting'), WAIT);
     expect(screen.getByTestId('octorate-connect-wizard')).toHaveAttribute('data-step', 'existing-channels');
     expect(screen.queryByTestId(`existing-channel-booking_xml-confirm-box`)).not.toBeInTheDocument();
   });
 
-  it('OctorateConnectWizard_ExistingChannelsWithAnEmptyList_SaysTheListIsBeingLoadedAndNeverThatNoPortalHasItsAccess', async () => {
-    // The cache of the channel manager's catalog is filled a moment after the first start of an environment: until then the sales channels come back empty.
-    const full = await getMarketplaceCatalog(undefined, 'it');
-    vi.mocked(getMarketplaceCatalog).mockResolvedValue({ ...full, groups: [{ id: 'salesChannels', unchangedFlow: false, entries: [] }] });
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: [] } });
-    const { container } = renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
-    await onStep('existing-channels');
+  it('shows an unproven legacy batch read-only when the associated property is outside its scope', async () => {
+    writeScopedImportDraft('existing-import');
+    vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
+      batch([channel({ accessState: 'Verified', status: 'ImportingRooms' })], { propertyIds: ['p2'] }),
+    );
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-import`);
 
-    // The step says the list is being loaded and to try again in a few minutes; it shows no card to choose and no request to choose one.
-    const notice = await screen.findByTestId('existing-channels-empty', undefined, WAIT);
-    expect(notice).toHaveTextContent(i18n.t('octorate.connect.existing.channels.empty'));
-    expect(notice).toHaveTextContent(/qualche minuto/);
-    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-    expect(screen.queryByTestId('existing-channels-none')).not.toBeInTheDocument();
-    // There is nothing to go on with, so the main button waits: it cannot end in «Nessun portale ha ancora l'accesso».
-    await waitFor(() => expect(screen.getByTestId('octorate-connect-next')).toBeDisabled(), WAIT);
-    expect(screen.queryByText(i18n.t('octorate.connect.existing.errors.accessPending'))).not.toBeInTheDocument();
-    expect(octorateApi.getExistingInventoryBatch).not.toHaveBeenCalled();
-    await expectNoAxeViolations(container);
-
-    // The cache fills: the button reads the list again (and it is not the one of the wizard: pressing it moves nothing), the portals appear, the main button is back.
-    vi.mocked(getMarketplaceCatalog).mockResolvedValue(full);
-    fireEvent.click(screen.getByTestId('existing-channels-empty-retry'));
-    expect(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT)).toBeInTheDocument();
-    expect(screen.queryByTestId('existing-channels-empty')).not.toBeInTheDocument();
-    expect(screen.getByTestId('octorate-connect-wizard')).toHaveAttribute('data-step', 'existing-channels');
-    expect(screen.getByTestId('existing-channels-none')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId('octorate-connect-next')).toBeEnabled(), WAIT);
-  });
-
-  it('OctorateConnectWizard_ExistingChannelsWithAnEmptyList_ThenInEnglish_SaysItInEnglish', async () => {
-    await i18n.changeLanguage('en');
-    const full = await getMarketplaceCatalog(undefined, 'en');
-    vi.mocked(getMarketplaceCatalog).mockResolvedValue({ ...full, groups: [{ id: 'salesChannels', unchangedFlow: false, entries: [] }] });
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: [] } });
-    renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
-    await onStep('existing-channels');
-
-    const notice = await screen.findByTestId('existing-channels-empty', undefined, WAIT);
-    expect(notice).toHaveTextContent('The list of portals is still being loaded. Try again in a few minutes');
-    expect(within(notice).getByTestId('existing-channels-empty-retry')).toHaveTextContent('Try again');
+    expect(await screen.findByTestId('octorate-legacy-scope-blocked', undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByTestId('octorate-structure-p2', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.queryByTestId('octorate-structure-p1')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('existing-import-step')).not.toBeInTheDocument();
+    expect(getMarketplaceCatalog).not.toHaveBeenCalled();
+    expect(octorateApi.runExistingInventoryBatch).not.toHaveBeenCalled();
+    expect(octorateApi.startChannelAccess).not.toHaveBeenCalled();
   });
 
   it('OctorateConnectWizard_ExistingChannelsChosenBeforeAndAnEmptyList_KeepTheirRowsAndTheMainButton', async () => {
     // Portals chosen in an earlier visit (the draft) are never hidden by a list that came back empty: their rows, and the way on, stay.
     const full = await getMarketplaceCatalog(undefined, 'it');
     vi.mocked(getMarketplaceCatalog).mockResolvedValue({ ...full, groups: [{ id: 'salesChannels', unchangedFlow: false, entries: [] }] });
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-channels', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
     await onStep('existing-channels');
@@ -635,29 +621,13 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
     expect(screen.getByTestId('octorate-connect-next')).toBeEnabled();
   });
 
-  it('OctorateConnectWizard_ExistingChannelsWithNoPortalChosen_AsksToChooseOneNeverThatNoPortalHasItsAccess', async () => {
-    await toTheOtaChannels();
-    await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT);
-    expect(screen.queryByTestId('existing-channels-empty')).not.toBeInTheDocument();
-
-    next();
-
-    // The portals are there and none was chosen: the answer is to choose one, not that «no portal has its access yet».
-    const problem = await screen.findByTestId('octorate-connect-finish-error', undefined, WAIT);
-    expect(problem).toHaveTextContent(i18n.t('octorate.connect.existing.channels.none'));
-    expect(problem).not.toHaveTextContent(i18n.t('octorate.connect.existing.errors.accessPending'));
-    expect(screen.getByTestId('octorate-connect-wizard')).toHaveAttribute('data-step', 'existing-channels');
-  });
-
   it('OctorateConnectWizard_ExistingChannels_GoOnByThemselvesWhenTheAccessIsSeenAndNeverBefore', async () => {
     const { win } = fakeWindow();
     vi.spyOn(window, 'open').mockImplementation(() => win as unknown as Window);
-    vi.mocked(octorateApi.createExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'NotStarted', status: 'Draft' })]));
     vi.mocked(octorateApi.startChannelAccess).mockResolvedValue({ channelCode: 'booking_xml', alreadyComplete: false, handoffMode: 'managedWindow', panelUrl: PANEL_URL });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     vi.mocked(octorateApi.runExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Verified', status: 'AwaitingMapping' })]));
     await toTheOtaChannels();
-    fireEvent.click(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT));
     fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
     await waitFor(() => expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'waiting'), WAIT);
     expect(screen.getByTestId('octorate-connect-wizard')).toHaveAttribute('data-step', 'existing-channels');
@@ -673,7 +643,7 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
   });
 
   it('OctorateConnectWizard_ExistingChannels_ConfirmationIsOfferedOnlyAfterACheckThatCouldNotTell', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-channels', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     vi.mocked(octorateApi.confirmChannelAccess).mockResolvedValue(batch([channel({ accessState: 'Confirmed', status: 'ImportingRooms' })]));
     renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-channels`);
@@ -700,12 +670,10 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
   it('OctorateConnectWizard_ExistingChannels_TheChecksRunOutBeforeThePersonIsBack_TheQuestionComesWhenTheyAre', async () => {
     const { win } = fakeWindow();
     vi.spyOn(window, 'open').mockImplementation(() => win as unknown as Window);
-    vi.mocked(octorateApi.createExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'NotStarted', status: 'Draft' })]));
     vi.mocked(octorateApi.startChannelAccess).mockResolvedValue({ channelCode: 'booking_xml', alreadyComplete: false, handoffMode: 'managedWindow', panelUrl: PANEL_URL });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     vi.mocked(octorateApi.confirmChannelAccess).mockResolvedValue(batch([channel({ accessState: 'Confirmed', status: 'ImportingRooms' })]));
     await toTheOtaChannels();
-    fireEvent.click(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT));
     fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
     await waitFor(() => expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'waiting'), WAIT);
 
@@ -724,7 +692,7 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
   });
 
   it('OctorateConnectWizard_ChannelThatFailed_SaysWhyAndTheOthersAreNotHidden', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: ['booking_xml', 'airbnb_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-channels', ['booking_xml', 'airbnb_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
       batch([
         channel({ channelCode: 'booking_xml', accessState: 'Verified', status: 'AwaitingMapping' }),
@@ -744,11 +712,9 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
   it('ExistingInventoryWizard_NeverCollectsOtaCredentials_Test', async () => {
     const { win } = fakeWindow();
     vi.spyOn(window, 'open').mockImplementation(() => win as unknown as Window);
-    vi.mocked(octorateApi.createExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'NotStarted', status: 'Draft' })]));
     vi.mocked(octorateApi.startChannelAccess).mockResolvedValue({ channelCode: 'booking_xml', alreadyComplete: false, handoffMode: 'managedWindow', panelUrl: PANEL_URL });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Waiting' })]));
     await toTheOtaChannels();
-    fireEvent.click(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT));
     fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
     await waitFor(() => expect(octorateApi.startChannelAccess).toHaveBeenCalled(), WAIT);
 
@@ -774,100 +740,36 @@ describe('the existing listings: the access to the channels (E02/F01/US03/T02, D
     expect(JSON.stringify(readWizardDraft(WIZARD_DRAFT_ID, SCOPE)?.values)).not.toMatch(credential);
   });
 
-  it('ExistingInventoryWizard_OnOtasNeverCallsCreate_Test', async () => {
-    const { win } = fakeWindow();
-    vi.spyOn(window, 'open').mockImplementation(() => win as unknown as Window);
-    // What the server holds, as it moves along the whole road: the batch (the access, the rooms, the end) and the listings (what the host decided).
-    let current = batch([channel({ accessState: 'Waiting' })]);
-    const decided = new Map<string, OctorateListing>();
+  it('continues a scoped legacy batch without starting another batch or creating listings', async () => {
+    writeScopedImportDraft('summary');
+    let current = batch([channel({ accessState: 'Verified', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN })], { status: 'AwaitingMapping' });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
-    vi.mocked(octorateApi.createExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'NotStarted', status: 'Draft' })]));
-    vi.mocked(octorateApi.startChannelAccess).mockResolvedValue({ channelCode: 'booking_xml', alreadyComplete: false, handoffMode: 'managedWindow', panelUrl: PANEL_URL });
-    vi.mocked(octorateApi.confirmChannelAccess).mockImplementation(async () => {
-      current = batch([channel({ accessState: 'Confirmed', status: 'AwaitingChannelAccess' })]);
-      return current;
-    });
-    vi.mocked(octorateApi.runExistingInventoryBatch).mockImplementation(async () => {
-      await later();
-      current = batch([channel({ accessState: 'Confirmed', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN, counts: counts({ found: 3, roomsImported: 3, pending: 3 }) })]);
-      return current;
-    });
     vi.mocked(octorateApi.continueExistingInventoryBatch).mockImplementation(async () => {
-      current = batch(
-        [channel({ accessState: 'Confirmed', status: 'Completed', roomsImportedAt: ROOMS_IN, completedAt: ROOMS_IN, counts: counts({ found: 3, roomsImported: 3, confirmed: 2, leftForLater: 1, reservationsImported: 2, calendarImported: 2, connected: 2 }) })],
-        { status: 'Completed', completedAt: ROOMS_IN },
-      );
+      current = batch([
+        channel({ accessState: 'Verified', status: 'Completed', roomsImportedAt: ROOMS_IN, counts: counts({ connected: 1 }) }),
+      ], { status: 'Completed' });
       return current;
     });
-    vi.mocked(propertiesApi.getAll).mockResolvedValue([property()]);
-    vi.mocked(octorateApi.getFoundListings).mockImplementation(async () => [
-      decided.get('acc-1') ?? listing(),
-      decided.get('acc-new') ?? newListing(),
-      listing({ octorateAccommodationId: 'acc-4', name: 'Casa Gialla', proposedProperty: null, status: 'Ambiguous' }),
-    ]);
-    vi.mocked(octorateApi.confirmMapping).mockImplementation(async (id) => {
-      decided.set(id, linkedListing());
-    });
-    vi.mocked(octorateApi.importListing).mockImplementation(async (id) => {
-      decided.set(id, linkedListing({ octorateAccommodationId: id, name: 'Casa Nuova', proposedProperty: { id: 'prop-9', name: 'Casa Nuova', address: '', city: '' } }));
-      return { propertyId: 'prop-9' };
-    });
-
-    // The channel: the panel opens in its own window and the step stays on screen.
-    await toTheOtaChannels();
-    fireEvent.click(await screen.findByTestId('existing-channel-choice-booking_xml', undefined, WAIT));
-    fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
-    await waitFor(() => expect(octorateApi.startChannelAccess).toHaveBeenCalled(), WAIT);
-    await waitFor(() => expect(screen.getByTestId('existing-channel-booking_xml')).toHaveAttribute('data-state', 'waiting'), WAIT);
-
-    // Every recovery path of the step: the panel again, the window closed, the confirmation after a check that could not tell.
-    fireEvent.click(screen.getByTestId('existing-channel-booking_xml-open'));
-    await waitFor(() => expect(octorateApi.startChannelAccess).toHaveBeenCalledTimes(2), WAIT);
-    current = batch([channel({ accessState: 'NeedsConfirmation' })]);
-    act(() => {
-      win.closed = true;
-    });
-    fireEvent.click(await screen.findByTestId('existing-channel-booking_xml-confirm', undefined, WAIT));
-    await waitFor(() => expect(octorateApi.confirmChannelAccess).toHaveBeenCalledWith('batch-1', 'booking_xml'), WAIT);
-
-    // The import: it starts by itself once the access is given, stops at the mapping, and the wizard goes on.
-    await onStep('mapping');
-    expect(octorateApi.runExistingInventoryBatch).toHaveBeenCalledTimes(1);
-
-    // The mapping: one listing confirmed to its property, one imported as a record of CasaZen (the server creates nothing on the channel manager for it), one left for later.
-    fireEvent.click(await screen.findByTestId('octorate-mapping-confirm-acc-1', undefined, WAIT));
-    fireEvent.click(screen.getByTestId('octorate-mapping-import-acc-new'));
-    fireEvent.click(screen.getByTestId('octorate-connect-next'));
+    renderWizard(`${OCTORATE_CONNECT_PATH}?step=summary`);
     await onStep('summary');
-    fireEvent.click(screen.getByTestId('octorate-connect-finish'));
+    const finish = screen.getByTestId('octorate-connect-finish');
+    await waitFor(() => expect(finish).toBeEnabled(), WAIT);
+    fireEvent.click(finish);
 
-    // The end: what the host decided is done listing by listing, and the import goes on for the confirmed ones, naming the listing left for later (it stays write-blocked).
     expect(await screen.findByTestId('wizard-done-primary', undefined, WAIT)).toBeInTheDocument();
-    expect(octorateApi.confirmMapping).toHaveBeenCalledWith('acc-1', 'prop-1', undefined);
-    expect(octorateApi.continueExistingInventoryBatch).toHaveBeenCalledTimes(1);
-    expect(octorateApi.continueExistingInventoryBatch).toHaveBeenCalledWith('batch-1', expect.objectContaining({ leaveForLater: ['acc-4'] }));
-    // The result of the import, channel by channel, from what the server says.
-    const result = await screen.findByTestId('existing-import-result', undefined, WAIT);
-    await waitFor(() => expect(within(result).getByTestId('existing-result-booking_xml')).toHaveAttribute('data-status', 'Completed'), WAIT);
-    expect(within(result).getByTestId('existing-result-booking_xml-counts')).toHaveTextContent(
-      i18n.t('octorate.connect.existing.result.counts', { connected: 2, leftForLater: 1, failed: 0 }),
-    );
-
-    // No UI or request of the whole road creates or publishes a listing: the listing wizard is never mounted and its calls are never made; the only record of CasaZen
-    // that was made is the import of the one listing the host chose (and the server says it creates nothing on the channel manager).
-    expect(screen.queryByTestId('listing-wizard')).not.toBeInTheDocument();
-    expect(currentLocation()).not.toContain(PROPERTY_CREATE_PATH);
+    expect(octorateApi.continueExistingInventoryBatch).toHaveBeenCalledExactlyOnceWith('batch-1', expect.objectContaining({ leaveForLater: [] }));
+    expect(screen.getByTestId('existing-result-booking_xml')).toHaveAttribute('data-status', 'Completed');
+    expect(octorateApi.createExistingInventoryBatch).not.toHaveBeenCalled();
     expect(propertiesApi.create).not.toHaveBeenCalled();
     expect(listingStatusApi.publish).not.toHaveBeenCalled();
-    expect(octorateApi.importListing).toHaveBeenCalledTimes(1);
-    expect(octorateApi.importListing).toHaveBeenCalledWith('acc-new');
+    expect(octorateApi.importListing).not.toHaveBeenCalled();
   });
 });
 
 describe('«Fallo per me» in the wizard: for the administrator and with the flag (E10/F03/US02/T01, E02/F01/US03/T02)', () => {
   /** The step of the channels with one channel waiting for its access and one that stopped: where the button is, for whoever may have it. */
   async function toTheChannelsAndOneThatStopped() {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-channels', values: { scenario: 'onOtas', channels: ['booking_xml', 'airbnb_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-channels', ['booking_xml', 'airbnb_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
       batch([
         channel({ channelCode: 'booking_xml', accessState: 'Waiting' }),
@@ -913,7 +815,7 @@ describe('«Fallo per me» in the wizard: for the administrator and with the fla
 
 describe('the existing listings: the progress of the import (E02/F01/US03/T02, D6)', () => {
   it('resumes a verified channel that the server marked ImportingRooms before receiving the run command', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-import', ['booking_xml']);
     let current = batch([channel({ accessState: 'Verified', status: 'ImportingRooms' })], { status: 'ImportingRooms' });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
     vi.mocked(octorateApi.runExistingInventoryBatch).mockImplementation(async () => {
@@ -928,10 +830,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
   });
 
   it('keeps the summary and the draft when the server reports a stopped channel after submitting', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, {
-      step: 'summary',
-      values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' },
-    });
+    writeScopedImportDraft('summary');
     let current = batch([channel({ accessState: 'Verified', status: 'AwaitingMapping', roomsImportedAt: ROOMS_IN })], { status: 'AwaitingMapping' });
     vi.mocked(octorateApi.getExistingInventoryBatch).mockImplementation(async () => current);
     vi.mocked(octorateApi.continueExistingInventoryBatch).mockImplementation(async () => {
@@ -970,10 +869,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
   });
 
   it('retries the room operation from the summary when no room import was recorded', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, {
-      step: 'summary',
-      values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' },
-    });
+    writeScopedImportDraft('summary');
     let current = batch([channel({
       accessState: 'Verified',
       status: 'NeedsAttention',
@@ -995,7 +891,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
 
   /** The step of the import with one channel whose access is given and whose rooms are not in yet: the step starts the import by itself. */
   async function toTheImport() {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-import', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(batch([channel({ accessState: 'Verified', status: 'AwaitingChannelAccess' })]));
     renderWizard(`${OCTORATE_CONNECT_PATH}?step=existing-import`);
     await onStep('existing-import');
@@ -1030,7 +926,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
   const lastStep = (row: HTMLElement) => row.querySelector('[data-step="connected"]')?.getAttribute('data-state');
 
   it('OctorateConnectWizard_ImportThatIsNotCompleted_ShowsTheStepsBeforeDoneAndNeverTheCompletion', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-import', ['booking_xml']);
     // Everything is counted as brought in, and the server is still marking the listings as connected: it is not completed.
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
       batch(
@@ -1053,7 +949,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
   });
 
   it('OctorateConnectWizard_ImportThatTheServerSaysIsCompleted_ShowsEveryStepDoneAndTheCompletion', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-import', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
       batch(
         [channel({ accessState: 'Confirmed', status: 'Completed', roomsImportedAt: ROOMS_IN, completedAt: ROOMS_IN, counts: counts({ found: 2, roomsImported: 2, confirmed: 2, reservationsImported: 2, calendarImported: 2, connected: 2 }) })],
@@ -1069,7 +965,7 @@ describe('the existing listings: the progress of the import (E02/F01/US03/T02, D
   });
 
   it('OctorateConnectWizard_ChannelThatStoppedInTheImport_SaysWhyAndRiprovaAsksForThatChannelAgain', async () => {
-    writeWizardDraft(WIZARD_DRAFT_ID, SCOPE, { step: 'existing-import', values: { scenario: 'onOtas', channels: ['booking_xml'], batchId: 'batch-1' } });
+    writeScopedImportDraft('existing-import', ['booking_xml']);
     vi.mocked(octorateApi.getExistingInventoryBatch).mockResolvedValue(
       batch([channel({ accessState: 'Confirmed', status: 'NeedsAttention', errorCode: 'channel_connection_not_found', roomsImportedAt: null })], { status: 'NeedsAttention' }),
     );

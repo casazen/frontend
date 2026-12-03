@@ -443,7 +443,7 @@ describe('MarketplacePage · Scopri', () => {
   it.each([
     ['not connected', { connected: false }],
     ['not available', { enabled: false }],
-  ])('MarketplacePage_Scopri_ChannelManager_%s_TheFirstThreeGroupsSaySoAndLeadToTheChannels', async (_name, state) => {
+  ])('MarketplacePage_Scopri_ChannelManager_%s_TheFirstThreeGroupsLinkToPropertyPreparation', async (_name, state) => {
     hooks.catalog.mockReturnValue(catalogAnswer(catalog(state)));
     renderAt(<MarketplacePage />);
 
@@ -451,7 +451,9 @@ describe('MarketplacePage · Scopri', () => {
     for (const id of ['salesChannels', 'connectedTools', 'channelManagerFunctions']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
       expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
-      expect(within(note).getByRole('link', { name: 'Collega i tuoi canali' })).toHaveAttribute('href', '/app/short-rent/channels');
+      const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento Octorate' }).getAttribute('href')!, location.origin);
+      expect(target.pathname).toBe('/app/short-rent/activation');
+      expect(target.searchParams.get('returnTo')).toBe('/app/short-rent/marketplace');
     }
     expect(screen.queryByTestId('marketplace-entry-Channel-PORTAL1')).not.toBeInTheDocument();
     expect(screen.queryByTestId('marketplace-entry-Tool-TOOL1')).not.toBeInTheDocument();
