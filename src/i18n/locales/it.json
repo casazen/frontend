@@ -98,8 +98,8 @@
     "status": {
       "Queued": "In coda",
       "ReconcileCreation": "Da riconciliare",
-      "WaitingForReference": "Manca il riferimento Octorate",
-      "WaitingForVerification": "Licenza da verificare",
+      "WaitingForVerification": "Licenza in verifica",
+      "WaitingForProduct": "Prodotto in attesa",
       "WaitingForLicense": "Abilitazione non confermata",
       "Ready": "Pronto per collegare i portali",
       "NeedsReview": "Da verificare"
@@ -107,8 +107,8 @@
     "nextAction": {
       "Queued": "CasaZen deve creare la struttura in Octorate.",
       "ReconcileCreation": "Cerca la struttura in Octorate e inserisci l’ID che corrisponde a questo immobile.",
-      "WaitingForReference": "La struttura ha un ID Octorate. Registra il riferimento della richiesta di attivazione per avviare la verifica della licenza.",
-      "WaitingForVerification": "Il riferimento è registrato. Avvia la verifica delle licenze per proseguire.",
+      "WaitingForVerification": "CasaZen verifica la licenza via API e associa la struttura quando è pronta.",
+      "WaitingForProduct": "CasaZen attende che il prodotto sia disponibile via API.",
       "Ready": "CasaZen ha verificato la licenza e associato l’immobile. Controlla il collegamento e la sincronizzazione di ogni portale in Canali e calendari.",
       "NeedsReview": "Controlla i dati di questo immobile e riprendi la preparazione."
     },
@@ -116,11 +116,10 @@
     "externalIdValue": "ID Octorate {{id}}",
     "updated": "Aggiornato il",
     "reconcile": "Verifica e registra l’ID",
-    "reference": "Riferimento della richiesta a Octorate",
-    "referenceHelp": "Chiedi a Octorate di attivare le licenze indicando gli ID di questo lotto. Inserisci il numero del ticket o il riferimento della risposta ricevuta.",
+    "reference": "Riferimento della richiesta a Octorate (facoltativo)",
+    "referenceHelp": "CasaZen controlla la licenza automaticamente. Se apri una richiesta a Octorate, puoi annotare qui il riferimento.",
     "contactOctorate": "Scrivi all’assistenza Octorate",
-    "waitForBatchIds": "Attendi che tutti gli immobili del lotto abbiano un ID Octorate prima di registrare il riferimento della richiesta.",
-    "referenceSavedHelp": "Il riferimento è salvato. Dopo la conferma di Octorate, usa «Verifica le licenze» per aggiornare lo stato di ciascun immobile.",
+    "referenceSavedHelp": "CasaZen continuerà a controllare la licenza automaticamente.",
     "save": "Salva il riferimento",
     "resume": "Riprendi e verifica",
     "checkLicenses": "Verifica le licenze",
@@ -133,7 +132,7 @@
     "reasons": {
       "octorate_preparation_creation_uncertain": "Verifica l’esistenza della struttura in Octorate e indica il suo ID.",
       "octorate_preparation_candidate_found": "È stata trovata una struttura simile. Verifica e indica l’ID corretto.",
-      "octorate_preparation_license_pending": "CasaZen non ha potuto confermare la licenza o l’accesso alla rete. Chiedi conferma a Octorate e verifica di nuovo.",
+      "octorate_preparation_license_pending": "Octorate non ha ancora confermato la licenza o l’accesso alla rete. CasaZen riprova automaticamente.",
       "octorate_preparation_already_linked": "Esiste già un’associazione. Verifica che corrisponda a questo immobile.",
       "octorate_preparation_product_required": "Verifica le camere e le tariffe della struttura in Octorate, poi riprendi il controllo.",
       "octorate_preparation_invalid_data": "Controlla indirizzo, coordinate e contatti CasaZen prima di riprendere.",
@@ -17500,8 +17499,7 @@
         "states": {
           "Queued": "In coda per la preparazione",
           "ReconcileCreation": "Lo staff sta verificando la struttura su Octorate",
-          "AwaitingSupplierReference": "In attesa del riferimento della richiesta di attivazione",
-          "WaitingForLicense": "In attesa della verifica della licenza Octorate",
+          "WaitingForLicense": "Verifica automatica di licenza e struttura",
           "Ready": "Struttura associata, pronta per collegare i portali",
           "NeedsReview": "Serve una verifica dello staff CasaZen"
         }
@@ -22589,7 +22587,7 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione apri Collega i tuoi canali. Se lo staff sta preparando gli immobili su Octorate, leggi lo stato di ogni immobile e usa Aggiorna stato. Puoi proseguire con gli immobili già pronti.",
+          "In Affitti brevi → Immobili → Attivazione apri Collega i tuoi canali. Per le strutture preparate dallo staff, CasaZen verifica automaticamente la licenza Octorate e associa gli immobili. Usa Aggiorna stato per vedere gli esiti e proseguire con gli immobili pronti.",
           "Per gli annunci già sui portali, controlla il progresso di ogni portale prima di concludere. Se l’importazione o un’autorizzazione è ancora in sospeso, segui l’azione indicata oppure usa Salva ed esci per riprendere più tardi.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

@@ -11,7 +11,6 @@ export interface OctorateHostPreparation {
   propertyId: string;
   propertyName: string;
   status: 'Queued' | 'ReconcileCreation' | 'WaitingForLicense' | 'Ready' | 'NeedsReview';
-  hasSupplierReference: boolean;
 }
 
 export interface OctorateConnection {

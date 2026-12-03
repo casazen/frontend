@@ -161,7 +161,7 @@ Ti serve se il link è finito a chi non dovrebbe averlo.
 ### Collegare Octorate a CasaZen
 Su attivazione. Servono la funzione attiva e il permesso di gestire i canali. Se la funzione non compare, apri **Guida** e scegli «Scrivi all'assistenza». Puoi aprire «Collega i tuoi canali» da **Affitti brevi › Immobili › Attivazione** (scegli la casa e, in «Portali di prenotazione», premi «Collega»), dal Marketplace (link «Collega il channel manager») o dal passo «Canali» di «Aggiungi immobile» (pulsante «Vai al collegamento dei canali»).
 
-Se lo staff CasaZen gestisce il collegamento, «Preparazione degli immobili su Octorate» mostra lo stato di ogni immobile. Usa «Aggiorna stato» per controllare l'attesa della richiesta di attivazione, la verifica della licenza o l'associazione della struttura. Puoi proseguire con gli immobili già pronti mentre lo staff prepara gli altri.
+Se lo staff CasaZen gestisce il collegamento, «Preparazione degli immobili su Octorate» mostra lo stato di ogni immobile. CasaZen controlla automaticamente la licenza e associa la struttura quando è pronta. Usa «Aggiorna stato» per vedere gli ultimi esiti. Puoi proseguire con gli immobili già pronti.
 
 Se gestisci tu il collegamento, serve l'accesso al tuo account Octorate. Per alcuni passaggi nel pannello serve l'amministratore dell'organizzazione.
 

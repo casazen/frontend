@@ -57,7 +57,7 @@ describe('AdminPropertyPreparationPage', () => {
     close();
   });
 
-  it('waits for the saved provider reference and the server result before showing the property as ready', async () => {
+  it('can request verification without a provider reference and waits for the server before showing ready', async () => {
     let rows: PreparationRow[] = [{
       id: 'item',
       batchId: 'batch',
@@ -78,27 +78,24 @@ describe('AdminPropertyPreparationPage', () => {
     vi.mocked(propertyPreparationApi.resume).mockResolvedValue(undefined);
     const { close } = renderPage();
 
-    expect(await screen.findByText('Manca il riferimento Octorate')).toBeInTheDocument();
+    expect(await screen.findByText('Licenza in verifica')).toBeInTheDocument();
     expect(screen.getByText('ID Octorate 12345')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Verifica le licenze' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Riprendi e verifica' })).not.toBeInTheDocument();
-
-    fireEvent.change(screen.getByRole('textbox', { name: 'Riferimento della richiesta a Octorate' }), { target: { value: ' TICKET-123 ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Salva il riferimento' }));
-    expect(await screen.findByText('Licenza da verificare')).toBeInTheDocument();
-    expect(propertyPreparationApi.supplierReference).toHaveBeenCalledWith('batch', 'TICKET-123');
-    expect(propertyPreparationApi.resume).not.toHaveBeenCalled();
-
     fireEvent.click(screen.getByRole('button', { name: 'Verifica le licenze' }));
     expect(await screen.findByText(/Verifica richiesta/)).toBeInTheDocument();
-    expect(screen.getByText('Licenza da verificare')).toBeInTheDocument();
+    expect(propertyPreparationApi.resume).toHaveBeenCalledWith('batch');
     expect(screen.queryByText('Pronto per collegare i portali')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Riprendi e verifica' })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Riferimento della richiesta a Octorate/ }), { target: { value: ' TICKET-123 ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salva il riferimento' }));
+    await waitFor(() => expect(propertyPreparationApi.supplierReference).toHaveBeenCalledWith('batch', 'TICKET-123'));
+    expect(propertyPreparationApi.resume).toHaveBeenCalledTimes(1);
     close();
 
     rows = rows.map((row) => ({ ...row, errorCode: 'octorate_preparation_license_pending' }));
     const pending = renderPage();
     expect(await screen.findByText('Abilitazione non confermata')).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Riferimento della richiesta a Octorate' })).toHaveValue('TICKET-123');
+    expect(screen.getByRole('textbox', { name: /Riferimento della richiesta a Octorate/ })).toHaveValue('TICKET-123');
     pending.close();
 
     rows = rows.map((row) => ({ ...row, status: 'Ready', errorCode: null }));

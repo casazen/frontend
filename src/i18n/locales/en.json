@@ -98,8 +98,8 @@
     "status": {
       "Queued": "Queued",
       "ReconcileCreation": "Awaiting reconciliation",
-      "WaitingForReference": "Octorate reference needed",
-      "WaitingForVerification": "License verification needed",
+      "WaitingForVerification": "Checking license",
+      "WaitingForProduct": "Waiting for product",
       "WaitingForLicense": "Activation not confirmed",
       "Ready": "Ready to connect booking channels",
       "NeedsReview": "Needs review"
@@ -107,8 +107,8 @@
     "nextAction": {
       "Queued": "CasaZen needs to create the property in Octorate.",
       "ReconcileCreation": "Find the property in Octorate and enter the matching ID.",
-      "WaitingForReference": "The property has an Octorate ID. Record the activation request reference to start checking the license.",
-      "WaitingForVerification": "The reference is saved. Check the licenses to continue.",
+      "WaitingForVerification": "CasaZen checks the license through the API and links the property when it is ready.",
+      "WaitingForProduct": "CasaZen is waiting for the product to become available through the API.",
       "Ready": "CasaZen verified the license and linked the property. Check each portal’s connection and sync status in Channels and calendars.",
       "NeedsReview": "Review this property’s details and resume preparation."
     },
@@ -116,11 +116,10 @@
     "externalIdValue": "Octorate ID {{id}}",
     "updated": "Updated",
     "reconcile": "Verify and record ID",
-    "reference": "Octorate support request reference",
-    "referenceHelp": "Ask Octorate to activate the licenses using this batch’s property IDs. Enter the ticket number or the reference in their reply.",
+    "reference": "Octorate request reference (optional)",
+    "referenceHelp": "CasaZen checks the license automatically. If you contact Octorate, you can record the request reference here.",
     "contactOctorate": "Email Octorate support",
-    "waitForBatchIds": "Wait until every property in the batch has an Octorate ID before recording the request reference.",
-    "referenceSavedHelp": "The reference is saved. After Octorate confirms activation, choose “Check licenses” to update each property’s status.",
+    "referenceSavedHelp": "CasaZen will continue checking the license automatically.",
     "save": "Save reference",
     "resume": "Resume and verify",
     "checkLicenses": "Check licenses",
@@ -133,7 +132,7 @@
     "reasons": {
       "octorate_preparation_creation_uncertain": "Check whether the property exists in Octorate and enter its ID.",
       "octorate_preparation_candidate_found": "A similar property was found. Check and enter its ID.",
-      "octorate_preparation_license_pending": "CasaZen couldn’t confirm the license or network access. Ask Octorate for confirmation and check again.",
+      "octorate_preparation_license_pending": "Octorate has yet to confirm the license or network access. CasaZen retries automatically.",
       "octorate_preparation_already_linked": "A link already exists. Verify that it belongs to this property.",
       "octorate_preparation_product_required": "Check the property’s rooms and rates in Octorate, then retry the check.",
       "octorate_preparation_invalid_data": "Check the CasaZen address, coordinates and contacts before resuming.",
@@ -17500,8 +17499,7 @@
         "states": {
           "Queued": "Queued for preparation",
           "ReconcileCreation": "Staff are checking the property in Octorate",
-          "AwaitingSupplierReference": "Waiting for the activation request reference",
-          "WaitingForLicense": "Waiting for Octorate licence verification",
+          "WaitingForLicense": "Checking the license and property automatically",
           "Ready": "Property linked and ready for booking channels",
           "NeedsReview": "CasaZen staff need to review this property"
         }
@@ -22589,7 +22587,7 @@
         "title": "Booking channels, calendars and iCal",
         "keywords": "airbnb booking ota sync",
         "steps": [
-          "In Short-term rentals → Properties → Activation, open Connect your channels. If staff are setting up the properties on Octorate, check each property’s status and use Refresh status. You can continue with properties that are ready.",
+          "In Short-term rentals → Properties → Activation, open Connect your channels. For staff-managed setup, CasaZen checks Octorate licenses and links properties automatically. Use Refresh status to see results and continue with the properties that are ready.",
           "For listings already on booking channels, check each channel’s progress before you finish. If an import or authorisation is still pending, follow the action shown or select Save and exit to resume later.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",

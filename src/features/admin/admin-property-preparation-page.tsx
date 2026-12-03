@@ -91,7 +91,7 @@ function needsReconciliation(row: PreparationRow) {
 
 function canResume(row: PreparationRow) {
   if (row.status === 'Ready') return false;
-  if (row.accommodationId) return Boolean(row.supplierReference);
+  if (row.accommodationId) return true;
   return row.status === 'Queued' ||
     row.errorCode === 'octorate_preparation_invalid_data' ||
     row.errorCode === 'octorate_preparation_environment_mismatch' ||
@@ -101,7 +101,7 @@ function canResume(row: PreparationRow) {
 
 function rowStatus(row: PreparationRow) {
   if (row.status !== 'WaitingForLicense') return row.status;
-  if (!row.supplierReference) return 'WaitingForReference';
+  if (row.errorCode === 'octorate_preparation_product_pending') return 'WaitingForProduct';
   return row.errorCode === 'octorate_preparation_license_pending'
     ? 'WaitingForLicense'
     : 'WaitingForVerification';
@@ -124,6 +124,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
   const readyCount = rows.filter((row) => row.status === 'Ready').length;
   const allReady = readyCount === rows.length;
   const showReference = !allReady && rows.every((row) => row.accommodationId);
+  const canCheckLicenses = rows.some((row) => row.status !== 'Ready' && row.accommodationId);
   const dateFormatter = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium', timeStyle: 'short' });
   const job = useMutation({
     mutationFn: async (action: PreparationAction) => {
@@ -146,9 +147,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
       <ul className="divide-y">
         {rows.map((row) => {
           const status = rowStatus(row);
-          const nextAction = status === 'WaitingForReference' && !showReference
-            ? t('activationStaff.waitForBatchIds')
-            : t(`activationStaff.nextAction.${status}`, { defaultValue: '' });
+          const nextAction = t(`activationStaff.nextAction.${status}`, { defaultValue: '' });
           const problem = row.errorCode && t(`activationStaff.reasons.${row.errorCode}`, {
             defaultValue: t('activationStaff.unknownReason', { code: row.errorCode }),
           });
@@ -208,7 +207,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
               <Input value={reference} maxLength={120} aria-describedby={referenceHelpId} disabled={job.isPending}
                 onChange={(event) => setReferenceDraft(event.target.value)} />
             </label>
-            <Button type="submit" variant={savedReference ? 'outline' : 'default'}
+            <Button type="submit" variant="outline"
               loading={job.isPending && job.variables?.kind === 'reference'}
               disabled={job.isPending || !reference.trim() || reference.trim() === savedReference}>
               {t('activationStaff.save')}
@@ -219,7 +218,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
       {!readOnly && rows.some(canResume) && (
         <Button type="button" disabled={job.isPending} loading={job.isPending && job.variables?.kind === 'resume'}
           onClick={() => job.mutate({ kind: 'resume' })}>
-          {t(savedReference ? 'activationStaff.checkLicenses' : 'activationStaff.resume')}
+          {t(canCheckLicenses ? 'activationStaff.checkLicenses' : 'activationStaff.resume')}
         </Button>
       )}
       {job.isError && <p role="alert" className="text-sm">{getProblemMessage(job.error, t) ?? t('activationStaff.importFailure')}</p>}

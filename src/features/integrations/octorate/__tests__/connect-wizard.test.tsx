@@ -112,20 +112,20 @@ describe('the consent: from CasaZen to the channel manager', () => {
     vi.mocked(octorateApi.getConnectionStatus)
       .mockResolvedValueOnce(connection({
         awaitingStaffAssignment: true,
-        staffPreparation: [{ ...property, hasSupplierReference: false }],
+        staffPreparation: [property],
       }))
       .mockResolvedValueOnce(connection({
         awaitingStaffAssignment: true,
-        staffPreparation: [{ ...property, hasSupplierReference: true }],
+        staffPreparation: [{ ...property, status: 'NeedsReview' }],
       }));
 
     renderOnTheConsent();
     expect(await screen.findByText(property.propertyName, undefined, WAIT)).toBeInTheDocument();
-    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.states.AwaitingSupplierReference'))).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.states.WaitingForLicense'))).toBeInTheDocument();
     expect(screen.queryByTestId('octorate-connect-next')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: i18n.t('octorate.connect.staffPreparation.refresh') }));
-    expect(await screen.findByText(i18n.t('octorate.connect.staffPreparation.states.WaitingForLicense'), undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText(i18n.t('octorate.connect.staffPreparation.states.NeedsReview'), undefined, WAIT)).toBeInTheDocument();
     expect(octorateApi.startConnect).not.toHaveBeenCalled();
   });
 
