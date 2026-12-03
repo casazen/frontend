@@ -153,13 +153,13 @@ describe('the presence of the self-hosted identity step (E72/F02/US01/T01)', () 
   const KEY = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
   const jpeg = (name: string) => new Blob([name], { type: 'image/jpeg' });
 
-  it('startPresenceChallenge_AnAttempt_IsAnAnonymousPostWithoutABody', async () => {
+  it('startPresenceChallenge_RequestsGuidedCaptureWithAnAnonymousPostWithoutABody', async () => {
     const challenge = { challengeToken: 'challenge-1', steps: ['turn_left'], stepMs: 2000, leadInMs: 1000, expiresAt: '2026-11-27T10:00:00Z', targetFps: 10, maxFrames: 80, maxFrameSide: 480 };
     vi.mocked(axios.post).mockResolvedValue({ data: challenge });
 
     await expect(publicCheckinApi.startPresenceChallenge(TOKEN)).resolves.toEqual(challenge);
 
-    expect(postCall()).toEqual({ url: `/public/checkin/${TOKEN}/presence-challenge`, body: undefined, options: { public: true } });
+    expect(postCall()).toEqual({ url: `/public/checkin/${TOKEN}/presence-challenge?guided=true`, body: undefined, options: { public: true } });
   });
 
   it('postPresence_ASequence_IsAMultipartFormWithEveryFrameInOrderTheTimestampsAndTheToken', async () => {
