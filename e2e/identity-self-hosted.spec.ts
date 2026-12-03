@@ -326,6 +326,40 @@ async function doubleTapOnStartWithANotice(page: Page): Promise<void> {
 const PHONES = ['iPhone 13', 'Pixel 7'] as const;
 
 test.describe('Guest identity, self-hosted: a fake camera and a mocked API', () => {
+  test('completes check-in on mobile after the consents and a successful live selfie', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const identity = await mockIdentityApi(page, { startAt: 'presence', presence: ['ok'] });
+    await installFakeCamera(page);
+    let submissions = 0;
+    await page.route('**/api/public/checkin/identity-e2e-session', async route => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      submissions++;
+      expect(route.request().postDataJSON().privacyNoticeAcknowledged).toBe(true);
+      return route.fulfill({ json: { sessionId: 'demo', message: 'ok', accessCode: '4821' } });
+    });
+    await page.goto(identity.link + '?resume=guests');
+    const guest = page.getByTestId('stay-guest-0');
+    await guest.getByLabel(/^Sesso/).selectOption('Female');
+    await guest.getByLabel(/^Data di nascita/).fill('1992-03-08');
+    await guest.getByLabel(/^Luogo di nascita/).selectOption('yes');
+    await guest.getByLabel(/^Comune di nascita/).fill('Firenze');
+    await guest.getByLabel(/^Provincia/).fill('FI');
+    await guest.getByLabel(/^Cittadinanza/).fill('Italia');
+    const document = page.getByTestId('stay-guest-0-document');
+    await document.getByLabel(/^Tipo documento/).selectOption('IdentityCard');
+    await document.getByLabel(/^Numero documento/).fill('CA12345AB');
+    await document.getByLabel(/^Luogo di rilascio/).fill('Firenze');
+    await page.getByTestId('checkin-next').click();
+    await page.locator('#privacy-read').check();
+    await page.getByTestId('checkin-next').click();
+    expect(submissions).toBe(0);
+    await startRecording(page);
+    await expect(page.getByTestId('checkin-success')).toBeVisible(AFTER_RECORDING);
+    await expect(page.getByTestId('checkin-completed-access-code')).toHaveText('4821');
+    expect(submissions).toBe(1);
+    expect(identity.calls('request-operator')).toHaveLength(0);
+  });
+
   test('guided mobile selfie waits for each turn and recovers when the guest leaves the frame', async ({ page }) => {
     test.slow();
     await page.setViewportSize({ width: 390, height: 844 });

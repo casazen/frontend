@@ -145,6 +145,22 @@ afterEach(async () => {
 });
 
 describe('CheckInPage with the identity verification (E03/F04/US03/T01)', () => {
+  it('submits the guided check-in once after the verified selfie and explicit consents', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
+      ...withIdentity, identityVerification: identityState({ selfHosted: true, step: 'done', result: 'ok' }),
+    });
+    vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId, message: 'ok', accessCode: null });
+    renderPage();
+    await goToTheStepAfterTheDocument();
+    const notice = await screen.findByTestId('checkin-privacy-notice');
+    expect(screen.getByTestId('checkin-next')).toBeDisabled();
+    expect(publicCheckinApi.submit).not.toHaveBeenCalled();
+    fireEvent.click(within(notice).getByRole('checkbox'));
+    fireEvent.click(screen.getByTestId('checkin-next'));
+    await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
+    expect(publicCheckinApi.requestOperator).not.toHaveBeenCalled();
+  });
+
   it('identityStep_TheApiOffersTheVerification_IsAStepAfterTheDocumentAndNextWaitsForItsEnd', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
 

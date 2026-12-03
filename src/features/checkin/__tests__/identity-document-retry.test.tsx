@@ -140,7 +140,7 @@ describe('identity-document-retry: every guidance code has its own words (E71/F0
     expect(say('document_edges_not_visible')).toBe('Inquadra tutto il documento, con i quattro bordi visibili.');
     expect(say('document_glare')).toContain('Riflesso sulla foto');
     expect(say('document_glare')).toContain('inclina leggermente il documento');
-    expect(say('document_format_unsupported')).toBe('Documento non supportato: continua con una persona.');
+    expect(say('document_format_unsupported')).toBe('Questo tipo di documento non è supportato.');
     expect(say('document_side_duplicate')).toContain('due volte lo stesso lato');
   });
 
@@ -266,6 +266,12 @@ describe('identity-document-retry: the codes that end with a person (AC2)', () =
     expect(assistedReasonOf(['document_glare', 'document_unreadable'])).toBe('document_unreadable');
     expect(assistedReasonOf(['document_glare'])).toBeNull();
     expect(assistedReasonOf([])).toBeNull();
+  });
+
+  it.each(ASSISTED_GUIDANCE_CODES)('keeps a saved check-in document open after %s', (code) => {
+    const next = afterDocument(progressFromState(state()), refusal(code), 'front', true);
+    expect(next.stage).toBe('document');
+    expect(next.operatorRequested).toBe(false);
   });
 
   it.each(ASSISTED_GUIDANCE_CODES)('afterDocument_%s_IsAPersonAlreadyAndNotAnotherCapture', (code) => {

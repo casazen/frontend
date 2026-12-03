@@ -72,7 +72,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     hasData: taxRead.data !== undefined,
   });
   const taxView = taxAvailability === 'ready' ? (taxRead.data ?? null) : null;
-  const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed');
+  const finishWithIdentity = identity.progress?.selfHosted === true && searchParams.get('step') !== IDENTITY_STEP_PARAM;
+  const steps = stepsOf(identity.progress !== null, taxAvailability === 'ready' || taxAvailability === 'failed', finishWithIdentity);
   const [resumed] = useState(() => searchParams.get('resume') === 'guests');
   const [showDetails, setShowDetails] = useState(resumed);
   const [step, setStep] = useState<number | null>(null);
@@ -81,7 +82,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const wantedStep = step ?? startStep;
   const current = steps.includes(wantedStep) ? wantedStep : stepAfterGone(wantedStep, steps);
   const [taxCannotPay, setTaxCannotPay] = useState(false);
-  const taxBlocksNext = current === STEP_TAX && taxView !== null && blocksNextStep(taxView) && !taxCannotPay;
+  const taxBlocksNext = (finishWithIdentity && current === STEP_CONSENTS && taxAvailability === 'loading')
+    || (current === STEP_TAX && taxView !== null && blocksNextStep(taxView) && !taxCannotPay);
   const [taxPaying, setTaxPaying] = useState(false);
   const stepIndex = steps.indexOf(current);
   const totalSteps = steps.length;
@@ -276,6 +278,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
 
   const goNext = async () => {
     if (current === STEP_IDENTITY && !identity.concluded) return;
+    if (current === STEP_CONSENTS && !consentsGiven) return;
     if (taxBlocksNext || taxPaying) return;
     const valid = current === STEP_SCAN ? await validateDetails() : await trigger(stepPaths(current));
     if (valid) goToStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
@@ -450,9 +453,11 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     }
   };
 
+  const submitInFlight = useRef(false);
   const onSubmit = handleSubmit(
     async (values) => {
-      if (current !== STEP_CONSENTS || !privacyRead || !rulesAccepted || (identity.progress && !identity.concluded)) return;
+      if (submitInFlight.current || current !== steps[steps.length - 1] || !privacyRead || !rulesAccepted || (identity.progress && !identity.concluded)) return;
+      submitInFlight.current = true;
       setSubmitError(null);
       try {
         const result = await submitCheckIn.mutateAsync({ ...toPublicCheckInSubmitRequest(values, { statisticalFields, swiss }), privacyNoticeAcknowledged: privacyRead, houseRulesVersion: acceptedRulesVersion });
@@ -492,6 +497,8 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
         } else {
           setSubmitError(guestProblemMessage(error, t));
         }
+      } finally {
+        submitInFlight.current = false;
       }
     },
     (errors) => {
@@ -503,6 +510,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       reportProblems();
     },
   );
+
+  const submittedIdentity = useRef<string | null>(null);
+  useEffect(() => {
+    if (!finishWithIdentity || current !== STEP_IDENTITY || identity.progress?.stage !== 'done'
+      || !sessionOpen || !consentsGiven || !context?.sessionId || submittedIdentity.current === context.sessionId) return;
+    submittedIdentity.current = context.sessionId;
+    formElement.current?.requestSubmit();
+  }, [finishWithIdentity, current, identity.progress?.stage, sessionOpen, consentsGiven, context?.sessionId]);
 
   return {
     context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
