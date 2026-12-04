@@ -104,12 +104,4 @@ export function httpsUrlOrNull(value: string | null | undefined): string | null 
   }
 }
 
-export function initialsOf(name: string): string {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '');
-  return letters.join('').toLocaleUpperCase() || '?';
-}
+export { initialsOf } from '@/lib/monogram';
