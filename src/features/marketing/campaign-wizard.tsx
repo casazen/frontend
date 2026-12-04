@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarSearch, CheckCircle2, ExternalLink, Pencil, Plus, Send, Sparkles } from 'lucide-react';
 import { campaignsApi } from '@/api/campaigns.api';
-import { assetQueryKey, dismissAsset, marketingStudioApi, saveAssetDraft, type GeneratedContent, type LocalEvent } from '@/api/marketing-studio.api';
+import { assetQueryKey, contentStudioApi, dismissAsset, marketingStudioApi, saveAssetDraft, type GeneratedContent, type LocalEvent } from '@/api/marketing-studio.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useSegments } from '@/queries/campaigns';
@@ -34,6 +35,8 @@ import { recipeById } from './segment-recipes';
 import { describeRule, rulesOf } from './segment-rules';
 import { SegmentWizard } from './segment-wizard';
 import { SettingsWizard } from './settings-wizard';
+import { ContentStudio } from './studio/content-studio';
+import { EmailRenderPreview } from './studio/email-render-preview';
 
 type StepId = 'goal' | 'audience' | 'event' | 'message' | 'confirm';
 
@@ -99,6 +102,9 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
   const [settingsWizardOpen, setSettingsWizardOpen] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [finished, setFinished] = useState<Finished | null>(null);
+  const [studioDirty, setStudioDirty] = useState(false);
+  const { flags } = useFeatureFlags();
+  const studio = flags.marketingContentStudio && draft.assetId !== null;
 
   const propertyOptions: PropertyOption[] = useMemo(() => (properties.data ?? []).map(propertyOption), [properties.data]);
   const goal = goalById(draft.goalId);
@@ -172,7 +178,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
       if (!campaignId) {
         campaignId = draft.assetId
           ? (await saveAssetDraft({ id: draft.assetId, subject, body })).id
-          : (await campaignsApi.createDraft({ propertyId, segmentId: draft.segmentId, subject, body })).id;
+          : (await campaignsApi.createDraft({ propertyId, segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
         setSavedId(campaignId);
       }
       if (submit) await campaignsApi.submitForApproval({ campaignId });
@@ -242,7 +248,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
     );
   }
 
-  const messageReady = draft.subject.trim().length > 0 && draft.body.trim().length > 0;
+  const messageReady = draft.subject.trim().length > 0 && draft.body.trim().length > 0 && !(studio && studioDirty);
   const audienceReady = Boolean(propertyId) && Boolean(draft.segmentId || draft.recipeId);
 
   const next =
@@ -375,12 +381,23 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         {stepId === 'event' ? <EventStep draft={draft} propertyId={propertyId} onUpdate={update} /> : null}
 
         {stepId === 'message' && goal ? (
-          <MessageStep draft={draft} goal={goal} propertyId={propertyId} property={property} onUpdate={update} onDraftChange={setDraft} />
+          <MessageStep
+            draft={draft}
+            goal={goal}
+            propertyId={propertyId}
+            property={property}
+            studio={studio}
+            studioDirty={studioDirty}
+            onStudioDirtyChange={setStudioDirty}
+            onUpdate={update}
+            onDraftChange={setDraft}
+          />
         ) : null}
 
         {stepId === 'confirm' && goal ? (
           <ConfirmStep
             draft={draft}
+            studio={studio}
             goal={goal}
             property={property}
             segment={segment}
@@ -600,12 +617,16 @@ interface MessageStepProps {
   goal: CampaignGoal;
   propertyId: string;
   property: PropertyOption | undefined;
+  studio: boolean;
+  studioDirty: boolean;
+  onStudioDirtyChange: (dirty: boolean) => void;
   onUpdate: (patch: Partial<CampaignDraft>) => void;
   onDraftChange: (draft: CampaignDraft) => void;
 }
 
-function MessageStep({ draft, goal, propertyId, property, onUpdate, onDraftChange }: MessageStepProps) {
+function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, onStudioDirtyChange, onUpdate, onDraftChange }: MessageStepProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [manual, setManual] = useState(false);
   const askDetails = goal.needsDetails || (goal.needsEvent && draft.event === null);
   const hasText = draft.assetId !== null || manual || draft.subject !== '' || draft.body !== '';
@@ -632,6 +653,9 @@ function MessageStep({ draft, goal, propertyId, property, onUpdate, onDraftChang
       }),
     onSuccess: (result, steer) => {
       if (draft.assetId) void dismissAsset(draft.assetId).catch(() => undefined);
+      onStudioDirtyChange(false);
+      queryClient.setQueryData<GeneratedContent[]>(assetQueryKey, (list) => (list ? [result, ...list.filter((item) => item.id !== result.id)] : list));
+      void queryClient.invalidateQueries({ queryKey: assetQueryKey });
       onDraftChange({ ...draft, assetId: result.id, subject: result.subject, body: result.body, steer });
     },
   });
@@ -656,7 +680,7 @@ function MessageStep({ draft, goal, propertyId, property, onUpdate, onDraftChang
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={() => generate.mutate(null)} loading={generate.isPending} disabled={!canGenerate} data-testid="campaign-generate">
+        <Button type="button" onClick={() => generate.mutate(null)} loading={generate.isPending} disabled={!canGenerate || (studio && studioDirty)} data-testid="campaign-generate">
           <Sparkles aria-hidden="true" className="size-4" />
           {generate.isPending
             ? t('marketingHub.campaignWizard.message.working')
@@ -678,7 +702,28 @@ function MessageStep({ draft, goal, propertyId, property, onUpdate, onDraftChang
       ) : null}
       {generate.isPending ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
 
-      {hasText && !generate.isPending ? (
+      {studio && draft.assetId && !generate.isPending ? (
+        <div className="space-y-3">
+          <p className="flex items-start gap-2 rounded-xl bg-primary-soft/70 p-3 text-sm">
+            <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary-text" />
+            {t('marketingHub.studio.wizardNotice')}
+          </p>
+          <ContentStudio
+            key={draft.assetId}
+            assetId={draft.assetId}
+            propertyName={property?.name}
+            onSaved={(asset) => onDraftChange({ ...draft, subject: asset.subject, body: asset.body })}
+            onDirtyChange={onStudioDirtyChange}
+          />
+          {studioDirty ? (
+            <Alert variant="warning" data-testid="campaign-studio-unsaved">
+              {t('marketingHub.studio.wizardUnsaved')}
+            </Alert>
+          ) : null}
+        </div>
+      ) : null}
+
+      {hasText && !studio && !generate.isPending ? (
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-4">
             {draft.assetId ? (
@@ -726,6 +771,7 @@ function MessageStep({ draft, goal, propertyId, property, onUpdate, onDraftChang
 
 interface ConfirmStepProps {
   draft: CampaignDraft;
+  studio: boolean;
   goal: CampaignGoal;
   property: PropertyOption | undefined;
   segment: Segment | undefined;
@@ -733,9 +779,15 @@ interface ConfirmStepProps {
   onOpenSettings: () => void;
 }
 
-function ConfirmStep({ draft, goal, property, segment, error, onOpenSettings }: ConfirmStepProps) {
+function ConfirmStep({ draft, studio, goal, property, segment, error, onOpenSettings }: ConfirmStepProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
+  const rendered = useQuery({
+    queryKey: ['marketing-email-preview', draft.assetId, 'saved', draft.subject, draft.body],
+    queryFn: () => contentStudioApi.emailPreview(draft.assetId as string),
+    enabled: studio && draft.assetId !== null,
+    retry: false,
+  });
   const limit = settings.data?.monthlyEmailLimit ?? 2;
   const rows: Array<{ label: string; value: React.ReactNode }> = [
     { label: t('marketingHub.campaignWizard.confirm.goal'), value: t(`marketingHub.goals.${goal.id}.title`) },
@@ -761,7 +813,15 @@ function ConfirmStep({ draft, goal, property, segment, error, onOpenSettings }: 
           </div>
         ))}
       </dl>
-      <EmailPreview subject={draft.subject} body={draft.body} propertyName={property?.name ?? ''} photoUrl={property?.photoUrl} />
+      {studio ? (
+        rendered.isError ? (
+          <Alert variant="danger">{marketingErrorText(rendered.error, t)}</Alert>
+        ) : (
+          <EmailRenderPreview rendered={rendered.data} senderName={property?.name ?? t('marketingHub.studio.preview.sender')} device="desktop" loading={rendered.isPending} />
+        )
+      ) : (
+        <EmailPreview subject={draft.subject} body={draft.body} propertyName={property?.name ?? ''} photoUrl={property?.photoUrl} />
+      )}
       <Alert variant="info" title={t('marketingHub.campaignWizard.confirm.afterTitle')}>
         <ul className="list-disc space-y-1 pl-5">
           <li>{t('marketingHub.campaignWizard.confirm.after.approve')}</li>

@@ -1,6 +1,6 @@
 import { GuestMarketingCategories } from '@/components/campaigns/GuestMarketingCategories';
 import { useMemo, type ReactNode } from 'react';
-import { Star, UserRoundSearch } from 'lucide-react';
+import { Baby, CalendarCheck, Clock, Coins, Heart, Languages, MapPin, Star, UserRound, UserRoundSearch, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { PAGE_COLUMNS, PAGE_COLUMN } from '@/components/layout/page-columns';
@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
 import { CrmChannelName } from '@/features/crm/lib/crm-channel';
 import { formatDay, formatDecimal, formatInstantDay, formatMoney } from '@/features/crm/lib/crm-format';
-import { languageLabel } from '@/features/crm/lib/crm-labels';
+import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
 import { ProfileContacts } from '@/features/crm/profiles/profile-contacts';
 import { ProfileHistory } from '@/features/crm/profiles/profile-history';
 import { ProfileTags } from '@/features/crm/profiles/profile-tags';
@@ -29,11 +29,11 @@ const LIST_PATH = '/app/short-rent/crm/guests';
 const MERGE_PATH = '/app/short-rent/crm/merge';
 
 /** How a guest usually comes, with the key of the words of each (written out, so that the i18n test finds a missing translation). */
-const GROUPS: ReadonlyArray<{ group: CrmGroupKind; labelKey: string }> = [
-  { group: 'Single', labelKey: 'crm.detail.group.single' },
-  { group: 'Couple', labelKey: 'crm.detail.group.couple' },
-  { group: 'Family', labelKey: 'crm.detail.group.family' },
-  { group: 'Group', labelKey: 'crm.detail.group.group' },
+const GROUPS: ReadonlyArray<{ group: CrmGroupKind; labelKey: string; icon: LucideIcon }> = [
+  { group: 'Single', labelKey: 'crm.detail.group.single', icon: UserRound },
+  { group: 'Couple', labelKey: 'crm.detail.group.couple', icon: Heart },
+  { group: 'Family', labelKey: 'crm.detail.group.family', icon: Baby },
+  { group: 'Group', labelKey: 'crm.detail.group.group', icon: UsersRound },
 ];
 
 function ProfileSkeleton({ label }: { label: string }) {
@@ -77,13 +77,18 @@ function ProfileFigures({ profile, propertyPhotos }: { profile: CrmProfileDetail
     <div className={PAGE_COLUMN}>
       <PlainSection className="rounded-xl border bg-card p-4" title={t('crm.detail.group.title')} data-testid="crm-group-section">
         {group ? (
-          <p className="text-sm">
-            {t(group.labelKey)}
-            <span className="block text-foreground/70">
-              {t('crm.detail.group.average', {
-                adults: formatDecimal(totals.averageAdults, language),
-                children: formatDecimal(totals.averageChildren, language),
-              })}
+          <p className="flex items-start gap-3 text-sm">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info-foreground">
+              <group.icon className="size-5" />
+            </span>
+            <span className="min-w-0">
+              {t(group.labelKey)}
+              <span className="block text-foreground/70">
+                {t('crm.detail.group.average', {
+                  adults: formatDecimal(totals.averageAdults, language),
+                  children: formatDecimal(totals.averageChildren, language),
+                })}
+              </span>
             </span>
           </p>
         ) : (
@@ -127,7 +132,7 @@ function ProfileFigures({ profile, propertyPhotos }: { profile: CrmProfileDetail
         ) : (
           <div className="space-y-2 text-sm">
             <p className="flex items-center gap-1.5">
-              <Star className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+              <Star className="size-4 shrink-0 fill-warning text-warning" aria-hidden="true" />
               <span>
                 {t('crm.detail.reviews.average', { rating: formatDecimal(reviews.averageRating, language) })}
                 <span className="text-foreground/70"> · {t('crm.detail.reviews.count', { count: reviews.count })}</span>
@@ -200,9 +205,12 @@ export default function GuestDetail() {
   }
 
   const since = formatDay(profile.firstStayAt, language);
-  const origin = [profile.country, profile.language ? languageLabel(t, profile.language) : ''].filter(Boolean).join(' · ');
-  const description = [since ? t('crm.detail.since', { date: since }) : t('crm.detail.noStayYet'), origin].filter(Boolean).join(' · ');
+  const description = since ? t('crm.detail.since', { date: since }) : t('crm.detail.noStayYet');
   const { totals } = profile;
+  const facts = [
+    profile.country ? { key: 'country', icon: MapPin, text: countryLabel(profile.country, language) } : null,
+    profile.language ? { key: 'language', icon: Languages, text: languageLabel(t, profile.language) } : null,
+  ].filter((fact) => fact !== null);
 
   return (
     <div className="min-w-0 space-y-8" data-testid="crm-profile">
@@ -210,6 +218,18 @@ export default function GuestDetail() {
         crumbs="auto"
         title={profile.displayName || t('crm.detail.unnamed')}
         media={<CrmAvatar name={profile.displayName} />}
+        status={
+          facts.length > 0 ? (
+            <ul role="list" aria-label={t('crm.detail.facts')} className="flex flex-wrap gap-1.5" data-testid="crm-profile-facts">
+              {facts.map((fact) => (
+                <li key={fact.key} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-sm">
+                  <fact.icon aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
+                  {fact.text}
+                </li>
+              ))}
+            </ul>
+          ) : undefined
+        }
         description={description}
         action={
           profile.primaryGuestId ? (
@@ -234,11 +254,12 @@ export default function GuestDetail() {
         </Alert>
       ) : null}
 
-      <StatStrip className="rounded-xl border bg-card px-4 sm:px-6" label={t('crm.detail.totals.label')}>
-        <StatTile label={t('crm.detail.totals.stays')} value={totals.stays} />
-        <StatTile label={t('crm.detail.totals.spend')} value={formatMoney(totals.spend, language)} />
-        <StatTile label={t('crm.detail.totals.averageSpend')} value={totals.stays > 0 ? formatMoney(totals.averageSpend, language) : '—'} />
+      <StatStrip className="rounded-xl border bg-card px-4 sm:px-6" label={t('crm.detail.totals.label')} pairsOnPhone>
+        <StatTile icon={CalendarCheck} label={t('crm.detail.totals.stays')} value={totals.stays} />
+        <StatTile icon={Wallet} label={t('crm.detail.totals.spend')} value={formatMoney(totals.spend, language)} />
+        <StatTile icon={Coins} label={t('crm.detail.totals.averageSpend')} value={totals.stays > 0 ? formatMoney(totals.averageSpend, language) : '—'} />
         <StatTile
+          icon={Clock}
           label={t('crm.detail.totals.advance')}
           value={totals.averageAdvanceDays === null ? '—' : t('crm.detail.totals.advanceDays', { count: Math.round(totals.averageAdvanceDays) })}
         />

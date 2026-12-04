@@ -21,12 +21,13 @@ vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permissions.canWrite || permission !== 'guest.write' }),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, description, action, media }: { title: string; description?: string; action?: React.ReactNode; media?: React.ReactNode }) =>
+  PageHeader: ({ title, description, status, action, media }: { title: string; description?: string; status?: React.ReactNode; action?: React.ReactNode; media?: React.ReactNode }) =>
     createElement(
       'div',
       null,
       media ? createElement('span', { 'data-testid': 'header-media' }, media) : null,
       createElement('h1', null, title),
+      status,
       description ? createElement('p', { 'data-testid': 'header-description' }, description) : null,
       action,
     ),
@@ -151,7 +152,10 @@ describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () =>
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mario Rossi' })).toBeInTheDocument();
     expect(CrmApi.getGuest).toHaveBeenCalledWith(PROFILE);
-    expect(screen.getByTestId('header-description')).toHaveTextContent('Ospite dal 10 giu 2025 · IT · Italiano');
+    expect(screen.getByTestId('header-description')).toHaveTextContent('Ospite dal 10 giu 2025');
+    const facts = within(screen.getByTestId('crm-profile-facts'));
+    expect(facts.getByText('Italia')).toBeInTheDocument();
+    expect(facts.getByText('Italiano')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: i18n.t('crm.detail.guestRecord') })).toHaveAttribute('href', `/app/short-rent/guests/${GUEST}`);
   });
 

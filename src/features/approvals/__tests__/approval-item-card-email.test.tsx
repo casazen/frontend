@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@/i18n/config';
+import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
+import { emailDocument } from '@/features/marketing/studio/email-document';
+import type { ApprovalQueueItem } from '@/types/approval-queue.types';
+
+const campaign = (contentText: string): ApprovalQueueItem => ({
+  id: 'campaign-1',
+  itemType: 'Campaign',
+  itemId: 'c-1',
+  contentText,
+  contentVersion: null,
+  isAiGenerated: true,
+  status: 'Pending',
+  approvedByUserId: null,
+  approvedAt: null,
+  createdAt: '2026-12-01T08:00:00Z',
+  expiresAt: '2026-12-08T08:00:00Z',
+  propertyId: 'p1',
+  originAction: 'ApproveCampaign',
+  originActionStatus: 'Pending',
+  originActionError: null,
+  originActionExecutedAt: null,
+  originActionResult: null,
+  confidenceScore: null,
+  situationCode: null,
+  threadKey: null,
+  editedContentText: null,
+  editedAt: null,
+  rejectionReason: null,
+});
+
+function view(item: ApprovalQueueItem) {
+  return render(
+    <MemoryRouter>
+      <ApprovalItemCard item={item} busy={false} approving={false} onApprove={vi.fn()} onEdit={vi.fn()} onReject={vi.fn()} />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(async () => {
+  await i18n.changeLanguage('it');
+});
+
+describe('campaign e-mail in the approval queue', () => {
+  it('shows an HTML campaign as the guest sees it, in a frame without scripts, instead of raw tags', () => {
+    view(campaign('Vendemmia a Villa Sofia\n\n<h1>La vendemmia ti aspetta</h1><p>Tre notti tra i filari.</p>'));
+    const frame = screen.getByTestId('approval-item-email');
+    expect(frame).toHaveAttribute('sandbox', '');
+    expect(frame.getAttribute('srcdoc')).toContain('<h1>La vendemmia ti aspetta</h1>');
+    expect(screen.queryByText(/<h1>/)).not.toBeInTheDocument();
+  });
+
+  it('keeps a plain-text campaign as text', () => {
+    view(campaign('Offerta di dicembre\n\nSconto del 10% per chi prenota presto.'));
+    expect(screen.getByText('Sconto del 10% per chi prenota presto.')).toBeVisible();
+    expect(screen.queryByTestId('approval-item-email')).not.toBeInTheDocument();
+  });
+
+  it('wraps the preview in a policy that blocks scripts and calls outside https images', () => {
+    const document = emailDocument('<p>Ciao</p>');
+    expect(document).toContain("default-src 'none'");
+    expect(document).toContain('img-src https: data:');
+    expect(document).not.toContain('script-src');
+  });
+});

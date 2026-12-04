@@ -50,6 +50,16 @@ export interface ContentBrief {
   sourceEvent?: LocalEvent;
 }
 
+export interface MarketingCreative {
+  headline: string;
+  preheader: string;
+  body: string;
+  hashtags: string[] | null;
+  callToAction: string;
+  mediaUrls: string[] | null;
+  html: string | null;
+}
+
 export interface GeneratedContent {
   subject: string;
   body: string;
@@ -65,6 +75,26 @@ export interface GeneratedContent {
   keywords: string;
   audience: string;
   budget: string;
+  revision?: number;
+  updatedAt?: string | null;
+  content?: MarketingCreative | null;
+}
+
+export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore';
+
+export interface AssetRevision {
+  number: number;
+  source: RevisionSource;
+  instruction: string | null;
+  subject: string;
+  content: MarketingCreative;
+  createdAt: string;
+}
+
+export interface RenderedEmail {
+  subject: string;
+  preheader: string;
+  html: string;
 }
 
 export interface ImportPreview {
@@ -80,6 +110,7 @@ export interface ImportResult {
 }
 
 const studio = '/campaigns/studio';
+const AI_TIMEOUT = { timeout: 120000 };
 export const assetQueryKey = ['marketing-assets'];
 export const saveAssetDraft = (asset: {id:string; subject:string; body:string}) =>
   ApiClient.post<{id:string}>(studio + '/assets/' + asset.id + '/draft', {subject:asset.subject, body:asset.body});
@@ -112,3 +143,17 @@ export const marketingStudioApi = {
     });
   },
 };
+
+export const contentStudioApi = {
+  media: (propertyId: string) => ApiClient.get<string[]>(studio + '/media', { propertyId }),
+  update: (id: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
+    ApiClient.put<GeneratedContent>(studio + '/assets/' + id + '/content', { subject, content, baseRevision }),
+  refine: (id: string, instruction: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
+    ApiClient.post<GeneratedContent>(studio + '/assets/' + id + '/refine', { instruction, subject, content, baseRevision }, AI_TIMEOUT),
+  revisions: (id: string) => ApiClient.get<AssetRevision[]>(studio + '/assets/' + id + '/revisions'),
+  restore: (id: string, number: number) => ApiClient.post<GeneratedContent>(studio + '/assets/' + id + '/revisions/' + number + '/restore', {}),
+  emailPreview: (id: string, subject?: string, content?: MarketingCreative) =>
+    ApiClient.post<RenderedEmail>(studio + '/assets/' + id + '/email-preview', content ? { subject, content } : {}),
+};
+
+export const revisionsQueryKey = (id: string) => ['marketing-asset-revisions', id];

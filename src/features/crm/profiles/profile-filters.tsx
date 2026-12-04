@@ -88,7 +88,7 @@ function SearchBox({ value, onCommit }: { value: string; onCommit: (text: string
   return (
     <form
       role="search"
-      className="min-w-0 max-w-xl"
+      className="min-w-0 max-w-xl lg:max-w-none"
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
         flush();
@@ -209,34 +209,36 @@ export function ProfileFilters({ filters, activeCount, hasFilters, onChange, onC
 
   return (
     <section aria-label={t('crm.filters.region')} className="space-y-4" data-testid="crm-filters">
-      <SearchBox value={filters.search} onCommit={(search) => onChange({ search }, { replace: true })} />
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        <SearchBox value={filters.search} onCommit={(search) => onChange({ search }, { replace: true })} />
 
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label={t('crm.filters.sort.label')} className="w-full sm:w-56">
-          <Select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as CrmProfileSort })}>
-            {PROFILE_SORTS.map((entry) => (
-              <option key={entry.sort} value={entry.sort}>
-                {t(entry.labelKey)}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Button
-          type="button"
-          variant="outline"
-          aria-expanded={open}
-          aria-controls={open ? panelId : undefined}
-          onClick={() => setOpen((current) => !current)}
-          data-testid="crm-filters-toggle"
-        >
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          {activeCount > 0 ? t('crm.filters.panel.buttonActive', { active: activeCount }) : t('crm.filters.panel.button')}
-        </Button>
-        {hasFilters ? (
-          <Button type="button" variant="ghost" onClick={onClear} data-testid="crm-filters-clear">
-            {t('crm.filters.clear')}
+        <div className="flex flex-wrap items-end gap-3">
+          <Field label={t('crm.filters.sort.label')} className="w-full sm:w-56">
+            <Select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value as CrmProfileSort })}>
+              {PROFILE_SORTS.map((entry) => (
+                <option key={entry.sort} value={entry.sort}>
+                  {t(entry.labelKey)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={open}
+            aria-controls={open ? panelId : undefined}
+            onClick={() => setOpen((current) => !current)}
+            data-testid="crm-filters-toggle"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            {activeCount > 0 ? t('crm.filters.panel.buttonActive', { active: activeCount }) : t('crm.filters.panel.button')}
           </Button>
-        ) : null}
+          {hasFilters ? (
+            <Button type="button" variant="ghost" onClick={onClear} data-testid="crm-filters-clear">
+              {t('crm.filters.clear')}
+            </Button>
+          ) : null}
+        </div>
       </div>
 
       {open ? <FilterPanel id={panelId} filters={filters} onChange={onChange} /> : null}

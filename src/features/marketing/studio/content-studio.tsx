@@ -1,0 +1,611 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { History, ImageIcon, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  assetQueryKey,
+  contentStudioApi,
+  marketingStudioApi,
+  revisionsQueryKey,
+  type AssetRevision,
+  type GeneratedContent,
+  type MarketingCreative,
+} from '@/api/marketing-studio.api';
+import type { SocialPlatform } from '@/api/marketing-social.api';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Segmented } from '@/components/ui/segmented';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { getHttpStatus } from '@/lib/api-errors';
+import { cn } from '@/lib/utils';
+import { marketingErrorText } from '../marketing-error';
+import {
+  CTA_MAX,
+  HEADLINE_MAX,
+  INSTRUCTION_MAX,
+  PREHEADER_MAX,
+  SUBJECT_MAX,
+  caption,
+  captionMax,
+  creativeOf,
+  hashtagsMax,
+  isEmailChannel,
+  isSocialChannel,
+  issuesOf,
+  mediaMax,
+  normalizeHashtag,
+  paragraphsHtml,
+  sameCreative,
+} from './channel-rules';
+import { EmailRenderPreview, type PreviewDevice } from './email-render-preview';
+import { SocialPostPreview } from './social-post-preview';
+import { SocialPublishPanel } from './social-publish-panel';
+
+const EmailVisualEditor = lazy(() => import('./email-visual-editor'));
+
+type Section = 'edit' | 'ai' | 'history' | 'publish';
+
+interface Baseline {
+  subject: string;
+  creative: MarketingCreative;
+  revision: number;
+}
+
+const QUICK_ASKS = {
+  common: ['shorter', 'warmer', 'formal', 'urgency', 'offer', 'english'],
+  email: ['subjectLine'],
+  social: ['hook', 'emoji', 'hashtags'],
+} as const;
+
+function baselineOf(asset: GeneratedContent): Baseline {
+  return { subject: asset.subject, creative: creativeOf(asset.content, asset.body), revision: asset.revision ?? 0 };
+}
+
+function Counter({ value, max }: { value: number; max: number }) {
+  return <span className={cn('text-xs tabular-nums', value > max ? 'font-semibold text-destructive' : 'text-foreground/60')}>{value}/{max}</span>;
+}
+
+function FieldRow({ id, label, value, max, hint, children }: { id: string; label: string; value: string; max: number; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={id}>{label}</Label>
+        <Counter value={value.length} max={max} />
+      </div>
+      {children}
+      {hint ? <p className="text-xs text-foreground/65">{hint}</p> : null}
+    </div>
+  );
+}
+
+interface ContentStudioProps {
+  assetId: string;
+  propertyName?: string;
+  onSaved?: (asset: GeneratedContent) => void;
+  onDirtyChange?: (dirty: boolean) => void;
+  className?: string;
+}
+
+export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className }: ContentStudioProps) {
+  const { t, i18n } = useTranslation();
+  const client = useQueryClient();
+  const { flags } = useFeatureFlags();
+  const assets = useQuery({ queryKey: assetQueryKey, queryFn: marketingStudioApi.assets });
+  const asset = assets.data?.find((item) => item.id === assetId);
+  const lookedAgain = useRef<string | null>(null);
+  useEffect(() => {
+    // The list may have been cached before this asset was generated: ask once more before calling it missing.
+    if (assets.isSuccess && !asset && !assets.isFetching && lookedAgain.current !== assetId) {
+      lookedAgain.current = assetId;
+      void assets.refetch();
+    }
+  }, [assets, asset, assetId]);
+  const [baseline, setBaseline] = useState<Baseline | null>(null);
+  const [subject, setSubject] = useState('');
+  const [creative, setCreative] = useState<MarketingCreative>(() => creativeOf(null, ''));
+  const [section, setSection] = useState<Section>('edit');
+  const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [platform, setPlatform] = useState<SocialPlatform>('instagram');
+  const [instruction, setInstruction] = useState('');
+  const [tagDraft, setTagDraft] = useState('');
+  const [visual, setVisual] = useState(false);
+  const [editorSeed, setEditorSeed] = useState(0);
+
+  const load = (next: GeneratedContent) => {
+    const fresh = baselineOf(next);
+    setBaseline(fresh);
+    setSubject(fresh.subject);
+    setCreative(fresh.creative);
+    setVisual(fresh.creative.html !== null);
+    setEditorSeed((seed) => seed + 1);
+    client.setQueryData<GeneratedContent[]>(assetQueryKey, (list) => list?.map((item) => (item.id === next.id ? next : item)));
+    void client.invalidateQueries({ queryKey: revisionsQueryKey(next.id) });
+  };
+
+  if (asset && baseline === null) {
+    const fresh = baselineOf(asset);
+    setBaseline(fresh);
+    setSubject(fresh.subject);
+    setCreative(fresh.creative);
+    setVisual(fresh.creative.html !== null);
+    if (isSocialChannel(asset.channel)) setPlatform(asset.channel);
+  }
+
+  const dirty = baseline !== null && (subject !== baseline.subject || !sameCreative(creative, baseline.creative));
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
+
+  const channel = asset?.channel ?? 'email';
+  const email = isEmailChannel(channel);
+  const social = isSocialChannel(channel);
+  const media = useQuery({
+    queryKey: ['marketing-studio-media', asset?.propertyId],
+    queryFn: () => contentStudioApi.media(asset?.propertyId ?? ''),
+    enabled: Boolean(asset?.propertyId),
+    staleTime: 5 * 60 * 1000,
+  });
+  const revisions = useQuery({ queryKey: revisionsQueryKey(assetId), queryFn: () => contentStudioApi.revisions(assetId), enabled: section === 'history' });
+
+  const draft = useDebouncedValue(useMemo(() => ({ subject, creative }), [subject, creative]), 450);
+  const preview = useQuery({
+    queryKey: ['marketing-email-preview', assetId, JSON.stringify(draft)],
+    queryFn: () => contentStudioApi.emailPreview(assetId, draft.subject, draft.creative),
+    enabled: email && baseline !== null && draft.subject.trim() !== '',
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
+
+  const save = useMutation({
+    mutationFn: () => contentStudioApi.update(assetId, subject, creative, baseline?.revision),
+    onSuccess: (next) => {
+      load(next);
+      onSaved?.(next);
+      toast.success(t('marketingHub.studio.saved', { number: next.revision }));
+    },
+  });
+  const refine = useMutation({
+    mutationFn: (ask: string) => contentStudioApi.refine(assetId, ask, subject, creative, baseline?.revision),
+    onSuccess: (next) => {
+      load(next);
+      onSaved?.(next);
+      setInstruction('');
+      toast.success(t('marketingHub.studio.ai.done', { number: next.revision }));
+    },
+  });
+  const restore = useMutation({
+    mutationFn: (number: number) => contentStudioApi.restore(assetId, number),
+    onSuccess: (next) => {
+      load(next);
+      onSaved?.(next);
+      toast.success(t('marketingHub.studio.history.restored', { number: next.revision }));
+    },
+  });
+  const reload = async () => {
+    const list = await assets.refetch();
+    const fresh = list.data?.find((item) => item.id === assetId);
+    if (fresh) load(fresh);
+    save.reset();
+    refine.reset();
+  };
+
+  if (assets.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
+  if (assets.isError) return <Alert variant="danger">{marketingErrorText(assets.error, t)}</Alert>;
+  if (!asset && !assets.isFetching) return <Alert variant="warning">{t('marketingHub.studio.missing')}</Alert>;
+  if (!asset || !baseline) return <Skeleton className="h-96 w-full rounded-2xl" />;
+
+  const patch = (change: Partial<MarketingCreative>) => setCreative((current) => ({ ...current, ...change }));
+  const photos = creative.mediaUrls ?? [];
+  const tags = creative.hashtags ?? [];
+  const issues = issuesOf(channel, subject, creative);
+  const busy = save.isPending || refine.isPending || restore.isPending;
+  const failure = save.error ?? refine.error ?? restore.error;
+  const conflict = failure !== null && getHttpStatus(failure) === 409;
+  const sender = propertyName ?? t('marketingHub.studio.preview.sender');
+
+  const addTags = (value: string) => {
+    const next = value.split(/[\s,]+/).map(normalizeHashtag).filter(Boolean);
+    if (next.length === 0) return;
+    const merged = [...tags];
+    for (const tag of next) if (!merged.some((item) => item.toLowerCase() === tag.toLowerCase())) merged.push(tag);
+    patch({ hashtags: merged });
+    setTagDraft('');
+  };
+  const togglePhoto = (url: string) => {
+    if (photos.includes(url)) patch({ mediaUrls: photos.filter((item) => item !== url) });
+    else if (email) patch({ mediaUrls: [url] });
+    else if (photos.length < mediaMax(channel)) patch({ mediaUrls: [...photos, url] });
+  };
+  const startVisual = () => {
+    const seed = (creative.headline ? `<h1>${paragraphsHtml(creative.headline).replace(/^<p>|<\/p>$/g, '')}</h1>` : '') + paragraphsHtml(creative.body);
+    patch({ html: seed || '<p></p>' });
+    setVisual(true);
+    setEditorSeed((value) => value + 1);
+  };
+  const stopVisual = () => {
+    patch({ html: null });
+    setVisual(false);
+  };
+
+  const sections = [
+    { value: 'edit' as const, label: t('marketingHub.studio.sections.edit'), icon: PenLine, testId: 'studio-section-edit' },
+    { value: 'ai' as const, label: t('marketingHub.studio.sections.ai'), icon: Sparkles, testId: 'studio-section-ai' },
+    { value: 'history' as const, label: t('marketingHub.studio.sections.history'), icon: History, testId: 'studio-section-history' },
+    ...(social && flags.marketingSocialPublishing
+      ? [{ value: 'publish' as const, label: t('marketingHub.studio.sections.publish'), icon: Send, testId: 'studio-section-publish' }]
+      : []),
+  ];
+  const quickAsks = [...QUICK_ASKS.common, ...(email ? QUICK_ASKS.email : QUICK_ASKS.social)];
+
+  return (
+    <div className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', className)} data-testid="content-studio">
+      <div className="flex min-h-0 flex-col gap-4">
+        <Segmented label={t('marketingHub.studio.sections.label')} value={section} onValueChange={setSection} options={sections} />
+
+        {section === 'edit' ? (
+          <div className="space-y-4" data-testid="studio-edit">
+            <FieldRow id="studio-subject" label={t(email ? 'marketingHub.studio.edit.subject' : 'marketingHub.studio.edit.internalTitle')} value={subject} max={SUBJECT_MAX} hint={email ? undefined : t('marketingHub.studio.edit.internalTitleHint')}>
+              <Input id="studio-subject" value={subject} onChange={(event) => setSubject(event.target.value)} data-testid="studio-subject" />
+            </FieldRow>
+            {email ? (
+              <FieldRow id="studio-preheader" label={t('marketingHub.studio.edit.preheader')} value={creative.preheader} max={PREHEADER_MAX} hint={t('marketingHub.studio.edit.preheaderHint')}>
+                <Input id="studio-preheader" value={creative.preheader} onChange={(event) => patch({ preheader: event.target.value })} data-testid="studio-preheader" />
+              </FieldRow>
+            ) : null}
+            {!visual ? (
+              <FieldRow id="studio-headline" label={t(email ? 'marketingHub.studio.edit.headline' : 'marketingHub.studio.edit.hook')} value={creative.headline} max={HEADLINE_MAX}>
+                <Input id="studio-headline" value={creative.headline} onChange={(event) => patch({ headline: event.target.value })} data-testid="studio-headline" />
+              </FieldRow>
+            ) : null}
+
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor={visual ? undefined : 'studio-body'}>{t('marketingHub.studio.edit.body')}</Label>
+                {email ? (
+                  <Segmented
+                    label={t('marketingHub.studio.edit.mode')}
+                    value={visual ? 'visual' : 'text'}
+                    onValueChange={(mode) => (mode === 'visual' ? startVisual() : stopVisual())}
+                    options={[
+                      { value: 'text', label: t('marketingHub.studio.edit.textMode'), testId: 'studio-mode-text' },
+                      { value: 'visual', label: t('marketingHub.studio.edit.visualMode'), testId: 'studio-mode-visual' },
+                    ]}
+                  />
+                ) : (
+                  <Counter value={caption(creative).length} max={captionMax(channel)} />
+                )}
+              </div>
+              {visual ? (
+                <>
+                  <Suspense fallback={<Skeleton className="h-72 w-full rounded-xl" />}>
+                    <EmailVisualEditor
+                      key={editorSeed}
+                      initialHtml={creative.html ?? ''}
+                      onChange={({ html, text }) => patch({ html, body: text })}
+                    />
+                  </Suspense>
+                  <p className="text-xs text-foreground/65">{t('marketingHub.studio.edit.visualHint')}</p>
+                </>
+              ) : (
+                <Textarea id="studio-body" rows={social ? 8 : 10} value={creative.body} onChange={(event) => patch({ body: event.target.value })} data-testid="studio-body" />
+              )}
+            </div>
+
+            <FieldRow
+              id="studio-cta"
+              label={t(email ? 'marketingHub.studio.edit.button' : 'marketingHub.studio.edit.closing')}
+              value={creative.callToAction}
+              max={CTA_MAX}
+              hint={email ? t('marketingHub.studio.edit.buttonHint') : undefined}
+            >
+              <Input id="studio-cta" value={creative.callToAction} onChange={(event) => patch({ callToAction: event.target.value })} data-testid="studio-cta" />
+            </FieldRow>
+
+            {social ? (
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <Label htmlFor="studio-hashtag">{t('marketingHub.studio.edit.hashtags')}</Label>
+                  <Counter value={tags.length} max={hashtagsMax(channel)} />
+                </div>
+                {tags.length > 0 ? (
+                  <ul className="flex flex-wrap gap-1.5" aria-label={t('marketingHub.studio.edit.hashtags')}>
+                    {tags.map((tag) => (
+                      <li key={tag}>
+                        <button
+                          type="button"
+                          onClick={() => patch({ hashtags: tags.filter((item) => item !== tag) })}
+                          className="inline-flex min-h-8 items-center gap-1 rounded-full bg-primary-soft px-2.5 text-sm text-primary-text hover:bg-primary-soft/70"
+                          aria-label={t('marketingHub.studio.edit.removeHashtag', { tag })}
+                        >
+                          #{tag}
+                          <X aria-hidden="true" className="size-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Input
+                  id="studio-hashtag"
+                  value={tagDraft}
+                  placeholder={t('marketingHub.studio.edit.hashtagPlaceholder')}
+                  onChange={(event) => setTagDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ',') {
+                      event.preventDefault();
+                      addTags(tagDraft);
+                    }
+                  }}
+                  onBlur={() => addTags(tagDraft)}
+                  data-testid="studio-hashtag"
+                />
+              </div>
+            ) : null}
+
+            <fieldset className="space-y-2">
+              <legend className="flex w-full items-baseline justify-between gap-2 text-sm font-medium">
+                <span>{t(email ? 'marketingHub.studio.edit.cover' : 'marketingHub.studio.edit.photos')}</span>
+                <Counter value={photos.length} max={mediaMax(channel)} />
+              </legend>
+              {media.isPending ? <Skeleton className="h-20 w-full rounded-xl" /> : null}
+              {media.data && media.data.length === 0 ? (
+                <p className="flex items-center gap-2 text-sm text-foreground/70">
+                  <ImageIcon aria-hidden="true" className="size-4" />
+                  {t('marketingHub.studio.edit.noPhotos')}
+                </p>
+              ) : null}
+              {media.data && media.data.length > 0 ? (
+                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                  {media.data.map((url, index) => {
+                    const position = photos.indexOf(url);
+                    return (
+                      <li key={url}>
+                        <button
+                          type="button"
+                          aria-pressed={position >= 0}
+                          aria-label={t('marketingHub.studio.edit.photo', { number: index + 1 })}
+                          onClick={() => togglePhoto(url)}
+                          className={cn(
+                            'relative block aspect-square w-full overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-ring',
+                            position >= 0 ? 'ring-primary' : 'ring-transparent opacity-80 hover:opacity-100',
+                          )}
+                        >
+                          <img src={url} alt="" loading="lazy" className="size-full object-cover" />
+                          {position >= 0 ? (
+                            <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
+                              {position + 1}
+                            </span>
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
+            </fieldset>
+          </div>
+        ) : null}
+
+        {section === 'ai' ? (
+          <div className="space-y-4" data-testid="studio-ai">
+            <p className="flex items-start gap-2 rounded-xl bg-primary-soft/70 p-3 text-sm">
+              <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary-text" />
+              {t('marketingHub.studio.ai.intro')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {quickAsks.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => refine.mutate(t(`marketingHub.studio.ai.quick.${key}Ask`))}
+                  className="min-h-9 rounded-full bg-card px-3.5 text-sm font-medium ring-1 ring-inset ring-border hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 pointer-coarse:min-h-11"
+                  data-testid={`studio-ask-${key}`}
+                >
+                  {t(`marketingHub.studio.ai.quick.${key}`)}
+                </button>
+              ))}
+            </div>
+            <form
+              className="space-y-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (instruction.trim()) refine.mutate(instruction.trim());
+              }}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <Label htmlFor="studio-instruction">{t('marketingHub.studio.ai.label')}</Label>
+                <Counter value={instruction.length} max={INSTRUCTION_MAX} />
+              </div>
+              <Textarea
+                id="studio-instruction"
+                rows={4}
+                maxLength={INSTRUCTION_MAX}
+                value={instruction}
+                placeholder={t(email ? 'marketingHub.studio.ai.placeholderEmail' : 'marketingHub.studio.ai.placeholderSocial')}
+                onChange={(event) => setInstruction(event.target.value)}
+                data-testid="studio-instruction"
+              />
+              <Button type="submit" loading={refine.isPending} disabled={busy || !instruction.trim()} data-testid="studio-refine">
+                <Sparkles aria-hidden="true" className="size-4" />
+                {t(refine.isPending ? 'marketingHub.studio.ai.working' : 'marketingHub.studio.ai.apply')}
+              </Button>
+            </form>
+          </div>
+        ) : null}
+
+        {section === 'history' ? (
+          <div className="space-y-3" data-testid="studio-history">
+            <p className="text-sm text-foreground/75">{t('marketingHub.studio.history.intro')}</p>
+            {revisions.isPending ? <Skeleton className="h-32 w-full rounded-xl" /> : null}
+            {revisions.isError ? <Alert variant="danger">{marketingErrorText(revisions.error, t)}</Alert> : null}
+            <ol className="space-y-2">
+              {revisions.data?.map((revision: AssetRevision) => (
+                <li key={revision.number} className="space-y-1 rounded-xl p-3 ring-1 ring-inset ring-border" data-testid="studio-revision">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm font-semibold">{t('marketingHub.studio.history.version', { number: revision.number })}</span>
+                    <Badge variant={revision.source === 'manual' ? 'outline' : 'secondary'}>{t(`marketingHub.studio.history.source.${revision.source}`)}</Badge>
+                    <span className="text-xs text-foreground/60">
+                      {new Date(revision.createdAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' })}
+                    </span>
+                    {revision.number === baseline.revision ? (
+                      <Badge variant="success" className="ml-auto">{t('marketingHub.studio.history.current')}</Badge>
+                    ) : (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="ml-auto"
+                        disabled={busy || dirty}
+                        onClick={() => restore.mutate(revision.number)}
+                        data-testid={`studio-restore-${revision.number}`}
+                      >
+                        <RotateCcw aria-hidden="true" className="size-4" />
+                        {t('marketingHub.studio.history.restore')}
+                      </Button>
+                    )}
+                  </div>
+                  {revision.instruction ? <p className="text-sm italic text-foreground/75">{t('marketingHub.studio.history.instruction', { text: revision.instruction })}</p> : null}
+                  <p className="line-clamp-2 text-sm text-foreground/80">{revision.content.headline || revision.subject}</p>
+                </li>
+              ))}
+            </ol>
+            {dirty ? <p className="text-sm text-foreground/75">{t('marketingHub.studio.history.saveFirst')}</p> : null}
+          </div>
+        ) : null}
+
+        {section === 'publish' && social ? <SocialPublishPanel asset={asset} subject={subject} creative={creative} dirty={dirty} /> : null}
+
+        {failure ? (
+          <Alert
+            variant="danger"
+            action={
+              conflict ? (
+                <Button type="button" size="sm" variant="outline" onClick={() => void reload()}>
+                  {t('marketingHub.studio.reload')}
+                </Button>
+              ) : undefined
+            }
+          >
+            {marketingErrorText(failure, t)}
+          </Alert>
+        ) : null}
+
+        {issues.length > 0 && section === 'edit' ? (
+          <ul className="list-disc space-y-1 pl-5 text-sm text-destructive" data-testid="studio-issues">
+            {issues.map((issue) => (
+              <li key={issue}>{t(`marketingHub.studio.issues.${issue}`)}</li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t bg-background/95 py-3 backdrop-blur">
+          <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
+            {dirty ? t('marketingHub.studio.unsaved') : t('marketingHub.studio.savedVersion', { number: baseline.revision })}
+          </span>
+          <Button type="button" variant="ghost" disabled={!dirty || busy} onClick={() => load(asset)} data-testid="studio-discard">
+            {t('marketingHub.studio.discard')}
+          </Button>
+          <Button type="button" disabled={!dirty || busy} loading={save.isPending} onClick={() => save.mutate()} data-testid="studio-save">
+            {t('marketingHub.studio.save')}
+          </Button>
+        </div>
+      </div>
+
+      <div className="min-w-0 space-y-3 rounded-2xl bg-muted/40 p-3 sm:p-4" data-testid="studio-preview">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold">{t('marketingHub.studio.preview.title')}</h3>
+          {email ? (
+            <Segmented
+              label={t('marketingHub.studio.preview.device')}
+              value={device}
+              onValueChange={setDevice}
+              options={[
+                { value: 'desktop', label: t('marketingHub.studio.preview.desktop'), icon: Monitor },
+                { value: 'mobile', label: t('marketingHub.studio.preview.mobile'), icon: Smartphone },
+              ]}
+            />
+          ) : (
+            <Segmented
+              label={t('marketingHub.studio.preview.network')}
+              value={platform}
+              onValueChange={setPlatform}
+              options={(['instagram', 'facebook', 'linkedin'] as const).map((value) => ({
+                value,
+                label: t(`marketingStudio.channels.${value}`),
+                testId: `studio-preview-${value}`,
+              }))}
+            />
+          )}
+        </div>
+        {email ? (
+          <>
+            {preview.isError ? <Alert variant="warning">{t('marketingHub.studio.preview.stale', { reason: marketingErrorText(preview.error, t) })}</Alert> : null}
+            <EmailRenderPreview rendered={preview.data} senderName={sender} device={device} loading={preview.isPending} stale={preview.isFetching || preview.isError} />
+          </>
+        ) : (
+          <>
+            <SocialPostPreview platform={platform} creative={creative} accountName={sender} />
+            <p className="text-center text-xs text-foreground/65">{t('marketingHub.studio.preview.socialNote')}</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface ContentStudioDialogProps {
+  assetId: string | null;
+  propertyName?: string;
+  onOpenChange: (open: boolean) => void;
+  onSaved?: (asset: GeneratedContent) => void;
+}
+
+export function ContentStudioDialog({ assetId, propertyName, onOpenChange, onSaved }: ContentStudioDialogProps) {
+  const { t } = useTranslation();
+  const [dirty, setDirty] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const close = (open: boolean) => {
+    if (open) return;
+    if (dirty && !confirmClose) {
+      setConfirmClose(true);
+      return;
+    }
+    setConfirmClose(false);
+    setDirty(false);
+    onOpenChange(false);
+  };
+  return (
+    <Dialog open={assetId !== null} onOpenChange={close}>
+      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-y-auto p-4 sm:p-6">
+        <DialogHeader>
+          <DialogTitle>{t('marketingHub.studio.title')}</DialogTitle>
+          <DialogDescription>{t('marketingHub.studio.description')}</DialogDescription>
+        </DialogHeader>
+        {confirmClose ? (
+          <Alert
+            variant="warning"
+            action={
+              <div className="flex gap-2">
+                <Button type="button" size="sm" variant="outline" onClick={() => setConfirmClose(false)}>
+                  {t('marketingHub.studio.keepEditing')}
+                </Button>
+                <Button type="button" size="sm" variant="danger-outline" onClick={() => close(false)} data-testid="studio-close-anyway">
+                  {t('marketingHub.studio.closeAnyway')}
+                </Button>
+              </div>
+            }
+          >
+            {t('marketingHub.studio.unsavedClose')}
+          </Alert>
+        ) : null}
+        {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} /> : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
