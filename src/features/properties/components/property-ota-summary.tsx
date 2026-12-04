@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Clock, CloudOff, Loader2, Network } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge } from '@/components/ui/badge';
 import type { OtaIntegrationSummaryDto } from '@/types';
 import { formatDateTime } from '@/lib/utils';
@@ -38,7 +39,8 @@ export function PropertyOtaSummary({ integrations }: PropertyOtaSummaryProps) {
         <ul className="divide-y divide-border">
           {integrations.map((integration) => (
             <li key={integration.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5 first:pt-0 last:pb-0">
-              <span className="flex min-w-0 items-center gap-2 font-medium">
+              <span className="flex min-w-0 items-center gap-3 font-medium">
+                <BrandLogo brand={integration.platform} variant="tile" className="h-10 w-14 rounded-xl" />
                 <SyncStatusIcon status={integration.syncStatus} />
                 <span className="min-w-0 break-words">{integration.platform}</span>
               </span>

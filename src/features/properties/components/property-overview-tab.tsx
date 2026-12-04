@@ -1,24 +1,21 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Banknote, Bath, BedDouble, BrushCleaning, Building2, CalendarClock, CheckCircle2, CircleOff, Clock, ExternalLink, Globe, History, ImageOff, ImagePlus, Info, MapPin, Share2, ShieldCheck, Sparkles, Users } from 'lucide-react';
-import { Figure, Figures, IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
+import { Banknote, BrushCleaning, Building2, CalendarClock, CheckCircle2, CircleOff, Clock, ExternalLink, Globe, History, Info, NotebookPen, Pencil, ScrollText, Share2, ShieldCheck, Sparkles } from 'lucide-react';
+import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { FACT_LINK } from '@/features/bookings/components/booking-facts';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { isValidCin, requiresItalianCin } from '@/lib/cin-format';
-import { isDisplayableMediaUrl } from '@/lib/media-url';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { cn, formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
 import type { PropertyDetailDto } from '@/types';
 import { PRICING_SECTION_ID } from '../lib/property-sheet';
 import { propertyEditPath, propertyPricingPath, propertyTabPath } from '../properties-paths';
-import { formatPropertyLocation } from '../property-location';
 import { MultiChannelStatus } from './multi-channel-status';
 import { PropertyAmenitiesGrid } from './property-amenities-grid';
 import { PropertyCinBadge } from './property-cin-badge';
-import { PropertyPhotoCarousel } from './property-photo-carousel';
+import { PropertyPhotoMosaic } from './property-photo-mosaic';
 
 interface PropertyOverviewTabProps {
   property: PropertyDetailDto;
@@ -26,54 +23,96 @@ interface PropertyOverviewTabProps {
   canWrite: boolean;
   /** The page of the property on the booking site, when a guest can open it (it is published); nothing otherwise. */
   publicPath: string | null;
+  /** The cards of the side column that belong to other features (the police and ISTAT send, the welcome QR). */
   children?: ReactNode;
 }
 
+// A long description is cut after a few lines: the column stays as tall as the one beside it, and the whole text is one click away.
+const LONG_DESCRIPTION = 320;
+
 export function PropertyOverviewTab({ property, canWrite, publicPath, children }: PropertyOverviewTabProps) {
   const { t } = useTranslation();
-  // The listing on the channels (E02/F03/US01/T04) is told only where the channel manager is connected: its endpoints answer 404 otherwise.
+  // The listing on the channels is told only where the channel manager is connected: its endpoints answer 404 otherwise.
   const connectorOn = useFeatureFlags().flags.octorateConnector;
-  const suggestions = property.pricingAdapterSummary;
-  const hasPhotos = property.photoUrls?.some(isDisplayableMediaUrl);
 
-  const photos = (
-    <div className="relative min-w-0">
-      {hasPhotos ? (
-        <PropertyPhotoCarousel photoUrls={property.photoUrls} name={property.name} />
-      ) : (
-        <div className="flex aspect-[3/1] max-h-40 w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border text-foreground/70">
-          <ImageOff aria-hidden="true" className="size-8" />
-          <span className="text-sm">{t('property.photos.emptyTitle')}</span>
+  return (
+    <div className="@container min-w-0">
+      <div className="grid min-w-0 gap-4 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @4xl:items-start">
+        <div className="min-w-0 space-y-4">
+          <PropertyPhotoMosaic photoUrls={property.photoUrls} name={property.name} galleryHref={propertyTabPath(property.id, 'photos')} canEdit={canWrite} />
+          <PropertyAbout property={property} canWrite={canWrite} />
+          <PropertyAmenitiesGrid amenities={property.amenities} />
         </div>
-      )}
-      {canWrite ? (
-        <Button asChild variant="secondary" size="sm" className="absolute right-3 top-3 min-h-11 bg-card text-foreground shadow-sm">
-          <Link to={propertyTabPath(property.id, 'photos')} data-testid="property-manage-photos">
-            <ImagePlus aria-hidden="true" className="size-4" />
-            {t(hasPhotos ? 'property.photos.manage' : 'property.photos.add')}
-          </Link>
-        </Button>
-      ) : null}
+
+        <div className="min-w-0 space-y-4">
+          <PropertyFacts property={property} canWrite={canWrite} publicPath={publicPath} />
+          <PropertyPricing property={property} />
+          {connectorOn ? (
+            <InfoCard icon={Share2} title={t('property.detail.sections.channels')} data-testid="property-channels">
+              <MultiChannelStatus propertyId={property.id} canWrite={canWrite} cinValid={!requiresItalianCin(property.country) || isValidCin(property.cinCode)} />
+            </InfoCard>
+          ) : null}
+          {children}
+        </div>
+      </div>
     </div>
   );
+}
 
-  const facts = (
+function PropertyAbout({ property, canWrite }: { property: PropertyDetailDto; canWrite: boolean }) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const description = property.description?.trim() ?? '';
+  const rules = property.houseRules?.trim() ?? '';
+  if (!description && !rules && !canWrite) return null;
+  const long = description.length > LONG_DESCRIPTION;
+
+  return (
+    <InfoCard
+      icon={NotebookPen}
+      title={t('property.detail.description')}
+      action={canWrite ? { label: t('property.detail.edit'), href: propertyEditPath(property.id), testId: 'property-edit-description' } : undefined}
+      data-testid="property-about"
+    >
+      {description ? (
+        <div className="space-y-1">
+          <p className={cn('whitespace-pre-line break-words text-sm leading-relaxed text-foreground/85', long && !expanded && 'line-clamp-4')}>{description}</p>
+          {long ? (
+            <Button type="button" variant="ghost" size="sm" className="-ms-2 min-h-11 px-2 text-primary-text" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+              {expanded ? t('property.detail.readLess') : t('property.detail.readMore')}
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="flex items-start gap-2 text-sm text-foreground/70">
+          <Pencil aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {t('property.detail.noDescription')}
+        </p>
+      )}
+      {rules ? (
+        <div className="flex items-start gap-3 rounded-xl bg-background px-3 py-2.5">
+          <span aria-hidden="true" className="cz-icon-tile rounded-lg bg-info-soft text-info-foreground [--cz-icon-size:1rem] [--cz-icon-tile-size:2rem]">
+            <ScrollText strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{t('property.form.houseRules')}</p>
+            <p className="whitespace-pre-line break-words text-sm text-foreground/80">{rules}</p>
+          </div>
+        </div>
+      ) : null}
+    </InfoCard>
+  );
+}
+
+function PropertyFacts({ property, canWrite, publicPath }: { property: PropertyDetailDto; canWrite: boolean; publicPath: string | null }) {
+  const { t } = useTranslation();
+  return (
     <InfoCard
       icon={Building2}
       title={t('property.detail.sections.data')}
       action={canWrite ? { label: t('property.detail.edit'), href: propertyEditPath(property.id) } : undefined}
     >
-      <IconFacts>
-        <IconFact icon={MapPin} label={t('property.drawer.address')}>
-          {formatPropertyLocation(property)}
-        </IconFact>
-      </IconFacts>
-      <IconFacts layout="inline">
-        <IconFact icon={BedDouble}>{t('property.table.bedroomsCount', { count: property.bedrooms })}</IconFact>
-        <IconFact icon={Bath}>{t('property.table.bathroomsCount', { count: property.bathrooms })}</IconFact>
-        <IconFact icon={Users}>{t('property.list.guestsCount', { count: property.maxGuests })}</IconFact>
-      </IconFacts>
-      <IconFacts>
+      <IconFacts className="space-y-3">
         {requiresItalianCin(property.country) ? (
           <IconFact icon={ShieldCheck} label={t('property.drawer.cin')}>
             <PropertyCinBadge cinStatus={property.cinStatus} cinCode={property.cinCode} />
@@ -101,79 +140,65 @@ export function PropertyOverviewTab({ property, canWrite, publicPath, children }
           </ManualHint>
         </div>
       ) : null}
-      {property.description ? (
-        <details className="border-t border-border">
-          <summary className="flex min-h-11 cursor-pointer items-center rounded-sm text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-            {t('property.detail.description')}
-          </summary>
-          <p className="whitespace-pre-line break-words pb-1 text-sm">{property.description}</p>
-        </details>
+    </InfoCard>
+  );
+}
+
+function PropertyPricing({ property }: { property: PropertyDetailDto }) {
+  const { t } = useTranslation();
+  const suggestions = property.pricingAdapterSummary;
+
+  return (
+    <InfoCard
+      id={PRICING_SECTION_ID}
+      className="scroll-mt-6"
+      icon={Banknote}
+      title={t('property.detail.sections.pricing')}
+      action={{ label: t('property.detail.managePricing'), href: propertyPricingPath(property.id), testId: 'property-manage-pricing' }}
+    >
+      <div className="min-w-0 rounded-xl bg-gradient-to-br from-primary-soft to-warning-soft px-4 py-3">
+        <p className="text-sm text-foreground/75">{t('property.info.nightlyRate')}</p>
+        <p className="break-words text-3xl font-bold tabular-nums tracking-tight">{formatCurrency(property.nightlyRate, property.currency)}</p>
+      </div>
+      <dl className="grid min-w-0 grid-cols-2 gap-2">
+        <PriceFigure icon={BrushCleaning} label={t('property.info.cleaning')} value={formatCurrency(property.cleaningFee, property.currency)} />
+        <PriceFigure icon={ShieldCheck} label={t('property.info.deposit')} value={formatCurrency(property.damageDeposit, property.currency)} />
+      </dl>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
+        <span className="flex items-center gap-1.5 text-sm">
+          <Sparkles aria-hidden="true" className="size-4 shrink-0 text-warning-foreground" />
+          {t('property.pricing.title')}
+        </span>
+        {suggestions.isEnabled ? (
+          <StatusPill tone="success" icon={CheckCircle2}>
+            {t('property.pricing.on')}
+          </StatusPill>
+        ) : (
+          <StatusPill icon={CircleOff}>{t('property.pricing.off')}</StatusPill>
+        )}
+      </div>
+      {suggestions.isEnabled ? (
+        <IconFacts layout="inline">
+          <IconFact icon={History} label={t('property.pricing.lastAdaptation')}>
+            {suggestions.lastAdaptedAt ? formatDateTime(suggestions.lastAdaptedAt) : '—'}
+          </IconFact>
+          <IconFact icon={CalendarClock} label={t('property.pricing.nextRun')}>
+            {suggestions.nextRunOn ? formatDate(suggestions.nextRunOn) : '—'}
+          </IconFact>
+        </IconFacts>
       ) : null}
     </InfoCard>
   );
+}
 
+function PriceFigure({ icon: Icon, label, value }: { icon: typeof Banknote; label: string; value: string }) {
   return (
-    <div className="@container space-y-4">
-      <div className="grid min-w-0 gap-4 @3xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] @3xl:items-start">
-        {photos}
-        {facts}
-      </div>
-
-      <div className="grid min-w-0 gap-4 @2xl:grid-cols-2 @5xl:grid-cols-3">
-        <InfoCard
-          id={PRICING_SECTION_ID}
-          className="scroll-mt-6"
-          icon={Banknote}
-          title={t('property.detail.sections.pricing')}
-          action={{ label: t('property.detail.managePricing'), href: propertyPricingPath(property.id), testId: 'property-manage-pricing' }}
-        >
-          <div className="min-w-0">
-            <p className="text-sm text-foreground/70">{t('property.info.nightlyRate')}</p>
-            <p className="break-words text-3xl font-bold tabular-nums tracking-tight">{formatCurrency(property.nightlyRate, property.currency)}</p>
-          </div>
-          <Figures className="grid-cols-2">
-            <Figure icon={BrushCleaning} label={t('property.info.cleaning')}>
-              {formatCurrency(property.cleaningFee, property.currency)}
-            </Figure>
-            <Figure icon={ShieldCheck} label={t('property.info.deposit')}>
-              {formatCurrency(property.damageDeposit, property.currency)}
-            </Figure>
-          </Figures>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
-            <span className="flex items-center gap-1.5 text-sm">
-              <Sparkles aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
-              {t('property.pricing.title')}
-            </span>
-            {suggestions.isEnabled ? (
-              <StatusPill tone="success" icon={CheckCircle2}>
-                {t('property.pricing.on')}
-              </StatusPill>
-            ) : (
-              <StatusPill icon={CircleOff}>{t('property.pricing.off')}</StatusPill>
-            )}
-          </div>
-          {suggestions.isEnabled ? (
-            <IconFacts layout="inline">
-              <IconFact icon={History} label={t('property.pricing.lastAdaptation')}>
-                {suggestions.lastAdaptedAt ? formatDateTime(suggestions.lastAdaptedAt) : '—'}
-              </IconFact>
-              <IconFact icon={CalendarClock} label={t('property.pricing.nextRun')}>
-                {suggestions.nextRunOn ? formatDate(suggestions.nextRunOn) : '—'}
-              </IconFact>
-            </IconFacts>
-          ) : null}
-        </InfoCard>
-
-        <PropertyAmenitiesGrid amenities={property.amenities} />
-
-        {connectorOn ? (
-          <InfoCard icon={Share2} title={t('property.detail.sections.channels')} data-testid="property-channels">
-            <MultiChannelStatus propertyId={property.id} canWrite={canWrite} cinValid={!requiresItalianCin(property.country) || isValidCin(property.cinCode)} />
-          </InfoCard>
-        ) : null}
-
-        {children}
-      </div>
+    <div className="min-w-0 rounded-xl border border-border/70 bg-background px-3 py-2">
+      <dt className="flex items-center gap-1.5 text-xs font-medium text-foreground/70">
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        <span className="min-w-0 break-words">{label}</span>
+      </dt>
+      <dd className="mt-0.5 break-words text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }
