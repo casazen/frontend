@@ -252,7 +252,41 @@
       "review": "Staff review needed",
       "pending": "Octorate preparation in progress",
       "licensePending": "Awaiting Octorate license verification",
-      "unlinked": "To link to Octorate"
+      "unlinked": "To link to Octorate",
+      "ready": "Ready · in sync with Octorate"
+    },
+    "sync": {
+      "title": "CasaZen and Octorate sync",
+      "ready": "Property ready: CasaZen and Octorate are in sync.",
+      "choices": "OTA channels, messages and police and ISTAT reporting are your choice: switch them on whenever you want; they never hold the property back.",
+      "steps": {
+        "structure": {
+          "done": "Accommodation created and linked on Octorate",
+          "pending": "Accommodation being prepared on Octorate",
+          "failed": "Accommodation needs a check"
+        },
+        "room": {
+          "done": "Room created and linked",
+          "pending": "Room to link",
+          "failed": "Room needs a check"
+        },
+        "calendar": {
+          "done": "Availability sent and accepted by Octorate",
+          "pending": "Availability being sent to Octorate",
+          "failed": "Availability could not be sent: contact CasaZen support"
+        },
+        "bookings": {
+          "done": "Octorate bookings imported",
+          "pending": "Booking import in progress",
+          "failed": "Booking import failed"
+        }
+      },
+      "messages": {
+        "active": "OTA messages: in sync.",
+        "pending": "OTA messages: waiting for the first read.",
+        "chatNotLicensed": "OTA messages: the property’s Octorate license does not include chat.",
+        "failed": "OTA messages: the last read failed; CasaZen tries again."
+      }
     },
     "openPreparation": "Open the Octorate connection",
     "openPreparationFor": "Open the Octorate connection for {{name}}",
@@ -23020,6 +23054,7 @@
         "keywords": "airbnb booking ota sync",
         "steps": [
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
+          "When the page shows “Property ready”, CasaZen and Octorate are in sync: accommodation and room linked, availability accepted by Octorate and bookings imported. OTA channels, messages and police and ISTAT reporting stay your choice and never hold the property back.",
           "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",

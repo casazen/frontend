@@ -31,6 +31,7 @@ import { useMarketplaceCatalog } from '@/queries/use-marketplace';
 import { SHORT_PROPERTIES_OVERVIEW, useProperties } from '@/queries/use-properties';
 import type { Property } from '@/types/property.types';
 import { PropertyThumb } from './components/property-thumb';
+import { OctorateSyncChecklist } from './octorate-sync-checklist';
 import { PropertyActivationServices } from './property-activation-services';
 import { PropertyImportReview } from './property-import-review';
 import { propertyPath, propertyTabPath, propertyWizardPath } from './properties-paths';
@@ -44,6 +45,7 @@ interface PropertyJourneyProps {
 }
 
 function propertyConnectionLabel(state: PropertyConnectionState) {
+  if (state.associationStatus === 'Linked' && state.synced) return 'activationJourney.connectionList.ready';
   if (state.associationStatus === 'Linked') return 'activationJourney.connectionList.linked';
   if (state.associationStatus === 'NeedsRoom') return 'activationJourney.connectionList.room';
   if (state.preparationReason === 'LicensePending') return 'activationJourney.connectionList.licensePending';
@@ -70,7 +72,7 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
     <section className="space-y-2 border-t pt-4" aria-labelledby="property-connection-heading">
       <h3 id="property-connection-heading" className="font-semibold">{t('activationJourney.preparation.title')}</h3>
       <div role="status" className="space-y-1">
-        <p>{t(`activationJourney.preparation.${phase}`)}</p>
+        <p>{t(linked && state.sync?.ready ? 'activationJourney.sync.ready' : `activationJourney.preparation.${phase}`)}</p>
         {!linked && state.preparationReason && (
           <p className="text-sm">{t(`octorate.connect.staffPreparation.reasons.${state.preparationReason}`)}</p>
         )}
@@ -84,6 +86,7 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
           })}</p>
         )}
       </div>
+      {state.sync && <OctorateSyncChecklist sync={state.sync} />}
       {canStart && !state.preparationStatus && flags.octorateOnboarding && (
         <AssistRequestButton part="octorateConnection" context="part" propertyId={propertyId} />
       )}
@@ -106,7 +109,8 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
     queryFn: () => propertyActivationServicesApi.detail(property.id),
     staleTime: 0,
     refetchOnWindowFocus: 'always',
-    refetchInterval: ({ state }) => state.data?.preparationStatus && state.data.preparationStatus !== 'Ready' ? 30_000 : false,
+    refetchInterval: ({ state }) => (state.data?.preparationStatus && state.data.preparationStatus !== 'Ready')
+      || (state.data?.sync && !state.data.sync.ready) ? 30_000 : false,
   });
   const catalog = useMarketplaceCatalog(property.id, { enabled: canReadCatalog });
   const linked = service.data?.associationStatus === 'Linked';
