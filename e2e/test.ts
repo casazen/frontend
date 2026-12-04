@@ -307,6 +307,14 @@ export async function installDefaultDemoApiMocks(page: import('@playwright/test'
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(emptyLongRentOverview) });
   });
 
+  await page.route(/\/api\/search(\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ groups: [] }) });
+  });
+
   await page.route('**/api/long-rent/deadlines**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.fallback();

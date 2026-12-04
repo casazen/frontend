@@ -153,7 +153,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
       const header = page.getByTestId('app-ready');
       await expect(header.getByRole('button', { name: /^(Apri menu di navigazione|Altro)$/ })).toHaveCount(0);
-      await expect(header.getByRole('button', { name: /^Cerca immobili/ })).toBeVisible();
+      await expect(header.getByRole('button', { name: /^Cerca ospiti, prenotazioni/ })).toBeVisible();
       await expect(header.getByRole('button', { name: /^Apri la guida/ })).toBeVisible();
       await expect(header.getByRole('button', { name: 'Chiedi a CasaZen', exact: true })).toBeVisible();
 

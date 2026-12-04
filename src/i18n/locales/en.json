@@ -7964,9 +7964,13 @@
       "booking": "Bookings",
       "guest": "Guests",
       "guide": "Guide",
+      "invoice": "Fiscal documents",
+      "lease": "Leases",
       "page": "Pages",
       "property": "Properties",
-      "recent": "Recent"
+      "recent": "Recent",
+      "serviceRequest": "Jobs and requests",
+      "supplier": "Suppliers"
     },
     "hints": {
       "close": "to close",
@@ -8027,14 +8031,18 @@
       "booking": "Booking",
       "guest": "Guest",
       "guide": "Guide",
+      "invoice": "Fiscal document",
+      "lease": "Lease",
       "page": "Page",
-      "property": "Property"
+      "property": "Property",
+      "serviceRequest": "Job",
+      "supplier": "Supplier"
     },
     "noResults": {
-      "description": "Try the name of a property, a guest or a page.",
+      "description": "Try the name of a guest or a property, a booking code, an invoice number or the name of a page.",
       "title": "No results for “{{query}}”"
     },
-    "placeholder": "Search properties, bookings, guests, pages…",
+    "placeholder": "Search guests, bookings, invoices, properties, pages…",
     "results": "Results",
     "status": {
       "noResults": "No results",
@@ -23130,7 +23138,7 @@
           "Use “Pause setup” while choosing your plan or reviewing your choices. Saved choices remain in this tab for 24 hours. Reloading restores the saved step and you confirm the documents again.",
           "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
           "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
-          "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find pages you can access and topics of the manual.",
+          "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find the pages, guests, bookings (also by their code), fiscal documents (by their number), properties and manual topics you can access.",
           "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. It also explains what CasaZen does in areas such as iCal calendars, Alloggiati, tourist tax, online payments, contracts, jobs, CIN, photos and prices. When the feature is on, it offers to prepare some texts (house guide sections, automatic chat replies, house rules, listing title and description) and some guest extras: it saves them only when you press “Approve and save” (extras stay unpublished until you publish them); with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
         ]

@@ -7964,9 +7964,13 @@
       "booking": "Prenotazioni",
       "guest": "Ospiti",
       "guide": "Guida",
+      "invoice": "Documenti fiscali",
+      "lease": "Contratti",
       "page": "Pagine",
       "property": "Immobili",
-      "recent": "Recenti"
+      "recent": "Recenti",
+      "serviceRequest": "Interventi e richieste",
+      "supplier": "Fornitori"
     },
     "hints": {
       "close": "per chiudere",
@@ -8027,14 +8031,18 @@
       "booking": "Prenotazione",
       "guest": "Ospite",
       "guide": "Guida",
+      "invoice": "Documento fiscale",
+      "lease": "Contratto",
       "page": "Pagina",
-      "property": "Immobile"
+      "property": "Immobile",
+      "serviceRequest": "Intervento",
+      "supplier": "Fornitore"
     },
     "noResults": {
-      "description": "Prova con il nome di un immobile, di un ospite o di una pagina.",
+      "description": "Prova con il nome di un ospite o di un immobile, un codice di prenotazione, il numero di una fattura o il nome di una pagina.",
       "title": "Nessun risultato per «{{query}}»"
     },
-    "placeholder": "Cerca immobili, prenotazioni, ospiti, pagine…",
+    "placeholder": "Cerca ospiti, prenotazioni, fatture, immobili, pagine…",
     "results": "Risultati",
     "status": {
       "noResults": "Nessun risultato",
@@ -23130,7 +23138,7 @@
           "Nella scelta del piano o nel riepilogo puoi usare «Metti in pausa». Le scelte salvate restano in questa scheda per 24 ore. Dopo una ricarica riprendi dal passaggio salvato e confermi di nuovo i documenti.",
           "Se è attivo «Inizia con CasaZen», l’amministratore può aprire il piano dalla Home Affitti brevi. Per gli immobili italiani, scegli chi invia i dati degli ospiti e controlla il riepilogo prima di confermare. Il piano mostra il prossimo compito. Puoi uscire e ritrovarlo dalla Home.",
           "Scegli l’area di lavoro: Affitti brevi, Affitti lunghi, Amministrazione o Fornitori. Le aree e le azioni disponibili dipendono dal tuo ruolo e dagli immobili assegnati.",
-          "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare le pagine a cui hai accesso e gli argomenti del manuale.",
+          "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare pagine, ospiti, prenotazioni (anche dal codice), documenti fiscali (dal numero), immobili e argomenti del manuale a cui hai accesso.",
           "Chiedi a CasaZen ti dice dove si fa una cosa, con il percorso nel menu e il pulsante per arrivarci, e apre le pagine accessibili per nome. Spiega anche cosa fa CasaZen in aree come calendari iCal, Alloggiati, imposta di soggiorno, incassi online, contratti, interventi, CIN, foto e prezzi. Quando la funzione è attiva propone di preparare alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell’annuncio) e alcuni extra per gli ospiti: li salva solo se premi «Approva e salva» (gli extra restano non pubblicati finché non li pubblichi tu); con «Non va bene» puoi chiedergli di riprovare o farlo tu. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Per leggere il manuale usa la ricerca della Guida. In demo i dati sono di esempio.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza."
         ]

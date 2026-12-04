@@ -6,7 +6,17 @@ import type { FeatureFlags } from '@/config/feature-flags';
 import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
 import type { AppLocale } from '@/i18n/config';
 
-export type CommandKind = 'page' | 'action' | 'property' | 'booking' | 'guest' | 'guide';
+export type CommandKind =
+  | 'page'
+  | 'action'
+  | 'property'
+  | 'booking'
+  | 'guest'
+  | 'lease'
+  | 'serviceRequest'
+  | 'supplier'
+  | 'invoice'
+  | 'guide';
 
 interface CommandItemBase {
   id: string;
@@ -44,8 +54,13 @@ export interface CommandSource {
   getItems: (context: CommandContext) => CommandItem[];
 }
 
+export interface RemoteSearchOptions {
+  signal: AbortSignal;
+  context: CommandContext;
+}
+
 export interface RemoteCommandSource {
   debounceMs?: number;
   minChars?: number;
-  search: (query: string, options: { signal: AbortSignal }) => Promise<CommandItem[]>;
+  search: (query: string, options: RemoteSearchOptions) => Promise<CommandItem[]>;
 }
