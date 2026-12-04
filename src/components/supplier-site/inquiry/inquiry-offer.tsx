@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { PublicBookingOffer } from '@/api/public-supplier-booking.api';
+import { payableOf, type PublicBookingOffer } from '@/api/public-supplier-booking.api';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { formatSlotLabel, formatSlotRange } from '@/lib/supplier-site/format';
 
@@ -22,10 +22,16 @@ export function InquiryOffer({ offer, stale }: { offer: PublicBookingOffer; stal
             <span>{money(line.amountCents)}</span>
           </li>
         ))}
+        {offer.guaranteeCents ? (
+          <li data-testid="supplier-inquiry-offer-guarantee">
+            <span>{t('serviceGuarantee.site.line')}</span>
+            <span>{money(offer.guaranteeCents)}</span>
+          </li>
+        ) : null}
       </ul>
       <p className="vf-offer__total">
         <span>{t('supplierSite.request.quote.total')}</span>
-        <strong>{money(offer.totalCents)}</strong>
+        <strong>{money(payableOf(offer))}</strong>
       </p>
       {when ? (
         <p className="vf-offer__note">

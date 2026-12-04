@@ -1918,6 +1918,84 @@
         "CasaZen": "CasaZen",
         "Own": "Own"
       }
+    },
+    "serviceDisputes": {
+      "title": "Service disputes",
+      "description": "The problems the customers of marketplace suppliers reported within a day of the service. CasaZen decides once the supplier has replied or its time ran out: the refund is at most the supplier's price, and CasaZen keeps the guarantee.",
+      "filter": {
+        "label": "Which disputes",
+        "open": "To decide",
+        "all": "All"
+      },
+      "loadError": "Could not read the disputes.",
+      "retry": "Try again",
+      "empty": "No disputes.",
+      "emptyOpen": "No disputes to decide.",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {{page}} of {{pages}}",
+      "open": "Open",
+      "overdue": "Late",
+      "openedByCasaZen": "Opened by CasaZen",
+      "noShow": "The supplier did not show up",
+      "table": {
+        "openedAt": "Opened on",
+        "supplier": "Supplier",
+        "reason": "Reason",
+        "status": "Status",
+        "refundable": "Refundable",
+        "actions": "Actions"
+      },
+      "status": {
+        "AwaitingSupplier": "Waiting for the supplier",
+        "AwaitingDecision": "To decide",
+        "ResolvedForCustomer": "Decided for the customer",
+        "ResolvedForSupplier": "Decided for the supplier",
+        "Withdrawn": "Withdrawn"
+      },
+      "detail": {
+        "title": "Dispute",
+        "paid": "Paid by the customer",
+        "supplierPrice": "Supplier's price",
+        "guarantee": "CasaZen guarantee",
+        "refunded": "Already refunded",
+        "refundable": "Refundable now",
+        "openedAt": "Opened on",
+        "serviceEnd": "End of the service",
+        "decisionDue": "To decide by",
+        "customerText": "What the customer says",
+        "supplierReply": "What the supplier replies",
+        "supplierHasTime": "The supplier can reply until {{when}}: no decision before then.",
+        "noReply": "The supplier did not reply.",
+        "adminNote": "Internal note",
+        "refundDone": "Refund of {{amount}} done.",
+        "refundPending": "Refund of {{amount}} in progress."
+      },
+      "resolve": {
+        "legend": "Decision",
+        "for_customer": {
+          "label": "Decide for the customer",
+          "hint": "The customer gets the refund below; the supplier gets the rest of its price."
+        },
+        "for_supplier": {
+          "label": "Decide for the supplier",
+          "hint": "The supplier is paid at the next payment run, and the customer gets no refund."
+        },
+        "outcomeRequired": "Choose a decision.",
+        "amount": "Refund to the customer (€)",
+        "amountHint": "At most {{max}}.",
+        "amountHintGuarantee": "At most {{max}}, the supplier's price: CasaZen keeps the guarantee.",
+        "amountProblem": {
+          "invalid": "Enter a valid amount, for example 45 or 45.50.",
+          "tooMuch": "The refund cannot be more than {{max}}."
+        },
+        "note": "Internal note (optional)",
+        "noteHint": "It stays with CasaZen: neither the customer nor the supplier sees it.",
+        "noteTooLong": "The note can be at most 1000 characters.",
+        "send": "Confirm the decision",
+        "done": "Decision saved.",
+        "error": "Could not save the decision."
+      }
     }
   },
   "agencyFinance": {
@@ -17637,7 +17715,8 @@
     "owners": "Owners",
     "selfBilling": "Self-billed invoices (TD17)",
     "withholding": "Withholding tax",
-    "sdiUsage": "SDI usage"
+    "sdiUsage": "SDI usage",
+    "serviceDisputes": "Disputes"
   },
   "notFound": {
     "title": "Page not found",
@@ -23020,7 +23099,8 @@
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune.",
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
-          "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status."
+          "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
+          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee."
         ]
       },
       "troubleshooting": {
@@ -35543,5 +35623,59 @@
     "autoOff": "CasaZen transfers the details to Octorate when you confirm check-in.",
     "cancel": "Cancel changes",
     "effectLabel": "What happens next"
+  },
+  "serviceGuarantee": {
+    "title": "CasaZen guarantee",
+    "total": "Total",
+    "guarantee": "CasaZen guarantee included",
+    "refunded": "Refunded",
+    "beforePayment": "The total includes the CasaZen guarantee. After you pay, CasaZen holds the amount for one day: during that time you can report a problem.",
+    "heldUntil": "CasaZen holds the payment until {{when}}. Then the supplier receives it, unless you reported a problem.",
+    "refundRule": "A report can get you a refund of all or part of the supplier’s price. CasaZen keeps the guarantee.",
+    "released": "The supplier has received the payment.",
+    "error": "The operation could not be completed. Please try again.",
+    "confirmOk": {
+      "open": "All fine",
+      "title": "Is everything fine?",
+      "text": "If you confirm, the supplier is paid at once and you can no longer report a problem with this job.",
+      "confirm": "Yes, everything is fine",
+      "back": "Not yet",
+      "done": "Confirmed: the supplier receives the payment."
+    },
+    "report": {
+      "open": "Report a problem",
+      "title": "Report a problem",
+      "text": "The payment to the supplier stops until CasaZen decides. The supplier can answer the report.",
+      "deadline": "You can report a problem until {{when}}.",
+      "reasonLegend": "What is wrong?",
+      "reasonRequired": "Choose a reason.",
+      "textLabel": "Describe the problem",
+      "textHint": "The supplier and CasaZen read it. Required if you choose “Other”.",
+      "textRequired": "Describe the problem.",
+      "textTooLong": "At most 1000 characters.",
+      "send": "Send the report",
+      "back": "Cancel",
+      "done": "Report sent: the payment to the supplier is on hold."
+    },
+    "problem": {
+      "title": "Your report",
+      "openedByCasaZen": "The job does not appear to have been done: CasaZen opened the report.",
+      "status": {
+        "AwaitingSupplier": "The supplier has until {{when}} to answer. Then CasaZen decides. Meanwhile the payment is on hold.",
+        "AwaitingDecision": "CasaZen is reviewing it. The payment to the supplier is on hold until it decides.",
+        "ResolvedForCustomer": "CasaZen decided in your favour.",
+        "ResolvedForSupplier": "CasaZen decided in the supplier’s favour: the amount went to the supplier.",
+        "Withdrawn": "You withdrew the report: the payment to the supplier resumes."
+      },
+      "refundDone": "Refunded: {{amount}}.",
+      "refundPending": "Refund in progress: {{amount}}.",
+      "withdraw": "Withdraw the report",
+      "withdrawn": "Report withdrawn."
+    },
+    "site": {
+      "line": "CasaZen guarantee",
+      "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
+      "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
+    }
   }
 }

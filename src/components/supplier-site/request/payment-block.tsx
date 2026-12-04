@@ -72,6 +72,9 @@ export function PaymentBlock({ view, onWithdraw, pending }: PaymentBlockProps) {
           <div>
             <strong>{t(`${own}.${payment.status}.title`)}</strong>
             <p>{t(`${own}.${payment.status}.text`, { amount, name, refunded })}</p>
+            {payment.guaranteeCents ? (
+              <p data-testid="supplier-request-guarantee">{t('serviceGuarantee.site.paid', { amount: formatMoney(payment.guaranteeCents, i18n.language) })}</p>
+            ) : null}
             {reportUntil ? <p className="vf-pay__window">{t('supplierSite.request.payment.window', { when: reportUntil })}</p> : null}
           </div>
         </div>

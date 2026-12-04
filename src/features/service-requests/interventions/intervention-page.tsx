@@ -17,6 +17,7 @@ import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useIntervention } from '@/queries/use-service-requests';
 import type { ServiceRequest } from '@/types/service-request';
+import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { whenText } from '../long-rent/long-rent-request-model';
 import { InterventionCards } from './intervention-cards';
 import { canDo, phoneHref, stepCaptions } from './intervention-model';
@@ -100,6 +101,8 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
       ) : null}
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={paymentSent} />
+
+      <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
 
       <InterventionCards request={request} />
 

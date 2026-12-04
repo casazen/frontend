@@ -121,6 +121,14 @@ describe('La mia richiesta: the offer of a request on measure', () => {
     expect(screen.getByTestId('supplier-inquiry-offer-decline')).toBeInTheDocument();
   });
 
+  it('Offer_WithTheGuaranteeOfCasaZen_ShowsItsLineAndBlocksTheWholeAmount', () => {
+    renderView(quietWith({ ok: true }), { ...view, offer: { ...offer, guaranteeCents: 1100 } });
+
+    expect(screen.getByTestId('supplier-inquiry-offer-guarantee')).toHaveTextContent(/11/);
+    expect(screen.getByTestId('supplier-inquiry-offer')).toHaveTextContent(/121/);
+    expect(screen.getByTestId('supplier-inquiry-offer-accept')).toHaveTextContent(/121/);
+  });
+
   it('Accept_AnOfferNotPaidInsideCasaZen_SaysSoInTheButton', () => {
     renderView(quietWith({ ok: true }), { ...view, offer: { ...offer, paymentRequired: false } });
 

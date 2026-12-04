@@ -150,7 +150,10 @@ export interface PublicBookingOffer {
   endLocal: string;
   validUntil?: string | null;
   paymentRequired?: boolean;
+  guaranteeCents?: number | null;
 }
+
+export const payableOf = (offer: Pick<PublicBookingOffer, 'totalCents' | 'guaranteeCents'>) => offer.totalCents + (offer.guaranteeCents ?? 0);
 
 export interface PublicBookingPaymentSession {
   clientSecret: string;
@@ -190,6 +193,7 @@ export interface PublicBookingPayment {
   amountCents: number;
   currency: string;
   refundedCents: number;
+  guaranteeCents?: number;
   releaseAtUtc?: string | null;
   releaseAtLocal?: string | null;
   dispute?: PublicBookingDispute | null;
