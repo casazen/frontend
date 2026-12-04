@@ -43,6 +43,7 @@ export type FeatureFlagKey =
   | 'whiteLabelHost'
   | 'auth0HostSync'
   | 'siteEmbed'
+  | 'ownerCloseDeadlineAlerts'
   | 'askActions';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
@@ -272,6 +273,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   auth0HostSync: false,
   siteEmbed: false,
+  /**
+   * The alerts of the deadlines of the month-end close in the bell of the administrators (backend `OwnerCloseDeadlineAlerts`), off until the product owner turns it on in the test environment:
+   * the F24 of the withholding before the 16th and after it, the Certificazione Unica before 16 March, the owners of the month still open after the 10th. The page «Chiusura mensile» shows its
+   * deadlines whatever this says; on, it also says that the bell will remind them.
+   */
+  ownerCloseDeadlineAlerts: false,
   /**
    * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a section of the guest house guide is written, it offers to
    * draft it, shows the draft and saves it only when the host approves. Off until the product owner turns it on: while it is off Ask explains and

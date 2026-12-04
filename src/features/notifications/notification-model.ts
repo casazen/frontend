@@ -1,14 +1,16 @@
-import { AlertTriangle, BedDouble, Bell, CalendarClock, ClipboardCheck, Coins, FileCheck, FileWarning, Globe, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { InAppNotification } from '@/api/notifications.api';
 import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
 import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
 import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
+import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
 import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
+import { romeDateOf, todayInRome } from '@/lib/stay-dates';
 
 interface NotificationKind {
   icon: LucideIcon;
   textKey: string;
-  route: (entityId: string, context: AppContextKey | null, hasPermission?: PermissionPredicate) => string;
+  route: (entityId: string, context: AppContextKey | null, hasPermission?: PermissionPredicate, createdAt?: string) => string;
 }
 
 const BOOKINGS = '/app/short-rent/bookings';
@@ -44,6 +46,19 @@ const VERIFICATIONS_ROUTE = '/app/short-rent/verifications';
 const ASSIST_QUEUE_ROUTE = '/app/admin/onboarding-assist';
 
 const DOMAIN_SETTINGS_ROUTE = '/app/short-rent/settings/domain';
+
+/**
+ * The deadlines of the month-end close (`OwnerCloseDeadlines` of the server): the entity is the ORG, and the server raises each alert in the month its deadline falls in, so the period is
+ * read from the day of the entry: the month before it for the F24 and the owners still open, the December of the year before for the Certificazione Unica. A toast of a live entry has
+ * no date: it is today's.
+ */
+const ownerCloseRoute =
+  (period: 'previousMonth' | 'previousYear', step?: 'tax') =>
+  (_id: string, _context: AppContextKey | null, _hasPermission?: PermissionPredicate, createdAt?: string) => {
+    const day = romeDateOf(createdAt) || todayInRome();
+    const { year, month } = period === 'previousMonth' ? defaultPeriod(day) : { year: Number(day.slice(0, 4)) - 1, month: 12 };
+    return `${closePath(year, month)}${step ? `&step=${step}` : ''}`;
+  };
 
 const KINDS: Record<string, NotificationKind> = {
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
@@ -108,6 +123,11 @@ const KINDS: Record<string, NotificationKind> = {
   'domain-verified': { icon: Globe, textKey: 'notifications.types.domainVerified', route: () => DOMAIN_SETTINGS_ROUTE },
   'owner-login-ready': { icon: ShieldCheck, textKey: 'notifications.types.ownerLoginReady', route: () => DOMAIN_SETTINGS_ROUTE },
   'owner-login-failed': { icon: AlertTriangle, textKey: 'notifications.types.ownerLoginFailed', route: () => DOMAIN_SETTINGS_ROUTE },
+  'owner-f24-deadline': { icon: Landmark, textKey: 'notifications.types.ownerF24Deadline', route: ownerCloseRoute('previousMonth', 'tax') },
+  'owner-f24-overdue': { icon: AlarmClock, textKey: 'notifications.types.ownerF24Overdue', route: ownerCloseRoute('previousMonth', 'tax') },
+  'owner-cu-deadline': { icon: FileBadge, textKey: 'notifications.types.ownerCuDeadline', route: ownerCloseRoute('previousYear', 'tax') },
+  'owner-cu-overdue': { icon: AlarmClock, textKey: 'notifications.types.ownerCuOverdue', route: ownerCloseRoute('previousYear', 'tax') },
+  'owner-close-reminder': { icon: CalendarCheck2, textKey: 'notifications.types.ownerCloseReminder', route: ownerCloseRoute('previousMonth') },
 };
 
 const GENERIC_KIND = { icon: Bell, textKey: 'notifications.types.generic' } as const;
@@ -117,13 +137,13 @@ export function notificationKind(type: string): { icon: LucideIcon; textKey: str
 }
 
 export function notificationRoute(
-  notification: Pick<InAppNotification, 'type' | 'entityId'>,
+  notification: Pick<InAppNotification, 'type' | 'entityId'> & Partial<Pick<InAppNotification, 'createdAt'>>,
   context: AppContextKey | null,
   hasPermission?: PermissionPredicate,
 ): string | null {
   const kind = KINDS[notification.type];
   if (!kind || !notification.entityId) return null;
-  return kind.route(notification.entityId, context, hasPermission);
+  return kind.route(notification.entityId, context, hasPermission, notification.createdAt);
 }
 
 export const KNOWN_NOTIFICATION_TYPES: readonly string[] = Object.keys(KINDS);

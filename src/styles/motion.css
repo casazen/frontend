@@ -119,3 +119,104 @@
     animation: none;
   }
 }
+
+/*
+ * The guided month-end close (2026-12, «meno testo, più animazioni»): a step that is done pops its check, the step to do now
+ * breathes a ring, the pictures of a step float, the panel of a step slides in, the ring of the month fills, and a closed
+ * month throws a little confetti. Decoration only: every state is also said in words, and all of it stops when the user
+ * asks for less motion. The ones that loop run only where entrances run (`html[data-motion]`), never under automation.
+ */
+@keyframes cz-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cz-breathe {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px color-mix(in oklab, var(--color-primary) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 0%, transparent);
+  }
+}
+
+@keyframes cz-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes cz-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--cz-step-from, 18px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cz-confetti {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--cz-confetti-x, 0), 70px) rotate(var(--cz-confetti-r, 220deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cz-pop {
+    animation: cz-pop 420ms var(--ease-spring) both;
+  }
+  .cz-fill-x {
+    transition: transform 600ms var(--ease-emphasized);
+  }
+  .cz-ring-fill {
+    transition: stroke-dashoffset 900ms var(--ease-emphasized);
+  }
+  html[data-motion] .cz-breathe {
+    animation: cz-breathe 2.4s ease-out infinite;
+  }
+  html[data-motion] .cz-float {
+    animation: cz-float 3.6s ease-in-out infinite;
+  }
+  html[data-motion] .cz-float-late {
+    animation: cz-float 3.6s ease-in-out 1.2s infinite;
+  }
+  html[data-motion] .cz-step-in {
+    animation: cz-step-in var(--dur-enter) var(--ease-emphasized) both;
+  }
+  html[data-motion] .cz-confetti > i {
+    animation: cz-confetti 1.6s var(--ease-emphasized) both;
+  }
+}
+
+.cz-confetti > i {
+  position: absolute;
+  top: 0;
+  inline-size: 6px;
+  block-size: 10px;
+  border-radius: 2px;
+  opacity: 0;
+}

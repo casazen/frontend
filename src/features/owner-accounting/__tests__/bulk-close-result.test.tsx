@@ -25,7 +25,15 @@ const api = vi.hoisted(() => ({
 vi.mock('@/api/owner-accounting.api', () => ({ ownerAccountingApi: api }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: [{ contextKey: 'account', roleKey: 'org_owner' }] }) }));
-vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
+vi.mock('@/components/layout/page-header', () => ({
+  PageHeader: ({ title, secondary }: { title: string; secondary?: { label: string; onClick?: () => void; testId?: string }[] }) =>
+    createElement(
+      'div',
+      null,
+      createElement('h1', null, title),
+      ...(secondary ?? []).map((item, index) => createElement('button', { key: index, type: 'button', onClick: item.onClick, 'data-testid': item.testId }, item.label)),
+    ),
+}));
 vi.mock('../components/tax-filing-panel', () => ({ TaxFilingPanel: () => null }));
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -434,6 +442,35 @@ describe('«Esegui per tutti» on the month-end page (E13/F02/US03/T01)', () => 
     expect(within(failed).getByTestId('bulk-result-row')).toHaveTextContent('Luca Bianchi');
     expect(screen.queryByText(text('ownerAccounting.bulk.result.headline.allDone', { count: 2, step: stepLabel('Approve') }))).toBeNull();
     await waitFor(() => expect(api.getReadiness.mock.calls.length).toBeGreaterThan(readings));
+  });
+
+  it('MonthEndPage_FewOwners_SuggestsOneByOne_AndAllTogetherIsAChoiceThatOpensTheStepForEveryone', async () => {
+    renderPage();
+
+    const one = await screen.findByTestId('statements-choice-one');
+    expect(one).toHaveAttribute('aria-checked', 'true');
+    expect(within(one).getByText(text('ownerAccounting.journey.choice.suggested'))).toBeInTheDocument();
+    expect(screen.getAllByTestId('owner-row')).toHaveLength(2);
+    expect(screen.queryByTestId('statements-choice-all-panel')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('statements-choice-all'));
+    expect(screen.getByTestId('statements-choice-all-panel')).toHaveTextContent(text('ownerAccounting.journey.choice.allSummary', { step: stepLabel('Approve'), count: 2 }));
+    expect(screen.queryByTestId('owner-row')).toBeNull();
+    fireEvent.click(screen.getByTestId('statements-choice-run'));
+
+    expect(await screen.findByTestId('bulk-step')).toHaveValue('Approve');
+    expect(api.runBulkStep).not.toHaveBeenCalled();
+  });
+
+  it('MonthEndPage_ManyOwners_SuggestAllTogether', async () => {
+    const many = Array.from({ length: 6 }, (_, index) => `${String(index + 1).padStart(2, '0')}000000-0000-4000-8000-000000000000`);
+    api.listOwners.mockResolvedValue(many.map((id, index) => ({ id, firstName: 'Proprietario', lastName: String(index + 1) })));
+    api.getReadiness.mockResolvedValue(readiness(many.map((ownerId) => ownerReadiness({ ownerId, latestStatus: null, latestVersion: null }))));
+    renderPage();
+
+    const all = await screen.findByTestId('statements-choice-all');
+    expect(all).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByTestId('statements-choice-all-panel')).toHaveTextContent(text('ownerAccounting.journey.choice.allSummary', { step: stepLabel('Generate'), count: 6 }));
   });
 
   async function startAndLeave(jobId: string, first: { promise: Promise<OwnerBulkRun> }) {

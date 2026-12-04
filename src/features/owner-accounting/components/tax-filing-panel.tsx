@@ -33,6 +33,8 @@ type Target = { file: 'f24'; id: string; step: Step } | { file: 'annual'; id: st
 
 interface TaxFilingPanelProps {
   period: Period;
+  /** Inside a step of the road, which has its own heading. */
+  nested?: boolean;
 }
 
 /**
@@ -42,7 +44,7 @@ interface TaxFilingPanelProps {
  * «accettato» only with the receipt. Reading this panel creates nothing: the F24 is made by «Genera», on the person's click. The files for the accountant (E18/F02/US01/T01: the data of the F24
  * of the month, and behind the flag `taxReportingExports` the CU, the 770 and the communication of the contracts of the year) are under the two files, `TaxExportsSection`; none is asked while one of the panel is being made.
  */
-export function TaxFilingPanel({ period }: TaxFilingPanelProps) {
+export function TaxFilingPanel({ period, nested = false }: TaxFilingPanelProps) {
   const { t } = useTranslation();
   const { money, month } = useOwnerFormat();
   const reconciliation = useTaxReconciliation(period.year);
@@ -159,10 +161,19 @@ export function TaxFilingPanel({ period }: TaxFilingPanelProps) {
     );
   }
 
+  const dialog = target ? <FilingDialog target={target} onClose={() => setTarget(null)} /> : null;
+  if (nested) {
+    return (
+      <div data-testid="tax-filing-panel">
+        {body}
+        {dialog}
+      </div>
+    );
+  }
   return (
     <PlainSection title={t('ownerAccounting.tax.title')} data-testid="tax-filing-panel">
       {body}
-      {target ? <FilingDialog target={target} onClose={() => setTarget(null)} /> : null}
+      {dialog}
     </PlainSection>
   );
 }
