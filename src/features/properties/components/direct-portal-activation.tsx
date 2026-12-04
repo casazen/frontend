@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { ApiClient } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { delegationTextKey } from '@/features/compliance/sender-wizard/sender-wizard-model';
-import { useTestConnection } from '@/queries/use-property-sender';
+import { senderSwitchKey, useTestConnection } from '@/queries/use-property-sender';
 import { getProblemCode } from '@/lib/api-errors';
-
 import { directRoutesKey, directRoutesPath, type DirectService, type DirectRoutes } from '@/queries/use-direct-routes';
+import type { ExpectedPropertySenders } from '@/types';
 
-export function DirectPortalActivation({ propertyId, service, routes, canWrite }: {
-  propertyId: string; service: DirectService; routes: DirectRoutes; canWrite: boolean;
+export function DirectPortalActivation({ propertyId, service, routes, canWrite, expectedSenders, review, onCancel, onRefresh }: {
+  propertyId: string; service: DirectService; routes: DirectRoutes; canWrite: boolean; expectedSenders?: ExpectedPropertySenders;
+  review?: ReactNode; onCancel?: () => void; onRefresh?: () => void;
 }) {
   const { t } = useTranslation();
   const cache = useQueryClient();
@@ -23,13 +24,15 @@ export function DirectPortalActivation({ propertyId, service, routes, canWrite }
   const consentKey = delegationTextKey(routes.delegationVersion);
   const needsConsent = service === 'alloggiati';
   const mutation = useMutation({
+    mutationKey: senderSwitchKey(propertyId),
     mutationFn: () => ApiClient.put<DirectRoutes>(`${directRoutesPath(propertyId)}/${service}`, {
+      ...(expectedSenders && { expectedSenders }),
       previousSendersDisabled: disabled, periodReconciled: reconciled, delegationVersion: needsConsent ? consentVersion : null,
     }),
     onSuccess: (value) => {
-      cache.setQueryData(directRoutesKey(propertyId), value);
-      void cache.invalidateQueries({ predicate: (query) => query.queryKey.includes(propertyId) });
       setConfirming(false);
+      cache.setQueryData(directRoutesKey(propertyId), value);
+      return cache.invalidateQueries({ predicate: (query) => query.queryKey.includes(propertyId) });
     },
   });
   const date = routes.effectiveFrom[service];
@@ -45,22 +48,27 @@ export function DirectPortalActivation({ propertyId, service, routes, canWrite }
   const code = isAxiosError(mutation.error) ? getProblemCode(mutation.error.response?.data) : undefined;
   return (
     <div className="space-y-3 border-t pt-3">
-      {!confirming ? <Button variant="outline" onClick={() => setConfirming(true)}>{t('institutionalPortals.chooseDirect')}</Button> : (
+      {!review && !confirming ? <Button variant="outline" onClick={() => setConfirming(true)}>{t('institutionalPortals.chooseDirect')}</Button> : (
         <fieldset className="space-y-3" disabled={mutation.isPending}>
           <legend className="font-semibold">{t('institutionalPortals.cutoverTitle')}</legend>
-          <p className="text-sm">{t('institutionalPortals.cutoverHint')}</p>
-          <label className="flex items-start gap-2"><input type="checkbox" checked={disabled} onChange={e => setDisabled(e.target.checked)} />{t('institutionalPortals.disabled')}</label>
-          <label className="flex items-start gap-2"><input type="checkbox" checked={reconciled} onChange={e => setReconciled(e.target.checked)} />{t('institutionalPortals.reconciled')}</label>
+          {review ?? <p className="text-sm">{t('institutionalPortals.cutoverHint')}</p>}
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={disabled} onChange={e => setDisabled(e.target.checked)} />{t('institutionalPortals.disabled')}</label>
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={reconciled} onChange={e => setReconciled(e.target.checked)} />{t('institutionalPortals.reconciled')}</label>
           {needsConsent && consentKey && <>
             <p className="text-sm">{t(consentKey)}</p>
-            <label className="flex items-start gap-2"><input type="checkbox" checked={consentVersion === routes.delegationVersion}
+            <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={consentVersion === routes.delegationVersion}
               onChange={e => setConsentVersion(e.target.checked ? routes.delegationVersion : '')} />{t('compliance.sender.delegation.consent')}</label>
           </>}
+          {needsConsent && !consentKey && <p role="alert">{t('compliance.sender.delegation.unknownVersion')}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button disabled={!disabled || !reconciled || (needsConsent && (!consentKey || consentVersion !== routes.delegationVersion)) || mutation.isPending} onClick={() => mutation.mutate()}>{t('institutionalPortals.activate')}</Button>
-            <Button variant="ghost" onClick={() => { setConfirming(false); setDisabled(false); setReconciled(false); setConsentVersion(''); mutation.reset(); }}>{t('questuraCredentials.cancel')}</Button>
+            <Button className="h-auto min-h-11 whitespace-normal" loading={mutation.isPending} disabled={!disabled || !reconciled || (needsConsent && (!consentKey || consentVersion !== routes.delegationVersion)) || mutation.isPending} onClick={() => mutation.mutate()}>{review ? t(service === 'alloggiati' ? 'senderSettings.activatePolice' : 'senderSettings.activateIstat') : t('institutionalPortals.activate')}</Button>
+            <Button variant="ghost" onClick={() => { setConfirming(false); setDisabled(false); setReconciled(false); setConsentVersion(''); mutation.reset(); onCancel?.(); }}>{t('questuraCredentials.cancel')}</Button>
           </div>
-          {mutation.isError && <p role="alert">{t(code === 'alloggiati_delegation_required' ? 'institutionalPortals.delegation' : 'institutionalPortals.activationFailed')}</p>}
+          {mutation.isError && <p role="alert">
+            {t(code === 'sender_changed_concurrently' ? 'senderSettings.stale' : code === 'direct_sender_busy' ? 'senderSettings.busy' :
+              code === 'alloggiati_delegation_required' ? 'institutionalPortals.delegation' : 'institutionalPortals.activationFailed')}
+            {code === 'sender_changed_concurrently' && onRefresh && <Button variant="ghost" onClick={onRefresh}>{t('senderSettings.refresh')}</Button>}
+          </p>}
         </fieldset>
       )}
     </div>

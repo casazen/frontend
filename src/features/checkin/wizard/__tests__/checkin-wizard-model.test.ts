@@ -497,6 +497,7 @@ describe('the result and the tax', () => {
     [octorate('NothingToSend'), 'nothingToSend'],
     [octorate('Failed'), 'failed'],
     [octorate('PartlyFailed'), 'partlyFailed'],
+    [octorate('NotApplicable', 'direct_submission_exists'), 'directSubmission'],
     [octorate('NotApplicable', 'sender_not_channel_manager'), 'senderNotChannelManager'],
     [octorate('NotApplicable', 'booking_not_active'), 'notActive'],
     [octorate('NotMirrored', 'not_connected'), 'notConnected'],

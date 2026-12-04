@@ -2959,7 +2959,7 @@ In CasaZen i tre campi delle credenziali («Nome utente», «Password», «Chiav
 Chi trasmette si sceglie immobile per immobile, nella procedura «Chi invia»:
 - Lo faccio io, con il file (invio manuale). CasaZen prepara i dati e il file; lo carichi tu sul portale Alloggiati Web e poi premi «Segna come inviato manualmente». CasaZen non riceve la ricevuta: registra la tua dichiarazione. Lo stato è «Inviato manualmente».
 - Il tuo channel manager. Se l'immobile è collegato a Octorate, i dati degli ospiti passano al channel manager, che li invia alla Questura ogni giorno. Lo stato è «Affidato al channel manager, in attesa della ricevuta». Per CasaZen la comunicazione è fatta (verde) solo quando la ricevuta è archiviata. Su attivazione.
-- CasaZen (invio diretto). Su attivazione, solo per gli immobili per cui è stato predisposto. Nella procedura «Chi invia» la voce «CasaZen» compare ma non si sceglie da lì: sotto la voce leggi «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile» (vedi «Attivare l'invio diretto»). Quando l'invio diretto è già attivo, nessuna delle tre voci si cambia da questa procedura: sotto ognuna leggi «Non si cambia da qui: con l'invio diretto attivo serve l'assistenza».
+- CasaZen (invio diretto). Su attivazione, solo per gli immobili per cui è stato predisposto. Nella procedura «Chi invia» la voce «CasaZen» compare ma non si sceglie da lì: sotto la voce leggi «Non si sceglie da qui: dove è disponibile, l'invio diretto si attiva dalla scheda dell'immobile» (vedi «Attivare l'invio diretto»). Quando il diretto è già attivo, l’amministratore può cambiare mittente da Impostazioni → Organizzazione → Mittente degli adempimenti.
 Cosa succede se non hai mai scelto. Per un immobile non collegato a Octorate vale «Lo faccio io, con il file». Per un immobile già collegato a Octorate (annuncio abbinato e confermato) CasaZen parte da «Il tuo channel manager»: aprilo in «Chi invia» e controlla che lo stato sia «Attivo». È «Attivo» solo se Octorate conferma che invia davvero. Se l'invio automatico degli ospiti è spento, sotto «Adesso» la procedura aggiunge «Di partenza non parte nulla da solo: gli ospiti vanno al tuo channel manager solo quando confermi tu il check-in. Controlla lo stato in Adempimenti.» In ogni caso una prenotazione resta «Da inviare manualmente» dal giorno di arrivo finché gli ospiti non risultano passati al channel manager o tu non dichiari l'invio: CasaZen non considera mai fatta una comunicazione senza motivo.
 Nota: CasaZen non ti toglie la responsabilità della comunicazione: restano tue la correttezza dei dati e il rispetto della scadenza. Se scegli un invio automatico, lo dichiari in una delega che ti viene mostrata e che devi accettare.
 
@@ -3087,15 +3087,14 @@ L'impostazione «Invia gli ospiti da solo quando i dati sono completi e l'identi
 
 #### Attivare l'invio diretto
 
-Ti serve: l'immobile in Italia, il permesso di modificare gli immobili e le credenziali di Alloggiati Web. È su attivazione (Cosa significa «Su attivazione»?): lo predispone CasaZen per gli immobili che lo richiedono, chiedilo all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
-Disponibile solo se nella scheda dell'immobile, nella sezione Portali istituzionali, compare «Configura invio diretto». Se non compare, per quell'immobile non è attivo.
-1. Nella sezione Portali istituzionali salva le credenziali (Credenziali Alloggiati Web (Questura)): «Nome utente», «Password», «Chiave web service (WSKey)». Dopo il salvataggio non si vedono più; per cambiarle le inserisci di nuovo.
-2. Premi «Configura invio diretto».
+Ti serve: una struttura italiana, il permesso di modificarla e il servizio di invio diretto abilitato. Per ROSS1000 serve una struttura della provincia di Como con credenziali e codice struttura.
+1. In Impostazioni → Organizzazione → Mittente degli adempimenti seleziona la struttura. Usa «Gestisci le credenziali della struttura» per inserire quelle del portale. Per Alloggiati Web servono nome utente, password e chiave web service (WSKey).
+2. Scegli CasaZen e seleziona Alloggiati Web o ROSS1000. Nel riepilogo della struttura confronta Adesso e Dopo la conferma per entrambi i servizi. Se invia Octorate per entrambi e attivi solo Alloggiati Web, l’ISTAT passa a Manuale. Dalla scheda Immobili → Documenti → Portali istituzionali trovi anche «Configura invio diretto».
 3. Spunta «Ho disattivato gli invii automatici precedenti, compreso l'eventuale inoltro alla Questura da ROSS1000» e «Ho riconciliato i giorni precedenti. I dati di oggi di questo servizio devono ancora essere trasmessi.»
 4. Per Alloggiati Web accetta la delega.
-5. Premi «Attiva CasaZen da oggi». CasaZen prima controlla le credenziali con la Questura: se non vanno compare «Attivazione non riuscita. Controlla le credenziali e lo stato degli invii prima di riprovare.»
+5. Conferma con «Attiva Alloggiati Web da oggi» oppure «Attiva ROSS1000 da oggi». Per Alloggiati Web, CasaZen verifica le credenziali con la Questura durante l’attivazione. Per ROSS1000 la schermata indica se credenziali e codice struttura sono salvati. L’invio di una giornata richiede la conferma della sua anteprima.
 6. Controlla con «Verifica le credenziali Questura»: deve rispondere «Autenticazione confermata dalla Questura.»
-Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Una volta attivato, il pulsante «Configura mittente e invio» sparisce dalla scheda immobile: per tornare indietro rivolgiti all'assistenza.
+Da quel giorno compare «CasaZen invia direttamente dal {data}». Il passaggio interrompe tutti gli invii istituzionali tramite il channel manager per quell'immobile; l'altro adempimento (ISTAT o Alloggiati) resta manuale finché non lo attivi a sua volta. Da allora «Segna come inviato manualmente» non è più disponibile per i soggiorni dalla data di attivazione in poi. Per passare a Manuale o Octorate, apri Impostazioni → Organizzazione → Mittente degli adempimenti, scegli la struttura e controlla nel riepilogo l’effetto su entrambi i servizi.
 
 #### Caricare una ricevuta o una prova
 
@@ -3200,7 +3199,11 @@ Invia appena puoi. Se la data di arrivo è più vecchia di ieri il portale rifiu
 
 #### Posso cambiare chi invia?
 
-Sì, in qualsiasi momento dalla procedura «Chi invia». Se cambi, spegni l'invio automatico del vecchio sistema.
+Apri Impostazioni → Organizzazione → Mittente degli adempimenti e scegli la struttura. La sezione è disponibile agli amministratori abilitati. Controlla il mittente indicato per Alloggiati Web e ISTAT prima di cambiare.
+- Manuale ti assegna entrambi gli invii sui portali competenti.
+- Octorate richiede una struttura collegata e la delega. Verifica nel pannello Octorate gli automatismi attivi e la copertura ISTAT regionale.
+- CasaZen si attiva separatamente per Alloggiati Web e per ROSS1000 in provincia di Como. Inserisci le credenziali dalla scheda della struttura. Alla prima attivazione, l'altro adempimento passa in gestione manuale fino alla sua eventuale attivazione.
+Prima del passaggio, confronta le ricevute e disattiva gli automatismi esterni del vecchio mittente. Puoi tornare a Manuale o Octorate dalla stessa schermata. La scelta vale per la struttura selezionata. Per l'imposta di soggiorno segui la procedura del Comune.
 
 #### Ho dichiarato «Attivato» ma non sono sicuro che il channel manager invii. Cosa rischio?
 

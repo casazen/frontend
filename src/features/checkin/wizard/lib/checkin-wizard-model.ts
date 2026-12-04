@@ -262,7 +262,7 @@ export function exemptionOf(position: number, code: string): GuestExemption[] {
   return [{ position, code: code || null }];
 }
 
-export type OctorateResultKind = 'sent' | 'nothingToSend' | 'senderNotChannelManager' | 'notConnected' | 'notActive' | 'failed' | 'partlyFailed';
+export type OctorateResultKind = 'sent' | 'nothingToSend' | 'senderNotChannelManager' | 'directSubmission' | 'notConnected' | 'notActive' | 'failed' | 'partlyFailed';
 
 export function octorateResultKind(octorate: CheckInConfirmation['octorate']): OctorateResultKind {
   const state: OctorateCheckInSendState = octorate.state;
@@ -276,6 +276,7 @@ export function octorateResultKind(octorate: CheckInConfirmation['octorate']): O
     case 'PartlyFailed':
       return 'partlyFailed';
     case 'NotApplicable':
+      if (octorate.reason === 'direct_submission_exists') return 'directSubmission';
       return octorate.reason === 'sender_not_channel_manager' ? 'senderNotChannelManager' : 'notActive';
     default:
       return 'notConnected';

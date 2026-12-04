@@ -20,7 +20,7 @@ export const propertySenderApi = {
     return response.status === 403 ? null : response.data;
   },
 
-  switch: (propertyId: string, request: SwitchSenderRequest) => ApiClient.put<PropertySender>(senderPath(propertyId), request),
+  switch: (propertyId: string, request: SwitchSenderRequest) => ApiClient.put<PropertySender>(request.expectedSenders ? `${senderPath(propertyId)}/settings` : senderPath(propertyId), request),
 
   testConnection: (propertyId: string) => ApiClient.post<SenderConnectionTest>(`${senderPath(propertyId)}/connection-test`),
 

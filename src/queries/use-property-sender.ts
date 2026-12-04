@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { directRoutesKey } from '@/queries/use-direct-routes';
+import { toast } from 'sonner';
+import i18n from '@/i18n/config';
 import { propertySenderApi } from '@/api/property-sender.api';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { COMPLIANCE_HEALTH_KEY } from '@/queries/compliance-health';
 import type { PropertySender, SenderConnectionTest, SwitchSenderRequest } from '@/types';
 
 export const PROPERTY_SENDER_KEY = 'property-sender';
+
+export const senderSwitchKey = (propertyId: string) => [PROPERTY_SENDER_KEY, propertyId, 'switch'] as const;
 
 const senderKey = (propertyId: string) => [PROPERTY_SENDER_KEY, propertyId] as const;
 
@@ -36,6 +41,7 @@ export function useSwitchSender(propertyId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: senderSwitchKey(propertyId),
     gcTime: 0,
     mutationFn: async (request: SwitchSenderRequest) => {
       try {
@@ -46,6 +52,10 @@ export function useSwitchSender(propertyId: string) {
     },
     onSuccess: (sender: PropertySender, request: SwitchSenderRequest) => {
       queryClient.setQueryData<PropertySender>(senderKey(propertyId), sender);
+      if (request.expectedSenders) {
+        void queryClient.invalidateQueries({ queryKey: directRoutesKey(propertyId) });
+        toast.success(i18n.t('senderSettings.saved'));
+      }
       refreshAfterChange(queryClient, propertyId, request.autoSendGuestsToOctorate !== undefined);
     },
   });
