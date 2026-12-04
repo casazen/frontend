@@ -197,14 +197,14 @@ describe('the guide of the header', () => {
   });
 
   it('GuidePanel_AskCasaZen_ClosesThePanelAndOpensTheQuestionWithWhatWasTyped', async () => {
-    const ask: AskContextValue = { canReadArrivals: false, canPrepareDraft: false, open: vi.fn() };
+    const ask: AskContextValue = { canReadArrivals: false, canDraft: false, open: vi.fn() };
     renderButton('/app/short-rent', ask);
     const panel = await openPanel();
     fireEvent.change(within(panel).getByTestId('guide-search'), { target: { value: ' come aggiungo un immobile ' } });
 
     fireEvent.click(within(panel).getByTestId('guide-ask'));
 
-    expect(ask.open).toHaveBeenCalledWith('search', expect.any(HTMLElement), 'come aggiungo un immobile');
+    expect(ask.open).toHaveBeenCalledWith({ intent: 'search', question: 'come aggiungo un immobile' }, expect.any(HTMLElement));
     expect(useUiStore.getState().guideOpen).toBe(false);
     await waitFor(() => expect(screen.queryByTestId('guide-panel')).not.toBeInTheDocument());
   });
