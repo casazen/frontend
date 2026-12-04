@@ -25,6 +25,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { getPlanLimitMessage, getPlanUpgradeCta, getPlanUpgradePath, isPlanLimitError } from '@/lib/entitlement-error';
 import { clearWizardDraft } from '@/lib/wizard-draft';
 import { photoMetaSignature } from '@/lib/listing-photos';
+import { usePropertyTextUpdates } from '../lib/property-text-updates';
 import { textDraftsChanged, textDraftsFromProfile } from '@/lib/listing-texts';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { readMarketplaceReturnTo, withReturnTo } from '@/features/marketplace/lib/return-to';
@@ -87,6 +88,19 @@ function PlanLimitAlert() {
       </Link>
     </div>
   );
+}
+
+const OUTSIDE_TEXTS = ['houseRules', 'listingTitle', 'description'] as const;
+
+function AdoptOutsideTexts({ propertyId }: { propertyId: string | null }) {
+  const form = useFormContext<PropertyWizardValues>();
+  usePropertyTextUpdates(propertyId, (fields) => {
+    for (const field of OUTSIDE_TEXTS) {
+      const value = fields[field];
+      if (value !== undefined) form.setValue(field, value, { shouldDirty: true });
+    }
+  });
+  return null;
 }
 
 interface SaveAndCloseProps {
@@ -516,14 +530,17 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
       draft={propertyId ? false : { accept: (saved) => saved.step === 'base' }}
       onExit={() => navigate(prepareStructure ? afterPreparation(propertyId) : planReturn ?? PROPERTIES_PATH)}
       aboveFooter={
-        <SaveAndClose
-          save={propertyId ? (stepId, values) => saveByStep[stepId]?.(values) ?? Promise.resolve() : undefined}
-          onSaved={(step) => {
-            if (propertyId && user?.id && org?.id) rememberPropertyStep({ userId: user.id, orgId: org.id }, propertyId, step);
-            toast.success(t(propertyId ? 'propertyWizard.exit.saved' : 'propertyWizard.exit.kept'));
-            navigate(prepareStructure ? afterPreparation(propertyId) : planReturn ?? PROPERTIES_PATH);
-          }}
-        />
+        <>
+          <AdoptOutsideTexts propertyId={propertyId} />
+          <SaveAndClose
+            save={propertyId ? (stepId, values) => saveByStep[stepId]?.(values) ?? Promise.resolve() : undefined}
+            onSaved={(step) => {
+              if (propertyId && user?.id && org?.id) rememberPropertyStep({ userId: user.id, orgId: org.id }, propertyId, step);
+              toast.success(t(propertyId ? 'propertyWizard.exit.saved' : 'propertyWizard.exit.kept'));
+              navigate(prepareStructure ? afterPreparation(propertyId) : planReturn ?? PROPERTIES_PATH);
+            }}
+          />
+        </>
       }
       renderDone={() => prepareStructure ? (
         <Navigate to={afterPreparation(propertyId ?? searchParams.get(PROPERTY_ID_PARAM))} replace />
