@@ -5,7 +5,9 @@ import { useCurrentUser } from '@/queries/use-users';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
 import { CommandPaletteProvider } from '@/components/shared/command-palette/command-palette-provider';
+import { combineRemoteSources } from '@/components/shared/command-palette/sources/combined';
 import { manualSource } from '@/components/shared/command-palette/sources/manual';
+import { serverSearchSource } from '@/components/shared/command-palette/sources/server';
 import { CommandPaletteTrigger } from '@/components/shared/command-palette/command-palette-trigger';
 import { AlertPopup } from '@/components/shared/alert-popup';
 import { DemoBanner } from '@/components/shared/demo-banner';
@@ -29,6 +31,8 @@ import { SkipLink } from './skip-link';
 const MAIN_CONTENT_ID = 'main-content';
 
 const HEADER_HEIGHT = 'var(--header-height)';
+
+const PALETTE_REMOTE_SOURCE = combineRemoteSources(serverSearchSource, manualSource);
 
 interface AppShellLayoutProps {
   contextKey: AppContextKey;
@@ -65,7 +69,7 @@ export function AppShellLayout({ contextKey, children }: AppShellLayoutProps) {
   return (
     <AppShellContext.Provider value={shell}>
       <AskProvider area={contextKey} userId={user?.id ?? null} orgId={org?.id ?? null} orgName={organizationName}>
-        <CommandPaletteProvider contextKey={contextKey} userId={user?.id ?? null} remoteSource={manualSource}>
+        <CommandPaletteProvider contextKey={contextKey} userId={user?.id ?? null} remoteSource={PALETTE_REMOTE_SOURCE}>
           <SkipLink targetId={MAIN_CONTENT_ID} />
           <div className="flex min-h-dvh" data-testid="app-shell" data-context={contextKey} data-density={compact ? 'compact' : undefined}>
             <ContextSidebar contextKey={contextKey} organizationName={organizationName} />

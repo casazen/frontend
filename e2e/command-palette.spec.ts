@@ -109,7 +109,7 @@ test.describe('Command palette (UI-06)', () => {
     test('the search of the header opens it too, and Ctrl+K closes it again with the focus on the search', async ({ page }) => {
       await openPage(page, '/app/short-rent', 'short-stay');
 
-      await expect(trigger(page)).toHaveAccessibleName('Cerca immobili, prenotazioni, ospiti, pagine…');
+      await expect(trigger(page)).toHaveAccessibleName('Cerca ospiti, prenotazioni, fatture, immobili, pagine…');
       await expect(trigger(page)).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
       await trigger(page).click();
       await expect(palette(page)).toBeVisible();
@@ -166,7 +166,7 @@ test.describe('Command palette (UI-06)', () => {
       await openPage(page, '/app/short-rent', 'short-stay');
       await openFromKeyboard(page);
 
-      await expect(box(page)).toHaveAttribute('placeholder', 'Cerca immobili, prenotazioni, ospiti, pagine…');
+      await expect(box(page)).toHaveAttribute('placeholder', 'Cerca ospiti, prenotazioni, fatture, immobili, pagine…');
       await expect(group(page, 'Azioni').getByRole('option')).toHaveText([/Crea una prenotazione/, /Aggiungi un immobile/, /Registra un pagamento/]);
       await expect(group(page, 'Pagine').getByRole('option').first()).toContainText('Cruscotto');
       await expect(palette(page)).not.toContainText('Esci');
@@ -260,7 +260,7 @@ test.describe('Command palette (UI-06)', () => {
       await expect(palette(page)).toBeHidden();
     });
 
-    test('what the pages have loaded is found: properties, then bookings and guests, with no request of its own', async ({ page }) => {
+    test('what the pages have loaded is found: properties, then bookings and guests, and the only request is the server search', async ({ page }) => {
       await mockPropertiesApi(page, [LAGO, MARE]);
       await mockBookingsAndGuests(page);
       await openPage(page, '/app/short-rent/properties', 'short-stay');
@@ -281,7 +281,10 @@ test.describe('Command palette (UI-06)', () => {
       await expect(group(page, 'Immobili').getByRole('option')).toContainText('Casa del Lago');
       await search(page, 'rossi');
       await expect(palette(page).getByTestId('command-palette-empty')).toContainText('Nessun risultato per «rossi»');
-      expect(requests, 'the palette asked the server for nothing').toEqual([]);
+      expect(
+        requests.filter((url) => new URL(url).pathname !== '/api/search'),
+        'the palette asked the server for nothing but its search',
+      ).toEqual([]);
 
       await search(page, 'prenotazioni');
       await page.keyboard.press('Enter');
@@ -321,6 +324,41 @@ test.describe('Command palette (UI-06)', () => {
       expect(recents).toContain('guest:guest-e2e-0001');
       expect(recents.toLowerCase()).not.toContain('rossi');
       expect(stored.toLowerCase()).not.toContain('rossi');
+    });
+
+    test('what no page has loaded is found by the server: a booking by its code, then its page opens', async ({ page }) => {
+      const asked: string[] = [];
+      await page.route(/\/api\/search(\?.*)?$/, async (route) => {
+        const url = new URL(route.request().url());
+        asked.push(url.searchParams.get('q') ?? '');
+        const found = (url.searchParams.get('q') ?? '').toUpperCase().startsWith('QK300')
+          ? [{
+              type: 'booking',
+              hasMore: false,
+              items: [{
+                type: 'booking',
+                id: BOOKING.id,
+                title: 'Paolo Collaudo',
+                subtitle: 'QK300-00011 · Casa del Lago',
+                destination: 'short-rent.booking',
+              }],
+            }]
+          : [];
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ groups: found }) });
+      });
+      await mockBookingsAndGuests(page);
+      await openPage(page, '/app/short-rent', 'short-stay');
+
+      await openFromKeyboard(page);
+      await search(page, 'QK300-00011');
+      const booking = group(page, 'Prenotazioni').getByRole('option');
+      await expect(booking).toHaveCount(1);
+      await expect(booking).toContainText('Paolo Collaudo');
+      await expect(booking).toContainText('QK300-00011');
+      expect(asked).toEqual(['QK300-00011']);
+
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(new RegExp(`/app/short-rent/bookings/${BOOKING.id}$`));
     });
 
     test('a property found goes to its page', async ({ page }) => {
@@ -389,7 +427,7 @@ test.describe('Command palette (UI-06)', () => {
       await page.keyboard.press('Control+K');
       const english = page.getByRole('dialog', { name: 'Search' });
       await expect(english).toBeVisible();
-      await expect(english.getByRole('combobox')).toHaveAttribute('placeholder', 'Search properties, bookings, guests, pages…');
+      await expect(english.getByRole('combobox')).toHaveAttribute('placeholder', 'Search guests, bookings, invoices, properties, pages…');
       await english.getByRole('combobox').fill('italian');
       await expect(english.getByRole('option').first()).toContainText('Switch to Italian');
     });
@@ -487,7 +525,7 @@ test.describe('Command palette (UI-06)', () => {
         expect(iconBox.width, 'a target a finger can hit').toBeGreaterThanOrEqual(44);
         expect(iconBox.height).toBeGreaterThanOrEqual(44);
         await expectInsideTheScreen(page, icon, `${width} px, the search`);
-        await expect(icon).toHaveAccessibleName('Cerca immobili, prenotazioni, ospiti, pagine…');
+        await expect(icon).toHaveAccessibleName('Cerca ospiti, prenotazioni, fatture, immobili, pagine…');
         await expect(page.getByTestId('header-area')).toBeVisible();
         const area = (await page.getByTestId('header-area').boundingBox())!;
         expect(area.x + area.width, 'the name of the area ends before the search').toBeLessThanOrEqual(iconBox.x + 0.5);

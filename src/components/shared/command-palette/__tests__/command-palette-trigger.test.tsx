@@ -6,7 +6,7 @@ import { renderShell } from './palette-harness';
 
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ user: { id: 'u1' }, logout: vi.fn() }) }));
 
-const NAME = 'Cerca immobili, prenotazioni, ospiti, pagine…';
+const NAME = 'Cerca ospiti, prenotazioni, fatture, immobili, pagine…';
 
 describe('CommandPaletteTrigger: the search of the header (UI-06)', () => {
   beforeEach(async () => {
@@ -71,7 +71,7 @@ describe('CommandPaletteTrigger: the search of the header (UI-06)', () => {
     await i18n.changeLanguage('en');
     renderShell();
 
-    expect(screen.getByRole('button', { name: 'Search properties, bookings, guests, pages…' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Search guests, bookings, invoices, properties, pages…' })).toBeInTheDocument();
   });
 
   it('CommandPaletteTrigger_OutsideTheProvider_SaysWhatIsMissing', () => {

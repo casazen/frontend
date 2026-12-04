@@ -31,6 +31,10 @@ const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
   property: { labelKey: 'commandPalette.groups.property' },
   booking: { labelKey: 'commandPalette.groups.booking' },
   guest: { labelKey: 'commandPalette.groups.guest' },
+  lease: { labelKey: 'commandPalette.groups.lease' },
+  serviceRequest: { labelKey: 'commandPalette.groups.serviceRequest' },
+  supplier: { labelKey: 'commandPalette.groups.supplier' },
+  invoice: { labelKey: 'commandPalette.groups.invoice' },
   guide: { labelKey: 'commandPalette.groups.guide' },
 };
 
@@ -40,6 +44,10 @@ const KIND_LABELS: Record<CommandKind, { labelKey: string }> = {
   property: { labelKey: 'commandPalette.kinds.property' },
   booking: { labelKey: 'commandPalette.kinds.booking' },
   guest: { labelKey: 'commandPalette.kinds.guest' },
+  lease: { labelKey: 'commandPalette.kinds.lease' },
+  serviceRequest: { labelKey: 'commandPalette.kinds.serviceRequest' },
+  supplier: { labelKey: 'commandPalette.kinds.supplier' },
+  invoice: { labelKey: 'commandPalette.kinds.invoice' },
   guide: { labelKey: 'commandPalette.kinds.guide' },
 };
 
@@ -133,7 +141,7 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
   const registered = useRegisteredCommandSources();
   const items = useMemo(() => buildCommandItems(context, registered), [context, registered]);
   const prepared = useMemo(() => prepareCommands(items), [items]);
-  const remote = useRemoteCommands(query, remoteSource);
+  const remote = useRemoteCommands(query, remoteSource, context);
   const recentIds = useMemo(() => (userId ? readRecents({ userId, area: contextKey }) : []), [userId, contextKey]);
 
   const typed = query.trim() !== '';
