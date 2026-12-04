@@ -4,6 +4,7 @@ import { translateErrorCode } from '@/lib/api-errors';
 import { complianceActionRoute } from '@/lib/compliance-routes';
 import { getServiceCategoryLabel, getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { messageThreadPath } from '@/lib/message-hub-routes';
+import { channelLabel } from '@/features/messages/lib/channels';
 import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock, todayInRome } from '@/lib/stay-dates';
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
@@ -40,6 +41,7 @@ export interface HomeRow {
   to: string;
   bookingId?: string;
   unread?: number;
+  channel?: { code: string; name: string };
   action?: RowAction;
 }
 
@@ -246,6 +248,7 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     to,
     bookingId,
     unread: thread.unreadCount,
+    channel: hub ? { code: thread.channel, name: channelLabel(thread.channel, t) } : undefined,
     action: { kind: 'link', label: t('dashboard.todo.RespondToGuest.cta'), to },
   };
 }

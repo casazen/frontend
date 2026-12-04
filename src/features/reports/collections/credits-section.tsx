@@ -2,6 +2,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import { channelLabel, formatCents, shortDay } from '@/features/reports/money-reports/money-model';
 import type { ChannelCredits, CollectionsCredits, StripeCredits } from '@/types';
@@ -103,7 +105,7 @@ function ChannelsBlock({ channels }: { channels: ChannelCredits }) {
               {channels.rows.map((row) => (
                 <tr key={`${row.source}-${row.currency}`} className="border-b border-border" data-testid="collections-credits-channel-row">
                   <th scope="row" className="px-3 py-2 text-left align-top font-medium">
-                    {channelLabel(row.source, t)}
+                    <ChannelName name={channelLabel(row.source, t)} brand={row.source} icon={CHANNEL_ICONS[channelOf(row.source)]} />
                   </th>
                   <td className={FIGURE}>{formatCents(row.amountCents, row.currency, locale) ?? na}</td>
                   <td className={FIGURE}>{row.stayCount}</td>

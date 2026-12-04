@@ -3,6 +3,8 @@ import { Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import { balanceSections, channelLabel, formatCents, shortDay, type BalanceSection } from '@/features/reports/money-reports/money-model';
 import type { BalancesToCollectReport } from '@/types';
@@ -66,7 +68,9 @@ function SectionTable({ section, caption, testId }: SectionTableProps) {
             <td className="px-3 py-2 align-top">
               <span className="break-words">{row.propertyName}</span>
             </td>
-            <td className="px-3 py-2 align-top">{channelLabel(row.source, t)}</td>
+            <td className="px-3 py-2 align-top">
+              <ChannelName name={channelLabel(row.source, t)} brand={row.source} icon={CHANNEL_ICONS[channelOf(row.source)]} />
+            </td>
             <td className="whitespace-nowrap px-3 py-2 align-top">{shortDay(row.checkIn, locale)}</td>
             <td className={FIGURE}>{money(row.totalCents)}</td>
             <td className={FIGURE}>{money(row.collectedCents)}</td>

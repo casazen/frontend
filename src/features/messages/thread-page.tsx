@@ -24,6 +24,8 @@ import { WhatsAppContextPanel } from './components/whatsapp-context-panel';
 import { withListReturn } from '@/lib/list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useMarkHubThreadRead, useMessageThread, useSendHubReply } from '@/queries/use-message-thread';
+import { useProperties } from '@/queries/use-properties';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import type { MessageHubMessage, MessageHubThreadDetail } from '@/types';
 import { BookingCard } from './components/booking-card';
 import { ChannelBadge } from './components/channel-badge';
@@ -92,6 +94,8 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, hist
   const name = thread.guestName?.trim() || thread.booking?.guestName || t('messages.thread.sender.guest');
   const { allowedActions } = thread;
   const stateWord = thread.state === 'Closed' ? t('messages.thread.closed') : thread.state === 'Archived' ? t('messages.thread.archived') : null;
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = Array.isArray(properties.data) ? properties.data.find((property) => property.id === thread.propertyId)?.photoUrls : undefined;
 
   return (
     <section className="flex min-h-0 min-w-0 flex-col lg:border-l" aria-label={t('messages.thread.title')} data-testid="messages-conversation">
@@ -107,7 +111,7 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, hist
               <h1 className="break-words text-xl font-semibold tracking-tight">{title}</h1>
               {thread.contactNumber && <p dir="ltr" className="text-sm text-muted-foreground">{thread.contactNumber}</p>}
               {thread.visitorEmail ? <p className="break-all text-sm text-muted-foreground">{thread.visitorEmail}</p> : null}
-              {thread.propertyName ? <p className="break-words text-sm text-muted-foreground">{thread.propertyName}</p> : null}
+              {thread.propertyName ? <p className="text-sm text-muted-foreground"><PropertyNameWithThumb name={thread.propertyName} photoUrls={propertyPhotos} /></p> : null}
             </div>
           </div>
           {bookingDetails}

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { Monogram } from '@/components/shared/monogram';
 import { getHttpStatus } from '@/lib/api-errors';
 import { todayInRome } from '@/lib/stay-dates';
 import { useDownloadOwnerInvoicePdf, useOwnerInvoices } from '@/queries/use-owner-invoices';
@@ -197,8 +198,9 @@ function InvoiceRow({ invoice, downloading, locked, onOpen, onPdf }: InvoiceRowP
         <h3 className="break-words text-base font-semibold" data-testid="owner-invoice-row-number">
           {invoice.number ? t('ownerInvoice.page.row.number', { number: invoice.number }) : t('ownerInvoice.page.row.draft')}
         </h3>
-        <p className="break-words text-sm text-foreground/70" data-testid="owner-invoice-row-owner">
-          {t('ownerInvoice.page.row.ownerAndMonth', { owner, month: month(invoice.periodYear, invoice.periodMonth) })}
+        <p className="flex min-w-0 items-center gap-2 break-words text-sm text-foreground/70" data-testid="owner-invoice-row-owner">
+          <Monogram name={owner} className="size-6 rounded-full text-[0.6rem]" />
+          <span className="min-w-0">{t('ownerInvoice.page.row.ownerAndMonth', { owner, month: month(invoice.periodYear, invoice.periodMonth) })}</span>
         </p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="text-lg font-semibold tracking-tight tabular-nums" data-testid="owner-invoice-row-total">

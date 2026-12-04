@@ -89,6 +89,7 @@ describe('ChannelsStep (E02/F03/US01/T04)', () => {
     for (const [code, name] of [['booking_xml', 'Booking.com'], ['airbnb_xml', 'Airbnb'], ['homeaway', 'Vrbo']] as const) {
       expect(within(channel(code)).getByRole('checkbox', { name: `Pubblica su ${name}` })).toBeChecked();
       expect(within(channel(code)).getByText('Da pubblicare')).toBeInTheDocument();
+      expect(channel(code).querySelector(`[data-brand-logo="${code}"] img`)).toHaveAttribute('alt', '');
     }
     expect(screen.getByTestId('property-wizard-channels-cin-line')).toHaveTextContent('Il CIN resta in CasaZen: per ora non viene inviato a Booking.com, Airbnb, Vrbo.');
   });
@@ -151,6 +152,7 @@ describe('ChannelsStep (E02/F03/US01/T04)', () => {
     expect(screen.getByTestId('property-wizard-channel-managed-expedia')).toHaveTextContent('Contenuti gestiti su Expedia');
     expect(within(channel('expedia')).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(within(channel('expedia')).getByText('Gestito sul canale')).toBeInTheDocument();
+    expect(channel('expedia').querySelector('[data-brand-logo="expedia"] img')).toHaveAttribute('src', '/integrations/ota/expedia.svg');
   });
 
   it('publish_TheChannelsChosen_AreSentAndNothingIsOverwritten', async () => {

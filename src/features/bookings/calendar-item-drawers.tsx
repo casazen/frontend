@@ -1,6 +1,7 @@
 import { useContext, useMemo, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import type { DetailContentProps, DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
@@ -115,5 +116,10 @@ export function BlockDrawerTitle({ id }: DetailTitleProps) {
   if (!item || !isBlockItem(item)) return null;
   const block = toHostCalendarBlockEvent(item);
   const source = blockSourceLabel(block, t);
-  return <>{block.manual ? t('booking.calendar.manualBlock.title', { reason: source }) : t('booking.calendar.block.title', { source })}</>;
+  return (
+    <>
+      {block.manual ? t('booking.calendar.manualBlock.title', { reason: source }) : t('booking.calendar.block.title', { source })}
+      <BrandLogo brand={block.channel} variant="chip" className="ml-2 align-middle" />
+    </>
+  );
 }

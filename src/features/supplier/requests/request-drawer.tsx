@@ -3,7 +3,9 @@ import type { DetailContentProps, DetailTitleProps } from '@/components/shared/d
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useSupplierInboxItem } from '@/queries/supplier/use-inbox';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { RequestDispute } from '../inquiry/dispute-block';
+import { RequestWho } from './request-cells';
 import { requestTitle } from './request-model';
 import { RequestFacts, RequestNow, RequestStateBadge } from './request-parts';
 import { useRequestActions } from './use-request-actions';
@@ -26,9 +28,12 @@ export function RequestDrawerContent({ id }: DetailContentProps) {
 
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-request-drawer">
-      <div className="space-y-1">
-        <RequestStateBadge request={data} size="lg" />
-        <p className="break-words text-sm text-foreground/70">{[data.clientName, data.propertyName].filter(Boolean).join(' · ')}</p>
+      <div className="flex min-w-0 items-start gap-3">
+        <CategoryMark category={data.category} />
+        <div className="min-w-0 space-y-1">
+          <RequestStateBadge request={data} size="lg" />
+          <RequestWho request={data} />
+        </div>
       </div>
       <RequestNow request={data} actions={actions} inDrawer />
       <RequestDispute request={data} suspended={actions.suspended} />

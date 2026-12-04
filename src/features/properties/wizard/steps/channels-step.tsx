@@ -3,6 +3,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Landmark, RefreshCw, Send } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -214,10 +215,14 @@ function ChannelCard({ entry, name, chosen, onChoose, goTo, cinValid }: ChannelC
         {entry.selectable ? (
           <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 font-medium">
             <Checkbox checked={chosen} onCheckedChange={(next) => onChoose(next === true)} data-testid={`property-wizard-channel-choose-${entry.code}`} />
+            <BrandLogo brand={entry.code} variant="chip" />
             <span className="min-w-0 break-words">{t('propertyWizard.channels.publishOn', { channel: name })}</span>
           </label>
         ) : (
-          <span className="min-w-0 break-words font-medium">{name}</span>
+          <span className="flex min-w-0 items-center gap-3 font-medium">
+            <BrandLogo brand={entry.code} variant="chip" />
+            <span className="min-w-0 break-words">{name}</span>
+          </span>
         )}
         <StatusBadge kind="channel" status={row?.status ?? 'Draft'} />
       </div>

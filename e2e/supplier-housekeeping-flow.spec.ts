@@ -33,7 +33,7 @@ test('the supplier takes a cleaning job, sees its contact and completes it', asy
   await expect(page.getByTestId('supplier-request-take')).toBeVisible();
   await expect(page.getByText('Via dei Tigli 6')).toHaveCount(0);
   await page.getByTestId('supplier-request-take').click();
-  await expect(page.getByTestId('supplier-request-host-name')).toHaveText('Gestore Casa Lago');
+  await expect(page.getByTestId('supplier-request-host-name').getByText('Gestore Casa Lago', { exact: true })).toBeVisible();
   await page.getByTestId('supplier-request-complete').click();
   await expect(page.getByTestId('supplier-request-complete')).toHaveCount(0);
   await page.reload();

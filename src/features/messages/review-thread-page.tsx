@@ -17,6 +17,7 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { withListReturn } from '@/lib/list-return';
 import { MESSAGES_PATH } from '@/lib/message-hub-routes';
 import { useReviewThread } from '@/queries/use-ota-reviews';
+import { useProperties } from '@/queries/use-properties';
 import { BookingCard } from './components/booking-card';
 import { InboxPane } from './components/inbox-pane';
 import { ReviewThread } from './components/review-thread';
@@ -53,6 +54,7 @@ export function ReviewThreadView({ threadKey }: { threadKey: string }) {
   const canWrite = hasPermission('short-rent', 'booking.write');
   const withList = useMediaQuery(FROM_DESKTOP_QUERY);
   const thread = useReviewThread(threadKey);
+  const properties = useProperties({ mode: 'short' });
   const [typedReply, setTypedReply] = useState<string | null>(null);
   const [hostDraft, setHostDraft] = useState<HostReviewDraft>(EMPTY_HOST_REVIEW);
   const data = thread.data;
@@ -101,6 +103,7 @@ export function ReviewThreadView({ threadKey }: { threadKey: string }) {
         ) : null}
         <ReviewThread
           review={data}
+          propertyPhotos={Array.isArray(properties.data) ? properties.data.find((property) => property.id === data.propertyId)?.photoUrls : undefined}
           title={title}
           canWrite={canWrite}
           listPath={listPath}

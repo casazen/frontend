@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ChevronDown, BookOpen, LockKeyhole, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -20,14 +20,18 @@ const guideGroups = [
 
 const defaultReplies: GuideAutoReplies = { enabled: false, checkIn: false, checkOut: false, parking: false, wifi: false };
 
-export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi = false, onSaved }: {
+export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi = false, focusField, onSaved }: {
   propertyId: string;
   suggestion?: HouseGuide;
   section?: 'guide' | 'chat';
   withAi?: boolean;
+  /** The field a link points to (`?field=arrival`, from Ask CasaZen): its group opens and it takes the focus once the guide is read. */
+  focusField?: string;
   onSaved?: () => void;
 }) {
   const { t } = useTranslation();
+  const focusGroup = guideGroups.find(({ fields }) => fields.some((field) => field === focusField))?.label ?? 'arrivalGroup';
+  const fieldId = (field: string) => `guide-field-${propertyId}-${field}`;
   const endpoint = `/properties/${propertyId}/guest-house-guide`;
   const query = useQuery({
     queryKey: ['guest-house-guide', propertyId],
@@ -84,6 +88,14 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     },
   });
   const [guideAlreadyFilled, setGuideAlreadyFilled] = useState(false);
+  const loaded = query.isSuccess;
+  useEffect(() => {
+    if (!loaded || !focusField) return;
+    const field = document.getElementById(fieldId(focusField));
+    field?.scrollIntoView?.({ block: 'center' });
+    field?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the guide is first shown: later renders must not steal the focus
+  }, [loaded]);
   const waitingForDraft = generate.isPending && !draftReady;
 
   function fillGuide() {
@@ -110,7 +122,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     return (
       <label key={field} className="grid min-w-0 gap-2 text-sm font-medium">
         {t(`guestPortal.guide.${field}`)}
-        <textarea className="min-h-24 rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
+        <textarea id={fieldId(field)} className="min-h-24 rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
           disabled={save.isPending}
           maxLength={chatGuideFields.some((brief) => brief === field) ? 1000 : 2000} value={guide[field] ?? ''}
           onChange={(event) => {
@@ -180,7 +192,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
           {section === 'chat' ? (
             <div className="grid gap-4 sm:grid-cols-2">{chatGuideFields.map(renderField)}</div>
           ) : guideGroups.map(({ label, fields }) => (
-            <details key={label} open={label === 'arrivalGroup'} className="group min-w-0 rounded-xl border px-4 sm:px-5">
+            <details key={label} open={label === focusGroup} className="group min-w-0 rounded-xl border px-4 sm:px-5">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2">
                   {label === 'privateGroup' && <LockKeyhole aria-hidden="true" className="size-4" />}

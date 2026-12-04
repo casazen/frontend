@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { render, renderHook } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 import { LIST_MAX_DEFAULT_COLUMNS, type ListMenuEntry } from '@/components/shared/list-view/list-types';
@@ -121,5 +121,32 @@ describe('useInterventionsList (SR-08)', () => {
     expect(idsOf(listFor(MANAGER).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'cancel']);
     expect(idsOf(listFor(MANAGER).menu?.(over) ?? [])).toEqual(['page']);
     expect(idsOf(listFor(COLLABORATOR).menu?.(cancellable) ?? [])).toEqual(['page', 'call']);
+  });
+
+  it('useInterventionsList_Rows_ShowThePictureOfTheWorkAndTheInitialsOfTheSupplier', () => {
+    const list = listFor(MANAGER);
+    const row = request({});
+    const cell = { open: (children: ReactNode) => children };
+    const column = (id: string) => list.columns.find((candidate) => candidate.id === id);
+
+    const what = render(<>{column('request')?.render(row, cell)}</>);
+    expect(what.container.querySelector('[data-category-mark="plumbing"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(what.container.querySelector('[data-category-mark="plumbing"] svg')).toHaveClass('lucide-droplets');
+    const who = render(<>{column('supplier')?.render(row, cell)}</>);
+    expect(who.container.querySelector('[data-monogram]')).toHaveTextContent('IR');
+    expect(who.container).toHaveTextContent('Idraulica Rossi');
+    const nobody = render(<>{column('supplier')?.render(request({ supplierName: null }), cell)}</>);
+    expect(nobody.container.querySelector('[data-monogram]')).toBeNull();
+  });
+
+  it('useInterventionsList_Card_LeadsWithTheCoverOfThePropertyOrElseThePictureOfTheWork', () => {
+    const properties = [{ id: 'prop-1', name: 'Casa del Lago', photoUrls: ['https://cdn.example.com/lago.jpg'] }];
+    const list = renderHook(() => useInterventionsList({ steps, busy: false, permissions: MANAGER, properties, suppliers: [], categories: [] }), { wrapper }).result.current;
+
+    const withCover = render(<>{list.card?.(request({})).lead}</>);
+    expect(withCover.container.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/lago.jpg');
+    const withoutCover = render(<>{list.card?.(request({ propertyId: 'prop-2', category: 'cleaning' })).lead}</>);
+    expect(withoutCover.container.querySelector('img')).toBeNull();
+    expect(withoutCover.container.querySelector('[data-category-mark="cleaning"] svg')).toHaveClass('lucide-sparkles');
   });
 });

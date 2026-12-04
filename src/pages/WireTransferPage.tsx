@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { Monogram } from '@/components/shared/monogram';
 import { OWNER_CLOSE_PATH, ownerFinancialPath, shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { failureMessage, problemCodeOf } from '@/lib/agency-finance';
@@ -312,8 +313,11 @@ function WireTransferBody() {
                         />
                         <span className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[1fr_auto] sm:gap-x-6 sm:gap-y-0">
                           <span className="min-w-0">
-                            <span className="block break-words font-medium" data-testid="wire-payout-owner">
-                              {ownerName(row.ownerId, row.ownerName)}
+                            <span className="flex min-w-0 items-center gap-2">
+                              <Monogram name={ownerName(row.ownerId, row.ownerName)} className="size-6 rounded-full text-[0.6rem]" />
+                              <span className="block min-w-0 break-words font-medium" data-testid="wire-payout-owner">
+                                {ownerName(row.ownerId, row.ownerName)}
+                              </span>
                             </span>
                             <span className="block text-sm text-muted-foreground" data-testid="wire-payout-period">
                               {t('wire.row.period', { period: format.month(row.periodYear, row.periodMonth) })}

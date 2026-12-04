@@ -4,11 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { displayableMediaUrls } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ServiceRequest } from '@/types/service-request';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import {
   againPathOf,
@@ -30,7 +34,7 @@ export interface InterventionsListOptions {
   /** A step is running: the one action of a row waits, so that a second tap cannot send it twice. */
   busy: boolean;
   permissions: HostPermissions;
-  properties: readonly { id: string; name: string }[];
+  properties: readonly { id: string; name: string; photoUrls?: readonly string[] }[];
   suppliers: readonly { value: string; label: string }[];
   categories: readonly string[];
 }
@@ -85,6 +89,7 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
   return useMemo(() => {
     const language = i18n.language;
+    const coverOf = new Map(properties.map((property) => [property.id, displayableMediaUrls(property.photoUrls)]));
 
     const primaryOf = (request: ServiceRequest): ListRowAction | null => {
       const kind = hostActionKind(request);
@@ -148,9 +153,12 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
           render: (request, cell) => {
             const sub = subLine(request, t);
             return (
-              <span className="block min-w-0">
-                {cell.open(requestTitle(request, t))}
-                {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
+              <span className="flex min-w-0 items-start gap-3">
+                <CategoryMark category={request.category} className="size-9 rounded-lg" />
+                <span className="block min-w-0">
+                  {cell.open(requestTitle(request, t))}
+                  {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
+                </span>
               </span>
             );
           },
@@ -166,7 +174,15 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
           id: 'supplier',
           label: t('interventions.list.columns.supplier'),
           default: true,
-          render: (request) => <span className="break-words">{request.supplierName || '—'}</span>,
+          render: (request) =>
+            request.supplierName ? (
+              <span className="flex min-w-0 items-center gap-2">
+                <Monogram name={request.supplierName} className="size-8 rounded-lg text-xs" />
+                <span className="min-w-0 break-words">{request.supplierName}</span>
+              </span>
+            ) : (
+              <span className="break-words">—</span>
+            ),
         },
         {
           id: 'state',
@@ -248,7 +264,9 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
 
       card: (request): ListCardContent => {
         const note = stateNote(request, t);
+        const cover = coverOf.get(request.propertyId);
         return {
+          lead: cover?.length ? <PropertyThumb photoUrls={cover} className="size-12 rounded-lg" /> : <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),
           sub: subLine(request, t) || undefined,
           status: <StatusBadge kind="request" status={request.status} />,

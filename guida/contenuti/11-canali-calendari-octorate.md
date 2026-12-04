@@ -50,7 +50,7 @@ Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite Octora
 
 | Direzione | Cosa passa | Cosa non passa |
 |---|---|---|
-| **Dal portale a CasaZen**: tu incolli in CasaZen il link iCal del portale | Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il nome del canale; occupano le notti anche sul tuo sito | Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato» |
+| **Dal portale a CasaZen**: tu incolli in CasaZen il link iCal del portale | Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il logo o il nome del canale; occupano le notti anche sul tuo sito | Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato» |
 | **Da CasaZen al portale**: tu incolli sul portale il link di CasaZen | Le prenotazioni arrivate dal tuo sito, i soggiorni che inserisci tu e i tuoi blocchi manuali, sempre come «Occupato». Il portale rilegge il link ogni tanto (non subito) e chiude quelle date | Le prenotazioni dei portali (anche quelle che hai trasformato in soggiorno), le date importate dai calendari dei portali, prezzi, nomi, e-mail e note. Restano fuori anche le prenotazioni annullate e le richieste «Paga in struttura» finché non le accetti |
 
 - Per questo CasaZen **non fa da ponte** tra due portali: il link di CasaZen è uno solo per casa e CasaZen non sa quale portale lo sta leggendo, quindi non ci mette le prenotazioni dei portali. Airbnb e Booking.com si parlano solo se li colleghi tu l'uno all'altro ([[canali-octorate#evitare-le-doppie-prenotazioni-tra-portali-con-i-calendari-ical]]).
@@ -95,7 +95,7 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate per
 
 ### Controllare lo stato dei calendari
 1. Apri **Affitti brevi › Immobili** e poi la scheda **Canali e calendari**.
-2. Ogni riga è un calendario: vedi la casa, il canale (Airbnb, Booking.com, Altro), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
+2. Ogni riga è un calendario: vedi la casa con la sua foto, il canale (con il logo per Airbnb e Booking.com, oppure «Altro»), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
 3. Lo stato di ogni calendario è «Sincronizzato», «Sincronizzazione in corso», «Sincronizzato in parte», «Errore» oppure «Mai sincronizzato». Una riga con «Da ricontrollare» e un messaggio rosso ha un problema: leggi il messaggio (vedi [[canali-octorate#risolvere-gli-errori-dei-calendari]]).
 4. Una casa senza calendari mostra «Nessun calendario collegato: le date non si aggiornano da sole» e il pulsante «Collega».
 5. Se non hai nessun immobile vedi «Nessun immobile da collegare» e il pulsante «Vai agli immobili».

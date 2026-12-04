@@ -89,6 +89,7 @@ describe('property activation overview', () => {
     expect(reads.catalog).toHaveBeenLastCalledWith('one');
     expect(within(property).getByText(i18n.t('activationJourney.published'))).toBeInTheDocument();
     const setup = within(property).getByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) });
+    expect(setup.closest('li')?.querySelector('[data-brand-logo="Booking.com"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
     const destination = new URL(setup.getAttribute('href')!, window.location.origin);
     expect(destination.pathname).toBe('/app/short-rent/marketplace/activate/channel/142');
     expect(destination.searchParams.get('propertyId')).toBe('one');

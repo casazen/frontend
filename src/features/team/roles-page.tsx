@@ -7,7 +7,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Disclosure } from '@/features/leases/guide/disclosure';
 import { useOrgMembers, useOrgRoles } from '@/queries/use-org-team';
-import { orgRoleLabel } from '../account/account-roles';
+import { RoleName } from './team-names';
 import { ACCOUNT_PEOPLE_PATH } from '../account/account-home-model';
 import { RoleMatrix } from './role-matrix';
 import { countPeopleByRole } from './roles-matrix-model';
@@ -43,7 +43,7 @@ export function RolesPage() {
               {roles.map((info) => (
                 <li key={info.role} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3" data-testid={`roles-item-${info.role}`}>
                   <div className="min-w-0 flex-1 basis-64">
-                    <p className="font-medium">{orgRoleLabel(info.role, t)}</p>
+                    <p className="font-medium"><RoleName role={info.role} /></p>
                     <p className="break-words text-sm text-foreground/70">{orgRoleDescription(info.role, t)}</p>
                   </div>
                   {counts ? <p className="text-sm tabular-nums text-foreground/70">{t('team.roles.people', { count: counts[info.role] ?? 0 })}</p> : null}

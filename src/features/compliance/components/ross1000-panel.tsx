@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { ChartColumn } from 'lucide-react';
 import { ApiClient } from '@/api/client';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { InfoCard } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { Button } from '@/components/ui/button';
@@ -52,6 +53,7 @@ function DayPanel({ propertyId, canSend }: { propertyId: string; canSend: boolea
     <InfoCard
       icon={ChartColumn}
       title={t('ross1000.title')}
+      aside={<BrandLogo brand="Ross1000" variant="chip" />}
       hint={
         <ManualHint page="alloggiati-istat" anchor="comunicare-l-istat-della-tua-regione" title={t('ross1000.title')}>
           {t('ross1000.description')}

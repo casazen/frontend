@@ -3,9 +3,10 @@ import { Spinner } from '@/components/ui/spinner';
 import { matchPath, useLocation } from 'react-router-dom';
 import { getManifestEntry, type AppContextKey } from '@/config/route-manifest';
 import { isDemoMode } from '@/config/demo.config';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { arrivalsCapability } from './arrivals-capability';
-import { AskContext, type AskIntent } from './ask-context';
+import { AskContext, type AskRequest } from './ask-context';
 
 const AskPanel = lazy(() => import('./ask-panel'));
 
@@ -17,23 +18,35 @@ interface Props {
   children: ReactNode;
 }
 
+function pageContext(pathname: string, search: string) {
+  if (getManifestEntry(pathname)) return { bookingId: null, propertyId: new URLSearchParams(search).get('propertyId') || null };
+  return {
+    bookingId: matchPath('/app/short-rent/bookings/:id', pathname)?.params.id ?? null,
+    propertyId:
+      new URLSearchParams(search).get('propertyId') ||
+      (matchPath({ path: '/app/short-rent/properties/:id', end: false }, pathname)?.params.id ?? null),
+  };
+}
+
 export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
   const { contexts, hasPermission, isReady } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const location = useLocation();
   const areaContext = contexts.find((entry) => entry.contextKey === area);
+  const signedIn = Boolean(userId && orgId && isReady && areaContext);
   const canReadArrivals = Boolean(
-    userId &&
-      orgId &&
-      isReady &&
-      areaContext &&
-      area === arrivalsCapability.area &&
-      hasPermission(area, arrivalsCapability.permission),
+    signedIn && area === arrivalsCapability.area && hasPermission(area, arrivalsCapability.permission),
   );
-  const propertyId = new URLSearchParams(location.search).get('propertyId') || null;
-  const bookingId = getManifestEntry(location.pathname)
-    ? null
-    : (matchPath('/app/short-rent/bookings/:id', location.pathname)?.params.id ?? null);
-  const canPrepareDraft = Boolean(!isDemoMode && canReadArrivals && bookingId && hasPermission(area, 'booking.write'));
+  const canDraft = Boolean(
+    signedIn &&
+      !isDemoMode &&
+      area === 'short-rent' &&
+      flags.askActions &&
+      flags.guestPortal &&
+      hasPermission(area, 'guestportal.manage') &&
+      hasPermission(area, 'property.write'),
+  );
+  const { bookingId, propertyId } = pageContext(location.pathname, location.search);
   const scope = JSON.stringify([
     isDemoMode,
     userId,
@@ -42,17 +55,17 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
     areaContext?.roleKey,
     areaContext?.permissions,
     canReadArrivals,
-    canPrepareDraft,
+    canDraft,
     bookingId,
     propertyId,
     location.key,
   ]);
-  const [session, setSession] = useState<{ scope: string; intent: AskIntent; opener: HTMLElement; question?: string } | null>(null);
+  const [session, setSession] = useState<{ scope: string; request: AskRequest; opener: HTMLElement } | null>(null);
   if (session && session.scope !== scope) setSession(null);
 
   return (
     <AskContext.Provider
-      value={{ canReadArrivals, canPrepareDraft, open: (intent, opener, question) => setSession({ scope, intent, opener, question }) }}
+      value={{ canReadArrivals, canDraft, open: (request, opener) => setSession({ scope, request, opener }) }}
     >
       {children}
       {session?.scope === scope && (
@@ -67,11 +80,11 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
             area={area}
             orgName={orgName}
             propertyId={propertyId}
+            bookingId={bookingId}
             scope={scope}
             canReadArrivals={canReadArrivals}
-            bookingId={canPrepareDraft ? bookingId : null}
-            initialIntent={session.intent}
-            initialQuestion={session.question}
+            canDraft={canDraft}
+            request={session.request}
             opener={session.opener}
             onClose={() => setSession(null)}
           />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ApiClient } from '@/api/client';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 
 interface Review {
@@ -28,7 +29,10 @@ function ReviewForm({ review }: { review: Review }) {
   });
   return (
     <form className="space-y-3 rounded-lg border p-4" onSubmit={event => { event.preventDefault(); if (choice) decision.mutate(); }}>
-      <h3 className="font-medium">{review.hostName}</h3>
+      <h3 className="flex min-w-0 items-center gap-2 font-medium">
+        <Monogram name={review.hostName} className="size-9 rounded-full text-xs" />
+        <span className="min-w-0 break-words">{review.hostName}</span>
+      </h3>
       <p className="break-words text-sm">{t('supplier.identity.submitted', { email: review.email })}</p>
       <dl className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         {identifierKeys.filter(key => review.supplied[key]).map(key =>
@@ -40,6 +44,7 @@ function ReviewForm({ review }: { review: Review }) {
           <label key={candidate.supplierOrgId} className="flex items-start gap-2 rounded-md border p-3">
             <input type="radio" name="decision" required value={candidate.supplierOrgId}
               checked={choice === candidate.supplierOrgId} onChange={() => setChoice(candidate.supplierOrgId)} />
+            <Monogram name={candidate.name} className="size-8 rounded-lg text-xs" />
             <span className="min-w-0 break-words text-sm"><strong>{candidate.name}</strong> · {candidate.email}
               <span className="block text-muted-foreground">{t('supplier.identity.matched', {
                 fields: candidate.matchedBy.map(key => t('supplier.identity.' + key)).join(', '),

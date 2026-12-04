@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Clock, CloudOff, Loader2, Network } from 'lu
 import { InfoCard } from '@/components/shared/calm';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge } from '@/components/ui/badge';
+import { otaPlatformName } from '@/features/dashboard/lib/ota-platforms';
 import type { OtaIntegrationSummaryDto } from '@/types';
 import { formatDateTime } from '@/lib/utils';
 
@@ -42,7 +43,7 @@ export function PropertyOtaSummary({ integrations }: PropertyOtaSummaryProps) {
               <span className="flex min-w-0 items-center gap-3 font-medium">
                 <BrandLogo brand={integration.platform} variant="tile" className="h-10 w-14 rounded-xl" />
                 <SyncStatusIcon status={integration.syncStatus} />
-                <span className="min-w-0 break-words">{integration.platform}</span>
+                <span className="min-w-0 break-words">{otaPlatformName(integration.platform)}</span>
               </span>
               <span className="flex flex-wrap items-center gap-1.5">
                 <Badge variant={integration.isActive ? 'success' : 'secondary'}>

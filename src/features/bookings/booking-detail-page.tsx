@@ -7,9 +7,10 @@ import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { InfoCard, PlainSection } from '@/components/shared/calm';
 import { DemoTourContact } from '@/components/shared/demo-tour-contact';
-import { AskBookingDraftButton } from '@/features/assistant/ask/ask-trigger';
+import { AskArrivalInstructionsButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
@@ -208,6 +209,7 @@ export function BookingDetailPage() {
             ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
             : 'auto'}
           title={guestName}
+          media={<Monogram name={guestName} className="size-10 rounded-full" />}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
           description={showMessages ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}
@@ -249,7 +251,7 @@ export function BookingDetailPage() {
                     action={canOpenCheckInWizard ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel key={booking.id} bookingId={booking.id} canWrite={canWrite} useGuestPortal={flags.guestPortal}>
-                      <AskBookingDraftButton />
+                      <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
                   </InfoCard>

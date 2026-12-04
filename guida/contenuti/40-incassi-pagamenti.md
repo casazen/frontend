@@ -66,7 +66,7 @@ Sopra l'elenco vedi tre numeri, solo se hai già almeno un pagamento. Ognuno è 
 - **Rimborsato in [mese]**: quanto hai restituito sui pagamenti del mese.
 
 ### Che cosa c'è nell'elenco
-L'elenco si apre su **«In arrivo»**: i pagamenti dei soggiorni in arrivo o in corso, già incassati o da incassare. Gli altri filtri rapidi sono «Tutti», «Da incassare», «Incassati», «Rimborsati» e «Annullati». Ogni riga mostra: chi e per cosa (ospite, prenotazione, immobile), quando, metodo, stato e importo. Il giorno di un pagamento è quello in cui sono arrivati i soldi; se non sono ancora arrivati, quello in cui è stato registrato.
+L'elenco si apre su **«In arrivo»**: i pagamenti dei soggiorni in arrivo o in corso, già incassati o da incassare. Gli altri filtri rapidi sono «Tutti», «Da incassare», «Incassati», «Rimborsati» e «Annullati». Ogni riga mostra: chi e per cosa (ospite con le sue iniziali, prenotazione, immobile con la foto di copertina), quando, metodo (con il logo quando c'è, per esempio PayPal), stato e importo. Il giorno di un pagamento è quello in cui sono arrivati i soldi; se non sono ancora arrivati, quello in cui è stato registrato.
 
 ### Acconto e saldo
 Non c'è una percentuale di acconto da impostare. Sul tuo sito l'ospite paga tutto l'importo (subito o alla scadenza). Se vuoi un acconto, puoi:

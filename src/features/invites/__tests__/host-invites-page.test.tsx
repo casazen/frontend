@@ -8,6 +8,7 @@ import i18n from '@/i18n/config';
 import type { HostInvite, HostInviteQuota } from '@/types/host-invites';
 import type { PagedResult } from '@/types/users.types';
 import { HostInvitesContent } from '../host-invites-page';
+import { HostInvitesTable } from '../host-invites-table';
 
 const api = vi.hoisted(() => ({
   createHostInvite: vi.fn(),
@@ -172,6 +173,23 @@ describe('HostInvitesContent', () => {
     expect(screen.queryByTestId('host-invite-resend-h-used')).not.toBeInTheDocument();
     expect(screen.queryByTestId('host-invite-revoke-h-used')).not.toBeInTheDocument();
     expect(screen.getByTestId('host-invite-state-h-used')).toHaveTextContent('Usato');
+  });
+
+  it('HostInvitesTable_WithTheInviter_ShowsTheirInitialsAndEachStateWithAnIconAndItsWords', () => {
+    const fromAnna: HostInvite = { ...PENDING, invitedBy: { name: 'Anna Bianchi', orgName: 'TEST Agenzia' } };
+    render(
+      <I18nextProvider i18n={i18n}>
+        <HostInvitesTable invites={[fromAnna, USED]} showInviter onResend={vi.fn()} onRevoke={vi.fn()} />
+      </I18nextProvider>,
+    );
+
+    const inviter = screen.getByTestId('host-invite-inviter-h-pending');
+    expect(inviter.querySelector('[data-monogram]')).toHaveTextContent('AB');
+    expect(inviter).toHaveTextContent('Anna Bianchi');
+    expect(screen.getByTestId('host-invite-inviter-h-used').querySelector('[data-monogram]')).toBeNull();
+    expect(screen.getByTestId('host-invite-state-h-pending')).toHaveTextContent('In attesa');
+    expect(screen.getByTestId('host-invite-state-h-pending').querySelector('svg.lucide-hourglass')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('host-invite-state-h-used').querySelector('svg')).not.toBeNull();
   });
 
   it('HostInvitesContent_ListLoadFails_ShowsAnErrorAndNotAnEmptyList', async () => {

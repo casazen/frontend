@@ -1,5 +1,5 @@
 import { ComplianceQueue } from '@/features/compliance/components/compliance-queue';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, generatePath, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, CheckCircle2, Home } from 'lucide-react';
@@ -12,8 +12,10 @@ import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { cn } from '@/lib/utils';
 import { useAccessCodeStatus } from '@/queries/use-access-codes';
+import { useProperties } from '@/queries/use-properties';
 import type { AccessCodeStatusItem } from '@/types';
 import { LockCodeDialog } from './lock-code-dialog';
 
@@ -48,10 +50,11 @@ function CodeState({ isSet }: { isSet: boolean }) {
 
 interface IdentificationRowProps {
   item: AccessCodeStatusItem;
+  photoUrls?: readonly string[];
   onEditCode: () => void;
 }
 
-function IdentificationRow({ item, onEditCode }: IdentificationRowProps) {
+function IdentificationRow({ item, photoUrls, onEditCode }: IdentificationRowProps) {
   const { t, i18n } = useTranslation();
   const codeLabel = t(item.accessCodeSet ? 'compliance.identification.row.changeCode' : 'compliance.identification.row.setCode');
   const qrLabel = t('compliance.identification.row.qr');
@@ -63,7 +66,7 @@ function IdentificationRow({ item, onEditCode }: IdentificationRowProps) {
 
   return (
     <ComplianceRow
-      icon={Home}
+      media={<PropertyThumb photoUrls={photoUrls} className="size-9 rounded-lg" />}
       testId={`identification-row-${item.propertyId}`}
       title={item.name}
       to={`${PROPERTIES_PATH}/${item.propertyId}`}
@@ -107,6 +110,11 @@ function IdentificationRow({ item, onEditCode }: IdentificationRowProps) {
 export function IdentificationPage() {
   const { t } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useAccessCodeStatus();
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
 
   // The window that is open: for the property a button asked for, or the one a link names. It keeps the property while it closes, so that
@@ -151,6 +159,7 @@ export function IdentificationPage() {
                 <IdentificationRow
                   key={item.propertyId}
                   item={item}
+                  photoUrls={propertyPhotos.get(item.propertyId)}
                   onEditCode={() => setDialog({ propertyId: item.propertyId, open: true })}
                 />
               )}

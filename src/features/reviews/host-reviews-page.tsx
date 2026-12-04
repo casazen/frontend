@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag, Loader2, Reply, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,11 +6,14 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useProperties } from '@/queries/use-properties';
 import { useHostReviews } from '@/queries/use-reviews';
 import type { HostReview } from '@/types';
 import { RatingStars } from './components/rating-stars';
@@ -22,12 +25,13 @@ const DAY = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 
 interface HostReviewCardProps {
   review: HostReview;
+  propertyPhotos: ReadonlyMap<string, readonly string[]>;
   canWrite: boolean;
   onReply: (review: HostReview) => void;
   onReport: (review: HostReview) => void;
 }
 
-function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardProps) {
+function HostReviewCard({ review, propertyPhotos, canWrite, onReply, onReport }: HostReviewCardProps) {
   const { t, i18n } = useTranslation();
   const month = formatStayMonth(review.stayMonth, i18n.language);
   const removed = review.status === 'Removed';
@@ -37,14 +41,17 @@ function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardP
   return (
     <li className="flex h-full min-w-0 flex-col gap-4 rounded-xl border bg-card p-5" data-testid="host-review" data-status={review.status}>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b pb-3">
-        <div className="min-w-0">
-          <p className="break-words font-semibold">{review.authorName}</p>
-          <p className="break-words text-sm text-foreground/70">
-            <Link to={`/app/short-rent/properties/${review.propertyId}`} className="underline-offset-4 hover:underline">
-              {review.propertyName}
-            </Link>
-            {month ? ` · ${month}` : ''}
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <Monogram name={review.authorName} className="size-9 rounded-full text-xs" />
+          <div className="min-w-0">
+            <p className="break-words font-semibold">{review.authorName}</p>
+            <p className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm text-foreground/70">
+              <Link to={`/app/short-rent/properties/${review.propertyId}`} className="inline-flex min-w-0 max-w-full underline-offset-4 hover:underline">
+                <PropertyNameWithThumb name={review.propertyName} photoUrls={propertyPhotos.get(review.propertyId)} />
+              </Link>
+              {month ? <span>· {month}</span> : null}
+            </p>
+          </div>
         </div>
         <p className="flex items-center gap-2">
           <RatingStars value={review.rating} />
@@ -98,6 +105,11 @@ export function HostReviewsPage() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const reviews = useHostReviews();
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const [replying, setReplying] = useState<HostReview | null>(null);
   const [reporting, setReporting] = useState<HostReview | null>(null);
   const items = reviews.data?.pages.flatMap((page) => page.items) ?? [];
@@ -121,7 +133,7 @@ export function HostReviewsPage() {
           <>
             <ul className="grid gap-4 xl:grid-cols-2" aria-label={t('hostReviews.listLabel')}>
               {items.map((review) => (
-                <HostReviewCard key={review.id} review={review} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
+                <HostReviewCard key={review.id} review={review} propertyPhotos={propertyPhotos} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
               ))}
             </ul>
             {reviews.isError ? (

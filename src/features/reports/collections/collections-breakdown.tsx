@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PaymentMethodName } from '@/features/payments/components/payment-method-name';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import { bucketName, channelLabel, formatRate, formatSummedCents, isPartialMonth, paymentMethodLabel, shortDay } from '@/features/reports/money-reports/money-model';
 import type { CollectionsReport, CollectionsTotal } from '@/types';
@@ -159,7 +162,7 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
               testId="collections-by-method"
               rows={report.byMethod.map((row) => ({
                 key: row.method,
-                name: <span className="break-words">{paymentMethodLabel(row.method, t)}</span>,
+                name: <PaymentMethodName method={row.method} name={paymentMethodLabel(row.method, t)} />,
                 amountCents: row.amountCents,
                 paymentCount: row.paymentCount,
                 share: row.share,
@@ -174,7 +177,7 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
               testId="collections-by-channel"
               rows={report.byChannel.map((row) => ({
                 key: row.source,
-                name: <span className="break-words">{channelLabel(row.source, t)}</span>,
+                name: <ChannelName name={channelLabel(row.source, t)} brand={row.source} icon={CHANNEL_ICONS[channelOf(row.source)]} />,
                 amountCents: row.amountCents,
                 paymentCount: row.paymentCount,
                 share: row.share,

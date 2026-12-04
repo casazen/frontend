@@ -1,6 +1,6 @@
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTranslation } from 'react-i18next';
-import { CinStatusBadge } from './cin-status-badge';
 import type { CinComplianceItem } from '@/types';
 
 interface CinComplianceTableProps {
@@ -43,7 +43,7 @@ export function CinComplianceTable({ items, isLoading }: CinComplianceTableProps
                 {item.cinCode ?? <span className="text-muted-foreground">—</span>}
               </td>
               <td className="py-3">
-                <CinStatusBadge status={item.cinStatus} />
+                <StatusBadge kind="cin" status={item.cinStatus} />
               </td>
             </tr>
           ))}

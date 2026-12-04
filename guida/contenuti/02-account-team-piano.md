@@ -51,7 +51,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 - **Attività recente**: cosa ha fatto il team di importante (per esempio inviti, ruoli cambiati, immobili attivati).
 
 ### Persone
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona**, **Ruolo**, **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Invitate» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha **Persona** (con le iniziali), **Ruolo** (con la sua icona), **Aree e immobili** e **Stato**. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Invitate» o «Disattivate».
 
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 

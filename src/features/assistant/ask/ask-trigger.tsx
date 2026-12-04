@@ -15,7 +15,7 @@ export function AskCasaZenButton() {
       aria-haspopup="dialog"
       title={t('ask.title')}
       data-testid="ask-casazen"
-      onClick={(event) => ask.open('search', event.currentTarget)}
+      onClick={(event) => ask.open({ intent: 'search' }, event.currentTarget)}
       className="shrink-0 rounded-full max-xl:size-11 max-xl:px-0"
     >
       <Sparkles className="size-[18px]" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function AskArrivalsButton() {
       size="sm"
       aria-haspopup="dialog"
       className="min-h-11 whitespace-normal text-left"
-      onClick={(event) => ask.open('arrivals.incompleteToday', event.currentTarget)}
+      onClick={(event) => ask.open({ intent: 'arrivals.incompleteToday' }, event.currentTarget)}
     >
       <Sparkles className="size-4 shrink-0" aria-hidden="true" />
       {t('ask.arrivalsShortcut')}
@@ -43,10 +43,11 @@ export function AskArrivalsButton() {
   );
 }
 
-export function AskBookingDraftButton() {
+/** On a booking: Ask explains where the arrival instructions of its property are and prepares them at once. */
+export function AskArrivalInstructionsButton({ propertyId }: { propertyId: string }) {
   const ask = useContext(AskContext);
   const { t } = useTranslation();
-  if (!ask?.canPrepareDraft) return null;
+  if (!ask?.canDraft) return null;
   return (
     <Button
       type="button"
@@ -54,7 +55,9 @@ export function AskBookingDraftButton() {
       size="sm"
       aria-haspopup="dialog"
       className="min-h-11 whitespace-normal text-left"
-      onClick={(event) => ask.open('booking.prepareMessage', event.currentTarget)}
+      onClick={(event) =>
+        ask.open({ intent: 'topic', topic: 'arrival-instructions', propertyId, draft: true }, event.currentTarget)
+      }
     >
       <Sparkles className="size-4 shrink-0" aria-hidden="true" />
       {t('ask.draftShortcut')}

@@ -1,20 +1,12 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Building2, Calculator, ClipboardList, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { ChoiceCard, type ChoiceCardProps } from '@/components/ui/choice-card';
-import type { OrgRole, OrgRoleInfo } from '@/types/org-team.types';
+import type { OrgRoleInfo } from '@/types/org-team.types';
 import { orgRoleLabel } from '../account/account-roles';
 import { buildAccessPreview } from './access-preview-model';
 import { RENTAL_AREAS, type RentalArea } from './team-properties';
+import { ROLE_ICONS } from './team-icons';
 import { capabilityLabel, orgRoleDescription } from './team-labels';
-
-const ROLE_ICONS: Record<OrgRole, LucideIcon> = {
-  Owner: ShieldCheck,
-  Admin: ShieldCheck,
-  PropertyManager: Building2,
-  Collaborator: ClipboardList,
-  Accountant: Calculator,
-};
 
 export type RoleCardProps = Omit<ChoiceCardProps, 'type' | 'title' | 'description' | 'icon' | 'value' | 'role'> & {
   info: OrgRoleInfo;

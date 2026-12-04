@@ -10,15 +10,17 @@ import {
   type DetailTitleProps,
 } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusExplainer } from '@/components/shared/status/status-explainer';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useOrgMemberProperties, useOrgRoles } from '@/queries/use-org-team';
 import type { OrgRole } from '@/types/org-team.types';
-import { orgRoleLabel } from '../account/account-roles';
 import { AccessPreview } from './access-preview';
 import { usePeopleRows, type PersonRow } from './people-rows';
 import { PersonActions } from './person-actions';
+import { PersonAvatar } from './person-avatar';
+import { RoleName } from './team-names';
 import { orgRoleDescription } from './team-labels';
 import { personPreviewPath } from './team-paths';
 import { dayOf } from './team-dates';
@@ -33,7 +35,13 @@ function useRowOfTheList(key: string) {
 
 export function PersonDrawerTitle({ id }: DetailTitleProps) {
   const { row } = useRowOfTheList(id);
-  return <>{row?.name ?? ''}</>;
+  if (!row) return null;
+  return (
+    <span className="inline-flex min-w-0 items-center gap-3">
+      <PersonAvatar name={row.name} />
+      <span className="min-w-0 break-words">{row.name}</span>
+    </span>
+  );
 }
 
 function PropertiesValue({ row }: { row: PersonRow }) {
@@ -120,7 +128,7 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
           <dd className="break-words">{row.email}</dd>
           <dt className="text-foreground/70">{t('team.drawer.role')}</dt>
           <dd className="break-words">
-            <span className="font-medium">{orgRoleLabel(row.role, t)}</span>
+            <span className="font-medium"><RoleName role={row.role} /></span>
             <span className="block text-foreground/70">{orgRoleDescription(row.role, t)}</span>
           </dd>
           {row.status === 'Deactivated' ? null : (
@@ -134,7 +142,10 @@ function PersonDetails({ row, callerRole, close }: { row: PersonRow; callerRole:
           {row.invitedByName ? (
             <>
               <dt className="text-foreground/70">{t('team.drawer.invitedBy')}</dt>
-              <dd className="break-words">{row.invitedByName}</dd>
+              <dd className="flex min-w-0 items-center gap-2 break-words">
+                <Monogram name={row.invitedByName} className="size-7 rounded-full text-[0.65rem]" />
+                {row.invitedByName}
+              </dd>
             </>
           ) : null}
           {dates

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { isAxiosError } from 'axios';
 import { propertyPreparationApi, type PreparationRow } from '@/api/property-activation.api';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { AuthTokenUnavailableError, getHttpStatus, getProblemCode, translateErrorCode, UnexpectedApiResponseError } from '@/lib/api-errors';
 import { isHttpsAddress } from '@/lib/onboarding-panel';
@@ -104,7 +105,10 @@ export function StaffOctorateConsent({ rows }: { rows: PreparationRow[] }) {
         );
         return (
           <section key={orgId} aria-label={name} className="min-w-0 space-y-2 rounded-lg border p-4">
-            <h3 className="break-words font-semibold">{name}</h3>
+            <h3 className="flex min-w-0 items-center gap-2 font-semibold">
+              <Monogram name={name} className="size-8 rounded-lg text-xs" />
+              <span className="min-w-0 break-words">{name}</span>
+            </h3>
             <p className="text-sm text-muted-foreground">{t(verified ? 'activationStaff.consent.accessVerified' : 'activationStaff.consent.help', { name })}</p>
             <details className="text-sm">
               <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.recent', { count: properties.size })}</summary>

@@ -2,11 +2,12 @@ import { ComplianceQueue } from '@/features/compliance/components/compliance-que
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Info, Users } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FocusBlock, PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { ComplianceRow } from '@/features/compliance/components/compliance-row';
@@ -102,7 +103,7 @@ export function AlloggiatiDashboardPage() {
                   {row => (
                     <ComplianceRow
                       key={row.bookingId}
-                      icon={Users}
+                      media={<Monogram name={row.guestName} className="size-9 rounded-full text-xs" />}
                       urgent={row.isOverdue && !isAlloggiatiSent(row.status)}
                       testId={`alloggiati-row-${row.bookingId}`}
                       title={row.guestName}

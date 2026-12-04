@@ -306,6 +306,7 @@ describe('PropertyDetailPage', () => {
     renderPage(true);
     fireEvent.click(screen.getByRole('tab', { name: 'Canali OTA' }));
     expect(screen.getByText('Integrazioni OTA')).toBeInTheDocument();
+    expect(screen.getByTestId('property-ota-summary').querySelector('[data-brand-logo="Booking.com"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
     expect(screen.queryByText(/apikey/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/apisecret/i)).not.toBeInTheDocument();
   });

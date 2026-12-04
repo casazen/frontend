@@ -165,14 +165,65 @@ describe('the Timeline with the day layer (E08/F05/US03/T01)', () => {
     await expectNoAxeViolations(container);
   });
 
-  it.each(['Expedia', 'Vrbo', 'TripAdvisor', 'Agoda'] as const)('HostTimeline_BookingFrom_%s_ShowsItsOwnIconAndName', (channel) => {
+  it.each(['Expedia', 'Vrbo', 'TripAdvisor', 'Agoda'] as const)('HostTimeline_BookingFrom_%s_ShowsTheLogoOfItsPortal_AndTheButtonNamesIt', (channel) => {
     renderTimeline({}, channel);
 
     const bar = screen.getByTestId('timeline-bar');
     const name = channel === 'TripAdvisor' ? 'Tripadvisor' : channel;
-    expect(bar).toHaveTextContent(name);
-    expect(bar.querySelector('.host-timeline-item__sub svg')).not.toBeNull();
+    expect(bar.querySelector(`.host-timeline-item__sub--logo [data-brand-logo="${channel}"] img`)).not.toBeNull();
+    expect(bar.querySelector('.host-timeline-item__sub svg')).toBeNull();
     expect(bar).toHaveAttribute('aria-label', expect.stringContaining(name));
+  });
+
+  it('HostTimeline_BookingFromTheSite_KeepsTheIconAndTheNameOfItsChannel', () => {
+    renderTimeline({}, 'Direct');
+
+    const bar = screen.getByTestId('timeline-bar');
+    expect(bar.querySelector('[data-brand-logo]')).toBeNull();
+    expect(bar.querySelector('.host-timeline-item__sub')).not.toHaveClass('host-timeline-item__sub--logo');
+    expect(bar.querySelector('.host-timeline-item__sub svg')).not.toBeNull();
+    expect(bar).toHaveTextContent('Sito diretto');
+  });
+
+  it('HostTimeline_IcalBlockOfAPortalWithNoLabel_IsItsLogo_AndALabelOfTheFeedStaysWritten', () => {
+    const rows = buildTimelineRows(
+      {
+        ...calendar(),
+        items: [
+          { type: 'Ical', id: 'i-1', propertyId: 'p1', from: '2026-09-11', to: '2026-09-13', channel: 'Airbnb' },
+          { type: 'Ical', id: 'i-2', propertyId: 'p1', from: '2026-09-14', to: '2026-09-16', channel: 'BookingCom', feedLabel: 'Camera 2' },
+        ],
+      },
+      START,
+      7,
+      TODAY,
+    );
+    render(
+      <MemoryRouter>
+        <HostTimeline rows={rows} days={DAYS} today={TODAY} focusId="" busy={false} onOpen={vi.fn()} />
+      </MemoryRouter>,
+    );
+
+    const [airbnb, booking] = screen.getAllByTestId('timeline-bar');
+    expect(airbnb.querySelector('.host-timeline-item__logo [data-brand-logo="Airbnb"] img')).not.toBeNull();
+    expect(airbnb.querySelector('.host-timeline-item__title')).toHaveAttribute('data-portal-name');
+    expect(airbnb).toHaveAttribute('aria-label', expect.stringContaining('Airbnb'));
+    expect(booking.querySelector('.host-timeline-item__logo [data-brand-logo="BookingCom"] img')).not.toBeNull();
+    expect(booking.querySelector('.host-timeline-item__title')).not.toHaveAttribute('data-portal-name');
+    expect(booking).toHaveTextContent('Camera 2');
+  });
+
+  it('HostTimeline_WithThePhotosOfTheProperties_ShowsTheCoverBeforeTheName', () => {
+    renderTimeline({ photosByProperty: new Map([['p1', ['https://cdn.example.com/casa-mare.jpg']]]) });
+
+    const label = screen.getByRole('link', { name: 'Casa Mare' }).closest('.host-timeline__label')!;
+    expect(label.querySelector('.host-timeline__thumb img')).toHaveAttribute('src', 'https://cdn.example.com/casa-mare.jpg');
+  });
+
+  it('HostTimeline_WithoutThePhotos_ShowsNoPicture', () => {
+    renderTimeline();
+
+    expect(document.querySelector('.host-timeline__thumb')).toBeNull();
   });
 });
 

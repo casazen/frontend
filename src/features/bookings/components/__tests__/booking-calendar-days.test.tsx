@@ -141,14 +141,23 @@ describe('the month of the host calendar with the day layer (E08/F05/US03/T01, T
     ['Vrbo', 'Vrbo'],
     ['TripAdvisor', 'Tripadvisor'],
     ['Agoda', 'Agoda'],
-    ['Direct', 'Sito diretto'],
-  ])('BookingCalendar_MonthEventFrom_%s_DrawsItsChannelIconAndName', (source, name) => {
+  ])('BookingCalendar_MonthEventFrom_%s_DrawsTheLogoOfItsPortalAndNamesItForAScreenReader', (source, name) => {
     renderMonth({ events: [bookingEvent(source)], dayLayer: undefined });
 
     const channel = screen.getAllByTestId('calendar-event-channel')[0];
-    expect(channel).toHaveTextContent(name);
-    expect(channel.querySelector('svg')).not.toBeNull();
+    expect(channel.querySelector(`[data-brand-logo="${source}"] img`)).toHaveAttribute('alt', '');
+    expect(channel.querySelector('.sr-only')).toHaveTextContent(name);
+    expect(channel.querySelector('svg')).toBeNull();
     expect(screen.getAllByTitle(new RegExp(name)).length).toBeGreaterThan(0);
+  });
+
+  it('BookingCalendar_MonthEventFromTheSite_DrawsItsChannelIconAndName', () => {
+    renderMonth({ events: [bookingEvent('Direct')], dayLayer: undefined });
+
+    const channel = screen.getAllByTestId('calendar-event-channel')[0];
+    expect(channel).toHaveTextContent('Sito diretto');
+    expect(channel.querySelector('svg')).not.toBeNull();
+    expect(channel.querySelector('[data-brand-logo]')).toBeNull();
   });
 
   it('BookingCalendar_MonthEventWithoutASource_DrawsNoChannel', () => {

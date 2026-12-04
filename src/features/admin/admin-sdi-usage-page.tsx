@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Building2 } from 'lucide-react';
+import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { PageHeader } from '@/components/layout/page-header';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -87,9 +90,14 @@ export function AdminSdiUsagePage() {
                   <tbody>
                     {usage.data.organizations.map((row) => (
                       <tr key={row.orgId} className="border-b last:border-0" data-testid="sdi-usage-row">
-                        <td className="break-words py-3 pr-4 font-medium">{row.orgName}</td>
+                        <td className="py-3 pr-4 font-medium">
+                          <span className="flex items-center gap-2">
+                            <Monogram name={row.orgName} className="size-8 rounded-lg text-xs" />
+                            <span className="min-w-0 break-words">{row.orgName}</span>
+                          </span>
+                        </td>
                         <td className="py-3 pr-4 text-muted-foreground">
-                          {row.channel === 'CasaZen' || row.channel === 'Own' ? t(`admin.sdiUsage.channel.${row.channel}`) : row.channel}
+                          <SdiChannel channel={row.channel} />
                         </td>
                         <td className="py-3 pr-4 text-right tabular-nums">{row.attempts}</td>
                         <td className="py-3 pr-4 text-right tabular-nums">{row.accepted}</td>
@@ -111,5 +119,16 @@ export function AdminSdiUsagePage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function SdiChannel({ channel }: { channel: string }) {
+  const { t } = useTranslation();
+  if (channel !== 'CasaZen' && channel !== 'Own') return <>{channel}</>;
+  return (
+    <span className="inline-flex items-center gap-1.5" data-sdi-channel={channel}>
+      {channel === 'CasaZen' ? <CasaZenMark size={16} /> : <Building2 aria-hidden="true" className="size-4 shrink-0" />}
+      {t(`admin.sdiUsage.channel.${channel}`)}
+    </span>
   );
 }

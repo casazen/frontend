@@ -7,7 +7,7 @@ interface BrandLogoProps {
   brand: string | null | undefined;
   /** A logo that comes with the data (a partner of the marketplace): tried first, ours if it does not load. Only an https address. */
   src?: string | null;
-  variant?: 'wordmark' | 'tile';
+  variant?: 'chip' | 'wordmark' | 'tile';
   /** The name, as text only screen readers read, where the logo stands for a word of a sentence or of a table. */
   label?: string;
   /** The text of the picture itself, where the logo is a picture next to the name. */
@@ -18,10 +18,12 @@ interface BrandLogoProps {
 
 // One box for every wordmark: the files have their own margins and proportions, and a column of logos of different sizes reads as clutter.
 const FRAME = {
+  chip: 'inline-flex h-6 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md px-1',
   wordmark: 'inline-flex h-7 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md px-1',
   tile: 'flex h-12 w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl px-2 py-1',
 };
 const PICTURE = {
+  chip: 'size-full object-contain',
   wordmark: 'size-full object-contain',
   tile: 'size-full object-contain',
 };

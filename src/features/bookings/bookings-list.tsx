@@ -105,7 +105,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         <div className="flex min-w-0 items-start gap-2" data-testid="booking-source">
           <div className="min-w-0">
             <span className="inline-flex max-w-full items-center gap-2">
-              <ChannelName name={bookingSourceName(booking, t)} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
+              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
               {booking.otaSource ? <OtaBadge /> : null}
             </span>
             {detail ? (
@@ -296,6 +296,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       bulk: ['export'],
 
       card: (booking) => ({
+        lead: <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full" />,
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
         sub: booking.propertyName,
         status: <StatusBadge kind="booking" status={booking.status} />,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ExternalLink, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -106,7 +107,9 @@ export function BookingCard({ card, profilePath, bookingPath }: BookingCardProps
             </div>
             <div className="text-muted-foreground">
               <dt className="sr-only">{t('messages.bookingCard.sourceLabel')}</dt>
-              <dd>{t('messages.bookingCard.source', { source })}</dd>
+              <dd>
+                <BrandLogo brand={card.source} label={t('messages.bookingCard.source', { source })} fallback={t('messages.bookingCard.source', { source })} />
+              </dd>
             </div>
           </dl>
 

@@ -21,8 +21,18 @@ vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permissions.canWrite || permission !== 'guest.write' }),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) =>
-    createElement('div', null, createElement('h1', null, title), description ? createElement('p', { 'data-testid': 'header-description' }, description) : null, action),
+  PageHeader: ({ title, description, action, media }: { title: string; description?: string; action?: React.ReactNode; media?: React.ReactNode }) =>
+    createElement(
+      'div',
+      null,
+      media ? createElement('span', { 'data-testid': 'header-media' }, media) : null,
+      createElement('h1', null, title),
+      description ? createElement('p', { 'data-testid': 'header-description' }, description) : null,
+      action,
+    ),
+}));
+vi.mock('@/queries/use-properties', () => ({
+  useProperties: () => ({ data: [{ id: 'p1', name: 'Casa Mare', photoUrls: ['https://media.example.com/casa-mare.jpg'] }] }),
 }));
 
 const PROFILE = '0b8f5d6e-1111-4a22-8333-aaaaaaaaaaa1';
@@ -185,6 +195,26 @@ describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () =>
     const second = within(table.getByText('Trullo Verde').closest('tr')!);
     expect(second.getByText('Hotels.com')).toBeInTheDocument();
     expect(second.getByText('Annullata')).toBeInTheDocument();
+  });
+
+  it('GuestDetail_Opened_ShowsTheInitialsOfTheGuestTheLogosOfThePortalsAndTheCoversOfTheProperties', async () => {
+    renderDetail();
+    await screen.findByTestId('crm-profile');
+
+    expect(within(screen.getByTestId('header-media')).getByTestId('crm-avatar')).toHaveTextContent('MR');
+
+    const channels = screen.getByTestId('crm-channels-section');
+    expect(channels.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(channels.querySelector('[data-brand-logo="Direct"]')).toBeNull();
+
+    expect(screen.getByTestId('crm-properties-section').querySelector('img')).toHaveAttribute('src', 'https://media.example.com/casa-mare.jpg');
+
+    const table = within(screen.getByRole('table', { name: i18n.t('crm.detail.history.title') }));
+    const first = table.getByText('Casa Mare').closest('tr')!;
+    expect(first.querySelector('[data-brand-logo="Airbnb"] img')).not.toBeNull();
+    expect(first.querySelector('img[src="https://media.example.com/casa-mare.jpg"]')).not.toBeNull();
+    const second = table.getByText('Trullo Verde').closest('tr')!;
+    expect(second.querySelector('[data-brand-logo]')).toBeNull();
   });
 
   it('GuestDetail_MoreStaysThanTheListHolds_SaysTheTotalsCountThemAll', async () => {

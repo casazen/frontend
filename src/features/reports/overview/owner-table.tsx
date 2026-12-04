@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Monogram } from '@/components/shared/monogram';
 import type { OwnerReport, WeightedFigures } from '@/types/report.types';
 import { OVERVIEW_METRICS, formatMetric, metricValue, overviewFormat } from './overview-model';
 import { FigureCell, ReportTableFrame } from './performance-table';
@@ -46,7 +47,10 @@ export function OwnerTable({ report, testId = 'reports-owner-table' }: OwnerTabl
         {report.rows.map((row) => (
           <tr key={row.ownerId ?? row.displayName} className="border-b border-border" data-testid={`${testId}-row`}>
             <th scope="row" className="px-3 py-2 text-left align-top font-medium">
-              <span className="break-words">{row.displayName}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                {row.displayName ? <Monogram name={row.displayName} className="size-8 rounded-full text-xs" /> : null}
+                <span className="min-w-0 break-words">{row.displayName}</span>
+              </span>
             </th>
             <td className="px-3 py-2 text-right align-top tabular-nums">{row.propertyCount}</td>
             {cells(row.figures)}

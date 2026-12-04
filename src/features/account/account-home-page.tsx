@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChevronRight } from 'lucide-react';
+import { Building2, ChevronRight, CreditCard, MailPlus, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ActivityList, FocusBlock, PlainSection, StatStrip, StatTile, type CalmAction } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ import {
   buildHomeItems,
   reachableEntry,
   type HomeItem,
+  type HomeItemKind,
   type Reach,
 } from './account-home-model';
 import { activityActor, activityPhrase } from './activity-phrases';
@@ -64,14 +65,22 @@ function onwardAction(reach: Reach, getDefaultRoute: (area: AppContextKey) => st
   return { label: t('account.home.open', { name: t('nav.profile') }), href: ACCOUNT_PROFILE_PATH };
 }
 
+const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invitations: MailPlus, properties: Building2, alloggiati: ShieldCheck };
+
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
 function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined }) {
   const { t } = useTranslation();
   const { title, body } = describeItem(item, t);
+  const Icon = ITEM_ICONS[item.kind];
   const text = (
-    <span className="min-w-0">
-      <span className="block break-words font-medium">{title}</span>
-      {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+    <span className="flex min-w-0 items-start gap-3">
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground/70">
+        <Icon className="size-[18px]" />
+      </span>
+      <span className="min-w-0">
+        <span className="block break-words font-medium">{title}</span>
+        {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+      </span>
     </span>
   );
 
@@ -187,6 +196,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         {overview.seats && people !== null ? (
           <StatTile
             label={t('account.home.numbers.people')}
+            icon={Users}
             value={people}
             delta={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('account.home.numbers.seatsOf', { count: overview.seats.max })}
             href={peopleHref}
@@ -195,6 +205,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         {overview.properties ? (
           <StatTile
             label={t('account.home.numbers.properties')}
+            icon={Building2}
             value={overview.properties.total}
             delta={t('account.home.numbers.byMode', { short: overview.properties.short, long: overview.properties.long })}
             href={propertiesHref}

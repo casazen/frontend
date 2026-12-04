@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { StatementDetail } from '@/components/statements/StatementDetail';
+import { Monogram } from '@/components/shared/monogram';
 import { useExactMoney } from '@/hooks/use-exact-money';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useStatements } from '@/queries/statements';
@@ -152,8 +153,9 @@ function StatementsBody() {
                       {t(`statement.status.${statement.status.toLowerCase()}`)}
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    {statement.ownerName}
+                  <p className="mb-2 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                    <Monogram name={statement.ownerName} className="size-6 rounded-full text-[0.6rem]" />
+                    <span className="min-w-0 break-words">{statement.ownerName}</span>
                   </p>
                   <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/50 p-3 text-sm tabular-nums">
                     <div>
