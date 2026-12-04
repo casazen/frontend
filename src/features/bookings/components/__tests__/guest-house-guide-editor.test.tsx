@@ -169,3 +169,18 @@ it('keeps manual editing available when the AI returns no suggestion', async () 
   expect(screen.getByLabelText('guestPortal.guide.arrival')).toBeEnabled();
   expect(ApiClient.put).not.toHaveBeenCalled();
 });
+
+it('opens the group of the field a link points to and moves the focus there once the guide is read', async () => {
+  vi.mocked(ApiClient.get).mockResolvedValue({ access: 'Codice 1234' });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <GuestHouseGuideEditor propertyId={propertyId} section="guide" focusField="access" />
+    </QueryClientProvider>,
+  );
+
+  const access = await screen.findByLabelText('guestPortal.guide.access');
+  await waitFor(() => expect(access).toHaveFocus());
+  expect(access).toHaveValue('Codice 1234');
+  expect(access.closest('details')).toHaveAttribute('open');
+  expect(screen.getByLabelText('guestPortal.guide.arrival').closest('details')).not.toHaveAttribute('open');
+});

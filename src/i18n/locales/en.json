@@ -23027,7 +23027,7 @@
           "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
           "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
           "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find pages you can access and topics of the manual.",
-          "Ask CasaZen finds accessible pages by name and, when you ask how to do something, points to the manual topics. In short-term rentals, ask which arrivals today have incomplete check-in. Check the scope shown and open a booking to verify it. The demo uses sample records. You can also open arrivals directly from the Dashboard.",
+          "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. For some sections of the house guide (arrival, the house, departure, parking, local tips), when the feature is on, it offers to prepare a draft: it saves it only when you press “Approve and save”; with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
         ]
       },

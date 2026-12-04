@@ -1,11 +1,15 @@
 import { createContext } from 'react';
 
-export type AskIntent = 'search' | 'arrivals.incompleteToday' | 'booking.prepareMessage';
+export type AskRequest =
+  | { intent: 'search'; question?: string }
+  | { intent: 'arrivals.incompleteToday' }
+  | { intent: 'topic'; topic: string; propertyId?: string; draft?: boolean };
 
 export interface AskContextValue {
   canReadArrivals: boolean;
-  canPrepareDraft: boolean;
-  open: (intent: AskIntent, from: HTMLElement, question?: string) => void;
+  /** Ask may prepare a section of the house guide and save it once the host approves it (`askActions`). */
+  canDraft: boolean;
+  open: (request: AskRequest, from: HTMLElement) => void;
 }
 
 export const AskContext = createContext<AskContextValue | null>(null);

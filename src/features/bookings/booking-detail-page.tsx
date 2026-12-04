@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { PlainSection } from '@/components/shared/calm';
 import { DemoTourContact } from '@/components/shared/demo-tour-contact';
-import { AskBookingDraftButton } from '@/features/assistant/ask/ask-trigger';
+import { AskArrivalInstructionsButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
@@ -245,7 +245,7 @@ export function BookingDetailPage() {
                 } : { actionLabel: undefined })}
               >
                 <CheckInLinkPanel key={booking.id} bookingId={booking.id} canWrite={canWrite} useGuestPortal={flags.guestPortal}>
-                  <AskBookingDraftButton />
+                  <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                   <DemoTourContact />
                 </CheckInLinkPanel>
               </PlainSection>
