@@ -92,6 +92,7 @@ describe('Ask CasaZen navigation', () => {
     const reader = { ...context, hasPermission: (_area: string, permission: string) => permission !== 'property.write' };
     expect(await ask('Come scrivo le regole della casa?', reader)).toEqual({ links: [], message: 'ask.accessUnavailable' });
     expect(await ask('Come collego il calendario di Airbnb?', reader)).toEqual({ links: [], topic: 'ical-calendars' });
+    expect(await ask('Come cambio il prezzo per notte?', reader)).toEqual({ links: [], message: 'ask.accessUnavailable' });
   });
 
   it('explains the main areas of the app as topics', async () => {
@@ -104,6 +105,38 @@ describe('Ask CasaZen navigation', () => {
     expect((await ask('Come scrivo la descrizione dell’annuncio?')).topic).toBe('listing-texts');
     expect((await ask('Dove carico le foto?')).topic).toBe('property-photos');
     expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('leaves the questions that only share a common word with a topic to the model and the pages', async () => {
+    for (const question of [
+      'Come cambio la copertina del sito?',
+      'Come contatto il supporto tecnico?',
+      'Come aggiungo un fornitore fidato?',
+      'Come pubblico l’annuncio su Booking?',
+      'How do I review the guest documents?',
+      'Quanto costa il prezzo dell’abbonamento?',
+    ]) {
+      expect((await ask(question)).topic, question).toBeUndefined();
+    }
+    expect(ApiClient.post).toHaveBeenCalledTimes(6);
+    expect((await ask('Come cambio il prezzo per notte?')).topic).toBe('prices');
+  });
+
+  it('in another area answers by its own pages, not with a topic of the short rents it cannot open', async () => {
+    const supplier = {
+      ...context,
+      activeArea: 'supplier',
+      hasPermission: (area: string) => area === 'supplier',
+    } as CommandContext;
+    for (const question of ['Come sincronizzo il calendario iCal?', 'Come collego Stripe?', 'Dove vedo le richieste di manutenzione?']) {
+      const answer = await ask(question, supplier);
+      expect(answer.topic, question).toBeUndefined();
+      expect(answer.message, question).not.toBe('ask.accessUnavailable');
+    }
+
+    const supplierAndHost = { ...supplier, hasPermission: () => true } as CommandContext;
+    expect((await ask('Come collego Stripe?', supplierAndHost)).topic).toBeUndefined();
+    expect((await ask('Come funziona la tassa di soggiorno?', supplierAndHost)).topic).toBe('tourist-tax');
   });
 
   it('keeps every topic within the limits the backend accepts', () => {

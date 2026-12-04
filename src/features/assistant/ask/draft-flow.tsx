@@ -18,7 +18,7 @@ type Step =
   | { kind: 'target' }
   | { kind: 'drafting'; propertyId: string }
   | { kind: 'preview'; propertyId: string; draft: PreparedDraft }
-  | { kind: 'rejected'; propertyId: string }
+  | { kind: 'rejected'; propertyId: string; kept: string[] }
   | { kind: 'failed'; propertyId: string; message: string }
   | { kind: 'saved'; propertyId: string };
 
@@ -145,11 +145,12 @@ export function DraftFlow({
       {step.kind === 'preview' && (
         <>
           <p className="font-medium">{t('ask.draft.previewTitle', { subject, property: propertyName(step.propertyId) })}</p>
-          {step.draft.parts.map((part) => (
+          {step.draft.parts.map((part, index) => (
             <div key={part.id} className="space-y-2">
               {(part.label || part.labelKey) && (
                 <p className="font-medium">{part.label ?? t(part.labelKey ?? '')}</p>
               )}
+              {step.draft.extras?.[index]?.saved && <p className="text-xs text-muted-foreground">{t('ask.draft.extraSaved')}</p>}
               <div className="whitespace-pre-wrap rounded-lg border bg-surface-2 p-3 leading-relaxed" data-testid="ask-draft-text">
                 {part.text}
               </div>
@@ -180,7 +181,11 @@ export function DraftFlow({
               variant="outline"
               className="min-h-11"
               disabled={save.isPending}
-              onClick={() => setStep({ kind: 'rejected', propertyId: step.propertyId })}
+              onClick={() => setStep({
+                kind: 'rejected',
+                propertyId: step.propertyId,
+                kept: step.draft.extras?.filter((extra) => extra.saved).map((extra) => extra.name) ?? [],
+              })}
             >
               <X className="size-4" aria-hidden="true" />
               {t('ask.draft.reject')}
@@ -201,7 +206,10 @@ export function DraftFlow({
           {step.kind === 'failed' ? (
             <p role="alert">{step.message}</p>
           ) : (
-            <p className="font-medium">{t('ask.draft.retryQuestion')}</p>
+            <>
+              {step.kept.length > 0 && <p>{t('ask.draft.extrasKept', { names: step.kept.join(', '), count: step.kept.length })}</p>}
+              <p className="font-medium">{t('ask.draft.retryQuestion')}</p>
+            </>
           )}
           <label htmlFor={requestId} className="block">
             {t('ask.draft.requestLabel')}

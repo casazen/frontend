@@ -162,7 +162,7 @@ export const askMessages = {
         subject: 'i prezzi',
       },
       reviews: {
-        answer: 'Le recensioni degli ospiti sono in «Recensioni»: a ogni recensione puoi rispondere una sola volta e la risposta non si può modificare.',
+        answer: 'Le recensioni di chi ha prenotato dal tuo sito sono in «Recensioni»: a ognuna puoi rispondere una sola volta e la risposta non si può modificare. Quelle di Airbnb, Booking.com e degli altri portali le trovi in Messaggi, nella vista «Recensioni».',
         link: 'Apri le recensioni',
         subject: 'le recensioni',
       },
@@ -199,6 +199,9 @@ export const askMessages = {
       listingNote: 'Salvo il titolo e la descrizione in italiano; le altre lingue restano come sono.',
       extrasNote: 'Li salvo come extra non pubblicati e con approvazione richiesta: gli ospiti non li vedono finché non controlli prezzi e dettagli e li pubblichi.',
       extrasSaved: 'Fatto: ho salvato gli extra di {{property}} come non pubblicati. Controlla i prezzi e pubblicali dagli extra dell’host.',
+      extraSaved: 'Già salvato, non pubblicato.',
+      extrasKept_one: '{{names}} è già salvato tra gli extra, non pubblicato: se non ti serve, eliminalo dagli extra dell’host.',
+      extrasKept_other: '{{names}} sono già salvati tra gli extra, non pubblicati: se non ti servono, eliminali dagli extra dell’host.',
       extrasNone: 'Non ho altri extra da proporti: quelli tipici ci sono già.',
       extrasPricing: {
         fixed: '{{price}} a richiesta',
@@ -374,7 +377,7 @@ export const askMessages = {
         subject: 'the prices',
       },
       reviews: {
-        answer: 'Guest reviews are in “Reviews”: you can reply to each review only once and the reply cannot be edited.',
+        answer: 'The reviews of guests who booked on your site are in “Reviews”: you can reply to each one only once and the reply cannot be edited. Those from Airbnb, Booking.com and the other portals are in Messages, in the “Reviews” view.',
         link: 'Open the reviews',
         subject: 'the reviews',
       },
@@ -411,6 +414,9 @@ export const askMessages = {
       listingNote: 'I save the title and description in Italian; the other languages stay as they are.',
       extrasNote: 'I save them as unpublished extras that need your approval: guests do not see them until you check prices and details and publish them.',
       extrasSaved: 'Done: I saved the extras of {{property}} as unpublished. Check the prices and publish them from the host extras.',
+      extraSaved: 'Already saved, unpublished.',
+      extrasKept_one: '{{names}} is already saved among the extras, unpublished: if you do not need it, delete it from the host extras.',
+      extrasKept_other: '{{names}} are already saved among the extras, unpublished: if you do not need them, delete them from the host extras.',
       extrasNone: 'I have no other extras to suggest: the usual ones are already there.',
       extrasPricing: {
         fixed: '{{price}} per request',

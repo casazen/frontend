@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import i18n from '@/i18n/config';
 import { addDays, todayInRome } from '@/lib/stay-dates';
+import { usePropertyTextUpdates } from '@/features/properties/lib/property-text-updates';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
@@ -296,6 +297,8 @@ describe('Ask answers a topic and offers to do it', () => {
       fields: { houseRules: 'Non è consentito fumare.' },
       source: 'property',
     });
+    const openForm = vi.fn();
+    renderHook(() => usePropertyTextUpdates('p1', openForm));
     view('/app/short-rent/properties/p1', 'A', DRAFTER, { ...ASK_FLAGS, guestPortal: false });
     const panel = await askTyped('Come scrivo le regole della casa?');
     expect((await panel.findByTestId('ask-topic-where')).textContent).toContain('Immobili › Regole › Altre regole');
@@ -313,6 +316,7 @@ describe('Ask answers a topic and offers to do it', () => {
       i18n.t('ask.draft.propertySaved', { subject: i18n.t('ask.topics.houseRules.subject'), property: 'Casa Rosa' }),
     );
     expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1', { houseRules: 'Non è consentito fumare.' });
+    expect(openForm).toHaveBeenCalledWith({ houseRules: 'Non è consentito fumare.' });
   });
 
   it('proposes extras and saves them unpublished, asking the host to approve each request', async () => {
@@ -343,10 +347,33 @@ describe('Ask answers a topic and offers to do it', () => {
     });
   });
 
+  it('after a save that stopped halfway, shows the extras already saved and says they stay when the host rejects the rest', async () => {
+    serve([]);
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({
+      extras: [
+        { name: 'Check-out posticipato', description: 'Partenza più tardi.', price: 20, pricing: 'Fixed', calendar: 'LateCheckOut', duringStay: false },
+        { name: 'Kit di benvenuto', description: 'Vino e dolci.', price: 15, pricing: 'Fixed', calendar: 'None', duringStay: false },
+      ],
+      source: 'property',
+    });
+    vi.mocked(ApiClient.put).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('offline'));
+    view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
+    const panel = await askTyped('Voglio offrire servizi extra agli ospiti');
+    fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
+    expect(await panel.findByText('Kit di benvenuto', {}, { timeout: 6000 })).toBeVisible();
+
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
+    expect(await panel.findByText(i18n.t('ask.draft.saveFailed'))).toBeVisible();
+    expect(panel.getAllByText(i18n.t('ask.draft.extraSaved'))).toHaveLength(1);
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.reject') }));
+    expect(await panel.findByText(i18n.t('ask.draft.extrasKept', { names: 'Check-out posticipato', count: 1 }))).toBeVisible();
+    expect(ApiClient.put).toHaveBeenCalledTimes(2);
+  });
+
   it('prepares both chat replies on the times and saves them together in the house guide', async () => {
     serve([]);
     vi.mocked(ApiClient.post)
-      .mockResolvedValueOnce({ section: 'checkInHours', text: 'Il check-in è dalle 15:00.', source: 'property' })
+      .mockResolvedValueOnce({ section: 'checkInHours', text: 'Il check-in è dalle 15:00.', source: 'ai' })
       .mockResolvedValueOnce({ section: 'checkOutHours', text: 'Il check-out è entro le 10:00.', source: 'property' });
     view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
     const panel = await askTyped('Come imposto le risposte automatiche?');
@@ -354,6 +381,7 @@ describe('Ask answers a topic and offers to do it', () => {
 
     expect(await panel.findByText('Il check-out è entro le 10:00.', {}, { timeout: 6000 })).toBeVisible();
     expect(vi.mocked(ApiClient.post).mock.calls.map((call) => (call[1] as { section: string }).section)).toEqual(['checkInHours', 'checkOutHours']);
+    expect(panel.getByText(i18n.t('ask.draft.sourceAi'))).toBeVisible();
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
     await panel.findByText(i18n.t('ask.draft.chatSaved', { property: 'Casa Rosa' }));
     expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1/guest-house-guide', {

@@ -35,6 +35,7 @@ import { useCancellationPolicies } from '@/queries/use-properties';
 import { getProblemMessage } from '@/lib/api-errors';
 import { currencyLabel } from '@/lib/utils';
 import { isDuplicateAddressError } from '../property-errors';
+import { usePropertyTextUpdates } from '../lib/property-text-updates';
 
 const selectClassName =
   'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -98,6 +99,11 @@ export function PropertyForm({
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
+
+  usePropertyTextUpdates(property?.id, ({ houseRules, description }) => {
+    if (houseRules !== undefined) setValue('houseRules', houseRules, { shouldDirty: true });
+    if (description !== undefined) setValue('description', description, { shouldDirty: true });
+  });
 
   const submit = async (values: PropertyFormValues) => {
     try {

@@ -214,7 +214,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     hint: 'Title and description of the public listing of a property',
     terms: [
       'descrizione dell annuncio', 'testo dell annuncio', 'testi dell annuncio', 'titolo dell annuncio', 'descrizione dell immobile',
-      'scrivere l annuncio', 'scrivere la descrizione', 'annuncio', 'listing description', 'listing title', 'listing text',
+      'scrivere l annuncio', 'scrivere la descrizione', 'titolo e descrizione', 'listing description', 'listing title', 'listing text',
       'property description',
     ],
     page: PROPERTIES_PATH,
@@ -309,8 +309,9 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     id: 'supplier-interventions',
     hint: 'Requests to suppliers and technicians: cleaning, maintenance, repairs for a property',
     terms: [
-      'fornitore', 'fornitori', 'idraulico', 'elettricista', 'tecnico', 'manutenzione', 'riparazione', 'impresa di pulizie',
-      'richiesta di intervento', 'interventi', 'supplier', 'suppliers', 'maintenance', 'plumber', 'repair',
+      'idraulico', 'elettricista', 'manutenzione', 'riparazione', 'impresa di pulizie', 'richiesta di intervento', 'richieste di intervento',
+      'interventi', 'chiamare un fornitore', 'mandare un fornitore', 'richiesta a un fornitore', 'richieste ai fornitori', 'maintenance',
+      'plumber', 'repair', 'request a supplier',
     ],
     page: '/app/short-rent/interventions',
     link: page('/app/short-rent/interventions'),
@@ -336,8 +337,8 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     id: 'property-photos',
     hint: 'Photos of a property: upload, cover, captions',
     terms: [
-      'foto', 'fotografie', 'caricare le foto', 'carico le foto', 'foto dell immobile', 'foto della casa', 'copertina', 'photos',
-      'upload photos', 'pictures',
+      'caricare le foto', 'carico le foto', 'aggiungere le foto', 'aggiungo le foto', 'foto dell immobile', 'foto della casa',
+      'foto dell appartamento', 'foto dell annuncio', 'foto di copertina', 'property photos', 'listing photos', 'upload photos',
     ],
     page: PROPERTIES_PATH,
     link: propertyTab('photos'),
@@ -352,11 +353,13 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     id: 'prices',
     hint: 'Nightly prices of a property: base price, prices of single dates, seasonal suggestions',
     terms: [
-      'prezzi', 'prezzo', 'prezzo per notte', 'prezzo a notte', 'tariffe', 'tariffa', 'cambiare il prezzo', 'prices', 'pricing',
-      'nightly rate', 'rates',
+      'prezzo per notte', 'prezzo a notte', 'prezzi per notte', 'prezzo base', 'prezzi dell immobile', 'prezzo dell immobile',
+      'cambiare il prezzo', 'cambiare i prezzi', 'cambio il prezzo', 'cambio i prezzi', 'tariffe per notte', 'nightly rate', 'nightly price',
+      'base price', 'property prices', 'change the price',
     ],
     page: PROPERTIES_PATH,
-    link: propertyTab('pricing'),
+    permission: 'property.write',
+    link: wizardStep('prices'),
     perProperty: true,
     answerKey: 'ask.topics.prices.answer',
     linkKey: 'ask.topics.prices.link',
@@ -367,7 +370,10 @@ export const ASK_TOPICS: readonly AskTopic[] = [
   {
     id: 'reviews',
     hint: 'Guest reviews and the replies of the host',
-    terms: ['recensioni', 'recensione', 'rispondere alle recensioni', 'rispondere a una recensione', 'reviews', 'review', 'reply to reviews'],
+    terms: [
+      'recensioni', 'recensione', 'rispondere alle recensioni', 'rispondere a una recensione', 'reviews', 'guest reviews', 'reply to reviews',
+      'reply to a review',
+    ],
     page: '/app/short-rent/reviews',
     link: page('/app/short-rent/reviews'),
     perProperty: false,
@@ -382,12 +388,20 @@ export function topicById(id: string | undefined): AskTopic | undefined {
   return ASK_TOPICS.find((topic) => topic.id === id);
 }
 
-/** The topic a question names in so many words, without asking the model. The longest phrase wins: «istruzioni di accesso» before «accesso». */
-export function matchTopic(question: string, topics: readonly AskTopic[] = ASK_TOPICS): AskTopic | undefined {
+/**
+ * The topic a question names in so many words, without asking the model. The longest phrase wins: «istruzioni di accesso» before «accesso».
+ * `accepts` can leave terms out (those of one word, for the topics of another area).
+ */
+export function matchTopic(
+  question: string,
+  topics: readonly AskTopic[] = ASK_TOPICS,
+  accepts: (topic: AskTopic, term: string) => boolean = () => true,
+): AskTopic | undefined {
   const text = ` ${normalizeText(question).replace(/\bcheckin\b/g, 'check in').replace(/\bcheckout\b/g, 'check out')} `;
   let best: { topic: AskTopic; length: number } | undefined;
   for (const topic of topics) {
     for (const term of topic.terms) {
+      if (!accepts(topic, term)) continue;
       if (text.includes(` ${term} `) && (!best || term.length > best.length)) best = { topic, length: term.length };
     }
   }
