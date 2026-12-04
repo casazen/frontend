@@ -5085,6 +5085,7 @@
         "departure": "Registra partenza",
         "sendLink": "Invia il link di check-in"
       },
+      "calendarView": "Vista calendario",
       "channels": {
         "Airbnb": "Airbnb",
         "BookingCom": "Booking.com",

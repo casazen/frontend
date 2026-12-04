@@ -107,11 +107,26 @@ describe('the list of bookings and the origin', () => {
     expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent("Sito dell'agenzia");
   });
 
-  it('BookingsList_PortalRow_KeepsItsOtaBadgeAndSaysWhichPortal', () => {
+  it('BookingsList_PortalRowOfItsOwnChannel_KeepsItsOtaBadgeAndDoesNotRepeatThePortal', () => {
     renderChannelCell(item({ source: 'Airbnb', channel: 'Airbnb', otaSource: 'Airbnb', origin: 'Portal', originChannel: 'Airbnb' }));
 
+    expect(screen.getByTestId('booking-source')).toHaveTextContent('Airbnb');
     expect(screen.getByTestId('booking-ota-badge')).toHaveTextContent('OTA');
-    expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent('Portale Airbnb');
+    expect(screen.queryByTestId('booking-origin-badge')).toBeNull();
+  });
+
+  it('BookingsList_PortalBehindAnotherChannel_SaysWhichPortal', () => {
+    renderChannelCell(item({ source: 'OtherChannel', channel: 'Other', channelLabel: 'Smoobu', origin: 'Portal', originChannel: 'BookingCom' }));
+
+    expect(screen.getByTestId('booking-source')).toHaveTextContent('Smoobu');
+    expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent('Portale Booking.com');
+  });
+
+  it('BookingsList_ManualRow_SaysManualOnce', () => {
+    renderChannelCell(item({ source: 'Manual', channel: 'Manual', origin: 'Manual', originChannel: null }));
+
+    expect(screen.getByTestId('booking-source')).toHaveTextContent('Manuale');
+    expect(screen.queryByTestId('booking-origin-badge')).toBeNull();
   });
 
   it('BookingsList_RowWithNoOriginInTheAnswer_HasNoOriginBadge', () => {

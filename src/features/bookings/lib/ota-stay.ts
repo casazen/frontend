@@ -63,6 +63,16 @@ export function bookingOriginName(
   return name && name !== getBookingSourceLabel('OtherChannel', t) ? t('booking.origin.PortalNamed', { name }) : t('booking.origin.Portal');
 }
 
+/**
+ * The origin adds nothing to the channel it would sit under: «Manuale» under «Manuale», «Portale Airbnb» under «Airbnb». A list
+ * shows it only when it says more (the agency's site behind «Sito diretto», the portal behind a channel manager).
+ */
+export function originRepeatsChannel(booking: Pick<Booking, 'origin' | 'originChannel' | 'source'>): boolean {
+  if (booking.origin === 'Manual') return booking.source === 'Manual';
+  if (booking.origin !== 'Portal' || !booking.source || booking.source === 'OtherChannel') return false;
+  return (booking.originChannel ?? booking.source) === booking.source;
+}
+
 export function needsOtaReview(booking: Pick<Booking, 'otaReviewReason' | 'status'>): boolean {
   return !!booking.otaReviewReason && booking.status !== 'Cancelled';
 }

@@ -18,6 +18,7 @@ import { BookingOriginBadge } from './components/booking-origin-badge';
 import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
+import { originRepeatsChannel } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
 
@@ -93,7 +94,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
             <dt className="text-foreground/70">{t('booking.detailPage.source')}</dt>
             <dd className="font-medium">
               {getBookingSourceLabel(booking.source, t)}
-              <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />
+              {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
             </dd>
           </>
         ) : null}
