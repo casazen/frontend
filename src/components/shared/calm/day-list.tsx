@@ -47,10 +47,14 @@ function DayRow({ item }: { item: DayListItem }) {
 
   const text = (
     <>
-      <span className={cn('flex items-start gap-2 break-words font-semibold', opens && 'group-hover/open:underline')}>
-        {ItemIcon ? <ItemIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/60" /> : null}
-        <span className="min-w-0">{item.title}</span>
-      </span>
+      {ItemIcon ? (
+        <span className={cn('flex min-w-0 items-start gap-2 font-semibold', opens && 'group-hover/open:underline')}>
+          <ItemIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/60" />
+          <span className="min-w-0 break-words">{item.title}</span>
+        </span>
+      ) : (
+        <span className={cn('block break-words font-semibold', opens && 'group-hover/open:underline')}>{item.title}</span>
+      )}
       {item.subtitle ? <span className="block break-words text-sm text-foreground/70">{item.subtitle}</span> : null}
     </>
   );
