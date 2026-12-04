@@ -1,4 +1,4 @@
-type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sending' | 'Sent' | 'Failed';
+type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sent';
 
 interface ConditionField {
   fieldId: string;
@@ -54,6 +54,7 @@ export interface CreateDraftDto {
   segmentId: string;
   subject: string;
   body: string;
+  bodyFormat?: 'text' | 'html';
 }
 
 export interface SubmitForApprovalDto {

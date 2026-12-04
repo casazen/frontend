@@ -3,20 +3,25 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { useCampaignDraftStore } from '../campaign-draft-store';
 import { CampaignWizard } from '../campaign-wizard';
 
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 let segments: Array<Record<string, unknown>>;
 let monthlyLimit: number;
 
-function view(node: React.ReactNode) {
+function view(node: React.ReactNode, flags = DEFAULT_FEATURE_FLAGS) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <MemoryRouter>
-      <QueryClientProvider client={client}>{node}</QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
+        <QueryClientProvider client={client}>{node}</QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </MemoryRouter>,
   );
 }
@@ -106,6 +111,65 @@ describe('campaign wizard', () => {
     expect(useCampaignDraftStore.getState().remembered).toBeNull();
   }, 20_000);
 
+  it('with the content studio on, shows the rendered e-mail, blocks unsaved edits and sends the saved version', async () => {
+    const generated = {
+      id: 'asset-1',
+      subject: 'Grazie di essere stati con noi',
+      body: 'Ciao! Torna presto a Villa Sofia.',
+      propertyId: 'house',
+      segmentId: 'group-1',
+      channel: 'email',
+      approvedAt: null,
+      trackingUrl: null,
+      createdAt: '2026-12-04T10:00:00Z',
+      keywords: '',
+      audience: '',
+      budget: '',
+      revision: 1,
+      content: { headline: 'Grazie!', preheader: 'Un ricordo di Villa Sofia', body: 'Ciao! Torna presto a Villa Sofia.', hashtags: [], callToAction: 'Prenota', mediaUrls: [], html: null },
+    };
+    let stored = generated;
+    const get = vi.mocked(ApiClient.get).getMockImplementation();
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string, params?: unknown) => {
+      if (path === '/campaigns/studio/assets') return [stored];
+      if (path === '/campaigns/studio/media') return [];
+      return get?.(path, params as never);
+    });
+    const post = vi.mocked(ApiClient.post).getMockImplementation();
+    vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown, config?: unknown) => {
+      if (path === '/campaigns/studio/generate') return generated;
+      if (path === '/campaigns/studio/assets/asset-1/email-preview') return { subject: stored.subject, preheader: 'Un ricordo di Villa Sofia', html: `<h1>${stored.subject}</h1>` };
+      return post?.(path, data, config as never);
+    });
+    vi.mocked(ApiClient.put).mockImplementation(async (_path: string, data?: unknown) => {
+      const sent = data as { subject: string; content: typeof generated.content };
+      stored = { ...generated, subject: sent.subject, content: sent.content, body: sent.content.body, revision: 2 };
+      return stored;
+    });
+
+    view(<CampaignWizard open onOpenChange={() => undefined} initialGoalId="thanks" />, { ...DEFAULT_FEATURE_FLAGS, marketingContentStudio: true });
+    fireEvent.click(await readyNext());
+    fireEvent.click(await screen.findByTestId('campaign-generate'));
+
+    expect(await screen.findByTestId('content-studio')).toBeVisible();
+    expect(screen.queryByTestId('email-preview')).toBeNull();
+    expect(await screen.findByTestId('email-render-frame')).toBeVisible();
+
+    fireEvent.change(screen.getByTestId('studio-subject'), { target: { value: 'Ci manchi già' } });
+    expect(await screen.findByTestId('campaign-studio-unsaved')).toBeVisible();
+    expect(screen.getByTestId('campaign-wizard-next')).toBeDisabled();
+    expect(screen.getByTestId('campaign-generate')).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('studio-save'));
+    fireEvent.click(await readyNext());
+    expect(await screen.findByRole('heading', { name: 'Controlla e invia' })).toBeVisible();
+    await waitFor(() => expect(screen.getByTestId('email-render-frame').getAttribute('srcdoc')).toContain('<h1>Ci manchi già</h1>'));
+
+    fireEvent.click(screen.getByTestId('campaign-wizard-next'));
+    expect(await screen.findByText('Campagna inviata per approvazione')).toBeVisible();
+    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/assets/asset-1/draft', { subject: 'Ci manchi già', body: 'Ciao! Torna presto a Villa Sofia.' });
+  }, 20_000);
+
   it('asks for what to offer before it lets the AI write, and writes nothing it was not told', async () => {
     view(<CampaignWizard open onOpenChange={() => undefined} initialGoalId="offer" />);
     fireEvent.click(await readyNext());
@@ -165,6 +229,6 @@ describe('campaign wizard', () => {
     fireEvent.click(await screen.findByTestId('campaign-save-draft'));
 
     expect(await screen.findByText('Bozza salvata')).toBeVisible();
-    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', segmentId: 'group-1', subject: 'Grazie', body: 'A presto' });
+    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', segmentId: 'group-1', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
   }, 20_000);
 });

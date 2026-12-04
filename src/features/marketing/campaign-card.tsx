@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, ChevronDown, MailOpen, MousePointerClick, Send, UserMinus, UsersRound } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailOpen, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
+import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { isHtmlBody, messageDocument } from './studio/email-document';
 import { useCampaignReport, useScheduleCampaign, useSubmitForApproval } from '@/queries/campaigns';
 import type { Campaign } from '@/types/campaign.types';
 import { marketingErrorText } from './marketing-error';
@@ -14,7 +16,14 @@ import { marketingErrorText } from './marketing-error';
 type Status = Campaign['status'];
 
 const PIPELINE = ['draft', 'approval', 'approved', 'scheduled', 'sent'] as const;
-const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sending: 3, Failed: 3, Sent: 4 };
+const STATUS_LOOK: Record<Status, { icon: LucideIcon; tone: CalmTone }> = {
+  Draft: { icon: PenLine, tone: 'neutral' },
+  PendingApproval: { icon: Hourglass, tone: 'warning' },
+  Approved: { icon: CheckCircle2, tone: 'success' },
+  Scheduled: { icon: CalendarClock, tone: 'info' },
+  Sent: { icon: Send, tone: 'success' },
+};
+const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sent: 4 };
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const toLocalInput = (date: Date) =>
@@ -50,7 +59,7 @@ function Pipeline({ status }: { status: Status }) {
           <li key={step} aria-current={state === 'current' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span
               aria-hidden="true"
-              className={cn('h-1.5 rounded-full', state === 'todo' ? 'bg-muted' : status === 'Failed' && state === 'current' ? 'bg-danger-foreground' : 'bg-primary')}
+              className={cn('h-1.5 rounded-full', state === 'todo' ? 'bg-muted' : 'bg-primary')}
             />
             <span className={cn('truncate text-xs max-sm:sr-only', state === 'current' ? 'font-semibold text-foreground' : 'text-foreground/70')}>
               {t(`marketingHub.pipeline.${step}`)}
@@ -155,27 +164,101 @@ function Results({ campaign, open }: { campaign: Campaign; open: boolean }) {
   );
 }
 
+const THUMBNAIL_FRAME = 'relative h-36 w-full shrink-0 overflow-hidden rounded-xl ring-1 ring-border sm:w-48';
+
+// A hand-written campaign is plain text: shrunk like the designed e-mails it would be unreadable, so its first lines are drawn as a small envelope.
+function MessageThumbnail({ campaign }: { campaign: Campaign }) {
+  if (!isHtmlBody(campaign.body)) {
+    return (
+      <div aria-hidden="true" className={cn(THUMBNAIL_FRAME, 'flex flex-col gap-2 bg-card p-3')} data-testid="campaign-thumbnail">
+        <span className="flex items-center gap-2">
+          <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-text">
+            <Mail className="size-3.5" />
+          </span>
+          <span className="h-2 w-16 rounded-full bg-muted" />
+        </span>
+        <span className="line-clamp-2 text-xs font-semibold leading-snug">{campaign.subject}</span>
+        <span className="line-clamp-4 text-[0.7rem] leading-snug text-foreground/70">{campaign.body}</span>
+      </div>
+    );
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(THUMBNAIL_FRAME, 'bg-white')}
+      data-testid="campaign-thumbnail"
+    >
+      <iframe
+        title={campaign.subject}
+        tabIndex={-1}
+        sandbox=""
+        referrerPolicy="no-referrer"
+        loading="lazy"
+        srcDoc={messageDocument(campaign.body)}
+        className="pointer-events-none block h-[36rem] w-full border-0 sm:h-[450px] sm:w-[600px] sm:origin-top-left sm:scale-[0.32]"
+      />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: Status }) {
+  const { t } = useTranslation();
+  const look = STATUS_LOOK[status];
+  const tone = TONE_STYLES[look.tone];
+  const statusKey = status[0].toLowerCase() + status.slice(1);
+  return (
+    <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium', tone.badge, tone.accent)}>
+      <look.icon aria-hidden="true" className="size-4" />
+      {t(`campaigns.status.${statusKey}`)}
+    </span>
+  );
+}
+
+function SentFigures({ campaign }: { campaign: Campaign }) {
+  const { t } = useTranslation();
+  if (campaign.status !== 'Sent') return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/75" data-testid="campaign-sent-figures">
+      <span className="inline-flex items-center gap-1.5">
+        <Send aria-hidden="true" className="size-4 shrink-0" />
+        {t('marketingHub.campaigns.figures.sent', { count: campaign.sentCount })}
+      </span>
+      {campaign.unsubscribeCount > 0 ? (
+        <span className="inline-flex items-center gap-1.5">
+          <UserMinus aria-hidden="true" className="size-4 shrink-0" />
+          {t('marketingHub.campaigns.figures.unsubscribed', { count: campaign.unsubscribeCount })}
+        </span>
+      ) : null}
+    </p>
+  );
+}
+
 export function CampaignCard({ campaign }: { campaign: Campaign }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const submit = useSubmitForApproval();
-  const statusKey = campaign.status[0].toLowerCase() + campaign.status.slice(1);
   const dateText = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
   return (
     <article className="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5" data-testid="campaign-card" data-status={campaign.status}>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <p className="flex items-center gap-1.5 text-sm text-foreground/70">
-            <UsersRound aria-hidden="true" className="size-4 shrink-0" />
-            <span className="min-w-0 break-words">{campaign.segmentName}</span>
-          </p>
-          <h3 className="break-words text-base font-semibold leading-snug">{campaign.subject}</h3>
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <MessageThumbnail campaign={campaign} />
+        <div className="min-w-0 flex-1 space-y-3">
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <p className="flex items-center gap-1.5 text-sm text-foreground/70">
+                <UsersRound aria-hidden="true" className="size-4 shrink-0" />
+                <span className="min-w-0 break-words">{campaign.segmentName}</span>
+              </p>
+              <h3 className="break-words text-base font-semibold leading-snug">{campaign.subject}</h3>
+            </div>
+            <StatusBadge status={campaign.status} />
+          </header>
+          <SentFigures campaign={campaign} />
+          <Pipeline status={campaign.status} />
         </div>
-        <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-sm font-medium">{t(`campaigns.status.${statusKey}`)}</span>
-      </header>
-
-      <Pipeline status={campaign.status} />
+      </div>
 
       <div className="space-y-3 rounded-xl bg-primary-soft/50 p-4" data-testid="campaign-next-step">
         <p className="font-medium">{t(`marketingHub.campaigns.next.${campaign.status}`, { date: campaign.scheduledAt ? dateText(campaign.scheduledAt) : '', sent: campaign.sentAt ? dateText(campaign.sentAt) : '' })}</p>
@@ -200,12 +283,19 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
           onClick={() => setOpen(!open)}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-md text-sm font-medium text-primary-text hover:underline pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform', open && 'rotate-180')} />
+          <ChevronDown aria-hidden="true" className={cn('size-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
           {t(open ? 'marketingHub.campaigns.hideText' : campaign.status === 'Sent' ? 'marketingHub.campaigns.showResults' : 'marketingHub.campaigns.showText')}
         </button>
         {open ? (
           <div className="mt-3 space-y-4">
-            <p className="whitespace-pre-wrap break-words text-sm text-foreground/85">{campaign.body}</p>
+            <iframe
+              title={t('marketingHub.studio.preview.frameTitle')}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              srcDoc={messageDocument(campaign.body)}
+              className="block h-[28rem] w-full rounded-xl border-0 bg-white ring-1 ring-border"
+              data-testid="campaign-body-frame"
+            />
             <Results campaign={campaign} open={open} />
           </div>
         ) : null}

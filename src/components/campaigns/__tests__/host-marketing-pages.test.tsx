@@ -118,6 +118,26 @@ it('lists the groups with their rules in plain words and starts a campaign from 
   expect(await screen.findByText('What do you want to achieve?')).toBeVisible();
 });
 
+it('shows on a group the photos of the houses it is about', async () => {
+  vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
+    if (path === '/campaigns/segments') return segments;
+    if (path === '/properties') return [{ id: 'house', name: 'Villa Sofia', photoUrls: ['https://img.example/villa.jpg'] }];
+    if (path.endsWith('/preview')) return { count: 4 };
+    throw new Error(path);
+  });
+  segments = [
+    {
+      ...loyal,
+      name: 'Villa guests',
+      condition: { version: '1.0', groups: [{ operator: 'AND', rules: [{ fieldId: 'propertyHistory', operator: 'in', value: ['house'] }] }] },
+    },
+  ];
+  view(<SegmentsPage />);
+  const card = await screen.findByTestId('group-card');
+  await waitFor(() => expect(card.querySelector('img')).toHaveAttribute('src', 'https://img.example/villa.jpg'));
+  expect(card).toHaveTextContent('Villa guests');
+});
+
 it('imports a file step by step, asking for the permission and the source, then shows the totals', async () => {
   view(<SegmentsPage />);
   fireEvent.click(await screen.findByRole('button', { name: 'Import guests from a file' }));
@@ -139,7 +159,7 @@ it('imports a file step by step, asking for the permission and the source, then 
 it('says what to do next on every campaign and lets a draft go to approval from its card', async () => {
   campaigns = [campaign('Draft')];
   view(<CampaignsPage />);
-  expect(await screen.findByText('Summer return')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Summer return' })).toBeVisible();
   expect(screen.getByTestId('campaign-next-step')).toHaveTextContent('It is a draft');
   fireEvent.click(screen.getByRole('button', { name: /submit for approval/i }));
   expect(await screen.findByRole('link', { name: 'Open approval queue' })).toHaveAttribute('href', '/app/short-rent/approval-queue');
@@ -213,4 +233,54 @@ it('saves the edited style at the end of the guided settings', async () => {
   fireEvent.click(await screen.findByTestId('settings-wizard-next'));
   expect(await screen.findByTestId('settings-done')).toBeVisible();
   expect(ApiClient.put).toHaveBeenCalledWith('/campaigns/studio/settings', { ...preferences, voice: 'Calm and direct' });
+});
+
+it('offers an e-mail and a social post side by side, and opens the form of the post from its card', async () => {
+  view(<CampaignsPage />);
+  fireEvent.click(await screen.findByTestId('campaigns-create-social'));
+  expect(await screen.findByRole('dialog')).toHaveTextContent('Content for social and ads');
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  fireEvent.click(screen.getByTestId('campaigns-create-email'));
+  expect(await screen.findByText('What do you want to achieve?')).toBeVisible();
+});
+
+it('shows a designed e-mail as a small picture of itself and a hand-written one as a small envelope', async () => {
+  campaigns = [
+    campaign('Sent', { id: 'designed', subject: 'Harvest', body: '<h1>Harvest is here</h1>', sentCount: 12, unsubscribeCount: 1 }),
+    campaign('Draft', { id: 'plain', subject: 'Plain words', body: 'Line one\nLine two' }),
+  ];
+  view(<CampaignsPage />);
+  const [designed, plain] = await screen.findAllByTestId('campaign-thumbnail');
+  expect(designed.querySelector('iframe')).toHaveAttribute('sandbox', '');
+  expect(designed.querySelector('iframe')?.getAttribute('srcdoc')).toContain('<h1>Harvest is here</h1>');
+  expect(plain.querySelector('iframe')).toBeNull();
+  expect(plain).toHaveTextContent('Line one');
+  expect(screen.getByTestId('campaign-sent-figures')).toHaveTextContent('12 e-mails sent');
+  expect(screen.getByTestId('campaign-sent-figures')).toHaveTextContent('1 unsubscribed');
+});
+
+it('lists the content as a gallery with the photo of the house and filters it by channel', async () => {
+  vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
+    if (path === '/campaigns') return [];
+    if (path === '/campaigns/segments') return [];
+    if (path === '/campaigns/studio/assets') return assets;
+    if (path === '/properties') return [{ id: 'house', name: 'Villa Sofia', photoUrls: ['https://img.example/villa.jpg'] }];
+    throw new Error(path);
+  });
+  const base = { propertyId: 'house', segmentId: 'audience', approvedAt: null, trackingUrl: null, createdAt: '2026-12-01T10:00:00Z', keywords: '', audience: '', budget: '' };
+  assets = [
+    { ...base, id: 'post', channel: 'instagram', subject: 'Harvest post', body: 'Three nights', approvedAt: '2026-12-02T10:00:00Z' },
+    { ...base, id: 'mail', channel: 'email', subject: 'Harvest mail', body: 'Come back', campaignId: 'first' },
+  ];
+  view(<CampaignsPage />);
+  const cards = await screen.findAllByTestId('content-card');
+  expect(cards).toHaveLength(2);
+  expect(cards[0].querySelector('img')).toHaveAttribute('src', 'https://img.example/villa.jpg');
+  expect(cards[0]).toHaveTextContent('Approved');
+  expect(cards[1]).toHaveTextContent('In a campaign');
+  fireEvent.click(screen.getByTestId('content-filter-social'));
+  expect(screen.getByTestId('content-filter-social')).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getAllByTestId('content-card')).toHaveLength(1);
+  expect(screen.getByText('Harvest post')).toBeVisible();
+  expect(screen.queryByTestId('content-filter-ads')).not.toBeInTheDocument();
 });

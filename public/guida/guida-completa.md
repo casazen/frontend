@@ -480,7 +480,7 @@ Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da far
 
 ### In breve
 
-Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcune sezioni della guida della casa può prepararle lui, ma le salva solo se le approvi.
+Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
 ### Funzionalità
@@ -493,7 +493,7 @@ Funzionalità: Da approvare; Cosa fa: Bozze e azioni che aspettano la tua approv
 Funzionalità: Verifiche; Cosa fa: Identità degli ospiti che aspetta una persona; Dove si trova: Cruscotto › scheda «Verifiche»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica
 Funzionalità: Campanella; Cosa fa: Elenco delle notifiche, con numero da leggere; Dove si trova: In alto, icona «Notifiche»; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Leggere le notifiche
 Funzionalità: Avvisi in primo piano; Cosa fa: Un avviso alla volta per le scadenze; Dove si trova: Sopra la pagina, in basso a destra; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un avviso
-Funzionalità: «Chiedi a CasaZen»; Cosa fa: Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara sezioni della guida della casa da approvare; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
+Funzionalità: «Chiedi a CasaZen»; Cosa fa: Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara testi ed extra da approvare; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
 Funzionalità: Impostazioni AI; Cosa fa: Porta alle routine, all'assistente e alla verifica dei volti; Dove si trova: Impostazioni › AI; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare le impostazioni AI
 Funzionalità: Assistente per i messaggi; Cosa fa: Prepara bozze di risposta agli ospiti; Dove si trova: Impostazioni › AI › Assistente; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Regolare l'assistente dei messaggi
 
@@ -587,22 +587,32 @@ Le preferenze (quali eventi ti avvisano e per quali canali, e le ore di silenzio
 
 Chiedi a CasaZen è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Chiedi come fare una cosa o cerca una pagina». Non ti rimanda al manuale: per leggerlo usa la ricerca del pannello Guida (Per iniziare con CasaZen).
 Cosa sa fare:
-- Dirti dove si fa una cosa e portarti lì: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat. Servono il portale ospiti attivo e il permesso di gestirlo. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
-- Preparare una sezione della guida della casa: per istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona ti chiede se vuoi che la prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»). Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti.
+- Dirti dove si fa una cosa e portarti lì: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono:
+   - portale ospiti (servono il portale attivo e il permesso di gestirlo): istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat;
+   - immobili: regole della casa e testi dell'annuncio (servono i permessi per modificare gli immobili), calendari iCal, foto, prezzi, CIN;
+   - il resto dell'app: Alloggiati e ISTAT, imposta di soggiorno, incassi online con Stripe Connect, contratti degli affitti lunghi, interventi dei fornitori, recensioni.
+Ogni risposta dice anche cosa CasaZen non fa (per esempio che non invia da sola le schedine alla Questura, non paga l'imposta di soggiorno e non registra i contratti). Se un argomento riguarda un immobile e non ne stai guardando nessuno, il pulsante diventa «Scegli l'immobile» e apre l'elenco degli immobili. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
+- Preparare un testo al posto tuo: per questi argomenti ti chiede se vuoi che lo prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»):
+   - sezioni della guida della casa: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona;
+   - risposte automatiche della chat: prepara insieme i testi «Orari di check-in» e «Orari di check-out» della guida della casa, che la chat usa per rispondere. Partono solo se le risposte automatiche sono attive al passo «Chat» del portale ospiti: Chiedi a CasaZen non le attiva;
+   - extra per gli ospiti: propone fino a tre extra adatti all'immobile (per esempio check-in anticipato o check-out posticipato) con un prezzo indicativo. Li salva non pubblicati e con approvazione richiesta: gli ospiti non li vedono finché non controlli prezzi e dettagli e li pubblichi dagli extra dell'host;
+   - regole della casa: scrive il testo di «Altre regole» partendo da quello che hai già scelto nel passo «Regole» (fumo, animali, feste, bambini, ore di silenzio, orari);
+   - titolo e descrizione dell'annuncio: li scrive dai dati dell'immobile, senza guardare le foto, e li salva in italiano; le altre lingue restano come sono.
+Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili; per guida, chat ed extra serve anche poter gestire il portale ospiti.
    - Se hai aperto Chiedi a CasaZen da un immobile o da una sua prenotazione lavora su quell'immobile; altrimenti ti chiede «Per quale immobile vuoi preparare…».
-   - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se la sezione ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
-   - «Approva e salva» la salva nella guida della casa di quell'immobile: cambia solo quella sezione e gli ospiti la vedono nel portale ospite. Poi «Apri la guida della casa» ti porta a controllarla.
-   - «Non va bene» ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la guida e scriverla a mano.
+   - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se il campo ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
+   - «Approva e salva» la salva su quell'immobile e cambia solo i campi della bozza: la sezione della guida della casa, le regole della casa, il titolo e la descrizione, oppure aggiunge gli extra non pubblicati. Poi il pulsante sotto il messaggio ti porta a controllare.
+   - «Non va bene» ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la pagina e farlo a mano.
    - Codici di accesso, istruzioni per entrare e password del Wi-Fi non li prepara mai: ti dice dove inserirli.
 - Preparare le istruzioni di arrivo da una prenotazione: nella scheda «Check-in online» del dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» apre Chiedi a CasaZen sull'immobile della prenotazione e prepara subito la bozza da approvare. Il pulsante c'è solo quando Chiedi a CasaZen può preparare le bozze.
 - Aprire una pagina per nome: scrivi «apri i messaggi» o solo il nome. Trova solo le pagine che puoi aprire (permessi, piano e funzioni attive).
 - Trovare una prenotazione: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - Dirti le attività aperte: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a Da fare.
-- Portarti alla pagina giusta: «alloggiati» apre Report Alloggiati; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
+- Portarti alla pagina giusta: «report alloggiati» (o «ricevute alloggiati») apre Report Alloggiati, mentre «come funziona Alloggiati?» ti spiega cosa fa CasaZen e dove; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
 - Trovare i check-in incompleti di oggi: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Trova i check-in incompleti») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
 - Preparare un invito: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 Cosa non fa:
-- Non salva nulla senza di te. L'unica cosa che può salvare è la sezione della guida della casa che hai approvato con «Approva e salva». Non invia messaggi, non registra pagamenti, non cambia prenotazioni.
+- Non salva nulla senza di te. Salva solo la bozza che hai approvato con «Approva e salva». Non pubblica gli extra, non attiva le risposte automatiche, non invia messaggi, non registra pagamenti, non cambia prenotazioni.
 - Non è una chat libera: se non capisce dice «Non ho trovato una risposta. Prova con altre parole…» e non inventa risposte.
 - Non ti mostra ciò a cui non hai accesso: ti dice «Questa funzione non è disponibile per il tuo profilo».
 Riservatezza.
@@ -694,11 +704,12 @@ Trovare i check-in incompleti di oggi
 1. Apri «Chiedi a CasaZen» e premi «Trova i check-in incompleti» (o scrivi la domanda).
 2. Leggi l'elenco: per ogni arrivo vedi lo stato del link.
 3. Premi «Apri prenotazione» per completare. Se la fonte è parziale ti avvisa e puoi aprire gli arrivi di oggi.
-Farsi preparare una sezione della guida della casa
-1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
+Farsi preparare un testo o degli extra
+1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», «come scrivo le regole della casa?», «come imposto le risposte automatiche?» o «voglio offrire servizi extra agli ospiti», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
 2. Premi «Sì, prepara una bozza» e, se te lo chiede, scegli l'immobile.
 3. Leggi la bozza e premi «Approva e salva». Se non va bene premi «Non va bene», scrivi cosa cambiare e premi «Riprova», oppure «Preferisco farlo io».
-4. Premi «Apri la guida della casa» per controllarla.
+4. Per gli extra: apri gli extra dell'host, controlla i prezzi e pubblicali. Per le risposte della chat: controlla che le risposte automatiche siano attive al passo «Chat».
+5. Premi «Apri la guida della casa» per controllarla.
 Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il messaggio nella prenotazione». Se manca la conversazione: «Per questa prenotazione non è disponibile una conversazione per i modelli».
 
 #### Controllare le impostazioni AI
@@ -2651,6 +2662,8 @@ Funzionalità: Schede doppie; Cosa fa: Propone di unire le schede della stessa p
 Funzionalità: Gruppi di ospiti; Cosa fa: Elenchi di ospiti con qualcosa in comune, con le regole in parole semplici e il numero di ospiti, da scegliere o da descrivere all'AI; Dove si trova: Ospiti e marketing › «Gruppi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Creare un gruppo di ospiti
 Funzionalità: Importazione di ospiti; Cosa fa: Porta nella tua lista gli ospiti di un file Excel o CSV, in quattro passi, riconoscendo da sola le colonne; Dove si trova: Ospiti e marketing › «Gruppi» › «Importa ospiti da un file»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Importare ospiti da un file
 Funzionalità: Campagne e-mail; Cosa fa: Procedura guidata per scrivere ai tuoi ospiti, con idee dell'AI, approvazione, programmazione e risultati; Dove si trova: Ospiti e marketing › «Campagne»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scrivere e mandare una campagna
+Funzionalità: Studio dei contenuti; Cosa fa: Mostra l'e-mail o il post come lo vedrà l'ospite (e-mail su computer e telefono, post su Instagram, Facebook e LinkedIn), lo fa correggere a mano, anche con l'editor visivo, o con l'AI, e tiene tutte le versioni; Dove si trova: Ospiti e marketing › «Campagne» › procedura guidata, passo «Messaggio» · «I tuoi contenuti» › «Apri nello studio»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Correggere un contenuto nello studio
+Funzionalità: Pubblicazione sui social; Cosa fa: Pubblica subito o programma un post su Instagram, Facebook e LinkedIn dagli account collegati, con lo stato di ogni pubblicazione; Dove si trova: Studio dei contenuti › «Pubblica»; Chi può usarla: gestore, amministratore (collega gli account chi gestisce tutta l'organizzazione); Disponibilità: Su attivazione; Come si usa: Pubblicare o programmare un post sui social
 Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche proposto dall'AI), dettagli delle case, quante e-mail al mese, chi è fedele, newsletter periodica; Dove si trova: Ospiti e marketing › «Campagne» › «Impostazioni marketing»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Impostare lo stile e le regole del marketing
 
 ### Come funziona
@@ -2659,7 +2672,9 @@ Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche propo
 
 - Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
 - Ospiti e marketing. Di partenza è spento. È in fase di rifinitura: quello che trovi funziona (elenco e schede degli ospiti, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati). Per mandare una campagna serve anche il modulo «CRM e Marketing» nella tua offerta.
-- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email.
+- Studio dei contenuti. È un'aggiunta di «Ospiti e marketing», spenta di partenza: quando è attiva, i testi dell'AI si aprono nello studio invece che nei semplici campi di testo.
+- Pubblicazione sui social. Anch'essa spenta di partenza e separata dallo studio. Senza di essa i post restano testi da copiare e pubblicare tu.
+- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email. Sui social CasaZen pubblica i post, ma non risponde ai commenti e non mostra le statistiche dei post.
 
 #### Le routine
 
@@ -2679,7 +2694,7 @@ Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaio
 
 #### Ospiti e marketing
 
-La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo.
+La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
 Raggiungibilità: cosa puoi scrivere a chi. Ogni scheda ha uno stato che dice se puoi scrivergli per novità e offerte:
 - Raggiungibile, con consenso: l'ospite ha dato il consenso e ha confermato l'email.
 - Raggiungibile, cliente diretto: ha prenotato direttamente da te; puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.
@@ -2698,13 +2713,27 @@ CasaZen accosta due schede che potrebbero essere la stessa persona (stessa email
 
 Un gruppo è un elenco di ospiti con qualcosa in comune (per esempio «ha soggiornato almeno 2 volte»), scelto con regole che la schermata scrive in parole semplici, con il numero di ospiti che raggiunge. Lo puoi scegliere tra i gruppi già pronti (ospiti recenti, alla prima visita, di ritorno, fedeli, da riconquistare, con un soggiorno in arrivo, tutti gli ospiti e, se hai più case, chi è stato in ognuna), descriverlo all'AI con parole tue o costruirlo da zero. Nella procedura guidata il numero si aggiorna mentre aggiungi o togli regole, e conta solo gli ospiti che hanno accettato di ricevere e-mail. Nei vecchi testi e nei messaggi di errore lo stesso gruppo si chiama anche «segmento» o «pubblico».
 Una campagna è un'e-mail a un gruppo. La procedura guidata «Nuova campagna» ti chiede, un passo alla volta: l'obiettivo (ringraziare chi è stato da te, far tornare chi manca da tempo, proporre un'offerta o un periodo libero, raccontare un evento nella tua zona, premiare gli ospiti fedeli, oppure scegliere tu di cosa parlare), la casa e il gruppo (ti consiglia il gruppo adatto all'obiettivo e, se non esiste ancora, lo crea per te), l'eventuale evento (l'AI lo cerca vicino alla casa nel periodo che scegli) e il messaggio (l'AI scrive oggetto e testo, tu li correggi e vedi l'anteprima dell'e-mail). Alla fine controlli il riepilogo e la mandi per l'approvazione. Se chiudi la finestra a metà, alla prossima apertura puoi riprendere da dove eri.
-Nella scheda «Campagne» ogni campagna mostra a che punto è: Bozza → Approvazione → Approvata → Programmata → Inviata, e dice qual è il prossimo passo con il pulsante giusto. In alto compaiono le idee dell'AI (per esempio un evento in zona): le apri nella procedura guidata, le rivedi e le mandi per l'approvazione. Una campagna passa da «Da approvare» (Cruscotto: Cruscotto, Da fare, notifiche e assistente) prima di partire.
+La scheda «Campagne» (pagina «Campagne e post») si apre con «Cosa vuoi creare?»: «Un'e-mail ai tuoi ospiti» apre la procedura guidata, «Un post per i social o un annuncio» apre il modulo dei contenuti per Instagram, Facebook, LinkedIn e annunci. Sotto compaiono le idee dell'AI (per esempio un evento in zona), ognuna con la foto della casa: con «Rivedi e invia» la apri nella procedura guidata, la rivedi e la mandi per l'approvazione. In «Le tue campagne» ogni campagna ha la miniatura dell'e-mail, un'etichetta colorata con lo stato e mostra a che punto è: Bozza → Approvazione → Approvata → Programmata → Inviata, con il prossimo passo e il pulsante giusto; per quelle inviate vedi quante e-mail sono partite e quante disiscrizioni ci sono state. In fondo, «I tuoi contenuti» raccoglie in una galleria le e-mail, i post e gli annunci preparati dall'AI, con la foto della casa, il canale e lo stato («Da rivedere», «Approvato», «In una campagna»); i filtri «Tutti», «E-mail», «Social» e «Annunci» mostrano solo un tipo. Una campagna passa da «Da approvare» (Cruscotto: Cruscotto, Da fare, notifiche e assistente) prima di partire.
 Quando una campagna parte:
 - si rivalutano i destinatari al momento dell'invio;
 - si saltano gli ospiti che hanno annullato l'iscrizione o non sono raggiungibili;
 - ogni email ha il link per annullare l'iscrizione;
 - c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla);
 - se il modulo viene spento prima dell'invio, la campagna programmata torna «Approvata» e non parte.
+
+#### Lo studio dei contenuti
+
+Quando lo studio è attivo, ogni testo scritto dall'AI (l'e-mail di una campagna o un post) si apre in una finestra con due parti: a sinistra lo modifichi, a destra vedi come lo vedrà l'ospite.
+- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona.
+- Il post è mostrato come appare nel feed di Instagram, di Facebook o di LinkedIn (scegli il social in alto): foto, testo tagliato con «altro» dove lo taglia il social, hashtag. È un'anteprima indicativa: ogni social può tagliare testo e foto in modo un po' diverso.
+Nella scheda «Modifica» cambi a mano oggetto, testo di anteprima, titolo, testo, pulsante e foto (per l'e-mail una copertina, per i post fino a 10 foto, 9 su LinkedIn), e per i post gli hashtag. Per l'e-mail puoi passare da «Testo semplice» a «Editor visivo»: scrivi come in un programma di videoscrittura (grassetto, link, titoli, elenchi; digita / per inserire un blocco). Le sole immagini ammesse sono le foto della struttura: le altre vengono tolte. I contatori ti avvisano se superi i limiti di ogni social (per esempio 2.200 caratteri e 30 hashtag su Instagram, dove serve almeno una foto).
+Nella scheda «Chiedi all'AI» scrivi cosa cambiare («rendila più breve e aggiungi che la colazione è inclusa») o premi una richiesta pronta («Più breve», «Più calorosa», «Più formale», «Più urgenza», «Aggiungi un'offerta», «In inglese», e «Oggetto più forte» per le e-mail o «Prima riga più forte», «Qualche emoji», «Hashtag migliori» per i post). L'AI parte da quello che vedi, anche dalle modifiche non ancora salvate, e cambia solo ciò che chiedi; non inventa prezzi, sconti o date.
+Ogni salvataggio e ogni riscrittura dell'AI è una versione. Nella scheda «Versioni» vedi chi l'ha prodotta (l'AI, l'AI su tua richiesta, tu a mano) e la richiesta fatta all'AI; con «Ripristina» torni a una versione precedente, che diventa la più recente: non si perde niente. Se qualcun altro ha salvato nel frattempo, CasaZen non sovrascrive il suo lavoro: ti avvisa e ti propone «Ricarica l'ultima versione».
+
+#### I post sui social
+
+Con la pubblicazione sui social attiva, nello studio di un post compare la scheda «Pubblica». La prima volta chi gestisce tutta l'organizzazione preme «Collega gli account»: si apre una pagina sicura dove accede a Instagram, Facebook o LinkedIn (CasaZen non vede le password), poi torna nello studio e preme «Aggiorna». Per Instagram serve un account professionale collegato a una pagina Facebook.
+Poi scegli su quali account pubblicare e quando: «Subito» o «Programma», con data e ora in ora italiana. Pubblicare vale come approvazione: esce esattamente la versione salvata che vedi nell'anteprima (se hai modifiche non salvate il pulsante resta spento). In «Pubblicazioni» vedi lo stato di ogni invio (Programmato, In pubblicazione, Pubblicato, Pubblicato in parte, Non pubblicato, Annullato), il link al post pubblicato e, se un social l'ha rifiutato, il motivo in parole semplici. Un post programmato si può annullare finché non è partito; uno pubblicato si toglie dal social stesso. Per uno stesso contenuto c'è al massimo una pubblicazione in attesa alla volta.
 
 ### Come fare
 
@@ -2811,16 +2840,38 @@ Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati.
 #### Scrivere e mandare una campagna
 
 Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; almeno una casa; ospiti con il consenso al marketing e un'e-mail utilizzabile.
-1. Apri Ospiti e marketing › Campagne e premi «Nuova campagna». Puoi anche partire da un gruppo («Scrivi una campagna» sulla sua scheda) o da un'idea dell'AI («Rivedi e invia»).
+1. Apri Ospiti e marketing › Campagne e premi «Nuova campagna» (oppure «Un'e-mail ai tuoi ospiti» in «Cosa vuoi creare?»). Puoi anche partire da un gruppo («Scrivi una campagna» sulla sua scheda) o da un'idea dell'AI («Rivedi e invia»).
 2. Passo «Obiettivo»: scegli cosa vuoi ottenere. Sotto ogni obiettivo vedi il gruppo consigliato.
 3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento oppure «Salta, scrivo senza evento».
-5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano.
+5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano. Se lo studio dei contenuti è attivo, al posto dei campi trovi lo studio, con l'e-mail vera a destra (Correggere un contenuto nello studio): salva le modifiche prima di premere «Continua».
 6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Chi può decidere la approva da «Da approvare» (Cruscotto).
 7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma».
 8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Aperte», «Clic», «Disiscritti».
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
 Una campagna inviata non si ritira. Le email partono solo agli ospiti che hanno dato il consenso e non hanno annullato l'iscrizione.
+
+#### Correggere un contenuto nello studio
+
+Ti serve: «Ospiti e marketing» e lo studio dei contenuti attivi, il permesso per il marketing e un testo scritto dall'AI.
+1. Apri lo studio: nella procedura «Nuova campagna» arrivi al passo «Messaggio» e premi «Scrivilo con l'AI»; per un testo già pronto apri Ospiti e marketing › Campagne, scorri fino a «I tuoi contenuti» e premi «Apri nello studio» sulla scheda del contenuto. Per un post nuovo premi «Un post per i social o un annuncio» in «Cosa vuoi creare?», scegli casa, gruppo e canale e premi «Genera con AI»: il contenuto creato compare in «I tuoi contenuti», dove premi «Apri nello studio».
+2. Guarda a destra «Come lo vedrà l'ospite»: per un'e-mail scegli «Computer» o «Telefono», per un post scegli il social.
+3. Per cambiarlo a mano usa la scheda «Modifica». Per l'e-mail puoi scegliere «Editor visivo» e scrivere con grassetto, link, titoli ed elenchi.
+4. Per farlo cambiare all'AI apri «Chiedi all'AI», scrivi cosa vuoi cambiare e premi «Riscrivi con l'AI», oppure premi una richiesta pronta. Il risultato è una nuova versione.
+5. Premi «Salva». Con «Annulla modifiche» torni all'ultima versione salvata.
+6. Per tornare indietro apri «Versioni» e premi «Ripristina» sulla versione che vuoi.
+Se chiudi la finestra con modifiche non salvate, CasaZen te lo chiede prima: «Continua a modificare» o «Chiudi senza salvare».
+
+#### Pubblicare o programmare un post sui social
+
+Ti serve: lo studio dei contenuti e la pubblicazione sui social attivi, il permesso per il marketing, un post salvato e almeno un account collegato (lo collega chi gestisce tutta l'organizzazione). Per Instagram serve almeno una foto.
+1. Apri il post nello studio (Correggere un contenuto nello studio) e la scheda «Pubblica».
+2. Se gli account non sono ancora collegati, premi «Collega gli account», accedi ai social nella pagina che si apre, poi torna e premi «Aggiorna».
+3. In «Dove pubblicare» scegli gli account.
+4. In «Quando» scegli «Subito» oppure «Programma» e indica data e ora (ora italiana, nel futuro ed entro sei mesi).
+5. Premi «Pubblica ora» o «Programma la pubblicazione».
+6. Segui lo stato in «Pubblicazioni»; per un post programmato puoi premere «Annulla» finché non è partito.
+Se il social risponde con un errore, CasaZen lo scrive nella riga della pubblicazione: correggi il post, salvalo e pubblicalo di nuovo. Se il social non ha risposto, controlla sul social prima di riprovare, per non pubblicare due volte.
 
 #### Impostare lo stile e le regole del marketing
 
@@ -2888,7 +2939,11 @@ Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato
 
 #### Il CRM manda messaggi su WhatsApp?
 
-No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefonate.
+No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefonate. Sui social CasaZen pubblica post (se la pubblicazione sui social è attiva), non messaggi privati.
+
+#### L'anteprima dell'e-mail è proprio quella che arriva?
+
+Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima) e il modo in cui ogni programma di posta disegna i caratteri.
 
 #### La routine «Invia codice di accesso» non manda il codice. Perché?
 
@@ -2901,6 +2956,8 @@ Il codice parte solo se la verifica dell'identità dell'ospite è riuscita (su a
 - Gruppo: elenco di ospiti scelto con regole (nei vecchi testi si chiama anche «segmento» o «pubblico»).
 - Consenso: il permesso dell'ospite a ricevere novità e offerte.
 - Scheda ospite: la pagina dell'ospite con soggiorni, spesa e contatti.
+- Studio dei contenuti: la finestra dove vedi un'e-mail o un post come lo vedrà l'ospite e lo correggi a mano o con l'AI.
+- Versione: ogni salvataggio o riscrittura dell'AI di un contenuto; una versione precedente si può ripristinare.
 
 ### Vedi anche
 

@@ -14,6 +14,8 @@ export type FeatureFlagKey =
   | 'agencyTier'
   | 'crmMarketing'
   | 'marketingGuestInterestAi'
+  | 'marketingContentStudio'
+  | 'marketingSocialPublishing'
   | 'guestPortal'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
@@ -120,6 +122,19 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   crmMarketing: false,
   marketingGuestInterestAi: false,
+  /**
+   * The content studio of the campaigns (backend `MarketingContentStudio`): the AI writes richer e-mails and posts (title, preview line, button,
+   * hashtags, the property's photos), the host sees them as the guest will (the e-mail drawn by the server, the post in an Instagram, Facebook or
+   * LinkedIn frame) and changes them by hand, in a visual editor or with further prompts, with every version kept. Off until the product owner
+   * turns it on; while it is off the studio buttons are not shown and the backend answers 404.
+   */
+  marketingContentStudio: false,
+  /**
+   * The publication of the studio's posts on the host's Instagram, Facebook and LinkedIn pages through the provider (backend
+   * `MarketingSocialPublishing`, which needs `MarketingContentStudio` too). Off until the provider contract and its data processing terms are
+   * in place: while it is off the «Pubblica» tab is not shown and the backend answers 404.
+   */
+  marketingSocialPublishing: false,
   guestPortal: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,
@@ -280,9 +295,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   ownerCloseDeadlineAlerts: false,
   /**
-   * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a section of the guest house guide is written, it offers to
-   * draft it, shows the draft and saves it only when the host approves. Off until the product owner turns it on: while it is off Ask explains and
-   * links the page, nothing asks `api/ask/guide-drafts` (404 while off) and the button «Prepara le istruzioni di arrivo» of a booking is not drawn.
+   * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a text lives (a section of the guest house guide, the chat
+   * replies on the times, the house rules, the listing title and description) or what extras are, it offers to draft them, shows the draft and
+   * saves it only when the host approves; extras are saved unpublished. Off until the product owner turns it on: while it is off Ask explains and
+   * links the page, nothing asks `api/ask/guide-drafts`, `api/ask/property-drafts` or `api/ask/extras-drafts` (404 while off) and the button
+   * «Prepara le istruzioni di arrivo» of a booking is not drawn.
    */
   askActions: false,
 };

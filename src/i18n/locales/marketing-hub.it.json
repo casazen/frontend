@@ -392,13 +392,11 @@
     "todo": "da fare"
   },
   "campaigns": {
-    "title": "Campagne e-mail",
-    "description": "Scrivi ai tuoi ospiti: l'AI prepara il testo, tu controlli e approvi prima che parta.",
+    "title": "Campagne e post",
+    "description": "Scrivi e-mail ai tuoi ospiti e prepara post per i social: l'AI scrive il testo e sceglie le foto, tu controlli e approvi prima che parta.",
     "create": "Nuova campagna",
     "content": "Contenuti per social e annunci",
     "contentIntro": "Prepara testi da copiare per Instagram, Facebook, LinkedIn e annunci.",
-    "viewIdeas": "Tutte le idee e i contenuti",
-    "ideasIntro": "Qui trovi i testi preparati dall'AI per e-mail, social e annunci. Controllali, approvali e usali.",
     "listTitle": "Le tue campagne",
     "pipelineLabel": "A che punto è la campagna",
     "schedule": {
@@ -432,6 +430,12 @@
         "approve": "Approvi e scegli quando parte"
       },
       "starters": "Parti da un'idea"
+    },
+    "figures": {
+      "sent_one": "{{count}} e-mail inviata",
+      "sent_other": "{{count}} e-mail inviate",
+      "unsubscribed_one": "{{count}} disiscritto",
+      "unsubscribed_other": "{{count}} disiscritti"
     }
   },
   "ideas": {
@@ -813,5 +817,212 @@
       "text": "Le uso da subito per i testi, i gruppi e la newsletter. Puoi cambiarle quando vuoi.",
       "write": "Scrivi una campagna"
     }
+  },
+  "studio": {
+    "title": "Studio dei contenuti",
+    "description": "Guarda il contenuto come lo vedranno gli ospiti, cambialo a mano o chiedi all'AI di riscriverlo. Ogni modifica è una versione che puoi recuperare.",
+    "open": "Apri nello studio",
+    "openHint": "Anteprima reale, editor visivo e modifiche con l'AI",
+    "wizardNotice": "Ecco la bozza dell'AI, già impaginata come la riceveranno gli ospiti. Correggila a mano, chiedi all'AI di cambiarla o torna a una versione precedente: quando è pronta, salvala e continua.",
+    "wizardUnsaved": "Hai modifiche non salvate: salvale o annullale nello studio prima di continuare.",
+    "missing": "Questo contenuto non c'è più: forse è stato scartato.",
+    "saved": "Modifiche salvate (versione {{number}})",
+    "savedVersion": "Salvato · versione {{number}}",
+    "unsaved": "Modifiche non salvate",
+    "discard": "Annulla modifiche",
+    "save": "Salva",
+    "reload": "Ricarica l'ultima versione",
+    "keepEditing": "Continua a modificare",
+    "closeAnyway": "Chiudi senza salvare",
+    "unsavedClose": "Hai modifiche non salvate: se chiudi ora le perdi.",
+    "sections": {
+      "label": "Cosa vuoi fare",
+      "edit": "Modifica",
+      "ai": "Chiedi all'AI",
+      "history": "Versioni",
+      "publish": "Pubblica"
+    },
+    "edit": {
+      "subject": "Oggetto dell'e-mail",
+      "internalTitle": "Titolo interno",
+      "internalTitleHint": "Lo vedi solo tu, nell'elenco dei contenuti: non viene pubblicato.",
+      "preheader": "Testo di anteprima",
+      "preheaderHint": "La riga che la casella di posta mostra accanto all'oggetto.",
+      "headline": "Titolo",
+      "hook": "Prima riga",
+      "body": "Testo",
+      "mode": "Modo di scrittura",
+      "textMode": "Testo semplice",
+      "visualMode": "Editor visivo",
+      "visualPlaceholder": "Scrivi qui, oppure digita / per inserire titoli, elenchi e separatori",
+      "visualHint": "Seleziona il testo per grassetto, link e allineamento. Le immagini consentite sono solo le foto della struttura: le altre vengono tolte all'invio.",
+      "button": "Testo del pulsante",
+      "buttonHint": "Il pulsante porta alla pagina della struttura, con il link che misura i clic.",
+      "closing": "Chiusura (invito all'azione)",
+      "hashtags": "Hashtag",
+      "removeHashtag": "Togli #{{tag}}",
+      "hashtagPlaceholder": "Scrivi un hashtag e premi Invio",
+      "cover": "Foto di copertina",
+      "photos": "Foto del post",
+      "noPhotos": "La struttura non ha ancora foto pubbliche: aggiungile nella scheda dell'immobile.",
+      "photo": "Foto {{number}}"
+    },
+    "issues": {
+      "captionTooLong": "Il testo è più lungo di quanto il social accetta.",
+      "tooManyHashtags": "Troppi hashtag per questo social.",
+      "photoRequired": "Instagram richiede almeno una foto.",
+      "tooManyPhotos": "Troppe foto per questo canale.",
+      "bodyRequired": "Manca il testo.",
+      "subjectRequired": "Manca l'oggetto (o il titolo interno)."
+    },
+    "ai": {
+      "intro": "L'AI parte da quello che vedi ora, anche dalle modifiche non salvate, e cambia solo ciò che chiedi. Ogni richiesta crea una nuova versione che puoi annullare.",
+      "label": "Cosa vuoi cambiare?",
+      "placeholderEmail": "Es.: rendila più breve e aggiungi che la colazione è inclusa",
+      "placeholderSocial": "Es.: apri con una domanda e cita il tramonto sul lago",
+      "apply": "Riscrivi con l'AI",
+      "working": "L'AI sta riscrivendo…",
+      "done": "Fatto: versione {{number}}. Se non ti piace, la trovi in Versioni.",
+      "quick": {
+        "shorter": "Più breve",
+        "shorterAsk": "Rendi il testo più breve e diretto, senza perdere le informazioni importanti.",
+        "warmer": "Più calorosa",
+        "warmerAsk": "Rendi il tono più caloroso e personale, come scriverebbe un host a un ospite che conosce.",
+        "formal": "Più formale",
+        "formalAsk": "Rendi il tono più formale ed elegante.",
+        "urgency": "Più urgenza",
+        "urgencyAsk": "Aggiungi un po' di urgenza onesta (date che si riempiono), senza esagerare e senza inventare scadenze.",
+        "offer": "Aggiungi un'offerta",
+        "offerAsk": "Metti in evidenza un vantaggio per chi prenota direttamente, senza inventare sconti o prezzi.",
+        "english": "In inglese",
+        "englishAsk": "Traduci tutto il contenuto in inglese, mantenendo tono e struttura.",
+        "subjectLine": "Oggetto più forte",
+        "subjectLineAsk": "Proponi un oggetto e un testo di anteprima più incisivi; il resto lascialo com'è.",
+        "hook": "Prima riga più forte",
+        "hookAsk": "Rendi la prima riga più incisiva, capace di fermare lo scorrimento del feed.",
+        "emoji": "Qualche emoji",
+        "emojiAsk": "Aggiungi qualche emoji pertinente, senza esagerare.",
+        "hashtags": "Hashtag migliori",
+        "hashtagsAsk": "Proponi hashtag più efficaci e specifici per il luogo e il pubblico."
+      }
+    },
+    "history": {
+      "instruction": "“{{text}}”",
+      "intro": "Ogni salvataggio e ogni riscrittura dell'AI è una versione. Ripristinarne una crea una nuova versione: non si perde niente.",
+      "version": "Versione {{number}}",
+      "current": "In uso",
+      "restore": "Ripristina",
+      "restored": "Versione ripristinata (ora è la {{number}})",
+      "saveFirst": "Salva o annulla le modifiche prima di ripristinare una versione.",
+      "source": {
+        "ai": "Scritta dall'AI",
+        "ai-refine": "Riscritta dall'AI",
+        "manual": "Modificata a mano",
+        "restore": "Ripristinata"
+      }
+    },
+    "preview": {
+      "title": "Come lo vedrà l'ospite",
+      "device": "Dispositivo",
+      "desktop": "Computer",
+      "mobile": "Telefono",
+      "network": "Social",
+      "emailLabel": "Anteprima dell'e-mail",
+      "frameTitle": "Corpo dell'e-mail come arriva all'ospite",
+      "noPreheader": "Nessun testo di anteprima",
+      "emailNote": "È l'e-mail che parte, generata dallo stesso motore dell'invio; il link per disiscriversi è finto solo in anteprima.",
+      "socialNote": "Anteprima indicativa: ogni social può tagliare il testo o le foto in modo leggermente diverso.",
+      "stale": "Anteprima non aggiornata: {{reason}}",
+      "sender": "La tua struttura"
+    },
+    "social": {
+      "more": "altro",
+      "previousPhoto": "Foto precedente",
+      "nextPhoto": "Foto successiva",
+      "photoAlt": "Foto di {{name}}",
+      "photoRequired": "Instagram pubblica solo post con almeno una foto: sceglila nella scheda Modifica.",
+      "now": "Ora",
+      "like": "Mi piace",
+      "comment": "Commenta",
+      "share": "Condividi",
+      "page": "Pagina",
+      "recommend": "Consiglia",
+      "repost": "Diffondi il post",
+      "send": "Invia"
+    },
+    "publish": {
+      "unavailableTitle": "Pubblicazione automatica non ancora attiva",
+      "unavailable": "Puoi copiare il testo e pubblicarlo tu sul social.",
+      "copy": "Copia il testo",
+      "connectTitle": "Collega i tuoi account social",
+      "connectText": "Si apre una pagina sicura dove accedi a Instagram, Facebook o LinkedIn: CasaZen non vede mai le tue password. Poi torna qui e premi Aggiorna.",
+      "connectOwnerOnly": "Gli account social li collega chi gestisce tutta l'organizzazione.",
+      "connect": "Collega gli account",
+      "refresh": "Aggiorna",
+      "where": "Dove pubblicare",
+      "notLinked": "non collegato",
+      "manageAccounts": "Gestisci gli account collegati",
+      "when": "Quando",
+      "now": "Subito",
+      "later": "Programma",
+      "at": "Data e ora (ora italiana)",
+      "saveFirst": "Salva le modifiche prima di pubblicare: esce la versione salvata.",
+      "pending": "C'è già una pubblicazione in corso o programmata: annullala per cambiarla.",
+      "approvalNote": "Pubblicare vale come approvazione: esce esattamente quello che vedi nell'anteprima.",
+      "schedule": "Programma la pubblicazione",
+      "publishNow": "Pubblica ora",
+      "scheduled": "Pubblicazione programmata",
+      "sent": "Pubblicazione avviata",
+      "cancelled": "Pubblicazione annullata",
+      "history": "Pubblicazioni",
+      "cancel": "Annulla",
+      "open": "Apri il post",
+      "status": {
+        "Scheduled": "Programmato",
+        "Publishing": "In pubblicazione",
+        "Published": "Pubblicato",
+        "PartiallyPublished": "Pubblicato in parte",
+        "Failed": "Non pubblicato",
+        "Cancelled": "Annullato"
+      },
+      "errors": {
+        "generic": "Non pubblicato.",
+        "noAnswer": "Il social non ha risposto: controlla sul social prima di riprovare.",
+        "rejected": "Il social ha rifiutato il post (testo, foto o account da controllare).",
+        "disabled": "La pubblicazione è stata disattivata prima dell'invio.",
+        "unavailable": "Gli account non erano collegati o il servizio non era attivo.",
+        "provider": "Il servizio di pubblicazione non ha risposto dopo vari tentativi."
+      }
+    }
+  },
+  "create": {
+    "title": "Cosa vuoi creare?",
+    "email": {
+      "title": "Un'e-mail ai tuoi ospiti",
+      "description": "Scegli a chi scrivere: l'AI prepara il testo con le foto della casa e tu lo approvi prima dell'invio.",
+      "cta": "Scrivi una campagna"
+    },
+    "social": {
+      "title": "Un post per i social o un annuncio",
+      "description": "Instagram, Facebook, LinkedIn o un annuncio: l'AI lo scrive e tu lo vedi come apparirà.",
+      "cta": "Crea un post"
+    }
+  },
+  "library": {
+    "title": "I tuoi contenuti",
+    "intro": "Le e-mail, i post e gli annunci preparati dall'AI. Aprili per vederli come li vedrà l'ospite, correggerli e pubblicarli.",
+    "filterLabel": "Mostra i contenuti",
+    "filters": {
+      "all": "Tutti",
+      "email": "E-mail",
+      "social": "Social",
+      "ads": "Annunci"
+    },
+    "status": {
+      "toReview": "Da rivedere",
+      "approved": "Approvato",
+      "inCampaign": "In una campagna"
+    },
+    "create": "Crea un post"
   }
 }

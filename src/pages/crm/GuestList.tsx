@@ -12,7 +12,7 @@ import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
 import { CrmChannelChips } from '@/features/crm/lib/crm-channel';
 import { CrmEmptyState } from '@/features/crm/lib/crm-empty-state';
 import { formatDay, formatMoney, formatRelativeDay } from '@/features/crm/lib/crm-format';
-import { languageLabel } from '@/features/crm/lib/crm-labels';
+import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
 import { contactStateOf } from '@/features/crm/profiles/contact-state';
 import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
 import { useProfileFilters } from '@/features/crm/profiles/profile-filter-state';
@@ -94,7 +94,7 @@ function TagChips({ tags }: { tags: string[] }) {
 }
 
 function Origin({ profile }: { profile: CrmProfileListItem }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = profile.language ? languageLabel(t, profile.language) : '';
   if (!profile.country && !language) return null;
   return (
@@ -102,7 +102,7 @@ function Origin({ profile }: { profile: CrmProfileListItem }) {
       {profile.country ? (
         <span className="inline-flex items-center gap-1">
           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-          {profile.country}
+          {countryLabel(profile.country, i18n.language)}
         </span>
       ) : null}
       {language ? (
@@ -166,7 +166,7 @@ function EmailCell({ profile }: { profile: CrmProfileListItem }) {
 function GuestOverview({ overview }: { overview: CrmOverview }) {
   const { t } = useTranslation();
   return (
-    <StatStrip label={t('crm.overview.label')} data-testid="crm-overview">
+    <StatStrip label={t('crm.overview.label')} pairsOnPhone data-testid="crm-overview">
       <StatTile icon={Users} label={t('crm.overview.guests')} value={overview.guests} />
       <StatTile icon={MailCheck} label={t('crm.overview.reachable')} value={overview.reachableByEmail} />
       <StatTile icon={Repeat} label={t('crm.overview.returning')} value={overview.returned} />

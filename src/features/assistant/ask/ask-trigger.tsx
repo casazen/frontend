@@ -47,7 +47,7 @@ export function AskArrivalsButton() {
 export function AskArrivalInstructionsButton({ propertyId }: { propertyId: string }) {
   const ask = useContext(AskContext);
   const { t } = useTranslation();
-  if (!ask?.canDraft) return null;
+  if (!ask?.drafts.portal) return null;
   return (
     <Button
       type="button"
