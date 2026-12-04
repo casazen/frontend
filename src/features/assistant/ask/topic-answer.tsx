@@ -6,6 +6,7 @@ import { ArrowRight, MapPin } from 'lucide-react';
 import { bookingsApi } from '@/api/bookings.api';
 import { Button } from '@/components/ui/button';
 import { getManifestEntry } from '@/config/route-manifest';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { getNavLabel } from '@/lib/nav-labels';
 import { DraftFlow } from './draft-flow';
 import { DRAFT_KINDS, type DraftGates } from './draft-kinds';
@@ -40,6 +41,7 @@ export function TopicAnswer({
   onNavigate: () => void;
 }) {
   const { t } = useTranslation();
+  const { hasPermission } = useWorkspace();
   const fromBooking = useQuery({
     queryKey: ['ask', 'booking-property', bookingId],
     queryFn: async () => (await bookingsApi.getById(bookingId ?? '')).propertyId,
@@ -52,6 +54,9 @@ export function TopicAnswer({
   const where = [...menuPath(topic.page, t), ...topic.placeKeys.map((key) => t(key))];
   const canDraft = Boolean(topic.draft && drafts[DRAFT_KINDS[topic.draft.kind].gate]);
   const linkKey = topic.perProperty && !contextProperty && topic.listLinkKey ? topic.listLinkKey : topic.linkKey;
+  const area = getManifestEntry(topic.page)?.context;
+  const canUseLink = !topic.permission || Boolean(area && hasPermission(area, topic.permission));
+  const link = canUseLink ? topic.link : (topic.readOnlyLink ?? topic.link);
 
   return (
     <div className="space-y-3" data-testid="ask-topic" data-topic={topic.id}>
@@ -64,7 +69,7 @@ export function TopicAnswer({
           </span>
         </p>
         <Button asChild variant="outline" className="min-h-11 h-auto whitespace-normal">
-          <Link to={topic.link(contextProperty)} onClick={onNavigate}>
+          <Link to={link(contextProperty)} onClick={onNavigate}>
             {t(linkKey)}
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>

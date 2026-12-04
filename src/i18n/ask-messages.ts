@@ -162,7 +162,7 @@ export const askMessages = {
         subject: 'i prezzi',
       },
       reviews: {
-        answer: 'Le recensioni di chi ha prenotato dal tuo sito sono in «Recensioni»: a ognuna puoi rispondere una sola volta e la risposta non si può modificare. Quelle di Airbnb, Booking.com e degli altri portali le trovi in Messaggi, nella vista «Recensioni».',
+        answer: 'Le recensioni di chi ha prenotato dal tuo sito sono in «Recensioni»: a ognuna puoi rispondere una sola volta e la risposta non si può modificare. Quelle di Airbnb arrivano in Messaggi, nella vista «Recensioni», se hai collegato Octorate; Booking.com e gli altri portali non permettono a CasaZen di leggerle: le leggi e rispondi dal portale.',
         link: 'Apri le recensioni',
         subject: 'le recensioni',
       },
@@ -377,7 +377,7 @@ export const askMessages = {
         subject: 'the prices',
       },
       reviews: {
-        answer: 'The reviews of guests who booked on your site are in “Reviews”: you can reply to each one only once and the reply cannot be edited. Those from Airbnb, Booking.com and the other portals are in Messages, in the “Reviews” view.',
+        answer: 'The reviews of guests who booked on your site are in “Reviews”: you can reply to each one only once and the reply cannot be edited. Those from Airbnb arrive in Messages, in the “Reviews” view, if you have connected Octorate; Booking.com and the other portals do not let CasaZen read them: read and reply to them on the portal.',
         link: 'Open the reviews',
         subject: 'the reviews',
       },

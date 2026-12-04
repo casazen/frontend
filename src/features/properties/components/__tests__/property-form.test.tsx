@@ -183,6 +183,18 @@ describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ houseRules: 'Non è consentito fumare.', description: 'Un monolocale sul porto scritto da Ask.' });
   });
 
+  it('PropertyForm_TextsSavedFromOutside_AnUntouchedFormDoesNotTurnIntoUnsavedChanges', () => {
+    const onDirtyChange = vi.fn();
+    renderForm({ onDirtyChange });
+
+    act(() => announcePropertyTexts(PROPERTY.id, { houseRules: 'Non è consentito fumare.' }));
+    expect(field('property.form.houseRules')).toHaveValue('Non è consentito fumare.');
+    expect(onDirtyChange).not.toHaveBeenCalledWith(true);
+
+    change('property.form.cleaningFee', 45.5);
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+  });
+
   it('PropertyForm_EditFeesRulesTimezoneAndPolicy_SendsTheNewValues', async () => {
     const onSubmit = renderForm();
 

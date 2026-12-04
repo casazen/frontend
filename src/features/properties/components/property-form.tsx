@@ -90,6 +90,7 @@ export function PropertyForm({
     watch,
     setValue,
     setError,
+    resetField,
     control,
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(shortStay ? propertyFormSchema : longRentPropertyFormSchema) as Resolver<PropertyFormValues>,
@@ -100,9 +101,10 @@ export function PropertyForm({
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
 
+  // The texts are saved already: they become the saved value of their field, so a form left untouched does not report unsaved changes.
   usePropertyTextUpdates(property?.id, ({ houseRules, description }) => {
-    if (houseRules !== undefined) setValue('houseRules', houseRules, { shouldDirty: true });
-    if (description !== undefined) setValue('description', description, { shouldDirty: true });
+    if (houseRules !== undefined) resetField('houseRules', { defaultValue: houseRules });
+    if (description !== undefined) resetField('description', { defaultValue: description });
   });
 
   const submit = async (values: PropertyFormValues) => {

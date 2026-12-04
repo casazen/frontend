@@ -92,7 +92,9 @@ describe('Ask CasaZen navigation', () => {
     const reader = { ...context, hasPermission: (_area: string, permission: string) => permission !== 'property.write' };
     expect(await ask('Come scrivo le regole della casa?', reader)).toEqual({ links: [], message: 'ask.accessUnavailable' });
     expect(await ask('Come collego il calendario di Airbnb?', reader)).toEqual({ links: [], topic: 'ical-calendars' });
-    expect(await ask('Come cambio il prezzo per notte?', reader)).toEqual({ links: [], message: 'ask.accessUnavailable' });
+    // Who may only read the properties still sees their prices: the answer opens the prices of the property instead of the wizard.
+    expect(await ask('Dove vedo i prezzi dell’immobile?', reader)).toEqual({ links: [], topic: 'prices' });
+    expect(await ask('Qual è il prezzo per notte?', reader)).toEqual({ links: [], topic: 'prices' });
   });
 
   it('explains the main areas of the app as topics', async () => {

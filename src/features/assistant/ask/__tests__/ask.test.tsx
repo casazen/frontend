@@ -10,6 +10,7 @@ import { WorkspaceContext } from '@/contexts/workspace-context';
 import i18n from '@/i18n/config';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import { usePropertyTextUpdates } from '@/features/properties/lib/property-text-updates';
+import { propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
@@ -357,6 +358,7 @@ describe('Ask answers a topic and offers to do it', () => {
       source: 'property',
     });
     vi.mocked(ApiClient.put).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('offline'));
+    const refresh = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
     view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
     const panel = await askTyped('Voglio offrire servizi extra agli ospiti');
     fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
@@ -365,6 +367,8 @@ describe('Ask answers a topic and offers to do it', () => {
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
     expect(await panel.findByText(i18n.t('ask.draft.saveFailed'))).toBeVisible();
     expect(panel.getAllByText(i18n.t('ask.draft.extraSaved'))).toHaveLength(1);
+    await waitFor(() => expect(refresh).toHaveBeenCalledWith({ queryKey: ['host-extras', 'p1'] }));
+    refresh.mockRestore();
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.reject') }));
     expect(await panel.findByText(i18n.t('ask.draft.extrasKept', { names: 'Check-out posticipato', count: 1 }))).toBeVisible();
     expect(ApiClient.put).toHaveBeenCalledTimes(2);
@@ -398,6 +402,18 @@ describe('Ask answers a topic and offers to do it', () => {
     expect((await panel.findByTestId('ask-topic-where')).textContent).toContain('Immobili › Calendari iCal › Collega un calendario');
     expect(panel.getByRole('link', { name: i18n.t('ask.openProperties') })).toHaveAttribute('href', '/app/short-rent/properties');
     expect(panel.queryByTestId('ask-draft')).toBeNull();
+  });
+
+  it('opens the prices step for who may change the property, and the prices of the property for who may only read it', async () => {
+    serve([]);
+    view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
+    let panel = await askTyped('Come cambio il prezzo per notte?');
+    expect(await panel.findByRole('link', { name: i18n.t('ask.topics.prices.link') })).toHaveAttribute('href', propertyWizardPath('p1', 'prices'));
+    cleanup();
+
+    view('/app/short-rent/properties/p1', 'A', [...HOST, 'property.read'], ASK_FLAGS);
+    panel = await askTyped('Dove vedo il prezzo per notte?');
+    expect(await panel.findByRole('link', { name: i18n.t('ask.topics.prices.link') })).toHaveAttribute('href', propertyTabPath('p1', 'pricing'));
   });
 
   it('keeps the shortcut and the offer away from a role that may not change the guest portal', async () => {
