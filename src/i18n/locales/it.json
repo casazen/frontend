@@ -78,6 +78,8 @@
   "dashboardPendingHeading": "Priorità operative",
   "activationStaff": {
     "consent": {
+      "accessVerified": "Accesso API già verificato per le strutture in elenco.",
+      "manage": "Gestisci l’autorizzazione Octorate",
       "recent_one": "Una struttura nelle pratiche recenti",
       "recent_other": "{{count}} strutture nelle pratiche recenti",
       "renew": "Rinnova l’accesso alle strutture",
@@ -212,6 +214,7 @@
       "room": "Da scegliere la camera",
       "review": "Verifica dello staff",
       "pending": "In preparazione su Octorate",
+      "licensePending": "In attesa della licenza Octorate",
       "unlinked": "Da associare a Octorate"
     },
     "openPreparation": "Apri il collegamento Octorate",
@@ -17697,9 +17700,26 @@
     }
   },
   "octorate": {
+    "preparationFacts": {
+      "apiAccess": "Ultimo accesso API riuscito",
+      "verifiedAt": "Verificato il {{date}}",
+      "tier": "Piano licenza",
+      "otherTier": "Altro piano",
+      "expiry": "Scadenza licenza",
+      "roomLimit": "Limite camere della licenza",
+      "inventory": "Camere nell’inventario Octorate",
+      "unavailable": "Dato non disponibile",
+      "block": {
+        "UnconfirmedTier": "Octorate non ha confermato il piano della licenza.",
+        "FreeTier": "Il piano FREE non consente di completare l’associazione.",
+        "ZeroRoomLimit": "La licenza prevede un limite di zero camere.",
+        "Expired": "La licenza è scaduta."
+      }
+    },
     "connect": {
       "staffPreparation": {
         "title": "Preparazione degli immobili su Octorate",
+        "awaitingLicenses": "CasaZen ha verificato l’accesso agli immobili elencati. L’associazione è in attesa della verifica delle licenze.",
         "waiting": "CasaZen verifica automaticamente l’accesso alle strutture create su Octorate. Potrai collegare i portali dopo la verifica delle licenze e l’associazione degli immobili.",
         "partial": "Puoi proseguire con gli immobili pronti. Lo staff CasaZen sta ancora preparando gli altri.",
         "ready": "Le strutture elencate sono associate. Apri l’attivazione di un immobile per gestire i suoi portali.",
@@ -17716,7 +17736,7 @@
         "reasons": {
           "AccessRefused": "Octorate ha rifiutato l’accesso. Lo staff CasaZen deve verificare il collegamento.",
           "AccessUnconfirmed": "L’accesso a questa struttura va verificato. Se ne occupa lo staff CasaZen.",
-          "LicensePending": "La licenza registrata in Octorate non è ancora utilizzabile. Lo staff CasaZen ne verifica l’abilitazione.",
+          "LicensePending": "La licenza Octorate è da verificare prima di associare l’immobile. Se ne occupa lo staff CasaZen.",
           "LicenseUnconfirmed": "CasaZen attende i dati necessari per confermare la licenza.",
           "ProductPending": "CasaZen attende che Octorate renda disponibili la camera e le tariffe.",
           "ProductNeedsReview": "Lo staff CasaZen deve verificare la camera e le tariffe da associare.",
@@ -22837,7 +22857,7 @@
         "title": "Canali di prenotazione, calendari e iCal",
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
-          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
+          "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

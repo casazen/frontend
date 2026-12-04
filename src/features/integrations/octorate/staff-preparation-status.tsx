@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { propertyConnectionJourneyPath } from '@/features/properties/properties-paths';
 import type { OctorateConnect } from './use-octorate-connect';
+import { PropertyPreparationFacts } from './property-preparation-facts';
 
 export function StaffPreparationStatus({ connection, exitPath }: {
   connection: OctorateConnect;
@@ -14,7 +15,11 @@ export function StaffPreparationStatus({ connection, exitPath }: {
   const prefix = 'octorate.connect.staffPreparation';
   const total = connection.staffPreparation.length;
   const ready = connection.staffPreparation.filter((row) => row.status === 'Ready').length;
+  const awaitingLicenses = total > 0 && connection.staffPreparation.every(
+    (row) => row.reason === 'LicensePending' && row.accommodationVerifiedAt,
+  );
   const description = connection.staffConnectionUnavailable ? 'staffConnectionUnavailable'
+    : awaitingLicenses ? 'awaitingLicenses'
     : connection.awaitingStaffAssignment ? 'waiting'
       : total > 0 && ready === total ? 'ready' : 'partial';
 
@@ -48,6 +53,7 @@ export function StaffPreparationStatus({ connection, exitPath }: {
                 <span className="min-w-0 break-words font-medium">{row.propertyName}</span>
                 <div className="min-w-0 space-y-1 text-sm">
                   <p>{row.reason ? t(`${prefix}.reasons.${row.reason}`, { defaultValue: state }) : state}</p>
+                  {row.reason === 'LicensePending' && <PropertyPreparationFacts evidence={row} />}
                   {lastChange && (
                     <p className="text-muted-foreground">
                       {t(`${prefix}.${row.lastCheckedAt ? 'lastChecked' : 'updated'}`)} <time dateTime={statusDate}>{lastChange}</time>

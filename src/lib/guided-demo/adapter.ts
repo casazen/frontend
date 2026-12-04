@@ -97,7 +97,9 @@ function preparationExamples(day: string): PreparationRow[] {
       lastCheckedAt: `${day}T08:30:00Z`, lastFailedOperation: 'ReadAccommodation', lastUpstreamStatusCode: 403 },
     { ...common, id: 'TEST-3', batchId: 'TEST-B', propertyId: 'TEST-P3', propertyName: 'TEST — Appartamento Acero',
       status: 'WaitingForLicense', accommodationId: 'TEST-ACC-3', supplierReference: 'TEST-TICKET-01',
-      errorCode: 'octorate_preparation_license_inactive', lastCheckedAt: `${day}T08:30:00Z` },
+      errorCode: 'octorate_preparation_license_inactive', lastCheckedAt: `${day}T08:30:00Z`,
+      accommodationVerifiedAt: `${day}T08:30:00Z`, verifiedLicenseTier: 'BASIC', verifiedRoomsLimit: 0,
+      inventoryRoomCount: 0, licenseBlockReason: 'ZeroRoomLimit' },
     { ...common, id: 'TEST-4', batchId: 'TEST-B', propertyId: 'TEST-P4', propertyName: 'TEST — Appartamento Faggio',
       status: 'Ready', accommodationId: 'TEST-ACC-4', supplierReference: 'TEST-TICKET-01', errorCode: null },
   ];

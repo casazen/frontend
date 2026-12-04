@@ -47,6 +47,7 @@ describe('super admin agency consent', () => {
       { ...known, orgId: 'new', organizationName: 'Without ID', accommodationId: null },
       { ...known, orgId: 'legacy', canAuthorizeManagedConsent: undefined }]);
     const action = within(screen.getByRole('region', { name: 'Agency One' })).getByRole('button', { name: 'Autorizza l’accesso alle strutture' });
+    fireEvent.click(within(screen.getByRole('region', { name: 'Agency Two' })).getByText('Gestisci l’autorizzazione Octorate'));
     expect(screen.getAllByRole('button')).toHaveLength(2);
     expect(within(screen.getByRole('region', { name: 'Agency Two' })).getByRole('button', { name: 'Rinnova l’accesso alle strutture' })).toBeInTheDocument();
     vi.mocked(propertyPreparationApi.startConsent).mockResolvedValue({ authorizationUrl: 'http://invalid.example.test' });
@@ -54,6 +55,18 @@ describe('super admin agency consent', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(propertyPreparationApi.startConsent).toHaveBeenCalledExactlyOnceWith(agency);
     expect(propertyPreparationApi.completeConsent).not.toHaveBeenCalled();
+  });
+
+  it('keeps renewal optional when the API confirms access and the licence is blocking setup', async () => {
+    show([{ ...known, id: 'old', updatedAt: '2026-11-30T00:00:00Z' },
+      { ...known, accommodationVerifiedAt: '2026-12-03T10:00:00Z', errorCode: 'octorate_preparation_license_inactive' }]);
+    const agencyScope = within(screen.getByRole('region', { name: 'Agency One' }));
+    expect(agencyScope.getByText('Accesso API già verificato per le strutture in elenco.')).toBeInTheDocument();
+    expect(agencyScope.queryByRole('button', { name: 'Autorizza l’accesso alle strutture' })).not.toBeInTheDocument();
+    const manage = agencyScope.getByText('Gestisci l’autorizzazione Octorate');
+    expect(manage.closest('details')).not.toHaveAttribute('open');
+    fireEvent.click(manage);
+    expect(agencyScope.getByRole('button', { name: 'Rinnova l’accesso alle strutture' })).toBeVisible();
   });
 
   it('cleans the callback before routing and completes once under Strict Mode with the agency from state', async () => {

@@ -107,6 +107,23 @@ afterEach(() => {
 });
 
 describe('the consent: from CasaZen to the channel manager', () => {
+  it('shows recorded access, license and room data for a property pending license verification', async () => {
+    const property = {
+      propertyId: 'property-1', propertyName: 'Sample home', status: 'WaitingForLicense' as const,
+      reason: 'LicensePending' as const, accommodationVerifiedAt: '2026-12-03T08:30:00Z',
+      verifiedLicenseTier: 'BASIC', verifiedRoomsLimit: 0, inventoryRoomCount: 0, licenseBlockReason: 'ZeroRoomLimit' as const,
+    };
+    vi.mocked(octorateApi.getConnectionStatus).mockResolvedValue(connection({
+      awaitingStaffAssignment: true, staffPreparation: [property],
+    }));
+
+    renderOnTheConsent();
+    expect(await screen.findByText('BASIC', undefined, WAIT)).toBeInTheDocument();
+    expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.awaitingLicenses'))).toBeInTheDocument();
+    expect(screen.queryByTestId('octorate-connect-next')).not.toBeInTheDocument();
+    expect(octorateApi.startConnect).not.toHaveBeenCalled();
+  });
+
   it('shows staff preparation instead of consent and refreshes the persisted property state', async () => {
     const property = {
       propertyId: 'property-1', propertyName: 'Appartamento Uno', status: 'WaitingForLicense' as const,

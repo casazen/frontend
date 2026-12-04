@@ -78,6 +78,8 @@
   "dashboardPendingHeading": "Operational priorities",
   "activationStaff": {
     "consent": {
+      "accessVerified": "API access has been verified for the listed properties.",
+      "manage": "Manage Octorate authorization",
       "recent_one": "One accommodation in recent preparations",
       "recent_other": "{{count}} accommodations in recent preparations",
       "renew": "Renew accommodation access",
@@ -212,6 +214,7 @@
       "room": "Room selection needed",
       "review": "Staff review needed",
       "pending": "Octorate preparation in progress",
+      "licensePending": "Awaiting Octorate license verification",
       "unlinked": "To link to Octorate"
     },
     "openPreparation": "Open the Octorate connection",
@@ -17697,9 +17700,26 @@
     }
   },
   "octorate": {
+    "preparationFacts": {
+      "apiAccess": "Last successful API access",
+      "verifiedAt": "Verified on {{date}}",
+      "tier": "Licence plan",
+      "otherTier": "Other plan",
+      "expiry": "Licence expiry",
+      "roomLimit": "Licence room limit",
+      "inventory": "Rooms in the Octorate inventory",
+      "unavailable": "Data unavailable",
+      "block": {
+        "UnconfirmedTier": "Octorate has not confirmed the licence plan.",
+        "FreeTier": "The FREE plan does not allow the property link to be completed.",
+        "ZeroRoomLimit": "The licence has a room limit of zero.",
+        "Expired": "The licence has expired."
+      }
+    },
     "connect": {
       "staffPreparation": {
         "title": "Preparing properties on Octorate",
+        "awaitingLicenses": "CasaZen has verified access to the properties listed. They can be linked after their licenses are verified.",
         "waiting": "CasaZen automatically checks access to the properties it creates on Octorate. You can connect booking channels once CasaZen verifies the licences and links the properties.",
         "partial": "You can continue with the properties that are ready. CasaZen staff are still preparing the others.",
         "ready": "The properties listed are linked. Open a property's activation page to manage its booking channels.",
@@ -17716,7 +17736,7 @@
         "reasons": {
           "AccessRefused": "Octorate denied access. CasaZen staff need to check the connection.",
           "AccessUnconfirmed": "CasaZen staff need to verify access to this property.",
-          "LicensePending": "The license recorded in Octorate is not ready to use. CasaZen staff are checking its activation.",
+          "LicensePending": "CasaZen staff need to verify the Octorate license before linking this property.",
           "LicenseUnconfirmed": "CasaZen is waiting for the details needed to confirm the license.",
           "ProductPending": "CasaZen is waiting for Octorate to make the room and its rates available.",
           "ProductNeedsReview": "CasaZen staff need to check which room and rates to link.",
@@ -22837,7 +22857,7 @@
         "title": "Booking channels, calendars and iCal",
         "keywords": "airbnb booking ota sync",
         "steps": [
-          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
+          "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
           "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
