@@ -15,6 +15,8 @@ import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types
 import { AskProvider } from '../ask-provider';
 import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
 import { asksForIncompleteArrivals, disambiguatingBookingReference, summarizeArrivals } from '../arrivals-capability';
+import { TopicAnswer } from '../topic-answer';
+import { topicById } from '../topics';
 
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 vi.mock('@/config/demo.config', async (original) => ({ ...(await original<object>()), isDemoMode: false }));
@@ -429,5 +431,52 @@ describe('Ask answers a topic and offers to do it', () => {
     expect(await panel.findByTestId('ask-topic')).toHaveAttribute('data-topic', 'arrival-instructions');
     expect(panel.queryByTestId('ask-draft')).toBeNull();
     expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+});
+
+describe('TopicAnswer', () => {
+  // The two places differ here on purpose: for the prices both read «Prezzi», and a test on them could not tell one from the other.
+  const topic = {
+    ...topicById('prices')!,
+    placeKeys: ['common.save'],
+    readOnly: { link: () => '/read-only', answerKey: 'ask.topics.prices.readAnswer', placeKeys: ['common.cancel'] },
+  };
+
+  function answerFor(allowed: string[]) {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <WorkspaceContext.Provider
+            value={{
+              activeContext: 'short-rent',
+              contexts: [],
+              isReady: true,
+              hasPermission: (_area, grant) => allowed.includes(grant),
+              setActiveContext: vi.fn(),
+              getDefaultRoute: () => '/app/short-rent',
+            }}
+          >
+            <TopicAnswer topic={topic} propertyId="p1" bookingId={null} drafts={{ portal: false, property: false }} autoDraft={false} onNavigate={vi.fn()} />
+          </WorkspaceContext.Provider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    return { where: screen.getByTestId('ask-topic-where').textContent, link: screen.getByRole('link').getAttribute('href') };
+  }
+
+  it('gives who may change the property the place, the text and the link of the topic', () => {
+    const { where, link } = answerFor(['property.read', 'property.write']);
+    expect(where).toContain(i18n.t('common.save'));
+    expect(where).not.toContain(i18n.t('common.cancel'));
+    expect(link).toBe(propertyWizardPath('p1', 'prices'));
+    expect(screen.getByText(i18n.t('ask.topics.prices.answer'))).toBeVisible();
+  });
+
+  it('gives who may only read the property the place, the text and the link written for them', () => {
+    const { where, link } = answerFor(['property.read']);
+    expect(where).toContain(i18n.t('common.cancel'));
+    expect(where).not.toContain(i18n.t('common.save'));
+    expect(link).toBe('/read-only');
+    expect(screen.getByText(i18n.t('ask.topics.prices.readAnswer'))).toBeVisible();
   });
 });

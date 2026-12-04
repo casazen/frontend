@@ -95,12 +95,16 @@ export function PropertyDetailPage() {
   const modeChangeItems = useModeChangeMenuItems('short-rent', id);
 
   const property = detail.data;
-  // The section is there only once the skeleton is gone, and that waits for the record as well as the detail.
-  const scrollToPricing = tabParam === 'pricing' && property !== undefined && record.data !== undefined;
+  const failed = detail.isError ? detail : record.isError ? record : null;
+  const loadFailed = Boolean(failed && getHttpStatus(failed.error) !== 404);
+  // The sections exist only while the page itself shows: not on the skeleton, which waits for the record as well as the detail, and not
+  // on the error a failed reload shows over data still in the cache. A scroll asked for before then would find nothing and never run again.
+  const pageShown = !detail.isLoading && !record.isLoading && !loadFailed && property !== undefined && record.data !== undefined;
+  const scrollToPricing = tabParam === 'pricing' && pageShown;
   useEffect(() => {
     if (scrollToPricing) document.getElementById(PRICING_SECTION_ID)?.scrollIntoView?.({ block: 'start' });
   }, [scrollToPricing]);
-  const scrollToConnectionHealth = scrollToHealth && property !== undefined && record.data !== undefined;
+  const scrollToConnectionHealth = scrollToHealth && pageShown;
   useEffect(() => {
     if (!scrollToConnectionHealth) return;
     const section = document.getElementById(CONNECTION_HEALTH_SECTION);
@@ -114,8 +118,7 @@ export function PropertyDetailPage() {
     return <PropertyDetailSkeleton label={t('property.detail.loading')} />;
   }
 
-  const failed = detail.isError ? detail : record.isError ? record : null;
-  if (failed && getHttpStatus(failed.error) !== 404) {
+  if (failed && loadFailed) {
     return (
       <AppShell>
         <div className="min-w-0 space-y-6">

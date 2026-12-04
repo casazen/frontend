@@ -489,6 +489,25 @@ describe('PropertyDetailPage', () => {
     expect(scroll.mock.contexts[0]).toBe(document.getElementById(PRICING_SECTION_ID));
   });
 
+  it('PropertyDetailPage_PricesInTheUrlAndAFailedReloadOverCachedData_ScrollsWhenThePageComesBack', () => {
+    workspace.permissions = ['property.read', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({
+      data: mockRecord, isLoading: false, isError: true, error: problemError(503), refetch: vi.fn(),
+    } as unknown as ReturnType<typeof propertyQueries.useProperty>);
+    const { again } = renderPage(false, '?tab=pricing');
+
+    expect(screen.getByTestId('property-load-error')).toBeInTheDocument();
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: mockRecord, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.useProperty>);
+    again();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById(PRICING_SECTION_ID));
+  });
+
   it('PropertyDetailPage_NoSectionInTheUrl_DoesNotScroll', () => {
     workspace.permissions = ['property.read', 'property.write', 'booking.read'];
     const scroll = vi.fn();
