@@ -656,6 +656,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     renderPage();
 
     expect(await screen.findByTestId('service-request-sr-stay', undefined, WAIT)).toHaveTextContent('Pulizie Express Srl');
+    expect(screen.getByTestId('service-request-waiting-sr-stay')).toHaveTextContent(i18n.t('serviceRequest.timeline.waiting.Richiesto'));
     expect(serviceRequestsApi.fetchServiceRequests).toHaveBeenCalledWith({ bookingId: BOOKING_ID, pageSize: 50 });
     for (const [params] of vi.mocked(serviceRequestsApi.fetchServiceRequests).mock.calls) {
       expect(params).not.toHaveProperty('propertyId');

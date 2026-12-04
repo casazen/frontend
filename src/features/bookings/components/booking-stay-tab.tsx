@@ -224,6 +224,7 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
           {emptyRequests && !cleaningAction ? null : (
             <ServiceRequestsCard
               icon={ClipboardList}
+              compact={false}
               query={serviceRequests}
               emptyText={t('serviceRequest.emptyForStay')}
               canManage={canManageSupplierRequests}
