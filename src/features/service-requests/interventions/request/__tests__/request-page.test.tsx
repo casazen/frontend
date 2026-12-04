@@ -260,6 +260,28 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT)).toBeInTheDocument();
   });
 
+  it('RequestInterventionPage_Properties_AreShownWithTheirCoverWhenTheyHaveOne', async () => {
+    const withCover = { ...otherProperty, photoUrls: ['https://cdn.example.com/monti.jpg'] } as Property;
+    vi.mocked(propertiesApi.getAll).mockResolvedValue([property, withCover]);
+    renderPage('');
+
+    const covered = (await screen.findByTestId(`request-property-${OTHER_PROPERTY_ID}`, undefined, WAIT)).closest('label');
+    expect(covered?.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/monti.jpg');
+    expect(screen.getByTestId(`request-property-${PROPERTY_ID}`).closest('label')?.querySelector('img')).toBeNull();
+  });
+
+  it('RequestInterventionPage_Suppliers_AreShownWithTheirPhotoOrTheirInitials', async () => {
+    const withPhoto = { ...supplier, orgId: 'b1b2c3d4-0000-4000-8000-000000000002', legalName: 'Pulizie Bianchi', photoUrls: ['https://cdn.example.com/bianchi.jpg'] } as SupplierPicker;
+    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [supplier, withPhoto], totalCount: 2, page: 1, pageSize: 20 });
+    renderPage();
+
+    const first = (await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT)).closest('label');
+    expect(first?.querySelector('[data-monogram]')).toHaveTextContent('PR');
+    const second = screen.getByTestId('request-supplier-b1b2c3d4-0000-4000-8000-000000000002').closest('label');
+    expect(within(second as HTMLElement).getByTestId('supplier-photo')).toHaveAttribute('src', 'https://cdn.example.com/bianchi.jpg');
+    expect(screen.getByRole('radio', { name: /Pulizie Bianchi/ })).toBeInTheDocument();
+  });
+
   it('RequestInterventionPage_OnePropertyAndNoAddress_StartsOnWho', async () => {
     renderPage('');
 

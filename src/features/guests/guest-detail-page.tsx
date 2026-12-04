@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
@@ -13,6 +15,7 @@ import { guestsApi } from '@/api/guests.api';
 import { asBookingPage, bookingsApi } from '@/api/bookings.api';
 import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
+import { useProperties } from '@/queries/use-properties';
 import type { Guest } from '@/types';
 import { GdprTab } from './components/gdpr-tab';
 import { GuestDataTab } from './components/guest-data-tab';
@@ -91,6 +94,12 @@ export function GuestDetailPage() {
     refetchOnMount: true,
   });
 
+  const properties = useProperties({ mode: 'short' }, { enabled: !!guest && activeTab === 'stays' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
+
   if (isLoading) {
     return <GuestDetailSkeleton label={t('guests.detailPage.loading')} />;
   }
@@ -123,7 +132,8 @@ export function GuestDetailPage() {
   }
 
   const stays = asBookingPage(staysQuery.data).items;
-  const fullName = `${guest.firstName} ${guest.lastName}`.trim() || t('guests.detailPage.fallbackTitle');
+  const guestName = `${guest.firstName} ${guest.lastName}`.trim();
+  const fullName = guestName || t('guests.detailPage.fallbackTitle');
   const contacts = [guest.email, guest.phoneNumber].filter(Boolean).join(' · ');
 
   const tabs: TabItem<GuestPanel>[] = [
@@ -139,6 +149,7 @@ export function GuestDetailPage() {
         <PageHeader
           crumbs="auto"
           title={fullName}
+          media={guestName ? <Monogram name={guestName} className="size-10 rounded-xl" /> : undefined}
           description={contacts || undefined}
           action={<GuestDocumentStatus onFile={hasDocumentOnFile(guest)} />}
         />
@@ -149,6 +160,7 @@ export function GuestDetailPage() {
           {activeTab === 'stays' && (
             <GuestStaysTab
               stays={stays}
+              propertyPhotos={propertyPhotos}
               isLoading={staysQuery.isLoading}
               isError={staysQuery.isError && staysQuery.data === undefined}
               error={staysQuery.error}

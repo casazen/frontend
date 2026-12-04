@@ -11,14 +11,17 @@ import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { PartnerCard } from '@/features/marketplace/components/partner-card';
+import { SupplierFace } from '@/features/marketplace/components/supplier-card';
 import { RecommendedBadge } from '@/features/marketplace/components/recommended-badge';
 import { VerifiedBadge } from '@/features/marketplace/components/verified-badge';
 import { countByCategory } from '@/features/marketplace/lib/category-groups';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { supplierFacts } from '@/features/marketplace/lib/supplier-labels';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyEditPath } from '@/features/properties/properties-paths';
 import { formatStayDate } from '@/lib/stay-dates';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { displayableMediaUrls } from '@/lib/media-url';
 import { usePartnersByServiceCategory } from '@/queries/use-marketplace';
 import { useProperties } from '@/queries/use-properties';
 import { useServiceCategories } from '@/queries/use-service-categories';
@@ -57,6 +60,7 @@ export function PropertyStep() {
           <ChoiceCard
             key={property.id}
             icon={Home}
+            media={displayableMediaUrls(property.photoUrls).length > 0 ? <PropertyThumb photoUrls={property.photoUrls} /> : undefined}
             title={property.name}
             description={[property.city, property.address].filter(Boolean).join(' · ')}
             value={property.id}
@@ -311,6 +315,7 @@ export function ProposalsStep({ onChannel, goTo }: { onChannel: ChangeChannel; g
             value={supplier.orgId}
             checked={chosen === supplier.orgId}
             onChange={() => choose(supplier)}
+            media={<SupplierFace supplier={supplier} />}
             title={
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {supplier.legalName}

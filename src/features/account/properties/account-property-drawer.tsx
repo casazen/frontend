@@ -15,6 +15,7 @@ import { propertyActivationPath } from '@/features/properties/properties-paths';
 import { formatPropertyLocation } from '@/features/properties/property-location';
 import { PERSON_DRAWER_KIND } from '@/features/team/person-drawer';
 import { memberName } from '@/features/team/people-rows';
+import { PersonAvatar } from '@/features/team/person-avatar';
 import type { OrgMember } from '@/types/org-team.types';
 import { ACCOUNT_PEOPLE_PATH } from '../account-home-model';
 import { orgRoleLabel } from '../account-roles';
@@ -63,9 +64,12 @@ function WhoCanOpen({ row, members }: { row: AccountPropertyRow; members: readon
               to={`${ACCOUNT_PEOPLE_PATH}?detail=${PERSON_DRAWER_KIND}:m-${member.id}`}
               className="flex min-h-11 items-center justify-between gap-3 py-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="min-w-0">
-                <span className="block break-words font-medium">{memberName(member)}</span>
-                <span className="block break-words text-sm text-foreground/70">{orgRoleLabel(member.role, t)}</span>
+              <span className="flex min-w-0 items-center gap-3">
+                <PersonAvatar name={memberName(member)} />
+                <span className="min-w-0">
+                  <span className="block break-words font-medium">{memberName(member)}</span>
+                  <span className="block break-words text-sm text-foreground/70">{orgRoleLabel(member.role, t)}</span>
+                </span>
               </span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
@@ -88,7 +92,18 @@ function Details({ row, membersKnown, canWrite, onAssign }: { row: AccountProper
         <dd className="break-words">{formatPropertyLocation(row.property)}</dd>
         <dt className="text-foreground/70">{t('accountProperties.list.columns.responsible')}</dt>
         <dd className="break-words">
-          {membersKnown ? <span className="font-medium">{row.responsible ? row.responsible.name : t('accountProperties.list.nobody')}</span> : t('accountProperties.list.unknown')}
+          {membersKnown ? (
+            row.responsible ? (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <PersonAvatar name={row.responsible.name} />
+                {row.responsible.name}
+              </span>
+            ) : (
+              <span className="font-medium">{t('accountProperties.list.nobody')}</span>
+            )
+          ) : (
+            t('accountProperties.list.unknown')
+          )}
           {membersKnown && canWrite ? (
             <div className="mt-2">
               <Button type="button" size="sm" variant="outline" className="max-md:min-h-11" onClick={onAssign} data-testid="account-property-drawer-assign">

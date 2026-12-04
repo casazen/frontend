@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { formatDocumentDay, sdiStateOf } from '@/features/fiscal/documents/document-model';
 import { StatePill } from '@/features/fiscal/documents/document-state-badge';
@@ -49,39 +51,42 @@ export function SelfBillingRow({ item, mayCorrect, mayClose, replacementClosed, 
 
   return (
     <li className="flex flex-col gap-3 rounded-xl p-4 even:bg-muted/40 sm:flex-row sm:items-start sm:justify-between" data-testid="self-billing-row" data-status={item.status} data-id={item.id}>
-      <div className="min-w-0 space-y-1">
-        <h3 className="break-words text-base font-semibold" data-testid="self-billing-row-title">
-          {title}
-        </h3>
-        <p className="break-words text-sm text-foreground/70">
-          {t('selfBilling.row.monthAndHolder', { month: month(item.periodYear, item.periodMonth), holder: t(`selfBilling.holder.${item.holderKind === 'Owner' ? 'Owner' : 'Agency'}`), country: item.portalCountry })}
-        </p>
-        {closed ? (
-          <ClosedDetails item={item} testId="self-billing-row-closed" />
-        ) : (
-          <>
-            <p className="break-words text-sm text-foreground/70" data-testid={original ? 'self-billing-row-corrected' : 'self-billing-row-due'}>
-              {standing}
-            </p>
-            {replacesAnInvoice(item) ? (
-              <p className="break-words text-sm text-foreground/70" data-testid="self-billing-row-replaces">
-                {replacesWords(t, item.number)}
-              </p>
-            ) : null}
-          </>
-        )}
-        {item.keptReason !== null ? (
-          <p className="break-words text-sm font-medium text-foreground" data-testid="self-billing-row-kept" data-reason={item.keptReason}>
-            {keptWords(t, item.keptReason, closable)}
+      <div className="flex min-w-0 items-start gap-3">
+        <BrandLogo brand={item.portalName} className="mt-0.5" fallback={<Monogram name={item.portalName} className="mt-0.5 size-8 rounded-lg text-xs" />} />
+        <div className="min-w-0 space-y-1">
+          <h3 className="break-words text-base font-semibold" data-testid="self-billing-row-title">
+            {title}
+          </h3>
+          <p className="break-words text-sm text-foreground/70">
+            {t('selfBilling.row.monthAndHolder', { month: month(item.periodYear, item.periodMonth), holder: t(`selfBilling.holder.${item.holderKind === 'Owner' ? 'Owner' : 'Agency'}`), country: item.portalCountry })}
           </p>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="font-medium tabular-nums" data-testid="self-billing-row-total">
-            {t('selfBilling.row.total', { amount: money(item.total, item.currency, i18n.language) })}
-          </span>
-          <span className="text-foreground/70 tabular-nums">{t('selfBilling.row.parts', { base: money(item.taxableBase, item.currency, i18n.language), vat: money(item.vatAmount, item.currency, i18n.language) })}</span>
-          <StatusBadge status={original ? (replacementClosed ? 'RejectedClosed' : 'Replaced') : closed ? 'ClosedNotDue' : item.status} />
-          {issued || original ? <StatePill state={sdiStateOf({ sdiStatus: item.sdiStatus, sdiErrorCode: null })} testId="self-billing-row-sdi" /> : null}
+          {closed ? (
+            <ClosedDetails item={item} testId="self-billing-row-closed" />
+          ) : (
+            <>
+              <p className="break-words text-sm text-foreground/70" data-testid={original ? 'self-billing-row-corrected' : 'self-billing-row-due'}>
+                {standing}
+              </p>
+              {replacesAnInvoice(item) ? (
+                <p className="break-words text-sm text-foreground/70" data-testid="self-billing-row-replaces">
+                  {replacesWords(t, item.number)}
+                </p>
+              ) : null}
+            </>
+          )}
+          {item.keptReason !== null ? (
+            <p className="break-words text-sm font-medium text-foreground" data-testid="self-billing-row-kept" data-reason={item.keptReason}>
+              {keptWords(t, item.keptReason, closable)}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="font-medium tabular-nums" data-testid="self-billing-row-total">
+              {t('selfBilling.row.total', { amount: money(item.total, item.currency, i18n.language) })}
+            </span>
+            <span className="text-foreground/70 tabular-nums">{t('selfBilling.row.parts', { base: money(item.taxableBase, item.currency, i18n.language), vat: money(item.vatAmount, item.currency, i18n.language) })}</span>
+            <StatusBadge status={original ? (replacementClosed ? 'RejectedClosed' : 'Replaced') : closed ? 'ClosedNotDue' : item.status} />
+            {issued || original ? <StatePill state={sdiStateOf({ sdiStatus: item.sdiStatus, sdiErrorCode: null })} testId="self-billing-row-sdi" /> : null}
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap items-start gap-2 self-start">

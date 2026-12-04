@@ -8,6 +8,7 @@ import { PAGE_MAIN_ASIDE } from '@/components/layout/page-columns';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { BillingAdminRequired } from '@/features/billing/components/billing-admin-required';
 import { applicableAddons, signupRentalType } from '@/features/onboarding/commercial-model';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -107,7 +108,10 @@ function AccountBillingBody() {
 
             <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
-                <p className="break-words text-sm">{t('accountBilling.payment.text')}</p>
+                <div className="flex items-start gap-3">
+                  <BrandLogo brand="Stripe" className="shrink-0" />
+                  <p className="min-w-0 break-words text-sm">{t('accountBilling.payment.text')}</p>
+                </div>
                 {subscription.status !== 'none' ? (
                   <Button
                     type="button"

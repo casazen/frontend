@@ -10,6 +10,7 @@ import { DemoTourContact } from '@/components/shared/demo-tour-contact';
 import { AskArrivalInstructionsButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
@@ -206,6 +207,7 @@ export function BookingDetailPage() {
             ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
             : 'auto'}
           title={guestName}
+          media={<Monogram name={guestName} className="size-10 rounded-full" />}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
           description={activeTab === 'details' ? undefined : summary}
           action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}

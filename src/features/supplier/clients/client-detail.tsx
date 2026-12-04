@@ -13,8 +13,10 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useSupplierClient } from '@/queries/use-supplier-clients';
 import type { ServiceRequestStatus } from '@/types/service-request';
 import type { SupplierClient, SupplierClientJob } from '@/types/supplier-clients';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { requestPath } from '../requests/request-model';
 import { formatMoney } from '../services/lib/service-money';
+import { ClientFace, ClientTags } from './client-cells';
 import { clientDay, clientEarningsPath, clientRequestsPath, hasContact } from './clients-model';
 
 function Fact({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
@@ -40,12 +42,15 @@ function JobRow({ job }: { job: SupplierClientJob }) {
         className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-md py-2 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         data-testid={`supplier-client-job-${job.requestId}`}
       >
-        <span className="min-w-0">
-          <span className="block break-words font-medium">{job.serviceName?.trim() || getServiceCategoryLabel(job.category, t)}</span>
-          <span className="block break-words text-sm text-foreground/70">
-            {[when, job.amountCents !== null && job.amountCents !== undefined ? formatMoney(job.amountCents, i18n.language) : t('supplier.requests.facts.priceTbd')]
-              .filter(Boolean)
-              .join(' · ')}
+        <span className="flex min-w-0 items-center gap-3">
+          <CategoryMark category={job.category} className="size-8 rounded-lg" />
+          <span className="min-w-0">
+            <span className="block break-words font-medium">{job.serviceName?.trim() || getServiceCategoryLabel(job.category, t)}</span>
+            <span className="block break-words text-sm text-foreground/70">
+              {[when, job.amountCents !== null && job.amountCents !== undefined ? formatMoney(job.amountCents, i18n.language) : t('supplier.requests.facts.priceTbd')]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
           </span>
         </span>
         <StatusBadge kind="request" status={job.status as ServiceRequestStatus} perspective="supplier" />
@@ -64,6 +69,10 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
 
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-client-detail">
+      <div className="flex min-w-0 items-center gap-3">
+        <ClientFace client={shown} />
+        <ClientTags client={shown} className="mt-0" />
+      </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4">
         <Fact
           label={t('supplier.clients.detail.jobs')}

@@ -2,6 +2,9 @@ import { useId, useRef, useState } from 'react';
 import { useIsMutating } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Network, PenLine } from 'lucide-react';
+import { CasaZenMark } from '@/components/brand/casazen-mark';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { delegationTextKey } from '@/features/compliance/sender-wizard/sender-wizard-model';
@@ -12,6 +15,7 @@ import { useDirectRoutes, type DirectRoutes, type DirectService } from '@/querie
 import { useProperties } from '@/queries/use-properties';
 import { senderSwitchKey, useSender, useSwitchSender } from '@/queries/use-property-sender';
 import type { ExpectedPropertySenders, PropertySender } from '@/types';
+import type { ComplianceSenderType } from '@/types/checkin-wizard.types';
 
 const options = ['Manual', 'CasaZen', 'ChannelManager'] as const;
 const services = ['alloggiati', 'istat'] as const;
@@ -43,6 +47,16 @@ export function InstitutionalSenderSettings({ canWrite }: { canWrite: boolean })
   );
 }
 
+function SenderName({ sender }: { sender: ComplianceSenderType }) {
+  const { t } = useTranslation();
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {sender === 'CasaZen' ? <CasaZenMark size={16} /> : sender === 'Manual' ? <PenLine aria-hidden="true" className="size-4 text-foreground/60" /> : <Network aria-hidden="true" className="size-4 text-foreground/60" />}
+      {t(`senderSettings.${sender}`)}
+    </span>
+  );
+}
+
 function PropertyRouting({ propertyId, propertyName, canWrite, changing }: { propertyId: string; propertyName: string; canWrite: boolean; changing: boolean }) {
   const { t } = useTranslation();
   const sender = useSender(propertyId);
@@ -58,8 +72,8 @@ function PropertyRouting({ propertyId, propertyName, canWrite, changing }: { pro
     <>
       <h3 className="font-medium">{t('senderSettings.current')}</h3>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm" aria-live="polite">
-        <dt>{t('connectionHealth.topic.Alloggiati')}</dt><dd>{t(`senderSettings.${read.sender}`)}</dd>
-        <dt>{t('connectionHealth.topic.Istat')}</dt><dd>{t(`senderSettings.${read.istatSender}`)}</dd>
+        <dt>{t('connectionHealth.topic.Alloggiati')}</dt><dd><SenderName sender={read.sender} /></dd>
+        <dt>{t('connectionHealth.topic.Istat')}</dt><dd><SenderName sender={read.istatSender} /></dd>
       </dl>
       {canWrite && <SenderForm key={[read.sender, read.istatSender, read.lastChangedAt, read.delegationTextVersion,
         routes.data.effectiveFrom.alloggiati, routes.data.effectiveFrom.istat].join('/')}
@@ -110,6 +124,7 @@ function SenderForm({ read, routes, propertyName, changing, onRefresh }: {
             {services.map(portal => <label key={portal} className="flex min-h-11 items-center gap-2">
               <input ref={portal === 'alloggiati' ? policeOption : istatOption} type="radio" name={`portal-${read.propertyId}`}
                 checked={service === portal} onChange={() => setService(portal)} />
+              {portal === 'istat' ? <BrandLogo brand="Ross1000" variant="chip" /> : null}
               {t(portal === 'alloggiati' ? 'connectionHealth.topic.Alloggiati' : 'institutionalPortals.ross1000')}
             </label>)}
           </div>
@@ -170,8 +185,8 @@ function SenderReview({ propertyName, before, after }: {
       <tbody>{services.map(portal => (
         <tr key={portal} className="border-b">
           <th scope="row" className="py-2 pr-2 font-medium">{t(portal === 'alloggiati' ? 'connectionHealth.topic.Alloggiati' : 'connectionHealth.topic.Istat')}</th>
-          <td className="py-2">{t(`senderSettings.${before[portal]}`)}</td>
-          <td className="py-2 font-semibold">{t(`senderSettings.${after[portal]}`)}</td>
+          <td className="py-2"><SenderName sender={before[portal]} /></td>
+          <td className="py-2 font-semibold"><SenderName sender={after[portal]} /></td>
         </tr>
       ))}</tbody>
     </table>

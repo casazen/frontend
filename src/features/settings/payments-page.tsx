@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { isRetryableConnectError, type ConnectUiStatus } from '@/types/connect.types';
@@ -142,6 +143,7 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
       {status ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <BrandLogo brand="Stripe" />
             <span className="text-sm text-foreground/70">{t('settings.stripeConnectionStatus')}</span>
             <Badge variant={view.variant} className="gap-1" data-testid="connect-status-badge">
               <view.Icon className="size-3.5 shrink-0" aria-hidden="true" />

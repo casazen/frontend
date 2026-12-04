@@ -1788,11 +1788,6 @@
       "description": "Informazioni account e strumenti per il test API"
     },
     "badges": {
-      "cin": {
-        "valid": "Valido",
-        "missing": "Mancante",
-        "invalid": "Non valido"
-      },
       "job": {
         "succeeded": "Completato",
         "failed": "Fallito",

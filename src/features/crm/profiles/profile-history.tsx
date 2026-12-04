@@ -3,23 +3,27 @@ import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { DataView, type DataColumn } from '@/components/ui/data-view';
+import { CrmChannelName } from '@/features/crm/lib/crm-channel';
 import { formatDay, formatMoney } from '@/features/crm/lib/crm-format';
-import { channelLabel } from '@/features/crm/lib/crm-labels';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import type { CrmProfileStay } from '@/types/crm.types';
 
 interface ProfileHistoryProps {
   stays: CrmProfileStay[];
   truncated: boolean;
+  /** The photos of each property by its id, for the cover next to its name. */
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-export function ProfileHistory({ stays, truncated }: ProfileHistoryProps) {
+export function ProfileHistory({ stays, truncated, propertyPhotos }: ProfileHistoryProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
   const dates = (stay: CrmProfileStay) =>
     t('crm.detail.history.range', { from: formatDay(stay.checkInDate, language) ?? '', to: formatDay(stay.checkOutDate, language) ?? '' });
   const nights = (stay: CrmProfileStay) => t('crm.detail.history.nights', { count: stay.nights });
-  const channel = (stay: CrmProfileStay) => channelLabel(t, stay.channel, stay.channelLabel);
+  const channel = (stay: CrmProfileStay) => <CrmChannelName channel={stay.channel} portal={stay.channelLabel} />;
+  const property = (stay: CrmProfileStay) => <PropertyNameWithThumb name={stay.propertyName} photoUrls={propertyPhotos?.get(stay.propertyId)} />;
 
   const columns: DataColumn<CrmProfileStay>[] = [
     {
@@ -27,8 +31,8 @@ export function ProfileHistory({ stays, truncated }: ProfileHistoryProps) {
       header: t('crm.detail.history.columns.property'),
       rowHeader: true,
       cell: (stay) => (
-        <span className="block min-w-0 break-words">
-          {stay.propertyName}
+        <span className="block min-w-0">
+          {property(stay)}
           <span className="block text-sm font-normal text-foreground/70">{nights(stay)}</span>
         </span>
       ),
@@ -56,14 +60,16 @@ export function ProfileHistory({ stays, truncated }: ProfileHistoryProps) {
         renderCard={(stay) => (
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="min-w-0 break-words font-medium">{stay.propertyName}</p>
+              <p className="flex min-w-0 font-medium">{property(stay)}</p>
               <StatusBadge kind="booking" status={stay.status} />
             </div>
             <p className="text-sm text-foreground/70">
               {dates(stay)} · {nights(stay)}
             </p>
-            <p className="text-sm text-foreground/70">
-              {channel(stay)} · {formatMoney(stay.total, language)}
+            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-foreground/70">
+              {channel(stay)}
+              <span aria-hidden="true">·</span>
+              <span>{formatMoney(stay.total, language)}</span>
             </p>
           </div>
         )}

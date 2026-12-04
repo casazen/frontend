@@ -2,7 +2,10 @@ import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Briefcase, CalendarX2, Sparkles, Wrench } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyPath } from '@/features/properties/properties-paths';
+import { brandLogoFor } from '@/lib/brand-logos';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
@@ -51,6 +54,9 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
   const unread = useUnreadMessagesOf(item.type === 'Booking' ? item.id : null);
   const channel = item.type === 'Booking' ? channelLabel(item.channel, t) : '';
   const ChannelIcon = item.type === 'Booking' && item.channel ? CHANNEL_ICONS[channelOf(item.channel)] : null;
+  const portal = item.type === 'Booking' || item.type === 'Ical' ? item.channel : undefined;
+  const hasLogo = brandLogoFor(portal) !== null;
+  const titleIsPortal = item.type === 'Ical' && hasLogo && !item.feedLabel?.trim();
   const label = [title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel, conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '']
     .filter(Boolean)
     .join(', ');
@@ -73,12 +79,27 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
         onClick={(event) => onOpen(item, event.currentTarget)}
       >
         <Icon className={cn('host-timeline-item__icon', conflict && 'host-timeline-item__flag')} aria-hidden="true" />
-        <span className="host-timeline-item__title">{title}</span>
+        <span className="host-timeline-item__title" data-portal-name={titleIsPortal || undefined}>
+          {title}
+        </span>
         <UnreadMessagesBadge count={unread} />
         {channel ? (
-          <span className="host-timeline-item__sub">
-            {ChannelIcon ? <ChannelIcon aria-hidden="true" /> : null}
-            {channel}
+          <span className={cn('host-timeline-item__sub', hasLogo && 'host-timeline-item__sub--logo')}>
+            <BrandLogo
+              brand={portal}
+              variant="chip"
+              className="h-5 w-12"
+              fallback={
+                <>
+                  {ChannelIcon ? <ChannelIcon aria-hidden="true" /> : null}
+                  {channel}
+                </>
+              }
+            />
+          </span>
+        ) : item.type === 'Ical' && hasLogo ? (
+          <span className="host-timeline-item__logo">
+            <BrandLogo brand={portal} variant="chip" className="h-5 w-12" fallback={titleIsPortal ? <span className="host-timeline-item__title">{title}</span> : null} />
           </span>
         ) : null}
       </button>
@@ -125,6 +146,7 @@ function ServiceChip({ chip, propertyName, days, focused, onOpen }: ChipProps) {
 
 interface HostTimelineProps {
   rows: readonly TimelineRow[];
+  photosByProperty?: ReadonlyMap<string, readonly string[]>;
   days: readonly string[];
   today: string;
   focusId: string;
@@ -143,7 +165,7 @@ interface HostTimelineProps {
  * Its structure is a list of buttons per property, in the order of the days, so that Tab and a screen reader go through it
  * property by property.
  */
-export function HostTimeline({ rows, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
+export function HostTimeline({ rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
   const { t, i18n } = useTranslation();
   const style = { '--n': days.length } as CSSProperties;
   const selectable = onPressDay !== undefined;
@@ -251,12 +273,15 @@ export function HostTimeline({ rows, days, today, focusId, busy, onOpen, dayLaye
                 data-paused={paused || undefined}
               >
                 <div className="host-timeline__label">
-                  <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
-                    {property.name}
-                  </Link>
-                  <span className="host-timeline__city">
-                    {[property.city, paused ? t('booking.calendar.timeline.paused') : ''].filter(Boolean).join(' · ')}
-                  </span>
+                  {photosByProperty ? <PropertyThumb photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
+                  <div className="host-timeline__label-text">
+                    <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
+                      {property.name}
+                    </Link>
+                    <span className="host-timeline__city">
+                      {[property.city, paused ? t('booking.calendar.timeline.paused') : ''].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
                 </div>
                 <div className="host-timeline__track">
                   <div

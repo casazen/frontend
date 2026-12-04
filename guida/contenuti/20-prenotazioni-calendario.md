@@ -86,7 +86,7 @@ La partenza dell'ospite si può registrare in due modi. Non sono la stessa cosa.
 Il check-out guidato **non è obbligatorio** e non è bloccato da Alloggiati o dalla casa non pronta. Se lo salti non perdi nulla del soggiorno, ma queste cose restano da fare a mano: dichiarare la casa pronta (finché non lo fai resta in **Adempimenti › Da chiudere**), dire come hai riscosso l'imposta di soggiorno e chiedere le pulizie. I passi del check-out guidato e la pagina dell'imposta sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
 
 ### Il calendario: cosa vedi
-Il calendario ha quattro viste: **Timeline** (tutti gli immobili, un giorno per colonna), **Mese**, **Settimana** e **Giorno** (un immobile alla volta). Su uno schermo largo si apre la Timeline. I colori della legenda sono:
+Il calendario ha quattro viste: **Timeline** (tutti gli immobili, un giorno per colonna), **Mese**, **Settimana** e **Giorno** (un immobile alla volta). Su uno schermo largo si apre la Timeline: accanto al nome di ogni immobile c'è la sua foto di copertina, e le prenotazioni e le date bloccate dei portali mostrano il logo del portale quando la barra è abbastanza larga; aprendo la barra leggi sempre il nome del canale. I colori della legenda sono:
 - Prenotazione confermata;
 - Richiesta in attesa di conferma;
 - Ospite arrivato;
@@ -113,7 +113,7 @@ Dal menu della scheda apri «Cronologia»: l'elenco di quello che è successo (r
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sul nome dell'ospite: si apre una scheda di riepilogo. Da lì «Apri la scheda completa» porta alla pagina intera.
 
-Ogni riga mostra ospite e immobile, date e notti, canale, stato e totale. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite (con le sue iniziali) e immobile, date e notti, canale, stato e totale. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.

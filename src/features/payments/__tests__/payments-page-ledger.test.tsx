@@ -12,6 +12,7 @@ import { PaymentLedgerPeriod } from '../components/payment-ledger-period';
 import { PaymentsPage } from '../payments-page';
 
 vi.mock('@/api/payments.api', () => ({ paymentsApi: { getAll: vi.fn() } }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
 vi.mock('@/api/payment-ledger.api', () => ({ getBookingLedger: vi.fn(), listLedger: vi.fn() }));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),

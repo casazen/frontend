@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Button } from '@/components/ui/button';
 import { useListingStatus } from '@/queries/use-listing-status';
@@ -44,7 +45,9 @@ export function ChannelsSummary({ propertyId, leftOut }: ChannelsSummaryProps) {
             const published = row !== null && row.status !== 'Draft';
             return (
               <div key={code} className="contents" data-testid={`property-wizard-summary-channel-${code}`}>
-                <dt className="text-foreground/70">{channelName(code)}</dt>
+                <dt className="text-foreground/70">
+                  <BrandLogo brand={code} variant="chip" label={channelName(code)} fallback={channelName(code)} />
+                </dt>
                 <dd className="min-w-0 break-words">
                   {managed ? (
                     t('propertyWizard.channels.managed', { channel: channelName(code) })

@@ -1,11 +1,14 @@
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, PlainSection, type CalmAction } from '@/components/shared/calm';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Timeline, type TimelineEvent, type TimelineTone } from '@/components/shared/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
@@ -233,6 +236,15 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   );
 }
 
+function NameWithFace({ name }: { name: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <Monogram name={name} className="size-6 rounded-full text-[0.6rem] leading-none" />
+      <span className="min-w-0 break-words">{name}</span>
+    </span>
+  );
+}
+
 function Fact({ label, value, note, testId }: { label: string; value: ReactNode; note?: ReactNode; testId: string }) {
   return (
     <div className="min-w-0" data-testid={testId}>
@@ -244,6 +256,7 @@ function Fact({ label, value, note, testId }: { label: string; value: ReactNode;
 }
 
 const SIDE_BOX = 'rounded-xl bg-card ring-1 ring-inset ring-border';
+const SERVICE_ICON = 'size-4 shrink-0 text-foreground/60';
 
 export function RequestFacts({ request, compact = false, withDetails = false }: { request: SupplierServiceRequest; compact?: boolean; withDetails?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -281,7 +294,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       <Fact
         testId="supplier-request-client"
         label={t('supplier.requests.facts.client')}
-        value={request.clientName || t('supplier.requests.facts.clientUnknown')}
+        value={request.clientName?.trim() ? <NameWithFace name={request.clientName} /> : t('supplier.requests.facts.clientUnknown')}
         note={showcase ? t('supplier.requests.facts.fromShowcase') : undefined}
       />
       <Fact
@@ -341,7 +354,12 @@ function JobGroup({ request, open }: { request: SupplierServiceRequest; open: bo
   return (
     <MoreGroup testId="supplier-request-job" title={t('supplier.requests.job.title')} sub={t('supplier.requests.job.sub')} open={open}>
       <dl className="space-y-2">
-        <Row label={t('supplier.requests.job.service')}>{requestTitle(request, t)}</Row>
+        <Row label={t('supplier.requests.job.service')} testId="supplier-request-service">
+          <span className="flex min-w-0 items-center gap-2">
+            {createElement(categoryIcon(request.category), { 'aria-hidden': true, className: SERVICE_ICON })}
+            <span className="min-w-0 break-words">{requestTitle(request, t)}</span>
+          </span>
+        </Row>
         {request.propertyName ? <Row label={t('supplier.requests.job.property')}>{request.propertyName}</Row> : null}
         {request.stay ? (
           <Row label={t('supplier.requests.job.stay')} testId="supplier-request-stay">
@@ -369,7 +387,11 @@ function ContactGroup({ request, open }: { request: SupplierServiceRequest; open
     content = (
       <dl className="space-y-2">
         {request.address ? <Row label={t('supplier.requests.contact.address')} testId="supplier-request-address">{request.address}</Row> : null}
-        {contact?.name ? <Row label={t('supplier.requests.contact.name')} testId="supplier-request-host-name">{contact.name}</Row> : null}
+        {contact?.name ? (
+          <Row label={t('supplier.requests.contact.name')} testId="supplier-request-host-name">
+            <NameWithFace name={contact.name} />
+          </Row>
+        ) : null}
         {contact?.phone ? (
           <Row label={t('supplier.requests.contact.phone')} tall>
             <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
@@ -457,7 +479,18 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
         {money(payment.netCents) ? <Row label={t('supplier.requests.payment.net')} testId="supplier-request-payment-net">{money(payment.netCents)}</Row> : null}
         {status ? <Row label={t('supplier.requests.payment.state')} testId="supplier-request-payment-state">{t(`supplier.requests.payment.status.${status}`)}</Row> : null}
         {payment.paidAt ? <Row label={t('supplier.requests.payment.paidAt')}>{formatRomeDateTime(payment.paidAt, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}</Row> : null}
-        {how ? <Row label={t('supplier.requests.payment.how')} testId="supplier-request-payment-how">{t(`supplier.requests.payment.${how}`)}</Row> : null}
+        {how ? (
+          <Row label={t('supplier.requests.payment.how')} testId="supplier-request-payment-how">
+            {how === 'inside' ? (
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="min-w-0 break-words">{t('supplier.requests.payment.inside')}</span>
+                <BrandLogo brand="Stripe" variant="chip" />
+              </span>
+            ) : (
+              t(`supplier.requests.payment.${how}`)
+            )}
+          </Row>
+        ) : null}
         {payment.sentCount && payment.lastSentAt ? (
           <Row label={t('supplier.requests.payment.reminders')} testId="supplier-request-payment-reminders">
             {t('supplier.requests.payment.remindersValue', {

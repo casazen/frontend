@@ -129,6 +129,23 @@ describe('MultiChannelStatus (the sheet of the property)', () => {
     expect(screen.getByTestId('multi-channel-status').querySelectorAll('[data-status-kind="channel"] svg')).toHaveLength(4);
   });
 
+  it('eachChannel_IsItsLogo_NamedForAScreenReader_AndAChannelWithNoLogoIsItsName', () => {
+    channels(row('booking_xml'), row('homeaway'), row('casa_mia_xml'));
+    render(
+      <MemoryRouter>
+        <MultiChannelStatus propertyId="p1" canWrite />
+      </MemoryRouter>,
+    );
+
+    const booking = screen.getByTestId('multi-channel-booking_xml');
+    expect(booking.querySelector('[data-brand-logo="booking_xml"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
+    expect(booking).toHaveTextContent('Booking.com');
+    expect(screen.getByTestId('multi-channel-homeaway').querySelector('[data-brand-logo="homeaway"] img')).toHaveAttribute('src', '/integrations/ota/vrbo.webp');
+    const unknown = screen.getByTestId('multi-channel-casa_mia_xml');
+    expect(unknown.querySelector('[data-brand-logo]')).toBeNull();
+    expect(unknown).toHaveTextContent('Casa mia');
+  });
+
   it('correggi_OpensTheWizardAtTheFirstStepThatLacksData', () => {
     channels(row('booking_xml', { status: 'ToFix', missing: ['prices', 'photos'] }), row('airbnb_xml', { missing: ['descriptions'] }));
     render(

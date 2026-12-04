@@ -36,6 +36,7 @@ export function ReportsOverview() {
   const [state, setState] = useState<OverviewState>(() => defaultOverviewState(todayInRome()));
   const properties = useProperties({ mode: 'short' });
   const propertyList = useMemo(() => (Array.isArray(properties.data) ? properties.data : []), [properties.data]);
+  const propertyPhotos = useMemo(() => new Map(propertyList.map((property) => [property.id, property.photoUrls] as const)), [propertyList]);
 
   const days = overviewDays(state, todayInRome());
   const problem = periodProblem(days, HOST_PERIOD_SOURCE);
@@ -121,7 +122,14 @@ export function ReportsOverview() {
                 <SkeletonCard lines={4} />
               )}
               {report.groupBy !== 'none' ? (
-                <PerformanceTable rows={report.rows} total={report.total} groupBy={report.groupBy} compared={report.comparePeriod !== null} currency={report.currency} />
+                <PerformanceTable
+                  rows={report.rows}
+                  total={report.total}
+                  groupBy={report.groupBy}
+                  compared={report.comparePeriod !== null}
+                  currency={report.currency}
+                  propertyPhotos={propertyPhotos}
+                />
               ) : null}
               {owners ? (
                 owners.data ? (

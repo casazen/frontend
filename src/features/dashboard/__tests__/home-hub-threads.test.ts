@@ -50,6 +50,13 @@ describe('the rows of the Home for the conversations of the hub (NF-61)', () => 
     expect(row.bookingId).toBe('b-2');
   });
 
+  it('buildTodoRows_ConversationOfAChannel_CarriesItsChannelForTheLogo', () => {
+    const [portal, direct] = rows([thread({ threadKey: OTA_KEY, channel: 'Booking' }), thread({ threadKey: DIRECT_KEY, source: 'Direct', channel: 'Direct', bookingId: 'b-1' })]);
+
+    expect(portal.channel).toEqual({ code: 'Booking', name: 'Booking.com' });
+    expect(direct.channel).toEqual({ code: 'Direct', name: 'Diretto' });
+  });
+
   it('buildTodoRows_RequestWithNoBookingYet_HasNoBookingToOpenAndGoesToTheMessages', () => {
     const [row] = rows([thread({ threadKey: 'ota:2222', kind: 'Request', bookingId: null, bookingCode: null, guestName: null })]);
 

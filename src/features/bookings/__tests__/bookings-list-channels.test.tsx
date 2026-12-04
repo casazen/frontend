@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import i18n from '@/i18n/config';
@@ -140,6 +141,29 @@ describe('booking list: channels', () => {
     expect(screen.queryByTestId('booking-ota-badge')).toBeNull();
   });
 
+  it('BookingsList_PortalNamedByTheChannelManagerLikeAnotherBrand_ShowsItsNameAndNoLogo', () => {
+    renderChannelCell(item({ source: 'OtherChannel', channel: 'Other', otaSource: 'OtherChannel', channelLabel: 'Hotels' }));
+
+    const cell = screen.getByTestId('booking-source');
+    expect(cell.querySelector('[data-brand-logo]')).toBeNull();
+    expect(cell.querySelector('span.break-words')).toHaveTextContent('Hotels');
+    expect(cell.querySelector('svg')).not.toBeNull();
+  });
+
+  it('BookingsList_GuestCellAndCard_ShowTheInitialsOfTheGuest', () => {
+    const list = listDefinition();
+    const column = list.columns.find((candidate) => candidate.id === 'guest');
+    if (!column) throw new Error('the list has no guest column');
+    const { container } = render(<>{column.render(item(), { open: (content: ReactNode) => <a href="#guest">{content}</a> } as never)}</>);
+
+    expect(container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+    expect(screen.getByRole('link', { name: 'Mario Rossi' })).toBeInTheDocument();
+    cleanup();
+
+    const card = render(<>{list.card?.(item()).lead}</>);
+    expect(card.container.querySelector('[data-monogram]')).toHaveTextContent('MR');
+  });
+
   it('BookingsList_ChannelFilter_OffersEveryChannelWithItsIconAndName', () => {
     const filter = listDefinition().filters?.find((candidate) => candidate.id === 'channel');
     if (!filter || filter.type !== 'multi' || typeof filter.options === 'function') throw new Error('the channel filter is a list of options');
@@ -259,7 +283,6 @@ describe('booking facts: channel and source of a figure', () => {
   });
 
   it.each([
-    ['Stripe', 'Stripe'],
     ['ChannelManager', 'Channel manager'],
     ['Manual', 'Inserito da te'],
   ])('AmountSourceTag_%s_ShowsAnIconAndTheNameOfTheSource', (source, label) => {
@@ -269,6 +292,26 @@ describe('booking facts: channel and source of a figure', () => {
     expect(tag).toHaveAttribute('data-source', source);
     expect(tag).toHaveTextContent(label);
     expect(tag.querySelector('svg')).not.toBeNull();
+  });
+
+  it('AmountSourceTag_Stripe_ShowsItsLogoAndNamesItForAScreenReader', () => {
+    render(<AmountSourceTag source="Stripe" />);
+
+    const tag = screen.getByTestId('booking-amount-source');
+    expect(tag).toHaveAttribute('data-source', 'Stripe');
+    expect(tag.querySelector('[data-brand-logo="Stripe"] img')).toHaveAttribute('src', '/integrations/payments/stripe.webp');
+    expect(tag).toHaveTextContent('Origine: Stripe');
+  });
+
+  it('AmountSourceTag_StripeLogoThatDoesNotLoad_FallsBackToTheIconAndTheWord', () => {
+    render(<AmountSourceTag source="Stripe" />);
+    const tag = screen.getByTestId('booking-amount-source');
+
+    fireEvent.error(tag.querySelector('[data-brand-logo] img')!);
+
+    expect(tag.querySelector('[data-brand-logo]')).toBeNull();
+    expect(tag.querySelector('svg')).not.toBeNull();
+    expect(tag).toHaveTextContent('Stripe');
   });
 
   it.each([[undefined], [null], [''], ['Paypal'], ['constructor']])('AmountSourceTag_SourceThatIsNotOurs_DrawsNothing (%s)', (source) => {

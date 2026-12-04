@@ -38,12 +38,16 @@ export function OtaBadge() {
   );
 }
 
-/** The channel by its logo when it is a portal with one (Airbnb, Booking.com...): the brand is read before the word. Otherwise its icon and its name. */
-export function ChannelName({ name, icon: Icon, testId }: { name: string; icon: LucideIcon; testId?: string }) {
+/**
+ * The channel by its logo when it is a portal with one (Airbnb, Booking.com...): the brand is read before the word. Otherwise its icon and its name.
+ * The logo is looked up by the code of the channel, never by its name: a portal with no channel of its own is named by the channel manager
+ * («Hotels», «Smith»), and that name would find the logo of another portal.
+ */
+export function ChannelName({ name, brand, icon: Icon, testId }: { name: string; brand: string | null | undefined; icon: LucideIcon; testId?: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2" data-testid={testId}>
       <BrandLogo
-        brand={name}
+        brand={brand}
         label={name}
         className="-my-1"
         fallback={
@@ -61,7 +65,7 @@ export function BookingSourceValue({ booking }: { booking: Pick<Booking, 'source
   const { t } = useTranslation();
   return (
     <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
-      <ChannelName name={bookingSourceName(booking, t)} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-detail-source" />
+      <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-detail-source" />
       {booking.otaSource ? <OtaBadge /> : null}
     </span>
   );
@@ -73,22 +77,24 @@ const isAmountSource = (source: string | null | undefined): source is BookingAmo
   !!source && (BOOKING_AMOUNT_SOURCES as readonly string[]).includes(source);
 
 /**
- * Where a figure comes from (AC-NF77-4, AC-NF77-5): Stripe, the channel manager or the host's own entry, as an icon and a word and
+ * Where a figure comes from (AC-NF77-4, AC-NF77-5): Stripe (by its logo), the channel manager or the host's own entry, as an icon and a word and
  * never as a color. A source this client does not know draws nothing: a figure with no tag is better than a wrong one.
  */
 export function AmountSourceTag({ source }: { source: string | null | undefined }) {
   const { t } = useTranslation();
   if (!isAmountSource(source)) return null;
   const Icon = AMOUNT_SOURCE_ICONS[source];
-  return (
-    <span
-      data-testid="booking-amount-source"
-      data-source={source}
-      className={cn('inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', STATUS_TONE_CLASSES.neutral)}
-    >
+  const name = t(`booking.amountSource.${source}`);
+  const tag = (
+    <span className={cn('inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', STATUS_TONE_CLASSES.neutral)}>
       <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+      <span className="min-w-0 break-words">{name}</span>
+    </span>
+  );
+  return (
+    <span data-testid="booking-amount-source" data-source={source} className="inline-flex max-w-full">
       <span className="sr-only">{t('booking.detailPage.source')}: </span>
-      <span className="min-w-0 break-words">{t(`booking.amountSource.${source}`)}</span>
+      {source === 'Stripe' ? <BrandLogo brand="Stripe" variant="chip" label={name} className="h-5 w-12" fallback={tag} /> : tag}
     </span>
   );
 }

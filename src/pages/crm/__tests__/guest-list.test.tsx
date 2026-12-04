@@ -119,6 +119,19 @@ describe('GuestList: the CRM profiles of the host (E07/F01/US04/T01)', () => {
     expect(CrmApi.getGuests).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20, sort: 'lastStay' }));
   });
 
+  it('GuestList_TheChannels_AreThePortalLogoAndTheIconAndNameOfTheSite', async () => {
+    renderList();
+
+    const chips = (await findTable()).querySelector('[data-testid="crm-channels"]')!;
+    const airbnb = chips.querySelector('[data-channel="Airbnb"]')!;
+    expect(airbnb.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(within(airbnb as HTMLElement).getByText('Airbnb')).toHaveClass('sr-only');
+    const direct = chips.querySelector('[data-channel="Direct"]')!;
+    expect(direct.querySelector('[data-brand-logo]')).toBeNull();
+    expect(direct.querySelector('svg')).not.toBeNull();
+    expect(direct).toHaveTextContent('Sito diretto');
+  });
+
   it('GuestList_Opens_NeverShowsNorAsksForADocumentABirthDateOrABirthPlace', async () => {
     renderList('/app/short-rent/crm/guests?country=IT');
 

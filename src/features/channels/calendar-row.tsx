@@ -1,17 +1,21 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Building2, CalendarDays, Copy, House, Link2, MoreHorizontal, RefreshCw, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, Building2, Copy, House, Link2, MoreHorizontal, RefreshCw, type LucideIcon } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
 import { NoteLine } from '@/features/dashboard/components/note-line';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyTabPath } from '@/features/properties/properties-paths';
 import { translateErrorCode } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import type { PropertyIcalFeedChannel } from '@/types/property-ical';
 import { feedHealth, needsCheck, updatedWhen, type CalendarRow, type FeedRow } from './lib/calendar-rows';
+
+const THUMB = 'size-9 rounded-xl [&_svg]:size-[18px]';
 
 const CHANNELS: Record<PropertyIcalFeedChannel, { icon: LucideIcon; className: string }> = {
   Airbnb: { icon: House, className: 'bg-primary-soft text-primary-text ring-primary/30' },
@@ -22,19 +26,27 @@ const CHANNELS: Record<PropertyIcalFeedChannel, { icon: LucideIcon; className: s
 function ChannelChip({ channel }: { channel: PropertyIcalFeedChannel }) {
   const { t } = useTranslation();
   const { icon: Icon, className } = CHANNELS[channel];
+  const name = t(`ical.channels.${channel}`);
   return (
-    <span
-      data-testid="channels-channel"
-      className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', className)}
-    >
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      {t(`ical.channels.${channel}`)}
+    <span data-testid="channels-channel" className="inline-flex">
+      <BrandLogo
+        brand={channel}
+        variant="chip"
+        label={name}
+        fallback={
+          <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', className)}>
+            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+            {name}
+          </span>
+        }
+      />
     </span>
   );
 }
 
 interface CalendarRowItemProps {
   row: CalendarRow;
+  photoUrls?: readonly string[];
   staleAfterMinutes: number;
   now: Date;
   canWrite: boolean;
@@ -43,14 +55,14 @@ interface CalendarRowItemProps {
   onCopyLink: (row: FeedRow) => void;
 }
 
-export function CalendarRowItem({ row, staleAfterMinutes, now, canWrite, requested, onSync, onCopyLink }: CalendarRowItemProps) {
+export function CalendarRowItem({ row, photoUrls, staleAfterMinutes, now, canWrite, requested, onSync, onCopyLink }: CalendarRowItemProps) {
   const { t, i18n } = useTranslation();
 
   if (row.kind === 'none') {
     const connect = t('channels.connect');
     return (
       <ComplianceRow
-        icon={CalendarDays}
+        media={<PropertyThumb photoUrls={photoUrls} className={THUMB} />}
         title={row.propertyName}
         sub={t('channels.none')}
         testId="channels-row"
@@ -83,7 +95,7 @@ export function CalendarRowItem({ row, staleAfterMinutes, now, canWrite, request
 
   return (
     <ComplianceRow
-      icon={CalendarDays}
+      media={<PropertyThumb photoUrls={photoUrls} className={THUMB} />}
       title={row.propertyName}
       sub={feed.label?.trim() || undefined}
       testId="channels-row"

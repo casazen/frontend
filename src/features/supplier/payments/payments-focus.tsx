@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -151,7 +152,20 @@ export function PaymentsFocus({ account, mark, checking, onCheckAgain }: Payment
 
   return (
     <div className="min-w-0 space-y-3">
-      <FocusBlock data-testid="supplier-payments-focus" data-state={state} tone={tone} kicker={kicker} title={title} body={body} primary={primary} />
+      <FocusBlock
+        data-testid="supplier-payments-focus"
+        data-state={state}
+        tone={tone}
+        kicker={kicker}
+        title={title}
+        body={
+          <>
+            <BrandLogo brand="Stripe" variant="chip" className="mb-2" />
+            {body}
+          </>
+        }
+        primary={primary}
+      />
       {onboarding.isError ? (
         <ActionError
           testId="supplier-payments-onboarding-error"

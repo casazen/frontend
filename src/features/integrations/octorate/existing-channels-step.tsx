@@ -19,7 +19,7 @@ import type { ExistingInventoryBatch, ExistingInventoryChannel, OctorateListing 
 import { channelRowMode, checkPortalIds, connectableStructures, portalGuide, type PortalIds } from './channel-connect-model';
 import { ChannelIdFields, ChannelLastStep } from './channel-connect-parts';
 import { channelAccessView, isAccessGiven, isWaitingForAccess, type ChannelAccessView } from './existing-inventory';
-import { StepProblem } from './listing-parts';
+import { ChannelRowName, StepProblem } from './listing-parts';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
@@ -39,6 +39,7 @@ const VIEW_BADGE: Readonly<Record<ChannelAccessView, 'secondary' | 'warning' | '
 interface ChannelRowProps {
   code: string;
   name: string;
+  logoUrl?: string | null;
   channel: ExistingInventoryChannel | undefined;
   /** The batch is read again: the explicit trigger of a check of the access (the window closed, the tab came back). */
   onCheck: () => void;
@@ -59,7 +60,7 @@ interface ChannelRowProps {
  *
  * Both have the confirmation that is offered only after a check that could not tell, and «Fallo per me».
  */
-function ChannelRow({ code, name, channel, onCheck, batchId, connectByPropertyId, structures }: ChannelRowProps) {
+function ChannelRow({ code, name, logoUrl, channel, onCheck, batchId, connectByPropertyId, structures }: ChannelRowProps) {
   const { t } = useTranslation();
   const startAccess = useStartChannelAccess();
   const confirmAccess = useConfirmChannelAccess();
@@ -124,7 +125,7 @@ function ChannelRow({ code, name, channel, onCheck, batchId, connectByPropertyId
   return (
     <li className="min-w-0 space-y-3 rounded-lg border p-4" data-testid={`existing-channel-${code}`} data-state={view}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 break-words font-medium">{name}</p>
+        <ChannelRowName name={name} logoUrl={logoUrl} />
         <Badge variant={VIEW_BADGE[view]} className="whitespace-nowrap" data-testid={`existing-channel-${code}-state`}>
           {t(`octorate.connect.existing.channels.state.${channel?.accessState === 'Confirmed' ? 'confirmed' : view}`)}
         </Badge>
@@ -301,6 +302,7 @@ export function ExistingChannelsStep({ batch: savedBatch, onAdvance }: ExistingC
               key={channel.channelCode}
               code={channel.channelCode}
               name={choiceOf(channel.channelCode)?.name ?? channel.channelCode}
+              logoUrl={choiceOf(channel.channelCode)?.logoUrl}
               channel={channel}
               onCheck={() => void batch.refetch()}
               batchId={savedBatch.id}

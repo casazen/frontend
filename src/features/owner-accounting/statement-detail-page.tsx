@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { Monogram } from '@/components/shared/monogram';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -228,6 +229,7 @@ function StatementContent({ version, entries, touristTax }: { version: OwnerStat
     <div className="space-y-8" data-testid="statement-detail-page" data-status={version.status}>
       <PageHeader
         title={title}
+        media={<Monogram name={ownerName} className="size-10 rounded-xl" />}
         description={t('ownerAccounting.statement.description', { version: version.version, status: t(`ownerAccounting.version.status.${version.status}`) })}
         crumbs={[{ label: t('ownerAccounting.title'), to: closePath(period.year, period.month) }, { label: title }]}
         secondary={menu}

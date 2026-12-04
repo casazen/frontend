@@ -10,6 +10,7 @@ import type { PersonRow } from './people-rows';
 import { PERSON_DRAWER_KIND } from './person-drawer';
 import { PersonAvatar } from './person-avatar';
 import { areaName, ORG_ROLES } from './team-labels';
+import { AreaNames, RoleName } from './team-names';
 
 const RENTAL_AREAS = ['short-rent', 'long-rent'] as const;
 
@@ -60,7 +61,7 @@ export function usePeopleList() {
             label: t('team.list.columns.role'),
             default: true,
             sort: (row) => ORG_ROLES.indexOf(row.role),
-            render: (row) => <span className="break-words">{orgRoleLabel(row.role, t)}</span>,
+            render: (row) => <RoleName role={row.role} />,
           },
           {
             id: 'access',
@@ -68,7 +69,7 @@ export function usePeopleList() {
             default: true,
             render: (row) => (
               <>
-                <span className="block break-words">{areasText(row, t)}</span>
+                <AreaNames areas={row.areas} />
                 {propertiesText(row, t) ? <span className="block break-words text-sm font-normal text-foreground/70">{propertiesText(row, t)}</span> : null}
               </>
             ),

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FormProvider, useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { Check, Copy, Eye, Tag, Trash2 } from 'lucide-react';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -19,6 +20,7 @@ import { FormSection } from './components/form-section';
 import { LiveServicePreview } from './components/live-service-preview';
 import { BasicsFields, BookingFields, PriceFields, SwitchRow } from './components/service-fields';
 import { ServicePhotos } from './components/service-photos';
+import { ServiceThumb } from './components/service-thumb';
 import { ServiceZone } from './components/service-zone';
 import { describeServiceError, markServerFields } from './lib/service-errors';
 import { priceInputOf, serviceFormResolver, serviceToForm, toServiceBody, type ServiceFormValues } from './lib/service-form';
@@ -185,7 +187,8 @@ function ServiceEditor({ service }: { service: SupplierService }) {
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-service-page">
       <ServicePageHeader
-        icon={Tag}
+        icon={categoryIcon(service.category)}
+        media={<ServiceThumb service={service} className="size-10 rounded-xl" />}
         title={service.name}
         description={[getServiceCategoryLabel(service.category, t), formatPrice(service, t, i18n.language), formatDuration(service.durationMinutes, t)].join(' · ')}
         crumbs="auto"

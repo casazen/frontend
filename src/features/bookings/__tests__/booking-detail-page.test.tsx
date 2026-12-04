@@ -67,10 +67,11 @@ interface HeaderAction {
   testId?: string;
 }
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, status, action, secondary }: { title: string; status?: React.ReactNode; action?: React.ReactNode; secondary?: (HeaderAction | { separator: true })[] }) =>
+  PageHeader: ({ title, media, status, action, secondary }: { title: string; media?: React.ReactNode; status?: React.ReactNode; action?: React.ReactNode; secondary?: (HeaderAction | { separator: true })[] }) =>
     createElement(
       'div',
       null,
+      createElement('span', { 'data-testid': 'page-header-media' }, media),
       createElement('h1', null, title),
       status,
       action,
@@ -225,6 +226,15 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-detail-source', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('booking-origin-badge')).not.toBeInTheDocument();
+  });
+
+  it('BookingDetailPage_Header_ShowsTheInitialsOfTheGuestBeforeTheName', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+
+    renderPage();
+
+    expect(await screen.findByRole('heading', { name: 'Mario Rossi' }, WAIT)).toBeInTheDocument();
+    expect(screen.getByTestId('page-header-media').querySelector('[data-monogram]')).toHaveTextContent('MR');
   });
 
   it('BookingDetailPage_PendingManualBooking_ConfirmsItFromTheDialog', async () => {

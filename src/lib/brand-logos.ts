@@ -13,6 +13,7 @@ function brandKey(name: string): string {
 /** The names CasaZen gives a brand elsewhere than in the catalogue: the channel of a booking or of a message, a calendar app. */
 const ALIASES: Record<string, string> = {
   booking: 'Booking.com',
+  homeaway: 'Vrbo',
   apple: 'iCloud',
   applecalendar: 'iCloud',
   icloudcalendar: 'iCloud',
@@ -33,6 +34,22 @@ for (const group of INTEGRATION_GROUPS) {
  */
 export function brandLogoFor(name: string | null | undefined): BrandLogoFile | null {
   if (!name) return null;
+  return logoOf(name) ?? logoOf(withoutTrailingWords(name));
+}
+
+function logoOf(name: string): BrandLogoFile | null {
   const key = brandKey(name);
   return LOGOS.get(key) ?? LOGOS.get(brandKey(ALIASES[key] ?? '')) ?? null;
+}
+
+/**
+ * A portal reaches us by its legal name on an invoice («Booking.com B.V.», «Airbnb Ireland UC») and by the code of its connection in the
+ * channel manager («booking_xml»): the words after the brand say who signs or how it connects, not which brand it is.
+ */
+const TRAILING_WORDS = new Set(['bv', 'nv', 'ltd', 'limited', 'uc', 'inc', 'llc', 'plc', 'corp', 'srl', 'spa', 'sa', 'sl', 'sas', 'gmbh', 'ag', 'ireland', 'italia', 'italy', 'europe', 'emea', 'xml', 'ical', 'api']);
+
+function withoutTrailingWords(name: string): string {
+  const words = name.split(/[\s_,/-]+/).filter(Boolean);
+  while (words.length > 1 && TRAILING_WORDS.has(brandKey(words[words.length - 1]))) words.pop();
+  return words.join(' ');
 }

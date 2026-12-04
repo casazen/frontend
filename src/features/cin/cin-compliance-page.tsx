@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
@@ -9,6 +10,7 @@ import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { ROW_BUTTON } from '@/features/compliance/components/compliance-row';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useCinCompliance } from '@/queries/use-cin';
+import { useProperties } from '@/queries/use-properties';
 import { deadlineMessage } from './cin-deadline';
 import { CinPropertyList } from './components/cin-property-list';
 
@@ -24,6 +26,11 @@ export function CinCompliancePage() {
   const { hasPermission } = useWorkspace();
   const { data, isLoading, isError, error, refetch } = useCinCompliance();
   const canWrite = hasPermission('short-rent', 'property.write');
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
 
   const items = Array.isArray(data?.items) ? data.items : [];
   const summary = data?.summary;
@@ -68,7 +75,7 @@ export function CinCompliancePage() {
             ) : null}
 
             <PlainSection title={t('cin.list.title')} count={items.length}>
-              <CinPropertyList items={items} canWrite={canWrite} />
+              <CinPropertyList items={items} canWrite={canWrite} propertyPhotos={propertyPhotos} />
             </PlainSection>
 
             <div className="space-y-3">

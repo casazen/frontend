@@ -3,6 +3,7 @@ import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCirc
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
@@ -87,7 +88,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         <div className="flex min-w-0 items-start gap-2" data-testid="booking-source">
           <div className="min-w-0">
             <span className="inline-flex max-w-full items-center gap-2">
-              <ChannelName name={bookingSourceName(booking, t)} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
+              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
               {booking.otaSource ? <OtaBadge /> : null}
             </span>
             {detail ? (
@@ -132,14 +133,14 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           rowHeader: true,
           sort: guestName,
           render: (booking, cell) => (
-            <div className="min-w-0">
-              {cell.open(<span className="inline-flex items-center gap-2">
-                <Users aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
-                {guestName(booking) || t('compliance.checkout.guestFallback')}
-              </span>)}
-              <span className="mt-0.5 block break-words text-sm text-foreground/70">
-                {[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}
-              </span>
+            <div className="flex min-w-0 items-center gap-3">
+              <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-9 rounded-full text-xs" />
+              <div className="min-w-0">
+                {cell.open(guestName(booking) || t('compliance.checkout.guestFallback'))}
+                <span className="mt-0.5 block break-words text-sm text-foreground/70">
+                  {[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}
+                </span>
+              </div>
             </div>
           ),
           csv: (booking) => [guestName(booking), booking.propertyName].filter(Boolean).join(' · '),
@@ -264,6 +265,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       bulk: ['export'],
 
       card: (booking) => ({
+        lead: <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full" />,
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
         sub: booking.propertyName,
         status: <StatusBadge kind="booking" status={booking.status} />,

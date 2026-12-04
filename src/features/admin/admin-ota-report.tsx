@@ -2,11 +2,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { AdminOtaStatus } from '@/api/admin.api';
 import { PageHeader } from '@/components/layout/page-header';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAdminOtaSync } from '@/queries/use-admin';
+import { getOtaPlatformLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 
 const PAGE_SIZE = 20;
@@ -18,6 +20,7 @@ export function AdminOtaReport({ status }: { status: AdminOtaStatus }) {
   const page = Number.isSafeInteger(rawPage) && rawPage > 0 && rawPage <= 2147483647 ? rawPage : 1;
   const query = useAdminOtaSync(status, page, PAGE_SIZE);
   const pages = Math.max(1, Math.ceil((query.data?.totalCount ?? 0) / PAGE_SIZE));
+  const platformName = (platform: string) => (i18n.exists(`ota.platform.${platform}`) ? getOtaPlatformLabel(platform, t) : platform);
 
   function navigate(nextStatus: string, nextPage: number) {
     const next = new URLSearchParams(params);
@@ -42,7 +45,8 @@ export function AdminOtaReport({ status }: { status: AdminOtaStatus }) {
           {query.data.items.length ? (
             <ul className="divide-y rounded-xl border bg-card px-4">
               {query.data.items.map(row => <li key={row.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-                <div className="min-w-0"><h2 className="break-words font-medium">{row.propertyName}</h2><p className="text-sm text-muted-foreground">{row.platform}</p></div>
+                <div className="min-w-0"><h2 className="break-words font-medium">{row.propertyName}</h2>
+                  <BrandLogo brand={row.platform} label={platformName(row.platform)} className="mt-1" fallback={<p className="text-sm text-muted-foreground">{platformName(row.platform)}</p>} /></div>
                 <span className="text-sm text-muted-foreground">{row.lastSyncAt
                   ? t('marketplace.mine.card.lastSync', { when: formatRomeDateTime(row.lastSyncAt, i18n.language, { dateStyle: 'short', timeStyle: 'short' }) })
                   : t('marketplace.mine.card.neverSynced')}</span>

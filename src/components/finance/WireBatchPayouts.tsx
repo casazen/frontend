@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { Monogram } from '@/components/shared/monogram';
 import { shortId } from '@/features/owner-accounting/owner-accounting-model';
 import { useOwnerFormat } from '@/features/owner-accounting/use-owner-format';
 import { useWireBatchPayouts } from '@/queries/wireTransfer';
@@ -74,8 +75,11 @@ export function WireBatchPayouts({ batchId, id }: WireBatchPayoutsProps) {
                 className="grid gap-1 p-3 sm:grid-cols-[1fr_auto] sm:gap-x-6"
               >
                 <span className="min-w-0">
-                  <span className="block break-words font-medium" data-testid="wire-batch-payout-owner">
-                    {name}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Monogram name={name} className="size-6 rounded-full text-[0.6rem]" />
+                    <span className="block min-w-0 break-words font-medium" data-testid="wire-batch-payout-owner">
+                      {name}
+                    </span>
                   </span>
                   <span className="block text-sm text-muted-foreground" data-testid="wire-batch-payout-period">
                     {t('wire.row.period', { period: format.month(payout.periodYear, payout.periodMonth) })}

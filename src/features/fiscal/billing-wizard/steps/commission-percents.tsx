@@ -1,5 +1,6 @@
 import { useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Field, type FieldErrorInput } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import type { ChannelCommissionRuleSet } from '@/types';
@@ -41,7 +42,12 @@ export function CommissionPercentsEditor({ set, typed, onChange, errorOf, disabl
           return (
             <Field
               key={row.channel}
-              label={i18n.exists(sourceKey) ? t(sourceKey) : row.channel}
+              label={
+                <span className="inline-flex items-center gap-2">
+                  <BrandLogo brand={row.channel} variant="chip" />
+                  {i18n.exists(sourceKey) ? t(sourceKey) : row.channel}
+                </span>
+              }
               hint={
                 kept !== null
                   ? t('billingWizard.channels.commissions.keepsInForce', { percent: new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(kept) })
