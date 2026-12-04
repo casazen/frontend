@@ -61,6 +61,7 @@ export function GuideDraftFlow({
   const attempt = useRef(0);
   const run = useRef(0);
   const started = useRef(false);
+  const box = useRef<HTMLElement>(null);
   const properties = useProperties({ mode: 'short' }, { enabled: step.kind !== 'offer' && step.kind !== 'declined' });
   const subject = t(topic.subjectKey);
   const nameOf = (id: string) => properties.data?.find((property) => property.id === id)?.name ?? '';
@@ -122,6 +123,11 @@ export function GuideDraftFlow({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the flow opens: the draft is asked again only by the host
   }, []);
 
+  useEffect(() => {
+    // The dialog scrolls: a new step below its edge, the draft and its buttons above all, would stay out of sight. Again once the current text is read, which makes the draft taller.
+    if (step.kind !== 'offer') box.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [step.kind, current.isFetched]);
+
   const manualLink = (id: string | null) => (
     <Button asChild variant="link" className="h-auto min-h-11 justify-start whitespace-normal px-0 text-left text-primary-text">
       <Link to={topic.link(id)} onClick={onNavigate}>
@@ -131,7 +137,7 @@ export function GuideDraftFlow({
   );
 
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4 text-sm" aria-live="polite" data-testid="ask-draft">
+    <section ref={box} className="space-y-3 rounded-xl border bg-card p-4 text-sm" aria-live="polite" data-testid="ask-draft">
       {step.kind === 'offer' && (
         <>
           <p className="font-medium">{t(offerKey)}</p>
