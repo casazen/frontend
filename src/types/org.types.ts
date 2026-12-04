@@ -7,6 +7,8 @@ export interface Org {
   name: string;
   slug: string;
   planTier: PlanTier;
+  /** The org's logo (`GET /users/me`), the one its booking site shows: null when it has none, absent on an older backend. */
+  logoUrl?: string | null;
 }
 
 interface EntitlementLimits {

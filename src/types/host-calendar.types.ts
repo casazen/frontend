@@ -33,6 +33,8 @@ interface HostCalendarBookingItem extends HostCalendarItemBase {
   guestName?: string;
   numberOfGuests?: number;
   channel?: HostCalendarItemChannel;
+  /** Where the booking came from (`BookingOrigin`): behind `Direct`, the agency's site or CasaZen's. Absent on an older backend. */
+  origin?: string;
   paymentOption?: string;
   onSiteRequestState?: string;
   requestExpiresAt?: string;

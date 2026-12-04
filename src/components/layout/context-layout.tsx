@@ -2,6 +2,7 @@ import { Navigate, Outlet, ScrollRestoration, useLocation, useParams } from 'rea
 import { useTranslation } from 'react-i18next';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import type { AppContextKey } from '@/config/route-manifest';
+import { AgencyLogoProvider } from '@/features/bookings/components/agency-logo-provider';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { AppShellLayout } from './app-shell-layout';
 
@@ -25,9 +26,11 @@ export function ContextLayout() {
 
   return (
     <>
-      <AppShellLayout contextKey={contextKey}>
-        <Outlet />
-      </AppShellLayout>
+      <AgencyLogoProvider>
+        <AppShellLayout contextKey={contextKey}>
+          <Outlet />
+        </AppShellLayout>
+      </AgencyLogoProvider>
       <ScrollRestoration />
     </>
   );

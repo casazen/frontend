@@ -115,6 +115,8 @@ export interface MessageBookingCard {
   status: BookingStatus;
   source: string;
   channelLabel?: string | null;
+  /** Where the booking came from (`BookingOrigin`); absent on an older backend. */
+  origin?: string | null;
   currency: string;
   amounts?: MessageBookingAmounts | null;
 }

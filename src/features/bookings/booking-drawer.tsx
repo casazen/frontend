@@ -108,7 +108,13 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
           <>
             <dt className="text-foreground/70">{t('booking.detailPage.source')}</dt>
             <dd className="font-medium">
-              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-drawer-source" />
+              <ChannelName
+                name={bookingSourceName(booking, t)}
+                brand={booking.source}
+                origin={booking.origin}
+                icon={CHANNEL_ICONS[channelOf(booking.source)]}
+                testId="booking-drawer-source"
+              />
               {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
             </dd>
           </>
