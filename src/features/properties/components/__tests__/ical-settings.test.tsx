@@ -117,14 +117,13 @@ describe('IcalSettings (PC-11, PC-13)', () => {
       expect(within(rows[1]).getByText('Booking.com')).toBeInTheDocument();
     });
 
-    it('renders_FeedsOfPortals_ShowTheLogoOfTheirPortal_AndAFeedWithALabelNamesThePortalForAScreenReader', async () => {
+    it('renders_FeedsOfPortals_ShowTheLogoOfTheirPortal_AndAFeedWithALabelNamesThePortalInWords', async () => {
       renderSettings();
 
       const rows = await feedRows();
       expect(rows[0].querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('alt', '');
-      expect(rows[0].querySelector('[data-brand-logo="Airbnb"] .sr-only')).toBeNull();
       expect(rows[1].querySelector('[data-brand-logo="BookingCom"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
-      expect(rows[1].querySelector('[data-brand-logo="BookingCom"] .sr-only')).toHaveTextContent('Booking.com');
+      expect(within(rows[1]).getByText('Booking.com')).toBeVisible();
     });
 
     it('renders_FailedFeed_ShowsTheErrorTranslatedFromItsCodeNotTheRawText', async () => {

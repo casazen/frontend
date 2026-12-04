@@ -31,17 +31,18 @@ import { IcalSettings } from './components/ical-settings';
 import { PropertyActivityTab } from './components/property-activity-tab';
 import { PropertyCinDialog } from './components/property-cin-dialog';
 import { PropertyDocumentsTab } from './components/property-documents-tab';
+import { PropertyHero } from './components/property-hero';
 import { PropertyNextStep } from './components/property-next-step';
 import { PropertyOtaSummary } from './components/property-ota-summary';
 import { PropertyOverviewTab } from './components/property-overview-tab';
 import { PropertyPhotoManager } from './components/property-photo-manager';
-import { PropertyThumb } from './components/property-thumb';
 import { WelcomeQrCard } from './components/welcome-qr-card';
 import { PRICING_SECTION_ID, propertyPanelOf, type PropertyPanel } from './lib/property-sheet';
 import { longRentPropertyPath } from './long-rent/paths';
 import { ScheduledChangeNotice } from './mode/components/scheduled-change-notice';
 import { useModeChangeMenuItems } from './mode/use-mode-entry';
 import { PROPERTIES_PATH, propertyEditPath, propertyNewBookingPath, propertyServiceRequestPath } from './properties-paths';
+import { formatPropertyLocation } from './property-location';
 
 function PropertyDetailSkeleton({ label }: { label: string }) {
   return (
@@ -52,7 +53,8 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
           <Skeleton className="h-8 w-2/3 max-w-sm motion-reduce:animate-none" />
           <Skeleton className="h-4 w-1/2 max-w-xs motion-reduce:animate-none" />
         </div>
-        <Skeleton className="h-36 w-full rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-28 w-full rounded-2xl motion-reduce:animate-none" />
+        <Skeleton className="h-11 w-full max-w-2xl rounded-xl motion-reduce:animate-none" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-full motion-reduce:animate-none" />
           <Skeleton className="h-4 w-11/12 motion-reduce:animate-none" />
@@ -65,9 +67,9 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
 
 /**
  * `/app/short-rent/properties/:id`: one property (SR-07d, a restyling: the same data, the same endpoints, the same permissions).
- * The header says which property it is and where, with its state and the "⋯" menu of the other actions; under it the one
- * highlighted block, "Cosa fare ora", and then the tabs Panoramica, Foto, Prenotazioni e interventi, Calendari and Documenti
- * e adempimenti, each made of sections without a box. The tab is in the address (`?tab=`): the six values of the old page
+ * The header says which property it is and where, with its state and the "⋯" menu of the other actions; under it the strip
+ * with the cover and the numbers of the property, then the tabs Panoramica, Foto, Prenotazioni e interventi, Calendari and
+ * Documenti e adempimenti, across the whole width. Panoramica opens with the one highlighted block, "Cosa fare ora". The tab is in the address (`?tab=`): the six values of the old page
  * still open the right place (`pricing` is a section of Panoramica, `cin` one of Documenti e adempimenti).
  */
 export function PropertyDetailPage() {
@@ -151,13 +153,6 @@ export function PropertyDetailPage() {
       ? buildPropertyBookingPath(org.slug, record.data)
       : null;
 
-  const summary = [
-    t('property.table.bedroomsCount', { count: property.bedrooms }),
-    t('property.list.guestsCount', { count: property.maxGuests }),
-    property.city,
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   const menu: PageHeaderMenuItem[] = [
     ...(canWrite ? [{ label: t('property.list.actions.edit'), icon: Pencil, to: propertyEditPath(property.id), testId: 'property-edit' }] : []),
@@ -204,15 +199,16 @@ export function PropertyDetailPage() {
         <PageHeader
           crumbs="auto"
           title={property.name}
-          media={<PropertyThumb photoUrls={property.photoUrls} className="size-10 rounded-xl" />}
           status={<StatusBadge kind="property" status={status} data-testid="property-status" />}
-          description={summary}
+          description={formatPropertyLocation(property)}
           secondary={menu}
         />
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
 
-        <Tabs layout="sidebar" label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
+        <PropertyHero property={property} />
+
+        <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
           {panel === 'info' && (
             <div className="space-y-6">
               <PropertyNextStep

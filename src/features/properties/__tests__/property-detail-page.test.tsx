@@ -226,7 +226,6 @@ describe('PropertyDetailPage', () => {
   it('AC8: renders property name and section headings', async () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Test Villa' })).toBeInTheDocument();
-    expect(screen.getByTestId('page-header-media').querySelector('img')).toHaveAttribute('src', mockDetail.photoUrls[0]);
     expect(screen.getByRole('heading', { name: i18n.t('property.detail.sections.data') })).toBeInTheDocument();
     expect(screen.getByTestId('property-status')).toHaveTextContent(i18n.t('property.table.active'));
     expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');

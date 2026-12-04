@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarOff, CalendarSync, Loader2, RefreshCw, Trash2 } from 'lucide-react';
-import { BrandLogo } from '@/components/shared/brand-logo';
 import { InfoCard } from '@/components/shared/calm';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ type TranslateFn = (key: string) => string;
 
 const LABEL_MAX_LENGTH = 60;
 const CHANNELS: PropertyIcalFeedChannel[] = ['Airbnb', 'BookingCom', 'Other'];
+const LOGO_CHANNELS = CHANNELS.filter((channel) => channel !== 'Other');
 
 const STATUS_BADGE: Record<PropertyIcalImportStatus, BadgeProps['variant']> = {
   Success: 'success',
@@ -66,7 +67,7 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
 
   return (
     <div className="@container min-w-0" data-testid="property-ical-settings">
-      <div className="grid min-w-0 gap-4 @3xl:grid-cols-2 @3xl:items-start">
+      <div className="grid min-w-0 gap-4 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:items-start">
         <InfoCard
           icon={CalendarSync}
           title={t('ical.title')}
@@ -92,10 +93,17 @@ export function IcalSettings({ propertyId }: IcalSettingsProps) {
                 </Button>
               </div>
             ) : !feeds.data?.length ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CalendarOff aria-hidden="true" className="size-4 shrink-0" />
-                {t('ical.noFeeds')}
-              </p>
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-4">
+                <span aria-hidden="true" className="flex shrink-0 items-center gap-2">
+                  {LOGO_CHANNELS.map((value) => (
+                    <BrandLogo key={value} brand={value} variant="tile" className="h-10 w-[4.5rem] rounded-xl" />
+                  ))}
+                  <span className="cz-icon-tile rounded-xl bg-muted text-foreground/70 ring-1 ring-border [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]">
+                    <CalendarOff strokeWidth={1.75} />
+                  </span>
+                </span>
+                <p className="min-w-0 flex-1 basis-40 text-sm text-foreground/75">{t('ical.noFeeds')}</p>
+              </div>
             ) : (
               <ul className="divide-y divide-border">
                 {feeds.data.map((feed) => (
@@ -169,23 +177,26 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
   return (
     <li className="space-y-2 py-3 first:pt-0 last:pb-0" data-testid="ical-feed-row">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0 space-y-1">
-          <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-            {feed.label?.trim() ? (
-              <BrandLogo
-                brand={feed.channel}
-                variant="chip"
-                label={t(`ical.channels.${feed.channel}`)}
-                fallback={<Badge variant="outline">{t(`ical.channels.${feed.channel}`)}</Badge>}
-              />
-            ) : (
-              <BrandLogo brand={feed.channel} variant="chip" />
+        <div className="flex min-w-0 items-center gap-3">
+          <BrandLogo
+            brand={feed.channel === 'Other' ? null : feed.channel}
+            variant="tile"
+            className="h-10 w-[4.5rem] rounded-xl"
+            fallback={
+              <span aria-hidden="true" className="cz-icon-tile rounded-xl bg-info-soft text-info-foreground [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]">
+                <CalendarSync strokeWidth={1.75} />
+              </span>
+            }
+          />
+          <div className="min-w-0 space-y-1">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+              {feedName(feed, t)}
+              {feed.label?.trim() && <Badge variant="outline">{t(`ical.channels.${feed.channel}`)}</Badge>}
+            </p>
+            {feed.maskedImportUrl && (
+              <p className="truncate font-mono text-xs text-muted-foreground">{feed.maskedImportUrl}</p>
             )}
-            {feedName(feed, t)}
-          </p>
-          {feed.maskedImportUrl && (
-            <p className="truncate font-mono text-xs text-muted-foreground">{feed.maskedImportUrl}</p>
-          )}
+          </div>
         </div>
         <div aria-live="polite">
           <Badge variant={status ? STATUS_BADGE[status] : 'outline'} data-testid="ical-feed-status">
