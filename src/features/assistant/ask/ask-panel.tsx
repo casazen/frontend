@@ -13,6 +13,7 @@ import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
 import { asksForIncompleteArrivals } from './arrivals-capability';
 import type { AskRequest } from './ask-context';
+import type { DraftGates } from './draft-kinds';
 import { ArrivalsResult } from './arrivals-result';
 import { availableTopics, resolveAsk, type AskAnswer } from './navigation';
 import { TopicAnswer } from './topic-answer';
@@ -25,7 +26,7 @@ interface Props {
   bookingId: string | null;
   scope: string;
   canReadArrivals: boolean;
-  canDraft: boolean;
+  drafts: DraftGates;
   request: AskRequest;
   opener: HTMLElement;
   onClose: () => void;
@@ -60,7 +61,7 @@ export default function AskPanel({
   bookingId,
   scope,
   canReadArrivals,
-  canDraft,
+  drafts,
   request,
   opener,
   onClose,
@@ -189,7 +190,7 @@ export default function AskPanel({
             topic={view.topic}
             propertyId={view.propertyId}
             bookingId={bookingId}
-            canDraft={canDraft}
+            drafts={drafts}
             autoDraft={view.autoDraft}
             onNavigate={sourceChosen}
           />

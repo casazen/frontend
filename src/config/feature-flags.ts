@@ -280,9 +280,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   ownerCloseDeadlineAlerts: false,
   /**
-   * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a section of the guest house guide is written, it offers to
-   * draft it, shows the draft and saves it only when the host approves. Off until the product owner turns it on: while it is off Ask explains and
-   * links the page, nothing asks `api/ask/guide-drafts` (404 while off) and the button «Prepara le istruzioni di arrivo» of a booking is not drawn.
+   * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a text lives (a section of the guest house guide, the chat
+   * replies on the times, the house rules, the listing title and description) or what extras are, it offers to draft them, shows the draft and
+   * saves it only when the host approves; extras are saved unpublished. Off until the product owner turns it on: while it is off Ask explains and
+   * links the page, nothing asks `api/ask/guide-drafts`, `api/ask/property-drafts` or `api/ask/extras-drafts` (404 while off) and the button
+   * «Prepara le istruzioni di arrivo» of a booking is not drawn.
    */
   askActions: false,
 };

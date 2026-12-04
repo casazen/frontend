@@ -14,7 +14,7 @@ fonte_codice: [frontend/src/features/dashboard/dashboard-page.tsx, frontend/src/
 ---
 
 ## In breve
-Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede **Da fare**, **Da approvare** e **Verifiche** raccolgono ciò che aspetta una tua decisione. La **campanella** e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. **Chiedi a CasaZen** ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcune sezioni della guida della casa può prepararle lui, ma le salva solo se le approvi.
+Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede **Da fare**, **Da approvare** e **Verifiche** raccolgono ciò che aspetta una tua decisione. La **campanella** e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. **Chiedi a CasaZen** ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell'annuncio, extra per gli ospiti) può prepararli lui, ma li salva solo se li approvi.
 
 > **Suggerimento:** **in pratica, ogni giorno** fai tre cose, in quest'ordine. 1) Apri il **Cruscotto** e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la **campanella**: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri **Da approvare**: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante **Guida** serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store ([[app-mobile]]).
 
@@ -29,7 +29,7 @@ Il **Cruscotto** è la pagina da cui parti ogni mattina: cosa succede oggi, cosa
 | Verifiche | Identità degli ospiti che aspetta una persona | Cruscotto › scheda «Verifiche» | amministratore, gestore | Disponibile | Registrare la decisione su una verifica |
 | Campanella | Elenco delle notifiche, con numero da leggere | In alto, icona «Notifiche» | tutti | Disponibile | Leggere le notifiche |
 | Avvisi in primo piano | Un avviso alla volta per le scadenze | Sopra la pagina, in basso a destra | gestore, amministratore | Disponibile | Rispondere a un avviso |
-| «Chiedi a CasaZen» | Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara sezioni della guida della casa da approvare | In alto, accanto a «Cerca» | gestore, amministratore | Disponibile | Chiedere a CasaZen |
+| «Chiedi a CasaZen» | Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara testi ed extra da approvare | In alto, accanto a «Cerca» | gestore, amministratore | Disponibile | Chiedere a CasaZen |
 | Impostazioni AI | Porta alle routine, all'assistente e alla verifica dei volti | Impostazioni › AI | gestore, amministratore | Disponibile | Controllare le impostazioni AI |
 | Assistente per i messaggi | Prepara bozze di risposta agli ospiti | Impostazioni › AI › Assistente | gestore, amministratore | Su attivazione | Regolare l'assistente dei messaggi |
 
@@ -136,23 +136,35 @@ Che cosa ti notifica CasaZen, in sintesi:
 **Chiedi a CasaZen** è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Chiedi come fare una cosa o cerca una pagina». Non ti rimanda al manuale: per leggerlo usa la ricerca del pannello **Guida** ([[per-iniziare]]).
 
 **Cosa sa fare:**
-- **Dirti dove si fa una cosa e portarti lì**: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat. Servono il portale ospiti attivo e il permesso di gestirlo. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
-- **Preparare una sezione della guida della casa**: per istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona ti chiede se vuoi che la prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»). Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti.
+- **Dirti dove si fa una cosa e portarti lì**: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono:
+  - portale ospiti (servono il portale attivo e il permesso di gestirlo): istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat;
+  - immobili: regole della casa e testi dell'annuncio (servono i permessi per modificare gli immobili), calendari iCal, foto, prezzi, CIN;
+  - il resto dell'app: Alloggiati e ISTAT, imposta di soggiorno, incassi online con Stripe Connect, contratti degli affitti lunghi, interventi dei fornitori, recensioni.
+
+  Ogni risposta dice anche cosa CasaZen non fa (per esempio che non invia da sola le schedine alla Questura, non paga l'imposta di soggiorno e non registra i contratti). Se un argomento riguarda un immobile e non ne stai guardando nessuno, il pulsante diventa «Scegli l'immobile» e apre l'elenco degli immobili. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
+- **Preparare un testo al posto tuo**: per questi argomenti ti chiede se vuoi che lo prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»):
+  - **sezioni della guida della casa**: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona;
+  - **risposte automatiche della chat**: prepara insieme i testi «Orari di check-in» e «Orari di check-out» della guida della casa, che la chat usa per rispondere. Partono solo se le risposte automatiche sono attive al passo «Chat» del portale ospiti: Chiedi a CasaZen non le attiva;
+  - **extra per gli ospiti**: propone fino a tre extra adatti all'immobile (per esempio check-in anticipato o check-out posticipato) con un prezzo indicativo. Li salva **non pubblicati** e con approvazione richiesta: gli ospiti non li vedono finché non controlli prezzi e dettagli e li pubblichi dagli extra dell'host;
+  - **regole della casa**: scrive il testo di «Altre regole» partendo da quello che hai già scelto nel passo «Regole» (fumo, animali, feste, bambini, ore di silenzio, orari);
+  - **titolo e descrizione dell'annuncio**: li scrive dai dati dell'immobile, senza guardare le foto, e li salva in italiano; le altre lingue restano come sono.
+
+  Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili; per guida, chat ed extra serve anche poter gestire il portale ospiti.
   - Se hai aperto Chiedi a CasaZen da un immobile o da una sua prenotazione lavora su quell'immobile; altrimenti ti chiede «Per quale immobile vuoi preparare…».
-  - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se la sezione ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
-  - **«Approva e salva»** la salva nella guida della casa di quell'immobile: cambia solo quella sezione e gli ospiti la vedono nel portale ospite. Poi «Apri la guida della casa» ti porta a controllarla.
-  - **«Non va bene»** ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la guida e scriverla a mano.
+  - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se il campo ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
+  - **«Approva e salva»** la salva su quell'immobile e cambia solo i campi della bozza: la sezione della guida della casa, le regole della casa, il titolo e la descrizione, oppure aggiunge gli extra non pubblicati. Poi il pulsante sotto il messaggio ti porta a controllare.
+  - **«Non va bene»** ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la pagina e farlo a mano.
   - Codici di accesso, istruzioni per entrare e password del Wi-Fi non li prepara mai: ti dice dove inserirli.
 - **Preparare le istruzioni di arrivo da una prenotazione**: nella scheda «Check-in online» del dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» apre Chiedi a CasaZen sull'immobile della prenotazione e prepara subito la bozza da approvare. Il pulsante c'è solo quando Chiedi a CasaZen può preparare le bozze.
 - **Aprire una pagina per nome**: scrivi «apri i messaggi» o solo il nome. Trova solo le pagine che **puoi aprire** (permessi, piano e funzioni attive).
 - **Trovare una prenotazione**: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - **Dirti le attività aperte**: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a **Da fare**.
-- **Portarti alla pagina giusta**: «alloggiati» apre **Report Alloggiati**; «fatture di ottobre» apre **Documenti fiscali** già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre **Routine AI** (nei modelli o in creazione, secondo le parole usate).
+- **Portarti alla pagina giusta**: «report alloggiati» (o «ricevute alloggiati») apre **Report Alloggiati**, mentre «come funziona Alloggiati?» ti spiega cosa fa CasaZen e dove; «fatture di ottobre» apre **Documenti fiscali** già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre **Routine AI** (nei modelli o in creazione, secondo le parole usate).
 - **Trovare i check-in incompleti di oggi**: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Trova i check-in incompleti») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
 - **Preparare un invito**: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 
 **Cosa non fa:**
-- **Non salva nulla senza di te.** L'unica cosa che può salvare è la sezione della guida della casa che hai approvato con «Approva e salva». Non invia messaggi, non registra pagamenti, non cambia prenotazioni.
+- **Non salva nulla senza di te.** Salva solo la bozza che hai approvato con «Approva e salva». Non pubblica gli extra, non attiva le risposte automatiche, non invia messaggi, non registra pagamenti, non cambia prenotazioni.
 - **Non è una chat libera**: se non capisce dice «Non ho trovato una risposta. Prova con altre parole…» e non inventa risposte.
 - Non ti mostra ciò a cui non hai accesso: ti dice «Questa funzione non è disponibile per il tuo profilo».
 
@@ -244,10 +256,11 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 2. Leggi l'elenco: per ogni arrivo vedi lo stato del link.
 3. Premi «Apri prenotazione» per completare. Se la fonte è parziale ti avvisa e puoi aprire gli arrivi di oggi.
 
-**Farsi preparare una sezione della guida della casa**
-1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
+**Farsi preparare un testo o degli extra**
+1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», «come scrivo le regole della casa?», «come imposto le risposte automatiche?» o «voglio offrire servizi extra agli ospiti», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
 2. Premi «Sì, prepara una bozza» e, se te lo chiede, scegli l'immobile.
 3. Leggi la bozza e premi «Approva e salva». Se non va bene premi «Non va bene», scrivi cosa cambiare e premi «Riprova», oppure «Preferisco farlo io».
+4. Per gli extra: apri gli extra dell'host, controlla i prezzi e pubblicali. Per le risposte della chat: controlla che le risposte automatiche siano attive al passo «Chat».
 4. Premi «Apri la guida della casa» per controllarla.
 
 Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il messaggio nella prenotazione». Se manca la conversazione: «Per questa prenotazione non è disponibile una conversazione per i modelli».

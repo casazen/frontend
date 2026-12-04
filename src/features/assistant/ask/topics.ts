@@ -1,6 +1,6 @@
 import { normalizeText } from '@/components/shared/command-palette/search';
-
-export type GuideSection = 'arrival' | 'house' | 'departure' | 'parking' | 'localTips';
+import { PROPERTIES_PATH, propertyTabPath, propertyWizardPath } from '@/features/properties/properties-paths';
+import type { DraftKindId } from './draft-kinds';
 
 export const GUEST_PORTAL_PATH = '/app/short-rent/settings/guest-portal';
 
@@ -9,6 +9,8 @@ interface TopicTexts {
   answerKey: string;
   /** The name of the place the link opens. */
   linkKey: string;
+  /** The name of the link when it can only open the list of the properties, for want of one in context. */
+  listLinkKey?: string;
   /** The name of the thing, inside a sentence: «le istruzioni di arrivo». */
   subjectKey: string;
   /** Where it is inside the page, after the menus: «Guida della casa › Come arrivare». */
@@ -23,9 +25,11 @@ export interface AskTopic extends TopicTexts {
   terms: readonly string[];
   /** The page the topic lives in: its entry in the route manifest decides whether the user may open it. */
   page: string;
+  /** A permission the link needs beyond the page's own (the property wizard needs `property.write`, the list only `property.read`). */
+  permission?: string;
   link: (propertyId: string | null) => string;
-  /** The section of the house guide Ask can draft for a property and save once the host approves it, and how Ask offers it. */
-  draft?: { section: GuideSection; offerKey: string };
+  /** What Ask can prepare for a property and save once the host approves it, and how Ask offers it. */
+  draft?: { kind: DraftKindId; offerKey: string };
   /** Whether the place belongs to one property: without one in context the link opens the page and the draft asks which one. */
   perProperty: boolean;
 }
@@ -37,6 +41,14 @@ const guideLink = (field?: string) => (propertyId: string | null) => {
   if (field) query.set('field', field);
   return `${GUEST_PORTAL_PATH}?${query}`;
 };
+
+const propertyTab = (tab: string) => (propertyId: string | null) =>
+  propertyId ? propertyTabPath(encodeURIComponent(propertyId), tab) : PROPERTIES_PATH;
+
+const wizardStep = (step: string) => (propertyId: string | null) =>
+  propertyId ? propertyWizardPath(propertyId, step) : PROPERTIES_PATH;
+
+const page = (path: string) => () => path;
 
 const portalStepLink = (step: string) => (propertyId: string | null) => {
   const query = new URLSearchParams();
@@ -56,7 +68,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     ],
     page: GUEST_PORTAL_PATH,
     link: guideLink('arrival'),
-    draft: { section: 'arrival', offerKey: 'ask.topics.arrival.offer' },
+    draft: { kind: 'arrival', offerKey: 'ask.topics.arrival.offer' },
     perProperty: true,
     answerKey: 'ask.topics.arrival.answer',
     linkKey: 'ask.topics.arrival.link',
@@ -72,7 +84,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     ],
     page: GUEST_PORTAL_PATH,
     link: guideLink('house'),
-    draft: { section: 'house', offerKey: 'ask.topics.house.offer' },
+    draft: { kind: 'house', offerKey: 'ask.topics.house.offer' },
     perProperty: true,
     answerKey: 'ask.topics.house.answer',
     linkKey: 'ask.topics.house.link',
@@ -88,7 +100,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     ],
     page: GUEST_PORTAL_PATH,
     link: guideLink('departure'),
-    draft: { section: 'departure', offerKey: 'ask.topics.departure.offer' },
+    draft: { kind: 'departure', offerKey: 'ask.topics.departure.offer' },
     perProperty: true,
     answerKey: 'ask.topics.departure.answer',
     linkKey: 'ask.topics.departure.link',
@@ -101,7 +113,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     terms: ['parcheggio', 'parcheggiare', 'dove parcheggiare', 'informazioni sul parcheggio', 'parking'],
     page: GUEST_PORTAL_PATH,
     link: guideLink('parking'),
-    draft: { section: 'parking', offerKey: 'ask.topics.parking.offer' },
+    draft: { kind: 'parking', offerKey: 'ask.topics.parking.offer' },
     perProperty: true,
     answerKey: 'ask.topics.parking.answer',
     linkKey: 'ask.topics.parking.link',
@@ -117,7 +129,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     ],
     page: GUEST_PORTAL_PATH,
     link: guideLink('localTips'),
-    draft: { section: 'localTips', offerKey: 'ask.topics.localTips.offer' },
+    draft: { kind: 'localTips', offerKey: 'ask.topics.localTips.offer' },
     perProperty: true,
     answerKey: 'ask.topics.localTips.answer',
     linkKey: 'ask.topics.localTips.link',
@@ -157,6 +169,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     terms: ['extra per gli ospiti', 'servizi extra', 'vendere extra', 'late check out', 'guest extras', 'upsell'],
     page: GUEST_PORTAL_PATH,
     link: portalStepLink('extras'),
+    draft: { kind: 'extras', offerKey: 'ask.topics.extras.offer' },
     perProperty: true,
     answerKey: 'ask.topics.extras.answer',
     linkKey: 'ask.topics.extras.link',
@@ -166,14 +179,202 @@ export const ASK_TOPICS: readonly AskTopic[] = [
   {
     id: 'guest-chat-replies',
     hint: 'Automatic replies of the guest portal chat',
-    terms: ['risposte automatiche', 'risposta automatica', 'chat degli ospiti', 'auto reply', 'automatic replies'],
+    terms: [
+      'risposte automatiche', 'risposta automatica', 'risposte automatiche della chat', 'chat degli ospiti', 'auto reply', 'automatic replies',
+    ],
     page: GUEST_PORTAL_PATH,
     link: portalStepLink('chat'),
+    draft: { kind: 'chatReplies', offerKey: 'ask.topics.chat.offer' },
     perProperty: true,
     answerKey: 'ask.topics.chat.answer',
     linkKey: 'ask.topics.chat.link',
     subjectKey: 'ask.topics.chat.subject',
     placeKeys: ['guestPortal.setup.chat'],
+  },
+  {
+    id: 'house-rules',
+    hint: 'House rules of a property shown in the listing: smoking, pets, parties, children, quiet hours, other rules',
+    terms: [
+      'regole della casa', 'regolamento della casa', 'regole per gli ospiti', 'regole dell alloggio', 'altre regole', 'house rules',
+      'rules for guests',
+    ],
+    page: PROPERTIES_PATH,
+    permission: 'property.write',
+    link: wizardStep('rules'),
+    draft: { kind: 'houseRules', offerKey: 'ask.topics.houseRules.offer' },
+    perProperty: true,
+    answerKey: 'ask.topics.houseRules.answer',
+    linkKey: 'ask.topics.houseRules.link',
+    listLinkKey: 'ask.openProperties',
+    subjectKey: 'ask.topics.houseRules.subject',
+    placeKeys: ['propertyWizard.steps.rules.label', 'propertyWizard.rules.other.label'],
+  },
+  {
+    id: 'listing-texts',
+    hint: 'Title and description of the public listing of a property',
+    terms: [
+      'descrizione dell annuncio', 'testo dell annuncio', 'testi dell annuncio', 'titolo dell annuncio', 'descrizione dell immobile',
+      'scrivere l annuncio', 'scrivere la descrizione', 'annuncio', 'listing description', 'listing title', 'listing text',
+      'property description',
+    ],
+    page: PROPERTIES_PATH,
+    permission: 'property.write',
+    link: wizardStep('descriptions'),
+    draft: { kind: 'listing', offerKey: 'ask.topics.listing.offer' },
+    perProperty: true,
+    answerKey: 'ask.topics.listing.answer',
+    linkKey: 'ask.topics.listing.link',
+    listLinkKey: 'ask.openProperties',
+    subjectKey: 'ask.topics.listing.subject',
+    placeKeys: ['propertyWizard.steps.descriptions.label'],
+  },
+  {
+    id: 'ical-calendars',
+    hint: 'iCal calendars of the booking portals (Airbnb, Booking.com) linked to a property, import and export links',
+    terms: [
+      'ical', 'calendari ical', 'calendario ical', 'collegare il calendario', 'collego il calendario', 'calendario di airbnb', 'calendario airbnb',
+      'calendario di booking', 'calendario booking', 'collegare airbnb', 'collegare booking', 'sincronizzare il calendario',
+      'sincronizzazione calendari', 'link di esportazione', 'calendar sync', 'ical calendars', 'connect airbnb calendar',
+    ],
+    page: PROPERTIES_PATH,
+    link: propertyTab('ical'),
+    perProperty: true,
+    answerKey: 'ask.topics.ical.answer',
+    linkKey: 'ask.topics.ical.link',
+    listLinkKey: 'ask.openProperties',
+    subjectKey: 'ask.topics.ical.subject',
+    placeKeys: ['property.detail.tabs.ical', 'ical.addTitle'],
+  },
+  {
+    id: 'alloggiati',
+    hint: 'Guest registration with the police (Alloggiati Web) and ISTAT tourism statistics',
+    terms: [
+      'alloggiati', 'alloggiati web', 'questura', 'schedine', 'schedina', 'schedine alloggiati', 'comunicazione alla questura',
+      'comunicazione degli ospiti', 'registrare gli ospiti in questura', 'istat', 'police registration', 'guest registration',
+    ],
+    page: '/app/short-rent/alloggiati',
+    link: page('/app/short-rent/alloggiati'),
+    perProperty: false,
+    answerKey: 'ask.topics.alloggiati.answer',
+    linkKey: 'ask.topics.alloggiati.link',
+    subjectKey: 'ask.topics.alloggiati.subject',
+    placeKeys: [],
+  },
+  {
+    id: 'tourist-tax',
+    hint: 'Tourist tax (imposta di soggiorno): how it is computed, what is owed and paid to the town',
+    terms: [
+      'imposta di soggiorno', 'tassa di soggiorno', 'imposta soggiorno', 'tassa soggiorno', 'tourist tax', 'city tax',
+    ],
+    page: '/app/short-rent/reports',
+    link: page('/app/short-rent/reports/tourist-tax'),
+    perProperty: false,
+    answerKey: 'ask.topics.touristTax.answer',
+    linkKey: 'ask.topics.touristTax.link',
+    subjectKey: 'ask.topics.touristTax.subject',
+    placeKeys: ['reports.items.touristTaxSummary.name'],
+  },
+  {
+    id: 'online-payments',
+    hint: 'Online payments from the guests with Stripe Connect, payouts, recording payments received outside',
+    terms: [
+      'stripe', 'stripe connect', 'pagamenti online', 'incassi online', 'pagamento online', 'far pagare gli ospiti', 'pagamento con carta',
+      'ricevere i pagamenti', 'online payments', 'card payments', 'get paid',
+    ],
+    page: '/app/short-rent/settings/payments',
+    link: page('/app/short-rent/settings/payments'),
+    perProperty: false,
+    answerKey: 'ask.topics.payments.answer',
+    linkKey: 'ask.topics.payments.link',
+    subjectKey: 'ask.topics.payments.subject',
+    placeKeys: [],
+  },
+  {
+    id: 'lease-contracts',
+    hint: 'Long-term rental lease contracts: create, documents, deadlines, registration',
+    terms: [
+      'contratto di affitto', 'contratto d affitto', 'contratti di affitto', 'contratto di locazione', 'contratti di locazione',
+      'registrare il contratto', 'registrazione del contratto', 'contratto con l inquilino', 'lease contract', 'lease agreement',
+      'rental agreement',
+    ],
+    page: '/app/long-rent/properties',
+    link: page('/app/long-rent/properties'),
+    perProperty: false,
+    answerKey: 'ask.topics.leases.answer',
+    linkKey: 'ask.topics.leases.link',
+    subjectKey: 'ask.topics.leases.subject',
+    placeKeys: ['longRentProperties.detail.tabs.contracts'],
+  },
+  {
+    id: 'supplier-interventions',
+    hint: 'Requests to suppliers and technicians: cleaning, maintenance, repairs for a property',
+    terms: [
+      'fornitore', 'fornitori', 'idraulico', 'elettricista', 'tecnico', 'manutenzione', 'riparazione', 'impresa di pulizie',
+      'richiesta di intervento', 'interventi', 'supplier', 'suppliers', 'maintenance', 'plumber', 'repair',
+    ],
+    page: '/app/short-rent/interventions',
+    link: page('/app/short-rent/interventions'),
+    perProperty: false,
+    answerKey: 'ask.topics.interventions.answer',
+    linkKey: 'ask.topics.interventions.link',
+    subjectKey: 'ask.topics.interventions.subject',
+    placeKeys: [],
+  },
+  {
+    id: 'cin',
+    hint: 'CIN, the national identification code of a short-term rental property',
+    terms: ['cin', 'codice cin', 'codice identificativo nazionale', 'national identification code'],
+    page: '/app/short-rent/compliance/cin',
+    link: (propertyId) => (propertyId ? propertyTabPath(encodeURIComponent(propertyId), 'cin') : '/app/short-rent/compliance/cin'),
+    perProperty: true,
+    answerKey: 'ask.topics.cin.answer',
+    linkKey: 'ask.topics.cin.link',
+    subjectKey: 'ask.topics.cin.subject',
+    placeKeys: [],
+  },
+  {
+    id: 'property-photos',
+    hint: 'Photos of a property: upload, cover, captions',
+    terms: [
+      'foto', 'fotografie', 'caricare le foto', 'carico le foto', 'foto dell immobile', 'foto della casa', 'copertina', 'photos',
+      'upload photos', 'pictures',
+    ],
+    page: PROPERTIES_PATH,
+    link: propertyTab('photos'),
+    perProperty: true,
+    answerKey: 'ask.topics.photos.answer',
+    linkKey: 'ask.topics.photos.link',
+    listLinkKey: 'ask.openProperties',
+    subjectKey: 'ask.topics.photos.subject',
+    placeKeys: ['property.detail.tabs.photos'],
+  },
+  {
+    id: 'prices',
+    hint: 'Nightly prices of a property: base price, prices of single dates, seasonal suggestions',
+    terms: [
+      'prezzi', 'prezzo', 'prezzo per notte', 'prezzo a notte', 'tariffe', 'tariffa', 'cambiare il prezzo', 'prices', 'pricing',
+      'nightly rate', 'rates',
+    ],
+    page: PROPERTIES_PATH,
+    link: propertyTab('pricing'),
+    perProperty: true,
+    answerKey: 'ask.topics.prices.answer',
+    linkKey: 'ask.topics.prices.link',
+    listLinkKey: 'ask.openProperties',
+    subjectKey: 'ask.topics.prices.subject',
+    placeKeys: ['propertyWizard.steps.prices.label'],
+  },
+  {
+    id: 'reviews',
+    hint: 'Guest reviews and the replies of the host',
+    terms: ['recensioni', 'recensione', 'rispondere alle recensioni', 'rispondere a una recensione', 'reviews', 'review', 'reply to reviews'],
+    page: '/app/short-rent/reviews',
+    link: page('/app/short-rent/reviews'),
+    perProperty: false,
+    answerKey: 'ask.topics.reviews.answer',
+    linkKey: 'ask.topics.reviews.link',
+    subjectKey: 'ask.topics.reviews.subject',
+    placeKeys: [],
   },
 ];
 
