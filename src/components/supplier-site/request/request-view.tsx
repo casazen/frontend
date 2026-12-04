@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ban, CalendarClock, CalendarPlus, Check, CircleAlert, CircleCheck, CircleX, Clock, CreditCard, FileText, Hourglass, MessagesSquare, PartyPopper, RotateCcw, Wrench } from 'lucide-react';
-import { publicBookingApi, type PublicBookingAccess, type PublicBookingView } from '@/api/public-supplier-booking.api';
+import { payableOf, publicBookingApi, type PublicBookingAccess, type PublicBookingView } from '@/api/public-supplier-booking.api';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { buildBookingPath, buildInquiryPath } from '@/lib/supplier-site/booking-params';
 import { buildIcs } from '@/lib/supplier-site/calendar-ics';
@@ -139,14 +139,14 @@ function useHeroText(view: PublicBookingView, phase: RequestPhase) {
     case 'offer': {
       const offer = view.offer;
       const slot = offer ? formatSlotRange(offer.startUtc, offer.endUtc, t, i18n.language) : '';
-      const total = money(offer?.totalCents ?? 0);
+      const total = money(offer ? payableOf(offer) : 0);
       return {
         title: t('supplierSite.inquiry.phases.offer.title', { name }),
         lead: offer?.paymentRequired ? t('supplierSite.inquiry.phases.offer.leadPay', { total, when: slot }) : t('supplierSite.inquiry.phases.offer.lead', { total, when: slot }),
       };
     }
     case 'cardPending':
-      return { title: t('supplierSite.inquiry.phases.card.title'), lead: t('supplierSite.inquiry.phases.card.lead', { name, total: money(view.offer?.totalCents ?? 0) }) };
+      return { title: t('supplierSite.inquiry.phases.card.title'), lead: t('supplierSite.inquiry.phases.card.lead', { name, total: money(view.offer ? payableOf(view.offer) : 0) }) };
     case 'offerLapsed':
       return { title: t('supplierSite.inquiry.phases.lapsed.title'), lead: t('supplierSite.inquiry.phases.lapsed.lead') };
   }
@@ -380,7 +380,7 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
             {busy
               ? t('supplierSite.request.working')
               : offer.paymentRequired
-                ? t('supplierSite.inquiry.offer.acceptPay', { total: formatMoney(offer.totalCents, i18n.language) })
+                ? t('supplierSite.inquiry.offer.acceptPay', { total: formatMoney(payableOf(offer), i18n.language) })
                 : t('supplierSite.inquiry.offer.accept')}
           </button>
         )}

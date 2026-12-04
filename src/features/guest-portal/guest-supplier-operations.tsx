@@ -154,7 +154,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
             </>}
             {canResolve && !order.refundStatus && <ActionForm
               amountLabel={t('supplier.adjustments.amount')} textLabel="Motivazione della decisione"
-              button={t('supplier.adjustments.confirm')} maxCents={order.totalCents}
+              button={t('supplier.adjustments.confirm')} maxCents={order.maxRefundCents ?? order.totalCents}
               busy={change.isPending} send={(refundCents, text) => change.mutate({ suffix: `/${order.id}/resolve`, body: { refundCents, text } })} />}
             {canResolve && order.refundStatus === 'failed' && order.decision && <Button disabled={change.isPending}
               onClick={() => change.mutate({ suffix: `/${order.id}/resolve`, body: {

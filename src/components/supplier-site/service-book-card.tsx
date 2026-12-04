@@ -102,11 +102,19 @@ export function ServiceBookCard({ model, service }: ServiceBookCardProps) {
   if (!onQuote) {
     if (estimate.isError) totalText = <p className="vd-est__note is-err">{getProblemMessage(estimate.error, t) ?? t('supplierSite.service.estimateError')}</p>;
     else if (result?.outcome === 'Estimate' && result.totalCents !== null) {
+      const guarantee = result.guaranteeCents ?? 0;
       totalText = (
-        <p className="vd-est__total">
-          <span>{t('supplierSite.service.total')}</span>
-          <strong data-testid="supplier-site-total">{formatMoney(result.totalCents, i18n.language)}</strong>
-        </p>
+        <>
+          <p className="vd-est__total">
+            <span>{t('supplierSite.service.total')}</span>
+            <strong data-testid="supplier-site-total">{formatMoney(result.totalCents + guarantee, i18n.language)}</strong>
+          </p>
+          {guarantee > 0 ? (
+            <p className="vd-est__note" data-testid="supplier-site-guarantee">
+              {t('serviceGuarantee.site.note', { amount: formatMoney(guarantee, i18n.language) })}
+            </p>
+          ) : null}
+        </>
       );
     } else if (result?.outcome === 'OutsideArea') totalText = <p className="vd-est__note is-warn">{t('supplierSite.service.outside')}</p>;
     else if (result?.outcome === 'OnQuote') totalText = <p className="vd-est__note">{t('supplierSite.service.onQuoteResult')}</p>;

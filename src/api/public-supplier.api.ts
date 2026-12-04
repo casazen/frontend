@@ -132,6 +132,7 @@ export interface PublicQuoteResponse {
   isEstimate: boolean;
   requiresQuote: boolean;
   totalCents: number | null;
+  guaranteeCents?: number | null;
   lines: PublicQuoteLine[];
   coverage: PublicQuoteCoverage;
 }

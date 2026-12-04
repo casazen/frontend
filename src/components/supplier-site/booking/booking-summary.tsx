@@ -24,7 +24,8 @@ export function BookingSummary({ data }: { data: BookingSummaryData }) {
   const { t, i18n } = useTranslation();
   const { estimate } = data;
   const result = estimate.data;
-  const total = result?.outcome === 'Estimate' && result.totalCents !== null ? result.totalCents : null;
+  const guarantee = result?.outcome === 'Estimate' ? (result.guaranteeCents ?? 0) : 0;
+  const total = result?.outcome === 'Estimate' && result.totalCents !== null ? result.totalCents + guarantee : null;
   const rows: Array<[string, string]> = [];
   if (data.comuneName) rows.push([t('supplierSite.booking.summary.where'), data.comuneName]);
   if (data.startUtc) rows.push([t('supplierSite.booking.summary.when'), formatSlotLabel(data.startUtc, t, i18n.language)]);
@@ -62,6 +63,12 @@ export function BookingSummary({ data }: { data: BookingSummaryData }) {
               <span>{formatMoney(line.amountCents, i18n.language)}</span>
             </li>
           ))}
+          {guarantee > 0 ? (
+            <li data-testid="supplier-booking-guarantee">
+              <span>{t('serviceGuarantee.site.line')}</span>
+              <span>{formatMoney(guarantee, i18n.language)}</span>
+            </li>
+          ) : null}
         </ul>
       ) : null}
       {data.serviceName ? (

@@ -22,6 +22,7 @@ import { useCreateLongRentPaymentSession, useLongRentServiceRequest, useMarkLong
 import type { ServicePaymentSession, ServiceRequest } from '@/types/service-request';
 import { MarkPaidDialog } from '../components/mark-paid-dialog';
 import { ServiceRequestForm } from '../components/service-request-form';
+import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
 import { CancelLongRentRequestDialog } from './cancel-long-rent-request-dialog';
 import { RequestNextStep } from './long-rent-request-next-step';
 import { canCancelRequest, historyEvents, PRICE_BASIS_KEYS, priceText, whenText } from './long-rent-request-model';
@@ -127,6 +128,8 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
         onMarkPaid={() => setDialog('markPaid')}
         onRequestAgain={() => setDialog('again')}
       />
+
+      <HostGuaranteePanel context="long-rent" request={request} canAct={canManage} />
 
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(16rem,2fr)]">
         <PlainSection className="rounded-2xl border border-border bg-card p-4 sm:p-5" title={t('longRentRequests.detail.detailsTitle')} data-testid="long-rent-request-details">

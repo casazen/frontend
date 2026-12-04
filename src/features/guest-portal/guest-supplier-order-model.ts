@@ -27,6 +27,8 @@ export interface GuestSupplierOrder {
     } | null;
   } | null;
   hostOrigin: boolean;
+  guaranteed?: boolean;
+  maxRefundCents?: number;
   stripeSandbox?: boolean;
   stripeDeferred?: boolean;
   requestNote: string | null;

@@ -1467,6 +1467,18 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/admin/admin-invites-page')).AdminInvitesPage }),
     legacyPaths: ['/admin/suppliers/invite'],
   },
+  // «Contestazioni» (decision of the product owner of 2026-12-04): the disputes on the guaranteed services of the marketplace suppliers, which CasaZen decides. A tab of «Fornitori»;
+  // the endpoints are AdminOnly and no flag stands in front of it, because the guarantee is always on.
+  {
+    path: '/app/admin/service-disputes',
+    context: 'admin',
+    requiredPermissions: ['admin.users.manage'],
+    navKey: 'nav.serviceDisputes',
+    navParent: '/app/admin/suppliers',
+    navOrder: 1,
+    icon: 'ShieldCheck',
+    component: async () => ({ default: (await import('@/features/admin/admin-service-disputes-page')).AdminServiceDisputesPage }),
+  },
   {
     path: '/app/admin/invite-qr',
     context: 'admin',

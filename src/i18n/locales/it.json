@@ -1918,6 +1918,84 @@
         "CasaZen": "CasaZen",
         "Own": "Proprio"
       }
+    },
+    "serviceDisputes": {
+      "title": "Contestazioni sui servizi",
+      "description": "I problemi segnalati dai clienti dei fornitori del marketplace entro un giorno dal servizio. CasaZen decide quando il fornitore ha risposto o il suo tempo è scaduto: il rimborso arriva al massimo al prezzo del fornitore, la garanzia resta a CasaZen.",
+      "filter": {
+        "label": "Quali contestazioni",
+        "open": "Da decidere",
+        "all": "Tutte"
+      },
+      "loadError": "Impossibile leggere le contestazioni.",
+      "retry": "Riprova",
+      "empty": "Nessuna contestazione.",
+      "emptyOpen": "Nessuna contestazione da decidere.",
+      "previous": "Pagina prima",
+      "next": "Pagina dopo",
+      "page": "Pagina {{page}} di {{pages}}",
+      "open": "Apri",
+      "overdue": "In ritardo",
+      "openedByCasaZen": "Aperta da CasaZen",
+      "noShow": "Il fornitore non si è presentato",
+      "table": {
+        "openedAt": "Aperta il",
+        "supplier": "Fornitore",
+        "reason": "Motivo",
+        "status": "Stato",
+        "refundable": "Rimborsabile",
+        "actions": "Azioni"
+      },
+      "status": {
+        "AwaitingSupplier": "Attende il fornitore",
+        "AwaitingDecision": "Da decidere",
+        "ResolvedForCustomer": "Decisa per il cliente",
+        "ResolvedForSupplier": "Decisa per il fornitore",
+        "Withdrawn": "Ritirata"
+      },
+      "detail": {
+        "title": "Contestazione",
+        "paid": "Pagato dal cliente",
+        "supplierPrice": "Prezzo del fornitore",
+        "guarantee": "Garanzia CasaZen",
+        "refunded": "Già rimborsato",
+        "refundable": "Rimborsabile ora",
+        "openedAt": "Aperta il",
+        "serviceEnd": "Fine del servizio",
+        "decisionDue": "Da decidere entro",
+        "customerText": "Cosa dice il cliente",
+        "supplierReply": "Cosa risponde il fornitore",
+        "supplierHasTime": "Il fornitore può rispondere fino al {{when}}: prima di allora non si decide.",
+        "noReply": "Il fornitore non ha risposto.",
+        "adminNote": "Nota interna",
+        "refundDone": "Rimborso di {{amount}} eseguito.",
+        "refundPending": "Rimborso di {{amount}} in corso."
+      },
+      "resolve": {
+        "legend": "Decisione",
+        "for_customer": {
+          "label": "Dai ragione al cliente",
+          "hint": "Il cliente riceve il rimborso indicato; il fornitore riceve il resto del suo prezzo."
+        },
+        "for_supplier": {
+          "label": "Dai ragione al fornitore",
+          "hint": "Il fornitore viene pagato al prossimo giro dei pagamenti, il cliente non riceve rimborsi."
+        },
+        "outcomeRequired": "Scegli una decisione.",
+        "amount": "Rimborso al cliente (€)",
+        "amountHint": "Al massimo {{max}}.",
+        "amountHintGuarantee": "Al massimo {{max}}, il prezzo del fornitore: la garanzia resta a CasaZen.",
+        "amountProblem": {
+          "invalid": "Scrivi un importo valido, per esempio 45 o 45,50.",
+          "tooMuch": "Il rimborso non può superare {{max}}."
+        },
+        "note": "Nota interna (facoltativa)",
+        "noteHint": "Resta a CasaZen: non la vedono né il cliente né il fornitore.",
+        "noteTooLong": "La nota può avere al massimo 1000 caratteri.",
+        "send": "Conferma la decisione",
+        "done": "Decisione registrata.",
+        "error": "Impossibile registrare la decisione."
+      }
     }
   },
   "agencyFinance": {
@@ -17637,7 +17715,8 @@
     "owners": "Proprietari",
     "selfBilling": "Autofatture (TD17)",
     "withholding": "Ritenute d'acconto",
-    "sdiUsage": "Consumi SDI"
+    "sdiUsage": "Consumi SDI",
+    "serviceDisputes": "Contestazioni"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -23020,7 +23099,8 @@
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
-          "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato."
+          "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
+          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia."
         ]
       },
       "troubleshooting": {
@@ -35543,5 +35623,59 @@
     "autoOff": "CasaZen trasferisce i dati a Octorate quando confermi il check-in.",
     "cancel": "Annulla modifica",
     "effectLabel": "Cosa succede"
+  },
+  "serviceGuarantee": {
+    "title": "Garanzia CasaZen",
+    "total": "Totale",
+    "guarantee": "Garanzia CasaZen compresa",
+    "refunded": "Rimborsato",
+    "beforePayment": "Il totale comprende la garanzia CasaZen. Dopo il pagamento CasaZen trattiene l’importo per un giorno: in quel tempo puoi segnalare un problema.",
+    "heldUntil": "CasaZen trattiene il pagamento fino a {{when}}. Poi lo riceve il fornitore, se non hai segnalato un problema.",
+    "refundRule": "Con una segnalazione puoi ottenere il rimborso di tutto o di parte del prezzo del fornitore. La garanzia resta a CasaZen.",
+    "released": "Il fornitore ha ricevuto il pagamento.",
+    "error": "Non è stato possibile completare l’operazione. Riprova.",
+    "confirmOk": {
+      "open": "Tutto a posto",
+      "title": "È tutto a posto?",
+      "text": "Se confermi, il fornitore riceve subito il pagamento e non potrai più segnalare un problema su questo lavoro.",
+      "confirm": "Sì, è tutto a posto",
+      "back": "Non ancora",
+      "done": "Confermato: il fornitore riceve il pagamento."
+    },
+    "report": {
+      "open": "Segnala un problema",
+      "title": "Segnala un problema",
+      "text": "Il pagamento al fornitore si ferma finché CasaZen non decide. Il fornitore può rispondere alla segnalazione.",
+      "deadline": "Puoi segnalare un problema fino a {{when}}.",
+      "reasonLegend": "Che cosa non va?",
+      "reasonRequired": "Scegli un motivo.",
+      "textLabel": "Descrivi il problema",
+      "textHint": "Lo leggono il fornitore e CasaZen. Obbligatorio se scegli «Altro».",
+      "textRequired": "Descrivi il problema.",
+      "textTooLong": "Al massimo 1000 caratteri.",
+      "send": "Invia la segnalazione",
+      "back": "Annulla",
+      "done": "Segnalazione inviata: il pagamento al fornitore è fermo."
+    },
+    "problem": {
+      "title": "La tua segnalazione",
+      "openedByCasaZen": "Il lavoro non risulta fatto: la segnalazione l’ha aperta CasaZen.",
+      "status": {
+        "AwaitingSupplier": "Il fornitore ha tempo fino a {{when}} per rispondere. Poi decide CasaZen. Intanto il pagamento è fermo.",
+        "AwaitingDecision": "CasaZen la sta valutando. Il pagamento al fornitore è fermo finché non decide.",
+        "ResolvedForCustomer": "CasaZen ti ha dato ragione.",
+        "ResolvedForSupplier": "CasaZen ha dato ragione al fornitore: l’importo è andato a lui.",
+        "Withdrawn": "Hai ritirato la segnalazione: il pagamento al fornitore riprende."
+      },
+      "refundDone": "Rimborsato: {{amount}}.",
+      "refundPending": "Rimborso in corso: {{amount}}.",
+      "withdraw": "Ritira la segnalazione",
+      "withdrawn": "Segnalazione ritirata."
+    },
+    "site": {
+      "line": "Garanzia CasaZen",
+      "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
+      "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
+    }
   }
 }
