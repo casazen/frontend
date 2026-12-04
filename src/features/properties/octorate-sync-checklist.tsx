@@ -23,7 +23,7 @@ export function OctorateSyncChecklist({ sync }: { sync: OctorateSync }) {
         })}
       </ul>
       {sync.messages && <p className="text-sm text-muted-foreground">{t(`activationJourney.sync.messages.${sync.messages}`)}</p>}
-      <p className="text-sm text-muted-foreground">{t('activationJourney.sync.choices')}</p>
+      <p className="text-sm text-muted-foreground">{t(sync.ready ? 'activationJourney.sync.next.ready' : 'activationJourney.sync.next.waiting')}</p>
     </div>
   );
 }
