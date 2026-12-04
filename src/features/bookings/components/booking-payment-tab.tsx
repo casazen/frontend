@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Wallet } from 'lucide-react';
+import { BedDouble, BrushCleaning, CheckCircle2, CircleDashed, Clock, HandCoins, Hourglass, Landmark, Plus, ReceiptText, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { CONTAINER_COLUMNS } from '@/components/layout/page-columns';
 import { Button } from '@/components/ui/button';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard, type CalmTone } from '@/components/shared/calm';
 import { RecordPaymentDialog } from '@/features/payments/components/record-payment-dialog';
 import { balanceOf, canRecordPayment } from '@/features/payments/lib/record-payment';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { formatCurrency } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { BOOKING_AMOUNT_SOURCES, type Booking, type BookingAmountSources } from '@/types';
 import { bookingPriceBreakdown } from '../lib/booking-price';
 import { Amount, AmountSourceLine, AmountSourceTag } from './booking-facts';
@@ -15,6 +14,21 @@ import { BookingFiscalDocumentCard } from './booking-fiscal-document-card';
 import { BookingInvoiceDataSection } from './booking-invoice-data-section';
 import { BookingLedgerSection } from './booking-ledger-section';
 import { BookingOtaAmounts } from './booking-ota-amounts';
+
+const PAYMENT_LOOK: Record<NonNullable<Booking['paymentState']>, { tone: CalmTone; icon: LucideIcon; bar: string }> = {
+  Paid: { tone: 'success', icon: CheckCircle2, bar: 'bg-success-foreground' },
+  Partial: { tone: 'warning', icon: Clock, bar: 'bg-warning-foreground' },
+  None: { tone: 'warning', icon: CircleDashed, bar: 'bg-warning-foreground' },
+  Refunded: { tone: 'info', icon: RotateCcw, bar: 'bg-info-foreground' },
+};
+
+const TONE_TEXT: Record<CalmTone, string> = {
+  neutral: 'text-foreground',
+  info: 'text-info-foreground',
+  success: 'text-success-foreground',
+  warning: 'text-warning-foreground',
+  danger: 'text-danger-foreground',
+};
 
 /**
  * The tab Pagamento: the price as the booking recorded it: lodging (per night: base price without cleaning, divided by the nights;
@@ -51,72 +65,79 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
   const canRecord =
     Boolean(booking.paymentState) && outstanding && canRecordPayment(booking) && (balance === null || balance > 0) && hasPermission('short-rent', 'payment.write');
 
+  const look = booking.paymentState ? PAYMENT_LOOK[booking.paymentState] : undefined;
+  const share = collected !== null && booking.totalPrice > 0 ? Math.min(1, collected / booking.totalPrice) : null;
+
   return (
-    <div className="space-y-6">
-      <PlainSection title={t('booking.detailPage.paymentSummaryTitle')} className="@container rounded-xl border bg-card p-4 sm:p-6">
-        <div className={booking.paymentState ? CONTAINER_COLUMNS : 'grid grid-cols-1'}>
-          <div className="min-w-0 space-y-3">
-            {breakdown ? (
-              <dl className="space-y-2">
-                <Amount label={t('booking.detailPage.lodgingPerNight', { count: breakdown.nights, perNight: money(breakdown.perNight) })} labelTestId="booking-price-per-night">
-                  {money(breakdown.lodging)}
-                </Amount>
-                {breakdown.cleaningFee > 0 ? <Amount label={t('booking.detailPage.cleaningFee')}>{money(breakdown.cleaningFee)}</Amount> : null}
-                {breakdown.touristTax > 0 ? <Amount label={t('booking.detailPage.touristTax')}>{money(breakdown.touristTax)}</Amount> : null}
-              </dl>
-            ) : (
-              <p className="text-sm text-foreground/70" data-testid="booking-price-no-breakdown">
-                {t('booking.detailPage.noPriceBreakdown')}
-              </p>
-            )}
-
-            <dl className="flex min-w-0 items-baseline justify-between gap-4 pt-1">
-              <dt className="font-semibold">{t('booking.detailPage.total')}</dt>
-              <dd className="text-2xl font-bold tabular-nums" data-testid="booking-price-total">
-                {money(booking.totalPrice)}
-              </dd>
-            </dl>
-            {!commonSource ? <AmountSourceLine source={sources.total} /> : null}
-          </div>
-
-          {booking.paymentState ? (
-            <dl className="min-w-0 space-y-3 rounded-lg bg-muted/50 p-4">
-              <Amount label={t('booking.detailPage.paymentState')}>
-                <span className="inline-flex items-center gap-2 font-semibold" data-testid="booking-payment-state" data-state={booking.paymentState}>
-                  <Wallet className="size-4" aria-hidden="true" />
-                  {booking.paymentState === 'Paid' ? t('booking.detailPage.stayPaid') : t(`booking.list.payment.${booking.paymentState}`)}
-                </span>
+    <div className="@container min-w-0 space-y-4">
+      <div className={cn('grid min-w-0 items-start gap-4', look && '@3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]')}>
+        <InfoCard icon={ReceiptText} title={t('booking.detailPage.paymentSummaryTitle')}>
+          {breakdown ? (
+            <dl className="space-y-2">
+              <Amount icon={BedDouble} label={t('booking.detailPage.lodgingPerNight', { count: breakdown.nights, perNight: money(breakdown.perNight) })} labelTestId="booking-price-per-night">
+                {money(breakdown.lodging)}
               </Amount>
-              {collected !== null ? (
-                <Amount label={t('booking.detailPage.paidAmount')} source={commonSource ? null : sources.paid}>
-                  <span data-testid="booking-paid-amount">{money(collected)}</span>
-                </Amount>
-              ) : null}
-              {displayBalance ? (
-                <Amount label={t('booking.detailPage.balanceDue')} source={commonSource ? null : sources.balance}>
-                  <span data-testid="booking-balance-due">{money(balance)}</span>
-                </Amount>
-              ) : null}
+              {breakdown.cleaningFee > 0 ? <Amount icon={BrushCleaning} label={t('booking.detailPage.cleaningFee')}>{money(breakdown.cleaningFee)}</Amount> : null}
+              {breakdown.touristTax > 0 ? <Amount icon={Landmark} label={t('booking.detailPage.touristTax')}>{money(breakdown.touristTax)}</Amount> : null}
             </dl>
+          ) : (
+            <p className="text-sm text-foreground/70" data-testid="booking-price-no-breakdown">
+              {t('booking.detailPage.noPriceBreakdown')}
+            </p>
+          )}
+
+          <dl className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl bg-gradient-to-br from-primary-soft to-warning-soft px-4 py-3">
+            <dt className="font-semibold">{t('booking.detailPage.total')}</dt>
+            <dd className="break-words text-3xl font-bold tabular-nums tracking-tight" data-testid="booking-price-total">
+              {money(booking.totalPrice)}
+            </dd>
+          </dl>
+          {!commonSource ? <AmountSourceLine source={sources.total} /> : null}
+          {commonSource ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm text-foreground/70">
+              {t('booking.detailPage.amountsSource')} <AmountSourceTag source={commonSource} />
+            </p>
           ) : null}
-        </div>
+        </InfoCard>
 
-        {commonSource ? (
-          <p className="flex flex-wrap items-center gap-2 text-sm text-foreground/70">
-            {t('booking.detailPage.amountsSource')} <AmountSourceTag source={commonSource} />
-          </p>
+        {booking.paymentState && look ? (
+          <InfoCard icon={look.icon} tone={look.tone} title={t('booking.detailPage.paymentState')} data-testid="booking-payment-status-card">
+            <p className={cn('flex items-center gap-2 text-xl font-semibold', TONE_TEXT[look.tone])} data-testid="booking-payment-state" data-state={booking.paymentState}>
+              {booking.paymentState === 'Paid' ? t('booking.detailPage.stayPaid') : t(`booking.list.payment.${booking.paymentState}`)}
+            </p>
+            {share !== null ? (
+              <div aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-muted">
+                <div className={cn('h-full rounded-full', look.bar)} style={{ width: `${Math.round(share * 100)}%` }} />
+              </div>
+            ) : null}
+            {collected !== null || displayBalance ? (
+              <dl className="space-y-2">
+                {collected !== null ? (
+                  <Amount icon={HandCoins} label={t('booking.detailPage.paidAmount')} source={commonSource ? null : sources.paid}>
+                    <span className="font-semibold" data-testid="booking-paid-amount">{money(collected)}</span>
+                  </Amount>
+                ) : null}
+                {displayBalance ? (
+                  <Amount icon={Hourglass} label={t('booking.detailPage.balanceDue')} source={commonSource ? null : sources.balance}>
+                    <span className="font-semibold" data-testid="booking-balance-due">{money(balance)}</span>
+                  </Amount>
+                ) : null}
+              </dl>
+            ) : null}
+            {canRecord ? (
+              <div>
+                <Button type="button" onClick={() => setRecordOpen(true)} data-testid="booking-record-payment">
+                  <Plus aria-hidden="true" className="size-4" />
+                  {t('booking.detailPage.recordPayment')}
+                </Button>
+                <RecordPaymentDialog bookingId={booking.id} balance={balance} open={recordOpen} onOpenChange={setRecordOpen} />
+              </div>
+            ) : null}
+          </InfoCard>
         ) : null}
-        {canRecord ? (
-          <div className="pt-2">
-            <Button type="button" variant="outline" onClick={() => setRecordOpen(true)} data-testid="booking-record-payment">
-              {t('booking.detailPage.recordPayment')}
-            </Button>
-            <RecordPaymentDialog bookingId={booking.id} balance={balance} open={recordOpen} onOpenChange={setRecordOpen} />
-          </div>
-        ) : null}
-      </PlainSection>
+      </div>
 
-      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2 empty:hidden">
+      <div className="grid min-w-0 items-start gap-4 empty:hidden @4xl:grid-cols-2">
         <BookingFiscalDocumentCard key={booking.id} bookingId={booking.id} onEditRecipient={() => setEditingRecipient(true)} />
         <BookingInvoiceDataSection bookingId={booking.id} editing={editingRecipient} onEditingChange={setEditingRecipient} />
       </div>

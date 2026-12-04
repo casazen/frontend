@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { Building2, CalendarDays, Settings2, History, Pencil, XCircle } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, ShieldCheck, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard, PlainSection } from '@/components/shared/calm';
 import { DemoTourContact } from '@/components/shared/demo-tour-contact';
 import { AskBookingDraftButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -21,6 +21,7 @@ import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
 import { BookingComplianceSection } from './booking-compliance-section';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
+import { BookingHero } from './components/booking-hero';
 import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
@@ -165,11 +166,12 @@ export function BookingDetailPage() {
   ];
 
   const tabs: TabItem<BookingPanel>[] = [
-    { value: 'details', label: t('booking.detailPage.tabs.details'), testId: 'booking-tab-details' },
+    { value: 'details', icon: BedDouble, label: t('booking.detailPage.tabs.details'), testId: 'booking-tab-details' },
     ...(hasMessages
       ? [
           {
             value: 'messages' as const,
+            icon: MessageSquare,
             label: t('booking.detailPage.tabs.messages'),
             testId: 'booking-tab-messages',
             count: unreadMessages,
@@ -178,10 +180,10 @@ export function BookingDetailPage() {
           },
         ]
       : []),
-    { value: 'guest', label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' },
-    { value: 'payment', label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
-    ...(activeTab === 'portal' ? [{ value: 'portal' as const, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
-    ...(activeTab === 'history' ? [{ value: 'history' as const, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' }] : []),
+    { value: 'guest', icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' },
+    { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
+    ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
+    ...(activeTab === 'history' ? [{ value: 'history' as const, icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' }] : []),
   ];
   const nextStep = (
     <BookingNextStep
@@ -207,10 +209,12 @@ export function BookingDetailPage() {
             : 'auto'}
           title={guestName}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
-          description={activeTab === 'details' ? undefined : summary}
+          description={showMessages ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}
           secondary={menu}
         />
+
+        {activeTab !== 'details' && !showMessages ? <BookingHero booking={booking} /> : null}
 
         <Tabs
           label={t('booking.detailPage.tabsLabel')}
@@ -235,26 +239,28 @@ export function BookingDetailPage() {
           )}
 
           {activeTab === 'guest' && (
-            <div className="space-y-8">
-              <PlainSection
-                title={t('booking.detailPage.checkInOnline')}
-                actionTestId="booking-open-checkin-wizard"
-                {...(canOpenCheckInWizard ? {
-                  actionLabel: t('booking.detailPage.openCheckInWizard'),
-                  href: checkInWizardPath(booking.id, true),
-                } : { actionLabel: undefined })}
-              >
-                <CheckInLinkPanel key={booking.id} bookingId={booking.id} canWrite={canWrite} useGuestPortal={flags.guestPortal}>
-                  <AskBookingDraftButton />
-                  <DemoTourContact />
-                </CheckInLinkPanel>
-              </PlainSection>
-              <div ref={alloggiatiRef} className="scroll-mt-6">
-                <PlainSection title={t('booking.detailPage.alloggiatiWeb')}>
-                  <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
-                </PlainSection>
+            <div className="@container min-w-0">
+              <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+                <div className="min-w-0 space-y-4">
+                  <InfoCard
+                    icon={Smartphone}
+                    tone="info"
+                    title={t('booking.detailPage.checkInOnline')}
+                    action={canOpenCheckInWizard ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                  >
+                    <CheckInLinkPanel key={booking.id} bookingId={booking.id} canWrite={canWrite} useGuestPortal={flags.guestPortal}>
+                      <AskBookingDraftButton />
+                      <DemoTourContact />
+                    </CheckInLinkPanel>
+                  </InfoCard>
+                  <BookingComplianceSection booking={booking} />
+                </div>
+                <div ref={alloggiatiRef} className="min-w-0 scroll-mt-6">
+                  <InfoCard icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
+                    <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
+                  </InfoCard>
+                </div>
               </div>
-              <BookingComplianceSection booking={booking} />
             </div>
           )}
 
@@ -267,7 +273,11 @@ export function BookingDetailPage() {
 
           {activeTab === 'payment' && <BookingPaymentTab booking={booking} />}
 
-          {activeTab === 'history' && <BookingTimelineSection bookingId={booking.id} currency={booking.currency} />}
+          {activeTab === 'history' && (
+            <InfoCard icon={History} title={t('booking.detailPage.tabs.history')}>
+              <BookingTimelineSection bookingId={booking.id} currency={booking.currency} />
+            </InfoCard>
+          )}
         </Tabs>
       </div>
 

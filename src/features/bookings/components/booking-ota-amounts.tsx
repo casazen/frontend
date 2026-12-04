@@ -1,6 +1,7 @@
+import { Network } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CONTAINER_COLUMNS } from '@/components/layout/page-columns';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { formatCurrency } from '@/lib/utils';
 import type { Booking } from '@/types';
 import { Amount, Fact, Facts } from './booking-facts';
@@ -57,7 +58,7 @@ export function BookingOtaAmounts({ booking }: { booking: Booking }) {
         : null;
 
   return (
-    <PlainSection title={t('booking.otaAmounts.title')} className="@container" data-testid="booking-ota-amounts">
+    <InfoCard icon={Network} title={t('booking.otaAmounts.title')} className="@container" data-testid="booking-ota-amounts">
       <div className={CONTAINER_COLUMNS}>
         <dl className="min-w-0 space-y-2">
           {rows.map((row) =>
@@ -101,6 +102,6 @@ export function BookingOtaAmounts({ booking }: { booking: Booking }) {
           </p>
         ) : null}
       </div>
-    </PlainSection>
+    </InfoCard>
   );
 }

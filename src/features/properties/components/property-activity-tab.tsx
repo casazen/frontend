@@ -12,7 +12,7 @@ import { useServiceRequests } from '@/queries/use-service-requests';
 import type { PropertyDetailDto } from '@/types';
 import { propertyBookingsPath, propertyNewBookingPath, propertyServiceRequestPath } from '../properties-paths';
 import { PropertyCleaningCard } from './property-cleaning-card';
-import { PropertyStatTile } from './property-stat-tile';
+import { IconStatTile } from '@/components/shared/icon-stat-tile';
 import { PropertyUpcomingStays } from './property-upcoming-stays';
 
 interface PropertyActivityTabProps {
@@ -48,18 +48,18 @@ export function PropertyActivityTab({ property, canReadBookings, canCreateBookin
         }
       >
         <ul role="list" className="grid min-w-0 grid-cols-2 gap-2 @3xl:grid-cols-4">
-          <PropertyStatTile icon={CalendarCheck} tone="success" label={t('property.bookings.total')}>
+          <IconStatTile icon={CalendarCheck} tone="success" label={t('property.bookings.total')}>
             {summary.totalBookings}
-          </PropertyStatTile>
-          <PropertyStatTile icon={LogIn} tone="info" label={t('property.bookings.upcoming')}>
+          </IconStatTile>
+          <IconStatTile icon={LogIn} tone="info" label={t('property.bookings.upcoming')}>
             {summary.upcomingBookings}
-          </PropertyStatTile>
-          <PropertyStatTile icon={BedDouble} label={t('property.bookings.active')}>
+          </IconStatTile>
+          <IconStatTile icon={BedDouble} label={t('property.bookings.active')}>
             {summary.activeBookings}
-          </PropertyStatTile>
-          <PropertyStatTile icon={CalendarClock} tone="warning" label={t('property.bookings.nextCheckIn')}>
+          </IconStatTile>
+          <IconStatTile icon={CalendarClock} tone="warning" label={t('property.bookings.nextCheckIn')}>
             {summary.nextCheckIn ? formatStayDate(stayDateOf(summary.nextCheckIn), i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
-          </PropertyStatTile>
+          </IconStatTile>
         </ul>
       </InfoCard>
 

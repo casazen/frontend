@@ -5317,7 +5317,8 @@
         "arrivalsWeek": "Arrivi dei prossimi 7 giorni",
         "direct": "Solo prenotazioni dirette",
         "documents": "Documenti da ricevere"
-      }
+      },
+      "overview": "Riepilogo delle prenotazioni"
     },
     "detail": {
       "guestInformation": "Informazioni ospite",
@@ -5778,7 +5779,11 @@
       "fallbackTitle": "Prenotazione",
       "openProperty": "Apri l'immobile",
       "property": "Immobile",
-      "stayTitle": "Il soggiorno"
+      "stayTitle": "Il soggiorno",
+      "checkInFrom": "dalle {{time}}",
+      "checkOutBy": "entro le {{time}}",
+      "paymentDetails": "Dettagli",
+      "collectedOf": "{{paid}} di {{total}}"
     },
     "next": {
       "allInOrder": {
@@ -6339,6 +6344,16 @@
       "textLabel": "Testo del messaggio",
       "textMissing": "Il testo non è disponibile: il modello del messaggio non c'è più.",
       "title": "Messaggi programmati"
+    },
+    "hero": {
+      "label": "Riepilogo del soggiorno",
+      "arrival": "Arrivo",
+      "departure": "Partenza",
+      "nights_one": "Notte",
+      "nights_other": "Notti",
+      "guests_one": "Ospite",
+      "guests_other": "Ospiti",
+      "total": "Totale"
     }
   },
   "bookingStatus": {

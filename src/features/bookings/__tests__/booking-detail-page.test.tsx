@@ -161,9 +161,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
     const reference = await screen.findByTestId('booking-stay-reference', undefined, WAIT);
-    expect(reference).not.toHaveAttribute('open');
-    fireEvent.click(reference.querySelector('summary')!);
-    expect(reference).toHaveAttribute('open');
+    expect(reference).toHaveTextContent(i18n.t('booking.detailPage.referenceDetails'));
     const review = screen.getByTestId('booking-review-checkin');
     expect(review.getAttribute('href')).toContain('from=calendar');
     fireEvent.click(review);

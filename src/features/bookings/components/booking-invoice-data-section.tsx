@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ReceiptText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { InvoiceDataSubstep } from '@/components/shared/invoice-data-substep';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getCountryOptions } from '@/lib/countries';
@@ -68,7 +69,7 @@ export function BookingInvoiceDataSection({ bookingId, editing: controlledEditin
   const company = form.recipientKind === 'Company';
 
   return (
-    <PlainSection title={t('invoiceData.section.title')} className={`rounded-xl border bg-card p-4 sm:p-6 only:col-span-full ${editing ? 'col-span-full' : ''}`} data-testid="booking-invoice-data">
+    <InfoCard icon={ReceiptText} title={t('invoiceData.section.title')} className={`only:col-span-full ${editing ? 'col-span-full' : ''}`} data-testid="booking-invoice-data">
       <div className="@container min-w-0 space-y-3">
         {editing ? (
           <InvoiceDataSubstep bookingId={bookingId} onDone={close} onCancel={close} />
@@ -143,6 +144,6 @@ export function BookingInvoiceDataSection({ bookingId, editing: controlledEditin
           </>
         )}
       </div>
-    </PlainSection>
+    </InfoCard>
   );
 }

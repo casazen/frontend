@@ -106,16 +106,23 @@ export function Amount({
   label,
   labelTestId,
   source,
+  icon: Icon,
   children,
 }: {
   label: string;
   labelTestId?: string;
   source?: string | null;
+  icon?: LucideIcon;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 items-baseline justify-between gap-4">
-      <dt className="min-w-0 break-words text-sm text-foreground/70" data-testid={labelTestId}>
+    <div className={cn('flex min-w-0 justify-between gap-4', Icon ? 'items-center rounded-xl bg-background px-3 py-2' : 'items-baseline')}>
+      <dt className={cn('min-w-0 break-words text-sm', Icon ? 'flex items-center gap-3 text-foreground/80' : 'text-foreground/70')} data-testid={labelTestId}>
+        {Icon ? (
+          <span aria-hidden="true" className="cz-icon-tile rounded-lg bg-card text-primary-text [--cz-icon-size:1rem] [--cz-icon-tile-size:2rem]">
+            <Icon strokeWidth={1.75} />
+          </span>
+        ) : null}
         {label}
       </dt>
       <dd className="shrink-0 text-right tabular-nums">

@@ -99,10 +99,7 @@ test('scheda prenotazione · correggere un documento e riprendere dal check-in',
   const booking = '/app/short-rent/bookings/' + bookingId;
   await page.goto(demoUrl(booking, 'short-stay'), { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1, name: guestName })).toBeVisible();
-  const details = page.getByTestId('booking-stay-reference');
-  await expect(details).not.toHaveAttribute('open', '');
-  await details.locator('summary').press('Enter');
-  await expect(details).toHaveAttribute('open', '');
+  await expect(page.getByTestId('booking-stay-reference')).toBeVisible();
   await page.getByTestId('booking-review-checkin').click();
   await page.getByTestId('booking-open-checkin-wizard').click();
   await expect(page.getByTestId('checkin-wizard-issues-blocking')).toBeVisible();
