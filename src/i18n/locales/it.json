@@ -22967,6 +22967,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
+          "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato."
@@ -31206,6 +31207,8 @@
         "title": "Aggiungi un servizio"
       },
       "zone": {
+        "areas_one": "{{count}} regione o raggio",
+        "areas_other": "{{count}} regioni o raggi",
         "change": "Cambia la zona",
         "count_one": "{{count}} comune",
         "count_other": "{{count}} comuni",
@@ -31231,6 +31234,21 @@
       "remove": "Rimuovi {{name}}",
       "legacyTitle": "Indicati come testo",
       "legacyHint": "Questi comuni non sono collegati all'elenco ufficiale, quindi la ricerca per codice non li riconosce sempre. Cercali nell'elenco e aggiungili, poi rimuovi il testo."
+    },
+    "coverage": {
+      "title": "Regioni intere e zone a raggio",
+      "hint": "Se lavori in tutta una regione o entro una distanza da un comune, indicalo qui: gli immobili in quella zona ti trovano anche se il loro comune non è tra quelli scelti.",
+      "regionsLabel": "Regioni intere",
+      "addRegion": "Aggiungi una regione",
+      "regionLabel": "{{name}} (tutta la regione)",
+      "radiusTitle": "Entro una distanza da un comune",
+      "centreLabel": "Comune di partenza",
+      "centrePlaceholder": "Cerca il comune da cui parti",
+      "kmLabel": "Km",
+      "addRadius": "Aggiungi la zona",
+      "kmInvalid": "Indica un numero intero di km tra {{min}} e {{max}}.",
+      "radiusFull": "Puoi indicare al massimo {{max}} zone a raggio.",
+      "radiusLabel": "Entro {{km}} km da {{place}}"
     },
     "activation": {
       "title": "Attivazione profilo fornitore",

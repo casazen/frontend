@@ -10,14 +10,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ServiceCategoryPicker } from '@/features/service-requests/components/service-category-picker';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getProblemMessage } from '@/lib/api-errors';
 import { keepKnownCategories } from '@/lib/service-categories';
+import { coverageValueOf, type SupplierCoverageValue } from '@/lib/supplier-coverage';
 import { useComuneDatasetStatus } from '@/queries/use-comuni';
 import { useServiceCategories } from '@/queries/use-service-categories';
 import { useUpdateSupplierProfile } from '@/queries/supplier/use-profile';
 import type { AdminSupplierStatus } from '@/types/admin-suppliers';
 import type { SupplierProfile } from '@/types/supplier';
 import { SupplierComuniField, type SupplierComuniValue } from '../components/supplier-comuni-field';
+import { SupplierCoverageField } from '../components/supplier-coverage-field';
 
 /** Longest values the API takes (`UpdateSupplierProfileRequest`): the fields stop there instead of the save being refused. */
 const LIMITS = { legalName: 300, vatNumber: 20, phone: 50, bio: 2000 } as const;
@@ -28,6 +32,7 @@ interface FormValues {
   phone: string;
   categories: string[];
   comuni: SupplierComuniValue;
+  coverage: SupplierCoverageValue;
   bio: string;
 }
 
@@ -44,6 +49,7 @@ function valuesOf(profile: SupplierProfile): FormValues {
     phone: profile.phone ?? '',
     categories: profile.categories ?? [],
     comuni: comuniValueOf(profile),
+    coverage: coverageValueOf(profile.coverage),
     bio: profile.bio ?? '',
   };
 }
@@ -62,6 +68,8 @@ export function ProfileForm({ profile }: { profile: SupplierProfile }) {
   const { data: categoryCodes } = useServiceCategories();
   const comuneStatus = useComuneDatasetStatus();
   const comuneListAvailable = comuneStatus.data?.datasetAvailable === true;
+  const { flags } = useFeatureFlags();
+  const coverageOn = isFeatureEnabled(flags, 'supplierCoverageAreas');
 
   const [values, setValues] = useState<FormValues>(() => valuesOf(profile));
   const [baseline, setBaseline] = useState<FormValues>(() => valuesOf(profile));
@@ -92,6 +100,8 @@ export function ProfileForm({ profile }: { profile: SupplierProfile }) {
         comuni: values.comuni.legacy,
         // Only while the official list is imported: the API refuses ISTAT codes otherwise and leaves the stored ones as they are.
         ...(comuneListAvailable ? { comuneIstatCodes: values.comuni.istatCodes } : {}),
+        // The API refuses regions and radii while its flag is off; without them it keeps what is stored.
+        ...(coverageOn ? { coverageRegions: values.coverage.regions, coverageRadiusAreas: values.coverage.radiusAreas } : {}),
         bio: values.bio.trim(),
       });
       const next = valuesOf(saved);
@@ -174,6 +184,20 @@ export function ProfileForm({ profile }: { profile: SupplierProfile }) {
             disabled={saving}
           />
         </div>
+        {coverageOn ? (
+          <div role="group" aria-labelledby="supplier-coverage-label" className="space-y-2">
+            <p id="supplier-coverage-label" className="text-sm font-medium">
+              {t('supplier.coverage.title')}
+            </p>
+            <SupplierCoverageField
+              id="supplier-coverage"
+              value={values.coverage}
+              known={profile.coverage}
+              onChange={(next) => set('coverage', next)}
+              disabled={saving}
+            />
+          </div>
+        ) : null}
       </PlainSection>
 
       <PlainSection title={t('supplier.profile.presentation.title')}>

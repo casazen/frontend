@@ -9,9 +9,29 @@ export interface SupplierProfile {
   comuni: string[];
   comuneIstatCodes?: string[];
   operatingComuni?: import('@/types/comune.types').Comune[];
+  /** Whole regions and radii around a comune (backend `SupplierCoverageAreas`); absent from an answer that predates them. */
+  coverage?: SupplierCoverage;
   bio?: string | null;
   photoUrls: string[];
   tosAcceptedAt?: string | null;
+}
+
+export interface SupplierCoverageRegion {
+  istatCode: string;
+  code: string;
+  name: string;
+}
+
+export interface SupplierCoverageRadius {
+  comuneIstatCode: string;
+  comuneName?: string | null;
+  provinceCode?: string | null;
+  radiusKm: number;
+}
+
+export interface SupplierCoverage {
+  regions: SupplierCoverageRegion[];
+  radiusAreas: SupplierCoverageRadius[];
 }
 
 export const ACTIVATION_STEP_IDS = ['identity', 'services', 'showcase', 'profile', 'terms'] as const;

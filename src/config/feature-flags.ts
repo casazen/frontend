@@ -10,6 +10,7 @@ export type FeatureFlagKey =
   | 'supplierShowcaseBooking'
   | 'concordatoFacile'
   | 'supplierRequestBackups'
+  | 'supplierCoverageAreas'
   | 'agencyTier'
   | 'crmMarketing'
   | 'marketingGuestInterestAi'
@@ -94,6 +95,11 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * flag says, because the server follows it to its end.
    */
   supplierRequestBackups: false,
+  /**
+   * A supplier's work zone can also be whole regions or a radius around a comune (backend `SupplierCoverageAreas`): off until the product
+   * owner turns it on. While it is off the profile offers the comuni only, as before, and the API ignores regions and radii when matching.
+   */
+  supplierCoverageAreas: false,
   /**
    * The agency plan (backend `AgencyTier`, ADR-010): owners' statements, wire transfers to the owners, withholding tax, internal staff
    * activities and trusted suppliers. Off until the product owner turns it on, and even then the backend answers only an org on the

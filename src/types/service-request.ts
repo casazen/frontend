@@ -1,3 +1,4 @@
+import type { SupplierCoverage } from './supplier';
 import type { SupplierServicePriceUnit } from './supplier-services';
 
 export type ServiceRequestStatus =
@@ -389,6 +390,7 @@ export interface SupplierPicker {
   email: string;
   categories: string[];
   comuni: string[];
+  coverage?: SupplierCoverage;
   bio?: string | null;
   photoUrls: string[];
   // SR-09a: what a host weighs when it chooses. Optional, because an answer that predates it (and the long-rent search) lacks them.
