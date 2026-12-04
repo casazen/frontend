@@ -12,7 +12,6 @@ import type {
   OwnerMandateInForce,
   OwnerPayout,
   OwnerPayoutCommand,
-  OwnerPeriodReadiness,
   OwnerReadinessIssue,
   OwnerStatementVersion,
   OwnerStatementVersionStatus,
@@ -79,8 +78,6 @@ export function asInstant(value: string): string {
  * server flagged because of anomalies); `approved` waits to be published; `published` is with the owner.
  */
 export type OwnerGroup = 'toPrepare' | 'toVerify' | 'approved' | 'published';
-
-export const OWNER_GROUPS: readonly OwnerGroup[] = ['toPrepare', 'toVerify', 'approved', 'published'];
 
 export function groupOf(status: OwnerStatementVersionStatus | null | undefined): OwnerGroup {
   switch (status) {
@@ -161,10 +158,6 @@ export function groupAnomalies(readiness: OwnerCloseReadiness): AnomalyGroup[] {
     for (const issue of anomaliesOf(owner.issues)) if (!toldOfTheMonth.has(issueKey(issue))) add(owner.ownerId, issue);
   }
   return [...groups.values()].sort((a, b) => Number(b.blocking) - Number(a.blocking) || a.code.localeCompare(b.code) || (a.ownerId ?? '').localeCompare(b.ownerId ?? ''));
-}
-
-export function ownersOf(readiness: OwnerCloseReadiness, group: OwnerGroup): OwnerPeriodReadiness[] {
-  return readiness.owners.filter((owner) => groupOf(owner.latestStatus) === group);
 }
 
 export type IssueAction =

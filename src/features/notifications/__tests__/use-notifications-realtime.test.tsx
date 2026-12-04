@@ -818,6 +818,18 @@ describe('applyNotificationsChange', () => {
     expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY]);
   });
 
+  it.each(['owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder'])(
+    'applyNotificationsChange_%s_IsAboutTheOrg_SoNoThreadOfABookingIsReadAgain',
+    (type) => {
+      const { queryClient } = setup();
+      const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+      applyNotificationsChange(queryClient, { unreadCount: 1, type, entityId: 'org-1' });
+      const keys = invalidate.mock.calls.map(([filters]) => (filters as { queryKey: unknown[] }).queryKey);
+      expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY, 'org-1']);
+      expect(keys).not.toContainEqual([BOOKING_THREAD_QUERY]);
+    },
+  );
+
   it('applyNotificationsChange_DomainEvent_AnOpenDomainSettingsPageReadsTheNewStateWithoutAReload', async () => {
     const { queryClient, wrapper } = setup();
     const readDomain = vi.fn().mockResolvedValue({ orgId: 'org-1' });

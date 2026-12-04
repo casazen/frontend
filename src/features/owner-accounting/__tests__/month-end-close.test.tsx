@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement, type ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { saveBlobAs } from '@/lib/file-download';
 import { todayInRome } from '@/lib/stay-dates';
 import type { OwnerExternalDocument } from '@/types';
 import { MonthEndClosePage } from '../month-end-close-page';
@@ -64,6 +66,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/api/owner-accounting.api', () => ({ ownerAccountingApi: api }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('@/lib/file-download', () => ({ saveBlobAs: vi.fn() }));
 const workspace = vi.hoisted(() => ({ contexts: [{ contextKey: 'account', roleKey: 'org_owner' }] }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: workspace.contexts }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [{ id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', name: 'Casa Mare' }] }) }));
@@ -122,7 +125,17 @@ const link = (overrides: Partial<OwnerExternalDocument> = {}): OwnerExternalDocu
 });
 
 const renderStatement = () => renderPage(`/app/account/owner-close/versions/${VERSION_ID}`, '/app/account/owner-close/versions/:versionId', createElement(StatementDetailPage));
-const renderMonth = () => renderPage(`/app/account/owner-close?period=${YEAR}-01`, '/app/account/owner-close', createElement(MonthEndClosePage));
+function Where() {
+  const location = useLocation();
+  return createElement('output', { 'data-testid': 'where' }, location.search);
+}
+
+const renderMonth = (step?: string) =>
+  renderPage(
+    `/app/account/owner-close?period=${YEAR}-01${step ? `&step=${step}` : ''}`,
+    '/app/account/owner-close',
+    createElement('div', null, createElement(MonthEndClosePage), createElement(Where)),
+  );
 const renderTax = () => renderPage('/tax', '/tax', createElement(TaxFilingPanel, { period: { year: YEAR, month: MONTH } }));
 
 const previous = () => version({ id: OLD_VERSION_ID, version: 1, status: 'Superseded', closingBalance: 700, revenue: 900, cutoffAt: '2025-01-20T08:00:00Z', supersedesVersionId: null, supersededByVersionId: VERSION_ID });
@@ -295,15 +308,25 @@ describe('the month-end close (E06/F05/US02/T04)', () => {
     api.listVersions.mockImplementation(async (_y: number, _m: number, ownerId: string) => [version({ id: `v-${ownerId.slice(0, 2)}`, ownerId, version: 1, status: statuses[owners.indexOf(ownerId) - 1] ?? 'Draft', supersedesVersionId: null })]);
     renderMonth();
 
-    await screen.findByTestId('close-readiness');
+    await screen.findByTestId('journey-panel-check');
+    expect(screen.getByTestId('journey-step-check')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByTestId('journey-step-check')).toHaveAttribute('data-state', 'current');
     expect(screen.getByTestId('close-readiness-percent')).toHaveTextContent('75%');
-    for (const group of ['toPrepare', 'toVerify', 'approved', 'published']) expect(within(screen.getByTestId(`group-${group}`)).getAllByTestId('owner-row')).toHaveLength(1);
-    expect(within(screen.getByTestId('group-toPrepare')).getByText('Anna Alfa')).toBeInTheDocument();
-    expect(within(screen.getByTestId('group-published')).getByText('Dario Delta')).toBeInTheDocument();
     const anomalies = screen.getAllByTestId('anomaly');
     expect(anomalies).toHaveLength(1);
     expect(anomalies[0]).toHaveAttribute('data-code', 'fx_missing');
     expect(within(anomalies[0]).getByRole('button', { name: text('ownerAccounting.anomalies.actions.fx') })).toBeInTheDocument();
+    expect(screen.queryByTestId('owner-row')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('journey-step-statements'));
+    const pipeline = await screen.findByTestId('statement-pipeline');
+    for (const [stage, count] of [['toPrepare', '1'], ['toVerify', '1'], ['approved', '1'], ['published', '1']]) expect(pipeline.querySelector(`[data-stage="${stage}"]`)).toHaveAttribute('data-count', count);
+    for (const group of ['toPrepare', 'toVerify', 'approved']) expect(within(screen.getByTestId(`group-${group}`)).getAllByTestId('owner-row')).toHaveLength(1);
+    expect(within(screen.getByTestId('group-toPrepare')).getByText('Anna Alfa')).toBeInTheDocument();
+    expect(screen.queryByTestId('group-published')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('journey-step-settle'));
+    expect(within(await screen.findByTestId('group-published')).getByText('Dario Delta')).toBeInTheDocument();
 
     expect(api.getReadiness).toHaveBeenCalledWith(YEAR, MONTH);
     for (const call of [api.postPeriod, api.generateVersion, api.approveVersion, api.publishVersion, api.closeMonth, api.confirmPayout, api.generateF24]) expect(call).not.toHaveBeenCalled();
@@ -311,7 +334,7 @@ describe('the month-end close (E06/F05/US02/T04)', () => {
 
   it('MonthEndClose_CheckTheMonth_PostsOnlyWhenThePersonAsks', async () => {
     api.postPeriod.mockResolvedValue({ year: YEAR, month: MONTH, posted: 3, reversed: 0, unchanged: 1, issues: [] });
-    renderMonth();
+    renderMonth('check');
     const check = await screen.findByTestId('close-check');
     expect(api.postPeriod).not.toHaveBeenCalled();
 
@@ -499,7 +522,7 @@ describe('the month-end close (E06/F05/US02/T04)', () => {
     expect(api.getReadiness).toHaveBeenCalledTimes(1);
     fireEvent.click(within(failed).getByRole('button', { name: text('shared.errorState.retry') }));
 
-    await screen.findByTestId('close-readiness');
+    await screen.findByTestId('close-readiness-hero');
     expect(api.getReadiness).toHaveBeenCalledTimes(2);
   });
 
@@ -514,6 +537,91 @@ describe('the month-end close (E06/F05/US02/T04)', () => {
     month();
     await screen.findByText('Marta Rossi');
     await waitFor(() => expect(api.listOwners).toHaveBeenCalledTimes(2));
+  });
+});
+
+describe('the close as a guided road', () => {
+  const reconciliation = (overrides: Record<string, unknown>) => ({ year: YEAR, obligationsTotal: 0, f24Total: 0, annualTotal: null, months: [], reconciled: true, ...overrides });
+
+  afterEach(() => vi.useRealTimers());
+
+  it('MonthEndClose_TheRoad_OpensOnTheFirstStepWithSomethingLeft_AndEachStepSaysWhyAndWhatCannotBeUndone', async () => {
+    renderMonth();
+
+    const panel = await screen.findByTestId('journey-panel-settle');
+    expect(screen.getByTestId('journey-step-check')).toHaveAttribute('data-state', 'done');
+    expect(screen.getByTestId('journey-step-statements')).toHaveAttribute('data-state', 'done');
+    expect(screen.getByTestId('journey-step-settle')).toHaveAttribute('aria-current', 'step');
+    expect(within(panel).getByTestId('journey-why')).toHaveTextContent(text('ownerAccounting.journey.steps.settle.why'));
+    expect(within(panel).getByTestId('journey-careful')).toHaveTextContent(text('ownerAccounting.journey.steps.settle.careful'));
+    expect(within(panel).getByText('Marta Rossi')).toBeInTheDocument();
+
+    fireEvent.click(within(panel).getByTestId('journey-next'));
+    await screen.findByTestId('journey-panel-tax');
+    expect(screen.getByTestId('where')).toHaveTextContent('step=tax');
+    fireEvent.click(screen.getByTestId('journey-back'));
+    await screen.findByTestId('journey-panel-settle');
+    for (const call of [api.postPeriod, api.generateVersion, api.approveVersion, api.publishVersion, api.closeMonth, api.confirmPayout, api.generateF24]) expect(call).not.toHaveBeenCalled();
+  });
+
+  it('MonthEndClose_TheHero_SaysHowManyStepsAreLeft_AndTakesThePersonToTheNextOne', async () => {
+    renderMonth('check');
+
+    const hero = await screen.findByTestId('close-readiness-hero');
+    expect(within(hero).getByTestId('journey-title')).toHaveTextContent(text('ownerAccounting.journey.hero.todo', { count: 1, period: 'gennaio 2025' }));
+    fireEvent.click(within(hero).getByTestId('journey-go'));
+
+    await screen.findByTestId('journey-panel-settle');
+  });
+
+  it('MonthEndClose_AnAnomalyOfAnOwner_OpensTheStepWhereTheOwnerIs', async () => {
+    api.getReadiness.mockResolvedValue(
+      readiness([ownerReadiness({ latestVersion: 1, latestStatus: 'Approved', issues: [{ code: 'period_dirty', ownerId: OWNER_ID, propertyId: null, sourceId: null, blocking: true }], ready: false })]),
+    );
+    api.listVersions.mockResolvedValue([version({ status: 'Approved', version: 1, supersedesVersionId: null })]);
+    renderMonth();
+
+    const anomaly = await screen.findByTestId('anomaly');
+    fireEvent.click(within(anomaly).getByRole('button', { name: text('ownerAccounting.anomalies.actions.row') }));
+
+    const panel = await screen.findByTestId('journey-panel-statements');
+    expect(within(panel).getByText('Marta Rossi')).toBeInTheDocument();
+    expect(screen.getByTestId('where')).toHaveTextContent(`owner=${OWNER_ID}`);
+  });
+
+  it('MonthEndClose_TheF24Deadline_IsCountedDown_AndCanBeKeptInTheCalendar', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2025-02-10T09:00:00Z'));
+    api.getTaxReconciliation.mockResolvedValue(reconciliation({ obligationsTotal: 120, months: [{ month: MONTH, obligations: 120, f24: null, filingState: null }], reconciled: false }));
+    api.getAnnualDataset.mockResolvedValue(null);
+    renderMonth();
+
+    const f24Deadline = await screen.findByTestId('deadline-f24');
+    expect(f24Deadline).toHaveAttribute('data-tone', 'warning');
+    expect(f24Deadline).toHaveTextContent(text('ownerAccounting.journey.deadlines.in', { count: 6 }));
+    expect(screen.getByTestId('deadline-cu')).toHaveAttribute('data-tone', 'neutral');
+    expect(screen.getByTestId('journey-step-tax')).toHaveAttribute('data-state', 'upcoming');
+    expect(screen.queryByTestId('journey-deadlines-bell')).toBeNull();
+
+    fireEvent.click(within(f24Deadline).getByTestId('deadline-f24-remind'));
+    expect(saveBlobAs).toHaveBeenCalledWith(expect.any(Blob), 'owner-close-f24-2025-01.ics');
+    const ics = await (vi.mocked(saveBlobAs).mock.calls[0][0] as Blob).text();
+    expect(ics).toContain('DTSTART;VALUE=DATE:20250216');
+    expect(ics).toContain('TRIGGER:-P3D');
+    expect(toast.success).toHaveBeenCalledWith(text('ownerAccounting.journey.deadlines.reminded'));
+
+    fireEvent.click(within(f24Deadline).getByTestId('deadline-f24-open'));
+    await screen.findByTestId('journey-panel-tax');
+  });
+
+  it('MonthEndClose_AMonthWithoutWithholding_HasNoDeadlineToShow', async () => {
+    api.getTaxReconciliation.mockResolvedValue(reconciliation({}));
+    api.getAnnualDataset.mockResolvedValue(null);
+    renderMonth();
+
+    await screen.findByTestId('journey-panel-settle');
+    await waitFor(() => expect(api.getTaxReconciliation).toHaveBeenCalledWith(YEAR));
+    expect(screen.queryByTestId('journey-deadlines')).toBeNull();
   });
 });
 

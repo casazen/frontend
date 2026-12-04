@@ -232,6 +232,13 @@ function isDomainType(type: string | null): boolean {
   return type !== null && DOMAIN_TYPES.has(type);
 }
 
+// The deadlines of the month-end close (`OwnerCloseDeadlineAlerts`): their `entityId` is the ORG, never a booking, and they change nothing the open pages show.
+const OWNER_CLOSE_TYPES: ReadonlySet<string> = new Set(['owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder']);
+
+function isOwnerCloseType(type: string | null): boolean {
+  return type !== null && OWNER_CLOSE_TYPES.has(type);
+}
+
 function refreshOrgDomain(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: [ORG_DOMAIN_QUERY_KEY] });
 }
@@ -264,7 +271,12 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
   void queryClient.invalidateQueries({ queryKey: [HOST_THREADS_QUERY] });
   void queryClient.invalidateQueries({ queryKey: [UNREAD_MESSAGES_QUERY] });
   const entityIsBooking =
-    !isServiceRequestType(change.type) && !isAssistType(change.type) && !isTicinoType(change.type) && !isSwissType(change.type) && !isDomainType(change.type);
+    !isServiceRequestType(change.type) &&
+    !isAssistType(change.type) &&
+    !isTicinoType(change.type) &&
+    !isSwissType(change.type) &&
+    !isDomainType(change.type) &&
+    !isOwnerCloseType(change.type);
   if (change.entityId && entityIsBooking) {
     void queryClient.invalidateQueries({ queryKey: [BOOKING_THREAD_QUERY, change.entityId] });
   } else if (!change.entityId) {
