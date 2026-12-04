@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,6 +9,7 @@ import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspa
 import { rememberList } from '@/lib/list-return';
 import { useUiStore } from '@/store/ui-store';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { AppShellContext } from '../app-shell-context';
 import { PageHeader } from '../page-header';
 
@@ -459,6 +461,37 @@ describe('PageHeader secondary actions (UI-05)', () => {
 
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it('PageHeader_ActionThatOpensAPanel_LeavesTheFocusInThePanelAndNotOnTheThreeDots', async () => {
+    function WithPanel() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <PageHeader title="Calendario" secondary={[{ label: 'Blocca date', onClick: () => setOpen(true) }]} />
+          {open ? (
+            <Sheet open modal={false}>
+              <SheetContent overlay={false} aria-describedby={undefined}>
+                <SheetTitle>Blocca date</SheetTitle>
+                <input aria-label="Dal" />
+              </SheetContent>
+            </Sheet>
+          ) : null}
+        </>
+      );
+    }
+    render(inShell('short-rent', <WithPanel />));
+    const trigger = screen.getByRole('button', { name: 'Altre azioni' });
+    act(() => trigger.focus());
+    const menu = await openMenu();
+
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Blocca date' }));
+    const field = await screen.findByRole('textbox', { name: 'Dal' });
+    await waitFor(() => expect(field).toHaveFocus());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(field).toHaveFocus();
+    expect(trigger).not.toHaveFocus();
   });
 
   it('PageHeader_MenuButton_IsAtLeast44PixelsOnAPhone', () => {

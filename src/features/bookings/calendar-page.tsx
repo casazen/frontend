@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { EmptyState } from '@/components/shared/empty-state';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { ErrorState } from '@/components/shared/error-state';
@@ -167,6 +168,24 @@ export function CalendarPage() {
   }, []);
   const handleClearSelection = useCallback(() => setSelection(clearSelection()), []);
 
+  const canEditDays = canWriteProperty && propertyList.length > 0;
+  const openManualBlock = () => {
+    setSelectedBlockId(null);
+    setFocusPanel(true);
+    setSelection(startSelection(startPropertyId, todayInRome()));
+  };
+  const listView: PageHeaderMenuItem = { label: t('booking.calendar.listView'), icon: List, to: BOOKINGS_PATH };
+  // On a phone the two buttons would take a row of their own and push the calendar under the fold, so there they are in "⋯".
+  const headerMenu: PageHeaderMenuItem[] =
+    canEditDays && !wideScreen
+      ? [
+          { label: t('booking.calendar.manualBlock.action'), icon: CalendarOff, onClick: openManualBlock, testId: 'manual-block-open' },
+          { label: t('booking.calendar.bulk.open'), icon: CalendarRange, to: BULK_PATH, testId: 'calendar-bulk-open' },
+          { separator: true },
+          listView,
+        ]
+      : [listView];
+
   return (
     <UnreadMessagesContext.Provider value={unreadMessages.data ?? NO_UNREAD}>
     <AppShell>
@@ -186,21 +205,13 @@ export function CalendarPage() {
               ? { label: t('booking.list.newBooking'), icon: Plus, to: `${BOOKINGS_PATH}/create`, testId: 'calendar-new-booking' }
               : undefined
           }
-          secondary={[{ label: t('booking.calendar.listView'), icon: List, to: BOOKINGS_PATH }]}
+          secondary={headerMenu}
           mobilePrimary="none"
           action={
-            canWriteProperty && propertyList.length > 0 ? (
+            canEditDays && wideScreen ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setSelectedBlockId(null);
-                    setFocusPanel(true);
-                    setSelection(startSelection(startPropertyId, todayInRome()));
-                  }}
-                  data-testid="manual-block-open"
-                >
-                  <CalendarOff className="mr-2 h-4 w-4" />
+                <Button variant="outline" onClick={openManualBlock} data-testid="manual-block-open">
+                  <CalendarOff className="mr-2 h-4 w-4" aria-hidden="true" />
                   {t('booking.calendar.manualBlock.action')}
                 </Button>
                 <Button asChild variant="outline">
