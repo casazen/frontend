@@ -227,7 +227,7 @@
       "octorate_preparation_network_access_disabled": "Octorate reports that network access is disabled for this ID. Ask Octorate to enable it, then retry.",
       "octorate_preparation_network_mismatch": "The billing network reported by Octorate differs from the configured network. Check this property’s network, then retry.",
       "octorate_not_found": "Octorate could not find the requested resource. Review the interrupted step and check access to that resource.",
-      "octorate_preparation_license_inactive": "The license reported by Octorate is inactive or does not allow products. Check the plan with Octorate.",
+      "octorate_preparation_license_inactive": "The license reported by Octorate is free or expired. Check the plan with Octorate.",
       "octorate_preparation_license_unconfirmed": "The response did not contain enough information to confirm the plan. Ask Octorate to verify the license for this ID.",
       "octorate_unavailable": "The Octorate request could not be completed. Review the details and retry.",
       "octorate_not_connected": "Check which Octorate connection the interrupted step requires, then try again.",
@@ -17750,7 +17750,6 @@
       "block": {
         "UnconfirmedTier": "Octorate has not confirmed the licence plan.",
         "FreeTier": "The FREE plan does not allow the property link to be completed.",
-        "ZeroRoomLimit": "The licence has a room limit of zero.",
         "Expired": "The licence has expired."
       }
     },

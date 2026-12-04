@@ -111,14 +111,14 @@ describe('the consent: from CasaZen to the channel manager', () => {
     const property = {
       propertyId: 'property-1', propertyName: 'Sample home', status: 'WaitingForLicense' as const,
       reason: 'LicensePending' as const, accommodationVerifiedAt: '2026-12-03T08:30:00Z',
-      verifiedLicenseTier: 'BASIC', verifiedRoomsLimit: 0, inventoryRoomCount: 0, licenseBlockReason: 'ZeroRoomLimit' as const,
+      verifiedLicenseTier: 'FREE', verifiedRoomsLimit: 0, inventoryRoomCount: 0, licenseBlockReason: 'FreeTier' as const,
     };
     vi.mocked(octorateApi.getConnectionStatus).mockResolvedValue(connection({
       awaitingStaffAssignment: true, staffPreparation: [property],
     }));
 
     renderOnTheConsent();
-    expect(await screen.findByText('BASIC', undefined, WAIT)).toBeInTheDocument();
+    expect(await screen.findByText('FREE', undefined, WAIT)).toBeInTheDocument();
     expect(screen.getByText(i18n.t('octorate.connect.staffPreparation.awaitingLicenses'))).toBeInTheDocument();
     expect(screen.queryByTestId('octorate-connect-next')).not.toBeInTheDocument();
     expect(octorateApi.startConnect).not.toHaveBeenCalled();
