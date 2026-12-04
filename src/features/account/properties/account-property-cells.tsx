@@ -34,7 +34,7 @@ export function ModeTag({ row }: { row: AccountPropertyRow }) {
     <span className="flex min-w-0 max-w-full flex-col items-start gap-0.5">
       <span className="inline-flex max-w-full items-center gap-1.5">
         <Icon aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
-        <span className="min-w-0 break-words">{t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')}</span>
+        <span className="whitespace-nowrap">{t(row.mode === 'Long' ? 'accountProperties.mode.long' : 'accountProperties.mode.short')}</span>
       </span>
       <ScheduledChange row={row} />
     </span>
@@ -45,8 +45,8 @@ export function StateCell({ row }: { row: AccountPropertyRow }) {
   const { t } = useTranslation();
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
-      {row.state?.kind === 'property' ? <StatusBadge kind="property" status={row.state.status} /> : null}
-      {row.state?.kind === 'longRentProperty' ? <StatusBadge kind="longRentProperty" status={row.state.status} /> : null}
+      {row.state?.kind === 'property' ? <StatusBadge kind="property" status={row.state.status} className="whitespace-nowrap" /> : null}
+      {row.state?.kind === 'longRentProperty' ? <StatusBadge kind="longRentProperty" status={row.state.status} className="whitespace-nowrap" /> : null}
       {row.state === null ? <Unknown /> : null}
       {row.missing.length > 0 ? <span className="text-sm font-normal text-foreground/70">{missingText(row.missing, t)}</span> : null}
     </div>

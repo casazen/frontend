@@ -9,7 +9,7 @@ import { saveBlobAs } from '@/lib/file-download';
 import { ListView } from '../list-view';
 import { savedViewsKey } from '../saved-views';
 import { STAYS, stayList, type Stay } from './list-fixtures';
-import { SCOPE, addressNow, namesInTable, openMenu, pretendToBeAPhone, renderList, settle, stayTable } from './list-harness';
+import { SCOPE, addressNow, namesInTable, openMenu, pretendToBeAPhone, renderList, settle, stayCards, stayTable } from './list-harness';
 
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
@@ -308,6 +308,19 @@ describe('ListView, the actions of a row', () => {
     const menu = within(await openMenu(within(stayTable()).getByRole('button', { name: 'More actions: Anna Bianchi' })));
 
     expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Write to the guest', 'Arrival']);
+  });
+
+  it('keeps "⋯" at the side of a card that has no other action, and under the card next to its action otherwise', () => {
+    renderList({ list: stayList({ withSwipe: false }) });
+    const cards = within(stayCards());
+
+    const withAction = cards.getByTestId('list-row-s1');
+    expect(within(withAction).getByRole('button', { name: 'Accept' })).toBeInTheDocument();
+    expect(withAction.querySelector('[data-card-menu-only]')).toBeNull();
+
+    const menuOnly = cards.getByTestId('list-row-s2');
+    expect(within(menuOnly).queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    expect(menuOnly.querySelector('[data-card-menu-only]')).toContainElement(within(menuOnly).getByRole('button', { name: 'More actions: Anna Bianchi' }));
   });
 
   it('has no column of actions, and no "⋯", for a list with none', () => {

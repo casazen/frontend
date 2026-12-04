@@ -381,16 +381,26 @@ export function ListView<Row>({
         renderCard={(row) => {
           const swipe = list.swipe?.(row);
           const built = card(row);
+          const primary = hasRowActions ? list.primaryAction?.(row) : null;
+          const menu = hasRowActions ? menuOf(row) : [];
+          const hasMenu = menu.some((entry) => entry !== 'separator');
+          const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;
           return (
             <SwipeSurface right={swipe?.right} left={swipe?.left} enabled={!selectMode}>
-              <div className="p-4">
-                <ListCardBody content={built.content} title={built.title} />
-                {hasRowActions ? (
-                  <div className="mt-3">
-                    <ListRowActions primary={list.primaryAction?.(row)} menu={menuOf(row)} name={list.rowLabel(row)} card />
+              {/* With "⋯" alone the card keeps it at the side of its last line instead of a row of its own. */}
+              {!primary && hasMenu ? (
+                <div className="flex items-end gap-2 p-4" data-card-menu-only="">
+                  <div className="min-w-0 flex-1">
+                    <ListCardBody content={built.content} title={built.title} />
                   </div>
-                ) : null}
-              </div>
+                  <div className="-mb-1.5 -me-2 shrink-0">{actions}</div>
+                </div>
+              ) : (
+                <div className="p-4">
+                  <ListCardBody content={built.content} title={built.title} />
+                  {primary || hasMenu ? <div className="mt-3">{actions}</div> : null}
+                </div>
+              )}
             </SwipeSurface>
           );
         }}
