@@ -23362,7 +23362,10 @@
         "signLine": "Inquadra il codice per lasciarci un contatto e ricevere novità e offerte. È facoltativo.",
         "signTitle": "Benvenuto!",
         "title": "QR di benvenuto"
-      }
+      },
+      "readMore": "Leggi tutto",
+      "readLess": "Mostra meno",
+      "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica»."
     },
     "info": {
       "timezone": "Fuso orario",
@@ -23417,7 +23420,10 @@
       "legacy": "Foto non più disponibile: eliminala e caricala di nuovo.",
       "actionFailed": "Operazione non riuscita. Riprova.",
       "manage": "Gestisci foto",
-      "add": "Aggiungi foto"
+      "add": "Aggiungi foto",
+      "all_one": "{{count}} foto",
+      "all_other": "Tutte le {{count}} foto",
+      "show": "Mostra la foto {{index}}"
     },
     "documents": {
       "title": "Documenti",
@@ -23476,7 +23482,10 @@
       "total": "Prenotazioni confermate",
       "upcoming": "In arrivo",
       "active": "In corso",
-      "nextCheckIn": "Prossimo check-in"
+      "nextCheckIn": "Prossimo check-in",
+      "upcomingTitle": "Prossimi soggiorni",
+      "upcomingEmpty": "Nessun soggiorno in arrivo per questo immobile.",
+      "upcomingError": "Non riusciamo a leggere i prossimi soggiorni."
     },
     "pricing": {
       "title": "Suggerimenti stagionali",
@@ -23709,6 +23718,17 @@
       "description": "Il CIN italiano non si applica a questa struttura. Verifica gli obblighi del Cantone e del Comune in cui si trova l’alloggio.",
       "ticino": "In Ticino, quindi anche a Lugano, occorre ottenere il numero identificativo cantonale e riportarlo negli annunci. Questo numero non è un CIN. CasaZen non verifica automaticamente la registrazione cantonale.",
       "link": "Registrazione alloggi · Ticino Turismo"
+    },
+    "hero": {
+      "label": "In breve",
+      "bedrooms_one": "Camera",
+      "bedrooms_other": "Camere",
+      "bathrooms_one": "Bagno",
+      "bathrooms_other": "Bagni",
+      "guests": "Ospiti al massimo",
+      "nightly": "Tariffa a notte",
+      "nextArrival": "Prossimo arrivo",
+      "noArrival": "Nessuno in vista"
     }
   },
   "propertyBooking": {

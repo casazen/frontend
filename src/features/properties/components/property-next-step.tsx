@@ -14,6 +14,7 @@ import { lightsCouldNotBeRead, lightsOf, useComplianceActivation, useComplianceL
 import { useWorkspace } from '@/hooks/use-workspace';
 import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute, isCurrentAddress } from '@/lib/compliance-routes';
 import { displayableMediaUrls } from '@/lib/media-url';
+import { cn } from '@/lib/utils';
 import { formatStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import type { PropertyStatus } from '@/lib/status-dictionary';
 import type { PropertyDetailDto } from '@/types';
@@ -28,6 +29,15 @@ interface PropertyNextStepProps {
   onReactivate: () => void;
   reactivating: boolean;
 }
+
+// The one highlighted block of the page stands on a soft panel of its own colour, so it is found before anything else is read.
+const PANELS: Record<CalmTone, string> = {
+  neutral: 'border-border bg-card',
+  info: 'border-info-border bg-info-soft/60',
+  success: 'border-success-border bg-success-soft/60',
+  warning: 'border-warning-border bg-warning-soft/60',
+  danger: 'border-danger-border bg-danger-soft/60',
+};
 
 const TONES: Record<PropertyNextStepKind, CalmTone> = {
   suspended: 'danger',
@@ -196,6 +206,7 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
       data-testid="property-next-step"
       data-next-step={kind}
       tone={tone}
+      className={cn('rounded-2xl border p-4 sm:p-5', PANELS[tone])}
       kicker={t('property.next.heading')}
       who={hostTurn ? t('property.next.whoHost') : undefined}
       {...view}
