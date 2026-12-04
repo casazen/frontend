@@ -6,6 +6,7 @@ import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { cn } from '@/lib/utils';
 import { BOOKING_AMOUNT_SOURCES, type Booking, type BookingAmountSource } from '@/types';
 import { bookingSourceName, CHANNEL_ICONS, channelOf } from '../lib/ota-stay';
+import { ChannelLogo } from './channel-logo';
 
 export const FACT_LINK = 'inline-flex min-h-11 items-center break-all font-medium text-primary-text underline underline-offset-4 hover:no-underline md:min-h-0';
 
@@ -39,15 +40,29 @@ export function OtaBadge() {
 }
 
 /**
- * The channel by its logo when it is a portal with one (Airbnb, Booking.com...): the brand is read before the word. Otherwise its icon and its name.
+ * The channel by its logo when it is a portal with one (Airbnb, Booking.com...), or by the logo of the site the guest booked on (the agency's or
+ * CasaZen's, from `origin`): the brand is read before the word. Otherwise its icon and its name.
  * The logo is looked up by the code of the channel, never by its name: a portal with no channel of its own is named by the channel manager
  * («Hotels», «Smith»), and that name would find the logo of another portal.
  */
-export function ChannelName({ name, brand, icon: Icon, testId }: { name: string; brand: string | null | undefined; icon: LucideIcon; testId?: string }) {
+export function ChannelName({
+  name,
+  brand,
+  origin,
+  icon: Icon,
+  testId,
+}: {
+  name: string;
+  brand: string | null | undefined;
+  origin?: string | null;
+  icon: LucideIcon;
+  testId?: string;
+}) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2" data-testid={testId}>
-      <BrandLogo
+      <ChannelLogo
         brand={brand}
+        origin={origin}
         label={name}
         className="-my-1"
         fallback={
@@ -61,11 +76,17 @@ export function ChannelName({ name, brand, icon: Icon, testId }: { name: string;
   );
 }
 
-export function BookingSourceValue({ booking }: { booking: Pick<Booking, 'source' | 'icalFeedId' | 'channelLabel' | 'otaSource'> }) {
+export function BookingSourceValue({ booking }: { booking: Pick<Booking, 'source' | 'icalFeedId' | 'channelLabel' | 'otaSource' | 'origin'> }) {
   const { t } = useTranslation();
   return (
     <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
-      <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-detail-source" />
+      <ChannelName
+        name={bookingSourceName(booking, t)}
+        brand={booking.source}
+        origin={booking.origin}
+        icon={CHANNEL_ICONS[channelOf(booking.source)]}
+        testId="booking-detail-source"
+      />
       {booking.otaSource ? <OtaBadge /> : null}
     </span>
   );

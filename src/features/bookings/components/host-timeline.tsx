@@ -27,6 +27,8 @@ import {
   type TimelineRow,
 } from '../lib/host-timeline';
 import { CHANNEL_ICONS, channelOf } from '../lib/ota-stay';
+import { siteLogoOf, useAgencyLogo } from '../lib/site-logo';
+import { ChannelLogo } from './channel-logo';
 import { DayCellContent } from './day-cell-content';
 import './host-calendar.css';
 import './host-timeline.css';
@@ -55,7 +57,9 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
   const channel = item.type === 'Booking' ? channelLabel(item.channel, t) : '';
   const ChannelIcon = item.type === 'Booking' && item.channel ? CHANNEL_ICONS[channelOf(item.channel)] : null;
   const portal = item.type === 'Booking' || item.type === 'Ical' ? item.channel : undefined;
-  const hasLogo = brandLogoFor(portal) !== null;
+  const origin = item.type === 'Booking' ? item.origin : undefined;
+  const agencyLogo = useAgencyLogo();
+  const hasLogo = brandLogoFor(portal) !== null || siteLogoOf(origin, agencyLogo) !== null;
   const titleIsPortal = item.type === 'Ical' && hasLogo && !item.feedLabel?.trim();
   const label = [title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel, conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '']
     .filter(Boolean)
@@ -85,8 +89,9 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
         <UnreadMessagesBadge count={unread} />
         {channel ? (
           <span className={cn('host-timeline-item__sub', hasLogo && 'host-timeline-item__sub--logo')}>
-            <BrandLogo
+            <ChannelLogo
               brand={portal}
+              origin={origin}
               variant="chip"
               className="h-5 w-12"
               fallback={

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { brandLogoFor } from '@/lib/brand-logos';
 import { cn } from '@/lib/utils';
 
-interface BrandLogoProps {
+export interface BrandLogoProps {
   /** The brand as CasaZen names it anywhere: «Airbnb», «BookingCom», «Booking.com», «Booking». */
   brand: string | null | undefined;
   /** A logo that comes with the data (a partner of the marketplace): tried first, ours if it does not load. Only an https address. */
