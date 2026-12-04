@@ -4,14 +4,29 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { OWNER_ONBOARDING_PATH } from '@/features/owner-accounting/owner-accounting-model';
 import type { OwnerMandate, PropertyOwnerSummary } from '@/types';
 import { OwnersListPage } from '../owners-list-page';
 
 const api = vi.hoisted(() => ({ listOwners: vi.fn(), listMandates: vi.fn(), listFiscalProfiles: vi.fn() }));
 vi.mock('@/api/owner-accounting.api', () => ({ ownerAccountingApi: api }));
-vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ contexts: [{ contextKey: 'account', roleKey: 'org_owner' }] }) }));
+const permissions = vi.hoisted(() => new Set<string>(['short-rent:property.read']));
+vi.mock('@/hooks/use-workspace', () => ({
+  useWorkspace: () => ({
+    contexts: [{ contextKey: 'account', roleKey: 'org_owner' }],
+    hasPermission: (context: string, permission: string) => permissions.has(`${context}:${permission}`),
+  }),
+}));
 vi.mock('@/hooks/use-agency-plan', () => ({ useAgencyPlan: () => ({ isAgency: true, isLoading: false, failed: false, retry: vi.fn() }) }));
-vi.mock('@/components/layout/page-header', () => ({ PageHeader: ({ title }: { title: string }) => createElement('h1', null, title) }));
+vi.mock('@/components/layout/page-header', async () => {
+  const { Link } = await import('react-router-dom');
+  return {
+    PageHeader: ({ title, primary }: { title: string; primary?: { label: string; to?: string } }) =>
+      createElement('div', null, createElement('h1', null, title), primary?.to ? createElement(Link, { to: primary.to }, primary.label) : null),
+  };
+});
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -57,9 +72,16 @@ function mandate(overrides: Partial<OwnerMandate> = {}): OwnerMandate {
   };
 }
 
-function renderPage() {
+function renderPage({ onboarding = false }: { onboarding?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
-  return render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(OwnersListPage))));
+  const flags = { flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: onboarding }, isLoading: false };
+  return render(
+    createElement(
+      FeatureFlagsContext.Provider,
+      { value: flags },
+      createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(OwnersListPage))),
+    ),
+  );
 }
 
 const rowOf = async (id: string) => {
@@ -71,6 +93,8 @@ beforeEach(async () => {
   vi.resetAllMocks();
   await i18n.changeLanguage('it');
   api.listMandates.mockResolvedValue([]);
+  permissions.clear();
+  permissions.add('short-rent:property.read');
 });
 
 afterEach(() => cleanup());
@@ -146,5 +170,39 @@ describe('the list of the owners draws each row from the list itself (E13/F02/US
     expect(within(older).queryByTestId('owner-profile-line')).toBeNull();
     expect(older).not.toHaveTextContent(text('owners.row.noProfile'));
     expect(older).not.toHaveTextContent(text('owners.row.noProperties'));
+  });
+});
+
+describe('adding and finding owners', () => {
+  it('OwnersList_WithTheOwnerStepOfTheOnboarding_OffersToAddOwnersThere', async () => {
+    api.listOwners.mockResolvedValue([owner()]);
+    renderPage({ onboarding: true });
+
+    await rowOf(SETTLED_ID);
+    expect(screen.getByRole('link', { name: text('owners.add') })).toHaveAttribute('href', OWNER_ONBOARDING_PATH);
+  });
+
+  it.each([
+    ['the onboarding is off', false, true],
+    ['the user cannot open Affitti brevi', true, false],
+  ])('OwnersList_WhenTheOwnerStepCannotBeOpened_(%s)_OffersNoWayToAPageThatDoesNotOpen', async (_case, onboarding, canReadShortRent) => {
+    if (!canReadShortRent) permissions.clear();
+    api.listOwners.mockResolvedValue([owner()]);
+    renderPage({ onboarding });
+
+    await rowOf(SETTLED_ID);
+    expect(screen.queryByRole('link', { name: text('owners.add') })).toBeNull();
+  });
+
+  it('OwnersList_Search_HasItsOwnLabelAndNarrowsTheRowsByName', async () => {
+    api.listOwners.mockResolvedValue([owner(), owner({ id: UNSETTLED_ID, firstName: 'Luca', lastName: 'Bianchi' })]);
+    renderPage();
+
+    await rowOf(SETTLED_ID);
+    const search = screen.getByRole('searchbox', { name: text('owners.list.search') });
+    expect(search).toHaveAttribute('placeholder', text('owners.list.searchPlaceholder'));
+    fireEvent.change(search, { target: { value: 'bianchi' } });
+    await waitFor(() => expect(screen.getAllByTestId('owner-row')).toHaveLength(1));
+    expect(screen.getByTestId('owner-row')).toHaveAttribute('data-owner', UNSETTLED_ID);
   });
 });

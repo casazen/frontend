@@ -5,20 +5,22 @@ import { ServicePageHeader } from '@/features/supplier/components/service-page-h
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BookOpen, ArrowLeft, Globe, Building2, CalendarDays, Apple, Mail } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 
 interface PlatformGuide {
+  brand: string;
   icon: React.ComponentType<{ className?: string }>;
   titleKey: string;
   stepsKey: string;
 }
 
 const PLATFORM_GUIDES: PlatformGuide[] = [
-  { icon: Building2, titleKey: 'supplier.help.airbnbTitle', stepsKey: 'supplier.help.airbnbSteps' },
-  { icon: Globe, titleKey: 'supplier.help.bookingTitle', stepsKey: 'supplier.help.bookingSteps' },
-  { icon: Building2, titleKey: 'supplier.help.vrboTitle', stepsKey: 'supplier.help.vrboSteps' },
-  { icon: CalendarDays, titleKey: 'supplier.help.googleCalendarTitle', stepsKey: 'supplier.help.googleCalendarSteps' },
-  { icon: Apple, titleKey: 'supplier.help.appleCalendarTitle', stepsKey: 'supplier.help.appleCalendarSteps' },
-  { icon: Mail, titleKey: 'supplier.help.outlookTitle', stepsKey: 'supplier.help.outlookSteps' },
+  { brand: 'Airbnb', icon: Building2, titleKey: 'supplier.help.airbnbTitle', stepsKey: 'supplier.help.airbnbSteps' },
+  { brand: 'Booking.com', icon: Globe, titleKey: 'supplier.help.bookingTitle', stepsKey: 'supplier.help.bookingSteps' },
+  { brand: 'Vrbo', icon: Building2, titleKey: 'supplier.help.vrboTitle', stepsKey: 'supplier.help.vrboSteps' },
+  { brand: 'Google Calendar', icon: CalendarDays, titleKey: 'supplier.help.googleCalendarTitle', stepsKey: 'supplier.help.googleCalendarSteps' },
+  { brand: 'Apple', icon: Apple, titleKey: 'supplier.help.appleCalendarTitle', stepsKey: 'supplier.help.appleCalendarSteps' },
+  { brand: 'Outlook', icon: Mail, titleKey: 'supplier.help.outlookTitle', stepsKey: 'supplier.help.outlookSteps' },
 ];
 
 export function IcalHelpPage() {
@@ -54,8 +56,16 @@ export function IcalHelpPage() {
           return (
             <Card key={guide.titleKey}>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Icon className="h-5 w-5 text-primary" />
+                <CardTitle className="flex items-center gap-3 text-base">
+                  <BrandLogo
+                    brand={guide.brand}
+                    variant="tile"
+                    fallback={
+                      <span className="flex h-12 w-[4.5rem] shrink-0 items-center justify-center rounded-2xl bg-primary-soft">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </span>
+                    }
+                  />
                   {t(guide.titleKey)}
                 </CardTitle>
               </CardHeader>

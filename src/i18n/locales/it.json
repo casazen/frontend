@@ -1557,7 +1557,7 @@
       "save": "Salva provider"
     },
     "jobs": {
-      "title": "Background Jobs",
+      "title": "Processi in background",
       "description": "Stato dei job Hangfire (aggiornato ogni 30 secondi)",
       "loadError": "Impossibile caricare i job. Riprova più tardi.",
       "retry": "Riprova",
@@ -5128,6 +5128,7 @@
         "departure": "Registra partenza",
         "sendLink": "Invia il link di check-in"
       },
+      "calendarView": "Vista calendario",
       "channels": {
         "Airbnb": "Airbnb",
         "BookingCom": "Booking.com",
@@ -16970,6 +16971,7 @@
     "verifiedOnly": "Solo verificati",
     "verified": "Verificato",
     "respondsWithin": "Risponde in genere entro {{time}}",
+    "respondsIn": "Risposta in ~{{time}}",
     "drawer": {
       "photoAlt": "{{name}}, foto {{index}}",
       "showcase": "Vedi la vetrina",
@@ -17575,7 +17577,7 @@
       "footer": "Impostazioni e inviti",
       "management": "Gestione",
       "offer": "La tua offerta",
-      "owners": "Proprietari",
+      "owners": "Gestione proprietari",
       "platform": "Piattaforma",
       "portfolio": "Patrimonio",
       "support": "Supporto",
@@ -22418,10 +22420,13 @@
     }
   },
   "owners": {
+    "add": "Aggiungi proprietari",
     "description": "I proprietari degli immobili che gestisci, con il mandato in vigore di ognuno.",
     "empty": "Non ci sono ancora proprietari. Si caricano dal passo «Proprietari» di «Inizia con CasaZen».",
     "emptyAction": "Apri «Inizia con CasaZen»",
     "list": {
+      "search": "Cerca tra i proprietari",
+      "searchPlaceholder": "Cerca per nome",
       "showAll": "Mostra tutti ({{count}})",
       "showLess": "Mostra meno",
       "title": "Elenco dei proprietari"
@@ -30008,8 +30013,9 @@
     "calendarSyncTitle": "Sincronizzazione Calendario",
     "calendarSyncDescription": "Scegli come gestire la tua disponibilità. Zero sforzo dopo il setup iniziale.",
     "connectCalendar": "Collega calendario",
-    "icalFeed": "Apple / Outlook / Airbnb",
-    "icalFeedHint": "Incolla il link iCal del tuo calendario. Funziona con Apple, Outlook, Airbnb e Booking.",
+    "icalFeed": "Collega il tuo calendario",
+    "icalFeedHint": "Incolla il link iCal del calendario che usi già: CasaZen ne legge gli impegni.",
+    "icalFeedApps": "Calendari compatibili",
     "pasteIcalUrl": "Incolla link iCal",
     "enableWhatsapp": "Attiva WhatsApp",
     "dashboardTitle": "Dashboard",

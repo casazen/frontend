@@ -25,7 +25,7 @@ In **Amministrazione › Proprietari** vedi l'elenco e, per ognuno, apri i **Dat
 |---|---|---|---|---|---|
 | Elenco dei proprietari | Mostra ogni proprietario con tipo, valuta, immobili e mandato in vigore | Amministrazione › Proprietari | amministratore | Su attivazione | Controllare l'elenco dei proprietari |
 | Stato dell'attivazione dei proprietari | Dice a che punto sono proprietari, quote, dati per i rendiconti e inviti | Guida › «Vedi tutti i passi» › «Proprietari e rendiconti» | amministratore | Su attivazione | Vedere a che punto è l'attivazione dei proprietari |
-| Aggiungere proprietari da file | Importa i proprietari da un file .csv o .xlsx e li associa agli immobili già in CasaZen, con le quote | Guida › «Vedi tutti i passi» › «Proprietari e rendiconti» | amministratore | Su attivazione | Aggiungere i proprietari da un file |
+| Aggiungere proprietari da file | Importa i proprietari da un file .csv o .xlsx e li associa agli immobili già in CasaZen, con le quote | Proprietari › «Aggiungi proprietari», oppure Guida › «Vedi tutti i passi» › «Proprietari e rendiconti» | amministratore | Su attivazione | Aggiungere i proprietari da un file |
 | Aggiungere un proprietario a mano | Controlla e importa una sola riga scritta nella pagina | «Proprietari e rendiconti» › «Aggiungi a mano» | amministratore | Su attivazione | Aggiungere un proprietario a mano |
 | Dati finanziari | Una pagina a sezioni con il percorso del proprietario: Riepilogo, Anagrafica, Pagamenti, Mandato, Documenti dei soggiorni, Regola fiscale, Report e storico | Proprietari › «Dati finanziari» | amministratore | Su attivazione | Completare i dati finanziari di un proprietario |
 | Mandato | Provvigione, IVA, forfait e commissioni sui pagamenti, a versioni nel tempo | Dati finanziari › Mandato | amministratore | Su attivazione | Registrare il mandato di un proprietario |
@@ -120,7 +120,7 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 ### Capire se la tua organizzazione ha il piano Agency
 **Ti serve:** essere titolare o amministratore dell'organizzazione.
 1. Apri **Amministrazione › Fatturazione** e, in «Il tuo piano», leggi il nome del piano. Se è «Agency», il piano c'è.
-2. Apri il menu dell'area **Amministrazione** e guarda se ci sono **Proprietari** e **Chiusura mensile**.
+2. Apri il menu dell'area **Amministrazione** e guarda se, nel gruppo «Gestione proprietari», ci sono **Proprietari** e **Chiusura mensile**.
 3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
 4. Se il piano è Agency ma le voci non ci sono, la funzione non è ancora accesa sul tuo ambiente (o non sei titolare né amministratore): scrivi all'assistenza nello stesso modo e chiedi l'attivazione.
 
@@ -133,7 +133,7 @@ La regola vale in base al giorno di **partenza** (check-out) del soggiorno. I me
 
 ### Controllare l'elenco dei proprietari
 1. Apri **Amministrazione › Proprietari**.
-2. Scrivi nel campo di ricerca sopra l'elenco per filtrare per nome.
+2. Scrivi nel campo «Cerca per nome» sopra l'elenco per filtrare per nome.
 3. Leggi la scheda di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
@@ -144,7 +144,7 @@ Se non hai ancora nessun proprietario, la pagina ti porta da sola al passo «Pro
 ### Aggiungere i proprietari da un file
 **Ti serve:** essere titolare o amministratore; gli **immobili già in CasaZen** (il file non li crea: li cerca, e se non li trova scrive «Struttura non trovata»); per ogni riga il proprietario (codice proprietario o codice fiscale, nome o ragione sociale, persona o società, e-mail), l'immobile (il suo **id**, che vedi nella scheda dell'immobile, oppure il suo **CIN**), la quota e la data da cui vale. L'importazione **non invia nessun invito**.
 > **Attenzione:** come data di partenza scegli il primo giorno del primo mese che devi ancora chiudere: i mesi prima restano bloccati e non si spostano indietro.
-1. Apri **Guida** (in alto) › «Vedi tutti i passi» e premi «Apri» sulla riga «Proprietari e rendiconti» di «Inizia con CasaZen». L'elenco **Amministrazione › Proprietari** non ha un pulsante per aggiungere proprietari: li aggiungi da questo passo, anche quando ne hai già (per esempio un sedicesimo).
+1. Apri **Amministrazione › Proprietari** e premi «Aggiungi proprietari» in alto, oppure apri **Guida** (in alto) › «Vedi tutti i passi» e premi «Apri» sulla riga «Proprietari e rendiconti» di «Inizia con CasaZen». In entrambi i casi arrivi allo stesso passo, anche quando hai già dei proprietari (per esempio per un sedicesimo).
 2. Nella fase «1. Proprietari» premi «Scarica il modello» e compilalo: una riga per ogni proprietario di ogni immobile. Il file è .csv o .xlsx, fino a 2 MB e 1.000 righe. Può portare anche valuta di pagamento, IBAN e BIC del proprietario; il mandato e la regola fiscale no: quelli si scrivono nei dati finanziari.
 3. Premi «Scegli il file» (o trascinalo dove vedi «Trascina qui il file dei proprietari»).
 4. Premi «Controlla il file». Leggi «Righe giuste» e «Righe da correggere» e, per ogni riga, l'esito: «Crea il proprietario», «Usa un proprietario già presente», «Crea l'associazione», «Aggiorna il periodo» o «Nessuna modifica». Un proprietario già presente viene riconosciuto dal codice proprietario, dal codice fiscale o dalla partita IVA, o dall'id che scrivi nel file.
@@ -349,7 +349,7 @@ Un proprietario può avere al massimo 10 contatti. Un invito scaduto conta ancor
 Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non sei titolare o amministratore: in entrambi i casi la voce non è nel menu. Se la voce c'è ma aprendola vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency: controllalo in **Amministrazione › Fatturazione**. In tutti i casi puoi scrivere all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»).
 
 ### Come aggiungo un proprietario quando ne ho già inseriti molti?
-L'elenco **Amministrazione › Proprietari** non ha un pulsante per aggiungerne. Apri **Guida** (in alto) › «Vedi tutti i passi», premi «Apri» sulla riga «Proprietari e rendiconti» e usa «Aggiungi a mano» oppure un nuovo file ([[agenzie-proprietari#aggiungere-i-proprietari-da-un-file]]).
+Apri **Amministrazione › Proprietari** e premi «Aggiungi proprietari» in alto (oppure **Guida** in alto › «Vedi tutti i passi» › «Apri» sulla riga «Proprietari e rendiconti»). Nel passo che si apre usa «Aggiungi a mano» oppure un nuovo file ([[agenzie-proprietari#aggiungere-i-proprietari-da-un-file]]).
 
 ### Il file dice «Struttura non trovata». Cosa significa?
 Che l'immobile di quella riga non è in CasaZen o che l'id o il CIN scritto non corrisponde. Il file non crea gli immobili: aggiungili prima e poi ricontrolla il file.

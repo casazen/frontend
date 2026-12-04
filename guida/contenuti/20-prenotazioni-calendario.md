@@ -52,7 +52,7 @@ Ogni prenotazione ha uno di questi cinque stati.
 > **Attenzione:** «Check-in online» (i dati e i documenti che l'ospite compila) e «Check-in effettuato» (l'arrivo registrato) sono due cose diverse. Il primo si prepara prima dell'arrivo, il secondo è il momento in cui l'ospite entra. Lo spiega [[ospiti-checkin]].
 
 ### Da dove arriva una prenotazione e cosa cambia
-L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali) e l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale).
+L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il sito da cui arriva un «Sito diretto», o il portale dietro un channel manager.
 
 | Come arriva | Quando è valida | Chi incassa | Modifica | Annullamento |
 |---|---|---|---|---|
@@ -197,7 +197,7 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 3. Se il portale ha date nuove giuste, premi «Applica le date del canale». Altrimenti premi «Segna come verificato».
 
 ### Aprire e leggere il calendario
-1. Apri **Affitti brevi › Calendario**.
+1. Apri **Affitti brevi › Calendario**. Da **Prenotazioni** ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».
 2. Scegli la vista (Timeline, Mese, Settimana, Giorno), il periodo e, se vuoi, un solo immobile. Con una sola scelta nell'indirizzo puoi condividere o salvare la vista.
 3. Premi su un soggiorno per vederne il riepilogo e aprire la scheda. Premi su un blocco per leggerne il motivo.
 4. Se nella Timeline compare «date occupate due volte», due soggiorni si sovrappongono: aprili e decidi quale tenere.
@@ -207,7 +207,7 @@ Se non hai immobili, il calendario ti porta a «Vai alle proprietà» per crearn
 
 ### Bloccare delle date
 **Ti serve:** il permesso di modifica degli immobili.
-1. Nel calendario premi «Blocca date», oppure seleziona i giorni direttamente sul calendario e premi «Blocca».
+1. Nel calendario premi «Blocca date» (sul telefono è nel menu «⋯» in alto), oppure seleziona i giorni direttamente sul calendario e premi «Blocca».
 2. Scegli «Dalla notte del» e «Di nuovo libero dal» (il primo giorno di nuovo prenotabile, come il giorno di partenza di un soggiorno).
 3. Scegli il «Motivo»: «Soggiorno del proprietario», «Manutenzione» o «Altro motivo». Aggiungi una nota se vuoi: la vedi solo tu.
 4. Premi «Blocca date».

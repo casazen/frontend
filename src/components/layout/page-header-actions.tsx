@@ -106,6 +106,12 @@ export function PageHeaderPrimary({ action, mode }: PageHeaderPrimaryProps) {
   );
 }
 
+/** Radix gives the focus back to "⋯" after the menu closes, even when the chosen action has just put it in a panel it opened. */
+function keepFocusTheActionMoved(event: Event) {
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active !== document.body) event.preventDefault();
+}
+
 interface PageHeaderMenuProps {
   items: PageHeaderMenuItem[];
 }
@@ -127,7 +133,7 @@ export function PageHeaderMenu({ items }: PageHeaderMenuProps) {
           <Ellipsis className="h-5 w-5" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="min-w-52">
+      <DropdownMenuContent align="end" className="min-w-52" onCloseAutoFocus={keepFocusTheActionMoved}>
         {items.map((item, index) => {
           if ('separator' in item) return <DropdownMenuSeparator key={`separator-${index}`} />;
 

@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
@@ -19,14 +19,8 @@ const supplier = (overrides: Partial<SupplierPicker> = {}): SupplierPicker => ({
   ...overrides,
 });
 
-function renderCard(item: SupplierPicker, onOpen = vi.fn()) {
-  render(
-    createElement(
-      I18nextProvider,
-      { i18n },
-      createElement(SupplierCard, { supplier: item, rows: { facts: false, bio: false }, onOpen }),
-    ),
-  );
+function renderCard(item: SupplierPicker, onOpen = vi.fn(), rows = { facts: false, bio: false }) {
+  render(createElement(I18nextProvider, { i18n }, createElement(SupplierCard, { supplier: item, rows, onOpen })));
   return onOpen;
 }
 
@@ -55,6 +49,24 @@ describe('the ranking of the suppliers (SP-REL): what the host sees', () => {
     expect(screen.queryByTestId('supplier-recommended-badge')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('marketplace-supplier-org-1'));
     expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('SupplierCard_WithoutAPhoto_ShowsItsInitials_AndWithOne_ShowsTheFirstPhoto', () => {
+    renderCard(supplier());
+    renderCard(supplier({ orgId: 'org-2', photoUrls: ['/uploads/old.jpg', 'https://cdn.example.com/team.jpg'] }));
+
+    expect(within(screen.getByTestId('marketplace-supplier-org-1')).getByText('PR')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(screen.getByTestId('marketplace-supplier-org-2')).getByTestId('supplier-photo')).toHaveAttribute('src', 'https://cdn.example.com/team.jpg');
+  });
+
+  it('SupplierCard_CategoriesAndFacts_AreShortChipsWithAnIconAndTheirWords', () => {
+    renderCard(supplier({ categories: ['cleaning', 'laundry'], priceFromCents: 3500, priceFromUnit: 'PerVisit', medianResponseMinutes: 30 }), vi.fn(), { facts: true, bio: false });
+
+    const chips = within(screen.getByTestId('marketplace-supplier-categories')).getAllByRole('listitem');
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Pulizie', 'Lavanderia']);
+    chips.forEach((chip) => expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true'));
+    const facts = within(screen.getByTestId('marketplace-supplier-facts')).getAllByRole('listitem');
+    expect(facts.map((fact) => fact.textContent)).toEqual([expect.stringContaining('35'), 'Risposta in ~30 minuti']);
   });
 
   it('useSupplierFilters_TheListStartsFromTheRanking_AndTheOtherOrdersAreOneChoiceAway', () => {

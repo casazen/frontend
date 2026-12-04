@@ -20,6 +20,7 @@ import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
 
 const NO_PROPERTIES: readonly Property[] = [];
+const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
 
 /**
  * The bookings of the host (SR-04): the unified list in `server` mode, with the chips, the filters, the views, the order and the
@@ -71,6 +72,7 @@ function BookingsListPage() {
         <PageHeader
           title={t('booking.list.title')}
           primary={canWrite ? { label: t('booking.list.newBooking'), icon: Plus, to: createPath, testId: 'new-booking' } : undefined}
+          secondary={[{ label: t('booking.list.calendarView'), icon: CalendarDays, to: CALENDAR_PATH, testId: 'bookings-calendar-view' }]}
           mobilePrimary="fab"
         />
 

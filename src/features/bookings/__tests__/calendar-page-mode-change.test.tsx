@@ -115,7 +115,8 @@ describe('CalendarPage: the nights closed by a change of mode (PM-03)', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Giorno' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Blocca date' }));
+    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Blocca date' }));
     const form = screen.getByTestId('manual-block-form');
 
     const options = within(within(form).getByLabelText('Motivo')).getAllByRole('option').map((option) => (option as HTMLOptionElement).value);

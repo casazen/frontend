@@ -1242,7 +1242,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     orgBillingAdmin: true,
     featureFlag: 'agencyTier',
     navKey: 'nav.owners',
-    navGroup: 'account',
+    // With the month-end close: both are the agency's work for its owners, and the group would otherwise repeat the entry's name.
+    navGroup: 'owners',
     navPlacement: 'primary',
     navOrder: 4,
     icon: 'UserRound',

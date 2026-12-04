@@ -62,6 +62,18 @@ describe('getManifestCrumbs (UI-05)', () => {
     expect(crumbs(contextKey, pathname)).toEqual([]);
   });
 
+  it('getManifestCrumbs_MenuPageWhoseAddressSitsUnderAnother_HasNoTrail', () => {
+    expect(crumbs('short-rent', '/app/short-rent/bookings/calendar')).toEqual([]);
+    expect(crumbs('admin', '/app/admin/suppliers/invite')).toEqual([]);
+  });
+
+  it('getManifestCrumbs_PageUnderAMenuPage_LeadsBackToThatMenuPageOnly', () => {
+    expect(crumbs('short-rent', '/app/short-rent/bookings/calendar/bulk')).toEqual([
+      { label: 'Calendario', to: '/app/short-rent/bookings/calendar' },
+      { label: 'Questa pagina' },
+    ]);
+  });
+
   it('getManifestCrumbs_AddressTheManifestDoesNotKnow_HasNoTrail', () => {
     expect(crumbs('short-rent', '/app/short-rent/nowhere/at/all')).toEqual([]);
     expect(crumbs('long-rent', '/app/short-rent/bookings/abc')).toEqual([]);

@@ -8,12 +8,12 @@ import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import { BOOKING_ORIGINS, type BookingChannel, type BookingListItem } from '@/types';
-import { OtaBadge } from './components/booking-facts';
+import { ChannelName, OtaBadge } from './components/booking-facts';
 import { BookingOriginBadge } from './components/booking-origin-badge';
 import { bookingCanCancel } from './lib/booking-change';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/booking-list-query';
-import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview } from './lib/ota-stay';
+import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview, originRepeatsChannel } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 
 export interface BookingRowHandlers {
@@ -82,14 +82,12 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
     };
 
     const channelCell = (booking: BookingListItem) => {
-      const Icon = CHANNEL_ICONS[channelOf(booking.channel)];
       const detail = bookingChannelText(booking, t);
       return (
         <div className="flex min-w-0 items-start gap-2" data-testid="booking-source">
-          <Icon className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="break-words">{bookingSourceName(booking, t)}</span>
+            <span className="inline-flex max-w-full items-center gap-2">
+              <ChannelName name={bookingSourceName(booking, t)} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
               {booking.otaSource ? <OtaBadge /> : null}
             </span>
             {detail ? (
@@ -97,7 +95,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
                 {detail}
               </span>
             ) : null}
-            <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />
+            {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
           </div>
         </div>
       );

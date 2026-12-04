@@ -10,6 +10,7 @@
   --lane-h: 2.25rem;
   --chip-h: 1.75rem;
   --col-min: 2.5rem;
+  --head-h: 3.5rem;
   position: relative;
   min-width: 0;
   overflow: hidden;
@@ -31,6 +32,12 @@
 
 .host-timeline[data-zoom='30'] {
   --col-min: 2.125rem;
+}
+
+/* At a month a column is about as wide as «132 €»: a smaller figure keeps a gap between the prices of two nights. */
+.host-timeline[data-zoom='30'] .day-cell {
+  font-size: 0.625rem;
+  letter-spacing: -0.01em;
 }
 
 /* A finger needs 44 px: the bars and the marks are that tall, and so are the columns (the strip scrolls). */
@@ -71,7 +78,7 @@
   z-index: 4;
   display: flex;
   align-items: center;
-  height: 3.25rem;
+  height: var(--head-h);
   padding: 0 0.75rem;
   border-right: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
@@ -91,10 +98,11 @@
 .host-timeline__day {
   position: relative;
   display: flex;
-  height: 3.25rem;
+  height: var(--head-h);
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  padding-bottom: 0.125rem;
   border-right: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
   background: var(--ink-700);
@@ -127,11 +135,17 @@
   color: var(--color-primary-foreground);
 }
 
+/* The month has a band of its own above the weekday: on a narrow column (14 and 30 days) a label in the corner ran over the weekday. */
 .host-timeline__month {
   position: absolute;
-  top: 0.125rem;
-  left: 0.25rem;
+  top: 0.1875rem;
+  inset-inline: 0;
+  overflow: hidden;
   font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------

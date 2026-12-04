@@ -30,6 +30,13 @@ export function responseLabel(supplier: SupplierPicker, t: TFunction): string | 
   return t('marketplace.respondsWithin', { time: formatWorkDuration(Math.max(1, minutes), t) });
 }
 
+/** The typical time to an answer, short enough to sit next to a clock in a card. */
+export function responseShortLabel(supplier: SupplierPicker, t: TFunction): string | null {
+  const minutes = supplier.medianResponseMinutes;
+  if (minutes == null) return null;
+  return t('marketplace.respondsIn', { time: formatWorkDuration(Math.max(1, minutes), t) });
+}
+
 export function supplierFacts(supplier: SupplierPicker, t: TFunction, locale: string): string | null {
   const parts = [supplierPriceLabel(supplier, t, locale), responseLabel(supplier, t)].filter((part): part is string => part !== null);
   return parts.length > 0 ? parts.join(' · ') : null;

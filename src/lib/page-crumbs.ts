@@ -39,10 +39,13 @@ function findEntry(contextKey: AppContextKey, pathname: string): RouteManifestEn
 /**
  * The page one step up from `entry`: the one it hangs from in the menus (`navParent`), otherwise the closest named page whose
  * address is the start of its own (`/payments` for `/payments/:id`). The home of the area is not one: the trail starts there.
+ * A page of the menu has none either, even when its address sits under another one (the Calendario at `/bookings/calendar`):
+ * the menu leads to it, and a «back to Prenotazioni» would send the user to a page they did not come from.
  */
 function findParent(entry: RouteManifestEntry): RouteManifestEntry | undefined {
   const home = getDefaultRoute(entry.context);
   if (entry.navParent) return entry.navParent === home ? undefined : getManifestEntry(entry.navParent);
+  if (entry.navPlacement) return undefined;
 
   return ROUTE_MANIFEST.filter(
     (candidate) =>
