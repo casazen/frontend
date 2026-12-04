@@ -77,6 +77,8 @@ function tilesOf(children: React.ReactNode, path = ''): Entry[] {
 export interface StatStripProps extends React.HTMLAttributes<HTMLDivElement> {
   label?: string;
   children: React.ReactNode;
+  /** Two tiles a row on a phone instead of one: for short numbers, where a column of four would fill the screen. */
+  pairsOnPhone?: boolean;
 }
 
 // The tiles of a strip are subgrids of it (written out in full, so that Tailwind finds the classes): the item of the list and the
@@ -87,7 +89,7 @@ const TILE_ROWS = 'sm:row-span-3 sm:grid sm:grid-rows-subgrid sm:*:row-span-3 sm
 const TILE_ROWS_BESIDE_A_LIST = 'lg:row-span-3 lg:grid lg:grid-rows-subgrid lg:*:row-span-3 lg:*:grid lg:*:grid-rows-subgrid';
 const LIST_ROWS = 'lg:row-span-4';
 
-export function StatStrip({ label, children, className, ...props }: StatStripProps) {
+export function StatStrip({ label, children, className, pairsOnPhone = false, ...props }: StatStripProps) {
   const { t } = useTranslation();
   const tiles = tilesOf(children);
   const count = tiles.length;
@@ -106,7 +108,8 @@ export function StatStrip({ label, children, className, ...props }: StatStripPro
       <ul
         role="list"
         className={cn(
-          'grid grid-cols-1 gap-x-5',
+          'grid gap-x-5',
+          pairsOnPhone ? 'grid-cols-2' : 'grid-cols-1',
           count === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
           count >= 4 && 'lg:grid-cols-4',
           besideAList && 'lg:auto-rows-[auto_auto_auto_1fr]',
