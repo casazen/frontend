@@ -23,7 +23,7 @@ const NO_LINES: readonly PaymentLedgerLine[] = [];
  * channel could not be read the server answers the amounts it had stored and says so: a calm notice, not an error. «Registra incasso» (above) marks the payments stale
  * when it succeeds, and the ledger is read again.
  */
-export function BookingLedgerSection({ bookingId }: { bookingId: string }) {
+export function BookingLedgerSection({ bookingId, channel = null }: { bookingId: string; channel?: string | null }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -55,6 +55,7 @@ export function BookingLedgerSection({ bookingId }: { bookingId: string }) {
           <PaymentLedgerTable
             lines={ledgerData?.lines ?? NO_LINES}
             label={t('paymentLedger.section.label')}
+            channel={channel}
             documentHref={documentLinkOf(hasPermission, flags)}
             isLoading={read === 'loading'}
             isError={read === 'failed'}

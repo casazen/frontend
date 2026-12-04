@@ -120,7 +120,7 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
         <BookingFiscalDocumentCard key={booking.id} bookingId={booking.id} onEditRecipient={() => setEditingRecipient(true)} />
         <BookingInvoiceDataSection bookingId={booking.id} editing={editingRecipient} onEditingChange={setEditingRecipient} />
       </div>
-      <BookingLedgerSection bookingId={booking.id} />
+      <BookingLedgerSection bookingId={booking.id} channel={booking.source} />
 
       <BookingOtaAmounts booking={booking} />
 
