@@ -31207,9 +31207,9 @@
         "title": "Aggiungi un servizio"
       },
       "zone": {
-        "change": "Cambia la zona",
         "areas_one": "{{count}} regione o raggio",
         "areas_other": "{{count}} regioni o raggi",
+        "change": "Cambia la zona",
         "count_one": "{{count}} comune",
         "count_other": "{{count}} comuni",
         "hint": "La zona è la stessa per tutti i tuoi servizi: la cambi una volta sola.",

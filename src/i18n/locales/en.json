@@ -31207,9 +31207,9 @@
         "title": "Add a service"
       },
       "zone": {
-        "change": "Change the zone",
         "areas_one": "{{count}} region or radius",
         "areas_other": "{{count}} regions or radii",
+        "change": "Change the zone",
         "count_one": "{{count}} comune",
         "count_other": "{{count}} comuni",
         "hint": "The zone is the same for all your services: you change it once.",
