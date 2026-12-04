@@ -41,7 +41,7 @@ describe('guided tour reads', () => {
       { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_auth_failed',
         lastFailedOperation: 'ReadAccommodation', lastUpstreamStatusCode: 403 },
       { status: 'WaitingForLicense', supplierReference: 'TEST-TICKET-01', errorCode: 'octorate_preparation_license_inactive',
-        verifiedRoomsLimit: 0, inventoryRoomCount: 0, licenseBlockReason: 'ZeroRoomLimit' },
+        verifiedLicenseTier: 'FREE', verifiedRoomsLimit: 0, inventoryRoomCount: 0, licenseBlockReason: 'FreeTier' },
       { status: 'Ready' },
     ]);
     await expect(guidedDemoAdapter({ url: `${path}/TEST-B/resume`, method: 'post', headers }))

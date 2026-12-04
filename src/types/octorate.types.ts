@@ -241,5 +241,5 @@ export interface PropertyPreparationEvidence {
   verifiedRoomsLimit?: number | null;
   verifiedLicenseExpiry?: string | null;
   inventoryRoomCount?: number | null;
-  licenseBlockReason?: 'UnconfirmedTier' | 'FreeTier' | 'ZeroRoomLimit' | 'Expired' | null;
+  licenseBlockReason?: 'UnconfirmedTier' | 'FreeTier' | 'Expired' | null;
 }

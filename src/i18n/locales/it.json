@@ -227,7 +227,7 @@
       "octorate_preparation_network_access_disabled": "Octorate segnala che l’accesso alla rete è disabilitato per questo ID. Chiedi di abilitarlo, poi riprova.",
       "octorate_preparation_network_mismatch": "La rete di fatturazione indicata da Octorate è diversa da quella configurata. Verifica la rete di questa struttura, poi riprova.",
       "octorate_not_found": "Octorate non ha trovato la risorsa richiesta. Consulta il passaggio interrotto e verifica l’accesso alla risorsa indicata.",
-      "octorate_preparation_license_inactive": "La licenza restituita da Octorate non è attiva o non consente di gestire prodotti. Controlla il piano con Octorate.",
+      "octorate_preparation_license_inactive": "La licenza restituita da Octorate è gratuita o scaduta. Controlla il piano con Octorate.",
       "octorate_preparation_license_unconfirmed": "I dati ricevuti non bastano per confermare il piano. Chiedi a Octorate di verificare la licenza per questo ID.",
       "octorate_unavailable": "La richiesta a Octorate non è andata a buon fine. Consulta i dettagli e riprova.",
       "octorate_not_connected": "Controlla quale collegamento Octorate richiede il passaggio interrotto, poi riprova.",
@@ -17798,7 +17798,6 @@
       "block": {
         "UnconfirmedTier": "Octorate non ha confermato il piano della licenza.",
         "FreeTier": "Il piano FREE non consente di completare l’associazione.",
-        "ZeroRoomLimit": "La licenza prevede un limite di zero camere.",
         "Expired": "La licenza è scaduta."
       }
     },
