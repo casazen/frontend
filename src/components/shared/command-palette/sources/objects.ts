@@ -7,8 +7,8 @@ import { openablePage, pathWithId } from './availability';
 
 /**
  * The properties, the bookings and the guests the pages have already loaded (UI-06). The palette reads the cache of the
- * queries (TanStack Query) and never asks the server: what the user has not opened yet is not here until the server search
- * (UI-13) exists. Only what the pages put in the cache is read, so the server has already decided what the user may see.
+ * queries (TanStack Query), so they show at the first letter, without a request; what the user has not opened yet comes from
+ * the server search (`server.ts`). Only what the pages put in the cache is read, so the server has already decided what the user may see.
  *
  * Privacy: the second line of a guest is empty (a name is all the palette says of a person); a booking says the property and
  * the dates of the stay, a property the city. No e-mail, phone, document, address or amount is shown, nor used to find

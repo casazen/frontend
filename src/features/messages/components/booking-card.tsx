@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { ChevronDown, ExternalLink, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ChannelLogo } from '@/features/bookings/components/channel-logo';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate, nightsBetween } from '@/lib/stay-dates';
@@ -108,7 +108,7 @@ export function BookingCard({ card, profilePath, bookingPath }: BookingCardProps
             <div className="text-muted-foreground">
               <dt className="sr-only">{t('messages.bookingCard.sourceLabel')}</dt>
               <dd>
-                <BrandLogo brand={card.source} label={t('messages.bookingCard.source', { source })} fallback={t('messages.bookingCard.source', { source })} />
+                <ChannelLogo brand={card.source} origin={card.origin} label={t('messages.bookingCard.source', { source })} fallback={t('messages.bookingCard.source', { source })} />
               </dd>
             </div>
           </dl>

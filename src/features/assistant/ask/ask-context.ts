@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { DraftGates } from './draft-kinds';
 
 export type AskRequest =
   | { intent: 'search'; question?: string }
@@ -7,8 +8,8 @@ export type AskRequest =
 
 export interface AskContextValue {
   canReadArrivals: boolean;
-  /** Ask may prepare a section of the house guide and save it once the host approves it (`askActions`). */
-  canDraft: boolean;
+  /** What Ask may prepare and save once the host approves it (`askActions`): guest portal texts, property texts. */
+  drafts: DraftGates;
   open: (request: AskRequest, from: HTMLElement) => void;
 }
 

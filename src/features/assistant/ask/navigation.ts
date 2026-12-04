@@ -39,7 +39,9 @@ function localIntent(text: string): Intent | undefined {
   if (booking && normalizeText(booking[1]).length >= 2) return { kind: 'booking', term: booking[1] };
   const value = normalizeText(strip);
   if (/^(?:(?:voglio|vorrei) invitare|invita|invite)\b/.test(value)) return { kind: 'invite', term: strip };
-  if (/\b(?:alloggiati|police (?:lodging|report))\b/.test(value)) return { kind: 'alloggiati' };
+  // Only the receipts archive is a place to open at once: «come funziona Alloggiati?» is a topic, answered with what CasaZen does and where.
+  if (/\b(?:report|ricevut[ae]|archivio|receipts?)\b.*\balloggiati\b|\balloggiati\b.*\b(?:report|ricevut[ae]|archivio|receipts?)\b|\bpolice (?:lodging|report)\b/.test(value))
+    return { kind: 'alloggiati' };
   if (/\b(?:fattur[ae]|invoices?|documenti fiscali)\b/.test(value)) return { kind: 'invoices', term: strip };
   if (/\b(?:cose da fare|da fare|todo|to do|outstanding tasks|pending tasks)\b/.test(value)) return { kind: 'tasks' };
   if (/\b(?:routine|automazion[ei]|automations?|ai agents?|agenti ai)\b/.test(value) &&
@@ -70,9 +72,13 @@ function canOpenPage(path: string, context: CommandContext): boolean {
   return Boolean(entry && hasEntryPermission(entry, context.hasPermission) && isEntryFeatureEnabled(entry, context.flags) && context.canOpenPath?.(path) !== false);
 }
 
-/** The topics whose page the user may open: the others are never offered, nor sent to the model. */
+/** The topics whose page (and link) the user may open: the others are never offered, nor sent to the model. */
 export function availableTopics(context: CommandContext): AskTopic[] {
-  return ASK_TOPICS.filter(topic => canOpenPage(topic.page, context));
+  return ASK_TOPICS.filter(topic => {
+    if (!canOpenPage(topic.page, context)) return false;
+    const area = getManifestEntry(topic.page)?.context;
+    return !topic.permission || Boolean(area && context.hasPermission?.(area, topic.permission));
+  });
 }
 
 export async function resolveAsk(text: string, context: CommandContext, orgName: string | null, signal: AbortSignal): Promise<Answer> {

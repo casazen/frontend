@@ -5,7 +5,7 @@ import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import type { CommandContext } from '@/components/shared/command-palette/types';
 import { ApiClient } from '@/api/client';
 import type { BookingListItem } from '@/types';
-import { fiscalPeriod, resolveAsk } from '../navigation';
+import { availableTopics, fiscalPeriod, resolveAsk } from '../navigation';
 
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { search: vi.fn() } }));
 vi.mock('@/api/internal-activities.api', () => ({ internalActivitiesApi: { getPending: vi.fn() } }));
@@ -82,7 +82,38 @@ describe('Ask CasaZen navigation', () => {
 
     await ask('Come faccio a mettere in pausa una casa?', withoutPortal);
     const body = vi.mocked(ApiClient.post).mock.lastCall?.[1] as { topics: { id: string }[] };
-    expect(body.topics).toEqual([]);
+    const offered = body.topics.map((topic) => topic.id);
+    expect(offered).not.toContain('arrival-instructions');
+    expect(offered).not.toContain('guest-extras');
+    expect(offered).toContain('house-rules');
+  });
+
+  it('withholds a topic whose link needs a permission the role lacks', async () => {
+    const reader = { ...context, hasPermission: (_area: string, permission: string) => permission !== 'property.write' };
+    expect(await ask('Come scrivo le regole della casa?', reader)).toEqual({ links: [], message: 'ask.accessUnavailable' });
+    expect(await ask('Come collego il calendario di Airbnb?', reader)).toEqual({ links: [], topic: 'ical-calendars' });
+  });
+
+  it('explains the main areas of the app as topics', async () => {
+    expect((await ask('Come funziona Alloggiati?')).topic).toBe('alloggiati');
+    expect((await ask('Come si calcola la tassa di soggiorno?')).topic).toBe('tourist-tax');
+    expect((await ask('Dove inserisco il CIN?')).topic).toBe('cin');
+    expect((await ask('Come faccio a far pagare gli ospiti con carta? Uso Stripe')).topic).toBe('online-payments');
+    expect((await ask('Come registro il contratto di locazione?')).topic).toBe('lease-contracts');
+    expect((await ask('Mi serve un idraulico')).topic).toBe('supplier-interventions');
+    expect((await ask('Come scrivo la descrizione dell’annuncio?')).topic).toBe('listing-texts');
+    expect((await ask('Dove carico le foto?')).topic).toBe('property-photos');
+    expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('keeps every topic within the limits the backend accepts', () => {
+    const topics = availableTopics(context);
+    expect(topics.length).toBeLessThanOrEqual(60);
+    expect(new Set(topics.map((topic) => topic.id)).size).toBe(topics.length);
+    for (const topic of topics) {
+      expect(topic.id).toMatch(/^[a-z][a-z0-9.-]{1,39}$/);
+      expect(topic.hint.length).toBeLessThanOrEqual(160);
+    }
   });
 
   it('takes the topic the model recognizes only among the ones it was offered', async () => {

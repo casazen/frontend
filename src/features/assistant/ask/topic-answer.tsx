@@ -7,7 +7,8 @@ import { bookingsApi } from '@/api/bookings.api';
 import { Button } from '@/components/ui/button';
 import { getManifestEntry } from '@/config/route-manifest';
 import { getNavLabel } from '@/lib/nav-labels';
-import { GuideDraftFlow } from './guide-draft-flow';
+import { DraftFlow } from './draft-flow';
+import { DRAFT_KINDS, type DraftGates } from './draft-kinds';
 import type { AskTopic } from './topics';
 
 /** The way to a page in the menus, from the top: «Impostazioni › Portale ospiti». */
@@ -27,14 +28,14 @@ export function TopicAnswer({
   topic,
   propertyId,
   bookingId,
-  canDraft,
+  drafts,
   autoDraft,
   onNavigate,
 }: {
   topic: AskTopic;
   propertyId: string | null;
   bookingId: string | null;
-  canDraft: boolean;
+  drafts: DraftGates;
   autoDraft: boolean;
   onNavigate: () => void;
 }) {
@@ -49,6 +50,8 @@ export function TopicAnswer({
   const contextProperty = propertyId ?? fromBooking.data ?? null;
   const waitingForContext = topic.perProperty && !propertyId && Boolean(bookingId) && fromBooking.isPending;
   const where = [...menuPath(topic.page, t), ...topic.placeKeys.map((key) => t(key))];
+  const canDraft = Boolean(topic.draft && drafts[DRAFT_KINDS[topic.draft.kind].gate]);
+  const linkKey = topic.perProperty && !contextProperty && topic.listLinkKey ? topic.listLinkKey : topic.linkKey;
 
   return (
     <div className="space-y-3" data-testid="ask-topic" data-topic={topic.id}>
@@ -62,13 +65,13 @@ export function TopicAnswer({
         </p>
         <Button asChild variant="outline" className="min-h-11 h-auto whitespace-normal">
           <Link to={topic.link(contextProperty)} onClick={onNavigate}>
-            {t(topic.linkKey)}
+            {t(linkKey)}
             <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
           </Link>
         </Button>
       </div>
       {topic.draft && canDraft && !waitingForContext && (
-        <GuideDraftFlow
+        <DraftFlow
           topic={topic}
           draft={topic.draft}
           propertyId={contextProperty}

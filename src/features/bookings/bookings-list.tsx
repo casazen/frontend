@@ -105,7 +105,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         <div className="flex min-w-0 items-start gap-2" data-testid="booking-source">
           <div className="min-w-0">
             <span className="inline-flex max-w-full items-center gap-2">
-              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
+              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} origin={booking.origin} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
               {booking.otaSource ? <OtaBadge /> : null}
             </span>
             {detail ? (

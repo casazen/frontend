@@ -54,6 +54,8 @@ Ogni prenotazione ha uno di questi cinque stati.
 ### Da dove arriva una prenotazione e cosa cambia
 L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il sito da cui arriva un «Sito diretto», o il portale dietro un channel manager.
 
+Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha prenotato l'ospite**: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo dell'agenzia è quello caricato in **Aspetto sito** ([[sito-prenotazione]]): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
+
 | Come arriva | Quando è valida | Chi incassa | Modifica | Annullamento |
 |---|---|---|---|---|
 | Sito, pagamento online con carta | Appena l'ospite paga (ha 30 minuti per completare, poi scade) | CasaZen, sul tuo conto di pagamento | Sì, prima dell'arrivo; i pagamenti si adeguano | Da te, con rimborso |
