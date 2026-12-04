@@ -9,6 +9,8 @@ import type { PropertySender, SenderConnectionTest, SwitchSenderRequest } from '
 
 export const PROPERTY_SENDER_KEY = 'property-sender';
 
+export const senderSwitchKey = (propertyId: string) => [PROPERTY_SENDER_KEY, propertyId, 'switch'] as const;
+
 const senderKey = (propertyId: string) => [PROPERTY_SENDER_KEY, propertyId] as const;
 
 /**
@@ -39,6 +41,7 @@ export function useSwitchSender(propertyId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: senderSwitchKey(propertyId),
     gcTime: 0,
     mutationFn: async (request: SwitchSenderRequest) => {
       try {
