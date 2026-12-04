@@ -1922,7 +1922,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 - Soggiorno: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione (Cosa significa «Su attivazione»?), i messaggi programmati. A destra l'ospite con i contatti, i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
 - Messaggi: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi Messaggi, assistente e recensioni.
 - Check-in online: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi Ospiti e check-in online.
-- Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso»; sotto i dati di fatturazione e l'elenco degli incassi. Vedi Incassi e pagamenti.
+- Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento (Aprire un documento dalla prenotazione). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi Incassi e pagamenti.
 - Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 #### Registrare l'arrivo di un ospite
@@ -3899,7 +3899,8 @@ Suggerimento: l'elenco si apre su «In arrivo», che non mostra i soggiorni già
 1. Apri Incassi e, sopra l'elenco, scegli «Per prenotazione e periodo».
 2. Imposta «Dal» e «Al». All'apertura c'è il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
 3. Leggi la tabella: «Incasso» (da dove vengono i soldi e il giorno), «Prenotazione», «Lordo», «Commissione», «Netto», «Accredito», «Stato» e «Documento».
-4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome è un link a Regime fiscale e documenti fiscali.
+4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome apre la pagina di quel documento (Aprire un documento dalla prenotazione).
+Nella scheda «Pagamento» di una prenotazione l'elenco degli incassi non ripete la colonna «Documento» quando sopra ci sono già i «Documenti fiscali» della prenotazione.
 La tabella non fa totali, perché gli importi di un periodo possono essere in valute diverse. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
 
 #### Registrare un incasso ricevuto fuori da CasaZen
@@ -4160,6 +4161,7 @@ Funzionalità: Report fiscali; Cosa fa: Riepilogo per immobile, ritenute e tassa
 Funzionalità: Impostare la fatturazione; Cosa fa: Percorso guidato: chi emette, IVA, numerazione, emissione, commercialista; Dove si trova: Regime fiscale › «Imposta la fatturazione»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Impostare la fatturazione
 Funzionalità: Bozze dei documenti; Cosa fa: A fine soggiorno CasaZen prepara da sola la bozza del documento; Dove si trova: Documenti fiscali; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scegliere se emettere da sola o con la tua conferma
 Funzionalità: Emissione di un documento; Cosa fa: Dà il numero al documento e lo emette a nome della tua organizzazione; Dove si trova: Documenti fiscali › «Emetti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Emettere un documento
+Funzionalità: Pagina del documento; Cosa fa: Mostra un documento da solo: totale, intestatario, cosa contiene, azioni, la sua prenotazione e i documenti collegati; Dove si trova: Prenotazione › «Pagamento» › nome del documento; Incassi › «Per prenotazione e periodo» › «Documento»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Aprire un documento dalla prenotazione
 Funzionalità: Emissione in blocco; Cosa fa: Emette più bozze insieme; Dove si trova: Documenti fiscali › «Emetti selezionate»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Emettere più bozze insieme
 Funzionalità: Invio all'ospite; Cosa fa: Manda all'ospite una e-mail con il link per scaricare il documento; Dove si trova: Documenti fiscali › «Invia al cliente»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare il documento all'ospite per e-mail
 Funzionalità: Nota di credito; Cosa fa: Corregge un documento già emesso; Dove si trova: Documenti fiscali › «Nota di credito»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Correggere un documento emesso con una nota di credito
@@ -4300,6 +4302,17 @@ Ti serve: il permesso di modificare i pagamenti e la funzione attiva; il percors
 3. Premi «Emetti». Vedi numero previsto, serie e totale.
 4. Premi «Emetti» per confermare.
 Cosa succede dopo: il documento ha il suo numero e non si modifica più. Non si annulla: per correggerlo emetti una nota di credito. Il numero definitivo lo assegna CasaZen all'emissione, in ordine e senza buchi.
+
+#### Aprire un documento dalla prenotazione
+
+Ti serve: il permesso di vedere i pagamenti e la funzione attiva.
+1. Apri la prenotazione e scegli la scheda «Pagamento».
+2. In «Documenti fiscali» leggi, per ogni documento, il totale, cosa contiene e a chi è intestato.
+3. Premi il nome del documento (per esempio «Ricevuta 2026/9»): si apre la sua pagina.
+4. In alto vedi il totale, l'intestatario, come è stato pagato e i pulsanti del documento; sotto, «Cosa contiene» con righe, IVA e totali.
+5. A destra trovi la prenotazione e i «Documenti collegati», cioè gli altri documenti della stessa prenotazione (per esempio la nota di credito che storna una fattura): premi un nome per aprirlo.
+6. Per tornare alla prenotazione premi il nome dell'ospite in alto, nel percorso della pagina, oppure «Apri la prenotazione».
+Dall'elenco «Documenti fiscali», invece, premere un documento apre il dettaglio a lato dell'elenco.
 
 #### Emettere più bozze insieme
 

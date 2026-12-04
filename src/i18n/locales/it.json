@@ -10881,7 +10881,8 @@
       "loading": "Carico i documenti fiscali…",
       "notFound": "Non troviamo i documenti di questa prenotazione, oppure non hai accesso.",
       "open": "Tutti i documenti fiscali",
-      "title": "Documento fiscale"
+      "title": "Documenti fiscali",
+      "contains": "Contiene:"
     },
     "correction": {
       "close": "Chiudi",
@@ -11267,6 +11268,22 @@
         "submitted": "Il file è stato preso in carico dal canale: ora aspettiamo la risposta dello SDI. La vedi qui, e nel «Da fare» se viene scartato.",
         "unconfirmed": "Non siamo riusciti a confermare l’invio: controlla lo stato qui sopra prima di riprovare.",
         "ownChannel": "Invii le fatture con il tuo servizio: CasaZen non ha inviato niente. Scarica l’XML, caricalo sul tuo servizio e poi premi «Dichiara inviato a mano»."
+      }
+    },
+    "page": {
+      "summary": "Riepilogo",
+      "content": "Cosa contiene",
+      "booking": "Prenotazione"
+    },
+    "related": {
+      "title": "Documenti collegati",
+      "loading": "Carico i documenti collegati…",
+      "failed": "Non riesco a leggere i documenti collegati.",
+      "none": "Nessun altro documento per questa prenotazione.",
+      "relation": {
+        "replaced": "Sostituito da questo documento",
+        "credited": "Stornato da questo documento",
+        "credits": "Storna questo documento"
       }
     }
   },
@@ -12365,8 +12382,8 @@
       "edit": "Controlla o modifica",
       "empty": "Nessun dato di fatturazione per questa prenotazione.",
       "kind": {
-        "Company": "Fattura per un'azienda.",
-        "Guest": "Fattura per una persona."
+        "Company": "Documenti intestati a un'azienda.",
+        "Guest": "Documenti intestati a una persona."
       },
       "loadFailed": "Non riesco a leggere i dati di fatturazione.",
       "loading": "Leggo i dati di fatturazione…",
@@ -23202,7 +23219,7 @@
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
-          "Nella scheda Pagamento della prenotazione trovi i Dati di fatturazione: a chi va intestata la fattura e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
+          "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione."

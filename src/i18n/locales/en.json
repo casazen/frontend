@@ -10881,7 +10881,8 @@
       "loading": "Loading the fiscal documents…",
       "notFound": "We cannot find the documents of this booking, or you do not have access.",
       "open": "All fiscal documents",
-      "title": "Fiscal document"
+      "title": "Fiscal documents",
+      "contains": "Contains:"
     },
     "correction": {
       "close": "Close",
@@ -11267,6 +11268,22 @@
         "submitted": "The channel took the file: now we wait for the answer of the SDI. You see it here, and in «To do» if it is rejected.",
         "unconfirmed": "We could not confirm the sending: check the state above before you try again.",
         "ownChannel": "You send the invoices with your own service: CasaZen sent nothing. Download the XML, upload it to your service and then press «Declare sent by hand»."
+      }
+    },
+    "page": {
+      "summary": "Summary",
+      "content": "What it contains",
+      "booking": "Booking"
+    },
+    "related": {
+      "title": "Related documents",
+      "loading": "Loading the related documents…",
+      "failed": "The related documents could not be read.",
+      "none": "No other document for this booking.",
+      "relation": {
+        "replaced": "Replaced by this document",
+        "credited": "Credited by this document",
+        "credits": "Credits this document"
       }
     }
   },
@@ -12365,8 +12382,8 @@
       "edit": "Check or change",
       "empty": "No invoice data for this booking yet.",
       "kind": {
-        "Company": "Invoice for a company.",
-        "Guest": "Invoice for a person."
+        "Company": "Documents made out to a company.",
+        "Guest": "Documents made out to a person."
       },
       "loadFailed": "We could not read the invoice data.",
       "loading": "Reading the invoice data…",
@@ -23202,7 +23219,7 @@
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
-          "In the Payment tab of the booking you find the Invoice data: who the invoice is made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
+          "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking."
