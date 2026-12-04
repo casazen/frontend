@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 28 novembre 2026)
+# Guida CasaZen (aggiornata il 4 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -1651,7 +1651,7 @@ La regola iniziale è un esempio (estate +30%, inverno −20%, festività nazion
 
 #### Cambiare prezzo e regole di più giorni e immobili
 
-Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni».
+Serve il permesso di modifica degli immobili. Si apre dal Calendario con «Cambia più giorni» (sul telefono è nel menu «⋯» in alto).
 1. Immobili. Scegli le case da toccare (al massimo 50 alla volta; «Scegli tutti» e «Togli la scelta» aiutano). Per ognuna leggi se è collegata al channel manager («la modifica viene inviata anche lì») o no («la modifica resta in CasaZen»).
 2. Periodo. Scegli «Dal giorno» e «Al giorno» (al massimo 366 giorni; non solo giorni già passati) e i «Giorni della settimana» da toccare. Di solito sono tutti.
 3. Cosa cambia. Per ciascuno di questi sette valori scegli «Lascia com'è», «Imposta» o «Togli la regola»; devi cambiarne almeno uno:
@@ -1821,7 +1821,7 @@ Attenzione: «Check-in online» (i dati e i documenti che l'ospite compila) e «
 
 #### Da dove arriva una prenotazione e cosa cambia
 
-L'elenco mostra il canale (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali) e l'origine (Portale, Sito dell'agenzia, Sito CasaZen, Manuale).
+L'elenco mostra il canale (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'origine (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il sito da cui arriva un «Sito diretto», o il portale dietro un channel manager.
 Come arriva: Sito, pagamento online con carta; Quando è valida: Appena l'ospite paga (ha 30 minuti per completare, poi scade); Chi incassa: CasaZen, sul tuo conto di pagamento; Modifica: Sì, prima dell'arrivo; i pagamenti si adeguano; Annullamento: Da te, con rimborso
 Come arriva: Sito, «Paga in struttura»; Quando è valida: Quando la accetti; Chi incassa: Tu, in struttura; Modifica: Non finché è una richiesta; Annullamento: Da te, o il rifiuto
 Come arriva: Inserita a mano; Quando è valida: Subito; Chi incassa: Tu (link di pagamento, bonifico o in struttura); Modifica: Sì, prima dell'arrivo; Annullamento: Da te
@@ -1958,7 +1958,7 @@ Quando il calendario del portale collegato non mostra più la prenotazione, o mo
 
 #### Aprire e leggere il calendario
 
-1. Apri Affitti brevi › Calendario.
+1. Apri Affitti brevi › Calendario. Da Prenotazioni ci arrivi anche dal menu «⋯» in alto, con «Vista calendario».
 2. Scegli la vista (Timeline, Mese, Settimana, Giorno), il periodo e, se vuoi, un solo immobile. Con una sola scelta nell'indirizzo puoi condividere o salvare la vista.
 3. Premi su un soggiorno per vederne il riepilogo e aprire la scheda. Premi su un blocco per leggerne il motivo.
 4. Se nella Timeline compare «date occupate due volte», due soggiorni si sovrappongono: aprili e decidi quale tenere.
@@ -1968,7 +1968,7 @@ Se non hai immobili, il calendario ti porta a «Vai alle proprietà» per crearn
 #### Bloccare delle date
 
 Ti serve: il permesso di modifica degli immobili.
-1. Nel calendario premi «Blocca date», oppure seleziona i giorni direttamente sul calendario e premi «Blocca».
+1. Nel calendario premi «Blocca date» (sul telefono è nel menu «⋯» in alto), oppure seleziona i giorni direttamente sul calendario e premi «Blocca».
 2. Scegli «Dalla notte del» e «Di nuovo libero dal» (il primo giorno di nuovo prenotabile, come il giorno di partenza di un soggiorno).
 3. Scegli il «Motivo»: «Soggiorno del proprietario», «Manutenzione» o «Altro motivo». Aggiungi una nota se vuoi: la vedi solo tu.
 4. Premi «Blocca date».
@@ -5789,7 +5789,7 @@ In Amministrazione › Proprietari vedi l'elenco e, per ognuno, apri i Dati fina
 
 Funzionalità: Elenco dei proprietari; Cosa fa: Mostra ogni proprietario con tipo, valuta, immobili e mandato in vigore; Dove si trova: Amministrazione › Proprietari; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Controllare l'elenco dei proprietari
 Funzionalità: Stato dell'attivazione dei proprietari; Cosa fa: Dice a che punto sono proprietari, quote, dati per i rendiconti e inviti; Dove si trova: Guida › «Vedi tutti i passi» › «Proprietari e rendiconti»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Vedere a che punto è l'attivazione dei proprietari
-Funzionalità: Aggiungere proprietari da file; Cosa fa: Importa i proprietari da un file .csv o .xlsx e li associa agli immobili già in CasaZen, con le quote; Dove si trova: Guida › «Vedi tutti i passi» › «Proprietari e rendiconti»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere i proprietari da un file
+Funzionalità: Aggiungere proprietari da file; Cosa fa: Importa i proprietari da un file .csv o .xlsx e li associa agli immobili già in CasaZen, con le quote; Dove si trova: Proprietari › «Aggiungi proprietari», oppure Guida › «Vedi tutti i passi» › «Proprietari e rendiconti»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere i proprietari da un file
 Funzionalità: Aggiungere un proprietario a mano; Cosa fa: Controlla e importa una sola riga scritta nella pagina; Dove si trova: «Proprietari e rendiconti» › «Aggiungi a mano»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere un proprietario a mano
 Funzionalità: Dati finanziari; Cosa fa: Una pagina a sezioni con il percorso del proprietario: Riepilogo, Anagrafica, Pagamenti, Mandato, Documenti dei soggiorni, Regola fiscale, Report e storico; Dove si trova: Proprietari › «Dati finanziari»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Completare i dati finanziari di un proprietario
 Funzionalità: Mandato; Cosa fa: Provvigione, IVA, forfait e commissioni sui pagamenti, a versioni nel tempo; Dove si trova: Dati finanziari › Mandato; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Registrare il mandato di un proprietario
@@ -5875,7 +5875,7 @@ La regola vale in base al giorno di partenza (check-out) del soggiorno. I mesi g
 
 Ti serve: essere titolare o amministratore dell'organizzazione.
 1. Apri Amministrazione › Fatturazione e, in «Il tuo piano», leggi il nome del piano. Se è «Agency», il piano c'è.
-2. Apri il menu dell'area Amministrazione e guarda se ci sono Proprietari e Chiusura mensile.
+2. Apri il menu dell'area Amministrazione e guarda se, nel gruppo «Gestione proprietari», ci sono Proprietari e Chiusura mensile.
 3. Se le voci ci sono ma, aprendole, vedi «Serve il piano Agency», l'organizzazione non ha il piano Agency. Come passarci da un'organizzazione già esistente il manuale non lo descrive: scrivi all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»).
 4. Se il piano è Agency ma le voci non ci sono, la funzione non è ancora accesa sul tuo ambiente (o non sei titolare né amministratore): scrivi all'assistenza nello stesso modo e chiedi l'attivazione.
 
@@ -5890,7 +5890,7 @@ Ti serve: essere titolare o amministratore, il piano Agency e il percorso «Iniz
 #### Controllare l'elenco dei proprietari
 
 1. Apri Amministrazione › Proprietari.
-2. Scrivi nel campo di ricerca sopra l'elenco per filtrare per nome.
+2. Scrivi nel campo «Cerca per nome» sopra l'elenco per filtrare per nome.
 3. Leggi la scheda di ogni proprietario: il nome, il tipo e la valuta (per esempio «Persona fisica · valuta EUR»), quanti immobili ha e il mandato in vigore (per esempio «Provvigione 20% + IVA, dal 1 gennaio 2026»).
 4. Se vedi «Manca il mandato», il proprietario non ha un mandato valido oggi: apri i suoi dati finanziari e registralo.
 5. L'elenco mostra i primi 20: premi «Mostra tutti (N)» per vederli tutti e «Mostra meno» per richiuderli.
@@ -5901,7 +5901,7 @@ Se non hai ancora nessun proprietario, la pagina ti porta da sola al passo «Pro
 
 Ti serve: essere titolare o amministratore; gli immobili già in CasaZen (il file non li crea: li cerca, e se non li trova scrive «Struttura non trovata»); per ogni riga il proprietario (codice proprietario o codice fiscale, nome o ragione sociale, persona o società, e-mail), l'immobile (il suo id, che vedi nella scheda dell'immobile, oppure il suo CIN), la quota e la data da cui vale. L'importazione non invia nessun invito.
 Attenzione: come data di partenza scegli il primo giorno del primo mese che devi ancora chiudere: i mesi prima restano bloccati e non si spostano indietro.
-1. Apri Guida (in alto) › «Vedi tutti i passi» e premi «Apri» sulla riga «Proprietari e rendiconti» di «Inizia con CasaZen». L'elenco Amministrazione › Proprietari non ha un pulsante per aggiungere proprietari: li aggiungi da questo passo, anche quando ne hai già (per esempio un sedicesimo).
+1. Apri Amministrazione › Proprietari e premi «Aggiungi proprietari» in alto, oppure apri Guida (in alto) › «Vedi tutti i passi» e premi «Apri» sulla riga «Proprietari e rendiconti» di «Inizia con CasaZen». In entrambi i casi arrivi allo stesso passo, anche quando hai già dei proprietari (per esempio per un sedicesimo).
 2. Nella fase «1. Proprietari» premi «Scarica il modello» e compilalo: una riga per ogni proprietario di ogni immobile. Il file è .csv o .xlsx, fino a 2 MB e 1.000 righe. Può portare anche valuta di pagamento, IBAN e BIC del proprietario; il mandato e la regola fiscale no: quelli si scrivono nei dati finanziari.
 3. Premi «Scegli il file» (o trascinalo dove vedi «Trascina qui il file dei proprietari»).
 4. Premi «Controlla il file». Leggi «Righe giuste» e «Righe da correggere» e, per ogni riga, l'esito: «Crea il proprietario», «Usa un proprietario già presente», «Crea l'associazione», «Aggiorna il periodo» o «Nessuna modifica». Un proprietario già presente viene riconosciuto dal codice proprietario, dal codice fiscale o dalla partita IVA, o dall'id che scrivi nel file.
@@ -6106,7 +6106,7 @@ Perché la funzione non è ancora accesa sul tuo ambiente, oppure perché non se
 
 #### Come aggiungo un proprietario quando ne ho già inseriti molti?
 
-L'elenco Amministrazione › Proprietari non ha un pulsante per aggiungerne. Apri Guida (in alto) › «Vedi tutti i passi», premi «Apri» sulla riga «Proprietari e rendiconti» e usa «Aggiungi a mano» oppure un nuovo file (Aggiungere i proprietari da un file).
+Apri Amministrazione › Proprietari e premi «Aggiungi proprietari» in alto (oppure Guida in alto › «Vedi tutti i passi» › «Apri» sulla riga «Proprietari e rendiconti»). Nel passo che si apre usa «Aggiungi a mano» oppure un nuovo file (Aggiungere i proprietari da un file).
 
 #### Il file dice «Struttura non trovata». Cosa significa?
 
@@ -7243,7 +7243,7 @@ Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un
 
 #### Collegare il calendario iCal
 
-1. Apri Disponibilità › Calendario («Sincronizzazione Calendario»). Nella sezione «Apple / Outlook / Airbnb» premi «Incolla link iCal».
+1. Apri Disponibilità › Calendario («Sincronizzazione Calendario»). Nella sezione «Collega il tuo calendario» (sotto ci sono i loghi dei calendari compatibili: Apple, Outlook, Google Calendar, Airbnb, Booking.com) premi «Incolla link iCal».
 2. Nella finestra «Collega feed iCal» incolla il link in «URL feed iCal». Non sai dove trovarlo? Premi «Scopri come fare» (o apri Guida iCal): ci sono i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook.
 3. Premi «Salva e sincronizza». Compare «Sincronizzazione avviata: il calendario si aggiorna tra pochi istanti», poi «Feed iCal connesso».
 4. Per aggiornare subito premi «Sincronizza ora»; di norma si aggiorna da solo ogni 15 minuti. Con «Modifica» cambi il link. Se la sincronizzazione fallisce vedi «Errore durante la sincronizzazione» con il motivo.
