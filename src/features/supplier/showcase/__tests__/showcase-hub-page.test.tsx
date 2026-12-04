@@ -90,6 +90,28 @@ describe('SupplierShowcaseHubPage: "Il mio sito vetrina" (SP-13c)', () => {
     await waitFor(() => expect(api.undoPublish).toHaveBeenCalledTimes(1));
   });
 
+  it('shows the logo of the showcase in the head, and the shop icon if it does not load', async () => {
+    renderPage(content({ draft: { logo: { mode: 'image', url: 'https://cdn.example/logo.png' } } }));
+
+    const logo = await screen.findByTestId('supplier-showcase-logo');
+    expect(logo).toHaveAttribute('src', 'https://cdn.example/logo.png');
+    expect(logo).toHaveAttribute('alt', '');
+    fireEvent.error(logo);
+    expect(screen.queryByTestId('supplier-showcase-logo')).not.toBeInTheDocument();
+    expect(screen.getByTestId('page-header-media').querySelector('svg.lucide-store')).not.toBeNull();
+  });
+
+  it.each([
+    ['initials chosen', { mode: 'text', url: 'https://cdn.example/logo.png' }],
+    ['an address that cannot be shown', { mode: 'image', url: '/uploads/logo.png' }],
+  ])('keeps the shop icon in the head with %s', async (_, logo) => {
+    renderPage(content({ draft: { logo } }));
+
+    await screen.findByTestId('supplier-showcase-focus');
+    expect(screen.queryByTestId('supplier-showcase-logo')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('page-header-media')).not.toBeInTheDocument();
+  });
+
   it('says what is missing and leads to the page where it is fixed, instead of offering to publish', async () => {
     renderPage(
       content({

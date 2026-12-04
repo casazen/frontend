@@ -2,12 +2,13 @@ import { Building2, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Monogram } from '@/components/shared/monogram';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import type { SupplierClient } from '@/types/supplier-clients';
 
-export function ClientTags({ client }: { client: SupplierClient }) {
+export function ClientTags({ client, className }: { client: SupplierClient; className?: string }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-foreground/70">
+    <div className={cn('mt-1 flex flex-wrap items-center gap-1.5 text-sm text-foreground/70', className)}>
       <span>{t(client.kind === 'private' ? 'supplier.clients.kind.private' : 'supplier.clients.kind.host')}</span>
       {client.regular ? <Badge variant="secondary">{t('supplier.clients.regular')}</Badge> : null}
     </div>

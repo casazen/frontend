@@ -43,8 +43,29 @@ describe('notification model', () => {
       'ticino-notification-due', 'ticino-notification-overdue', 'ticino-notification-declared',
       'swiss-notification-due', 'swiss-notification-overdue', 'swiss-notification-declared',
       'domain-verified', 'owner-login-ready', 'owner-login-failed',
+      'owner-f24-deadline', 'owner-f24-overdue', 'owner-cu-deadline', 'owner-cu-overdue', 'owner-close-reminder',
     ];
     for (const type of backend) expect(notificationKind(type).textKey, type).not.toBe('notifications.types.generic');
+  });
+
+  it.each([
+    ['owner-f24-deadline', 'ownerF24Deadline', '2026-02-13T06:40:00Z', '/app/account/owner-close?period=2026-01&step=tax'],
+    ['owner-f24-overdue', 'ownerF24Overdue', '2026-02-17T06:40:00Z', '/app/account/owner-close?period=2026-01&step=tax'],
+    ['owner-f24-deadline', 'ownerF24Deadline', '2026-01-06T06:40:00Z', '/app/account/owner-close?period=2025-12&step=tax'],
+    ['owner-cu-deadline', 'ownerCuDeadline', '2026-03-13T06:40:00Z', '/app/account/owner-close?period=2025-12&step=tax'],
+    ['owner-cu-overdue', 'ownerCuOverdue', '2026-03-17T06:40:00Z', '/app/account/owner-close?period=2025-12&step=tax'],
+    ['owner-close-reminder', 'ownerCloseReminder', '2026-02-10T06:40:00Z', '/app/account/owner-close?period=2026-01'],
+  ] as const)('notificationRoute_%s_OpensTheCloseOfThePeriodTheEntryIsAbout (%s, %s)', (type, key, createdAt, route) => {
+    expect(KNOWN_NOTIFICATION_TYPES).toContain(type);
+    expect(notificationRoute({ type, entityId: 'org-1', createdAt }, 'short-rent')).toBe(route);
+    expect(notificationRoute({ type, entityId: 'org-1', createdAt }, null)).toBe(route);
+    expect(notificationRoute({ type, entityId: null, createdAt }, 'account')).toBeNull();
+    expect(notificationKind(type).textKey).toBe(`notifications.types.${key}`);
+    for (const locale of [it_, en]) expect(lookup(locale, `notifications.types.${key}`)).not.toBe(lookup(locale, 'notifications.types.generic'));
+  });
+
+  it('notificationRoute_ALiveCloseAlertWithoutADate_IsAboutTheMonthBeforeToday', () => {
+    expect(notificationRoute({ type: 'owner-close-reminder', entityId: 'org-1' }, 'account')).toMatch(/^\/app\/account\/owner-close\?period=\d{4}-\d{2}$/);
   });
 
   it.each([

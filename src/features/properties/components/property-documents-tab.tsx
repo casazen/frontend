@@ -30,67 +30,71 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
 
   return (
     <div className="@container min-w-0">
-      <div className="grid min-w-0 gap-4 @3xl:grid-cols-2 @3xl:items-start">
-        {requiresItalianCin(property.country) ? (
-          <InfoCard
-            icon={ShieldCheck}
-            title={t('property.detail.cinTitle')}
-            hint={
-              <ManualHint page="cin-identificazione-ticino" anchor="cin-cosa-e-e-cosa-controlla-casazen" title={t('property.detail.cinTitle')}>
-                {t('property.detail.cinDescription')}
-              </ManualHint>
-            }
-            data-testid="property-cin-card"
-          >
-            <div className="flex flex-wrap items-center gap-3">
-              <PropertyCinBadge cinStatus={property.cinStatus} cinCode={property.cinCode} />
-              {canWrite ? (
-                <Button type="button" variant="outline" size="sm" onClick={onEditCin}>
-                  <Pencil aria-hidden="true" className="size-4" />
-                  {t('property.detail.editCin')}
+      <div className="grid min-w-0 gap-4 @3xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @3xl:items-start">
+        <div className="min-w-0 space-y-4">
+          {requiresItalianCin(property.country) ? (
+            <InfoCard
+              icon={ShieldCheck}
+              title={t('property.detail.cinTitle')}
+              hint={
+                <ManualHint page="cin-identificazione-ticino" anchor="cin-cosa-e-e-cosa-controlla-casazen" title={t('property.detail.cinTitle')}>
+                  {t('property.detail.cinDescription')}
+                </ManualHint>
+              }
+              data-testid="property-cin-card"
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <PropertyCinBadge cinStatus={property.cinStatus} cinCode={property.cinCode} />
+                {canWrite ? (
+                  <Button type="button" variant="outline" size="sm" onClick={onEditCin}>
+                    <Pencil aria-hidden="true" className="size-4" />
+                    {t('property.detail.editCin')}
+                  </Button>
+                ) : null}
+              </div>
+            </InfoCard>
+          ) : (
+            <SwissRegistrationGuidance propertyId={property.id} variant="page" canWrite={canWrite} municipalityHref={propertyEditPath(property.id)} />
+          )}
+
+          {property.isInTicino ? (
+            <InfoCard
+              icon={Landmark}
+              title={t('swiss.property.title')}
+              hint={
+                <ManualHint page="cin-identificazione-ticino" anchor="notificare-gli-ospiti-alla-polizia-del-ticino" title={t('swiss.property.title')}>
+                  {t('swiss.property.description')}
+                </ManualHint>
+              }
+              data-testid="swiss-property-card"
+            >
+              {flags.guestRegistrationRegimes ? null : canWrite ? (
+                <TicinoStructureIdForm propertyId={property.id} value={property.ticinoStructureId} />
+              ) : (
+                <p className="text-sm">{property.ticinoStructureId ?? t('swiss.property.noId')}</p>
+              )}
+              <div>
+                <Button asChild variant="outline" size="sm" className="min-h-11">
+                  <Link
+                    to={ticinoLayerPath(property.id)}
+                    onClick={(event) => {
+                      if (drawer.open(TICINO_LAYER_KIND, property.id, { opener: event.currentTarget })) event.preventDefault();
+                    }}
+                    data-testid="ticino-police-link"
+                  >
+                    {t('swiss.property.open')}
+                  </Link>
                 </Button>
-              ) : null}
-            </div>
-          </InfoCard>
-        ) : (
-          <SwissRegistrationGuidance propertyId={property.id} variant="page" canWrite={canWrite} municipalityHref={propertyEditPath(property.id)} className="@3xl:col-span-2" />
-        )}
+              </div>
+            </InfoCard>
+          ) : null}
 
-        {property.isInTicino ? (
-          <InfoCard
-            icon={Landmark}
-            title={t('swiss.property.title')}
-            hint={
-              <ManualHint page="cin-identificazione-ticino" anchor="notificare-gli-ospiti-alla-polizia-del-ticino" title={t('swiss.property.title')}>
-                {t('swiss.property.description')}
-              </ManualHint>
-            }
-            data-testid="swiss-property-card"
-          >
-            {flags.guestRegistrationRegimes ? null : canWrite ? (
-              <TicinoStructureIdForm propertyId={property.id} value={property.ticinoStructureId} />
-            ) : (
-              <p className="text-sm">{property.ticinoStructureId ?? t('swiss.property.noId')}</p>
-            )}
-            <div>
-              <Button asChild variant="outline" size="sm" className="min-h-11">
-                <Link
-                  to={ticinoLayerPath(property.id)}
-                  onClick={(event) => {
-                    if (drawer.open(TICINO_LAYER_KIND, property.id, { opener: event.currentTarget })) event.preventDefault();
-                  }}
-                  data-testid="ticino-police-link"
-                >
-                  {t('swiss.property.open')}
-                </Link>
-              </Button>
-            </div>
-          </InfoCard>
-        ) : null}
+          {property.country === 'IT' && <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />}
+        </div>
 
-        <PropertyDocumentsSection icon={FileText} propertyId={property.id} documents={property.documents} />
-
-        {property.country === 'IT' && <PropertyInstitutionalPortals key={property.id} property={property} canWrite={canWrite} />}
+        <div className="min-w-0 space-y-4">
+          <PropertyDocumentsSection icon={FileText} propertyId={property.id} documents={property.documents} />
+        </div>
       </div>
     </div>
   );

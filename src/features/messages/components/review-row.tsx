@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { RatingStars } from '@/features/reviews/components/rating-stars';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
@@ -17,9 +18,10 @@ interface ReviewRowProps {
   search: string;
   now: Date;
   compact: boolean;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-export function ReviewRow({ thread, selected, search, now, compact }: ReviewRowProps) {
+export function ReviewRow({ thread, selected, search, now, compact, propertyPhotos }: ReviewRowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const guest = thread.guestName?.trim() || t('messages.thread.sender.guest');
@@ -59,7 +61,9 @@ export function ReviewRow({ thread, selected, search, now, compact }: ReviewRowP
         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground/70">
           <ChannelBadge channel={thread.channel} />
           {thread.bookingCode ? <span>{thread.bookingCode}</span> : null}
-          {thread.propertyName ? <span className="min-w-0 truncate">{thread.propertyName}</span> : null}
+          {thread.propertyName ? (
+            <PropertyNameWithThumb name={thread.propertyName} photoUrls={thread.propertyId ? propertyPhotos?.get(thread.propertyId) : undefined} />
+          ) : null}
           {!compact && stay ? <span>{stay}</span> : null}
           {thread.needsReply ? (
             <Badge variant="warning" data-testid="review-row-not-answered">

@@ -113,6 +113,15 @@ describe('SupplierInboxPage (SU-08, SP-08c)', () => {
     await waitFor(() => expect(screen.getByTestId('supplier-inbox-urgent')).toHaveAttribute('href', '/app/supplier/inbox/r-open'));
   });
 
+  it('SupplierInboxPage_Row_ShowsTheIconOfTheCategoryAndTheInitialsOfTheClient', async () => {
+    renderPage();
+
+    const table = await findTable();
+    await within(table).findByRole('button', { name: 'Pulizie' });
+    expect(table.querySelector('[data-category-mark="cleaning"] svg.lucide-sparkles')).not.toBeNull();
+    expect(table.querySelector('[data-monogram]')).toHaveTextContent('ZS');
+  });
+
   it('SupplierInboxPage_ChipsSearchAndFilters_AreAskedOfTheServer', async () => {
     const { unmount } = renderPage('/app/supplier/inbox?chip=tutte');
     await findTable();

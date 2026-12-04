@@ -148,7 +148,10 @@
       "zipCode": "postal code",
       "country": "country",
       "location": "coordinates",
-      "contact": { "email": "organization email", "phone": "organization phone" }
+      "contact": {
+        "email": "organization email",
+        "phone": "organization phone"
+      }
     },
     "importTitle": "Record sources (optional)",
     "importFile": "JSON inventory of CasaZen listings and their sources",
@@ -252,7 +255,41 @@
       "review": "Staff review needed",
       "pending": "Octorate preparation in progress",
       "licensePending": "Awaiting Octorate license verification",
-      "unlinked": "To link to Octorate"
+      "unlinked": "To link to Octorate",
+      "ready": "Ready · in sync with Octorate"
+    },
+    "sync": {
+      "title": "CasaZen and Octorate sync",
+      "ready": "Property ready: CasaZen and Octorate are in sync.",
+      "choices": "OTA channels, messages and police and ISTAT reporting are your choice: switch them on whenever you want; they never hold the property back.",
+      "steps": {
+        "structure": {
+          "done": "Accommodation created and linked on Octorate",
+          "pending": "Accommodation being prepared on Octorate",
+          "failed": "Accommodation needs a check"
+        },
+        "room": {
+          "done": "Room created and linked",
+          "pending": "Room to link",
+          "failed": "Room needs a check"
+        },
+        "calendar": {
+          "done": "Availability sent and accepted by Octorate",
+          "pending": "Availability being sent to Octorate",
+          "failed": "Availability could not be sent: contact CasaZen support"
+        },
+        "bookings": {
+          "done": "Octorate bookings imported",
+          "pending": "Booking import in progress",
+          "failed": "Booking import failed"
+        }
+      },
+      "messages": {
+        "active": "OTA messages: in sync.",
+        "pending": "OTA messages: waiting for the first read.",
+        "chatNotLicensed": "OTA messages: the property’s Octorate license does not include chat.",
+        "failed": "OTA messages: the last read failed; CasaZen tries again."
+      }
     },
     "openPreparation": "Open the Octorate connection",
     "openPreparationFor": "Open the Octorate connection for {{name}}",
@@ -1754,11 +1791,6 @@
       "description": "Account information and API testing tools"
     },
     "badges": {
-      "cin": {
-        "valid": "Valid",
-        "missing": "Missing",
-        "invalid": "Invalid"
-      },
       "job": {
         "succeeded": "Completed",
         "failed": "Failed",
@@ -7283,7 +7315,6 @@
       "result": {
         "closed": "This check was already finished: here is how it went.",
         "ok": {
-
           "codeHeldTouristTax": "Your identity is verified. The access code will reach you after the tourist tax is paid.",
           "codeLabel": "Your access code",
           "noCode": "Your identity is verified. If your booking has an email address, we sent the access code there; otherwise your host will give you the access instructions.",
@@ -17862,7 +17893,12 @@
       "swissNotificationOverdue": "The deadline to notify the cantonal authority of the guests of an arrival has passed.",
       "ticinoNotificationDeclared": "Someone on your team updated the police notification of an arrival in Ticino.",
       "ticinoNotificationDue": "The guests of an arrival in Ticino must be notified to the cantonal police within 24 hours.",
-      "ticinoNotificationOverdue": "The 24 hours to notify the cantonal police of the guests of an arrival in Ticino have passed."
+      "ticinoNotificationOverdue": "The 24 hours to notify the cantonal police of the guests of an arrival in Ticino have passed.",
+      "ownerF24Deadline": "The F24 of the owners' withholding is due on the 16th: prepare it and pay it.",
+      "ownerF24Overdue": "The F24 of the owners' withholding was due on the 16th: check the payment.",
+      "ownerCuDeadline": "The Certificazione Unica of the owners' withholding is due on 16 March.",
+      "ownerCuOverdue": "The Certificazione Unica of the owners' withholding was due on 16 March: check the filing.",
+      "ownerCloseReminder": "Some owners of last month are not closed yet: pick up the month-end close."
     }
   },
   "octorate": {
@@ -18685,7 +18721,7 @@
         "error": "The credentials could not be opened.",
         "fields": {
           "unitCode": "Unit code",
-        "extraCode": "Further code",
+          "extraCode": "Further code",
           "password": "Password",
           "username": "User name"
         },
@@ -20068,7 +20104,7 @@
       "title": "Record a correction",
       "toOwner": "In favour of the owner (added to the balance)"
     },
-    "description": "Check, approve and publish the owners' statements, then close the month.",
+    "description": "The month in four steps: check, statements, pay and close, taxes.",
     "errors": {
       "generic": "It did not work. Try again in a moment.",
       "withField": "{{message}} (field: {{field}})"
@@ -20319,26 +20355,8 @@
       }
     },
     "focus": {
-      "blocked": {
-        "title_one": "{{count}} anomaly to resolve before closing",
-        "title_other": "{{count}} anomalies to resolve before closing"
-      },
-      "body": "Statements with no anomaly: {{ready}} out of {{owners}} ({{percent}}%). Approve, publish and close the ones below.",
-      "check": "Check the month",
-      "closed": {
-        "body": "All the statements of the month are closed: nothing is posted in this month any more.",
-        "title": "{{period}} is closed"
-      },
-      "empty": {
-        "body": "This month has no owner revenue, charges or payments. If you expected something, check the month.",
-        "title": "No statement to prepare in {{period}}"
-      },
       "kicker": "Close of {{period}}",
-      "ready": {
-        "title": "All in order: you can go on"
-      },
-      "then": "Then: approve, publish and close the statements below.",
-      "who": "Your turn"
+      "check": "Check the month"
     },
     "fx": {
       "base": "From currency",
@@ -20354,24 +20372,6 @@
       "sourceHint": "For example: Bank of Italy, rate of 12/10.",
       "submit": "Add the rate",
       "title": "Add an exchange rate"
-    },
-    "groups": {
-      "approved": {
-        "hint": "Ready to publish to the owner.",
-        "title": "Approved"
-      },
-      "published": {
-        "hint": "The owner sees them. Record the payment and close the month.",
-        "title": "Published"
-      },
-      "toPrepare": {
-        "hint": "There is no statement yet.",
-        "title": "To prepare"
-      },
-      "toVerify": {
-        "hint": "Drafts to check and approve, or flagged for anomalies to resolve.",
-        "title": "To check"
-      }
     },
     "issue": {
       "channelCommissionMissing": {
@@ -20473,6 +20473,131 @@
       "unpostedSource": {
         "how": "Press «Check the month»: the missing lines are posted to the ledger.",
         "title": "Some movements are not posted yet"
+      }
+    },
+    "journey": {
+      "stepper": "Steps of the close",
+      "position": "Step {{index}} of {{total}}",
+      "why": "Why:",
+      "back": "Back: {{step}}",
+      "next": "Next: {{step}}",
+      "closedGroup": "Closed",
+      "groups": {
+        "toPrepare": "To prepare",
+        "toVerify": "To check",
+        "approved": "To publish",
+        "published": "To pay and close"
+      },
+      "hero": {
+        "todo_one": "{{count}} step left to close {{period}}",
+        "todo_other": "{{count}} steps left to close {{period}}",
+        "taxLeft": "Month closed: taxes are left",
+        "done": "{{period}} is closed",
+        "doneBody": "Statements closed and withholding in order. Well done!",
+        "empty": "Nothing to close in {{period}}",
+        "emptyBody": "No income, expense or payment of the owners. Expected something? Check the month.",
+        "progress": "Month-end close: {{percent}}% done",
+        "go": "Continue: {{step}}"
+      },
+      "steps": {
+        "check": {
+          "label": "Check",
+          "title": "Check the month",
+          "why": "statements come from the ledger: this brings in the income, commissions and expenses of the month.",
+          "careful": "A blocking anomaly changes the owner's balance: fix it before they see it.",
+          "more": "«Check the month» posts the movements of the month and shows the anomalies, each with the button that resolves it.",
+          "left_one": "{{count}} to fix",
+          "left_other": "{{count}} to fix",
+          "done": "In order",
+          "repeat": "You can run it again any time: what is already right does not change.",
+          "clean": "No anomalies: the month is ready for the statements.",
+          "warningsTitle": "Good to know"
+        },
+        "statements": {
+          "label": "Statements",
+          "title": "Prepare, approve and publish",
+          "why": "the statement tells the owner what was earned and what is due to them.",
+          "careful": "Once published it never changes: every correction becomes a new version.",
+          "more": "Prepare drafts it from the ledger, Approve confirms it, Publish shows it to the owner with its PDF.",
+          "left_one": "{{count}} to do",
+          "left_other": "{{count}} to do",
+          "done": "Published",
+          "allDone": "Every statement is published."
+        },
+        "settle": {
+          "label": "Pay and close",
+          "title": "Pay the owners and close",
+          "why": "the withholding is born when you record the payment: the month of the transfer decides which F24 it goes into.",
+          "careful": "Closing locks the month: anything that arrives later is recorded with a correction.",
+          "more": "Record the transfer made to the owner, then close. If the balance does not match the payments, a reason is needed.",
+          "left_one": "{{count}} to close",
+          "left_other": "{{count}} to close",
+          "done": "Closed",
+          "waits": "You can close from {{day}}, when the month is over. Payments can be recorded already.",
+          "notReady_one": "{{count}} statement is not published yet.",
+          "notReady_other": "{{count}} statements are not published yet.",
+          "toStatements": "Go to the statements",
+          "wires": "Many transfers? Create the file for the bank and pay them all at once.",
+          "allDone": "Every owner is paid and closed."
+        },
+        "tax": {
+          "label": "Taxes",
+          "title": "Withholding, F24 and Certificazione Unica",
+          "why": "the withholding kept from the owners is paid to the State with the F24.",
+          "careful": "CasaZen prepares the data: you or your accountant pay and file.",
+          "more": "The F24 is paid by the 16th of the month after the payments; the Certificazione Unica is filed by 16 March of the next year.",
+          "left_one": "To pay",
+          "left_other": "To pay",
+          "done": "In order",
+          "allDone": "Nothing to pay, or already paid: the month is in order."
+        }
+      },
+      "pipeline": {
+        "label": "Where the statements stand",
+        "toPrepare": "To prepare",
+        "toVerify": "To check",
+        "approved": "To publish",
+        "published": "Published"
+      },
+      "choice": {
+        "title": "How do you want to go on?",
+        "suggested": "Suggested",
+        "one": {
+          "title": "One by one",
+          "body": "You look at each owner before confirming."
+        },
+        "all": {
+          "title": "All together",
+          "body": "One click for the whole month: we tell you who did not go on and why."
+        },
+        "allSummary_one": "«{{step}}» for the whole month: {{count}} owner waits for this step. We ask you to confirm before it starts.",
+        "allSummary_other": "«{{step}}» for the whole month: {{count}} owners wait for this step. We ask you to confirm before it starts.",
+        "run": "{{step}} for everyone"
+      },
+      "deadlines": {
+        "title": "Deadlines",
+        "bell": "We also remind you in the bell.",
+        "due": "by {{date}}",
+        "in_one": "in {{count}} day",
+        "in_other": "in {{count}} days",
+        "today": "today",
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "done": "done",
+        "remind": "Reminder",
+        "reminded": "Reminder downloaded: open it to add it to your calendar.",
+        "f24": {
+          "title": "F24 of the withholding of {{month}}",
+          "open": "Go to the F24",
+          "event": "CasaZen: F24 of the withholding of {{month}}",
+          "eventBody": "The F24 of the owners' withholding is due today. In CasaZen: Month-end close, Taxes step."
+        },
+        "cu": {
+          "title": "Certificazione Unica {{year}}",
+          "open": "Go to the CU",
+          "event": "CasaZen: Certificazione Unica {{year}}",
+          "eventBody": "The Certificazione Unica of the owners' withholding is due today. In CasaZen: Month-end close, Taxes step."
+        }
       }
     },
     "line": {
@@ -20661,9 +20786,6 @@
       "versionsError": "I cannot read the versions.",
       "warnings_one": "{{count}} notice",
       "warnings_other": "{{count}} notices"
-    },
-    "rows": {
-      "title": "Statements of the month"
     },
     "statement": {
       "backToClose": "Back to the month-end close",
@@ -22994,7 +23116,7 @@
           "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
           "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
           "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find pages you can access and topics of the manual.",
-          "Ask CasaZen finds accessible pages by name and, when you ask how to do something, points to the manual topics. In short-term rentals, ask which arrivals today have incomplete check-in. Check the scope shown and open a booking to verify it. The demo uses sample records. You can also open arrivals directly from the Dashboard.",
+          "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. For some sections of the house guide (arrival, the house, departure, parking, local tips), when the feature is on, it offers to prepare a draft: it saves it only when you press “Approve and save”; with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
         ]
       },
@@ -23026,6 +23148,7 @@
         "keywords": "airbnb booking ota sync",
         "steps": [
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
+          "When the page shows “Property ready”, CasaZen and Octorate are in sync: accommodation and room linked, availability accepted by Octorate and bookings imported. OTA channels, messages and police and ISTAT reporting stay your choice and never hold the property back.",
           "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
@@ -23328,7 +23451,10 @@
         "signLine": "Scan the code to leave us a contact and receive news and offers. It is optional.",
         "signTitle": "Welcome!",
         "title": "Welcome QR"
-      }
+      },
+      "readMore": "Read more",
+      "readLess": "Show less",
+      "noDescription": "No description yet: guests read it on the booking site, write it from «Edit»."
     },
     "info": {
       "timezone": "Timezone",
@@ -23383,7 +23509,10 @@
       "legacy": "Photo no longer available: delete it and upload it again.",
       "actionFailed": "The operation failed. Please try again.",
       "manage": "Manage photos",
-      "add": "Add photos"
+      "add": "Add photos",
+      "all_one": "{{count}} photo",
+      "all_other": "All {{count}} photos",
+      "show": "Show photo {{index}}"
     },
     "documents": {
       "title": "Documents",
@@ -23442,7 +23571,10 @@
       "total": "Confirmed bookings",
       "upcoming": "Upcoming",
       "active": "In progress",
-      "nextCheckIn": "Next check-in"
+      "nextCheckIn": "Next check-in",
+      "upcomingTitle": "Upcoming stays",
+      "upcomingEmpty": "No upcoming stays for this property.",
+      "upcomingError": "We cannot read the upcoming stays."
     },
     "pricing": {
       "title": "Seasonal suggestions",
@@ -23675,6 +23807,17 @@
       "description": "The Italian CIN does not apply to this property. Check the requirements of the canton and municipality where the property is located.",
       "ticino": "In Ticino, including Lugano, obtain the cantonal identification number and display it in listings. This number is separate from the Italian CIN. CasaZen does not automatically verify cantonal registration.",
       "link": "Accommodation registration · Ticino Turismo"
+    },
+    "hero": {
+      "label": "At a glance",
+      "bedrooms_one": "Bedroom",
+      "bedrooms_other": "Bedrooms",
+      "bathrooms_one": "Bathroom",
+      "bathrooms_other": "Bathrooms",
+      "guests": "Guests at most",
+      "nightly": "Nightly rate",
+      "nextArrival": "Next arrival",
+      "noArrival": "None ahead"
     }
   },
   "propertyBooking": {

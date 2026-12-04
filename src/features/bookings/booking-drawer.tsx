@@ -5,20 +5,24 @@ import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
 import type { DetailContentProps } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
+import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
 import { useRefreshDashboard } from '@/queries/use-dashboard';
+import { useProperties } from '@/queries/use-properties';
 import type { Booking } from '@/types';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
+import { ChannelName } from './components/booking-facts';
 import { BookingOriginBadge } from './components/booking-origin-badge';
 import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
-import { originRepeatsChannel } from './lib/ota-stay';
+import { bookingSourceName, CHANNEL_ICONS, channelOf, originRepeatsChannel } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
 
@@ -40,6 +44,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id);
+  const { data: properties } = useProperties({ mode: 'short' });
   const refresh = useRefreshDashboard();
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const [params] = useSearchParams();
@@ -52,16 +57,26 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
   const step = nextStep(booking, hasPermission('short-rent', 'booking.write'), t);
   const nights = bookingNights(booking);
   const guest = booking.guest;
+  const guestName = `${guest.firstName} ${guest.lastName}`.trim();
+  const photoUrls = Array.isArray(properties) ? properties.find((property) => property.id === booking.propertyId)?.photoUrls : undefined;
   const date = (value: string) => formatStayDate(stayDateOf(value), locale, { weekday: 'short', day: 'numeric', month: 'long' });
 
   return (
     <div className="space-y-5 pb-2" data-testid="booking-drawer">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 break-words text-lg font-semibold">{`${guest.firstName} ${guest.lastName}`.trim()}</p>
-          <Badge variant={BOOKING_STATUS_VARIANTS[booking.status] ?? 'secondary'}>{getBookingStatusLabel(booking.status, t)}</Badge>
+      <div className="flex min-w-0 items-center gap-3">
+        {guestName ? <Monogram name={guestName} className="size-10 rounded-full" /> : null}
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 break-words text-lg font-semibold">{guestName}</p>
+            <Badge variant={BOOKING_STATUS_VARIANTS[booking.status] ?? 'secondary'}>{getBookingStatusLabel(booking.status, t)}</Badge>
+          </div>
+          {booking.propertyName ? (
+            <p className="flex min-w-0 items-center gap-1.5 text-sm text-foreground/70">
+              <PropertyThumb photoUrls={photoUrls} className="h-5 w-7 rounded [&_svg]:size-3" />
+              <span className="min-w-0 break-words">{booking.propertyName}</span>
+            </p>
+          ) : null}
         </div>
-        {booking.propertyName ? <p className="break-words text-sm text-foreground/70">{booking.propertyName}</p> : null}
       </div>
 
       {step ? (
@@ -93,7 +108,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
           <>
             <dt className="text-foreground/70">{t('booking.detailPage.source')}</dt>
             <dd className="font-medium">
-              {getBookingSourceLabel(booking.source, t)}
+              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-drawer-source" />
               {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
             </dd>
           </>

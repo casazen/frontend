@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Monogram } from '@/components/shared/monogram';
 import { useOwnerPayouts, useOwnerVersions } from '@/queries/use-owner-accounting';
 import type { OwnerPeriodReadiness } from '@/types';
 import {
@@ -50,7 +51,8 @@ export function OwnerCloseRow({ period, owner, name, monthOver }: OwnerCloseRowP
   return (
     <li id={`owner-${owner.ownerId}`} className="flex scroll-mt-24 flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between" data-testid="owner-row" data-owner={owner.ownerId} data-status={latest?.status ?? 'none'}>
       <div className="min-w-0 space-y-1">
-        <h4 className="break-words text-base font-semibold">
+        <h4 className="flex min-w-0 items-center gap-2.5 break-words text-base font-semibold">
+          <Monogram name={name} className="size-8 rounded-lg text-xs" />
           {latest ? (
             <Link to={statementPath(latest.id)} className="underline-offset-4 hover:underline" data-testid={`${testId}-open`}>
               {name}

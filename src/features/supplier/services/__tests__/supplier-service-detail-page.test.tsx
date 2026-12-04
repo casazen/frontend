@@ -132,6 +132,18 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
       expect(screen.getByDisplayValue('15,50')).toBeInTheDocument();
     });
 
+    it('shows the cover of the service in the head, and the icon of its category when it has no photo', async () => {
+      const { unmount } = renderPage();
+      await page();
+      expect(screen.getByTestId('page-header-media').querySelector('img')).toHaveAttribute('src', 'https://cdn.example/a.jpg');
+      unmount();
+
+      renderPage(createFakeCatalog([makeService({ id: 'g', category: 'gardening', photoUrls: [] })]), 'g');
+      await page();
+      expect(screen.getByTestId('page-header-media').querySelector('img')).toBeNull();
+      expect(screen.getByTestId('page-header-media').querySelector('svg.lucide-leaf')).not.toBeNull();
+    });
+
     it('shows a service on quote with no amount, and an hourly one with its rate', async () => {
       renderPage(createFakeCatalog([makeService({ id: 'q', name: 'Ristrutturazione', requiresQuote: true, priceFromCents: null })]), 'q');
       await page();

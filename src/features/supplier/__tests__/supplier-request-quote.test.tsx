@@ -354,8 +354,18 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     expect(screen.getByTestId('supplier-request-payment-net')).toHaveTextContent('88,16 €');
     expect(screen.getByTestId('supplier-request-payment-state')).toHaveTextContent('Richiesto al cliente');
     expect(screen.getByTestId('supplier-request-payment-how')).toHaveTextContent('Online, con CasaZen');
+    expect(screen.getByTestId('supplier-request-payment-how').querySelector('[data-brand-logo="Stripe"] img')).toHaveAttribute('alt', '');
     expect(screen.getByTestId('supplier-request-payment-reminders')).toHaveTextContent('2 inviati · l’ultimo il 10 ottobre');
     expect(screen.getByTestId('supplier-request-price-lines')).toHaveTextContent('Manodopera');
     expect(screen.getByTestId('supplier-request-price-lines')).toHaveTextContent('80,50 €');
+  });
+
+  it('SupplierRequestDetailPage_PaymentOutsideCasaZen_ShowsNoStripeLogo', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, paymentMode: 'Manual' });
+    renderPage();
+
+    const how = await screen.findByTestId('supplier-request-payment-how');
+    expect(how).toHaveTextContent('Fuori da CasaZen');
+    expect(how.querySelector('[data-brand-logo]')).toBeNull();
   });
 });

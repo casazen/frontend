@@ -32,6 +32,8 @@ interface BulkCloseDialogProps {
   monthOver: boolean;
   nameOf: (ownerId: string) => string;
   pollMs?: number;
+  /** The step a page of the road asks for (the step the person is on); without it, the step the month needs first. */
+  initialAction?: OwnerBulkAction;
 }
 
 /**
@@ -42,13 +44,13 @@ interface BulkCloseDialogProps {
  * it goes on following the run, reads the month again where it is open when the run ends (or can no longer be read) and tells in a toast how it went, with the way back to the result. No run
  * is started for a month the server says is not over.
  */
-export function BulkCloseDialog({ open, onOpenChange, onKeepChange, period, readiness, summary, monthOver, nameOf, pollMs }: BulkCloseDialogProps) {
+export function BulkCloseDialog({ open, onOpenChange, onKeepChange, period, readiness, summary, monthOver, nameOf, pollMs, initialAction }: BulkCloseDialogProps) {
   const { t } = useTranslation();
   const { month } = useOwnerFormat();
   const start = useStartBulkStep();
   const refresh = useRefreshOwnerAccounting();
   const suggested = readiness && summary ? suggestedBulkAction(readiness, summary, monthOver) : 'Post';
-  const [action, setAction] = useState<OwnerBulkAction>(suggested);
+  const [action, setAction] = useState<OwnerBulkAction>(initialAction ?? suggested);
   const [typed, setTyped] = useState('');
   const [started, setStarted] = useState<OwnerBulkRun | null>(null);
   const isOpen = useRef(open);
@@ -98,7 +100,7 @@ export function BulkCloseDialog({ open, onOpenChange, onKeepChange, period, read
     start.reset();
     setStarted(null);
     setTyped('');
-    setAction(suggested);
+    setAction(initialAction ?? suggested);
   };
 
   const handleOpenChange = (next: boolean) => {

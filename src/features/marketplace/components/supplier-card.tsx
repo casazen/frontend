@@ -1,9 +1,8 @@
-import { createElement, useState } from 'react';
+import { createElement } from 'react';
 import { Clock3, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Monogram } from '@/components/shared/monogram';
+import { Face } from '@/components/shared/face';
 import { AlignedCard } from '@/components/ui/card';
-import { displayableMediaUrls } from '@/lib/media-url';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { CARD_LIFT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -22,11 +21,8 @@ interface SupplierCardProps {
 const CHIP_ICON = 'size-3.5 shrink-0';
 
 /** The first photo of the supplier's showcase, or its initials when it has none: a face in a grid of names. */
-function SupplierFace({ supplier }: { supplier: Pick<SupplierPicker, 'legalName' | 'photoUrls'> }) {
-  const [failed, setFailed] = useState<string>();
-  const photo = displayableMediaUrls(supplier.photoUrls)[0];
-  if (!photo || photo === failed) return <Monogram name={supplier.legalName} />;
-  return <img src={photo} alt="" loading="lazy" decoding="async" onError={() => setFailed(photo)} className="size-12 shrink-0 rounded-2xl object-cover" data-testid="supplier-photo" />;
+export function SupplierFace({ supplier, className }: { supplier: Pick<SupplierPicker, 'legalName' | 'photoUrls'>; className?: string }) {
+  return <Face name={supplier.legalName} photoUrls={supplier.photoUrls} className={className} testId="supplier-photo" />;
 }
 
 export function SupplierCard({ supplier, rows, onOpen }: SupplierCardProps) {

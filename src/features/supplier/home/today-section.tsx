@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { formatRomeDateTime, romeDateOf, romeWallClock } from '@/lib/stay-dates';
 import { useSupplierChecklist, useSupplierInboxCounts, useSupplierToday } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
@@ -199,6 +200,7 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
     id: request.id,
     ...whenOf(request, today, locale),
     title: name,
+    icon: categoryIcon(request.category),
     subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale)]
       .filter(Boolean)
       .join(' · '),
@@ -227,6 +229,7 @@ function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowCont
     id: job.id,
     ...whenOf(job, today, locale),
     title: job.propertyName || name,
+    icon: categoryIcon(job.category),
     subtitle: [job.propertyName ? name : job.clientName, job.city].filter(Boolean).join(' · '),
     ...note,
     onOpen: () => void open(job.id),

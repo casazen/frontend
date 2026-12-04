@@ -8,6 +8,7 @@ import { getProblemMessage, translateErrorCode } from '@/lib/api-errors';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useContinueExistingInventory, useExistingInventoryBatch, useOtaChannelChoices, useRunExistingInventory } from '@/queries/use-existing-inventory-import';
 import { canSubmitImportMapping, channelNextAction, isBatchComplete, isBatchUpdating, isChannelStopped, unknownResultItems } from './existing-inventory';
+import { ChannelRowName } from './listing-parts';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
@@ -47,7 +48,7 @@ export function ExistingImportResult({ batchId, submitting = false, readOnly = f
     ? 'completedTitle'
     : isBatchUpdating(batch.data) ? 'workingTitle' : 'attentionTitle';
   const updated = batch.data?.updatedAt ? formatRomeDateTime(batch.data.updatedAt, i18n.language) : '';
-  const nameOf = (code: string) => catalog.choices.find((choice) => choice.code === code)?.name ?? code;
+  const choiceOf = (code: string) => catalog.choices.find((choice) => choice.code === code);
   const refresh = (
     <Button type="button" size="sm" variant="outline" className={TOUCH_TARGET} loading={batch.isFetching} disabled={busy} onClick={() => void batch.refetch()}>
       {t('octorate.connect.existing.result.refresh')}
@@ -91,7 +92,7 @@ export function ExistingImportResult({ batchId, submitting = false, readOnly = f
           return (
             <li key={channel.channelCode} className="min-w-0 space-y-2 rounded-md border p-3 text-sm" data-testid={`existing-result-${channel.channelCode}`} data-status={channel.status}>
               <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                <p className="break-words font-medium">{nameOf(channel.channelCode)}</p>
+                <ChannelRowName name={choiceOf(channel.channelCode)?.name ?? channel.channelCode} logoUrl={choiceOf(channel.channelCode)?.logoUrl} />
                 <Badge variant={connected ? 'success' : channel.status === 'Completed' ? 'secondary' : stopped ? 'warning' : 'outline'}>
                   {channel.status === 'Completed' && !connected
                     ? t('octorate.connect.existing.result.completedWithoutLinks')

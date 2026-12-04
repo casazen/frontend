@@ -186,6 +186,7 @@ Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione so
 ### Rispondere a una richiesta
 1. Apri **Richieste**. L'elenco si apre su «Da rispondere». Le altre schede sono «In attesa del cliente», «Programmate», «Da incassare», «Archivio» e «Tutte».
 2. Il pulsante in alto «Rispondi alla più urgente» apre la prima. Puoi anche cercare («Cerca servizio, comune o cliente») e filtrare per servizio, comune, provenienza e giorno del lavoro.
+   Ogni riga ha l'icona del tipo di servizio e le iniziali del cliente; la provenienza è «Dal tuo sito» oppure «Host di CasaZen», con il marchio di CasaZen.
 3. Apri la richiesta. Leggi «Il lavoro» (servizio, urgenza, note, immobile, soggiorno) e quando.
 4. Scegli:
    - **«Accetta»**: il lavoro è tuo; ora vedi indirizzo e contatti. Se il servizio è su preventivo, «Accetta senza preventivo» lo prende senza voci;

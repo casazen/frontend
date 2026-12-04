@@ -10,6 +10,7 @@ import type { PaymentListItem } from '@/types';
 import { PaymentsPage } from '../payments-page';
 
 vi.mock('@/api/payments.api', () => ({ paymentsApi: { getAll: vi.fn() } }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
   Toaster: () => null,
@@ -92,7 +93,7 @@ function renderPage(rows: PaymentListItem[], initial = '/app/short-rent/payments
 async function shownGuests(): Promise<string[]> {
   const table = await screen.findByRole('table', { name: 'Pagamenti' });
   const cells = within(table).getAllByRole('rowheader').map((cell) => cell.textContent ?? '');
-  return GUESTS.filter((guest) => cells.some((text) => text.startsWith(guest)));
+  return GUESTS.filter((guest) => cells.some((text) => text.includes(guest)));
 }
 
 const address = () => screen.getByTestId('search').textContent;
@@ -174,6 +175,18 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
 
     expect(await shownGuests()).toEqual(['Dario Passato', 'Fabio Annullato']);
     expect(address()).toBe('?chip=all');
+  });
+
+  it('PaymentsPage_ARow_ShowsTheInitialsOfTheGuestAndThePayPalLogoInPlaceOfTheWord', async () => {
+    renderPage([payment({ id: 'pp', guestName: 'Anna Futura', method: 'PayPal' }), payment({ id: 'cc', guestName: 'Bruno Presto', method: 'CreditCard' })]);
+
+    const table = await screen.findByRole('table', { name: 'Pagamenti' });
+    const [paypal, card] = within(table).getAllByRole('row').slice(1);
+    expect(paypal.querySelector('[data-monogram]')).toHaveTextContent('AF');
+    expect(paypal.querySelector('[data-brand-logo="PayPal"] img')).toHaveAttribute('src', '/integrations/payments/paypal.webp');
+    expect(within(paypal).getByText('PayPal')).toHaveClass('sr-only');
+    expect(card.querySelector('[data-brand-logo]')).toBeNull();
+    expect(within(card).getByText('Carta di credito')).toBeVisible();
   });
 
   it('PaymentsPage_ASearchThatFindsNothing_KeepsTheGenericWords', async () => {

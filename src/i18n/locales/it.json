@@ -148,7 +148,10 @@
       "zipCode": "CAP",
       "country": "Paese",
       "location": "coordinate",
-      "contact": { "email": "email dell’organizzazione", "phone": "telefono dell’organizzazione" }
+      "contact": {
+        "email": "email dell’organizzazione",
+        "phone": "telefono dell’organizzazione"
+      }
     },
     "importTitle": "Registrazione fonti (facoltativa)",
     "importFile": "Elenco JSON delle schede CasaZen e delle fonti",
@@ -252,7 +255,41 @@
       "review": "Verifica dello staff",
       "pending": "In preparazione su Octorate",
       "licensePending": "In attesa della licenza Octorate",
-      "unlinked": "Da associare a Octorate"
+      "unlinked": "Da associare a Octorate",
+      "ready": "Pronta · sincronizzata con Octorate"
+    },
+    "sync": {
+      "title": "Sincronizzazione tra CasaZen e Octorate",
+      "ready": "Struttura pronta: CasaZen e Octorate sono sincronizzati.",
+      "choices": "Portali OTA, messaggi e invio di Alloggiati e ISTAT sono scelte tue: attivali quando vuoi, non bloccano la struttura.",
+      "steps": {
+        "structure": {
+          "done": "Struttura creata e associata su Octorate",
+          "pending": "Struttura in preparazione su Octorate",
+          "failed": "Struttura da verificare"
+        },
+        "room": {
+          "done": "Camera creata e collegata",
+          "pending": "Camera da collegare",
+          "failed": "Camera da verificare"
+        },
+        "calendar": {
+          "done": "Disponibilità inviata e accettata da Octorate",
+          "pending": "Disponibilità in invio a Octorate",
+          "failed": "Invio della disponibilità non riuscito: contatta l’assistenza CasaZen"
+        },
+        "bookings": {
+          "done": "Prenotazioni di Octorate importate",
+          "pending": "Importazione delle prenotazioni in corso",
+          "failed": "Importazione delle prenotazioni non riuscita"
+        }
+      },
+      "messages": {
+        "active": "Messaggi OTA: sincronizzati.",
+        "pending": "Messaggi OTA: in attesa della prima lettura.",
+        "chatNotLicensed": "Messaggi OTA: la licenza Octorate della struttura non include la chat.",
+        "failed": "Messaggi OTA: l’ultima lettura non è riuscita, CasaZen riprova."
+      }
     },
     "openPreparation": "Apri il collegamento Octorate",
     "openPreparationFor": "Apri il collegamento Octorate per {{name}}",
@@ -1754,11 +1791,6 @@
       "description": "Informazioni account e strumenti per il test API"
     },
     "badges": {
-      "cin": {
-        "valid": "Valido",
-        "missing": "Mancante",
-        "invalid": "Non valido"
-      },
       "job": {
         "succeeded": "Completato",
         "failed": "Fallito",
@@ -7283,7 +7315,6 @@
       "result": {
         "closed": "Questa verifica era già conclusa: ecco com'è andata.",
         "ok": {
-
           "codeHeldTouristTax": "La tua identità è verificata. Il codice di accesso ti arriverà dopo il pagamento della tassa di soggiorno.",
           "codeLabel": "Il tuo codice di accesso",
           "noCode": "La tua identità è verificata. Se la tua prenotazione ha un indirizzo email, il codice di accesso è stato inviato lì; altrimenti chi gestisce la struttura ti darà le istruzioni per entrare.",
@@ -17862,7 +17893,12 @@
       "swissNotificationOverdue": "La scadenza per notificare all'autorità del cantone gli ospiti di un arrivo è passata.",
       "ticinoNotificationDeclared": "Qualcuno del tuo team ha aggiornato la notifica alla polizia di un arrivo in Ticino.",
       "ticinoNotificationDue": "Gli ospiti di un arrivo in Ticino vanno notificati alla polizia cantonale entro 24 ore.",
-      "ticinoNotificationOverdue": "Sono passate le 24 ore per notificare alla polizia cantonale gli ospiti di un arrivo in Ticino."
+      "ticinoNotificationOverdue": "Sono passate le 24 ore per notificare alla polizia cantonale gli ospiti di un arrivo in Ticino.",
+      "ownerF24Deadline": "L'F24 delle ritenute dei proprietari scade il 16: preparalo e versalo.",
+      "ownerF24Overdue": "L'F24 delle ritenute dei proprietari è scaduto il 16: controlla il versamento.",
+      "ownerCuDeadline": "La Certificazione Unica delle ritenute dei proprietari scade il 16 marzo.",
+      "ownerCuOverdue": "La Certificazione Unica delle ritenute dei proprietari è scaduta il 16 marzo: controlla l'invio.",
+      "ownerCloseReminder": "Alcuni proprietari del mese scorso non sono ancora chiusi: riprendi la chiusura mensile."
     }
   },
   "octorate": {
@@ -18685,7 +18721,7 @@
         "error": "Non è stato possibile aprire le credenziali.",
         "fields": {
           "unitCode": "Codice appartamento",
-        "extraCode": "Codice aggiuntivo",
+          "extraCode": "Codice aggiuntivo",
           "password": "Password",
           "username": "Nome utente"
         },
@@ -20068,7 +20104,7 @@
       "title": "Registra una rettifica",
       "toOwner": "A favore del proprietario (si somma al saldo)"
     },
-    "description": "Controlla, approva e pubblica i rendiconti dei proprietari, poi chiudi il mese.",
+    "description": "Il mese in quattro passi: controlla, rendiconti, paga e chiudi, fisco.",
     "errors": {
       "generic": "Non è andata a buon fine. Riprova tra poco.",
       "withField": "{{message}} (campo: {{field}})"
@@ -20319,26 +20355,8 @@
       }
     },
     "focus": {
-      "blocked": {
-        "title_one": "{{count}} anomalia da risolvere prima di chiudere",
-        "title_other": "{{count}} anomalie da risolvere prima di chiudere"
-      },
-      "body": "Rendiconti senza anomalie: {{ready}} su {{owners}} ({{percent}}%). Approva, pubblica e chiudi quelli qui sotto.",
-      "check": "Controlla il mese",
-      "closed": {
-        "body": "Tutti i rendiconti del mese sono chiusi: in questo mese non si registra più niente.",
-        "title": "{{period}} è chiuso"
-      },
-      "empty": {
-        "body": "In questo mese non ci sono incassi, addebiti o pagamenti dei proprietari. Se ti aspettavi qualcosa, controlla il mese.",
-        "title": "Nessun rendiconto da preparare in {{period}}"
-      },
       "kicker": "Chiusura di {{period}}",
-      "ready": {
-        "title": "Tutto in ordine: puoi andare avanti"
-      },
-      "then": "Poi: approvare, pubblicare e chiudere i rendiconti qui sotto.",
-      "who": "Tocca a te"
+      "check": "Controlla il mese"
     },
     "fx": {
       "base": "Valuta di partenza",
@@ -20354,24 +20372,6 @@
       "sourceHint": "Per esempio: Banca d'Italia, cambio del 12/10.",
       "submit": "Aggiungi il cambio",
       "title": "Aggiungi un cambio"
-    },
-    "groups": {
-      "approved": {
-        "hint": "Pronti da pubblicare al proprietario.",
-        "title": "Approvati"
-      },
-      "published": {
-        "hint": "Il proprietario li vede. Registra il pagamento e chiudi il mese.",
-        "title": "Pubblicati"
-      },
-      "toPrepare": {
-        "hint": "Non c'è ancora un rendiconto.",
-        "title": "Da preparare"
-      },
-      "toVerify": {
-        "hint": "Bozze da controllare e approvare, o segnalate per anomalie da risolvere.",
-        "title": "Da verificare"
-      }
     },
     "issue": {
       "channelCommissionMissing": {
@@ -20473,6 +20473,131 @@
       "unpostedSource": {
         "how": "Premi «Controlla il mese»: le righe mancanti si registrano nel registro.",
         "title": "Ci sono movimenti non ancora registrati"
+      }
+    },
+    "journey": {
+      "stepper": "Passi della chiusura",
+      "position": "Passo {{index}} di {{total}}",
+      "why": "Perché:",
+      "back": "Indietro: {{step}}",
+      "next": "Avanti: {{step}}",
+      "closedGroup": "Chiusi",
+      "groups": {
+        "toPrepare": "Da preparare",
+        "toVerify": "Da verificare",
+        "approved": "Da pubblicare",
+        "published": "Da pagare e chiudere"
+      },
+      "hero": {
+        "todo_one": "Ancora {{count}} passo per chiudere {{period}}",
+        "todo_other": "Ancora {{count}} passi per chiudere {{period}}",
+        "taxLeft": "Mese chiuso: resta il fisco",
+        "done": "{{period}} è chiuso",
+        "doneBody": "Rendiconti chiusi e ritenute in regola. Ottimo lavoro!",
+        "empty": "Niente da chiudere in {{period}}",
+        "emptyBody": "Nessun incasso, spesa o pagamento dei proprietari. Ti aspettavi qualcosa? Controlla il mese.",
+        "progress": "Chiusura del mese: {{percent}}% fatto",
+        "go": "Continua: {{step}}"
+      },
+      "steps": {
+        "check": {
+          "label": "Controlla",
+          "title": "Controlla il mese",
+          "why": "i rendiconti nascono dal registro: qui entrano incassi, commissioni e spese del mese.",
+          "careful": "Un'anomalia bloccante cambia il saldo del proprietario: sistemala prima che lui lo veda.",
+          "more": "«Controlla il mese» registra i movimenti del mese e mostra le anomalie, ognuna con il pulsante che la risolve.",
+          "left_one": "{{count}} da sistemare",
+          "left_other": "{{count}} da sistemare",
+          "done": "In ordine",
+          "repeat": "Puoi ripeterlo quando vuoi: ciò che è già giusto non cambia.",
+          "clean": "Nessuna anomalia: il mese è pronto per i rendiconti.",
+          "warningsTitle": "Da sapere"
+        },
+        "statements": {
+          "label": "Rendiconti",
+          "title": "Prepara, approva e pubblica",
+          "why": "il rendiconto dice al proprietario quanto ha incassato e quanto gli spetta.",
+          "careful": "Pubblicato non si modifica più: ogni correzione diventa una nuova versione.",
+          "more": "Prepara crea la bozza dal registro, Approva la conferma, Pubblica la mostra al proprietario con il suo PDF.",
+          "left_one": "{{count}} da fare",
+          "left_other": "{{count}} da fare",
+          "done": "Pubblicati",
+          "allDone": "Tutti i rendiconti sono pubblicati."
+        },
+        "settle": {
+          "label": "Paga e chiudi",
+          "title": "Paga i proprietari e chiudi",
+          "why": "la ritenuta nasce quando registri il pagamento: il mese del bonifico decide in quale F24 finisce.",
+          "careful": "Chiudere blocca il mese: ciò che arriva dopo si registra con una rettifica.",
+          "more": "Registra il bonifico fatto al proprietario, poi chiudi. Se il saldo non torna con i pagamenti serve un motivo.",
+          "left_one": "{{count}} da chiudere",
+          "left_other": "{{count}} da chiudere",
+          "done": "Chiusi",
+          "waits": "Potrai chiudere dal {{day}}, quando il mese è finito. I pagamenti puoi registrarli già ora.",
+          "notReady_one": "{{count}} rendiconto non è ancora pubblicato.",
+          "notReady_other": "{{count}} rendiconti non sono ancora pubblicati.",
+          "toStatements": "Vai ai rendiconti",
+          "wires": "Tanti bonifici? Crea il file per la banca e pagali tutti insieme.",
+          "allDone": "Tutti i proprietari sono pagati e chiusi."
+        },
+        "tax": {
+          "label": "Fisco",
+          "title": "Ritenute, F24 e Certificazione Unica",
+          "why": "le ritenute trattenute ai proprietari vanno versate allo Stato con l'F24.",
+          "careful": "CasaZen prepara i dati: il versamento e l'invio li fai tu o il commercialista.",
+          "more": "L'F24 si versa entro il 16 del mese dopo i pagamenti; la Certificazione Unica si invia entro il 16 marzo dell'anno dopo.",
+          "left_one": "Da versare",
+          "left_other": "Da versare",
+          "done": "In regola",
+          "allDone": "Niente da versare, o già versato: il mese è in regola."
+        }
+      },
+      "pipeline": {
+        "label": "A che punto sono i rendiconti",
+        "toPrepare": "Da preparare",
+        "toVerify": "Da verificare",
+        "approved": "Da pubblicare",
+        "published": "Pubblicati"
+      },
+      "choice": {
+        "title": "Come vuoi procedere?",
+        "suggested": "Consigliato",
+        "one": {
+          "title": "Uno per uno",
+          "body": "Guardi ogni proprietario prima di confermare."
+        },
+        "all": {
+          "title": "Tutti insieme",
+          "body": "Un clic per tutto il mese: ti diciamo chi non è andato avanti e perché."
+        },
+        "allSummary_one": "«{{step}}» per tutto il mese: {{count}} proprietario aspetta questo passo. Prima di partire ti chiediamo conferma.",
+        "allSummary_other": "«{{step}}» per tutto il mese: {{count}} proprietari aspettano questo passo. Prima di partire ti chiediamo conferma.",
+        "run": "{{step}} per tutti"
+      },
+      "deadlines": {
+        "title": "Scadenze",
+        "bell": "Te le ricordiamo anche nella campanella.",
+        "due": "entro il {{date}}",
+        "in_one": "tra {{count}} giorno",
+        "in_other": "tra {{count}} giorni",
+        "today": "oggi",
+        "late_one": "scaduta da {{count}} giorno",
+        "late_other": "scaduta da {{count}} giorni",
+        "done": "fatto",
+        "remind": "Promemoria",
+        "reminded": "Promemoria scaricato: aprilo per aggiungerlo al calendario.",
+        "f24": {
+          "title": "F24 delle ritenute di {{month}}",
+          "open": "Vai all'F24",
+          "event": "CasaZen: F24 delle ritenute di {{month}}",
+          "eventBody": "Oggi scade il versamento dell'F24 delle ritenute dei proprietari. In CasaZen: Chiusura mensile, passo Fisco."
+        },
+        "cu": {
+          "title": "Certificazione Unica {{year}}",
+          "open": "Vai alla CU",
+          "event": "CasaZen: Certificazione Unica {{year}}",
+          "eventBody": "Oggi scade l'invio della Certificazione Unica delle ritenute dei proprietari. In CasaZen: Chiusura mensile, passo Fisco."
+        }
       }
     },
     "line": {
@@ -20661,9 +20786,6 @@
       "versionsError": "Non riesco a leggere le versioni.",
       "warnings_one": "{{count}} avviso",
       "warnings_other": "{{count}} avvisi"
-    },
-    "rows": {
-      "title": "Rendiconti del mese"
     },
     "statement": {
       "backToClose": "Torna alla chiusura mensile",
@@ -22994,7 +23116,7 @@
           "Se è attivo «Inizia con CasaZen», l’amministratore può aprire il piano dalla Home Affitti brevi. Per gli immobili italiani, scegli chi invia i dati degli ospiti e controlla il riepilogo prima di confermare. Il piano mostra il prossimo compito. Puoi uscire e ritrovarlo dalla Home.",
           "Scegli l’area di lavoro: Affitti brevi, Affitti lunghi, Amministrazione o Fornitori. Le aree e le azioni disponibili dipendono dal tuo ruolo e dagli immobili assegnati.",
           "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare le pagine a cui hai accesso e gli argomenti del manuale.",
-          "Chiedi a CasaZen cerca le pagine accessibili per nome e, se chiedi come fare una cosa, indica gli argomenti del manuale. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Controlla l’ambito indicato e scegli una prenotazione per verificarla. In demo i dati sono di esempio. Puoi sempre aprire gli arrivi direttamente dal Cruscotto.",
+          "Chiedi a CasaZen ti dice dove si fa una cosa, con il percorso nel menu e il pulsante per arrivarci, e apre le pagine accessibili per nome. Per alcune sezioni della guida della casa (arrivo, la casa, partenza, parcheggio, consigli sulla zona), quando la funzione è attiva, propone di preparare una bozza: la salva solo se premi «Approva e salva»; con «Non va bene» puoi chiedergli di riprovare o farlo tu. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Per leggere il manuale usa la ricerca della Guida. In demo i dati sono di esempio.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza."
         ]
       },
@@ -23026,6 +23148,7 @@
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
+          "Quando la scheda mostra «Struttura pronta», CasaZen e Octorate sono sincronizzati: struttura e camera collegate, disponibilità accettata da Octorate e prenotazioni importate. Portali OTA, messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano la struttura.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
@@ -23328,7 +23451,10 @@
         "signLine": "Inquadra il codice per lasciarci un contatto e ricevere novità e offerte. È facoltativo.",
         "signTitle": "Benvenuto!",
         "title": "QR di benvenuto"
-      }
+      },
+      "readMore": "Leggi tutto",
+      "readLess": "Mostra meno",
+      "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica»."
     },
     "info": {
       "timezone": "Fuso orario",
@@ -23383,7 +23509,10 @@
       "legacy": "Foto non più disponibile: eliminala e caricala di nuovo.",
       "actionFailed": "Operazione non riuscita. Riprova.",
       "manage": "Gestisci foto",
-      "add": "Aggiungi foto"
+      "add": "Aggiungi foto",
+      "all_one": "{{count}} foto",
+      "all_other": "Tutte le {{count}} foto",
+      "show": "Mostra la foto {{index}}"
     },
     "documents": {
       "title": "Documenti",
@@ -23442,7 +23571,10 @@
       "total": "Prenotazioni confermate",
       "upcoming": "In arrivo",
       "active": "In corso",
-      "nextCheckIn": "Prossimo check-in"
+      "nextCheckIn": "Prossimo check-in",
+      "upcomingTitle": "Prossimi soggiorni",
+      "upcomingEmpty": "Nessun soggiorno in arrivo per questo immobile.",
+      "upcomingError": "Non riusciamo a leggere i prossimi soggiorni."
     },
     "pricing": {
       "title": "Suggerimenti stagionali",
@@ -23675,6 +23807,17 @@
       "description": "Il CIN italiano non si applica a questa struttura. Verifica gli obblighi del Cantone e del Comune in cui si trova l’alloggio.",
       "ticino": "In Ticino, quindi anche a Lugano, occorre ottenere il numero identificativo cantonale e riportarlo negli annunci. Questo numero non è un CIN. CasaZen non verifica automaticamente la registrazione cantonale.",
       "link": "Registrazione alloggi · Ticino Turismo"
+    },
+    "hero": {
+      "label": "In breve",
+      "bedrooms_one": "Camera",
+      "bedrooms_other": "Camere",
+      "bathrooms_one": "Bagno",
+      "bathrooms_other": "Bagni",
+      "guests": "Ospiti al massimo",
+      "nightly": "Tariffa a notte",
+      "nextArrival": "Prossimo arrivo",
+      "noArrival": "Nessuno in vista"
     }
   },
   "propertyBooking": {

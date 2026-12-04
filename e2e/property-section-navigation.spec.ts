@@ -12,9 +12,9 @@ for (const width of [390, 1440]) {
     if (width === 390) {
       await page.getByTestId('property-tabs-select').selectOption('photos');
     } else {
-      await expect(page.getByRole('tablist', { name: /immobile/i })).toHaveAttribute('aria-orientation', 'vertical');
+      await expect(page.getByRole('tablist', { name: /immobile/i })).toHaveAttribute('aria-orientation', 'horizontal');
       await page.getByTestId('property-tab-info').focus();
-      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowRight');
       await expect(page.getByTestId('property-tab-photos')).toBeFocused();
       await page.keyboard.press('Enter');
     }

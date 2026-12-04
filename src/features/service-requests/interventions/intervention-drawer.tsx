@@ -9,6 +9,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useIntervention } from '@/queries/use-service-requests';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { InterventionGroup } from './intervention-group';
 import { canDo } from './intervention-model';
 import { InterventionNow } from './intervention-now';
@@ -52,12 +53,15 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
 
   return (
     <div className="space-y-5 pb-2" data-testid="intervention-drawer">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
-          <StatusBadge kind="request" status={request.status} />
+      <div className="flex min-w-0 items-start gap-3">
+        <CategoryMark category={request.category} />
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
+            <StatusBadge kind="request" status={request.status} />
+          </div>
+          {request.propertyName ? <p className="break-words text-sm text-foreground/70">{[request.propertyName, request.propertyCity].filter(Boolean).join(' · ')}</p> : null}
         </div>
-        {request.propertyName ? <p className="break-words text-sm text-foreground/70">{[request.propertyName, request.propertyCity].filter(Boolean).join(' · ')}</p> : null}
       </div>
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent} />

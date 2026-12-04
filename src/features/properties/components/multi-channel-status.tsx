@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Clock, CloudOff } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Button } from '@/components/ui/button';
@@ -123,7 +124,12 @@ export function MultiChannelStatus({ propertyId, canWrite, cinValid }: DetailPro
       <ul className="divide-y divide-border">
         {rows.map((row) => (
           <li key={row.channel} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 first:pt-0 last:pb-0" data-testid={`multi-channel-${row.channel}`} data-status={row.status}>
-            <span className="min-w-0 break-words text-sm font-medium">{channelName(row.channel)}</span>
+            <BrandLogo
+              brand={row.channel}
+              variant="chip"
+              label={channelName(row.channel)}
+              fallback={<span className="min-w-0 break-words text-sm font-medium">{channelName(row.channel)}</span>}
+            />
             <span className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
               {row.syncAlert ? <SyncDelayedBadge /> : null}
               <StatusBadge kind="channel" status={row.status} />

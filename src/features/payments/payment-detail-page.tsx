@@ -5,6 +5,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { ErrorState } from '@/components/shared/error-state';
 import { getHttpStatus } from '@/lib/api-errors';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import { CalendarDays, Clock3, ReceiptText, Undo2 } from 'lucide-react';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { RefundDialog } from './components/refund-dialog';
 import { PaymentRefundsCard } from './components/payment-refunds-card';
+import { PaymentMethodName } from './components/payment-method-name';
 
 export function PaymentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -118,7 +120,9 @@ export function PaymentDetailPage() {
                 <div className="grid grid-cols-2 gap-4 pt-3 border-t">
                   <div>
                     <div className="text-sm text-muted-foreground">{t('payment.detail.paymentMethod')}</div>
-                    <div className="font-medium">{methodLabel}</div>
+                    <div className="font-medium" data-testid="payment-detail-method">
+                      <PaymentMethodName method={payment.method} name={methodLabel} />
+                    </div>
                   </div>
                   <div>
                     <div className="text-sm text-muted-foreground">{t('payment.detail.date')}</div>
@@ -150,7 +154,10 @@ export function PaymentDetailPage() {
             {(payment.stripePaymentIntentId || payment.stripeChargeId) && (
               <Card>
                 <CardHeader>
-                  <CardTitle>{t('payment.detail.stripeInformation')}</CardTitle>
+                  <CardTitle className="flex flex-wrap items-center gap-2">
+                    <BrandLogo brand="Stripe" variant="chip" />
+                    {t('payment.detail.stripeInformation')}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {payment.stripePaymentIntentId && (

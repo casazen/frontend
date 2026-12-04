@@ -1,5 +1,7 @@
-import { Handshake, MailPlus, MapPin } from 'lucide-react';
+import { MailPlus } from 'lucide-react';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
+import { Monogram } from '@/components/shared/monogram';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { useRef, useState } from 'react';
 import { SupplierInviteIdentityFields } from '@/features/supplier/supplier-invite-identity-fields';
 import { readSupplierInviteIdentity } from '@/features/supplier/read-supplier-invite-identity';
@@ -27,7 +29,7 @@ export function TrustedSuppliersPage() {
   const removeSupplier = useRemoveSupplier();
   const properties = useProperties();
   const propertyList = properties.data ?? [];
-  const propertyNames = new Map(propertyList.map((property) => [property.id, property.name]));
+  const propertiesById = new Map(propertyList.map((property) => [property.id, property]));
 
   const [removing, setRemoving] = useState<{ id: string; supplierOrgId: string } | null>(null);
   const inviteButton = useRef<HTMLButtonElement>(null);
@@ -170,7 +172,7 @@ export function TrustedSuppliersPage() {
               <CardHeader>
                 <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1 space-y-1">
-                    <Handshake aria-hidden="true" className="mb-2 size-9 rounded-xl bg-primary-soft p-2 text-primary-text" />
+                    <Monogram name={supplier.supplierName || supplier.supplierOrgId} className="mb-2 size-9 rounded-xl text-xs" />
                     <CardTitle className="break-words text-lg">
                       {supplier.supplierName || t('supplier.trusted.supplierLabel', { id: supplier.supplierOrgId })}
                     </CardTitle>
@@ -204,8 +206,8 @@ export function TrustedSuppliersPage() {
                           className="inline-flex max-w-full items-center gap-1 break-all rounded-md bg-muted px-2 py-1 text-xs"
                           data-testid={`property-${propertyId}`}
                         >
-                          <MapPin aria-hidden="true" className="size-3 shrink-0" />
-                          {propertyNames.get(propertyId) ?? propertyId}
+                          <PropertyThumb photoUrls={propertiesById.get(propertyId)?.photoUrls} className="h-4 w-5 rounded-sm [&_svg]:size-3" />
+                          {propertiesById.get(propertyId)?.name ?? propertyId}
                         </span>
                       ))}
                     </div>

@@ -46,6 +46,7 @@ describe('AdminPropertyPreparationPage', () => {
 
     const ready = await screen.findByRole('checkbox', { name: /Lario Suite Brienno/ }, { timeout: 5_000 });
     expect(ready).not.toBeChecked();
+    expect(ready.closest('label')?.querySelector('[data-monogram]')).toHaveTextContent('Q');
     expect(screen.getByRole('checkbox', { name: /Urban Residence 06.*coordinate.*telefono/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /Florida Ascona Room 10/ })).toBeDisabled();
     const start = screen.getByRole('button', { name: 'Prepara gli immobili selezionati' });
@@ -125,6 +126,9 @@ describe('AdminPropertyPreparationPage', () => {
     const { close } = renderPage();
     const historic = within((await screen.findByText('Historic apartment')).closest('li')!);
     expect(historic.getByText('Accesso Octorate rifiutato')).toBeInTheDocument();
+    const refused = historic.getByText('Accesso Octorate rifiutato').parentElement;
+    expect(refused).toHaveAttribute('data-preparation-status', 'AccessRefused');
+    expect(refused?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(historic.queryByText('Stato HTTP Octorate')).not.toBeInTheDocument();
     expect(historic.queryByText('Ultimo controllo')).not.toBeInTheDocument();
     const current = within(screen.getByText('Current apartment').closest('li')!);

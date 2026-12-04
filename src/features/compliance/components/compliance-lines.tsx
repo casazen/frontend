@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { PermissionPredicate } from '@/config/route-manifest';
 import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute, isCurrentAddress } from '@/lib/compliance-routes';
+import { cn } from '@/lib/utils';
 import { periodName, reasonText } from '../lib/compliance-light';
 import { hasLinesToShow, viewOfLines, type ComplianceLine } from '../lib/compliance-lines';
 import { ComplianceLight } from './compliance-light';
@@ -48,7 +49,7 @@ export function ComplianceLines({ lines, label, hasPermission, skip, greens, max
         {greens === 'each' ? (
           inOrder.map((line) => <ComplianceLineItem key={line.id} line={line} hasPermission={hasPermission} reason={reasonText(line.reason, line.state, context)} />)
         ) : inOrder.length > 0 ? (
-          <li className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="compliance-line" data-light="green">
+          <li className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border/70 bg-card px-3 py-2" data-testid="compliance-line" data-light="green">
             <ComplianceLight state="green" />
             <span className="min-w-0 break-words font-medium">{t('compliance.cockpit.green.toggle', { count: inOrder.length })}</span>
           </li>
@@ -84,12 +85,19 @@ function ComplianceLineItem({ line, hasPermission, reason }: ComplianceLineItemP
   const cta = hasPermission('short-rent', COMPLIANCE_ACTION_TARGETS[line.action].write) ? t(`dashboard.todo.${line.action}.cta`) : t('dashboard.todo.open');
 
   return (
-    <li className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="compliance-line" data-light={line.state} data-action={line.action}>
+    <li
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border/70 bg-card px-3 py-2"
+      data-testid="compliance-line"
+      data-light={line.state}
+      data-action={line.action}
+    >
       <ComplianceLight state={line.state} reason={reason} />
-      <span className="min-w-0 break-words font-medium">{name}</span>
-      {reason ? <span className="min-w-0 break-words text-foreground/70">{reason}</span> : null}
+      <span className="min-w-0 flex-1 basis-48">
+        <span className="block break-words font-medium">{name}</span>
+        {reason ? <span className="block break-words text-sm text-foreground/70">{reason}</span> : null}
+      </span>
       {route ? (
-        <Button asChild variant="outline" size="sm" className={ROW_BUTTON}>
+        <Button asChild variant="outline" size="sm" className={cn(ROW_BUTTON, 'ml-auto bg-card')}>
           <Link to={route} aria-label={t('dashboard.row.actionFor', { action: cta, name })} data-testid="compliance-line-action">
             {cta}
           </Link>

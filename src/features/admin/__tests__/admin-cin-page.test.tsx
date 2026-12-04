@@ -64,6 +64,17 @@ describe('AdminCinPage', () => {
     expect(AdminApi.getCinCompliance).toHaveBeenCalledWith({ page: 1, pageSize: 20 });
   });
 
+  it('render_Items_ShowsEachCinStateWithAnIconAndItsWords', async () => {
+    renderPage();
+
+    const valid = (await screen.findByText('Casa Verdi')).closest('tr');
+    const badge = valid?.querySelector('[data-status-kind="cin"]');
+    expect(badge).toHaveAttribute('data-status', 'valid');
+    expect(badge).toHaveTextContent(i18n.t('status.cin.valid.label'));
+    expect(badge?.querySelector('svg')).not.toBeNull();
+    expect(screen.getByText('Casa Rossi').closest('tr')?.querySelector('[data-status-kind="cin"]')).toHaveTextContent(i18n.t('status.cin.missing.label'));
+  });
+
   it('opens the counter filter directly on the requested page', async () => {
     renderPage('/app/admin/cin?cinStatus=missing&page=2');
     await screen.findByText('Casa Verdi');

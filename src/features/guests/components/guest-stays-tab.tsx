@@ -4,8 +4,11 @@ import { PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { bookingNights } from '@/features/bookings/lib/booking-price';
+import { bookingSourceName, CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { Booking } from '@/types';
@@ -16,13 +19,15 @@ const ROW =
 
 interface GuestStaysTabProps {
   stays: readonly Booking[];
+  /** The photos of each property by its id, for the cover next to its name. */
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
   onRetry: () => void;
 }
 
-export function GuestStaysTab({ stays, isLoading, isError, error, onRetry }: GuestStaysTabProps) {
+export function GuestStaysTab({ stays, propertyPhotos, isLoading, isError, error, onRetry }: GuestStaysTabProps) {
   const { t, i18n } = useTranslation();
   const today = todayInRome();
   const focus = focusStayOf(stays, today);
@@ -58,10 +63,19 @@ export function GuestStaysTab({ stays, isLoading, isError, error, onRetry }: Gue
                 <Link to={`${BOOKINGS_PATH}/${booking.id}`} className={ROW} data-testid={`guest-stay-${booking.id}`}>
                   <span className="min-w-0 flex-1 basis-56">
                     {phase && <span className="block text-xs font-semibold text-primary-text">{t(`guests.detailPage.focus.${phase}`)}</span>}
-                    <span className="block break-words font-semibold group-hover/open:underline">{booking.propertyName || '—'}</span>
+                    {booking.propertyName ? (
+                      <span className="flex font-semibold group-hover/open:underline">
+                        <PropertyNameWithThumb name={booking.propertyName} photoUrls={propertyPhotos?.get(booking.propertyId)} />
+                      </span>
+                    ) : (
+                      <span className="block font-semibold">—</span>
+                    )}
                     <span className="block break-words text-sm text-foreground/70">{details}</span>
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="text-sm" data-testid={`guest-stay-${booking.id}-source`}>
+                      <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} />
+                    </span>
                     <span className="text-sm font-medium tabular-nums">{formatCurrency(booking.totalPrice, booking.currency)}</span>
                     <StatusBadge kind="booking" status={booking.status} />
                   </span>

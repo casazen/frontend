@@ -13,6 +13,7 @@ export const ROW_BUTTON = 'h-auto min-h-11 whitespace-normal py-2 text-center le
 
 interface ComplianceRowProps {
   icon?: LucideIcon;
+  media?: React.ReactNode;
   title: string;
   to?: string;
   sub?: string;
@@ -36,7 +37,7 @@ interface ComplianceRowProps {
  * A row of the pages of the adempimenti (cockpit, CIN, Alloggiati Web): what it is about, where it is and what it lacks, one
  * state, and the one button that does what it asks. On a phone it is a single column with the button under the text.
  */
-export function ComplianceRow({ icon: Icon, title, to, sub, detail, light, reason, badge, note, action, testId, titleTestId, urgent = false }: ComplianceRowProps) {
+export function ComplianceRow({ icon: Icon, media, title, to, sub, detail, light, reason, badge, note, action, testId, titleTestId, urgent = false }: ComplianceRowProps) {
   const text = (
     <>
       <span className={cn('block break-words font-semibold', to && 'group-hover/open:underline')}>{title}</span>
@@ -44,22 +45,25 @@ export function ComplianceRow({ icon: Icon, title, to, sub, detail, light, reaso
     </>
   );
 
+  const lead = media ? (
+    <span aria-hidden="true" className="flex size-9 items-center justify-center">
+      {media}
+    </span>
+  ) : Icon ? (
+    <span aria-hidden="true" className={cn('grid size-9 place-items-center rounded-xl', urgent ? 'bg-danger-soft text-danger-foreground' : 'bg-muted text-foreground/70')}>
+      <Icon className="size-[18px]" />
+    </span>
+  ) : null;
+
   return (
     <li
       data-testid={testId}
       className={cn(
         'grid min-w-0 gap-x-3 gap-y-1 p-3 sm:items-center sm:px-4',
-        Icon ? 'grid-cols-[2.25rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4',
+        lead ? 'grid-cols-[2.25rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4',
       )}
     >
-      {Icon ? (
-        <span
-          aria-hidden="true"
-          className={cn('grid size-9 place-items-center rounded-xl', urgent ? 'bg-danger-soft text-danger-foreground' : 'bg-muted text-foreground/70')}
-        >
-          <Icon className="size-[18px]" />
-        </span>
-      ) : null}
+      {lead}
 
       <div className="min-w-0 space-y-0.5">
         {to ? (
@@ -87,7 +91,7 @@ export function ComplianceRow({ icon: Icon, title, to, sub, detail, light, reaso
       </div>
 
       {action ? (
-        <div className={cn('flex flex-wrap items-center gap-2 pt-1 sm:justify-end sm:pt-0', Icon ? 'col-start-2 sm:col-start-3' : 'col-start-1 sm:col-start-2')}>{action}</div>
+        <div className={cn('flex flex-wrap items-center gap-2 pt-1 sm:justify-end sm:pt-0', lead ? 'col-start-2 sm:col-start-3' : 'col-start-1 sm:col-start-2')}>{action}</div>
       ) : null}
     </li>
   );

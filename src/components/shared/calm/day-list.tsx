@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Link } from 'react-router-dom';
+import type { LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { addDays, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,7 @@ export type DayListItem = DayListItemOpen & {
   date?: string;
   dateTime?: string;
   title: string;
+  icon?: LucideIcon;
   subtitle?: string;
   meta?: string;
   tone?: CalmTone;
@@ -36,7 +38,7 @@ function DayRow({ item }: { item: DayListItem }) {
   const { i18n } = useTranslation();
   const style = TONE_STYLES[item.tone ?? 'neutral'];
   const ToneIcon = item.tone && item.tone !== 'neutral' ? style.Icon : null;
-  const { onOpen } = item;
+  const { onOpen, icon: ItemIcon } = item;
   const opens = item.href !== undefined || onOpen !== undefined;
 
   const day = calendarDayOf(item.day);
@@ -45,7 +47,14 @@ function DayRow({ item }: { item: DayListItem }) {
 
   const text = (
     <>
-      <span className={cn('block break-words font-semibold', opens && 'group-hover/open:underline')}>{item.title}</span>
+      {ItemIcon ? (
+        <span className={cn('flex min-w-0 items-start gap-2 font-semibold', opens && 'group-hover/open:underline')}>
+          <ItemIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/60" />
+          <span className="min-w-0 break-words">{item.title}</span>
+        </span>
+      ) : (
+        <span className={cn('block break-words font-semibold', opens && 'group-hover/open:underline')}>{item.title}</span>
+      )}
       {item.subtitle ? <span className="block break-words text-sm text-foreground/70">{item.subtitle}</span> : null}
     </>
   );

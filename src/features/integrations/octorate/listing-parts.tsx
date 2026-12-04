@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { httpsUrlOrNull } from '@/features/marketplace/lib/marketplace-entry';
 import { getProblemMessage } from '@/lib/api-errors';
 import type { OctorateListing } from '@/types';
-import { LISTING_STATES, channelName, channelStateText, listingName, listingStateOf } from './listing-labels';
+import { LISTING_STATES, channelName, channelStateText, knownChannelBrand, listingName, listingStateOf } from './listing-labels';
 
 interface StepNoticeProps {
   title: string;
@@ -69,6 +71,24 @@ export function ListingStateBadge({ listing }: ListingStateBadgeProps) {
   );
 }
 
+/** A channel of the channel manager by its numeric code: the logo of the portal CasaZen knows it as, or its name. */
+function ListingChannelName({ code }: { code: string }) {
+  const { t } = useTranslation();
+  const name = channelName(code, t);
+  const brand = knownChannelBrand(code);
+  return <BrandLogo brand={brand} variant="chip" label={name} className="-my-0.5" fallback={<span className="font-medium">{name}</span>} />;
+}
+
+/** The name of a channel in its own row of a step (a portal of the catalogue), after its logo: the catalogue's, ours when it sends none. */
+export function ChannelRowName({ name, logoUrl }: { name: string; logoUrl?: string | null }) {
+  return (
+    <p className="flex min-w-0 items-center gap-2 font-medium">
+      <BrandLogo brand={name} src={httpsUrlOrNull(logoUrl)} variant="chip" />
+      <span className="min-w-0 break-words">{name}</span>
+    </p>
+  );
+}
+
 interface ChannelListProps {
   listing: OctorateListing;
 }
@@ -99,7 +119,7 @@ export function ChannelList({ listing }: ChannelListProps) {
           className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-sm"
           data-testid={`octorate-channel-${channel.channelId}`}
         >
-          <span className="font-medium">{channelName(channel.channelId, t)}</span>
+          <ListingChannelName code={channel.channelId} />
           <span className="text-foreground/70">{channelStateText(channel.state, t)}</span>
         </li>
       ))}

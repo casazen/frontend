@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FocusBlock, PlainSection } from '@/components/shared/calm';
+import { CheckCircle2, RefreshCw, ScanSearch } from 'lucide-react';
+import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { OwnerCloseReadiness, OwnerReadinessIssue } from '@/types';
@@ -19,7 +20,6 @@ import {
   type IssueAction,
   type Period,
 } from '../owner-accounting-model';
-import { useOwnerFormat } from '../use-owner-format';
 
 const VISIBLE_ANOMALIES = 5;
 
@@ -31,50 +31,32 @@ interface CloseReadinessPanelProps {
   onPost: () => void;
   posting: boolean;
   onFix: (issue: OwnerReadinessIssue, action: Extract<IssueAction, { kind: 'fx' | 'correction' }>) => void;
+  onOpenOwner: (ownerId: string) => void;
 }
 
 /**
- * The readiness of the month (E06/F05/US02/T04, AC-NF110-1): how many statements are ready to go on, as a number and a bar, and every anomaly in
- * words with what resolves it. It is the one highlighted block of the page. The anomalies come from the server's readiness, which only reads:
- * «Controlla il mese» is what posts, and it is the person's click, never the opening of the page.
+ * The first step of the road: «Controlla il mese» posts the sources of the month (the person's click, never the opening of the page), then how many
+ * statements have no blocking anomaly, and every anomaly in words with what resolves it.
  */
-export function CloseReadinessPanel({ readiness, summary, period, names, onPost, posting, onFix }: CloseReadinessPanelProps) {
+export function CloseReadinessPanel({ readiness, summary, period, names, onPost, posting, onFix, onOpenOwner }: CloseReadinessPanelProps) {
   const { t } = useTranslation();
-  const { month } = useOwnerFormat();
   const [showAll, setShowAll] = useState(false);
   const groups = groupAnomalies(readiness);
   const shown = showAll ? groups : groups.slice(0, VISIBLE_ANOMALIES);
-  const periodName = month(period.year, period.month);
-
-  const everythingClosed = summary.owners > 0 && summary.closed === summary.owners;
-  const tone = summary.blocking > 0 ? 'warning' : everythingClosed ? 'success' : 'neutral';
-  const title =
-    summary.owners === 0 && summary.blocking === 0
-      ? t('ownerAccounting.focus.empty.title', { period: periodName })
-      : summary.blocking > 0
-        ? t('ownerAccounting.focus.blocked.title', { count: summary.blocking })
-        : everythingClosed
-          ? t('ownerAccounting.focus.closed.title', { period: periodName })
-          : t('ownerAccounting.focus.ready.title');
-  const body =
-    summary.owners === 0
-      ? t('ownerAccounting.focus.empty.body')
-      : everythingClosed
-        ? t('ownerAccounting.focus.closed.body')
-        : t('ownerAccounting.focus.body', { ready: summary.ready, owners: summary.owners, percent: summary.percent });
+  const blocking = groups.filter((group) => group.blocking).length;
 
   return (
-    <div className="space-y-4" data-testid="close-readiness">
-      <FocusBlock
-        tone={tone}
-        kicker={t('ownerAccounting.focus.kicker', { period: periodName })}
-        title={title}
-        body={body}
-        who={t('ownerAccounting.focus.who')}
-        then={summary.blocking > 0 ? t('ownerAccounting.focus.then') : undefined}
-        primary={{ label: t('ownerAccounting.focus.check'), onClick: onPost, loading: posting, testId: 'close-check' }}
-        data-testid="close-focus"
-      />
+    <div className="space-y-6" data-testid="close-readiness">
+      <div className="flex flex-col gap-3 rounded-xl bg-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex min-w-0 items-start gap-2 text-sm text-foreground/80">
+          <RefreshCw className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{t('ownerAccounting.journey.steps.check.repeat')}</span>
+        </p>
+        <Button type="button" loading={posting} onClick={onPost} className="w-full shrink-0 sm:w-auto" data-testid="close-check">
+          <ScanSearch className="size-4" aria-hidden="true" />
+          {t('ownerAccounting.focus.check')}
+        </Button>
+      </div>
 
       {summary.owners > 0 ? (
         <div className="space-y-1">
@@ -92,10 +74,14 @@ export function CloseReadinessPanel({ readiness, summary, period, names, onPost,
       ) : null}
 
       {groups.length > 0 ? (
-        <PlainSection title={t('ownerAccounting.anomalies.title')} count={groups.length} data-testid="close-anomalies">
+        <PlainSection
+          title={blocking > 0 ? t('ownerAccounting.anomalies.title') : t('ownerAccounting.journey.steps.check.warningsTitle')}
+          count={groups.length}
+          data-testid="close-anomalies"
+        >
           <ul role="list" className="divide-y divide-border">
             {shown.map((group) => (
-              <AnomalyRow key={group.key} group={group} names={names} period={period} onPost={onPost} onFix={onFix} posting={posting} />
+              <AnomalyRow key={group.key} group={group} names={names} period={period} onPost={onPost} onFix={onFix} onOpenOwner={onOpenOwner} posting={posting} />
             ))}
           </ul>
           {groups.length > VISIBLE_ANOMALIES ? (
@@ -104,7 +90,12 @@ export function CloseReadinessPanel({ readiness, summary, period, names, onPost,
             </Button>
           ) : null}
         </PlainSection>
-      ) : null}
+      ) : (
+        <p className="flex items-center gap-2 rounded-xl bg-success-soft p-4 text-sm font-medium text-success-foreground" data-testid="close-no-anomalies">
+          <CheckCircle2 className="cz-pop size-5 shrink-0" aria-hidden="true" />
+          {t('ownerAccounting.journey.steps.check.clean')}
+        </p>
+      )}
     </div>
   );
 }
@@ -116,9 +107,10 @@ interface AnomalyRowProps {
   onPost: () => void;
   posting: boolean;
   onFix: CloseReadinessPanelProps['onFix'];
+  onOpenOwner: CloseReadinessPanelProps['onOpenOwner'];
 }
 
-function AnomalyRow({ group, names, period, onPost, posting, onFix }: AnomalyRowProps) {
+function AnomalyRow({ group, names, period, onPost, posting, onFix, onOpenOwner }: AnomalyRowProps) {
   const { t } = useTranslation();
   const { issue } = group;
   const action = actionForIssue(issue);
@@ -137,7 +129,7 @@ function AnomalyRow({ group, names, period, onPost, posting, onFix }: AnomalyRow
         </p>
         <p className="break-words text-sm text-foreground/70">{known ? t(`ownerAccounting.issue.${key}.how`) : t('ownerAccounting.issue.unknown.how')}</p>
       </div>
-      <div className="shrink-0">{renderAction(action, group, { t, period, onPost, posting, onFix })}</div>
+      <div className="shrink-0">{renderAction(action, group, { t, period, onPost, posting, onFix, onOpenOwner })}</div>
     </li>
   );
 }
@@ -148,9 +140,11 @@ interface ActionEnv {
   onPost: () => void;
   posting: boolean;
   onFix: CloseReadinessPanelProps['onFix'];
+  onOpenOwner: CloseReadinessPanelProps['onOpenOwner'];
 }
 
-function renderAction(action: IssueAction, group: AnomalyGroup, { t, period, onPost, posting, onFix }: ActionEnv) {
+function renderAction(action: IssueAction, group: AnomalyGroup, { t, period, onPost, posting, onFix, onOpenOwner }: ActionEnv) {
+  const ownerId = group.ownerId;
   switch (action.kind) {
     case 'post':
       return (
@@ -192,9 +186,9 @@ function renderAction(action: IssueAction, group: AnomalyGroup, { t, period, onP
     case 'regenerate':
     case 'prepare':
     case 'approve':
-      return group.ownerId ? (
-        <Button asChild size="sm" variant="outline">
-          <a href={`#owner-${group.ownerId}`}>{t('ownerAccounting.anomalies.actions.row')}</a>
+      return ownerId ? (
+        <Button type="button" size="sm" variant="outline" onClick={() => onOpenOwner(ownerId)}>
+          {t('ownerAccounting.anomalies.actions.row')}
         </Button>
       ) : null;
     default:

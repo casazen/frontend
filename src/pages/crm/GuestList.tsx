@@ -9,9 +9,9 @@ import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { DataView, type DataColumn } from '@/components/ui/data-view';
 import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
+import { CrmChannelChips } from '@/features/crm/lib/crm-channel';
 import { CrmEmptyState } from '@/features/crm/lib/crm-empty-state';
 import { formatDay, formatMoney, formatRelativeDay } from '@/features/crm/lib/crm-format';
-import { ChannelBadge } from '@/features/crm/lib/channel-badge';
 import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
 import { contactStateOf } from '@/features/crm/profiles/contact-state';
 import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
@@ -87,20 +87,6 @@ function TagChips({ tags }: { tags: string[] }) {
       {items.map((item) => (
         <li key={item} className="max-w-full break-words rounded-full bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary-text">
           {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ChannelChips({ channels }: { channels: string[] }) {
-  const { t } = useTranslation();
-  if (channels.length === 0) return null;
-  return (
-    <ul role="list" aria-label={t('crm.list.channels')} data-testid="crm-channels" className="flex flex-wrap items-center gap-1.5">
-      {channels.map((channel) => (
-        <li key={channel} className="flex max-w-full">
-          <ChannelBadge channel={channel} />
         </li>
       ))}
     </ul>
@@ -243,7 +229,7 @@ export default function GuestList() {
     { key: 'guest', header: t('crm.list.columns.guest'), rowHeader: true, cell: (profile) => <GuestCell profile={profile} /> },
     { key: 'stays', header: t('crm.list.columns.stays'), cell: (profile) => <StaysCell profile={profile} /> },
     { key: 'lastStay', header: t('crm.list.columns.lastStay'), cell: (profile) => <LastStayCell profile={profile} /> },
-    { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <ChannelChips channels={profile.channels} /> },
+    { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <CrmChannelChips channels={profile.channels} label={t('crm.list.channels')} /> },
     { key: 'email', header: t('crm.list.columns.email'), cell: (profile) => <EmailCell profile={profile} /> },
   ];
 
@@ -271,7 +257,7 @@ export default function GuestList() {
           ],
           foot: (
             <div className="space-y-2">
-              <ChannelChips channels={profile.channels} />
+              <CrmChannelChips channels={profile.channels} label={t('crm.list.channels')} />
               <TagChips tags={profile.tags} />
               {profile.hasMergeProposal ? <MergeMark /> : null}
             </div>

@@ -9,6 +9,9 @@ import type { AccessCodeStatusItem, AccessCodeStatusPage } from '@/types';
 import { IdentificationPage } from '../identification-page';
 
 vi.mock('@/api/access-code.api', () => ({ accessCodeApi: { getStatus: vi.fn(), setCode: vi.fn() } }));
+vi.mock('@/queries/use-properties', () => ({
+  useProperties: () => ({ data: [{ id: 'p-1', name: 'Casa Verdi', photoUrls: ['https://media.example.com/casa-verdi.jpg'] }] }),
+}));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
@@ -87,6 +90,16 @@ describe('IdentificationPage (E03/F01/US03)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Azzera i filtri' }));
     expect(screen.getByTestId('identification-row-p-1')).toBeVisible();
     expect(screen.getByTestId('identification-row-p-2')).toBeVisible();
+  });
+
+  it('render_Properties_EachRowHasTheCoverOfItsPropertyOrTheIconOfAHouse', async () => {
+    renderPage();
+
+    const verdi = await screen.findByTestId('identification-row-p-1');
+    expect(verdi.querySelector('img')).toHaveAttribute('src', 'https://media.example.com/casa-verdi.jpg');
+    const rossi = screen.getByTestId('identification-row-p-2');
+    expect(rossi.querySelector('img')).toBeNull();
+    expect(rossi.querySelector('svg')).not.toBeNull();
   });
 
   it('render_Properties_ListsEachWithItsCodeStateTheButtonsAndTheQrLink', async () => {

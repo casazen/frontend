@@ -62,6 +62,10 @@ export function CalendarPage() {
   const wideScreen = useMediaQuery(FROM_TABLET_QUERY);
   const { data: properties, isLoading: propertiesLoading } = useProperties({ mode: 'short' });
   const propertyList = Array.isArray(properties) ? properties : [];
+  const photosByProperty = useMemo(
+    () => new Map((Array.isArray(properties) ? properties : []).map((property) => [property.id, property.photoUrls] as const)),
+    [properties],
+  );
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const workspace = useContext(WorkspaceContext);
@@ -271,6 +275,7 @@ export function CalendarPage() {
                 zoom={zoom}
                 propertyId={activePropertyId}
                 focusId={focusId}
+                photosByProperty={photosByProperty}
                 dayLayer={dayRead.layer}
                 dayLayerFailed={dayRead.failed}
                 onRetryDayLayer={dayRead.retry}

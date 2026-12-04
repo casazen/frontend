@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, Tag, TriangleAlert, Users } from 'lucide-react';
+import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, TriangleAlert, Users } from 'lucide-react';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { FACT_LINK } from '@/features/bookings/components/booking-facts';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { propertyPath } from '@/features/properties/properties-paths';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
@@ -72,9 +74,12 @@ function SupplierCard({ request }: { request: ServiceRequest }) {
 
   return (
     <InfoCard icon={Handshake} title={t('interventions.detail.supplierTitle')} data-testid="intervention-supplier">
-      <p className={cn('break-words text-base font-semibold', !name && 'font-normal text-foreground/70')} data-testid="intervention-supplier-name">
-        {name || t('longRentRequests.detail.supplierFallback')}
-      </p>
+      <div className="flex min-w-0 items-center gap-3">
+        {name ? <Monogram name={name} className="size-10 rounded-xl" /> : null}
+        <p className={cn('min-w-0 break-words text-base font-semibold', !name && 'font-normal text-foreground/70')} data-testid="intervention-supplier-name">
+          {name || t('longRentRequests.detail.supplierFallback')}
+        </p>
+      </div>
       {phone || email ? (
         <IconFacts className={SECTION}>
           {phone ? (
@@ -141,7 +146,7 @@ function WorkCard({ request }: { request: ServiceRequest }) {
     <InfoCard icon={ClipboardList} title={t('interventions.card.work')} data-testid="intervention-work">
       {category ? (
         <IconFacts>
-          <IconFact icon={Tag} label={t('longRentRequests.detail.type')}>
+          <IconFact icon={categoryIcon(request.category)} label={t('longRentRequests.detail.type')}>
             {category}
           </IconFact>
         </IconFacts>

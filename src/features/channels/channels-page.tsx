@@ -13,6 +13,7 @@ import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { PROPERTIES_PATH } from '@/features/properties/properties-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useProperties } from '@/queries/use-properties';
 import { useCalendarOverview, useSyncCalendarFeed } from '@/queries/use-property-ical';
 import { CalendarRowItem } from './calendar-row';
 import { buildCalendarRows, type FeedRow } from './lib/calendar-rows';
@@ -33,6 +34,7 @@ export function ChannelsPage() {
   const { t } = useTranslation();
   const planReturn = usePlanReturn();
   const overview = useCalendarOverview();
+  const { data: properties } = useProperties({ mode: 'short' });
   const { mutate: syncFeed, isPending: syncRequested, variables: syncVariables } = useSyncCalendarFeed();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -42,6 +44,10 @@ export function ChannelsPage() {
   const data = overview.data;
   const now = useMemo(() => new Date(Math.max(tick.getTime(), overview.dataUpdatedAt)), [tick, overview.dataUpdatedAt]);
   const rows = useMemo(() => (data ? buildCalendarRows(data) : []), [data]);
+  const photosByProperty = useMemo(
+    () => new Map((Array.isArray(properties) ? properties : []).map((property) => [property.id, property.photoUrls] as const)),
+    [properties],
+  );
 
   const handleSync = useCallback((row: FeedRow) => syncFeed({ propertyId: row.propertyId, feedId: row.feed.feedId }), [syncFeed]);
 
@@ -95,6 +101,7 @@ export function ChannelsPage() {
                 <CalendarRowItem
                   key={row.key}
                   row={row}
+                  photoUrls={photosByProperty.get(row.propertyId)}
                   staleAfterMinutes={data.staleAfterMinutes}
                   now={now}
                   canWrite={canWrite}

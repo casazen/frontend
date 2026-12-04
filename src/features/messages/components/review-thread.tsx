@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { RatingStars } from '@/features/reviews/components/rating-stars';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { REVIEW_MAX_RATING, type ReviewThread as ReviewThreadData } from '@/types';
@@ -67,6 +68,7 @@ function GuestReview({ review }: { review: ReviewThreadData }) {
 
 interface ReviewThreadProps {
   review: ReviewThreadData;
+  propertyPhotos?: readonly string[];
   title: string;
   canWrite: boolean;
   listPath: string;
@@ -83,7 +85,7 @@ interface ReviewThreadProps {
  * cannot be read or answered shows one sentence about what is not available and why, and nothing in its place: no placeholder review, never. How the last read of the channel manager went is told
  * too, so what is shown is not taken for newer than it is. The booking is beside it (`ThreadPage`).
  */
-export function ReviewThread({ review, title, canWrite, listPath, bookingDetails, replyText, onReplyText, hostDraft, onHostDraft }: ReviewThreadProps) {
+export function ReviewThread({ review, propertyPhotos, title, canWrite, listPath, bookingDetails, replyText, onReplyText, hostDraft, onHostDraft }: ReviewThreadProps) {
   const { t, i18n } = useTranslation();
   const name = review.guestName?.trim() || review.booking?.guestName || t('messages.thread.sender.guest');
   const readable = review.capabilities.canRead;
@@ -105,7 +107,7 @@ export function ReviewThread({ review, title, canWrite, listPath, bookingDetails
             <GuestAvatar name={name} />
             <div className="min-w-0">
               <h1 className="break-words text-xl font-semibold tracking-tight">{title}</h1>
-              {review.propertyName ? <p className="break-words text-sm text-muted-foreground">{review.propertyName}</p> : null}
+              {review.propertyName ? <p className="text-sm text-muted-foreground"><PropertyNameWithThumb name={review.propertyName} photoUrls={propertyPhotos} /></p> : null}
             </div>
           </div>
           {bookingDetails}

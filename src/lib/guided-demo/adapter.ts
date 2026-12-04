@@ -34,6 +34,10 @@ function shortReads(path: string, day: string, params: Record<string, string>): 
       associationStatus: 'Unlinked', preparationStatus: 'WaitingForLicense', preparationReason: 'AccessRefused',
       lastCheckedAt: `${day}T08:30:00Z`, managedByStaff: true,
       requiredPortals: null, pendingPortals: [], complianceAvailable: false, complianceApplies: true,
+      sync: {
+        ready: false, messages: null,
+        steps: (['structure', 'room', 'calendar', 'bookings'] as const).map(key => ({ key, state: 'pending' as const })),
+      },
     } satisfies ActivationServicesState;
     case `/properties/${sampleVilla.id}`: return sampleVilla;
     case '/bookings': return [booking];

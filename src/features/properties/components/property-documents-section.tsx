@@ -7,10 +7,15 @@ import type { PropertyDocumentDto, PropertyDocumentType } from '@/types';
 import { cn, formatDateTime } from '@/lib/utils';
 import { getPropertyDocumentTypeLabel } from '@/lib/i18n-labels';
 import { latestApeDocument } from '@/lib/ape-documents';
-import { Download, FileText, Loader2, Trash2, type LucideIcon } from 'lucide-react';
+import { Download, FileImage, FileText, FolderOpen, Loader2, Trash2, type LucideIcon } from 'lucide-react';
 import { DocumentUploadDialog } from './document-upload-dialog';
 import { ApeIdentificationForm } from './ape-identification-form';
 import { useDeletePropertyDocument, useDownloadPropertyDocument } from '@/queries/use-properties';
+
+const IMAGE_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
+const isImageFile = (fileType: string) => IMAGE_TYPES.includes(fileType.replace(/^\./, '').toLowerCase());
+const fileTone = (fileType: string) =>
+  isImageFile(fileType) ? 'bg-info-soft text-info-foreground' : fileType.replace(/^\./, '').toLowerCase() === 'pdf' ? 'bg-danger-soft text-danger-foreground' : 'bg-primary-soft text-primary-text';
 
 interface PropertyDocumentsSectionProps {
   propertyId: string;
@@ -30,7 +35,12 @@ export function PropertyDocumentsSection({ propertyId, documents, defaultUploadT
   const upload = <DocumentUploadDialog propertyId={propertyId} defaultDocumentType={defaultUploadType} />;
   const content =
     documents.length === 0 ? (
-      <p className="text-sm text-muted-foreground">{t('property.documents.empty')}</p>
+      <div className="flex items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-4 text-sm text-foreground/75">
+        <span aria-hidden="true" className="cz-icon-tile rounded-full bg-primary-soft text-primary-text [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]">
+          <FolderOpen strokeWidth={1.75} />
+        </span>
+        <p className="min-w-0">{t('property.documents.empty')}</p>
+      </div>
     ) : (
       <ul className={icon ? 'divide-y divide-border' : 'space-y-2'}>
         {documents.map((doc) => {
@@ -38,7 +48,9 @@ export function PropertyDocumentsSection({ propertyId, documents, defaultUploadT
           return (
             <li key={doc.id} className={cn('flex items-center justify-between gap-3', icon ? 'py-2.5 first:pt-0 last:pb-0' : 'rounded-lg border p-3')}>
               <div className="flex items-center gap-3 min-w-0">
-                <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
+                <span aria-hidden="true" className={cn('cz-icon-tile rounded-lg [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]', fileTone(doc.fileType))}>
+                  {isImageFile(doc.fileType) ? <FileImage strokeWidth={1.75} /> : <FileText strokeWidth={1.75} />}
+                </span>
                 <div className="min-w-0">
                   <p className="font-medium truncate">{doc.fileName}</p>
                   <p className="text-xs text-muted-foreground">

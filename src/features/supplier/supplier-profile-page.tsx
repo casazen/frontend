@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { PAGE_COLUMNS_WIDE } from '@/components/layout/page-columns';
 import { ErrorState } from '@/components/shared/error-state';
+import { Face } from '@/components/shared/face';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { displayableMediaUrls } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { useSupplierActivation, useSupplierProfile } from '@/queries/supplier/use-profile';
 import { useSupplierHours } from '@/queries/supplier/use-calendar';
@@ -40,9 +42,12 @@ export function SupplierProfilePage() {
     );
   }
 
+  const name = profile.legalName?.trim() ?? '';
+  const face = name || displayableMediaUrls(profile.photoUrls).length > 0 ? <Face name={name} photoUrls={profile.photoUrls} className="size-10 rounded-xl" testId="supplier-profile-photo" /> : undefined;
+
   return (
     <div className="w-full min-w-0 space-y-8" data-testid="supplier-profile-page">
-      <ServicePageHeader icon={ContactRound} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
+      <ServicePageHeader icon={ContactRound} media={face} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
       <ProfileFocus
         profile={profile}
         activation={activation.data}

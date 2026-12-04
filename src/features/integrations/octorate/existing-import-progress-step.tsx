@@ -21,7 +21,7 @@ import {
   type ImportStepState,
 } from './existing-inventory';
 import type { ConnectWizardValues } from './inventory-scenario';
-import { StepNotice } from './listing-parts';
+import { ChannelRowName, StepNotice } from './listing-parts';
 
 /** At least 44 px high on every device, and a long label wraps instead of pushing the page sideways. */
 const TOUCH_TARGET = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
@@ -31,6 +31,7 @@ const STATE_ICON: Readonly<Record<ImportStepState, typeof Circle>> = { done: Che
 interface ChannelProgressProps {
   channel: ExistingInventoryChannel;
   name: string;
+  logoUrl?: string | null;
   running: boolean;
   onRetry: (retryUnknown?: readonly string[]) => void;
   onResolveAccess: () => void;
@@ -38,7 +39,7 @@ interface ChannelProgressProps {
 }
 
 /** One channel: the durable sequence of its import (an icon and a word for each step, never a color alone), its counts, and what to do when it stopped. */
-function ChannelProgress({ channel, name, running, onRetry, onResolveAccess, onReview }: ChannelProgressProps) {
+function ChannelProgress({ channel, name, logoUrl, running, onRetry, onResolveAccess, onReview }: ChannelProgressProps) {
   const { t } = useTranslation();
   const sequence = importSequence(channel);
   const stopped = isChannelStopped(channel);
@@ -50,7 +51,7 @@ function ChannelProgress({ channel, name, running, onRetry, onResolveAccess, onR
 
   return (
     <li className="min-w-0 space-y-3 rounded-lg border p-4" data-testid={`existing-progress-${channel.channelCode}`} data-status={channel.status}>
-      <p className="break-words font-medium">{name}</p>
+      <ChannelRowName name={name} logoUrl={logoUrl} />
       <ol className="space-y-1.5" aria-label={t('octorate.connect.existing.progress.sequenceLabel', { channel: name })}>
         {sequence.map(({ id, state }) => {
           const Icon = STATE_ICON[state];
@@ -169,7 +170,7 @@ export function ExistingImportProgressStep({ onAdvance, onResolveAccess, onRevie
     }
   }, [importing, atMapping, onAdvance]);
 
-  const nameOf = (code: string) => catalog.choices.find((choice) => choice.code === code)?.name ?? code;
+  const choiceOf = (code: string) => catalog.choices.find((choice) => choice.code === code);
 
   if (!batchId) {
     return <StepNotice title={t('octorate.connect.existing.progress.noBatch.title')} text={t('octorate.connect.existing.progress.noBatch.text')} testId="existing-progress-no-batch" />;
@@ -209,7 +210,8 @@ export function ExistingImportProgressStep({ onAdvance, onResolveAccess, onRevie
             <ChannelProgress
               key={channel.channelCode}
               channel={channel}
-              name={nameOf(channel.channelCode)}
+              name={choiceOf(channel.channelCode)?.name ?? channel.channelCode}
+              logoUrl={choiceOf(channel.channelCode)?.logoUrl}
               running={running || batch.isError}
               onRetry={(retryUnknown) => ask(retryUnknown, channel.channelCode)}
               onResolveAccess={onResolveAccess}

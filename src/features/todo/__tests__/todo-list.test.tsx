@@ -32,8 +32,8 @@ vi.mock('@/components/layout/page-header', () => ({
 vi.mock('@/queries/use-properties', () => ({
   useProperties: () => ({
     data: [
-      { id: 'p-1', name: 'Casa Mare' },
-      { id: 'p-2', name: 'Villa Monti' },
+      { id: 'p-1', name: 'Casa Mare', photoUrls: ['https://media.example.com/casa-mare.jpg'] },
+      { id: 'p-2', name: 'Villa Monti', photoUrls: [] },
     ],
   }),
 }));
@@ -332,6 +332,20 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     expect(screen.queryByTestId('todo-activity')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Riprova' }));
     expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('TodoListPage_EachItem_HasTheIconOfItsActionAndTheCoverOfItsProperty', () => {
+    renderPage();
+
+    const byId = (action: string) => cards().filter((card) => card.getAttribute('data-action') === action);
+    expect(within(byId('StartCheckIn')[0]).getByTestId('todo-icon').querySelector('svg')).toHaveClass('lucide-log-in');
+    expect(within(byId('ReconnectChannel')[0]).getByTestId('todo-icon').querySelector('svg')).toHaveClass('lucide-unplug');
+    const onCasaMare = within(byId('StartCheckIn')[0]).getByTestId('todo-object');
+    expect(onCasaMare.querySelector('img')).toHaveAttribute('src', 'https://media.example.com/casa-mare.jpg');
+    expect(onCasaMare.querySelector('img')).toHaveAttribute('alt', '');
+    const onVillaMonti = cards().find((card) => card.getAttribute('data-action') === 'UploadAlloggiatiProof' && within(card).queryByText(/Villa Monti/));
+    expect(onVillaMonti && within(onVillaMonti).getByTestId('todo-object').querySelector('img')).toBeNull();
+    expect(within(byId('ReconnectChannel')[0]).getByTestId('todo-object').querySelector('img')).toBeNull();
   });
 
   it('TodoListPage_English_ShowsTheEnglishWords', async () => {

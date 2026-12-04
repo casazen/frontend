@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -19,6 +21,7 @@ import { AssistRequestButton } from '@/features/onboarding/components/assist-req
 import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
 import { PropertyPreparationFacts } from '@/features/integrations/octorate/property-preparation-facts';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { httpsUrlOrNull } from '@/features/marketplace/lib/marketplace-entry';
 import { readMarketplaceReturnTo, withReturnTo } from '@/features/marketplace/lib/return-to';
 import { translateErrorCode } from '@/lib/api-errors';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -28,6 +31,7 @@ import { useMarketplaceCatalog } from '@/queries/use-marketplace';
 import { SHORT_PROPERTIES_OVERVIEW, useProperties } from '@/queries/use-properties';
 import type { Property } from '@/types/property.types';
 import { PropertyThumb } from './components/property-thumb';
+import { OctorateSyncChecklist } from './octorate-sync-checklist';
 import { PropertyActivationServices } from './property-activation-services';
 import { PropertyImportReview } from './property-import-review';
 import { propertyPath, propertyTabPath, propertyWizardPath } from './properties-paths';
@@ -41,6 +45,7 @@ interface PropertyJourneyProps {
 }
 
 function propertyConnectionLabel(state: PropertyConnectionState) {
+  if (state.associationStatus === 'Linked' && state.synced) return 'activationJourney.connectionList.ready';
   if (state.associationStatus === 'Linked') return 'activationJourney.connectionList.linked';
   if (state.associationStatus === 'NeedsRoom') return 'activationJourney.connectionList.room';
   if (state.preparationReason === 'LicensePending') return 'activationJourney.connectionList.licensePending';
@@ -67,7 +72,7 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
     <section className="space-y-2 border-t pt-4" aria-labelledby="property-connection-heading">
       <h3 id="property-connection-heading" className="font-semibold">{t('activationJourney.preparation.title')}</h3>
       <div role="status" className="space-y-1">
-        <p>{t(`activationJourney.preparation.${phase}`)}</p>
+        <p>{t(linked && state.sync?.ready ? 'activationJourney.sync.ready' : `activationJourney.preparation.${phase}`)}</p>
         {!linked && state.preparationReason && (
           <p className="text-sm">{t(`octorate.connect.staffPreparation.reasons.${state.preparationReason}`)}</p>
         )}
@@ -81,6 +86,7 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
           })}</p>
         )}
       </div>
+      {state.sync && <OctorateSyncChecklist sync={state.sync} />}
       {canStart && !state.preparationStatus && flags.octorateOnboarding && (
         <AssistRequestButton part="octorateConnection" context="part" propertyId={propertyId} />
       )}
@@ -103,7 +109,8 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
     queryFn: () => propertyActivationServicesApi.detail(property.id),
     staleTime: 0,
     refetchOnWindowFocus: 'always',
-    refetchInterval: ({ state }) => state.data?.preparationStatus && state.data.preparationStatus !== 'Ready' ? 30_000 : false,
+    refetchInterval: ({ state }) => (state.data?.preparationStatus && state.data.preparationStatus !== 'Ready')
+      || (state.data?.sync && !state.data.sync.ready) ? 30_000 : false,
   });
   const catalog = useMarketplaceCatalog(property.id, { enabled: canReadCatalog });
   const linked = service.data?.associationStatus === 'Linked';
@@ -178,16 +185,23 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
             <ul className="divide-y">
               {matchingChannels.map((channel) => (
                 <li key={channel.code} className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
-                  <div className="min-w-0">
-                    <p className="break-words font-medium">{channel.name}</p>
-                    <p className="text-sm text-muted-foreground">{t(`activationJourney.channelStatus.${!channel.canActivate && channel.status === 'NotActive' ? 'Unavailable' : channel.status}`)}</p>
-                    {channel.status !== 'Active' && !channel.connectByPropertyId ? (
-                      <p className="text-sm text-muted-foreground">{t('activationJourney.staffChannel')}</p>
-                    ) : channel.reason === 'octorate_not_connected' ? (
-                      <p className="text-sm text-muted-foreground">{t('activationJourney.connectionPreparation')}</p>
-                    ) : channel.reason && channel.status === 'NotActive' && !channel.canActivate ? (
-                      <p className="text-sm text-muted-foreground">{translateErrorCode(channel.reason, t)}</p>
-                    ) : null}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <BrandLogo
+                      brand={channel.name}
+                      src={httpsUrlOrNull(channel.logoUrl)}
+                      fallback={<Monogram name={channel.name} className="h-7 w-16 rounded-md text-xs" />}
+                    />
+                    <div className="min-w-0">
+                      <p className="break-words font-medium">{channel.name}</p>
+                      <p className="text-sm text-muted-foreground">{t(`activationJourney.channelStatus.${!channel.canActivate && channel.status === 'NotActive' ? 'Unavailable' : channel.status}`)}</p>
+                      {channel.status !== 'Active' && !channel.connectByPropertyId ? (
+                        <p className="text-sm text-muted-foreground">{t('activationJourney.staffChannel')}</p>
+                      ) : channel.reason === 'octorate_not_connected' ? (
+                        <p className="text-sm text-muted-foreground">{t('activationJourney.connectionPreparation')}</p>
+                      ) : channel.reason && channel.status === 'NotActive' && !channel.canActivate ? (
+                        <p className="text-sm text-muted-foreground">{translateErrorCode(channel.reason, t)}</p>
+                      ) : null}
+                    </div>
                   </div>
                   {linked && canConnectChannels && channel.connectByPropertyId && (channel.status === 'Pending' || channel.status === 'ToFix' || (channel.canActivate && channel.status === 'NotActive')) && (
                     <Button asChild size="sm" variant="outline" className="min-h-11">

@@ -2,28 +2,22 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiClient } from '@/api/client';
 import { dashboardApi } from '@/api/dashboard.api';
-import { messageHubApi } from '@/api/message-hub.api';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import i18n from '@/i18n/config';
 import { addDays, todayInRome } from '@/lib/stay-dates';
 import type { DashboardToday, DashboardTodayStay } from '@/types/dashboard.types';
 import { AskProvider } from '../ask-provider';
-import { AskArrivalsButton, AskBookingDraftButton, AskCasaZenButton } from '../ask-trigger';
+import { AskArrivalInstructionsButton, AskArrivalsButton, AskCasaZenButton } from '../ask-trigger';
 import { asksForIncompleteArrivals, disambiguatingBookingReference, summarizeArrivals } from '../arrivals-capability';
 
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 vi.mock('@/config/demo.config', async (original) => ({ ...(await original<object>()), isDemoMode: false }));
 vi.mock('@/api/dashboard.api', () => ({ dashboardApi: { getToday: vi.fn() } }));
-vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: {
-    getContactOptions: vi.fn(),
-    listTemplates: vi.fn(),
-    renderTemplate: vi.fn(),
-    reply: vi.fn(),
-    startConversation: vi.fn(),
-  },
-}));
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
 
 const day = todayInRome();
 const stay: DashboardTodayStay = {
@@ -43,10 +37,15 @@ function today(items: DashboardTodayStay[], count = items.length): DashboardToda
   return { today: day, arrivals: { items, count }, departures: empty, services: empty, approvals: empty, todo: empty };
 }
 
-function view(path = '/app/short-rent', org = 'A', permissions = ['booking.read', 'booking.write']) {
-  const client = new QueryClient();
+const HOST = ['booking.read', 'booking.write'];
+const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage'];
+const ASK_FLAGS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, guestPortal: true, askActions: true };
+
+function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const tree = (orgId: string, allowed: string[]) => (
     <QueryClientProvider client={client}>
+      <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
       <MemoryRouter initialEntries={[path]}>
         <WorkspaceContext.Provider
           value={{
@@ -69,10 +68,11 @@ function view(path = '/app/short-rent', org = 'A', permissions = ['booking.read'
           <AskProvider area="short-rent" orgId={orgId} orgName={orgId} userId="user">
             <AskCasaZenButton />
             <AskArrivalsButton />
-            <AskBookingDraftButton />
+            <AskArrivalInstructionsButton propertyId="p1" />
           </AskProvider>
         </WorkspaceContext.Provider>
       </MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>
   );
   const result = render(tree(org, permissions));
@@ -176,7 +176,7 @@ describe('read arrivals in context', () => {
     const panel = within(await screen.findByRole('dialog'));
     fireEvent.change(panel.getByLabelText(i18n.t('ask.field')), { target: { value: i18n.t('ask.question') } });
     fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.submit') }));
-    expect(await panel.findByText(i18n.t('ask.noPages'))).toBeVisible();
+    expect(await panel.findByText(i18n.t('ask.accessUnavailable'))).toBeVisible();
     expect(dashboardApi.getToday).not.toHaveBeenCalled();
   });
 
@@ -192,30 +192,109 @@ describe('read arrivals in context', () => {
     expect(screen.queryByRole('link', { name: /Casa Rosa/ })).toBeNull();
   });
 
-  it('prepares and edits a template for the server-resolved conversation, and closes without sending', async () => {
-    const key = 'direct:booking1';
-    vi.mocked(messageHubApi.getContactOptions).mockResolvedValue({
-      threadKey: key,
-      channel: 'Direct',
-      emailAvailable: false,
-      phoneAvailable: false,
-    });
-    vi.mocked(messageHubApi.listTemplates).mockResolvedValue([
-      { id: 'template1', name: 'Arrivo', language: 'it', body: 'Ciao', variables: [], isActive: true, updatedAt: '' },
-    ]);
-    vi.mocked(messageHubApi.renderTemplate).mockResolvedValue({ text: 'Arrivo alle 15' });
-    view('/app/short-rent/bookings/booking1');
+});
+
+const GUIDE = { arrival: 'Vecchie istruzioni', house: 'La casa', departure: '', parking: '', localTips: '' };
+const PROPERTIES = [
+  { id: 'p1', name: 'Casa Rosa' },
+  { id: 'p2', name: 'Casa Blu' },
+];
+const PORTAL = '/app/short-rent/settings/guest-portal';
+
+function serve(drafts: string[]) {
+  vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
+    if (url === '/properties') return PROPERTIES;
+    if (url.endsWith('/guest-house-guide')) return GUIDE;
+    throw new Error('unexpected ' + url);
+  });
+  for (const text of drafts) vi.mocked(ApiClient.post).mockResolvedValueOnce({ section: 'arrival', text, source: 'ai' });
+  vi.mocked(ApiClient.put).mockResolvedValue(undefined);
+}
+
+async function askTyped(question: string) {
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('ask.title') }));
+  const panel = within(await screen.findByRole('dialog'));
+  fireEvent.change(panel.getByLabelText(i18n.t('ask.field')), { target: { value: question } });
+  fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.submit') }));
+  return panel;
+}
+
+describe('Ask answers a topic and offers to do it', () => {
+  it('says where the arrival instructions live with a link there, and never shows the manual', async () => {
+    serve([]);
+    view('/app/short-rent', 'A', DRAFTER, { ...ASK_FLAGS, askActions: false });
+    const panel = await askTyped("Dove imposto le istruzioni d'arrivo?");
+    const topic = await panel.findByTestId('ask-topic');
+    expect(topic).toHaveAttribute('data-topic', 'arrival-instructions');
+    expect(panel.getByTestId('ask-topic-where').textContent).toContain('Guida della casa › Come arrivare');
+    expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
+      'href',
+      PORTAL + '?step=guide&field=arrival',
+    );
+    expect(panel.queryByTestId('ask-draft')).toBeNull();
+    expect(ApiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('from a booking prepares the instructions of its property and, once approved, saves only that section', async () => {
+    serve(['Il check-in è dalle 16:00.']);
+    view('/app/short-rent/bookings/booking1', 'A', DRAFTER, ASK_FLAGS);
     fireEvent.click(screen.getByRole('button', { name: i18n.t('ask.draftShortcut') }));
-    fireEvent.change(await screen.findByLabelText(i18n.t('ask.chooseTemplate')), { target: { value: 'template1' } });
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('ask.render') }));
-    const draft = await screen.findByLabelText(i18n.t('ask.draftLabel'));
-    expect(draft).toHaveValue('Arrivo alle 15');
-    fireEvent.change(draft, { target: { value: 'Arrivo alle 16' } });
-    expect(draft).toHaveValue('Arrivo alle 16');
-    expect(messageHubApi.renderTemplate).toHaveBeenCalledWith('template1', key, expect.any(AbortSignal));
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.close') }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(messageHubApi.reply).not.toHaveBeenCalled();
-    expect(messageHubApi.startConversation).not.toHaveBeenCalled();
+    const panel = within(await screen.findByRole('dialog'));
+    expect(await panel.findByTestId('ask-draft-text', {}, { timeout: 6000 })).toHaveTextContent('Il check-in è dalle 16:00.');
+    expect(ApiClient.post).toHaveBeenCalledWith(
+      '/ask/guide-drafts',
+      { propertyId: 'p1', section: 'arrival', request: undefined, attempt: 0 },
+      expect.anything(),
+    );
+    expect(panel.getByRole('link', { name: i18n.t('ask.topics.arrival.link') })).toHaveAttribute(
+      'href',
+      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+    );
+    expect(await panel.findByText('Vecchie istruzioni')).toBeInTheDocument();
+
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
+    await panel.findByText(i18n.t('ask.draft.saved', { subject: i18n.t('ask.topics.arrival.subject'), property: 'Casa Rosa' }));
+    expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1/guest-house-guide', { ...GUIDE, arrival: 'Il check-in è dalle 16:00.' });
+  });
+
+  it('when the host rejects the draft, asks again with what to change or leads to the page to do it by hand', async () => {
+    serve(['Prima bozza', 'Seconda bozza']);
+    view('/app/short-rent/bookings/booking1', 'A', DRAFTER, ASK_FLAGS);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('ask.draftShortcut') }));
+    const panel = within(await screen.findByRole('dialog'));
+    await panel.findByText('Prima bozza', {}, { timeout: 6000 });
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.reject') }));
+
+    expect(panel.getByText(i18n.t('ask.draft.retryQuestion'))).toBeVisible();
+    expect(panel.getByRole('link', { name: i18n.t('ask.draft.doItMyself') })).toHaveAttribute(
+      'href',
+      PORTAL + '?propertyId=p1&step=guide&field=arrival',
+    );
+    fireEvent.change(panel.getByLabelText(i18n.t('ask.draft.requestLabel')), { target: { value: 'Più breve' } });
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.retry') }));
+    await panel.findByText('Seconda bozza');
+    expect(vi.mocked(ApiClient.post).mock.lastCall?.[1]).toEqual({ propertyId: 'p1', section: 'arrival', request: 'Più breve', attempt: 1 });
+    expect(ApiClient.put).not.toHaveBeenCalled();
+  });
+
+  it('without a property in context asks which one, then prepares it for that property', async () => {
+    serve(['Per Casa Blu']);
+    view('/app/short-rent', 'A', DRAFTER, ASK_FLAGS);
+    const panel = await askTyped('Come imposto le istruzioni di arrivo?');
+    expect(await panel.findByText(i18n.t('ask.topics.arrival.offer'))).toBeVisible();
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.yes') }));
+    fireEvent.click(await panel.findByRole('button', { name: 'Casa Blu' }));
+    await panel.findByText('Per Casa Blu');
+    expect(vi.mocked(ApiClient.post).mock.lastCall?.[1]).toMatchObject({ propertyId: 'p2', section: 'arrival' });
+  });
+
+  it('keeps the shortcut and the offer away from a role that may not change the guest portal', async () => {
+    serve([]);
+    view('/app/short-rent/bookings/booking1', 'A', [...HOST, 'property.read', 'guestportal.manage'], ASK_FLAGS);
+    expect(screen.queryByRole('button', { name: i18n.t('ask.draftShortcut') })).toBeNull();
+    const panel = await askTyped('Come imposto le istruzioni di arrivo?');
+    expect(await panel.findByTestId('ask-topic')).toHaveAttribute('data-topic', 'arrival-instructions');
+    expect(panel.queryByTestId('ask-draft')).toBeNull();
+    expect(ApiClient.post).not.toHaveBeenCalled();
   });
 });

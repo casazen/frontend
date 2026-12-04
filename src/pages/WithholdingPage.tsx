@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { Monogram } from '@/components/shared/monogram';
 import { CompanyTenantCasesSection } from '@/features/owner-accounting/components/company-tenant-decision';
 import { TaxExportsSection } from '@/features/owner-accounting/components/tax-exports-section';
 import { closePath } from '@/features/owner-accounting/owner-accounting-model';
@@ -163,7 +164,10 @@ function WithholdingBody() {
               <li key={owner.ownerId} className="grid grid-cols-2 gap-3 p-4 text-sm tabular-nums even:bg-muted/30 sm:grid-cols-4" data-testid={`withholding-owner-${owner.ownerId}`}>
                 <div>
                   <p className="text-muted-foreground">{t('withholding.summary.owner')}</p>
-                  <p className="font-medium">{owner.ownerName}</p>
+                  <p className="flex min-w-0 items-center gap-2 font-medium">
+                    <Monogram name={owner.ownerName} className="size-6 rounded-full text-[0.6rem]" />
+                    <span className="min-w-0 break-words">{owner.ownerName}</span>
+                  </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">{t('withholding.summary.grossBase')}</p>

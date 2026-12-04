@@ -2,6 +2,7 @@ import { isAxiosError } from 'axios';
 import { ClipboardList, SearchX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
@@ -60,7 +61,7 @@ export function SupplierRequestDetailPage() {
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-request-detail">
       <ServicePageHeader
-        icon={ClipboardList}
+        icon={categoryIcon(request.category)}
         title={requestTitle(request, t)}
         description={[request.clientName, request.postalCode ? `${request.city} (${request.postalCode})` : request.city].filter(Boolean).join(' · ')}
         crumbs="auto"
