@@ -113,6 +113,7 @@ describe('GuestList: the CRM profiles of the host (E07/F01/US04/T01)', () => {
     expect(table.getByText('14 set 2026')).toBeInTheDocument();
     expect(table.getByText('Sito diretto')).toBeInTheDocument();
     expect(table.getByText('Airbnb')).toBeInTheDocument();
+    expect(document.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
     expect(table.getByText('vip')).toBeInTheDocument();
     expect(table.getByTestId('contact-state-badge')).toHaveAttribute('data-state', 'consent');
     expect(table.getByText('m***@example.it')).toBeInTheDocument();

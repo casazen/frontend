@@ -21,8 +21,18 @@ vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permissions.canWrite || permission !== 'guest.write' }),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) =>
-    createElement('div', null, createElement('h1', null, title), description ? createElement('p', { 'data-testid': 'header-description' }, description) : null, action),
+  PageHeader: ({ title, description, status, action }: { title: string; description?: string; status?: React.ReactNode; action?: React.ReactNode }) =>
+    createElement(
+      'div',
+      null,
+      createElement('h1', null, title),
+      status,
+      description ? createElement('p', { 'data-testid': 'header-description' }, description) : null,
+      action,
+    ),
+}));
+vi.mock('@/queries/use-properties', () => ({
+  useProperties: () => ({ data: [{ id: 'p1', name: 'Casa Mare', photoUrls: ['https://img.example/casa-mare.jpg'] }] }),
 }));
 
 const PROFILE = '0b8f5d6e-1111-4a22-8333-aaaaaaaaaaa1';
@@ -141,7 +151,10 @@ describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () =>
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mario Rossi' })).toBeInTheDocument();
     expect(CrmApi.getGuest).toHaveBeenCalledWith(PROFILE);
-    expect(screen.getByTestId('header-description')).toHaveTextContent('Ospite dal 10 giu 2025 · IT · Italiano');
+    expect(screen.getByTestId('header-description')).toHaveTextContent('Ospite dal 10 giu 2025');
+    const facts = within(screen.getByTestId('crm-profile-facts'));
+    expect(facts.getByText('Italia')).toBeInTheDocument();
+    expect(facts.getByText('Italiano')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: i18n.t('crm.detail.guestRecord') })).toHaveAttribute('href', `/app/short-rent/guests/${GUEST}`);
   });
 
@@ -160,10 +173,12 @@ describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () =>
 
     const channels = within(screen.getByTestId('crm-channels-section'));
     expect(channels.getByText('Airbnb')).toBeInTheDocument();
+    expect(screen.getByTestId('crm-channels-section').querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
     expect(channels.getByText(/2 soggiorni · .*900,00/)).toBeInTheDocument();
     expect(channels.getByText('Sito diretto')).toBeInTheDocument();
 
     expect(within(screen.getByTestId('crm-properties-section')).getByText('Casa Mare')).toBeInTheDocument();
+    expect(screen.getByTestId('crm-properties-section').querySelector('img')).toHaveAttribute('src', 'https://img.example/casa-mare.jpg');
 
     const reviews = within(screen.getByTestId('crm-reviews-section'));
     expect(reviews.getByText(/Voto medio 4,5 su 5/)).toBeInTheDocument();

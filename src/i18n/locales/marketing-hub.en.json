@@ -392,13 +392,11 @@
     "todo": "to do"
   },
   "campaigns": {
-    "title": "E-mail campaigns",
-    "description": "Write to your guests: the AI prepares the text, you check and approve before it goes out.",
+    "title": "Campaigns and posts",
+    "description": "Write e-mails to your guests and prepare posts for social media: the AI writes the text and picks the photos, you check and approve before anything goes out.",
     "create": "New campaign",
     "content": "Content for social and ads",
     "contentIntro": "Prepare texts to copy for Instagram, Facebook, LinkedIn and ads.",
-    "viewIdeas": "All ideas and content",
-    "ideasIntro": "Here are the texts the AI prepared for e-mail, social and ads. Check them, approve them and use them.",
     "listTitle": "Your campaigns",
     "pipelineLabel": "Where the campaign stands",
     "schedule": {
@@ -432,6 +430,12 @@
         "approve": "You approve and choose when it goes out"
       },
       "starters": "Start from an idea"
+    },
+    "figures": {
+      "sent_one": "{{count}} e-mail sent",
+      "sent_other": "{{count}} e-mails sent",
+      "unsubscribed_one": "{{count}} unsubscribed",
+      "unsubscribed_other": "{{count}} unsubscribed"
     }
   },
   "ideas": {
@@ -990,5 +994,35 @@
         "provider": "The publishing service did not answer after several attempts."
       }
     }
+  },
+  "create": {
+    "title": "What do you want to create?",
+    "email": {
+      "title": "An e-mail to your guests",
+      "description": "Choose who to write to: the AI writes the text with the photos of the house and you approve it before it goes out.",
+      "cta": "Write a campaign"
+    },
+    "social": {
+      "title": "A social post or an advert",
+      "description": "Instagram, Facebook, LinkedIn or an advert: the AI writes it and you see it as it will appear.",
+      "cta": "Create a post"
+    }
+  },
+  "library": {
+    "title": "Your content",
+    "intro": "The e-mails, posts and adverts prepared by the AI. Open them to see them as the guest will, correct them and publish them.",
+    "filterLabel": "Show content",
+    "filters": {
+      "all": "All",
+      "email": "E-mail",
+      "social": "Social",
+      "ads": "Adverts"
+    },
+    "status": {
+      "toReview": "To review",
+      "approved": "Approved",
+      "inCampaign": "In a campaign"
+    },
+    "create": "Create a post"
   }
 }

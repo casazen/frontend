@@ -132,7 +132,13 @@ export function SegmentsPage() {
         <div className="space-y-8">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid="groups-list">
             {created.map((segment) => (
-              <GroupCard key={segment.id} segment={segment} env={env} onWrite={(item: Segment) => setCampaignFor(item.id)} />
+              <GroupCard
+                key={segment.id}
+                segment={segment}
+                env={env}
+                photosOf={(id) => properties.data?.find((property) => property.id === id)?.photoUrls}
+                onWrite={(item: Segment) => setCampaignFor(item.id)}
+              />
             ))}
           </div>
           {created.length <= FEW_GROUPS && missingRecipes.length > 0 ? (

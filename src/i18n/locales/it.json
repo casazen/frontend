@@ -9570,7 +9570,8 @@
         "spend": "Spesa totale",
         "stays": "Soggiorni"
       },
-      "unnamed": "Ospite senza nome"
+      "unnamed": "Ospite senza nome",
+      "facts": "Chi è"
     },
     "filters": {
       "channel": {

@@ -18,3 +18,16 @@ export function bodyOf(documentHtml: string): string {
   parsed.querySelectorAll('script, style, head, meta, title, link').forEach((node) => node.remove());
   return parsed.body.innerHTML.trim();
 }
+
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export const isHtmlBody = (body: string): boolean => /<[a-z][^>]*>/i.test(body);
+
+// A campaign written by hand is plain text: in a frame its line breaks would collapse, so it is escaped and kept as the guest reads it.
+export function messageDocument(body: string): string {
+  return emailDocument(
+    isHtmlBody(body)
+      ? body
+      : `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.55;color:#1f2933;padding:24px;white-space:pre-wrap">${escapeHtml(body)}</div>`,
+  );
+}

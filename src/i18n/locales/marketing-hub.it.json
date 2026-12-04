@@ -392,13 +392,11 @@
     "todo": "da fare"
   },
   "campaigns": {
-    "title": "Campagne e-mail",
-    "description": "Scrivi ai tuoi ospiti: l'AI prepara il testo, tu controlli e approvi prima che parta.",
+    "title": "Campagne e post",
+    "description": "Scrivi e-mail ai tuoi ospiti e prepara post per i social: l'AI scrive il testo e sceglie le foto, tu controlli e approvi prima che parta.",
     "create": "Nuova campagna",
     "content": "Contenuti per social e annunci",
     "contentIntro": "Prepara testi da copiare per Instagram, Facebook, LinkedIn e annunci.",
-    "viewIdeas": "Tutte le idee e i contenuti",
-    "ideasIntro": "Qui trovi i testi preparati dall'AI per e-mail, social e annunci. Controllali, approvali e usali.",
     "listTitle": "Le tue campagne",
     "pipelineLabel": "A che punto è la campagna",
     "schedule": {
@@ -432,6 +430,12 @@
         "approve": "Approvi e scegli quando parte"
       },
       "starters": "Parti da un'idea"
+    },
+    "figures": {
+      "sent_one": "{{count}} e-mail inviata",
+      "sent_other": "{{count}} e-mail inviate",
+      "unsubscribed_one": "{{count}} disiscritto",
+      "unsubscribed_other": "{{count}} disiscritti"
     }
   },
   "ideas": {
@@ -990,5 +994,35 @@
         "provider": "Il servizio di pubblicazione non ha risposto dopo vari tentativi."
       }
     }
+  },
+  "create": {
+    "title": "Cosa vuoi creare?",
+    "email": {
+      "title": "Un'e-mail ai tuoi ospiti",
+      "description": "Scegli a chi scrivere: l'AI prepara il testo con le foto della casa e tu lo approvi prima dell'invio.",
+      "cta": "Scrivi una campagna"
+    },
+    "social": {
+      "title": "Un post per i social o un annuncio",
+      "description": "Instagram, Facebook, LinkedIn o un annuncio: l'AI lo scrive e tu lo vedi come apparirà.",
+      "cta": "Crea un post"
+    }
+  },
+  "library": {
+    "title": "I tuoi contenuti",
+    "intro": "Le e-mail, i post e gli annunci preparati dall'AI. Aprili per vederli come li vedrà l'ospite, correggerli e pubblicarli.",
+    "filterLabel": "Mostra i contenuti",
+    "filters": {
+      "all": "Tutti",
+      "email": "E-mail",
+      "social": "Social",
+      "ads": "Annunci"
+    },
+    "status": {
+      "toReview": "Da rivedere",
+      "approved": "Approvato",
+      "inCampaign": "In una campagna"
+    },
+    "create": "Crea un post"
   }
 }

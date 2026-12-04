@@ -38,3 +38,14 @@ export function languageLabel(t: TFunction, language: string): string {
   const known = GUEST_LOCALE_OPTIONS.find((option) => option.locale === code);
   return known ? t(known.nameKey) : code.toUpperCase();
 }
+
+/** The name of a country in the language of the app («Italia», «Germany»), the code itself when the browser has no name for it. */
+export function countryLabel(code: string, language: string): string {
+  const value = code.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(value)) return code;
+  try {
+    return new Intl.DisplayNames([language], { type: 'region', fallback: 'code' }).of(value) ?? value;
+  } catch {
+    return value;
+  }
+}

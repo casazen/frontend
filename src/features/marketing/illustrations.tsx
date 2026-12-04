@@ -66,3 +66,32 @@ export function CampaignArt({ className }: ArtProps) {
     </svg>
   );
 }
+
+export function SocialArt({ className }: ArtProps) {
+  return (
+    <svg viewBox="0 0 260 160" role="presentation" aria-hidden="true" focusable="false" className={className}>
+      <ellipse cx="130" cy="90" rx="120" ry="62" className="fill-info-soft" />
+      <rect x="92" y="18" width="76" height="136" rx="14" className="fill-card stroke-border" strokeWidth="2" />
+      <circle cx="106" cy="34" r="6" className="fill-warning" />
+      <rect x="116" y="31" width="34" height="6" rx="3" className="fill-muted" />
+      <rect x="100" y="46" width="60" height="56" rx="6" className="fill-info" />
+      <circle cx="146" cy="58" r="6" className="fill-warning-soft" />
+      <path d="M100 102 L118 78 L130 92 L140 82 L160 102 Z" className="fill-success" />
+      <path
+        d="M110 120 C103 114 102 109 106 107 C109 106 110 108 110 109 C110 108 111 106 114 107 C118 109 117 114 110 120 Z"
+        className="fill-primary"
+      />
+      <rect x="124" y="110" width="30" height="5" rx="2.5" className="fill-muted" />
+      <rect x="100" y="128" width="54" height="5" rx="2.5" className="fill-muted" />
+      <path d="M186 44 h40 a8 8 0 0 1 8 8 v18 a8 8 0 0 1 -8 8 h-26 l-10 9 v-9 h-4 a8 8 0 0 1 -8 -8 v-18 a8 8 0 0 1 8 -8 z" className="fill-card stroke-border" strokeWidth="2" />
+      <path
+        d="M206 70 C199 64 198 59 202 57 C205 56 206 58 206 59 C206 58 207 56 210 57 C214 59 213 64 206 70 Z"
+        className="fill-primary"
+      />
+      <path d={SPARK} transform="translate(56 46)" className="fill-warning" />
+      <path d={SPARK} transform="translate(64 116) scale(0.6)" className="fill-primary" />
+      <circle cx="44" cy="84" r="4" className="fill-success" />
+      <circle cx="226" cy="116" r="3" className="fill-info" />
+    </svg>
+  );
+}

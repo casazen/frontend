@@ -1,5 +1,5 @@
 import { GuestMarketingCategories } from '@/components/campaigns/GuestMarketingCategories';
-import { Star, UserRoundSearch } from 'lucide-react';
+import { Baby, CalendarCheck, Clock, Coins, Heart, Languages, MapPin, Star, UserRound, UserRoundSearch, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { PAGE_COLUMNS, PAGE_COLUMN } from '@/components/layout/page-columns';
@@ -11,25 +11,31 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDay, formatDecimal, formatInstantDay, formatMoney } from '@/features/crm/lib/crm-format';
-import { channelLabel, languageLabel } from '@/features/crm/lib/crm-labels';
+import { ChannelBadge } from '@/features/crm/lib/channel-badge';
+import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
+import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { ProfileContacts } from '@/features/crm/profiles/profile-contacts';
 import { ProfileHistory } from '@/features/crm/profiles/profile-history';
 import { ProfileTags } from '@/features/crm/profiles/profile-tags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useGuestCrmProfile } from '@/queries/crm';
+import { useProperties } from '@/queries/use-properties';
 import type { CrmGroupKind, CrmProfileDetail } from '@/types/crm.types';
 
 const LIST_PATH = '/app/short-rent/crm/guests';
 const MERGE_PATH = '/app/short-rent/crm/merge';
 
 /** How a guest usually comes, with the key of the words of each (written out, so that the i18n test finds a missing translation). */
-const GROUPS: ReadonlyArray<{ group: CrmGroupKind; labelKey: string }> = [
-  { group: 'Single', labelKey: 'crm.detail.group.single' },
-  { group: 'Couple', labelKey: 'crm.detail.group.couple' },
-  { group: 'Family', labelKey: 'crm.detail.group.family' },
-  { group: 'Group', labelKey: 'crm.detail.group.group' },
+const GROUPS: ReadonlyArray<{ group: CrmGroupKind; labelKey: string; icon: LucideIcon }> = [
+  { group: 'Single', labelKey: 'crm.detail.group.single', icon: UserRound },
+  { group: 'Couple', labelKey: 'crm.detail.group.couple', icon: Heart },
+  { group: 'Family', labelKey: 'crm.detail.group.family', icon: Baby },
+  { group: 'Group', labelKey: 'crm.detail.group.group', icon: UsersRound },
 ];
+
+type PhotosOf = (propertyId: string) => readonly string[] | undefined;
 
 function ProfileSkeleton({ label }: { label: string }) {
   return (
@@ -47,12 +53,15 @@ function ProfileSkeleton({ label }: { label: string }) {
   );
 }
 
-function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: string; name: string; detail: string }> }) {
+function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: string; name: React.ReactNode; detail: string; lead?: React.ReactNode }> }) {
   return (
     <ul role="list" aria-label={label} className="divide-y text-sm">
       {rows.map((row) => (
-        <li key={row.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2">
-          <span className="min-w-0 break-words font-medium">{row.name}</span>
+        <li key={row.key} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+          <span className="flex min-w-0 items-center gap-3">
+            {row.lead}
+            <span className="min-w-0 break-words font-medium">{row.name}</span>
+          </span>
           <span className="text-foreground/70">{row.detail}</span>
         </li>
       ))}
@@ -60,7 +69,7 @@ function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: stri
   );
 }
 
-function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
+function ProfileFigures({ profile, photosOf }: { profile: CrmProfileDetail; photosOf: PhotosOf }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const { totals, reviews } = profile;
@@ -70,13 +79,18 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
     <div className={PAGE_COLUMN}>
       <PlainSection className="rounded-xl border bg-card p-4" title={t('crm.detail.group.title')} data-testid="crm-group-section">
         {group ? (
-          <p className="text-sm">
-            {t(group.labelKey)}
-            <span className="block text-foreground/70">
-              {t('crm.detail.group.average', {
-                adults: formatDecimal(totals.averageAdults, language),
-                children: formatDecimal(totals.averageChildren, language),
-              })}
+          <p className="flex items-start gap-3 text-sm">
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-info-soft text-info-foreground">
+              <group.icon className="size-5" />
+            </span>
+            <span className="min-w-0">
+              {t(group.labelKey)}
+              <span className="block text-foreground/70">
+                {t('crm.detail.group.average', {
+                  adults: formatDecimal(totals.averageAdults, language),
+                  children: formatDecimal(totals.averageChildren, language),
+                })}
+              </span>
             </span>
           </p>
         ) : (
@@ -92,7 +106,7 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
             label={t('crm.detail.channels.title')}
             rows={totals.byChannel.map((entry) => ({
               key: entry.channel,
-              name: channelLabel(t, entry.channel),
+              name: <ChannelBadge channel={entry.channel} />,
               detail: `${t('crm.detail.staysCount', { count: entry.stays })} · ${formatMoney(entry.spend, language)}`,
             }))}
           />
@@ -107,6 +121,7 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
             label={t('crm.detail.properties.title')}
             rows={totals.byProperty.map((entry) => ({
               key: entry.propertyId,
+              lead: <PropertyThumb photoUrls={photosOf(entry.propertyId)} className="h-10 w-14" />,
               name: entry.propertyName,
               detail: t('crm.detail.staysCount', { count: entry.stays }),
             }))}
@@ -120,7 +135,7 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
         ) : (
           <div className="space-y-2 text-sm">
             <p className="flex items-center gap-1.5">
-              <Star className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+              <Star className="size-4 shrink-0 fill-warning text-warning" aria-hidden="true" />
               <span>
                 {t('crm.detail.reviews.average', { rating: formatDecimal(reviews.averageRating, language) })}
                 <span className="text-foreground/70"> · {t('crm.detail.reviews.count', { count: reviews.count })}</span>
@@ -154,6 +169,8 @@ export default function GuestDetail() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'guest.write');
   const { data: profile, isLoading, isError, error, refetch } = useGuestCrmProfile(id);
+  const properties = useProperties({ mode: 'short' });
+  const photosOf: PhotosOf = (propertyId) => properties.data?.find((property) => property.id === propertyId)?.photoUrls;
   const language = i18n.language;
 
   if (isLoading) {
@@ -188,15 +205,31 @@ export default function GuestDetail() {
   }
 
   const since = formatDay(profile.firstStayAt, language);
-  const origin = [profile.country, profile.language ? languageLabel(t, profile.language) : ''].filter(Boolean).join(' · ');
-  const description = [since ? t('crm.detail.since', { date: since }) : t('crm.detail.noStayYet'), origin].filter(Boolean).join(' · ');
+  const description = since ? t('crm.detail.since', { date: since }) : t('crm.detail.noStayYet');
   const { totals } = profile;
+  const facts = [
+    profile.country ? { key: 'country', icon: MapPin, text: countryLabel(profile.country, language) } : null,
+    profile.language ? { key: 'language', icon: Languages, text: languageLabel(t, profile.language) } : null,
+  ].filter((fact) => fact !== null);
 
   return (
     <div className="min-w-0 space-y-8" data-testid="crm-profile">
       <PageHeader
         crumbs="auto"
         title={profile.displayName || t('crm.detail.unnamed')}
+        leading={<CrmAvatar name={profile.displayName} className="size-14 rounded-2xl text-lg" />}
+        status={
+          facts.length > 0 ? (
+            <ul role="list" aria-label={t('crm.detail.facts')} className="flex flex-wrap gap-1.5" data-testid="crm-profile-facts">
+              {facts.map((fact) => (
+                <li key={fact.key} className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-sm">
+                  <fact.icon aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
+                  {fact.text}
+                </li>
+              ))}
+            </ul>
+          ) : undefined
+        }
         description={description}
         action={
           profile.primaryGuestId ? (
@@ -221,11 +254,12 @@ export default function GuestDetail() {
         </Alert>
       ) : null}
 
-      <StatStrip className="rounded-xl border bg-card px-4 sm:px-6" label={t('crm.detail.totals.label')}>
-        <StatTile label={t('crm.detail.totals.stays')} value={totals.stays} />
-        <StatTile label={t('crm.detail.totals.spend')} value={formatMoney(totals.spend, language)} />
-        <StatTile label={t('crm.detail.totals.averageSpend')} value={totals.stays > 0 ? formatMoney(totals.averageSpend, language) : '—'} />
+      <StatStrip className="rounded-xl border bg-card px-4 sm:px-6" label={t('crm.detail.totals.label')} pairsOnPhone>
+        <StatTile icon={CalendarCheck} label={t('crm.detail.totals.stays')} value={totals.stays} />
+        <StatTile icon={Wallet} label={t('crm.detail.totals.spend')} value={formatMoney(totals.spend, language)} />
+        <StatTile icon={Coins} label={t('crm.detail.totals.averageSpend')} value={totals.stays > 0 ? formatMoney(totals.averageSpend, language) : '—'} />
         <StatTile
+          icon={Clock}
           label={t('crm.detail.totals.advance')}
           value={totals.averageAdvanceDays === null ? '—' : t('crm.detail.totals.advanceDays', { count: Math.round(totals.averageAdvanceDays) })}
         />
@@ -237,10 +271,10 @@ export default function GuestDetail() {
           {hasPermission('short-rent', 'marketing.manage') && <GuestMarketingCategories profileId={profile.id}/>}
           <ProfileTags profileId={profile.id} tags={profile.tags} canWrite={canWrite} />
         </div>
-        <ProfileFigures profile={profile} />
+        <ProfileFigures profile={profile} photosOf={photosOf} />
       </div>
 
-      <ProfileHistory stays={profile.stays} truncated={profile.staysTruncated} />
+      <ProfileHistory stays={profile.stays} truncated={profile.staysTruncated} photosOf={photosOf} />
     </div>
   );
 }

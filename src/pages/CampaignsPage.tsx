@@ -1,22 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Send, Settings2, Share2 } from 'lucide-react';
+import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import type { GeneratedContent } from '@/api/marketing-studio.api';
 import { CampaignAssets } from '@/components/campaigns/CampaignAssets';
 import { CampaignEditor } from '@/components/campaigns/CampaignEditor';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CampaignCard } from '@/features/marketing/campaign-card';
 import { CAMPAIGN_GOALS, type GoalId } from '@/features/marketing/campaign-goals';
 import { CampaignWizard } from '@/features/marketing/campaign-wizard';
-import { CampaignArt } from '@/features/marketing/illustrations';
+import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
 import { IdeasStrip } from '@/features/marketing/ideas-strip';
 import { PickCard } from '@/features/marketing/pick-card';
 import { SettingsWizard } from '@/features/marketing/settings-wizard';
+import { CARD_LIFT } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import { useCampaigns } from '@/queries/campaigns';
 
 interface WizardRequest {
@@ -25,7 +26,45 @@ interface WizardRequest {
 }
 
 const STARTER_GOALS = CAMPAIGN_GOALS.slice(0, 3);
-const EMPTY_STEPS = ['group', 'write', 'approve'] as const;
+const EMPTY_STEPS = [
+  { id: 'group', icon: UsersRound },
+  { id: 'write', icon: Sparkles },
+  { id: 'approve', icon: ShieldCheck },
+] as const;
+
+interface CreateCardProps {
+  art: ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  cta: string;
+  onClick: () => void;
+  testId: string;
+}
+
+function CreateCard({ art: Art, title, description, cta, onClick, testId }: CreateCardProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      className={cn(
+        'group grid min-w-0 items-center gap-4 rounded-3xl border bg-card p-4 text-left sm:grid-cols-[9rem_minmax(0,1fr)] sm:p-5',
+        CARD_LIFT,
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      )}
+    >
+      <Art className="h-24 w-full sm:h-auto" />
+      <span className="min-w-0 space-y-1.5">
+        <span className="block break-words text-base font-semibold leading-snug">{title}</span>
+        <span className="block break-words text-sm text-foreground/75">{description}</span>
+        <span className="inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-primary-text">
+          {cta}
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </span>
+      </span>
+    </button>
+  );
+}
 
 export function CampaignsPage() {
   const { t } = useTranslation();
@@ -34,8 +73,7 @@ export function CampaignsPage() {
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [contentOpen, setContentOpen] = useState(false);
-  const [ideasOpen, setIdeasOpen] = useState(false);
-  const ideasRef = useRef<HTMLDetailsElement>(null);
+  const libraryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!params.has('new')) return;
@@ -44,9 +82,9 @@ export function CampaignsPage() {
     setParams(next, { replace: true });
   }, [params, setParams]);
 
-  const showAllIdeas = () => {
-    setIdeasOpen(true);
-    requestAnimationFrame(() => ideasRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const showLibrary = () => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    libraryRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
@@ -56,13 +94,34 @@ export function CampaignsPage() {
         title={t('marketingHub.campaigns.title')}
         description={t('marketingHub.campaigns.description')}
         primary={{ label: t('marketingHub.campaigns.create'), icon: Plus, onClick: () => setWizard({}), testId: 'campaigns-create' }}
-        secondary={[
-          { label: t('marketingHub.campaigns.content'), icon: Share2, onClick: () => setContentOpen(true), testId: 'campaigns-content' },
-          { label: t('marketingStudio.settings'), icon: Settings2, onClick: () => setSettingsOpen(true), testId: 'campaigns-settings' },
-        ]}
+        secondary={[{ label: t('marketingStudio.settings'), icon: Settings2, onClick: () => setSettingsOpen(true), testId: 'campaigns-settings' }]}
       />
 
-      <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showAllIdeas} />
+      <section aria-labelledby="create-title" className="space-y-3">
+        <h2 id="create-title" className="text-lg font-semibold">
+          {t('marketingHub.create.title')}
+        </h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <CreateCard
+            art={CampaignArt}
+            title={t('marketingHub.create.email.title')}
+            description={t('marketingHub.create.email.description')}
+            cta={t('marketingHub.create.email.cta')}
+            onClick={() => setWizard({})}
+            testId="campaigns-create-email"
+          />
+          <CreateCard
+            art={SocialArt}
+            title={t('marketingHub.create.social.title')}
+            description={t('marketingHub.create.social.description')}
+            cta={t('marketingHub.create.social.cta')}
+            onClick={() => setContentOpen(true)}
+            testId="campaigns-create-social"
+          />
+        </div>
+      </section>
+
+      <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showLibrary} />
 
       {campaigns.isPending ? (
         <div className="space-y-3">
@@ -76,29 +135,25 @@ export function CampaignsPage() {
       ) : null}
 
       {campaigns.data && campaigns.data.length === 0 ? (
-        <div className="space-y-8" data-testid="campaigns-empty">
-          <section className="overflow-hidden rounded-3xl bg-primary-soft ring-1 ring-inset ring-border">
-            <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_15rem]">
-              <div className="min-w-0 space-y-4">
-                <h2 className="text-balance text-2xl font-semibold tracking-tight">{t('marketingHub.campaigns.empty.title')}</h2>
-                <p className="max-w-prose text-foreground/80">{t('marketingHub.campaigns.empty.text')}</p>
-                <ol className="space-y-2 text-sm">
-                  {EMPTY_STEPS.map((item, index) => (
-                    <li key={item} className="flex items-center gap-3">
-                      <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-card text-sm font-bold text-primary-text ring-1 ring-inset ring-border">
-                        {index + 1}
-                      </span>
-                      <span className="min-w-0">{t(`marketingHub.campaigns.empty.steps.${item}`)}</span>
-                    </li>
-                  ))}
-                </ol>
-                <Button type="button" className="max-md:hidden" onClick={() => setWizard({})} data-testid="campaigns-empty-create">
-                  <Plus aria-hidden="true" className="size-4" />
-                  {t('marketingHub.campaigns.create')}
-                </Button>
-              </div>
-              <CampaignArt className="hidden w-full md:block" />
-            </div>
+        <div className="space-y-6" data-testid="campaigns-empty">
+          <section aria-labelledby="campaigns-empty-title" className="rounded-3xl bg-primary-soft/60 p-5 ring-1 ring-inset ring-border sm:p-6">
+            <h2 id="campaigns-empty-title" className="text-balance text-xl font-semibold tracking-tight">
+              {t('marketingHub.campaigns.empty.title')}
+            </h2>
+            <p className="mt-1 max-w-prose text-foreground/80">{t('marketingHub.campaigns.empty.text')}</p>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+              {EMPTY_STEPS.map((step, index) => (
+                <li key={step.id} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-inset ring-border">
+                  <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-text">
+                    <step.icon className="size-5" />
+                    <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[0.7rem] font-bold text-primary-foreground">
+                      {index + 1}
+                    </span>
+                  </span>
+                  <span className="min-w-0 text-sm font-medium">{t(`marketingHub.campaigns.empty.steps.${step.id}`)}</span>
+                </li>
+              ))}
+            </ol>
           </section>
           <section aria-labelledby="starter-goals-title" className="space-y-3">
             <h2 id="starter-goals-title" className="text-lg font-semibold">
@@ -134,19 +189,9 @@ export function CampaignsPage() {
         </section>
       ) : null}
 
-      <details
-        ref={ideasRef}
-        open={ideasOpen}
-        onToggle={(event) => setIdeasOpen(event.currentTarget.open)}
-        className="rounded-2xl border bg-card p-4 sm:p-5"
-        data-testid="campaigns-ideas-view"
-      >
-        <summary className="cursor-pointer font-semibold">{t('marketingHub.campaigns.viewIdeas')}</summary>
-        <div className="mt-4 space-y-4">
-          <p className="max-w-prose text-foreground/75">{t('marketingHub.campaigns.ideasIntro')}</p>
-          <CampaignAssets />
-        </div>
-      </details>
+      <div ref={libraryRef} className="scroll-mt-24" data-testid="campaigns-ideas-view">
+        <CampaignAssets onCreate={() => setContentOpen(true)} />
+      </div>
 
       <CampaignWizard
         open={wizard !== null}
@@ -177,7 +222,7 @@ export function CampaignsPage() {
               title={t('marketingHub.campaigns.content')}
               onSaved={() => {
                 setContentOpen(false);
-                setIdeasOpen(true);
+                requestAnimationFrame(showLibrary);
               }}
             />
           ) : null}
