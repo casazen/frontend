@@ -1684,6 +1684,19 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     icon: 'FileCheck',
     component: async () => ({ default: (await import('@/pages/admin/IstatRegionsPage')).IstatRegionsPage }),
   },
+  // «Consumi SDI» (decision of the product owner of 2026-12-04): the electronic invoices CasaZen sent to the SDI intermediary for each organization in a month, to reconcile its bill with the subscriptions
+  // of the organizations that chose CasaZen's channel. The platform administrator's only (the endpoint is AdminOnly), behind `sdiChannelChoice`.
+  {
+    path: '/app/admin/sdi-usage',
+    context: 'admin',
+    requiredPermissions: ['admin.jobs.read'],
+    featureFlag: 'sdiChannelChoice',
+    navKey: 'nav.sdiUsage',
+    navParent: '/app/admin/jobs',
+    navOrder: 6,
+    icon: 'Coins',
+    component: async () => ({ default: (await import('@/features/admin/admin-sdi-usage-page')).AdminSdiUsagePage }),
+  },
   {
     path: '/app/admin/demo',
     context: 'admin',

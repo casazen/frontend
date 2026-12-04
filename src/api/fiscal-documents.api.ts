@@ -19,6 +19,8 @@ import type {
   FiscalDocumentPage,
   FiscalDocumentSdiState,
   FiscalDocumentsContext,
+  SdiChannel,
+  SdiChannelSetting,
   SdiDeclaration,
   SdiIssuerRegistration,
   SdiIssuers,
@@ -543,4 +545,28 @@ export async function getSdiIssuers(): Promise<SdiIssuers> {
   );
   if (issuers.some((issuer) => issuer === null)) throw new UnexpectedApiResponseError(SDI_ISSUERS_PATH);
   return { providerConfigured: data.providerConfigured, issuers: issuers as SdiIssuerRegistration[] };
+}
+
+const SDI_CHANNEL_PATH = '/fiscal/sdi/channel';
+
+function sdiChannelOf(data: unknown): SdiChannelSetting {
+  if (!isRecord(data) || (data.channel !== 'CasaZen' && data.channel !== 'Own') || typeof data.providerConfigured !== 'boolean' || !isOptionalText(data.changedAt)) {
+    throw new UnexpectedApiResponseError(SDI_CHANNEL_PATH);
+  }
+  return { channel: data.channel, changedAt: textOf(data.changedAt), providerConfigured: data.providerConfigured };
+}
+
+/**
+ * The channel of the organization's electronic invoices to the SDI (`GET api/fiscal/sdi/channel`, behind `sdiChannelChoice`): `CasaZen` (CasaZen's intermediary sends them, the cost is in the subscription) or `Own`
+ * (the organization uploads the XML to its own service and declares it sent), `Own` until it chooses.
+ */
+export async function getSdiChannel(): Promise<SdiChannelSetting> {
+  const response = await axios.get<unknown>(SDI_CHANNEL_PATH);
+  return sdiChannelOf(response.data);
+}
+
+/** Chooses the channel (`PUT api/fiscal/sdi/channel`): the whole organization and `property.write` only (403 `fiscal_settings_need_whole_org`), 422 `sdi_channel_invalid`. Answers the channel as saved. */
+export async function saveSdiChannel(channel: SdiChannel): Promise<SdiChannelSetting> {
+  const response = await axios.put<unknown>(SDI_CHANNEL_PATH, { channel });
+  return sdiChannelOf(response.data);
 }

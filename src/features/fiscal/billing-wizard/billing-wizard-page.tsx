@@ -343,8 +343,8 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
       case BILLING_STEPS.ownerIssuers:
         return { ...base, render: () => frame(id, <OwnerIssuersStep missing={ownerIssuersMissing(setup)} />) };
       case BILLING_STEPS.sdi:
-        // Read-only: the state of the connection to the SDI and of each issuer, as the server says it.
-        return { ...base, render: () => frame(id, <SdiStep agency={agency} />) };
+        // The state of the connection to the SDI and of each issuer, as the server says it; with `sdiChannelChoice`, the channel the organization chooses (saved at once).
+        return { ...base, render: () => frame(id, <SdiStep agency={agency} channelChoice={flags.sdiChannelChoice} />) };
       case BILLING_STEPS.accountant:
         return {
           ...base,

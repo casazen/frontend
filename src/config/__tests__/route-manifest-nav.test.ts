@@ -400,7 +400,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/channel-commissions',
     ],
     '/app/admin/seo': ['/app/admin/marketing'],
-    '/app/admin/jobs': ['/app/admin/ai', '/app/admin/demo', '/app/admin/property-preparation'],
+    '/app/admin/jobs': ['/app/admin/ai', '/app/admin/demo', '/app/admin/property-preparation', '/app/admin/sdi-usage'],
     '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews', '/app/short-rent/bookings/flow'],
     '/app/short-rent/compliance': [
@@ -444,6 +444,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     accountantPackage: true,
     routines: true,
     siteEmbed: true,
+    sdiChannelChoice: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
@@ -635,6 +636,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       accountantPackage: true,
       routines: true,
       siteEmbed: true,
+      sdiChannelChoice: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, flags));

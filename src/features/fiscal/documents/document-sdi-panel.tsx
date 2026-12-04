@@ -13,7 +13,7 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { romeDateOf, todayInRome } from '@/lib/stay-dates';
-import { useDeclareDocumentSdi, useDocumentSdi, useDocumentsBusy, useSubmitDocumentSdi } from '@/queries/use-fiscal-documents';
+import { useDeclareDocumentSdi, useDocumentSdi, useDocumentsBusy, useSdiChannel, useSubmitDocumentSdi } from '@/queries/use-fiscal-documents';
 import type { FiscalDocumentEntry, FiscalDocumentSdiState, SdiScope } from '@/types';
 import {
   SDI_ERROR_CODE_MAX,
@@ -59,19 +59,23 @@ export function DocumentSdiPanel({ document, flags, canWrite, onCorrect }: Docum
   const ownerInvoicing = isFeatureEnabled(flags, 'ownerInvoicing');
   if (scope === 'owner' && !(isOrgBillingAdmin(contexts) && ownerInvoicing)) return null;
   const canAct = scope === 'owner' ? isFeatureEnabled(flags, 'fiscalDocumentIssuance') : canWrite;
-  return <SdiPanelBody document={document} scope={scope} canAct={canAct} onCorrect={onCorrect} />;
+  return <SdiPanelBody document={document} scope={scope} canAct={canAct} channelChoice={isFeatureEnabled(flags, 'sdiChannelChoice')} onCorrect={onCorrect} />;
 }
 
 interface SdiPanelBodyProps {
   document: SdiPanelDocument;
   scope: SdiScope;
   canAct: boolean;
+  /** `sdiChannelChoice`: an organization that sends with its own service has no «Invia» (CasaZen would send nothing), only the declaration. */
+  channelChoice: boolean;
   onCorrect: () => void;
 }
 
-function SdiPanelBody({ document, scope, canAct, onCorrect }: SdiPanelBodyProps) {
+function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: SdiPanelBodyProps) {
   const { t, i18n } = useTranslation();
   const query = useDocumentSdi(document.id, scope);
+  const channel = useSdiChannel(channelChoice);
+  const ownChannel = channelChoice && channel.data?.channel === 'Own';
   const submit = useSubmitDocumentSdi();
   const busy = useDocumentsBusy({ documentIds: [document.id] });
   const [declaring, setDeclaring] = useState(false);
@@ -129,7 +133,7 @@ function SdiPanelBody({ document, scope, canAct, onCorrect }: SdiPanelBodyProps)
         {answered !== null && answered.status === state.status ? <VerdictNote verdict={answered.verdict} reason={state.reason} /> : null}
         {canAct ? (
           <div className="flex flex-wrap items-center gap-2" data-testid="fiscal-document-sdi-actions">
-            {state.canSubmit ? (
+            {state.canSubmit && !ownChannel ? (
               <Button
                 type="button"
                 size="sm"
@@ -170,7 +174,7 @@ function SdiPanelBody({ document, scope, canAct, onCorrect }: SdiPanelBodyProps)
             ) : null}
           </div>
         ) : null}
-        <Hints state={state} scope={scope} canAct={canAct} />
+        <Hints state={state} scope={scope} canAct={canAct} ownChannel={ownChannel} />
       </>
     );
   }
@@ -213,7 +217,7 @@ function StateBlock({ state, language }: { state: FiscalDocumentSdiState; langua
 
 function VerdictNote({ verdict, reason }: { verdict: SubmitVerdict; reason: string | null }) {
   const { t } = useTranslation();
-  const variant = verdict === 'submitted' ? 'success' : verdict === 'alreadySubmitted' || verdict === 'notConfigured' ? 'info' : 'warning';
+  const variant = verdict === 'submitted' ? 'success' : verdict === 'alreadySubmitted' || verdict === 'notConfigured' || verdict === 'ownChannel' ? 'info' : 'warning';
   return (
     <Alert variant={variant} role="status" data-testid="fiscal-document-sdi-verdict" data-verdict={verdict}>
       {t(`fiscalDocuments.sdi.verdict.${verdict}`)}
@@ -222,10 +226,11 @@ function VerdictNote({ verdict, reason }: { verdict: SubmitVerdict; reason: stri
   );
 }
 
-function Hints({ state, scope, canAct }: { state: FiscalDocumentSdiState; scope: SdiScope; canAct: boolean }) {
+function Hints({ state, scope, canAct, ownChannel }: { state: FiscalDocumentSdiState; scope: SdiScope; canAct: boolean; ownChannel: boolean }) {
   const { t } = useTranslation();
   const hints: string[] = [];
-  if (state.canSubmit && !state.providerConfigured) hints.push('fiscalDocuments.sdi.hint.noChannel');
+  if (state.canSubmit && ownChannel) hints.push('fiscalDocuments.sdi.hint.ownChannel');
+  else if (state.canSubmit && !state.providerConfigured) hints.push('fiscalDocuments.sdi.hint.noChannel');
   if (state.status === 'delivered') hints.push('fiscalDocuments.sdi.hint.delivered');
   if (state.status === 'rejected' && scope === 'owner') hints.push('fiscalDocuments.sdi.hint.ownerRejected');
   if (state.status === 'manual_declared') hints.push('fiscalDocuments.sdi.hint.declared');

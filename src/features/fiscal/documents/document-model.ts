@@ -305,7 +305,7 @@ export function isSdiDocument(document: Pick<FiscalDocumentEntry, 'source' | 'st
   return SDI_PANEL_STATES.includes(document.sdiStatus) || !(FISCAL_DOCUMENT_SDI_STATUSES as readonly string[]).includes(document.sdiStatus);
 }
 
-export type SubmitVerdict = 'submitted' | 'alreadySubmitted' | 'refused' | 'notConfigured' | 'unconfirmed';
+export type SubmitVerdict = 'submitted' | 'alreadySubmitted' | 'refused' | 'notConfigured' | 'ownChannel' | 'unconfirmed';
 
 export function submitVerdictOf(result: SdiSubmitResult): SubmitVerdict {
   switch (result.outcome) {
@@ -317,6 +317,8 @@ export function submitVerdictOf(result: SdiSubmitResult): SubmitVerdict {
       return 'refused';
     case 'NotConfigured':
       return 'notConfigured';
+    case 'OwnChannel':
+      return 'ownChannel';
     default:
       return 'unconfirmed';
   }

@@ -27,6 +27,7 @@ export type FeatureFlagKey =
   | 'ownerInvoicing'
   | 'accountantPackage'
   | 'sdiSubmission'
+  | 'sdiChannelChoice'
   | 'taxReportingExports'
   | 'routines'
   | 'purgeDocumentsAfterReceipt'
@@ -176,6 +177,13 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * is still the one the list always showed. The self-billed invoices (TD17) do not depend on it, except for the correction of one the SDI rejected («Correggi e rimanda») and the closing of its replacement draft («Chiudi come non più dovuta»): they are behind `fiscalDocumentIssuance`.
    */
   sdiSubmission: false,
+  /**
+   * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
+   * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own
+   * service and declares it sent. While it is off nothing changes: the step «Invio allo SDI» of the wizard «Fatturazione» has no choice, the SDI panel of a document is the one of `sdiSubmission`, the page
+   * «Consumi SDI» of the staff console does not exist, and the backend answers 404 to `api/fiscal/sdi/channel` and `api/admin/sdi-usage`. It matters only with `sdiSubmission` on.
+   */
+  sdiChannelChoice: false,
   /**
    * The Italian tax exports and checks of the property manager as withholding agent (backend `TaxReportingExports`, E18/F01/US02, E18/F01/US03, NF-117, D15), off until the product owner turns it on in the test environment
    * and the accountant has confirmed the ⚖ choices I6, I7, I8 and T2. While it is off nothing changes: the exports of the Certificazione Unica (CSV, Excel, the draft «prospetto» of each owner), of the 770 and of the
