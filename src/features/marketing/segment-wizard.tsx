@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, CheckCircle2, Euro, Globe2, Home, Languages, Pencil, Plus, Repeat, Sparkles, Tag, Users, UsersRound, X, type LucideIcon } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
@@ -11,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { cn } from '@/lib/utils';
 import { useProperties } from '@/queries/use-properties';
-import { useCreateSegment, usePreviewCondition, useSuggestSegment } from '@/queries/campaigns';
+import { useCreateSegment, usePreviewCondition, useSuggestSegment, useUpdateSegment } from '@/queries/campaigns';
 import type { ConditionDefinition, Segment } from '@/types/campaign.types';
 import { ConditionCount } from './audience-count';
 import { LayerWizard } from './layer-wizard';
@@ -39,7 +40,7 @@ type StepId = 'choose' | 'refine' | 'name';
 interface Draft {
   name: string;
   condition: ConditionDefinition;
-  source: 'recipe' | 'ai' | 'scratch';
+  source: 'recipe' | 'ai' | 'scratch' | 'saved';
 }
 
 interface Editing {
@@ -52,6 +53,7 @@ export interface SegmentWizardProps {
   onOpenChange: (open: boolean) => void;
   initialRecipeId?: string;
   initialBrief?: string;
+  segment?: Segment;
   onCreated?: (segment: Segment) => void;
   onWriteCampaign?: (segment: Segment) => void;
 }
@@ -68,30 +70,35 @@ const KIND_ICONS: Record<FilterKind, LucideIcon> = {
 };
 
 const AI_EXAMPLES = ['returning', 'recent', 'lost'] as const;
+const AI_CHANGE_EXAMPLES = ['dropLost', 'italians', 'twice'] as const;
 
 export function SegmentWizard(props: SegmentWizardProps) {
   return props.open ? <SegmentWizardBody {...props} /> : null;
 }
 
-function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCreated, onWriteCampaign }: SegmentWizardProps) {
+function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segment, onCreated, onWriteCampaign }: SegmentWizardProps) {
   const { t, i18n } = useTranslation();
   const properties = useProperties({ mode: 'short' });
   const propertyList = useMemo(() => (properties.data ?? []).map((property) => ({ id: property.id, name: property.name })), [properties.data]);
   const recipes = useMemo(() => [...SEGMENT_RECIPES, ...propertyRecipes(propertyList)], [propertyList]);
 
-  const initialRecipe = initialRecipeId ? recipeById(initialRecipeId, propertyList) : undefined;
-  const [step, setStep] = useState<StepId>(initialRecipe ? 'refine' : 'choose');
-  const [draft, setDraft] = useState<Draft>(
-    initialRecipe
-      ? { name: recipeText(t, initialRecipe).title, condition: initialRecipe.condition, source: 'recipe' }
-      : { name: '', condition: emptyCondition(), source: 'scratch' },
-  );
+  const editMode = segment !== undefined;
+  const initialRecipe = !editMode && initialRecipeId ? recipeById(initialRecipeId, propertyList) : undefined;
+  const [step, setStep] = useState<StepId>(editMode || initialRecipe ? 'refine' : 'choose');
+  const [draft, setDraft] = useState<Draft>(() => {
+    if (segment) return { name: segment.name, condition: segment.condition, source: 'saved' };
+    if (initialRecipe) return { name: recipeText(t, initialRecipe).title, condition: initialRecipe.condition, source: 'recipe' };
+    return { name: '', condition: emptyCondition(), source: 'scratch' };
+  });
   const [brief, setBrief] = useState(initialBrief ?? '');
+  const [change, setChange] = useState('');
   const [editing, setEditing] = useState<Editing | null>(null);
   const [created, setCreated] = useState<Segment | null>(null);
 
   const suggest = useSuggestSegment();
   const create = useCreateSegment();
+  const update = useUpdateSegment();
+  const save = editMode ? update : create;
 
   const env = {
     t,
@@ -103,11 +110,17 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
   const usedKinds = new Set(rules.map(kindOfRule));
   const freeKinds = FILTER_KINDS.filter((kind) => !usedKinds.has(kind) && (kind !== 'properties' || propertyList.length > 0));
 
-  const stepList = [
-    { id: 'choose', label: t('marketingHub.segmentWizard.steps.choose') },
-    { id: 'refine', label: t('marketingHub.segmentWizard.steps.refine') },
-    { id: 'name', label: t('marketingHub.segmentWizard.steps.name') },
-  ];
+  const stepList = editMode
+    ? [
+        { id: 'refine', label: t('marketingHub.segmentWizard.edit.steps.refine') },
+        { id: 'name', label: t('marketingHub.segmentWizard.edit.steps.name') },
+      ]
+    : [
+        { id: 'choose', label: t('marketingHub.segmentWizard.steps.choose') },
+        { id: 'refine', label: t('marketingHub.segmentWizard.steps.refine') },
+        { id: 'name', label: t('marketingHub.segmentWizard.steps.name') },
+      ];
+  const title = editMode ? t('marketingHub.segmentWizard.edit.title') : t('marketingHub.segmentWizard.title');
   const stepIndex = stepList.findIndex((item) => item.id === step);
 
   const setRules = (next: ConditionRule[], nextLogic: GroupLogic = logic) =>
@@ -126,13 +139,29 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
   };
 
   const askAi = () => {
-    suggest.mutate(brief.trim(), {
-      onSuccess: (result) => {
-        setDraft({ name: result.name, condition: result.condition, source: 'ai' });
-        setEditing(null);
-        setStep('refine');
+    suggest.mutate(
+      { brief: brief.trim() },
+      {
+        onSuccess: (result) => {
+          setDraft({ name: result.name, condition: result.condition, source: 'ai' });
+          setEditing(null);
+          setStep('refine');
+        },
       },
-    });
+    );
+  };
+
+  const changeWithAi = () => {
+    suggest.mutate(
+      { brief: change.trim(), current: { name: draft.name.trim() || (segment?.name ?? ''), condition: draft.condition } },
+      {
+        onSuccess: (result) => {
+          setDraft({ name: result.name.trim() ? result.name : draft.name, condition: result.condition, source: 'ai' });
+          setEditing(null);
+          setChange('');
+        },
+      },
+    );
   };
 
   const saveRule = (rule: ConditionRule) => {
@@ -143,9 +172,14 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
   };
 
   const finish = async () => {
-    const segment = await create.mutateAsync({ name: draft.name.trim(), condition: draft.condition });
-    setCreated(segment);
-    onCreated?.(segment);
+    const body = { name: draft.name.trim(), condition: draft.condition };
+    if (segment) {
+      setCreated(await update.mutateAsync({ id: segment.id, ...body }));
+      return;
+    }
+    const result = await create.mutateAsync(body);
+    setCreated(result);
+    onCreated?.(result);
   };
 
   if (created) {
@@ -154,11 +188,11 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
         open
         onOpenChange={onOpenChange}
         icon={UsersRound}
-        title={t('marketingHub.segmentWizard.title')}
+        title={title}
         steps={stepList}
-        stepIndex={2}
+        stepIndex={stepList.length - 1}
         showStepper={false}
-        heading={t('marketingHub.segmentWizard.done.title')}
+        heading={editMode ? t('marketingHub.segmentWizard.edit.done.title') : t('marketingHub.segmentWizard.done.title')}
         testId="segment-wizard"
         footer={
           <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:px-8 sm:py-4">
@@ -176,8 +210,10 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
         <div className="flex items-start gap-4 rounded-2xl bg-success-soft p-5 ring-1 ring-inset ring-success-border">
           <CheckCircle2 aria-hidden="true" className="mt-0.5 size-7 shrink-0 text-success-foreground" />
           <div className="min-w-0 space-y-2">
-            <p className="break-words text-lg font-semibold">{t('marketingHub.segmentWizard.done.ready', { name: created.name })}</p>
-            <p className="text-foreground/80">{t('marketingHub.segmentWizard.done.text')}</p>
+            <p className="break-words text-lg font-semibold">
+              {editMode ? t('marketingHub.segmentWizard.edit.done.ready', { name: created.name }) : t('marketingHub.segmentWizard.done.ready', { name: created.name })}
+            </p>
+            <p className="text-foreground/80">{editMode ? t('marketingHub.segmentWizard.edit.done.text') : t('marketingHub.segmentWizard.done.text')}</p>
             <div className="text-sm font-medium">
               <ConditionCount condition={created.condition} />
             </div>
@@ -187,69 +223,55 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
     );
   }
 
-  const heading = t(`marketingHub.segmentWizard.${step}.title`);
-  const purpose = t(`marketingHub.segmentWizard.${step}.purpose`);
+  const textBase = editMode && step !== 'choose' ? `marketingHub.segmentWizard.edit.${step}` : `marketingHub.segmentWizard.${step}`;
+  const heading = t(`${textBase}.title`);
+  const purpose = t(`${textBase}.purpose`);
+  const impact = segment ? editImpact(t, segment) : null;
 
   return (
     <LayerWizard
       open
       onOpenChange={onOpenChange}
       icon={UsersRound}
-      title={t('marketingHub.segmentWizard.title')}
+      title={title}
       steps={stepList}
       stepIndex={stepIndex}
       heading={heading}
       purpose={purpose}
-      busy={create.isPending || suggest.isPending}
+      busy={save.isPending || suggest.isPending}
       onStepSelect={(index) => setStep(stepList[index].id as StepId)}
-      onBack={step === 'choose' ? undefined : () => setStep(step === 'name' ? 'refine' : 'choose')}
+      onBack={step === 'name' ? () => setStep('refine') : step === 'refine' && !editMode ? () => setStep('choose') : undefined}
       next={
         step === 'refine'
           ? { label: t('marketingHub.layer.continue'), onClick: () => setStep('name'), disabled: editing !== null }
           : step === 'name'
-            ? { label: t('marketingHub.segmentWizard.create'), onClick: () => void finish().catch(() => undefined), disabled: !draft.name.trim(), loading: create.isPending, icon: <CheckCircle2 /> }
+            ? {
+                label: editMode ? t('marketingHub.segmentWizard.edit.save') : t('marketingHub.segmentWizard.create'),
+                onClick: () => void finish().catch(() => undefined),
+                disabled: !draft.name.trim(),
+                loading: save.isPending,
+                icon: <CheckCircle2 />,
+              }
             : undefined
       }
       testId="segment-wizard"
     >
       {step === 'choose' ? (
         <div className="space-y-6">
-          <section aria-labelledby="segment-ai-title" className="space-y-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-inset ring-border">
-            <div className="flex items-center gap-2">
-              <Sparkles aria-hidden="true" className="size-5 text-primary-text" />
-              <h4 id="segment-ai-title" className="font-semibold">
-                {t('marketingHub.segmentWizard.ai.title')}
-              </h4>
-            </div>
-            <Label htmlFor="segment-brief" className="block text-sm font-normal text-foreground/80">
-              {t('marketingHub.segmentWizard.ai.label')}
-            </Label>
-            <Textarea
-              id="segment-brief"
-              rows={2}
-              value={brief}
-              maxLength={500}
-              placeholder={t('marketingHub.segmentWizard.ai.placeholder')}
-              onChange={(event) => setBrief(event.target.value)}
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              {AI_EXAMPLES.map((example) => (
-                <button
-                  key={example}
-                  type="button"
-                  onClick={() => setBrief(t(`marketingHub.segmentWizard.ai.examples.${example}`))}
-                  className="min-h-9 rounded-full bg-card px-3.5 text-sm ring-1 ring-inset ring-border hover:bg-muted pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {t(`marketingHub.segmentWizard.ai.examples.${example}`)}
-                </button>
-              ))}
-            </div>
-            {suggest.isError ? <Alert variant="danger">{marketingErrorText(suggest.error, t)}</Alert> : null}
-            <Button type="button" variant="default" loading={suggest.isPending} disabled={!brief.trim()} onClick={askAi} data-testid="segment-ai-submit">
-              <Sparkles aria-hidden="true" className="size-4" />
-              {suggest.isPending ? t('marketingHub.segmentWizard.ai.working') : t('marketingHub.segmentWizard.ai.submit')}
-            </Button>
-          </section>
+          <AiBrief
+            id="segment-brief"
+            title={t('marketingHub.segmentWizard.ai.title')}
+            label={t('marketingHub.segmentWizard.ai.label')}
+            placeholder={t('marketingHub.segmentWizard.ai.placeholder')}
+            examples={AI_EXAMPLES.map((example) => t(`marketingHub.segmentWizard.ai.examples.${example}`))}
+            value={brief}
+            onChange={setBrief}
+            onSubmit={askAi}
+            submitLabel={suggest.isPending ? t('marketingHub.segmentWizard.ai.working') : t('marketingHub.segmentWizard.ai.submit')}
+            pending={suggest.isPending}
+            error={suggest.isError ? suggest.error : null}
+            submitTestId="segment-ai-submit"
+          />
 
           <section aria-labelledby="segment-ready-title" className="space-y-3">
             <h4 id="segment-ready-title" className="font-semibold">
@@ -283,6 +305,22 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
 
       {step === 'refine' ? (
         <div className="space-y-5">
+          {editMode ? (
+            <AiBrief
+              id="segment-change"
+              title={t('marketingHub.segmentWizard.edit.ai.title')}
+              label={t('marketingHub.segmentWizard.edit.ai.label')}
+              placeholder={t('marketingHub.segmentWizard.edit.ai.placeholder')}
+              examples={AI_CHANGE_EXAMPLES.map((example) => t(`marketingHub.segmentWizard.edit.ai.examples.${example}`))}
+              value={change}
+              onChange={setChange}
+              onSubmit={changeWithAi}
+              submitLabel={suggest.isPending ? t('marketingHub.segmentWizard.edit.ai.working') : t('marketingHub.segmentWizard.edit.ai.submit')}
+              pending={suggest.isPending}
+              error={suggest.isError ? suggest.error : null}
+              submitTestId="segment-ai-change-submit"
+            />
+          ) : null}
           {draft.source === 'ai' ? (
             <Alert variant="info" icon={Sparkles}>
               {t('marketingHub.segmentWizard.refine.aiNotice')}
@@ -417,10 +455,78 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, onCrea
               <ConditionCount condition={draft.condition} />
             </div>
           </div>
-          {create.isError ? <Alert variant="danger">{marketingErrorText(create.error, t, t('marketingHub.errors.segmentSave'))}</Alert> : null}
+          {impact ? (
+            <Alert variant={impact.warn ? 'warning' : 'info'} data-testid="segment-edit-impact">
+              {impact.lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </Alert>
+          ) : null}
+          {save.isError ? <Alert variant="danger">{marketingErrorText(save.error, t, t('marketingHub.errors.segmentSave'))}</Alert> : null}
         </div>
       ) : null}
     </LayerWizard>
+  );
+}
+
+function editImpact(t: TFunction, segment: Segment): { warn: boolean; lines: string[] } | null {
+  const active = segment.activeCampaignCount ?? 0;
+  const sent = Math.max(0, (segment.campaignCount ?? 0) - active);
+  const lines = [
+    ...(active > 0 ? [t('marketingHub.segmentWizard.edit.impact.campaigns', { count: active })] : []),
+    ...(segment.usedByNewsletter ? [t('marketingHub.segmentWizard.edit.impact.newsletter')] : []),
+    ...(sent > 0 ? [t('marketingHub.segmentWizard.edit.impact.sent')] : []),
+  ];
+  return lines.length > 0 ? { warn: active > 0 || segment.usedByNewsletter === true, lines } : null;
+}
+
+interface AiBriefProps {
+  id: string;
+  title: string;
+  label: string;
+  placeholder: string;
+  examples: readonly string[];
+  value: string;
+  onChange: (value: string) => void;
+  onSubmit: () => void;
+  submitLabel: string;
+  pending: boolean;
+  error: unknown;
+  submitTestId: string;
+}
+
+function AiBrief({ id, title, label, placeholder, examples, value, onChange, onSubmit, submitLabel, pending, error, submitTestId }: AiBriefProps) {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby={`${id}-title`} className="space-y-3 rounded-2xl bg-primary-soft/60 p-4 ring-1 ring-inset ring-border">
+      <div className="flex items-center gap-2">
+        <Sparkles aria-hidden="true" className="size-5 text-primary-text" />
+        <h4 id={`${id}-title`} className="font-semibold">
+          {title}
+        </h4>
+      </div>
+      <Label htmlFor={id} className="block text-sm font-normal text-foreground/80">
+        {label}
+      </Label>
+      <Textarea id={id} rows={2} value={value} maxLength={500} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
+      <div className="flex flex-wrap items-center gap-2">
+        {examples.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => onChange(example)}
+            className="min-h-9 rounded-full bg-card px-3.5 text-sm ring-1 ring-inset ring-border hover:bg-muted pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+      {error ? <Alert variant="danger">{marketingErrorText(error, t)}</Alert> : null}
+      <Button type="button" variant="default" loading={pending} disabled={!value.trim()} onClick={onSubmit} data-testid={submitTestId}>
+        <Sparkles aria-hidden="true" className="size-4" />
+        {submitLabel}
+      </Button>
+    </section>
   );
 }
 
@@ -431,6 +537,13 @@ function CountPanel({ condition }: { condition: ConditionDefinition }) {
   if (preview.isPending) return <Skeleton className="h-20 w-full rounded-2xl" />;
   if (!preview.data) return null;
   const count = preview.data.count;
+  const matching = Math.max(preview.data.matching ?? count, count);
+  const hint =
+    matching > count
+      ? t('marketingHub.count.matchingHint', { count: matching })
+      : count === 0
+        ? t('marketingHub.count.zeroHint')
+        : t('marketingHub.count.consentHint');
   return (
     <div
       role="status"
@@ -443,7 +556,7 @@ function CountPanel({ condition }: { condition: ConditionDefinition }) {
       <span className="text-4xl font-bold tabular-nums tracking-tight">{count}</span>
       <div className="min-w-0">
         <p className="font-semibold">{t('marketingHub.count.reached', { count })}</p>
-        <p className="text-sm text-foreground/75">{count === 0 ? t('marketingHub.count.zeroHint') : t('marketingHub.count.consentHint')}</p>
+        <p className="text-sm text-foreground/75">{hint}</p>
       </div>
     </div>
   );

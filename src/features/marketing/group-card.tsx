@@ -1,12 +1,15 @@
-import { CalendarCheck, Globe, Home, Languages, Repeat, Send, Tag, Users, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarCheck, Globe, Home, Languages, Pencil, Repeat, Send, Tag, Trash2, Users, UsersRound, Wallet, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Button } from '@/components/ui/button';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import type { Segment } from '@/types/campaign.types';
 import { SegmentCount } from './audience-count';
+import { DeleteGroupDialog } from './delete-group-dialog';
 import { SEGMENT_RECIPES } from './segment-recipes';
 import { describeRule, kindOfRule, rulesOf, type ConditionRule, type DescribeEnv, type FilterKind } from './segment-rules';
+import { SegmentUsageChips } from './segment-usage-chips';
 
 const KIND_LOOK: Record<FilterKind, { icon: LucideIcon; tone: CalmTone }> = {
   lastStay: { icon: CalendarCheck, tone: 'success' },
@@ -39,11 +42,13 @@ interface GroupCardProps {
   segment: Segment;
   env: DescribeEnv;
   onWrite: (segment: Segment) => void;
+  onEdit: (segment: Segment) => void;
   photosOf?: (propertyId: string) => readonly string[] | undefined;
 }
 
-export function GroupCard({ segment, env, onWrite, photosOf }: GroupCardProps) {
+export function GroupCard({ segment, env, onWrite, onEdit, photosOf }: GroupCardProps) {
   const { t } = useTranslation();
+  const [deleting, setDeleting] = useState(false);
   const rules = rulesOf(segment.condition);
   const look = lookOf(rules);
   const tone = TONE_STYLES[look.tone];
@@ -80,13 +85,38 @@ export function GroupCard({ segment, env, onWrite, photosOf }: GroupCardProps) {
         ) : (
           <p className="text-sm text-foreground/70">{t('marketingHub.groups.everyone')}</p>
         )}
-        <div className="mt-auto">
+        <SegmentUsageChips segment={segment} />
+        <div className="mt-auto flex flex-wrap items-center gap-2">
           <Button type="button" size="sm" variant="soft" onClick={() => onWrite(segment)} data-testid="group-write-campaign">
             <Send aria-hidden="true" className="size-4" />
             {t('marketingHub.groups.write')}
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={t('marketingHub.groups.editLabel', { name: segment.name })}
+            onClick={() => onEdit(segment)}
+            data-testid="group-edit"
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+            {t('marketingHub.groups.edit')}
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="ml-auto text-foreground/70 hover:bg-danger-soft hover:text-danger-foreground"
+            aria-label={t('marketingHub.groups.deleteLabel', { name: segment.name })}
+            title={t('marketingHub.groups.deleteLabel', { name: segment.name })}
+            onClick={() => setDeleting(true)}
+            data-testid="group-delete"
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </Button>
         </div>
       </div>
+      {deleting ? <DeleteGroupDialog segment={segment} open onOpenChange={setDeleting} onEdit={onEdit} /> : null}
     </article>
   );
 }

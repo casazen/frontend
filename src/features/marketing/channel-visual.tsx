@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BriefcaseBusiness, Camera, Mail, Megaphone, Newspaper, ThumbsUp } from 'lucide-react';
+import { Mail, Megaphone, Newspaper } from 'lucide-react';
+import { isSocialAdChannel } from '@/api/marketing-studio.api';
 import { TONE_STYLES } from '@/components/shared/calm/calm-tone';
 import { displayableMediaUrls } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import { channelToneOf } from './channel-kind';
+import { ChannelLogo } from './channel-logos';
 
 function ChannelGlyph({ channel, className, strokeWidth }: { channel: string; className?: string; strokeWidth?: number }) {
   const props = { className, strokeWidth, 'aria-hidden': true } as const;
@@ -13,12 +15,6 @@ function ChannelGlyph({ channel, className, strokeWidth }: { channel: string; cl
       return <Mail {...props} />;
     case 'newsletter':
       return <Newspaper {...props} />;
-    case 'instagram':
-      return <Camera {...props} />;
-    case 'facebook':
-      return <ThumbsUp {...props} />;
-    case 'linkedin':
-      return <BriefcaseBusiness {...props} />;
     default:
       return <Megaphone {...props} />;
   }
@@ -32,9 +28,15 @@ export function ChannelPill({ channel, className }: { channel: string; className
       data-testid="channel-pill"
       className={cn('inline-flex max-w-full items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-inset ring-border', className)}
     >
-      <span aria-hidden="true" className={cn('grid size-5 shrink-0 place-items-center rounded-full', tone.badge, tone.accent)}>
-        <ChannelGlyph channel={channel} className="size-3" strokeWidth={2} />
-      </span>
+      {isSocialAdChannel(channel) ? (
+        <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-white ring-1 ring-inset ring-black/5">
+          <ChannelLogo channel={channel} className="size-3.5" />
+        </span>
+      ) : (
+        <span aria-hidden="true" className={cn('grid size-5 shrink-0 place-items-center rounded-full', tone.badge, tone.accent)}>
+          <ChannelGlyph channel={channel} className="size-3" strokeWidth={2} />
+        </span>
+      )}
       <span className="min-w-0 truncate">{t('marketingStudio.channels.' + channel)}</span>
     </span>
   );
@@ -66,7 +68,13 @@ export function ContentCover({ channel, pictures, className, children }: Content
         />
       ) : (
         <div aria-hidden="true" className={cn('grid size-full place-items-center', tone.accent)}>
-          <ChannelGlyph channel={channel} className="size-12 opacity-70" strokeWidth={1.5} />
+          {isSocialAdChannel(channel) ? (
+            <span className="grid size-16 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-inset ring-black/5">
+              <ChannelLogo channel={channel} className="size-10" />
+            </span>
+          ) : (
+            <ChannelGlyph channel={channel} className="size-12 opacity-70" strokeWidth={1.5} />
+          )}
         </div>
       )}
       <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2">

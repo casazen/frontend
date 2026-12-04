@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown, Images, Sparkles } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { channelKind, type ChannelKind } from '@/features/marketing/channel-kind';
 import { ContentCover } from '@/features/marketing/channel-visual';
 import { eventDateText } from '@/features/marketing/event-date';
+import { EventConfidenceBadge, EventSourceLink } from '@/features/marketing/event-finder';
 import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
 import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
 import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
@@ -27,25 +28,28 @@ const FILTERS: readonly Filter[] = ['all', 'email', 'social', 'ads'];
 interface CampaignAssetsProps {
   /** Opens the form that makes a new post or advert, offered while the library is empty. */
   onCreate?: () => void;
+  /** Shows only the content of these kinds of channel; every content when absent. */
+  kinds?: readonly ChannelKind[];
 }
 
-export function CampaignAssets({ onCreate }: CampaignAssetsProps) {
+export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const { t } = useTranslation();
+  const titleId = useId();
   const list = useQuery({ queryKey: assetQueryKey, queryFn: () => ApiClient.get<GeneratedContent[]>(assets) });
   const properties = useProperties({ mode: 'short' });
   const [studioId, setStudioId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const propertyOf = (id: string | undefined) => properties.data?.find((property) => property.id === id);
   const studioAsset = list.data?.find((item) => item.id === studioId);
-  const items = list.data ?? [];
+  const items = (list.data ?? []).filter((item) => !kinds || kinds.includes(channelKind(item.channel)));
   const countOf = (value: Filter) => (value === 'all' ? items.length : items.filter((item) => channelKind(item.channel) === value).length);
   const shown = filter === 'all' ? items : items.filter((item) => channelKind(item.channel) === filter);
 
   return (
-    <section className="space-y-4" aria-labelledby="content-library-title" data-testid="content-library">
+    <section className="space-y-4" aria-labelledby={titleId} data-testid="content-library">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <h2 id="content-library-title" className="flex items-center gap-2 text-lg font-semibold">
+          <h2 id={titleId} className="flex items-center gap-2 text-lg font-semibold">
             <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-info-soft text-info-foreground">
               <Images className="size-4" />
             </span>
@@ -82,7 +86,7 @@ export function CampaignAssets({ onCreate }: CampaignAssetsProps) {
           <Skeleton className="h-64 rounded-2xl" />
         </div>
       ) : null}
-      {list.data?.length === 0 ? (
+      {list.data && items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card p-8 text-center" data-testid="content-library-empty">
           <span aria-hidden="true" className="grid size-14 place-items-center rounded-2xl bg-info-soft text-info-foreground">
             <Images className="size-7" />
@@ -226,19 +230,13 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
               <p className="whitespace-pre-wrap">{item.body}</p>
             )}
             {item.sourceEvent && (
-              <div className="rounded-xl bg-muted/60 p-3 text-sm">
-                <strong>{item.sourceEvent.name}</strong> &middot; {item.sourceEvent.date}
-                <p>{item.sourceEvent.description}</p>
-                {item.sourceEvent.confidence && (
-                  <p>
-                    {t('marketingStudio.confidence')} {item.sourceEvent.confidence}
-                  </p>
-                )}
-                {/^https?:\/\//i.test(item.sourceEvent.source) && (
-                  <a className="text-primary underline" href={item.sourceEvent.source} target="_blank" rel="noreferrer">
-                    {t('marketingStudio.eventSource')}
-                  </a>
-                )}
+              <div className="space-y-1 rounded-xl bg-muted/60 p-3 text-sm">
+                <p>
+                  <strong>{item.sourceEvent.name}</strong> &middot; {eventDateText(item.sourceEvent.date, i18n.language)}
+                </p>
+                <EventConfidenceBadge confidence={item.sourceEvent.confidence} />
+                {item.sourceEvent.description ? <p>{item.sourceEvent.description}</p> : null}
+                <EventSourceLink source={item.sourceEvent.source} />
               </div>
             )}
             {(['keywords', 'audience', 'budget'] as const).map(

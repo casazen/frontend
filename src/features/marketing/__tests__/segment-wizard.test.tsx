@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
+import type { Segment } from '@/types/campaign.types';
 import { SegmentWizard } from '../segment-wizard';
 
 vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
@@ -11,6 +12,33 @@ vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: 
 const suggested = {
   name: 'Chi torna spesso',
   condition: { version: '1.0', groups: [{ operator: 'AND', rules: [{ fieldId: 'totalStays', operator: 'greaterThan', value: 2 }] }] },
+};
+
+const saved: Segment = {
+  id: 'group-1',
+  name: 'Ospiti fedeli',
+  createdAt: '2026-11-01T10:00:00Z',
+  condition: { version: '1.0', groups: [{ operator: 'AND', rules: [{ fieldId: 'stage', operator: 'in', value: ['loyal'] }] }] },
+  campaignCount: 3,
+  activeCampaignCount: 2,
+  contentCount: 0,
+  usedByNewsletter: false,
+};
+
+const italians = {
+  name: 'Ospiti fedeli italiani',
+  condition: {
+    version: '1.0',
+    groups: [
+      {
+        operator: 'AND',
+        rules: [
+          { fieldId: 'stage', operator: 'in', value: ['loyal'] },
+          { fieldId: 'country', operator: 'in', value: ['IT'] },
+        ],
+      },
+    ],
+  },
 };
 
 function view(node: React.ReactNode) {
@@ -32,12 +60,30 @@ beforeEach(async () => {
   vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown) => {
     if (path === '/campaigns/segments/preview') return { count: 14 };
     if (path === '/campaigns/segments') return { id: 'group-1', createdAt: '2026-11-27T10:00:00Z', ...(data as object) };
-    if (path === '/campaigns/studio/suggest-segment') return suggested;
+    if (path === '/campaigns/studio/suggest-segment') return (data as { current?: unknown }).current ? italians : suggested;
+    throw new Error(path);
+  });
+  vi.mocked(ApiClient.put).mockImplementation(async (path: string, data?: unknown) => {
+    if (path === '/campaigns/segments/group-1') return { ...saved, ...(data as object) };
     throw new Error(path);
   });
 });
 
 describe('segment wizard', () => {
+  it('explains that the guests of the rules are there but cannot receive e-mails', async () => {
+    const answer = vi.mocked(ApiClient.post).getMockImplementation()!;
+    vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown) =>
+      path === '/campaigns/segments/preview' ? { count: 0, matching: 5 } : answer(path, data),
+    );
+    view(<SegmentWizard open onOpenChange={() => undefined} onCreated={vi.fn()} onWriteCampaign={vi.fn()} />);
+
+    fireEvent.click(await screen.findByTestId('segment-recipe-loyal'));
+    const count = await screen.findByTestId('segment-count');
+    expect(count).toHaveTextContent('0');
+    expect(count).toHaveTextContent('5 ospiti corrispondono alle regole');
+    expect(count).not.toHaveTextContent('Per ora nessuno corrisponde');
+  });
+
   it('takes a ready-made group to creation, with the live count, and offers the campaign next', async () => {
     const onWriteCampaign = vi.fn();
     const onCreated = vi.fn();
@@ -109,5 +155,56 @@ describe('segment wizard', () => {
     fireEvent.click(screen.getByTestId('segment-wizard-next'));
     expect(await screen.findByLabelText('Nome del gruppo')).toHaveValue('');
     expect(screen.getByTestId('segment-wizard-next')).toBeDisabled();
+  });
+
+  it('opens an existing group on its rules, changes them with the AI and saves them', async () => {
+    view(<SegmentWizard open onOpenChange={() => undefined} segment={saved} />);
+
+    expect(await screen.findByText('Modifica gruppo')).toBeVisible();
+    expect(screen.queryByTestId('segment-recipes')).toBeNull();
+    expect((await screen.findByTestId('segment-rules')).querySelectorAll('li')).toHaveLength(1);
+    expect(screen.getAllByText('Regole').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Scegli')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Solo ospiti italiani' }));
+    expect(screen.getByLabelText('Descrivi cosa cambiare')).toHaveValue('Solo ospiti italiani');
+    fireEvent.click(screen.getByTestId('segment-ai-change-submit'));
+
+    await waitFor(() =>
+      expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/suggest-segment', {
+        brief: 'Solo ospiti italiani',
+        current: { name: 'Ospiti fedeli', condition: saved.condition },
+      }),
+    );
+    expect(await screen.findByText(/le ha proposte l'AI/)).toBeVisible();
+    expect(screen.getByTestId('segment-rules').querySelectorAll('li')).toHaveLength(2);
+
+    fireEvent.click(screen.getByTestId('segment-wizard-next'));
+    expect(await screen.findByLabelText('Nome del gruppo')).toHaveValue('Ospiti fedeli italiani');
+    expect(screen.getByTestId('segment-edit-impact')).toHaveTextContent('2 campagne non ancora inviate useranno le nuove regole.');
+    expect(screen.getByTestId('segment-wizard-next')).toHaveTextContent('Salva modifiche');
+
+    fireEvent.click(screen.getByTestId('segment-wizard-next'));
+    await waitFor(() => expect(ApiClient.put).toHaveBeenCalledWith('/campaigns/segments/group-1', italians));
+    expect(ApiClient.post).not.toHaveBeenCalledWith('/campaigns/segments', expect.anything());
+    expect(await screen.findByText('Gruppo aggiornato')).toBeVisible();
+    expect(screen.getByText('Il gruppo «Ospiti fedeli italiani» è aggiornato')).toBeVisible();
+  });
+
+  it('saves a rule changed by hand without going back to the ready-made groups', async () => {
+    view(<SegmentWizard open onOpenChange={() => undefined} segment={{ ...saved, activeCampaignCount: 0, campaignCount: 0 }} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Togli la regola/ }));
+    expect(screen.getByTestId('segment-no-rules')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Indietro' })).toBeNull();
+
+    fireEvent.click(screen.getByTestId('segment-wizard-next'));
+    expect(screen.queryByTestId('segment-edit-impact')).toBeNull();
+    fireEvent.click(screen.getByTestId('segment-wizard-next'));
+    await waitFor(() =>
+      expect(ApiClient.put).toHaveBeenCalledWith('/campaigns/segments/group-1', {
+        name: 'Ospiti fedeli',
+        condition: { version: '1.0', groups: [{ operator: 'AND', rules: [] }] },
+      }),
+    );
   });
 });

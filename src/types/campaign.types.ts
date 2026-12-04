@@ -21,6 +21,10 @@ export interface Segment {
   name: string;
   condition: ConditionDefinition;
   createdAt: string;
+  campaignCount?: number;
+  activeCampaignCount?: number;
+  contentCount?: number;
+  usedByNewsletter?: boolean;
 }
 
 export interface CreateSegmentDto {
@@ -28,8 +32,14 @@ export interface CreateSegmentDto {
   condition: ConditionDefinition;
 }
 
+export interface SuggestSegmentDto {
+  brief: string;
+  current?: CreateSegmentDto;
+}
+
 export interface SegmentPreviewResult {
   count: number;
+  matching?: number;
 }
 
 export interface Campaign {
@@ -74,4 +84,34 @@ export interface CampaignReport {
   sentCount: number;
   errorCount: number;
   unsubscribeCount: number;
+}
+
+export interface GuestMarketingCategoriesDto {
+  tripType: string[];
+  tripTypeOverride: string[] | null;
+  loyalty: string;
+  spend: number;
+  spendBand: string | null;
+  dismissedInterests: string[];
+  daysSinceLastStay: number | null;
+  period: string[];
+  channels: string[];
+  averageStayNights: number | null;
+  averageLeadDays: number | null;
+  interests: string[];
+  suggestedInterests: string[];
+}
+
+export interface GuestMarketingCategoriesEditDto {
+  interests: string[];
+  dismissedInterests: string[];
+  tripType: string[] | null;
+}
+
+export type InterestSuggestionOutcome = 'suggested' | 'noTexts' | 'noSignals' | 'noneJustified';
+
+export interface GuestInterestSuggestion {
+  suggestedInterests: string[];
+  textsRead: number;
+  outcome: InterestSuggestionOutcome;
 }

@@ -1,162 +1,139 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Baby, Briefcase, Check, Heart, PawPrint, RotateCcw, Save, User, UserPen, UsersRound, Wand2, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiClient } from '@/api/client';
+import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { cn } from '@/lib/utils';
+import { useGuestCategories, useSaveGuestCategories } from '@/queries/campaigns';
+import type { GuestMarketingCategoriesDto as Categories } from '@/types/campaign.types';
+import { GuestCategoryFacts } from './GuestCategoryFacts';
+import { GuestInterestsEditor } from './GuestInterestsEditor';
 import { MarketingError } from './MarketingInputs';
 
-interface Categories {
-  tripType: string[];
-  tripTypeOverride: string[] | null;
-  loyalty: string;
-  spend: number;
-  spendBand: string | null;
-  dismissedInterests: string[];
-  daysSinceLastStay: number | null;
-  period: string[];
-  channels: string[];
-  averageStayNights: number | null;
-  averageLeadDays: number | null;
-  interests: string[];
-  suggestedInterests: string[];
-}
+const TRIP_KINDS: ReadonlyArray<{ id: string; icon: LucideIcon; labelKey: string }> = [
+  { id: 'single', icon: User, labelKey: 'marketingHub.guestCategories.trip.single' },
+  { id: 'family', icon: Baby, labelKey: 'marketingStudio.category.family' },
+  { id: 'couple', icon: Heart, labelKey: 'marketingStudio.category.couple' },
+  { id: 'group', icon: UsersRound, labelKey: 'marketingStudio.category.group' },
+  { id: 'business', icon: Briefcase, labelKey: 'marketingStudio.category.business' },
+  { id: 'withPets', icon: PawPrint, labelKey: 'marketingStudio.category.withPets' },
+];
+
+const sameList = (a: readonly string[] | null, b: readonly string[] | null) =>
+  a === null || b === null ? a === b : a.length === b.length && a.every((item) => b.includes(item));
+
+// The editor starts again from the server only when what the host can change there changed (after a save, or someone
+// else's): a refetch on focus or new AI proposals keep the changes not saved yet.
+const editableKey = (profileId: string, c: Categories) =>
+  JSON.stringify([profileId, c.interests, c.dismissedInterests, c.tripTypeOverride]);
 
 export function GuestMarketingCategories({ profileId }: { profileId: string }) {
   const { t } = useTranslation();
-  const path = '/marketing/guests/' + profileId + '/categories';
-  const query = useQuery({
-    queryKey: ['marketing-categories', profileId],
-    queryFn: () => ApiClient.get<Categories>(path),
-  });
+  const query = useGuestCategories(profileId);
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4">
-      <h2 className="text-lg font-semibold">{t('marketingStudio.categories')}</h2>
+    <PlainSection className="rounded-xl border bg-card p-4" title={t('marketingStudio.categories')} data-testid="guest-marketing-categories">
+      <p className="text-sm text-foreground/70">{t('marketingHub.guestCategories.description')}</p>
       <MarketingError error={query.error} />
-      {query.data && (
-        <CategoriesEditor
-          key={profileId + '-' + query.dataUpdatedAt}
-          path={path}
-          profileId={profileId}
-          categories={query.data}
-        />
-      )}
-    </section>
+      {query.isPending ? <Skeleton className="h-48 w-full rounded-xl" /> : null}
+      {query.data ? <CategoriesEditor key={editableKey(profileId, query.data)} profileId={profileId} categories={query.data} /> : null}
+    </PlainSection>
   );
 }
 
-function CategoriesEditor({
-  categories: c,
-  path,
-  profileId,
-}: {
-  categories: Categories;
-  path: string;
-  profileId: string;
-}) {
+function CategoriesEditor({ categories: c, profileId }: { categories: Categories; profileId: string }) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
-  const client = useQueryClient();
-  const [interests, setInterests] = useState(c.interests.join(', '));
+  const tripTitleId = useId();
+  const [interests, setInterests] = useState<string[]>(c.interests);
   const [dismissed, setDismissed] = useState<string[]>(c.dismissedInterests);
   const [trip, setTrip] = useState<string[] | null>(c.tripTypeOverride);
-  const [suggestions, setSuggestions] = useState(c.suggestedInterests);
-  const suggest = useMutation({
-    mutationFn: () => ApiClient.post<{ suggestedInterests: string[] }>(path + '/suggest', {}),
-    onSuccess: (data) => setSuggestions(data.suggestedInterests),
-  });
-  const interestList = interests
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const save = useMutation({
-    mutationFn: () =>
-      ApiClient.put<void>(path, {
-        interests: interestList,
-        dismissedInterests: dismissed,
-        tripType: trip,
-      }),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['marketing-categories', profileId] }),
-  });
+  const save = useSaveGuestCategories(profileId);
+
+  // The server answers the chosen type in place of the computed one, so after «use the computed type» that one is known only once saved.
+  const computedKnown = c.tripTypeOverride === null;
+  const shownTrip = trip ?? (computedKnown ? c.tripType : []);
+  const dirty = !sameList(interests, c.interests) || !sameList(dismissed, c.dismissedInterests) || !sameList(trip, c.tripTypeOverride);
+
+  const toggleTrip = (kind: string) =>
+    setTrip(shownTrip.includes(kind) ? shownTrip.filter((item) => item !== kind) : [...shownTrip, kind]);
+
   return (
-    <div className="space-y-3">
-      <dl className="grid gap-2 sm:grid-cols-2">
-        {[
-          [t('marketingStudio.fields.stage'), t('marketingStudio.category.' + c.loyalty)],
-          [
-            t('marketingStudio.fields.season'),
-            c.period.map((s) => t('marketingStudio.category.' + s, { defaultValue: s })).join(', '),
-          ],
-          [t('marketingStudio.spendBand'), c.spendBand ? t('marketingStudio.category.' + c.spendBand) : null],
-          [t('marketingStudio.channel'), c.channels.join(', ')],
-          [t('marketingStudio.recency'), c.daysSinceLastStay],
-          [t('marketingStudio.stayLength'), c.averageStayNights],
-          [t('marketingStudio.leadTime'), c.averageLeadDays],
-        ].map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd>{value || (value === 0 ? '0' : '—')}</dd>
-          </div>
-        ))}
-      </dl>
-      <details>
-        <summary>
-          {t('marketingStudio.trip')}:{' '}
-          {c.tripType.map((s) => t('marketingStudio.category.' + s, { defaultValue: s })).join(', ') || '—'}
-        </summary>
-        <div className="mt-2 flex flex-wrap gap-3">
-          {trip !== null && (
-            <Button variant="ghost" size="sm" onClick={() => setTrip(null)}>
-              {t('marketingStudio.automatic')}
-            </Button>
-          )}
-          {['family', 'couple', 'group', 'business', 'withPets'].map((kind) => (
-            <label className="flex items-center gap-1" key={kind}>
-              <input
-                type="checkbox"
-                checked={(trip ?? c.tripType).includes(kind)}
-                onChange={(e) =>
-                  setTrip(
-                    e.target.checked ? [...(trip ?? c.tripType), kind] : (trip ?? c.tripType).filter((s) => s !== kind),
-                  )
-                }
-              />
-              {t('marketingStudio.category.' + kind)}
-            </label>
-          ))}
+    <div className="space-y-5">
+      <GuestCategoryFacts categories={c} />
+
+      <section aria-labelledby={tripTitleId} className="space-y-2">
+        <h3 id={tripTitleId} className="font-semibold">
+          {t('marketingStudio.trip')}
+        </h3>
+        <div role="group" aria-labelledby={tripTitleId} className="flex flex-wrap gap-2" data-testid="guest-trip-types">
+          {TRIP_KINDS.map((kind) => {
+            const on = shownTrip.includes(kind.id);
+            return (
+              <button
+                key={kind.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleTrip(kind.id)}
+                data-testid={`guest-trip-${kind.id}`}
+                className={cn(
+                  'inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-medium ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 pointer-coarse:min-h-11',
+                  on ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card ring-border hover:bg-muted',
+                )}
+              >
+                <kind.icon aria-hidden="true" className="size-4 shrink-0" />
+                {t(kind.labelKey)}
+                {on ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
+              </button>
+            );
+          })}
         </div>
-      </details>
-      <label className="block">
-        {t('marketingStudio.fields.interests')}
-        <Input
-          value={interests}
-          onChange={(e) => setInterests(e.target.value)}
-          placeholder={t('marketingStudio.commaValues')}
-        />
-      </label>
-      {flags.marketingGuestInterestAi && (
-        <Button variant="outline" disabled={suggest.isPending} onClick={() => suggest.mutate()}>
-          {t('marketingStudio.suggestInterests')}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-foreground/70">
+          {trip === null ? (
+            <span className="inline-flex items-center gap-1.5" data-testid="guest-trip-source">
+              <Wand2 aria-hidden="true" className="size-4 shrink-0" />
+              {computedKnown ? t('marketingHub.guestCategories.trip.computed') : t('marketingHub.guestCategories.trip.afterSave')}
+            </span>
+          ) : (
+            <>
+              <span className="inline-flex items-center gap-1.5" data-testid="guest-trip-source">
+                <UserPen aria-hidden="true" className="size-4 shrink-0" />
+                {t('marketingHub.guestCategories.trip.manual')}
+              </span>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setTrip(null)} data-testid="guest-trip-computed">
+                <RotateCcw aria-hidden="true" className="size-4" />
+                {t('marketingHub.guestCategories.trip.useComputed')}
+              </Button>
+            </>
+          )}
+        </div>
+      </section>
+
+      <GuestInterestsEditor
+        profileId={profileId}
+        interests={interests}
+        dismissed={dismissed}
+        storedSuggestions={c.suggestedInterests}
+        aiEnabled={flags.marketingGuestInterestAi === true}
+        onInterestsChange={setInterests}
+        onDismissedChange={setDismissed}
+      />
+
+      <MarketingError error={save.error} />
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-4">
+        {dirty ? <p className="text-sm text-foreground/70">{t('marketingHub.guestCategories.unsaved')}</p> : null}
+        <Button
+          type="button"
+          loading={save.isPending}
+          disabled={!dirty}
+          onClick={() => save.mutate({ interests, dismissedInterests: dismissed, tripType: trip })}
+          data-testid="guest-categories-save"
+        >
+          <Save aria-hidden="true" className="size-4" />
+          {t('marketingHub.guestCategories.save')}
         </Button>
-      )}
-      {suggestions
-        .filter((s) => !dismissed.includes(s) && !interestList.includes(s))
-        .map((s) => (
-          <div key={s} className="flex flex-wrap items-center gap-2">
-            <span>{t('marketingStudio.category.' + s, { defaultValue: s })}</span>
-            <Button size="sm" variant="outline" onClick={() => setInterests([...interestList, s].join(', '))}>
-              {t('marketingStudio.accept')}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setDismissed((old) => [...old, s])}>
-              {t('marketingStudio.dismiss')}
-            </Button>
-          </div>
-        ))}
-      <MarketingError error={suggest.error ?? save.error} />
-      <Button disabled={save.isPending} onClick={() => save.mutate()}>
-        {t('shared.save')}
-      </Button>
+      </div>
     </div>
   );
 }

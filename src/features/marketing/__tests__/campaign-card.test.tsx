@@ -1,0 +1,110 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiClient } from '@/api/client';
+import i18n from '@/i18n/config';
+import type { Campaign } from '@/types/campaign.types';
+import { CampaignCard } from '../campaign-card';
+
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+
+function view(node: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={client}>{node}</QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+const campaign = (extra: Partial<Campaign> = {}): Campaign => ({
+  id: 'first',
+  segmentId: 'audience',
+  segmentName: 'Ospiti fedeli',
+  subject: 'Torna a trovarci',
+  body: 'Ciao!\nTi aspettiamo.',
+  status: 'Sent',
+  scheduledAt: null,
+  sentAt: '2026-11-21T10:00:00Z',
+  createdAt: '2026-11-20T10:00:00Z',
+  sentCount: 0,
+  errorCount: 0,
+  unsubscribeCount: 0,
+  isAiGenerated: false,
+  ...extra,
+});
+
+beforeEach(async () => {
+  vi.resetAllMocks();
+  await i18n.changeLanguage('it');
+  vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', openedCount: 0, clickedCount: 0, bouncedCount: 0, sentCount: 0, errorCount: 0, unsubscribeCount: 0 });
+});
+
+describe('campaign card', () => {
+  it('explains why a sent campaign reached nobody and links to the guests', () => {
+    view(<CampaignCard campaign={campaign()} />);
+    const notice = screen.getByTestId('campaign-none-sent');
+    expect(notice).toHaveTextContent("Nessun ospite del gruppo poteva ricevere l'e-mail: servono il consenso marketing e un indirizzo valido.");
+    expect(screen.getByRole('link', { name: 'Controlla gli ospiti' })).toHaveAttribute('href', '/app/short-rent/crm/guests');
+  });
+
+  it('blames the sending service, not the guests, when every e-mail failed', () => {
+    view(<CampaignCard campaign={campaign({ errorCount: 3 })} />);
+    expect(screen.getByTestId('campaign-none-sent')).toHaveTextContent("Il servizio di invio non ha consegnato l'e-mail a nessuno dei 3 ospiti raggiungibili.");
+    expect(screen.queryByRole('link', { name: 'Controlla gli ospiti' })).toBeNull();
+  });
+
+  it('says nothing more when the campaign reached someone or is not sent yet', () => {
+    const { unmount } = view(<CampaignCard campaign={campaign({ sentCount: 4 })} />);
+    expect(screen.queryByTestId('campaign-none-sent')).toBeNull();
+    unmount();
+    view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    expect(screen.queryByTestId('campaign-none-sent')).toBeNull();
+  });
+
+  it('stops a draft or an approved campaign whose group reaches nobody from going on', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => (path === '/campaigns/segments/audience/preview' ? { count: 0 } : {}));
+    const { unmount } = view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-unreachable')).toHaveTextContent('Per inviarla serve almeno un ospite raggiungibile.');
+    expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeDisabled();
+    unmount();
+
+    view(<CampaignCard campaign={campaign({ status: 'Approved', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-unreachable')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Domani alle 10' }));
+    expect(screen.getByRole('button', { name: /Programma/ })).toBeDisabled();
+  });
+
+  it('lets a draft go on when its group reaches someone', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => (path === '/campaigns/segments/audience/preview' ? { count: 3 } : {}));
+    view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    await waitFor(() => expect(vi.mocked(ApiClient.get).mock.calls.some(([path]) => path === '/campaigns/segments/audience/preview')).toBe(true));
+    expect(screen.queryByTestId('campaign-card-unreachable')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeEnabled();
+  });
+
+  it('shows a hand-written text as text, without a frame and its empty page', () => {
+    view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vedi il testo' }));
+    expect(screen.getByTestId('campaign-body-text')).toHaveTextContent('Ti aspettiamo.');
+    expect(screen.queryByTestId('campaign-body-frame')).toBeNull();
+  });
+
+  it('sizes the frame of a designed e-mail to its content, within a sane range', () => {
+    const { unmount } = view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null, body: '<p>Ciao!</p>' })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vedi il testo' }));
+    const short = screen.getByTestId('campaign-body-frame');
+    expect(short).toHaveAttribute('sandbox', '');
+    expect(short.className).not.toMatch(/h-\[28rem\]/);
+    expect(short.style.height).toBe('160px');
+    unmount();
+
+    const long = `<h1>Autunno</h1>${'<p>Una lunga giornata tra le vigne e i borghi della collina, con una cena in cantina.</p>'.repeat(12)}<img src="https://img.example/vigna.jpg">`;
+    view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null, body: long })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vedi il testo' }));
+    expect(screen.getByTestId('campaign-body-frame').style.height).toBe('448px');
+  });
+});

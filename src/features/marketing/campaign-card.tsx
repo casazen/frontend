@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailOpen, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailOpen, MailX, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { isHtmlBody, messageDocument } from './studio/email-document';
-import { useCampaignReport, useScheduleCampaign, useSubmitForApproval } from '@/queries/campaigns';
+import { useCampaignReport, usePreviewCount, useScheduleCampaign, useSubmitForApproval } from '@/queries/campaigns';
 import type { Campaign } from '@/types/campaign.types';
 import { marketingErrorText } from './marketing-error';
 
@@ -72,7 +72,7 @@ function Pipeline({ status }: { status: Status }) {
   );
 }
 
-function SchedulePicker({ campaignId }: { campaignId: string }) {
+function SchedulePicker({ campaignId, blocked }: { campaignId: string; blocked: boolean }) {
   const { t } = useTranslation();
   const schedule = useScheduleCampaign();
   const [value, setValue] = useState('');
@@ -126,7 +126,7 @@ function SchedulePicker({ campaignId }: { campaignId: string }) {
             }}
           />
         </div>
-        <Button type="submit" disabled={schedule.isPending || !value}>
+        <Button type="submit" disabled={schedule.isPending || !value || blocked}>
           <CalendarClock aria-hidden="true" className="size-4" />
           {t('campaigns.editor.scheduleButton')}
         </Button>
@@ -202,6 +202,102 @@ function MessageThumbnail({ campaign }: { campaign: Campaign }) {
   );
 }
 
+const FRAME_MIN_HEIGHT = 160;
+const FRAME_MAX_HEIGHT = 448;
+
+// The frame is sandboxed without same origin, so its document cannot be measured once loaded: the height is guessed from the HTML
+// (parsed inert, nothing loads or runs), so that a short message has no empty page under it and a long one scrolls inside the frame.
+function frameHeightOf(html: string): number {
+  const body = new DOMParser().parseFromString(html, 'text/html').body;
+  const text = (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const blocks = body.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, tr, blockquote, br, hr').length;
+  const pictures = body.querySelectorAll('img').length;
+  const guess = 48 + (Math.ceil(text.length / 70) + blocks) * 26 + pictures * 220;
+  return Math.min(FRAME_MAX_HEIGHT, Math.max(FRAME_MIN_HEIGHT, guess));
+}
+
+function MessageBody({ campaign }: { campaign: Campaign }) {
+  const { t } = useTranslation();
+  const html = isHtmlBody(campaign.body);
+  const height = useMemo(() => (html ? frameHeightOf(campaign.body) : 0), [html, campaign.body]);
+  if (!html) {
+    return (
+      <div className="max-h-[28rem] overflow-y-auto whitespace-pre-wrap break-words rounded-xl bg-card p-4 leading-relaxed ring-1 ring-inset ring-border" data-testid="campaign-body-text">
+        {campaign.body}
+      </div>
+    );
+  }
+  return (
+    <iframe
+      title={t('marketingHub.studio.preview.frameTitle')}
+      sandbox=""
+      referrerPolicy="no-referrer"
+      srcDoc={messageDocument(campaign.body)}
+      style={{ height }}
+      className="block w-full rounded-xl border-0 bg-white ring-1 ring-border"
+      data-testid="campaign-body-frame"
+    />
+  );
+}
+
+// Nothing left either because nobody in the group could receive it (consent, address) or because the sending service
+// refused every e-mail: only the first one is fixed among the guests.
+function NoneSentNotice({ campaign }: { campaign: Campaign }) {
+  const { t } = useTranslation();
+  if (campaign.status !== 'Sent' || campaign.sentCount > 0) return null;
+  const failed = campaign.errorCount > 0;
+  return (
+    <Alert
+      variant="warning"
+      icon={MailX}
+      title={t('marketingStudio.campaignCard.noneSentTitle')}
+      action={
+        failed ? undefined : (
+          <Button asChild size="sm" variant="outline">
+            <Link to="/app/short-rent/crm/guests">
+              <UsersRound aria-hidden="true" className="size-4" />
+              {t('marketingStudio.campaignCard.checkGuests')}
+            </Link>
+          </Button>
+        )
+      }
+      data-testid="campaign-none-sent"
+    >
+      {failed ? t('marketingStudio.campaignCard.noneSentFailed', { count: campaign.errorCount }) : t('marketingStudio.campaignCard.noneSent')}
+    </Alert>
+  );
+}
+
+// A draft saved for a group that reaches nobody would leave as a sent campaign with no e-mail: it is stopped here as in the
+// wizard. The count is of the whole organization (the card does not know the home), so it is zero only when the home's is too.
+function useUnreachable(campaign: Campaign): boolean {
+  const actionable = campaign.status === 'Draft' || campaign.status === 'Approved';
+  const reach = usePreviewCount(actionable ? campaign.segmentId : '');
+  return actionable && reach.data?.count === 0;
+}
+
+function UnreachableNotice() {
+  const { t } = useTranslation();
+  return (
+    <Alert
+      variant="warning"
+      icon={MailX}
+      title={t('marketingStudio.wizardAudience.zeroTitle')}
+      action={
+        <Button asChild size="sm" variant="outline">
+          <Link to="/app/short-rent/crm/guests">
+            <UsersRound aria-hidden="true" className="size-4" />
+            {t('marketingStudio.campaignCard.checkGuests')}
+          </Link>
+        </Button>
+      }
+      data-testid="campaign-card-unreachable"
+    >
+      {t('marketingStudio.wizardAudience.sendBlocked')}
+    </Alert>
+  );
+}
+
 function StatusBadge({ status }: { status: Status }) {
   const { t } = useTranslation();
   const look = STATUS_LOOK[status];
@@ -238,6 +334,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const submit = useSubmitForApproval();
+  const unreachable = useUnreachable(campaign);
   const dateText = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
   return (
@@ -260,10 +357,13 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
         </div>
       </div>
 
+      <NoneSentNotice campaign={campaign} />
+
       <div className="space-y-3 rounded-xl bg-primary-soft/50 p-4" data-testid="campaign-next-step">
         <p className="font-medium">{t(`marketingHub.campaigns.next.${campaign.status}`, { date: campaign.scheduledAt ? dateText(campaign.scheduledAt) : '', sent: campaign.sentAt ? dateText(campaign.sentAt) : '' })}</p>
+        {unreachable ? <UnreachableNotice /> : null}
         {campaign.status === 'Draft' ? (
-          <Button type="button" size="sm" loading={submit.isPending} onClick={() => submit.mutate({ campaignId: campaign.id })}>
+          <Button type="button" size="sm" loading={submit.isPending} disabled={unreachable} onClick={() => submit.mutate({ campaignId: campaign.id })}>
             <Send aria-hidden="true" className="size-4" />
             {t('campaigns.editor.submitForApproval')}
           </Button>
@@ -273,7 +373,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
             <Link to="/app/short-rent/approval-queue">{t('marketingStudio.reviewQueue')}</Link>
           </Button>
         ) : null}
-        {campaign.status === 'Approved' ? <SchedulePicker campaignId={campaign.id} /> : null}
+        {campaign.status === 'Approved' ? <SchedulePicker campaignId={campaign.id} blocked={unreachable} /> : null}
       </div>
 
       <div>
@@ -288,14 +388,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
         </button>
         {open ? (
           <div className="mt-3 space-y-4">
-            <iframe
-              title={t('marketingHub.studio.preview.frameTitle')}
-              sandbox=""
-              referrerPolicy="no-referrer"
-              srcDoc={messageDocument(campaign.body)}
-              className="block h-[28rem] w-full rounded-xl border-0 bg-white ring-1 ring-border"
-              data-testid="campaign-body-frame"
-            />
+            <MessageBody campaign={campaign} />
             <Results campaign={campaign} open={open} />
           </div>
         ) : null}

@@ -11,7 +11,12 @@
     "reached_one": "ospite raggiunto",
     "reached_other": "ospiti raggiunti",
     "zeroHint": "Per ora nessuno corrisponde. Prova a togliere una regola per allargare il gruppo.",
-    "consentHint": "Contiamo solo gli ospiti che hanno accettato di ricevere e-mail."
+    "consentHint": "Contiamo solo gli ospiti che hanno accettato di ricevere e-mail.",
+    "reachableOf_one": "{{count}} ospite raggiungibile su {{total}}",
+    "reachableOf_other": "{{count}} ospiti raggiungibili su {{total}}",
+    "consentShort": "Gli altri non possono riceverle ora: manca il consenso o un indirizzo confermato, oppure hanno già avuto le e-mail del mese.",
+    "matchingHint_one": "{{count}} ospite corrisponde alle regole, ma non può ricevere e-mail: non ha dato il consenso, non ha un indirizzo confermato o ha già ricevuto le e-mail del mese.",
+    "matchingHint_other": "{{count}} ospiti corrispondono alle regole: chi manca non ha dato il consenso alle e-mail, non ha un indirizzo confermato o ha già ricevuto le e-mail del mese."
   },
   "errors": {
     "generic": "Qualcosa non ha funzionato. Riprova tra un momento.",
@@ -230,6 +235,45 @@
       "text": "Ora puoi sceglierlo ogni volta che scrivi una campagna.",
       "close": "Chiudi",
       "write": "Scrivi una campagna per questo gruppo"
+    },
+    "edit": {
+      "title": "Modifica gruppo",
+      "steps": {
+        "refine": "Regole",
+        "name": "Nome"
+      },
+      "refine": {
+        "title": "Cambia le regole del gruppo",
+        "purpose": "Cambiale a mano o chiedi all’AI: il numero degli ospiti si aggiorna mentre lavori."
+      },
+      "name": {
+        "title": "Controlla e salva",
+        "purpose": "Puoi tenere il nome o cambiarlo. Le nuove regole valgono da subito."
+      },
+      "save": "Salva modifiche",
+      "ai": {
+        "title": "Cambia con l’AI",
+        "label": "Descrivi cosa cambiare",
+        "placeholder": "Per esempio: togli chi non torna da più di due anni",
+        "submit": "Cambia con l’AI",
+        "working": "L’AI sta cambiando il gruppo…",
+        "examples": {
+          "dropLost": "Togli chi non torna da più di 2 anni",
+          "italians": "Solo ospiti italiani",
+          "twice": "Solo chi è venuto almeno 2 volte"
+        }
+      },
+      "impact": {
+        "campaigns_one": "1 campagna non ancora inviata userà le nuove regole.",
+        "campaigns_other": "{{count}} campagne non ancora inviate useranno le nuove regole.",
+        "newsletter": "Anche la newsletter userà le nuove regole.",
+        "sent": "Le campagne già inviate non cambiano."
+      },
+      "done": {
+        "title": "Gruppo aggiornato",
+        "ready": "Il gruppo «{{name}}» è aggiornato",
+        "text": "Le nuove regole valgono già: ecco quanti ospiti ne fanno parte adesso."
+      }
     }
   },
   "goals": {
@@ -465,6 +509,31 @@
       },
       "create": "Crea il tuo primo gruppo",
       "ready": "Gruppi già pronti"
+    },
+    "edit": "Modifica",
+    "editLabel": "Modifica il gruppo «{{name}}»",
+    "deleteLabel": "Elimina il gruppo «{{name}}»",
+    "updated": "Gruppo «{{name}}» aggiornato",
+    "deleted": "Gruppo «{{name}}» eliminato",
+    "usage": {
+      "label": "Dove è usato",
+      "campaigns_one": "Usato da 1 campagna",
+      "campaigns_other": "Usato da {{count}} campagne",
+      "contents_one": "In 1 contenuto dell’AI",
+      "contents_other": "In {{count}} contenuti dell’AI",
+      "newsletter": "Newsletter"
+    },
+    "delete": {
+      "title": "Eliminare il gruppo «{{name}}»?",
+      "text": "Gli ospiti restano dove sono: sparisce solo il gruppo. Non si può annullare.",
+      "confirm": "Elimina il gruppo",
+      "cancel": "Annulla",
+      "inUseTitle": "Il gruppo «{{name}}» è in uso",
+      "inUseText": "Non puoi eliminarlo finché lo usano:",
+      "inUseHint": "Puoi però cambiarne le regole: le campagne non ancora inviate useranno quelle nuove.",
+      "editRules": "Modifica le regole",
+      "close": "Chiudi",
+      "error": "Non sono riuscito a eliminare il gruppo. Riprova tra poco."
     }
   },
   "importWizard": {
@@ -1024,5 +1093,61 @@
       "inCampaign": "In una campagna"
     },
     "create": "Crea un post"
+  },
+  "guestCategories": {
+    "description": "Le calcoliamo dai soggiorni e ti aiutano a scegliere a chi scrivere. Il tipo di viaggio e gli interessi li puoi correggere tu.",
+    "facts": {
+      "label": "Cosa sappiamo di questo ospite",
+      "stage": "Che ospite è",
+      "season": "Stagione preferita",
+      "spend": "Quanto spende",
+      "channel": "Dove prenota",
+      "lastStay": "Ultimo soggiorno",
+      "stayLength": "Durata media",
+      "leadTime": "Prenota in anticipo di"
+    },
+    "unknown": "Non riconosciuto",
+    "noData": "Nessun dato",
+    "today": "Oggi",
+    "daysAgo_one": "1 giorno fa",
+    "daysAgo_other": "{{count}} giorni fa",
+    "nights_one": "{{value}} notte",
+    "nights_other": "{{value}} notti",
+    "days_one": "{{value}} giorno",
+    "days_other": "{{value}} giorni",
+    "spendTotal": "{{amount}} in tutto",
+    "trip": {
+      "single": "Da solo",
+      "computed": "Calcolato dai soggiorni",
+      "manual": "Scelto da te",
+      "afterSave": "Il tipo calcolato dai soggiorni torna quando salvi.",
+      "useComputed": "Usa il tipo calcolato"
+    },
+    "interests": {
+      "empty": "Nessun interesse per ora: aggiungine uno qui sotto.",
+      "remove": "Togli {{name}}",
+      "quick": "Aggiungi con un tocco",
+      "addLabel": "Un altro interesse",
+      "addPlaceholder": "Per esempio: vela",
+      "add": "Aggiungi",
+      "duplicate": "Questo interesse c’è già."
+    },
+    "ai": {
+      "working": "Sto leggendo recensioni, messaggi e richieste…",
+      "privacy": "All’AI mandiamo solo quante volte i testi parlano di certi argomenti, mai i testi.",
+      "suggested": "Proposti dall’AI",
+      "accept": "Aggiungi",
+      "acceptLabel": "Aggiungi {{name}}",
+      "dismiss": "Scarta",
+      "dismissLabel": "Scarta {{name}}",
+      "allHandled": "Non ci sono altri interessi da proporre.",
+      "noTexts": "Questo ospite non ha ancora lasciato recensioni, messaggi o richieste: l’AI non ha niente da leggere. Aggiungi tu gli interessi che conosci.",
+      "noSignals_one": "Ho letto {{count}} testo di questo ospite ma non parla di interessi riconoscibili (mare, montagna, cibo e vino, arte, sport…).",
+      "noSignals_other": "Ho letto {{count}} testi di questo ospite ma non parlano di interessi riconoscibili (mare, montagna, cibo e vino, arte, sport…).",
+      "noneJustified": "Gli indizi trovati non bastano per proporre un interesse con sicurezza."
+    },
+    "save": "Salva le categorie",
+    "saved": "Categorie salvate",
+    "unsaved": "Hai modifiche non salvate."
   }
 }
