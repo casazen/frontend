@@ -6190,19 +6190,21 @@ Sezione: Agenzie e proprietari · Si trova in: Amministrazione › Chiusura mens
 
 ### In breve
 
-Ogni mese, quando il mese è finito, chiudi i conti dei tuoi proprietari da Amministrazione › Chiusura mensile. Per ogni proprietario CasaZen prepara un rendiconto: tu lo controlli, lo approvi, lo pubblichi (da quel momento il proprietario lo vede nel suo portale), registri il pagamento e infine chiudi il mese. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: Fatture ai proprietari, Autofatture (TD17), Ritenute d'acconto e Bonifici proprietari.
+Ogni mese, quando il mese è finito, chiudi i conti dei tuoi proprietari da Amministrazione › Chiusura mensile. La pagina ti guida in quattro passi (Controlla, Rendiconti, Paga e chiudi, Fisco), ti dice perché ognuno conta e ti mostra le scadenze dell'F24 e della Certificazione Unica con il conto alla rovescia. Per ogni proprietario CasaZen prepara un rendiconto: tu lo controlli, lo approvi, lo pubblichi (da quel momento il proprietario lo vede nel suo portale), registri il pagamento e infine chiudi il mese. Le altre schede della stessa sezione riguardano le fatture e i soldi che ne seguono: Fatture ai proprietari, Autofatture (TD17), Ritenute d'acconto e Bonifici proprietari.
 CasaZen prepara e conserva; non esegue i bonifici, non versa l'F24 e non trasmette niente all'Agenzia delle Entrate: lo fai tu o il tuo commercialista, e in CasaZen registri che è stato fatto (CasaZen non controlla che sia vero). Questa parte è su attivazione (Cosa significa «Su attivazione»?) e serve il piano Agency e il ruolo di titolare o amministratore: nomi, percorso e cosa vedi senza piano sono in Chi ha il piano Agency e cosa sblocca.
 Attenzione, queste azioni non si annullano dall'app: «Pubblica» (avvisa subito il proprietario con un'e-mail; per cambiare qualcosa serve una nuova versione), «Registra il pagamento», «Chiudi il mese» (non c'è un comando per riaprirlo), «Emetti» (la fattura prende un numero e non si modifica più), la registrazione del pagamento dell'F24, «Confermato pagato» sul file dei bonifici e «Esegui per tutti», che ripete un passaggio per tutti i proprietari insieme. Controlla prima: dove puoi, prova con un solo proprietario.
 
 ### Funzionalità
 
-Funzionalità: Chiusura mensile; Cosa fa: Mostra il mese di tutti i proprietari in quattro gruppi, con le anomalie; Dove si trova: Amministrazione › Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aprire la chiusura mensile e scegliere il mese
-Funzionalità: Controlla il mese; Cosa fa: Registra nel libro dei proprietari i movimenti del mese e segnala le anomalie; Dove si trova: Chiusura mensile › «Controlla il mese»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Controllare il mese e risolvere le anomalie
+Funzionalità: Chiusura mensile; Cosa fa: Guida il mese in quattro passi, con il punto a cui sei e il prossimo passo; Dove si trova: Amministrazione › Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aprire la chiusura mensile e scegliere il mese
+Funzionalità: Scadenze del mese; Cosa fa: Mostra la scadenza dell'F24 e della Certificazione Unica con i giorni che mancano, e scarica un promemoria per il calendario; Dove si trova: Chiusura mensile › «Scadenze»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Seguire le scadenze dell'F24 e della Certificazione Unica
+Funzionalità: Avvisi nella campanella; Cosa fa: Ricorda nella campanella le scadenze dell'F24 e della Certificazione Unica e i proprietari del mese scorso ancora aperti; Dove si trova: Campanella in alto; Chi può usarla: amministratore; Disponibilità: Su attivazione (in prova); Come si usa: Seguire le scadenze dell'F24 e della Certificazione Unica
+Funzionalità: Controlla il mese; Cosa fa: Registra nel libro dei proprietari i movimenti del mese e segnala le anomalie; Dove si trova: Chiusura mensile › passo «Controlla» › «Controlla il mese»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Controllare il mese e risolvere le anomalie
 Funzionalità: Prepara il rendiconto; Cosa fa: Crea una nuova versione del rendiconto di un proprietario; Dove si trova: Riga del proprietario › «Prepara il rendiconto»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare il rendiconto di un proprietario
 Funzionalità: Approva e pubblica; Cosa fa: Blocca la versione e la rende visibile al proprietario; Dove si trova: Riga del proprietario › «Approva», «Pubblica»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Approvare e pubblicare un rendiconto
 Funzionalità: Registra un pagamento; Cosa fa: Registra il bonifico al proprietario e decide la ritenuta; Dove si trova: Riga del proprietario › «Registra un pagamento»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Registrare il pagamento a un proprietario
 Funzionalità: Chiudi il mese; Cosa fa: Blocca il mese di un proprietario dopo la riconciliazione; Dove si trova: Riga del proprietario › «Chiudi il mese»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Chiudere il mese di un proprietario
-Funzionalità: Esegui per tutti; Cosa fa: Fa lo stesso passaggio per tutti i proprietari del mese; Dove si trova: Chiusura mensile › «Esegui per tutti»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Eseguire un passaggio per tutti i proprietari
+Funzionalità: Esegui per tutti; Cosa fa: Fa lo stesso passaggio per tutti i proprietari del mese; Dove si trova: Chiusura mensile › «Tutti insieme» nel passo, oppure «Esegui per tutti» in alto; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Eseguire un passaggio per tutti i proprietari
 Funzionalità: Rettifica; Cosa fa: Aggiunge una riga con il suo motivo, senza toccare le righe già registrate; Dove si trova: Rendiconto › «Altre azioni» › «Registra una rettifica»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Registrare una rettifica
 Funzionalità: Cambio; Cosa fa: Aggiunge un cambio tra due valute per un giorno; Dove si trova: Anomalia «Manca un cambio» › «Aggiungi il cambio»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere un cambio
 Funzionalità: Rendiconto di un proprietario; Cosa fa: Mostra le righe, i totali, le versioni e i file; Dove si trova: Chiusura mensile › nome del proprietario; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Leggere il rendiconto di un proprietario
@@ -6230,14 +6232,21 @@ Cosa: Pagamento al proprietario; Chi lo prepara o lo emette: CasaZen registra il
 Cosa: Approvazione della regola fiscale; Chi lo prepara o lo emette: La dà il commercialista, fuori da CasaZen; Cosa resta a te: Registrare chi ha approvato
 CasaZen non controlla mai che un versamento, un invio o un bonifico siano andati a buon fine: scrive quello che dichiari.
 
-#### Il mese in quattro gruppi
+#### Il mese in quattro passi
 
-La pagina si apre sul mese scorso, cioè l'ultimo mese finito. Sotto «Rendiconti del mese» i proprietari sono divisi per quello che c'è da fare:
+La pagina si apre sul mese scorso, cioè l'ultimo mese finito, e sul primo passo che ha ancora qualcosa da fare. In alto un cerchio dice quanto del mese è fatto, il titolo dice quanti passi mancano e «Continua» porta al prossimo. Sotto c'è la strada dei quattro passi: ognuno ha la sua icona, un segno di spunta quando è fatto e quanto manca.
+Passo: Controlla; Cosa fai: «Controlla il mese» e risolvi le anomalie; Perché conta: I rendiconti nascono dal registro: un'anomalia che blocca cambia il saldo del proprietario
+Passo: Rendiconti; Cosa fai: Prepari, approvi e pubblichi; Perché conta: Il rendiconto dice al proprietario quanto ha incassato e quanto gli spetta; pubblicato non si modifica più
+Passo: Paga e chiudi; Cosa fai: Registri il bonifico e chiudi il mese; Perché conta: La ritenuta nasce quando registri il pagamento: il mese del bonifico decide in quale F24 finisce
+Passo: Fisco; Cosa fai: Generi e versi l'F24, prepari la Certificazione Unica; Perché conta: Le ritenute vanno versate allo Stato: CasaZen prepara i dati, il versamento e l'invio li fai tu o il commercialista
+Ogni passo si apre da solo, con una riga «Perché» e una riga su cosa non si può annullare; la «i» accanto al titolo spiega il passo e porta a questa guida. «Indietro» e «Avanti» in fondo cambiano passo; puoi anche toccare un passo sulla strada.
+Nei passi Rendiconti e Paga e chiudi i proprietari sono divisi per quello che c'è da fare:
 Gruppo: Da preparare; Cosa vuol dire: Non c'è ancora un rendiconto
 Gruppo: Da verificare; Cosa vuol dire: Una bozza da controllare e approvare, oppure un rendiconto segnalato per anomalie da risolvere
-Gruppo: Approvati; Cosa vuol dire: Pronti da pubblicare al proprietario
-Gruppo: Pubblicati; Cosa vuol dire: Il proprietario li vede. Registra il pagamento e chiudi il mese
-Ogni riga mostra la versione, lo stato e il saldo («Versione 2 · Bozza · saldo € 1.250,00»), un'etichetta «Chiuso», «Da aggiornare» o il numero di anomalie, e un solo pulsante con il prossimo passo. Gli altri passi sono in «Altre azioni».
+Gruppo: Da pubblicare; Cosa vuol dire: Approvati, pronti da pubblicare al proprietario
+Gruppo: Da pagare e chiudere; Cosa vuol dire: Pubblicati: il proprietario li vede. Registra il pagamento e chiudi il mese
+Gruppo: Chiusi; Cosa vuol dire: Il mese del proprietario è chiuso (elenco richiudibile)
+Nel passo Rendiconti una fila di quattro caselle mostra quanti rendiconti sono in ogni stato. Prima dell'elenco scegli come procedere: «Uno per uno» (guardi ogni proprietario prima di confermare) oppure «Tutti insieme» (lo stesso passaggio per tutto il mese, con la conferma prima di partire). Da 6 proprietari in su è consigliato «Tutti insieme», sotto «Uno per uno». Ogni riga mostra la versione, lo stato e il saldo («Versione 2 · Bozza · saldo € 1.250,00»), un'etichetta «Chiuso», «Da aggiornare» o il numero di anomalie, e un solo pulsante con il prossimo passo. Gli altri passi sono in «Altre azioni».
 
 #### Le versioni del rendiconto
 
@@ -6293,21 +6302,22 @@ Se il saldo non torna, o è negativo, si può chiudere solo con un motivo scritt
 
 1. Apri Amministrazione › Chiusura mensile.
 2. La pagina mostra il mese scorso. Usa «Mese precedente» e «Mese successivo» per cambiare, e «Torna a» (il mese consigliato) per tornare.
-3. Leggi il riquadro in alto, «Chiusura di» e il mese: dice quanti rendiconti sono senza anomalie (per esempio «80% pronti: 8 su 10») e «Tutto in ordine: puoi andare avanti» oppure «N anomalie da risolvere prima di chiudere».
-4. Se nel mese non c'è niente vedi «Nessun rendiconto da preparare»; se tutto è chiuso, «… è chiuso».
+3. Leggi il riquadro in alto: il cerchio con la percentuale del mese fatta e il titolo («Ancora 2 passi per chiudere …», «Mese chiuso: resta il fisco» oppure «… è chiuso»). Premi «Continua» per andare al prossimo passo.
+4. Se ci sono ritenute, sotto vedi le Scadenze del mese (Seguire le scadenze dell'F24 e della Certificazione Unica).
+5. Se nel mese non c'è niente vedi «Niente da chiudere in …».
 Se vedi «Serve il piano Agency» o «Serve l'amministratore dell'organizzazione», la tua organizzazione o il tuo ruolo non permettono questa pagina (Capire se la tua organizzazione ha il piano Agency).
 Prima di chiudere il primo mese tieni pronto: le commissioni dei portali (se le prenotazioni non le riportano), i cambi (se i proprietari sono pagati in valute diverse), il mandato e i dati finanziari di ogni proprietario validi dal primo mese da chiudere, le quote di ogni immobile al 100% e una regola fiscale approvata dal commercialista. Se manca qualcosa lo scopri comunque dalle anomalie dopo «Controlla il mese».
 
 #### Controllare il mese e risolvere le anomalie
 
-1. Premi «Controlla il mese». CasaZen registra nel libro i movimenti del mese che mancano e dice: «Controllo fatto: N righe registrate, N stornate, N invariate».
-2. Leggi «Anomalie da risolvere»: ogni anomalia dice cosa non va e propone il pulsante giusto («Imposta la commissione del canale», «Aggiungi il cambio», «Registra una rettifica», «Completa nell'attivazione», «Apri il pagamento», «Apri i dati del proprietario», «Vai al rendiconto»).
+1. Apri il passo Controlla e premi «Controlla il mese». CasaZen registra nel libro i movimenti del mese che mancano e dice: «Controllo fatto: N righe registrate, N stornate, N invariate». Sotto vedi quanti rendiconti sono pronti (per esempio «80% pronti: 8 su 10»).
+2. Leggi «Anomalie da risolvere»: ogni anomalia dice cosa non va e propone il pulsante giusto («Imposta la commissione del canale», «Aggiungi il cambio», «Registra una rettifica», «Completa nell'attivazione», «Apri il pagamento», «Apri i dati del proprietario», «Vai al rendiconto»: quest'ultimo apre il passo in cui si trova il proprietario e porta alla sua riga). Se non ci sono anomalie vedi «Nessuna anomalia: il mese è pronto per i rendiconti».
 3. Risolvi e premi di nuovo «Controlla il mese».
 Cosa succede dopo: i movimenti già registrati non cambiano, si aggiungono solo quelli che mancano. Ripetere il controllo non cambia niente. Nessun proprietario viene avvisato: lo fa solo la pubblicazione.
 
 #### Preparare il rendiconto di un proprietario
 
-1. Nel gruppo «Da preparare», sulla riga del proprietario premi «Prepara il rendiconto».
+1. Nel passo Rendiconti, scegli «Uno per uno» e nel gruppo «Da preparare», sulla riga del proprietario, premi «Prepara il rendiconto».
 2. Compare «Rendiconto di … preparato: versione N». Se ci sono anomalie che bloccano, la versione è «Segnalato» e il messaggio dice «è pronto (versione N) ma ha delle anomalie: risolvile e preparane uno nuovo».
 3. Premi il nome del proprietario per aprire il rendiconto.
 Per cambiare una versione già preparata usa «Rigenera come nuova versione»: la versione precedente resta consultabile come sostituita, con il suo file; la nuova parte come bozza e va approvata e pubblicata di nuovo.
@@ -6357,8 +6367,8 @@ Se vedi «Il mese non si può ancora chiudere», sotto c'è l'elenco delle anoma
 
 Utile con tanti immobili. Ogni proprietario fa da sé: se uno non va avanti, gli altri sì.
 Attenzione: «Pubblica i rendiconti» avvisa subito ogni proprietario con un'e-mail e «Chiudi il mese» chiude il mese di tutti quelli con il saldo a posto: nessuno dei due passaggi si annulla. Prima apri almeno un rendiconto e controllalo; se puoi, fai prima il passaggio su un solo proprietario dalla sua riga.
-1. In «Rendiconti del mese» premi «Esegui per tutti».
-2. In «Quale passaggio?» scegli: «Controlla e registra i movimenti», «Prepara i rendiconti», «Approva i rendiconti», «Pubblica i rendiconti» oppure «Chiudi il mese». Uno è «consigliato». «Chiudi il mese» è indicato «il mese non è ancora finito» finché non lo è.
+1. Nel passo Rendiconti o Paga e chiudi scegli «Tutti insieme»: il riquadro dice quale passaggio farai e per quanti proprietari. Premi il pulsante «… per tutti» (per esempio «Approva i rendiconti per tutti»). In alto c'è anche «Esegui per tutti», che apre la stessa finestra.
+2. In «Quale passaggio?» il passaggio del passo è già scelto; puoi cambiarlo: «Controlla e registra i movimenti», «Prepara i rendiconti», «Approva i rendiconti», «Pubblica i rendiconti» oppure «Chiudi il mese». Uno è «consigliato». «Chiudi il mese» è indicato «il mese non è ancora finito» finché non lo è.
 3. Leggi le conseguenze (per «Pubblica i rendiconti»: i proprietari vedono subito il rendiconto e ricevono l'avviso) e premi «Esegui».
 4. Segui l'avanzamento («N proprietari su M»). Puoi chiudere la finestra: finché resti sulla pagina ti avvisiamo quando finisce, e il risultato resta in «Esegui per tutti».
 5. Leggi il risultato: «Fatti», «Con anomalie», «Già a posto», «Non completati», con il motivo per ognuno. Premi «Esegui un altro passaggio» per continuare.
@@ -6441,17 +6451,26 @@ Cosa succede dopo: l'autofattura emessa non si modifica più. Come per ogni fatt
 1. Registra i pagamenti ai proprietari del mese (Registrare il pagamento a un proprietario): è da lì che nascono le ritenute.
 2. In fondo alla Chiusura mensile, nel riquadro «Ritenute e invii fiscali», leggi «F24 di» e il mese. Se ci sono ritenute vedi «Ritenute calcolate: … da versare con F24. Il file F24 non è ancora stato generato». Premi «Genera l'F24». Se non ci sono ritenute vedi «Nessuna ritenuta da versare per questo mese: senza ritenuta non c'è un F24».
 3. Apri Chiusura mensile › Ritenute d'acconto. Scegli «Anno» e «Mese». In «Ritenute del mese» vedi per ogni proprietario base e ritenuto. In «F24 di» vedi codice tributo, importo totale, scadenza e riferimento. Premi «Scarica l'F24 (PDF)».
-4. Versa l'F24 tu o il tuo commercialista. CasaZen non lo versa. La scadenza che CasaZen indica è il 16 del mese dopo (il 16 gennaio per dicembre): confermala con il tuo commercialista. In «Da fare» non c'è un avviso prima di quella data: segnala la scadenza nel tuo calendario (la pagina scrive «La scadenza era il …» solo quando è già passata).
+4. Versa l'F24 tu o il tuo commercialista. CasaZen non lo versa. La scadenza che CasaZen indica è il 16 del mese dopo (il 16 gennaio per dicembre): confermala con il tuo commercialista. In alto nella Chiusura mensile la scheda «F24 delle ritenute di …» conta i giorni che mancano; con «Promemoria» la metti nel tuo calendario (Seguire le scadenze dell'F24 e della Certificazione Unica). In «Da fare» non c'è un avviso.
 5. Torna in «Ritenute d'acconto», premi «Registra pagamento», scegli il «Giorno del pagamento» e conferma «Registrare il pagamento dell'F24?». Non si annulla da qui, e CasaZen non verifica il versamento.
 6. Nel riquadro «Ritenute e invii fiscali» segui il file: «Segna come verificato», «Registra l'invio» (scrivi chi l'ha trasmesso e come) e «Registra la ricevuta» (il riferimento della ricevuta dell'Agenzia delle Entrate) oppure «Segna come rifiutato» (con il motivo). Senza riferimento di invio o ricevuta CasaZen non lo considera spedito né accettato.
 7. Se le ritenute cambiano (per esempio un pagamento stornato) premi «Rigenera dai dati». Se vedi «L'F24 non corrisponde alle ritenute del mese», rigeneralo prima di andare avanti.
+
+#### Seguire le scadenze dell'F24 e della Certificazione Unica
+
+1. Apri Chiusura mensile sul mese che ti interessa. Se nel mese ci sono ritenute, sotto il riquadro in alto vedi «Scadenze».
+2. Ogni scheda dice la scadenza («F24 delle ritenute di …» entro il 16 del mese dopo; «Certificazione Unica …» entro il 16 marzo dell'anno dopo) e quanto manca: «tra N giorni», «oggi», «scaduta da N giorni» oppure «fatto». Il colore cambia da 10 giorni prima (giallo) e da 3 giorni prima o a scadenza passata (rosso).
+3. Premi «Vai all'F24» o «Vai alla CU» per aprire il passo Fisco.
+4. Premi «Promemoria» per scaricare l'evento della scadenza: aprilo e aggiungilo al tuo calendario. L'evento ti avvisa 3 giorni e 1 giorno prima. Scaricarlo di nuovo aggiorna lo stesso evento, non ne crea un secondo.
+Quando la funzione è attiva per la tua organizzazione (è in prova), la pagina dice «Te le ricordiamo anche nella campanella» e titolare e amministratori ricevono nella campanella: l'F24 10 e 3 giorni prima del 16 e il giorno dopo la scadenza, se non è pagato né inviato; la Certificazione Unica negli stessi momenti di marzo, se i dati annuali non sono inviati; dal giorno 10, i proprietari del mese scorso non ancora chiusi. Toccando l'avviso si apre la Chiusura mensile sul mese giusto. Ogni avviso arriva una volta sola; nessuna e-mail e nessuna notifica sul telefono.
+Una scheda «fatto» vuol dire che hai registrato il pagamento dell'F24 o l'invio dei dati: CasaZen non controlla che sia vero. Se il 16 cade di sabato, di domenica o in un giorno festivo, di solito la scadenza di legge slitta al primo giorno lavorativo: CasaZen mostra comunque il 16, conferma la data con il commercialista.
 
 #### Preparare i dati per il commercialista
 
 1. Apri Chiusura mensile e scorri fino a «Dati per il commercialista».
 2. Per ogni riga premi «Scarica CSV» o «Scarica Excel»: «Dati dell'F24» del mese (sempre disponibile); su attivazione, «Certificazione Unica» dell'anno (una riga per ogni destinatario e i suoi soggiorni, più un «Prospetto PDF» di bozza per ogni proprietario, con la filigrana «bozza»), «Dati del modello 770» e «Comunicazione dei contratti di locazione breve» (da comunicare entro il 30 giugno dell'anno dopo).
 3. Per la Certificazione Unica premi prima «Genera i dati annuali» (nel riquadro «Dati annuali per la Certificazione Unica»), poi segui «Segna come verificato», «Registra l'invio» e «Registra la ricevuta».
-CasaZen prepara i dati e non trasmette niente: la compilazione e l'invio li fa il tuo commercialista, e le date di legge (per esempio il 30 giugno dell'anno dopo per la comunicazione dei contratti) le confermi con lui: CasaZen non ti manda un avviso in «Da fare» per la Certificazione Unica, il 770 o la comunicazione. «Registra l'invio» e «Registra la ricevuta» scrivono solo quello che dichiari tu. Se un file non c'è, la riga dice perché («nessuna ritenuta nel periodo», «dati annuali non ancora generati»). Per i report generali di incassi e fisco vedi Report e pacchetto per il commercialista.
+CasaZen prepara i dati e non trasmette niente: la compilazione e l'invio li fa il tuo commercialista, e le date di legge (per esempio il 30 giugno dell'anno dopo per la comunicazione dei contratti) le confermi con lui: CasaZen non ti manda un avviso in «Da fare» per la Certificazione Unica, il 770 o la comunicazione. Per la Certificazione Unica la Chiusura mensile mostra la scadenza del 16 marzo nelle «Scadenze», con il promemoria per il calendario. «Registra l'invio» e «Registra la ricevuta» scrivono solo quello che dichiari tu. Se un file non c'è, la riga dice perché («nessuna ritenuta nel periodo», «dati annuali non ancora generati»). Per i report generali di incassi e fisco vedi Report e pacchetto per il commercialista.
 
 #### Decidere il regime di un soggiorno con conduttore società
 
@@ -6483,14 +6502,14 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 
 #### Flusso: dal mese finito al mese chiuso
 
-1. Il mese finisce. L'amministratore apre Chiusura mensile e premi «Controlla il mese» (Controllare il mese e risolvere le anomalie).
+1. Il mese finisce. L'amministratore apre Chiusura mensile: la pagina parte dal primo passo con qualcosa da fare. Nel passo Controlla preme «Controlla il mese» (Controllare il mese e risolvere le anomalie).
 2. Risolve le anomalie: commissioni dei canali, cambi, mandato, regola fiscale, quote.
-3. Prepara i rendiconti (a uno a uno o con «Esegui per tutti»), li controlla e li approva.
+3. Nel passo Rendiconti prepara i rendiconti («Uno per uno» o «Tutti insieme»), li controlla e li approva.
 4. Pubblica: CasaZen avvisa ogni proprietario con un'e-mail senza importi (Leggere un rendiconto nel portale (per il proprietario)).
 5. Registra i pagamenti ai proprietari; CasaZen decide le ritenute.
 6. Crea il file dei bonifici, lo carica in banca e segna «Confermato pagato».
 7. Chiude il mese di ogni proprietario, con il saldo che torna con i pagamenti.
-8. Se le ritenute ci sono: versa l'F24 e registra il pagamento (Versare la ritenuta con il modello F24).
+8. Nel passo Fisco, se le ritenute ci sono: versa l'F24 entro la scadenza mostrata nelle «Scadenze» e registra il pagamento (Versare la ritenuta con il modello F24).
 
 #### Flusso: la ritenuta, dal pagamento all'F24
 
@@ -6525,7 +6544,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 - Per chiudere un mese il saldo deve tornare con i pagamenti; con una differenza o un saldo negativo serve un motivo scritto, e solo titolare e amministratori possono farlo.
 - In un mese chiuso non si registra niente. Una rettifica va in un mese aperto.
 - La ritenuta si decide solo alla registrazione del pagamento, con una regola approvata, in vigore quel giorno e della stessa giurisdizione del profilo.
-- L'F24 si fa solo se nel mese c'è almeno una ritenuta (la scadenza indicata nei dati è il 16 del mese dopo). Il pagamento dell'F24 lo registri tu e CasaZen non lo verifica. Un file fiscale è «inviato» solo con il riferimento di invio e «accettato» solo con la ricevuta.
+- L'F24 si fa solo se nel mese c'è almeno una ritenuta (la scadenza indicata nei dati e nelle «Scadenze» è il 16 del mese dopo; quella della Certificazione Unica il 16 marzo dell'anno dopo). Il pagamento dell'F24 lo registri tu e CasaZen non lo verifica. Un file fiscale è «inviato» solo con il riferimento di invio e «accettato» solo con la ricevuta.
 - Il file dei bonifici contiene solo pagamenti confermati, di rendiconti pubblicati, con netto maggiore di zero e con l'IBAN del proprietario; un pagamento va in un solo file; un file è in una sola valuta (euro o franchi). La data di esecuzione è oggi o dopo.
 - Le pagine dei bonifici, delle ritenute e dei rendiconti riguardano tutti i proprietari: chi ha accesso solo ad alcune strutture non le vede.
 - L'autofattura TD17 si fa solo per commissioni di portali esteri senza IVA, in euro, a un titolare italiano con partita IVA (non a un privato: il portale ha già messo l'IVA italiana).
@@ -6592,7 +6611,11 @@ Non crea rendiconti: mostra quelli per immobile già generati. I rendiconti dei 
 
 #### La data dell'F24 è scaduta. Cosa succede?
 
-La pagina dice «La scadenza era il … e il pagamento non è registrato» finché non registri il pagamento.
+La scheda nelle «Scadenze» diventa rossa e dice «scaduta da N giorni», e il passo Fisco dice «La scadenza era il … e il pagamento non è registrato» finché non registri il pagamento.
+
+#### CasaZen mi ricorda le scadenze?
+
+Sì, in due modi. Nella Chiusura mensile le «Scadenze» contano i giorni e «Promemoria» mette l'evento nel tuo calendario, con un avviso 3 giorni e 1 giorno prima. Quando la funzione è attiva (in prova), anche la campanella ricorda l'F24, la Certificazione Unica e i proprietari ancora aperti. Non arrivano e-mail né notifiche sul telefono.
 
 ### Glossario
 

@@ -148,7 +148,10 @@
       "zipCode": "postal code",
       "country": "country",
       "location": "coordinates",
-      "contact": { "email": "organization email", "phone": "organization phone" }
+      "contact": {
+        "email": "organization email",
+        "phone": "organization phone"
+      }
     },
     "importTitle": "Record sources (optional)",
     "importFile": "JSON inventory of CasaZen listings and their sources",
@@ -7283,7 +7286,6 @@
       "result": {
         "closed": "This check was already finished: here is how it went.",
         "ok": {
-
           "codeHeldTouristTax": "Your identity is verified. The access code will reach you after the tourist tax is paid.",
           "codeLabel": "Your access code",
           "noCode": "Your identity is verified. If your booking has an email address, we sent the access code there; otherwise your host will give you the access instructions.",
@@ -17861,7 +17863,12 @@
       "swissNotificationOverdue": "The deadline to notify the cantonal authority of the guests of an arrival has passed.",
       "ticinoNotificationDeclared": "Someone on your team updated the police notification of an arrival in Ticino.",
       "ticinoNotificationDue": "The guests of an arrival in Ticino must be notified to the cantonal police within 24 hours.",
-      "ticinoNotificationOverdue": "The 24 hours to notify the cantonal police of the guests of an arrival in Ticino have passed."
+      "ticinoNotificationOverdue": "The 24 hours to notify the cantonal police of the guests of an arrival in Ticino have passed.",
+      "ownerF24Deadline": "The F24 of the owners' withholding is due on the 16th: prepare it and pay it.",
+      "ownerF24Overdue": "The F24 of the owners' withholding was due on the 16th: check the payment.",
+      "ownerCuDeadline": "The Certificazione Unica of the owners' withholding is due on 16 March.",
+      "ownerCuOverdue": "The Certificazione Unica of the owners' withholding was due on 16 March: check the filing.",
+      "ownerCloseReminder": "Some owners of last month are not closed yet: pick up the month-end close."
     }
   },
   "octorate": {
@@ -18684,7 +18691,7 @@
         "error": "The credentials could not be opened.",
         "fields": {
           "unitCode": "Unit code",
-        "extraCode": "Further code",
+          "extraCode": "Further code",
           "password": "Password",
           "username": "User name"
         },
@@ -20067,7 +20074,7 @@
       "title": "Record a correction",
       "toOwner": "In favour of the owner (added to the balance)"
     },
-    "description": "Check, approve and publish the owners' statements, then close the month.",
+    "description": "The month in four steps: check, statements, pay and close, taxes.",
     "errors": {
       "generic": "It did not work. Try again in a moment.",
       "withField": "{{message}} (field: {{field}})"
@@ -20318,26 +20325,8 @@
       }
     },
     "focus": {
-      "blocked": {
-        "title_one": "{{count}} anomaly to resolve before closing",
-        "title_other": "{{count}} anomalies to resolve before closing"
-      },
-      "body": "Statements with no anomaly: {{ready}} out of {{owners}} ({{percent}}%). Approve, publish and close the ones below.",
-      "check": "Check the month",
-      "closed": {
-        "body": "All the statements of the month are closed: nothing is posted in this month any more.",
-        "title": "{{period}} is closed"
-      },
-      "empty": {
-        "body": "This month has no owner revenue, charges or payments. If you expected something, check the month.",
-        "title": "No statement to prepare in {{period}}"
-      },
       "kicker": "Close of {{period}}",
-      "ready": {
-        "title": "All in order: you can go on"
-      },
-      "then": "Then: approve, publish and close the statements below.",
-      "who": "Your turn"
+      "check": "Check the month"
     },
     "fx": {
       "base": "From currency",
@@ -20353,24 +20342,6 @@
       "sourceHint": "For example: Bank of Italy, rate of 12/10.",
       "submit": "Add the rate",
       "title": "Add an exchange rate"
-    },
-    "groups": {
-      "approved": {
-        "hint": "Ready to publish to the owner.",
-        "title": "Approved"
-      },
-      "published": {
-        "hint": "The owner sees them. Record the payment and close the month.",
-        "title": "Published"
-      },
-      "toPrepare": {
-        "hint": "There is no statement yet.",
-        "title": "To prepare"
-      },
-      "toVerify": {
-        "hint": "Drafts to check and approve, or flagged for anomalies to resolve.",
-        "title": "To check"
-      }
     },
     "issue": {
       "channelCommissionMissing": {
@@ -20472,6 +20443,131 @@
       "unpostedSource": {
         "how": "Press «Check the month»: the missing lines are posted to the ledger.",
         "title": "Some movements are not posted yet"
+      }
+    },
+    "journey": {
+      "stepper": "Steps of the close",
+      "position": "Step {{index}} of {{total}}",
+      "why": "Why:",
+      "back": "Back: {{step}}",
+      "next": "Next: {{step}}",
+      "closedGroup": "Closed",
+      "groups": {
+        "toPrepare": "To prepare",
+        "toVerify": "To check",
+        "approved": "To publish",
+        "published": "To pay and close"
+      },
+      "hero": {
+        "todo_one": "{{count}} step left to close {{period}}",
+        "todo_other": "{{count}} steps left to close {{period}}",
+        "taxLeft": "Month closed: taxes are left",
+        "done": "{{period}} is closed",
+        "doneBody": "Statements closed and withholding in order. Well done!",
+        "empty": "Nothing to close in {{period}}",
+        "emptyBody": "No income, expense or payment of the owners. Expected something? Check the month.",
+        "progress": "Month-end close: {{percent}}% done",
+        "go": "Continue: {{step}}"
+      },
+      "steps": {
+        "check": {
+          "label": "Check",
+          "title": "Check the month",
+          "why": "statements come from the ledger: this brings in the income, commissions and expenses of the month.",
+          "careful": "A blocking anomaly changes the owner's balance: fix it before they see it.",
+          "more": "«Check the month» posts the movements of the month and shows the anomalies, each with the button that resolves it.",
+          "left_one": "{{count}} to fix",
+          "left_other": "{{count}} to fix",
+          "done": "In order",
+          "repeat": "You can run it again any time: what is already right does not change.",
+          "clean": "No anomalies: the month is ready for the statements.",
+          "warningsTitle": "Good to know"
+        },
+        "statements": {
+          "label": "Statements",
+          "title": "Prepare, approve and publish",
+          "why": "the statement tells the owner what was earned and what is due to them.",
+          "careful": "Once published it never changes: every correction becomes a new version.",
+          "more": "Prepare drafts it from the ledger, Approve confirms it, Publish shows it to the owner with its PDF.",
+          "left_one": "{{count}} to do",
+          "left_other": "{{count}} to do",
+          "done": "Published",
+          "allDone": "Every statement is published."
+        },
+        "settle": {
+          "label": "Pay and close",
+          "title": "Pay the owners and close",
+          "why": "the withholding is born when you record the payment: the month of the transfer decides which F24 it goes into.",
+          "careful": "Closing locks the month: anything that arrives later is recorded with a correction.",
+          "more": "Record the transfer made to the owner, then close. If the balance does not match the payments, a reason is needed.",
+          "left_one": "{{count}} to close",
+          "left_other": "{{count}} to close",
+          "done": "Closed",
+          "waits": "You can close from {{day}}, when the month is over. Payments can be recorded already.",
+          "notReady_one": "{{count}} statement is not published yet.",
+          "notReady_other": "{{count}} statements are not published yet.",
+          "toStatements": "Go to the statements",
+          "wires": "Many transfers? Create the file for the bank and pay them all at once.",
+          "allDone": "Every owner is paid and closed."
+        },
+        "tax": {
+          "label": "Taxes",
+          "title": "Withholding, F24 and Certificazione Unica",
+          "why": "the withholding kept from the owners is paid to the State with the F24.",
+          "careful": "CasaZen prepares the data: you or your accountant pay and file.",
+          "more": "The F24 is paid by the 16th of the month after the payments; the Certificazione Unica is filed by 16 March of the next year.",
+          "left_one": "To pay",
+          "left_other": "To pay",
+          "done": "In order",
+          "allDone": "Nothing to pay, or already paid: the month is in order."
+        }
+      },
+      "pipeline": {
+        "label": "Where the statements stand",
+        "toPrepare": "To prepare",
+        "toVerify": "To check",
+        "approved": "To publish",
+        "published": "Published"
+      },
+      "choice": {
+        "title": "How do you want to go on?",
+        "suggested": "Suggested",
+        "one": {
+          "title": "One by one",
+          "body": "You look at each owner before confirming."
+        },
+        "all": {
+          "title": "All together",
+          "body": "One click for the whole month: we tell you who did not go on and why."
+        },
+        "allSummary_one": "«{{step}}» for the whole month: {{count}} owner waits for this step. We ask you to confirm before it starts.",
+        "allSummary_other": "«{{step}}» for the whole month: {{count}} owners wait for this step. We ask you to confirm before it starts.",
+        "run": "{{step}} for everyone"
+      },
+      "deadlines": {
+        "title": "Deadlines",
+        "bell": "We also remind you in the bell.",
+        "due": "by {{date}}",
+        "in_one": "in {{count}} day",
+        "in_other": "in {{count}} days",
+        "today": "today",
+        "late_one": "{{count}} day late",
+        "late_other": "{{count}} days late",
+        "done": "done",
+        "remind": "Reminder",
+        "reminded": "Reminder downloaded: open it to add it to your calendar.",
+        "f24": {
+          "title": "F24 of the withholding of {{month}}",
+          "open": "Go to the F24",
+          "event": "CasaZen: F24 of the withholding of {{month}}",
+          "eventBody": "The F24 of the owners' withholding is due today. In CasaZen: Month-end close, Taxes step."
+        },
+        "cu": {
+          "title": "Certificazione Unica {{year}}",
+          "open": "Go to the CU",
+          "event": "CasaZen: Certificazione Unica {{year}}",
+          "eventBody": "The Certificazione Unica of the owners' withholding is due today. In CasaZen: Month-end close, Taxes step."
+        }
       }
     },
     "line": {
@@ -20660,9 +20756,6 @@
       "versionsError": "I cannot read the versions.",
       "warnings_one": "{{count}} notice",
       "warnings_other": "{{count}} notices"
-    },
-    "rows": {
-      "title": "Statements of the month"
     },
     "statement": {
       "backToClose": "Back to the month-end close",

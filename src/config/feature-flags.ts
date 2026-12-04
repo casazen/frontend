@@ -42,7 +42,8 @@ export type FeatureFlagKey =
   | 'scheduledMessages'
   | 'whiteLabelHost'
   | 'auth0HostSync'
-  | 'siteEmbed';
+  | 'siteEmbed'
+  | 'ownerCloseDeadlineAlerts';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -271,6 +272,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    */
   auth0HostSync: false,
   siteEmbed: false,
+  /**
+   * The alerts of the deadlines of the month-end close in the bell of the administrators (backend `OwnerCloseDeadlineAlerts`), off until the product owner turns it on in the test environment:
+   * the F24 of the withholding before the 16th and after it, the Certificazione Unica before 16 March, the owners of the month still open after the 10th. The page «Chiusura mensile» shows its
+   * deadlines whatever this says; on, it also says that the bell will remind them.
+   */
+  ownerCloseDeadlineAlerts: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {
