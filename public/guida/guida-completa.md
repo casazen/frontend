@@ -139,7 +139,7 @@ Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Ammin
 
 - «Cerca» è la barra in alto («Cerca immobili, prenotazioni, ospiti, pagine…»; su telefono è la lente). Da computer si apre anche con Ctrl + K (su Mac Cmd + K). I risultati sono divisi in Azioni, Prenotazioni, Ospiti, Pagine, Immobili, Guida (gli argomenti del manuale, che si aprono in una nuova scheda) e Recenti. Scegli con le frecce, apri con Invio, chiudi con Esc. Fra le azioni ci sono «Aggiungi un immobile», «Crea una prenotazione», «Registra un pagamento», «Nuovo contratto», «Cambia area: [nome dell'area]», il cambio di lingua, «Esci» e, solo se la tua installazione ha un indirizzo di assistenza, «Scrivi all'assistenza». L'azione «Collega Airbnb o Booking.com» compare solo se il collegamento diretto con i portali è attivo (su attivazione): per collegare un calendario usa i calendari iCal (Canali, calendari e Octorate). Vedi solo ciò che il tuo ruolo permette.
 - «Cerca nel menu» è il campo in cima al menu: trova le pagine e le loro schede per nome. Se non trova nulla vedi «Nessuna pagina trovata».
-- Accanto a «Cerca» c'è il pulsante «Chiedi a CasaZen»: lo trovi in Chiedi a CasaZen. Quello che scrivi in «Cerca» o in «Chiedi a CasaZen» viene cercato anche nel manuale.
+- Accanto a «Cerca» c'è il pulsante «Chiedi a CasaZen»: lo trovi in Chiedi a CasaZen. Quello che scrivi in «Cerca» viene cercato anche nel manuale; «Chiedi a CasaZen» invece ti risponde con il punto dell'app in cui farlo e, per alcune sezioni della guida della casa, può preparartele.
 
 #### La Guida e il manuale in app
 
@@ -480,7 +480,7 @@ Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da far
 
 ### In breve
 
-Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen è una scorciatoia per aprire pagine, trovare prenotazioni e raggiungere il punto giusto del manuale: non fa operazioni al posto tuo.
+Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcune sezioni della guida della casa può prepararle lui, ma le salva solo se le approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
 ### Funzionalità
@@ -493,7 +493,7 @@ Funzionalità: Da approvare; Cosa fa: Bozze e azioni che aspettano la tua approv
 Funzionalità: Verifiche; Cosa fa: Identità degli ospiti che aspetta una persona; Dove si trova: Cruscotto › scheda «Verifiche»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica
 Funzionalità: Campanella; Cosa fa: Elenco delle notifiche, con numero da leggere; Dove si trova: In alto, icona «Notifiche»; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Leggere le notifiche
 Funzionalità: Avvisi in primo piano; Cosa fa: Un avviso alla volta per le scadenze; Dove si trova: Sopra la pagina, in basso a destra; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un avviso
-Funzionalità: «Chiedi a CasaZen»; Cosa fa: Apre pagine, trova prenotazioni, indica i punti del manuale, prepara bozze; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
+Funzionalità: «Chiedi a CasaZen»; Cosa fa: Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara sezioni della guida della casa da approvare; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
 Funzionalità: Impostazioni AI; Cosa fa: Porta alle routine, all'assistente e alla verifica dei volti; Dove si trova: Impostazioni › AI; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare le impostazioni AI
 Funzionalità: Assistente per i messaggi; Cosa fa: Prepara bozze di risposta agli ospiti; Dove si trova: Impostazioni › AI › Assistente; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Regolare l'assistente dei messaggi
 
@@ -585,25 +585,32 @@ Le preferenze (quali eventi ti avvisano e per quali canali, e le ore di silenzio
 
 #### Chiedi a CasaZen
 
-Chiedi a CasaZen è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Cerca una pagina o fai una domanda».
-Cosa sa fare davvero:
+Chiedi a CasaZen è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Chiedi come fare una cosa o cerca una pagina». Non ti rimanda al manuale: per leggerlo usa la ricerca del pannello Guida (Per iniziare con CasaZen).
+Cosa sa fare:
+- Dirti dove si fa una cosa e portarti lì: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat. Servono il portale ospiti attivo e il permesso di gestirlo. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
+- Preparare una sezione della guida della casa: per istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona ti chiede se vuoi che la prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»). Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti.
+   - Se hai aperto Chiedi a CasaZen da un immobile o da una sua prenotazione lavora su quell'immobile; altrimenti ti chiede «Per quale immobile vuoi preparare…».
+   - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se la sezione ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
+   - «Approva e salva» la salva nella guida della casa di quell'immobile: cambia solo quella sezione e gli ospiti la vedono nel portale ospite. Poi «Apri la guida della casa» ti porta a controllarla.
+   - «Non va bene» ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la guida e scriverla a mano.
+   - Codici di accesso, istruzioni per entrare e password del Wi-Fi non li prepara mai: ti dice dove inserirli.
+- Preparare le istruzioni di arrivo da una prenotazione: nella scheda «Check-in online» del dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» apre Chiedi a CasaZen sull'immobile della prenotazione e prepara subito la bozza da approvare. Il pulsante c'è solo quando Chiedi a CasaZen può preparare le bozze.
 - Aprire una pagina per nome: scrivi «apri i messaggi» o solo il nome. Trova solo le pagine che puoi aprire (permessi, piano e funzioni attive).
 - Trovare una prenotazione: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - Dirti le attività aperte: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a Da fare.
 - Portarti alla pagina giusta: «alloggiati» apre Report Alloggiati; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
-- Indicarti il manuale: se chiedi come fare una cosa («come metto in pausa una casa?») compare «Nel manuale» con i punti che ne parlano; si aprono in una nuova scheda. Se nessuna pagina corrisponde ma il manuale ha la risposta, vedi solo quella.
 - Trovare i check-in incompleti di oggi: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Trova i check-in incompleti») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
-- Preparare le istruzioni di arrivo: dal dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» ti fa scegliere un «Modello della tua organizzazione», premi «Prepara bozza» e ottieni una «Bozza modificabile» che copi con «Copia la bozza» e incolli nei messaggi della prenotazione.
 - Preparare un invito: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 Cosa non fa:
-- Non invia messaggi, non salva modifiche, non registra pagamenti, non cambia dati. Apre pagine e prepara testi che poi decidi tu.
-- Non è una chat libera: se non capisce, dice «Scegli la domanda suggerita per verificare oggi, oppure cerca una pagina per nome» e non inventa risposte.
+- Non salva nulla senza di te. L'unica cosa che può salvare è la sezione della guida della casa che hai approvato con «Approva e salva». Non invia messaggi, non registra pagamenti, non cambia prenotazioni.
+- Non è una chat libera: se non capisce dice «Non ho trovato una risposta. Prova con altre parole…» e non inventa risposte.
 - Non ti mostra ciò a cui non hai accesso: ti dice «Questa funzione non è disponibile per il tuo profilo».
 Riservatezza.
 - Legge solo con i tuoi permessi e solo gli immobili che ti sono assegnati.
-- Quasi tutte le richieste le capisce CasaZen stesso, nel tuo browser. Se non riesce, il testo che hai scritto (al massimo 200 caratteri) può essere mandato al servizio di intelligenza artificiale di CasaZen solo per capire dove portarti. Il servizio restituisce soltanto il tipo di richiesta (per esempio «pagina» o «prenotazione») e una parola chiave. Non riceve i dati della tua attività. Per questo non scrivere nel campo dati sensibili (documenti, carte, password).
-- Se il servizio AI non è disponibile, CasaZen cerca soltanto tra i nomi delle pagine.
-- Nell'ambiente dimostrativo i dati sono di esempio («Dati dimostrativi»).
+- Molte richieste le capisce CasaZen stesso, nel tuo browser. Se non riesce, il testo che hai scritto (al massimo 200 caratteri) e l'elenco degli argomenti che puoi aprire possono essere mandati al servizio di intelligenza artificiale di CasaZen solo per capire di cosa parli. Il servizio restituisce soltanto il tipo di richiesta (per esempio «argomento», «pagina» o «prenotazione») e una parola chiave. Per questo non scrivere nel campo dati sensibili (documenti, carte, password).
+- Per preparare una bozza il servizio AI riceve solo dati generali dell'immobile (tipo di alloggio, zona, piano, orari di check-in e check-out, dotazioni e regole) e ciò che scrivi in «Cosa devo cambiare?»: non il nome, l'indirizzo, i codici o i testi già scritti nella guida. I consigli sulla zona partono da fonti pubbliche sulla città dell'immobile. Se il servizio AI non è disponibile, la bozza è composta dai soli dati dell'immobile.
+- Se il servizio AI non è disponibile, CasaZen cerca soltanto tra gli argomenti che conosce e i nomi delle pagine.
+- Nell'ambiente dimostrativo i dati sono di esempio («Dati dimostrativi») e non prepara bozze.
 
 #### Impostazioni AI
 
@@ -681,17 +688,17 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 #### Chiedere a CasaZen
 
 1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca».
-2. Scrivi una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Cerca».
-3. Scegli il risultato.
+2. Scrivi cosa vuoi fare («come imposto le istruzioni di arrivo?»), una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Chiedi».
+3. Leggi la risposta e premi il pulsante che ti porta al punto giusto.
 Trovare i check-in incompleti di oggi
 1. Apri «Chiedi a CasaZen» e premi «Trova i check-in incompleti» (o scrivi la domanda).
 2. Leggi l'elenco: per ogni arrivo vedi lo stato del link.
 3. Premi «Apri prenotazione» per completare. Se la fonte è parziale ti avvisa e puoi aprire gli arrivi di oggi.
-Preparare le istruzioni di arrivo
-1. Apri la prenotazione e premi «Prepara le istruzioni di arrivo».
-2. Scegli il «Modello della tua organizzazione» e premi «Prepara bozza».
-3. Modifica il testo e premi «Copia la bozza».
-4. Apri «Apri i messaggi della prenotazione» e incolla.
+Farsi preparare una sezione della guida della casa
+1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
+2. Premi «Sì, prepara una bozza» e, se te lo chiede, scegli l'immobile.
+3. Leggi la bozza e premi «Approva e salva». Se non va bene premi «Non va bene», scrivi cosa cambiare e premi «Riprova», oppure «Preferisco farlo io».
+4. Premi «Apri la guida della casa» per controllarla.
 Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il messaggio nella prenotazione». Se manca la conversazione: «Per questa prenotazione non è disponibile una conversazione per i modelli».
 
 #### Controllare le impostazioni AI
@@ -743,7 +750,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 - Il link di videochiamata deve cominciare con https://, non contenere spazi né password e non superare 500 caratteri.
 - Gli avvisi in primo piano compaiono uno alla volta e non durante una procedura guidata. Le scelte di rinvio oltre la scadenza non sono disponibili.
 - Le scadenze di legge nelle notifiche non si possono spegnere del tutto.
-- «Chiedi a CasaZen» non esegue operazioni e il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
+- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
 - L'assistente dei messaggi prepara solo bozze e la firma è lunga al massimo 300 caratteri.
 
 ### Domande frequenti
@@ -762,7 +769,11 @@ Di solito si aggiorna da sola. Se la connessione in tempo reale si interrompe, i
 
 #### «Chiedi a CasaZen» può modificare una prenotazione?
 
-No. Apre pagine, trova prenotazioni e prepara testi; le modifiche le fai tu.
+No. Spiega dove si fa una cosa, apre pagine, trova prenotazioni e prepara testi. L'unica cosa che salva è una sezione della guida della casa, e solo dopo che hai premuto «Approva e salva».
+
+#### Perché «Chiedi a CasaZen» non mi propone di preparare la bozza?
+
+Lo fa solo per le sezioni della guida della casa che sa scrivere (istruzioni di arrivo, presentazione della casa, partenza, parcheggio, consigli sulla zona), se la funzione è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti. Negli altri casi ti dice dove farlo e ti porta lì.
 
 #### Gli ospiti sanno che la bozza l'ha scritta l'assistente?
 

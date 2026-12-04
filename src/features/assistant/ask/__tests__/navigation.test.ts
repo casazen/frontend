@@ -3,7 +3,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import { internalActivitiesApi } from '@/api/internal-activities.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import type { CommandContext } from '@/components/shared/command-palette/types';
-import { searchManual, type ManualHit } from '@/lib/manual/manual-search';
+import { ApiClient } from '@/api/client';
 import type { BookingListItem } from '@/types';
 import { fiscalPeriod, resolveAsk } from '../navigation';
 
@@ -12,20 +12,12 @@ vi.mock('@/api/internal-activities.api', () => ({ internalActivitiesApi: { getPe
 vi.mock('@/api/client', () => ({ ApiClient: { post: vi.fn().mockRejectedValue(new Error('offline')) } }));
 vi.mock('@/lib/manual/manual-search', () => ({ searchManual: vi.fn().mockResolvedValue([]) }));
 
-const HOWTO: ManualHit = {
-  id: 'immobili.html#pausa',
-  type: 'howto',
-  title: 'Mettere in pausa e riattivare un immobile',
-  chapter: 'Immobili',
-  href: '/guida/immobili.html#pausa',
-};
-
 const context = {
   t: ((name: string) => name) as CommandContext['t'],
   activeArea: 'short-rent',
   areas: [],
   hasPermission: () => true,
-  flags: { ...DEFAULT_FEATURE_FLAGS, routines: true, fiscalDocumentIssuance: true },
+  flags: { ...DEFAULT_FEATURE_FLAGS, routines: true, fiscalDocumentIssuance: true, guestPortal: true },
   canOpenPath: () => true,
   locale: 'it',
 } as CommandContext;
@@ -75,28 +67,37 @@ describe('Ask CasaZen navigation', () => {
       .toBe('/app/short-rent/fiscal/documents?from=2026-10-01&to=2026-10-31&kind=Invoice');
   });
 
-  it('answers a how-to question from the manual, and says no page fits only when the manual has nothing either', async () => {
-    vi.mocked(searchManual).mockResolvedValueOnce([HOWTO]);
-    const question = 'Come faccio a mettere in pausa una casa?';
-
-    expect(await ask(question)).toEqual({ links: [], guide: [HOWTO], message: undefined });
-    expect(searchManual).toHaveBeenCalledWith(question, 4);
-    expect(await ask(question)).toEqual({ links: [], guide: [], message: 'ask.noPages' });
+  it('answers a how-to question with its topic, without asking the model, and never with the manual', async () => {
+    const { searchManual } = await import('@/lib/manual/manual-search');
+    expect(await ask("Come imposto le istruzioni d'arrivo?")).toEqual({ links: [], topic: 'arrival-instructions' });
+    expect(await ask('Where do I put the wifi password?')).toEqual({ links: [], topic: 'access-wifi' });
+    expect(await ask('Cosa visitare vicino a casa?')).toEqual({ links: [], topic: 'local-tips' });
+    expect(ApiClient.post).not.toHaveBeenCalled();
+    expect(searchManual).not.toHaveBeenCalled();
   });
 
-  it('keeps answering when the manual cannot be read or does not answer in time', async () => {
-    vi.mocked(searchManual).mockRejectedValueOnce(new Error('offline'));
-    expect(await ask('Come faccio a mettere in pausa una casa?')).toMatchObject({ guide: [], message: 'ask.noPages' });
+  it('refuses a topic whose page the user may not open, and never offers it to the model', async () => {
+    const withoutPortal = { ...context, flags: { ...context.flags, guestPortal: false } };
+    expect(await ask('Come imposto le istruzioni di arrivo?', withoutPortal)).toEqual({ links: [], message: 'ask.accessUnavailable' });
 
-    vi.useFakeTimers();
-    try {
-      vi.mocked(searchManual).mockReturnValueOnce(new Promise(() => {}));
-      const pending = ask('Come faccio a mettere in pausa una casa?');
-      await vi.advanceTimersByTimeAsync(3000);
-      expect(await pending).toMatchObject({ guide: [], message: 'ask.noPages' });
-    } finally {
-      vi.useRealTimers();
-    }
+    await ask('Come faccio a mettere in pausa una casa?', withoutPortal);
+    const body = vi.mocked(ApiClient.post).mock.lastCall?.[1] as { topics: { id: string }[] };
+    expect(body.topics).toEqual([]);
+  });
+
+  it('takes the topic the model recognizes only among the ones it was offered', async () => {
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({ kind: 'topic', term: 'departure-instructions' });
+    expect(await ask('Cosa dico agli ospiti prima che se ne vadano?')).toEqual({ links: [], topic: 'departure-instructions' });
+    const body = vi.mocked(ApiClient.post).mock.lastCall?.[1] as { text: string; topics: { id: string; hint: string }[] };
+    expect(body.topics.map((topic) => topic.id)).toContain('departure-instructions');
+    expect(body.topics.every((topic) => topic.hint.length > 0 && topic.hint.length <= 160)).toBe(true);
+
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({ kind: 'topic', term: 'invented' });
+    expect(await ask('Cosa dico agli ospiti prima che se ne vadano?')).toEqual({ links: [], message: 'ask.notUnderstood' });
+  });
+
+  it('says it did not understand instead of pointing to the manual', async () => {
+    expect(await ask('Qual è il senso della vita?')).toEqual({ links: [], message: 'ask.notUnderstood' });
   });
 
   it('reads the current to-do list with routine reminders excluded', async () => {

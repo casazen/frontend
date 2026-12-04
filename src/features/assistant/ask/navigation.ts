@@ -7,29 +7,13 @@ import type { CommandContext } from '@/components/shared/command-palette/types';
 import { getManifestEntry, hasEntryPermission, isEntryFeatureEnabled } from '@/config/route-manifest';
 import { todoActionRoute } from '@/features/todo/activity-card';
 import { isTruncatedList, typeTitle } from '@/features/todo/lib/todo-model';
-import { searchManual, type ManualHit } from '@/lib/manual/manual-search';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { ASK_TOPICS, matchTopic, type AskTopic } from './topics';
 
 export interface AskLink { to: string; title: string; detail?: string; state?: object }
-export interface AskAnswer { links: AskLink[]; guide?: ManualHit[]; message?: string; direct?: boolean }
+export interface AskAnswer { links: AskLink[]; message?: string; direct?: boolean; topic?: string }
 type Answer = AskAnswer;
 type Intent = { kind: string; term?: string };
-
-const MANUAL_WAIT_MS = 3000;
-
-async function manualAnswers(question: string): Promise<ManualHit[]> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const noAnswerInTime = new Promise<ManualHit[]>((resolve) => {
-    timer = setTimeout(() => resolve([]), MANUAL_WAIT_MS);
-  });
-  try {
-    return await Promise.race([searchManual(question, 4), noAnswerInTime]);
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timer);
-  }
-}
 
 const ACTION_START = /^(?:per favore\s+)?(?:apri(?:mi)?|vai (?:a|al|alla)|porta(?:mi)? (?:a|al|alla)|mostrami|fammi vedere|voglio vedere|cerca|trova|dimmi se ci sono|dove trovo|dove si trova|come apro|open|go to|take me to|show me|find|where (?:can i |do i )?find)\s+(?:(?:il|lo|la|le|i|gli|the)\s+)?/i;
 const MONTHS = [
@@ -77,12 +61,23 @@ export function invitePrefill(value: string) {
   };
 }
 
+function topicAnswer(topic: AskTopic): Answer {
+  return { links: [], topic: topic.id };
+}
+
+function canOpenPage(path: string, context: CommandContext): boolean {
+  const entry = getManifestEntry(path);
+  return Boolean(entry && hasEntryPermission(entry, context.hasPermission) && isEntryFeatureEnabled(entry, context.flags) && context.canOpenPath?.(path) !== false);
+}
+
+/** The topics whose page the user may open: the others are never offered, nor sent to the model. */
+export function availableTopics(context: CommandContext): AskTopic[] {
+  return ASK_TOPICS.filter(topic => canOpenPage(topic.page, context));
+}
+
 export async function resolveAsk(text: string, context: CommandContext, orgName: string | null, signal: AbortSignal): Promise<Answer> {
   const { t, activeArea } = context;
-  const page = (path: string) => {
-    const entry = getManifestEntry(path);
-    return Boolean(entry && hasEntryPermission(entry, context.hasPermission) && isEntryFeatureEnabled(entry, context.flags) && context.canOpenPath?.(path) !== false);
-  };
+  const page = (path: string) => canOpenPage(path, context);
   const direct = (to: string, title: string, state?: object): Answer => ({ links: [{ to, title, state }], direct: true });
   const unclear = (message: string): Answer => ({ links: [], message });
   const pages = prepareCommands(navigationSource.getItems(context).filter(item => item.to));
@@ -91,20 +86,27 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
   const named = text.replace(ACTION_START, '');
   const exact = pages.filter(item => item.title === normalizeText(named));
   const exactHere = exact.filter(item => item.item.area === activeArea);
+  const topics = availableTopics(context);
+  const unavailable = () => unclear(t('ask.accessUnavailable'));
   let intent = localIntent(text);
   if (!intent) {
     const exactMatch = exactHere.length === 1 ? exactHere[0] : exact.length === 1 ? exact[0] : null;
     if (exactMatch?.item.to) return direct(exactMatch.item.to, exactMatch.item.label);
     if (exact.length > 1) return { links: matches(named) };
+    const topic = matchTopic(text);
+    if (topic) return topics.includes(topic) ? topicAnswer(topic) : unavailable();
     try {
-      intent = await ApiClient.post<Intent>('/ask/navigation', { text }, { signal, timeout: 15000 });
+      intent = await ApiClient.post<Intent>('/ask/navigation', { text, topics: topics.map(({ id, hint }) => ({ id, hint })) }, { signal, timeout: 15000 });
     } catch {
       if (signal.aborted) return { links: [] };
     }
   }
   if (signal.aborted) return { links: [] };
-  const unavailable = () => unclear(t('ask.accessUnavailable'));
   switch (intent?.kind) {
+    case 'topic': {
+      const topic = topics.find(candidate => candidate.id === intent.term);
+      return topic ? topicAnswer(topic) : unclear(t('ask.notUnderstood'));
+    }
     case 'booking': {
       const path = '/app/short-rent/bookings';
       const term = intent.term?.trim();
@@ -190,9 +192,8 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
       const hits = suggested.length ? suggested : matches(named);
       if (ACTION_START.test(text) && hits.length === 1 && normalizeText(hits[0].title) === normalizeText(intent?.term ?? named))
         return direct(hits[0].to, hits[0].title);
-      const links = hits.slice(0, 6);
-      const guide = await manualAnswers(text);
-      return { links, guide, message: links.length ? t('ask.choosePage') : guide.length ? undefined : t('ask.noPages') };
+      const links = hits.slice(0, 4);
+      return { links, message: t(links.length ? 'ask.whereFound' : 'ask.notUnderstood') };
     }
   }
 }

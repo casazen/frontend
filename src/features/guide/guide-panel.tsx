@@ -174,7 +174,7 @@ function GuidePanel({ opener }: GuidePanelProps) {
 
   const askCasaZen = (button: HTMLElement) => {
     setOpen(false);
-    ask?.open('search', opener.current ?? button, query.trim() || undefined);
+    ask?.open({ intent: 'search', question: query.trim() || undefined }, opener.current ?? button);
   };
 
   return (

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, BookOpen, CalendarCheck, ExternalLink, MessageSquare, Sparkles } from 'lucide-react';
+import { ArrowRight, CalendarCheck, MessageCircleQuestion, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -9,14 +9,14 @@ import { getArea } from '@/config/areas';
 import { isDemoMode } from '@/config/demo.config';
 import type { AppContextKey } from '@/config/route-manifest';
 import { useCommandContext } from '@/components/shared/command-palette/use-command-context';
-import { normalizeText } from '@/components/shared/command-palette/search';
 import { useUiStore } from '@/store/ui-store';
 import { cn } from '@/lib/utils';
 import { asksForIncompleteArrivals } from './arrivals-capability';
-import type { AskIntent } from './ask-context';
+import type { AskRequest } from './ask-context';
 import { ArrivalsResult } from './arrivals-result';
-import { BookingDraft } from './booking-draft';
-import { resolveAsk, type AskAnswer } from './navigation';
+import { availableTopics, resolveAsk, type AskAnswer } from './navigation';
+import { TopicAnswer } from './topic-answer';
+import { topicById, type AskTopic } from './topics';
 
 interface Props {
   area: AppContextKey;
@@ -25,10 +25,32 @@ interface Props {
   bookingId: string | null;
   scope: string;
   canReadArrivals: boolean;
-  initialIntent: AskIntent;
-  initialQuestion?: string;
+  canDraft: boolean;
+  request: AskRequest;
   opener: HTMLElement;
   onClose: () => void;
+}
+
+type View =
+  | { kind: 'idle' }
+  | { kind: 'thinking' }
+  | { kind: 'arrivals' }
+  | { kind: 'topic'; topic: AskTopic; propertyId: string | null; autoDraft: boolean }
+  | { kind: 'answer'; answer: AskAnswer };
+
+const EXAMPLES = [
+  { topic: 'arrival-instructions', key: 'ask.examples.arrival' },
+  { topic: 'access-wifi', key: 'ask.examples.wifi' },
+  { topic: 'local-tips', key: 'ask.examples.localTips' },
+] as const;
+
+function initialView(request: AskRequest, propertyId: string | null): View {
+  if (request.intent === 'arrivals.incompleteToday') return { kind: 'arrivals' };
+  if (request.intent === 'topic') {
+    const topic = topicById(request.topic);
+    if (topic) return { kind: 'topic', topic, propertyId: request.propertyId ?? propertyId, autoDraft: Boolean(request.draft) };
+  }
+  return { kind: 'idle' };
 }
 
 export default function AskPanel({
@@ -38,24 +60,22 @@ export default function AskPanel({
   bookingId,
   scope,
   canReadArrivals,
-  initialIntent,
-  initialQuestion,
+  canDraft,
+  request,
   opener,
   onClose,
 }: Props) {
   const { t } = useTranslation();
   const id = useId();
-  const [intent, setIntent] = useState(initialIntent);
+  const initialQuestion = request.intent === 'search' ? request.question : undefined;
+  const [view, setView] = useState<View>(() => initialView(request, propertyId));
   const [term, setTerm] = useState(initialQuestion ?? '');
-  const [submitted, setSubmitted] = useState('');
   const navigated = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
   const context = useCommandContext(area);
   const mobilePrimary = useUiStore((state) => state.mobilePrimaryVisible);
   const navigate = useNavigate();
   const pending = useRef<AbortController | null>(null);
-  const [answer, setAnswer] = useState<AskAnswer>({ links: [] });
-  const [thinking, setThinking] = useState(false);
   useEffect(() => () => pending.current?.abort(), []);
   const sourceChosen = () => {
     navigated.current = true;
@@ -63,38 +83,28 @@ export default function AskPanel({
   };
   const ask = async (value: string) => {
     pending.current?.abort();
-    setSubmitted(value.trim());
-    setAnswer({ links: [] });
-    const action =
-      canReadArrivals && asksForIncompleteArrivals(value)
-        ? 'arrivals.incompleteToday'
-        : bookingId && normalizeText(value) === normalizeText(t('ask.draftPrompt'))
-          ? 'booking.prepareMessage'
-          : 'search';
-    setIntent(action);
-    if (action !== 'search') {
-      setThinking(false);
+    if (asksForIncompleteArrivals(value)) {
+      setView(canReadArrivals ? { kind: 'arrivals' } : { kind: 'answer', answer: { links: [], message: t('ask.accessUnavailable') } });
       return;
     }
-    const request = new AbortController();
-    pending.current = request;
-    setThinking(true);
+    const controller = new AbortController();
+    pending.current = controller;
+    setView({ kind: 'thinking' });
     try {
-      const next = !canReadArrivals && asksForIncompleteArrivals(value)
-        ? { links: [], message: t('ask.noPages') }
-        : await resolveAsk(value.trim(), context, orgName, request.signal);
-      if (request.signal.aborted) return;
-      if (next.direct && next.links.length === 1) {
+      const next = await resolveAsk(value.trim(), context, orgName, controller.signal);
+      if (controller.signal.aborted) return;
+      const topic = topicById(next.topic);
+      if (topic) {
+        setView({ kind: 'topic', topic, propertyId, autoDraft: false });
+      } else if (next.direct && next.links.length === 1) {
         const { to, state } = next.links[0];
         sourceChosen();
         navigate(to, { state });
       } else {
-        setAnswer(next);
+        setView({ kind: 'answer', answer: next });
       }
     } catch {
-      if (!request.signal.aborted) setAnswer({ links: [], message: t('ask.lookupFailed') });
-    } finally {
-      if (!request.signal.aborted) setThinking(false);
+      if (!controller.signal.aborted) setView({ kind: 'answer', answer: { links: [], message: t('ask.lookupFailed') } });
     }
   };
   useEffect(() => {
@@ -102,9 +112,16 @@ export default function AskPanel({
     // Once, when the dialog opens with a question: asking again at every render would be a loop. StrictMode runs this twice and the first request is aborted by the cleanup above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  let detail = canReadArrivals ? t(propertyId ? 'ask.selectedProperty' : 'ask.allProperties') : null;
-  if (intent === 'booking.prepareMessage') detail = t('ask.bookingContext');
+  const detail = bookingId
+    ? t('ask.bookingContext')
+    : propertyId
+      ? t('ask.selectedProperty')
+      : canReadArrivals
+        ? t('ask.allProperties')
+        : null;
   const queryLabel = [orgName, t(getArea(area).nameKey), detail].filter(Boolean).join(' · ');
+  const topics = new Set(availableTopics(context).map((topic) => topic.id));
+  const examples = EXAMPLES.filter((example) => topics.has(example.topic));
 
   return (
     <Dialog
@@ -163,23 +180,50 @@ export default function AskPanel({
             </Button>
           </div>
         </form>
-        {intent === 'arrivals.incompleteToday' && canReadArrivals ? (
-          <ArrivalsResult scope={scope} propertyId={propertyId} onNavigate={sourceChosen} />
-        ) : intent === 'booking.prepareMessage' && bookingId ? (
-          <BookingDraft scope={scope} bookingId={bookingId} onNavigate={sourceChosen} />
-        ) : (
-          <>
-            {submitted && (
-              <div aria-live="polite" aria-busy={thinking} className="space-y-3 rounded-xl border bg-surface-2 p-4 text-sm">
-                {thinking || answer.message ? <p className="font-medium">{thinking ? t('ask.resolving') : answer.message}</p> : null}
-                {answer.links.length > 0 && (
-                  <ul className="divide-y rounded-md border">
-                    {answer.links.map(link => (
+
+        {view.kind === 'arrivals' && <ArrivalsResult scope={scope} propertyId={propertyId} onNavigate={sourceChosen} />}
+
+        {view.kind === 'topic' && (
+          <TopicAnswer
+            key={view.topic.id}
+            topic={view.topic}
+            propertyId={view.propertyId}
+            bookingId={bookingId}
+            canDraft={canDraft}
+            autoDraft={view.autoDraft}
+            onNavigate={sourceChosen}
+          />
+        )}
+
+        {(view.kind === 'thinking' || view.kind === 'answer') && (
+          <div
+            aria-live="polite"
+            aria-busy={view.kind === 'thinking'}
+            className="space-y-3 rounded-xl border bg-surface-2 p-4 text-sm"
+            data-testid="ask-answer"
+          >
+            {view.kind === 'thinking' ? (
+              <p className="font-medium">{t('ask.resolving')}</p>
+            ) : (
+              <>
+                {view.answer.message && <p className="font-medium">{view.answer.message}</p>}
+                {view.answer.links.length > 0 && (
+                  <ul className="divide-y rounded-md border bg-card">
+                    {view.answer.links.map((link) => (
                       <li key={link.to}>
-                        <Link to={link.to} state={link.state} onClick={sourceChosen}
-                          className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:bg-muted">
-                          <span><span className="font-medium text-primary-text">{link.title}</span>
-                            {link.detail && <span className="block text-xs text-muted-foreground">{link.detail}</span>}
+                        <Link
+                          to={link.to}
+                          state={link.state}
+                          onClick={sourceChosen}
+                          className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:bg-muted"
+                        >
+                          <span>
+                            <span className="font-medium text-primary-text">{link.title}</span>
+                            {link.detail && (
+                              <span className="block text-xs text-muted-foreground">
+                                {t('ask.inMenu', { where: link.detail })}
+                              </span>
+                            )}
                           </span>
                           <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                         </Link>
@@ -187,54 +231,45 @@ export default function AskPanel({
                     ))}
                   </ul>
                 )}
-                {answer.guide && answer.guide.length > 0 && (
-                  <div className="space-y-2" data-testid="ask-guide">
-                    <p className="flex items-center gap-2 font-medium">
-                      <BookOpen className="size-4" aria-hidden="true" />
-                      {t('ask.inManual')}
-                    </p>
-                    <ul className="divide-y rounded-md border">
-                      {answer.guide.map(hit => (
-                        <li key={`${hit.type}:${hit.id}`}>
-                          <a href={hit.href} target="_blank" rel="noopener noreferrer"
-                            className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 hover:bg-muted">
-                            <span><span className="font-medium text-primary-text">{hit.title}</span>
-                              {hit.chapter && <span className="block text-xs text-muted-foreground">{hit.chapter}</span>}
-                            </span>
-                            <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                            <span className="sr-only">{t('productGuide.fullManualNewTab')}</span>
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
+              </>
             )}
+          </div>
+        )}
+
+        {(view.kind === 'idle' || view.kind === 'answer') && (
+          <div className="space-y-2">
+            {view.kind === 'idle' && <p className="text-sm text-muted-foreground">{t('ask.searchHint')}</p>}
             {canReadArrivals && (
               <Button
                 type="button"
                 variant="soft"
-                className="min-h-11 h-auto justify-start whitespace-normal text-left"
-                onClick={() => void ask(t('ask.question'))}
+                className="min-h-11 h-auto w-full justify-start whitespace-normal text-left"
+                onClick={() => {
+                  setTerm(t('ask.question'));
+                  void ask(t('ask.question'));
+                }}
               >
                 <CalendarCheck aria-hidden="true" className="size-5 shrink-0" />
                 {t('ask.question')}
               </Button>
             )}
-            {bookingId && (
+            {examples.map((example) => (
               <Button
+                key={example.topic}
                 type="button"
                 variant="outline"
-                className="min-h-11 h-auto justify-start whitespace-normal text-left"
-                onClick={() => void ask(t('ask.draftPrompt'))}
+                className="min-h-11 h-auto w-full justify-start whitespace-normal text-left"
+                onClick={() => {
+                  const topic = topicById(example.topic);
+                  setTerm(t(example.key));
+                  if (topic) setView({ kind: 'topic', topic, propertyId, autoDraft: false });
+                }}
               >
-                <MessageSquare aria-hidden="true" className="size-5 shrink-0" />
-                {t('ask.draftPrompt')}
+                <MessageCircleQuestion aria-hidden="true" className="size-5 shrink-0" />
+                {t(example.key)}
               </Button>
-            )}
-            {!submitted && !canReadArrivals && <p className="text-sm text-muted-foreground">{t('ask.searchHint')}</p>}
-          </>
+            ))}
+          </div>
         )}
       </DialogContent>
     </Dialog>
