@@ -1,46 +1,36 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, RotateCcw, Sparkles, X } from 'lucide-react';
-import { ApiClient } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
-import type { HouseGuide } from '@/features/guest-portal/house-guide-fields';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useProperties } from '@/queries/use-properties';
-import type { AskTopic, GuideSection } from './topics';
-
-interface GuideDraft {
-  section: GuideSection;
-  text: string;
-  source: 'ai' | 'property' | 'web';
-}
+import { DRAFT_KINDS, EmptyDraftError, type PreparedDraft } from './draft-kinds';
+import type { AskTopic } from './topics';
 
 type Step =
   | { kind: 'offer' }
   | { kind: 'declined' }
   | { kind: 'target' }
   | { kind: 'drafting'; propertyId: string }
-  | { kind: 'preview'; propertyId: string; draft: GuideDraft }
+  | { kind: 'preview'; propertyId: string; draft: PreparedDraft }
   | { kind: 'rejected'; propertyId: string }
   | { kind: 'failed'; propertyId: string; message: string }
   | { kind: 'saved'; propertyId: string };
 
-const DRAFT_TIMEOUT_MS = 60_000;
 const SOURCE_KEYS = {
   ai: 'ask.draft.sourceAi',
   property: 'ask.draft.sourceProperty',
   web: 'ask.draft.sourceWeb',
 } as const;
 
-const guidePath = (propertyId: string) => `/properties/${encodeURIComponent(propertyId)}/guest-house-guide`;
-
-export function GuideDraftFlow({
+export function DraftFlow({
   topic,
-  draft: { section, offerKey },
+  draft: { kind: kindId, offerKey },
   propertyId,
   autoStart,
   onNavigate,
@@ -51,9 +41,10 @@ export function GuideDraftFlow({
   autoStart: boolean;
   onNavigate: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const requestId = useId();
+  const kind = DRAFT_KINDS[kindId];
   const [step, setStep] = useState<Step>(() =>
     autoStart ? (propertyId ? { kind: 'drafting', propertyId } : { kind: 'target' }) : { kind: 'offer' },
   );
@@ -65,47 +56,28 @@ export function GuideDraftFlow({
   const properties = useProperties({ mode: 'short' }, { enabled: step.kind !== 'offer' && step.kind !== 'declined' });
   const subject = t(topic.subjectKey);
   const nameOf = (id: string) => properties.data?.find((property) => property.id === id)?.name ?? '';
-
-  const previewOf = step.kind === 'preview' ? step.propertyId : null;
-  const current = useQuery({
-    queryKey: ['ask', 'guide-section', section, previewOf],
-    queryFn: () => ApiClient.get<HouseGuide>(guidePath(previewOf ?? '')),
-    enabled: previewOf !== null,
-    gcTime: 0,
-    retry: false,
-  });
+  const propertyName = (id: string) => nameOf(id) || t('ask.draft.thisProperty');
 
   const generate = useMutation({
-    mutationFn: async (input: { propertyId: string; request: string; run: number }) => {
-      const draft = await ApiClient.post<GuideDraft | undefined>(
-        '/ask/guide-drafts',
-        { propertyId: input.propertyId, section, request: input.request || undefined, attempt: attempt.current },
-        { timeout: DRAFT_TIMEOUT_MS },
-      );
-      if (!draft?.text?.trim()) throw new Error('empty draft');
-      return draft;
-    },
+    mutationFn: (input: { propertyId: string; request: string; run: number }) =>
+      kind.prepare(input.propertyId, input.request, attempt.current, { t, language: i18n.language }),
     onSuccess: (draft, input) => {
       if (input.run === run.current) setStep({ kind: 'preview', propertyId: input.propertyId, draft });
     },
     onError: (failure, input) => {
-      if (input.run === run.current)
-        setStep({ kind: 'failed', propertyId: input.propertyId, message: getProblemMessage(failure, t) ?? t('ask.draft.failed', { subject }) });
+      if (input.run !== run.current) return;
+      const message = failure instanceof EmptyDraftError
+        ? t(failure.messageKey, { subject })
+        : getProblemMessage(failure, t) ?? t('ask.draft.failed', { subject });
+      setStep({ kind: 'failed', propertyId: input.propertyId, message });
     },
   });
 
   const save = useMutation({
-    mutationFn: async ({ propertyId: id, text }: { propertyId: string; text: string }) => {
-      // Read again just before writing: the other sections may have changed since the draft was prepared, and only this one is replaced.
-      const latest = await ApiClient.get<HouseGuide>(guidePath(id));
-      await ApiClient.put(guidePath(id), { ...latest, [section]: text });
-    },
+    mutationFn: ({ propertyId: id, draft }: { propertyId: string; draft: PreparedDraft }) => kind.save(id, draft),
     onSuccess: async (_, { propertyId: id }) => {
       setStep({ kind: 'saved', propertyId: id });
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ['guest-house-guide', id] }),
-        client.invalidateQueries({ queryKey: ['guest-portal-setup', id] }),
-      ]);
+      await Promise.all(kind.invalidate(id).map((queryKey) => client.invalidateQueries({ queryKey })));
     },
   });
 
@@ -124,9 +96,9 @@ export function GuideDraftFlow({
   }, []);
 
   useEffect(() => {
-    // The dialog scrolls: a new step below its edge, the draft and its buttons above all, would stay out of sight. Again once the current text is read, which makes the draft taller.
+    // The dialog scrolls: a new step below its edge, the draft and its buttons above all, would stay out of sight.
     if (step.kind !== 'offer') box.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [step.kind, current.isFetched]);
+  }, [step.kind]);
 
   const manualLink = (id: string | null) => (
     <Button asChild variant="link" className="h-auto min-h-11 justify-start whitespace-normal px-0 text-left text-primary-text">
@@ -166,25 +138,31 @@ export function GuideDraftFlow({
       {step.kind === 'drafting' && (
         <p role="status" className="flex items-center gap-2">
           <Spinner size="sm" />
-          {t('ask.draft.preparing', { subject, property: nameOf(step.propertyId) || t('ask.draft.thisProperty') })}
+          {t('ask.draft.preparing', { subject, property: propertyName(step.propertyId) })}
         </p>
       )}
 
       {step.kind === 'preview' && (
         <>
-          <p className="font-medium">
-            {t('ask.draft.previewTitle', { subject, property: nameOf(step.propertyId) || t('ask.draft.thisProperty') })}
-          </p>
-          <div className="whitespace-pre-wrap rounded-lg border bg-surface-2 p-3 leading-relaxed" data-testid="ask-draft-text">
-            {step.draft.text}
-          </div>
+          <p className="font-medium">{t('ask.draft.previewTitle', { subject, property: propertyName(step.propertyId) })}</p>
+          {step.draft.parts.map((part) => (
+            <div key={part.id} className="space-y-2">
+              {(part.label || part.labelKey) && (
+                <p className="font-medium">{part.label ?? t(part.labelKey ?? '')}</p>
+              )}
+              <div className="whitespace-pre-wrap rounded-lg border bg-surface-2 p-3 leading-relaxed" data-testid="ask-draft-text">
+                {part.text}
+              </div>
+              {part.current?.trim() && part.current.trim() !== part.text.trim() ? (
+                <details className="rounded-lg border px-3 py-2">
+                  <summary className="min-h-11 cursor-pointer py-2 font-medium">{t('ask.draft.replaces')}</summary>
+                  <p className="whitespace-pre-wrap pb-2 text-muted-foreground">{part.current}</p>
+                </details>
+              ) : null}
+            </div>
+          ))}
           <p className="text-xs text-muted-foreground">{t(SOURCE_KEYS[step.draft.source] ?? SOURCE_KEYS.property)}</p>
-          {current.data?.[section]?.trim() ? (
-            <details className="rounded-lg border px-3 py-2">
-              <summary className="min-h-11 cursor-pointer py-2 font-medium">{t('ask.draft.replaces')}</summary>
-              <p className="whitespace-pre-wrap pb-2 text-muted-foreground">{current.data[section]}</p>
-            </details>
-          ) : null}
+          {kind.noteKey && <p>{t(kind.noteKey)}</p>}
           {save.isError && <p role="alert">{getProblemMessage(save.error, t) ?? t('ask.draft.saveFailed')}</p>}
           <div className="flex flex-wrap gap-2">
             <Button
@@ -192,7 +170,7 @@ export function GuideDraftFlow({
               className="min-h-11"
               loading={save.isPending}
               disabled={save.isPending}
-              onClick={() => save.mutate({ propertyId: step.propertyId, text: step.draft.text })}
+              onClick={() => save.mutate({ propertyId: step.propertyId, draft: step.draft })}
             >
               <Check className="size-4" aria-hidden="true" />
               {t('ask.draft.approve')}
@@ -249,7 +227,7 @@ export function GuideDraftFlow({
       {step.kind === 'saved' && (
         <>
           <p role="status" className="font-medium">
-            {t('ask.draft.saved', { subject, property: nameOf(step.propertyId) || t('ask.draft.thisProperty') })}
+            {t(kind.savedKey, { subject, property: propertyName(step.propertyId) })}
           </p>
           <Button asChild variant="outline" className="min-h-11 whitespace-normal">
             <Link to={topic.link(step.propertyId)} onClick={onNavigate}>

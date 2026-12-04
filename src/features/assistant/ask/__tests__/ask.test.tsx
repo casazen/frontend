@@ -204,6 +204,7 @@ const PORTAL = '/app/short-rent/settings/guest-portal';
 function serve(drafts: string[]) {
   vi.mocked(ApiClient.get).mockImplementation(async (url: string) => {
     if (url === '/properties') return PROPERTIES;
+    if (url === '/properties/p1') return { ...PROPERTIES[0], houseRules: 'Vecchie regole', description: '', listingTitle: null };
     if (url.endsWith('/guest-house-guide')) return GUIDE;
     throw new Error('unexpected ' + url);
   });
@@ -286,6 +287,89 @@ describe('Ask answers a topic and offers to do it', () => {
     fireEvent.click(await panel.findByRole('button', { name: 'Casa Blu' }));
     await panel.findByText('Per Casa Blu');
     expect(vi.mocked(ApiClient.post).mock.lastCall?.[1]).toMatchObject({ propertyId: 'p2', section: 'arrival' });
+  });
+
+  it('writes the house rules of the property in view and, once approved, saves only that field', async () => {
+    serve([]);
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({
+      kind: 'houseRules',
+      fields: { houseRules: 'Non è consentito fumare.' },
+      source: 'property',
+    });
+    view('/app/short-rent/properties/p1', 'A', DRAFTER, { ...ASK_FLAGS, guestPortal: false });
+    const panel = await askTyped('Come scrivo le regole della casa?');
+    expect((await panel.findByTestId('ask-topic-where')).textContent).toContain('Immobili › Regole › Altre regole');
+    fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
+
+    expect(await panel.findByText('Non è consentito fumare.', {}, { timeout: 6000 })).toBeVisible();
+    expect(ApiClient.post).toHaveBeenCalledWith(
+      '/ask/property-drafts',
+      { propertyId: 'p1', kind: 'houseRules', request: undefined, attempt: 0 },
+      expect.anything(),
+    );
+    expect(panel.getByText('Vecchie regole')).toBeInTheDocument();
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
+    await panel.findByText(
+      i18n.t('ask.draft.propertySaved', { subject: i18n.t('ask.topics.houseRules.subject'), property: 'Casa Rosa' }),
+    );
+    expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1', { houseRules: 'Non è consentito fumare.' });
+  });
+
+  it('proposes extras and saves them unpublished, asking the host to approve each request', async () => {
+    serve([]);
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({
+      extras: [{ name: 'Check-out posticipato', description: 'Partenza più tardi.', price: 20, pricing: 'Fixed', calendar: 'LateCheckOut', duringStay: false }],
+      source: 'property',
+    });
+    view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
+    const panel = await askTyped('Voglio offrire servizi extra agli ospiti');
+    fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
+
+    expect(await panel.findByText('Check-out posticipato', {}, { timeout: 6000 })).toBeVisible();
+    expect(panel.getByText(i18n.t('ask.draft.extrasNote'))).toBeVisible();
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
+    await panel.findByText(i18n.t('ask.draft.extrasSaved', { property: 'Casa Rosa' }));
+    expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1/guest-host-extras/00000000-0000-0000-0000-000000000000', {
+      name: 'Check-out posticipato',
+      description: 'Partenza più tardi.',
+      price: 20,
+      pricing: 'Fixed',
+      inventory: null,
+      cutoffHours: 0,
+      duringStay: false,
+      requiresApproval: true,
+      calendar: 'LateCheckOut',
+      published: false,
+    });
+  });
+
+  it('prepares both chat replies on the times and saves them together in the house guide', async () => {
+    serve([]);
+    vi.mocked(ApiClient.post)
+      .mockResolvedValueOnce({ section: 'checkInHours', text: 'Il check-in è dalle 15:00.', source: 'property' })
+      .mockResolvedValueOnce({ section: 'checkOutHours', text: 'Il check-out è entro le 10:00.', source: 'property' });
+    view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
+    const panel = await askTyped('Come imposto le risposte automatiche?');
+    fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
+
+    expect(await panel.findByText('Il check-out è entro le 10:00.', {}, { timeout: 6000 })).toBeVisible();
+    expect(vi.mocked(ApiClient.post).mock.calls.map((call) => (call[1] as { section: string }).section)).toEqual(['checkInHours', 'checkOutHours']);
+    fireEvent.click(panel.getByRole('button', { name: i18n.t('ask.draft.approve') }));
+    await panel.findByText(i18n.t('ask.draft.chatSaved', { property: 'Casa Rosa' }));
+    expect(ApiClient.put).toHaveBeenCalledWith('/properties/p1/guest-house-guide', {
+      ...GUIDE,
+      checkInHours: 'Il check-in è dalle 15:00.',
+      checkOutHours: 'Il check-out è entro le 10:00.',
+    });
+  });
+
+  it('explains an area without a draft and, with no property in view, leads to the list of the properties', async () => {
+    serve([]);
+    view('/app/short-rent', 'A', DRAFTER, ASK_FLAGS);
+    const panel = await askTyped('Come collego il calendario di Airbnb?');
+    expect((await panel.findByTestId('ask-topic-where')).textContent).toContain('Immobili › Calendari iCal › Collega un calendario');
+    expect(panel.getByRole('link', { name: i18n.t('ask.openProperties') })).toHaveAttribute('href', '/app/short-rent/properties');
+    expect(panel.queryByTestId('ask-draft')).toBeNull();
   });
 
   it('keeps the shortcut and the offer away from a role that may not change the guest portal', async () => {

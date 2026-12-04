@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Spinner } from '@/components/ui/spinner';
 import { matchPath, useLocation } from 'react-router-dom';
 import { getManifestEntry, type AppContextKey } from '@/config/route-manifest';
@@ -37,15 +37,11 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
   const canReadArrivals = Boolean(
     signedIn && area === arrivalsCapability.area && hasPermission(area, arrivalsCapability.permission),
   );
-  const canDraft = Boolean(
-    signedIn &&
-      !isDemoMode &&
-      area === 'short-rent' &&
-      flags.askActions &&
-      flags.guestPortal &&
-      hasPermission(area, 'guestportal.manage') &&
-      hasPermission(area, 'property.write'),
+  const canChange = Boolean(
+    signedIn && !isDemoMode && area === 'short-rent' && flags.askActions && hasPermission(area, 'property.write'),
   );
+  const portal = Boolean(canChange && flags.guestPortal && hasPermission(area, 'guestportal.manage'));
+  const drafts = useMemo(() => ({ portal, property: canChange }), [portal, canChange]);
   const { bookingId, propertyId } = pageContext(location.pathname, location.search);
   const scope = JSON.stringify([
     isDemoMode,
@@ -55,7 +51,8 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
     areaContext?.roleKey,
     areaContext?.permissions,
     canReadArrivals,
-    canDraft,
+    portal,
+    canChange,
     bookingId,
     propertyId,
     location.key,
@@ -65,7 +62,7 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
 
   return (
     <AskContext.Provider
-      value={{ canReadArrivals, canDraft, open: (request, opener) => setSession({ scope, request, opener }) }}
+      value={{ canReadArrivals, drafts, open: (request, opener) => setSession({ scope, request, opener }) }}
     >
       {children}
       {session?.scope === scope && (
@@ -83,7 +80,7 @@ export function AskProvider({ area, userId, orgId, orgName, children }: Props) {
             bookingId={bookingId}
             scope={scope}
             canReadArrivals={canReadArrivals}
-            canDraft={canDraft}
+            drafts={drafts}
             request={session.request}
             opener={session.opener}
             onClose={() => setSession(null)}
