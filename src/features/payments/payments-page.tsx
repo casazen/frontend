@@ -8,6 +8,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { usePayments } from '@/queries/use-payments';
+import { useProperties } from '@/queries/use-properties';
 import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
@@ -65,9 +66,15 @@ export function PaymentsPage() {
   const { hasPermission } = useWorkspace();
   const viewsScope = useListViewsScope();
   const [view, setView] = useState<PaymentsView>('payments');
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const list = usePaymentsList({
     canCreateBooking: hasPermission('short-rent', 'booking.write'),
     canRecordPayment: hasPermission('short-rent', 'payment.write'),
+    propertyPhotos,
   });
 
   const payments = usePayments();

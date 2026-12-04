@@ -239,6 +239,24 @@ describe('AdminAssistQueuePage, the staff queue of the «Fallo per me» requests
     expect(within(within(rows).getByTestId(`assist-row-${R3}`)).queryByTestId('assist-row-outcome')).not.toBeInTheDocument();
   });
 
+  it('AssistRequestRow_Title_HasThePictureOfWhatTheHelpIsAboutNextToItsWords', async () => {
+    answerQueue({
+      Requested: page([
+        request(R1, 'Requested', { context: 'panelPolice' }),
+        request(R2, 'Requested', { context: 'panelIstat' }),
+        request(R3, 'Requested', { context: 'panelChannelAccess' }),
+      ]),
+    });
+    renderPage();
+
+    const rows = await screen.findByTestId('assist-requested-rows');
+    const iconOf = (id: string) => within(within(rows).getByTestId(`assist-row-${id}`)).getByTestId('assist-row-title').querySelector('svg');
+    expect(iconOf(R1)).toHaveClass('lucide-shield-check');
+    expect(iconOf(R2)).toHaveClass('lucide-chart-column');
+    expect(iconOf(R3)).toHaveClass('lucide-plug');
+    expect(iconOf(R1)).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('AssistRequestRow_AnOpenRequestTheHostReopened_ShowsWhatTheHostWroteAndOffersTheChecklist', async () => {
     answerQueue({
       Requested: page([request(R1, 'Requested', { hostNote: 'Il portale dice ancora che manca il collegamento.', reopenedAt: '2026-11-13T09:00:00Z' })]),

@@ -43,7 +43,8 @@ export type FeatureFlagKey =
   | 'whiteLabelHost'
   | 'auth0HostSync'
   | 'siteEmbed'
-  | 'ownerCloseDeadlineAlerts';
+  | 'ownerCloseDeadlineAlerts'
+  | 'askActions';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -278,6 +279,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * deadlines whatever this says; on, it also says that the bell will remind them.
    */
   ownerCloseDeadlineAlerts: false,
+  /**
+   * Ask CasaZen prepares what it explains (backend `AskActions`): after telling where a section of the guest house guide is written, it offers to
+   * draft it, shows the draft and saves it only when the host approves. Off until the product owner turns it on: while it is off Ask explains and
+   * links the page, nothing asks `api/ask/guide-drafts` (404 while off) and the button «Prepara le istruzioni di arrivo» of a booking is not drawn.
+   */
+  askActions: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

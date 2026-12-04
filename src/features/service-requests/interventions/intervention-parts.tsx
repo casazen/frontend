@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ImageOff, Phone } from 'lucide-react';
+import { Monogram } from '@/components/shared/monogram';
 import { Timeline } from '@/components/shared/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -80,10 +81,20 @@ export function InterventionSupplier({ request }: { request: ServiceRequest }) {
   const contact = request.supplierContact;
   const phone = contact?.phone?.trim();
   const email = contact?.email?.trim();
+  const name = request.supplierName?.trim();
 
   return (
     <Facts>
-      <Fact label={t('longRentRequests.detail.supplier')}>{request.supplierName?.trim() || t('longRentRequests.detail.supplierFallback')}</Fact>
+      <Fact label={t('longRentRequests.detail.supplier')}>
+        {name ? (
+          <span className="inline-flex min-w-0 items-center gap-2">
+            <Monogram name={name} className="size-7 rounded-lg text-[0.65rem]" />
+            <span className="min-w-0 break-words">{name}</span>
+          </span>
+        ) : (
+          t('longRentRequests.detail.supplierFallback')
+        )}
+      </Fact>
       {phone ? (
         <Fact label={t('interventions.detail.phone')}>
           <a href={phoneHref(phone)} className={FACT_LINK} data-testid="intervention-supplier-phone">

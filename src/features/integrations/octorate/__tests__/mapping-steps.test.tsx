@@ -140,6 +140,8 @@ describe('channels found: what the channel manager holds (NF-28)', () => {
     expect(both.getByTestId('octorate-channel-142')).toHaveTextContent('Booking.com');
     expect(both.getByTestId('octorate-channel-142')).toHaveTextContent(i18n.t('octorate.connect.channelsFound.onChannel.connected'));
     expect(both.getByTestId('octorate-channel-274')).toHaveTextContent('Airbnb');
+    expect(both.getByTestId('octorate-channel-274').querySelector('[data-brand-logo] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(linked.getByTestId('octorate-channel-999').querySelector('img')).toBeNull();
     // The channel manager is "your channel manager", never named (NF-12); nothing is sent by looking.
     expect(wizardText()).not.toMatch(/octorate/i);
     expect(octorateApi.refreshListings).not.toHaveBeenCalled();

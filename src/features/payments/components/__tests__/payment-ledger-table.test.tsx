@@ -274,3 +274,31 @@ describe('PaymentLedgerTable, the booking and the states of the list', () => {
     expect(within(card).getByTestId('payment-ledger-state')).toHaveTextContent('Incassato');
   });
 });
+
+describe('PaymentLedgerTable, where the money comes from at a glance', () => {
+  it('PaymentLedgerTable_EachKind_HasItsIconBeforeItsWords', () => {
+    renderTable([line({ kind: 'Card' }), line({ paymentId: 'p-2', kind: 'BankTransfer' }), line({ paymentId: 'p-3', kind: 'Cash' })]);
+
+    const kinds = rowsOf().map((row) => row.querySelector('[data-kind]'));
+    expect(kinds.map((kind) => kind?.getAttribute('data-kind'))).toEqual(['Card', 'BankTransfer', 'Cash']);
+    for (const kind of kinds) expect(kind?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(cell(rowsOf()[1], 'source')).toHaveTextContent(/^Bonifico$/);
+  });
+
+  it('PaymentLedgerTable_ALineTheChannelCollected_ShowsTheLogoOfTheChannelOfTheBooking', () => {
+    renderTable([line({ kind: 'Ota', collectedBy: 'Channel' }), line({ paymentId: 'p-2', kind: 'Card' })], { channel: 'Airbnb' });
+
+    const [ota, card] = rowsOf();
+    expect(ota.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(cell(ota, 'source')).toHaveTextContent(/^Incassato dal canale$/);
+    expect(card.querySelector('[data-brand-logo]')).toBeNull();
+  });
+
+  it('PaymentLedgerTable_ALineOfAChannelWithNoBookingChannel_KeepsItsIcon', () => {
+    renderTable([line({ kind: 'Ota', collectedBy: 'Channel' })]);
+
+    const [row] = rowsOf();
+    expect(row.querySelector('[data-brand-logo]')).toBeNull();
+    expect(row.querySelector('[data-kind="Ota"] svg')).not.toBeNull();
+  });
+});

@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { hideCheckInLink } from '../lib/automatic-message';
 import { hasInboxFilters, type InboxState } from '../lib/inbox-state';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { formatListTime, formatStayRange } from '../lib/thread-format';
 import { ChannelBadge } from './channel-badge';
 import { GuestAvatar } from './guest-avatar';
@@ -28,9 +29,10 @@ interface ThreadRowProps {
   showNeedsReply: boolean;
   compact: boolean;
   canWrite: boolean;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, canWrite }: ThreadRowProps) {
+function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, canWrite, propertyPhotos }: ThreadRowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const guest = thread.guestName?.trim() || t('messages.thread.sender.guest');
@@ -82,7 +84,11 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
               {t('messages.thread.request')}
             </Badge>
           ) : null}
-          {thread.unassigned ? <span>{t('messages.thread.unassigned')}</span> : thread.propertyName ? <span className="min-w-0 truncate">{thread.propertyName}</span> : null}
+          {thread.unassigned ? (
+            <span>{t('messages.thread.unassigned')}</span>
+          ) : thread.propertyName ? (
+            <PropertyNameWithThumb name={thread.propertyName} photoUrls={thread.propertyId ? propertyPhotos?.get(thread.propertyId) : undefined} />
+          ) : null}
           {!compact && stay ? <span>{stay}</span> : null}
           {stateWord ? <span>{stateWord}</span> : null}
           {showNeedsReply && thread.needsReply ? <Badge variant="warning">{t('messages.filter.toRespond')}</Badge> : null}
@@ -105,6 +111,7 @@ interface ThreadListProps {
   onChange: (changes: Partial<InboxState>) => void;
   noConversation?: ReactNode;
   canWrite?: boolean;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
 /**
@@ -112,7 +119,7 @@ interface ThreadListProps {
  * (never an empty list for an error), the page empty because nothing waits for an answer, or because the search finds nothing, each in
  * simple words with the one thing to do about it. Pagination at the bottom when there is more than a page.
  */
-export function ThreadList({ page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false }: ThreadListProps) {
+export function ThreadList({ page, loading, error, onRetry, state, search, selectedKey, compact = false, onChange, noConversation, canWrite = false, propertyPhotos }: ThreadListProps) {
   const { t } = useTranslation();
   const nowMs = useNow();
   const now = useMemo(() => new Date(nowMs), [nowMs]);
@@ -170,7 +177,7 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
       <ul aria-label={t('messages.inbox.listLabel')} className="divide-y divide-border/65">
         {items.map((thread) =>
           thread.kind === 'Review' ? (
-            <ReviewRow key={thread.threadKey} thread={thread} selected={thread.threadKey === selectedKey} search={search} now={now} compact={compact} />
+            <ReviewRow key={thread.threadKey} thread={thread} selected={thread.threadKey === selectedKey} search={search} now={now} compact={compact} propertyPhotos={propertyPhotos} />
           ) : (
             <ThreadRow
               key={thread.threadKey}
@@ -181,6 +188,7 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
               showNeedsReply={state.view !== 'toRespond'}
               compact={compact}
               canWrite={canWrite}
+              propertyPhotos={propertyPhotos}
             />
           ),
         )}

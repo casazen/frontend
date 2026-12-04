@@ -63,12 +63,12 @@ const statusError = (status: number) =>
 
 let client: QueryClient;
 
-function renderSection() {
+function renderSection(channel?: string) {
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <BookingLedgerSection bookingId={BOOKING_ID} />
+        <BookingLedgerSection bookingId={BOOKING_ID} channel={channel} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -201,6 +201,29 @@ describe('BookingLedgerSection, no lines and the lines of a booking', () => {
     expect(await screen.findByText('Nessun incasso registrato')).toBeInTheDocument();
     expect(screen.queryByText(/Da incassare/)).toBeNull();
     expect(screen.queryByText(/^Incassato/)).toBeNull();
+  });
+
+  it('BookingLedgerSection_LineThePortalCollected_ShowsTheLogoOfTheChannelOfTheBooking_AndACardLineKeepsItsIcon', async () => {
+    vi.mocked(getBookingLedger).mockResolvedValue(
+      ledger([line({ kind: 'Ota', collectedBy: 'Channel', document: null }), line({ paymentId: 'p-2' })], { channel: 'Airbnb' }),
+    );
+    renderSection('Airbnb');
+
+    await waitFor(() => expect(rows()).toHaveLength(2));
+    const [portal, card] = rows();
+    expect(portal.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(portal.querySelector('[data-brand-logo="Airbnb"]')).toHaveTextContent('Airbnb');
+    expect(card.querySelector('[data-brand-logo]')).toBeNull();
+    expect(card.querySelector('[data-kind="Card"] svg')).not.toBeNull();
+  });
+
+  it('BookingLedgerSection_LineThePortalCollected_WithoutTheChannelOfTheBooking_KeepsItsIcon', async () => {
+    vi.mocked(getBookingLedger).mockResolvedValue(ledger([line({ kind: 'Ota', collectedBy: 'Channel', document: null })]));
+    renderSection();
+
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(rows()[0].querySelector('[data-brand-logo]')).toBeNull();
+    expect(rows()[0].querySelector('[data-kind="Ota"] svg')).not.toBeNull();
   });
 
   it('BookingLedgerSection_LinesInTwoCurrencies_AreNotAddedUpAndHaveNoTotal', async () => {

@@ -1,5 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import type { PerformanceGroupBy, PerformanceRow } from '@/types/report.types';
 import { OVERVIEW_METRICS, formatMetric, labelOf, metricDelta, metricValue, overviewFormat, type OverviewMetric } from './overview-model';
 
@@ -60,10 +63,20 @@ interface PerformanceTableProps {
   groupBy: Exclude<PerformanceGroupBy, 'none'>;
   compared: boolean;
   currency: string;
+  /** The photos of each property by its id, for the cover next to its name when the rows are the properties. */
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
   testId?: string;
 }
 
-export function PerformanceTable({ rows, total, groupBy, compared, currency, testId = 'reports-performance-table' }: PerformanceTableProps) {
+function RowName({ row, groupBy, propertyPhotos }: { row: PerformanceRow; groupBy: Exclude<PerformanceGroupBy, 'none'>; propertyPhotos?: ReadonlyMap<string, readonly string[]> }) {
+  const { t } = useTranslation();
+  const name = labelOf(row, groupBy, t);
+  if (groupBy === 'channel') return <ChannelName name={name} brand={row.key} icon={CHANNEL_ICONS[channelOf(row.key)]} />;
+  if (row.propertyId) return <PropertyNameWithThumb name={name} photoUrls={propertyPhotos?.get(row.propertyId)} />;
+  return <span className="break-words">{name}</span>;
+}
+
+export function PerformanceTable({ rows, total, groupBy, compared, currency, propertyPhotos, testId = 'reports-performance-table' }: PerformanceTableProps) {
   const { t, i18n } = useTranslation();
   const format = useMemo(() => overviewFormat(i18n.language, currency), [i18n.language, currency]);
   const names: Record<OverviewMetric, string> = {
@@ -109,7 +122,7 @@ export function PerformanceTable({ rows, total, groupBy, compared, currency, tes
         {rows.map((row) => (
           <tr key={row.key} className="border-b border-border" data-testid={`${testId}-row`}>
             <th scope="row" className="px-3 py-2 text-left align-top font-medium">
-              <span className="break-words">{labelOf(row, groupBy, t)}</span>
+              <RowName row={row} groupBy={groupBy} propertyPhotos={propertyPhotos} />
             </th>
             {cells(row)}
           </tr>

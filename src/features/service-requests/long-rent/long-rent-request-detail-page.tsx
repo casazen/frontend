@@ -7,11 +7,13 @@ import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions
 import { PlainSection } from '@/components/shared/calm';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Timeline } from '@/components/shared/timeline/timeline';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-facts';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { longRentPropertyPath } from '@/features/properties/long-rent/paths';
 import { clientStatusFromRedirect, type ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
 import { requestTitle } from '@/features/supplier/requests/request-model';
@@ -89,6 +91,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   const paymentMode = PAYMENT_MODE_KNOWN.has(request.status) && request.paymentMode ? PAYMENT_MODE_KEYS[request.paymentMode] : undefined;
   const urgency = URGENCY_KEYS[request.urgency];
   const propertyPath = longRentPropertyPath(request.propertyId);
+  const supplierName = request.supplierName?.trim();
 
   const menu: PageHeaderMenuItem[] = [
     { label: t('longRentRequests.detail.openProperty'), icon: Building2, to: propertyPath, testId: 'long-rent-request-property' },
@@ -103,6 +106,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   return (
     <div className="min-w-0 space-y-6" data-testid="long-rent-request-page">
       <PageHeader
+        icon={categoryIcon(request.category)}
         crumbs={[
           { label: t('nav.properties'), to: '/app/long-rent/properties' },
           { label: request.propertyName ?? t('nav.properties'), to: `${propertyPath}?tab=requests` },
@@ -174,7 +178,16 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
           </summary>
           <div className="space-y-6 pt-4">
             <Facts>
-              <Fact label={t('longRentRequests.detail.supplier')}>{request.supplierName?.trim() || t('longRentRequests.detail.supplierFallback')}</Fact>
+              <Fact label={t('longRentRequests.detail.supplier')}>
+                {supplierName ? (
+                  <span className="inline-flex min-w-0 items-center gap-2">
+                    <Monogram name={supplierName} className="size-7 rounded-lg text-[0.65rem]" />
+                    <span className="min-w-0 break-words">{supplierName}</span>
+                  </span>
+                ) : (
+                  t('longRentRequests.detail.supplierFallback')
+                )}
+              </Fact>
             </Facts>
             <section aria-labelledby="long-rent-request-history-title" className="min-w-0 space-y-3">
               <h3 id="long-rent-request-history-title" className="text-base font-semibold">

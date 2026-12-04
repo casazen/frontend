@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChartColumn, Landmark, ShieldCheck } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { InfoCard } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { Button } from '@/components/ui/button';
@@ -62,7 +63,12 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
           }
           data-testid="institutional-portal-istat"
         >
-          {property.regionCode === 'LOM' && <p className="text-sm font-medium">{t('institutionalPortals.ross1000')}</p>}
+          {property.regionCode === 'LOM' && (
+            <p className="flex flex-wrap items-center gap-2 text-sm font-medium" data-testid="institutional-portal-ross1000">
+              <BrandLogo brand="Ross1000" variant="chip" />
+              {t('institutionalPortals.ross1000')}
+            </p>
+          )}
           <IstatCredentialsCard propertyId={property.id} canEdit={canWrite} embedded />
           {direct && <DirectPortalActivation propertyId={property.id} service="istat" routes={direct} canWrite={canWrite} />}
           {!migrated && <ComplianceDrawerButton target={{ topic: 'Istat', propertyId: property.id }} subject="ISTAT" />}

@@ -50,6 +50,32 @@ describe('«Consumi SDI» of the staff console (decision of 2026-12-04)', () => 
     expect(screen.getByTestId('sdi-usage-next')).toBeDisabled();
   });
 
+  it('AdminSdiUsage_Rows_ShowTheInitialsOfTheOrganizationAndAPictureNextToTheChannel', async () => {
+    vi.mocked(AdminApi.getSdiUsage).mockResolvedValue({
+      year: 2027,
+      month: 1,
+      attempts: 1,
+      accepted: 1,
+      organizations: [
+        { orgId: 'o1', orgName: 'TEST Agenzia', channel: 'CasaZen', attempts: 1, accepted: 1, refused: 0 },
+        { orgId: 'o2', orgName: 'TEST Host', channel: 'Own', attempts: 0, accepted: 0, refused: 0 },
+        { orgId: 'o3', orgName: 'TEST Altro', channel: 'Other', attempts: 0, accepted: 0, refused: 0 },
+      ],
+    });
+    renderPage();
+
+    const rows = await screen.findAllByTestId('sdi-usage-row');
+    expect(rows[0].querySelector('[data-monogram]')).toHaveTextContent('TA');
+    const casaZen = rows[0].querySelector('[data-sdi-channel="CasaZen"]');
+    expect(casaZen).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
+    expect(casaZen?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    const own = rows[1].querySelector('[data-sdi-channel="Own"]');
+    expect(own).toHaveTextContent(i18n.t('admin.sdiUsage.channel.Own'));
+    expect(own?.querySelector('svg')).not.toBeNull();
+    expect(rows[2]).toHaveTextContent('Other');
+    expect(rows[2].querySelector('[data-sdi-channel]')).toBeNull();
+  });
+
   it('AdminSdiUsage_GoesBackAMonth_AcrossTheYear', async () => {
     renderPage();
     await screen.findAllByTestId('sdi-usage-row');

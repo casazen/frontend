@@ -11,6 +11,7 @@ import { StatusPipeline } from '@/components/shared/status/status-pipeline';
 import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CleaningVatQuestionHost } from '@/features/owner-accounting/components/cleaning-vat-dialog';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { propertyPath } from '@/features/properties/properties-paths';
 import { clientStatusFromRedirect } from '@/features/public-booking/checkout-outcome';
 import { requestTitle } from '@/features/supplier/requests/request-model';
@@ -79,7 +80,7 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
   return (
     <div className="min-w-0 space-y-6" data-testid="intervention-page">
       <ServicePageHeader
-        icon={ClipboardCheck}
+        icon={categoryIcon(request.category)}
         crumbs="auto"
         title={title}
         description={[request.propertyName, request.propertyCity, when.day].filter(Boolean).join(' · ') || undefined}

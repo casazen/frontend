@@ -1,7 +1,36 @@
 /* eslint-disable react-refresh/only-export-components -- ACTION_ROUTE_MAP (ADR-026-R6) is declared in this file and the task that raises a "To do" of a new action appends its entry here: fast refresh falls back to a full reload of this file, nothing else. */
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Clock } from 'lucide-react';
+import {
+  AlertCircle,
+  CalendarCheck,
+  CalendarClock,
+  ChartColumn,
+  ClipboardList,
+  Clock,
+  FilePen,
+  FileText,
+  FileUser,
+  House,
+  HousePlus,
+  IdCard,
+  KeyRound,
+  Landmark,
+  Link2,
+  ListChecks,
+  LogIn,
+  LogOut,
+  MessageSquare,
+  Plug,
+  Receipt,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  SprayCan,
+  Unplug,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import type { TodoActivity } from '@/api/internal-activities.api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,6 +38,7 @@ import { getManifestEntry, hasEntryPermission, type PermissionPredicate } from '
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
 import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-accounting/cleaning-vat-model';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
 import { describeTodo } from './lib/todo-model';
@@ -232,6 +262,33 @@ const ROUTE_MAP_BY_TYPE = {
 
 export type TodoAction = keyof typeof ACTION_ROUTE_MAP;
 
+const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
+  ReviewImportedProperty: HousePlus,
+  ReviewBooking: CalendarCheck,
+  StartCheckIn: LogIn,
+  CompleteCheckOut: LogOut,
+  VerifyIdentity: IdCard,
+  UploadAlloggiatiProof: ShieldCheck,
+  UploadIstatProof: ChartColumn,
+  FixListingError: Wrench,
+  ReplyToMessage: MessageSquare,
+  ApproveAiDraft: Sparkles,
+  ResumeWizard: ListChecks,
+  CheckImportedListing: House,
+  ReconnectChannel: Unplug,
+  ReviewFiscalDocument: FileText,
+  CorrectInvoice: FilePen,
+  ReviewSelfBilling: Receipt,
+  SendAlloggiatiManually: Send,
+  ActivateOctorateSend: Plug,
+  RenewPoliceCredentials: KeyRound,
+  DeclareTouristTax: Landmark,
+  CopyCheckInLink: Link2,
+  FixScheduledMessage: CalendarClock,
+  ReviewOwnerStatement: FileUser,
+  StateCleaningVat: SprayCan,
+};
+
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
 type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType'>>;
@@ -309,6 +366,8 @@ export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: Perm
 interface TodoActivityCardProps {
   activity: TodoActivity;
   propertyNames: ReadonlyMap<string, string>;
+  /** The photos of each property by its id: an item about a property shows its cover. */
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
   /**
    * Decides what the person may do. Whether they may open the page "Do now" leads to (without it the button is always offered), and
    * whether they may mark the item as done, which asks the permission to write the properties of Affitti brevi (without it there is no
@@ -318,10 +377,12 @@ interface TodoActivityCardProps {
   primary?: boolean;
 }
 
-export function TodoActivityCard({ activity, propertyNames, hasPermission, primary = false }: TodoActivityCardProps) {
+export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasPermission, primary = false }: TodoActivityCardProps) {
   const { t, i18n } = useTranslation();
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
   const route = todoActionRoute(activity, hasPermission);
+  const Icon = Object.hasOwn(ACTION_ICONS, activity.action) ? ACTION_ICONS[activity.action as TodoAction] : ClipboardList;
+  const cover = activity.propertyId && propertyPhotos ? (propertyPhotos.get(activity.propertyId) ?? []) : null;
 
   return (
     <li
@@ -331,13 +392,19 @@ export function TodoActivityCard({ activity, propertyNames, hasPermission, prima
       className="space-y-3 rounded-lg bg-card p-4 ring-1 ring-inset ring-border"
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <h2 className="break-words text-base font-semibold" data-testid="todo-title">
-            {text.title}
-          </h2>
-          <p className="break-words text-sm text-foreground/70" data-testid="todo-object">
-            {text.object}
-          </p>
+        <div className="flex min-w-0 items-start gap-3">
+          <span aria-hidden="true" className="cz-icon-tile bg-primary-soft text-primary-text [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.25rem]" data-testid="todo-icon">
+            <Icon strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-semibold" data-testid="todo-title">
+              {text.title}
+            </h2>
+            <p className={cn('break-words text-sm text-foreground/70', cover && 'flex items-center gap-1.5')} data-testid="todo-object">
+              {cover ? <PropertyThumb photoUrls={cover} className="h-5 w-7 rounded [&_svg]:size-3" /> : null}
+              <span className="min-w-0">{text.object}</span>
+            </p>
+          </div>
         </div>
         {text.urgency === 'High' ? (
           <Badge variant="destructive" className="gap-1" data-testid="todo-urgency">

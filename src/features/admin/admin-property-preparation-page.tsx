@@ -1,17 +1,20 @@
 import { useDeferredValue, useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { AlertCircle, AlertTriangle, Ban, CheckCircle2, Clock, Hourglass, KeyRound, type LucideIcon } from 'lucide-react';
 import {
   propertyActivationApi, propertyPreparationApi, type PreparationRow, type PreparationSelection, type PropertyImportSnapshot,
 } from '@/api/property-activation.api';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ErrorState } from '@/components/shared/error-state';
-import { Badge } from '@/components/ui/badge';
+import { Monogram } from '@/components/shared/monogram';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { PropertyPreparationFacts } from '@/features/integrations/octorate/property-preparation-facts';
 import { PreparationSelectionForm } from './preparation-selection';
 import { StaffOctorateConsent } from './staff-octorate-consent';
@@ -131,6 +134,24 @@ function rowStatus(row: PreparationRow) {
   }
 }
 
+type PreparationStatus = ReturnType<typeof rowStatus>;
+
+const STATUS_VIEW: Record<PreparationStatus, { tone: StatusTone; icon: LucideIcon }> = {
+  Queued: { tone: 'neutral', icon: Clock },
+  ReconcileCreation: { tone: 'warning', icon: AlertTriangle },
+  WaitingForVerification: { tone: 'neutral', icon: Hourglass },
+  WaitingForProduct: { tone: 'neutral', icon: Hourglass },
+  ProductNeedsReview: { tone: 'warning', icon: AlertTriangle },
+  WaitingForLicense: { tone: 'warning', icon: Hourglass },
+  AccessRefused: { tone: 'danger', icon: Ban },
+  AccessUnconfirmed: { tone: 'warning', icon: AlertCircle },
+  LicenseInactive: { tone: 'warning', icon: KeyRound },
+  LicenseUnconfirmed: { tone: 'warning', icon: AlertCircle },
+  VerificationUnavailable: { tone: 'warning', icon: AlertCircle },
+  Ready: { tone: 'success', icon: CheckCircle2 },
+  NeedsReview: { tone: 'warning', icon: AlertTriangle },
+};
+
 type PreparationAction =
   | { kind: 'resume' }
   | { kind: 'reference'; reference: string };
@@ -178,9 +199,9 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
             <li key={row.id} className="space-y-2 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h4 className="min-w-0 break-words font-medium">{row.propertyName || row.propertyId}</h4>
-                <Badge variant={row.status === 'Ready' ? 'secondary' : 'outline'}>
+                <StatusPill tone={STATUS_VIEW[status].tone} icon={STATUS_VIEW[status].icon} data-preparation-status={status}>
                   {t(`activationStaff.status.${status}`)}
-                </Badge>
+                </StatusPill>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 {row.accommodationId && <span>{t('activationStaff.externalIdValue', { id: row.accommodationId })}</span>}
@@ -307,9 +328,10 @@ export function AdminPropertyPreparationPage() {
                     const checked = event.target.checked;
                     setSelectedIds((previous) => checked ? [...previous, row.propertyId] : previous.filter((id) => id !== row.propertyId));
                   }} />
-                <span>
-                  <span className="block font-medium">{row.propertyName}</span>
-                  <span className="block text-sm text-muted-foreground">{row.organizationName}</span>
+                <Monogram name={row.organizationName} className="size-8 rounded-lg text-xs" />
+                <span className="min-w-0">
+                  <span className="block break-words font-medium">{row.propertyName}</span>
+                  <span className="block break-words text-sm text-muted-foreground">{row.organizationName}</span>
                   {row.missingFields.length > 0 && <span className="block text-sm text-muted-foreground">
                     {t('activationStaff.missingFields', { fields: row.missingFields.map((field) => t(`activationStaff.fields.${field}`, { defaultValue: field })).join(', ') })}
                   </span>}

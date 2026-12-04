@@ -41,6 +41,10 @@ export function TodoListPage() {
     () => new Map((Array.isArray(properties.data) ? properties.data : []).map((candidate) => [candidate.id, candidate.name] as const)),
     [properties.data],
   );
+  const propertyPhotos = useMemo(
+    () => new Map((Array.isArray(properties.data) ? properties.data : []).map((candidate) => [candidate.id, candidate.photoUrls] as const)),
+    [properties.data],
+  );
   const types = useMemo(() => [...new Set(items.map((item) => item.activityType))], [items]);
   const propertyIds = useMemo(() => [...new Set(items.flatMap((item) => (item.propertyId ? [item.propertyId] : [])))], [items]);
   const hasAccountItems = items.some((item) => !item.propertyId);
@@ -137,6 +141,7 @@ export function TodoListPage() {
                 key={activity.id}
                 activity={activity}
                 propertyNames={propertyNames}
+                propertyPhotos={propertyPhotos}
                 hasPermission={hasPermission}
                 primary={activity.id === firstWithAction}
               />

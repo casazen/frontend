@@ -139,7 +139,7 @@ Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Ammin
 
 - «Cerca» è la barra in alto («Cerca immobili, prenotazioni, ospiti, pagine…»; su telefono è la lente). Da computer si apre anche con Ctrl + K (su Mac Cmd + K). I risultati sono divisi in Azioni, Prenotazioni, Ospiti, Pagine, Immobili, Guida (gli argomenti del manuale, che si aprono in una nuova scheda) e Recenti. Scegli con le frecce, apri con Invio, chiudi con Esc. Fra le azioni ci sono «Aggiungi un immobile», «Crea una prenotazione», «Registra un pagamento», «Nuovo contratto», «Cambia area: [nome dell'area]», il cambio di lingua, «Esci» e, solo se la tua installazione ha un indirizzo di assistenza, «Scrivi all'assistenza». L'azione «Collega Airbnb o Booking.com» compare solo se il collegamento diretto con i portali è attivo (su attivazione): per collegare un calendario usa i calendari iCal (Canali, calendari e Octorate). Vedi solo ciò che il tuo ruolo permette.
 - «Cerca nel menu» è il campo in cima al menu: trova le pagine e le loro schede per nome. Se non trova nulla vedi «Nessuna pagina trovata».
-- Accanto a «Cerca» c'è il pulsante «Chiedi a CasaZen»: lo trovi in Chiedi a CasaZen. Quello che scrivi in «Cerca» o in «Chiedi a CasaZen» viene cercato anche nel manuale.
+- Accanto a «Cerca» c'è il pulsante «Chiedi a CasaZen»: lo trovi in Chiedi a CasaZen. Quello che scrivi in «Cerca» viene cercato anche nel manuale; «Chiedi a CasaZen» invece ti risponde con il punto dell'app in cui farlo e, per alcune sezioni della guida della casa, può preparartele.
 
 #### La Guida e il manuale in app
 
@@ -480,7 +480,7 @@ Sezione: Per iniziare · Si trova in: Affitti brevi › Cruscotto (schede Da far
 
 ### In breve
 
-Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen è una scorciatoia per aprire pagine, trovare prenotazioni e raggiungere il punto giusto del manuale: non fa operazioni al posto tuo.
+Il Cruscotto è la pagina da cui parti ogni mattina: cosa succede oggi, cosa devi fare e i numeri essenziali. Le schede Da fare, Da approvare e Verifiche raccolgono ciò che aspetta una tua decisione. La campanella e gli avvisi ti dicono quando succede qualcosa, senza ricaricare la pagina. Chiedi a CasaZen ti dice dove si fa una cosa e ti porta al punto giusto dell'app; alcune sezioni della guida della casa può prepararle lui, ma le salva solo se le approvi.
 Suggerimento: in pratica, ogni giorno fai tre cose, in quest'ordine. 1) Apri il Cruscotto e guarda «Oggi» (arrivi, partenze, pulizie) e «Da fare». 2) Guarda la campanella: ti dice cosa è successo e porta alla pagina giusta. 3) Se usi l'assistente o le campagne, apri Da approvare: ciò che prepara CasaZen non parte senza il tuo sì. Il pulsante Guida serve finché non hai finito la configurazione. «Home» e «Cruscotto» sono la stessa pagina: la pagina iniziale di Affitti brevi. Il primo giorno è normale che sia quasi vuoto: si riempie quando hai una casa attiva. Dal telefono la campanella e il Cruscotto si usano dal browser; le notifiche sul telefono arrivano con l'app «CasaZen», che non è ancora negli store (App mobile CasaZen).
 
 ### Funzionalità
@@ -493,7 +493,7 @@ Funzionalità: Da approvare; Cosa fa: Bozze e azioni che aspettano la tua approv
 Funzionalità: Verifiche; Cosa fa: Identità degli ospiti che aspetta una persona; Dove si trova: Cruscotto › scheda «Verifiche»; Chi può usarla: amministratore, gestore; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica
 Funzionalità: Campanella; Cosa fa: Elenco delle notifiche, con numero da leggere; Dove si trova: In alto, icona «Notifiche»; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Leggere le notifiche
 Funzionalità: Avvisi in primo piano; Cosa fa: Un avviso alla volta per le scadenze; Dove si trova: Sopra la pagina, in basso a destra; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un avviso
-Funzionalità: «Chiedi a CasaZen»; Cosa fa: Apre pagine, trova prenotazioni, indica i punti del manuale, prepara bozze; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
+Funzionalità: «Chiedi a CasaZen»; Cosa fa: Spiega dove si fa una cosa e ti ci porta, apre pagine, trova prenotazioni, prepara sezioni della guida della casa da approvare; Dove si trova: In alto, accanto a «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere a CasaZen
 Funzionalità: Impostazioni AI; Cosa fa: Porta alle routine, all'assistente e alla verifica dei volti; Dove si trova: Impostazioni › AI; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare le impostazioni AI
 Funzionalità: Assistente per i messaggi; Cosa fa: Prepara bozze di risposta agli ospiti; Dove si trova: Impostazioni › AI › Assistente; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Regolare l'assistente dei messaggi
 
@@ -522,7 +522,7 @@ I pulsanti sulla riga sono «Vedi check-in» (apre i documenti della prenotazion
 
 #### Da fare
 
-La scheda Da fare elenca tutte le attività «dalla più urgente alla meno urgente». Serve poter leggere gli immobili. Ogni voce ha: il titolo, il perché (una riga che spiega la regola), la scadenza («Entro [data] alle [ora]», «Scaduta: …»), l'urgenza («Urgente», «Importante», «Quando puoi») e a cosa si riferisce (un immobile, una prenotazione, il tuo account).
+La scheda Da fare elenca tutte le attività «dalla più urgente alla meno urgente». Serve poter leggere gli immobili. Ogni voce ha: il titolo, il perché (una riga che spiega la regola), la scadenza («Entro [data] alle [ora]», «Scaduta: …»), l'urgenza («Urgente», «Importante», «Quando puoi») e a cosa si riferisce (un immobile, una prenotazione, il tuo account), con la foto dell'immobile quando c'è. L'icona accanto al titolo dice il tipo di azione.
 Le attività che puoi incontrare, per gruppi:
 - Ospiti e soggiorni: check-in da completare, link di check-in da consegnare, check-out da completare, richiesta speciale dell'ospite, messaggio a cui rispondere, identità dell'ospite da verificare.
 - Adempimenti: Alloggiati Web e ISTAT in scadenza, ricevuta da recuperare, imposta di soggiorno da inserire o in scadenza, credenziali da rinnovare, rimborso della tassa di soggiorno.
@@ -585,25 +585,32 @@ Le preferenze (quali eventi ti avvisano e per quali canali, e le ore di silenzio
 
 #### Chiedi a CasaZen
 
-Chiedi a CasaZen è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Cerca una pagina o fai una domanda».
-Cosa sa fare davvero:
+Chiedi a CasaZen è il pulsante con le scintille accanto a «Cerca» (su schermi stretti resta solo l'icona). Apre una finestra con il campo «Chiedi come fare una cosa o cerca una pagina». Non ti rimanda al manuale: per leggerlo usa la ricerca del pannello Guida (Per iniziare con CasaZen).
+Cosa sa fare:
+- Dirti dove si fa una cosa e portarti lì: chiedi, per esempio, «come imposto le istruzioni di arrivo?». Risponde con una breve spiegazione, il percorso nel menu (qui «Impostazioni › Portale ospiti › Guida della casa › Come arrivare») e un pulsante che apre quel punto, già sull'immobile giusto se lo stai guardando o se sei su una sua prenotazione. Gli argomenti che conosce così sono: istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio, consigli sulla zona, codici di accesso e Wi-Fi, guida della casa, extra dell'host e risposte automatiche della chat. Servono il portale ospiti attivo e il permesso di gestirlo. Per le altre domande ti mostra le pagine che corrispondono, ciascuna con il suo posto nel menu («Nel menu: …»).
+- Preparare una sezione della guida della casa: per istruzioni di arrivo, presentazione della casa, istruzioni di partenza, parcheggio e consigli sulla zona ti chiede se vuoi che la prepari lui (per esempio «Vuoi che provi a prepararle io? Te le mostro prima di salvarle.»). Questa possibilità c'è solo se è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti.
+   - Se hai aperto Chiedi a CasaZen da un immobile o da una sua prenotazione lavora su quell'immobile; altrimenti ti chiede «Per quale immobile vuoi preparare…».
+   - Ti mostra la bozza e da dove viene (scritta con l'AI dai dati dell'immobile, composta dai soli dati dell'immobile, o da fonti pubbliche sulla zona). Se la sezione ha già un testo, «Sostituisce il testo attuale: mostralo» te lo fa rileggere.
+   - «Approva e salva» la salva nella guida della casa di quell'immobile: cambia solo quella sezione e gli ospiti la vedono nel portale ospite. Poi «Apri la guida della casa» ti porta a controllarla.
+   - «Non va bene» ti chiede «Vuoi che riprovi?»: puoi scrivere cosa cambiare in «Cosa devo cambiare? (facoltativo)» e premere «Riprova», oppure premere «Preferisco farlo io» per aprire la guida e scriverla a mano.
+   - Codici di accesso, istruzioni per entrare e password del Wi-Fi non li prepara mai: ti dice dove inserirli.
+- Preparare le istruzioni di arrivo da una prenotazione: nella scheda «Check-in online» del dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» apre Chiedi a CasaZen sull'immobile della prenotazione e prepara subito la bozza da approvare. Il pulsante c'è solo quando Chiedi a CasaZen può preparare le bozze.
 - Aprire una pagina per nome: scrivi «apri i messaggi» o solo il nome. Trova solo le pagine che puoi aprire (permessi, piano e funzioni attive).
 - Trovare una prenotazione: scrivi «prenotazione Rossi» o il codice. Se ce n'è una sola, la apre; altrimenti ne mostra fino a sei e «Cerca nell'elenco prenotazioni».
 - Dirti le attività aperte: «cose da fare» risponde «Ci sono N attività aperte» (o «Tutto in regola. Nessuna attività aperta.»), propone le prime cinque con il pulsante per aprirle e il collegamento a Da fare.
 - Portarti alla pagina giusta: «alloggiati» apre Report Alloggiati; «fatture di ottobre» apre Documenti fiscali già filtrati sul mese (e sulle fatture); «impostazioni» apre le impostazioni dell'organizzazione; «crea una routine per le pulizie» apre Routine AI (nei modelli o in creazione, secondo le parole usate).
-- Indicarti il manuale: se chiedi come fare una cosa («come metto in pausa una casa?») compare «Nel manuale» con i punti che ne parlano; si aprono in una nuova scheda. Se nessuna pagina corrisponde ma il manuale ha la risposta, vedi solo quella.
 - Trovare i check-in incompleti di oggi: la domanda suggerita «Quali arrivi di oggi hanno il check-in incompleto?» (pulsante «Trova i check-in incompleti») elenca gli arrivi del giorno (ora di Roma), per «Tutti gli immobili assegnati» o per l'immobile selezionato, con lo stato del link («Link da inviare», «Link inviato · dati in attesa», «Link scaduto», «Compilazione in corso», «Modulo inviato · dati ospiti incompleti»). Scegli una prenotazione con «Apri prenotazione» per verificarla.
-- Preparare le istruzioni di arrivo: dal dettaglio di una prenotazione, «Prepara le istruzioni di arrivo» ti fa scegliere un «Modello della tua organizzazione», premi «Prepara bozza» e ottieni una «Bozza modificabile» che copi con «Copia la bozza» e incolli nei messaggi della prenotazione.
 - Preparare un invito: «voglio invitare Marta come manager» (anche con l'email, e con «come amministratore», «come collaboratore» o «come commercialista») apre il modulo «Invita un utente» già compilato con nome, email, ruolo e area. Se indichi un'altra organizzazione ti dice qual è quella attiva. L'invio lo confermi tu e serve poter gestire le persone.
 Cosa non fa:
-- Non invia messaggi, non salva modifiche, non registra pagamenti, non cambia dati. Apre pagine e prepara testi che poi decidi tu.
-- Non è una chat libera: se non capisce, dice «Scegli la domanda suggerita per verificare oggi, oppure cerca una pagina per nome» e non inventa risposte.
+- Non salva nulla senza di te. L'unica cosa che può salvare è la sezione della guida della casa che hai approvato con «Approva e salva». Non invia messaggi, non registra pagamenti, non cambia prenotazioni.
+- Non è una chat libera: se non capisce dice «Non ho trovato una risposta. Prova con altre parole…» e non inventa risposte.
 - Non ti mostra ciò a cui non hai accesso: ti dice «Questa funzione non è disponibile per il tuo profilo».
 Riservatezza.
 - Legge solo con i tuoi permessi e solo gli immobili che ti sono assegnati.
-- Quasi tutte le richieste le capisce CasaZen stesso, nel tuo browser. Se non riesce, il testo che hai scritto (al massimo 200 caratteri) può essere mandato al servizio di intelligenza artificiale di CasaZen solo per capire dove portarti. Il servizio restituisce soltanto il tipo di richiesta (per esempio «pagina» o «prenotazione») e una parola chiave. Non riceve i dati della tua attività. Per questo non scrivere nel campo dati sensibili (documenti, carte, password).
-- Se il servizio AI non è disponibile, CasaZen cerca soltanto tra i nomi delle pagine.
-- Nell'ambiente dimostrativo i dati sono di esempio («Dati dimostrativi»).
+- Molte richieste le capisce CasaZen stesso, nel tuo browser. Se non riesce, il testo che hai scritto (al massimo 200 caratteri) e l'elenco degli argomenti che puoi aprire possono essere mandati al servizio di intelligenza artificiale di CasaZen solo per capire di cosa parli. Il servizio restituisce soltanto il tipo di richiesta (per esempio «argomento», «pagina» o «prenotazione») e una parola chiave. Per questo non scrivere nel campo dati sensibili (documenti, carte, password).
+- Per preparare una bozza il servizio AI riceve solo dati generali dell'immobile (tipo di alloggio, zona, piano, orari di check-in e check-out, dotazioni e regole) e ciò che scrivi in «Cosa devo cambiare?»: non il nome, l'indirizzo, i codici o i testi già scritti nella guida. I consigli sulla zona partono da fonti pubbliche sulla città dell'immobile. Se il servizio AI non è disponibile, la bozza è composta dai soli dati dell'immobile.
+- Se il servizio AI non è disponibile, CasaZen cerca soltanto tra gli argomenti che conosce e i nomi delle pagine.
+- Nell'ambiente dimostrativo i dati sono di esempio («Dati dimostrativi») e non prepara bozze.
 
 #### Impostazioni AI
 
@@ -681,17 +688,17 @@ Alternativa: «Richiedi una nuova foto» o «Rifiuta il check-in» (chiude il ch
 #### Chiedere a CasaZen
 
 1. Premi «Chiedi a CasaZen» in alto, accanto a «Cerca».
-2. Scrivi una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Cerca».
-3. Scegli il risultato.
+2. Scrivi cosa vuoi fare («come imposto le istruzioni di arrivo?»), una pagina («impostazioni») o una prenotazione («prenotazione Rossi») e premi «Chiedi».
+3. Leggi la risposta e premi il pulsante che ti porta al punto giusto.
 Trovare i check-in incompleti di oggi
 1. Apri «Chiedi a CasaZen» e premi «Trova i check-in incompleti» (o scrivi la domanda).
 2. Leggi l'elenco: per ogni arrivo vedi lo stato del link.
 3. Premi «Apri prenotazione» per completare. Se la fonte è parziale ti avvisa e puoi aprire gli arrivi di oggi.
-Preparare le istruzioni di arrivo
-1. Apri la prenotazione e premi «Prepara le istruzioni di arrivo».
-2. Scegli il «Modello della tua organizzazione» e premi «Prepara bozza».
-3. Modifica il testo e premi «Copia la bozza».
-4. Apri «Apri i messaggi della prenotazione» e incolla.
+Farsi preparare una sezione della guida della casa
+1. Chiedi, per esempio, «come imposto le istruzioni di arrivo?», oppure apri la prenotazione e, nella scheda «Check-in online», premi «Prepara le istruzioni di arrivo».
+2. Premi «Sì, prepara una bozza» e, se te lo chiede, scegli l'immobile.
+3. Leggi la bozza e premi «Approva e salva». Se non va bene premi «Non va bene», scrivi cosa cambiare e premi «Riprova», oppure «Preferisco farlo io».
+4. Premi «Apri la guida della casa» per controllarla.
 Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il messaggio nella prenotazione». Se manca la conversazione: «Per questa prenotazione non è disponibile una conversazione per i modelli».
 
 #### Controllare le impostazioni AI
@@ -743,7 +750,7 @@ Se non vedi modelli: «L'organizzazione non ha modelli attivi. Puoi scrivere il 
 - Il link di videochiamata deve cominciare con https://, non contenere spazi né password e non superare 500 caratteri.
 - Gli avvisi in primo piano compaiono uno alla volta e non durante una procedura guidata. Le scelte di rinvio oltre la scadenza non sono disponibili.
 - Le scadenze di legge nelle notifiche non si possono spegnere del tutto.
-- «Chiedi a CasaZen» non esegue operazioni e il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
+- «Chiedi a CasaZen» salva soltanto la sezione della guida della casa che approvi; il testo che scrivi (al massimo 200 caratteri) può essere analizzato dal servizio AI solo quando le regole interne non lo capiscono.
 - L'assistente dei messaggi prepara solo bozze e la firma è lunga al massimo 300 caratteri.
 
 ### Domande frequenti
@@ -762,7 +769,11 @@ Di solito si aggiorna da sola. Se la connessione in tempo reale si interrompe, i
 
 #### «Chiedi a CasaZen» può modificare una prenotazione?
 
-No. Apre pagine, trova prenotazioni e prepara testi; le modifiche le fai tu.
+No. Spiega dove si fa una cosa, apre pagine, trova prenotazioni e prepara testi. L'unica cosa che salva è una sezione della guida della casa, e solo dopo che hai premuto «Approva e salva».
+
+#### Perché «Chiedi a CasaZen» non mi propone di preparare la bozza?
+
+Lo fa solo per le sezioni della guida della casa che sa scrivere (istruzioni di arrivo, presentazione della casa, partenza, parcheggio, consigli sulla zona), se la funzione è attiva per la tua installazione e se puoi modificare gli immobili e gestire il portale ospiti. Negli altri casi ti dice dove farlo e ti porta lì.
 
 #### Gli ospiti sanno che la bozza l'ha scritta l'assistente?
 
@@ -1101,9 +1112,9 @@ Nota: in ogni passo c'è «Salva e chiudi»: salva ciò che hai scritto e ti rip
 #### Leggere la scheda di un immobile
 
 1. Dall'elenco premi il nome e poi «Scheda completa», oppure apri il menu «⋯» della riga.
-2. In alto vedi il nome, un riassunto (camere · ospiti · città) e lo stato.
-3. «Cosa fare ora» è il riquadro che ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo.
-4. Le schede: Panoramica (la foto e i dati essenziali con le loro icone, poi i riquadri «Prezzi», «Servizi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), Foto, Prenotazioni e interventi (i numeri delle prenotazioni, «Pulizie al check-out» e «Richieste fornitore»), Calendari iCal (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi Canali, calendari e Octorate) e Documenti e adempimenti (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
+2. In alto vedi il nome, lo stato e l'indirizzo. Sotto, una striscia con la foto di copertina e i numeri della casa, ognuno con la sua icona colorata: camere, bagni, ospiti al massimo, tariffa a notte e prossimo arrivo. La striscia resta uguale in tutte le schede.
+3. «Cosa fare ora», in cima a Panoramica su uno sfondo del suo colore, è il riquadro che ti dice il prossimo passo: «Completa l'attivazione» (con «Mancano:» e l'elenco), «Manca il codice CIN», «Il CIN non è nel formato ufficiale», «Aggiungi le foto», «L'immobile è in pausa», «L'immobile è sospeso» oppure «Tutto in ordine» con il prossimo arrivo.
+4. Le schede sono in fila sotto la striscia e il loro contenuto occupa tutta la larghezza: Panoramica (a sinistra la galleria delle foto, con la foto grande e le successive accanto, poi «Descrizione» con le regole della casa e «Servizi»; a destra «Dati dell'immobile», «Prezzi», «Canali», «Invio a Polizia e ISTAT» e «QR di benvenuto»), Foto, Prenotazioni e interventi (i numeri delle prenotazioni, «Prossimi soggiorni» con chi arriva, le date, le notti e il canale, «Richieste fornitore» e «Pulizie al check-out»), Calendari iCal (si chiama «Canali OTA» dove è attiva l'integrazione diretta; vedi Canali, calendari e Octorate) e Documenti e adempimenti (CIN o, per le case in Svizzera, la notifica degli ospiti; i documenti; per le case in Italia anche i portali di Alloggiati Web, ISTAT e imposta di soggiorno).
 5. Ogni riquadro ha un'icona, un titolo e i dati che contano: niente paragrafi. Il «?» accanto al titolo apre una frase di spiegazione e il link «Apri nel manuale», che porta alla sezione di questa guida che racconta tutto.
 6. Se la casa è pubblicata, «Vedi sul sito pubblico» apre la sua pagina sul tuo sito di prenotazione.
 Gestire le foto dalla scheda
@@ -1301,7 +1312,7 @@ Funzionalità: OTA Sync; Cosa fa: Configurazione separata per piattaforma, dispo
 : Disponibilità; Calendari iCal: Disponibile; Octorate: Su attivazione
 Per scambiare solo le date puoi usare iCal. Per gestire i portali tramite Octorate, associa prima ogni immobile alla sua struttura. La scheda di attivazione indica chi segue il collegamento.
 Come funziona iCal. iCal è un link a un calendario che contiene solo le date occupate. Funziona in due direzioni, separate:
-Direzione: Dal portale a CasaZen: tu incolli in CasaZen il link iCal del portale; Cosa passa: Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il nome del canale; occupano le notti anche sul tuo sito; Cosa non passa: Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato»
+Direzione: Dal portale a CasaZen: tu incolli in CasaZen il link iCal del portale; Cosa passa: Le date occupate di quel calendario. CasaZen lo legge circa ogni 15 minuti e le mostra nel calendario come blocchi con il logo o il nome del canale; occupano le notti anche sul tuo sito; Cosa non passa: Il nome dell'ospite, i prezzi, i pagamenti, i messaggi: solo «occupato»
 Direzione: Da CasaZen al portale: tu incolli sul portale il link di CasaZen; Cosa passa: Le prenotazioni arrivate dal tuo sito, i soggiorni che inserisci tu e i tuoi blocchi manuali, sempre come «Occupato». Il portale rilegge il link ogni tanto (non subito) e chiude quelle date; Cosa non passa: Le prenotazioni dei portali (anche quelle che hai trasformato in soggiorno), le date importate dai calendari dei portali, prezzi, nomi, e-mail e note. Restano fuori anche le prenotazioni annullate e le richieste «Paga in struttura» finché non le accetti
 - Per questo CasaZen non fa da ponte tra due portali: il link di CasaZen è uno solo per casa e CasaZen non sa quale portale lo sta leggendo, quindi non ci mette le prenotazioni dei portali. Airbnb e Booking.com si parlano solo se li colleghi tu l'uno all'altro (Evitare le doppie prenotazioni tra portali con i calendari iCal).
 - Il link di CasaZen mostra solo «Occupato»: mai nomi, e-mail o note.
@@ -1333,7 +1344,7 @@ Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura de
 #### Controllare lo stato dei calendari
 
 1. Apri Affitti brevi › Immobili e poi la scheda Canali e calendari.
-2. Ogni riga è un calendario: vedi la casa, il canale (Airbnb, Booking.com, Altro), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
+2. Ogni riga è un calendario: vedi la casa con la sua foto, il canale (con il logo per Airbnb e Booking.com, oppure «Altro»), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
 3. Lo stato di ogni calendario è «Sincronizzato», «Sincronizzazione in corso», «Sincronizzato in parte», «Errore» oppure «Mai sincronizzato». Una riga con «Da ricontrollare» e un messaggio rosso ha un problema: leggi il messaggio (vedi Risolvere gli errori dei calendari).
 4. Una casa senza calendari mostra «Nessun calendario collegato: le date non si aggiornano da sole» e il pulsante «Collega».
 5. Se non hai nessun immobile vedi «Nessun immobile da collegare» e il pulsante «Vai agli immobili».
@@ -1850,7 +1861,7 @@ Il check-out guidato non è obbligatorio e non è bloccato da Alloggiati o dalla
 
 #### Il calendario: cosa vedi
 
-Il calendario ha quattro viste: Timeline (tutti gli immobili, un giorno per colonna), Mese, Settimana e Giorno (un immobile alla volta). Su uno schermo largo si apre la Timeline. I colori della legenda sono:
+Il calendario ha quattro viste: Timeline (tutti gli immobili, un giorno per colonna), Mese, Settimana e Giorno (un immobile alla volta). Su uno schermo largo si apre la Timeline: accanto al nome di ogni immobile c'è la sua foto di copertina, e le prenotazioni e le date bloccate dei portali mostrano il logo del portale quando la barra è abbastanza larga; aprendo la barra leggi sempre il nome del canale. I colori della legenda sono:
 - Prenotazione confermata;
 - Richiesta in attesa di conferma;
 - Ospite arrivato;
@@ -1877,7 +1888,7 @@ Dal menu della scheda apri «Cronologia»: l'elenco di quello che è successo (r
 4. Restringi con i filtri: «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in Capire a che punto è il check-in online).
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sul nome dell'ospite: si apre una scheda di riepilogo. Da lì «Apri la scheda completa» porta alla pagina intera.
-Ogni riga mostra ospite e immobile, date e notti, canale, stato e totale. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite (con le sue iniziali) e immobile, date e notti, canale, stato e totale. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 #### Creare una prenotazione manuale
 
@@ -2403,7 +2414,7 @@ Funzionalità: Richiesta di recensione; Cosa fa: Manda una email all'ospite con 
 #### Le conversazioni
 
 - Quali vedi. Le conversazioni dei portali arrivano dal tuo channel manager (Octorate): senza Octorate collegato non ci sono (Canali, calendari e Octorate). Per leggere e rispondere a quelle di un annuncio devi aver dato il permesso alla chat nel channel manager: finché non è attivo, in cima all'elenco vedi «Per N annunci la chat dei portali non è ancora attiva», con la lista degli annunci. Le conversazioni dirette sono quelle dei soggiorni prenotati dal tuo sito. Chi ha accesso solo ad alcuni immobili vede solo le loro conversazioni.
-- Come si presenta l'elenco. Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto.
+- Come si presenta l'elenco. Si apre su «Tutte». Sono disponibili anche «Non lette», «Da rispondere» e «Recensioni». Puoi filtrare per «Canale», «Immobile» o per una sola prenotazione, e cercare per ospite, codice o immobile. Il numero dei messaggi non letti compare accanto alla voce Messaggi e nella scheda «Messaggi» della prenotazione. Su telefono l'elenco porta alla conversazione; su schermo largo li vedi affiancati, con la prenotazione accanto. Ogni riga mostra il canale con il logo del portale (Airbnb, Booking.com, Vrbo, Expedia) e l'immobile con la sua foto di copertina; le conversazioni dirette, della vetrina e di WhatsApp hanno un'icona e il nome del canale.
 - Cosa vedi nella conversazione. I messaggi con chi li ha scritti: «Ospite», «Tu», «Messaggio automatico» (mandato da una routine) o «Assistente CasaZen». Accanto, la scheda «Prenotazione»: soggiorno, persone, totale, già pagato, ancora da pagare, e per i portali commissione del canale e netto per te. Con «Apri la prenotazione» e «Apri il profilo dell'ospite» vai alle schede. Se l'ospite ha scritto prima di prenotare, la conversazione è una «Richiesta» e non c'è ancora una prenotazione.
 - Stato di un messaggio che invii. «In invio», «Inviato», «Non inviato» (con «Riprova») oppure «Da verificare»: non sappiamo se il canale l'ha ricevuto, controlla la conversazione sul portale prima di riscriverlo.
 - Quando non puoi rispondere. Puoi leggere ma non scrivere se la chat del portale non è ancora attiva per quell'annuncio, se l'annuncio non è ancora collegato a un tuo immobile, se la conversazione è chiusa, se non hai il permesso di rispondere, o se l'ospite ha chiesto la cancellazione dei suoi dati.
@@ -3802,7 +3813,7 @@ Sopra l'elenco vedi tre numeri, solo se hai già almeno un pagamento. Ognuno è 
 
 #### Che cosa c'è nell'elenco
 
-L'elenco si apre su «In arrivo»: i pagamenti dei soggiorni in arrivo o in corso, già incassati o da incassare. Gli altri filtri rapidi sono «Tutti», «Da incassare», «Incassati», «Rimborsati» e «Annullati». Ogni riga mostra: chi e per cosa (ospite, prenotazione, immobile), quando, metodo, stato e importo. Il giorno di un pagamento è quello in cui sono arrivati i soldi; se non sono ancora arrivati, quello in cui è stato registrato.
+L'elenco si apre su «In arrivo»: i pagamenti dei soggiorni in arrivo o in corso, già incassati o da incassare. Gli altri filtri rapidi sono «Tutti», «Da incassare», «Incassati», «Rimborsati» e «Annullati». Ogni riga mostra: chi e per cosa (ospite con le sue iniziali, prenotazione, immobile con la foto di copertina), quando, metodo (con il logo quando c'è, per esempio PayPal), stato e importo. Il giorno di un pagamento è quello in cui sono arrivati i soldi; se non sono ancora arrivati, quello in cui è stato registrato.
 
 #### Acconto e saldo
 
@@ -6858,7 +6869,7 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
-3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto).
+3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto).
 4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono ed e-mail), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
@@ -7219,7 +7230,7 @@ Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione so
 #### Rispondere a una richiesta
 
 1. Apri Richieste. L'elenco si apre su «Da rispondere». Le altre schede sono «In attesa del cliente», «Programmate», «Da incassare», «Archivio» e «Tutte».
-2. Il pulsante in alto «Rispondi alla più urgente» apre la prima. Puoi anche cercare («Cerca servizio, comune o cliente») e filtrare per servizio, comune, provenienza e giorno del lavoro.
+2. Il pulsante in alto «Rispondi alla più urgente» apre la prima. Puoi anche cercare («Cerca servizio, comune o cliente») e filtrare per servizio, comune, provenienza e giorno del lavoro. Ogni riga ha l'icona del tipo di servizio e le iniziali del cliente; la provenienza è «Dal tuo sito» oppure «Host di CasaZen», con il marchio di CasaZen.
 3. Apri la richiesta. Leggi «Il lavoro» (servizio, urgenza, note, immobile, soggiorno) e quando.
 4. Scegli:
    - «Accetta»: il lavoro è tuo; ora vedi indirizzo e contatti. Se il servizio è su preventivo, «Accetta senza preventivo» lo prende senza voci;
@@ -9621,7 +9632,7 @@ La Home di Amministrazione risponde a «cosa richiede la mia attenzione?».
 
 #### Persone
 
-La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona, Ruolo, Aree e immobili e Stato. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Invitate» o «Disattivate».
+La pagina «Persone» elenca chi lavora con te e chi hai invitato. Ogni riga ha Persona (con le iniziali), Ruolo (con la sua icona), Aree e immobili e Stato. Stati: attiva, invitata (invito non ancora accettato) e disattivata. In alto puoi cercare («Cerca per nome o email»), filtrare per area e ruolo e scegliere «Tutte», «Attive», «Invitate» o «Disattivate».
 Aprendo una persona vedi chi è (email, data di ingresso, chi l'ha invitata, scadenza del link), il ruolo e gli immobili. Le azioni dipendono dal caso:
 Azione: «Cambia ruolo»; Quando c'è: Persona attiva, non titolare, non te stesso
 Azione: «Aree e immobili»; Quando c'è: Persona attiva con ruolo diverso da Amministratore

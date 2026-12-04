@@ -1,8 +1,10 @@
+import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { AlertCircle, AlertTriangle, Ban, CalendarClock, CheckCircle2, DoorOpen, Lock, Moon, Plane, Wrench, type LucideIcon } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import type { ServiceRequestStatus } from '@/types/service-request';
@@ -21,6 +23,8 @@ const KINDS: Record<DayEventKind, { icon: LucideIcon; labelKey: string; tone: st
 };
 
 const TIME_OFF_REASONS = ['Vacation', 'Holiday', 'Illness', 'Other'];
+const ROW_ICON = 'size-4';
+const STACK_ICON = 'size-3.5 shrink-0';
 
 function eventTitle(event: DayEvent, t: TFunction): string {
   if (event.kind === 'request') return event.serviceName?.trim() || getServiceCategoryLabel(event.label, t);
@@ -66,14 +70,15 @@ interface AgendaEventItemProps {
 export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
   const { t } = useTranslation();
   const meta = KINDS[event.kind];
-  const Icon = meta.icon;
+  // The label of a request is its category code; the subtitle still names the kind.
+  const icon = event.kind === 'request' ? categoryIcon(event.label) : meta.icon;
   const time = event.timeRange ?? t('supplier.allDay');
 
   const body =
     layout === 'row' ? (
       <>
         <span aria-hidden="true" className={cn('mt-0.5 grid size-7 shrink-0 place-items-center rounded-full', meta.tone)}>
-          <Icon className="size-4" />
+          {createElement(icon, { className: ROW_ICON })}
         </span>
         <span className="min-w-0">
           <span className="block break-words font-medium first-letter:uppercase">{eventTitle(event, t)}</span>
@@ -84,7 +89,7 @@ export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
       <span className="min-w-0">
         <span className="block break-words text-sm font-medium first-letter:uppercase">{eventTitle(event, t)}</span>
         <span className="mt-0.5 flex items-center gap-1 text-xs text-foreground/70">
-          <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+          {createElement(icon, { 'aria-hidden': true, className: STACK_ICON })}
           <span className="min-w-0 break-words first-letter:uppercase">{eventSubtitle(event, t)}</span>
         </span>
       </span>

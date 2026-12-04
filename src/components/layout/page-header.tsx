@@ -25,6 +25,8 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   icon?: LucideIcon;
+  /** Hidden from screen readers: the title already names what the picture shows. */
+  media?: React.ReactNode;
   status?: React.ReactNode;
   action?: React.ReactNode;
   crumbs?: PageCrumb[] | 'auto';
@@ -50,11 +52,11 @@ interface PageHeaderProps {
  * section right under its head (`NavSectionTabs`): the page does not have to ask for them, and a page that is in no section is
  * unchanged.
  */
-export function PageHeader({ title, description, icon, status, action, crumbs, primary, secondary, mobilePrimary }: PageHeaderProps) {
+export function PageHeader({ title, description, icon, media, status, action, crumbs, primary, secondary, mobilePrimary }: PageHeaderProps) {
   usePageTitle(title);
   const shell = useAppShell();
 
-  if (!shell && !icon && crumbs === undefined && primary === undefined && !secondary?.length) {
+  if (!shell && !icon && !media && crumbs === undefined && primary === undefined && !secondary?.length) {
     return (
       <>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -82,6 +84,7 @@ export function PageHeader({ title, description, icon, status, action, crumbs, p
         title={title}
         description={description}
         icon={icon}
+        media={media}
         status={status}
         action={action}
         crumbs={crumbs ?? (shell ? 'auto' : undefined)}
@@ -94,7 +97,7 @@ export function PageHeader({ title, description, icon, status, action, crumbs, p
   );
 }
 
-function PageHeaderWithTrail({ title, description, icon: Icon, status, action, crumbs, primary, secondary, mobilePrimary = 'bar' }: PageHeaderProps) {
+function PageHeaderWithTrail({ title, description, icon: Icon, media, status, action, crumbs, primary, secondary, mobilePrimary = 'bar' }: PageHeaderProps) {
   const { t } = useTranslation();
   const shell = useAppShell();
   const { pathname } = useLocation();
@@ -132,7 +135,7 @@ function PageHeaderWithTrail({ title, description, icon: Icon, status, action, c
     <div className="workspace-page-heading flex flex-col gap-2" data-testid="page-header">
       {items.length > 0 && (
         <div className="hidden items-center gap-2 md:flex">
-          {shell && !Icon && (
+          {shell && !Icon && !media && (
             <span className="cz-icon-tile workspace-page-icon" aria-hidden="true">
               <NavIcon name={getManifestEntry(pathname)?.icon ?? getArea(shell.contextKey).icon} className="size-4" />
             </span>
@@ -143,11 +146,15 @@ function PageHeaderWithTrail({ title, description, icon: Icon, status, action, c
       {back?.to ? <BackLink to={back.to} label={back.label} /> : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex min-w-0 grow basis-56 items-start gap-3 sm:gap-4">
-          {Icon && (
+          {media ? (
+            <span aria-hidden="true" className="flex shrink-0" data-testid="page-header-media">
+              {media}
+            </span>
+          ) : Icon ? (
             <span aria-hidden="true" className="cz-icon-tile bg-primary-soft text-primary-text">
               <Icon strokeWidth={1.75} />
             </span>
-          )}
+          ) : null}
           <div className="min-w-0">
             <h1 className="workspace-title">{title}</h1>
             {status ? (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, SlidersHorizontal, Wrench } from 'lucide-react';
+import { Camera, CheckCheck, CircleCheck, CircleX, Clock3, SlidersHorizontal, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Select } from '@/components/ui/select';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/shared/error-state';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { canDecideMaintenance, canPayMaintenance, MAINTENANCE_STATUSES, type MaintenanceRequest, type MaintenanceRequestStatus } from './model';
+import type { StatusTone } from '@/lib/status-dictionary';
+import { canDecideMaintenance, canPayMaintenance, MAINTENANCE_STATUSES, type MaintenanceRequest, type MaintenanceRequestStatus, type MaintenanceUrgency } from './model';
 import { useDecideMaintenanceRequest, useMaintenanceRequests, usePayMaintenanceRequest } from './use-maintenance-requests';
 
 const STATUS_VIEW = {
@@ -16,6 +18,12 @@ const STATUS_VIEW = {
   rejected: { icon: CircleX, tone: 'bg-danger-soft text-danger-foreground' },
   paid: { icon: CheckCheck, tone: 'bg-success-soft text-success-foreground' },
 } as const;
+
+const URGENCY_VIEW: Record<MaintenanceUrgency, { icon: LucideIcon; tone: StatusTone }> = {
+  bassa: { icon: Clock3, tone: 'neutral' },
+  normale: { icon: TriangleAlert, tone: 'warning' },
+  urgente: { icon: TriangleAlert, tone: 'danger' },
+};
 
 export function LandlordMaintenanceList({ leaseId, heading = false }: { leaseId: string; heading?: boolean }) {
   const { t } = useTranslation();
@@ -153,7 +161,11 @@ function RequestCard({
           <StatusIcon aria-hidden="true" className="size-4" />{t(`maintenanceRequest.status.${request.status}`)}
         </span>
       </div>
-      <p className="mt-2 text-sm text-foreground/80">{t(`maintenanceRequest.urgency.${request.urgency}`)}</p>
+      <p className="mt-2">
+        <StatusPill tone={URGENCY_VIEW[request.urgency].tone} icon={URGENCY_VIEW[request.urgency].icon} data-testid="maintenance-urgency" data-urgency={request.urgency}>
+          {t(`maintenanceRequest.urgency.${request.urgency}`)}
+        </StatusPill>
+      </p>
       {request.note ? <p className="mt-2 break-words text-sm">{request.note}</p> : null}
       {request.photoName ? (
         <p className="mt-2 flex items-center gap-2 break-words text-sm text-foreground/70"><Camera aria-hidden="true" className="size-4 shrink-0" />{t('maintenanceRequest.landlord.photo', { name: request.photoName })}</p>

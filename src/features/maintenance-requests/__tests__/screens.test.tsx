@@ -181,6 +181,15 @@ describe('landlord maintenance approval', () => {
     expect(toast.error).not.toHaveBeenCalled();
   });
 
+  it('tells the urgency with an icon and its words', async () => {
+    renderAt('/app/long-rent/leases/lease-1/manutenzione', <LandlordMaintenancePage />);
+
+    const urgency = await screen.findByTestId('maintenance-urgency');
+    expect(urgency).toHaveTextContent('Alta');
+    expect(urgency).toHaveAttribute('data-urgency', 'normale');
+    expect(urgency.querySelector('svg.lucide-triangle-alert')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('returns keyboard focus to the reject action when the reason is cancelled', async () => {
     renderAt('/app/long-rent/leases/lease-1/manutenzione', <LandlordMaintenancePage />);
     fireEvent.click(await screen.findByTestId('maintenance-reject'));

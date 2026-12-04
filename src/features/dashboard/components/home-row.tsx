@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
@@ -146,6 +147,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className }: H
         >
           <span className={cn('block break-words font-semibold group-hover/open:underline', done && 'text-foreground/70')}>
             {row.title}
+            {row.channel ? <BrandLogo brand={row.channel.code} variant="chip" label={row.channel.name} className="ml-2 h-5 w-12 align-middle" /> : null}
             {row.unread ? <UnreadMessagesBadge count={row.unread} className="ml-2 align-middle" /> : null}
           </span>
           {row.sub ? <span className="block break-words text-sm text-foreground/70">{row.sub}</span> : null}

@@ -25,6 +25,7 @@ interface TimelineSectionProps {
   zoom: number;
   propertyId: string;
   focusId: string;
+  photosByProperty?: ReadonlyMap<string, readonly string[]>;
   dayLayer?: DayLayer;
   dayLayerFailed?: boolean;
   onRetryDayLayer?: () => void;
@@ -43,6 +44,7 @@ export function TimelineSection({
   zoom,
   propertyId,
   focusId,
+  photosByProperty,
   dayLayer,
   dayLayerFailed = false,
   onRetryDayLayer,
@@ -122,6 +124,7 @@ export function TimelineSection({
       <div ref={gridRef}>
         <HostTimeline
           rows={rows}
+          photosByProperty={photosByProperty}
           days={days}
           today={today}
           focusId={focusId}

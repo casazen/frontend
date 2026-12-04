@@ -3,9 +3,9 @@ import { Check, Eye, Minus, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
 import type { OrgCapabilityLevel, OrgRoleInfo } from '@/types/org-team.types';
-import { orgRoleLabel } from '../account/account-roles';
 import { buildRoleMatrix, capabilitiesByLevel } from './roles-matrix-model';
 import { areaName, capabilityLabel } from './team-labels';
+import { RoleName } from './team-names';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation. Each level has an icon and a word:
 // the color alone never says it.
@@ -67,7 +67,7 @@ function MatrixTable({ roles }: { roles: readonly OrgRoleInfo[] }) {
             </th>
             {roles.map((info) => (
               <th key={info.role} scope="col" className="break-words px-2 py-2 text-left align-bottom font-semibold">
-                {orgRoleLabel(info.role, t)}
+                <RoleName role={info.role} />
               </th>
             ))}
           </tr>
@@ -108,7 +108,7 @@ function MatrixCards({ roles }: { roles: readonly OrgRoleInfo[] }) {
         const byLevel = capabilitiesByLevel(groups, info.role);
         return (
           <li key={info.role} className="min-w-0 space-y-3 rounded-xl border bg-card p-4" data-testid={`role-matrix-card-${info.role}`}>
-            <h3 className="break-words font-semibold">{orgRoleLabel(info.role, t)}</h3>
+            <h3 className="break-words font-semibold"><RoleName role={info.role} /></h3>
             {LEVELS.filter((level) => byLevel[level].length > 0).map((level) => (
               <p key={level} className="break-words text-sm text-foreground/80">
                 <LevelMark level={level} />

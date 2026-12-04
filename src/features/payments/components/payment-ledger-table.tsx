@@ -1,11 +1,14 @@
 import { useMemo, type ComponentProps, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
+import { Banknote, CreditCard, Landmark, Network, Wallet, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { EmptyState } from '@/components/shared/empty-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { DataView, type DataColumn } from '@/components/ui/data-view';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
+import { getBookingSourceLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import type { PaymentLedgerDocument, PaymentLedgerLine } from '@/types';
 import {
@@ -34,6 +37,29 @@ function Figure({ testId, children }: { testId: string; children: ReactNode }) {
 function sourceWords(t: TFunction, line: PaymentLedgerLine): string {
   const key = ledgerSourceKey(line);
   return key ? t(key) : line.kind;
+}
+
+const KIND_ICONS: Record<PaymentLedgerLine['kind'], LucideIcon> = {
+  Card: CreditCard,
+  BankTransfer: Landmark,
+  Cash: Banknote,
+  Ota: Network,
+  Other: Wallet,
+};
+
+/** Where the money comes from, after its icon; a line a channel collected has the logo of that channel when the booking says which one. */
+function LedgerSource({ line, channel, testId }: { line: PaymentLedgerLine; channel?: string | null; testId?: string }) {
+  const { t } = useTranslation();
+  const Icon = Object.hasOwn(KIND_ICONS, line.kind) ? KIND_ICONS[line.kind] : Wallet;
+  const icon = <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />;
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2" data-kind={line.kind}>
+      {line.kind === 'Ota' && channel ? <BrandLogo brand={channel} variant="chip" label={getBookingSourceLabel(channel, t)} fallback={icon} /> : icon}
+      <span className="min-w-0 break-words" data-testid={testId}>
+        {sourceWords(t, line)}
+      </span>
+    </span>
+  );
 }
 
 function LedgerDocument({ document, href }: { document: PaymentLedgerDocument | null | undefined; href: string | null }) {
@@ -68,6 +94,8 @@ interface PaymentLedgerTableProps {
   lines: readonly PaymentLedgerLine[];
   label: string;
   showBooking?: boolean;
+  /** The channel of the booking whose lines these are (`Airbnb`, `BookingCom`...): the lines it collected show its logo. */
+  channel?: string | null;
   documentHref?: string | null;
   isLoading?: boolean;
   isError?: boolean;
@@ -94,6 +122,7 @@ export function PaymentLedgerTable({
   lines,
   label,
   showBooking = false,
+  channel = null,
   documentHref = null,
   isLoading = false,
   isError = false,
@@ -137,7 +166,7 @@ export function PaymentLedgerTable({
         rowHeader: true,
         cell: ({ line }) => (
           <div className="min-w-0">
-            <span data-testid="payment-ledger-source">{sourceWords(t, line)}</span>
+            <LedgerSource line={line} channel={channel} testId="payment-ledger-source" />
             <span className="mt-0.5 block text-sm font-normal text-foreground/70" data-testid="payment-ledger-date">
               {formatLedgerDay(line.date, language)}
             </span>
@@ -177,7 +206,7 @@ export function PaymentLedgerTable({
         cell: ({ line }) => <LedgerDocument document={line.document} href={documentHref} />,
       },
     ];
-  }, [t, language, showBooking, documentHref]);
+  }, [t, language, showBooking, channel, documentHref]);
 
   const renderCard = ({ line }: LedgerRow) => {
     const notAvailable = t('paymentLedger.notAvailable');
@@ -192,7 +221,9 @@ export function PaymentLedgerTable({
       <div className="space-y-3" data-testid="payment-ledger-card">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="block font-medium text-foreground">{sourceWords(t, line)}</span>
+            <span className="block font-medium text-foreground">
+              <LedgerSource line={line} channel={channel} />
+            </span>
             <span className="mt-0.5 block text-sm text-foreground/70">{formatLedgerDay(line.date, language)}</span>
             {showBooking ? (
               <Link to={`${BOOKINGS_PATH}/${line.bookingId}`} className={cn(LINK, 'mt-0.5 inline-block text-sm')}>

@@ -83,7 +83,12 @@ export function GuestPortalSetupEntry() {
   );
 }
 
-export function PropertySetupSelection({ initialPropertyId }: { initialPropertyId?: string }) {
+export function PropertySetupSelection({ initialPropertyId, initialStep, focusField }: {
+  initialPropertyId?: string;
+  /** A link to one step (`?step=guide`, from Ask CasaZen) opens it instead of the first one to complete. */
+  initialStep?: string;
+  focusField?: string;
+}) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState('');
   const properties = useProperties({ mode: 'short' }, { fresh: true });
@@ -102,12 +107,17 @@ export function PropertySetupSelection({ initialPropertyId }: { initialPropertyI
           {properties.data.map((property) => <option key={property.id} value={property.id}>{property.name}</option>)}
         </select>
       </label>
-      <PropertySetup key={propertyId} propertyId={propertyId} />
+      <PropertySetup key={propertyId} propertyId={propertyId}
+        {...(propertyId === initialPropertyId || !initialPropertyId ? { initialStep, focusField } : {})} />
     </div>
   );
 }
 
-function PropertySetup({ propertyId }: { propertyId: string }) {
+function isStep(value: string | undefined): value is Step {
+  return steps.some((step) => step === value);
+}
+
+function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: string; initialStep?: string; focusField?: string }) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
@@ -119,7 +129,7 @@ function PropertySetup({ propertyId }: { propertyId: string }) {
     queryFn: () => ApiClient.get<SetupView>(endpoint),
     refetchOnMount: 'always',
   });
-  const [selected, setSelected] = useState<Step>();
+  const [selected, setSelected] = useState<Step | undefined>(isStep(initialStep) ? initialStep : undefined);
   const [choice, setChoice] = useState<boolean>();
   const [guideDraft, setGuideDraft] = useState<HouseGuide>();
   const generate = useMutation({
@@ -240,6 +250,7 @@ function PropertySetup({ propertyId }: { propertyId: string }) {
           )}
           {(step === 'guide' || step === 'chat') && (
             <GuestHouseGuideEditor key={step} propertyId={propertyId} section={step} suggestion={guideDraft}
+              focusField={step === initialStep ? focusField : undefined}
               onSaved={() => void query.refetch()} />
           )}
           {step === 'extras' && <HostExtrasEditor propertyId={propertyId} suggestions={generate.data?.extras} />}

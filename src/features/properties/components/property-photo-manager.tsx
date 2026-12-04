@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, ImageOff, Images, Loader2, Star, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImageOff, ImagePlus, Images, Loader2, Star, Trash2, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +16,7 @@ import { InfoCard } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
+import { cn } from '@/lib/utils';
 import { FALLBACK_PHOTO_RULES, toMegabytes, validatePhotoSelection } from '../photo-selection';
 import {
   useDeletePropertyPhoto,
@@ -157,11 +158,17 @@ export function PropertyPhotoManager({ propertyId, propertyName, canEdit }: Prop
         </div>
       ) : photos.length === 0 ? (
         <div
-          className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-4 py-8 text-center"
+          className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-background px-4 py-10 text-center"
           data-testid="property-photos-empty"
         >
-          <ImageOff aria-hidden="true" className="size-8 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">{t('property.photos.emptyTitle')}</h3>
+          <span aria-hidden="true" className="cz-icon-tile rounded-full bg-primary-soft text-primary-text [--cz-icon-size:1.75rem] [--cz-icon-tile-size:4rem]">
+            <ImagePlus strokeWidth={1.5} />
+          </span>
+          <h3 className="text-base font-semibold">{t('property.photos.emptyTitle')}</h3>
+          <p className="max-w-md text-sm text-foreground/70">
+            {t('property.photos.description')}{' '}
+            {t('property.photos.rules', { max: rules.maxPhotos, size: toMegabytes(rules.maxFileSizeBytes) })}
+          </p>
           {canEdit ? (
             <Button type="button" onClick={openFilePicker} disabled={busy}>
               {upload.isPending ? t('property.photos.uploading') : t('property.photos.emptyAction')}
@@ -170,11 +177,16 @@ export function PropertyPhotoManager({ propertyId, propertyName, canEdit }: Prop
         </div>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground" data-testid="property-photo-counter">
-            {t('property.photos.counter', { count: photos.length, max: rules.maxPhotos })}
-            {full && canEdit ? ` · ${t('property.photos.limitReached', { max: rules.maxPhotos })}` : ''}
-          </p>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy={busy}>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <div aria-hidden="true" className="h-2 w-full max-w-48 overflow-hidden rounded-full bg-muted">
+              <div className={full ? 'h-full rounded-full bg-warning' : 'h-full rounded-full bg-primary'} style={{ width: `${Math.min(100, (photos.length / rules.maxPhotos) * 100)}%` }} />
+            </div>
+            <p className="text-sm text-foreground/70" data-testid="property-photo-counter">
+              {t('property.photos.counter', { count: photos.length, max: rules.maxPhotos })}
+              {full && canEdit ? ` · ${t('property.photos.limitReached', { max: rules.maxPhotos })}` : ''}
+            </p>
+          </div>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" aria-busy={busy}>
             {photos.map((url, index) => (
               <PhotoTile
                 key={url}
@@ -257,14 +269,14 @@ function PhotoTile({
   const position = index + 1;
 
   return (
-    <li className="space-y-2" data-testid="property-photo">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-muted">
+    <li className={cn('min-w-0', isCover && 'col-span-2 sm:row-span-2')} data-testid="property-photo">
+      <div className={cn('group relative aspect-[4/3] overflow-hidden rounded-xl bg-muted shadow-xs ring-1 ring-border/60', isCover && 'sm:aspect-auto sm:h-full')}>
         {displayable && !failed ? (
           <img
             src={url}
             alt={t('property.photos.alt', { name: propertyName, index: position })}
             loading="lazy"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
             onError={() => setFailed(true)}
           />
         ) : (
@@ -274,63 +286,66 @@ function PhotoTile({
           </div>
         )}
         {isCover && (
-          <Badge className="absolute left-2 top-2" data-testid="property-photo-cover-badge">
-            <Star className="mr-1 h-3 w-3" />
+          <Badge className="absolute left-2 top-2 shadow-sm" data-testid="property-photo-cover-badge">
+            <Star className="mr-1 h-3 w-3 fill-current" />
             {t('property.photos.cover')}
           </Badge>
         )}
-      </div>
-      {canEdit && (
-        <div className="flex flex-wrap items-center gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => onMove(-1)}
-            disabled={busy || index === 0}
-            aria-label={t('property.photos.moveEarlier', { index: position })}
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => onMove(1)}
-            disabled={busy || index === total - 1}
-            aria-label={t('property.photos.moveLater', { index: position })}
-          >
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-          {displayable && !isCover && (
+        <span aria-hidden="true" className="absolute right-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
+          {position}
+        </span>
+        {canEdit && (
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-1 bg-gradient-to-t from-black/60 to-transparent p-2 pt-6">
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className="h-8 w-8"
-              onClick={onSetCover}
-              disabled={busy}
-              aria-label={t('property.photos.setCover')}
-              title={t('property.photos.setCover')}
+              className="h-8 w-8 border-transparent bg-card/95 shadow-sm"
+              onClick={() => onMove(-1)}
+              disabled={busy || index === 0}
+              aria-label={t('property.photos.moveEarlier', { index: position })}
             >
-              <Star className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-          )}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="ml-auto h-8 w-8"
-            onClick={onDelete}
-            disabled={busy}
-            aria-label={t('property.photos.delete', { index: position })}
-          >
-            <Trash2 className="h-4 w-4 text-destructive" />
-          </Button>
-        </div>
-      )}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 border-transparent bg-card/95 shadow-sm"
+              onClick={() => onMove(1)}
+              disabled={busy || index === total - 1}
+              aria-label={t('property.photos.moveLater', { index: position })}
+            >
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            {displayable && !isCover && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 border-transparent bg-card/95 shadow-sm"
+                onClick={onSetCover}
+                disabled={busy}
+                aria-label={t('property.photos.setCover')}
+                title={t('property.photos.setCover')}
+              >
+                <Star className="h-4 w-4" />
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="ml-auto h-8 w-8 border-transparent bg-card/95 shadow-sm"
+              onClick={onDelete}
+              disabled={busy}
+              aria-label={t('property.photos.delete', { index: position })}
+            >
+              <Trash2 className="h-4 w-4 text-destructive" />
+            </Button>
+          </div>
+        )}
+      </div>
     </li>
   );
 }

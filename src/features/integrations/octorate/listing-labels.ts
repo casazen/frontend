@@ -64,11 +64,11 @@ export const LISTING_STATES: Readonly<Record<ListingState, ListingStateText>> = 
 };
 
 /** The channels the channel manager reports by code that CasaZen can name (142 Booking.com, 274 Airbnb, 235 Vrbo, 4 Expedia). */
-const KNOWN_CHANNELS: ReadonlyArray<{ code: string; nameKey: string }> = [
-  { code: '142', nameKey: 'octorate.connect.channelsFound.channels.booking' },
-  { code: '274', nameKey: 'octorate.connect.channelsFound.channels.airbnb' },
-  { code: '235', nameKey: 'octorate.connect.channelsFound.channels.vrbo' },
-  { code: '4', nameKey: 'octorate.connect.channelsFound.channels.expedia' },
+const KNOWN_CHANNELS: ReadonlyArray<{ code: string; nameKey: string; brand: string }> = [
+  { code: '142', nameKey: 'octorate.connect.channelsFound.channels.booking', brand: 'BookingCom' },
+  { code: '274', nameKey: 'octorate.connect.channelsFound.channels.airbnb', brand: 'Airbnb' },
+  { code: '235', nameKey: 'octorate.connect.channelsFound.channels.vrbo', brand: 'Vrbo' },
+  { code: '4', nameKey: 'octorate.connect.channelsFound.channels.expedia', brand: 'Expedia' },
 ];
 
 /** The state of a listing in a sentence, with the property it is proposed or confirmed to; none while that property is not there to name. */
@@ -83,6 +83,11 @@ export function listingStateHint(listing: OctorateListing, t: TFunction): string
 export function channelName(code: string, t: TFunction): string {
   const known = KNOWN_CHANNELS.find((channel) => channel.code === code.trim());
   return known ? t(known.nameKey) : t('octorate.connect.channelsFound.channels.other', { code });
+}
+
+/** The brand of a channel by its code, for its logo; `null` for a code CasaZen does not know. */
+export function knownChannelBrand(code: string): string | null {
+  return KNOWN_CHANNELS.find((channel) => channel.code === code.trim())?.brand ?? null;
 }
 
 /** The state of the connection of the listing to a channel: the channel manager reports `Connected`; anything else is "to check". */

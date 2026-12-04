@@ -9,6 +9,7 @@ import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyModePath, propertyDetailPath } from '@/features/properties/mode/paths';
 import { propertyActivationPath } from '@/features/properties/properties-paths';
 import { formatPropertyLocation } from '@/features/properties/property-location';
+import { PersonAvatar } from '@/features/team/person-avatar';
 import type { LongRentPropertyStatus, PropertyStatus } from '@/lib/status-dictionary';
 import { areaKeyOf, missingText, type AccountPropertyRights, type AccountPropertyRow, type AccountPropertyState } from './account-properties-model';
 import { ModeTag, PeopleButton, ScheduledChange, StateCell, Unknown } from './account-property-cells';
@@ -125,7 +126,15 @@ export function useAccountPropertiesList({
           label: t('accountProperties.list.columns.responsible'),
           default: true,
           sort: (row) => row.responsible?.name ?? null,
-          render: (row) => (membersKnown ? <span className="break-words">{personInCharge(row)}</span> : <Unknown />),
+          render: (row) =>
+            membersKnown ? (
+              <span className="inline-flex min-w-0 items-center gap-2 break-words">
+                {row.responsible ? <PersonAvatar name={row.responsible.name} /> : null}
+                {personInCharge(row)}
+              </span>
+            ) : (
+              <Unknown />
+            ),
         },
         {
           id: 'people',

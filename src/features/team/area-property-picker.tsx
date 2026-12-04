@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Home, Shield, Sun, type LucideIcon } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,8 +9,8 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import type { OrgPropertyScope } from '@/types/org-team.types';
 import { areaName } from './team-labels';
 import { RENTAL_AREAS, type PickerProperty, type RentalArea } from './team-properties';
+import { AREA_ICONS } from './team-icons';
 
-const AREA_ICONS: Record<RentalArea, LucideIcon> = { 'short-rent': Sun, 'long-rent': Home };
 
 export interface AreaPropertyPickerProps {
   fullAccess: boolean;

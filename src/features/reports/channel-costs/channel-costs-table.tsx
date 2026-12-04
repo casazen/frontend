@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { channelLabel, formatRate, formatSummedCents, shortDay } from '@/features/reports/money-reports/money-model';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import type { ChannelCommissionMode, ChannelCostRow, ChannelCostsReport } from '@/types';
@@ -41,7 +43,7 @@ function CostRow({ row, group }: RowProps) {
   return (
     <tr className="border-b border-border" data-testid="channel-costs-row">
       <th scope="row" className={`${STICKY} px-3 py-2 text-left align-top font-medium`}>
-        <span className="break-words">{channelLabel(row.source, t)}</span>
+        <ChannelName name={channelLabel(row.source, t)} brand={row.source} icon={CHANNEL_ICONS[channelOf(row.source)]} />
       </th>
       <td className={FIGURE}>{row.stayCount}</td>
       <td className={FIGURE}>{money(row.grossCents)}</td>

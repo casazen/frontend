@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Ban, CheckCircle2, CircleHelp, Copy, Hourglass, Wrench, type LucideIcon } from 'lucide-react';
+import { Ban, ChartColumn, CheckCircle2, CircleHelp, ClipboardList, Copy, Hourglass, Plug, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { StatePill } from '@/features/onboarding/components/state-pill';
 import { formatRelative } from '@/components/shared/timeline/timeline-time';
 import { Button } from '@/components/ui/button';
@@ -29,6 +29,12 @@ const STATUS_VIEW: Record<string, { tone: StatusTone; Icon: LucideIcon; key: str
   Cancelled: { tone: 'neutral', Icon: Ban, key: 'cancelled' },
 };
 const UNKNOWN_STATUS = { tone: 'warning', Icon: CircleHelp, key: 'unknown' } as const;
+
+const CONTEXT_ICONS: Record<string, LucideIcon> = {
+  panelPolice: ShieldCheck,
+  panelIstat: ChartColumn,
+  panelChannelAccess: Plug,
+};
 
 const ACTIONS: ReadonlyArray<{ status: AssistUpdateStatus; key: 'take' | 'done' | 'cancel'; from: readonly string[] }> = [
   { status: 'inProgress', key: 'take', from: ['Requested'] },
@@ -160,6 +166,7 @@ export function AssistRequestRow({ request, now, busy, onUpdate }: AssistRequest
   const [detailOpen, setDetailOpen] = useState(false);
   const view = STATUS_VIEW[request.status] ?? UNKNOWN_STATUS;
   const title = assistRequestTitle(request, t);
+  const ContextIcon = CONTEXT_ICONS[request.context] ?? ClipboardList;
   const requestedAt = new Date(request.requestedAt);
   const valid = !Number.isNaN(requestedAt.getTime());
   const ago = valid ? formatRelative(requestedAt, new Date(now), i18n.language) : null;
@@ -170,8 +177,9 @@ export function AssistRequestRow({ request, now, busy, onUpdate }: AssistRequest
     <li className="min-w-0 space-y-3 rounded-lg border bg-card p-4" data-testid={`assist-row-${request.id}`} data-status={request.status}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0 space-y-1">
-          <p className="break-words font-medium" data-testid="assist-row-title">
-            {title}
+          <p className="flex min-w-0 items-start gap-2 font-medium" data-testid="assist-row-title">
+            <ContextIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" data-assist-context={request.context} />
+            <span className="min-w-0 break-words">{title}</span>
           </p>
           <p className="break-words text-sm text-foreground/70" data-testid="assist-row-part">
             {isOnboardingPartKey(request.part) ? t('onboardingPlan.assist.row.part', { part: t(partTitleKey(request.part)) }) : t('onboardingPlan.assist.row.partUnknown')}
