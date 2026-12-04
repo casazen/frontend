@@ -57,6 +57,7 @@ function openPage(search = '', override?: Partial<ActivationServicesState>) {
   const rows: PropertyConnectionState[] = ['one', 'two'].map(propertyId => ({
     propertyId, associationStatus: detail.associationStatus!, preparationStatus: detail.preparationStatus,
     preparationReason: detail.preparationReason ?? null, lastCheckedAt: detail.lastCheckedAt ?? null,
+    synced: detail.sync?.ready ?? false,
   }));
   reads.detail.mockResolvedValue(detail);
   reads.connections.mockResolvedValue(rows);
@@ -133,5 +134,28 @@ describe('property activation overview', () => {
     expect(within(property).getByText(i18n.t('activationJourney.needsAttention'))).toBeInTheDocument();
     expect(within(property).getByText('Booking.com')).toBeInTheDocument();
     expect(within(property).queryByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) })).not.toBeInTheDocument();
+  });
+
+  it('marks a house in sync with Octorate as ready and leaves messages to the host', () => {
+    reads.canWrite = true;
+    openPage('?propertyId=one', {
+      sync: {
+        ready: true,
+        messages: 'chatNotLicensed',
+        steps: [
+          { key: 'structure', state: 'done' }, { key: 'room', state: 'done' },
+          { key: 'calendar', state: 'done' }, { key: 'bookings', state: 'done' },
+        ],
+      },
+    });
+
+    const property = within(screen.getByRole('region', { name: 'Lario' }));
+    expect(property.getByText(i18n.t('activationJourney.sync.ready'))).toBeInTheDocument();
+    const steps = property.getByRole('list', { name: i18n.t('activationJourney.sync.title') });
+    expect(within(steps).getAllByRole('listitem').map(item => item.textContent)).toEqual(
+      ['structure', 'room', 'calendar', 'bookings'].map(key => i18n.t(`activationJourney.sync.steps.${key}.done`)),
+    );
+    expect(property.getByText(i18n.t('activationJourney.sync.messages.chatNotLicensed'))).toBeInTheDocument();
+    expect(screen.getAllByText(i18n.t('activationJourney.connectionList.ready')).length).toBeGreaterThan(0);
   });
 });

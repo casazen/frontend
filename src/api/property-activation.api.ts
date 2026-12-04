@@ -106,6 +106,18 @@ export type PropertyConnectionState = {
   preparationStatus: PreparationRow['status'] | null;
   preparationReason: OctoratePreparationReason | null;
   lastCheckedAt: string | null;
+  synced?: boolean;
+};
+
+export type OctorateSyncStep = {
+  key: 'structure' | 'room' | 'calendar' | 'bookings';
+  state: 'done' | 'pending' | 'failed';
+};
+
+export type OctorateSync = {
+  ready: boolean;
+  steps: OctorateSyncStep[];
+  messages: 'active' | 'pending' | 'chatNotLicensed' | 'failed' | null;
 };
 
 export type ActivationServicesState = PropertyPreparationEvidence & {
@@ -118,6 +130,7 @@ export type ActivationServicesState = PropertyPreparationEvidence & {
   lastCheckedAt?: string | null;
   associationStatus?: 'Linked' | 'NeedsRoom' | 'Unlinked';
   managedByStaff?: boolean;
+  sync?: OctorateSync | null;
 };
 
 const servicesPath = (id: string) => `/properties/${encodeURIComponent(id)}/activation-services`;

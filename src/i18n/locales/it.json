@@ -252,7 +252,41 @@
       "review": "Verifica dello staff",
       "pending": "In preparazione su Octorate",
       "licensePending": "In attesa della licenza Octorate",
-      "unlinked": "Da associare a Octorate"
+      "unlinked": "Da associare a Octorate",
+      "ready": "Pronta · sincronizzata con Octorate"
+    },
+    "sync": {
+      "title": "Sincronizzazione tra CasaZen e Octorate",
+      "ready": "Struttura pronta: CasaZen e Octorate sono sincronizzati.",
+      "choices": "Portali OTA, messaggi e invio di Alloggiati e ISTAT sono scelte tue: attivali quando vuoi, non bloccano la struttura.",
+      "steps": {
+        "structure": {
+          "done": "Struttura creata e associata su Octorate",
+          "pending": "Struttura in preparazione su Octorate",
+          "failed": "Struttura da verificare"
+        },
+        "room": {
+          "done": "Camera creata e collegata",
+          "pending": "Camera da collegare",
+          "failed": "Camera da verificare"
+        },
+        "calendar": {
+          "done": "Disponibilità inviata e accettata da Octorate",
+          "pending": "Disponibilità in invio a Octorate",
+          "failed": "Invio della disponibilità non riuscito: contatta l’assistenza CasaZen"
+        },
+        "bookings": {
+          "done": "Prenotazioni di Octorate importate",
+          "pending": "Importazione delle prenotazioni in corso",
+          "failed": "Importazione delle prenotazioni non riuscita"
+        }
+      },
+      "messages": {
+        "active": "Messaggi OTA: sincronizzati.",
+        "pending": "Messaggi OTA: in attesa della prima lettura.",
+        "chatNotLicensed": "Messaggi OTA: la licenza Octorate della struttura non include la chat.",
+        "failed": "Messaggi OTA: l’ultima lettura non è riuscita, CasaZen riprova."
+      }
     },
     "openPreparation": "Apri il collegamento Octorate",
     "openPreparationFor": "Apri il collegamento Octorate per {{name}}",
@@ -23025,6 +23059,7 @@
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
+          "Quando la scheda mostra «Struttura pronta», CasaZen e Octorate sono sincronizzati: struttura e camera collegate, disponibilità accettata da Octorate e prenotazioni importate. Portali OTA, messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano la struttura.",
           "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
@@ -23327,7 +23362,10 @@
         "signLine": "Inquadra il codice per lasciarci un contatto e ricevere novità e offerte. È facoltativo.",
         "signTitle": "Benvenuto!",
         "title": "QR di benvenuto"
-      }
+      },
+      "readMore": "Leggi tutto",
+      "readLess": "Mostra meno",
+      "noDescription": "Nessuna descrizione: gli ospiti la leggono sul sito di prenotazione, scrivila da «Modifica»."
     },
     "info": {
       "timezone": "Fuso orario",
@@ -23382,7 +23420,10 @@
       "legacy": "Foto non più disponibile: eliminala e caricala di nuovo.",
       "actionFailed": "Operazione non riuscita. Riprova.",
       "manage": "Gestisci foto",
-      "add": "Aggiungi foto"
+      "add": "Aggiungi foto",
+      "all_one": "{{count}} foto",
+      "all_other": "Tutte le {{count}} foto",
+      "show": "Mostra la foto {{index}}"
     },
     "documents": {
       "title": "Documenti",
@@ -23441,7 +23482,10 @@
       "total": "Prenotazioni confermate",
       "upcoming": "In arrivo",
       "active": "In corso",
-      "nextCheckIn": "Prossimo check-in"
+      "nextCheckIn": "Prossimo check-in",
+      "upcomingTitle": "Prossimi soggiorni",
+      "upcomingEmpty": "Nessun soggiorno in arrivo per questo immobile.",
+      "upcomingError": "Non riusciamo a leggere i prossimi soggiorni."
     },
     "pricing": {
       "title": "Suggerimenti stagionali",
@@ -23674,6 +23718,17 @@
       "description": "Il CIN italiano non si applica a questa struttura. Verifica gli obblighi del Cantone e del Comune in cui si trova l’alloggio.",
       "ticino": "In Ticino, quindi anche a Lugano, occorre ottenere il numero identificativo cantonale e riportarlo negli annunci. Questo numero non è un CIN. CasaZen non verifica automaticamente la registrazione cantonale.",
       "link": "Registrazione alloggi · Ticino Turismo"
+    },
+    "hero": {
+      "label": "In breve",
+      "bedrooms_one": "Camera",
+      "bedrooms_other": "Camere",
+      "bathrooms_one": "Bagno",
+      "bathrooms_other": "Bagni",
+      "guests": "Ospiti al massimo",
+      "nightly": "Tariffa a notte",
+      "nextArrival": "Prossimo arrivo",
+      "noArrival": "Nessuno in vista"
     }
   },
   "propertyBooking": {
