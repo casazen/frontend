@@ -173,6 +173,12 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/account/owner-close',
     ]);
     expect(getContextNav('account', allowAll, { agencyTier: true }).sections.map((section) => section.group)).toEqual(['account', 'owners']);
+    expect(
+      getContextNav('account', allowAll, { agencyTier: true }).sections.map((section) => [section.group, section.entries.map((entry) => entry.path)]),
+    ).toEqual([
+      ['account', ['/app/account', '/app/account/people', '/app/account/properties']],
+      ['owners', ['/app/account/owners', '/app/account/owner-close']],
+    ]);
     expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing', '/app/account/settings']);
     expect(paths(getSecondaryNavEntries('account', allowAll, { agencyTier: true }))).toEqual([]);
   });
@@ -239,7 +245,7 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(entryOf('/app/account/owner-close/versions/:versionId').navPlacement).toBeUndefined();
     expect(entryOf('/app/account/owners/:ownerId/financial').navPlacement).toBeUndefined();
     expect(entryOf('/app/account/owners').navPlacement).toBe('primary');
-    expect(entryOf('/app/account/owners').navGroup).toBe('account');
+    expect(entryOf('/app/account/owners').navGroup).toBe('owners');
   });
 
   it('opens the list of the owners and the invoices to them, and only for the finance administrators of the organization', async () => {

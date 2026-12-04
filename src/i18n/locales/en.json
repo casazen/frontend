@@ -17531,7 +17531,7 @@
       "footer": "Settings and invitations",
       "management": "Management",
       "offer": "Your offer",
-      "owners": "Owners",
+      "owners": "Owner management",
       "platform": "Platform",
       "portfolio": "Portfolio",
       "support": "Support",
@@ -22373,10 +22373,13 @@
     }
   },
   "owners": {
+    "add": "Add owners",
     "description": "The owners of the properties you manage, with the mandate in force of each.",
     "empty": "There are no owners yet. They are loaded from the step «Owners» of «Get started with CasaZen».",
     "emptyAction": "Open «Get started with CasaZen»",
     "list": {
+      "search": "Search the owners",
+      "searchPlaceholder": "Search by name",
       "showAll": "Show all ({{count}})",
       "showLess": "Show fewer",
       "title": "List of the owners"

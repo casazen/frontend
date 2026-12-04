@@ -17531,7 +17531,7 @@
       "footer": "Impostazioni e inviti",
       "management": "Gestione",
       "offer": "La tua offerta",
-      "owners": "Proprietari",
+      "owners": "Gestione proprietari",
       "platform": "Piattaforma",
       "portfolio": "Patrimonio",
       "support": "Supporto",
@@ -22373,10 +22373,13 @@
     }
   },
   "owners": {
+    "add": "Aggiungi proprietari",
     "description": "I proprietari degli immobili che gestisci, con il mandato in vigore di ognuno.",
     "empty": "Non ci sono ancora proprietari. Si caricano dal passo «Proprietari» di «Inizia con CasaZen».",
     "emptyAction": "Apri «Inizia con CasaZen»",
     "list": {
+      "search": "Cerca tra i proprietari",
+      "searchPlaceholder": "Cerca per nome",
       "showAll": "Mostra tutti ({{count}})",
       "showLess": "Mostra meno",
       "title": "Elenco dei proprietari"

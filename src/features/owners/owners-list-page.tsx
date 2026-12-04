@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Building2, FileSignature, Search, UserRound, Users } from 'lucide-react';
+import { ArrowRight, Building2, FileSignature, Search, UserPlus, UserRound } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Link, Navigate } from 'react-router-dom';
@@ -8,6 +8,8 @@ import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
 import { todayInRome } from '@/lib/stay-dates';
@@ -31,12 +33,27 @@ export function OwnersListPage() {
 
 const nameOf = (owner: PropertyOwnerSummary, unnamed: (id: string) => string): string => `${owner.firstName} ${owner.lastName}`.trim() || unnamed(shortId(owner.id));
 
+/** The owners are added in the owner step of «Inizia con CasaZen», a page of Affitti brevi that only exists while its flag is on. */
+function useCanAddOwners(): boolean {
+  const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  return flags.octorateOnboarding && hasPermission('short-rent', 'property.read');
+}
+
 function OwnersBody() {
   const { t } = useTranslation();
   const owners = useOwnerNames();
+  const canAdd = useCanAddOwners();
   const [showAll, setShowAll] = useState(false);
   const [query, setQuery] = useState('');
-  const header = <PageHeader title={t('owners.title')} icon={Users} description={t('owners.description')} crumbs="auto" />;
+  const header = (
+    <PageHeader
+      title={t('owners.title')}
+      description={t('owners.description')}
+      crumbs="auto"
+      primary={canAdd ? { label: t('owners.add'), icon: UserPlus, to: OWNER_ONBOARDING_PATH, testId: 'owners-add' } : undefined}
+    />
+  );
 
   if (owners.isPending) {
     return (
@@ -66,8 +83,8 @@ function OwnersBody() {
       <PlainSection title={t('owners.list.title')} count={filtered.length} data-testid="owners-list">
         <label className="relative block max-w-md">
           <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-foreground/70" />
-          <span className="sr-only">{t('commandPalette.title')} · {t('owners.title')}</span>
-          <Input type="search" className="min-h-11 rounded-full ps-9" value={query} placeholder={t('commandPalette.title')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} />
+          <span className="sr-only">{t('owners.list.search')}</span>
+          <Input type="search" className="min-h-11 rounded-full ps-9" value={query} placeholder={t('owners.list.searchPlaceholder')} onChange={event => { setQuery(event.target.value); setShowAll(false); }} data-testid="owners-search" />
         </label>
         {shown.length ? (
           <ul role="list" className="grid gap-3 pt-1 lg:grid-cols-2">
