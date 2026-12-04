@@ -162,9 +162,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
     const reference = await screen.findByTestId('booking-stay-reference', undefined, WAIT);
-    expect(reference).not.toHaveAttribute('open');
-    fireEvent.click(reference.querySelector('summary')!);
-    expect(reference).toHaveAttribute('open');
+    expect(reference).toHaveTextContent(i18n.t('booking.detailPage.referenceDetails'));
     const review = screen.getByTestId('booking-review-checkin');
     expect(review.getAttribute('href')).toContain('from=calendar');
     fireEvent.click(review);
@@ -658,6 +656,7 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     renderPage();
 
     expect(await screen.findByTestId('service-request-sr-stay', undefined, WAIT)).toHaveTextContent('Pulizie Express Srl');
+    expect(screen.getByTestId('service-request-waiting-sr-stay')).toHaveTextContent(i18n.t('serviceRequest.timeline.waiting.Richiesto'));
     expect(serviceRequestsApi.fetchServiceRequests).toHaveBeenCalledWith({ bookingId: BOOKING_ID, pageSize: 50 });
     for (const [params] of vi.mocked(serviceRequestsApi.fetchServiceRequests).mock.calls) {
       expect(params).not.toHaveProperty('propertyId');

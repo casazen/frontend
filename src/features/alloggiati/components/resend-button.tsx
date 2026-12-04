@@ -71,15 +71,16 @@ export function MarkSentManuallyButton({ bookingId, status, checkInDate, reporte
 
   return (
     <>
-      <span className="inline-flex flex-col items-start gap-1">
+      <span className="inline-flex max-w-full flex-col items-start gap-1">
         <Button
           variant="outline"
           size="sm"
+          className="h-auto min-h-9 max-w-full whitespace-normal py-1.5 text-left"
           onClick={openDialog}
           disabled={!enabled}
           data-testid="alloggiati-resend-button"
         >
-          <ClipboardCheck className="mr-2 h-4 w-4" />
+          <ClipboardCheck className="mr-2 h-4 w-4 shrink-0" />
           {t('alloggiati.markSentManually')}
         </Button>
         {!enabled && (

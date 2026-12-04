@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
+import { Building2, CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
@@ -7,7 +7,7 @@ import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { formatCurrency } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { BOOKING_ORIGINS, type BookingChannel, type BookingListItem } from '@/types';
 import { ChannelName, OtaBadge } from './components/booking-facts';
 import { BookingOriginBadge } from './components/booking-origin-badge';
@@ -38,6 +38,21 @@ const bookingPath = (booking: BookingListItem) => `${BOOKINGS_PATH}/${booking.id
 const isAwaitingHost = (booking: BookingListItem) => booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
 const canAccept = (booking: BookingListItem) => isAwaitingHost(booking) || (booking.status === 'Pending' && booking.source === 'Manual');
 
+// The colour of the day of arrival says where the stay is: in the house now, still to come, or behind.
+const dayTone = (booking: BookingListItem) =>
+  booking.status === 'CheckedIn'
+    ? 'bg-success-soft text-success-foreground'
+    : booking.status === 'CheckedOut' || booking.status === 'Cancelled'
+      ? 'bg-muted text-foreground/70'
+      : 'bg-info-soft text-info-foreground';
+
+const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
+  Paid: 'text-success-foreground',
+  Partial: 'text-warning-foreground',
+  None: 'text-foreground/70',
+  Refunded: 'text-info-foreground',
+};
+
 /**
  * The list of the bookings (SR-04): the unified list in `server` mode, in the words of the host. A server filters it, orders it
  * and pages it (`GET /api/bookings/search`), so the list shows the rows as they come.
@@ -59,6 +74,8 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       const stay = stayDateOf(value);
       return formatStayDate(stay, language, stay.startsWith(thisYear) ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
     };
+    const monthOf = (value: string) => formatStayDate(stayDateOf(value), language, { month: 'short' }).replace('.', '');
+    const dayOf = (value: string) => formatStayDate(stayDateOf(value), language, { day: 'numeric' });
     const range = (booking: BookingListItem) => `${day(booking.checkInDate)} → ${day(booking.checkOutDate)}`;
     const nights = (booking: BookingListItem) => t('booking.list.nights', { count: bookingNights(booking) });
     const respondText = (booking: BookingListItem) =>
@@ -134,11 +151,12 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           sort: guestName,
           render: (booking, cell) => (
             <div className="flex min-w-0 items-center gap-3">
-              <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-9 rounded-full text-xs" />
+              <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full text-xs" />
               <div className="min-w-0">
-                {cell.open(guestName(booking) || t('compliance.checkout.guestFallback'))}
-                <span className="mt-0.5 block break-words text-sm text-foreground/70">
-                  {[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}
+                {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
+                <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-sm text-foreground/70">
+                  <Building2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  <span className="min-w-0 break-words">{[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}</span>
                 </span>
               </div>
             </div>
@@ -151,9 +169,15 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           default: true,
           sort: (booking) => stayDateOf(booking.checkInDate),
           render: (booking) => (
-            <div className="min-w-0">
-              <span className="whitespace-nowrap">{range(booking)}</span>
-              <span className="block text-sm text-foreground/70">{nights(booking)}</span>
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden="true" className={cn('flex w-11 shrink-0 flex-col items-center rounded-lg py-1 leading-none', dayTone(booking))}>
+                <span className="text-[0.625rem] font-semibold uppercase tracking-wide">{monthOf(booking.checkInDate)}</span>
+                <span className="mt-0.5 text-lg font-bold tabular-nums">{dayOf(booking.checkInDate)}</span>
+              </span>
+              <div className="min-w-0">
+                <span className="whitespace-nowrap">{range(booking)}</span>
+                <span className="block text-sm text-foreground/70">{nights(booking)}</span>
+              </div>
             </div>
           ),
           csv: (booking) => `${stayDateOf(booking.checkInDate)} → ${stayDateOf(booking.checkOutDate)}`,
@@ -183,7 +207,14 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           default: true,
           align: 'end',
           sort: (booking) => booking.totalPrice,
-          render: (booking) => <span className="whitespace-nowrap font-medium">{formatCurrency(booking.totalPrice, booking.currency)}</span>,
+          render: (booking) => (
+            <span className="flex flex-col items-end gap-0.5">
+              <span className="whitespace-nowrap font-semibold tabular-nums">{formatCurrency(booking.totalPrice, booking.currency)}</span>
+              {booking.paymentState && booking.status !== 'Cancelled' ? (
+                <span className={cn('whitespace-nowrap text-xs font-medium', PAYMENT_TEXT[booking.paymentState])}>{t(`booking.list.payment.${booking.paymentState}`)}</span>
+              ) : null}
+            </span>
+          ),
           csv: (booking) => booking.totalPrice,
         },
         { id: 'email', label: t('booking.list.columns.email'), render: (booking) => booking.guest?.email || '—', csv: (booking) => booking.guest?.email },

@@ -14,6 +14,7 @@ import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
+import { BookingsOverview } from './components/bookings-overview';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
@@ -54,7 +55,7 @@ function BookingsListPage() {
   );
 
   const list = useBookingsList({ canWrite, properties: Array.isArray(properties.data) ? properties.data : NO_PROPERTIES, handlers });
-  const { state } = useListState(list);
+  const { state, setChip } = useListState(list);
   const ready = !properties.isLoading;
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
   const counts = useBookingCounts(bookingFilterParams(state), { enabled: ready });
@@ -81,22 +82,25 @@ function BookingsListPage() {
             <EmptyState icon={emptyIcon ?? CalendarDays} {...empty} />
           </div>
         ) : (
-          <ListView
-            list={list}
-            mode="server"
-            rows={rows.data?.items ?? []}
-            totalCount={rows.data?.totalCount}
-            pageSize={BOOKINGS_PAGE_SIZE}
-            chipCounts={{ toConfirm: counts.data?.toConfirm }}
-            isLoading={!ready || rows.isLoading}
-            isRefreshing={rows.isPlaceholderData}
-            isError={rows.isError && !rows.isLoading}
-            error={rows.error}
-            errorTitle={t('booking.list.loadError')}
-            onRetry={() => void rows.refetch()}
-            viewsScope={viewsScope}
-            testId="bookings-list"
-          />
+          <>
+            <BookingsOverview counts={counts.data} chip={state.chip} onChip={setChip} />
+            <ListView
+              list={list}
+              mode="server"
+              rows={rows.data?.items ?? []}
+              totalCount={rows.data?.totalCount}
+              pageSize={BOOKINGS_PAGE_SIZE}
+              chipCounts={{ toConfirm: counts.data?.toConfirm }}
+              isLoading={!ready || rows.isLoading}
+              isRefreshing={rows.isPlaceholderData}
+              isError={rows.isError && !rows.isLoading}
+              error={rows.error}
+              errorTitle={t('booking.list.loadError')}
+              onRetry={() => void rows.refetch()}
+              viewsScope={viewsScope}
+              testId="bookings-list"
+            />
+          </>
         )}
       </div>
 

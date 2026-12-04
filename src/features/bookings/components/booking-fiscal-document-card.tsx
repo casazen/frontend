@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { FilePenLine, Send } from 'lucide-react';
+import { FileCheck2, FilePenLine, Send } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { BILLING_SETUP_PATH, BILLING_STEPS } from '@/features/fiscal/billing-wizard/billing-wizard-ids';
 import { useTranslation } from 'react-i18next';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
@@ -55,7 +55,7 @@ export function BookingFiscalDocumentCard({ bookingId, onEditRecipient }: { book
   const read = documentsReadOf({ enabled: canRead, isError: documents.isError, status: getHttpStatus(documents.error), hasData: documents.data !== undefined });
   const rows = read === 'ok' ? (documents.data ?? NO_DOCUMENTS) : NO_DOCUMENTS;
   const language = i18n.language;
-  const pageLink = canOpenPage && rows.length > 0 ? { actionLabel: t('fiscalDocuments.bookingCard.open'), href: FISCAL_DOCUMENTS_PATH } : {};
+  const pageLink = canOpenPage && rows.length > 0 ? { label: t('fiscalDocuments.bookingCard.open'), href: FISCAL_DOCUMENTS_PATH } : undefined;
 
   const failure = create.isError && create.variables?.bookingId === bookingId ? create.error : null;
   const reason = isAxiosError(failure) ? getProblemCode(failure.response?.data) : undefined;
@@ -63,7 +63,7 @@ export function BookingFiscalDocumentCard({ bookingId, onEditRecipient }: { book
     : reason === 'document_rule_not_configured' ? `${BILLING_SETUP_PATH}?step=${BILLING_STEPS.vat}` : null;
 
   return (
-    <PlainSection className="rounded-xl border bg-card p-4 sm:p-6" title={t('fiscalDocuments.bookingCard.title')} data-testid="booking-fiscal-document" {...pageLink}>
+    <InfoCard icon={FileCheck2} title={t('fiscalDocuments.bookingCard.title')} data-testid="booking-fiscal-document" action={pageLink}>
       <div className="min-w-0 space-y-3">
         {read === 'loading' || read === 'idle' ? (
           <p role="status" className="text-sm text-foreground/70" data-testid="booking-fiscal-document-loading">
@@ -155,6 +155,6 @@ export function BookingFiscalDocumentCard({ bookingId, onEditRecipient }: { book
 
         {issuing ? <IssueDocumentDialog document={issuing} onClose={() => setIssuing(null)} /> : null}
       </div>
-    </PlainSection>
+    </InfoCard>
   );
 }

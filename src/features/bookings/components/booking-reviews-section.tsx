@@ -1,8 +1,8 @@
 import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, MessageSquare, RefreshCw } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
+import { AlertCircle, MessageSquare, RefreshCw, Star } from 'lucide-react';
+import { InfoCard } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -107,12 +107,12 @@ function BookingReviewsBody({ booking, canWrite, kind, inviteEnabled }: BookingR
   const title = t('reviews.booking.title');
   if ((kind && reviews.isPending) || (inviteEnabled && invite.isPending)) {
     return (
-      <PlainSection title={title} data-testid="booking-reviews">
+      <InfoCard icon={Star} tone="warning" title={title} data-testid="booking-reviews">
         <div role="status" aria-busy="true" data-testid="booking-reviews-loading">
           <span className="sr-only">{t('reviews.booking.loading')}</span>
           <Skeleton aria-hidden="true" className="h-16 w-full max-w-xl motion-reduce:animate-none" />
         </div>
-      </PlainSection>
+      </InfoCard>
     );
   }
 
@@ -135,7 +135,7 @@ function BookingReviewsBody({ booking, canWrite, kind, inviteEnabled }: BookingR
   const readAt = data?.lastSyncedAt ? formatRomeDateTime(data.lastSyncedAt, i18n.language) : '';
 
   return (
-    <PlainSection title={title} data-testid="booking-reviews">
+    <InfoCard icon={Star} tone="warning" title={title} data-testid="booking-reviews">
       {inviteStatus && inviteView ? (
         <ReviewInviteBlock bookingId={booking.id} status={inviteStatus} view={inviteView} canWrite={canWrite} showReviewsLink={!items.some((item) => item.source === 'Review')} />
       ) : null}
@@ -195,6 +195,6 @@ function BookingReviewsBody({ booking, canWrite, kind, inviteEnabled }: BookingR
           )}
         </>
       )}
-    </PlainSection>
+    </InfoCard>
   );
 }

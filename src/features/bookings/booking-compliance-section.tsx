@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Archive, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { isAlloggiatiNotDue } from '@/features/alloggiati/alloggiati-status.utils';
 import { ComplianceDrawerButton } from '@/features/compliance/compliance-drawer/compliance-drawer-button';
@@ -52,7 +52,7 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
   const canUploadReceipt = arrivalDay !== undefined && arrivalDay <= todayInRome() && !receiptArchived && hasPermission('short-rent', 'alloggiati.submit');
 
   return (
-    <PlainSection title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
+    <InfoCard icon={Archive} title={t('compliance.drawer.section.title')} data-testid="booking-compliance-section">
       <p className="text-sm text-foreground/70">{t('compliance.drawer.section.body')}</p>
       <div className="flex flex-wrap items-center gap-2">
         <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: booking.propertyId, bookingId: booking.id }} testId="booking-compliance-drawer-trigger" />
@@ -63,13 +63,13 @@ export function BookingComplianceSection({ booking }: BookingComplianceSectionPr
           </Button>
         ) : null}
       </div>
-      <div className="pt-4">
+      <div className="pt-1">
         <BookingComplianceRecords bookingId={booking.id} enabled={available && owed} />
       </div>
       {uploading && arrivalDay !== undefined ? (
         <BookingReceiptUpload propertyId={booking.propertyId} propertyName={booking.propertyName} day={arrivalDay} onClose={() => setUploading(false)} />
       ) : null}
-    </PlainSection>
+    </InfoCard>
   );
 }
 
