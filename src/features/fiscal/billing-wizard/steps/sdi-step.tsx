@@ -1,19 +1,24 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Hourglass } from 'lucide-react';
+import { CheckCircle2, Hourglass, Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { shortId } from '@/features/owner-accounting/owner-accounting-model';
+import { getProblemMessage } from '@/lib/api-errors';
 import { useOwnerNames } from '@/queries/use-owner-accounting';
-import { useSdiIssuers } from '@/queries/use-fiscal-documents';
+import { useSaveSdiChannel, useSdiChannel, useSdiIssuers } from '@/queries/use-fiscal-documents';
 import { useCurrentUser } from '@/queries/use-users';
-import type { PropertyOwnerSummary, SdiIssuerRegistration } from '@/types';
+import type { PropertyOwnerSummary, SdiChannel, SdiChannelSetting, SdiIssuerRegistration } from '@/types';
 import { sdiConnectionOf } from '../billing-wizard-model';
 
 interface SdiStepProps {
   agency: boolean;
+  /** `sdiChannelChoice`: the organization chooses whether CasaZen sends its invoices or it uses its own service. */
+  channelChoice?: boolean;
 }
 
 function RegistrationBadge({ state }: { state: string }) {
@@ -31,19 +36,25 @@ function RegistrationBadge({ state }: { state: string }) {
  * connection is the server's, in one of three ways: CONNECTED (a channel is connected: the invoices go by themselves and the answers come back), WAITING FOR THE CREDENTIALS (the sending is on and the channel
  * has no credentials yet: the invoices wait «da inviare», and the issuer uploads the XML by hand to the portal of the tax agency and declares it), and, for each issuer with a VAT number (the organization, and every
  * owner who issues), where its registration at the channel stands (registered, waiting for the channel to enable its VAT number, or not asked yet): a registration that waits is nothing the person has to do. A read
- * that failed is told as such, with a retry, and never as «connected». The texts never name the channel.
+ * that failed is told as such, with a retry, and never as «connected». The texts never name the channel. With `sdiChannelChoice` on the organization also chooses the channel (decision of 2026-12-04): CasaZen's,
+ * whose cost is in the subscription, or its own service; with its own, CasaZen sends nothing, so the step says how to upload and declare and shows no registration.
  */
-export function SdiStep({ agency }: SdiStepProps) {
+export function SdiStep({ agency, channelChoice = false }: SdiStepProps) {
   const { t } = useTranslation();
   const issuers = useSdiIssuers(true);
+  const channel = useSdiChannel(channelChoice);
   const owners = useOwnerNames(agency);
   const { org } = useCurrentUser();
 
-  if (issuers.isPending) return <SkeletonCard lines={3} label={t('billingWizard.sdi.loading')} />;
+  if (issuers.isPending || (channelChoice && channel.isPending)) return <SkeletonCard lines={3} label={t('billingWizard.sdi.loading')} />;
   if (issuers.isError || !issuers.data) return <ErrorState title={t('billingWizard.sdi.loadError')} error={issuers.error} onRetry={() => void issuers.refetch()} testId="billing-sdi-error" />;
+  if (channelChoice && (channel.isError || !channel.data)) {
+    return <ErrorState title={t('billingWizard.sdi.channel.loadError')} error={channel.error} onRetry={() => void channel.refetch()} testId="billing-sdi-channel-error" />;
+  }
 
   const { providerConfigured, issuers: list } = issuers.data;
-  const connection = sdiConnectionOf({ providerConfigured, sendingOn: true });
+  const own = channelChoice && channel.data?.channel === 'Own';
+  const connection = own ? 'ownChannel' : sdiConnectionOf({ providerConfigured, sendingOn: true });
   const nameOf = (issuer: SdiIssuerRegistration): string => {
     if (issuer.propertyOwnerId === null) return org?.name?.trim() || t('billingWizard.sdi.issuers.organization');
     const owner: PropertyOwnerSummary | undefined = owners.data?.find((candidate) => candidate.id === issuer.propertyOwnerId);
@@ -52,9 +63,15 @@ export function SdiStep({ agency }: SdiStepProps) {
 
   return (
     <>
-      <p className="text-sm text-foreground/80">{t('billingWizard.sdi.intro')}</p>
+      <p className="text-sm text-foreground/80">{t(channelChoice ? 'billingWizard.sdi.introChoice' : 'billingWizard.sdi.intro')}</p>
 
-      {connection === 'connected' ? (
+      {channelChoice && channel.data ? <ChannelChoice setting={channel.data} /> : null}
+
+      {connection === 'ownChannel' ? (
+        <Alert variant="info" icon={Upload} title={t('billingWizard.sdi.state.ownChannel.title')} data-testid="billing-sdi-connection" data-connection={connection}>
+          {t('billingWizard.sdi.state.ownChannel.body')}
+        </Alert>
+      ) : connection === 'connected' ? (
         <Alert variant="success" icon={CheckCircle2} title={t('billingWizard.sdi.state.connected.title')} data-testid="billing-sdi-connection" data-connection={connection}>
           {t('billingWizard.sdi.state.connected.body')}
         </Alert>
@@ -64,6 +81,7 @@ export function SdiStep({ agency }: SdiStepProps) {
         </Alert>
       )}
 
+      {own ? null : (
       <section className="space-y-2" aria-labelledby="billing-sdi-issuers-title">
         <h3 id="billing-sdi-issuers-title" className="text-sm font-semibold">
           {t('billingWizard.sdi.issuers.title')}
@@ -88,9 +106,42 @@ export function SdiStep({ agency }: SdiStepProps) {
           </ul>
         )}
       </section>
+      )}
 
-      <p className="text-sm text-foreground/70">{t('billingWizard.sdi.note')}</p>
+      {own ? null : <p className="text-sm text-foreground/70">{t('billingWizard.sdi.note')}</p>}
     </>
+  );
+}
+
+const CHANNELS: readonly SdiChannel[] = ['CasaZen', 'Own'];
+
+/** The choice of the channel, saved as soon as it changes; the card checked is the one the server says, so a refused save leaves the choice as it was. */
+function ChannelChoice({ setting }: { setting: SdiChannelSetting }) {
+  const { t } = useTranslation();
+  const save = useSaveSdiChannel();
+  const choose = (channel: SdiChannel) => {
+    if (channel === setting.channel || save.isPending) return;
+    save.mutate(channel, {
+      onSuccess: (saved) => toast.success(t(`billingWizard.sdi.channel.saved.${saved.channel}`)),
+      onError: (error) => toast.error(getProblemMessage(error, t) ?? t('billingWizard.sdi.channel.saveError')),
+    });
+  };
+  return (
+    <ChoiceGroup legend={t('billingWizard.sdi.channel.legend')} legendVisible minCardWidth={14}>
+      {CHANNELS.map((channel) => (
+        <ChoiceCard
+          key={channel}
+          name="billing-sdi-channel"
+          value={channel}
+          checked={setting.channel === channel}
+          disabled={save.isPending}
+          onChange={() => choose(channel)}
+          title={t(`billingWizard.sdi.channel.${channel}.title`)}
+          description={t(`billingWizard.sdi.channel.${channel}.description`)}
+          data-testid={`billing-sdi-channel-${channel}`}
+        />
+      ))}
+    </ChoiceGroup>
   );
 }
 

@@ -1897,6 +1897,27 @@
         "supplier": "Fornitore",
         "host": "Host"
       }
+    },
+    "sdiUsage": {
+      "title": "Invii allo SDI per cliente",
+      "description": "Quante fatture elettroniche CasaZen ha inviato allo SDI per ogni cliente nel mese (ora di Roma). L’intermediario fa pagare ogni file inviato, anche quelli rifiutati.",
+      "previous": "Mese prima",
+      "next": "Mese dopo",
+      "total": "Totale del mese: {{attempts}} invii, {{accepted}} accettati.",
+      "loadError": "Impossibile leggere gli invii allo SDI.",
+      "retry": "Riprova",
+      "empty": "Nessun invio e nessun cliente con il canale di CasaZen in questo mese.",
+      "table": {
+        "organization": "Cliente",
+        "channel": "Canale",
+        "attempts": "Inviati",
+        "accepted": "Accettati",
+        "refused": "Rifiutati"
+      },
+      "channel": {
+        "CasaZen": "CasaZen",
+        "Own": "Proprio"
+      }
     }
   },
   "agencyFinance": {
@@ -4107,7 +4128,29 @@
         "waitingCredentials": {
           "body": "Il collegamento allo SDI non è ancora attivo: mancano le credenziali, che le mette CasaZen. Finché non ci sono le fatture restano «da inviare»: scarichi l’XML dal documento, lo carichi a mano sul portale dell’Agenzia delle Entrate e lo dichiari inviato.",
           "title": "In attesa delle credenziali"
+        },
+        "ownChannel": {
+          "title": "Invii con il tuo servizio",
+          "body": "CasaZen non trasmette le tue fatture: restano «da inviare» finché non scarichi l’XML dal documento, lo carichi sul tuo servizio e lo dichiari inviato."
         }
+      },
+      "introChoice": "Scegli come le fatture elettroniche arrivano allo SDI: le invia CasaZen, oppure le invii tu con il tuo servizio.",
+      "channel": {
+        "legend": "Chi invia le fatture elettroniche allo SDI",
+        "CasaZen": {
+          "title": "Le invia CasaZen",
+          "description": "CasaZen trasmette le fatture allo SDI e ti dice quando sono consegnate o scartate. Il servizio è compreso nel canone mensile."
+        },
+        "Own": {
+          "title": "Uso il mio servizio di invio",
+          "description": "Scarichi l’XML di ogni fattura, lo carichi sul tuo servizio o sul portale dell’Agenzia delle Entrate e lo dichiari inviato in CasaZen."
+        },
+        "saved": {
+          "CasaZen": "Da ora CasaZen invia le tue fatture elettroniche allo SDI.",
+          "Own": "Da ora invii le fatture elettroniche con il tuo servizio."
+        },
+        "saveError": "Impossibile salvare la scelta del canale di invio.",
+        "loadError": "Impossibile leggere il canale di invio scelto."
       }
     },
     "steps": {
@@ -11075,7 +11118,8 @@
         "delivered": "Lo SDI l’ha consegnata. Se qualcosa non va, la correggi con una nota di credito.",
         "noChannel": "Il collegamento allo SDI non è ancora attivo, quindi l’invio si fa a mano: scarica l’XML (pulsante «XML»), caricalo sul portale «Fatture e Corrispettivi» dell’Agenzia delle Entrate e poi premi «Dichiara inviato a mano».",
         "ownerRejected": "Una fattura al proprietario scartata si corregge con una nota di credito, dalle fatture ai proprietari.",
-        "readOnly": "Puoi vedere lo stato; per inviare o dichiarare serve chi può cambiare i documenti."
+        "readOnly": "Puoi vedere lo stato; per inviare o dichiarare serve chi può cambiare i documenti.",
+        "ownChannel": "Invii le fatture con il tuo servizio: scarica l’XML (pulsante «XML»), caricalo e poi premi «Dichiara inviato a mano». Se vuoi che le invii CasaZen, sceglilo nella procedura «Fatturazione», passo «Invio allo SDI»."
       },
       "loadError": "Impossibile leggere lo stato dello SDI.",
       "loading": "Controllo lo stato…",
@@ -11096,7 +11140,8 @@
         "notConfigured": "Non c’è ancora un collegamento allo SDI: non è stato inviato niente. Scarica l’XML, caricalo a mano sul portale dell’Agenzia delle Entrate e premi «Dichiara inviato a mano».",
         "refused": "Il canale non ha accettato il file: il documento resta «da inviare».",
         "submitted": "Il file è stato preso in carico dal canale: ora aspettiamo la risposta dello SDI. La vedi qui, e nel «Da fare» se viene scartato.",
-        "unconfirmed": "Non siamo riusciti a confermare l’invio: controlla lo stato qui sopra prima di riprovare."
+        "unconfirmed": "Non siamo riusciti a confermare l’invio: controlla lo stato qui sopra prima di riprovare.",
+        "ownChannel": "Invii le fatture con il tuo servizio: CasaZen non ha inviato niente. Scarica l’XML, caricalo sul tuo servizio e poi premi «Dichiara inviato a mano»."
       }
     }
   },
@@ -17589,7 +17634,8 @@
     "ownerInvoices": "Fatture ai proprietari",
     "owners": "Proprietari",
     "selfBilling": "Autofatture (TD17)",
-    "withholding": "Ritenute d'acconto"
+    "withholding": "Ritenute d'acconto",
+    "sdiUsage": "Consumi SDI"
   },
   "notFound": {
     "title": "Pagina non trovata",

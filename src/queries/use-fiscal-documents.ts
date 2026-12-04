@@ -12,6 +12,7 @@ import {
   getDocument,
   getDocumentSdi,
   getDocumentsContext,
+  getSdiChannel,
   getSdiIssuers,
   issueBatch,
   issueDocument,
@@ -19,6 +20,7 @@ import {
   listDocuments,
   listDraftsForBatch,
   refreshDraft,
+  saveSdiChannel,
   sendDocumentEmail,
   startDocumentCorrection,
   submitDocumentSdi,
@@ -28,7 +30,7 @@ import { withoutRequest } from '@/features/marketplace/activation/use-sequential
 import i18n from '@/i18n/config';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { saveBlobAs } from '@/lib/file-download';
-import type { FiscalCreditNoteRequest, FiscalDocumentCriteria, FiscalDocumentEntry, FiscalDocumentExportFormat, SdiDeclaration, SdiScope } from '@/types';
+import type { FiscalCreditNoteRequest, FiscalDocumentCriteria, FiscalDocumentEntry, FiscalDocumentExportFormat, SdiChannel, SdiDeclaration, SdiScope } from '@/types';
 import { PAYMENTS_KEY } from './use-payments';
 import { useRestartOnNewWaiting, useWatchWindow } from './use-watch-window';
 
@@ -424,6 +426,38 @@ export function useSdiIssuers(enabled: boolean) {
     queryFn: () => getSdiIssuers(),
     enabled,
     ...FRESH,
+  });
+}
+
+const SDI_CHANNEL_KEY = [...FISCAL_DOCUMENTS_KEY, 'sdi-channel'] as const;
+
+/**
+ * The channel the organization chose for its electronic invoices (`GET api/fiscal/sdi/channel`): read again whenever a screen that shows it opens (`FRESH`). `enabled: false` while `sdiChannelChoice` or the sending is
+ * off: the endpoint answers 404 then.
+ */
+export function useSdiChannel(enabled: boolean) {
+  return useQuery({
+    queryKey: SDI_CHANNEL_KEY,
+    queryFn: () => getSdiChannel(),
+    enabled,
+    retry: false,
+    ...FRESH,
+  });
+}
+
+/**
+ * Chooses the channel (`PUT api/fiscal/sdi/channel`). The answer is written to the query of the channel, and every read of the documents is asked again: whether «Invia» goes out and what the step of the wizard
+ * says follow the channel.
+ */
+export function useSaveSdiChannel() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (channel: SdiChannel) => saveSdiChannel(channel),
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(SDI_CHANNEL_KEY, saved);
+      await queryClient.invalidateQueries({ queryKey: FISCAL_DOCUMENTS_KEY, predicate: (query) => query.queryKey[2] !== 'sdi-channel' });
+    },
+    gcTime: 0,
   });
 }
 

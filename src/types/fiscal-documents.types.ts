@@ -213,3 +213,13 @@ export interface SdiIssuers {
   providerConfigured: boolean;
   issuers: SdiIssuerRegistration[];
 }
+
+/** Through which channel the organization's electronic invoices reach the SDI: CasaZen's (its cost is in the subscription) or the organization's own service. */
+export type SdiChannel = 'CasaZen' | 'Own';
+
+/** The channel the organization chose (`GET/PUT api/fiscal/sdi/channel`, behind `sdiChannelChoice`), and whether CasaZen's channel is connected in this environment. */
+export interface SdiChannelSetting {
+  channel: SdiChannel;
+  changedAt: string | null;
+  providerConfigured: boolean;
+}

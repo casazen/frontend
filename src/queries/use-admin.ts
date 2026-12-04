@@ -40,3 +40,12 @@ export function useAdminJobs() {
     refetchInterval: 30_000,
   });
 }
+
+/** The files sent to the SDI intermediary in a month (Europe/Rome), for each organization: behind `sdiChannelChoice` (the endpoint answers 404 while it is off). */
+export function useSdiUsage(year: number, month: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [ADMIN_KEY, 'sdi-usage', year, month],
+    queryFn: () => AdminApi.getSdiUsage(year, month),
+    enabled,
+  });
+}

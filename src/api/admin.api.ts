@@ -58,6 +58,25 @@ export interface DemoResetResult {
   unpublishedRemoved: number;
 }
 
+/** The files sent to the SDI intermediary in a month for one organization (`GET api/admin/sdi-usage`): each is billed by the intermediary, a refused one too. */
+export interface SdiOrgUsage {
+  orgId: string;
+  orgName: string;
+  /** `CasaZen` or `Own`, as the organization has it now. */
+  channel: string;
+  attempts: number;
+  accepted: number;
+  refused: number;
+}
+
+export interface SdiUsage {
+  year: number;
+  month: number;
+  attempts: number;
+  accepted: number;
+  organizations: SdiOrgUsage[];
+}
+
 export const AdminApi = {
   getStats: (): Promise<AdminStats> =>
     ApiClient.get<AdminStats>('/admin/stats'),
@@ -95,4 +114,7 @@ export const AdminApi = {
 
   resetDemoShowcase: (orgId: string, confirmation: string, removeUnpublished: boolean): Promise<DemoResetResult> =>
     ApiClient.post<DemoResetResult>(`/admin/demo/orgs/${orgId}/reset`, { confirmation, removeUnpublished }),
+
+  getSdiUsage: (year: number, month: number): Promise<SdiUsage> =>
+    ApiClient.get<SdiUsage>('/admin/sdi-usage', { year, month }),
 };

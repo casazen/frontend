@@ -1897,6 +1897,27 @@
         "supplier": "Supplier",
         "host": "Host"
       }
+    },
+    "sdiUsage": {
+      "title": "SDI submissions by customer",
+      "description": "How many electronic invoices CasaZen sent to the SDI for each customer in the month (Rome time). The intermediary charges every file sent, rejected ones included.",
+      "previous": "Previous month",
+      "next": "Next month",
+      "total": "Month total: {{attempts}} submissions, {{accepted}} accepted.",
+      "loadError": "The SDI submissions could not be read.",
+      "retry": "Retry",
+      "empty": "No submission and no customer on CasaZen’s channel in this month.",
+      "table": {
+        "organization": "Customer",
+        "channel": "Channel",
+        "attempts": "Sent",
+        "accepted": "Accepted",
+        "refused": "Refused"
+      },
+      "channel": {
+        "CasaZen": "CasaZen",
+        "Own": "Own"
+      }
     }
   },
   "agencyFinance": {
@@ -4107,7 +4128,29 @@
         "waitingCredentials": {
           "body": "The connection to the SDI is not active yet: the credentials are missing, and CasaZen puts them in. Until they are there the invoices stay «to send»: you download the XML from the document, upload it by hand to the portal of the tax agency and declare it sent.",
           "title": "Waiting for the credentials"
+        },
+        "ownChannel": {
+          "title": "You send with your own service",
+          "body": "CasaZen does not send your invoices: they stay «to send» until you download the XML from the document, upload it to your service and declare it sent."
         }
+      },
+      "introChoice": "Choose how the electronic invoices reach the SDI: CasaZen sends them, or you send them with your own service.",
+      "channel": {
+        "legend": "Who sends the electronic invoices to the SDI",
+        "CasaZen": {
+          "title": "CasaZen sends them",
+          "description": "CasaZen sends the invoices to the SDI and tells you when they are delivered or rejected. The service is included in the monthly fee."
+        },
+        "Own": {
+          "title": "I use my own sending service",
+          "description": "You download the XML of each invoice, upload it to your service or to the portal of the tax agency, and declare it sent in CasaZen."
+        },
+        "saved": {
+          "CasaZen": "From now on CasaZen sends your electronic invoices to the SDI.",
+          "Own": "From now on you send the electronic invoices with your own service."
+        },
+        "saveError": "The choice of the sending channel could not be saved.",
+        "loadError": "The chosen sending channel could not be read."
       }
     },
     "steps": {
@@ -11075,7 +11118,8 @@
         "delivered": "The SDI delivered it. If something is wrong, you correct it with a credit note.",
         "noChannel": "The connection to the SDI is not active yet, so sending is done by hand: download the XML («XML» button), upload it to the «Fatture e Corrispettivi» portal of the tax agency and then press «Declare sent by hand».",
         "ownerRejected": "A rejected invoice to an owner is corrected with a credit note, from the invoices to the owners.",
-        "readOnly": "You can see the state; to send or declare, you need someone who can change the documents."
+        "readOnly": "You can see the state; to send or declare, you need someone who can change the documents.",
+        "ownChannel": "You send the invoices with your own service: download the XML («XML» button), upload it and then press «Declare sent by hand». If you want CasaZen to send them, choose it in the «Billing» wizard, step «Sending to the SDI»."
       },
       "loadError": "The SDI state could not be read.",
       "loading": "Checking the state…",
@@ -11096,7 +11140,8 @@
         "notConfigured": "There is no connection to the SDI yet: nothing was sent. Download the XML, upload it by hand to the portal of the tax agency and press «Declare sent by hand».",
         "refused": "The channel did not accept the file: the document stays «to send».",
         "submitted": "The channel took the file: now we wait for the answer of the SDI. You see it here, and in «To do» if it is rejected.",
-        "unconfirmed": "We could not confirm the sending: check the state above before you try again."
+        "unconfirmed": "We could not confirm the sending: check the state above before you try again.",
+        "ownChannel": "You send the invoices with your own service: CasaZen sent nothing. Download the XML, upload it to your service and then press «Declare sent by hand»."
       }
     }
   },
@@ -17589,7 +17634,8 @@
     "ownerInvoices": "Invoices to the owners",
     "owners": "Owners",
     "selfBilling": "Self-billed invoices (TD17)",
-    "withholding": "Withholding tax"
+    "withholding": "Withholding tax",
+    "sdiUsage": "SDI usage"
   },
   "notFound": {
     "title": "Page not found",
