@@ -247,6 +247,8 @@ test.describe('Command palette (UI-06)', () => {
       await openPage(page, '/app/short-rent', 'short-stay');
       await openFromKeyboard(page);
       await search(page, 'incass');
+      // The guide and the server answer after the pause in typing: the last row is the last only once they have.
+      await expect(group(page, 'Guida')).toBeVisible();
 
       const row = options(page).first();
       await expect(row).toContainText('Incassi');
