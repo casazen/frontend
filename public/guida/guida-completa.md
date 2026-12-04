@@ -2640,6 +2640,8 @@ Funzionalità: Schede doppie; Cosa fa: Propone di unire le schede della stessa p
 Funzionalità: Gruppi di ospiti; Cosa fa: Elenchi di ospiti con qualcosa in comune, con le regole in parole semplici e il numero di ospiti, da scegliere o da descrivere all'AI; Dove si trova: Ospiti e marketing › «Gruppi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Creare un gruppo di ospiti
 Funzionalità: Importazione di ospiti; Cosa fa: Porta nella tua lista gli ospiti di un file Excel o CSV, in quattro passi, riconoscendo da sola le colonne; Dove si trova: Ospiti e marketing › «Gruppi» › «Importa ospiti da un file»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Importare ospiti da un file
 Funzionalità: Campagne e-mail; Cosa fa: Procedura guidata per scrivere ai tuoi ospiti, con idee dell'AI, approvazione, programmazione e risultati; Dove si trova: Ospiti e marketing › «Campagne»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scrivere e mandare una campagna
+Funzionalità: Studio dei contenuti; Cosa fa: Mostra l'e-mail o il post come lo vedrà l'ospite (e-mail su computer e telefono, post su Instagram, Facebook e LinkedIn), lo fa correggere a mano, anche con l'editor visivo, o con l'AI, e tiene tutte le versioni; Dove si trova: Ospiti e marketing › «Campagne» › procedura guidata, passo «Messaggio» · «Tutte le idee e i contenuti» › «Apri nello studio»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Correggere un contenuto nello studio
+Funzionalità: Pubblicazione sui social; Cosa fa: Pubblica subito o programma un post su Instagram, Facebook e LinkedIn dagli account collegati, con lo stato di ogni pubblicazione; Dove si trova: Studio dei contenuti › «Pubblica»; Chi può usarla: gestore, amministratore (collega gli account chi gestisce tutta l'organizzazione); Disponibilità: Su attivazione; Come si usa: Pubblicare o programmare un post sui social
 Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche proposto dall'AI), dettagli delle case, quante e-mail al mese, chi è fedele, newsletter periodica; Dove si trova: Ospiti e marketing › «Campagne» › «Impostazioni marketing»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Impostare lo stile e le regole del marketing
 
 ### Come funziona
@@ -2648,7 +2650,9 @@ Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche propo
 
 - Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
 - Ospiti e marketing. Di partenza è spento. È in fase di rifinitura: quello che trovi funziona (elenco e schede degli ospiti, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati). Per mandare una campagna serve anche il modulo «CRM e Marketing» nella tua offerta.
-- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email.
+- Studio dei contenuti. È un'aggiunta di «Ospiti e marketing», spenta di partenza: quando è attiva, i testi dell'AI si aprono nello studio invece che nei semplici campi di testo.
+- Pubblicazione sui social. Anch'essa spenta di partenza e separata dallo studio. Senza di essa i post restano testi da copiare e pubblicare tu.
+- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email. Sui social CasaZen pubblica i post, ma non risponde ai commenti e non mostra le statistiche dei post.
 
 #### Le routine
 
@@ -2694,6 +2698,20 @@ Quando una campagna parte:
 - ogni email ha il link per annullare l'iscrizione;
 - c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla);
 - se il modulo viene spento prima dell'invio, la campagna programmata torna «Approvata» e non parte.
+
+#### Lo studio dei contenuti
+
+Quando lo studio è attivo, ogni testo scritto dall'AI (l'e-mail di una campagna o un post) si apre in una finestra con due parti: a sinistra lo modifichi, a destra vedi come lo vedrà l'ospite.
+- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona.
+- Il post è mostrato come appare nel feed di Instagram, di Facebook o di LinkedIn (scegli il social in alto): foto, testo tagliato con «altro» dove lo taglia il social, hashtag. È un'anteprima indicativa: ogni social può tagliare testo e foto in modo un po' diverso.
+Nella scheda «Modifica» cambi a mano oggetto, testo di anteprima, titolo, testo, pulsante e foto (per l'e-mail una copertina, per i post fino a 10 foto, 9 su LinkedIn), e per i post gli hashtag. Per l'e-mail puoi passare da «Testo semplice» a «Editor visivo»: scrivi come in un programma di videoscrittura (grassetto, link, titoli, elenchi; digita / per inserire un blocco). Le sole immagini ammesse sono le foto della struttura: le altre vengono tolte. I contatori ti avvisano se superi i limiti di ogni social (per esempio 2.200 caratteri e 30 hashtag su Instagram, dove serve almeno una foto).
+Nella scheda «Chiedi all'AI» scrivi cosa cambiare («rendila più breve e aggiungi che la colazione è inclusa») o premi una richiesta pronta («Più breve», «Più calorosa», «Più formale», «Più urgenza», «Aggiungi un'offerta», «In inglese», e «Oggetto più forte» per le e-mail o «Prima riga più forte», «Qualche emoji», «Hashtag migliori» per i post). L'AI parte da quello che vedi, anche dalle modifiche non ancora salvate, e cambia solo ciò che chiedi; non inventa prezzi, sconti o date.
+Ogni salvataggio e ogni riscrittura dell'AI è una versione. Nella scheda «Versioni» vedi chi l'ha prodotta (l'AI, l'AI su tua richiesta, tu a mano) e la richiesta fatta all'AI; con «Ripristina» torni a una versione precedente, che diventa la più recente: non si perde niente. Se qualcun altro ha salvato nel frattempo, CasaZen non sovrascrive il suo lavoro: ti avvisa e ti propone «Ricarica l'ultima versione».
+
+#### I post sui social
+
+Con la pubblicazione sui social attiva, nello studio di un post compare la scheda «Pubblica». La prima volta chi gestisce tutta l'organizzazione preme «Collega gli account»: si apre una pagina sicura dove accede a Instagram, Facebook o LinkedIn (CasaZen non vede le password), poi torna nello studio e preme «Aggiorna». Per Instagram serve un account professionale collegato a una pagina Facebook.
+Poi scegli su quali account pubblicare e quando: «Subito» o «Programma», con data e ora in ora italiana. Pubblicare vale come approvazione: esce esattamente la versione salvata che vedi nell'anteprima (se hai modifiche non salvate il pulsante resta spento). In «Pubblicazioni» vedi lo stato di ogni invio (Programmato, In pubblicazione, Pubblicato, Pubblicato in parte, Non pubblicato, Annullato), il link al post pubblicato e, se un social l'ha rifiutato, il motivo in parole semplici. Un post programmato si può annullare finché non è partito; uno pubblicato si toglie dal social stesso. Per uno stesso contenuto c'è al massimo una pubblicazione in attesa alla volta.
 
 ### Come fare
 
@@ -2804,12 +2822,34 @@ Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua 
 2. Passo «Obiettivo»: scegli cosa vuoi ottenere. Sotto ogni obiettivo vedi il gruppo consigliato.
 3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento oppure «Salta, scrivo senza evento».
-5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano.
+5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano. Se lo studio dei contenuti è attivo, al posto dei campi trovi lo studio, con l'e-mail vera a destra (Correggere un contenuto nello studio): salva le modifiche prima di premere «Continua».
 6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Chi può decidere la approva da «Da approvare» (Cruscotto).
 7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma».
 8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Aperte», «Clic», «Disiscritti».
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
 Una campagna inviata non si ritira. Le email partono solo agli ospiti che hanno dato il consenso e non hanno annullato l'iscrizione.
+
+#### Correggere un contenuto nello studio
+
+Ti serve: «Ospiti e marketing» e lo studio dei contenuti attivi, il permesso per il marketing e un testo scritto dall'AI.
+1. Apri lo studio: nella procedura «Nuova campagna» arrivi al passo «Messaggio» e premi «Scrivilo con l'AI»; per un testo già pronto apri Ospiti e marketing › Campagne › «Tutte le idee e i contenuti», tocca il titolo del contenuto e premi «Apri nello studio». Per un post nuovo premi «Contenuti per social e annunci», scegli casa, gruppo e canale, premi «Genera con AI» e poi «Apri nello studio» sul contenuto creato.
+2. Guarda a destra «Come lo vedrà l'ospite»: per un'e-mail scegli «Computer» o «Telefono», per un post scegli il social.
+3. Per cambiarlo a mano usa la scheda «Modifica». Per l'e-mail puoi scegliere «Editor visivo» e scrivere con grassetto, link, titoli ed elenchi.
+4. Per farlo cambiare all'AI apri «Chiedi all'AI», scrivi cosa vuoi cambiare e premi «Riscrivi con l'AI», oppure premi una richiesta pronta. Il risultato è una nuova versione.
+5. Premi «Salva». Con «Annulla modifiche» torni all'ultima versione salvata.
+6. Per tornare indietro apri «Versioni» e premi «Ripristina» sulla versione che vuoi.
+Se chiudi la finestra con modifiche non salvate, CasaZen te lo chiede prima: «Continua a modificare» o «Chiudi senza salvare».
+
+#### Pubblicare o programmare un post sui social
+
+Ti serve: lo studio dei contenuti e la pubblicazione sui social attivi, il permesso per il marketing, un post salvato e almeno un account collegato (lo collega chi gestisce tutta l'organizzazione). Per Instagram serve almeno una foto.
+1. Apri il post nello studio (Correggere un contenuto nello studio) e la scheda «Pubblica».
+2. Se gli account non sono ancora collegati, premi «Collega gli account», accedi ai social nella pagina che si apre, poi torna e premi «Aggiorna».
+3. In «Dove pubblicare» scegli gli account.
+4. In «Quando» scegli «Subito» oppure «Programma» e indica data e ora (ora italiana, nel futuro ed entro sei mesi).
+5. Premi «Pubblica ora» o «Programma la pubblicazione».
+6. Segui lo stato in «Pubblicazioni»; per un post programmato puoi premere «Annulla» finché non è partito.
+Se il social risponde con un errore, CasaZen lo scrive nella riga della pubblicazione: correggi il post, salvalo e pubblicalo di nuovo. Se il social non ha risposto, controlla sul social prima di riprovare, per non pubblicare due volte.
 
 #### Impostare lo stile e le regole del marketing
 
@@ -2877,7 +2917,11 @@ Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato
 
 #### Il CRM manda messaggi su WhatsApp?
 
-No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefonate.
+No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefonate. Sui social CasaZen pubblica post (se la pubblicazione sui social è attiva), non messaggi privati.
+
+#### L'anteprima dell'e-mail è proprio quella che arriva?
+
+Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima) e il modo in cui ogni programma di posta disegna i caratteri.
 
 #### La routine «Invia codice di accesso» non manda il codice. Perché?
 
@@ -2890,6 +2934,8 @@ Il codice parte solo se la verifica dell'identità dell'ospite è riuscita (su a
 - Gruppo: elenco di ospiti scelto con regole (nei vecchi testi si chiama anche «segmento» o «pubblico»).
 - Consenso: il permesso dell'ospite a ricevere novità e offerte.
 - Scheda ospite: la pagina dell'ospite con soggiorni, spesa e contatti.
+- Studio dei contenuti: la finestra dove vedi un'e-mail o un post come lo vedrà l'ospite e lo correggi a mano o con l'AI.
+- Versione: ogni salvataggio o riscrittura dell'AI di un contenuto; una versione precedente si può ripristinare.
 
 ### Vedi anche
 

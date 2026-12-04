@@ -21,6 +21,7 @@ import {
 import { messageThreadPath, reviewThreadPath } from '@/lib/message-hub-routes';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
+import { emailDocument } from '@/features/marketing/studio/email-document';
 
 const EXPIRY_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
@@ -43,7 +44,18 @@ function ItemText({ item }: { item: ApprovalQueueItem }) {
       {campaign ? (
         <>
           <p className="font-semibold">{campaign.subject}</p>
-          <p className="mt-3 whitespace-pre-wrap">{campaign.body}</p>
+          {/<[a-z][^>]*>/i.test(campaign.body) ? (
+            <iframe
+              title={campaign.subject}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              srcDoc={emailDocument(campaign.body)}
+              className="mt-3 block h-96 w-full rounded-md border-0 bg-white ring-1 ring-border"
+              data-testid="approval-item-email"
+            />
+          ) : (
+            <p className="mt-3 whitespace-pre-wrap">{campaign.body}</p>
+          )}
         </>
       ) : (
         <p className="whitespace-pre-wrap">{text}</p>

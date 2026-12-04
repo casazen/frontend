@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { emailDocument } from './studio/email-document';
 import { useCampaignReport, useScheduleCampaign, useSubmitForApproval } from '@/queries/campaigns';
 import type { Campaign } from '@/types/campaign.types';
 import { marketingErrorText } from './marketing-error';
@@ -14,7 +15,7 @@ import { marketingErrorText } from './marketing-error';
 type Status = Campaign['status'];
 
 const PIPELINE = ['draft', 'approval', 'approved', 'scheduled', 'sent'] as const;
-const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sending: 3, Failed: 3, Sent: 4 };
+const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sent: 4 };
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const toLocalInput = (date: Date) =>
@@ -50,7 +51,7 @@ function Pipeline({ status }: { status: Status }) {
           <li key={step} aria-current={state === 'current' ? 'step' : undefined} className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span
               aria-hidden="true"
-              className={cn('h-1.5 rounded-full', state === 'todo' ? 'bg-muted' : status === 'Failed' && state === 'current' ? 'bg-danger-foreground' : 'bg-primary')}
+              className={cn('h-1.5 rounded-full', state === 'todo' ? 'bg-muted' : 'bg-primary')}
             />
             <span className={cn('truncate text-xs max-sm:sr-only', state === 'current' ? 'font-semibold text-foreground' : 'text-foreground/70')}>
               {t(`marketingHub.pipeline.${step}`)}
@@ -205,7 +206,14 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
         </button>
         {open ? (
           <div className="mt-3 space-y-4">
-            <p className="whitespace-pre-wrap break-words text-sm text-foreground/85">{campaign.body}</p>
+            <iframe
+              title={t('marketingHub.studio.preview.frameTitle')}
+              sandbox=""
+              referrerPolicy="no-referrer"
+              srcDoc={emailDocument(campaign.body)}
+              className="block h-[28rem] w-full rounded-xl border-0 bg-white ring-1 ring-border"
+              data-testid="campaign-body-frame"
+            />
             <Results campaign={campaign} open={open} />
           </div>
         ) : null}

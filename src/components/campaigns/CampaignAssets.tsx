@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, ChevronDown, Mail, Megaphone, Share2 } from 'lucide-react';
+import { CalendarDays, ChevronDown, Mail, Megaphone, Share2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { ApiClient } from '@/api/client';
 import { assetQueryKey, saveAssetDraft, type GeneratedContent } from '@/api/marketing-studio.api';
 import { Button } from '@/components/ui/button';
 import { eventDateText } from '@/features/marketing/event-date';
+import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
+import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
+import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useProperties } from '@/queries/use-properties';
 import { ToneTile } from '@/features/marketing/tone-tile';
 import { cn } from '@/lib/utils';
 import { MarketingError } from './MarketingInputs';
@@ -16,6 +21,10 @@ const assets = '/campaigns/studio/assets';
 export function CampaignAssets() {
   const { t } = useTranslation();
   const list = useQuery({ queryKey: assetQueryKey, queryFn: () => ApiClient.get<GeneratedContent[]>(assets) });
+  const properties = useProperties({ mode: 'short' });
+  const [studioId, setStudioId] = useState<string | null>(null);
+  const nameOf = (id: string | undefined) => properties.data?.find((property) => property.id === id)?.name;
+  const studioAsset = list.data?.find((item) => item.id === studioId);
   return (
     <section className="space-y-3">
       <h2 className="text-xl font-semibold">{t('marketingStudio.assets')}</h2>
@@ -23,14 +32,16 @@ export function CampaignAssets() {
       {list.isLoading && <p role="status">{t('campaigns.loading')}</p>}
       {list.data?.length === 0 && <p>{t('marketingStudio.emptyAssets')}</p>}
       {list.data?.map((item) => (
-        <Asset key={item.id} item={item} />
+        <Asset key={item.id} item={item} propertyName={nameOf(item.propertyId)} onOpenStudio={() => setStudioId(item.id)} />
       ))}
+      <ContentStudioDialog assetId={studioId} propertyName={nameOf(studioAsset?.propertyId)} onOpenChange={(open) => !open && setStudioId(null)} />
     </section>
   );
 }
 
-function Asset({ item }: { item: GeneratedContent }) {
+function Asset({ item, propertyName, onOpenStudio }: { item: GeneratedContent; propertyName?: string; onOpenStudio: () => void }) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const client = useQueryClient();
   const [showResults, setResults] = useState(false);
   const [open, setOpen] = useState(false);
@@ -72,6 +83,8 @@ function Asset({ item }: { item: GeneratedContent }) {
     onSuccess: () => toast.success(t('marketingStudio.copied')),
   });
   const ChannelIcon = email ? Mail : item.channel.endsWith('-ads') ? Megaphone : Share2;
+  const social = isSocialChannel(item.channel);
+  const studio = flags.marketingContentStudio && Boolean(item.content) && (email || social);
   return (
     <article className="rounded-2xl border bg-card p-4 sm:p-5">
       <button type="button" className="flex w-full items-start gap-3 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
@@ -92,7 +105,20 @@ function Asset({ item }: { item: GeneratedContent }) {
       </button>
       {open && (
         <div className="mt-3 space-y-3">
-          <p className="whitespace-pre-wrap">{item.body}</p>
+          {studio ? (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl bg-primary-soft/60 p-3">
+              <Button type="button" onClick={onOpenStudio} data-testid="asset-open-studio">
+                <Sparkles aria-hidden="true" className="size-4" />
+                {t('marketingHub.studio.open')}
+              </Button>
+              <span className="text-sm text-foreground/75">{t('marketingHub.studio.openHint')}</span>
+            </div>
+          ) : null}
+          {studio && social && item.content && isSocialChannel(item.channel) ? (
+            <SocialPostPreview platform={item.channel} creative={{ ...item.content, hashtags: item.content.hashtags ?? [], mediaUrls: item.content.mediaUrls ?? [] }} accountName={propertyName ?? t('marketingHub.studio.preview.sender')} />
+          ) : (
+            <p className="whitespace-pre-wrap">{item.body}</p>
+          )}
           {item.sourceEvent && (
             <div>
               <strong>{item.sourceEvent.name}</strong> &middot; {item.sourceEvent.date}

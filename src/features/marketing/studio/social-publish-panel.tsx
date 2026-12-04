@@ -1,0 +1,286 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarClock, Copy, ExternalLink, Link2, RefreshCw, Send, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { assetQueryKey, type GeneratedContent, type MarketingCreative } from '@/api/marketing-studio.api';
+import {
+  marketingSocialApi,
+  socialPlatforms,
+  socialPostsQueryKey,
+  socialStatusQueryKey,
+  type SocialPost,
+  type SocialPostStatus,
+} from '@/api/marketing-social.api';
+import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Segmented } from '@/components/ui/segmented';
+import { formatRomeDateTime, romeWallClock, romeWallTimeToUtc } from '@/lib/stay-dates';
+import { marketingErrorText } from '../marketing-error';
+import { caption, issuesOf } from './channel-rules';
+import { postErrorKey } from './publish-errors';
+
+interface SocialPublishPanelProps {
+  asset: GeneratedContent;
+  subject: string;
+  creative: MarketingCreative;
+  dirty: boolean;
+}
+
+const STATUS_VARIANT: Record<SocialPostStatus, 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline'> = {
+  Scheduled: 'secondary',
+  Publishing: 'warning',
+  Published: 'success',
+  PartiallyPublished: 'warning',
+  Failed: 'destructive',
+  Cancelled: 'outline',
+};
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+// Hosts plan their posts on Italian time, wherever the browser is: the input shows and reads the Rome wall clock.
+function romeInputValue(instant: Date): string {
+  const wall = romeWallClock(instant);
+  return wall ? `${wall.date}T${pad(wall.hour)}:${pad(wall.minute)}` : '';
+}
+
+function romeInputToUtc(value: string): string {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/.exec(value);
+  return match ? romeWallTimeToUtc(match[1], match[2]) : '';
+}
+
+export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPublishPanelProps) {
+  const { t, i18n } = useTranslation();
+  const client = useQueryClient();
+  const status = useQuery({ queryKey: socialStatusQueryKey, queryFn: () => marketingSocialApi.status() });
+  const posts = useQuery({
+    queryKey: socialPostsQueryKey(asset.id),
+    queryFn: () => marketingSocialApi.posts(asset.id),
+    refetchInterval: (query) => (query.state.data?.some((post) => post.status === 'Publishing') ? 5000 : false),
+  });
+  const linked = new Set((status.data?.accounts ?? []).map((account) => account.platform));
+  const [chosen, setChosen] = useState<string[] | null>(null);
+  const platforms = chosen ?? (linked.has(asset.channel) ? [asset.channel] : []);
+  const [when, setWhen] = useState<'now' | 'later'>('now');
+  const [at, setAt] = useState('');
+  const [earliest] = useState(() => romeInputValue(new Date(Date.now() + 10 * 60 * 1000)));
+  const pending = posts.data?.some((post) => post.status === 'Scheduled' || post.status === 'Publishing') ?? false;
+  const issues = issuesOf(asset.channel, subject, creative, platforms.length > 0 ? platforms : [asset.channel]);
+  const format = (value: string) => formatRomeDateTime(value, i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const scheduleAt = when === 'later' && at ? romeInputToUtc(at) : '';
+
+  const refreshAccounts = useMutation({
+    mutationFn: () => marketingSocialApi.status(true),
+    onSuccess: (data) => client.setQueryData(socialStatusQueryKey, data),
+  });
+  const connect = useMutation({ mutationFn: marketingSocialApi.connect });
+  // Browsers block a window opened after an await: open it on the click, then send it to the link page.
+  const startConnect = () => {
+    const popup = window.open('about:blank', '_blank');
+    if (popup) popup.opener = null;
+    connect.mutate(undefined, {
+      onSuccess: ({ url }) => {
+        if (!/^https:\/\//i.test(url)) {
+          popup?.close();
+          return;
+        }
+        if (popup) popup.location.href = url;
+        else window.location.assign(url);
+      },
+      onError: () => popup?.close(),
+    });
+  };
+  const publish = useMutation({
+    mutationFn: () => marketingSocialApi.publish(asset.id, platforms, scheduleAt || null),
+    onSuccess: (post) => {
+      void client.invalidateQueries({ queryKey: socialPostsQueryKey(asset.id) });
+      void client.invalidateQueries({ queryKey: assetQueryKey });
+      toast.success(t(post.status === 'Scheduled' ? 'marketingHub.studio.publish.scheduled' : 'marketingHub.studio.publish.sent'));
+    },
+  });
+  const cancel = useMutation({
+    mutationFn: marketingSocialApi.cancel,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: socialPostsQueryKey(asset.id) });
+      toast.success(t('marketingHub.studio.publish.cancelled'));
+    },
+  });
+  const copy = useMutation({
+    mutationFn: () => navigator.clipboard.writeText(caption(creative)),
+    onSuccess: () => toast.success(t('marketingStudio.copied')),
+  });
+
+  const toggle = (platform: string, checked: boolean) =>
+    setChosen(checked ? [...new Set([...platforms, platform])] : platforms.filter((item) => item !== platform));
+
+  const blocked = dirty || pending || platforms.length === 0 || issues.length > 0 || (when === 'later' && !scheduleAt);
+
+  return (
+    <div className="space-y-5" data-testid="social-publish-panel">
+      {status.isError ? <Alert variant="danger">{marketingErrorText(status.error, t)}</Alert> : null}
+      {status.data && !status.data.configured ? (
+        <Alert
+          variant="info"
+          title={t('marketingHub.studio.publish.unavailableTitle')}
+          action={
+            <Button type="button" size="sm" variant="outline" onClick={() => copy.mutate()}>
+              <Copy aria-hidden="true" className="size-4" />
+              {t('marketingHub.studio.publish.copy')}
+            </Button>
+          }
+        >
+          {t('marketingHub.studio.publish.unavailable')}
+        </Alert>
+      ) : null}
+
+      {status.data?.configured && !status.data.connected ? (
+        <div className="space-y-3 rounded-xl bg-muted/50 p-4">
+          <p className="font-medium">{t('marketingHub.studio.publish.connectTitle')}</p>
+          <p className="text-sm text-foreground/75">
+            {t(status.data.canManage ? 'marketingHub.studio.publish.connectText' : 'marketingHub.studio.publish.connectOwnerOnly')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {status.data.canManage ? (
+              <Button type="button" onClick={startConnect} loading={connect.isPending} data-testid="social-connect">
+                <Link2 aria-hidden="true" className="size-4" />
+                {t('marketingHub.studio.publish.connect')}
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" onClick={() => refreshAccounts.mutate()} loading={refreshAccounts.isPending}>
+              <RefreshCw aria-hidden="true" className="size-4" />
+              {t('marketingHub.studio.publish.refresh')}
+            </Button>
+          </div>
+          {connect.isError ? <Alert variant="danger">{marketingErrorText(connect.error, t)}</Alert> : null}
+        </div>
+      ) : null}
+
+      {status.data?.connected ? (
+        <div className="space-y-4">
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">{t('marketingHub.studio.publish.where')}</legend>
+            {socialPlatforms.map((platform) => {
+              const account = status.data.accounts.find((item) => item.platform === platform);
+              const id = `publish-${platform}`;
+              return (
+                <div key={platform} className="flex items-center gap-3">
+                  <Checkbox
+                    id={id}
+                    checked={platforms.includes(platform)}
+                    disabled={!account}
+                    onCheckedChange={(checked) => toggle(platform, checked === true)}
+                    data-testid={`publish-platform-${platform}`}
+                  />
+                  <Label htmlFor={id} className="font-normal">
+                    {t(`marketingStudio.channels.${platform}`)}
+                    <span className="ml-1 text-foreground/60">
+                      {account ? `· ${account.displayName ?? account.username ?? ''}` : `· ${t('marketingHub.studio.publish.notLinked')}`}
+                    </span>
+                  </Label>
+                </div>
+              );
+            })}
+            <button type="button" className="text-sm text-primary-text underline-offset-2 hover:underline" onClick={startConnect} hidden={!status.data.canManage}>
+              {t('marketingHub.studio.publish.manageAccounts')}
+            </button>
+          </fieldset>
+
+          <div className="space-y-2">
+            <Segmented
+              label={t('marketingHub.studio.publish.when')}
+              value={when}
+              onValueChange={setWhen}
+              options={[
+                { value: 'now', label: t('marketingHub.studio.publish.now'), icon: Send },
+                { value: 'later', label: t('marketingHub.studio.publish.later'), icon: CalendarClock },
+              ]}
+            />
+            {when === 'later' ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="publish-at">{t('marketingHub.studio.publish.at')}</Label>
+                <Input id="publish-at" type="datetime-local" min={earliest} value={at} onChange={(event) => setAt(event.target.value)} data-testid="publish-at" />
+              </div>
+            ) : null}
+          </div>
+
+          {issues.length > 0 ? (
+            <ul className="list-disc space-y-1 pl-5 text-sm text-destructive">
+              {issues.map((issue) => (
+                <li key={issue}>{t(`marketingHub.studio.issues.${issue}`)}</li>
+              ))}
+            </ul>
+          ) : null}
+          {dirty ? <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.saveFirst')}</p> : null}
+          {pending ? <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.pending')}</p> : null}
+          <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.approvalNote')}</p>
+          <Button type="button" onClick={() => publish.mutate()} disabled={blocked} loading={publish.isPending} data-testid="social-publish">
+            {when === 'later' ? <CalendarClock aria-hidden="true" className="size-4" /> : <Send aria-hidden="true" className="size-4" />}
+            {t(when === 'later' ? 'marketingHub.studio.publish.schedule' : 'marketingHub.studio.publish.publishNow')}
+          </Button>
+          {publish.isError ? <Alert variant="danger">{marketingErrorText(publish.error, t)}</Alert> : null}
+        </div>
+      ) : null}
+
+      {posts.data && posts.data.length > 0 ? (
+        <section className="space-y-2" aria-labelledby="social-posts-title">
+          <h3 id="social-posts-title" className="text-sm font-semibold">
+            {t('marketingHub.studio.publish.history')}
+          </h3>
+          <ul className="space-y-2">
+            {posts.data.map((post) => (
+              <PostRow key={post.id} post={post} format={format} onCancel={() => cancel.mutate(post.id)} cancelling={cancel.isPending} />
+            ))}
+          </ul>
+          {cancel.isError ? <Alert variant="danger">{marketingErrorText(cancel.error, t)}</Alert> : null}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function PostRow({ post, format, onCancel, cancelling }: { post: SocialPost; format: (value: string) => string; onCancel: () => void; cancelling: boolean }) {
+  const { t } = useTranslation();
+  const when = post.publishedAt ?? post.scheduledAt ?? post.createdAt;
+  return (
+    <li className="space-y-1.5 rounded-xl p-3 ring-1 ring-inset ring-border" data-testid="social-post-row">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={STATUS_VARIANT[post.status]}>{t(`marketingHub.studio.publish.status.${post.status}`)}</Badge>
+        <span className="text-sm">{post.platforms.map((platform) => t(`marketingStudio.channels.${platform}`)).join(', ')}</span>
+        <span className="text-sm text-foreground/65">· {format(when)}</span>
+        {post.status === 'Scheduled' ? (
+          <Button type="button" size="sm" variant="ghost" className="ml-auto" onClick={onCancel} disabled={cancelling}>
+            <XCircle aria-hidden="true" className="size-4" />
+            {t('marketingHub.studio.publish.cancel')}
+          </Button>
+        ) : null}
+      </div>
+      {post.results.length > 0 ? (
+        <ul className="space-y-1 text-sm">
+          {post.results.map((result) => (
+            <li key={result.platform} className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium">{t(`marketingStudio.channels.${result.platform}`)}:</span>
+              {result.success ? (
+                result.postUrl && /^https:\/\//i.test(result.postUrl) ? (
+                  <a href={result.postUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary-text underline">
+                    {t('marketingHub.studio.publish.open')}
+                    <ExternalLink aria-hidden="true" className="size-3.5" />
+                  </a>
+                ) : (
+                  <span>{t('marketingHub.studio.publish.status.Published')}</span>
+                )
+              ) : (
+                <span className="text-destructive">{t(postErrorKey(result.error))}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : post.status === 'Failed' ? (
+        <p className="text-sm text-destructive">{t(postErrorKey(post.error))}</p>
+      ) : null}
+    </li>
+  );
+}

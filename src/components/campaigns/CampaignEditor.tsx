@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { useProperties } from '@/queries/use-properties';
 import { AudiencePicker, MarketingError, PropertyPicker } from './MarketingInputs';
 import { CampaignAssets } from './CampaignAssets';
 
@@ -22,6 +25,9 @@ export function CampaignEditor({ onSaved, title }: { onSaved: () => void; title?
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [generated, setGenerated] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const { flags } = useFeatureFlags();
+  const properties = useProperties({ mode: 'short' });
   const client = useQueryClient();
   const assetDraft = useMutation({
     mutationFn: saveAssetDraft,
@@ -47,6 +53,7 @@ export function CampaignEditor({ onSaved, title }: { onSaved: () => void; title?
       setBody(result.body);
       setGenerated(true);
       void client.invalidateQueries({ queryKey: assetQueryKey });
+      if (flags.marketingContentStudio && result.content) setStudioOpen(true);
     },
   });
   function resetGeneratedContent() {
@@ -61,6 +68,7 @@ export function CampaignEditor({ onSaved, title }: { onSaved: () => void; title?
   const save = useCreateDraft();
   const email = channel === 'email' || channel === 'newsletter';
   const busy = generate.isPending || events.isPending || save.isPending || assetDraft.isPending;
+  const studio = flags.marketingContentStudio && generated && Boolean(generate.data?.content);
   return (
     <div className="space-y-4 rounded-xl border bg-card p-5">
       <h2 className="text-xl font-semibold">{title ?? t('campaigns.create')}</h2>
@@ -167,20 +175,28 @@ export function CampaignEditor({ onSaved, title }: { onSaved: () => void; title?
         <MarketingError error={generate.error ?? assetDraft.error ?? save.error} />
         {email && (
           <>
+            {studio ? (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl bg-primary-soft/60 p-3">
+                <Button type="button" variant="outline" onClick={() => setStudioOpen(true)} data-testid="editor-open-studio">
+                  {t('marketingHub.studio.open')}
+                </Button>
+                <span className="text-sm text-foreground/75">{t('marketingHub.studio.openHint')}</span>
+              </div>
+            ) : null}
             <label className="block">
               {t('campaigns.editor.subject')}
-              <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+              <Input value={subject} readOnly={studio} onChange={(e) => setSubject(e.target.value)} />
             </label>
             <label className="block">
               {t('campaigns.editor.body')}
-              <Textarea rows={7} value={body} onChange={(e) => setBody(e.target.value)} />
+              <Textarea rows={7} value={body} readOnly={studio} onChange={(e) => setBody(e.target.value)} />
             </label>
             <Button
               disabled={!propertyId || !segmentId || !subject.trim() || !body.trim() || busy}
               onClick={() =>
                 generated && generate.data
                   ? assetDraft.mutate({ id: generate.data.id, subject, body })
-                  : save.mutate({ propertyId, segmentId, subject, body }, { onSuccess: onSaved })
+                  : save.mutate({ propertyId, segmentId, subject, body, bodyFormat: 'text' }, { onSuccess: onSaved })
               }
             >
               {t('campaigns.editor.saveDraft')}
@@ -189,6 +205,17 @@ export function CampaignEditor({ onSaved, title }: { onSaved: () => void; title?
         )}
       </fieldset>
       {!email && <CampaignAssets />}
+      {studio && generate.data ? (
+        <ContentStudioDialog
+          assetId={studioOpen ? generate.data.id : null}
+          propertyName={properties.data?.find((property) => property.id === propertyId)?.name}
+          onOpenChange={setStudioOpen}
+          onSaved={(asset) => {
+            setSubject(asset.subject);
+            setBody(asset.body);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
