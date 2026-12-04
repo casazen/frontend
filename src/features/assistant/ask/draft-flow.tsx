@@ -73,11 +73,19 @@ export function DraftFlow({
     },
   });
 
+  const refresh = (id: string) => Promise.all(kind.invalidate(id).map((queryKey) => client.invalidateQueries({ queryKey })));
+
   const save = useMutation({
     mutationFn: ({ propertyId: id, draft }: { propertyId: string; draft: PreparedDraft }) => kind.save(id, draft),
-    onSuccess: (_, { propertyId: id }) => setStep({ kind: 'saved', propertyId: id }),
-    // A failed approval may have saved part of the draft (the extras go one at a time): the pages behind are refreshed either way.
-    onSettled: (_, __, { propertyId: id }) => Promise.all(kind.invalidate(id).map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSuccess: async (_, { propertyId: id }) => {
+      setStep({ kind: 'saved', propertyId: id });
+      await refresh(id);
+    },
+    // A failed approval may have saved part of the draft (the extras go one at a time): the pages behind are refreshed, but the error
+    // shows at once instead of waiting for them (the mutation stays pending while a promise returned here runs).
+    onError: (_, { propertyId: id }) => {
+      void refresh(id);
+    },
   });
 
   const draftFor = (id: string, hint = '') => {

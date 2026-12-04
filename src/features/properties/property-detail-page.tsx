@@ -95,7 +95,8 @@ export function PropertyDetailPage() {
   const modeChangeItems = useModeChangeMenuItems('short-rent', id);
 
   const property = detail.data;
-  const scrollToPricing = tabParam === 'pricing' && property !== undefined;
+  // The section is there only once the skeleton is gone, and that waits for the record as well as the detail.
+  const scrollToPricing = tabParam === 'pricing' && property !== undefined && record.data !== undefined;
   useEffect(() => {
     if (scrollToPricing) document.getElementById(PRICING_SECTION_ID)?.scrollIntoView?.({ block: 'start' });
   }, [scrollToPricing]);

@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { PropertyDetailPage } from '../property-detail-page';
+import { PRICING_SECTION_ID } from '../lib/property-sheet';
 import * as propertyQueries from '@/queries/use-properties';
 import type { Property, PropertyDetailDto } from '@/types';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
@@ -470,6 +471,22 @@ describe('PropertyDetailPage', () => {
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(scroll.mock.contexts[0]).toBe(document.getElementById('connection-health'));
     expect(document.getElementById('connection-health')).toHaveFocus();
+  });
+
+  it('PropertyDetailPage_PricesInTheUrlAndTheRecordStillComing_ScrollsToThePricesWhenTheRecordArrives', () => {
+    workspace.permissions = ['property.read', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: undefined, isLoading: true, isError: false } as unknown as ReturnType<typeof propertyQueries.useProperty>);
+    const { again } = renderPage(false, '?tab=pricing');
+
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: mockRecord, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.useProperty>);
+    again();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById(PRICING_SECTION_ID));
   });
 
   it('PropertyDetailPage_NoSectionInTheUrl_DoesNotScroll', () => {

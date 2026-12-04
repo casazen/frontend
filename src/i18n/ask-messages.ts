@@ -158,6 +158,7 @@ export const askMessages = {
       },
       prices: {
         answer: 'Il prezzo base è nel passo «Prezzi» di ogni immobile; i prezzi di singole date li cambi nel Calendario, anche su più giorni insieme. I suggerimenti stagionali coprono i prossimi 90 giorni e non cambiano nulla finché non li applichi. Con i soli calendari iCal i prezzi non arrivano ai portali.',
+        readAnswer: 'Il prezzo per notte, le spese di pulizia e la cauzione di ogni immobile sono nella sezione «Prezzi» della sua pagina, con lo stato dei suggerimenti stagionali. Per cambiarli serve il permesso di modificare gli immobili: chiedilo a chi amministra l’organizzazione.',
         link: 'Apri i prezzi dell’immobile',
         subject: 'i prezzi',
       },
@@ -373,6 +374,7 @@ export const askMessages = {
       },
       prices: {
         answer: 'The base price is in the “Prices” step of each property; you change the prices of single dates in the Calendar, several days at once too. Seasonal suggestions cover the next 90 days and change nothing until you apply them. With iCal calendars alone, prices do not reach the portals.',
+        readAnswer: 'The nightly price, cleaning fee and deposit of each property are in the “Prices” section of its page, with the status of the seasonal suggestions. Changing them needs permission to edit properties: ask whoever manages your organization.',
         link: 'Open the property prices',
         subject: 'the prices',
       },

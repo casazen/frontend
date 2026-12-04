@@ -28,8 +28,8 @@ export interface AskTopic extends TopicTexts {
   /** A permission the link needs beyond the page's own (the property wizard needs `property.write`, the list only `property.read`). */
   permission?: string;
   link: (propertyId: string | null) => string;
-  /** Where the link goes for whoever may open the page but lacks `permission`: the topic is answered with it instead of refused. */
-  readOnlyLink?: (propertyId: string | null) => string;
+  /** The answer for whoever may open the page but lacks `permission`: what they can see and where, instead of a refusal. */
+  readOnly?: { link: (propertyId: string | null) => string; answerKey: string; placeKeys: readonly string[] };
   /** What Ask can prepare for a property and save once the host approves it, and how Ask offers it. */
   draft?: { kind: DraftKindId; offerKey: string };
   /** Whether the place belongs to one property: without one in context the link opens the page and the draft asks which one. */
@@ -362,7 +362,7 @@ export const ASK_TOPICS: readonly AskTopic[] = [
     page: PROPERTIES_PATH,
     permission: 'property.write',
     link: wizardStep('prices'),
-    readOnlyLink: propertyTab('pricing'),
+    readOnly: { link: propertyTab('pricing'), answerKey: 'ask.topics.prices.readAnswer', placeKeys: ['property.detail.sections.pricing'] },
     perProperty: true,
     answerKey: 'ask.topics.prices.answer',
     linkKey: 'ask.topics.prices.link',

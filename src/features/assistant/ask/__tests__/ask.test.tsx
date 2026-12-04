@@ -358,7 +358,8 @@ describe('Ask answers a topic and offers to do it', () => {
       source: 'property',
     });
     vi.mocked(ApiClient.put).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('offline'));
-    const refresh = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+    // A refresh that never ends: the error must show without waiting for it.
+    const refresh = vi.spyOn(QueryClient.prototype, 'invalidateQueries').mockReturnValue(new Promise<void>(() => {}));
     view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
     const panel = await askTyped('Voglio offrire servizi extra agli ospiti');
     fireEvent.click(await panel.findByRole('button', { name: i18n.t('ask.draft.yes') }));
@@ -409,11 +410,15 @@ describe('Ask answers a topic and offers to do it', () => {
     view('/app/short-rent/properties/p1', 'A', DRAFTER, ASK_FLAGS);
     let panel = await askTyped('Come cambio il prezzo per notte?');
     expect(await panel.findByRole('link', { name: i18n.t('ask.topics.prices.link') })).toHaveAttribute('href', propertyWizardPath('p1', 'prices'));
+    expect(panel.getByText(i18n.t('ask.topics.prices.answer'))).toBeVisible();
     cleanup();
 
     view('/app/short-rent/properties/p1', 'A', [...HOST, 'property.read'], ASK_FLAGS);
     panel = await askTyped('Dove vedo il prezzo per notte?');
     expect(await panel.findByRole('link', { name: i18n.t('ask.topics.prices.link') })).toHaveAttribute('href', propertyTabPath('p1', 'pricing'));
+    expect(panel.getByText(i18n.t('ask.topics.prices.readAnswer'))).toBeVisible();
+    expect(panel.queryByText(i18n.t('ask.topics.prices.answer'))).toBeNull();
+    expect(panel.getByTestId('ask-topic-where').textContent).toContain(i18n.t('property.detail.sections.pricing'));
   });
 
   it('keeps the shortcut and the offer away from a role that may not change the guest portal', async () => {

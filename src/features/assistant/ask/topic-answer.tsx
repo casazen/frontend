@@ -51,17 +51,18 @@ export function TopicAnswer({
   });
   const contextProperty = propertyId ?? fromBooking.data ?? null;
   const waitingForContext = topic.perProperty && !propertyId && Boolean(bookingId) && fromBooking.isPending;
-  const where = [...menuPath(topic.page, t), ...topic.placeKeys.map((key) => t(key))];
   const canDraft = Boolean(topic.draft && drafts[DRAFT_KINDS[topic.draft.kind].gate]);
   const linkKey = topic.perProperty && !contextProperty && topic.listLinkKey ? topic.listLinkKey : topic.linkKey;
   const area = getManifestEntry(topic.page)?.context;
   const canUseLink = !topic.permission || Boolean(area && hasPermission(area, topic.permission));
-  const link = canUseLink ? topic.link : (topic.readOnlyLink ?? topic.link);
+  const reader = canUseLink ? null : topic.readOnly;
+  const link = reader?.link ?? topic.link;
+  const where = [...menuPath(topic.page, t), ...(reader?.placeKeys ?? topic.placeKeys).map((key) => t(key))];
 
   return (
     <div className="space-y-3" data-testid="ask-topic" data-topic={topic.id}>
       <div className="space-y-3 rounded-xl border bg-surface-2 p-4 text-sm">
-        <p>{t(topic.answerKey)}</p>
+        <p>{t(reader?.answerKey ?? topic.answerKey)}</p>
         <p className="flex items-start gap-2">
           <MapPin className="mt-0.5 size-4 shrink-0 text-primary-text" aria-hidden="true" />
           <span>

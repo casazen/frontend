@@ -77,7 +77,7 @@ export function availableTopics(context: CommandContext): AskTopic[] {
   return ASK_TOPICS.filter(topic => {
     if (!canOpenPage(topic.page, context)) return false;
     const area = getManifestEntry(topic.page)?.context;
-    return !topic.permission || Boolean(topic.readOnlyLink) || Boolean(area && context.hasPermission?.(area, topic.permission));
+    return !topic.permission || Boolean(topic.readOnly) || Boolean(area && context.hasPermission?.(area, topic.permission));
   });
 }
 
