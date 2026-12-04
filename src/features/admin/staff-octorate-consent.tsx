@@ -75,14 +75,13 @@ export function StaffOctorateConsent({ rows }: { rows: PreparationRow[] }) {
   }, [outcome]);
   const checking = returning && !outcome;
 
-  const agencies = new Map<string, { name: string; ready: boolean; properties: Map<string, string> }>();
+  const agencies = new Map<string, { name: string; properties: Map<string, PreparationRow> }>();
   for (const row of rows) {
-    if (row.canAuthorizeManagedConsent && row.accommodationId) {
-      const agency = agencies.get(row.orgId) ?? { name: row.organizationName || row.orgId, ready: true, properties: new Map<string, string>() };
-      if (row.status !== 'Ready') agency.ready = false;
-      agency.properties.set(row.accommodationId, row.propertyName);
-      agencies.set(row.orgId, agency);
-    }
+    if (!row.canAuthorizeManagedConsent || !row.accommodationId) continue;
+    const agency = agencies.get(row.orgId) ?? { name: row.organizationName || row.orgId, properties: new Map<string, PreparationRow>() };
+    const previous = agency.properties.get(row.accommodationId);
+    if (!previous || row.updatedAt >= previous.updatedAt) agency.properties.set(row.accommodationId, row);
+    agencies.set(row.orgId, agency);
   }
   const completedAgency = outcome?.orgId ? agencies.get(outcome.orgId)?.name : undefined;
 
@@ -93,25 +92,39 @@ export function StaffOctorateConsent({ rows }: { rows: PreparationRow[] }) {
         {completedAgency && <strong className="block">{completedAgency}</strong>}
         <span>{outcome.text}</span>
       </p>}
-      {[...agencies].map(([orgId, { name, ready, properties }]) => (
-        <section key={orgId} aria-label={name} className="min-w-0 space-y-2 rounded-lg border p-4">
-          <h3 className="break-words font-semibold">{name}</h3>
-          <p className="text-sm text-muted-foreground">{t('activationStaff.consent.help', { name })}</p>
-          <details className="text-sm">
-            <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.recent', { count: properties.size })}</summary>
-            <ul className="space-y-1 py-1">
-              {[...properties].map(([id, property]) => <li key={id} className="break-words">
-                {property} · {t('activationStaff.externalIdValue', { id })}
-              </li>)}
-            </ul>
-          </details>
-          <Button type="button" variant={ready ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal" disabled={checking || start.isPending}
+      {[...agencies].map(([orgId, { name, properties }]) => {
+        const verified = [...properties.values()].every(row => row.status === 'Ready' || (
+          row.accommodationVerifiedAt && row.lastFailedOperation !== 'RefreshPropertyToken' && row.lastFailedOperation !== 'ReadAccommodation'
+        ));
+        const action = (
+          <Button type="button" variant={verified ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal" disabled={checking || start.isPending}
             loading={start.isPending && start.variables === orgId} onClick={() => start.mutate(orgId)}>
-            {t(ready ? 'activationStaff.consent.renew' : 'activationStaff.consent.authorize')}
+            {t(verified ? 'activationStaff.consent.renew' : 'activationStaff.consent.authorize')}
           </Button>
-          {start.isError && start.variables === orgId && <p role="alert" className="text-sm">{consentProblem(start.error, t)}</p>}
-        </section>
-      ))}
+        );
+        return (
+          <section key={orgId} aria-label={name} className="min-w-0 space-y-2 rounded-lg border p-4">
+            <h3 className="break-words font-semibold">{name}</h3>
+            <p className="text-sm text-muted-foreground">{t(verified ? 'activationStaff.consent.accessVerified' : 'activationStaff.consent.help', { name })}</p>
+            <details className="text-sm">
+              <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.recent', { count: properties.size })}</summary>
+              <ul className="space-y-1 py-1">
+                {[...properties].map(([id, row]) => <li key={id} className="break-words">
+                  {row.propertyName} · {t('activationStaff.externalIdValue', { id })}
+                </li>)}
+              </ul>
+            </details>
+            {verified ? (
+              <details className="text-sm">
+                <summary className="w-fit cursor-pointer py-2">{t('activationStaff.consent.manage')}</summary>
+                <p className="pb-2 text-muted-foreground">{t('activationStaff.consent.help', { name })}</p>
+                {action}
+              </details>
+            ) : action}
+            {start.isError && start.variables === orgId && <p role="alert" className="text-sm">{consentProblem(start.error, t)}</p>}
+          </section>
+        );
+      })}
     </>
   );
 }

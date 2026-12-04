@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isGuidedDemo } from '@/lib/guided-demo/session';
+import { PropertyPreparationFacts } from '@/features/integrations/octorate/property-preparation-facts';
 import { PreparationSelectionForm } from './preparation-selection';
 import { StaffOctorateConsent } from './staff-octorate-consent';
 
@@ -188,6 +189,7 @@ function Batch({ rows, readOnly }: { rows: PreparationRow[]; readOnly: boolean }
                 )}
               </div>
               {!!(problem || nextAction) && <p className="break-words text-sm">{problem || nextAction}</p>}
+              <PropertyPreparationFacts evidence={row} />
               {!!(row.lastFailedOperation || row.lastUpstreamStatusCode || row.errorCode) && (
                 <details className="text-sm">
                   <summary className="w-fit cursor-pointer font-medium">{t('activationStaff.diagnostics.title')}</summary>

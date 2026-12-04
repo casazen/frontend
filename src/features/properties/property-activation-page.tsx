@@ -17,6 +17,7 @@ import {
 import { propertyActivationServicesApi, type ActivationServicesState } from '@/api/property-activation.api';
 import { AssistRequestButton } from '@/features/onboarding/components/assist-request-button';
 import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
+import { PropertyPreparationFacts } from '@/features/integrations/octorate/property-preparation-facts';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { readMarketplaceReturnTo, withReturnTo } from '@/features/marketplace/lib/return-to';
 import { translateErrorCode } from '@/lib/api-errors';
@@ -42,6 +43,7 @@ interface PropertyJourneyProps {
 function propertyConnectionLabel(state: PropertyConnectionState) {
   if (state.associationStatus === 'Linked') return 'activationJourney.connectionList.linked';
   if (state.associationStatus === 'NeedsRoom') return 'activationJourney.connectionList.room';
+  if (state.preparationReason === 'LicensePending') return 'activationJourney.connectionList.licensePending';
   if (state.preparationStatus === 'Ready' || state.preparationStatus === 'NeedsReview' || state.preparationReason === 'AccessRefused') {
     return 'activationJourney.connectionList.review';
   }
@@ -69,7 +71,8 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
         {!linked && state.preparationReason && (
           <p className="text-sm">{t(`octorate.connect.staffPreparation.reasons.${state.preparationReason}`)}</p>
         )}
-        {!linked && staff && state.preparationStatus && (
+        {!linked && state.preparationReason === 'LicensePending' && <PropertyPreparationFacts evidence={state} />}
+        {!linked && staff && state.preparationStatus && state.preparationReason !== 'LicensePending' && (
           <p className="text-sm text-muted-foreground">{t('activationJourney.preparation.staffPending')}</p>
         )}
         {state.lastCheckedAt && (

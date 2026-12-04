@@ -111,6 +111,20 @@ describe('property activation overview', () => {
     expect(screen.getByRole('link', { name: i18n.t('activationJourney.returnToSetup') })).toHaveAttribute('href', back);
   });
 
+  it('shows the reported license and room data in property details while channel setup is waiting', () => {
+    reads.canWrite = true;
+    openPage('?propertyId=two', {
+      associationStatus: 'Unlinked', preparationStatus: 'WaitingForLicense', preparationReason: 'LicensePending',
+      accommodationVerifiedAt: '2026-12-03T09:30:00Z', verifiedLicenseTier: 'BASIC',
+      verifiedLicenseExpiry: '2026-11-20', inventoryRoomCount: 2, licenseBlockReason: 'Expired',
+    });
+    const details = within(screen.getByRole('region', { name: 'Villa' }));
+    expect(details.getByText('BASIC')).toBeInTheDocument();
+    expect(details.getByText(i18n.t('octorate.connect.staffPreparation.reasons.LicensePending'))).toBeInTheDocument();
+    expect(details.queryByRole('link', { name: i18n.t('activationJourney.preparation.haveAccount') })).not.toBeInTheDocument();
+    expect(details.queryByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) })).not.toBeInTheDocument();
+  });
+
   it('shows progress without setup actions in read-only scope', () => {
     reads.canWrite = false;
     openPage('?propertyId=two');

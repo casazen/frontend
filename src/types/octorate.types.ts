@@ -11,7 +11,7 @@ export type OctoratePreparationReason =
   | 'AccessRefused' | 'AccessUnconfirmed' | 'LicensePending' | 'LicenseUnconfirmed'
   | 'ProductPending' | 'ProductNeedsReview' | 'VerificationUnavailable' | 'StaffReview';
 
-export interface OctorateHostPreparation {
+export interface OctorateHostPreparation extends PropertyPreparationEvidence {
   propertyId: string;
   propertyName: string;
   status: 'Queued' | 'ReconcileCreation' | 'WaitingForLicense' | 'Ready' | 'NeedsReview';
@@ -232,4 +232,14 @@ export interface InventoryIntentAssignment {
   propertyId?: string;
   scenario: InventoryScenarioCode;
   group?: string;
+}
+
+/** Last property and licence observations returned by the preparation worker. */
+export interface PropertyPreparationEvidence {
+  accommodationVerifiedAt?: string | null;
+  verifiedLicenseTier?: string | null;
+  verifiedRoomsLimit?: number | null;
+  verifiedLicenseExpiry?: string | null;
+  inventoryRoomCount?: number | null;
+  licenseBlockReason?: 'UnconfirmedTier' | 'FreeTier' | 'ZeroRoomLimit' | 'Expired' | null;
 }

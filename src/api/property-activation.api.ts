@@ -1,4 +1,4 @@
-import type { OctoratePreparationReason } from '@/types/octorate.types';
+import type { OctoratePreparationReason, PropertyPreparationEvidence } from '@/types/octorate.types';
 import { ApiClient } from './client';
 
 export type ImportFinding = {
@@ -58,7 +58,7 @@ export const propertyActivationApi = {
 export type PreparationSelection = { orgId: string; propertyId: string };
 export type PreparationCandidate = PreparationSelection & { organizationName: string; propertyName: string; missingFields: string[] };
 export type PreparationCandidates = { items: PreparationCandidate[]; hasMore: boolean };
-export type PreparationRow = PreparationSelection & {
+export type PreparationRow = PreparationSelection & PropertyPreparationEvidence & {
   id: string;
   batchId: string;
   organizationName?: string | null;
@@ -108,7 +108,7 @@ export type PropertyConnectionState = {
   lastCheckedAt: string | null;
 };
 
-export type ActivationServicesState = {
+export type ActivationServicesState = PropertyPreparationEvidence & {
   requiredPortals: string[] | null;
   pendingPortals: string[];
   complianceAvailable: boolean;
