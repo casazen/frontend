@@ -9,9 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ServiceCategoryPicker } from '@/features/service-requests/components/service-category-picker';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { SupplierComuniField, type SupplierComuniValue } from '@/features/supplier/components/supplier-comuni-field';
+import { SupplierCoverageField } from '@/features/supplier/components/supplier-coverage-field';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getProblemMessage } from '@/lib/api-errors';
 import { keepKnownCategories } from '@/lib/service-categories';
+import { coverageValueOf, type SupplierCoverageValue } from '@/lib/supplier-coverage';
 import { cn } from '@/lib/utils';
 import { useComuneDatasetStatus } from '@/queries/use-comuni';
 import { useServiceCategories } from '@/queries/use-service-categories';
@@ -110,7 +114,7 @@ export function IdentityStep({ profile, onSaved }: StepProps) {
   );
 }
 
-/** Step 2: service categories and comuni (picked from the official ISTAT list, SU-04). */
+/** Step 2: service categories and where the supplier works: comuni of the ISTAT list and, with the flag on, whole regions and radii. */
 export function ServicesStep({ profile, onSaved }: StepProps) {
   const { t } = useTranslation();
   const updateProfile = useUpdateSupplierProfile();
@@ -122,6 +126,9 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
   });
   const comuneStatus = useComuneDatasetStatus();
   const comuneListAvailable = comuneStatus.data?.datasetAvailable === true;
+  const { flags } = useFeatureFlags();
+  const coverageOn = isFeatureEnabled(flags, 'supplierCoverageAreas');
+  const [coverage, setCoverage] = useState<SupplierCoverageValue>(() => coverageValueOf(profile.coverage));
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -131,6 +138,7 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
         comuni: comuni.legacy,
         // Only while the official list is imported: the API refuses ISTAT codes otherwise and keeps the stored ones.
         ...(comuneListAvailable ? { comuneIstatCodes: comuni.istatCodes } : {}),
+        ...(coverageOn ? { coverageRegions: coverage.regions, coverageRadiusAreas: coverage.radiusAreas } : {}),
       });
       onSaved();
     } catch (error) {
@@ -163,6 +171,16 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
               />
             </div>
           </div>
+          {coverageOn ? (
+            <div role="group" aria-labelledby="coverage-label">
+              <p id="coverage-label" className="text-sm font-medium">
+                {t('supplier.coverage.title')}
+              </p>
+              <div className="mt-1">
+                <SupplierCoverageField id="coverage" value={coverage} known={profile.coverage} onChange={setCoverage} disabled={saving} />
+              </div>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
       <NextButton saving={saving} label={t('supplier.activation.next')} />

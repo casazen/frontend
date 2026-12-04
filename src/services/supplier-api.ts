@@ -58,6 +58,9 @@ export async function updateSupplierProfile(
     comuni?: string[];
     /** ISTAT codes of the comuni chosen from the official list: replaces the stored ones; left out keeps them (SU-04). */
     comuneIstatCodes?: string[];
+    /** Region ISTAT codes and radii around a comune: replace the stored ones; left out keeps them. Only with `supplierCoverageAreas`. */
+    coverageRegions?: string[];
+    coverageRadiusAreas?: { comuneIstatCode: string; radiusKm: number }[];
     photoUrls?: string[];
   },
 ): Promise<SupplierProfile> {

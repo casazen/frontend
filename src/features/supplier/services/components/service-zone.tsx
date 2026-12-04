@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { comuneLabel } from '@/lib/comune-label';
+import { coverageLabels } from '@/lib/supplier-coverage';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import type { SupplierProfile } from '@/types/supplier';
 import { ZONE_PATH } from '../lib/service-paths';
@@ -27,7 +28,13 @@ export function ServiceZone() {
   const { data: profile, isLoading, isError } = useSupplierProfile();
 
   if (isLoading) return <p className="text-sm text-foreground/70">{t(`${T}.loading`)}</p>;
-  const names = profile && !isError ? zoneNames(profile, (code) => t('supplier.comuni.codeOnly', { code })) : [];
+  const comuni = profile && !isError ? zoneNames(profile, (code) => t('supplier.comuni.codeOnly', { code })) : [];
+  const areas = profile && !isError ? coverageLabels(profile.coverage, t) : [];
+  const names = [...areas, ...comuni];
+  const counts = [
+    ...(areas.length > 0 ? [t(`${T}.areas`, { count: areas.length })] : []),
+    ...(comuni.length > 0 ? [t(`${T}.count`, { count: comuni.length })] : []),
+  ];
 
   return (
     <div className="min-w-0 space-y-3" data-testid="service-zone">
@@ -39,7 +46,7 @@ export function ServiceZone() {
         <p className="break-words text-sm text-foreground/70">{t(`${T}.none`)}</p>
       ) : (
         <>
-          <p className="break-words text-sm">{t(`${T}.count`, { count: names.length })}</p>
+          <p className="break-words text-sm">{counts.join(' · ')}</p>
           <ul role="list" className="flex flex-wrap gap-1.5">
             {names.slice(0, SHOWN).map((name) => (
               <li key={name} className="inline-flex max-w-full items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium">

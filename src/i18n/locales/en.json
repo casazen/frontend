@@ -22967,6 +22967,7 @@
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
+          "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune.",
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status."
@@ -31207,6 +31208,8 @@
       },
       "zone": {
         "change": "Change the zone",
+        "areas_one": "{{count}} region or radius",
+        "areas_other": "{{count}} regions or radii",
         "count_one": "{{count}} comune",
         "count_other": "{{count}} comuni",
         "hint": "The zone is the same for all your services: you change it once.",
@@ -31231,6 +31234,21 @@
       "remove": "Remove {{name}}",
       "legacyTitle": "Entered as text",
       "legacyHint": "These comuni are not linked to the official list, so the search by code does not always recognize them. Look them up in the list and add them, then remove the text."
+    },
+    "coverage": {
+      "title": "Whole regions and radius zones",
+      "hint": "If you work across a whole region or within a distance of a comune, set it here: properties in that zone find you even when their comune is not among the ones you chose.",
+      "regionsLabel": "Whole regions",
+      "addRegion": "Add a region",
+      "regionLabel": "{{name}} (whole region)",
+      "radiusTitle": "Within a distance of a comune",
+      "centreLabel": "Starting comune",
+      "centrePlaceholder": "Search the comune you start from",
+      "kmLabel": "Km",
+      "addRadius": "Add the zone",
+      "kmInvalid": "Enter a whole number of km between {{min}} and {{max}}.",
+      "radiusFull": "You can set up to {{max}} radius zones.",
+      "radiusLabel": "Within {{km}} km of {{place}}"
     },
     "activation": {
       "title": "Supplier profile activation",

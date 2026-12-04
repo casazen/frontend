@@ -4,6 +4,7 @@ import { PlainSection } from '@/components/shared/calm';
 import { Badge } from '@/components/ui/badge';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { displayableMediaUrls } from '@/lib/media-url';
+import { coverageLabels } from '@/lib/supplier-coverage';
 import { formatWorkDuration } from '@/lib/work-duration';
 import type { SupplierPicker } from '@/types/service-request';
 import { responseLabel, servicePriceLabel } from '../lib/supplier-labels';
@@ -94,6 +95,7 @@ export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
 
 export function SupplierCoverage({ supplier }: { supplier: SupplierPicker }) {
   const { t } = useTranslation();
+  const areas = [...coverageLabels(supplier.coverage, t), ...supplier.comuni];
 
   return (
     <PlainSection title={t('marketplace.drawer.coverage')}>
@@ -106,10 +108,10 @@ export function SupplierCoverage({ supplier }: { supplier: SupplierPicker }) {
             </Badge>
           ))}
         </dd>
-        {supplier.comuni.length > 0 ? (
+        {areas.length > 0 ? (
           <>
             <dt className="text-foreground/70">{t('marketplace.drawer.areas')}</dt>
-            <dd className="break-words">{supplier.comuni.join(', ')}</dd>
+            <dd className="break-words">{areas.join(', ')}</dd>
           </>
         ) : null}
       </dl>
