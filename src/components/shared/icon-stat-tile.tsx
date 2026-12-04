@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { cn } from '@/lib/utils';
 
-interface PropertyStatTileProps {
+interface IconStatTileProps {
   icon: LucideIcon;
   label: string;
   tone?: CalmTone;
@@ -11,8 +11,8 @@ interface PropertyStatTileProps {
   children: ReactNode;
 }
 
-/** A number of the property with its own coloured icon, as an item of a list: it reads «2 Ospiti al massimo», the number first. */
-export function PropertyStatTile({ icon: Icon, label, tone = 'neutral', className, children }: PropertyStatTileProps) {
+/** A number with its own coloured icon, as an item of a list: it reads «2 Ospiti al massimo», the number first. */
+export function IconStatTile({ icon: Icon, label, tone = 'neutral', className, children }: IconStatTileProps) {
   const style = TONE_STYLES[tone];
   return (
     <li className={cn('flex min-w-0 items-center gap-3 rounded-xl bg-background px-3 py-3', className)}>

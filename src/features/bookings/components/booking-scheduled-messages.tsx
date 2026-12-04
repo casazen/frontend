@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Link, generatePath } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, Loader2 } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -153,9 +153,9 @@ export function BookingScheduledMessages({ booking, canWrite }: BookingScheduled
   }
 
   return (
-    <PlainSection title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
+    <InfoCard icon={CalendarClock} tone="info" title={t('booking.scheduledMessages.title')} data-testid="booking-scheduled-messages">
       {body}
-    </PlainSection>
+    </InfoCard>
   );
 }
 

@@ -106,14 +106,14 @@ Dal menu della scheda apri «Cronologia»: l'elenco di quello che è successo (r
 ## Come fare
 
 ### Trovare una prenotazione
-1. Apri **Affitti brevi › Prenotazioni**. La lista si apre sulla scheda «In arrivo».
+1. Apri **Affitti brevi › Prenotazioni**. La lista si apre sulla scheda «In arrivo». In alto quattro riquadri contano le prenotazioni «Da confermare», «In arrivo», «In corso» e «Concluse»: premine uno per vedere quelle prenotazioni (fa lo stesso della scheda con lo stesso nome, e i numeri seguono la ricerca e i filtri).
 2. Scegli una scheda: «Tutte», «Da confermare», «In arrivo», «In corso», «Concluse» o «Cancellate». «Da confermare» mostra anche il numero delle richieste che aspettano te.
 3. Scrivi nel campo «Cerca ospite, codice o immobile». La ricerca guarda in tutte le prenotazioni, non solo nella pagina che vedi.
 4. Restringi con i filtri: «Immobile», «Canale», «Origine», «Arrivo tra le date», «Check-in online» (Tutti, Documenti ricevuti, Link da inviare, In attesa dell'ospite: che cosa vuol dire ciascuno lo spiega la tabella in [[ospiti-checkin#capire-a-che-punto-e-il-check-in-online]]).
 5. Per un filtro che usi spesso scegli una vista: «Arrivi dei prossimi 7 giorni», «Documenti da ricevere» o «Solo prenotazioni dirette».
 6. Premi sul nome dell'ospite: si apre una scheda di riepilogo. Da lì «Apri la scheda completa» porta alla pagina intera.
 
-Ogni riga mostra ospite (con le sue iniziali) e immobile, date e notti, canale, stato e totale. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
+Ogni riga mostra ospite (con le iniziali) e immobile, il giorno di arrivo in evidenza con le date e le notti, il canale, lo stato e il totale con, sotto, a che punto è l'incasso. Con la scelta delle colonne puoi aggiungere Email, Pagamento (Non incassato, Incassato in parte, Incassato, Rimborsato) e Codice. Il comando di esportazione salva l'elenco in un file CSV. La lista e i filtri restano nell'indirizzo della pagina: «Indietro» e l'aggiornamento ti riportano dove eri.
 
 ### Creare una prenotazione manuale
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito **Confermato**.
@@ -144,13 +144,13 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 
 ### Leggere la scheda di una prenotazione
 1. Apri la prenotazione dall'elenco o dal calendario.
-2. In alto trovi il nome dell'ospite, l'immobile, le date, lo stato e il blocco «Cosa succede ora» con il pulsante giusto (per esempio «Registra l'arrivo di …»). Il blocco dice anche se «Tocca a te» o «Tocca all'ospite».
+2. In alto trovi il nome dell'ospite, lo stato e il blocco «Cosa succede ora» con il pulsante giusto (per esempio «Registra l'arrivo di …»). Il blocco dice anche se «Tocca a te» o «Tocca all'ospite». Nelle parti diverse da «Soggiorno», sotto il nome c'è una fascia con la foto dell'immobile, l'arrivo, la partenza, le notti, gli ospiti e il totale.
 3. Sotto trovi le parti della scheda, qui descritte una per una.
 
-- **Soggiorno**: immobile, date, ospiti, richieste speciali, contatti, richieste ai fornitori (per esempio «Richiedi le pulizie»), recensioni di quel soggiorno e, su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]), i messaggi programmati.
+- **Soggiorno**: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]), i messaggi programmati. A destra l'ospite con i contatti, i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
 - **Messaggi**: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi [[messaggi-recensioni]].
-- **Check-in online**: stato del link, dati e documenti dell'ospite, Alloggiati Web. Vedi [[ospiti-checkin]].
-- **Pagamento**: prezzo diviso in soggiorno, pulizia e tassa di soggiorno, totale, stato e importo incassato, «Resta da incassare», il pulsante «Registra incasso» e l'elenco degli incassi. Vedi [[incassi]].
+- **Check-in online**: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi [[ospiti-checkin]].
+- **Pagamento**: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso»; sotto i dati di fatturazione e l'elenco degli incassi. Vedi [[incassi]].
 - Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 ### Registrare l'arrivo di un ospite

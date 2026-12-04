@@ -1,6 +1,6 @@
-import { Wallet } from 'lucide-react';
+import { HandCoins, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { PaymentLedgerTable } from '@/features/payments/components/payment-ledger-table';
 import { documentLinkOf, ledgerReadOf } from '@/features/payments/lib/payment-ledger';
@@ -36,7 +36,7 @@ export function BookingLedgerSection({ bookingId, channel = null }: { bookingId:
   const ledgerData = read === 'ok' ? ledger.data : undefined;
 
   return (
-    <PlainSection title={t('paymentLedger.section.title')} data-testid="booking-payment-ledger">
+    <InfoCard icon={HandCoins} tone="success" title={t('paymentLedger.section.title')} data-testid="booking-payment-ledger">
       {read === 'notFound' ? (
         <p className="text-sm text-foreground/70" data-testid="payment-ledger-not-found">
           {t('paymentLedger.section.notFound')}
@@ -68,6 +68,6 @@ export function BookingLedgerSection({ bookingId, channel = null }: { bookingId:
           />
         </div>
       )}
-    </PlainSection>
+    </InfoCard>
   );
 }

@@ -5315,7 +5315,8 @@
         "arrivalsWeek": "Arrivals in the next 7 days",
         "direct": "Direct bookings only",
         "documents": "Documents to receive"
-      }
+      },
+      "overview": "Bookings overview"
     },
     "detail": {
       "guestInformation": "Guest Information",
@@ -5776,7 +5777,11 @@
       "fallbackTitle": "Booking",
       "openProperty": "Open the property",
       "property": "Property",
-      "stayTitle": "The stay"
+      "stayTitle": "The stay",
+      "checkInFrom": "from {{time}}",
+      "checkOutBy": "by {{time}}",
+      "paymentDetails": "Details",
+      "collectedOf": "{{paid}} of {{total}}"
     },
     "next": {
       "allInOrder": {
@@ -6337,6 +6342,16 @@
       "textLabel": "Message text",
       "textMissing": "The text is not available: the template of the message is gone.",
       "title": "Scheduled messages"
+    },
+    "hero": {
+      "label": "Stay summary",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "nights_one": "Night",
+      "nights_other": "Nights",
+      "guests_one": "Guest",
+      "guests_other": "Guests",
+      "total": "Total"
     }
   },
   "bookingStatus": {

@@ -25,6 +25,7 @@ interface ServiceRequestsCardProps {
   testId?: string;
   plain?: boolean;
   icon?: LucideIcon;
+  compact?: boolean;
 }
 
 /**
@@ -41,6 +42,7 @@ export function ServiceRequestsCard({
   testId = 'service-requests-card',
   plain = false,
   icon,
+  compact = icon !== undefined,
 }: ServiceRequestsCardProps) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -64,7 +66,7 @@ export function ServiceRequestsCard({
       {emptyText}
     </p>
   ) : (
-    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={icon !== undefined} />
+    <ServiceRequestTimeline requests={items} context={context} showStay={showStay} canManage={canManage} compact={compact} />
   );
 
   if (icon) {
