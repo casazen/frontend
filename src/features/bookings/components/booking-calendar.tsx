@@ -19,6 +19,7 @@ import type { TFunction } from 'i18next';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatStayDate, stayDateToLocalDate, toStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { calendarKindInfo, calendarKindOf } from '../lib/calendar-kinds';
 import { dayLabel, showsPrice, type DayLayerProperty } from '../lib/day-layer';
 import { isDaySelected, type DaySelection } from '../lib/day-selection';
@@ -62,6 +63,7 @@ function CalendarEvent({ event }: EventProps<HostCalendarEvent>) {
   const unread = useUnreadMessagesOf(event.kind === 'booking' ? event.id : null);
   const channel = event.kind === 'booking' && event.source ? channelOf(event.source) : null;
   const ChannelIcon = channel ? CHANNEL_ICONS[channel] : null;
+  const channelName = channel ? bookingChannelName(channel, t) : '';
   return (
     <span className="host-calendar-event__body">
       <Icon className="host-calendar-event__icon" aria-hidden="true" />
@@ -69,8 +71,18 @@ function CalendarEvent({ event }: EventProps<HostCalendarEvent>) {
       <span className="sr-only">{t(labelKey)}</span>
       {channel && ChannelIcon ? (
         <span className="host-calendar-event__channel" data-testid="calendar-event-channel">
-          <ChannelIcon className="host-calendar-event__icon" aria-hidden="true" />
-          {bookingChannelName(channel, t)}
+          <BrandLogo
+            brand={channel}
+            variant="chip"
+            label={channelName}
+            className="h-4 w-11 min-w-0 shrink rounded px-0.5"
+            fallback={
+              <>
+                <ChannelIcon className="host-calendar-event__icon" aria-hidden="true" />
+                {channelName}
+              </>
+            }
+          />
         </span>
       ) : null}
       <UnreadMessagesBadge count={unread} className="ml-auto" />

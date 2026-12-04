@@ -158,6 +158,17 @@ describe('SupplierDashboardPage (SP-08a)', () => {
     await waitFor(() => expect(requestsApi.takeServiceRequest).toHaveBeenCalledWith('r-new'));
   });
 
+  it('SupplierDashboardPage_RowsOfTheDays_ShowTheIconOfTheCategoryBeforeTheTitle', async () => {
+    api.fetchSupplierToday.mockResolvedValue({ ...TODAY, jobs: [{ ...JOB, category: 'gardening' }] });
+    renderPage();
+
+    const block = await screen.findByTestId('supplier-today');
+    const request = (await within(block).findByText('Pulizia di fondo')).closest('li');
+    const job = within(block).getByText('Casa Rossa').closest('li');
+    expect(request?.querySelector('svg.lucide-sparkles')).not.toBeNull();
+    expect(job?.querySelector('svg.lucide-leaf')).not.toBeNull();
+  });
+
   it('SupplierDashboardPage_ThreeNumbers_ShowTheChangeAndAskTheServerForThePeriod', async () => {
     renderPage();
 

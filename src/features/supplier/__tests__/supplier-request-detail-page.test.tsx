@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
+import type { LucideIcon } from 'lucide-react';
 import i18n from '@/i18n/config';
 import { withBrowserTimeZone } from '@/test/clock';
 import type { SupplierServiceRequestDetail } from '@/types/service-request';
@@ -27,8 +28,14 @@ vi.mock('@/api/service-requests.api', async (importOriginal) => ({
   ...requestsApi,
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title, description }: { title: string; description?: string }) =>
-    createElement('div', null, createElement('h1', null, title), description ? createElement('p', null, description) : null),
+  PageHeader: ({ title, description, icon }: { title: string; description?: string; icon?: LucideIcon }) =>
+    createElement(
+      'div',
+      { 'data-testid': 'page-header' },
+      icon ? createElement(icon, { 'aria-hidden': true }) : null,
+      createElement('h1', null, title),
+      description ? createElement('p', null, description) : null,
+    ),
 }));
 
 const ID = '0f8fad5b-d9cb-469f-a165-70867728950e';
@@ -153,6 +160,25 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.queryByTestId('supplier-request-contact-hidden')).not.toBeInTheDocument();
     expect(screen.getByTestId('supplier-request-complete')).toBeEnabled();
     expect(screen.queryByTestId('supplier-request-take')).not.toBeInTheDocument();
+  });
+
+  it('SupplierRequestDetailPage_Pictures_ShowTheCategoryAndTheInitialsOfTheClientAndOfTheHost', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'plumbing', clientName: 'Zen Stays' });
+    renderPage();
+
+    await screen.findByTestId('supplier-request-detail');
+    expect(screen.getByTestId('page-header').querySelector('svg.lucide-droplets')).not.toBeNull();
+    expect(screen.getByTestId('supplier-request-service').querySelector('svg.lucide-droplets')).not.toBeNull();
+    expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toHaveTextContent('ZS');
+    expect(screen.getByTestId('supplier-request-host-name').querySelector('[data-monogram]')).toHaveTextContent('VR');
+  });
+
+  it('SupplierRequestDetailPage_ClientWithoutName_ShowsNoInitials', async () => {
+    renderPage();
+
+    await screen.findByTestId('supplier-request-detail');
+    expect(screen.getByTestId('supplier-request-client')).toHaveTextContent('Non indicato');
+    expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toBeNull();
   });
 
   describe('in a browser outside Italy', () => {

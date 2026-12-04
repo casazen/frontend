@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useSupplierServices } from '@/queries/use-supplier-services';
 import type { SupplierService } from '@/types/supplier-services';
+import { ServiceThumb } from '../../services/components/service-thumb';
 import { SERVICES_PATH } from '../showcase-model';
 import { planServices, SECTION_KEYS, sectionsOf, serviceOrderOf } from '../showcase-services';
 import { InactiveServices } from './inactive-services';
@@ -83,6 +84,7 @@ export function ServicesPanel({ doc, change }: PanelProps) {
           disabled={isShown && onlyOne}
           onCheckedChange={(on) => (on ? show(service) : hide(service))}
         />
+        <ServiceThumb service={service} className="size-10 rounded-lg" />
         <Label htmlFor={switchId} className="min-w-0 flex-1 basis-40 cursor-pointer break-words text-base leading-snug">
           {service.name}
           <span className="block text-sm font-normal text-foreground/70">{getServiceCategoryLabel(service.category, t)}</span>

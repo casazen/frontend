@@ -192,6 +192,10 @@
   white-space: nowrap;
 }
 
+.host-calendar-event__channel:has([data-brand-logo]) {
+  opacity: 1;
+}
+
 /* ------------------------------------------------------------------------------------------------------------------
  * The card: the grid is the focal block of the page. It takes the height that is left on the screen (the page is a column
  * that fills the content region) and never less than a month needs to be readable.

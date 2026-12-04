@@ -24,3 +24,12 @@ export function PropertyThumb({ photoUrls, className }: PropertyThumbProps) {
     </div>
   );
 }
+
+export function PropertyNameWithThumb({ name, photoUrls, className }: { name: string; photoUrls: readonly string[] | undefined; className?: string }) {
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)} data-testid="property-name-with-thumb">
+      <PropertyThumb photoUrls={photoUrls} className="h-5 w-7 rounded [&_svg]:size-3" />
+      <span className="min-w-0 truncate">{name}</span>
+    </span>
+  );
+}

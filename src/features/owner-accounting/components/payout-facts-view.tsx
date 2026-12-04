@@ -2,7 +2,10 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { getBookingSourceLabel } from '@/lib/i18n-labels';
 import type { PayoutFacts, PayoutStayFact } from '@/types';
 import { factWords } from '../payout-facts-model';
 import { useOwnerFormat } from '../use-owner-format';
@@ -29,7 +32,10 @@ function StayRow({ stay, facts, propertyName, canDecide }: StayRowProps) {
       <p className="break-words font-medium">
         {propertyName ? `${propertyName} · ` : ''}
         {t('ownerAccounting.facts.stayDays', { checkIn: date(stay.checkIn), checkOut: date(stay.checkOut), count: stay.nights })}
-        <span className="font-normal text-foreground/70"> · {stay.channel}</span>
+        <span className="font-normal text-foreground/70"> · </span>
+        <span className="inline-flex align-middle font-normal text-foreground/70" data-testid="payout-fact-channel">
+          <ChannelName name={getBookingSourceLabel(stay.channel, t)} brand={stay.channel} icon={CHANNEL_ICONS[channelOf(stay.channel)]} />
+        </span>
       </p>
       <p className="break-words" data-testid="payout-fact-gross">
         {t('ownerAccounting.facts.gross', { amount: money(stay.gross, stay.grossCurrency) })}

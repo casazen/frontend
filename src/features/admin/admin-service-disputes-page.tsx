@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AdminServiceDispute, AdminServiceDisputeDetail, AdminServiceDisputeOutcome } from '@/api/admin-service-disputes.api';
+import { AlertTriangle, CheckCircle2, Hourglass, Scale, Undo2, type LucideIcon } from 'lucide-react';
+import type { AdminServiceDispute, AdminServiceDisputeDetail, AdminServiceDisputeOutcome, AdminServiceDisputeStatus } from '@/api/admin-service-disputes.api';
 import { PageHeader } from '@/components/layout/page-header';
-import { Badge } from '@/components/ui/badge';
+import { Monogram } from '@/components/shared/monogram';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -20,6 +22,14 @@ const NOTE_MAX = 1000;
 const OUTCOMES: readonly AdminServiceDisputeOutcome[] = ['for_customer', 'for_supplier'];
 
 type Filter = 'open' | 'all';
+
+const STATUS_ICON: Record<AdminServiceDisputeStatus, LucideIcon> = {
+  AwaitingSupplier: Hourglass,
+  AwaitingDecision: Scale,
+  ResolvedForCustomer: CheckCircle2,
+  ResolvedForSupplier: CheckCircle2,
+  Withdrawn: Undo2,
+};
 
 /**
  * «Contestazioni» of the staff console (decision of the product owner of 2026-12-04): the disputes the customers of the marketplace suppliers opened within a day of the
@@ -89,7 +99,12 @@ export function AdminServiceDisputesPage() {
                     {list.data.items.map((dispute) => (
                       <tr key={dispute.id} className="border-b last:border-0" data-testid="service-disputes-row" data-status={dispute.status}>
                         <td className="py-3 pr-4 tabular-nums">{formatRomeDateTime(dispute.openedAt, i18n.language)}</td>
-                        <td className="break-words py-3 pr-4 font-medium">{dispute.supplierName}</td>
+                        <td className="py-3 pr-4 font-medium">
+                          <span className="flex items-center gap-2">
+                            <Monogram name={dispute.supplierName} className="size-8 rounded-lg text-xs" />
+                            <span className="min-w-0 break-words">{dispute.supplierName}</span>
+                          </span>
+                        </td>
                         <td className="py-3 pr-4">
                           <DisputeReason dispute={dispute} />
                         </td>
@@ -147,8 +162,14 @@ function DisputeStatus({ dispute }: { dispute: AdminServiceDispute }) {
   const { t } = useTranslation();
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
-      <Badge variant={dispute.status === 'AwaitingDecision' ? 'warning' : 'secondary'}>{t(`admin.serviceDisputes.status.${dispute.status}`)}</Badge>
-      {dispute.overdue ? <Badge variant="destructive">{t('admin.serviceDisputes.overdue')}</Badge> : null}
+      <StatusPill tone={dispute.status === 'AwaitingDecision' ? 'warning' : 'neutral'} icon={STATUS_ICON[dispute.status] ?? Hourglass}>
+        {t(`admin.serviceDisputes.status.${dispute.status}`)}
+      </StatusPill>
+      {dispute.overdue ? (
+        <StatusPill tone="danger" icon={AlertTriangle}>
+          {t('admin.serviceDisputes.overdue')}
+        </StatusPill>
+      ) : null}
     </span>
   );
 }

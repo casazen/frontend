@@ -162,13 +162,32 @@
   display: flex;
   min-width: 0;
   min-height: max(3.25rem, var(--row-h));
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.0625rem;
+  align-items: center;
+  gap: 0.5rem;
   padding: 0 0.75rem;
   border-right: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
   background: var(--color-card);
+}
+
+.host-timeline__label-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.0625rem;
+}
+
+/* The cover of the property, from a tablet up: on a phone the column of the names is too narrow for a picture and a name. */
+.host-timeline__thumb {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .host-timeline__thumb {
+    display: block;
+  }
 }
 
 .host-timeline__name {
@@ -204,6 +223,10 @@
 .host-timeline__row[data-paused] .host-timeline__name {
   color: color-mix(in oklab, var(--color-foreground) 70%, transparent);
   font-weight: 500;
+}
+
+.host-timeline__row[data-paused] .host-timeline__thumb {
+  opacity: 0.6;
 }
 
 @media (pointer: coarse) {
@@ -398,6 +421,28 @@
 @container (min-width: 7.5rem) {
   .host-timeline-item__sub {
     display: inline-flex;
+  }
+}
+
+/*
+ * A portal by its logo needs more room than its name, which shrinks: below that the bar keeps the guest (or the feed) and the
+ * label of the button still names the channel. An iCal block with no label of its own is then the logo alone.
+ */
+.host-timeline-item__sub--logo,
+.host-timeline-item__logo {
+  display: none;
+  flex: none;
+  opacity: 1;
+}
+
+@container (min-width: 9rem) {
+  .host-timeline-item__sub--logo,
+  .host-timeline-item__logo {
+    display: inline-flex;
+  }
+
+  .host-timeline-item__title[data-portal-name] {
+    display: none;
   }
 }
 

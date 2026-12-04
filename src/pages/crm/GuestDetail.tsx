@@ -1,4 +1,5 @@
 import { GuestMarketingCategories } from '@/components/campaigns/GuestMarketingCategories';
+import { useMemo, type ReactNode } from 'react';
 import { Star, UserRoundSearch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
@@ -10,14 +11,18 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { CrmAvatar } from '@/features/crm/lib/crm-avatar';
+import { CrmChannelName } from '@/features/crm/lib/crm-channel';
 import { formatDay, formatDecimal, formatInstantDay, formatMoney } from '@/features/crm/lib/crm-format';
-import { channelLabel, languageLabel } from '@/features/crm/lib/crm-labels';
+import { languageLabel } from '@/features/crm/lib/crm-labels';
 import { ProfileContacts } from '@/features/crm/profiles/profile-contacts';
 import { ProfileHistory } from '@/features/crm/profiles/profile-history';
 import { ProfileTags } from '@/features/crm/profiles/profile-tags';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useGuestCrmProfile } from '@/queries/crm';
+import { useProperties } from '@/queries/use-properties';
 import type { CrmGroupKind, CrmProfileDetail } from '@/types/crm.types';
 
 const LIST_PATH = '/app/short-rent/crm/guests';
@@ -47,7 +52,9 @@ function ProfileSkeleton({ label }: { label: string }) {
   );
 }
 
-function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: string; name: string; detail: string }> }) {
+type PropertyPhotos = ReadonlyMap<string, readonly string[]>;
+
+function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: string; name: ReactNode; detail: string }> }) {
   return (
     <ul role="list" aria-label={label} className="divide-y text-sm">
       {rows.map((row) => (
@@ -60,7 +67,7 @@ function BreakdownList({ label, rows }: { label: string; rows: Array<{ key: stri
   );
 }
 
-function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
+function ProfileFigures({ profile, propertyPhotos }: { profile: CrmProfileDetail; propertyPhotos: PropertyPhotos }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const { totals, reviews } = profile;
@@ -92,7 +99,7 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
             label={t('crm.detail.channels.title')}
             rows={totals.byChannel.map((entry) => ({
               key: entry.channel,
-              name: channelLabel(t, entry.channel),
+              name: <CrmChannelName channel={entry.channel} />,
               detail: `${t('crm.detail.staysCount', { count: entry.stays })} · ${formatMoney(entry.spend, language)}`,
             }))}
           />
@@ -107,7 +114,7 @@ function ProfileFigures({ profile }: { profile: CrmProfileDetail }) {
             label={t('crm.detail.properties.title')}
             rows={totals.byProperty.map((entry) => ({
               key: entry.propertyId,
-              name: entry.propertyName,
+              name: <PropertyNameWithThumb name={entry.propertyName} photoUrls={propertyPhotos.get(entry.propertyId)} />,
               detail: t('crm.detail.staysCount', { count: entry.stays }),
             }))}
           />
@@ -154,6 +161,11 @@ export default function GuestDetail() {
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'guest.write');
   const { data: profile, isLoading, isError, error, refetch } = useGuestCrmProfile(id);
+  const properties = useProperties({ mode: 'short' }, { enabled: !!profile });
+  const propertyPhotos = useMemo<PropertyPhotos>(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const language = i18n.language;
 
   if (isLoading) {
@@ -197,6 +209,7 @@ export default function GuestDetail() {
       <PageHeader
         crumbs="auto"
         title={profile.displayName || t('crm.detail.unnamed')}
+        media={<CrmAvatar name={profile.displayName} />}
         description={description}
         action={
           profile.primaryGuestId ? (
@@ -237,10 +250,10 @@ export default function GuestDetail() {
           {hasPermission('short-rent', 'marketing.manage') && <GuestMarketingCategories profileId={profile.id}/>}
           <ProfileTags profileId={profile.id} tags={profile.tags} canWrite={canWrite} />
         </div>
-        <ProfileFigures profile={profile} />
+        <ProfileFigures profile={profile} propertyPhotos={propertyPhotos} />
       </div>
 
-      <ProfileHistory stays={profile.stays} truncated={profile.staysTruncated} />
+      <ProfileHistory stays={profile.stays} truncated={profile.staysTruncated} propertyPhotos={propertyPhotos} />
     </div>
   );
 }

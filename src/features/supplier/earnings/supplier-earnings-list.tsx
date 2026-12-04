@@ -2,11 +2,13 @@ import { useMemo } from 'react';
 import { Coins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { getStatusDefinition, type StatusOf } from '@/lib/status-dictionary';
 import type { SupplierEarning } from '@/types/supplier-earnings';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { requestPath } from '../requests/request-model';
 import { formatMoney } from '../services/lib/service-money';
 import { daysLate, EARNINGS_PERIODS } from './earnings-model';
@@ -70,12 +72,21 @@ export function useSupplierEarningsList() {
             always: true,
             rowHeader: true,
             priority: 1,
-            render: (earning, cell) => (
-              <>
-                {cell.open(jobTitle(earning, t))}
-                <span className="mt-1 block break-words text-sm font-normal text-foreground/70">{jobSubline(earning, locale, t)}</span>
-              </>
-            ),
+            render: (earning, cell) => {
+              const client = earning.clientAnonymized ? '' : (earning.clientLabel?.trim() ?? '');
+              return (
+                <div className="flex min-w-0 items-center gap-3">
+                  <CategoryMark category={earning.category} />
+                  <div className="min-w-0">
+                    {cell.open(jobTitle(earning, t))}
+                    <span className="mt-1 flex min-w-0 items-center gap-1.5 text-sm font-normal text-foreground/70">
+                      {client ? <Monogram name={client} className="size-5 rounded-full text-[0.6rem] leading-none" /> : null}
+                      <span className="min-w-0 break-words">{jobSubline(earning, locale, t)}</span>
+                    </span>
+                  </div>
+                </div>
+              );
+            },
           },
           {
             id: 'gross',

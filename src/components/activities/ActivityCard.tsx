@@ -1,13 +1,30 @@
-import { useState } from 'react';
+import { createElement, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CheckCircle2, CircleDashed, Clock, Wrench, type LucideIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { Select } from '@/components/ui/select';
+import { StatusPill } from '@/components/shared/status/status-pill';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { useUpdateActivityStatus } from '@/queries/internalActivities';
 import type { InternalActivity } from '@/api/internal-activities.api';
+
+const STATUS_VIEW: Record<string, { tone: StatusTone; icon: LucideIcon }> = {
+  Pending: { tone: 'warning', icon: Clock },
+  InProgress: { tone: 'info', icon: Wrench },
+  Completed: { tone: 'success', icon: CheckCircle2 },
+};
+const UNKNOWN_STATUS: { tone: StatusTone; icon: LucideIcon } = { tone: 'neutral', icon: CircleDashed };
+
+const TYPE_ICON = 'size-4';
+
+// Staff activities say «checkin»; the catalogue of service categories says «check-in».
+function ActivityTypeIcon({ type }: { type: string }) {
+  return createElement(categoryIcon(type === 'checkin' ? 'check-in' : type), { className: TYPE_ICON });
+}
 
 interface ActivityCardProps {
   activity: InternalActivity;
@@ -44,36 +61,31 @@ export function ActivityCard({ activity }: ActivityCardProps) {
     return statusMap[status] || status.toLowerCase();
   };
 
-  const getStatusVariant = (status: string) => {
-    switch (status) {
-      case 'Pending':
-        return 'secondary';
-      case 'InProgress':
-        return 'default';
-      case 'Completed':
-        return 'outline';
-      default:
-        return 'secondary';
-    }
-  };
+  const type = activity.activityType.toLowerCase();
+  const statusView = STATUS_VIEW[activity.status] ?? UNKNOWN_STATUS;
 
   return (
     <Card data-testid={`activity-card-${activity.id}`}>
       <CardHeader>
-        <div className="flex items-start justify-between">
-          <div>
-            <CardTitle className="text-lg">
-              {t(`activity.type.${activity.activityType.toLowerCase()}`)}
-            </CardTitle>
-            <CardDescription>
-              {t('activity.scheduledAt', {
-                date: new Date(activity.scheduledAt).toLocaleString(),
-              })}
-            </CardDescription>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="cz-icon-tile bg-primary-soft text-primary-text" aria-hidden="true" data-activity-icon={type}>
+              <ActivityTypeIcon type={type} />
+            </span>
+            <div className="min-w-0">
+              <CardTitle className="break-words text-lg">
+                {t(`activity.type.${type}`)}
+              </CardTitle>
+              <CardDescription>
+                {t('activity.scheduledAt', {
+                  date: new Date(activity.scheduledAt).toLocaleString(),
+                })}
+              </CardDescription>
+            </div>
           </div>
-          <Badge variant={getStatusVariant(activity.status)} data-testid="activity-status-badge">
+          <StatusPill tone={statusView.tone} icon={statusView.icon} data-testid="activity-status-badge">
             {t(`activity.status.${getStatusKey(activity.status)}`)}
-          </Badge>
+          </StatusPill>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarPlus, Trash2, X } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Button } from '@/components/ui/button';
 import { propertyModePath } from '@/features/properties/mode/paths';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -193,6 +194,7 @@ export function BlockDetails({ onClose, ...body }: BlockDetailsProps) {
               ? t('booking.calendar.manualBlock.title', { reason: blockSourceLabel(block, t) })
               : t('booking.calendar.block.title', { source: blockSourceLabel(block, t) })}
           </h2>
+          <BrandLogo brand={block.channel} variant="chip" />
         </div>
         <Button variant="ghost" size="sm" onClick={onClose} aria-label={t('booking.calendar.block.close')}>
           <X className="h-4 w-4" />

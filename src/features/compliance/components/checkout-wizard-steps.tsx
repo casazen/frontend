@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Loader2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatCurrency } from '@/lib/utils';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
@@ -29,7 +32,7 @@ const selectClass =
 
 type DraftChange = (change: Partial<CheckoutAnswers>) => void;
 
-function SummaryRow({ label, value, testId }: { label: string; value: string; testId?: string }) {
+function SummaryRow({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
     <div className="grid min-w-0 gap-1 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4">
       <dt className="text-muted-foreground">{label}</dt>
@@ -73,7 +76,11 @@ export function StaySummaryStep({
             children: stay.numberOfChildren,
           })}
         />
-        <SummaryRow label={t('compliance.checkout.stay.source')} value={getBookingSourceLabel(stay.source, t)} />
+        <SummaryRow
+          label={t('compliance.checkout.stay.source')}
+          value={<ChannelName name={getBookingSourceLabel(stay.source, t)} brand={stay.source} icon={CHANNEL_ICONS[channelOf(stay.source)]} />}
+          testId="checkout-stay-source"
+        />
       </dl>
       <div className="flex items-start gap-3">
         <Checkbox

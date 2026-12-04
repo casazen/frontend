@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CalendarOff, CalendarSync, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { InfoCard } from '@/components/shared/calm';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
@@ -170,8 +171,17 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            {feed.label?.trim() ? (
+              <BrandLogo
+                brand={feed.channel}
+                variant="chip"
+                label={t(`ical.channels.${feed.channel}`)}
+                fallback={<Badge variant="outline">{t(`ical.channels.${feed.channel}`)}</Badge>}
+              />
+            ) : (
+              <BrandLogo brand={feed.channel} variant="chip" />
+            )}
             {feedName(feed, t)}
-            {feed.label?.trim() && <Badge variant="outline">{t(`ical.channels.${feed.channel}`)}</Badge>}
           </p>
           {feed.maskedImportUrl && (
             <p className="truncate font-mono text-xs text-muted-foreground">{feed.maskedImportUrl}</p>

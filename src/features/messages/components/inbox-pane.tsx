@@ -35,6 +35,10 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
     () => (Array.isArray(properties.data) ? properties.data.map((property) => ({ id: property.id, name: property.name })) : []),
     [properties.data],
   );
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="messages-inbox">
@@ -58,6 +62,7 @@ export function InboxPane({ selectedKey, compact = false, noConversation, canWri
           onChange={update}
           noConversation={noConversation ? noConversation(state) : undefined}
           canWrite={canWrite}
+          propertyPhotos={propertyPhotos}
         />
       </div>
     </div>

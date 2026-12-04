@@ -35,6 +35,7 @@ import { PropertyNextStep } from './components/property-next-step';
 import { PropertyOtaSummary } from './components/property-ota-summary';
 import { PropertyOverviewTab } from './components/property-overview-tab';
 import { PropertyPhotoManager } from './components/property-photo-manager';
+import { PropertyThumb } from './components/property-thumb';
 import { WelcomeQrCard } from './components/welcome-qr-card';
 import { PRICING_SECTION_ID, propertyPanelOf, type PropertyPanel } from './lib/property-sheet';
 import { longRentPropertyPath } from './long-rent/paths';
@@ -203,6 +204,7 @@ export function PropertyDetailPage() {
         <PageHeader
           crumbs="auto"
           title={property.name}
+          media={<PropertyThumb photoUrls={property.photoUrls} className="size-10 rounded-xl" />}
           status={<StatusBadge kind="property" status={status} data-testid="property-status" />}
           description={summary}
           secondary={menu}

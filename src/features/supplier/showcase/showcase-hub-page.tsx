@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/shared/error-state';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Button } from '@/components/ui/button';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
@@ -62,6 +63,27 @@ function StateBadge({ content }: { content: ShowcaseContent }) {
   );
 }
 
+function ShowcaseLogo({ url }: { url: string }) {
+  const [failed, setFailed] = useState<string>();
+  if (failed === url) {
+    return (
+      <span className="cz-icon-tile bg-primary-soft text-primary-text">
+        <Store strokeWidth={1.75} />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt=""
+      decoding="async"
+      onError={() => setFailed(url)}
+      className="size-10 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-border"
+      data-testid="supplier-showcase-logo"
+    />
+  );
+}
+
 export function SupplierShowcaseHubPage() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
@@ -74,7 +96,17 @@ export function SupplierShowcaseHubPage() {
   const [shareOpen, setShareOpen] = useState(() => params.get('condividi') === '1');
   const [discardOpen, setDiscardOpen] = useState(false);
 
-  const header = <ServicePageHeader icon={Store} title={t('supplier.showcase.title')} description={t('supplier.showcase.description')} crumbs="auto" />;
+  const logo = content.data?.draft.logo;
+  const logoUrl = logo?.mode === 'image' && isDisplayableMediaUrl(logo.url) ? logo.url : null;
+  const header = (
+    <ServicePageHeader
+      icon={Store}
+      media={logoUrl ? <ShowcaseLogo url={logoUrl} /> : undefined}
+      title={t('supplier.showcase.title')}
+      description={t('supplier.showcase.description')}
+      crumbs="auto"
+    />
+  );
 
   if (content.isError) {
     return (

@@ -2,6 +2,7 @@ import { AgentPlaygroundLink } from './agent-playground';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,12 +58,15 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
 
   return (
     <>
-      <p role="status" className="rounded-xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary-text" data-testid="admin-ai-status">
-        {settings.externalActive
-          ? t('admin.ai.statusActive', { provider: settings.provider })
-          : t('admin.ai.statusInactive')}
-        {settings.apiKeyHint ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
-        {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
+      <p role="status" className="flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary-text" data-testid="admin-ai-status">
+        {settings.externalActive && settings.provider === 'OpenAI' ? <BrandLogo brand="OpenAI" variant="chip" /> : null}
+        <span className="min-w-0 break-words">
+          {settings.externalActive
+            ? t('admin.ai.statusActive', { provider: settings.provider })
+            : t('admin.ai.statusInactive')}
+          {settings.apiKeyHint ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
+          {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
+        </span>
       </p>
 
               <div className="grid gap-4 md:grid-cols-2">

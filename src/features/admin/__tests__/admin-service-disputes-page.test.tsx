@@ -84,6 +84,20 @@ describe('«Contestazioni» of the staff console (guarantee, decision of 2026-12
     expect(rows[0]).toHaveTextContent(/100/);
   });
 
+  it('AdminServiceDisputes_Row_ShowsTheSupplierInitialsAndEachStateWithAnIconAndItsWords', async () => {
+    vi.mocked(AdminServiceDisputesApi.list).mockResolvedValue({ items: [{ ...summary, overdue: true }], totalCount: 1, page: 1, pageSize: 20 });
+    renderPage();
+
+    const [row] = await screen.findAllByTestId('service-disputes-row');
+    const initials = row.querySelector('[data-monogram]');
+    expect(initials).toHaveTextContent('TP');
+    expect(initials).toHaveAttribute('aria-hidden', 'true');
+    const state = within(row).getByText(i18n.t('admin.serviceDisputes.status.AwaitingDecision')).parentElement;
+    expect(state?.querySelector('svg.lucide-scale')).not.toBeNull();
+    const overdue = within(row).getByText(i18n.t('admin.serviceDisputes.overdue')).parentElement;
+    expect(overdue?.querySelector('svg')).not.toBeNull();
+  });
+
   it('AdminServiceDisputes_AllShowsTheDecidedOnesToo', async () => {
     renderPage();
     await screen.findAllByTestId('service-disputes-row');

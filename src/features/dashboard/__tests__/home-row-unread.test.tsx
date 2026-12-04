@@ -49,6 +49,23 @@ describe('the unread counter of a thread on the Home (SR-12)', () => {
     expect(screen.getByTestId('unread-messages-badge')).toHaveTextContent('3 messaggi da leggere');
   });
 
+  it('HomeRowItem_RowOfAPortal_ShowsItsLogoAfterTheTitle_AndARowWithNoPortalShowsNone', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ul>
+          <HomeRowItem row={{ ...rows(THREAD)[0], channel: { code: 'Airbnb', name: 'Airbnb' } }} />
+          <HomeRowItem row={{ ...rows(THREAD)[0], id: 'direct', channel: { code: 'Direct', name: 'Diretto' } }} />
+        </ul>
+      </MemoryRouter>,
+    );
+
+    const [portal, direct] = screen.getAllByTestId('home-row');
+    expect(portal.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('alt', '');
+    expect(screen.getAllByRole('link', { name: /Rispondi a Sofia Marino/ })[0]).toHaveAccessibleName(expect.stringContaining('Airbnb'));
+    expect(direct.querySelector('[data-brand-logo]')).toBeNull();
+    expect(container).not.toHaveTextContent('Diretto');
+  });
+
   it('HomeRowItem_ThreadAlreadyRead_ShowsNoCounter', () => {
     render(
       <MemoryRouter>

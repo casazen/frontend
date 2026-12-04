@@ -6,6 +6,7 @@ import { WizardSummary } from '@/components/shared/wizard/wizard-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { recommendedStyleFor } from '@/lib/supplier-site/style-config';
@@ -140,6 +141,7 @@ export function ServicesStep({ services }: { services: readonly SupplierService[
                   data-testid={`supplier-showcase-wizard-service-${service.slug}`}
                   title={service.name}
                   description={getServiceCategoryLabel(service.category, t)}
+                  icon={categoryIcon(service.category)}
                 />
               ))}
             </ChoiceGroup>

@@ -44,6 +44,7 @@ describe('OutsideChangeDialog (NF-27)', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Modificato fuori da CasaZen');
     const channel = screen.getByTestId('outside-change-booking_xml');
     expect(channel).toHaveTextContent('Booking.com');
+    expect(channel.querySelector('[data-brand-logo="booking_xml"] img')).toHaveAttribute('alt', '');
     expect(channel).toHaveTextContent('Cambiato fuori da CasaZen: Descrizioni.');
     expect(within(channel).getByRole('button', { name: 'Tieni la versione di CasaZen' })).toBeInTheDocument();
     expect(within(channel).getByRole('button', { name: 'Prendi la nuova versione' })).toBeInTheDocument();

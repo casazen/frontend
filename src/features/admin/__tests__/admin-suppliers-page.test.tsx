@@ -287,6 +287,11 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     expect(suspended).toHaveTextContent('Sospeso');
     expect(suspended).toHaveTextContent('da auth0|admin');
     expect(suspended).toHaveTextContent('Motivo: Due segnalazioni');
+    expect(reactivated.querySelector('svg[data-audit-action="Reactivated"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(suspended.querySelector('svg[data-audit-action="Suspended"]')).not.toBeNull();
+    expect(reactivated.querySelector('[data-monogram]')).toHaveTextContent('AA');
+    expect(suspended.querySelector('[data-monogram]')).toBeNull();
+    expect([...reactivated.querySelectorAll('[data-status-kind="supplier"]')].map((badge) => badge.getAttribute('data-status'))).toEqual(['Suspended', 'Active']);
   });
 
   it('AdminSuppliersPage_HistoryFails_ShowsAnErrorAndNotAnEmptyHistory', async () => {

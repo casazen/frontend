@@ -177,6 +177,7 @@ describe('CalendarPage navigation and entries (PC-08)', () => {
 
     expect(navigateMock).not.toHaveBeenCalled();
     const details = screen.getByRole('region', { name: 'Date bloccate su Airbnb' });
+    expect(details.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('alt', '');
     expect(within(details).getByText(/non sono una prenotazione CasaZen/)).toBeInTheDocument();
     expect(within(details).getByText('Evento del calendario: Reserved')).toBeInTheDocument();
     expect(within(details).getByText(/1 notte/)).toBeInTheDocument();

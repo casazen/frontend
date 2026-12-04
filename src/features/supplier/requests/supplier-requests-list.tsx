@@ -8,8 +8,9 @@ import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import type { SupplierInboxCounts, SupplierInboxParams, SupplierInboxSource, SupplierInboxTab, SupplierInboxWhen } from '@/types/supplier';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { isInquiry } from '../inquiry/inquiry-model';
-import { PriceCell, RequestWho, WhenCell, WhereCell } from './request-cells';
+import { PriceCell, RequestWho, SourceCell, WhenCell, WhereCell } from './request-cells';
 import { isBackup, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
 import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
@@ -129,10 +130,13 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           rowHeader: true,
           priority: 1,
           render: (request, cell) => (
-            <>
-              {cell.open(requestTitle(request, t))}
-              <RequestWho request={request} />
-            </>
+            <div className="flex min-w-0 items-center gap-3">
+              <CategoryMark category={request.category} />
+              <div className="min-w-0">
+                {cell.open(requestTitle(request, t))}
+                <RequestWho request={request} />
+              </div>
+            </div>
           ),
           csv: (request) => [requestTitle(request, t), request.clientName, request.propertyName].filter(Boolean).join(' · '),
         },
@@ -178,7 +182,8 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
         {
           id: 'source',
           label: t('supplier.requests.list.columns.source'),
-          render: (request) => (request.source === 'showcase' ? t('supplier.requests.facts.fromShowcase') : t('supplier.requests.facts.fromHost')),
+          render: (request) => <SourceCell request={request} />,
+          csv: (request) => (request.source === 'showcase' ? t('supplier.requests.facts.fromShowcase') : t('supplier.requests.facts.fromHost')),
         },
       ],
       search: { label: t('supplier.requests.list.search'), placeholder: t('supplier.requests.list.searchPlaceholder') },
