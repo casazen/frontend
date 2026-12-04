@@ -5,7 +5,7 @@ import { defineList } from '@/components/shared/list-view/define-list';
 import type { SupplierClient } from '@/types/supplier-clients';
 import { formatMoney } from '../services/lib/service-money';
 import { ClientDetail } from './client-detail';
-import { ClientTags } from './client-cells';
+import { ClientFace, ClientTags } from './client-cells';
 import { clientDay, clientName, clientRequestsPath } from './clients-model';
 
 /**
@@ -33,10 +33,13 @@ export function useSupplierClientsList() {
             priority: 1,
             sort: (client) => clientName(client, t).toLowerCase(),
             render: (client, cell) => (
-              <>
-                {cell.open(clientName(client, t))}
-                <ClientTags client={client} />
-              </>
+              <div className="flex min-w-0 items-center gap-3">
+                <ClientFace client={client} />
+                <div className="min-w-0">
+                  {cell.open(clientName(client, t))}
+                  <ClientTags client={client} />
+                </div>
+              </div>
             ),
           },
           {

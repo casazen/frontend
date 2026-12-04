@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -14,7 +15,10 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useCalendarSyncStatus, useDisconnectIcalFeed, useSetIcalFeed, useSyncSupplierCalendarNow } from '@/queries/supplier/use-calendar';
 import { getProblemMessage } from '@/lib/api-errors';
-import { CalendarSync, Loader2, RefreshCw } from 'lucide-react';
+import { CalendarDays, CalendarSync, Loader2, RefreshCw } from 'lucide-react';
+
+/** The calendars a supplier most often reads its iCal link from: their logos say «yours works too» faster than a list of names. */
+const ICAL_APPS = ['Apple Calendar', 'Outlook', 'Google Calendar', 'Airbnb', 'Booking.com'] as const;
 
 export function SupplierCalendarSyncPage() {
   const { t } = useTranslation();
@@ -142,6 +146,23 @@ export function SupplierCalendarSyncPage() {
       ) : (
         <PlainSection title={t('supplier.icalFeed')}>
           <p className="text-foreground/70">{t('supplier.icalFeedHint')}</p>
+          <ul className="flex flex-wrap items-center gap-2" aria-label={t('supplier.icalFeedApps')} data-testid="ical-feed-apps">
+            {ICAL_APPS.map((app) => (
+              <li key={app}>
+                <BrandLogo
+                  brand={app}
+                  variant="tile"
+                  label={app}
+                  fallback={
+                    <span className="flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-medium ring-1 ring-border">
+                      <CalendarDays className="size-4 text-primary" aria-hidden="true" />
+                      {app}
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
           <Button className="mt-2" onClick={openIcalDialog}>
             {t('supplier.pasteIcalUrl')}
           </Button>

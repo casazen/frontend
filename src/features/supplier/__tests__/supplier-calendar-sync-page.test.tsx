@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
@@ -86,6 +86,18 @@ describe('SupplierCalendarSyncPage (SU-15)', () => {
     const reads = vi.mocked(fetchCalendarSyncStatus).mock.calls.length;
     await act(() => vi.advanceTimersByTimeAsync(30_000));
     expect(fetchCalendarSyncStatus).toHaveBeenCalledTimes(reads);
+  });
+
+  it('render_NotLinked_NamesTheCalendarsThatWork_WithTheirLogos', async () => {
+    vi.mocked(fetchCalendarSyncStatus).mockResolvedValue(notLinked);
+
+    renderPage();
+
+    const apps = await screen.findByRole('list', { name: 'Calendari compatibili' });
+    expect(within(apps).getAllByRole('listitem').map((app) => app.textContent)).toEqual(['Apple Calendar', 'Outlook', 'Google Calendar', 'Airbnb', 'Booking.com']);
+    expect(apps.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
+    expect(apps.querySelector('[data-brand-logo="Apple Calendar"] img')).toHaveAttribute('src', '/integrations/software/icloud.webp');
+    expect(apps.querySelector('[data-brand-logo="Google Calendar"]')).toBeNull();
   });
 
   it('saveUrl_Accepted_SaysTheSyncStartedAndShowsItInProgress', async () => {

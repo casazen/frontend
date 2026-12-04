@@ -1557,7 +1557,7 @@
       "save": "Salva provider"
     },
     "jobs": {
-      "title": "Background Jobs",
+      "title": "Processi in background",
       "description": "Stato dei job Hangfire (aggiornato ogni 30 secondi)",
       "loadError": "Impossibile caricare i job. Riprova più tardi.",
       "retry": "Riprova",
@@ -16926,6 +16926,7 @@
     "verifiedOnly": "Solo verificati",
     "verified": "Verificato",
     "respondsWithin": "Risponde in genere entro {{time}}",
+    "respondsIn": "Risposta in ~{{time}}",
     "drawer": {
       "photoAlt": "{{name}}, foto {{index}}",
       "showcase": "Vedi la vetrina",
@@ -29965,8 +29966,9 @@
     "calendarSyncTitle": "Sincronizzazione Calendario",
     "calendarSyncDescription": "Scegli come gestire la tua disponibilità. Zero sforzo dopo il setup iniziale.",
     "connectCalendar": "Collega calendario",
-    "icalFeed": "Apple / Outlook / Airbnb",
-    "icalFeedHint": "Incolla il link iCal del tuo calendario. Funziona con Apple, Outlook, Airbnb e Booking.",
+    "icalFeed": "Collega il tuo calendario",
+    "icalFeedHint": "Incolla il link iCal del calendario che usi già: CasaZen ne legge gli impegni.",
+    "icalFeedApps": "Calendari compatibili",
     "pasteIcalUrl": "Incolla link iCal",
     "enableWhatsapp": "Attiva WhatsApp",
     "dashboardTitle": "Dashboard",

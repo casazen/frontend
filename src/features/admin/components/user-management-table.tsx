@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Monogram } from '@/components/shared/monogram';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -55,7 +56,10 @@ export function UserManagementTable({ users, isLoading }: UserManagementTablePro
             {users.map((user) => (
               <tr key={user.id} className="grid min-w-0 grid-cols-2 items-start gap-3 rounded-xl border p-4 xl:table-row xl:border-x-0 xl:border-t-0 xl:p-0">
                 <th scope="row" className="col-span-2 text-left text-base font-semibold xl:px-2 xl:py-3 xl:text-sm">
-                  {formatUserDisplayName(user)}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <Monogram name={formatUserDisplayName(user)} className="size-9 rounded-full text-xs" />
+                    <span className="min-w-0 break-words">{formatUserDisplayName(user)}</span>
+                  </span>
                 </th>
                 <td className="col-span-2 min-w-0 break-all text-foreground/75 xl:px-2 xl:py-3">{user.email || '—'}</td>
                 <td className="xl:px-2 xl:py-3">

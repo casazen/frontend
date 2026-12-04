@@ -1,11 +1,13 @@
-import { useState, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { rememberOpener } from '@/components/shared/detail-drawer/detail-opener';
+import { Monogram } from '@/components/shared/monogram';
 import { Button } from '@/components/ui/button';
 import type { MarketplaceCatalogEntry } from '@/types';
-import { httpsUrlOrNull, initialsOf, marketplaceAction, marketplaceEntryValue, marketplaceReturnTarget, type MarketplaceCardAction } from '../lib/marketplace-entry';
+import { httpsUrlOrNull, marketplaceAction, marketplaceEntryValue, marketplaceReturnTarget, type MarketplaceCardAction } from '../lib/marketplace-entry';
 import { MARKETPLACE_ENTRY_PARAM } from '../lib/marketplace-paths';
 import { MarketplaceStatusBadge } from './marketplace-status-badge';
 
@@ -22,24 +24,17 @@ interface MarketplaceEntryCardProps {
   testId?: string;
 }
 
+/** The logo the catalogue sends, ours when it sends none or it does not load, then the icon of a CasaZen function or the initials. */
 function EntryLogo({ name, logoUrl, icon: Icon }: { name: string; logoUrl: string | null; icon?: LucideIcon }) {
   const { t } = useTranslation();
-  const [failed, setFailed] = useState(false);
-  const src = failed ? null : httpsUrlOrNull(logoUrl);
-
-  return (
-    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-primary-soft text-primary-text">
-      {src ? (
-        <img src={src} alt={t('marketplace.card.logoAlt', { name })} loading="lazy" onError={() => setFailed(true)} className="size-full object-contain" />
-      ) : Icon ? (
-        <Icon aria-hidden="true" className="size-5" />
-      ) : (
-        <span aria-hidden="true" className="text-sm font-semibold">
-          {initialsOf(name)}
-        </span>
-      )}
+  const fallback = Icon ? (
+    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-text">
+      <Icon aria-hidden="true" className="size-5" />
     </span>
+  ) : (
+    <Monogram name={name} />
   );
+  return <BrandLogo brand={Icon ? null : name} src={httpsUrlOrNull(logoUrl)} variant="tile" alt={t('marketplace.card.logoAlt', { name })} fallback={fallback} />;
 }
 
 /**

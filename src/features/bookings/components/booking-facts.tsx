@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CreditCard, Network, PenLine, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { cn } from '@/lib/utils';
 import { BOOKING_AMOUNT_SOURCES, type Booking, type BookingAmountSource } from '@/types';
@@ -37,13 +38,30 @@ export function OtaBadge() {
   );
 }
 
+/** The channel by its logo when it is a portal with one (Airbnb, Booking.com...): the brand is read before the word. Otherwise its icon and its name. */
+export function ChannelName({ name, icon: Icon, testId }: { name: string; icon: LucideIcon; testId?: string }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2" data-testid={testId}>
+      <BrandLogo
+        brand={name}
+        label={name}
+        className="-my-1"
+        fallback={
+          <>
+            <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
+            <span className="break-words">{name}</span>
+          </>
+        }
+      />
+    </span>
+  );
+}
+
 export function BookingSourceValue({ booking }: { booking: Pick<Booking, 'source' | 'icalFeedId' | 'channelLabel' | 'otaSource'> }) {
   const { t } = useTranslation();
-  const Icon = CHANNEL_ICONS[channelOf(booking.source)];
   return (
     <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
-      <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-      <span data-testid="booking-detail-source">{bookingSourceName(booking, t)}</span>
+      <ChannelName name={bookingSourceName(booking, t)} icon={CHANNEL_ICONS[channelOf(booking.source)]} testId="booking-detail-source" />
       {booking.otaSource ? <OtaBadge /> : null}
     </span>
   );

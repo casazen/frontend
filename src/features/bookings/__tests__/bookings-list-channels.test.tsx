@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, renderHook, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import i18n from '@/i18n/config';
 import it_ from '@/i18n/locales/it.json';
 import en from '@/i18n/locales/en.json';
@@ -76,13 +76,25 @@ describe('booking list: channels', () => {
     });
   });
 
-  it('BookingsList_ChannelBooking_ShowsItsChannelWithTheOtaBadge', () => {
+  it('BookingsList_ChannelBooking_ShowsTheLogoOfItsPortalWithTheOtaBadge', () => {
     renderChannelCell(item({ source: 'Expedia', channel: 'Expedia', otaSource: 'Expedia' }));
 
     const cell = screen.getByTestId('booking-source');
     expect(cell).toHaveTextContent('Expedia');
     expect(screen.getByTestId('booking-ota-badge')).toHaveTextContent('OTA');
+    expect(cell.querySelector('[data-brand-logo] img')).toHaveAttribute('src', '/integrations/ota/expedia.svg');
+    expect(cell.querySelector('svg')).toBeNull();
+  });
+
+  it('BookingsList_PortalLogoThatDoesNotLoad_FallsBackToTheIconAndTheName', () => {
+    renderChannelCell(item({ source: 'Airbnb', channel: 'Airbnb', otaSource: 'Airbnb' }));
+    const cell = screen.getByTestId('booking-source');
+
+    fireEvent.error(cell.querySelector('[data-brand-logo] img')!);
+
+    expect(cell.querySelector('[data-brand-logo]')).toBeNull();
     expect(cell.querySelector('svg')).not.toBeNull();
+    expect(cell.querySelector('span.break-words')).toHaveTextContent('Airbnb');
   });
 
   it.each([
@@ -209,12 +221,19 @@ describe('texts of the channels and of the sources', () => {
 });
 
 describe('booking facts: channel and source of a figure', () => {
-  it('BookingSourceValue_ChannelBooking_ShowsIconNameAndOtaBadge', () => {
+  it('BookingSourceValue_ChannelBooking_ShowsTheLogoOfItsPortalAndTheOtaBadge', () => {
     render(<BookingSourceValue booking={item({ source: 'Vrbo', otaSource: 'Vrbo' })} />);
 
     expect(screen.getByTestId('booking-detail-source')).toHaveTextContent('Vrbo');
+    expect(screen.getByTestId('booking-detail-source').querySelector('img')).toHaveAttribute('src', '/integrations/ota/vrbo.webp');
     expect(screen.getByTestId('booking-ota-badge')).toHaveTextContent('OTA');
-    expect(document.querySelector('svg')).not.toBeNull();
+  });
+
+  it('BookingSourceValue_ChannelWithoutALogo_ShowsItsIconAndName', () => {
+    render(<BookingSourceValue booking={item({ source: 'Manual', otaSource: null })} />);
+
+    expect(screen.getByTestId('booking-detail-source')).toHaveTextContent('Manuale');
+    expect(screen.getByTestId('booking-detail-source').querySelector('svg')).not.toBeNull();
   });
 
   it('BookingSourceValue_PortalWithNoChannelOfItsOwn_ShowsTheNameTheChannelManagerGaveIt', () => {

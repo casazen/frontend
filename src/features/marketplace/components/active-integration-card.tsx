@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MoreHorizontal } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { Monogram } from '@/components/shared/monogram';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { translateErrorCode } from '@/lib/api-errors';
 import { useDeactivateActivation, useRequestFunctionChange, useUpdateActivationSettings } from '@/queries/use-marketplace';
 import { connectionIsGone, formatDeclaredDay, formatInstant, formatInstantDay, type ActiveRow } from '../lib/active-model';
-import { initialsOf } from '../lib/marketplace-entry';
 import { useOpenEntryDetails } from '../lib/use-entry-details';
 import type { Integration, IntegrationStatus } from '../lib/use-integrations';
 import { DeactivateIntegrationDialog } from './deactivate-integration-dialog';
@@ -24,14 +25,6 @@ interface ActiveIntegrationCardProps {
   row: ActiveRow;
   fixTo: string | null;
   mayManage: boolean;
-}
-
-function Initials({ name }: { name: string }) {
-  return (
-    <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary-text">
-      {initialsOf(name)}
-    </span>
-  );
 }
 
 function actionsOf(row: ActiveRow, mayManage: boolean): CardAction[] {
@@ -78,7 +71,7 @@ export function ActiveIntegrationCard({ row, fixTo, mayManage }: ActiveIntegrati
   return (
     <li className={CARD} data-testid={testId}>
       <div className="flex min-w-0 items-start gap-3">
-        <Initials name={row.name} />
+        <BrandLogo brand={row.name} variant="tile" className="size-11 rounded-xl" fallback={<Monogram name={row.name} className="size-11 rounded-xl" />} />
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h3 className="break-words font-medium">{row.name}</h3>
