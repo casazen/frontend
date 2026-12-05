@@ -250,18 +250,22 @@
   },
   "activationJourney": {
     "connectionList": {
-      "linked": "Associata a Octorate",
+      "linked": "Collegamento in corso · sincronizzazione con Octorate",
       "room": "Da scegliere la camera",
       "review": "Verifica dello staff",
       "pending": "In preparazione su Octorate",
       "licensePending": "In attesa della licenza Octorate",
       "unlinked": "Da associare a Octorate",
-      "ready": "Pronta · sincronizzata con Octorate"
+      "ready": "Collegata · sincronizzata con Octorate"
     },
     "sync": {
-      "title": "Sincronizzazione tra CasaZen e Octorate",
-      "ready": "Struttura pronta: CasaZen e Octorate sono sincronizzati.",
-      "choices": "Portali OTA, messaggi e invio di Alloggiati e ISTAT sono scelte tue: attivali quando vuoi, non bloccano la struttura.",
+      "title": "Passi del collegamento",
+      "ready": "Collegamento completato: la struttura è sincronizzata con Octorate.",
+      "inProgress": "Collegamento in corso: la struttura è collegata quando CasaZen e Octorate sono sincronizzati, cioè quando tutti i passi qui sotto sono completati.",
+      "next": {
+        "ready": "Prossimo passo: configura i canali OTA nella sezione «Canali OTA». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
+        "waiting": "Al termine del collegamento potrai configurare i canali OTA. Non devi fare nulla: CasaZen completa i passi da solo."
+      },
       "steps": {
         "structure": {
           "done": "Struttura creata e associata su Octorate",
@@ -295,7 +299,7 @@
     "openPreparationFor": "Apri il collegamento Octorate per {{name}}",
     "returnToSetup": "Torna alla procedura precedente",
     "preparation": {
-      "Linked": "Struttura associata a Octorate. Puoi proseguire con i portali disponibili.",
+      "Linked": "Struttura collegata a Octorate. Ora puoi configurare i canali OTA.",
       "NeedsRoom": "Struttura associata. Occorre scegliere la camera o l’unità da sincronizzare.",
       "lastCheck": "Ultimo controllo del collegamento · {{time}}",
       "haveAccount": "Ho già una struttura su Octorate",
@@ -394,9 +398,13 @@
     "needsAttention": "Da completare",
     "review": "Rivedi la scheda",
     "openProperty": "Apri la scheda",
-    "channels": "Portali di prenotazione",
-    "channelsError": "Non riusciamo a leggere i portali",
-    "noChannels": "Nessun portale disponibile per questo immobile.",
+    "channels": "Canali OTA",
+    "channelsIntro": {
+      "ready": "La struttura è collegata a Octorate: ora puoi configurare i canali OTA su cui venderla. CasaZen li attiva tramite Octorate.",
+      "waiting": "I canali OTA si configurano a collegamento completato, cioè quando la struttura è sincronizzata con Octorate."
+    },
+    "channelsError": "Non riusciamo a leggere i canali OTA",
+    "noChannels": "Nessun canale OTA disponibile per questo immobile.",
     "channelStatus": {
       "Active": "Attivo",
       "NotActive": "Disponibile",
@@ -7964,9 +7972,13 @@
       "booking": "Prenotazioni",
       "guest": "Ospiti",
       "guide": "Guida",
+      "invoice": "Documenti fiscali",
+      "lease": "Contratti",
       "page": "Pagine",
       "property": "Immobili",
-      "recent": "Recenti"
+      "recent": "Recenti",
+      "serviceRequest": "Interventi e richieste",
+      "supplier": "Fornitori"
     },
     "hints": {
       "close": "per chiudere",
@@ -8027,14 +8039,18 @@
       "booking": "Prenotazione",
       "guest": "Ospite",
       "guide": "Guida",
+      "invoice": "Documento fiscale",
+      "lease": "Contratto",
       "page": "Pagina",
-      "property": "Immobile"
+      "property": "Immobile",
+      "serviceRequest": "Intervento",
+      "supplier": "Fornitore"
     },
     "noResults": {
-      "description": "Prova con il nome di un immobile, di un ospite o di una pagina.",
+      "description": "Prova con il nome di un ospite o di un immobile, un codice di prenotazione, il numero di una fattura o il nome di una pagina.",
       "title": "Nessun risultato per «{{query}}»"
     },
-    "placeholder": "Cerca immobili, prenotazioni, ospiti, pagine…",
+    "placeholder": "Cerca ospiti, prenotazioni, fatture, immobili, pagine…",
     "results": "Risultati",
     "status": {
       "noResults": "Nessun risultato",
@@ -15129,7 +15145,8 @@
         "pushNotifications": "Notifiche push all'app",
         "backendHosting": "Hosting dell'API",
         "frontendHosting": "Hosting dell'applicazione web",
-        "ai": "Generazione di testi con intelligenza artificiale"
+        "ai": "Generazione di testi con intelligenza artificiale",
+        "aiWebSearch": "Ricerca sul web con intelligenza artificiale (eventi e fornitori in zona)"
       }
     }
   },
@@ -23147,7 +23164,7 @@
           "Nella scelta del piano o nel riepilogo puoi usare «Metti in pausa». Le scelte salvate restano in questa scheda per 24 ore. Dopo una ricarica riprendi dal passaggio salvato e confermi di nuovo i documenti.",
           "Se è attivo «Inizia con CasaZen», l’amministratore può aprire il piano dalla Home Affitti brevi. Per gli immobili italiani, scegli chi invia i dati degli ospiti e controlla il riepilogo prima di confermare. Il piano mostra il prossimo compito. Puoi uscire e ritrovarlo dalla Home.",
           "Scegli l’area di lavoro: Affitti brevi, Affitti lunghi, Amministrazione o Fornitori. Le aree e le azioni disponibili dipendono dal tuo ruolo e dagli immobili assegnati.",
-          "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare le pagine a cui hai accesso e gli argomenti del manuale.",
+          "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare pagine, ospiti, prenotazioni (anche dal codice), documenti fiscali (dal numero), immobili e argomenti del manuale a cui hai accesso.",
           "Chiedi a CasaZen ti dice dove si fa una cosa, con il percorso nel menu e il pulsante per arrivarci, e apre le pagine accessibili per nome. Spiega anche cosa fa CasaZen in aree come calendari iCal, Alloggiati, imposta di soggiorno, incassi online, contratti, interventi, CIN, foto e prezzi. Quando la funzione è attiva propone di preparare alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell’annuncio) e alcuni extra per gli ospiti: li salva solo se premi «Approva e salva» (gli extra restano non pubblicati finché non li pubblichi tu); con «Non va bene» puoi chiedergli di riprovare o farlo tu. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Per leggere il manuale usa la ricerca della Guida. In demo i dati sono di esempio.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza."
         ]
@@ -23180,8 +23197,8 @@
         "keywords": "airbnb booking ota sincronizzazione",
         "steps": [
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
-          "Quando la scheda mostra «Struttura pronta», CasaZen e Octorate sono sincronizzati: struttura e camera collegate, disponibilità accettata da Octorate e prenotazioni importate. Portali OTA, messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano la struttura.",
-          "Quando l’immobile è collegato, scegli Booking.com, Airbnb o un altro portale disponibile nella sua scheda. CasaZen usa Octorate per configurare il portale e mostra lo stato di ogni collegamento.",
+          "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e Octorate sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata da Octorate e le prenotazioni di Octorate sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
+          "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",

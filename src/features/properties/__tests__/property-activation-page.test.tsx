@@ -157,6 +157,32 @@ describe('property activation overview', () => {
       ['structure', 'room', 'calendar', 'bookings'].map(key => i18n.t(`activationJourney.sync.steps.${key}.done`)),
     );
     expect(property.getByText(i18n.t('activationJourney.sync.messages.chatNotLicensed'))).toBeInTheDocument();
+    expect(property.getByText(i18n.t('activationJourney.sync.next.ready'))).toBeInTheDocument();
+    expect(property.getByText(i18n.t('activationJourney.channelsIntro.ready'))).toBeInTheDocument();
+    expect(property.getByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) })).toBeInTheDocument();
     expect(screen.getAllByText(i18n.t('activationJourney.connectionList.ready')).length).toBeGreaterThan(0);
+  });
+
+  it('calls a house linked until it is in sync with Octorate, and opens the OTA channels only then', () => {
+    reads.canWrite = true;
+    openPage('?propertyId=one', {
+      sync: {
+        ready: false,
+        messages: 'pending',
+        steps: [
+          { key: 'structure', state: 'done' }, { key: 'room', state: 'done' },
+          { key: 'calendar', state: 'pending' }, { key: 'bookings', state: 'pending' },
+        ],
+      },
+    });
+
+    const property = within(screen.getByRole('region', { name: 'Lario' }));
+    expect(property.getByText(i18n.t('activationJourney.sync.inProgress'))).toBeInTheDocument();
+    expect(property.queryByText(i18n.t('activationJourney.sync.ready'))).not.toBeInTheDocument();
+    expect(property.getByText(i18n.t('activationJourney.sync.next.waiting'))).toBeInTheDocument();
+    expect(property.getByText(i18n.t('activationJourney.channelsIntro.waiting'))).toBeInTheDocument();
+    expect(property.getByText('Booking.com')).toBeInTheDocument();
+    expect(property.queryByRole('link', { name: i18n.t('activationJourney.openChannel', { name: 'Booking.com' }) })).not.toBeInTheDocument();
+    expect(screen.getAllByText(i18n.t('activationJourney.connectionList.linked')).length).toBeGreaterThan(0);
   });
 });

@@ -98,6 +98,7 @@ export interface HostCalendarBookingEvent extends HostCalendarEventBase {
   status: string;
   guestName: string;
   source?: string;
+  origin?: string;
   /** OTA stay created from an iCal block that a sync marked "da verificare" (CO-21); null otherwise. */
   otaReviewReason: OtaReviewReason | null;
 }
@@ -149,6 +150,7 @@ export function toHostCalendarEvents(items: readonly CalendarItemDto[]): HostCal
         status: item.status ?? '',
         guestName: trimmed(item.guestName) ?? '',
         source: trimmed(item.source) ?? undefined,
+        origin: trimmed(item.origin) ?? undefined,
         otaReviewReason: item.status === 'Cancelled' ? null : (item.otaReviewReason ?? null),
       });
     } else {

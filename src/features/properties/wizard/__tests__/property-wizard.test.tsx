@@ -1,10 +1,11 @@
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 import type { Property } from '@/types';
 import type { ComplianceActivationResult } from '@/types/compliance.types';
+import { announcePropertyTexts } from '../../lib/property-text-updates';
 import { PropertyWizard } from '../property-wizard';
 import type { WizardListingSeed } from '../property-wizard-model';
 
@@ -284,6 +285,27 @@ describe('PropertyWizard (E02/F03/US01)', () => {
       expect(request.data.description).not.toBe('Descrizione vecchia scritta in CasaZen');
       expect(request.data.houseRules).not.toBe('Regole vecchie scritte in CasaZen');
     }
+  });
+
+  it('textsSavedFromAsk_TheOpenWizardTakesThem_AndItsNextStepsDoNotSendTheOldOnesBack', async () => {
+    window.history.replaceState({}, '', '/app/short-rent/properties/create?propertyId=p1&step=descriptions');
+    render(
+      <MemoryRouter initialEntries={['/app/short-rent/properties/create?propertyId=p1&step=descriptions']}>
+        <Routes>
+          <Route path="/app/short-rent/properties/create" element={<PropertyWizard property={PROPERTY} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    act(() => announcePropertyTexts('p2', { listingTitle: 'Titolo di un altro immobile' }));
+    act(() => announcePropertyTexts('p1', { listingTitle: 'Trullo scritto da Ask', description: 'Descrizione scritta da Ask', houseRules: 'Regole scritte da Ask' }));
+    fireEvent.click(screen.getByTestId('property-wizard-next'));
+    await waitFor(() => expect(step()).toBe('rules'));
+    expect(saveMock).toHaveBeenCalledWith({ id: 'p1', data: { listingTitle: 'Trullo scritto da Ask', description: 'Descrizione scritta da Ask' } });
+
+    fireEvent.click(screen.getByTestId('property-wizard-next'));
+    await waitFor(() => expect(step()).toBe('prices'));
+    expect(saveMock).toHaveBeenCalledWith({ id: 'p1', data: expect.objectContaining({ houseRules: 'Regole scritte da Ask' }) });
   });
 
   it('withoutTheChoice_TheTextsOfTheFormAreTheHostsOwn_AndAreSavedAsTheyAre', async () => {

@@ -72,7 +72,7 @@ function PropertyConnectionStatus({ state, propertyId, canConnect, returnTo }: {
     <section className="space-y-2 border-t pt-4" aria-labelledby="property-connection-heading">
       <h3 id="property-connection-heading" className="font-semibold">{t('activationJourney.preparation.title')}</h3>
       <div role="status" className="space-y-1">
-        <p>{t(linked && state.sync?.ready ? 'activationJourney.sync.ready' : `activationJourney.preparation.${phase}`)}</p>
+        <p>{t(linked && state.sync ? `activationJourney.sync.${state.sync.ready ? 'ready' : 'inProgress'}` : `activationJourney.preparation.${phase}`)}</p>
         {!linked && state.preparationReason && (
           <p className="text-sm">{t(`octorate.connect.staffPreparation.reasons.${state.preparationReason}`)}</p>
         )}
@@ -114,6 +114,7 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
   });
   const catalog = useMarketplaceCatalog(property.id, { enabled: canReadCatalog });
   const linked = service.data?.associationStatus === 'Linked';
+  const connected = linked && (service.data?.sync?.ready ?? true);
   const previousLink = useRef(linked);
   const { refetch: refreshCatalog } = catalog;
   useEffect(() => {
@@ -173,6 +174,9 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
       {canReadCatalog && (
         <div className="space-y-3 border-t pt-4">
           <h3 className="font-semibold">{t('activationJourney.channels')}</h3>
+          {canConnectChannels && (
+            <p className="text-sm text-muted-foreground">{t(connected ? 'activationJourney.channelsIntro.ready' : 'activationJourney.channelsIntro.waiting')}</p>
+          )}
           {channels.length > 0 && (
             <Input type="search" value={portalSearch} onChange={(event) => setPortalSearch(event.target.value)}
               aria-label={t('activationJourney.searchChannels')} placeholder={t('activationJourney.searchChannels')} className="min-h-11" />
@@ -203,7 +207,7 @@ function PropertyJourney({ property, canEditProperty, canReadCatalog, canConnect
                       ) : null}
                     </div>
                   </div>
-                  {linked && canConnectChannels && channel.connectByPropertyId && (channel.status === 'Pending' || channel.status === 'ToFix' || (channel.canActivate && channel.status === 'NotActive')) && (
+                  {connected && canConnectChannels && channel.connectByPropertyId && (channel.status === 'Pending' || channel.status === 'ToFix' || (channel.canActivate && channel.status === 'NotActive')) && (
                     <Button asChild size="sm" variant="outline" className="min-h-11">
                       <Link to={portalPath(channel)}
                         aria-label={t('activationJourney.openChannel', { name: channel.name })}>

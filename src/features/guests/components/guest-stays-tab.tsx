@@ -74,7 +74,7 @@ export function GuestStaysTab({ stays, propertyPhotos, isLoading, isError, error
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-sm" data-testid={`guest-stay-${booking.id}-source`}>
-                      <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} icon={CHANNEL_ICONS[channelOf(booking.source)]} />
+                      <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} origin={booking.origin} icon={CHANNEL_ICONS[channelOf(booking.source)]} />
                     </span>
                     <span className="text-sm font-medium tabular-nums">{formatCurrency(booking.totalPrice, booking.currency)}</span>
                     <StatusBadge kind="booking" status={booking.status} />

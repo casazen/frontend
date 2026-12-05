@@ -28,6 +28,8 @@ export interface CalendarItemDto {
   endDateUtc: string;
   status?: string | null;
   source?: string | null;
+  /** Bookings only: where the booking came from (`BookingOrigin`), absent on an older backend. */
+  origin?: string | null;
   numberOfGuests?: number | null;
   totalPrice?: number | null;
   guestName?: string | null;

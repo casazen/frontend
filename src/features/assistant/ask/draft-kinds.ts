@@ -2,6 +2,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { ApiClient } from '@/api/client';
 import { propertiesApi } from '@/api/properties.api';
+import { announcePropertyTexts, type PropertyTextFields } from '@/features/properties/lib/property-text-updates';
 import type { HouseGuide } from '@/features/guest-portal/house-guide-fields';
 import { PROPERTIES_KEY } from '@/queries/use-properties';
 import type { UpdatePropertyDto } from '@/types/property.types';
@@ -133,7 +134,8 @@ const chatReplies: DraftKind = {
     const drafts = [checkIn, checkOut] as (GuideSectionDraft | undefined)[];
     if (drafts.some((draft) => !draft?.text?.trim())) throw new EmptyDraftError();
     return {
-      source: drafts.every((draft) => draft?.source === 'ai') ? 'ai' : 'property',
+      // If either text was written by the AI, the preview asks the host to check both.
+      source: drafts.some((draft) => draft?.source === 'ai') ? 'ai' : 'property',
       parts: CHAT_PARTS.map((part, index) => ({ ...part, text: drafts[index]!.text, current: (guide as HouseGuide | null)?.[part.id] })),
     };
   },
@@ -166,8 +168,10 @@ function propertyText(
       };
     },
     save: async (propertyId, draft) => {
+      const fields = Object.fromEntries(draft.parts.map((part) => [part.id, part.text])) as PropertyTextFields;
       // PUT /properties/{id} changes only the fields it receives: the rest of the property stays as it is.
-      await propertiesApi.update(propertyId, Object.fromEntries(draft.parts.map((part) => [part.id, part.text])) as UpdatePropertyDto);
+      await propertiesApi.update(propertyId, fields as UpdatePropertyDto);
+      announcePropertyTexts(propertyId, fields);
     },
     invalidate: () => [[PROPERTIES_KEY]],
     noteKey,

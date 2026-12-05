@@ -21,7 +21,7 @@ const ALIASES: Record<string, string> = {
   microsoftoutlook: 'Outlook',
 };
 
-const LOGOS = new Map<string, BrandLogoFile>();
+const LOGOS = new Map<string, BrandLogoFile>([[brandKey('CasaZen'), { src: '/brand/lockup.svg', onDark: false }]]);
 for (const group of INTEGRATION_GROUPS) {
   for (const entry of group.entries) {
     if (entry.logo && !LOGOS.has(brandKey(entry.name))) LOGOS.set(brandKey(entry.name), { src: entry.logo, onDark: entry.onDark === true });

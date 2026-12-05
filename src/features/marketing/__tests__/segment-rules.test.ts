@@ -17,6 +17,8 @@ import {
   rulesOf,
   spendRule,
   staysRule,
+  withAddedRule,
+  withRuleAt,
   type DescribeEnv,
 } from '../segment-rules';
 import { SEGMENT_RECIPES, propertyRecipes, recipeById } from '../segment-recipes';
@@ -69,6 +71,26 @@ describe('conditions', () => {
     expect(logicOf({ version: '1.0', groups: [] })).toBe('AND');
     expect(rulesOf(emptyCondition())).toEqual([]);
     expect(conditionOf([staysRule('exactly', 2)], 'OR').groups[0].operator).toBe('OR');
+  });
+
+  it('changes a rule inside its own group and keeps the others as they were', () => {
+    const loyal = listRule('stage', true, ['loyal']);
+    const italians = listRule('country', true, ['IT']);
+    const condition = {
+      version: '1.0',
+      groups: [
+        { operator: 'OR' as const, rules: [staysRule('atLeast', 2), loyal] },
+        { operator: 'AND' as const, rules: [italians] },
+      ],
+    };
+    expect(withRuleAt(condition, 1, staysRule('exactly', 1)).groups).toEqual([
+      { operator: 'OR', rules: [staysRule('atLeast', 2), staysRule('exactly', 1)] },
+      { operator: 'AND', rules: [italians] },
+    ]);
+    expect(withRuleAt(condition, 2, null).groups).toEqual([condition.groups[0]]);
+    expect(withAddedRule(condition, spendRule('moreThan', 100)).groups).toEqual([...condition.groups, { operator: 'AND', rules: [spendRule('moreThan', 100)] }]);
+    expect(withAddedRule(conditionOf([loyal], 'OR'), italians)).toEqual(conditionOf([loyal, italians], 'OR'));
+    expect(withRuleAt(conditionOf([loyal], 'OR'), 0, null)).toEqual(emptyCondition());
   });
 });
 

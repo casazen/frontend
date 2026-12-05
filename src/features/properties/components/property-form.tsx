@@ -35,6 +35,7 @@ import { useCancellationPolicies } from '@/queries/use-properties';
 import { getProblemMessage } from '@/lib/api-errors';
 import { currencyLabel } from '@/lib/utils';
 import { isDuplicateAddressError } from '../property-errors';
+import { usePropertyTextUpdates } from '../lib/property-text-updates';
 
 const selectClassName =
   'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -89,6 +90,7 @@ export function PropertyForm({
     watch,
     setValue,
     setError,
+    resetField,
     control,
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(shortStay ? propertyFormSchema : longRentPropertyFormSchema) as Resolver<PropertyFormValues>,
@@ -98,6 +100,12 @@ export function PropertyForm({
   useEffect(() => {
     onDirtyChange?.(isDirty);
   }, [isDirty, onDirtyChange]);
+
+  // The texts are saved already: they become the saved value of their field, so a form left untouched does not report unsaved changes.
+  usePropertyTextUpdates(property?.id, ({ houseRules, description }) => {
+    if (houseRules !== undefined) resetField('houseRules', { defaultValue: houseRules });
+    if (description !== undefined) resetField('description', { defaultValue: description });
+  });
 
   const submit = async (values: PropertyFormValues) => {
     try {

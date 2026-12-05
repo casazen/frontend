@@ -250,18 +250,22 @@
   },
   "activationJourney": {
     "connectionList": {
-      "linked": "Linked to Octorate",
+      "linked": "Link in progress · syncing with Octorate",
       "room": "Room selection needed",
       "review": "Staff review needed",
       "pending": "Octorate preparation in progress",
       "licensePending": "Awaiting Octorate license verification",
       "unlinked": "To link to Octorate",
-      "ready": "Ready · in sync with Octorate"
+      "ready": "Linked · in sync with Octorate"
     },
     "sync": {
-      "title": "CasaZen and Octorate sync",
-      "ready": "Property ready: CasaZen and Octorate are in sync.",
-      "choices": "OTA channels, messages and police and ISTAT reporting are your choice: switch them on whenever you want; they never hold the property back.",
+      "title": "Link steps",
+      "ready": "Link complete: the property is in sync with Octorate.",
+      "inProgress": "Link in progress: the property is linked once CasaZen and Octorate are in sync, that is when every step below is done.",
+      "next": {
+        "ready": "Next step: set up the OTA channels in the “OTA channels” section. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
+        "waiting": "Once the link is complete you can set up the OTA channels. There is nothing to do: CasaZen completes the steps on its own."
+      },
       "steps": {
         "structure": {
           "done": "Accommodation created and linked on Octorate",
@@ -295,7 +299,7 @@
     "openPreparationFor": "Open the Octorate connection for {{name}}",
     "returnToSetup": "Back to the previous setup",
     "preparation": {
-      "Linked": "Property linked to Octorate. You can continue with the available channels.",
+      "Linked": "Property linked to Octorate. You can now set up the OTA channels.",
       "NeedsRoom": "Property linked. Choose the room or unit to sync.",
       "lastCheck": "Last connection check · {{time}}",
       "haveAccount": "I already have a property on Octorate",
@@ -394,9 +398,13 @@
     "needsAttention": "Needs attention",
     "review": "Review listing",
     "openProperty": "Open listing",
-    "channels": "Booking channels",
-    "channelsError": "We couldn’t load booking channels",
-    "noChannels": "No booking channels are available for this property.",
+    "channels": "OTA channels",
+    "channelsIntro": {
+      "ready": "The property is linked to Octorate: you can now set up the OTA channels to sell it on. CasaZen switches them on through Octorate.",
+      "waiting": "OTA channels are set up once the link is complete, that is when the property is in sync with Octorate."
+    },
+    "channelsError": "We couldn’t load the OTA channels",
+    "noChannels": "No OTA channels are available for this property.",
     "channelStatus": {
       "Active": "Active",
       "NotActive": "Available",
@@ -7964,9 +7972,13 @@
       "booking": "Bookings",
       "guest": "Guests",
       "guide": "Guide",
+      "invoice": "Fiscal documents",
+      "lease": "Leases",
       "page": "Pages",
       "property": "Properties",
-      "recent": "Recent"
+      "recent": "Recent",
+      "serviceRequest": "Jobs and requests",
+      "supplier": "Suppliers"
     },
     "hints": {
       "close": "to close",
@@ -8027,14 +8039,18 @@
       "booking": "Booking",
       "guest": "Guest",
       "guide": "Guide",
+      "invoice": "Fiscal document",
+      "lease": "Lease",
       "page": "Page",
-      "property": "Property"
+      "property": "Property",
+      "serviceRequest": "Job",
+      "supplier": "Supplier"
     },
     "noResults": {
-      "description": "Try the name of a property, a guest or a page.",
+      "description": "Try the name of a guest or a property, a booking code, an invoice number or the name of a page.",
       "title": "No results for “{{query}}”"
     },
-    "placeholder": "Search properties, bookings, guests, pages…",
+    "placeholder": "Search guests, bookings, invoices, properties, pages…",
     "results": "Results",
     "status": {
       "noResults": "No results",
@@ -15129,7 +15145,8 @@
         "pushNotifications": "Push notifications to the app",
         "backendHosting": "API hosting",
         "frontendHosting": "Web app hosting",
-        "ai": "AI text generation"
+        "ai": "AI text generation",
+        "aiWebSearch": "AI web search (local events and suppliers)"
       }
     }
   },
@@ -23147,7 +23164,7 @@
           "Use “Pause setup” while choosing your plan or reviewing your choices. Saved choices remain in this tab for 24 hours. Reloading restores the saved step and you confirm the documents again.",
           "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
           "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
-          "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find pages you can access and topics of the manual.",
+          "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find the pages, guests, bookings (also by their code), fiscal documents (by their number), properties and manual topics you can access.",
           "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. It also explains what CasaZen does in areas such as iCal calendars, Alloggiati, tourist tax, online payments, contracts, jobs, CIN, photos and prices. When the feature is on, it offers to prepare some texts (house guide sections, automatic chat replies, house rules, listing title and description) and some guest extras: it saves them only when you press “Approve and save” (extras stay unpublished until you publish them); with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
         ]
@@ -23180,8 +23197,8 @@
         "keywords": "airbnb booking ota sync",
         "steps": [
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
-          "When the page shows “Property ready”, CasaZen and Octorate are in sync: accommodation and room linked, availability accepted by Octorate and bookings imported. OTA channels, messages and police and ISTAT reporting stay your choice and never hold the property back.",
-          "Once the accommodation is linked, choose Booking.com, Airbnb or another available channel on its activation page. CasaZen configures the channel through Octorate and shows the status of each connection.",
+          "The link is complete when the page shows “Link complete”: CasaZen and Octorate are in sync, meaning accommodation and room are linked, availability is accepted by Octorate and Octorate bookings are imported into CasaZen; upcoming direct bookings already in CasaZen are sent to Octorate when the property is linked, with nothing for you to do. Until every step is done the page shows “Link in progress”. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
+          "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through Octorate and shows the status of each connection.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
           "iCal exchanges calendar occupancy; it does not guarantee prices, payments, messages or complete guest details. Review each stay and fill in missing information.",

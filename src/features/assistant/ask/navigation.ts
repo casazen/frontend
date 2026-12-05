@@ -77,7 +77,7 @@ export function availableTopics(context: CommandContext): AskTopic[] {
   return ASK_TOPICS.filter(topic => {
     if (!canOpenPage(topic.page, context)) return false;
     const area = getManifestEntry(topic.page)?.context;
-    return !topic.permission || Boolean(area && context.hasPermission?.(area, topic.permission));
+    return !topic.permission || Boolean(topic.readOnly) || Boolean(area && context.hasPermission?.(area, topic.permission));
   });
 }
 
@@ -99,8 +99,12 @@ export async function resolveAsk(text: string, context: CommandContext, orgName:
     const exactMatch = exactHere.length === 1 ? exactHere[0] : exact.length === 1 ? exact[0] : null;
     if (exactMatch?.item.to) return direct(exactMatch.item.to, exactMatch.item.label);
     if (exact.length > 1) return { links: matches(named) };
-    const topic = matchTopic(text);
-    if (topic) return topics.includes(topic) ? topicAnswer(topic) : unavailable();
+    // The topics of the user's own area answer to a single word, those of another area only to a whole phrase: in the supplier area «iCal»
+    // is the supplier's own calendar. A topic of this area the user may not open is refused here; any other question goes on to the model.
+    const here = (topic: AskTopic) => getManifestEntry(topic.page)?.context === activeArea;
+    const topic = matchTopic(text, topics, (candidate, term) => here(candidate) || term.includes(' '));
+    if (topic) return topicAnswer(topic);
+    if (matchTopic(text, ASK_TOPICS.filter(here))) return unavailable();
     try {
       intent = await ApiClient.post<Intent>('/ask/navigation', { text, topics: topics.map(({ id, hint }) => ({ id, hint })) }, { signal, timeout: 15000 });
     } catch {

@@ -1,3 +1,4 @@
+import { AgencyLogoProvider } from '@/features/bookings/components/agency-logo-provider';
 import { useAppShell } from './app-shell-context';
 import { AppShellLayout } from './app-shell-layout';
 
@@ -17,5 +18,9 @@ export function AppShell({ children }: AppShellProps) {
   const shell = useAppShell();
   if (shell) return <>{children}</>;
 
-  return <AppShellLayout contextKey="short-rent">{children}</AppShellLayout>;
+  return (
+    <AgencyLogoProvider>
+      <AppShellLayout contextKey="short-rent">{children}</AppShellLayout>
+    </AgencyLogoProvider>
+  );
 }

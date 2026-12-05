@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import i18n from '@/i18n/config';
 import * as propertyQueries from '@/queries/use-properties';
 import type { CancellationPolicyOption, Property } from '@/types';
+import { announcePropertyTexts } from '../../lib/property-text-updates';
 import { PropertyForm } from '../property-form';
 
 vi.mock('@/queries/use-properties', () => ({ useCancellationPolicies: vi.fn() }));
@@ -168,6 +169,30 @@ describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toEqual(ROUND_TRIP);
+  });
+
+  it('PropertyForm_TextsSavedFromOutside_TheFormTakesThemAndSendsThemOnSave', async () => {
+    const onSubmit = renderForm();
+
+    act(() => announcePropertyTexts('another', { houseRules: 'Regole di un altro immobile' }));
+    act(() => announcePropertyTexts(PROPERTY.id, { houseRules: 'Non è consentito fumare.', description: 'Un monolocale sul porto scritto da Ask.' }));
+    expect(field('property.form.houseRules')).toHaveValue('Non è consentito fumare.');
+    submit();
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ houseRules: 'Non è consentito fumare.', description: 'Un monolocale sul porto scritto da Ask.' });
+  });
+
+  it('PropertyForm_TextsSavedFromOutside_AnUntouchedFormDoesNotTurnIntoUnsavedChanges', () => {
+    const onDirtyChange = vi.fn();
+    renderForm({ onDirtyChange });
+
+    act(() => announcePropertyTexts(PROPERTY.id, { houseRules: 'Non è consentito fumare.' }));
+    expect(field('property.form.houseRules')).toHaveValue('Non è consentito fumare.');
+    expect(onDirtyChange).not.toHaveBeenCalledWith(true);
+
+    change('property.form.cleaningFee', 45.5);
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
   });
 
   it('PropertyForm_EditFeesRulesTimezoneAndPolicy_SendsTheNewValues', async () => {

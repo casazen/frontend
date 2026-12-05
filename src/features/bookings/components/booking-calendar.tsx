@@ -19,7 +19,6 @@ import type { TFunction } from 'i18next';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatStayDate, stayDateToLocalDate, toStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
-import { BrandLogo } from '@/components/shared/brand-logo';
 import { calendarKindInfo, calendarKindOf } from '../lib/calendar-kinds';
 import { dayLabel, showsPrice, type DayLayerProperty } from '../lib/day-layer';
 import { isDaySelected, type DaySelection } from '../lib/day-selection';
@@ -35,6 +34,7 @@ import {
 import { CHANNEL_ICONS, bookingChannelName, channelOf } from '../lib/ota-stay';
 import { useUnreadMessagesOf } from '../lib/unread-messages-context';
 import { CalendarLegend } from './calendar-legend';
+import { ChannelLogo } from './channel-logo';
 import { DayCellContent } from './day-cell-content';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
 
@@ -71,8 +71,9 @@ function CalendarEvent({ event }: EventProps<HostCalendarEvent>) {
       <span className="sr-only">{t(labelKey)}</span>
       {channel && ChannelIcon ? (
         <span className="host-calendar-event__channel" data-testid="calendar-event-channel">
-          <BrandLogo
+          <ChannelLogo
             brand={channel}
+            origin={event.kind === 'booking' ? event.origin : null}
             variant="chip"
             label={channelName}
             className="h-4 w-11 min-w-0 shrink rounded px-0.5"

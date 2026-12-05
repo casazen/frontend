@@ -189,8 +189,8 @@ describe('CommandPalette (UI-06)', () => {
 
       expect(dialog()).toHaveAccessibleDescription(/Usa le frecce/);
       expect(box()).toHaveAttribute('aria-autocomplete', 'list');
-      expect(box()).toHaveAccessibleName('Cerca immobili, prenotazioni, ospiti, pagine…');
-      expect(box()).toHaveAttribute('placeholder', 'Cerca immobili, prenotazioni, ospiti, pagine…');
+      expect(box()).toHaveAccessibleName('Cerca ospiti, prenotazioni, fatture, immobili, pagine…');
+      expect(box()).toHaveAttribute('placeholder', 'Cerca ospiti, prenotazioni, fatture, immobili, pagine…');
       expect(box()).toHaveAttribute('aria-expanded', 'true');
       const list = within(dialog()).getByRole('listbox', { name: 'Risultati' });
       expect(box()).toHaveAttribute('aria-controls', list.id);
@@ -254,7 +254,7 @@ describe('CommandPalette (UI-06)', () => {
       type('qwxz');
 
       expect(screen.getByTestId('command-palette-empty')).toHaveTextContent('Nessun risultato per «qwxz»');
-      expect(screen.getByTestId('command-palette-empty')).toHaveTextContent('Prova con il nome di un immobile');
+      expect(screen.getByTestId('command-palette-empty')).toHaveTextContent('Prova con il nome di un ospite o di un immobile, un codice di prenotazione');
       expect(box()).toHaveAttribute('aria-expanded', 'false');
       expect(box()).not.toHaveAttribute('aria-controls');
       expect(box()).not.toHaveAttribute('aria-activedescendant');
@@ -528,7 +528,7 @@ describe('CommandPalette (UI-06)', () => {
       const english = await screen.findByRole('dialog', { name: 'Search' });
       const field = within(english).getByRole('combobox');
 
-      expect(field).toHaveAttribute('placeholder', 'Search properties, bookings, guests, pages…');
+      expect(field).toHaveAttribute('placeholder', 'Search guests, bookings, invoices, properties, pages…');
       expect(within(english).getByRole('group', { name: 'Actions' })).toBeInTheDocument();
       fireEvent.change(field, { target: { value: 'qwxz' } });
       expect(screen.getByTestId('command-palette-empty')).toHaveTextContent('No results for “qwxz”');
@@ -628,6 +628,27 @@ describe('CommandPalette (UI-06)', () => {
       expect(search.mock.calls[0][0]).toBe('neri');
       press('Enter');
       expect(shell.location()).toBe('/app/short-rent/guests/g-neri');
+    });
+
+    it('Palette_RemoteInvoice_HasItsOwnGroupAndOpensItsDocument', async () => {
+      const found: CommandItem = {
+        id: 'invoice:d-1',
+        kind: 'invoice',
+        label: '2026/12',
+        subtitle: 'Paolo Collaudo',
+        icon: Home,
+        to: '/app/short-rent/fiscal/documents?document=d-1',
+      };
+      const remoteSource: RemoteCommandSource = { debounceMs: 20, search: async () => [found] };
+      const shell = renderShell({ remoteSource });
+      ctrlK();
+      await waitFor(() => expect(box()).toHaveFocus());
+
+      type('2026/12');
+
+      await waitFor(() => expect(within(group('Documenti fiscali')).getAllByRole('option')[0]).toHaveTextContent('2026/12'));
+      press('Enter');
+      expect(shell.location()).toBe('/app/short-rent/fiscal/documents?document=d-1');
     });
 
     it('Palette_RemoteSourceThatIsWaiting_SaysSoWhileThereIsNothingElse', async () => {
