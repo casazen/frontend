@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Inbox, SearchX, Star } from 'lucide-react';
+import { ChevronRight, Inbox, SearchX, Star, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -77,6 +77,12 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
         <div className={cn('col-span-2 col-start-2 mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', !compact && 'xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:mt-0')}>
           <ChannelBadge channel={thread.channel} />
           {thread.businessNumber && <span className="whitespace-nowrap tabular-nums"><span className="sr-only">{t('messages.whatsApp.sender')} </span><bdi>{thread.businessNumber}</bdi></span>}
+          {thread.supplierName ? (
+            <Badge variant="secondary" className="max-w-full gap-1" data-testid="thread-supplier-label">
+              <Wrench className="size-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{t('messages.suppliers.label', { name: thread.supplierName })}</span>
+            </Badge>
+          ) : null}
           {thread.bookingCode ? (
             <span>{thread.bookingCode}</span>
           ) : !thread.bookingId && thread.source !== 'WhatsApp' ? (
@@ -145,6 +151,9 @@ export function ThreadList({ page, loading, error, onRetry, state, search, selec
     }
     if (reviews) {
       return <EmptyState className={className} icon={Star} title={t('reviews.hub.empty')} description={t('reviews.hub.emptyHint')} />;
+    }
+    if (state.view === 'suppliers') {
+      return <EmptyState className={className} icon={Wrench} title={t('messages.suppliers.empty')} description={t('messages.suppliers.emptyHint')} />;
     }
     if (state.view === 'toRespond') {
       return (

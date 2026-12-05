@@ -17556,6 +17556,12 @@
       "hide": "Hide the translation",
       "unavailable": "Translation is not available at the moment.",
       "use": "Use the translation"
+    },
+    "suppliers": {
+      "filter": "Suppliers",
+      "label": "Supplier: {{name}}",
+      "empty": "No chats with suppliers",
+      "emptyHint": "Open a WhatsApp chat and link it to a supplier from the «Linked records» panel: it will show here."
     }
   },
   "bookingFlow": {
@@ -23223,7 +23229,7 @@
           "In the Payment tab of the booking you find the Invoice data: who the invoice is made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
-          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking."
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name."
         ]
       },
       "team": {

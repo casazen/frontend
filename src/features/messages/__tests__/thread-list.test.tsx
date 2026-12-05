@@ -192,6 +192,24 @@ describe('ThreadList (NF-61)', () => {
     expect(onChange).toHaveBeenCalledWith({ channel: null, propertyId: null, bookingId: null, q: '' });
   });
 
+  it('ThreadList_WhatsAppChatLinkedToASupplier_ShowsTheSupplierName', () => {
+    const page: MessageHubPage = {
+      items: [thread({ threadKey: 'wa:3333', source: 'WhatsApp', channel: 'WhatsApp', kind: 'Request', bookingId: null, bookingCode: null, propertyId: null, propertyName: null, guestName: 'Mario', supplierName: 'Idraulica Rossi Srl' })],
+      totalCount: 1,
+      page: 1,
+      pageSize: 20,
+    };
+    renderList({ page, state: { ...TO_RESPOND, view: 'suppliers' } });
+
+    expect(screen.getByTestId('thread-supplier-label')).toHaveTextContent('Fornitore: Idraulica Rossi Srl');
+  });
+
+  it('ThreadList_NoSupplierChats_ExplainsHowToLinkOne', () => {
+    renderList({ page: { items: [], totalCount: 0, page: 1, pageSize: 20 }, state: { ...TO_RESPOND, view: 'suppliers' } });
+
+    expect(screen.getByText('Nessuna chat con i fornitori')).toBeInTheDocument();
+  });
+
   it('ThreadList_FailedLoad_IsAnErrorWithARetryNeverAnEmptyList', () => {
     const onRetry = vi.fn();
     renderList({ page: undefined, error: new Error('boom'), onRetry });

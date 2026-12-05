@@ -38,6 +38,7 @@ export interface MessageHubThread {
   unreadCount: number;
   needsReply: boolean;
   rating?: number | null;
+  supplierName?: string | null;
 }
 
 export interface MessageHubPage {
@@ -55,6 +56,7 @@ export interface MessageHubFilters {
   unread?: boolean;
   kind?: MessageHubThreadKind;
   q?: string;
+  suppliers?: boolean;
   page?: number;
   pageSize?: number;
 }
