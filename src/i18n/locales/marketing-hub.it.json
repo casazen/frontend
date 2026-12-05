@@ -639,11 +639,11 @@
       "legend": "Permesso degli ospiti",
       "consent": {
         "title": "Hanno acconsentito a ricevere le tue e-mail",
-        "description": "Hai raccolto il loro consenso: un modulo del sito, l'iscrizione alla newsletter, un modulo firmato."
+        "description": "Hai raccolto il loro consenso: un modulo del sito, l'iscrizione alla newsletter, un modulo firmato. Prima di ricevere promozioni ognuno deve confermare l'indirizzo dall'e-mail di conferma."
       },
       "softOptIn": {
         "title": "Hanno già soggiornato da te",
-        "description": "Puoi scrivere per e-mail a chi è già stato tuo ospite, solo per proposte simili e con la disiscrizione in ogni messaggio. Serve che tu abbia dato l'informativa quando hanno prenotato, e la data dell'ultimo soggiorno nel file."
+        "description": "Puoi scrivere per e-mail a chi è già stato tuo ospite, solo per proposte simili e con la disiscrizione in ogni messaggio. Serve che tu abbia dato l'informativa quando hanno prenotato, e la data dell'ultimo soggiorno nel file. Prima di ricevere promozioni ognuno deve confermare l'indirizzo dall'e-mail di conferma."
       },
       "serviceOnly": {
         "title": "Solo messaggi legati al soggiorno",
@@ -684,12 +684,14 @@
       "summaryFile_other": "{{file}} · {{count}} righe",
       "summaryColumns": "Dati letti: {{list}}",
       "summaryPermission": "Permesso: {{permission}}",
+      "summaryConfirmation": "Riceveranno promozioni solo dopo aver confermato l'indirizzo dall'e-mail di conferma.",
       "noteRelay": "Gli indirizzi anonimi di Booking.com e Airbnb e i numeri di telefono si usano solo per i messaggi legati al soggiorno.",
       "submit": "Importa gli ospiti"
     },
     "done": {
       "title": "Import concluso",
-      "text": "Gli ospiti sono nella tua lista: li trovi nell'elenco e puoi metterli in un gruppo per scrivere loro.",
+      "textConfirm": "Gli ospiti sono nella tua lista e puoi metterli in un gruppo. Riceveranno promozioni solo dopo aver confermato l'indirizzo: apri la scheda di un ospite e, in «Contatti», premi «Invia la richiesta di conferma».",
+      "textServiceOnly": "Gli ospiti sono nella tua lista: li trovi nell'elenco. Puoi scrivere loro solo per il soggiorno, non per promozioni.",
       "noneText": "Nessun ospite nuovo: erano già tutti nella tua lista oppure le righe non erano leggibili.",
       "imported_one": "ospite aggiunto",
       "imported_other": "ospiti aggiunti",

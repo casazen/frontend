@@ -1,7 +1,7 @@
 import type { CrmLegalBasis } from '@/types/crm.types';
 
 /**
- * Where the e-mail of a guest stands for marketing (NF-89), in the words a host uses: reachable by the guest's consent, reachable
+ * Where the e-mail of a guest stands for marketing, in the words a host uses: reachable by the guest's consent, reachable
  * because the guest booked directly (the soft opt-in of art. 130 c. 4 of the privacy code), to confirm, service only, unsubscribed,
  * undeliverable (the e-mails bounced or were reported as spam: the guest did not ask anything), or no contact at all.
  */
@@ -16,6 +16,10 @@ export interface ContactStateFacts {
   otaForward?: boolean;
 }
 
+/**
+ * A consent and a soft opt-in alike reach campaigns only once the guest confirmed the address (the double opt-in): until then, and while
+ * the guest has not withdrawn, the address is one to confirm, whatever its origin (a form, a direct booking, an imported list).
+ */
 export function contactStateOf({
   hasAddress,
   basis,
@@ -31,9 +35,8 @@ export function contactStateOf({
 
   switch (basis) {
     case 'Consent':
-      return 'toConfirm';
     case 'SoftOptIn':
-      return 'unsubscribed';
+      return 'toConfirm';
     case 'ServiceOnly':
       return 'serviceOnly';
     default:

@@ -14,6 +14,11 @@ declare module 'axios' {
     public?: boolean;
     localAuthRecovery?: boolean;
     authRetried?: boolean;
+    /**
+     * A read sent as POST because its filters can be personal data (an e-mail address, a phone number) that must not be in a URL: a
+     * generic 403 opens the no-access page as it does for a GET.
+     */
+    read?: boolean;
   }
 }
 
@@ -129,7 +134,7 @@ async function attachAccessToken(config: InternalAxiosRequestConfig): Promise<In
 
 function isAccessDenied(config: InternalAxiosRequestConfig, data: unknown): boolean {
   const method = (config.method ?? 'get').toLowerCase();
-  if (method !== 'get' && method !== 'head') return false;
+  if (method !== 'get' && method !== 'head' && config.read !== true) return false;
   const code = getProblemCode(data);
   return code === undefined || GENERIC_FORBIDDEN_CODES.has(code.toLowerCase());
 }

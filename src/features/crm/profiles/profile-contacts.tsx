@@ -19,10 +19,6 @@ function errorCodeOf(error: unknown): string | undefined {
   return isAxiosError(error) ? getProblemCode(error.response?.data) : undefined;
 }
 
-function needsConfirmation(contact: CrmContact): boolean {
-  return contact.channel === 'Email' && contact.legalBasis === 'Consent' && contact.confirmation !== 'Confirmed' && !contact.isOtaForward;
-}
-
 interface ContactItemProps {
   contact: CrmContact;
   profileId: string;
@@ -47,15 +43,9 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           ? t('crm.contacts.basisDate', { date: recorded })
           : '';
 
-  const showButton = canWrite && needsConfirmation(contact);
+  const showButton = canWrite && contact.canRequestConfirmation;
   const undeliverable = contact.isSuppressed && contact.reachabilityReason === 'undeliverable';
-  const blockedReason = undeliverable
-    ? t('crm.contacts.confirmationUndeliverable')
-    : contact.isSuppressed
-      ? t('crm.contacts.confirmationSuppressed')
-      : limitReached
-        ? t('crm.contacts.confirmationLimit')
-        : null;
+  const blockedReason = limitReached ? t('crm.contacts.confirmationLimit') : null;
 
   const requestConfirmation = () => {
     send.mutate(
@@ -99,7 +89,7 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           {basisLabel(t, contact.legalBasis)}
           {basisDetail ? ` · ${basisDetail}` : ''}
         </dd>
-        {isEmail && (contact.legalBasis === 'Consent' || contact.confirmation !== 'Unconfirmed') ? (
+        {isEmail && (contact.canRequestConfirmation || contact.legalBasis === 'Consent' || contact.confirmation !== 'Unconfirmed') ? (
           <>
             <dt className="text-foreground/70">{t('crm.contacts.fields.confirmation')}</dt>
             <dd>{confirmationLabel(t, contact.confirmation)}</dd>
@@ -161,11 +151,11 @@ interface ProfileContactsProps {
 }
 
 /**
- * The contacts of a profile (E07/F01/US04/T02, NF-89): each with its channel, its value, where it came from, its confirmation, its
+ * The contacts of a profile the caller may see: each with its channel, its value, where it came from, its confirmation, its
  * legal basis with the version of the text and the day, whether the guest opted out, and one sentence on whether it may be written
  * to for marketing and why not. The forward address of a booking channel is told for what it is: service messages only. For a
- * consent that was never confirmed the host can ask for the confirmation e-mail. Withdrawing a consent is not done here: it
- * stays in the privacy tab of the guest's record, which this section links to.
+ * consent or a soft opt-in that was never confirmed the host can ask for the confirmation e-mail, when the server says it may. Withdrawing a
+ * consent is not done here: it stays in the privacy tab of the guest's record, which this section links to.
  */
 export function ProfileContacts({ profileId, contacts, primaryGuestId, canWrite }: ProfileContactsProps) {
   const { t } = useTranslation();

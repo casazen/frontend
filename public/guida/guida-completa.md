@@ -2700,16 +2700,16 @@ Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaio
 
 #### Ospiti e marketing
 
-La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
+La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso, gli ospiti importati per quegli immobili e chi ha lasciato l'indirizzo nella loro pagina di benvenuto; di ognuno vedi solo i contatti lasciati in quegli immobili: in un soggiorno, nella pagina di benvenuto della casa o in un elenco importato per quella casa. I contatti lasciati in case che non gestisci restano nascosti. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
 Raggiungibilità: cosa puoi scrivere a chi. Ogni scheda ha uno stato che dice se puoi scrivergli per novità e offerte:
 - Raggiungibile, con consenso: l'ospite ha dato il consenso e ha confermato l'email.
-- Raggiungibile, cliente diretto: ha prenotato direttamente da te; puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.
-- Da confermare: ha dato il consenso ma non ha ancora confermato l'indirizzo: per ora non puoi scrivergli.
+- Raggiungibile, cliente diretto: ha prenotato direttamente da te e ha confermato l'indirizzo; puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.
+- Da confermare: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato, ma non ha ancora confermato l'indirizzo dall'e-mail di conferma: per ora non puoi scrivergli. Nella sua scheda, in «Contatti», premi «Invia la richiesta di conferma»: l'ospite riceve un'e-mail e, se conferma, diventa raggiungibile.
 - Solo servizio: puoi scrivergli solo per il soggiorno (conferme, istruzioni di arrivo, fattura). È il caso degli indirizzi dei portali.
 - Iscrizione annullata: ha chiesto di non ricevere più email promozionali.
 - E-mail non consegnate: le e-mail a quell'indirizzo sono tornate indietro (l'indirizzo non esiste o non accetta posta), sono state segnalate come spam oppure il servizio di invio blocca l'indirizzo. L'ospite non ha annullato l'iscrizione, ma CasaZen non gli manda più campagne; per i messaggi sul soggiorno verifica l'indirizzo con l'ospite.
 - Nessun contatto: non c'è un indirizzo utilizzabile.
-Il consenso al marketing. Lo dà l'ospite nel check-in online (Ospiti e check-in online): è facoltativo e non blocca il check-in. Tu non lo puoi dare al suo posto: puoi solo registrarne la revoca su sua richiesta, dalla sua scheda «Privacy». Una campagna parte solo per chi ha il consenso (o è «cliente diretto») e un indirizzo utilizzabile.
+Il consenso al marketing. Lo dà l'ospite nel check-in online (Ospiti e check-in online): è facoltativo e non blocca il check-in. Tu non lo puoi dare al suo posto: puoi solo registrarne la revoca su sua richiesta, dalla sua scheda «Privacy». Una campagna parte solo per chi ha il consenso o è «cliente diretto», ha confermato l'indirizzo e non ha chiesto di non ricevere più e-mail. Se qualcuno scrive nella pagina di benvenuto della casa un indirizzo che hai già, un consenso o un permesso di cliente diretto già registrato non cambia, e nemmeno un indirizzo già confermato; un indirizzo che avevi solo per i messaggi sul soggiorno diventa invece «Da confermare» e riceve l'e-mail di conferma.
 Cosa è disponibile e cosa no. Elenco e schede, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati funzionano. Non c'è l'invio su altri canali (WhatsApp, telefono): CasaZen per ora scrive solo per email. L'invio di una campagna richiede anche che il modulo sia compreso nella tua offerta («CRM e Marketing»).
 
 #### Le schede doppie
@@ -2800,7 +2800,7 @@ Il registro mostra le ultime esecuzioni.
 
 #### Trovare un ospite
 
-Ti serve: «Ospiti e marketing» attivo e il permesso di leggere gli ospiti. Le schede arrivano dalle prenotazioni: un ospite compare dopo il primo soggiorno concluso.
+Ti serve: «Ospiti e marketing» attivo e il permesso di leggere gli ospiti. Le schede arrivano dalle prenotazioni, dagli elenchi importati e dalla pagina di benvenuto delle case. Un soggiorno conta dal check-out o, se il check-out non è stato registrato, dal giorno dopo la partenza; un no-show non conta. Chi non ha ancora soggiornato (per esempio chi ha lasciato solo l'indirizzo nella pagina di benvenuto) in «Che ospite è» risulta «Non ha ancora soggiornato», oppure «In arrivo» se ha una prenotazione confermata non ancora finita.
 1. Apri Affitti brevi › Ospiti e marketing: si apre la scheda «Ospiti».
 2. Scrivi nel campo «Cerca un ospite» (parte del nome, oppure email o telefono interi).
 3. Restringi con «Filtri»: «Prenotato su», «Lingua», «Paese» (codice a due lettere, per esempio IT), «Tag», «Raggiungibile via e-mail», «Soggiorni» (almeno N). Ordina per «Ultimo soggiorno», «Nome (A-Z)», «Spesa più alta» o «Più soggiorni».
@@ -2816,11 +2816,11 @@ Fino a 50 tag per ospite, di massimo 40 caratteri. I tag sono tuoi: servono per 
 
 #### Chiedere la conferma di un contatto
 
-Ti serve: un ospite con il consenso al marketing dato ma non ancora confermato («Da confermare»). Per scrivere per novità e offerte a un ospite con consenso non ancora confermato:
+Ti serve: un ospite «Da confermare»: ha dato il consenso al marketing, ha prenotato direttamente da te o arriva da un elenco importato, e non ha ancora confermato l'indirizzo. Per potergli scrivere per novità e offerte:
 1. Apri il profilo › «Contatti».
 2. Sulla riga dell'email premi «Invia la richiesta di conferma».
 3. L'ospite riceve un'email per confermare l'iscrizione.
-Non puoi rimandare la richiesta dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo, né a chi ha chiesto di non ricevere più email.
+Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
 
 #### Unire due schede doppie
 
@@ -2857,7 +2857,8 @@ Ti serve: «Ospiti e marketing» attivo, il permesso per il marketing, almeno un
 4. Passo «Permesso»: scegli «Hanno acconsentito a ricevere le tue e-mail», «Hanno già soggiornato da te» (serve la data dell'ultimo soggiorno: se non l'hai abbinata, scegli lì la colonna) oppure «Solo messaggi legati al soggiorno». Nel dubbio l'ultima è la scelta più prudente. Resta registrato su ogni contatto.
 5. Passo «Provenienza»: scegli la casa in cui hanno soggiornato (se il file comprende più case, importalo una volta per casa) e scrivi da dove arrivano i contatti, per esempio «Modulo di iscrizione del sito, 2025»: resta registrato come prova.
 6. Premi «Importa gli ospiti». Alla fine vedi quanti ospiti sono stati aggiunti, quanti c'erano già e le righe che non si sono potute leggere, ognuna con il motivo; da lì puoi creare subito un gruppo.
-Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati. I numeri di telefono e gli indirizzi anonimi di Booking.com e Airbnb servono solo per i messaggi legati al soggiorno, non per le promozioni.
+Gli ospiti importati con «Hanno acconsentito a ricevere le tue e-mail» o «Hanno già soggiornato da te» ricevono promozioni solo dopo aver confermato l'indirizzo: apri la scheda di un ospite e, in «Contatti», premi «Invia la richiesta di conferma». L'e-mail spiega che li hai inseriti nella tua lista e chiede se vogliono ricevere le tue offerte; se non confermano, non ricevono nulla di promozionale.
+Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati. I soggiorni passati che importi («Hanno già soggiornato da te») si sommano a quelli delle prenotazioni nel numero di soggiorni della scheda e nei gruppi, e restano anche se unisci due schede; nello «Storico dei soggiorni» compaiono solo le prenotazioni. I numeri di telefono e gli indirizzi anonimi di Booking.com e Airbnb servono solo per i messaggi legati al soggiorno, non per le promozioni.
 
 #### Scrivere e mandare una campagna
 
@@ -2957,7 +2958,7 @@ I messaggi non ancora partiti non partono più: nell'elenco della prenotazione i
 
 #### Perché un ospite non può ricevere la mia campagna?
 
-Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
+Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo a cui le e-mail non arrivano più («E-mail non consegnate»), avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
 
 #### Il CRM manda messaggi su WhatsApp?
 

@@ -1,10 +1,11 @@
 /**
- * Where a channel stands for the guest of a booking (`GuestMarketingStates` of the backend; E07/F04/US01/T04, NF-90). The page reads it, it does
+ * Where a channel stands for the guest of a booking (`GuestMarketingStates` of the backend). The page reads it, it does
  * not guess: nothing is shown as ticked unless the guest ticked it.
  * - `none`: no contact of the guest on the channel;
- * - `pending`: a consent waits for the confirmation of the address (e-mail only);
- * - `confirmed`: the guest consented (and, for e-mail, confirmed);
- * - `soft_opt_in`: the address is on soft opt-in (art. 130 c. 4): the guest was told, not asked, and can object;
+ * - `pending`: a consent or a soft opt-in waits for the confirmation of the address (e-mail only);
+ * - `confirmed`: the guest consented or is on soft opt-in (and, for e-mail, confirmed);
+ * - `soft_opt_in`: the address is on soft opt-in (art. 130 c. 4) and not confirmed: the guest was told, not asked, gets no
+ *   offer until the address is confirmed, and can object;
  * - `service_only`: the contact is used for the stay only, never for offers;
  * - `withdrawn`: the guest withdrew or objected: nothing is sent, and nothing brings it back;
  * - `undeliverable`: e-mails to the address bounced or were reported as spam (or the provider blocks it): nothing is sent, and the guest did

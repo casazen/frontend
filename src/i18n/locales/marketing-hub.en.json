@@ -639,11 +639,11 @@
       "legend": "Permission of the guests",
       "consent": {
         "title": "They agreed to receive your e-mails",
-        "description": "You collected their consent: a form on your website, a newsletter sign-up, a signed form."
+        "description": "You collected their consent: a form on your website, a newsletter sign-up, a signed form. Before receiving promotions each of them must confirm the address from the confirmation e-mail."
       },
       "softOptIn": {
         "title": "They already stayed with you",
-        "description": "You can e-mail people who have already been your guests, only about similar offers and with an unsubscribe link in every message. You must have given the privacy notice when they booked, and the file must have the date of the last stay."
+        "description": "You can e-mail people who have already been your guests, only about similar offers and with an unsubscribe link in every message. You must have given the privacy notice when they booked, and the file must have the date of the last stay. Before receiving promotions each of them must confirm the address from the confirmation e-mail."
       },
       "serviceOnly": {
         "title": "Only messages about the stay",
@@ -684,12 +684,14 @@
       "summaryFile_other": "{{file}} · {{count}} rows",
       "summaryColumns": "Data read: {{list}}",
       "summaryPermission": "Permission: {{permission}}",
+      "summaryConfirmation": "They will receive promotions only after confirming the address from the confirmation e-mail.",
       "noteRelay": "The anonymous addresses of Booking.com and Airbnb and the phone numbers are used only for messages about the stay.",
       "submit": "Import the guests"
     },
     "done": {
       "title": "Import finished",
-      "text": "The guests are in your list: you will find them in the guest list and you can put them in a group to write to them.",
+      "textConfirm": "The guests are in your list and you can put them in a group. They will receive promotions only after confirming the address: open a guest's card and, in «Contacts», press «Send the confirmation request».",
+      "textServiceOnly": "The guests are in your list: you will find them in the guest list. You can write to them only about their stay, not with promotions.",
       "noneText": "No new guests: they were all already in your list, or the rows could not be read.",
       "imported_one": "guest added",
       "imported_other": "guests added",

@@ -13,7 +13,7 @@ vi.mock('@/api/welcome.api', () => ({
 }));
 
 /**
- * CRM-03 (NF-90): the page behind the QR code in the apartment. What costs privacy when it is wrong is held here: nothing is ticked before
+ * The page behind the QR code in the apartment. What costs privacy when it is wrong is held here: nothing is ticked before
  * the guest ticks it (the two channels and the declaration of age), the consent is refused without the declaration, what the guest did
  * not consent to is not sent, a consent is for the version of the text the guest read, and the page says the same thing whatever the
  * server answers, so it can never tell who is already a customer.
@@ -44,7 +44,7 @@ const type = (id: string, value: string) => fireEvent.change(document.getElement
 const tick = (testId: string) => fireEvent.click(field(testId));
 const isTicked = (testId: string) => field(testId).getAttribute('aria-checked') === 'true';
 
-describe('WelcomePage (CRM-03, NF-90)', () => {
+describe('WelcomePage', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.clearAllMocks();

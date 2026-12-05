@@ -15,7 +15,7 @@ function signedQuery(params: object): string {
 }
 
 /**
- * The calls of the pages the marketing e-mails link to (E07/F06/US03/T01, CRM-08 and CRM-03). Anonymous: the signature of the link is the
+ * The calls of the pages the marketing e-mails link to. Anonymous: the signature of the link is the
  * only key, so no access token is sent. The values go back exactly as the link carried them, in the query as the backend reads them
  * (`PublicMarketingController`); the link's own fragment never reached a server.
  */

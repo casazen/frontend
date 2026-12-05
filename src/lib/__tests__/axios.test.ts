@@ -323,6 +323,27 @@ describe('response interceptor: 403 → no-access page (A9-22)', () => {
     await expect(ctx.api.get('/public/orgs/demo', { public: true })).rejects.toBeInstanceOf(AxiosError);
     expect(ctx.onForbidden).not.toHaveBeenCalled();
   });
+
+  it('response403_readSentAsPost_opensNoAccessLikeAGet', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'forbidden' } }));
+
+    await expect(ctx.api.post('/crm/guests/search', {}, { read: true })).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).toHaveBeenCalledTimes(1);
+  });
+
+  it('response403_readSentAsPost_businessCode_isLeftToTheCaller', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'plan_required' } }));
+
+    await expect(ctx.api.post('/guests/search', {}, { read: true })).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).not.toHaveBeenCalled();
+  });
+
+  it('response403_plainPost_stillLeftToTheMutation', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'forbidden' } }));
+
+    await expect(ctx.api.post('/guests', {})).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).not.toHaveBeenCalled();
+  });
 });
 
 describe('response interceptor: the host reads of the identity verification keep their 403 on their own screen (post-merge review of E22/F02/US01)', () => {

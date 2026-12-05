@@ -12,21 +12,23 @@ import type {
 } from '@/types';
 
 export const guestsApi = {
+  // The search is matched against the e-mail and the phone too: it goes in the body, never in a URL that proxies and access logs keep.
   getAll: (params: GuestListParams = {}) =>
-    ApiClient.get<PagedResult<GuestSummary>>('/guests', {
-      ...(params.search ? { search: params.search } : {}),
-      ...(params.page ? { page: params.page } : {}),
-      ...(params.pageSize ? { pageSize: params.pageSize } : {}),
-    }),
+    ApiClient.post<PagedResult<GuestSummary>>(
+      '/guests/search',
+      {
+        ...(params.search ? { search: params.search } : {}),
+        ...(params.page ? { page: params.page } : {}),
+        ...(params.pageSize ? { pageSize: params.pageSize } : {}),
+      },
+      { read: true },
+    ),
 
   getById: (id: string) =>
     ApiClient.get<Guest>(`/guests/${id}`),
 
   getDocumentNumber: (id: string) =>
     ApiClient.get<GuestDocumentNumber>(`/guests/${id}/document-number`),
-
-  getByEmail: (email: string) =>
-    ApiClient.get<Guest>(`/guests/email/${encodeURIComponent(email)}`),
 
   create: (data: CreateGuestDto) =>
     ApiClient.post<Guest>('/guests', data),

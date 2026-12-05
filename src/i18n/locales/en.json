@@ -9533,11 +9533,9 @@
       "confirmationError": "We could not send the confirmation request. Try again in a few moments.",
       "confirmationLimit": "You have already sent the maximum number of requests to this address: no more can be sent.",
       "confirmationSent": "Request sent: the guest will get an e-mail to confirm.",
-      "confirmationSuppressed": "You cannot ask for the confirmation: the guest asked not to receive e-mails any more.",
       "confirmationTooSoon": "A request went out a few minutes ago: wait for the guest to answer before sending another.",
-      "confirmationUndeliverable": "You cannot ask for the confirmation: e-mails to this address are not delivered.",
       "description": "How you can reach this guest, and what each contact lets you do.",
-      "empty": "No contact is recorded for this guest.",
+      "empty": "No contact to show for this guest. You only see the contacts left at the houses you manage.",
       "fields": {
         "basis": "Basis",
         "channel": "Channel",
@@ -9550,6 +9548,7 @@
         "CheckIn": "Online check-in",
         "DirectBooking": "Booking on your own site",
         "GuestPage": "Guest page",
+        "Imported": "Imported from a file",
         "Manual": "Entered by hand",
         "OctorateContactInfo": "Channel manager booking",
         "OtaForward": "Forward address of a booking channel",
@@ -9558,9 +9557,10 @@
       "otaForward": "Forward address of the channel: service messages only.",
       "reachability": {
         "channelNotAvailable": "The guest gave their consent, but CasaZen does not send messages on this channel yet.",
-        "marketable": "You can write to them about news and offers.",
+        "importNotConfirmed": "You cannot write to them about news and offers yet: the address comes from an imported list and the guest has not confirmed it.",
+        "marketable": "You can write to them about news and offers: they confirmed the address.",
         "noBasis": "You cannot write to them about news and offers: they gave no consent.",
-        "notConfirmed": "You cannot write to them about news and offers yet: they gave their consent but have not confirmed the address.",
+        "notConfirmed": "You cannot write to them about news and offers yet: they must first confirm the address from the confirmation e-mail.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
         "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
@@ -9695,6 +9695,23 @@
         "label": "Tag",
         "placeholder": "E.g. VIP"
       }
+    },
+    "importedConfirmations": {
+      "action": "Ask imported guests to confirm",
+      "confirm": "Send the requests",
+      "description": "Every guest imported with a consent or as a past guest, who has not confirmed the address yet and was never asked, gets an e-mail: it says you added them to your list and asks whether they want your offers.",
+      "error": "We could not send the requests. Try again in a few moments.",
+      "final": "The e-mails leave at once and cannot be taken back.",
+      "limit": "Only so many leave each day: if there are more, the others leave when you ask again on another day.",
+      "limitReached_one": "Today's limit is already reached: the request for one imported guest will go when you ask again tomorrow.",
+      "limitReached_other": "Today's limit is already reached: the requests for {{count}} imported guests will go when you ask again tomorrow.",
+      "none": "No request to send: every imported guest has already had their e-mail or has confirmed.",
+      "once": "Each of them gets one e-mail only: whoever does not confirm receives nothing promotional.",
+      "queued_one": "One confirmation request on its way.",
+      "queued_other": "{{count}} confirmation requests on their way.",
+      "remaining_one": "One more is over today's limit: ask again tomorrow.",
+      "remaining_other": "{{count}} more are over today's limit: ask again tomorrow.",
+      "title": "Send the confirmation request to the imported guests?"
     },
     "list": {
       "actions": {
@@ -9839,11 +9856,11 @@
         "label": "Stay messages only"
       },
       "softOptIn": {
-        "hint": "They booked directly with you: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer: you can write"
+        "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed"
       },
       "toConfirm": {
-        "hint": "They agreed to receive e-mails but have not confirmed their address yet (or they asked not to receive e-mails any more). For now you cannot write to them about news and offers: open the card to see which.",
+        "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
       },
       "undeliverable": {
@@ -23219,7 +23236,8 @@
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
-          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing."
+          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
+          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses."
         ]
       },
       "compliance": {
@@ -25386,7 +25404,7 @@
         "none": "Not subscribed",
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
-        "softOptIn": "You receive offers on similar stays",
+        "softOptIn": "Offers on similar stays only after you confirm",
         "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
@@ -25394,7 +25412,7 @@
         "confirmed": "You will receive news and offers from the property.",
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
-        "softOptIn": "We write to you because you booked directly with the property. You can object at any time, free of charge.",
+        "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
         "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },
