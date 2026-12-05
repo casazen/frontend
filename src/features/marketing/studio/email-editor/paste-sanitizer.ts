@@ -14,6 +14,8 @@
 // MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 // CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 // SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+import { isAllowedLink } from './link-rules';
+
 const EDITOR_CLASS_PATTERN = /class="[^"]*node-/;
 const FORBIDDEN_TAGS = ['script', 'iframe', 'object', 'embed', 'meta', 'base'];
 const URL_ATTRIBUTES = ['href', 'src'];
@@ -27,10 +29,11 @@ const PRESERVED_ATTRIBUTES: Record<string, string[]> = {
 };
 
 function isSafeUrl(value: string, allowDataImage: boolean): boolean {
-  const trimmed = value.trim().toLowerCase();
-  if (trimmed.startsWith('javascript:') || trimmed.startsWith('vbscript:')) return false;
-  if (trimmed.startsWith('data:')) return allowDataImage && trimmed.startsWith('data:image/');
-  return true;
+  // The URL parser drops tab and newline inside a scheme, so `java\tscript:` is still a script URL. Anything else has to be a link the
+  // server keeps (https or mailto); an image may also be a data image.
+  const normalized = value.trim().replaceAll('\t', '').replaceAll('\n', '').replaceAll('\r', '');
+  if (allowDataImage && /^data:image\//i.test(normalized)) return true;
+  return isAllowedLink(normalized);
 }
 
 function sanitizeElement(element: Element): void {
