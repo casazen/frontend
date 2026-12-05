@@ -77,6 +77,7 @@ Le situazioni delicate sono segnate «Questa decisione spetta sempre a te». Le 
 - Di norma un messaggio parte tra le 8:00 e le 21:00 (ora italiana), e CasaZen li pianifica fino a 30 giorni prima. Se lo invii subito fuori da quella fascia, nell'elenco compare «Inviato fuori orario».
 - Un messaggio **Bloccato** non parte finché non c'è un dato che manca (per esempio il codice d'accesso, il link del check-in o l'orario di arrivo): l'elenco dice «Manca:» e ti porta alla schermata giusta.
 - Se l'orario previsto è passato da troppo tempo, il messaggio non viene mandato in ritardo.
+- Per un messaggio ancora da mandare l'elenco dice per quale via partirà («Canale: chat del portale», «conversazione diretta con l'ospite» o «e-mail») oppure perché non c'è una via. Un messaggio promozionale di una routine parte solo per e-mail, all'indirizzo dell'ospite ([[routine-ai-crm#la-routine-non-ha-mandato-il-messaggio-perche]]).
 - Puoi **modificarne il testo** (vale solo per quella prenotazione), **saltarlo** (l'ospite non lo riceve e gli altri del team vengono avvisati; non si torna indietro) o **inviarlo subito**.
 
 ### Le recensioni

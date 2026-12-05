@@ -2467,6 +2467,7 @@ Su attivazione (Cosa significa «Su attivazione»?). Le routine (Routine AI, osp
 - Di norma un messaggio parte tra le 8:00 e le 21:00 (ora italiana), e CasaZen li pianifica fino a 30 giorni prima. Se lo invii subito fuori da quella fascia, nell'elenco compare «Inviato fuori orario».
 - Un messaggio Bloccato non parte finché non c'è un dato che manca (per esempio il codice d'accesso, il link del check-in o l'orario di arrivo): l'elenco dice «Manca:» e ti porta alla schermata giusta.
 - Se l'orario previsto è passato da troppo tempo, il messaggio non viene mandato in ritardo.
+- Per un messaggio ancora da mandare l'elenco dice per quale via partirà («Canale: chat del portale», «conversazione diretta con l'ospite» o «e-mail») oppure perché non c'è una via. Un messaggio promozionale di una routine parte solo per e-mail, all'indirizzo dell'ospite (La routine non ha mandato il messaggio. Perché?).
 - Puoi modificarne il testo (vale solo per quella prenotazione), saltarlo (l'ospite non lo riceve e gli altri del team vengono avvisati; non si torna indietro) o inviarlo subito.
 
 #### Le recensioni
@@ -2726,14 +2727,16 @@ Quando una campagna parte:
 - si rivalutano i destinatari al momento dell'invio;
 - si saltano gli ospiti che hanno annullato l'iscrizione o non sono raggiungibili;
 - se un'e-mail torna indietro perché l'indirizzo non esiste, o l'ospite la segnala come spam, quell'indirizzo non riceve più campagne (stato «E-mail non consegnate»); un rifiuto temporaneo, come una casella piena, conta solo tra le «Non recapitate» dei risultati;
-- ogni email ha il link per annullare l'iscrizione;
+- in fondo a ogni e-mail CasaZen aggiunge chi la manda (la ragione sociale, o il nome dell'organizzazione se manca, con la sede legale e la partita IVA se ci sono), i contatti che mostri agli ospiti e il link per annullare l'iscrizione; questo piè di pagina è nella lingua dell'ospite (se non la conosce, in quella dell'account) e il link c'è anche in inglese;
+- le risposte degli ospiti arrivano all'«Email di contatto» dell'organizzazione, anche se non la mostri sul sito: chi riceve l'e-mail vede questo indirizzo;
+- gli indirizzi di prova, che non ricevono posta (per esempio quelli che finiscono con example.com o .test), vengono saltati;
 - c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla): chi le ha già ricevute tutte nel mese dell'invio viene saltato;
 - se il modulo viene spento prima dell'invio, la campagna programmata torna «Approvata» e non parte.
 
 #### Lo studio dei contenuti
 
 Quando lo studio è attivo, ogni testo scritto dall'AI (l'e-mail di una campagna o un post) si apre in una finestra con due parti: a sinistra lo modifichi, a destra vedi come lo vedrà l'ospite.
-- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona.
+- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina con chi la manda, i contatti e il link per annullare l'iscrizione. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona. Sotto l'anteprima CasaZen ti dice a quale indirizzo arrivano le risposte e ti avvisa se mancano la ragione sociale, la sede legale o un contatto (Modificare i dati dell'organizzazione).
 - Il post è mostrato come appare nel feed di Instagram, di Facebook o di LinkedIn (scegli il social in alto): foto, testo tagliato con «altro» dove lo taglia il social, hashtag. È un'anteprima indicativa: ogni social può tagliare testo e foto in modo un po' diverso.
 Nella scheda «Modifica» cambi a mano oggetto, testo di anteprima, titolo, testo, pulsante e foto (per l'e-mail una copertina, per i post fino a 10 foto, 9 su LinkedIn), e per i post gli hashtag. Per l'e-mail puoi passare da «Testo semplice» a «Editor visivo»: scrivi come in un programma di videoscrittura (grassetto, link, titoli, elenchi; digita / per inserire un blocco). Le sole immagini ammesse sono le foto della struttura: le altre vengono tolte. I contatori ti avvisano se superi i limiti di ogni social (per esempio 2.200 caratteri e 30 hashtag su Instagram, dove serve almeno una foto).
 Nella scheda «Chiedi all'AI» scrivi cosa cambiare («rendila più breve e aggiungi che la colazione è inclusa») o premi una richiesta pronta («Più breve», «Più calorosa», «Più formale», «Più urgenza», «Aggiungi un'offerta», «In inglese», e «Oggetto più forte» per le e-mail o «Prima riga più forte», «Qualche emoji», «Hashtag migliori» per i post). L'AI parte da quello che vedi, anche dalle modifiche non ancora salvate, e cambia solo ciò che chiedi; non inventa prezzi, sconti o date.
@@ -2862,7 +2865,7 @@ Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua 
 3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire. Se nel gruppo nessun ospite può ricevere l'e-mail (consenso marketing e indirizzo valido), la procedura te lo dice: puoi scegliere un altro gruppo o salvare la campagna come bozza, ma non inviarla. Lo stesso vale se nelle «Impostazioni marketing» hai scelto «Nessuna» e-mail al mese. Se invece gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, CasaZen ti avvisa ma non ti blocca: la campagna partirà se la programmi dal mese prossimo.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento, aggiungilo tu con «Aggiungi un evento a mano» oppure premi «Salta, scrivo senza evento». Per un evento con «Evento ricorrente: verifica la data» controlla la data prima di continuare.
 5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano. Se lo studio dei contenuti è attivo, al posto dei campi trovi lo studio, con l'e-mail vera a destra (Correggere un contenuto nello studio): salva le modifiche prima di premere «Continua».
-6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Chi può decidere la approva da «Da approvare» (Cruscotto).
+6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Sotto l'anteprima vedi a quale indirizzo arrivano le risposte e, se mancano i dati di chi manda l'e-mail (ragione sociale, sede legale, un contatto), l'avviso «Mancano i dati del mittente»: la campagna parte lo stesso, firmata con il nome che l'avviso ti mostra (la ragione sociale, se l'hai scritta, altrimenti il nome dell'organizzazione), ma conviene completarli prima. Chi è titolare o amministratore li completa con «Apri le impostazioni»; gli altri lo chiedono a un amministratore. Chi può decidere la approva da «Da approvare» (Cruscotto).
 7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma». Se gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, scegli una data dal mese prossimo: per una data di questo mese «Programma» resta spento.
 8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Non recapitate», «Visite dal link» (solo se l'e-mail contiene il link alla struttura) e «Disiscritti». CasaZen non registra chi apre l'e-mail e dei clic conta solo il totale, quindi non c'è una percentuale di aperture; una prenotazione fatta dal link dell'e-mail resta però collegata alla campagna.
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
@@ -2899,7 +2902,7 @@ Ti serve: «Ospiti e marketing» attivo, il permesso per il marketing e l'access
 4. Passo «Regole»: scegli quante e-mail di marketing al mese, al massimo, riceve ogni ospite («Nessuna», «Una al mese» o «Fino a due al mese»), dopo quanti soggiorni un ospite è «fedele» e dopo quanti mesi senza soggiorni va «riconquistato».
 5. Passo «Newsletter»: scegli se vuoi che l'AI prepari una newsletter a intervalli regolari. Se sì, scegli la casa, il gruppo di ospiti (o creane uno), ogni quanto e cosa deve contenere. Ogni numero arriva in «Da approvare»: non parte niente senza il tuo via libera.
 6. Passo «Riepilogo»: ricontrolla e premi «Salva le impostazioni». Con «Cambia» torni al passo che vuoi.
-Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scelta, CasaZen non ti fa mandare in approvazione né programmare una campagna. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
+Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scelta, CasaZen non ti fa mandare in approvazione né programmare una campagna, e le routine non mandano i loro messaggi promozionali. Il numero di e-mail al mese conta solo le campagne: i messaggi promozionali delle routine non lo consumano. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
 
 ### Flussi completi
 
@@ -2916,7 +2919,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 1. L'ospite dà il consenso nel check-in online (Ospiti e check-in online) e conferma l'indirizzo.
 2. La sua scheda diventa «Raggiungibile, con consenso».
 3. Crei un gruppo e una campagna con le procedure guidate, la mandi in approvazione e la programmi.
-4. CasaZen manda le email e, a ogni email, mette il link per annullare l'iscrizione.
+4. CasaZen manda le email e, in fondo a ogni email, mette chi la manda, i contatti e il link per annullare l'iscrizione.
 
 ### Regole e limiti
 
@@ -2940,7 +2943,7 @@ Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione 
 
 #### La routine non ha mandato il messaggio. Perché?
 
-Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione).
+Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
 
 #### Posso provare una routine senza mandare messaggi veri?
 
@@ -2960,7 +2963,7 @@ No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefo
 
 #### L'anteprima dell'e-mail è proprio quella che arriva?
 
-Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima) e il modo in cui ogni programma di posta disegna i caratteri.
+Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima), la lingua del piè di pagina e il modo in cui ogni programma di posta disegna i caratteri. Il piè di pagina, in anteprima, è nella lingua dell'account; nell'e-mail vera è nella lingua di ogni ospite (se non la conosce, in quella dell'account). Il testo che scrivi tu resta come l'hai scritto.
 
 #### La routine «Invia codice di accesso» non manda il codice. Perché?
 
@@ -9815,7 +9818,7 @@ Serve essere amministratore dell'organizzazione.
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
 5. Premi «Salva impostazioni».
-CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione. Logo, colori e tema del sito si cambiano in «Aspetto sito».
+CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
 In questa pagina trovi anche Richieste ai fornitori: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 
 #### Invitare una persona nel team

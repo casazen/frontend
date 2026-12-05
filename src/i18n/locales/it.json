@@ -6204,6 +6204,8 @@
         "none": "nessuno",
         "ota": "chat del portale",
         "reason": {
+          "campaignEmailOff": "i messaggi promozionali sono in pausa (nelle regole del marketing hai scelto «Nessuna» e-mail al mese)",
+          "campaignNeedsEmail": "un messaggio promozionale parte solo per e-mail all'indirizzo dell'ospite, e questo ospite non ne ha uno suo (una prenotazione da un portale dà solo l'indirizzo di inoltro del portale)",
           "contactInfoUnavailable": "il canale non comunica l'e-mail di questo ospite",
           "mappingNotConfirmed": "l'annuncio della conversazione non è ancora collegato a un tuo immobile",
           "noConversation": "non c'è una conversazione e non c'è un altro modo",
@@ -6265,6 +6267,7 @@
         "variableUnknown": "Nel testo c'è una parte tra doppie parentesi graffe che non è un dato che conosciamo: inseriscili con i pulsanti."
       },
       "failure": {
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi il messaggio promozionale non è partito. Contatta l'assistenza di CasaZen.",
         "channelRefused": "Non è partito: il canale ha segnalato un errore.",
         "chatNotLicensed": "Non è partito: la chat del portale non è ancora attiva per questo annuncio.",
         "manualVerify": "Non sappiamo se il messaggio è arrivato: controlla la conversazione prima di inviarlo di nuovo.",
@@ -6286,7 +6289,9 @@
       "reason": {
         "bookingCancelled": "La prenotazione è stata annullata: il messaggio non parte.",
         "bySystem": "Saltato da CasaZen.",
-        "campaignNeedsConsent": "L'ospite non ha dato il consenso a ricevere messaggi di marketing.",
+        "campaignNeedsConsent": "L'ospite non ha dato il consenso a ricevere messaggi di marketing, o ha annullato l'iscrizione.",
+        "campaignEmailOff": "I messaggi promozionali sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
+        "campaignNeedsEmail": "Un messaggio promozionale parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
         "channelRule": "Le regole del canale non permettono questo testo in questa conversazione, per esempio un link nella richiesta di una prenotazione.",
         "checkInCompleted": "L'ospite ha già completato il check-in online: il link non serve più.",
         "checkInNotOpen": "Il soggiorno non ha un check-in aperto (non è confermato o è già finito): il link non serve.",
@@ -19732,10 +19737,10 @@
     "slugCheckFailed": "Impossibile verificare la disponibilità ora: verrà controllata al salvataggio.",
     "slugChangeNotice": "Il vecchio indirizzo ({{previous}}) continuerà a portare al tuo sito e resterà riservato a te. Aggiorna comunque i link che hai condiviso (annunci, QR code, social) con quello nuovo.",
     "contactEmailLabel": "Email di contatto",
-    "contactEmailHelp": "Qui ricevi le notifiche di CasaZen (prenotazioni, richieste, avvisi).",
+    "contactEmailHelp": "Qui ricevi le notifiche di CasaZen (prenotazioni, richieste, avvisi) e le risposte degli ospiti ai tuoi messaggi e alle campagne.",
     "contactEmailPublicLabel": "Mostra l'email di contatto agli ospiti",
-    "contactEmailPublicHelp": "Non pubblicata di default. Attiva questa opzione per mostrarla sul tuo sito di prenotazione pubblico.",
-    "operatorHelp": "Obbligatori per legge se eserciti un'attività. Compaiono nel piè di pagina del tuo sito di prenotazione, con la partita IVA del profilo fiscale se ne hai una. (Testo in bozza, da rivedere.)",
+    "contactEmailPublicHelp": "Non pubblicata di default. Attiva questa opzione per mostrarla sul tuo sito di prenotazione pubblico e in fondo alle e-mail delle campagne.",
+    "operatorHelp": "Obbligatori per legge se eserciti un'attività. Compaiono nel piè di pagina del tuo sito di prenotazione, con la partita IVA del profilo fiscale se ne hai una, e in fondo alle e-mail promozionali delle campagne. (Testo in bozza, da rivedere.)",
     "legalNameLabel": "Ragione sociale",
     "registeredOfficeLabel": "Sede legale",
     "registeredOfficeExample": "Via Roma 1, 70121 Bari (BA)",
@@ -27469,7 +27474,7 @@
         "alreadyInvited": "L'invito per questa prenotazione è già stato inviato (da te o da una routine): parte una volta sola.",
         "alreadyReviewed": "L'ospite ha già scritto la recensione: nessun invito inviato.",
         "bookingNotActive": "La prenotazione è stata annullata o l'ospite non è arrivato: le azioni dopo l'attesa non sono partite.",
-        "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing.",
+        "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione.",
         "cleaningFailed": "La pulizia non si è potuta creare: non è stato creato nulla e il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningNeedsBooking": "La pulizia si crea per un soggiorno e questo evento non ne ha uno.",
         "cleaningNotConfigured": "Questo immobile non ha chi pulisce, o l'impostazione è spenta: nessuna pulizia creata. Impostala nella scheda dell'immobile.",
@@ -27487,7 +27492,10 @@
         "reviewNeedsBooking": "La richiesta di recensione si fa per una prenotazione e questo evento non ne ha una.",
         "tooEarly": "Il giorno del check-out non è ancora passato: l'invito si può mandare dal giorno dopo.",
         "tooLate": "Sono passati più di 14 giorni dal check-out: il link sarebbe scaduto, nessun invito inviato.",
-        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata."
+        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
+        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
+        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",

@@ -6204,6 +6204,8 @@
         "none": "none",
         "ota": "portal chat",
         "reason": {
+          "campaignEmailOff": "promotional messages are paused (in the marketing rules you chose “None” e-mails a month)",
+          "campaignNeedsEmail": "a promotional message goes only by e-mail to the guest's own address, and this guest has none (a booking from a portal gives only the portal's forwarding address)",
           "contactInfoUnavailable": "the channel does not give the e-mail of this guest",
           "mappingNotConfirmed": "the listing of the conversation is not linked to one of your properties yet",
           "noConversation": "there is no conversation and no other way",
@@ -6265,6 +6267,7 @@
         "variableUnknown": "The text has a part between double curly brackets that is not a detail we know: insert them with the buttons."
       },
       "failure": {
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the promotional message did not go out. Contact CasaZen support.",
         "channelRefused": "It did not go out: the channel reported an error.",
         "chatNotLicensed": "It did not go out: the portal chat is not active for this listing yet.",
         "manualVerify": "We do not know whether the message arrived: check the conversation before sending it again.",
@@ -6286,7 +6289,9 @@
       "reason": {
         "bookingCancelled": "The booking was cancelled: the message does not go out.",
         "bySystem": "Skipped by CasaZen.",
-        "campaignNeedsConsent": "The guest has not agreed to receive marketing messages.",
+        "campaignNeedsConsent": "The guest has not agreed to receive marketing messages, or has unsubscribed.",
+        "campaignEmailOff": "Promotional messages are paused: in the marketing rules you chose “None” e-mails a month.",
+        "campaignNeedsEmail": "A promotional message goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
         "channelRule": "The rules of the channel do not allow this text in this conversation, for example a link in a booking request.",
         "checkInCompleted": "The guest has already completed the online check-in: the link is no longer needed.",
         "checkInNotOpen": "The stay has no open check-in (it is not confirmed or it is over): the link is not needed.",
@@ -19732,10 +19737,10 @@
     "slugCheckFailed": "Availability cannot be checked right now: it will be checked when you save.",
     "slugChangeNotice": "The old address ({{previous}}) will keep leading to your site and stays reserved to you. Still, update the links you shared (listings, QR codes, social media) with the new one.",
     "contactEmailLabel": "Contact email",
-    "contactEmailHelp": "CasaZen notifications (bookings, requests, alerts) are sent here.",
+    "contactEmailHelp": "CasaZen notifications (bookings, requests, alerts) and the guests' replies to your messages and campaigns are sent here.",
     "contactEmailPublicLabel": "Show the contact email to guests",
-    "contactEmailPublicHelp": "Not published by default. Turn this on to show it on your public booking site.",
-    "operatorHelp": "Required by law if you run a business. They appear in the footer of your booking site, with the VAT number of your tax profile if you have one. (Draft text, to be reviewed.)",
+    "contactEmailPublicHelp": "Not published by default. Turn this on to show it on your public booking site and at the bottom of your campaign e-mails.",
+    "operatorHelp": "Required by law if you run a business. They appear in the footer of your booking site, with the VAT number of your tax profile if you have one, and at the bottom of the promotional e-mails of your campaigns. (Draft text, to be reviewed.)",
     "legalNameLabel": "Legal name",
     "registeredOfficeLabel": "Registered office",
     "registeredOfficeExample": "Via Roma 1, 70121 Bari (BA)",
@@ -27469,7 +27474,7 @@
         "alreadyInvited": "The invitation of this booking was sent already (by you or by a routine): it goes out once.",
         "alreadyReviewed": "The guest already wrote the review: no invitation sent.",
         "bookingNotActive": "The booking was cancelled or the guest did not show up: the actions after the wait did not run.",
-        "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing.",
+        "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing and has not unsubscribed.",
         "cleaningFailed": "The cleaning could not be made: nothing was created and the stay stays in the to do list as «Cleaning to arrange».",
         "cleaningNeedsBooking": "The cleaning is made for a stay and this event has none.",
         "cleaningNotConfigured": "This property has no cleaner, or the setting is off: no cleaning was made. Set it in the sheet of the property.",
@@ -27487,7 +27492,10 @@
         "reviewNeedsBooking": "The review is requested for a booking and this event has none.",
         "tooEarly": "The check-out day has not passed yet: the invitation can go out from the day after.",
         "tooLate": "More than 14 days have passed since check-out: the link would have expired, no invitation sent.",
-        "waitNotScheduled": "We could not schedule the wait: the routine stopped."
+        "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
+        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
+        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",

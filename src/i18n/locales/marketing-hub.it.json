@@ -398,8 +398,8 @@
       "afterTitle": "Cosa succede ora",
       "after": {
         "approve": "La campagna va nella coda «Da approvare»: la controlli e la approvi tu (o chi ha il permesso).",
-        "limit_one": "Ogni ospite riceve al massimo {{count}} e-mail di marketing al mese e può disiscriversi con un clic.",
-        "limit_other": "Ogni ospite riceve al massimo {{count}} e-mail di marketing al mese e può disiscriversi con un clic."
+        "limit_one": "Ogni ospite riceve al massimo {{count}} e-mail di campagna al mese e può disiscriversi con un clic.",
+        "limit_other": "Ogni ospite riceve al massimo {{count}} e-mail di campagna al mese e può disiscriversi con un clic."
       },
       "pausedTitle": "Le e-mail di marketing sono in pausa",
       "paused": "Nelle impostazioni hai scelto di non mandarne: questa campagna non partirà finché non le riattivi.",
@@ -425,7 +425,7 @@
     "from": "Da: {{name}}",
     "subjectEmpty": "L'oggetto apparirà qui",
     "bodyEmpty": "Il testo apparirà qui",
-    "footer": "Annulla iscrizione · Unsubscribe"
+    "footer": "In fondo all'e-mail CasaZen aggiunge chi la invia, i contatti e il link per annullare l'iscrizione."
   },
   "pipeline": {
     "draft": "Bozza",
@@ -788,11 +788,11 @@
       "title": "Quanto vuoi scrivere ai tuoi ospiti?",
       "purpose": "Tre regole: quante e-mail al massimo, quando un ospite è fedele e quando va riconquistato.",
       "limit": {
-        "title": "Quante e-mail di marketing al mese, al massimo, per ogni ospite?",
+        "title": "Quante e-mail di campagna al mese, al massimo, per ogni ospite?",
         "options": {
           "0": {
             "title": "Nessuna",
-            "description": "Metti in pausa il marketing: le campagne non partono."
+            "description": "Metti in pausa il marketing: non partono né le campagne né i messaggi promozionali delle routine."
           },
           "1": {
             "title": "Una al mese",
@@ -803,7 +803,7 @@
             "description": "Il valore standard."
           }
         },
-        "paused": "Con «Nessuna» le campagne non partono finché non cambi questa scelta.",
+        "paused": "Con «Nessuna» non partono né le campagne né i messaggi promozionali delle routine, finché non cambi questa scelta.",
         "summary": {
           "0": "E-mail di marketing in pausa",
           "1": "Al massimo 1 e-mail al mese per ospite",
@@ -1156,5 +1156,18 @@
     "save": "Salva le categorie",
     "saved": "Categorie salvate",
     "unsaved": "Hai modifiche non salvate."
+  },
+  "sender": {
+    "incompleteTitle": "Mancano i dati del mittente",
+    "incomplete": "Ogni e-mail promozionale deve dire chi la invia e come contattarlo. Per ora in fondo all'e-mail il mittente è «{{name}}». Completa nelle impostazioni dell'organizzazione:",
+    "missing": {
+      "legalName": "la ragione sociale",
+      "registeredOffice": "la sede legale",
+      "contact": "un contatto: l'email di contatto"
+    },
+    "openSettings": "Apri le impostazioni",
+    "askAdmin": "Chiedi a un amministratore dell'organizzazione di completarli.",
+    "replyTo": "Le risposte arrivano a {{address}}: chi riceve l'e-mail vede questo indirizzo.",
+    "noReply": "Nessun indirizzo per le risposte: aggiungi un'email di contatto nelle impostazioni dell'organizzazione."
   }
 }

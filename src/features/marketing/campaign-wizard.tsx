@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import { refreshSegmentList, usePreviewCondition, usePreviewCount, useSegments } from '@/queries/campaigns';
+import { useMarketingSender } from '@/queries/marketing-sender';
 import { useMarketingSettings } from '@/queries/marketing-settings';
 import { useProperties } from '@/queries/use-properties';
 import type { ConditionDefinition, Segment } from '@/types/campaign.types';
@@ -37,6 +38,7 @@ import { SegmentWizard } from './segment-wizard';
 import { SettingsWizard } from './settings-wizard';
 import { ContentStudio } from './studio/content-studio';
 import { EmailRenderPreview } from './studio/email-render-preview';
+import { SenderNotice } from './studio/sender-notice';
 
 type StepId = 'goal' | 'audience' | 'event' | 'message' | 'confirm';
 
@@ -617,6 +619,7 @@ interface MessageStepProps {
 function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, onStudioDirtyChange, onUpdate, onDraftChange }: MessageStepProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const senderName = useMarketingSender().data?.fromName || property?.name || '';
   const [manual, setManual] = useState(false);
   const askDetails = goal.needsDetails || (goal.needsEvent && draft.event === null);
   const hasText = draft.assetId !== null || manual || draft.subject !== '' || draft.body !== '';
@@ -753,7 +756,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
               </div>
             ) : null}
           </div>
-          <EmailPreview subject={draft.subject} body={draft.body} propertyName={property?.name ?? ''} photoUrl={property?.photoUrl} />
+          <EmailPreview subject={draft.subject} body={draft.body} senderName={senderName} photoUrl={property?.photoUrl} />
         </div>
       ) : null}
     </div>
@@ -776,6 +779,7 @@ interface ConfirmStepProps {
 function ConfirmStep({ draft, studio, goal, property, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
+  const senderName = useMarketingSender().data?.fromName || property?.name || '';
   const rendered = useQuery({
     queryKey: ['marketing-email-preview', draft.assetId, 'saved', draft.subject, draft.body],
     queryFn: () => contentStudioApi.emailPreview(draft.assetId as string),
@@ -828,11 +832,12 @@ function ConfirmStep({ draft, studio, goal, property, segment, unreachable, capp
         rendered.isError ? (
           <Alert variant="danger">{marketingErrorText(rendered.error, t)}</Alert>
         ) : (
-          <EmailRenderPreview rendered={rendered.data} senderName={property?.name ?? t('marketingHub.studio.preview.sender')} device="desktop" loading={rendered.isPending} />
+          <EmailRenderPreview rendered={rendered.data} senderName={senderName || t('marketingHub.studio.preview.sender')} device="desktop" loading={rendered.isPending} />
         )
       ) : (
-        <EmailPreview subject={draft.subject} body={draft.body} propertyName={property?.name ?? ''} photoUrl={property?.photoUrl} />
+        <EmailPreview subject={draft.subject} body={draft.body} senderName={senderName} photoUrl={property?.photoUrl} />
       )}
+      <SenderNotice />
       <Alert variant="info" title={t('marketingHub.campaignWizard.confirm.afterTitle')}>
         <ul className="list-disc space-y-1 pl-5">
           <li>{t('marketingHub.campaignWizard.confirm.after.approve')}</li>

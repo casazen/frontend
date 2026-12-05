@@ -46,6 +46,7 @@ import {
   sameCreative,
 } from './channel-rules';
 import { EmailRenderPreview, type PreviewDevice } from './email-render-preview';
+import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
 
@@ -547,6 +548,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
           <>
             {preview.isError ? <Alert variant="warning">{t('marketingHub.studio.preview.stale', { reason: marketingErrorText(preview.error, t) })}</Alert> : null}
             <EmailRenderPreview rendered={preview.data} senderName={sender} device={device} loading={preview.isPending} stale={preview.isFetching || preview.isError} />
+            <SenderNotice />
           </>
         ) : (
           <>

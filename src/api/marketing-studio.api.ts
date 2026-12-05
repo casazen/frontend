@@ -104,6 +104,17 @@ export interface RenderedEmail {
   subject: string;
   preheader: string;
   html: string;
+  fromName?: string;
+}
+
+export interface MarketingSender {
+  fromName: string;
+  signedBy: string;
+  legalNameSet: boolean;
+  registeredOfficeSet: boolean;
+  contactSet: boolean;
+  replyTo: string | null;
+  complete: boolean;
 }
 
 export interface ImportPreview {
@@ -127,6 +138,7 @@ export const dismissAsset = (id: string) => ApiClient.post<void>(studio + '/asse
 export const marketingStudioApi = {
   assets: () => ApiClient.get<GeneratedContent[]>(studio + '/assets'),
   settings: () => ApiClient.get<MarketingSettings>(studio + '/settings'),
+  sender: () => ApiClient.get<MarketingSender>(studio + '/sender'),
   saveSettings: (value: MarketingSettings) => ApiClient.put<void>(studio + '/settings', value),
   suggestVoice: (examples: string, website?: string) =>
     ApiClient.post<{ voice: string }>(studio + '/suggest-voice', { examples, website }, { timeout: 120000 }),

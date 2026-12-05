@@ -398,8 +398,8 @@
       "afterTitle": "What happens now",
       "after": {
         "approve": "The campaign goes to the “To approve” queue: you check it and approve it (or whoever has the permission).",
-        "limit_one": "Each guest receives at most {{count}} marketing e-mail a month and can unsubscribe with one click.",
-        "limit_other": "Each guest receives at most {{count}} marketing e-mails a month and can unsubscribe with one click."
+        "limit_one": "Each guest receives at most {{count}} campaign e-mail a month and can unsubscribe with one click.",
+        "limit_other": "Each guest receives at most {{count}} campaign e-mails a month and can unsubscribe with one click."
       },
       "pausedTitle": "Marketing e-mails are paused",
       "paused": "In the settings you chose not to send any: this campaign will not go out until you turn them back on.",
@@ -425,7 +425,7 @@
     "from": "From: {{name}}",
     "subjectEmpty": "The subject will appear here",
     "bodyEmpty": "The text will appear here",
-    "footer": "Annulla iscrizione · Unsubscribe"
+    "footer": "At the bottom of the e-mail CasaZen adds who sends it, the contacts and the unsubscribe link."
   },
   "pipeline": {
     "draft": "Draft",
@@ -788,11 +788,11 @@
       "title": "How much do you want to write to your guests?",
       "purpose": "Three rules: how many e-mails at most, when a guest is loyal and when to win them back.",
       "limit": {
-        "title": "How many marketing e-mails a month, at most, for each guest?",
+        "title": "How many campaign e-mails a month, at most, for each guest?",
         "options": {
           "0": {
             "title": "None",
-            "description": "Pause marketing: campaigns will not go out."
+            "description": "Pause marketing: neither campaigns nor the promotional messages of routines go out."
           },
           "1": {
             "title": "One a month",
@@ -803,7 +803,7 @@
             "description": "The standard value."
           }
         },
-        "paused": "With “None” campaigns will not go out until you change this choice.",
+        "paused": "With “None” neither campaigns nor the promotional messages of routines go out, until you change this choice.",
         "summary": {
           "0": "Marketing e-mails paused",
           "1": "At most 1 e-mail a month per guest",
@@ -1156,5 +1156,18 @@
     "save": "Save the categories",
     "saved": "Categories saved",
     "unsaved": "You have unsaved changes."
+  },
+  "sender": {
+    "incompleteTitle": "The sender's details are missing",
+    "incomplete": "Every promotional e-mail must say who sends it and how to reach them. For now the bottom of the e-mail names «{{name}}» as the sender. Complete in the organization settings:",
+    "missing": {
+      "legalName": "the legal name",
+      "registeredOffice": "the registered office",
+      "contact": "a contact: the contact email"
+    },
+    "openSettings": "Open the settings",
+    "askAdmin": "Ask an administrator of the organization to complete them.",
+    "replyTo": "Replies go to {{address}}: whoever receives the e-mail sees this address.",
+    "noReply": "No address for replies: add a contact email in the organization settings."
   }
 }
