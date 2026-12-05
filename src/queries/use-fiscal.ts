@@ -7,6 +7,7 @@ import {
   type FiscalTaxProfileUpdate,
   type StrFiscalRegime,
 } from '@/api/fiscal.api';
+import { MARKETING_SENDER_KEY } from '@/queries/marketing-sender';
 
 const KEY = 'fiscal';
 
@@ -42,7 +43,12 @@ export function useUpdateFiscalTaxProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: FiscalTaxProfileUpdate) => fiscalApi.putTaxProfile(body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [KEY] }),
+    onSuccess: () => {
+      // The partita IVA is printed in the footer of every promotional e-mail.
+      void qc.invalidateQueries({ queryKey: MARKETING_SENDER_KEY });
+      void qc.invalidateQueries({ queryKey: ['marketing-email-preview'] });
+      return qc.invalidateQueries({ queryKey: [KEY] });
+    },
   });
 }
 

@@ -453,6 +453,9 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'access_code_needs_id_verification', labelKey: 'routines.log.code.accessCodeNeedsIdVerification' },
   { code: 'airbnb_not_confirmed', labelKey: 'routines.log.code.airbnbNotConfirmed' },
   { code: 'campaign_needs_consent', labelKey: 'routines.log.code.campaignNeedsConsent' },
+  { code: 'campaign_needs_email', labelKey: 'routines.log.code.campaignNeedsEmail' },
+  { code: 'campaign_email_off', labelKey: 'routines.log.code.campaignEmailOff' },
+  { code: 'campaign_opt_out_unavailable', labelKey: 'routines.log.code.campaignOptOutUnavailable' },
 ];
 
 export function executionCodeKey(code: string | undefined): string | undefined {

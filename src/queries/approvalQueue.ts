@@ -9,7 +9,15 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { BOOKING_THREAD_QUERY, HOST_THREADS_QUERY, UNREAD_MESSAGES_QUERY } from '@/queries/use-booking-messages';
 import { MESSAGE_HUB_QUERY, invalidateMessageHubLists } from '@/queries/use-message-hub';
 import { NOTIFICATIONS_QUERY } from '@/queries/use-notifications';
-import type { ApprovalQueueItem, RejectApprovalRequest } from '@/types/approval-queue.types';
+import type { ApprovalEditBodyFormat, ApprovalQueueItem, RejectApprovalRequest } from '@/types/approval-queue.types';
+
+interface EditVariables {
+  id: string;
+  text: string;
+  bodyFormat?: ApprovalEditBodyFormat;
+}
+
+const saveEdit = ({ id, text, bodyFormat }: EditVariables) => (bodyFormat ? approvalQueueApi.edit(id, text, bodyFormat) : approvalQueueApi.edit(id, text));
 
 const APPROVAL_QUEUE_KEY = 'approval-queue';
 const PENDING_KEY = [APPROVAL_QUEUE_KEY, 'pending'] as const;
@@ -141,9 +149,9 @@ export function useEditItem() {
 
   return useMutation({
     gcTime: 0,
-    mutationFn: async ({ id, text }: { id: string; text: string }) => {
+    mutationFn: async (variables: EditVariables) => {
       try {
-        return await approvalQueueApi.edit(id, text);
+        return await saveEdit(variables);
       } catch (error) {
         throw withoutRequest(error);
       }
@@ -164,10 +172,10 @@ export function useSaveAndApproveItem() {
 
   return useMutation({
     gcTime: 0,
-    mutationFn: async ({ id, text }: { id: string; text: string }) => {
+    mutationFn: async (variables: EditVariables) => {
       try {
-        await approvalQueueApi.edit(id, text);
-        return await approvalQueueApi.approve(id);
+        await saveEdit(variables);
+        return await approvalQueueApi.approve(variables.id);
       } catch (error) {
         throw withoutRequest(error);
       }

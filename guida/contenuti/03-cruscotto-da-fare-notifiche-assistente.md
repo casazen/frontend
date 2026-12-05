@@ -93,6 +93,7 @@ La **coda di approvazione** raccoglie quello che CasaZen o le tue regole hanno p
 Ogni elemento mostra il contenuto, se è «Generato da AI», una **affidabilità** (alta o bassa, «controllala bene»), quando **scade** e, per le bozze, la «Situazione» (per esempio Wi-Fi, Come arrivare, Reclamo). Puoi:
 - **Approvare** («Approva», «Approva e invia» o «Approva e pubblica»);
 - **Modificare** il testo prima (resta visibile l'originale; «Ripristina l'originale»); un messaggio non può essere vuoto né più lungo di 2000 caratteri; una campagna ha bisogno di oggetto (una sola riga) e testo;
+- per una **campagna** vedi l'e-mail come la leggerà l'ospite. Se è fatta di semplici paragrafi la correggi come testo: una riga vuota separa i paragrafi e il link alla struttura resta in fondo. Se ha un'impaginazione (foto, pulsante, titoli) qui cambi solo l'oggetto, oppure rifiuti la campagna e ne prepari una nuova. Se la campagna è stata preparata nello studio dei contenuti e lo studio è attivo, al posto di «Modifica» trovi «Modifica nello studio»: si apre lo studio e la versione che salvi diventa quella da approvare ([[routine-ai-crm#lo-studio-dei-contenuti]]);
 - **Rifiutare**, scrivendo il **motivo**: viene registrato.
 
 Cosa succede dopo:
@@ -222,7 +223,7 @@ Se non c'è niente, vedi «Non c'è niente da fare». Se le attività non si car
 ### Approvare, modificare o rifiutare un elemento
 1. Apri **Cruscotto › Da approvare**.
 2. Leggi il contenuto, l'affidabilità e la scadenza.
-3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»).
+3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»). Per una campagna preparata nello studio dei contenuti, con lo studio attivo, premi «Modifica nello studio», correggi e premi «Salva»: poi la approvi dalla coda.
 4. Per approvare premi «Approva» (o «Approva e invia» / «Approva e pubblica»).
 5. Per rifiutare premi «Rifiuta», scrivi il motivo e conferma («Rifiuta elemento»).
 6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al channel manager o se serve riprovare.

@@ -48,7 +48,14 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           : '';
 
   const showButton = canWrite && needsConfirmation(contact);
-  const blockedReason = contact.isSuppressed ? t('crm.contacts.confirmationSuppressed') : limitReached ? t('crm.contacts.confirmationLimit') : null;
+  const undeliverable = contact.isSuppressed && contact.reachabilityReason === 'undeliverable';
+  const blockedReason = undeliverable
+    ? t('crm.contacts.confirmationUndeliverable')
+    : contact.isSuppressed
+      ? t('crm.contacts.confirmationSuppressed')
+      : limitReached
+        ? t('crm.contacts.confirmationLimit')
+        : null;
 
   const requestConfirmation = () => {
     send.mutate(
@@ -75,6 +82,7 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
               basis: contact.legalBasis,
               reachable: contact.marketable,
               suppressed: contact.isSuppressed,
+              undeliverable,
               otaForward: contact.isOtaForward,
             })}
           />
@@ -97,7 +105,12 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
             <dd>{confirmationLabel(t, contact.confirmation)}</dd>
           </>
         ) : null}
-        {contact.isSuppressed ? (
+        {undeliverable ? (
+          <>
+            <dt className="text-foreground/70">{t('crm.contacts.fields.delivery')}</dt>
+            <dd>{t('crm.contacts.undeliverable')}</dd>
+          </>
+        ) : contact.isSuppressed ? (
           <>
             <dt className="text-foreground/70">{t('crm.contacts.fields.optOut')}</dt>
             <dd>{t('crm.contacts.suppressed')}</dd>

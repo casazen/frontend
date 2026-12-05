@@ -398,8 +398,8 @@
       "afterTitle": "Cosa succede ora",
       "after": {
         "approve": "La campagna va nella coda «Da approvare»: la controlli e la approvi tu (o chi ha il permesso).",
-        "limit_one": "Ogni ospite riceve al massimo {{count}} e-mail di marketing al mese e può disiscriversi con un clic.",
-        "limit_other": "Ogni ospite riceve al massimo {{count}} e-mail di marketing al mese e può disiscriversi con un clic."
+        "limit_one": "Ogni ospite riceve al massimo {{count}} e-mail di campagna al mese e può disiscriversi con un clic.",
+        "limit_other": "Ogni ospite riceve al massimo {{count}} e-mail di campagna al mese e può disiscriversi con un clic."
       },
       "pausedTitle": "Le e-mail di marketing sono in pausa",
       "paused": "Nelle impostazioni hai scelto di non mandarne: questa campagna non partirà finché non le riattivi.",
@@ -416,7 +416,7 @@
       "next": {
         "approve": "Approvi la campagna nella coda «Da approvare».",
         "schedule": "Scegli quando farla partire.",
-        "results": "Qui vedrai quante persone l'hanno aperta."
+        "results": "Qui vedrai quante e-mail sono partite, quante non sono state recapitate e quante visite ha portato il link alla struttura."
       }
     }
   },
@@ -425,7 +425,7 @@
     "from": "Da: {{name}}",
     "subjectEmpty": "L'oggetto apparirà qui",
     "bodyEmpty": "Il testo apparirà qui",
-    "footer": "Annulla iscrizione · Unsubscribe"
+    "footer": "In fondo all'e-mail CasaZen aggiunge chi la invia, i contatti e il link per annullare l'iscrizione."
   },
   "pipeline": {
     "draft": "Bozza",
@@ -464,9 +464,11 @@
     "showText": "Vedi il testo",
     "results": {
       "sent": "Inviate",
-      "opened": "Aperte",
-      "clicked": "Clic",
-      "unsubscribed": "Disiscritti"
+      "bounced": "Non recapitate",
+      "visits": "Visite dal link",
+      "unsubscribed": "Disiscritti",
+      "privacy": "Per rispetto degli ospiti CasaZen non registra chi apre l'e-mail e dei clic conta solo il totale; una prenotazione fatta dal link dell'e-mail resta però collegata alla campagna.",
+      "visitsHint": "Le visite dal link sono una stima delle visite arrivate alla pagina della struttura dal link dell'e-mail: una per rete ogni 30 minuti. Le anteprime e i controlli automatici che riconosciamo non contano, altri possono contare, e contano anche le tue prove."
     },
     "empty": {
       "title": "Fai il primo passo con i tuoi ospiti",
@@ -786,11 +788,11 @@
       "title": "Quanto vuoi scrivere ai tuoi ospiti?",
       "purpose": "Tre regole: quante e-mail al massimo, quando un ospite è fedele e quando va riconquistato.",
       "limit": {
-        "title": "Quante e-mail di marketing al mese, al massimo, per ogni ospite?",
+        "title": "Quante e-mail di campagna al mese, al massimo, per ogni ospite?",
         "options": {
           "0": {
             "title": "Nessuna",
-            "description": "Metti in pausa il marketing: le campagne non partono."
+            "description": "Metti in pausa il marketing: non partono né le campagne né i messaggi promozionali delle routine."
           },
           "1": {
             "title": "Una al mese",
@@ -801,7 +803,7 @@
             "description": "Il valore standard."
           }
         },
-        "paused": "Con «Nessuna» le campagne non partono finché non cambi questa scelta.",
+        "paused": "Con «Nessuna» non partono né le campagne né i messaggi promozionali delle routine, finché non cambi questa scelta.",
         "summary": {
           "0": "E-mail di marketing in pausa",
           "1": "Al massimo 1 e-mail al mese per ospite",
@@ -899,6 +901,7 @@
     "wizardNotice": "Ecco la bozza dell'AI, già impaginata come la riceveranno gli ospiti. Correggila a mano, chiedi all'AI di cambiarla o torna a una versione precedente: quando è pronta, salvala e continua.",
     "wizardUnsaved": "Hai modifiche non salvate: salvale o annullale nello studio prima di continuare.",
     "missing": "Questo contenuto non c'è più: forse è stato scartato.",
+    "pendingNotice": "Le modifiche salvate diventano la versione da approvare.",
     "saved": "Modifiche salvate (versione {{number}})",
     "savedVersion": "Salvato · versione {{number}}",
     "unsaved": "Modifiche non salvate",
@@ -1066,6 +1069,70 @@
         "unavailable": "Gli account non erano collegati o il servizio non era attivo.",
         "provider": "Il servizio di pubblicazione non ha risposto dopo vari tentativi."
       }
+    },
+    "editor": {
+      "blockType": "Tipo di blocco",
+      "headingPlaceholder": "Titolo {{level}}",
+      "blocks": {
+        "text": "Testo",
+        "h1": "Titolo",
+        "h2": "Sottotitolo",
+        "h3": "Titoletto",
+        "bulletList": "Elenco puntato",
+        "numberedList": "Elenco numerato",
+        "quote": "Citazione",
+        "divider": "Separatore",
+        "multiple": "Più blocchi"
+      },
+      "descriptions": {
+        "text": "Un paragrafo di testo",
+        "h1": "Il titolo più grande",
+        "h2": "Un titolo medio",
+        "h3": "Un titolo piccolo",
+        "bulletList": "Un elenco con i punti",
+        "numberedList": "Un elenco con i numeri",
+        "quote": "Un testo in evidenza, come una citazione",
+        "divider": "Una linea che separa due parti"
+      },
+      "terms": {
+        "text": "testo, paragrafo",
+        "h1": "titolo, intestazione",
+        "h2": "sottotitolo, intestazione",
+        "h3": "titoletto, intestazione",
+        "bulletList": "elenco, punti, lista",
+        "numberedList": "elenco, numeri, lista numerata",
+        "quote": "citazione, evidenza",
+        "divider": "separatore, linea, riga"
+      },
+      "categories": {
+        "text": "Testo",
+        "layout": "Struttura"
+      },
+      "marks": {
+        "bold": "Grassetto",
+        "italic": "Corsivo",
+        "underline": "Sottolineato",
+        "strike": "Barrato"
+      },
+      "align": {
+        "left": "Allinea a sinistra",
+        "center": "Allinea al centro",
+        "right": "Allinea a destra"
+      },
+      "link": {
+        "add": "Aggiungi link",
+        "edit": "Modifica link",
+        "open": "Apri link",
+        "remove": "Rimuovi link",
+        "apply": "Applica",
+        "label": "Indirizzo del link",
+        "placeholder": "https://…",
+        "invalid": "Usa un indirizzo che inizia con https:// oppure mailto:."
+      },
+      "slash": {
+        "label": "Blocchi da inserire",
+        "noResults": "Nessun risultato"
+      }
     }
   },
   "create": {
@@ -1154,5 +1221,18 @@
     "save": "Salva le categorie",
     "saved": "Categorie salvate",
     "unsaved": "Hai modifiche non salvate."
+  },
+  "sender": {
+    "incompleteTitle": "Mancano i dati del mittente",
+    "incomplete": "Ogni e-mail promozionale deve dire chi la invia e come contattarlo. Per ora in fondo all'e-mail il mittente è «{{name}}». Completa nelle impostazioni dell'organizzazione:",
+    "missing": {
+      "legalName": "la ragione sociale",
+      "registeredOffice": "la sede legale",
+      "contact": "un contatto: l'email di contatto"
+    },
+    "openSettings": "Apri le impostazioni",
+    "askAdmin": "Chiedi a un amministratore dell'organizzazione di completarli.",
+    "replyTo": "Le risposte arrivano a {{address}}: chi riceve l'e-mail vede questo indirizzo.",
+    "noReply": "Nessun indirizzo per le risposte: aggiungi un'email di contatto nelle impostazioni dell'organizzazione."
   }
 }

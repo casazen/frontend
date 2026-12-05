@@ -45,6 +45,8 @@ const ENDED_REASONS: Readonly<Record<string, { reasonKey: string }>> = {
   contact_unavailable: { reasonKey: 'booking.scheduledMessages.reason.contactUnavailable' },
   mapping_not_confirmed: { reasonKey: 'booking.scheduledMessages.reason.mappingNotConfirmed' },
   campaign_needs_consent: { reasonKey: 'booking.scheduledMessages.reason.campaignNeedsConsent' },
+  campaign_needs_email: { reasonKey: 'booking.scheduledMessages.reason.campaignNeedsEmail' },
+  campaign_email_off: { reasonKey: 'booking.scheduledMessages.reason.campaignEmailOff' },
   check_in_completed: { reasonKey: 'booking.scheduledMessages.reason.checkInCompleted' },
   check_in_with_operator: { reasonKey: 'booking.scheduledMessages.reason.checkInWithOperator' },
   check_in_not_open: { reasonKey: 'booking.scheduledMessages.reason.checkInNotOpen' },
@@ -76,6 +78,7 @@ const FAILURE_REASONS: Readonly<Record<string, { reasonKey: string }>> = {
   octorate_unavailable: { reasonKey: 'booking.scheduledMessages.failure.unavailable' },
   message_unconfirmed: { reasonKey: 'booking.scheduledMessages.failure.unconfirmed' },
   manual_verify: { reasonKey: 'booking.scheduledMessages.failure.manualVerify' },
+  campaign_opt_out_unavailable: { reasonKey: 'booking.scheduledMessages.failure.campaignOptOutUnavailable' },
 };
 
 const OTHER_FAILURE_REASON = { reasonKey: 'booking.scheduledMessages.failure.other' };
@@ -168,6 +171,8 @@ const NO_CHANNEL_REASONS: Readonly<Record<string, { reasonKey: string }>> = {
   contact_info_unavailable: { reasonKey: 'booking.scheduledMessages.channel.reason.contactInfoUnavailable' },
   octorate_not_connected: { reasonKey: 'booking.scheduledMessages.channel.reason.notConnected' },
   channel_unknown: { reasonKey: 'booking.scheduledMessages.channel.reason.unknown' },
+  campaign_needs_email: { reasonKey: 'booking.scheduledMessages.channel.reason.campaignNeedsEmail' },
+  campaign_email_off: { reasonKey: 'booking.scheduledMessages.channel.reason.campaignEmailOff' },
 };
 
 const OTHER_NO_CHANNEL_REASON = { reasonKey: 'booking.scheduledMessages.channel.reason.other' };

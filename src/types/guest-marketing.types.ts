@@ -6,9 +6,11 @@
  * - `confirmed`: the guest consented (and, for e-mail, confirmed);
  * - `soft_opt_in`: the address is on soft opt-in (art. 130 c. 4): the guest was told, not asked, and can object;
  * - `service_only`: the contact is used for the stay only, never for offers;
- * - `withdrawn`: the guest withdrew or objected: nothing is sent, and nothing brings it back.
+ * - `withdrawn`: the guest withdrew or objected: nothing is sent, and nothing brings it back;
+ * - `undeliverable`: e-mails to the address bounced or were reported as spam (or the provider blocks it): nothing is sent, and the guest did
+ *   not choose it, so the page must not say they did.
  */
-export type GuestMarketingState = 'none' | 'pending' | 'confirmed' | 'soft_opt_in' | 'service_only' | 'withdrawn';
+export type GuestMarketingState = 'none' | 'pending' | 'confirmed' | 'soft_opt_in' | 'service_only' | 'withdrawn' | 'undeliverable';
 
 interface GuestMarketingEmail {
   state: GuestMarketingState;

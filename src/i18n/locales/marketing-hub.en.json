@@ -398,8 +398,8 @@
       "afterTitle": "What happens now",
       "after": {
         "approve": "The campaign goes to the “To approve” queue: you check it and approve it (or whoever has the permission).",
-        "limit_one": "Each guest receives at most {{count}} marketing e-mail a month and can unsubscribe with one click.",
-        "limit_other": "Each guest receives at most {{count}} marketing e-mails a month and can unsubscribe with one click."
+        "limit_one": "Each guest receives at most {{count}} campaign e-mail a month and can unsubscribe with one click.",
+        "limit_other": "Each guest receives at most {{count}} campaign e-mails a month and can unsubscribe with one click."
       },
       "pausedTitle": "Marketing e-mails are paused",
       "paused": "In the settings you chose not to send any: this campaign will not go out until you turn them back on.",
@@ -416,7 +416,7 @@
       "next": {
         "approve": "You approve the campaign in the “To approve” queue.",
         "schedule": "You choose when it goes out.",
-        "results": "Here you will see how many people opened it."
+        "results": "Here you will see how many e-mails went out, how many were not delivered and how many visits the link to your property brought."
       }
     }
   },
@@ -425,7 +425,7 @@
     "from": "From: {{name}}",
     "subjectEmpty": "The subject will appear here",
     "bodyEmpty": "The text will appear here",
-    "footer": "Annulla iscrizione · Unsubscribe"
+    "footer": "At the bottom of the e-mail CasaZen adds who sends it, the contacts and the unsubscribe link."
   },
   "pipeline": {
     "draft": "Draft",
@@ -464,9 +464,11 @@
     "showText": "See the text",
     "results": {
       "sent": "Sent",
-      "opened": "Opened",
-      "clicked": "Clicks",
-      "unsubscribed": "Unsubscribed"
+      "bounced": "Not delivered",
+      "visits": "Link visits",
+      "unsubscribed": "Unsubscribed",
+      "privacy": "Out of respect for your guests, CasaZen does not record who opens the e-mail and counts clicks only as a total; a booking made from the link in the e-mail is still linked to the campaign.",
+      "visitsHint": "Link visits are an estimate of the visits that reached the property page from the link in the e-mail: one per network every 30 minutes. Link previews and automatic checks we recognise do not count, others may, and so do your own tests."
     },
     "empty": {
       "title": "Take the first step with your guests",
@@ -786,11 +788,11 @@
       "title": "How much do you want to write to your guests?",
       "purpose": "Three rules: how many e-mails at most, when a guest is loyal and when to win them back.",
       "limit": {
-        "title": "How many marketing e-mails a month, at most, for each guest?",
+        "title": "How many campaign e-mails a month, at most, for each guest?",
         "options": {
           "0": {
             "title": "None",
-            "description": "Pause marketing: campaigns will not go out."
+            "description": "Pause marketing: neither campaigns nor the promotional messages of routines go out."
           },
           "1": {
             "title": "One a month",
@@ -801,7 +803,7 @@
             "description": "The standard value."
           }
         },
-        "paused": "With “None” campaigns will not go out until you change this choice.",
+        "paused": "With “None” neither campaigns nor the promotional messages of routines go out, until you change this choice.",
         "summary": {
           "0": "Marketing e-mails paused",
           "1": "At most 1 e-mail a month per guest",
@@ -899,6 +901,7 @@
     "wizardNotice": "Here is the AI draft, laid out as your guests will receive it. Edit it by hand, ask the AI to change it or go back to an earlier version: when it is ready, save it and continue.",
     "wizardUnsaved": "You have unsaved changes: save or discard them in the studio before you continue.",
     "missing": "This content is no longer there: it may have been dismissed.",
+    "pendingNotice": "Saved changes become the version waiting for approval.",
     "saved": "Changes saved (version {{number}})",
     "savedVersion": "Saved · version {{number}}",
     "unsaved": "Unsaved changes",
@@ -1066,6 +1069,70 @@
         "unavailable": "The accounts were not linked or the service was not active.",
         "provider": "The publishing service did not answer after several attempts."
       }
+    },
+    "editor": {
+      "blockType": "Block type",
+      "headingPlaceholder": "Heading {{level}}",
+      "blocks": {
+        "text": "Text",
+        "h1": "Title",
+        "h2": "Subtitle",
+        "h3": "Heading",
+        "bulletList": "Bulleted list",
+        "numberedList": "Numbered list",
+        "quote": "Quote",
+        "divider": "Divider",
+        "multiple": "Several blocks"
+      },
+      "descriptions": {
+        "text": "A paragraph of text",
+        "h1": "The largest heading",
+        "h2": "A medium heading",
+        "h3": "A small heading",
+        "bulletList": "A list with bullets",
+        "numberedList": "A list with numbers",
+        "quote": "Highlighted text, like a quote",
+        "divider": "A line between two parts"
+      },
+      "terms": {
+        "text": "text, paragraph",
+        "h1": "title, heading",
+        "h2": "subtitle, heading",
+        "h3": "heading",
+        "bulletList": "list, bullets",
+        "numberedList": "list, numbers, ordered",
+        "quote": "quote, highlight",
+        "divider": "divider, line, separator"
+      },
+      "categories": {
+        "text": "Text",
+        "layout": "Layout"
+      },
+      "marks": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough"
+      },
+      "align": {
+        "left": "Align left",
+        "center": "Align centre",
+        "right": "Align right"
+      },
+      "link": {
+        "add": "Add link",
+        "edit": "Edit link",
+        "open": "Open link",
+        "remove": "Remove link",
+        "apply": "Apply",
+        "label": "Link address",
+        "placeholder": "https://…",
+        "invalid": "Use an address that starts with https:// or mailto:."
+      },
+      "slash": {
+        "label": "Blocks to insert",
+        "noResults": "No results"
+      }
     }
   },
   "create": {
@@ -1154,5 +1221,18 @@
     "save": "Save the categories",
     "saved": "Categories saved",
     "unsaved": "You have unsaved changes."
+  },
+  "sender": {
+    "incompleteTitle": "The sender's details are missing",
+    "incomplete": "Every promotional e-mail must say who sends it and how to reach them. For now the bottom of the e-mail names «{{name}}» as the sender. Complete in the organization settings:",
+    "missing": {
+      "legalName": "the legal name",
+      "registeredOffice": "the registered office",
+      "contact": "a contact: the contact email"
+    },
+    "openSettings": "Open the settings",
+    "askAdmin": "Ask an administrator of the organization to complete them.",
+    "replyTo": "Replies go to {{address}}: whoever receives the e-mail sees this address.",
+    "noReply": "No address for replies: add a contact email in the organization settings."
   }
 }

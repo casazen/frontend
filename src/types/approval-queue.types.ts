@@ -33,10 +33,14 @@ export interface ApprovalQueueItem {
   editedContentText: string | null;
   editedAt: string | null;
   rejectionReason: string | null;
+  studioAssetId?: string | null;
 }
+
+export type ApprovalEditBodyFormat = 'text' | 'html';
 
 export interface EditApprovalRequest {
   text: string;
+  bodyFormat?: ApprovalEditBodyFormat;
 }
 
 export interface RejectApprovalRequest {
