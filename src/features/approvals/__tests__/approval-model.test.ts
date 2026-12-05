@@ -168,6 +168,8 @@ describe('approval model (NF-68)', () => {
       expect(campaignBodyKind(`${PARAGRAPH}Ciao</p>${LINK}`)).toBe('paragraphs');
       expect(campaignBodyKind(`${PARAGRAPH}Ciao</p><p><a href="https://x.example.org">Any words at all</a></p>`)).toBe('paragraphs');
       expect(campaignBodyKind('Sconto del 10% per chi prenota presto.')).toBe('text');
+      expect(campaignBodyKind('Scrivi a <info@hotel.it>.')).toBe('text');
+      expect(campaignBodyKind('Ciao <nome>, ti aspettiamo.')).toBe('text');
       expect(campaignBodyKind(`${PARAGRAPH}Ciao <strong>amici</strong></p>`)).toBe('html');
       expect(campaignBodyKind(`${LINK}${PARAGRAPH}Ciao</p>`)).toBe('html');
       expect(campaignBodyKind(LINK)).toBe('html');

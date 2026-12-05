@@ -21,7 +21,12 @@ export function bodyOf(documentHtml: string): string {
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-export const isHtmlBody = (body: string): boolean => /<[a-z][^>]*>/i.test(body);
+// A tag the browser does not know is prose (<info@hotel.it>, <nome>): as HTML those words would vanish and the text would stay locked.
+export const isHtmlBody = (body: string): boolean => {
+  if (!/<[a-z]/i.test(body)) return false;
+  const parsed = new DOMParser().parseFromString(body, 'text/html');
+  return Array.from(parsed.body.querySelectorAll('*')).some((element) => !(element instanceof HTMLUnknownElement));
+};
 
 // A campaign written by hand is plain text: in a frame its line breaks would collapse, so it is escaped and kept as the guest reads it.
 export function messageDocument(body: string): string {
