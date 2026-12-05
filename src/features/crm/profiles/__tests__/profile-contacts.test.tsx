@@ -61,7 +61,7 @@ function renderContacts(contacts: CrmContact[], options: { canWrite?: boolean; p
 
 const sendButton = () => screen.queryByTestId('crm-contact-send-confirmation');
 
-describe('ProfileContacts: the contacts of a profile (E07/F01/US04/T02, NF-89)', () => {
+describe('ProfileContacts: the contacts of a profile', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.mocked(CrmApi.sendConfirmation).mockResolvedValue({ sent: true });

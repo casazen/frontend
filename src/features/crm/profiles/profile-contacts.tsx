@@ -148,7 +148,7 @@ interface ProfileContactsProps {
 }
 
 /**
- * The contacts of a profile (E07/F01/US04/T02, NF-89): each with its channel, its value, where it came from, its confirmation, its
+ * The contacts of a profile: each with its channel, its value, where it came from, its confirmation, its
  * legal basis with the version of the text and the day, whether the guest opted out, and one sentence on whether it may be written
  * to for marketing and why not. The forward address of a booking channel is told for what it is: service messages only. For a
  * consent that was never confirmed the host can ask for the confirmation e-mail. Withdrawing a consent is not done here: it

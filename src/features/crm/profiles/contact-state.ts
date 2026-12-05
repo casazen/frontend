@@ -1,7 +1,7 @@
 import type { CrmLegalBasis } from '@/types/crm.types';
 
 /**
- * Where the e-mail of a guest stands for marketing (NF-89), in the words a host uses: reachable by the guest's consent, reachable
+ * Where the e-mail of a guest stands for marketing, in the words a host uses: reachable by the guest's consent, reachable
  * because the guest booked directly (the soft opt-in of art. 130 c. 4 of the privacy code), to confirm, service only, unsubscribed, or
  * no contact at all.
  */

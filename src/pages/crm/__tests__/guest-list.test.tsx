@@ -91,7 +91,7 @@ const findTable = () => screen.findByRole('table', { name: i18n.t('crm.list.labe
 const overviewAsked = () => vi.mocked(CrmApi.getGuests).mock.calls.map(([params]) => params).filter((params) => params?.pageSize === 1);
 const lastAsked = () => vi.mocked(CrmApi.getGuests).mock.calls.map(([params]) => params).filter((params) => params?.pageSize !== 1).at(-1);
 
-describe('GuestList: the CRM profiles of the host (E07/F01/US04/T01)', () => {
+describe('GuestList: the CRM profiles of the host', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     permissions.canWrite = true;

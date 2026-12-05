@@ -138,7 +138,7 @@ function renderDetail(id = PROFILE, client = new QueryClient({ defaultOptions: {
   );
 }
 
-describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () => {
+describe('GuestDetail: one CRM profile read by its id', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     permissions.canWrite = true;

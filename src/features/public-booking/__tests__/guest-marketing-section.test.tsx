@@ -46,7 +46,7 @@ function renderSection() {
 const emailSwitch = () => screen.getByTestId('guest-marketing-email-switch');
 const whatsappSwitch = () => screen.getByTestId('guest-marketing-whatsapp-switch');
 
-describe('GuestMarketingSection (NF-90)', () => {
+describe('GuestMarketingSection', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.clearAllMocks();

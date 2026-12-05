@@ -1,5 +1,5 @@
 /**
- * Where a channel stands for the guest of a booking (`GuestMarketingStates` of the backend; E07/F04/US01/T04, NF-90). The page reads it, it does
+ * Where a channel stands for the guest of a booking (`GuestMarketingStates` of the backend). The page reads it, it does
  * not guess: nothing is shown as ticked unless the guest ticked it.
  * - `none`: no contact of the guest on the channel;
  * - `pending`: a consent waits for the confirmation of the address (e-mail only);

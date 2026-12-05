@@ -17,7 +17,7 @@ const PROFILE = '0b8f5d6e-1111-4a22-8333-aaaaaaaaaaa1';
 let client: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 
-describe('the CRM profiles are read again on every visit, with the options of the real query client (E07/F01/US04)', () => {
+describe('the CRM profiles are read again on every visit, with the options of the real query client', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     client = new QueryClient({ defaultOptions: appQueryClient.getDefaultOptions() });

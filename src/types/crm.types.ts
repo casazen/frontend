@@ -1,9 +1,9 @@
 import type { PagedResult } from './users.types';
 
 /**
- * The CRM profiles of the guests (E07/F01, NF-88), as `GET api/crm/guests` and `GET api/crm/guests/{id}` send them. Every enumeration is
+ * The CRM profiles of the guests, as `POST api/crm/guests/search` and `GET api/crm/guests/{id}` send them. Every enumeration is
  * written by name, as in the rest of the API. None of these types has a document, a birth date, a place of birth, a co-guest or any other
- * field of the Alloggiati registration, and none ever will: the CRM screens never show or ask for them (AC-NF88-6).
+ * field of the Alloggiati registration, and none ever will: the CRM screens never show or ask for them.
  */
 
 export type CrmLegalBasis = 'None' | 'ServiceOnly' | 'SoftOptIn' | 'Consent';

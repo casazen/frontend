@@ -26,7 +26,7 @@ function renderPage() {
 
 const confirmButton = () => screen.getByRole('button', { name: 'Conferma iscrizione' });
 
-describe('ConfirmPage (CRM-03)', () => {
+describe('ConfirmPage', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     post.mockReset();

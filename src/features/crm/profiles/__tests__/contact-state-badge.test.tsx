@@ -7,7 +7,7 @@ import { ContactStateBadge } from '../contact-state-badge';
 
 const STATES: ContactState[] = ['consent', 'softOptIn', 'toConfirm', 'serviceOnly', 'unsubscribed', 'noContact'];
 
-describe('contactStateOf: the e-mail state of a profile or of a contact (NF-89)', () => {
+describe('contactStateOf: the e-mail state of a profile or of a contact', () => {
   it.each([
     ['a confirmed consent', { hasAddress: true, basis: 'Consent', reachable: true }, 'consent'],
     ['a soft opt-in that may receive marketing', { hasAddress: true, basis: 'SoftOptIn', reachable: true }, 'softOptIn'],

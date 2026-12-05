@@ -39,7 +39,7 @@ function problem(status: number, code: string): AxiosError {
   return new AxiosError(code, String(status), undefined, undefined, response);
 }
 
-describe('useMergeProfiles: what a merge leaves behind in what the app has read (E07/F01/US04/T03)', () => {
+describe('useMergeProfiles: what a merge leaves behind in what the app has read', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('it');
@@ -80,7 +80,7 @@ describe('useMergeProfiles: what a merge leaves behind in what the app has read 
   });
 });
 
-describe('useDismissMergeCandidate: what saying "not the same person" leaves behind (E07/F01/US04/T03)', () => {
+describe('useDismissMergeCandidate: what saying "not the same person" leaves behind', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('it');

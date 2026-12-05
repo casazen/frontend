@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type { CrmContact } from '@/types/crm.types';
 
 /**
- * The words of the contacts of a profile (NF-89): where a contact came from, what it may be used for, whether the guest confirmed it, and
+ * The words of the contacts of a profile: where a contact came from, what it may be used for, whether the guest confirmed it, and
  * why it is or is not marketable. The keys are written out, so that the i18n test finds a missing translation; a value the app does not
  * know yet (the server is newer) is shown as it came.
  */

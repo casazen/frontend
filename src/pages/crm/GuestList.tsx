@@ -191,7 +191,7 @@ function NextStep({ kind }: { kind: NextStepKind }) {
 }
 
 /**
- * The guest list (NF-88, ADR-021): the guests of the properties the caller reaches, with their stays, spend, channels and the state of
+ * The guest list: the guests of the properties the caller reaches, with their stays, spend, channels and the state of
  * their e-mail, under a strip of four numbers. The search, the filters and the order live in the address and are applied by the
  * server, inside the caller's scope; a row opens the guest. Whoever may write the campaigns also finds the ways to do it in the head of
  * the page, and, while there is no group or no campaign yet, the one next step. The page never shows or asks for a document, a birth

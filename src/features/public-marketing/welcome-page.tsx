@@ -259,7 +259,7 @@ function WelcomeForm({ page, version, submit }: WelcomeFormProps) {
 }
 
 /**
- * `/benvenuto/:token`: the page a guest reaches by scanning the QR code in the apartment (E07/F04/US02/T02, NF-90, CRM-03). It welcomes the guest
+ * `/benvenuto/:token`: the page a guest reaches by scanning the QR code in the apartment. It welcomes the guest
  * with the names of the property and of the host; when the consent text has a version it also asks for an e-mail address, an optional phone
  * number, the channels the guest wants to be written to on (two boxes, never ticked, WhatsApp only with a number) and a declaration of age,
  * with the text of the consent and its version (the address only with the E-mail box). Whatever the server answers to the consent, the page says

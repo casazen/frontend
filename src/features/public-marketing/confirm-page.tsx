@@ -15,7 +15,7 @@ const LINK_FIELDS = {
 type ConfirmState = 'ask' | 'done' | 'expired' | 'invalid' | 'notFound' | 'suppressed';
 
 /**
- * `/marketing/confirm`: the page the link of the confirmation e-mail opens (CRM-03, NF-90, the double opt-in). The signed values are in the
+ * `/marketing/confirm`: the page the link of the confirmation e-mail opens (the double opt-in). The signed values are in the
  * fragment of the link; the page takes them out of the address bar and shows one button, «Conferma iscrizione», which posts them unchanged. A
  * subscription that was already confirmed is told as confirmed; a person who opted out meanwhile (409 `contact_suppressed`) is told that
  * nothing was confirmed, with no button, since the answer would be the same every time. Public and never behind the CRM flag (an e-mail

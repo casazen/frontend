@@ -8,7 +8,7 @@ import type {
 } from '@/types/public-marketing.types';
 
 /**
- * The person stops the promotional e-mails with the signed values of the link (CRM-08). Sent once per click: a mutation never retries by
+ * The person stops the promotional e-mails with the signed values of the link. Sent once per click: a mutation never retries by
  * itself (`queryClient`). The values are only in the memory of the open page: no query key holds them, and the mutation is dropped from
  * the cache as soon as the page is closed (`gcTime: 0`).
  */

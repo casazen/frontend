@@ -28,7 +28,7 @@ function renderTags(tags: string[], canWrite = true) {
 const addBox = () => screen.getByLabelText(i18n.t('crm.tags.addLabel'));
 const addButton = () => screen.getByRole('button', { name: i18n.t('crm.tags.add') });
 
-describe('ProfileTags: the tags of a profile (E07/F01/US04/T02)', () => {
+describe('ProfileTags: the tags of a profile', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.mocked(CrmApi.setTags).mockResolvedValue(undefined);

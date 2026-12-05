@@ -16,7 +16,7 @@ export function crmGuestKey(id: string) {
 }
 
 /**
- * One page of the CRM profiles (NF-88, ADR-021), narrowed by the server to the properties the caller reaches. The list changes on
+ * One page of the CRM profiles, narrowed by the server to the properties the caller reaches. The list changes on
  * other screens, some of which know nothing of it: the tags and the contacts of a profile, a merge, and a consent withdrawn or a guest
  * erased in the privacy tab of the guest record. The query client does not read again on mount, and `true` would still skip a read
  * less than five minutes old (the staleTime of the client), leaving "reachable" on a guest who has just withdrawn the consent; so every
