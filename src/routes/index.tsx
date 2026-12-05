@@ -103,6 +103,7 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
           featureFlag={entry.featureFlag}
           alternatePaths={getOrgBillingPageAlternates(entry)}
           homeWhenDenied={entry.homeWhenDenied}
+          adminOnly={entry.adminOnly}
         >
           <ManifestRoute entry={entry} />
         </ContextRouteGuard>

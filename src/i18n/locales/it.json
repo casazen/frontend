@@ -2036,6 +2036,50 @@
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione."
       }
+    },
+    "integrations": {
+      "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
+      "status": {
+        "healthy": "Funziona",
+        "degraded": "Da completare",
+        "unhealthy": "Non funziona"
+      },
+      "checks": {
+        "database": "Database",
+        "hangfire": "Code di lavoro (Hangfire)",
+        "dbConnections": "Connessioni al database",
+        "email": "Email (Resend)",
+        "storage": "Archivio file",
+        "stripe": "Pagamenti (Stripe)",
+        "einvoicing": "Fatturazione elettronica (SDI)",
+        "biometrics": "Verifica dell’identità",
+        "auth0": "Accesso (Auth0)",
+        "vercel": "Domini (Vercel)",
+        "apiUrl": "Indirizzo pubblico dell’API",
+        "legal": "Documenti legali",
+        "comuni": "Elenco dei comuni ISTAT"
+      },
+      "health": {
+        "title": "Servizi esterni",
+        "description": "Si aggiorna da solo ogni minuto. Per ogni servizio non configurato è indicato cosa manca, mai i valori delle chiavi.",
+        "refresh": "Aggiorna",
+        "loading": "Caricamento dello stato dei servizi",
+        "loadError": "Non è stato possibile leggere lo stato dei servizi.",
+        "overall": "Stato complessivo",
+        "commit": "Versione {{commit}}"
+      },
+      "flags": {
+        "title": "Funzioni attive",
+        "description": "Le funzioni si accendono e si spengono con le variabili d’ambiente Features__<Nome> del backend: qui si vede come sono in questo ambiente.",
+        "loading": "Caricamento delle funzioni",
+        "summary": "{{enabled}} attive su {{total}}",
+        "on": "Attiva",
+        "off": "Spenta"
+      },
+      "operations": {
+        "title": "Gestione delle connessioni",
+        "description": "Le pagine della console dove si preparano e si seguono le connessioni delle organizzazioni."
+      }
     }
   },
   "agencyFinance": {
@@ -17637,7 +17681,17 @@
       "website": "Sito di prenotazione",
       "money": "Pagamenti e piano",
       "tools": "Integrazioni e assistente",
-      "empty": "Nessuna impostazione disponibile per il tuo ruolo."
+      "empty": "Nessuna impostazione disponibile per il tuo ruolo.",
+      "business": "Attività",
+      "access": "Utenti e accessi",
+      "payments": "Pagamenti",
+      "compliance": "Fisco e adempimenti",
+      "channels": "Canali e integrazioni",
+      "calendars": "Calendari",
+      "operations": "Operatività",
+      "communication": "Comunicazione e AI",
+      "platform": "Piattaforma",
+      "reference": "Tabelle normative"
     },
     "accountant": "Commercialista",
     "accountHome": "Home",
@@ -17768,7 +17822,7 @@
     "activities": "Attività",
     "inviteQr": "QR di invito",
     "reviews": "Recensioni",
-    "bookingFlow": "Flusso",
+    "bookingFlow": "Flusso delle prenotazioni",
     "routines": "Routine AI",
     "channelCommissions": "Commissioni dei canali",
     "channels": "Canali e calendari",
@@ -17780,7 +17834,13 @@
     "selfBilling": "Autofatture (TD17)",
     "withholding": "Ritenute d'acconto",
     "sdiUsage": "Consumi SDI",
-    "serviceDisputes": "Contestazioni"
+    "serviceDisputes": "Contestazioni",
+    "taxProfile": "Profilo fiscale",
+    "billingSetup": "Fatturazione",
+    "policeSender": "Invio a Polizia e ISTAT",
+    "octorateConnect": "Channel manager",
+    "marketingSettings": "Marketing",
+    "adminIntegrations": "Integrazioni"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -23172,7 +23232,7 @@
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
           "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
-          "Per preparare una routine ricorrente vai in Affitti brevi → Routine AI. Su telefono apri Altro. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
+          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
         ]
       },
       "ical": {
@@ -23228,11 +23288,12 @@
       },
       "team": {
         "title": "Organizzazione, persone e permessi",
-        "keywords": "agenzia amministrazione inviti piano fatturazione",
+        "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Impostazioni, in fondo al menu di Affitti brevi, è l’unico posto dove si configura l’area e la vedono solo il titolare e gli amministratori dell’organizzazione. Raccoglie area di lavoro (organizzazione, inviti, fornitori fidati), sito di prenotazione, pagamenti e piano, fisco e adempimenti (profilo fiscale, fatturazione, invio a Polizia e ISTAT, identificazione e accesso), canali e integrazioni (canali e calendari, OTA, channel manager), operatività (flusso delle prenotazioni, routine AI, portale ospiti) e comunicazione (WhatsApp, AI, marketing). Chi ha un altro ruolo non vede Impostazioni e, se apre l’indirizzo di una di queste pagine, legge che è riservata.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
       },
@@ -23252,6 +23313,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
+          "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
@@ -35852,6 +35914,12 @@
       "line": "Garanzia CasaZen",
       "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
+    }
+  },
+  "settingsHub": {
+    "marketing": {
+      "description": "Mittente, consensi e stile delle campagne agli ospiti.",
+      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
     }
   }
 }

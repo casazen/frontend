@@ -42,22 +42,28 @@ describe('NavChildLinks (UI-04a)', () => {
       ['Alloggiati', '/app/short-rent/alloggiati'],
       ['Report Alloggiati', '/app/short-rent/alloggiati/reports'],
       ['CIN', '/app/short-rent/compliance/cin'],
-      ['Identificazione', '/app/short-rent/compliance/identification'],
     ]);
   });
 
   it('NavChildLinks_EnglishUi_UsesTheEnglishNames', async () => {
     await i18n.changeLanguage('en');
-    renderLinks('/app/admin/cin');
+    renderLinks('/app/admin/settings');
 
     expect(screen.getByRole('group', { name: 'Related pages' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Tourist Tax', 'LTR reference data', 'ISTAT regions']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Integrations',
+      'Demo environment',
+      'AI configuration',
+      'Tourist Tax',
+      'LTR reference data',
+      'ISTAT regions',
+    ]);
   });
 
   it('NavChildLinks_UserWhoMayOpenOnlySomeChildren_ListsOnlyThose', () => {
     renderLinks('/app/short-rent/compliance', (_ctx, permission) => permission !== 'booking.read');
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN', 'Identificazione']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN']);
   });
 
   it('NavChildLinks_UserWhoMayOpenNone_ShowsNothing', () => {
@@ -83,7 +89,6 @@ describe('NavChildLinks (UI-04a)', () => {
       'Alloggiati',
       'Report Alloggiati',
       'CIN',
-      'Identificazione',
     ]);
   });
 

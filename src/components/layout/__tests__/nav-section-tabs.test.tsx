@@ -55,7 +55,6 @@ describe('NavSectionTabs (UI-04a)', () => {
       ['Prenotazioni', '/app/short-rent/bookings'],
       ['Ospiti', '/app/short-rent/guests'],
       ['Recensioni', '/app/short-rent/reviews'],
-      ['Flusso', '/app/short-rent/bookings/flow'],
     ]);
     expect(links[0]).toHaveAttribute('aria-current', 'page');
     expect(links.slice(1).every((link) => !link.hasAttribute('aria-current'))).toBe(true);
@@ -67,7 +66,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   ])('NavSectionTabs_PageOfTheSection_%s_HasTheSameTabsAndMarksItself_%s', (path, current) => {
     renderAt(path);
 
-    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni', 'Flusso']);
+    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni']);
     const open = tabs('Sezioni di Prenotazioni').filter((link) => link.getAttribute('aria-current') === 'page');
     expect(open.map((link) => link.textContent)).toEqual([current]);
   });
@@ -87,7 +86,7 @@ describe('NavSectionTabs (UI-04a)', () => {
     await i18n.changeLanguage('en');
     renderAt('/app/short-rent/guests');
 
-    expect(labelsOf('Sections of Bookings')).toEqual(['Bookings', 'Guests', 'Reviews', 'Flow']);
+    expect(labelsOf('Sections of Bookings')).toEqual(['Bookings', 'Guests', 'Reviews']);
   });
 
   it('NavSectionTabs_UserWhoMayNotOpenAPage_DoesNotSeeItsTab', () => {
@@ -96,30 +95,21 @@ describe('NavSectionTabs (UI-04a)', () => {
     expect(labelsOf('Sezioni di Incassi')).toEqual(['Incassi', 'Ricavi', 'Report', 'Documenti', 'Regime fiscale']);
   });
 
-  it('NavSectionTabs_OtaChannels_AppearInSectionNavigationOnlyWhileTheirFlagIsOn', () => {
-    renderAt('/app/short-rent/channels', { flags: { otaPartnerApi: false } });
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
+  it('NavSectionTabs_PropertiesSection_HoldsNoConfiguration', () => {
+    renderAt('/app/short-rent/interventions', { flags: { otaPartnerApi: true, agencyTier: true } });
 
-    cleanup();
-    renderAt('/app/short-rent/channels', { flags: { otaPartnerApi: true } });
-    const section = screen.getByRole('navigation', { name: 'Sezioni di Immobili' });
-    const select = within(section).getByRole('combobox', { name: 'Sezioni di Immobili' });
-    expect(within(select).getAllByRole('option').map(option => option.textContent))
-      .toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione', 'OTA']);
+    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Attivazione']);
   });
 
-  it('NavSectionTabs_TrustedSuppliers_RequireAnOrganizationAdministratorOnEveryPlan', () => {
-    renderAt('/app/short-rent/channels', { flags: { agencyTier: false } });
-    expect(labelsOf('Sezioni di Immobili')).toContain('Fornitori fidati');
+  it.each(['/app/short-rent/channels', '/app/short-rent/trusted-suppliers', '/app/short-rent/bookings/flow'])(
+    'NavSectionTabs_PageOfTheSettings_%s_LeadsBackToTheSettingsInsteadOfTabs',
+    (path) => {
+      renderAt(path, { flags: { otaPartnerApi: true } });
 
-    cleanup();
-    renderAt('/app/short-rent/channels', { hasPermission: (_, permission) => permission !== 'org.billing.admin', flags: { agencyTier: true } });
-    expect(labelsOf('Sezioni di Immobili')).not.toContain('Fornitori fidati');
-
-    cleanup();
-    renderAt('/app/short-rent/channels', { flags: { agencyTier: true } });
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
-  });
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/short-rent/settings');
+    },
+  );
 
   it('NavSectionTabs_UserWhoMayNotOpenTheEntry_SeesNoTabs', () => {
     renderAt('/app/short-rent/fiscal', { hasPermission: (_ctx, permission) => permission !== 'payment.read' });
@@ -164,7 +154,7 @@ describe('NavSectionTabs (UI-04a)', () => {
   it('NavSectionTabs_NoWorkspace_ShowsEveryPageOfTheSection', () => {
     renderAt('/app/short-rent/bookings', { withWorkspace: false });
 
-    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni', 'Flusso']);
+    expect(labelsOf('Sezioni di Prenotazioni')).toEqual(['Prenotazioni', 'Ospiti', 'Recensioni']);
   });
 
   it('NavSectionTabs_NoRouter_ShowsNothingAndDoesNotFail', () => {
@@ -196,7 +186,7 @@ describe('PageHeader draws the tabs of its section (UI-04a)', () => {
     renderAt('/app/short-rent/properties', { children: <PageHeader title="Immobili" crumbs="auto" /> });
 
     expect(screen.getByTestId('page-header')).toBeInTheDocument();
-    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Fornitori fidati', 'Canali e calendari', 'Attivazione']);
+    expect(labelsOf('Sezioni di Immobili')).toEqual(['Immobili', 'Interventi', 'Attivazione']);
   });
 
   it('PageHeader_PageOutsideAnySection_IsTheHeadItAlwaysWas', () => {
