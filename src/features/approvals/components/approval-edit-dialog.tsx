@@ -134,7 +134,7 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
     if (problem) return;
 
     const text = editedTextOf(item, fields);
-    const bodyFormat = editBodyFormatOf(item, fields);
+    const bodyFormat = editBodyFormatOf(item, fields, original);
     if (approve) {
       if (reviewReply) {
         setConfirming(text);

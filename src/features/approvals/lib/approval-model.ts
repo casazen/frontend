@@ -170,9 +170,14 @@ export function editFieldsOf(item: Pick<ApprovalQueueItem, 'itemType'>, text: st
 }
 
 // A plain body goes back as text too: cleaned as HTML, words in angle brackets (<info@hotel.it>, <nome>) would be dropped and the
-// line breaks would collapse, while the server turns text into the escaped paragraphs the host sees in the field.
-export function editBodyFormatOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields): 'text' | undefined {
-  return isCampaign(item) && (fields.bodyKind === 'paragraphs' || fields.bodyKind === 'text') ? 'text' : undefined;
+// line breaks would collapse, while the server turns text into the escaped paragraphs the host sees in the field. The original plain
+// text goes back as it is: rebuilt as paragraphs it would never match the original, so the server could not drop the edit.
+export function editBodyFormatOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields, original?: EditFields): 'text' | undefined {
+  if (!isCampaign(item)) return undefined;
+  if (fields.bodyKind === 'paragraphs') return 'text';
+  if (fields.bodyKind !== 'text') return undefined;
+  const isOriginal = original?.bodyKind === 'text' && editedTextOf(item, fields) === editedTextOf(item, original);
+  return isOriginal ? undefined : 'text';
 }
 
 export function editedTextOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields): string {
