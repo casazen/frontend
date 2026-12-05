@@ -407,6 +407,23 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       expect(field).toHaveValue('Il check-in è dalle 15.');
     });
 
+    it('ApprovalQueuePage_PlainCampaignSavedAsText_PutsTheOriginalBackAsItIsSoTheEditIsDropped', async () => {
+      const original = 'Offerta\n\nScrivi a <info@hotel.it>,\nciao <nome>.';
+      const saved = 'Offerta\n\n<p style="margin:0 0 16px 0;">Scrivi a &lt;info@hotel.it&gt;,<br>ciao &lt;nome&gt;.</p>';
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([{ ...CAMPAIGN, contentText: original, editedContentText: saved }]);
+      vi.mocked(approvalQueueApi.edit).mockResolvedValue({ ...CAMPAIGN, contentText: original, editedContentText: null });
+      renderPage();
+      await screen.findByTestId('approval-item');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+      expect(dialog.getByLabelText('Testo della campagna')).toHaveValue('Scrivi a <info@hotel.it>,\nciao <nome>.');
+      fireEvent.click(dialog.getByRole('button', { name: "Ripristina l'originale" }));
+      fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
+
+      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', original));
+    });
+
     it('ApprovalQueuePage_MessageLongerThanTheLimit_SaysSoAndSendsNothing', async () => {
       renderPage();
       await screen.findAllByTestId('approval-item');
