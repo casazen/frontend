@@ -47,7 +47,8 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
           : null;
   const start = thread.preview?.trim();
   const text = start && origin === 'Automation' && !canWrite ? hideCheckInLink(start, t('messages.thread.linkHidden')) : start;
-  const preview = text ? (prefix ? `${prefix}: ${text}` : text) : t(thread.source === 'WhatsApp' ? 'messages.whatsApp.contentUnavailable' : 'messages.thread.fileOnly');
+  const body = text || (thread.previewAttachment ? t(`messages.whatsApp.media.${thread.previewAttachment}`) : '');
+  const preview = body ? (prefix ? `${prefix}: ${body}` : body) : t(thread.source === 'WhatsApp' ? 'messages.whatsApp.contentUnavailable' : 'messages.thread.fileOnly');
   const stay = formatStayRange(thread.checkInDate, thread.checkOutDate, locale);
   const unread = thread.unreadCount > 0;
   const stateWord = thread.state === 'Closed' ? t('messages.thread.closed') : thread.state === 'Archived' ? t('messages.thread.archived') : null;

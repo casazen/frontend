@@ -39,6 +39,7 @@ export interface MessageHubThread {
   needsReply: boolean;
   rating?: number | null;
   supplierName?: string | null;
+  previewAttachment?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | null;
 }
 
 export interface MessageHubPage {
@@ -82,6 +83,8 @@ type MessageHubDeliveryState = 'Created' | 'WaitingAuthorization' | 'Sent' | 'Er
 
 interface MessageHubAttachment {
   contentType: string;
+  fileName?: string | null;
+  kind?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | null;
 }
 
 export interface MessageHubMessage {
