@@ -26,6 +26,8 @@ export interface CrmProfileListItem {
   emailReachable: boolean;
   whatsappBasis: CrmLegalBasis;
   hasMergeProposal: boolean;
+  /** Why the e-mail of `emailMasked` may not be used for marketing; `null` when it may, or when there is no e-mail. */
+  emailReachabilityReason: CrmReachabilityReason | null;
 }
 
 export interface CrmProfileListParams {
@@ -47,9 +49,9 @@ export type CrmContactChannel = 'Email' | 'Phone' | 'WhatsApp';
 
 type CrmContactConfirmation = 'Unconfirmed' | 'Pending' | 'Confirmed';
 
-export type CrmContactOrigin = 'OtaForward' | 'CheckIn' | 'DirectBooking' | 'Manual' | 'OctorateContactInfo' | 'WelcomePage' | 'GuestPage';
+export type CrmContactOrigin = 'OtaForward' | 'CheckIn' | 'DirectBooking' | 'Manual' | 'OctorateContactInfo' | 'WelcomePage' | 'GuestPage' | 'Imported';
 
-type CrmReachabilityReason = 'suppressed' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
+export type CrmReachabilityReason = 'suppressed' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
 
 export type CrmGroupKind = 'Single' | 'Couple' | 'Family' | 'Group';
 
@@ -120,6 +122,8 @@ export interface CrmContact {
   value: string;
   marketable: boolean;
   reachabilityReason: CrmReachabilityReason | null;
+  /** Whether the host may ask the guest to confirm this address: an e-mail with a consent or a soft opt-in, not confirmed yet, not withdrawn. */
+  canRequestConfirmation: boolean;
 }
 
 export interface CrmProfileDetail {
@@ -146,4 +150,9 @@ export interface SetCrmTagsRequest {
 
 export interface SendConfirmationResult {
   sent: boolean;
+}
+
+export interface ImportedConfirmationsResult {
+  queued: number;
+  remaining: number;
 }

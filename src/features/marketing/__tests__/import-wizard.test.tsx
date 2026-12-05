@@ -4,6 +4,8 @@ import { AxiosError } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { ImportWizard } from '../import-wizard';
 
@@ -29,11 +31,13 @@ const outcome = {
 
 let preview: typeof guestFile;
 
-function view(node: React.ReactNode) {
+function view(node: React.ReactNode, { importConfirmation = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <MemoryRouter>
-      <QueryClientProvider client={client}>{node}</QueryClientProvider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, marketingImportConfirmation: importConfirmation }, isLoading: false }}>
+        <QueryClientProvider client={client}>{node}</QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </MemoryRouter>,
   );
 }
@@ -49,9 +53,22 @@ beforeEach(async () => {
   vi.mocked(ApiClient.post).mockImplementation(async (path: string) => {
     if (path === '/marketing/import/preview') return preview;
     if (path === '/marketing/import') return outcome;
+    if (path === '/crm/contacts/imported/send-confirmations') return { queued: 118, remaining: 2 };
     throw new Error(path);
   });
 });
+
+async function importWith(basis: 'consent' | 'softOptIn' | 'serviceOnly') {
+  await chooseFile();
+  await goOn();
+  await goOn();
+  fireEvent.click(await screen.findByTestId(`import-basis-${basis}`));
+  await goOn();
+  await screen.findByTestId('import-single-property');
+  fireEvent.change(screen.getByTestId('import-source'), { target: { value: 'Modulo sito 2025' } });
+  await goOn();
+  return screen.findByTestId('import-done');
+}
 
 async function chooseFile(name = 'ospiti.csv') {
   const input = await screen.findByTestId('import-dropzone-input');
@@ -103,6 +120,8 @@ describe('import wizard', () => {
     expect(form.get('propertyId')).toBe('house');
     expect((form.get('file') as File).name).toBe('ospiti.csv');
 
+    expect(screen.getByTestId('import-done-text')).toHaveTextContent(i18n.t('marketingHub.importWizard.done.textConfirm'));
+    expect(screen.queryByTestId('import-wizard-confirmations')).not.toBeInTheDocument();
     expect(screen.getByTestId('import-result-imported')).toHaveTextContent('120');
     expect(screen.getByTestId('import-result-skipped')).toHaveTextContent('5');
     expect(screen.getByTestId('import-result-errors')).toHaveTextContent('2');
@@ -181,4 +200,39 @@ describe('import wizard', () => {
     await goOn();
     expect(await screen.findByTestId('import-basis-serviceOnly')).toBeChecked();
   });
+
+  it('says before the import that a consent or a soft opt-in reaches campaigns only once each person confirms', async () => {
+    view(<ImportWizard open onOpenChange={() => undefined} />);
+    await chooseFile();
+    await goOn();
+    await goOn();
+    fireEvent.click(await screen.findByTestId('import-basis-consent'));
+    await goOn();
+
+    expect(await screen.findByTestId('import-summary-confirmation')).toHaveTextContent(i18n.t('marketingHub.importWizard.origin.summaryConfirmation'));
+  });
+
+  it('says that a list for service messages only is never written to for marketing, and offers no confirmation', async () => {
+    view(<ImportWizard open onOpenChange={() => undefined} />, { importConfirmation: true });
+
+    await importWith('serviceOnly');
+
+    expect(screen.getByTestId('import-done-text')).toHaveTextContent(i18n.t('marketingHub.importWizard.done.textServiceOnly'));
+    expect(screen.queryByTestId('import-wizard-confirmations')).not.toBeInTheDocument();
+  }, 20_000);
+
+  it('with the confirmation of imported lists on, asks once before writing and sends it for the house of the import', async () => {
+    view(<ImportWizard open onOpenChange={() => undefined} />, { importConfirmation: true });
+
+    await importWith('consent');
+    fireEvent.click(screen.getByTestId('import-wizard-confirmations'));
+
+    const consequences = await screen.findByTestId('confirmation-consequences');
+    expect(consequences).toHaveTextContent(i18n.t('crm.importedConfirmations.once'));
+    const dialog = consequences.closest<HTMLElement>('[role="dialog"]')!;
+    expect(ApiClient.post).not.toHaveBeenCalledWith('/crm/contacts/imported/send-confirmations', expect.anything());
+    fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('crm.importedConfirmations.confirm') }));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/crm/contacts/imported/send-confirmations', { propertyId: 'house' }));
+  }, 20_000);
 });

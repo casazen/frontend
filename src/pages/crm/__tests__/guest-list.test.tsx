@@ -7,11 +7,13 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 import { campaignsApi } from '@/api/campaigns.api';
 import { CrmApi } from '@/api/crm.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import type { CrmProfileList, CrmProfileListItem } from '@/types/crm.types';
 import GuestList from '../GuestList';
 
 vi.mock('@/api/crm.api', () => ({
-  CrmApi: { getGuests: vi.fn() },
+  CrmApi: { getGuests: vi.fn(), sendImportedConfirmations: vi.fn() },
 }));
 vi.mock('@/api/campaigns.api', () => ({
   campaignsApi: { getSegments: vi.fn(), getCampaigns: vi.fn() },
@@ -30,6 +32,7 @@ interface HeaderAction {
   label: string;
   to?: string;
   testId?: string;
+  onClick?: () => void;
 }
 vi.mock('@/components/layout/page-header', () => ({
   PageHeader: ({ title, description, primary, secondary }: { title: string; description?: string; primary?: HeaderAction; secondary?: Array<HeaderAction | { separator: true }> }) =>
@@ -39,7 +42,7 @@ vi.mock('@/components/layout/page-header', () => ({
       createElement('h1', null, title),
       description ? createElement('p', null, description) : null,
       primary ? createElement('a', { href: primary.to, 'data-testid': primary.testId }, primary.label) : null,
-      ...(secondary ?? []).map((item) => ('label' in item ? createElement('a', { key: item.label, href: item.to, 'data-testid': item.testId }, item.label) : null)),
+      ...(secondary ?? []).map((item) => ('label' in item ? createElement('a', { key: item.label, href: item.to, 'data-testid': item.testId, onClick: item.onClick }, item.label) : null)),
     ),
 }));
 
@@ -61,6 +64,7 @@ function profile(overrides: Partial<CrmProfileListItem> = {}): CrmProfileListIte
     emailMasked: 'm***@example.it',
     emailBasis: 'Consent',
     emailReachable: true,
+    emailReachabilityReason: null,
     whatsappBasis: 'None',
     hasMergeProposal: false,
     ...overrides,
@@ -76,13 +80,17 @@ function Where() {
   return createElement('output', { 'data-testid': 'where' }, `${location.pathname}${location.search}`);
 }
 
-function renderList(address = '/app/short-rent/crm/guests') {
+function renderList(address = '/app/short-rent/crm/guests', { importConfirmation = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     createElement(
       I18nextProvider,
       { i18n },
-      createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [address] }, createElement(GuestList), createElement(Where))),
+      createElement(
+        FeatureFlagsContext.Provider,
+        { value: { flags: { ...DEFAULT_FEATURE_FLAGS, marketingImportConfirmation: importConfirmation }, isLoading: false } },
+        createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [address] }, createElement(GuestList), createElement(Where))),
+      ),
     ),
   );
 }
@@ -429,6 +437,42 @@ describe('GuestList: the CRM profiles of the host', () => {
     expect(screen.getByTestId('crm-new-campaign')).toHaveAttribute('href', '/app/short-rent/crm/campaigns?new=1');
     expect(screen.getByTestId('crm-new-group')).toHaveAttribute('href', '/app/short-rent/crm/segments?new=1');
     expect(screen.getByTestId('crm-import')).toHaveAttribute('href', '/app/short-rent/crm/segments?import=1');
+    expect(screen.queryByTestId('crm-imported-confirmations')).not.toBeInTheDocument();
+  });
+
+  it('GuestList_ConfirmationOfImportedListsOn_AsksOnceBeforeWritingToTheImportedAddresses', async () => {
+    vi.mocked(CrmApi.sendImportedConfirmations).mockResolvedValue({ queued: 3, remaining: 0 });
+    renderList('/app/short-rent/crm/guests', { importConfirmation: true });
+    await findTable();
+
+    fireEvent.click(screen.getByTestId('crm-imported-confirmations'));
+    const consequences = await screen.findByTestId('confirmation-consequences');
+    expect(consequences).toHaveTextContent(i18n.t('crm.importedConfirmations.final'));
+    expect(CrmApi.sendImportedConfirmations).not.toHaveBeenCalled();
+    const dialog = consequences.closest<HTMLElement>('[role="dialog"]')!;
+    fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('crm.importedConfirmations.confirm') }));
+
+    await waitFor(() => expect(CrmApi.sendImportedConfirmations).toHaveBeenCalledWith(null));
+  });
+
+  it('GuestList_ConfirmationOfImportedListsOnButNoPermissionToMarket_OffersNothing', async () => {
+    permissions.canMarket = false;
+    renderList('/app/short-rent/crm/guests', { importConfirmation: true });
+    await findTable();
+
+    expect(screen.queryByTestId('crm-imported-confirmations')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a direct customer not confirmed yet', { emailBasis: 'SoftOptIn', emailReachable: false, emailReachabilityReason: 'not_confirmed' }, 'toConfirm'],
+    ['a direct customer who confirmed', { emailBasis: 'SoftOptIn', emailReachable: true, emailReachabilityReason: null }, 'softOptIn'],
+    ['an address that opted out', { emailBasis: 'Consent', emailReachable: false, emailReachabilityReason: 'suppressed' }, 'unsubscribed'],
+    ['the forward address of a channel', { emailBasis: 'ServiceOnly', emailReachable: false, emailReachabilityReason: 'ota_forward' }, 'serviceOnly'],
+  ] as const)('GuestList_TheEmailStateOf_%s_FollowsTheReasonOfTheServer', async (_name, facts, state) => {
+    vi.mocked(CrmApi.getGuests).mockResolvedValue(page([profile(facts)]));
+    renderList();
+
+    expect(within(await findTable()).getByTestId('contact-state-badge')).toHaveAttribute('data-state', state);
   });
 
   it('GuestList_WhoMayNotMarket_HasNoActionNoNextStepAndAsksNothingOfTheCampaigns', async () => {

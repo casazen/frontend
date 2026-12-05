@@ -32,6 +32,7 @@ function contact(overrides: Partial<CrmContact> = {}): CrmContact {
     value: 'mario.rossi@example.it',
     marketable: false,
     reachabilityReason: 'not_confirmed',
+    canRequestConfirmation: true,
     ...overrides,
   };
 }
@@ -101,11 +102,20 @@ describe('ProfileContacts: the contacts of a profile', () => {
   });
 
   it.each([
-    ['a confirmed consent', contact({ confirmation: 'Confirmed', marketable: true, reachabilityReason: null })],
-    ['a soft opt-in', contact({ legalBasis: 'SoftOptIn', origin: 'DirectBooking', marketable: true, reachabilityReason: null })],
-    ['a service-only address', contact({ legalBasis: 'ServiceOnly', origin: 'Manual', reachabilityReason: 'no_basis' })],
-    ['a phone number with a consent', contact({ id: 'c-phone', channel: 'Phone', value: '+39 333 1234567', marketable: true, reachabilityReason: 'channel_not_available' })],
-    ['a WhatsApp number with a consent', contact({ id: 'c-wa', channel: 'WhatsApp', value: '+39 333 1234567', marketable: true, reachabilityReason: 'channel_not_available' })],
+    ['a confirmed consent', contact({ confirmation: 'Confirmed', marketable: true, reachabilityReason: null, canRequestConfirmation: false })],
+    [
+      'a confirmed soft opt-in',
+      contact({ legalBasis: 'SoftOptIn', origin: 'DirectBooking', confirmation: 'Confirmed', marketable: true, reachabilityReason: null, canRequestConfirmation: false }),
+    ],
+    ['a service-only address', contact({ legalBasis: 'ServiceOnly', origin: 'Manual', reachabilityReason: 'no_basis', canRequestConfirmation: false })],
+    [
+      'a phone number with a consent',
+      contact({ id: 'c-phone', channel: 'Phone', value: '+39 333 1234567', marketable: true, reachabilityReason: 'channel_not_available', canRequestConfirmation: false }),
+    ],
+    [
+      'a WhatsApp number with a consent',
+      contact({ id: 'c-wa', channel: 'WhatsApp', value: '+39 333 1234567', marketable: true, reachabilityReason: 'channel_not_available', canRequestConfirmation: false }),
+    ],
   ])('ProfileContacts_%s_HasNothingToConfirm', (_name, item) => {
     renderContacts([item]);
 
@@ -114,7 +124,14 @@ describe('ProfileContacts: the contacts of a profile', () => {
 
   it('ProfileContacts_AForwardAddressOfAChannel_IsServiceOnlyAndHasNoConfirmationButton', () => {
     renderContacts([
-      contact({ origin: 'OtaForward', legalBasis: 'ServiceOnly', isOtaForward: true, value: 'abc123@guest.airbnb.com', reachabilityReason: 'ota_forward' }),
+      contact({
+        origin: 'OtaForward',
+        legalBasis: 'ServiceOnly',
+        isOtaForward: true,
+        value: 'abc123@guest.airbnb.com',
+        reachabilityReason: 'ota_forward',
+        canRequestConfirmation: false,
+      }),
     ]);
 
     expect(screen.getByTestId('crm-contact-ota-note')).toHaveTextContent('solo messaggi di servizio');
@@ -124,13 +141,37 @@ describe('ProfileContacts: the contacts of a profile', () => {
   });
 
   it('ProfileContacts_AGuestWhoOptedOut_CannotBeAskedAndSaysWhy', () => {
-    renderContacts([contact({ isSuppressed: true, reachabilityReason: 'suppressed' })]);
+    renderContacts([contact({ isSuppressed: true, reachabilityReason: 'suppressed', canRequestConfirmation: false })]);
 
-    expect(sendButton()).toBeDisabled();
-    expect(screen.getByTestId('crm-contact-confirmation-blocked')).toHaveTextContent(i18n.t('crm.contacts.confirmationSuppressed'));
+    expect(sendButton()).not.toBeInTheDocument();
+    expect(screen.getByTestId('crm-contact-reachability')).toHaveTextContent(i18n.t('crm.contacts.reachability.suppressed'));
     expect(screen.getByTestId('contact-state-badge')).toHaveAttribute('data-state', 'unsubscribed');
-    fireEvent.click(sendButton()!);
     expect(CrmApi.sendConfirmation).not.toHaveBeenCalled();
+  });
+
+  it('ProfileContacts_ASoftOptInOfADirectBookingNotConfirmed_IsToConfirmAndCanBeAsked', async () => {
+    renderContacts([contact({ legalBasis: 'SoftOptIn', origin: 'DirectBooking' })]);
+
+    expect(screen.getByTestId('contact-state-badge')).toHaveAttribute('data-state', 'toConfirm');
+    expect(screen.getByTestId('crm-contact-reachability')).toHaveTextContent(i18n.t('crm.contacts.reachability.notConfirmed'));
+    fireEvent.click(sendButton()!);
+
+    await waitFor(() => expect(CrmApi.sendConfirmation).toHaveBeenCalledWith('c-email'));
+  });
+
+  it.each(['it', 'en'])('ProfileContacts_AnImportedAddressNotConfirmed_SaysTheListIsNotEnough (%s)', async (language) => {
+    await i18n.changeLanguage(language);
+    renderContacts([contact({ legalBasis: 'SoftOptIn', origin: 'Imported' })]);
+
+    expect(screen.getByTestId('crm-contact-reachability')).toHaveTextContent(i18n.t('crm.contacts.reachability.importNotConfirmed'));
+    expect(screen.getByText(i18n.t('crm.contacts.origin.Imported'))).toBeInTheDocument();
+    expect(sendButton()).toBeInTheDocument();
+  });
+
+  it('ProfileContacts_TheServerSaysTheContactCannotBeAsked_ShowsNoButton', () => {
+    renderContacts([contact({ confirmation: 'Pending', canRequestConfirmation: false })]);
+
+    expect(sendButton()).not.toBeInTheDocument();
   });
 
   it('ProfileContacts_TheServerSaysTheLimitIsReached_TheButtonWaitsAndSaysWhy', async () => {

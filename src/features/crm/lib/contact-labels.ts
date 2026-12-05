@@ -14,6 +14,7 @@ const ORIGINS: ReadonlyArray<{ origin: string; labelKey: string }> = [
   { origin: 'OctorateContactInfo', labelKey: 'crm.contacts.origin.OctorateContactInfo' },
   { origin: 'WelcomePage', labelKey: 'crm.contacts.origin.WelcomePage' },
   { origin: 'GuestPage', labelKey: 'crm.contacts.origin.GuestPage' },
+  { origin: 'Imported', labelKey: 'crm.contacts.origin.Imported' },
 ];
 
 const BASES: ReadonlyArray<{ basis: string; labelKey: string }> = [
@@ -69,7 +70,8 @@ export function contactChannelLabel(t: TFunction, channel: string): string {
  * phone number with the guest's consent (the consent is there, but nothing of CasaZen sends on that channel yet), and "you can write to
  * them" would be false. A reason the app does not know yet still gets a sentence that says it may not.
  */
-export function reachabilitySentence(t: TFunction, contact: Pick<CrmContact, 'marketable' | 'reachabilityReason'>): string {
+export function reachabilitySentence(t: TFunction, contact: Pick<CrmContact, 'marketable' | 'reachabilityReason' | 'origin'>): string {
+  if (contact.reachabilityReason === 'not_confirmed' && contact.origin === 'Imported') return t('crm.contacts.reachability.importNotConfirmed');
   if (contact.reachabilityReason) {
     const known = REASONS.find((entry) => entry.reason === contact.reachabilityReason);
     return t(known ? known.sentenceKey : 'crm.contacts.reachability.unknown');

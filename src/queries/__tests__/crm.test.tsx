@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { toast } from 'sonner';
 import { CrmApi } from '@/api/crm.api';
+import i18n from '@/i18n/config';
 import { queryClient as appQueryClient } from '@/lib/query-client';
 import type { CrmProfileDetail } from '@/types/crm.types';
-import { CRM_GUESTS_KEY, useCrmOverview, useGuestCrmProfile, useGuestCrmProfiles } from '../crm';
+import { CRM_GUESTS_KEY, useCrmOverview, useGuestCrmProfile, useGuestCrmProfiles, useSendImportedConfirmations } from '../crm';
 
 vi.mock('@/api/crm.api', () => ({
-  CrmApi: { getGuests: vi.fn(), getGuest: vi.fn(), setTags: vi.fn(), sendConfirmation: vi.fn() },
+  CrmApi: { getGuests: vi.fn(), getGuest: vi.fn(), setTags: vi.fn(), sendConfirmation: vi.fn(), sendImportedConfirmations: vi.fn() },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
@@ -94,5 +96,43 @@ describe('the CRM profiles are read again on every visit, with the options of th
     await client.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
 
     expect(CrmApi.getGuests).toHaveBeenCalledTimes(8);
+  });
+});
+
+describe('the confirmation asked for the imported guests says what left and what waits', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  });
+  afterEach(() => client.clear());
+
+  async function send(answer: { queued: number; remaining: number }) {
+    vi.mocked(CrmApi.sendImportedConfirmations).mockResolvedValue(answer);
+    const { result } = renderHook(() => useSendImportedConfirmations(), { wrapper });
+    await act(async () => {
+      await result.current.mutateAsync(null);
+    });
+  }
+
+  it('useSendImportedConfirmations_TodaysLimitAlreadyUsed_SaysOnlyThatTheOthersWaitForTomorrow', async () => {
+    await send({ queued: 0, remaining: 50 });
+
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    expect(toast.info).toHaveBeenCalledWith(i18n.t('crm.importedConfirmations.limitReached', { count: 50 }));
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('useSendImportedConfirmations_SomeLeftAndSomeWait_SaysBoth', async () => {
+    await send({ queued: 200, remaining: 50 });
+
+    expect(toast.success).toHaveBeenCalledWith(i18n.t('crm.importedConfirmations.queued', { count: 200 }));
+    expect(toast.info).toHaveBeenCalledWith(i18n.t('crm.importedConfirmations.remaining', { count: 50 }));
+  });
+
+  it('useSendImportedConfirmations_NothingToAsk_SaysEveryImportedGuestWasAsked', async () => {
+    await send({ queued: 0, remaining: 0 });
+
+    expect(toast.info).toHaveBeenCalledTimes(1);
+    expect(toast.info).toHaveBeenCalledWith(i18n.t('crm.importedConfirmations.none'));
   });
 });

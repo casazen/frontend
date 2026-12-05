@@ -109,3 +109,31 @@ export function useSendContactConfirmation() {
     },
   });
 }
+
+/**
+ * Asks the confirmation e-mail for the imported addresses never asked (`POST api/crm/contacts/imported/send-confirmations`), of one house or of
+ * every house the caller reaches. The server queues the e-mails and answers how many left and how many wait for another day (the daily limit of
+ * the org); the lists and the cards are read again, since their contacts go from «to ask» to «asked».
+ */
+export function useSendImportedConfirmations() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (propertyId: string | null) => CrmApi.sendImportedConfirmations(propertyId),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void queryClient.invalidateQueries({ queryKey: CRM_GUEST_KEY });
+      if (result.queued > 0) {
+        toast.success(i18n.t('crm.importedConfirmations.queued', { count: result.queued }));
+        if (result.remaining > 0) toast.info(i18n.t('crm.importedConfirmations.remaining', { count: result.remaining }));
+      } else if (result.remaining > 0) {
+        toast.info(i18n.t('crm.importedConfirmations.limitReached', { count: result.remaining }));
+      } else {
+        toast.info(i18n.t('crm.importedConfirmations.none'));
+      }
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('crm.importedConfirmations.error'));
+    },
+  });
+}

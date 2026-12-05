@@ -15,6 +15,10 @@ export interface ContactStateFacts {
   otaForward?: boolean;
 }
 
+/**
+ * A consent and a soft opt-in alike reach campaigns only once the guest confirmed the address (the double opt-in): until then, and while
+ * the guest has not withdrawn, the address is one to confirm, whatever its origin (a form, a direct booking, an imported list).
+ */
 export function contactStateOf({ hasAddress, basis, reachable, suppressed = false, otaForward = false }: ContactStateFacts): ContactState {
   if (suppressed) return 'unsubscribed';
   if (!hasAddress) return 'noContact';
@@ -23,9 +27,8 @@ export function contactStateOf({ hasAddress, basis, reachable, suppressed = fals
 
   switch (basis) {
     case 'Consent':
-      return 'toConfirm';
     case 'SoftOptIn':
-      return 'unsubscribed';
+      return 'toConfirm';
     case 'ServiceOnly':
       return 'serviceOnly';
     default:

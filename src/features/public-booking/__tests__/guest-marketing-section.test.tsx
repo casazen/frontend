@@ -245,11 +245,12 @@ describe('GuestMarketingSection', () => {
     expect(screen.getByTestId('guest-marketing-whatsapp')).toHaveAttribute('data-state', 'confirmed');
   });
 
-  it('GuestMarketingSection_SoftOptIn_SaysYouReceiveOffersOnSimilarStaysAndCanBeRefused', async () => {
+  it('GuestMarketingSection_SoftOptIn_SaysOffersComeOnlyAfterTheConfirmationAndCanBeRefused', async () => {
     get.mockResolvedValue(marketing({ email: { state: 'soft_opt_in', maskedAddress: 'g***@e***.com', canResend: false } }));
     renderSection();
 
-    expect(await screen.findByText('Ricevi offerte su soggiorni simili')).toBeInTheDocument();
+    expect(await screen.findByText('Offerte su soggiorni simili solo dopo la conferma')).toBeInTheDocument();
+    expect(screen.getByText(/Finché non confermi, non ti scriviamo offerte/)).toBeInTheDocument();
     expect(screen.queryByTestId('guest-marketing-email-switch')).not.toBeInTheDocument();
     expect(screen.getByTestId('guest-marketing-email-withdraw')).toBeInTheDocument();
   });

@@ -9525,10 +9525,9 @@
       "confirmationError": "Non siamo riusciti a inviare la richiesta di conferma. Riprova tra qualche istante.",
       "confirmationLimit": "Hai già inviato il numero massimo di richieste a questo indirizzo: non se ne possono inviare altre.",
       "confirmationSent": "Richiesta inviata: l'ospite riceverà un'e-mail per confermare.",
-      "confirmationSuppressed": "Non puoi chiedere la conferma: l'ospite ha chiesto di non ricevere più e-mail.",
       "confirmationTooSoon": "Una richiesta è partita da pochi minuti: aspetta che l'ospite risponda prima di inviarne un'altra.",
       "description": "Come puoi raggiungere questo ospite e che cosa ti permette di fare ogni contatto.",
-      "empty": "Nessun contatto registrato per questo ospite.",
+      "empty": "Nessun contatto da mostrare per questo ospite. Vedi solo i contatti lasciati nelle case che gestisci.",
       "fields": {
         "basis": "Base",
         "channel": "Canale",
@@ -9540,6 +9539,7 @@
         "CheckIn": "Check-in online",
         "DirectBooking": "Prenotazione sul sito diretto",
         "GuestPage": "Pagina dell'ospite",
+        "Imported": "Importato da un file",
         "Manual": "Inserito a mano",
         "OctorateContactInfo": "Prenotazione del channel manager",
         "OtaForward": "Indirizzo di inoltro del portale",
@@ -9548,9 +9548,10 @@
       "otaForward": "Indirizzo di inoltro del portale: solo messaggi di servizio.",
       "reachability": {
         "channelNotAvailable": "L'ospite ha dato il consenso, ma CasaZen non invia ancora messaggi su questo canale.",
-        "marketable": "Puoi scrivergli per novità e offerte.",
+        "importNotConfirmed": "Non puoi ancora scrivergli per novità e offerte: l'indirizzo arriva da un elenco importato e l'ospite non l'ha ancora confermato.",
+        "marketable": "Puoi scrivergli per novità e offerte: ha confermato l'indirizzo.",
         "noBasis": "Non puoi scrivergli per novità e offerte: non ha dato il consenso.",
-        "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: ha dato il consenso ma non ha confermato l'indirizzo.",
+        "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: deve prima confermare l'indirizzo dall'e-mail di conferma.",
         "otaForward": "Non puoi scrivergli per novità e offerte: è l'indirizzo di inoltro del portale, vale solo per i messaggi sul soggiorno.",
         "suppressed": "Non puoi scrivergli per novità e offerte: ha chiesto di non essere più contattato.",
         "unknown": "Non puoi scrivergli per novità e offerte su questo contatto."
@@ -9683,6 +9684,23 @@
         "label": "Tag",
         "placeholder": "Es. VIP"
       }
+    },
+    "importedConfirmations": {
+      "action": "Chiedi la conferma agli importati",
+      "confirm": "Invia le richieste",
+      "description": "Ogni ospite importato con il consenso o come cliente passato, che non ha ancora confermato l'indirizzo e a cui non hai mai chiesto la conferma, riceve un'e-mail: spiega che lo hai inserito nella tua lista e chiede se vuole ricevere le tue offerte.",
+      "error": "Non siamo riusciti a inviare le richieste. Riprova tra qualche istante.",
+      "final": "Le e-mail partono subito e non si possono ritirare.",
+      "limit": "Ogni giorno ne parte un numero massimo: se sono di più, le altre partono quando ripeti la richiesta un altro giorno.",
+      "limitReached_one": "Il limite di oggi è già raggiunto: la richiesta per un ospite importato partirà quando la ripeti domani.",
+      "limitReached_other": "Il limite di oggi è già raggiunto: le richieste per {{count}} ospiti importati partiranno quando le ripeti domani.",
+      "none": "Nessuna richiesta da inviare: ogni ospite importato ha già ricevuto la sua e-mail o ha confermato.",
+      "once": "Ognuno riceve una sola e-mail: chi non conferma non riceve nulla di promozionale.",
+      "queued_one": "Una richiesta di conferma in partenza.",
+      "queued_other": "{{count}} richieste di conferma in partenza.",
+      "remaining_one": "Un'altra supera il limite di oggi: ripeti la richiesta domani.",
+      "remaining_other": "Altre {{count}} superano il limite di oggi: ripeti la richiesta domani.",
+      "title": "Inviare la richiesta di conferma agli ospiti importati?"
     },
     "list": {
       "actions": {
@@ -9827,11 +9845,11 @@
         "label": "Solo messaggi sul soggiorno"
       },
       "softOptIn": {
-        "hint": "Ha prenotato direttamente da te: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
-        "label": "Cliente diretto: puoi scrivergli"
+        "hint": "Ha prenotato direttamente da te e ha confermato l'indirizzo: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "label": "Cliente diretto, confermato"
       },
       "toConfirm": {
-        "hint": "Ha accettato di ricevere e-mail ma non ha ancora confermato l'indirizzo (oppure ha chiesto di non riceverne più). Per ora non puoi scrivergli per novità e offerte: apri la scheda per vedere come stanno le cose.",
+        "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
         "label": "Deve confermare l'e-mail"
       },
       "unsubscribed": {
@@ -23199,7 +23217,8 @@
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
-          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare."
+          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare.",
+          "Se «Ospiti e marketing» è attivo, un ospite riceve novità e offerte solo dopo aver confermato l'indirizzo dall'e-mail di conferma: vale per chi ha dato il consenso, per i clienti diretti e per gli ospiti importati da un file. Nella scheda dell'ospite, in «Contatti», premi «Invia la richiesta di conferma». Se gestisci solo alcune case, nella scheda vedi solo i contatti lasciati in quelle case."
         ]
       },
       "compliance": {
@@ -25366,14 +25385,14 @@
         "none": "Non iscritto",
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
-        "softOptIn": "Ricevi offerte su soggiorni simili",
+        "softOptIn": "Offerte su soggiorni simili solo dopo la conferma",
         "withdrawn": "Annullato"
       },
       "stateDetail": {
         "confirmed": "Riceverai novità e offerte della struttura.",
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
-        "softOptIn": "Ti scriviamo perché hai prenotato direttamente dalla struttura. Puoi opporti in ogni momento, gratis.",
+        "softOptIn": "Hai prenotato direttamente dalla struttura: potrà proporti soggiorni simili solo se confermerai il tuo indirizzo dal link di un'e-mail di conferma. Finché non confermi, non ti scriviamo offerte. Puoi opporti in ogni momento, gratis.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },
       "title": "Offerte e novità",

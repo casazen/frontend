@@ -3,6 +3,7 @@ import type {
   CrmProfileDetail,
   CrmProfileList,
   CrmProfileListParams,
+  ImportedConfirmationsResult,
   SendConfirmationResult,
   SetCrmTagsRequest,
 } from '@/types/crm.types';
@@ -18,4 +19,7 @@ export const CrmApi = {
 
   sendConfirmation: (contactId: string) =>
     ApiClient.post<SendConfirmationResult>(`/crm/contacts/${contactId}/send-confirmation`),
+
+  sendImportedConfirmations: (propertyId: string | null) =>
+    ApiClient.post<ImportedConfirmationsResult>('/crm/contacts/imported/send-confirmations', { propertyId }),
 };
