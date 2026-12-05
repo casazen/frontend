@@ -242,9 +242,11 @@ function SuggestionOutcome({ answer, hasSuggestions }: { answer: GuestInterestSu
         ? t('marketingHub.guestCategories.ai.noSignals', { count: answer.textsRead })
         : answer.outcome === 'noneJustified'
           ? t('marketingHub.guestCategories.ai.noneJustified')
-          : hasSuggestions
-            ? null
-            : t('marketingHub.guestCategories.ai.allHandled');
+          : answer.outcome === 'alreadyKnown'
+            ? t('marketingHub.guestCategories.ai.alreadyKnown')
+            : hasSuggestions
+              ? null
+              : t('marketingHub.guestCategories.ai.allHandled');
   if (!text) return null;
   return (
     <Alert variant="info" data-testid={`guest-interests-outcome-${answer.outcome}`}>

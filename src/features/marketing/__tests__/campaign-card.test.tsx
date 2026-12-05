@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
 import type { Campaign } from '@/types/campaign.types';
@@ -43,6 +43,10 @@ beforeEach(async () => {
   vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', openedCount: 0, clickedCount: 0, bouncedCount: 0, sentCount: 0, errorCount: 0, unsubscribeCount: 0 });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('campaign card', () => {
   it('explains why a sent campaign reached nobody and links to the guests', () => {
     view(<CampaignCard campaign={campaign()} />);
@@ -76,6 +80,55 @@ describe('campaign card', () => {
     expect(await screen.findByTestId('campaign-card-unreachable')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Domani alle 10' }));
     expect(screen.getByRole('button', { name: /Programma/ })).toBeDisabled();
+  });
+
+  it('stops a draft whose group nobody could receive even next month', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => (path === '/campaigns/segments/audience/preview' ? { count: 0, eligible: 0, matching: 6 } : {}));
+    view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-unreachable')).toHaveTextContent('Per inviarla serve almeno un ospite raggiungibile.');
+    expect(screen.queryByTestId('campaign-card-capped')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeDisabled();
+  });
+
+  it('only warns when the guests of the group already got all of this month’s e-mails, and lets it be scheduled from next month', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-05T09:00:00Z'));
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => (path === '/campaigns/segments/audience/preview' ? { count: 0, eligible: 4, matching: 6 } : {}));
+    const { unmount } = view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-capped')).toHaveTextContent(
+      'Questi ospiti hanno già ricevuto tutte le e-mail di questo mese: se la programmi dal mese prossimo, partirà.',
+    );
+    expect(screen.queryByTestId('campaign-card-unreachable')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeEnabled();
+    unmount();
+
+    view(<CampaignCard campaign={campaign({ status: 'Approved', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-capped')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Domani alle 10' }));
+    expect(screen.getByRole('button', { name: /Programma/ })).toBeDisabled();
+    expect(screen.getByTestId('campaign-schedule-next-month')).toHaveTextContent('Scegli una data dal mese prossimo');
+    fireEvent.change(screen.getByLabelText('Programma invio'), { target: { value: '2027-01-10T10:00' } });
+    expect(screen.getByRole('button', { name: /Programma$/ })).toBeEnabled();
+    expect(screen.queryByTestId('campaign-schedule-next-month')).toBeNull();
+  });
+
+  it('stops a draft or an approved campaign while marketing e-mails are paused, without calling its guests capped', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
+      if (path === '/campaigns/segments/audience/preview') return { count: 0, eligible: 4, matching: 6 };
+      if (path === '/campaigns/studio/settings') return { monthlyEmailLimit: 0 };
+      return {};
+    });
+    const { unmount } = view(<CampaignCard campaign={campaign({ status: 'Draft', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-paused')).toHaveTextContent('Le e-mail di marketing sono in pausa');
+    expect(screen.queryByTestId('campaign-card-capped')).toBeNull();
+    expect(screen.queryByText(/hanno già ricevuto tutte le e-mail/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeDisabled();
+    unmount();
+
+    view(<CampaignCard campaign={campaign({ status: 'Approved', sentAt: null })} />);
+    expect(await screen.findByTestId('campaign-card-paused')).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Programma invio'), { target: { value: '2099-01-10T10:00' } });
+    expect(screen.getByRole('button', { name: /Programma$/ })).toBeDisabled();
   });
 
   it('lets a draft go on when its group reaches someone', async () => {

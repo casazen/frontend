@@ -98,13 +98,13 @@ Per un **post o un annuncio** scegli il canale tra i social (Instagram, Facebook
 
 **Gli eventi in zona.** «Cerca eventi» cerca sagre, concerti, fiere e feste vicino alla casa nel periodo che scegli (al massimo il numero di giorni indicato nella finestra). Ogni evento trovato ha la sua fonte e un'etichetta: «Data confermata», «Data da verificare» oppure «Evento ricorrente: verifica la data». Gli eventi ricorrenti arrivano dalla pagina Wikipedia del comune quando la ricerca sul web non è disponibile: la data è quella degli anni scorsi e va controllata prima di scriverla agli ospiti. Se l'evento che conosci non c'è, premi «Aggiungi un evento a mano» e scrivi nome, data e un'eventuale nota. Se la ricerca non è disponibile, CasaZen te lo dice e puoi aggiungere l'evento a mano.
 
-**Gli interessi di un ospite.** Nella scheda dell'ospite, «Cosa sappiamo di questo ospite» riassume i soggiorni (che ospite è, stagione preferita, quanto spende, dove prenota). Tipo di viaggio e interessi li puoi correggere tu: aggiungi un interesse con un tocco o scrivendolo, toglilo con la X e premi «Salva le categorie». Se l'AI è attiva, legge recensioni, messaggi e richieste dell'ospite e propone degli interessi, che tu aggiungi o scarti; all'AI arrivano solo quante volte i testi parlano di certi argomenti, mai i testi. Se l'ospite non ha scritto niente, o i suoi testi non parlano di interessi riconoscibili, CasaZen te lo dice invece di non mostrare nulla.
+**Gli interessi di un ospite.** Nella scheda dell'ospite, «Cosa sappiamo di questo ospite» riassume i soggiorni (che ospite è, stagione preferita, quanto spende, dove prenota). Tipo di viaggio e interessi li puoi correggere tu: aggiungi un interesse con un tocco o scrivendolo, toglilo con la X e premi «Salva le categorie». Se l'AI è attiva, legge recensioni, messaggi e richieste dell'ospite e propone degli interessi, che tu aggiungi o scarti; all'AI arrivano solo quante volte i testi parlano di certi argomenti, mai i testi. Se l'ospite non ha scritto niente, se i suoi testi non parlano di interessi riconoscibili o se gli interessi che emergono sono già tra i suoi o li hai scartati tu, CasaZen te lo dice invece di non mostrare nulla.
 
 Quando una campagna parte:
 - si rivalutano i destinatari al momento dell'invio;
 - si saltano gli ospiti che hanno annullato l'iscrizione o non sono raggiungibili;
 - ogni email ha il link per annullare l'iscrizione;
-- c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla);
+- c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla): chi le ha già ricevute tutte nel mese dell'invio viene saltato;
 - se il modulo viene spento prima dell'invio, la campagna programmata torna «Approvata» e non parte.
 
 ### Lo studio dei contenuti
@@ -213,11 +213,11 @@ Non puoi rimandare la richiesta dopo pochi minuti, né oltre il numero massimo d
 Per portare dentro gli ospiti passati da un file vedi «Importare ospiti da un file».
 
 ### Modificare o eliminare un gruppo
-**Ti serve:** «Ospiti e marketing» attivo e il permesso per il marketing. Chi vede solo alcune case modifica solo i gruppi che non nominano altre case.
-1. Apri **Ospiti e marketing › Gruppi**. Sulla scheda del gruppo vedi «Dove è usato» (campagne, contenuti dell'AI, newsletter).
+**Ti serve:** «Ospiti e marketing» attivo e il permesso per il marketing. Chi vede solo alcune case modifica ed elimina solo i gruppi che non nominano altre case e che non servono anche a case che non gestisce (una campagna di tutta l'organizzazione o di un'altra casa, un'e-mail dell'AI preparata per un'altra casa, la newsletter): sulla scheda di questi gruppi, al posto di «Modifica» e del cestino, trova «Usato anche per case che non gestisci: lo cambia chi gestisce tutta l'organizzazione.».
+1. Apri **Ospiti e marketing › Gruppi**. Sulla scheda del gruppo vedi «Dove è usato» (campagne, e-mail dell'AI, newsletter).
 2. Per cambiarlo premi «Modifica». Passo «Regole»: cambia le regole a mano come quando lo crei, oppure scrivi in «Cambia con l'AI» cosa cambiare (per esempio «Togli chi non torna da più di 2 anni») e premi «Cambia con l'AI». Il numero degli ospiti si aggiorna mentre lavori.
 3. Passo «Nome»: tieni o cambia il nome e leggi cosa succede: le campagne non ancora inviate (e la newsletter, se usa il gruppo) useranno le nuove regole, quelle già inviate non cambiano. Premi «Salva modifiche».
-4. Per eliminarlo premi il cestino sulla scheda e conferma con «Elimina il gruppo». Gli ospiti restano: sparisce solo il gruppo. **Non si può annullare.** Se il gruppo è in uso, CasaZen ti dice da cosa e non lo elimina: puoi però cambiarne le regole con «Modifica le regole».
+4. Per eliminarlo premi il cestino sulla scheda e conferma con «Elimina il gruppo». Gli ospiti restano: sparisce solo il gruppo. **Non si può annullare.** Un post o un annuncio fatto con il gruppo non lo blocca: il contenuto resta, senza gruppo. Se il gruppo è in uso da campagne, e-mail dell'AI o newsletter, CasaZen ti dice da cosa e non lo elimina: puoi però cambiarne le regole con «Modifica le regole» (se il gruppo serve anche a case che non gestisci, può cambiarlo solo chi gestisce tutta l'organizzazione).
 
 ### Importare ospiti da un file
 **Ti serve:** «Ospiti e marketing» attivo, il permesso per il marketing, almeno una casa e un file CSV o Excel (.xlsx) fino a 2 MB, con i titoli delle colonne nella prima riga e un ospite per riga, ognuno con almeno un'e-mail o un telefono.
@@ -234,11 +234,11 @@ Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati.
 **Ti serve:** il permesso per il marketing; il modulo «CRM e Marketing» nella tua offerta; almeno una casa; ospiti con il consenso al marketing e un'e-mail utilizzabile.
 1. Apri **Ospiti e marketing › Campagne** e premi «Nuova campagna» (oppure «Un'e-mail ai tuoi ospiti» in «Cosa vuoi creare?»). Puoi anche partire da un gruppo («Scrivi una campagna» sulla sua scheda) o da un'idea dell'AI («Rivedi e invia»).
 2. Passo «Obiettivo»: scegli cosa vuoi ottenere. Sotto ogni obiettivo vedi il gruppo consigliato.
-3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire. Se nel gruppo nessun ospite può ricevere l'e-mail (consenso marketing e indirizzo valido), la procedura te lo dice: puoi scegliere un altro gruppo o salvare la campagna come bozza, ma non inviarla.
+3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire. Se nel gruppo nessun ospite può ricevere l'e-mail (consenso marketing e indirizzo valido), la procedura te lo dice: puoi scegliere un altro gruppo o salvare la campagna come bozza, ma non inviarla. Lo stesso vale se nelle «Impostazioni marketing» hai scelto «Nessuna» e-mail al mese. Se invece gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, CasaZen ti avvisa ma non ti blocca: la campagna partirà se la programmi dal mese prossimo.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento, aggiungilo tu con «Aggiungi un evento a mano» oppure premi «Salta, scrivo senza evento». Per un evento con «Evento ricorrente: verifica la data» controlla la data prima di continuare.
 5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano. Se lo studio dei contenuti è attivo, al posto dei campi trovi lo studio, con l'e-mail vera a destra ([[routine-ai-crm#correggere-un-contenuto-nello-studio]]): salva le modifiche prima di premere «Continua».
 6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Chi può decidere la approva da «Da approvare» (Cruscotto).
-7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma».
+7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma». Se gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, scegli una data dal mese prossimo: per una data di questo mese «Programma» resta spento.
 8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Aperte», «Clic», «Disiscritti».
 
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
@@ -276,7 +276,7 @@ Se il social risponde con un errore, CasaZen lo scrive nella riga della pubblica
 5. Passo «Newsletter»: scegli se vuoi che l'AI prepari una newsletter a intervalli regolari. Se sì, scegli la casa, il gruppo di ospiti (o creane uno), ogni quanto e cosa deve contenere. Ogni numero arriva in «Da approvare»: non parte niente senza il tuo via libera.
 6. Passo «Riepilogo»: ricontrolla e premi «Salva le impostazioni». Con «Cambia» torni al passo che vuoi.
 
-Con «Nessuna» le campagne non partono finché non cambi la scelta. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
+Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scelta, CasaZen non ti fa mandare in approvazione né programmare una campagna. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
 
 ## Flussi completi
 
@@ -301,7 +301,7 @@ Con «Nessuna» le campagne non partono finché non cambi la scelta. Lo stile co
 - Un messaggio di una routine parte tra le 8:00 e le 21:00 (ora italiana); non viene mandato se l'orario previsto è passato da troppo tempo.
 - Le azioni con un messaggio vogliono un modello di messaggio già presente: l'app non ha una pagina per crearne.
 - Il codice di accesso parte solo dopo la verifica dell'identità riuscita.
-- Campagne: serve il modulo CRM nella tua offerta, destinatari con consenso e indirizzo utilizzabile, link di disiscrizione in ogni email, limite di 2 email al mese per ospite (se non cambiato). Solo email: niente WhatsApp, telefono o SMS.
+- Campagne: serve il modulo CRM nella tua offerta, destinatari con consenso e indirizzo utilizzabile, link di disiscrizione in ogni email, limite di 2 email al mese per ospite (se non cambiato: se tutto il gruppo le ha già ricevute, la campagna si programma dal mese dopo). Solo email: niente WhatsApp, telefono o SMS.
 - L'AI scrive solo bozze: non invia nulla e non inventa date, prezzi o sconti. Ogni testo lo rileggi e lo approvi tu prima che parta.
 - Tag: 50 per ospite, 40 caratteri ciascuno.
 - Per leggere le schede serve poter leggere gli ospiti; per unire le schede doppie e modificare i tag serve poterli modificare; gruppi e campagne richiedono il permesso per il marketing. Titolare e amministratori hanno già tutti i permessi.

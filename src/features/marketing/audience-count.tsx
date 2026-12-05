@@ -1,5 +1,7 @@
-import { Users } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CalendarClock, CirclePause, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Alert } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePreviewCondition, usePreviewCount } from '@/queries/campaigns';
 import type { ConditionDefinition, SegmentPreviewResult } from '@/types/campaign.types';
@@ -40,4 +42,22 @@ export function SegmentCount({ segmentId, propertyId }: { segmentId: string; pro
   if (preview.isPending) return <Skeleton className="h-4 w-16" />;
   if (!preview.data) return null;
   return <CountText result={preview.data} />;
+}
+
+export function MonthlyCapNotice({ testId }: { testId: string }) {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="warning" icon={CalendarClock} data-testid={testId}>
+      {t('marketingStudio.wizardAudience.capped')}
+    </Alert>
+  );
+}
+
+export function PausedNotice({ testId, action }: { testId: string; action?: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <Alert variant="warning" icon={CirclePause} title={t('marketingHub.campaignWizard.confirm.pausedTitle')} action={action} data-testid={testId}>
+      {t('marketingHub.campaignWizard.confirm.paused')}
+    </Alert>
+  );
 }

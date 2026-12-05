@@ -16,7 +16,9 @@
     "reachableOf_other": "{{count}} ospiti raggiungibili su {{total}}",
     "consentShort": "Gli altri non possono riceverle ora: manca il consenso o un indirizzo confermato, oppure hanno già avuto le e-mail del mese.",
     "matchingHint_one": "{{count}} ospite corrisponde alle regole, ma non può ricevere e-mail: non ha dato il consenso, non ha un indirizzo confermato o ha già ricevuto le e-mail del mese.",
-    "matchingHint_other": "{{count}} ospiti corrispondono alle regole: chi manca non ha dato il consenso alle e-mail, non ha un indirizzo confermato o ha già ricevuto le e-mail del mese."
+    "matchingHint_other": "{{count}} ospiti corrispondono alle regole: chi manca non ha dato il consenso alle e-mail, non ha un indirizzo confermato o ha già ricevuto le e-mail del mese.",
+    "cappedHint_one": "{{count}} ospite ha già ricevuto tutte le e-mail di questo mese: potrà riceverne di nuovo dal mese prossimo.",
+    "cappedHint_other": "{{count}} ospiti hanno già ricevuto tutte le e-mail di questo mese: potranno riceverne di nuovo dal mese prossimo."
   },
   "errors": {
     "generic": "Qualcosa non ha funzionato. Riprova tra un momento.",
@@ -445,7 +447,8 @@
     "pipelineLabel": "A che punto è la campagna",
     "schedule": {
       "tomorrow": "Domani alle 10",
-      "saturday": "Sabato alle 10"
+      "saturday": "Sabato alle 10",
+      "nextMonth": "Scegli una data dal mese prossimo: in questo mese non partirebbe nessuna e-mail."
     },
     "next": {
       "Draft": "È una bozza: quando sei pronto, mandala per l'approvazione.",
@@ -513,14 +516,15 @@
     "edit": "Modifica",
     "editLabel": "Modifica il gruppo «{{name}}»",
     "deleteLabel": "Elimina il gruppo «{{name}}»",
+    "shared": "Usato anche per case che non gestisci: lo cambia chi gestisce tutta l'organizzazione.",
     "updated": "Gruppo «{{name}}» aggiornato",
     "deleted": "Gruppo «{{name}}» eliminato",
     "usage": {
       "label": "Dove è usato",
       "campaigns_one": "Usato da 1 campagna",
       "campaigns_other": "Usato da {{count}} campagne",
-      "contents_one": "In 1 contenuto dell’AI",
-      "contents_other": "In {{count}} contenuti dell’AI",
+      "contents_one": "In 1 e-mail dell’AI",
+      "contents_other": "In {{count}} e-mail dell’AI",
       "newsletter": "Newsletter"
     },
     "delete": {
@@ -1144,7 +1148,8 @@
       "noTexts": "Questo ospite non ha ancora lasciato recensioni, messaggi o richieste: l’AI non ha niente da leggere. Aggiungi tu gli interessi che conosci.",
       "noSignals_one": "Ho letto {{count}} testo di questo ospite ma non parla di interessi riconoscibili (mare, montagna, cibo e vino, arte, sport…).",
       "noSignals_other": "Ho letto {{count}} testi di questo ospite ma non parlano di interessi riconoscibili (mare, montagna, cibo e vino, arte, sport…).",
-      "noneJustified": "Gli indizi trovati non bastano per proporre un interesse con sicurezza."
+      "noneJustified": "Gli indizi trovati non bastano per proporre un interesse con sicurezza.",
+      "alreadyKnown": "Gli interessi che emergono dai testi di questo ospite sono già tra i suoi o li hai scartati tu."
     },
     "save": "Salva le categorie",
     "saved": "Categorie salvate",

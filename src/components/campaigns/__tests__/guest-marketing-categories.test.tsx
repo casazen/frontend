@@ -187,6 +187,7 @@ describe('guest marketing categories', () => {
     ['noTexts', 0, 'Questo ospite non ha ancora lasciato recensioni, messaggi o richieste'],
     ['noSignals', 4, 'Ho letto 4 testi di questo ospite ma non parlano di interessi riconoscibili'],
     ['noneJustified', 2, 'Gli indizi trovati non bastano per proporre un interesse con sicurezza.'],
+    ['alreadyKnown', 3, 'Gli interessi che emergono dai testi di questo ospite sono già tra i suoi o li hai scartati tu.'],
   ] as const)('always explains an empty answer of the AI (%s)', async (outcome, textsRead, text) => {
     answer({ suggestedInterests: [], textsRead, outcome });
     view(<GuestMarketingCategories profileId="profile-1" />);

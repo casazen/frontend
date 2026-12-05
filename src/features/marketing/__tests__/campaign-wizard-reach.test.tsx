@@ -12,6 +12,8 @@ vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 let reachable: number;
+let eligible: number | undefined;
+let monthlyLimit: number;
 
 function view(node: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -25,6 +27,8 @@ function view(node: ReactNode) {
 beforeEach(async () => {
   vi.resetAllMocks();
   reachable = 0;
+  eligible = undefined;
+  monthlyLimit = 2;
   useCampaignDraftStore.getState().forget();
   await i18n.changeLanguage('it');
   vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
@@ -33,9 +37,9 @@ beforeEach(async () => {
       return [{ id: 'nobody', name: 'Ospiti senza consenso', createdAt: '2026-11-27T10:00:00Z', condition: { version: '1.0', groups: [] } }];
     }
     if (path === '/campaigns/studio/settings') {
-      return { voice: '', propertyNotes: {}, propertyUrls: {}, monthlyEmailLimit: 2, loyalStays: 3, lostMonths: 24, newsletter: { segmentId: null, propertyId: null, cadenceDays: 30, instructions: '', enabled: false } };
+      return { voice: '', propertyNotes: {}, propertyUrls: {}, monthlyEmailLimit: monthlyLimit, loyalStays: 3, lostMonths: 24, newsletter: { segmentId: null, propertyId: null, cadenceDays: 30, instructions: '', enabled: false } };
     }
-    if (path.endsWith('/preview')) return { count: reachable };
+    if (path.endsWith('/preview')) return eligible === undefined ? { count: reachable } : { count: reachable, eligible, matching: eligible + 2 };
     throw new Error(path);
   });
   vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown) => {
@@ -80,4 +84,42 @@ it('lets the campaign go to approval when the group reaches someone', async () =
   await waitFor(() => expect(screen.getByTestId('campaign-wizard-next')).toBeEnabled());
   expect(screen.queryByTestId('campaign-unreachable')).toBeNull();
   expect(screen.queryByTestId('campaign-send-blocked')).toBeNull();
+}, 20_000);
+
+it('blocks the sending when nobody in the group could receive it even next month', async () => {
+  eligible = 0;
+  await writeByHand(async () => {
+    expect(await screen.findByTestId('campaign-group-unreachable')).toBeVisible();
+  });
+  expect(await screen.findByTestId('campaign-unreachable')).toBeVisible();
+  expect(screen.queryByTestId('campaign-capped')).toBeNull();
+  expect(screen.getByTestId('campaign-wizard-next')).toBeDisabled();
+}, 20_000);
+
+it('only warns, without blocking, when the guests already got all of this month’s e-mails', async () => {
+  eligible = 3;
+  const capped = 'Questi ospiti hanno già ricevuto tutte le e-mail di questo mese: se la programmi dal mese prossimo, partirà.';
+  await writeByHand(async () => {
+    expect(await screen.findByTestId('campaign-group-capped')).toHaveTextContent(capped);
+    expect(screen.queryByTestId('campaign-group-unreachable')).toBeNull();
+  });
+  expect(await screen.findByTestId('campaign-capped')).toHaveTextContent(capped);
+  expect(screen.queryByTestId('campaign-unreachable')).toBeNull();
+  expect(screen.queryByTestId('campaign-send-blocked')).toBeNull();
+  await waitFor(() => expect(screen.getByTestId('campaign-wizard-next')).toBeEnabled());
+}, 20_000);
+
+it('blocks the sending while marketing e-mails are paused, without saying the guests already got this month’s e-mails', async () => {
+  monthlyLimit = 0;
+  eligible = 3;
+  await writeByHand(async () => {
+    expect(await screen.findByTestId('campaign-group-paused')).toHaveTextContent('Le e-mail di marketing sono in pausa');
+    expect(screen.queryByTestId('campaign-group-capped')).toBeNull();
+  });
+  expect(await screen.findByTestId('campaign-paused')).toBeVisible();
+  expect(screen.queryByTestId('campaign-capped')).toBeNull();
+  expect(screen.queryByTestId('campaign-unreachable')).toBeNull();
+  expect(screen.queryByText(/hanno già ricevuto tutte le e-mail/)).toBeNull();
+  expect(screen.getByTestId('campaign-wizard-next')).toBeDisabled();
+  expect(screen.getByTestId('campaign-send-blocked')).toHaveTextContent('Le e-mail di marketing sono in pausa');
 }, 20_000);

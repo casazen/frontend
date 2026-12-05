@@ -18,7 +18,7 @@ import { refreshSegmentList, usePreviewCondition, usePreviewCount, useSegments }
 import { useMarketingSettings } from '@/queries/marketing-settings';
 import { useProperties } from '@/queries/use-properties';
 import type { ConditionDefinition, Segment } from '@/types/campaign.types';
-import { ConditionCount, SegmentCount } from './audience-count';
+import { ConditionCount, MonthlyCapNotice, PausedNotice, SegmentCount } from './audience-count';
 import { CAMPAIGN_GOALS, TONE_STEERS, goalById, type CampaignGoal, type GoalId, type ToneSteer } from './campaign-goals';
 import { EMPTY_CAMPAIGN_DRAFT, useCampaignDraftStore, type CampaignDraft } from './campaign-draft-store';
 import { EmailPreview } from './email-preview';
@@ -29,6 +29,7 @@ import { marketingErrorText } from './marketing-error';
 import { PickCard } from './pick-card';
 import { PropertyChoice } from './property-choice';
 import { propertyOption, type PropertyOption } from './property-options';
+import { reachOf, useEmailsPaused } from './reach';
 import { recipeText } from './recipe-text';
 import { recipeById } from './segment-recipes';
 import { describeRule, rulesOf } from './segment-rules';
@@ -111,7 +112,8 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
   const property = propertyOptions.find((option) => option.id === propertyId);
   const segment = segments.data?.find((item) => item.id === draft.segmentId);
   const reach = usePreviewCount(draft.segmentId, propertyId || undefined);
-  const unreachable = reach.data?.count === 0;
+  const paused = useEmailsPaused();
+  const { unreachable, capped } = reachOf(reach.data, paused);
 
   const ids: StepId[] = goal?.needsEvent ? ['goal', 'audience', 'event', 'message', 'confirm'] : ['goal', 'audience', 'message', 'confirm'];
   const stepList = ids.map((id) => ({ id, label: t(`marketingHub.campaignWizard.steps.${id}`) }));
@@ -264,7 +266,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         : stepId === 'message'
           ? { label: t('marketingHub.layer.continue'), onClick: () => move('confirm'), disabled: !messageReady }
           : stepId === 'confirm'
-            ? { label: t('marketingHub.campaignWizard.confirm.send'), onClick: () => finish.mutate(true), loading: finish.isPending, icon: <Send />, disabled: !messageReady || !audienceReady || unreachable }
+            ? { label: t('marketingHub.campaignWizard.confirm.send'), onClick: () => finish.mutate(true), loading: finish.isPending, icon: <Send />, disabled: !messageReady || !audienceReady || unreachable || paused }
             : undefined;
 
   const back = stepId === 'goal' ? undefined : () => move(ids[Math.max(0, stepIndex - 1)]);
@@ -287,9 +289,9 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         footerExtra={
           stepId === 'confirm' ? (
             <>
-              {unreachable ? (
+              {unreachable || paused ? (
                 <span className="text-sm font-medium text-warning-foreground" data-testid="campaign-send-blocked">
-                  {t('marketingStudio.wizardAudience.sendBlocked')}
+                  {unreachable ? t('marketingStudio.wizardAudience.sendBlocked') : t('marketingHub.campaignWizard.confirm.pausedTitle')}
                 </span>
               ) : null}
               <Button type="button" variant="outline" disabled={!messageReady || finish.isPending} onClick={() => finish.mutate(false)} data-testid="campaign-save-draft">
@@ -414,6 +416,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
             property={property}
             segment={segment}
             unreachable={unreachable}
+            capped={capped}
             error={finish.isError ? marketingErrorText(finish.error, t, t('marketingHub.errors.campaignSave')) : null}
             onOpenSettings={() => setSettingsWizardOpen(true)}
             onChangeGroup={() => move('audience')}
@@ -454,7 +457,8 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
   const chosenRecipe = !selectedSegmentId && recipe && draft.recipeId === recipe.id ? recipe : undefined;
   const segmentReach = usePreviewCount(selectedSegmentId, propertyId || undefined);
   const recipeReach = usePreviewCondition(chosenRecipe?.condition ?? null, propertyId || undefined);
-  const reachesNobody = selectedSegmentId ? segmentReach.data?.count === 0 : chosenRecipe ? recipeReach.data?.count === 0 : false;
+  const paused = useEmailsPaused();
+  const groupReach = reachOf(selectedSegmentId ? segmentReach.data : chosenRecipe ? recipeReach.data : undefined, paused);
 
   return (
     <div className="space-y-7">
@@ -554,10 +558,14 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
             ) : null}
           </ChoiceGroup>
         )}
-        {reachesNobody ? (
+        {groupReach.unreachable ? (
           <Alert variant="warning" data-testid="campaign-group-unreachable">
             {t('marketingStudio.wizardAudience.zeroEarly')}
           </Alert>
+        ) : paused ? (
+          <PausedNotice testId="campaign-group-paused" />
+        ) : groupReach.capped ? (
+          <MonthlyCapNotice testId="campaign-group-capped" />
         ) : null}
         <Button type="button" variant="outline" onClick={onCreateAnother} data-testid="campaign-create-group">
           <Plus aria-hidden="true" className="size-4" />
@@ -759,12 +767,13 @@ interface ConfirmStepProps {
   property: PropertyOption | undefined;
   segment: Segment | undefined;
   unreachable: boolean;
+  capped: boolean;
   error: string | null;
   onOpenSettings: () => void;
   onChangeGroup: () => void;
 }
 
-function ConfirmStep({ draft, studio, goal, property, segment, unreachable, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
+function ConfirmStep({ draft, studio, goal, property, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
   const rendered = useQuery({
@@ -812,6 +821,8 @@ function ConfirmStep({ draft, studio, goal, property, segment, unreachable, erro
         >
           {t('marketingStudio.wizardAudience.zero')}
         </Alert>
+      ) : capped ? (
+        <MonthlyCapNotice testId="campaign-capped" />
       ) : null}
       {studio ? (
         rendered.isError ? (
@@ -829,18 +840,14 @@ function ConfirmStep({ draft, studio, goal, property, segment, unreachable, erro
         </ul>
       </Alert>
       {limit === 0 ? (
-        <Alert
-          variant="warning"
-          title={t('marketingHub.campaignWizard.confirm.pausedTitle')}
-          data-testid="campaign-paused"
+        <PausedNotice
+          testId="campaign-paused"
           action={
             <Button type="button" size="sm" variant="outline" onClick={onOpenSettings} data-testid="campaign-open-settings">
               {t('marketingHub.campaignWizard.confirm.pausedAction')}
             </Button>
           }
-        >
-          {t('marketingHub.campaignWizard.confirm.paused')}
-        </Alert>
+        />
       ) : null}
       {error ? <Alert variant="danger">{error}</Alert> : null}
     </div>

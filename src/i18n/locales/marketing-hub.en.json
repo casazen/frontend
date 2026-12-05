@@ -16,7 +16,9 @@
     "reachableOf_other": "{{count}} reachable guests of {{total}}",
     "consentShort": "The others cannot get them now: no consent or confirmed address, or they already had this month’s e-mails.",
     "matchingHint_one": "{{count}} guest matches the rules but cannot receive e-mails: they have not agreed, have no confirmed address or already got this month’s e-mails.",
-    "matchingHint_other": "{{count}} guests match the rules: those missing have not agreed to e-mails, have no confirmed address or already got this month’s e-mails."
+    "matchingHint_other": "{{count}} guests match the rules: those missing have not agreed to e-mails, have no confirmed address or already got this month’s e-mails.",
+    "cappedHint_one": "{{count}} guest already got all of this month’s e-mails: they can get more from next month.",
+    "cappedHint_other": "{{count}} guests already got all of this month’s e-mails: they can get more from next month."
   },
   "errors": {
     "generic": "Something went wrong. Please try again in a moment.",
@@ -445,7 +447,8 @@
     "pipelineLabel": "Where the campaign stands",
     "schedule": {
       "tomorrow": "Tomorrow at 10",
-      "saturday": "Saturday at 10"
+      "saturday": "Saturday at 10",
+      "nextMonth": "Choose a date from next month: this month no e-mail would go out."
     },
     "next": {
       "Draft": "It is a draft: when you are ready, send it for approval.",
@@ -513,14 +516,15 @@
     "edit": "Edit",
     "editLabel": "Edit the group “{{name}}”",
     "deleteLabel": "Delete the group “{{name}}”",
+    "shared": "Also used for homes you don't manage: someone who manages the whole organisation can change it.",
     "updated": "Group “{{name}}” updated",
     "deleted": "Group “{{name}}” deleted",
     "usage": {
       "label": "Where it is used",
       "campaigns_one": "Used by 1 campaign",
       "campaigns_other": "Used by {{count}} campaigns",
-      "contents_one": "In 1 AI content",
-      "contents_other": "In {{count}} AI contents",
+      "contents_one": "In 1 AI e-mail",
+      "contents_other": "In {{count}} AI e-mails",
       "newsletter": "Newsletter"
     },
     "delete": {
@@ -1144,7 +1148,8 @@
       "noTexts": "This guest has not left any reviews, messages or requests yet: the AI has nothing to read. Add the interests you know yourself.",
       "noSignals_one": "I read {{count}} text from this guest but it does not mention any recognisable interest (sea, mountains, food and wine, art, sport…).",
       "noSignals_other": "I read {{count}} texts from this guest but they do not mention any recognisable interest (sea, mountains, food and wine, art, sport…).",
-      "noneJustified": "The clues found are not enough to suggest an interest with confidence."
+      "noneJustified": "The clues found are not enough to suggest an interest with confidence.",
+      "alreadyKnown": "The interests this guest's texts point to are already saved or were dismissed by you."
     },
     "save": "Save the categories",
     "saved": "Categories saved",

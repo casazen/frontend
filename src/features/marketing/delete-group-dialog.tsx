@@ -1,9 +1,10 @@
+import { isAxiosError } from 'axios';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { getHttpStatus } from '@/lib/api-errors';
+import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { useDeleteSegment } from '@/queries/campaigns';
 import type { Segment } from '@/types/campaign.types';
 import { marketingErrorText } from './marketing-error';
@@ -18,13 +19,17 @@ interface DeleteGroupDialogProps {
 }
 
 const SEGMENT_IN_USE = 409;
+const SEGMENT_SHARED = 'segment_shared';
 
 export function DeleteGroupDialog({ segment, open, onOpenChange, onEdit }: DeleteGroupDialogProps) {
   const { t } = useTranslation();
   const remove = useDeleteSegment();
   // The list can be older than the server: a campaign written meanwhile makes the server refuse, and the way out is the same.
-  const refused = getHttpStatus(remove.error) === SEGMENT_IN_USE;
+  // A group shared with homes the user does not manage is refused with the same status, but changing its rules is refused too.
+  const shared = isAxiosError(remove.error) && getProblemCode(remove.error.response?.data) === SEGMENT_SHARED;
+  const refused = getHttpStatus(remove.error) === SEGMENT_IN_USE && !shared;
   const inUse = isSegmentInUse(segment) || refused;
+  const editable = segment.canEdit !== false && !shared;
   const name = segment.name;
   const reason = refused ? marketingErrorText(remove.error, t) : t('marketingHub.groups.delete.inUseText');
 
@@ -55,7 +60,7 @@ export function DeleteGroupDialog({ segment, open, onOpenChange, onEdit }: Delet
         {inUse ? (
           <div className="space-y-3">
             <SegmentUsageChips segment={segment} />
-            <p className="text-sm text-foreground/80">{t('marketingHub.groups.delete.inUseHint')}</p>
+            {editable ? <p className="text-sm text-foreground/80">{t('marketingHub.groups.delete.inUseHint')}</p> : null}
           </div>
         ) : null}
 
@@ -67,14 +72,16 @@ export function DeleteGroupDialog({ segment, open, onOpenChange, onEdit }: Delet
 
         <DialogFooter className="gap-2 sm:space-x-0">
           <Button type="button" variant="outline" onClick={() => change(false)} disabled={remove.isPending}>
-            {inUse ? t('marketingHub.groups.delete.close') : t('marketingHub.groups.delete.cancel')}
+            {inUse || shared ? t('marketingHub.groups.delete.close') : t('marketingHub.groups.delete.cancel')}
           </Button>
           {inUse ? (
-            <Button type="button" onClick={editRules} data-testid="group-delete-edit">
-              <Pencil aria-hidden="true" className="size-4" />
-              {t('marketingHub.groups.delete.editRules')}
-            </Button>
-          ) : (
+            editable ? (
+              <Button type="button" onClick={editRules} data-testid="group-delete-edit">
+                <Pencil aria-hidden="true" className="size-4" />
+                {t('marketingHub.groups.delete.editRules')}
+              </Button>
+            ) : null
+          ) : shared ? null : (
             <Button
               type="button"
               variant="destructive"

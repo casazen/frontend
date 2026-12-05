@@ -90,7 +90,8 @@
     "zero": "Nobody in the chosen group gave marketing consent with a valid address: the campaign would reach no one. You can save it as a draft or choose another group.",
     "zeroEarly": "For now this group reaches nobody: you can save the campaign as a draft, but not send it.",
     "changeGroup": "Choose another group",
-    "sendBlocked": "To send it you need at least one reachable guest."
+    "sendBlocked": "To send it you need at least one reachable guest.",
+    "capped": "These guests already got all of this month's e-mails: schedule it for next month and it will go out."
   },
   "channel": "Channel",
   "brief": "Campaign objective",

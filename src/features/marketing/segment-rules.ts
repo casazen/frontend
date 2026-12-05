@@ -43,6 +43,25 @@ export const rulesOf = (condition: ConditionDefinition): ConditionRule[] => cond
 
 export const logicOf = (condition: ConditionDefinition): GroupLogic => condition.groups[0]?.operator ?? 'AND';
 
+// The server ANDs the groups of a condition: a rule is changed inside its own group, so that the other groups keep selecting the same
+// guests, and a group left without rules goes away instead of widening the condition.
+export function withRuleAt(condition: ConditionDefinition, index: number, rule: ConditionRule | null): ConditionDefinition {
+  let start = 0;
+  const groups = condition.groups.flatMap((group) => {
+    const at = index - start;
+    start += group.rules.length;
+    if (at < 0 || at >= group.rules.length) return [group];
+    const rules = rule ? group.rules.map((item, position) => (position === at ? rule : item)) : group.rules.filter((_, position) => position !== at);
+    return rules.length > 0 ? [{ ...group, rules }] : [];
+  });
+  return groups.length > 0 ? { ...condition, groups } : emptyCondition();
+}
+
+export function withAddedRule(condition: ConditionDefinition, rule: ConditionRule): ConditionDefinition {
+  if (condition.groups.length > 1) return { ...condition, groups: [...condition.groups, { operator: 'AND', rules: [rule] }] };
+  return conditionOf([...rulesOf(condition), rule], logicOf(condition));
+}
+
 const asList = (value: unknown): string[] => {
   if (Array.isArray(value)) return value.map(String);
   return value === null || value === undefined ? [] : [String(value)];

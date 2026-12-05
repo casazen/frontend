@@ -90,7 +90,8 @@
     "zero": "Nel gruppo scelto nessuno ha dato il consenso marketing con un indirizzo valido: la campagna non arriverebbe a nessuno. Puoi salvarla come bozza oppure scegliere un altro gruppo.",
     "zeroEarly": "Questo gruppo per ora non raggiunge nessuno: potrai salvare la campagna come bozza, ma non inviarla.",
     "changeGroup": "Scegli un altro gruppo",
-    "sendBlocked": "Per inviarla serve almeno un ospite raggiungibile."
+    "sendBlocked": "Per inviarla serve almeno un ospite raggiungibile.",
+    "capped": "Questi ospiti hanno già ricevuto tutte le e-mail di questo mese: se la programmi dal mese prossimo, partirà."
   },
   "channel": "Canale",
   "brief": "Obiettivo della campagna",

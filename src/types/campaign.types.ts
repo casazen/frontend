@@ -25,6 +25,7 @@ export interface Segment {
   activeCampaignCount?: number;
   contentCount?: number;
   usedByNewsletter?: boolean;
+  canEdit?: boolean;
 }
 
 export interface CreateSegmentDto {
@@ -39,6 +40,7 @@ export interface SuggestSegmentDto {
 
 export interface SegmentPreviewResult {
   count: number;
+  eligible?: number;
   matching?: number;
 }
 
@@ -108,7 +110,7 @@ export interface GuestMarketingCategoriesEditDto {
   tripType: string[] | null;
 }
 
-export type InterestSuggestionOutcome = 'suggested' | 'noTexts' | 'noSignals' | 'noneJustified';
+export type InterestSuggestionOutcome = 'suggested' | 'noTexts' | 'noSignals' | 'noneJustified' | 'alreadyKnown';
 
 export interface GuestInterestSuggestion {
   suggestedInterests: string[];

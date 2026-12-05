@@ -18,6 +18,7 @@ import { ConditionCount } from './audience-count';
 import { LayerWizard } from './layer-wizard';
 import { marketingErrorText } from './marketing-error';
 import { PickCard } from './pick-card';
+import { useEmailsPaused } from './reach';
 import { recipeText } from './recipe-text';
 import { RuleEditor } from './rule-editors';
 import { SEGMENT_RECIPES, propertyRecipes, recipeById, type SegmentRecipe } from './segment-recipes';
@@ -30,9 +31,10 @@ import {
   kindOfRule,
   logicOf,
   rulesOf,
+  withAddedRule,
+  withRuleAt,
   type ConditionRule,
   type FilterKind,
-  type GroupLogic,
 } from './segment-rules';
 
 type StepId = 'choose' | 'refine' | 'name';
@@ -107,6 +109,7 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
   };
   const rules = rulesOf(draft.condition);
   const logic = logicOf(draft.condition);
+  const singleGroup = draft.condition.groups.length <= 1;
   const usedKinds = new Set(rules.map(kindOfRule));
   const freeKinds = FILTER_KINDS.filter((kind) => !usedKinds.has(kind) && (kind !== 'properties' || propertyList.length > 0));
 
@@ -123,8 +126,7 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
   const title = editMode ? t('marketingHub.segmentWizard.edit.title') : t('marketingHub.segmentWizard.title');
   const stepIndex = stepList.findIndex((item) => item.id === step);
 
-  const setRules = (next: ConditionRule[], nextLogic: GroupLogic = logic) =>
-    setDraft({ ...draft, condition: conditionOf(next, next.length === 0 ? 'AND' : nextLogic) });
+  const setCondition = (condition: ConditionDefinition) => setDraft({ ...draft, condition });
 
   const pickRecipe = (recipe: SegmentRecipe) => {
     setDraft({ name: recipeText(t, recipe).title, condition: recipe.condition, source: 'recipe' });
@@ -166,8 +168,7 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
 
   const saveRule = (rule: ConditionRule) => {
     if (!editing) return;
-    const next = editing.index === null ? [...rules, rule] : rules.map((item, index) => (index === editing.index ? rule : item));
-    setRules(next);
+    setCondition(editing.index === null ? withAddedRule(draft.condition, rule) : withRuleAt(draft.condition, editing.index, rule));
     setEditing(null);
   };
 
@@ -368,7 +369,7 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
                             size="icon"
                             aria-label={t('marketingHub.segmentWizard.refine.remove', { rule: sentence })}
                             onClick={() => {
-                              setRules(rules.filter((_, position) => position !== index));
+                              setCondition(withRuleAt(draft.condition, index, null));
                               setEditing(null);
                             }}
                           >
@@ -409,13 +410,13 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
               </div>
             ) : null}
 
-            {rules.length > 1 ? (
+            {singleGroup && rules.length > 1 ? (
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-foreground/80">{t('marketingHub.segmentWizard.refine.logicLabel')}</p>
                 <Segmented
                   label={t('marketingHub.segmentWizard.refine.logicLabel')}
                   value={logic}
-                  onValueChange={(value) => setRules(rules, value)}
+                  onValueChange={(value) => setCondition(conditionOf(rules, value))}
                   options={[
                     { value: 'AND', label: t('marketingHub.segmentWizard.refine.all') },
                     { value: 'OR', label: t('marketingHub.segmentWizard.refine.any') },
@@ -534,10 +535,12 @@ function CountPanel({ condition }: { condition: ConditionDefinition }) {
   const { t } = useTranslation();
   const settled = useDebouncedValue(condition, 400);
   const preview = usePreviewCondition(settled);
+  const paused = useEmailsPaused();
   if (preview.isPending) return <Skeleton className="h-20 w-full rounded-2xl" />;
   if (!preview.data) return null;
   const count = preview.data.count;
   const matching = Math.max(preview.data.matching ?? count, count);
+  const capped = paused ? 0 : Math.max((preview.data.eligible ?? count) - count, 0);
   const hint =
     matching > count
       ? t('marketingHub.count.matchingHint', { count: matching })
@@ -557,6 +560,11 @@ function CountPanel({ condition }: { condition: ConditionDefinition }) {
       <div className="min-w-0">
         <p className="font-semibold">{t('marketingHub.count.reached', { count })}</p>
         <p className="text-sm text-foreground/75">{hint}</p>
+        {paused ? (
+          <p className="text-sm text-foreground/75">{t('marketingHub.campaignWizard.confirm.pausedTitle')}</p>
+        ) : capped > 0 ? (
+          <p className="text-sm text-foreground/75">{t('marketingHub.count.cappedHint', { count: capped })}</p>
+        ) : null}
       </div>
     </div>
   );

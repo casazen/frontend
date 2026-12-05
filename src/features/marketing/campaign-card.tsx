@@ -11,7 +11,9 @@ import { cn } from '@/lib/utils';
 import { isHtmlBody, messageDocument } from './studio/email-document';
 import { useCampaignReport, usePreviewCount, useScheduleCampaign, useSubmitForApproval } from '@/queries/campaigns';
 import type { Campaign } from '@/types/campaign.types';
+import { MonthlyCapNotice, PausedNotice } from './audience-count';
 import { marketingErrorText } from './marketing-error';
+import { inThisMonth, reachOf, useEmailsPaused } from './reach';
 
 type Status = Campaign['status'];
 
@@ -72,11 +74,12 @@ function Pipeline({ status }: { status: Status }) {
   );
 }
 
-function SchedulePicker({ campaignId, blocked }: { campaignId: string; blocked: boolean }) {
+function SchedulePicker({ campaignId, blocked, capped }: { campaignId: string; blocked: boolean; capped: boolean }) {
   const { t } = useTranslation();
   const schedule = useScheduleCampaign();
   const [value, setValue] = useState('');
   const [invalid, setInvalid] = useState(false);
+  const tooSoon = capped && value !== '' && inThisMonth(new Date(value));
   const inputId = `schedule-${campaignId}`;
   const quick = [
     { id: 'tomorrow', label: t('marketingHub.campaigns.schedule.tomorrow'), at: tomorrowMorning },
@@ -126,11 +129,12 @@ function SchedulePicker({ campaignId, blocked }: { campaignId: string; blocked: 
             }}
           />
         </div>
-        <Button type="submit" disabled={schedule.isPending || !value || blocked}>
+        <Button type="submit" disabled={schedule.isPending || !value || blocked || tooSoon}>
           <CalendarClock aria-hidden="true" className="size-4" />
           {t('campaigns.editor.scheduleButton')}
         </Button>
       </div>
+      {tooSoon ? <p className="text-sm font-medium text-warning-foreground" data-testid="campaign-schedule-next-month">{t('marketingHub.campaigns.schedule.nextMonth')}</p> : null}
       {invalid ? <p role="alert" className="text-sm text-danger-foreground">{t('marketingStudio.futureTime')}</p> : null}
       {schedule.isError ? <Alert variant="danger">{marketingErrorText(schedule.error, t)}</Alert> : null}
     </form>
@@ -268,12 +272,15 @@ function NoneSentNotice({ campaign }: { campaign: Campaign }) {
   );
 }
 
-// A draft saved for a group that reaches nobody would leave as a sent campaign with no e-mail: it is stopped here as in the
-// wizard. The count is of the whole organization (the card does not know the home), so it is zero only when the home's is too.
-function useUnreachable(campaign: Campaign): boolean {
+// A draft saved for a group that reaches nobody, or while e-mails are paused, would leave as a sent campaign with no e-mail: it is
+// stopped here as in the wizard. The count is of the whole organization (the card does not know the home), so it is zero only when the
+// home's is too.
+function useReach(campaign: Campaign): { unreachable: boolean; paused: boolean; capped: boolean } {
   const actionable = campaign.status === 'Draft' || campaign.status === 'Approved';
   const reach = usePreviewCount(actionable ? campaign.segmentId : '');
-  return actionable && reach.data?.count === 0;
+  const emailsPaused = useEmailsPaused();
+  const paused = actionable && emailsPaused;
+  return { ...reachOf(actionable ? reach.data : undefined, paused), paused };
 }
 
 function UnreachableNotice() {
@@ -334,7 +341,8 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const submit = useSubmitForApproval();
-  const unreachable = useUnreachable(campaign);
+  const { unreachable, paused, capped } = useReach(campaign);
+  const blocked = unreachable || paused;
   const dateText = (iso: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
   return (
@@ -361,9 +369,9 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
 
       <div className="space-y-3 rounded-xl bg-primary-soft/50 p-4" data-testid="campaign-next-step">
         <p className="font-medium">{t(`marketingHub.campaigns.next.${campaign.status}`, { date: campaign.scheduledAt ? dateText(campaign.scheduledAt) : '', sent: campaign.sentAt ? dateText(campaign.sentAt) : '' })}</p>
-        {unreachable ? <UnreachableNotice /> : null}
+        {unreachable ? <UnreachableNotice /> : paused ? <PausedNotice testId="campaign-card-paused" /> : capped ? <MonthlyCapNotice testId="campaign-card-capped" /> : null}
         {campaign.status === 'Draft' ? (
-          <Button type="button" size="sm" loading={submit.isPending} disabled={unreachable} onClick={() => submit.mutate({ campaignId: campaign.id })}>
+          <Button type="button" size="sm" loading={submit.isPending} disabled={blocked} onClick={() => submit.mutate({ campaignId: campaign.id })}>
             <Send aria-hidden="true" className="size-4" />
             {t('campaigns.editor.submitForApproval')}
           </Button>
@@ -373,7 +381,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
             <Link to="/app/short-rent/approval-queue">{t('marketingStudio.reviewQueue')}</Link>
           </Button>
         ) : null}
-        {campaign.status === 'Approved' ? <SchedulePicker campaignId={campaign.id} blocked={unreachable} /> : null}
+        {campaign.status === 'Approved' ? <SchedulePicker campaignId={campaign.id} blocked={blocked} capped={capped} /> : null}
       </div>
 
       <div>

@@ -15128,7 +15128,8 @@
         "pushNotifications": "Push notifications to the app",
         "backendHosting": "API hosting",
         "frontendHosting": "Web app hosting",
-        "ai": "AI text generation"
+        "ai": "AI text generation",
+        "aiWebSearch": "AI web search (local events and suppliers)"
       }
     }
   },

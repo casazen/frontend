@@ -1,6 +1,6 @@
 # Guida CasaZen
 
-> Manuale d'uso di CasaZen in italiano: guide passo passo, elenco delle funzionalità, flussi completi e domande frequenti. Aggiornato il 4 dicembre 2026.
+> Manuale d'uso di CasaZen in italiano: guide passo passo, elenco delle funzionalità, flussi completi e domande frequenti. Aggiornato il 5 dicembre 2026.
 
 ## Per iniziare
 

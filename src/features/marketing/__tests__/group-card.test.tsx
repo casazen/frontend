@@ -108,6 +108,28 @@ describe('group card', () => {
     expect(await screen.findAllByText('Usato da 1 campagna')).not.toHaveLength(0);
   });
 
+  it('hides the edit and delete buttons of a group shared with homes the user does not manage, and says who can change it', () => {
+    view(<GroupCard segment={{ ...loyal, canEdit: false }} env={env} onWrite={vi.fn()} onEdit={vi.fn()} />);
+    expect(screen.queryByTestId('group-edit')).toBeNull();
+    expect(screen.queryByTestId('group-delete')).toBeNull();
+    expect(screen.getByTestId('group-shared')).toHaveTextContent("Usato anche per case che non gestisci: lo cambia chi gestisce tutta l'organizzazione.");
+    expect(screen.getByTestId('group-write-campaign')).toBeVisible();
+  });
+
+  it('shows the message of the server when the group turned out to be shared, without offering to change its rules', async () => {
+    const detail = 'Questo gruppo è usato anche per case che non gestisci: può cambiarlo solo chi gestisce tutta l\'organizzazione.';
+    vi.mocked(ApiClient.delete).mockRejectedValue(httpError(409, { code: 'segment_shared', detail }));
+    view(<GroupCard segment={loyal} env={env} onWrite={vi.fn()} onEdit={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId('group-delete'));
+    fireEvent.click(await screen.findByTestId('group-delete-confirm'));
+
+    expect(await screen.findByTestId('group-delete-error')).toHaveTextContent(detail);
+    expect(screen.queryByTestId('group-delete-confirm')).toBeNull();
+    expect(screen.queryByTestId('group-delete-edit')).toBeNull();
+    expect(screen.getByText('Eliminare il gruppo «Ospiti fedeli»?')).toBeVisible();
+  });
+
   it('shows any other refusal of the server as an error and keeps the delete button', async () => {
     vi.mocked(ApiClient.delete).mockRejectedValue(httpError(500, {}));
     view(<GroupCard segment={loyal} env={env} onWrite={vi.fn()} onEdit={vi.fn()} />);
