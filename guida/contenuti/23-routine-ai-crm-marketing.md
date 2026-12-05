@@ -39,7 +39,7 @@ fonte_codice: [frontend/src/pages/RoutinesPage.tsx, frontend/src/components/rout
 ## Come funziona
 
 ### Cosa è attivo e cosa no
-- **Routine AI.** Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» ([[account-team-piano]]).
+- **Routine AI.** Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI: agenti e assistente messaggi» sia nella tua offerta (chi ha acquistato prima lo ha come «AI Agents»). Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi **Guida** e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» ([[account-team-piano]]).
 - **Ospiti e marketing.** Di partenza è spento. È in fase di rifinitura: quello che trovi funziona (elenco e schede degli ospiti, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati). Per mandare una campagna serve anche il modulo «CRM e Marketing» nella tua offerta.
 - **Studio dei contenuti.** È un'aggiunta di «Ospiti e marketing», spenta di partenza: quando è attiva, i testi dell'AI si aprono nello studio invece che nei semplici campi di testo.
 - **Pubblicazione sui social.** Anch'essa spenta di partenza e separata dallo studio. Senza di essa i post restano testi da copiare e pubblicare tu.
@@ -65,7 +65,7 @@ Una routine è fatta da: un **evento** (quando parte), un eventuale **momento** 
 
 **Dove agiscono.** Le routine valgono per tutta l'organizzazione. Per salvarle e provarle serve poter modificare gli immobili e avere accesso a tutti: chi vede solo alcuni immobili non le vede.
 
-**Modulo aggiuntivo.** «AI Agents» è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
+**Modulo aggiuntivo.** «AI: agenti e assistente messaggi» (prima «AI Agents») è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
 
 **Messaggi programmati.** I messaggi che una routine manderà a un soggiorno compaiono, con orario e stato, nella scheda «Soggiorno» della prenotazione ([[messaggi-recensioni#i-messaggi-programmati]]).
 
@@ -126,7 +126,7 @@ Poi scegli su quali account pubblicare e quando: «Subito» o «Programma», con
 ## Come fare
 
 ### Creare una routine da un modello
-**Ti serve:** Routine AI attiva (modulo «AI Agents»); il permesso di modificare gli immobili, con accesso a tutti; per le routine con un messaggio, almeno un modello di messaggio presente; per «Pulizia al check-out», su ogni immobile chi pulisce, il prezzo e l'ora.
+**Ti serve:** Routine AI attiva (modulo «AI: agenti e assistente messaggi»); il permesso di modificare gli immobili, con accesso a tutti; per le routine con un messaggio, almeno un modello di messaggio presente; per «Pulizia al check-out», su ogni immobile chi pulisce, il prezzo e l'ora.
 1. Apri **Affitti brevi › Routine AI** e premi «Apri la libreria» («Modelli di routine»).
 2. Scegli un modello: «Pulizia al check-out», «Promemoria documenti prima dell'arrivo», «Istruzioni prima dell'arrivo» o «Richiesta di recensione».
 3. Controlla l'evento e il momento, e personalizza le azioni. Dove serve scegli il modello del messaggio («Modello messaggio»); se non ce ne sono, vedi «Invia messaggio all'ospite vuole un modello».
@@ -309,7 +309,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 ## Domande frequenti
 
 ### Perché non vedo «Routine AI» o «Ospiti e marketing» nel menu?
-Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente ([[per-iniziare#cosa-significa-su-attivazione]]). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza». Il modulo («AI Agents», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
+Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente ([[per-iniziare#cosa-significa-su-attivazione]]). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi **Guida** e scegli «Scrivi all'assistenza». Il modulo («AI: agenti e assistente messaggi», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
 
 ### La routine non ha mandato il messaggio. Perché?
 Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione).

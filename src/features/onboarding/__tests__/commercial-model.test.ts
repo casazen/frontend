@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, type CommercialSelection } from '../commercial-model';
+import { agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withRequiredAddons, type CommercialSelection } from '../commercial-model';
 import type { BillingPlan } from '@/types';
 const plan: BillingPlan = { tier: 'Agency', displayName: 'Agency', priceMonthly: 12, currency: 'EUR', unitAllowance: -1, features: [], purchasable: true };
 const addons = [{ code: 'channels', context: 'short-rent' as const, priceMonthly: 3, currency: 'EUR', purchasable: true }];
@@ -27,5 +27,26 @@ describe('commercial onboarding pricing', () => {
     expect(signupRentalType(agency)).toBe('ShortTerm');
     expect(applicableAddons(addons, 'LongTerm')).toEqual([]);
     expect(applicableAddons(addons, 'Both')).toEqual(addons);
+  });
+});
+
+describe('add-ons of the offer of 2026-12', () => {
+  const tariff = { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] };
+  it.each([[0, 110], [3, 110], [10, 110], [12, 132]])('bills an Agency for at least ten properties (%s active)', (units, total) => {
+    expect(agencyBaseEstimate(tariff, units)).toBeCloseTo(total);
+  });
+
+  const catalog = [
+    { code: 'fiscal', context: 'all' as const, priceMonthly: 5, currency: 'EUR', purchasable: true },
+    { code: 'sdi', context: 'all' as const, priceMonthly: 4, currency: 'EUR', purchasable: true, requires: ['fiscal'] },
+    { code: 'channels', context: 'short-rent' as const, priceMonthly: 219, pricePerPropertyMonthly: 2, currency: 'EUR', purchasable: true },
+  ];
+  it('adds the fiscal documents with the SDI sends, and drops the SDI sends with them', () => {
+    expect(withRequiredAddons(['sdi'], catalog)).toEqual(['sdi', 'fiscal']);
+    expect(withoutDependents(['fiscal', 'sdi', 'channels'], 'fiscal', catalog)).toEqual(['channels']);
+  });
+  it('prices the channel manager with its fee and one property to start', () => {
+    const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };
+    expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(251);
   });
 });

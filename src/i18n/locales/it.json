@@ -35649,7 +35649,9 @@
       "pending": "Stiamo verificando l’attivazione.",
       "check": "Verifica l’attivazione",
       "canceled": "Attivazione interrotta. Puoi riprenderla da qui.",
-      "tax": "IVA esclusa. Stripe calcola le imposte in fattura."
+      "tax": "IVA esclusa. Stripe calcola le imposte in fattura.",
+      "minimumUnits": "Il piano Agency si fattura per almeno {{count}} immobili, anche se ne gestisci meno.",
+      "roomsHint": "Minimo fatturato: {{count}} immobili."
     },
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
@@ -35699,8 +35701,8 @@
     "changeLater": "Consulta il piano e lo stato dei moduli in Amministrazione. Gli extra si aggiungono solo su scelta.",
     "addons": {
       "channels": {
-        "title": "Canali e distribuzione",
-        "text": "Collega i portali e sincronizza disponibilità e prenotazioni."
+        "title": "Channel manager",
+        "text": "Collega i portali e sincronizza disponibilità, prezzi, contenuti e prenotazioni. Canone mensile più una quota per ogni immobile."
       },
       "direct-booking": {
         "title": "Prenotazioni dirette",
@@ -35713,6 +35715,10 @@
       "identification": {
         "title": "Identificazione ospiti",
         "text": "Accompagna gli ospiti nella verifica e nel check-in."
+      },
+      "ai": {
+        "title": "AI: agenti e assistente messaggi",
+        "text": "Agenti AI per soggiorni, pulizie e ospiti, e risposte assistite nei messaggi. Include un credito mensile di token che si rinnova ogni mese; puoi acquistare ricariche."
       },
       "ai-agents": {
         "title": "AI Agents",
@@ -35729,6 +35735,10 @@
       "fiscal": {
         "title": "Documenti fiscali",
         "text": "Configura documenti, emissione e flussi amministrativi."
+      },
+      "sdi": {
+        "title": "Invio fatture allo SDI",
+        "text": "Invio delle fatture elettroniche al Sistema di Interscambio dal canale di CasaZen. Include {{count}} invii al mese; gli invii oltre la soglia sono fatturati a parte."
       },
       "revenue": {
         "title": "Prezzi e ricavi",
@@ -35754,7 +35764,10 @@
     "baseCommon": "Immobili, contatti e archivio documenti",
     "resumePayment": "Gestisci o completa il pagamento",
     "roomUnit": " per camera",
-    "invitationOnly": "Devi entrare in un’agenzia esistente? Apri il link di invito ricevuto dall’amministratore. Non occorre creare una nuova agenzia o acquistare un piano personale."
+    "invitationOnly": "Devi entrare in un’agenzia esistente? Apri il link di invito ricevuto dall’amministratore. Non occorre creare una nuova agenzia o acquistare un piano personale.",
+    "perPropertyMonth": " / immobile / mese",
+    "plusPerProperty": "+ {{amount}} per immobile",
+    "requiresFiscal": "Richiede «Documenti fiscali»: lo aggiungiamo insieme."
   },
   "complianceJurisdiction": {
     "foreignTitle": "Adempimenti del paese della struttura",
@@ -35853,5 +35866,29 @@
       "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
     }
+  },
+  "addonUsage": {
+    "title": "Consumi degli add-on",
+    "description": "Quanto hai usato questo mese degli add-on a consumo.",
+    "ai": {
+      "title": "Credito AI",
+      "period": "Mese di {{month}}",
+      "used": "{{used}} di {{total}} token usati",
+      "remaining": "Restano {{remaining}} token",
+      "topUps": "Ricariche del mese: {{tokens}} token",
+      "renewal": "Il credito si rinnova il primo giorno di ogni mese; i token non usati non passano al mese successivo, come le ricariche.",
+      "exhausted": "Credito esaurito: gli agenti AI e l'assistente messaggi riprendono con una ricarica o con il rinnovo del mese.",
+      "buy": "Acquista {{tokens}} token",
+      "buying": "Apertura del pagamento…",
+      "unavailable": "La ricarica non è ancora disponibile."
+    },
+    "sdi": {
+      "title": "Invii allo SDI",
+      "sent": "{{sent}} invii questo mese",
+      "included": "{{included}} inclusi nell'add-on",
+      "excess": "{{excess}} oltre la soglia, fatturati a parte",
+      "within": "Sei entro gli invii inclusi."
+    },
+    "error": "Non riesco a leggere i consumi."
   }
 }

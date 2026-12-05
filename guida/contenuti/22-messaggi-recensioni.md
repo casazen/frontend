@@ -55,7 +55,7 @@ Nella casella di risposta, «Modelli» mostra due elenchi:
 Premendo un modello il testo entra nella casella: lo leggi e lo cambi prima di inviare. I dati della prenotazione (nome dell'ospite, date, indirizzo, orari, link del check-in, link per la recensione, codice prenotazione, come si entra, il tuo nome) vengono scritti da CasaZen al momento della preparazione. Se con il modello il testo supera i 2000 caratteri, ti viene chiesto di accorciarlo. Le routine che mandano messaggi scelgono anch'esse tra i modelli presenti ([[routine-ai-crm]]).
 
 ### L'assistente messaggi con l'AI
-**Su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]). È un componente dell'offerta («Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: [[account-team-piano]]).
+**Su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]). È un componente dell'offerta (modulo «AI: agenti e assistente messaggi»; chi ha acquistato prima lo vede come «Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: [[account-team-piano]]).
 
 **Cosa fa.** Quando arriva un messaggio di un ospite, l'assistente può preparare una **bozza** di risposta, usando le informazioni della tua casa. La bozza compare nella conversazione e nella coda «Da approvare» del Cruscotto ([[cruscotto-notifiche-assistente]]). **Non parte mai da sola**: finché non premi «Approva e invia» non viene inviato nulla. L'ospite non viene avvisato che la bozza è stata scritta da un'intelligenza artificiale: l'avviso resta in CasaZen.
 
@@ -111,7 +111,7 @@ Il messaggio non si può cancellare dopo l'invio. Se l'ospite ha scritto in un'a
 4. Se compare «Per questa prenotazione CasaZen non ha un modo per scrivere all'ospite», trovi il motivo (annuncio non collegato, collegamento ai canali non attivo, conversazione chiusa): sistemalo oppure scrivi dal portale.
 
 ### Accendere e regolare l'assistente
-**Ti serve:** essere amministratore dell'organizzazione per le regole generali, e poter modificare gli immobili per le eccezioni di un immobile; il modulo «Assistente AI per i messaggi» attivo; qualche informazione sulla casa (Wi-Fi, orari, regole) da fargli conoscere.
+**Ti serve:** essere amministratore dell'organizzazione per le regole generali, e poter modificare gli immobili per le eccezioni di un immobile; il modulo «AI: agenti e assistente messaggi» attivo; qualche informazione sulla casa (Wi-Fi, orari, regole) da fargli conoscere.
 1. Apri **Impostazioni › Assistente** (su attivazione). Ci sono tre parti: «Regole», «Situazioni», «Immobili».
 2. In «Regole» accendi «Assistente acceso» (spento, non prepara bozze per nessun immobile). Scegli «Tono» (Formale, Cordiale, Neutro), le «Lingue» (italiano, inglese, tedesco, francese, spagnolo), la «Firma» (massimo 300 caratteri) e gli «Orari» in cui prepara le bozze (oppure «In qualsiasi momento»).
 3. Scegli gli «Argomenti vietati» (l'assistente non scrive mai, ti crea un'attività) e, se vuoi, gli «Argomenti su cui l'assistente può rispondere». Premi «Salva le regole».

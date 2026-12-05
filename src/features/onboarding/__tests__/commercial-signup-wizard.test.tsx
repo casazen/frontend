@@ -15,14 +15,14 @@ vi.mock('../components/consents-step', () => ({
 }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ refreshAccessToken }) }));
 vi.mock('@/queries/use-billing', () => ({
-  useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: 3, features: ['Calendario'], purchasable: true })) }),
+  useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: 3, features: ['Calendario'], purchasable: true })) }),
   useBillingSubscription: () => ({ data: { status: 'none' } }),
   useOpenBillingPortal: () => ({ mutate: vi.fn() }),
   useStartCheckout: () => ({ mutate: checkout }),
 }));
 vi.mock('@/api/commercial-signup.api', () => ({ CommercialSignupApi: { getCatalog: vi.fn(async () => [
   { code: 'channels', context: 'short-rent', priceMonthly: 3, currency: 'EUR', purchasable: true, agencyIncluded: true, agencyPurchasable: true },
-  { code: 'ai-agents', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
+  { code: 'ai', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
 ]) } }));
 function start(profile?: UserDetail) {
   return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
@@ -39,17 +39,17 @@ describe('commercial profile and configuration', () => {
   it('chooses rental areas independently and clears incompatible extras', async () => {
     start(); fireEvent.click(screen.getByTestId('signup-profile-owner'));
     fireEvent.click(screen.getByRole('button', { name: /Pro/ }));
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Canali e distribuzione/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Channel manager/ }));
     fireEvent.click(screen.getByRole('radio', { name: 'Affitti lungo termine' }));
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('radio', { name: 'Affitti brevi e lunghi' }));
-    expect(screen.getByRole('checkbox', { name: /Canali e distribuzione/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Channel manager/ })).not.toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
     expect(screen.getByText('Affitti brevi e lunghi', { selector: 'dd' })).toBeVisible();
   });
   it('locks extras on Starter, unlocks on Pro and clears them when returning to Starter', async () => {
     start(); fireEvent.click(screen.getByTestId('signup-profile-owner'));
-    const extra = await screen.findByRole('checkbox', { name: /Canali e distribuzione/ }); expect(extra).toBeDisabled();
+    const extra = await screen.findByRole('checkbox', { name: /Channel manager/ }); expect(extra).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: /Pro/ })); expect(extra).toBeEnabled();
     fireEvent.click(extra); expect(extra).toBeChecked();
     fireEvent.click(screen.getByRole('button', { name: /Starter/ })); expect(extra).not.toBeChecked(); expect(extra).toBeDisabled();
@@ -118,13 +118,13 @@ describe('commercial profile and configuration', () => {
     fireEvent.click(screen.getByTestId('signup-profile-agency'));
     fireEvent.change(screen.getByLabelText('Nome dell’agenzia'), { target: { value: 'Agenzia Test' } });
     fireEvent.click(screen.getByRole('radio', { name: 'Affitti brevi e lunghi' }));
-    const agentOption = await screen.findByRole('checkbox', { name: /AI Agents/ });
+    const agentOption = await screen.findByRole('checkbox', { name: /AI: agenti/ });
     expect(agentOption).toBeEnabled();
-    expect(screen.queryByRole('checkbox', { name: /Canali e distribuzione/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Channel manager/ })).not.toBeInTheDocument();
     fireEvent.click(agentOption);
     fireEvent.click(screen.getByRole('button', { name: 'Indietro' }));
     fireEvent.click(screen.getByTestId('signup-profile-agency'));
-    expect(screen.getByRole('checkbox', { name: /AI Agents/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /AI: agenti/ })).toBeChecked();
     expect(screen.getByLabelText('Nome dell’agenzia')).toHaveValue('Agenzia Test');
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Metti in pausa' }));
@@ -137,7 +137,7 @@ describe('commercial profile and configuration', () => {
     cleanup();
     start(user);
     expect(await screen.findByText('Agenzia Test')).toBeVisible();
-    expect(screen.getByText('AI Agents', { selector: 'li' })).toBeVisible();
+    expect(screen.getByText('AI: agenti e assistente messaggi', { selector: 'li' })).toBeVisible();
     expect(screen.getByText('Affitti brevi e lunghi', { selector: 'dd' })).toBeVisible();
     expect(screen.queryByText('Conferma consensi')).not.toBeInTheDocument();
     sessionStorage.clear();
@@ -149,7 +149,8 @@ describe('commercial profile and configuration', () => {
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '3' } });
     expect(await screen.findByText('Sincronizzazione automatica con i portali OTA', { selector: 'li' })).toBeVisible();
     expect(screen.getByText('3 camere ipotizzate')).toBeVisible();
-    expect(screen.getAllByText(/100,00/).at(-1)).toBeVisible();
+    expect(screen.getAllByText(/110,00/).at(-1)).toBeVisible();
+    expect(screen.getByText('Minimo fatturato: 10 immobili.')).toBeVisible();
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '' } });
     expect(screen.getByText(/Inserisci da 0 a 10/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Vai al riepilogo' })).toBeEnabled();

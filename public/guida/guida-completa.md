@@ -173,7 +173,7 @@ Nelle tabelle «Funzionalità» la colonna «Disponibilità» ha tre valori:
 - In arrivo: la funzione non c'è ancora. Non si può chiedere né attivare.
 Come si accende una funzione «su attivazione». Dipende dalla funzione; la pagina che la spiega dice quale caso vale.
 1. La accende CasaZen. Per esempio le routine AI, il CRM e le campagne, l'assistente per i messaggi, il pacchetto per il commercialista, l'emissione dei documenti fiscali, il portale ospiti e l'incorporamento nel tuo sito. Non c'è un'impostazione per farlo da te: la chiedi all'assistenza.
-2. Serve anche un modulo nel tuo piano. Alcune funzioni fanno parte di un modulo («AI Agents», «CRM e Marketing», «Documenti fiscali», «Assistente AI per i messaggi», «Identificazione ospiti», «Prezzi e ricavi»…). Lo vedi in Amministrazione › Fatturazione, riquadro «Stato dei moduli» («Attivo» o «Disattivo»). Se una pagina ne richiede uno che non hai vedi «Aggiungi questo modulo al tuo piano», con «Gestisci piano e moduli» se sei amministratore. Quali moduli include ogni piano: Piano, limiti e moduli.
+2. Serve anche un modulo nel tuo piano. Alcune funzioni fanno parte di un modulo («AI: agenti e assistente messaggi», «CRM e Marketing», «Documenti fiscali», «Invio fatture allo SDI», «Identificazione ospiti», «Prezzi e ricavi»…). Lo vedi in Amministrazione › Fatturazione, riquadro «Stato dei moduli» («Attivo» o «Disattivo»). Se una pagina ne richiede uno che non hai vedi «Aggiungi questo modulo al tuo piano», con «Gestisci piano e moduli» se sei amministratore. Quali moduli include ogni piano: Piano, limiti e moduli.
 3. La configuri tu, quando è disponibile. Alcune funzioni, una volta disponibili, vanno anche impostate da te (per esempio «Assistente acceso» in Impostazioni › AI).
 Non confonderla con altre «attivazioni»: l'attivazione di un immobile (stato «Attivo») è la conferma finale che rende la casa prenotabile; «Attiva» nel percorso «Inizia con CasaZen» accende i flussi pronti; «Cosa manca nell'attivazione» è l'elenco di ciò che manca a un proprietario. Le fai tu e non c'entrano con «Su attivazione».
 Come vedi se una funzione è accesa. Se la voce di menu o la scheda c'è, la funzione è accesa. Se manca, controlla se la riga del manuale dice «Su attivazione» e guarda lo «Stato dei moduli».
@@ -2450,7 +2450,7 @@ Premendo un modello il testo entra nella casella: lo leggi e lo cambi prima di i
 
 #### L'assistente messaggi con l'AI
 
-Su attivazione (Cosa significa «Su attivazione»?). È un componente dell'offerta («Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: Account, persone, ruoli e piano).
+Su attivazione (Cosa significa «Su attivazione»?). È un componente dell'offerta (modulo «AI: agenti e assistente messaggi»; chi ha acquistato prima lo vede come «Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: Account, persone, ruoli e piano).
 Cosa fa. Quando arriva un messaggio di un ospite, l'assistente può preparare una bozza di risposta, usando le informazioni della tua casa. La bozza compare nella conversazione e nella coda «Da approvare» del Cruscotto (Cruscotto, Da fare, notifiche e assistente). Non parte mai da sola: finché non premi «Approva e invia» non viene inviato nulla. L'ospite non viene avvisato che la bozza è stata scritta da un'intelligenza artificiale: l'avviso resta in CasaZen.
 Cosa decide chi. Per ogni «situazione» (cancellazione o rimborso, orario di check-in, come arrivare, richiesta di sconto, arrivo anticipato o check-out in ritardo, emergenza, richiesta di fattura, guasto o problema, rumore, parcheggio, animali, Wi-Fi, ringraziamento, reclamo, altro) scegli una di due modalità:
 - «Prepara una bozza»: l'assistente scrive una bozza che aspetta la tua approvazione.
@@ -2505,7 +2505,7 @@ Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotaz
 
 #### Accendere e regolare l'assistente
 
-Ti serve: essere amministratore dell'organizzazione per le regole generali, e poter modificare gli immobili per le eccezioni di un immobile; il modulo «Assistente AI per i messaggi» attivo; qualche informazione sulla casa (Wi-Fi, orari, regole) da fargli conoscere.
+Ti serve: essere amministratore dell'organizzazione per le regole generali, e poter modificare gli immobili per le eccezioni di un immobile; il modulo «AI: agenti e assistente messaggi» attivo; qualche informazione sulla casa (Wi-Fi, orari, regole) da fargli conoscere.
 1. Apri Impostazioni › Assistente (su attivazione). Ci sono tre parti: «Regole», «Situazioni», «Immobili».
 2. In «Regole» accendi «Assistente acceso» (spento, non prepara bozze per nessun immobile). Scegli «Tono» (Formale, Cordiale, Neutro), le «Lingue» (italiano, inglese, tedesco, francese, spagnolo), la «Firma» (massimo 300 caratteri) e gli «Orari» in cui prepara le bozze (oppure «In qualsiasi momento»).
 3. Scegli gli «Argomenti vietati» (l'assistente non scrive mai, ti crea un'attività) e, se vuoi, gli «Argomenti su cui l'assistente può rispondere». Premi «Salva le regole».
@@ -2674,7 +2674,7 @@ Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche propo
 
 #### Cosa è attivo e cosa no
 
-- Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
+- Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI: agenti e assistente messaggi» sia nella tua offerta (chi ha acquistato prima lo ha come «AI Agents»). Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
 - Ospiti e marketing. Di partenza è spento. È in fase di rifinitura: quello che trovi funziona (elenco e schede degli ospiti, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati). Per mandare una campagna serve anche il modulo «CRM e Marketing» nella tua offerta.
 - Studio dei contenuti. È un'aggiunta di «Ospiti e marketing», spenta di partenza: quando è attiva, i testi dell'AI si aprono nello studio invece che nei semplici campi di testo.
 - Pubblicazione sui social. Anch'essa spenta di partenza e separata dallo studio. Senza di essa i post restano testi da copiare e pubblicare tu.
@@ -2693,7 +2693,7 @@ Tre stati.
 - Attiva · azioni reali: fa davvero le azioni. Per passare ad azioni reali CasaZen chiede conferma («Attivare le azioni reali?»).
 Cosa succede dopo, e si può annullare? Un messaggio mandato, una pulizia creata o una richiesta di recensione partita non si ritirano. Per questo conviene provare prima in simulazione. Spegnere una routine ferma solo le esecuzioni future; se una routine è in attesa e la spegni, non va avanti.
 Dove agiscono. Le routine valgono per tutta l'organizzazione. Per salvarle e provarle serve poter modificare gli immobili e avere accesso a tutti: chi vede solo alcuni immobili non le vede.
-Modulo aggiuntivo. «AI Agents» è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
+Modulo aggiuntivo. «AI: agenti e assistente messaggi» (prima «AI Agents») è un componente della tua offerta («Agenti preimpostati e personalizzati per gestire soggiorni, organizzare pulizie e comunicare con gli ospiti in autonomia»). Se non è attivo, la pagina dice «Le automazioni non sono disponibili in questo momento».
 Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaiono, con orario e stato, nella scheda «Soggiorno» della prenotazione (I messaggi programmati).
 
 #### Ospiti e marketing
@@ -2746,7 +2746,7 @@ Poi scegli su quali account pubblicare e quando: «Subito» o «Programma», con
 
 #### Creare una routine da un modello
 
-Ti serve: Routine AI attiva (modulo «AI Agents»); il permesso di modificare gli immobili, con accesso a tutti; per le routine con un messaggio, almeno un modello di messaggio presente; per «Pulizia al check-out», su ogni immobile chi pulisce, il prezzo e l'ora.
+Ti serve: Routine AI attiva (modulo «AI: agenti e assistente messaggi»); il permesso di modificare gli immobili, con accesso a tutti; per le routine con un messaggio, almeno un modello di messaggio presente; per «Pulizia al check-out», su ogni immobile chi pulisce, il prezzo e l'ora.
 1. Apri Affitti brevi › Routine AI e premi «Apri la libreria» («Modelli di routine»).
 2. Scegli un modello: «Pulizia al check-out», «Promemoria documenti prima dell'arrivo», «Istruzioni prima dell'arrivo» o «Richiesta di recensione».
 3. Controlla l'evento e il momento, e personalizza le azioni. Dove serve scegli il modello del messaggio («Modello messaggio»); se non ce ne sono, vedi «Invia messaggio all'ospite vuole un modello».
@@ -2934,7 +2934,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 #### Perché non vedo «Routine AI» o «Ospiti e marketing» nel menu?
 
-Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI Agents», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
+Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI: agenti e assistente messaggi», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
 
 #### La routine non ha mandato il messaggio. Perché?
 
@@ -9678,6 +9678,7 @@ Funzionalità: Disattivare e riattivare; Cosa fa: Toglie e ridà l'accesso senza
 Funzionalità: Immobili dell'account; Cosa fa: Vista unica degli immobili in affitto breve e lungo, con responsabile e stato; Dove si trova: Amministrazione › Immobili; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Assegnare il responsabile di un immobile
 Funzionalità: Piano e limiti; Cosa fa: Piano scelto, immobili e posti usati, confronto piani; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare piano
 Funzionalità: Moduli e aree attive; Cosa fa: Funzioni extra e aree di gestione del piano; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Piano, limiti e moduli
+Funzionalità: Utilizzo dei moduli; Cosa fa: Credito AI del mese con ricarica, invii allo SDI del mese; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Piano, limiti e moduli
 Funzionalità: Fatturazione dell'abbonamento; Cosa fa: Metodo di pagamento, dati e fatture dell'abbonamento; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Aggiornare pagamento e dati di fatturazione
 Funzionalità: «Consiglia CasaZen»; Cosa fa: Invita altri host con un link; Dove si trova: Impostazioni › Consiglia CasaZen; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Consigliare CasaZen a un altro host
 Funzionalità: Profilo; Cosa fa: Dati del tuo account e tipo di operatore; Dove si trova: Menu profilo › Profilo; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Cambiare il tipo di operatore
@@ -9739,9 +9740,9 @@ Piano: Scale; Immobili inclusi: illimitati; Persone (posti): illimitate
 Piano: Agency; Immobili inclusi: illimitati; Persone (posti): illimitate, si paga per camera
 Sono i limiti di base; la pagina «Fatturazione e piano» mostra sempre quelli reali della tua organizzazione («Immobili: X di Y», «Persone: X di Y»).
 - Se superi i limiti dell'immobile, non perdi nulla: gli immobili restano tutti, ma non puoi aggiungerne finché non rientri.
-- Moduli. Le funzioni a pagamento sono moduli: «Canali e distribuzione», «Prenotazioni dirette», «Adempimenti automatici», «Identificazione ospiti», «AI Agents», «Assistente AI per i messaggi», «Interventi e fornitori», «Documenti fiscali», «Prezzi e ricavi», «CRM e Marketing». Con la registrazione guidata il piano Starter non include nessun modulo: i moduli si aggiungono dal piano Pro in poi, e sotto «Confronta i piani» la pagina te lo ricorda (con i nomi «Adempimenti automatici», «Prenotazioni dirette», «Canali e distribuzione», «Interventi e fornitori») e dice che, senza il modulo, restano bloccati tra l'altro Alloggiati Web e ISTAT automatici, Stripe Connect, aspetto e dominio del sito, canali e interventi. Se una pagina richiede un modulo che non hai, vedi «Aggiungi questo modulo al tuo piano» con «Gestisci piano e moduli» (per chi è amministratore) o la richiesta di rivolgersi all'amministratore.
+- Moduli. Le funzioni a pagamento sono moduli: «Channel manager», «Prenotazioni dirette», «Adempimenti automatici», «Identificazione ospiti», «AI: agenti e assistente messaggi», «Interventi e fornitori», «Documenti fiscali», «Invio fatture allo SDI», «Prezzi e ricavi», «CRM e Marketing». Il Channel manager non è incluso in nessun piano: ha un canone mensile più un importo per ogni immobile. Il modulo AI riunisce agenti e assistente per i messaggi, è incluso in Scale e dà ogni mese un credito di utilizzo che non si accumula al mese dopo; se lo esaurisci puoi comprare una ricarica, valida fino a fine mese. Invio fatture allo SDI richiede «Documenti fiscali» e comprende un numero di invii al mese; gli invii in più si pagano a parte. Chi ha acquistato prima di questi cambi tiene i moduli e le inclusioni che aveva. Con la registrazione guidata il piano Starter non include nessun modulo: i moduli si aggiungono dal piano Pro in poi, e sotto «Confronta i piani» la pagina te lo ricorda (con i nomi «Adempimenti automatici», «Prenotazioni dirette», «Channel manager», «Interventi e fornitori») e dice che, senza il modulo, restano bloccati tra l'altro Alloggiati Web e ISTAT automatici, Stripe Connect, aspetto e dominio del sito, canali e interventi. Se una pagina richiede un modulo che non hai, vedi «Aggiungi questo modulo al tuo piano» con «Gestisci piano e moduli» (per chi è amministratore) o la richiesta di rivolgersi all'amministratore.
 - Aree di gestione. Aggiungere gli affitti brevi o le locazioni di lungo periodo alla tua attività è una scelta riservata al gestore del piano («Gestisci le aree attive»).
-- Agency. Si paga per camera, a fine mese, sulle unità vendibili attive almeno un giorno nel mese; c'è un minimo mensile e, da una certa soglia di unità, un preventivo.
+- Agency. Si paga per camera, a fine mese, sulle unità vendibili attive almeno un giorno nel mese, con un minimo di 10 immobili fatturati (la registrazione lo ricorda con «Minimo fatturato: 10 immobili.»); da una certa soglia di unità serve un preventivo. I moduli pagati per immobile seguono invece il numero reale.
 - Prezzi. Sono quelli che vedi nella pagina, con IVA esclusa o inclusa come indicato. Un piano non ancora acquistabile mostra «Prezzo in definizione» e non si può scegliere.
 - Accesso aperto. Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
@@ -9753,6 +9754,7 @@ La pagina «Fatturazione e piano» ha:
 - Metodo di pagamento: la carta si gestisce su Stripe; in CasaZen non la vediamo né la salviamo. Il pulsante è «Apri il portale di pagamento sicuro». Dal portale cambi piano, aggiorni la carta e scarichi le fatture dell'abbonamento.
 - Dati di fatturazione: Fatturazione elettronica, Codice fiscale, PEC e Codice SDI. Se mancano vedi «Da completare». Nel passaggio di pagamento puoi anche indicare Paese e Partita IVA: la Partita IVA viene verificata prima di essere usata in fattura.
 - Stato dei moduli («Attivo» o «Disattivo»), per chi ha scelto i moduli.
+- Utilizzo dei moduli, quando la funzione è attiva per la tua organizzazione: il credito AI del mese (usato, rimanente, ricariche) con il pulsante per comprare una ricarica, e gli invii allo SDI del mese (inviati, inclusi, in più).
 - Cosa significano gli stati dell'abbonamento:
    - Attivo: il rinnovo è automatico.
    - In prova: alla scadenza il pagamento parte in automatico.

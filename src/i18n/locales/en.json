@@ -35649,7 +35649,9 @@
       "pending": "Verifying activation.",
       "check": "Check activation",
       "canceled": "Activation interrupted. You can resume it here.",
-      "tax": "Excluding tax. Stripe calculates taxes on the invoice."
+      "tax": "Excluding tax. Stripe calculates taxes on the invoice.",
+      "minimumUnits": "The Agency plan is billed for at least {{count}} properties, even if you manage fewer.",
+      "roomsHint": "Minimum billed: {{count}} properties."
     },
     "included": "Included in your plan",
     "extras": "What else do you need?",
@@ -35699,8 +35701,8 @@
     "changeLater": "View your plan and module status in Administration. Extras are added only when selected.",
     "addons": {
       "channels": {
-        "title": "Channels and distribution",
-        "text": "Connect portals and sync availability and bookings."
+        "title": "Channel manager",
+        "text": "Connect portals and sync availability, rates, content and bookings. A monthly fee plus a fee for each property."
       },
       "direct-booking": {
         "title": "Direct bookings",
@@ -35713,6 +35715,10 @@
       "identification": {
         "title": "Guest identification",
         "text": "Guide guests through verification and check-in."
+      },
+      "ai": {
+        "title": "AI: agents and messaging assistant",
+        "text": "AI agents for stays, cleaning and guests, and assisted replies in messages. Includes a monthly token credit that renews every month; you can buy top-ups."
       },
       "ai-agents": {
         "title": "AI Agents",
@@ -35729,6 +35735,10 @@
       "fiscal": {
         "title": "Fiscal documents",
         "text": "Configure documents, issuance and administration."
+      },
+      "sdi": {
+        "title": "Sending invoices to SDI",
+        "text": "Electronic invoices sent to the Italian Exchange System (SDI) through the CasaZen channel. Includes {{count}} sends a month; sends beyond that are billed separately."
       },
       "revenue": {
         "title": "Rates and revenue",
@@ -35754,7 +35764,10 @@
     "baseCommon": "Properties, contacts and document archive",
     "resumePayment": "Manage or complete payment",
     "roomUnit": " per room",
-    "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan."
+    "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan.",
+    "perPropertyMonth": " / property / month",
+    "plusPerProperty": "+ {{amount}} per property",
+    "requiresFiscal": "Requires “Fiscal documents”: we add it too."
   },
   "complianceJurisdiction": {
     "foreignTitle": "Requirements in the property’s country",
@@ -35853,5 +35866,29 @@
       "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
       "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
     }
+  },
+  "addonUsage": {
+    "title": "Add-on usage",
+    "description": "What you have used this month of the usage-based add-ons.",
+    "ai": {
+      "title": "AI credit",
+      "period": "{{month}}",
+      "used": "{{used}} of {{total}} tokens used",
+      "remaining": "{{remaining}} tokens left",
+      "topUps": "Top-ups this month: {{tokens}} tokens",
+      "renewal": "The credit renews on the first day of each month; unused tokens, top-ups included, do not carry over to the next month.",
+      "exhausted": "Credit used up: AI agents and the messaging assistant resume with a top-up or with next month's renewal.",
+      "buy": "Buy {{tokens}} tokens",
+      "buying": "Opening payment…",
+      "unavailable": "Top-ups are not available yet."
+    },
+    "sdi": {
+      "title": "SDI sends",
+      "sent": "{{sent}} sends this month",
+      "included": "{{included}} included in the add-on",
+      "excess": "{{excess}} beyond the threshold, billed separately",
+      "within": "You are within the included sends."
+    },
+    "error": "Could not load the usage."
   }
 }
