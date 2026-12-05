@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { CrmApi } from '@/api/crm.api';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { refreshAudienceCounts } from '@/queries/campaigns';
 import type { CrmProfileDetail, CrmProfileList, CrmProfileListParams } from '@/types/crm.types';
 
 export const CRM_KEY = 'crm';
@@ -56,6 +57,7 @@ export function useCrmOverview(): CrmOverview | undefined {
       queryFn: () => CrmApi.getGuests({ ...filters, page: 1, pageSize: 1 }),
       select: (list: CrmProfileList) => list.totalCount,
       staleTime: OVERVIEW_STALE_MS,
+      refetchOnMount: true,
     })),
     combine: combineOverview,
   });
@@ -78,6 +80,7 @@ export function useSaveProfileTags() {
     onSuccess: (_result, { id, tags }) => {
       queryClient.setQueryData<CrmProfileDetail>(crmGuestKey(id), (profile) => (profile ? { ...profile, tags } : profile));
       void queryClient.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void refreshAudienceCounts(queryClient);
       toast.success(i18n.t('crm.tags.success'));
     },
     onError: (error, { id }) => {

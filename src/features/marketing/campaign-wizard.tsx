@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
-import { refreshSegmentList, usePreviewCondition, usePreviewCount, useSegments } from '@/queries/campaigns';
+import { SEGMENTS_QUERY_KEY, refreshSegmentList, usePreviewCondition, usePreviewCount, useSegments } from '@/queries/campaigns';
 import { useMarketingSettings } from '@/queries/marketing-settings';
 import { useProperties } from '@/queries/use-properties';
 import type { ConditionDefinition, Segment } from '@/types/campaign.types';
@@ -159,7 +159,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
 
   const createGroup = useMutation({
     mutationFn: campaignsApi.createSegment,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['segments'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SEGMENTS_QUERY_KEY }),
   });
 
   const confirmAudience = async () => {

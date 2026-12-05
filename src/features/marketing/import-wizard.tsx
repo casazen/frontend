@@ -7,6 +7,7 @@ import { marketingStudioApi } from '@/api/marketing-studio.api';
 import { Button } from '@/components/ui/button';
 import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { GUEST_CATEGORIES_QUERY_KEY, SEGMENTS_QUERY_KEY } from '@/queries/campaigns';
 import { CRM_GUESTS_KEY } from '@/queries/crm';
 import { useProperties } from '@/queries/use-properties';
 import {
@@ -68,8 +69,9 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
   const submit = useMutation({
     mutationFn: () => marketingStudioApi.importGuests(file as File, wireMapping(mapping), propertyId, basis as ImportBasis, source.trim()),
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['segments'] });
+      void client.invalidateQueries({ queryKey: SEGMENTS_QUERY_KEY });
       void client.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void client.invalidateQueries({ queryKey: GUEST_CATEGORIES_QUERY_KEY });
     },
   });
 

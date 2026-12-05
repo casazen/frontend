@@ -1,17 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, type AxiosResponse } from 'axios';
 import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { campaignsApi } from '@/api/campaigns.api';
+import { CrmApi } from '@/api/crm.api';
 import { CrmMergeApi } from '@/api/crm-merge.api';
-import { CRM_GUESTS_KEY, crmGuestKey } from '@/queries/crm';
+import { queryClient as appQueryClient } from '@/lib/query-client';
+import { guestCategoriesQueryKey, useGuestCategories, usePreviewCount } from '@/queries/campaigns';
+import { CRM_GUESTS_KEY, crmGuestKey, useCrmOverview } from '@/queries/crm';
 import { MERGE_CANDIDATES_KEY, useDismissMergeCandidate, useMergeProfiles } from '../crm-merge';
 
 vi.mock('@/api/crm-merge.api', () => ({
   CrmMergeApi: { getCandidates: vi.fn(), dismiss: vi.fn(), merge: vi.fn() },
 }));
+vi.mock('@/api/crm.api', () => ({ CrmApi: { getGuests: vi.fn() } }));
+vi.mock('@/api/campaigns.api', () => ({ campaignsApi: { getSegmentPreview: vi.fn(), getGuestCategories: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const GONE = '11111111-1111-4111-8111-111111111111';
@@ -43,9 +49,12 @@ describe('useMergeProfiles: what a merge leaves behind in what the app has read'
   beforeEach(async () => {
     vi.clearAllMocks();
     await i18n.changeLanguage('it');
-    client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    client = new QueryClient({ defaultOptions: appQueryClient.getDefaultOptions() });
     seedWhatTheAppHasRead();
     vi.mocked(CrmMergeApi.merge).mockResolvedValue({} as never);
+    vi.mocked(CrmApi.getGuests).mockResolvedValue({ items: [], totalCount: 4, page: 1, pageSize: 1 });
+    vi.mocked(campaignsApi.getSegmentPreview).mockResolvedValue({ count: 3 } as never);
+    vi.mocked(campaignsApi.getGuestCategories).mockResolvedValue({ loyalty: 'loyal' } as never);
   });
   afterEach(() => client.clear());
 
@@ -61,6 +70,27 @@ describe('useMergeProfiles: what a merge leaves behind in what the app has read'
     expect(stale(crmGuestKey(OTHER))).toBe(true);
     expect(stale(PROPOSALS_KEY)).toBe(true);
     expect(toast.success).toHaveBeenCalledWith(i18n.t('crm.merge.mergeDone'));
+  });
+
+  it('useMergeProfiles_Merged_TheNumbersTheGroupCountsAndTheCategoriesOffScreenAreReadAgainWhenShown', async () => {
+    renderHook(() => useCrmOverview(), { wrapper }).unmount();
+    renderHook(() => usePreviewCount('g1'), { wrapper }).unmount();
+    await waitFor(() => expect(CrmApi.getGuests).toHaveBeenCalledTimes(4));
+    await waitFor(() => expect(campaignsApi.getSegmentPreview).toHaveBeenCalledTimes(1));
+    client.setQueryData(guestCategoriesQueryKey(KEPT), { loyalty: 'first' });
+    client.setQueryData(guestCategoriesQueryKey(GONE), { loyalty: 'first' });
+    const { result } = renderHook(() => useMergeProfiles(), { wrapper });
+
+    await act(() => result.current.mutateAsync({ candidateId: CANDIDATE, survivorProfileId: KEPT, discardedProfileId: GONE }));
+
+    expect(client.getQueryData(guestCategoriesQueryKey(GONE))).toBeUndefined();
+    renderHook(() => useCrmOverview(), { wrapper });
+    renderHook(() => usePreviewCount('g1'), { wrapper });
+    const categories = renderHook(() => useGuestCategories(KEPT), { wrapper });
+    await waitFor(() => expect(CrmApi.getGuests).toHaveBeenCalledTimes(8));
+    await waitFor(() => expect(campaignsApi.getSegmentPreview).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(categories.result.current.data).toEqual({ loyalty: 'loyal' }));
+    expect(campaignsApi.getGuestCategories).toHaveBeenCalledWith(KEPT);
   });
 
   it('useMergeProfiles_TheServerRefuses_ClaimsNothingKeepsWhatWasReadAndReadsTheProposalsAgain', async () => {
