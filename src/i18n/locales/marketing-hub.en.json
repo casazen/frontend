@@ -901,6 +901,7 @@
     "wizardNotice": "Here is the AI draft, laid out as your guests will receive it. Edit it by hand, ask the AI to change it or go back to an earlier version: when it is ready, save it and continue.",
     "wizardUnsaved": "You have unsaved changes: save or discard them in the studio before you continue.",
     "missing": "This content is no longer there: it may have been dismissed.",
+    "pendingNotice": "Saved changes become the version waiting for approval.",
     "saved": "Changes saved (version {{number}})",
     "savedVersion": "Saved · version {{number}}",
     "unsaved": "Unsaved changes",
@@ -1067,6 +1068,70 @@
         "disabled": "Publishing was switched off before sending.",
         "unavailable": "The accounts were not linked or the service was not active.",
         "provider": "The publishing service did not answer after several attempts."
+      }
+    },
+    "editor": {
+      "blockType": "Block type",
+      "headingPlaceholder": "Heading {{level}}",
+      "blocks": {
+        "text": "Text",
+        "h1": "Title",
+        "h2": "Subtitle",
+        "h3": "Heading",
+        "bulletList": "Bulleted list",
+        "numberedList": "Numbered list",
+        "quote": "Quote",
+        "divider": "Divider",
+        "multiple": "Several blocks"
+      },
+      "descriptions": {
+        "text": "A paragraph of text",
+        "h1": "The largest heading",
+        "h2": "A medium heading",
+        "h3": "A small heading",
+        "bulletList": "A list with bullets",
+        "numberedList": "A list with numbers",
+        "quote": "Highlighted text, like a quote",
+        "divider": "A line between two parts"
+      },
+      "terms": {
+        "text": "text, paragraph",
+        "h1": "title, heading",
+        "h2": "subtitle, heading",
+        "h3": "heading",
+        "bulletList": "list, bullets",
+        "numberedList": "list, numbers, ordered",
+        "quote": "quote, highlight",
+        "divider": "divider, line, separator"
+      },
+      "categories": {
+        "text": "Text",
+        "layout": "Layout"
+      },
+      "marks": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough"
+      },
+      "align": {
+        "left": "Align left",
+        "center": "Align centre",
+        "right": "Align right"
+      },
+      "link": {
+        "add": "Add link",
+        "edit": "Edit link",
+        "open": "Open link",
+        "remove": "Remove link",
+        "apply": "Apply",
+        "label": "Link address",
+        "placeholder": "https://…",
+        "invalid": "Use an address that starts with https:// or mailto:."
+      },
+      "slash": {
+        "label": "Blocks to insert",
+        "noResults": "No results"
       }
     }
   },

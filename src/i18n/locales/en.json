@@ -3129,6 +3129,7 @@
       "edit": "Edit",
       "edited": "Edit saved",
       "editFailed": "Could not save the edit",
+      "editInStudio": "Edit in the studio",
       "executed": {
         "already": "It was already approved: nothing was sent again.",
         "campaign": "Campaign approved and scheduled.",
@@ -3172,8 +3173,12 @@
     "edit": {
       "bodyLabel": "Campaign text",
       "campaignHint": "The body of the email, under the subject line.",
+      "campaignHtmlReadOnly": "This e-mail has a layout that cannot be edited here: you can change the subject, or reject it and prepare a new one.",
+      "campaignTextHint": "Write the text as the guest will read it: a blank line separates paragraphs. The link to the property stays at the end.",
       "description": "Change the text before you decide. The original stays below.",
       "descriptionCampaign": "Change the subject line and the text of the campaign before you approve it. The original stays below.",
+      "descriptionCampaignLayout": "Change the subject line of the campaign before you approve it. The original stays below.",
+      "descriptionCampaignSubject": "Change the subject line of the campaign before you approve it.",
       "descriptionMessage": "Change the message before it goes to the guest. The original stays below.",
       "descriptionReview": "Change the reply before it is published under the review. The original stays below.",
       "error": {

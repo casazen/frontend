@@ -182,10 +182,12 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
       const subject = draft.subject.trim();
       const body = draft.body.trim();
       let campaignId = savedId;
-      if (!campaignId) {
-        campaignId = draft.assetId
-          ? (await saveAssetDraft({ id: draft.assetId, subject, body })).id
-          : (await campaignsApi.createDraft({ propertyId, segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
+      // A content's draft is saved again at every attempt: words changed after a failed send reach the campaign, and the same ones are a no-op.
+      if (draft.assetId) {
+        campaignId = (await saveAssetDraft(draft.assetId, { subject, body })).id;
+        setSavedId(campaignId);
+      } else if (!campaignId) {
+        campaignId = (await campaignsApi.createDraft({ propertyId, segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
         setSavedId(campaignId);
       }
       if (submit) await campaignsApi.submitForApproval({ campaignId });

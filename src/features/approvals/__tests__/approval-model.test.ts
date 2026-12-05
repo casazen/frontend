@@ -8,8 +8,10 @@ import type { ApprovalOriginActionResult, ApprovalQueueItem } from '@/types/appr
 import {
   approvalOutcome,
   approvalTypeLabel,
+  campaignBodyKind,
   campaignTextOf,
   confidenceView,
+  editBodyFormatOf,
   editFieldsOf,
   editProblem,
   editedTextOf,
@@ -21,6 +23,7 @@ import {
   itemIsGone,
   originActionErrorOf,
   originErrorMessage,
+  paragraphsText,
   parseCampaignText,
   situationLabel,
 } from '../lib/approval-model';
@@ -153,6 +156,42 @@ describe('approval model (NF-68)', () => {
 
       const message = item();
       expect(editedTextOf(message, editFieldsOf(message, 'Ciao'))).toBe('Ciao');
+    });
+  });
+
+  describe('the body of a campaign in the edit', () => {
+    const PARAGRAPH = '<p style="margin:0 0 16px 0;">';
+    const LINK = '<p><a href="https://api.example.org/api/marketing/visit/a1">Scopri la struttura</a></p>';
+
+    it('campaignBodyKind_TellsTheServerParagraphsFromALayoutAndFromPlainText', () => {
+      expect(campaignBodyKind(`${PARAGRAPH}Ciao,<br>a presto</p>${PARAGRAPH}Secondo</p>`)).toBe('paragraphs');
+      expect(campaignBodyKind(`${PARAGRAPH}Ciao</p>${LINK}`)).toBe('paragraphs');
+      expect(campaignBodyKind(`${PARAGRAPH}Ciao</p><p><a href="https://x.example.org">Any words at all</a></p>`)).toBe('paragraphs');
+      expect(campaignBodyKind('Sconto del 10% per chi prenota presto.')).toBe('text');
+      expect(campaignBodyKind(`${PARAGRAPH}Ciao <strong>amici</strong></p>`)).toBe('html');
+      expect(campaignBodyKind(`${LINK}${PARAGRAPH}Ciao</p>`)).toBe('html');
+      expect(campaignBodyKind(LINK)).toBe('html');
+      expect(campaignBodyKind('<table role="presentation"><tr><td><h1>Torna sul lago</h1></td></tr></table>')).toBe('html');
+      expect(campaignBodyKind('<div>Ciao</div>')).toBe('html');
+    });
+
+    it('paragraphsText_DecodesEntitiesTurnsBreaksIntoLinesAndLeavesTheLinkOut', () => {
+      expect(paragraphsText(`${PARAGRAPH}Caff&#232; &amp; dolci,<br>vi aspettiamo</p>${PARAGRAPH}A presto &lt;3</p>${LINK}`)).toBe(
+        'Caffè & dolci,\nvi aspettiamo\n\nA presto <3',
+      );
+    });
+
+    it('editFieldsOf_ParagraphsCampaign_IsEditedAsItsTextAndSentAsText', () => {
+      const campaign = item({ itemType: 'Campaign', contentText: `Offerta\n\n${PARAGRAPH}Riga 1<br>Riga 2</p>${PARAGRAPH}Secondo</p>${LINK}` });
+      const fields = editFieldsOf(campaign, finalTextOf(campaign));
+      expect(fields).toMatchObject({ subject: 'Offerta', body: 'Riga 1\nRiga 2\n\nSecondo', bodyKind: 'paragraphs' });
+      expect(editedTextOf(campaign, fields)).toBe('Offerta\n\nRiga 1\nRiga 2\n\nSecondo');
+      expect(editBodyFormatOf(campaign, fields)).toBe('text');
+
+      const layout = editFieldsOf(campaign, 'Offerta\n\n<table><tr><td>Ciao</td></tr></table>');
+      expect(layout).toMatchObject({ body: '<table><tr><td>Ciao</td></tr></table>', bodyKind: 'html' });
+      expect(editBodyFormatOf(campaign, layout)).toBeUndefined();
+      expect(editBodyFormatOf(item(), editFieldsOf(item(), 'Ciao'))).toBeUndefined();
     });
   });
 

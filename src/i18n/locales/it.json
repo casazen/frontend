@@ -3129,6 +3129,7 @@
       "edit": "Modifica",
       "edited": "Modifica salvata",
       "editFailed": "Impossibile salvare la modifica",
+      "editInStudio": "Modifica nello studio",
       "executed": {
         "already": "Era già approvato: non è stato inviato di nuovo.",
         "campaign": "Campagna approvata e programmata.",
@@ -3172,8 +3173,12 @@
     "edit": {
       "bodyLabel": "Testo della campagna",
       "campaignHint": "Il testo dell'email, sotto l'oggetto.",
+      "campaignHtmlReadOnly": "Questa e-mail ha un'impaginazione che qui non si modifica: puoi cambiare l'oggetto, oppure rifiutarla e prepararne una nuova.",
+      "campaignTextHint": "Scrivi il testo come lo leggerà l'ospite: una riga vuota separa i paragrafi. Il link alla struttura resta in fondo.",
       "description": "Cambia il testo prima di decidere. L'originale resta qui sotto.",
       "descriptionCampaign": "Cambia l'oggetto e il testo della campagna prima di approvarla. L'originale resta qui sotto.",
+      "descriptionCampaignLayout": "Cambia l'oggetto della campagna prima di approvarla. L'originale resta qui sotto.",
+      "descriptionCampaignSubject": "Cambia l'oggetto della campagna prima di approvarla.",
       "descriptionMessage": "Cambia il messaggio prima che parta verso l'ospite. L'originale resta qui sotto.",
       "descriptionReview": "Cambia la risposta prima che venga pubblicata sotto la recensione. L'originale resta qui sotto.",
       "error": {

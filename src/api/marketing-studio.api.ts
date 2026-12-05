@@ -132,8 +132,10 @@ export interface ImportResult {
 const studio = '/campaigns/studio';
 const AI_TIMEOUT = { timeout: 120000 };
 export const assetQueryKey = ['marketing-assets'];
-export const saveAssetDraft = (asset: {id:string; subject:string; body:string}) =>
-  ApiClient.post<{id:string}>(studio + '/assets/' + asset.id + '/draft', {subject:asset.subject, body:asset.body});
+// Without an edit the stored content is drafted; with one, an e-mail whose campaign is still a draft follows the new words (the server
+// answers the same campaign, and refuses once it left the draft).
+export const saveAssetDraft = (id: string, edit?: { subject: string; body: string; baseRevision?: number }) =>
+  ApiClient.post<{ id: string }>(studio + '/assets/' + id + '/draft', edit ?? {});
 export const dismissAsset = (id: string) => ApiClient.post<void>(studio + '/assets/' + id + '/dismiss', {});
 export const marketingStudioApi = {
   assets: () => ApiClient.get<GeneratedContent[]>(studio + '/assets'),
@@ -166,6 +168,7 @@ export const marketingStudioApi = {
 };
 
 export const contentStudioApi = {
+  asset: (id: string) => ApiClient.get<GeneratedContent>(studio + '/assets/' + id),
   media: (propertyId: string) => ApiClient.get<string[]>(studio + '/media', { propertyId }),
   update: (id: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
     ApiClient.put<GeneratedContent>(studio + '/assets/' + id + '/content', { subject, content, baseRevision }),
@@ -178,3 +181,5 @@ export const contentStudioApi = {
 };
 
 export const revisionsQueryKey = (id: string) => ['marketing-asset-revisions', id];
+
+export const singleAssetQueryKey = (id: string) => ['marketing-asset', id];

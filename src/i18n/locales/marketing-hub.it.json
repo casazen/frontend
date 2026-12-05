@@ -901,6 +901,7 @@
     "wizardNotice": "Ecco la bozza dell'AI, già impaginata come la riceveranno gli ospiti. Correggila a mano, chiedi all'AI di cambiarla o torna a una versione precedente: quando è pronta, salvala e continua.",
     "wizardUnsaved": "Hai modifiche non salvate: salvale o annullale nello studio prima di continuare.",
     "missing": "Questo contenuto non c'è più: forse è stato scartato.",
+    "pendingNotice": "Le modifiche salvate diventano la versione da approvare.",
     "saved": "Modifiche salvate (versione {{number}})",
     "savedVersion": "Salvato · versione {{number}}",
     "unsaved": "Modifiche non salvate",
@@ -1067,6 +1068,70 @@
         "disabled": "La pubblicazione è stata disattivata prima dell'invio.",
         "unavailable": "Gli account non erano collegati o il servizio non era attivo.",
         "provider": "Il servizio di pubblicazione non ha risposto dopo vari tentativi."
+      }
+    },
+    "editor": {
+      "blockType": "Tipo di blocco",
+      "headingPlaceholder": "Titolo {{level}}",
+      "blocks": {
+        "text": "Testo",
+        "h1": "Titolo",
+        "h2": "Sottotitolo",
+        "h3": "Titoletto",
+        "bulletList": "Elenco puntato",
+        "numberedList": "Elenco numerato",
+        "quote": "Citazione",
+        "divider": "Separatore",
+        "multiple": "Più blocchi"
+      },
+      "descriptions": {
+        "text": "Un paragrafo di testo",
+        "h1": "Il titolo più grande",
+        "h2": "Un titolo medio",
+        "h3": "Un titolo piccolo",
+        "bulletList": "Un elenco con i punti",
+        "numberedList": "Un elenco con i numeri",
+        "quote": "Un testo in evidenza, come una citazione",
+        "divider": "Una linea che separa due parti"
+      },
+      "terms": {
+        "text": "testo, paragrafo",
+        "h1": "titolo, intestazione",
+        "h2": "sottotitolo, intestazione",
+        "h3": "titoletto, intestazione",
+        "bulletList": "elenco, punti, lista",
+        "numberedList": "elenco, numeri, lista numerata",
+        "quote": "citazione, evidenza",
+        "divider": "separatore, linea, riga"
+      },
+      "categories": {
+        "text": "Testo",
+        "layout": "Struttura"
+      },
+      "marks": {
+        "bold": "Grassetto",
+        "italic": "Corsivo",
+        "underline": "Sottolineato",
+        "strike": "Barrato"
+      },
+      "align": {
+        "left": "Allinea a sinistra",
+        "center": "Allinea al centro",
+        "right": "Allinea a destra"
+      },
+      "link": {
+        "add": "Aggiungi link",
+        "edit": "Modifica link",
+        "open": "Apri link",
+        "remove": "Rimuovi link",
+        "apply": "Applica",
+        "label": "Indirizzo del link",
+        "placeholder": "https://…",
+        "invalid": "Usa un indirizzo che inizia con https:// oppure mailto:."
+      },
+      "slash": {
+        "label": "Blocchi da inserire",
+        "noResults": "Nessun risultato"
       }
     }
   },
