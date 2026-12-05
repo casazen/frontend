@@ -10,9 +10,9 @@ import { MESSAGE_HUB_CHANNELS, type MessageHubChannel, type MessageHubFilters } 
  * does not exist, an id that is not an id) is ignored, so a stale link or a typed address never breaks the page.
  */
 
-export type InboxView = 'toRespond' | 'all' | 'unread' | 'reviews';
+export type InboxView = 'toRespond' | 'all' | 'unread' | 'reviews' | 'suppliers';
 
-export const INBOX_VIEWS: readonly InboxView[] = ['toRespond', 'all', 'unread', 'reviews'];
+export const INBOX_VIEWS: readonly InboxView[] = ['toRespond', 'all', 'unread', 'reviews', 'suppliers'];
 
 export const DEFAULT_INBOX_VIEW: InboxView = 'all';
 
@@ -79,6 +79,7 @@ export function inboxFilters(state: InboxState): MessageHubFilters {
     ...(state.view === 'toRespond' ? { needsReply: true } : {}),
     ...(state.view === 'unread' ? { unread: true } : {}),
     ...(state.view === 'reviews' ? { kind: 'Review' as const } : {}),
+    ...(state.view === 'suppliers' ? { suppliers: true } : {}),
     ...(state.channel ? { channel: state.channel } : {}),
     ...(state.propertyId ? { propertyId: state.propertyId } : {}),
     ...(state.bookingId ? { bookingId: state.bookingId } : {}),
