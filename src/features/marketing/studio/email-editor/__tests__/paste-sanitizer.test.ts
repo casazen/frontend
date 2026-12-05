@@ -16,6 +16,17 @@ describe('sanitizePastedHtml', () => {
     expect(sanitizePastedHtml('<img src="data:image/png;base64,AAAA" width="10">')).toBe('<img src="data:image/png;base64,AAAA" width="10">');
   });
 
+  it('drops links the e-mail would lose, including a script url with a tab or a newline in the scheme', () => {
+    expect(sanitizePastedHtml('<a href="java\tscript:alert(1)">x</a>')).toBe('<a>x</a>');
+    expect(sanitizePastedHtml('<a href="java\nscript:alert(1)">x</a>')).toBe('<a>x</a>');
+    expect(sanitizePastedHtml('<a href="http://x.it">x</a>')).toBe('<a>x</a>');
+    expect(sanitizePastedHtml('<a href="//evil.example/x">x</a>')).toBe('<a>x</a>');
+    expect(sanitizePastedHtml('<a href="mailto:info@villa.example">x</a>')).toBe('<a href="mailto:info@villa.example">x</a>');
+    expect(sanitizePastedHtml('<img src="https://img.example/a.png" alt="a">')).toBe('<img src="https://img.example/a.png" alt="a">');
+    expect(sanitizePastedHtml('<img src="http://img.example/a.png" alt="a">')).toBe('<img alt="a">');
+    expect(sanitizePastedHtml('<img src="java\tscript:alert(1)" alt="a">')).toBe('<img alt="a">');
+  });
+
   it('keeps the attributes of a copy from the editor itself, still without scripts', () => {
     expect(sanitizePastedHtml('<p class="node-paragraph" style="margin:0">Ciao</p><script>x()</script>')).toBe('<p class="node-paragraph" style="margin:0">Ciao</p>');
   });
