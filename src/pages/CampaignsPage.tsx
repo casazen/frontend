@@ -219,7 +219,6 @@ export function CampaignsPage() {
           </DialogHeader>
           {contentOpen ? (
             <CampaignEditor
-              title={t('marketingHub.campaigns.content')}
               onSaved={() => {
                 setContentOpen(false);
                 requestAnimationFrame(showLibrary);

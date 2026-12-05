@@ -15128,7 +15128,8 @@
         "pushNotifications": "Notifiche push all'app",
         "backendHosting": "Hosting dell'API",
         "frontendHosting": "Hosting dell'applicazione web",
-        "ai": "Generazione di testi con intelligenza artificiale"
+        "ai": "Generazione di testi con intelligenza artificiale",
+        "aiWebSearch": "Ricerca sul web con intelligenza artificiale (eventi e fornitori in zona)"
       }
     }
   },

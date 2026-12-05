@@ -5,16 +5,27 @@ import type {
   ConditionDefinition,
   CreateDraftDto,
   CreateSegmentDto,
+  GuestInterestSuggestion,
+  GuestMarketingCategoriesDto,
+  GuestMarketingCategoriesEditDto,
   ScheduleCampaignDto,
   Segment,
   SegmentPreviewResult,
   SubmitForApprovalDto,
+  SuggestSegmentDto,
 } from '@/types/campaign.types';
+
+const segmentPath = (id: string) => `/campaigns/segments/${encodeURIComponent(id)}`;
+const guestCategoriesPath = (profileId: string) => `/marketing/guests/${encodeURIComponent(profileId)}/categories`;
 
 export const campaignsApi = {
   getSegments: () => ApiClient.get<Segment[]>('/campaigns/segments'),
 
   createSegment: (data: CreateSegmentDto) => ApiClient.post<Segment>('/campaigns/segments', data),
+
+  updateSegment: (id: string, data: CreateSegmentDto) => ApiClient.put<Segment>(segmentPath(id), data),
+
+  deleteSegment: (id: string) => ApiClient.delete<void>(segmentPath(id)),
 
   getSegmentPreview: (segmentId: string, propertyId?: string) =>
     ApiClient.get<SegmentPreviewResult>(`/campaigns/segments/${segmentId}/preview`, propertyId ? {propertyId} : undefined),
@@ -22,7 +33,8 @@ export const campaignsApi = {
   previewCondition: (condition: ConditionDefinition, propertyId?: string) =>
     ApiClient.post<SegmentPreviewResult>('/campaigns/segments/preview', { condition, propertyId }),
 
-  suggestSegment: (brief: string) => ApiClient.post<CreateSegmentDto>('/campaigns/studio/suggest-segment', { brief }),
+  suggestSegment: (brief: string, current?: CreateSegmentDto) =>
+    ApiClient.post<CreateSegmentDto>('/campaigns/studio/suggest-segment', (current ? { brief, current } : { brief }) satisfies SuggestSegmentDto),
 
   getCampaigns: () => ApiClient.get<Campaign[]>('/campaigns'),
 
@@ -36,4 +48,12 @@ export const campaignsApi = {
     ApiClient.post<void>(`/campaigns/${data.campaignId}/schedule`, { scheduledAt: data.scheduledAt }),
 
   getCampaignReport: (campaignId: string) => ApiClient.get<CampaignReport>(`/campaigns/${campaignId}/report`),
+
+  getGuestCategories: (profileId: string) => ApiClient.get<GuestMarketingCategoriesDto>(guestCategoriesPath(profileId)),
+
+  saveGuestCategories: (profileId: string, data: GuestMarketingCategoriesEditDto) =>
+    ApiClient.put<void>(guestCategoriesPath(profileId), data),
+
+  suggestGuestInterests: (profileId: string) =>
+    ApiClient.post<GuestInterestSuggestion>(`${guestCategoriesPath(profileId)}/suggest`, {}),
 };

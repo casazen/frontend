@@ -14,6 +14,12 @@ export const marketingChannels = [
 ] as const;
 export type MarketingChannel = (typeof marketingChannels)[number];
 
+export const socialPostChannels = ['instagram', 'facebook', 'linkedin'] as const;
+export const adChannels = ['google-ads', 'meta-ads', 'linkedin-ads', 'microsoft-ads', 'chatgpt-ads'] as const;
+export type SocialAdChannel = (typeof socialPostChannels)[number] | (typeof adChannels)[number];
+const socialAdChannels: ReadonlySet<string> = new Set([...socialPostChannels, ...adChannels]);
+export const isSocialAdChannel = (channel: string): channel is SocialAdChannel => socialAdChannels.has(channel);
+
 export interface NewsletterSettings {
   segmentId: string | null;
   propertyId: string | null;
@@ -33,17 +39,20 @@ export interface MarketingSettings {
   newsletter: NewsletterSettings;
 }
 
+// 'recurring' is an event the town's Wikipedia page says happens every year: its date this year is still to be checked.
+export type EventConfidence = 'confirmed' | 'provisional' | 'recurring';
+
 export interface LocalEvent {
   name: string;
   date: string;
   source: string;
   description: string;
-  confidence?: string;
+  confidence?: EventConfidence | null;
 }
 
 export interface ContentBrief {
   propertyId: string;
-  segmentId: string;
+  segmentId?: string;
   channel: MarketingChannel;
   brief: string;
   eventName?: string;
@@ -65,7 +74,7 @@ export interface GeneratedContent {
   body: string;
   id: string;
   propertyId: string;
-  segmentId: string;
+  segmentId: string | null;
   channel: MarketingChannel;
   approvedAt: string | null;
   trackingUrl: string | null;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Upload, UsersRound } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -15,7 +16,7 @@ import { PickCard } from '@/features/marketing/pick-card';
 import { recipeText } from '@/features/marketing/recipe-text';
 import { SEGMENT_RECIPES, propertyRecipes, type SegmentRecipe } from '@/features/marketing/segment-recipes';
 import { SegmentWizard } from '@/features/marketing/segment-wizard';
-import { useSegments } from '@/queries/campaigns';
+import { refreshSegmentList, useSegments } from '@/queries/campaigns';
 import { useProperties } from '@/queries/use-properties';
 import type { Segment } from '@/types/campaign.types';
 
@@ -24,12 +25,15 @@ const EMPTY_STEPS = ['pick', 'check', 'write'] as const;
 
 interface WizardRequest {
   recipeId?: string;
+  segment?: Segment;
 }
 
 export function SegmentsPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
-  const segments = useSegments();
+  const queryClient = useQueryClient();
+  // The cards say which campaigns, contents and newsletter use each group, and those change on other pages.
+  const segments = useSegments(true, { fresh: true });
   const properties = useProperties({ mode: 'short' });
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [importOpen, setImportOpen] = useState(() => params.has('import'));
@@ -138,6 +142,7 @@ export function SegmentsPage() {
                 env={env}
                 photosOf={(id) => properties.data?.find((property) => property.id === id)?.photoUrls}
                 onWrite={(item: Segment) => setCampaignFor(item.id)}
+                onEdit={(item: Segment) => setWizard({ segment: item })}
               />
             ))}
           </div>
@@ -153,11 +158,13 @@ export function SegmentsPage() {
       ) : null}
 
       <SegmentWizard
+        key={wizard?.segment?.id ?? 'new'}
         open={wizard !== null}
         onOpenChange={(open) => {
           if (!open) setWizard(null);
         }}
         initialRecipeId={wizard?.recipeId}
+        segment={wizard?.segment}
         onWriteCampaign={(segment) => {
           setWizard(null);
           setCampaignFor(segment.id);
@@ -166,7 +173,9 @@ export function SegmentsPage() {
       <CampaignWizard
         open={campaignFor !== null}
         onOpenChange={(open) => {
-          if (!open) setCampaignFor(null);
+          if (open) return;
+          setCampaignFor(null);
+          void refreshSegmentList(queryClient);
         }}
         initialSegmentId={campaignFor ?? undefined}
       />
