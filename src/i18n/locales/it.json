@@ -2070,7 +2070,7 @@
       },
       "flags": {
         "title": "Funzioni attive",
-        "description": "Le funzioni si accendono e si spengono con le variabili d’ambiente Features__<Nome> del backend: qui si vede come sono in questo ambiente.",
+        "description": "Le funzioni si accendono e si spengono con le variabili d’ambiente del backend che iniziano con Features__: qui si vede come sono in questo ambiente.",
         "loading": "Caricamento delle funzioni",
         "summary": "{{enabled}} attive su {{total}}",
         "on": "Attiva",

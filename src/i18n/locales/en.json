@@ -2070,7 +2070,7 @@
       },
       "flags": {
         "title": "Switched-on functions",
-        "description": "Functions are switched on and off with the backend environment variables Features__<Name>: this is how they are in this environment.",
+        "description": "Functions are switched on and off with the backend environment variables that start with Features__: this is how they are in this environment.",
         "loading": "Loading the functions",
         "summary": "{{enabled}} on out of {{total}}",
         "on": "On",

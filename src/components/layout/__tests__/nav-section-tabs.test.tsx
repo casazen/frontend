@@ -139,8 +139,12 @@ describe('NavSectionTabs (UI-04a)', () => {
   });
 
   it('NavSectionTabs_StaffConsoleAndAmministrazione_HaveTabsTooAndTheSupplierAreaKeepsItsLinks', () => {
-    renderAt('/app/admin/cin');
-    expect(labelsOf('Sezioni di Conformità')).toEqual(['Conformità', 'Tassa di Soggiorno', 'Dati normativi LTR', 'Regioni ISTAT']);
+    renderAt('/app/admin/suppliers');
+    expect(labelsOf('Sezioni di Fornitori')).toContain('Fornitori');
+    cleanup();
+
+    renderAt('/app/admin/compliance/tax-rates');
+    expect(screen.getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/admin/settings');
     cleanup();
 
     renderAt('/app/account/statements', { flags: { agencyTier: true } });
