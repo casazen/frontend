@@ -39,7 +39,7 @@ describe('add-ons of the offer of 2026-12', () => {
   const catalog = [
     { code: 'fiscal', context: 'all' as const, priceMonthly: 5, currency: 'EUR', purchasable: true },
     { code: 'sdi', context: 'all' as const, priceMonthly: 4, currency: 'EUR', purchasable: true, requires: ['fiscal'] },
-    { code: 'channels', context: 'short-rent' as const, priceMonthly: 219, pricePerPropertyMonthly: 2, currency: 'EUR', purchasable: true },
+    { code: 'channels', context: 'short-rent' as const, priceMonthly: 50, pricePerPropertyMonthly: 3, currency: 'EUR', purchasable: true },
   ];
   it('adds the fiscal documents with the SDI sends, and drops the SDI sends with them', () => {
     expect(withRequiredAddons(['sdi'], catalog)).toEqual(['sdi', 'fiscal']);
@@ -47,6 +47,6 @@ describe('add-ons of the offer of 2026-12', () => {
   });
   it('prices the channel manager with its fee and one property to start', () => {
     const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };
-    expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(251);
+    expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(83);
   });
 });
