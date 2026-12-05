@@ -11,11 +11,15 @@ describe('safeReturnTo', () => {
     'https://evil.example/register',
     '//evil.example/register',
     '/\\evil.example',
+    // Browsers drop tab and newline while they parse a URL, so `/<tab>/evil.example` would be followed as `//evil.example`.
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/app\tx',
     'javascript:alert(1)',
     'register',
     '/app\u0000',
     '',
-  ])('unsafeOrForeign_%s_IsRejected', (value) => {
+  ])('unsafeOrForeign_%j_IsRejected', (value) => {
     expect(safeReturnTo(value)).toBeNull();
   });
 

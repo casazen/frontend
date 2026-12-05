@@ -16,8 +16,52 @@ const refused = () => {
   throw new DOMException('Access is denied for this document.', 'SecurityError');
 };
 
+class AnsweringXhr {
+  static readonly sent: { method: string; url: string }[] = [];
+  readonly upload = undefined;
+  timeout = 0;
+  status = 0;
+  statusText = '';
+  responseText = '';
+  responseURL = '';
+  onloadend: ((event?: unknown) => void) | null = null;
+  private method = '';
+  private url = '';
+
+  open(method: string, url: string) {
+    this.method = method;
+    this.url = url;
+  }
+
+  setRequestHeader() {}
+
+  addEventListener() {}
+
+  removeEventListener() {}
+
+  getAllResponseHeaders() {
+    return 'content-type: application/json\r\n';
+  }
+
+  abort() {}
+
+  send() {
+    AnsweringXhr.sent.push({ method: this.method, url: this.url });
+    setTimeout(() => {
+      this.status = 200;
+      this.statusText = 'OK';
+      this.responseURL = this.url;
+      this.responseText = JSON.stringify({ siteEmbed: true });
+      this.onloadend?.();
+    });
+  }
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(window, 'cookieStore');
+  AnsweringXhr.sent.length = 0;
 });
 
 describe('the API client and the cookie', () => {
@@ -33,5 +77,22 @@ describe('the API client and the cookie', () => {
     expect(answer).toHaveBeenCalledTimes(1);
     expect(cookie).not.toHaveBeenCalled();
     expect(wrote).not.toHaveBeenCalled();
+  });
+
+  // Browsers send our requests through the XHR adapter, and since axios 1.21 that adapter looks for the XSRF cookie in the Cookie Store
+  // API (`window.cookieStore`) before `document.cookie`.
+  it('axios_xhrAdapter_readsNoCookieAndNoCookieStore', async () => {
+    const cookie = vi.spyOn(Document.prototype, 'cookie', 'get').mockImplementation(refused);
+    const cookieStore = { get: vi.fn(async () => null) };
+    Object.defineProperty(window, 'cookieStore', { configurable: true, value: cookieStore });
+    vi.stubGlobal('XMLHttpRequest', AnsweringXhr);
+    const { default: axios } = await import('@/lib/axios');
+
+    const response = await axios.get<{ siteEmbed: boolean }>('/public/features', { public: true, adapter: 'xhr' });
+
+    expect(response.data).toEqual({ siteEmbed: true });
+    expect(AnsweringXhr.sent).toEqual([{ method: 'GET', url: `${window.location.origin}/api/public/features` }]);
+    expect(cookie).not.toHaveBeenCalled();
+    expect(cookieStore.get).not.toHaveBeenCalled();
   });
 });
