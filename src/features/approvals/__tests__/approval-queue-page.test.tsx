@@ -447,7 +447,9 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       fireEvent.change(subject, { target: { value: 'Nuova offerta' } });
       fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
 
-      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', 'Nuova offerta\n\nSconto del 10% per chi prenota presto.'));
+      await waitFor(() =>
+        expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', 'Nuova offerta\n\nSconto del 10% per chi prenota presto.', 'text'),
+      );
     });
 
     it('ApprovalQueuePage_CampaignWithoutASubject_SaysSoAndSendsNothing', async () => {

@@ -195,6 +195,13 @@ describe('approval model (NF-68)', () => {
       expect(editBodyFormatOf(campaign, layout)).toBeUndefined();
       expect(editBodyFormatOf(item(), editFieldsOf(item(), 'Ciao'))).toBeUndefined();
     });
+
+    it('editFieldsOf_PlainTextCampaignWithAngleBrackets_IsEditedAsTextAndSentAsText', () => {
+      const campaign = item({ itemType: 'Campaign', contentText: 'Offerta\n\nScrivi a <info@hotel.it>,\nciao <nome>.' });
+      const fields = editFieldsOf(campaign, finalTextOf(campaign));
+      expect(fields).toMatchObject({ subject: 'Offerta', body: 'Scrivi a <info@hotel.it>,\nciao <nome>.', bodyKind: 'text' });
+      expect(editBodyFormatOf(campaign, fields)).toBe('text');
+    });
   });
 
   describe('what the API would refuse in an edit', () => {

@@ -169,8 +169,10 @@ export function editFieldsOf(item: Pick<ApprovalQueueItem, 'itemType'>, text: st
   return { text, subject: '', body: '' };
 }
 
+// A plain body goes back as text too: cleaned as HTML, words in angle brackets (<info@hotel.it>, <nome>) would be dropped and the
+// line breaks would collapse, while the server turns text into the escaped paragraphs the host sees in the field.
 export function editBodyFormatOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields): 'text' | undefined {
-  return isCampaign(item) && fields.bodyKind === 'paragraphs' ? 'text' : undefined;
+  return isCampaign(item) && (fields.bodyKind === 'paragraphs' || fields.bodyKind === 'text') ? 'text' : undefined;
 }
 
 export function editedTextOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields): string {
