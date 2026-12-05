@@ -22,7 +22,7 @@ Il **CIN** (codice identificativo nazionale) è il codice che ogni alloggio in a
 | Conformità CIN | Mostra il CIN di ogni immobile, se è valido, mancante o non valido, e la scadenza | Adempimenti › CIN | gestore, amministratore | Disponibile | Controllare il CIN di tutti gli immobili |
 | Richiesta del CIN | Apre il portale del Ministero del Turismo (BDSR) dove si chiede il codice | Adempimenti › CIN, pulsante «Richiedi il CIN sul portale» | gestore, amministratore | Disponibile | Chiedere il CIN |
 | Inserimento del CIN | Salva il codice e ne controlla il formato | Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione | chi può modificare gli immobili | Disponibile | Inserire o correggere il CIN |
-| Identificazione e accesso | Imposta il codice della serratura di ogni immobile e apre il QR di ingresso | Adempimenti › Identificazione | chi può modificare gli immobili | Disponibile | Impostare il codice della serratura |
+| Identificazione e accesso | Imposta il codice della serratura di ogni immobile e apre il QR di ingresso | Impostazioni › Identificazione | chi può modificare gli immobili | Disponibile | Impostare il codice della serratura |
 | Verifica dell'identità dell'ospite | L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento | Check-in online dell'ospite | ospite | Su attivazione | Capire la verifica dell'identità |
 | Decisione dell'operatore | Una persona approva, rifiuta o chiede una nuova foto | Cruscotto › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
 | Notifica alla polizia del Ticino | Prepara il file da caricare sul portale cantonale e tiene traccia del giorno | Adempimenti (voce «Notifica»), scheda immobile | chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti | Disponibile | Notificare gli ospiti alla polizia del Ticino |
@@ -128,7 +128,7 @@ Se non hai ancora il codice, vedi «Chiedere il CIN».
 
 ### Impostare il codice della serratura
 **Ti serve:** il permesso di modificare gli immobili e il codice della serratura (CasaZen non apre la porta: manda il codice all'ospite).
-1. Apri **Adempimenti › Identificazione**.
+1. Apri **Impostazioni › Identificazione** (solo titolare e amministratori).
 2. Sulla riga dell'immobile premi «Imposta codice» (o «Cambia codice»).
 3. Scrivi il «Codice della serratura» e premi «Salva codice». Dopo il salvataggio non lo rivedi più.
 4. Per stampare il QR dell'ingresso premi «QR di ingresso».

@@ -54,11 +54,13 @@ describe('route manifest: the settings of the assistant (E05/F05/US04/T02, behin
     const writer = holding('property.read', 'property.write', 'booking.read');
     const reader = holding('property.read', 'booking.read');
 
-    expect(entry && hasEntryPermission(entry, writer)).toBe(true);
+    expect(entry && hasEntryPermission(entry, admin)).toBe(true);
+    expect(entry && hasEntryPermission(entry, writer)).toBe(false);
     expect(entry && hasEntryPermission(entry, reader)).toBe(false);
     expect(getNavChildren('/app/short-rent/settings/ai', admin, ON).map((page) => page.path)).toContain(ASSISTANT_PATH);
     expect(getSecondaryNavEntries('short-rent', admin, ON).map((page) => page.path)).not.toContain(ASSISTANT_PATH);
-    expect(getNavChildren('/app/short-rent/settings', writer, ON).map((page) => page.path)).toContain('/app/short-rent/settings/ai');
+    expect(getNavChildren('/app/short-rent/settings', admin, ON).map((page) => page.path)).toContain('/app/short-rent/settings/ai');
+    expect(getNavChildren('/app/short-rent/settings', writer, ON).map((page) => page.path)).not.toContain('/app/short-rent/settings/ai');
     expect(getSecondaryNavEntries('short-rent', reader, ON).map((page) => page.path)).not.toContain(ASSISTANT_PATH);
   });
 

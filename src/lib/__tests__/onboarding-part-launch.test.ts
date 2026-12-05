@@ -120,7 +120,8 @@ describe('the launch registry of the plan «Inizia con CasaZen» (E10/F03/US02/T
 
     expect(resolveLaunchTarget('compliance', null, PROPERTY, readOnly)).toBeNull();
     expect(resolveLaunchTarget('listings', null, PROPERTY, readOnly)).toBeNull();
-    expect(resolveLaunchTarget('channels', null, null, readOnly)?.to).toBe('/app/short-rent/channels');
+    expect(resolveLaunchTarget('channels', null, null, readOnly)).toBeNull();
+    expect(resolveLaunchTarget('channels', null, null, permissions(['property.read', 'org.billing.admin']))?.to).toBe('/app/short-rent/channels');
   });
 
   it('resolveLaunchTarget_UnknownTarget_ResolvesToNullNeverToTheDashboard', () => {

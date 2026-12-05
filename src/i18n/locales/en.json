@@ -2036,6 +2036,50 @@
         "done": "Decision saved.",
         "error": "Could not save the decision."
       }
+    },
+    "integrations": {
+      "description": "The state of the outside services the platform depends on, the functions switched on in this environment and the pages where the connections are managed.",
+      "status": {
+        "healthy": "Working",
+        "degraded": "Incomplete",
+        "unhealthy": "Not working"
+      },
+      "checks": {
+        "database": "Database",
+        "hangfire": "Job queues (Hangfire)",
+        "dbConnections": "Database connections",
+        "email": "Email (Resend)",
+        "storage": "File storage",
+        "stripe": "Payments (Stripe)",
+        "einvoicing": "E-invoicing (SDI)",
+        "biometrics": "Identity verification",
+        "auth0": "Sign-in (Auth0)",
+        "vercel": "Domains (Vercel)",
+        "apiUrl": "Public API address",
+        "legal": "Legal documents",
+        "comuni": "ISTAT municipalities list"
+      },
+      "health": {
+        "title": "Outside services",
+        "description": "Refreshes by itself every minute. For each service that is not configured it says what is missing, never the values of the keys.",
+        "refresh": "Refresh",
+        "loading": "Loading the state of the services",
+        "loadError": "The state of the services could not be read.",
+        "overall": "Overall state",
+        "commit": "Version {{commit}}"
+      },
+      "flags": {
+        "title": "Switched-on functions",
+        "description": "Functions are switched on and off with the backend environment variables that start with Features__: this is how they are in this environment.",
+        "loading": "Loading the functions",
+        "summary": "{{enabled}} on out of {{total}}",
+        "on": "On",
+        "off": "Off"
+      },
+      "operations": {
+        "title": "Managing the connections",
+        "description": "The pages of the console where the connections of the organizations are prepared and followed."
+      }
     }
   },
   "agencyFinance": {
@@ -17637,7 +17681,17 @@
       "website": "Booking website",
       "money": "Payments and plan",
       "tools": "Integrations and assistant",
-      "empty": "No settings are available for your role."
+      "empty": "No settings are available for your role.",
+      "business": "Business",
+      "access": "Users and access",
+      "payments": "Payments",
+      "compliance": "Tax and compliance",
+      "channels": "Channels and integrations",
+      "calendars": "Calendars",
+      "operations": "Operations",
+      "communication": "Communication and AI",
+      "platform": "Platform",
+      "reference": "Regulatory tables"
     },
     "accountant": "Accountant",
     "accountHome": "Home",
@@ -17768,7 +17822,7 @@
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
     "reviews": "Reviews",
-    "bookingFlow": "Flow",
+    "bookingFlow": "Booking flow",
     "routines": "AI routines",
     "channelCommissions": "Channel commissions",
     "channels": "Channels and calendars",
@@ -17780,7 +17834,13 @@
     "selfBilling": "Self-billed invoices (TD17)",
     "withholding": "Withholding tax",
     "sdiUsage": "SDI usage",
-    "serviceDisputes": "Disputes"
+    "serviceDisputes": "Disputes",
+    "taxProfile": "Tax profile",
+    "billingSetup": "Invoicing",
+    "policeSender": "Police and ISTAT reporting",
+    "octorateConnect": "Channel manager",
+    "marketingSettings": "Marketing",
+    "adminIntegrations": "Integrations"
   },
   "notFound": {
     "title": "Page not found",
@@ -23172,7 +23232,7 @@
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
           "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",
           "At departure, open the check-out flow and review the information shown. Check stay status and payment status separately.",
-          "For a recurring task, open Short-term rentals → AI routines. On a phone, start from More. Choose a template from the library, review its trigger and actions, then test the configuration."
+          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration."
         ]
       },
       "ical": {
@@ -23228,11 +23288,12 @@
       },
       "team": {
         "title": "Organisation, people and permissions",
-        "keywords": "agency administration invitations plan billing",
+        "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
           "In Administration, review organisation members and invite collaborators if authorised. Assign the role and property scope needed for their work.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
+          "Settings, at the foot of the Short-term rentals menu, is the one place where the area is configured, and only the owner and the administrators of the organisation see it. It gathers the workspace (organisation, invitations, trusted suppliers), the booking website, payments and plan, tax and compliance (tax profile, invoicing, police and ISTAT reporting, identification and access), channels and integrations (channels and calendars, OTA, channel manager), operations (booking flow, AI routines, guest portal) and communication (WhatsApp, AI, marketing). Other roles do not see Settings and, if they open the address of one of these pages, they are told it is reserved.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately."
         ]
       },
@@ -23252,6 +23313,7 @@
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
+          "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune.",
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
@@ -35852,6 +35914,12 @@
       "line": "CasaZen guarantee",
       "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
       "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
+    }
+  },
+  "settingsHub": {
+    "marketing": {
+      "description": "Sender, consents and style of the campaigns to guests.",
+      "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Guests and marketing."
     }
   }
 }

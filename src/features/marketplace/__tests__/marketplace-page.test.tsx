@@ -163,7 +163,7 @@ function target(testId: string) {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:property.write']);
+  workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:property.write', 'short-rent:org.billing.admin']);
   hooks.catalog.mockReturnValue(catalogAnswer(catalog()));
   hooks.entry.mockReturnValue({ data: undefined, isLoading: true, isError: false, error: null, refetch: vi.fn() });
   api.getProperties.mockResolvedValue([PROPERTY]);
@@ -421,7 +421,7 @@ describe('MarketplacePage · Scopri', () => {
   });
 
   it('MarketplacePage_Scopri_WithoutPropertyWrite_NeitherShowsNorReadsThePayments', async () => {
-    workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read']);
+    workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:org.billing.admin']);
     renderAt(<MarketplacePage />);
 
     await screen.findByTestId('marketplace-integration-calendars');
