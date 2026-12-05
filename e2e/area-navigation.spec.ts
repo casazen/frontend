@@ -231,16 +231,16 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(menu.getByRole('link', { name: 'Incassi' })).toHaveAttribute('aria-current', 'page');
     });
 
-    test('the iCal calendar of the supplier is reached from the availability', async ({ page }) => {
+    test('the iCal calendar of the supplier is reached from the settings', async ({ page }) => {
       await setDemoProfile(page, 'supplier');
       await mockSupplierConsoleApi(page, { active: true });
-      await page.goto(demoUrl('/app/supplier/availability', 'supplier'), { waitUntil: 'domcontentloaded' });
+      await page.goto(demoUrl('/app/supplier/settings', 'supplier'), { waitUntil: 'domcontentloaded' });
 
-      await page.getByRole('group', { name: 'Pagine collegate' }).getByRole('link', { name: 'Calendario' }).click();
+      await page.getByRole('region', { name: 'Calendari' }).getByRole('link', { name: 'Calendario' }).click();
 
       await expect(page).toHaveURL(/\/app\/supplier\/calendar$/);
       await expect(
-        page.getByRole('navigation', { name: 'Menu Portale fornitori' }).getByRole('link', { name: 'Disponibilità' }),
+        page.getByRole('navigation', { name: 'Menu Portale fornitori' }).getByRole('link', { name: 'Impostazioni' }),
       ).toHaveAttribute('aria-current', 'page');
     });
 
