@@ -15,7 +15,7 @@ import { getFirstPropertyRoute, getHomeRouteForRentalType, getStaleConsentDocume
 import type { BillingPlan, RentalType, UserDetail } from '@/types';
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import { ConsentsStep } from './components/consents-step';
-import { addonsForTier, agencyBaseEstimate, allowsExtras, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withRequiredAddons, type CommercialSelection, type SignupProfile } from './commercial-model';
+import { addonsForTier, agencyBaseEstimate, allowsExtras, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection, type SignupProfile } from './commercial-model';
 import { useReloadLegalDocuments } from '@/queries/use-legal';
 import { markSignupAttributionReady, syncSignupAttribution } from '@/lib/signup-attribution';
 import { BillingProfileForm } from '@/features/billing/components/billing-profile-form';
@@ -162,17 +162,19 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   function chooseRentalArea(area: RentalType) {
     if (!selection) return;
     const eligible = applicableAddons(catalog.data ?? [], area);
-    setSelection({ ...selection, rentalArea: area, addons: selection.addons.filter(code => eligible.some(addon => addon.code === code)) });
+    const kept = selection.addons.filter(code => eligible.some(addon => addon.code === code));
+    setSelection({ ...selection, rentalArea: area, addons: withoutMissingRequirements(kept, eligible) });
   }
 
   function choosePlan(tier: BillingPlan['tier']) {
     if (!selection) return;
     const nextAddons = addonsForTier(catalog.data ?? [], tier);
-    setSelection({ ...selection, planTier: tier, addons: allowsExtras(tier) ? selection.addons.filter(code => {
+    const kept = allowsExtras(tier) ? selection.addons.filter(code => {
       const next = nextAddons.find(addon => addon.code === code);
       if (!next?.purchasable || next.priceMonthly === null) return false;
       return !next.includedInPlans?.includes(selection.planTier) || next.includedInPlans.includes(tier);
-    }) : [] });
+    }) : [];
+    setSelection({ ...selection, planTier: tier, addons: withoutMissingRequirements(kept, nextAddons) });
   }
 
   async function provision(consents: OnboardingConsentsPayload) {

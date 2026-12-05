@@ -34,6 +34,13 @@ export function withRequiredAddons(addons: string[], catalog: CommercialAddon[])
 export function withoutDependents(addons: string[], removed: string, catalog: CommercialAddon[]): string[] {
   return addons.filter(code => code !== removed && !(catalog.find(addon => addon.code === code)?.requires ?? []).includes(removed));
 }
+
+/** A plan or area change can drop a module another add-on still needs: SDI sends do not stay without fiscal documents. */
+export function withoutMissingRequirements(addons: string[], catalog: CommercialAddon[]): string[] {
+  const selected = new Set(addons);
+  const kept = addons.filter(code => (catalog.find(addon => addon.code === code)?.requires ?? []).every(required => selected.has(required)));
+  return kept.length === addons.length ? addons : withoutMissingRequirements(kept, catalog);
+}
 export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier): CommercialAddon[] {
   if (tier === 'Agency') return catalog.map(addon => ({
     ...addon,

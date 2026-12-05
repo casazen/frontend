@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withRequiredAddons, type CommercialSelection } from '../commercial-model';
+import { agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection } from '../commercial-model';
 import type { BillingPlan } from '@/types';
 const plan: BillingPlan = { tier: 'Agency', displayName: 'Agency', priceMonthly: 12, currency: 'EUR', unitAllowance: -1, features: [], purchasable: true };
 const addons = [{ code: 'channels', context: 'short-rent' as const, priceMonthly: 3, currency: 'EUR', purchasable: true }];
@@ -44,6 +44,8 @@ describe('add-ons of the offer of 2026-12', () => {
   it('adds the fiscal documents with the SDI sends, and drops the SDI sends with them', () => {
     expect(withRequiredAddons(['sdi'], catalog)).toEqual(['sdi', 'fiscal']);
     expect(withoutDependents(['fiscal', 'sdi', 'channels'], 'fiscal', catalog)).toEqual(['channels']);
+    expect(withoutMissingRequirements(['sdi', 'channels'], catalog)).toEqual(['channels']);
+    expect(withoutMissingRequirements(['sdi', 'fiscal', 'channels'], catalog)).toEqual(['sdi', 'fiscal', 'channels']);
   });
   it('prices the channel manager with its fee and one property to start', () => {
     const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };

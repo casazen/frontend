@@ -96,6 +96,39 @@ describe('commercial profile and configuration', () => {
       commercialSignup: expect.objectContaining({ planTier: 'Pro', addons: ['fiscal', 'channels', 'direct-booking'] }),
     }));
   });
+  it('drops SDI when a plan change removes the fiscal documents it requires', async () => {
+    vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
+      { code: 'fiscal', context: 'all', priceMonthly: null, currency: 'EUR', purchasable: false, includedInPlans: ['Scale'], ownerOffer: { priceMonthly: 5, purchasable: true } },
+      { code: 'sdi', context: 'all', priceMonthly: 4, currency: 'EUR', purchasable: true, requires: ['fiscal'] },
+    ]);
+    start();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.click(await screen.findByRole('button', { name: /Scale/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /^Invio fatture allo SDI/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Pro/ }));
+    expect(screen.getByRole('checkbox', { name: /^Invio fatture allo SDI/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /^Documenti fiscali/ })).not.toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
+    expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
+      commercialSignup: expect.objectContaining({ planTier: 'Pro', addons: [] }),
+    }));
+  });
+  it('drops SDI when the rental area removes the fiscal documents it requires', async () => {
+    vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
+      { code: 'fiscal', context: 'short-rent', priceMonthly: 5, currency: 'EUR', purchasable: true },
+      { code: 'sdi', context: 'all', priceMonthly: 4, currency: 'EUR', purchasable: true, requires: ['fiscal'] },
+    ]);
+    start();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.click(await screen.findByRole('button', { name: /Pro/ }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /^Invio fatture allo SDI/ }));
+    expect(screen.getByRole('checkbox', { name: /^Documenti fiscali/ })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: 'Affitti lungo termine' }));
+    expect(screen.getByRole('checkbox', { name: /^Invio fatture allo SDI/ })).not.toBeChecked();
+    expect(screen.queryByRole('checkbox', { name: /^Documenti fiscali/ })).not.toBeInTheDocument();
+  });
   it('requires an agency name and explains founder administration and invite-only membership', async () => {
     start(); fireEvent.click(screen.getByTestId('signup-profile-agency'));
     await screen.findByText('Sincronizzazione automatica con i portali OTA', { selector: 'li' });
