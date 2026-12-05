@@ -467,6 +467,8 @@ describe('GuestList: the CRM profiles of the host', () => {
     ['a direct customer not confirmed yet', { emailBasis: 'SoftOptIn', emailReachable: false, emailReachabilityReason: 'not_confirmed' }, 'toConfirm'],
     ['a direct customer who confirmed', { emailBasis: 'SoftOptIn', emailReachable: true, emailReachabilityReason: null }, 'softOptIn'],
     ['an address that opted out', { emailBasis: 'Consent', emailReachable: false, emailReachabilityReason: 'suppressed' }, 'unsubscribed'],
+    ['an address the mail no longer reaches', { emailBasis: 'Consent', emailReachable: false, emailReachabilityReason: 'undeliverable' }, 'undeliverable'],
+    ['a direct customer whose mail bounced', { emailBasis: 'SoftOptIn', emailReachable: false, emailReachabilityReason: 'undeliverable' }, 'undeliverable'],
     ['the forward address of a channel', { emailBasis: 'ServiceOnly', emailReachable: false, emailReachabilityReason: 'ota_forward' }, 'serviceOnly'],
   ] as const)('GuestList_TheEmailStateOf_%s_FollowsTheReasonOfTheServer', async (_name, facts, state) => {
     vi.mocked(CrmApi.getGuests).mockResolvedValue(page([profile(facts)]));

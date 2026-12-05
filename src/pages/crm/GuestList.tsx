@@ -43,12 +43,14 @@ const NEXT_STEPS: Record<NextStepKind, { titleKey: string; detailKey: string; ct
 };
 
 function emailStateOfProfile(profile: CrmProfileListItem) {
+  const reason = profile.emailReachabilityReason;
   return contactStateOf({
     hasAddress: profile.emailMasked !== '',
     basis: profile.emailBasis,
     reachable: profile.emailReachable,
-    suppressed: profile.emailReachabilityReason === 'suppressed',
-    otaForward: profile.emailReachabilityReason === 'ota_forward',
+    suppressed: reason === 'suppressed' || reason === 'undeliverable',
+    undeliverable: reason === 'undeliverable',
+    otaForward: reason === 'ota_forward',
   });
 }
 

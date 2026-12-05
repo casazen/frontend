@@ -194,12 +194,12 @@ Il registro mostra le ultime esecuzioni.
 Fino a 50 tag per ospite, di massimo 40 caratteri. I tag sono tuoi: servono per ritrovare gli ospiti e prepararli per gli invii.
 
 ### Chiedere la conferma di un contatto
-**Ti serve:** un ospite con il consenso al marketing dato ma non ancora confermato («Da confermare»). Per scrivere per novità e offerte a un ospite con consenso non ancora confermato:
+**Ti serve:** un ospite «Da confermare»: ha dato il consenso al marketing, ha prenotato direttamente da te o arriva da un elenco importato, e non ha ancora confermato l'indirizzo. Per potergli scrivere per novità e offerte:
 1. Apri il profilo › «Contatti».
 2. Sulla riga dell'email premi «Invia la richiesta di conferma».
 3. L'ospite riceve un'email per confermare l'iscrizione.
 
-Non puoi rimandare la richiesta dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo, né a chi ha chiesto di non ricevere più email.
+Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
 
 ### Unire due schede doppie
 **Ti serve:** il permesso di modificare gli ospiti.
@@ -329,7 +329,7 @@ Sì: attivala in simulazione («Test»), oppure usa «Prova su una prenotazione�
 I messaggi non ancora partiti non partono più: nell'elenco della prenotazione il motivo è «La routine è stata spenta o non contiene più questo messaggio».
 
 ### Perché un ospite non può ricevere la mia campagna?
-Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
+Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo a cui le e-mail non arrivano più («E-mail non consegnate»), avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
 
 ### Il CRM manda messaggi su WhatsApp?
 No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefonate. Sui social CasaZen pubblica post (se la pubblicazione sui social è attiva), non messaggi privati.

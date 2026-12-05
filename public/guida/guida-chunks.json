@@ -4594,7 +4594,7 @@
    "titolo": "Chiedere la conferma di un contatto",
    "url": "/guida/routine-ai-crm.html#chiedere-la-conferma-di-un-contatto",
    "stato": "su-attivazione",
-   "testo": "Routine AI, ospiti e marketing (Affitti brevi; si trova in: Affitti brevi › Routine AI · Affitti brevi › Ospiti e marketing; per: Gestore, Amministratore) — come fare: Chiedere la conferma di un contatto\n\nTi serve: un ospite con il consenso al marketing dato ma non ancora confermato («Da confermare»). Per scrivere per novità e offerte a un ospite con consenso non ancora confermato:\n1. Apri il profilo › «Contatti».\n2. Sulla riga dell'email premi «Invia la richiesta di conferma».\n3. L'ospite riceve un'email per confermare l'iscrizione.\nNon puoi rimandare la richiesta dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo, né a chi ha chiesto di non ricevere più email."
+   "testo": "Routine AI, ospiti e marketing (Affitti brevi; si trova in: Affitti brevi › Routine AI · Affitti brevi › Ospiti e marketing; per: Gestore, Amministratore) — come fare: Chiedere la conferma di un contatto\n\nTi serve: un ospite «Da confermare»: ha dato il consenso al marketing, ha prenotato direttamente da te o arriva da un elenco importato, e non ha ancora confermato l'indirizzo. Per potergli scrivere per novità e offerte:\n1. Apri il profilo › «Contatti».\n2. Sulla riga dell'email premi «Invia la richiesta di conferma».\n3. L'ospite riceve un'email per confermare l'iscrizione.\nIl pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo."
   },
   {
    "id": "routine-ai-crm#unire-due-schede-doppie",
@@ -4850,7 +4850,7 @@
    "titolo": "Perché un ospite non può ricevere la mia campagna?",
    "url": "/guida/routine-ai-crm.html#perche-un-ospite-non-puo-ricevere-la-mia-campagna",
    "stato": "su-attivazione",
-   "testo": "Routine AI, ospiti e marketing (Affitti brevi; si trova in: Affitti brevi › Routine AI · Affitti brevi › Ospiti e marketing; per: Gestore, Amministratore) — domanda frequente\n\nDomanda: Perché un ospite non può ricevere la mia campagna?\nRisposta: Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese."
+   "testo": "Routine AI, ospiti e marketing (Affitti brevi; si trova in: Affitti brevi › Routine AI · Affitti brevi › Ospiti e marketing; per: Gestore, Amministratore) — domanda frequente\n\nDomanda: Perché un ospite non può ricevere la mia campagna?\nRisposta: Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo a cui le e-mail non arrivano più («E-mail non consegnate»), avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese."
   },
   {
    "id": "routine-ai-crm#il-crm-manda-messaggi-su-whatsapp",
