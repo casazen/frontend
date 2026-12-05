@@ -1,13 +1,9 @@
-import { useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { EmailEditor, type EmailEditorRef } from '@react-email/editor';
 import '@react-email/editor/themes/default.css';
-import { bodyOf } from './email-document';
+import { EditorBubbleMenu, EditorLinkBubble } from './email-editor/bubble-menu';
+import { EmailEditorShell, type EditorChange } from './email-editor/editor-shell';
+import { EditorSlashMenu } from './email-editor/slash-menu';
 
-export interface VisualEditorChange {
-  html: string;
-  text: string;
-}
+export type VisualEditorChange = EditorChange;
 
 interface EmailVisualEditorProps {
   initialHtml: string;
@@ -15,16 +11,13 @@ interface EmailVisualEditorProps {
 }
 
 export default function EmailVisualEditor({ initialHtml, onChange }: EmailVisualEditorProps) {
-  const { t } = useTranslation();
-  const latest = useRef(0);
-  const emit = async (ref: EmailEditorRef) => {
-    const call = ++latest.current;
-    const email = await ref.getEmail();
-    if (call === latest.current) onChange({ html: bodyOf(email.html), text: email.text.trim() });
-  };
   return (
     <div className="email-visual-editor min-h-72 rounded-xl bg-white p-3 text-[#1f2933] ring-1 ring-inset ring-border" data-testid="email-visual-editor">
-      <EmailEditor content={initialHtml} theme="minimal" placeholder={t('marketingHub.studio.edit.visualPlaceholder')} onUpdate={(ref) => void emit(ref)} />
+      <EmailEditorShell initialHtml={initialHtml} onChange={onChange}>
+        <EditorBubbleMenu />
+        <EditorLinkBubble />
+        <EditorSlashMenu />
+      </EmailEditorShell>
     </div>
   );
 }

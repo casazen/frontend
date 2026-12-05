@@ -6,20 +6,25 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { CampaignBodyPreview } from '@/features/approvals/components/campaign-body-preview';
 import {
   CAMPAIGN_SUBJECT_MAX_LENGTH,
   MESSAGE_TEXT_MAX_LENGTH,
+  editBodyFormatOf,
   editFieldsOf,
   editProblem,
   editedTextOf,
   finalTextOf,
   isCampaign,
+  isEdited,
   isMessageDraft,
   isReviewReply,
   itemIsGone,
   originActionErrorOf,
+  parseCampaignText,
   type EditFields,
 } from '@/features/approvals/lib/approval-model';
+import { isHtmlBody, messageDocument } from '@/features/marketing/studio/email-document';
 import { PublishReplyDialog } from '@/features/messages/components/publish-reply-dialog';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import type { useEditItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
@@ -77,14 +82,21 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
   const busy = edit.isPending || saveAndApprove.isPending;
   const campaign = isCampaign(item);
   const problem = editProblem(item, fields);
-  const changed = editedTextOf(item, fields) !== editedTextOf(item, initial);
+  const sameAs = (other: EditFields) => editedTextOf(item, fields) === editedTextOf(item, other) && fields.bodyKind === other.bodyKind;
+  const changed = !sameAs(initial);
   const original = editFieldsOf(item, item.contentText);
-  const differsFromOriginal = editedTextOf(item, fields) !== editedTextOf(item, original);
+  const differsFromOriginal = !sameAs(original);
+  const layout = campaign && fields.bodyKind === 'html';
+  const originalCampaign = campaign ? parseCampaignText(item.contentText) : null;
+  const originalIsFrame = originalCampaign !== null && isHtmlBody(originalCampaign.body);
+  // A laid-out body is already shown as a frame in its field: the original is shown again only when it differs.
+  const showOriginal = !(layout && originalIsFrame && !isEdited(item));
   const textLength = fields.text.trim().length;
 
   const reviewReply = isReviewReply(item);
   let description = t('approval.edit.description');
   if (isMessageDraft(item)) description = t('approval.edit.descriptionMessage');
+  else if (layout) description = showOriginal ? t('approval.edit.descriptionCampaignLayout') : t('approval.edit.descriptionCampaignSubject');
   else if (campaign) description = t('approval.edit.descriptionCampaign');
   else if (reviewReply) description = t('approval.edit.descriptionReview');
 
@@ -122,13 +134,14 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
     if (problem) return;
 
     const text = editedTextOf(item, fields);
+    const bodyFormat = editBodyFormatOf(item, fields);
     if (approve) {
       if (reviewReply) {
         setConfirming(text);
         return;
       }
       saveAndApprove.mutate(
-        { id: item.id, text },
+        { id: item.id, text, bodyFormat },
         {
           onSuccess: (approved) => {
             onApproved(approved);
@@ -139,14 +152,16 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
       );
       return;
     }
-    edit.mutate({ id: item.id, text }, { onSuccess: onClose, onError: failed });
+    edit.mutate({ id: item.id, text, bodyFormat }, { onSuccess: onClose, onError: failed });
   };
 
   const problemFor = (field: 'text' | 'subject' | 'body'): string | undefined => {
     if (problem?.field === field && attempted) {
       return t(problem.key, problem.max === undefined ? undefined : { max: problem.max });
     }
-    return field === (campaign ? 'body' : 'text') ? (refused ?? undefined) : undefined;
+    let refusedField: 'text' | 'subject' | 'body' = 'text';
+    if (campaign) refusedField = layout ? 'subject' : 'body';
+    return field === refusedField ? (refused ?? undefined) : undefined;
   };
 
   return (
@@ -157,19 +172,29 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
       </DialogHeader>
 
       <div className="space-y-4">
-        <div className="space-y-1.5">
-          <p className="text-sm font-medium">{t('approval.edit.original')}</p>
-          {/* A region that scrolls takes the focus, so that the keyboard can read all of it. */}
-          <div
-            role="region"
-            tabIndex={0}
-            aria-label={t('approval.edit.original')}
-            className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm"
-            data-testid="approval-edit-original"
-          >
-            {item.contentText}
+        {showOriginal ? (
+          <div className="space-y-1.5">
+            <p className="text-sm font-medium">{t('approval.edit.original')}</p>
+            {/* A region that scrolls takes the focus, so that the keyboard can read all of it; a frame scrolls on its own, inside a bounded height. */}
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label={t('approval.edit.original')}
+              className={
+                originalIsFrame
+                  ? 'break-words rounded-md bg-muted p-3 text-sm'
+                  : 'max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-sm'
+              }
+              data-testid="approval-edit-original"
+            >
+              {originalIsFrame && originalCampaign ? (
+                <CampaignBodyPreview subject={originalCampaign.subject} body={originalCampaign.body} frameClassName="h-64" />
+              ) : (
+                item.contentText
+              )}
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {campaign ? (
           <>
@@ -180,9 +205,27 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
             >
               <Input value={fields.subject} onChange={(event) => update({ subject: event.target.value })} readOnly={busy} />
             </Field>
-            <Field label={t('approval.edit.bodyLabel')} hint={t('approval.edit.campaignHint')} error={problemFor('body')}>
-              <Textarea rows={8} value={fields.body} onChange={(event) => update({ body: event.target.value })} readOnly={busy} />
-            </Field>
+            {layout ? (
+              <div className="space-y-1.5" data-testid="approval-edit-layout">
+                <p className="text-sm font-medium">{t('approval.edit.bodyLabel')}</p>
+                <iframe
+                  title={t('approval.edit.bodyLabel')}
+                  sandbox=""
+                  referrerPolicy="no-referrer"
+                  srcDoc={messageDocument(fields.body)}
+                  className="block h-64 w-full rounded-md border-0 bg-white ring-1 ring-border"
+                />
+                <p className="text-sm text-muted-foreground">{t('approval.edit.campaignHtmlReadOnly')}</p>
+              </div>
+            ) : (
+              <Field
+                label={t('approval.edit.bodyLabel')}
+                hint={fields.bodyKind === 'paragraphs' ? t('approval.edit.campaignTextHint') : t('approval.edit.campaignHint')}
+                error={problemFor('body')}
+              >
+                <Textarea rows={8} value={fields.body} onChange={(event) => update({ body: event.target.value })} readOnly={busy} />
+              </Field>
+            )}
           </>
         ) : (
           <Field

@@ -152,7 +152,7 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
     onSuccess: refresh,
   });
   const draft = useMutation({
-    mutationFn: () => saveAssetDraft(item),
+    mutationFn: () => saveAssetDraft(item.id),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['campaigns'] });
       toast.success(t('campaigns.draft.created'));

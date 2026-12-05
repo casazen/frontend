@@ -5,6 +5,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { CampaignBodyPreview } from '@/features/approvals/components/campaign-body-preview';
 import {
   approvalTypeLabel,
   confidenceView,
@@ -21,7 +22,6 @@ import {
 import { messageThreadPath, reviewThreadPath } from '@/lib/message-hub-routes';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
-import { emailDocument } from '@/features/marketing/studio/email-document';
 
 const EXPIRY_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
@@ -30,6 +30,7 @@ interface ApprovalItemCardProps {
   failureCode?: string;
   busy: boolean;
   approving: boolean;
+  editInStudio?: boolean;
   onApprove: (item: ApprovalQueueItem) => void;
   onEdit: (item: ApprovalQueueItem) => void;
   onReject: (item: ApprovalQueueItem) => void;
@@ -42,24 +43,26 @@ function ItemText({ item }: { item: ApprovalQueueItem }) {
   return (
     <div className="break-words rounded-md bg-muted p-4 text-sm" data-testid="approval-item-text">
       {campaign ? (
-        <>
-          <p className="font-semibold">{campaign.subject}</p>
-          {/<[a-z][^>]*>/i.test(campaign.body) ? (
-            <iframe
-              title={campaign.subject}
-              sandbox=""
-              referrerPolicy="no-referrer"
-              srcDoc={emailDocument(campaign.body)}
-              className="mt-3 block h-96 w-full rounded-md border-0 bg-white ring-1 ring-border"
-              data-testid="approval-item-email"
-            />
-          ) : (
-            <p className="mt-3 whitespace-pre-wrap">{campaign.body}</p>
-          )}
-        </>
+        <CampaignBodyPreview subject={campaign.subject} body={campaign.body} testId="approval-item-email" />
       ) : (
         <p className="whitespace-pre-wrap">{text}</p>
       )}
+    </div>
+  );
+}
+
+function OriginalText({ item }: { item: ApprovalQueueItem }) {
+  const campaign = isCampaign(item) ? parseCampaignText(item.contentText) : null;
+  if (campaign) {
+    return (
+      <div className="mt-1 break-words rounded-md border border-dashed p-3" data-testid="approval-item-original">
+        <CampaignBodyPreview subject={campaign.subject} body={campaign.body} frameClassName="h-64" testId="approval-item-original-email" />
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1 whitespace-pre-wrap break-words rounded-md border border-dashed p-3" data-testid="approval-item-original">
+      {item.contentText}
     </div>
   );
 }
@@ -69,7 +72,7 @@ function ItemText({ item }: { item: ApprovalQueueItem }) {
  * number), the link to the conversation, the exact text with the edit marked and the original within reach, and Approve, Edit and Reject. When the
  * action the item was waiting for failed, the item stays here with the reason in plain words and a retry (AC-NF68-1).
  */
-export function ApprovalItemCard({ item, failureCode, busy, approving, onApprove, onEdit, onReject }: ApprovalItemCardProps) {
+export function ApprovalItemCard({ item, failureCode, busy, approving, editInStudio = false, onApprove, onEdit, onReject }: ApprovalItemCardProps) {
   const { t, i18n } = useTranslation();
   const draft = isMessageDraft(item);
   const edited = isEdited(item);
@@ -138,9 +141,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, onApprove
               <summary className="flex min-h-11 cursor-pointer items-center text-muted-foreground underline-offset-4 hover:underline">
                 {t('approval.contentShowOriginal')}
               </summary>
-              <div className="mt-1 whitespace-pre-wrap break-words rounded-md border border-dashed p-3" data-testid="approval-item-original">
-                {item.contentText}
-              </div>
+              <OriginalText item={item} />
             </details>
           ) : null}
         </div>
@@ -159,7 +160,7 @@ export function ApprovalItemCard({ item, failureCode, busy, approving, onApprove
             {approveLabel}
           </Button>
           <Button variant="outline" size="sm" onClick={() => onEdit(item)} disabled={busy}>
-            {t('approval.action.edit')}
+            {editInStudio ? t('approval.action.editInStudio') : t('approval.action.edit')}
           </Button>
           <Button variant="danger-outline" size="sm" onClick={() => onReject(item)} disabled={busy}>
             {t('approval.action.reject')}

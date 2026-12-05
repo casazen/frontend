@@ -31,6 +31,10 @@ const STATES: Record<GuestMarketingState, { labelKey: string; detailKey: string 
   soft_opt_in: { labelKey: 'publicBooking.guestMarketing.state.softOptIn', detailKey: 'publicBooking.guestMarketing.stateDetail.softOptIn' },
   service_only: { labelKey: 'publicBooking.guestMarketing.state.serviceOnly', detailKey: 'publicBooking.guestMarketing.stateDetail.serviceOnly' },
   withdrawn: { labelKey: 'publicBooking.guestMarketing.state.withdrawn', detailKey: 'publicBooking.guestMarketing.stateDetail.withdrawn' },
+  undeliverable: {
+    labelKey: 'publicBooking.guestMarketing.state.undeliverable',
+    detailKey: 'publicBooking.guestMarketing.stateDetail.undeliverable',
+  },
 };
 
 const ACTIVE_STATES: readonly GuestMarketingState[] = ['pending', 'confirmed', 'soft_opt_in'];

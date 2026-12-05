@@ -51,7 +51,7 @@ type CrmContactConfirmation = 'Unconfirmed' | 'Pending' | 'Confirmed';
 
 export type CrmContactOrigin = 'OtaForward' | 'CheckIn' | 'DirectBooking' | 'Manual' | 'OctorateContactInfo' | 'WelcomePage' | 'GuestPage' | 'Imported';
 
-export type CrmReachabilityReason = 'suppressed' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
+export type CrmReachabilityReason = 'suppressed' | 'undeliverable' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
 
 export type CrmGroupKind = 'Single' | 'Couple' | 'Family' | 'Group';
 

@@ -38,6 +38,7 @@ const CHANNELS: ReadonlyArray<{ channel: string; labelKey: string }> = [
 
 const REASONS: ReadonlyArray<{ reason: string; sentenceKey: string }> = [
   { reason: 'suppressed', sentenceKey: 'crm.contacts.reachability.suppressed' },
+  { reason: 'undeliverable', sentenceKey: 'crm.contacts.reachability.undeliverable' },
   { reason: 'ota_forward', sentenceKey: 'crm.contacts.reachability.otaForward' },
   { reason: 'not_confirmed', sentenceKey: 'crm.contacts.reachability.notConfirmed' },
   { reason: 'no_basis', sentenceKey: 'crm.contacts.reachability.noBasis' },
