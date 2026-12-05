@@ -6536,8 +6536,6 @@
       "scheduleError": "Impossibile programmare la campagna"
     },
     "report": {
-      "opened": "Aperte",
-      "clicked": "Cliccate",
       "bounced": "Rimbalzate",
       "title": "Rapporto campagna",
       "sent": "Inviate",
@@ -9527,12 +9525,14 @@
       "confirmationSent": "Richiesta inviata: l'ospite riceverà un'e-mail per confermare.",
       "confirmationSuppressed": "Non puoi chiedere la conferma: l'ospite ha chiesto di non ricevere più e-mail.",
       "confirmationTooSoon": "Una richiesta è partita da pochi minuti: aspetta che l'ospite risponda prima di inviarne un'altra.",
+      "confirmationUndeliverable": "Non puoi chiedere la conferma: le e-mail a questo indirizzo non vengono consegnate.",
       "description": "Come puoi raggiungere questo ospite e che cosa ti permette di fare ogni contatto.",
       "empty": "Nessun contatto registrato per questo ospite.",
       "fields": {
         "basis": "Base",
         "channel": "Canale",
         "confirmation": "Conferma",
+        "delivery": "Consegna",
         "optOut": "Disiscrizione",
         "origin": "Da dove arriva"
       },
@@ -9553,12 +9553,14 @@
         "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: ha dato il consenso ma non ha confermato l'indirizzo.",
         "otaForward": "Non puoi scrivergli per novità e offerte: è l'indirizzo di inoltro del portale, vale solo per i messaggi sul soggiorno.",
         "suppressed": "Non puoi scrivergli per novità e offerte: ha chiesto di non essere più contattato.",
+        "undeliverable": "Non puoi scrivergli per novità e offerte: le e-mail a questo indirizzo non vengono consegnate oppure sono state segnalate come spam.",
         "unknown": "Non puoi scrivergli per novità e offerte su questo contatto."
       },
       "sendConfirmation": "Invia la richiesta di conferma",
       "sendConfirmationFor": "Invia la richiesta di conferma a {{value}}",
       "suppressed": "Sì, ha chiesto di non essere più contattato su questo canale",
       "title": "Contatti",
+      "undeliverable": "Bloccata: le e-mail non arrivano oppure sono state segnalate come spam",
       "withdrawals": "Il ritiro di un consenso si gestisce nella scheda privacy dell'ospite, non qui.",
       "withdrawalsLink": "Apri la scheda privacy"
     },
@@ -9833,6 +9835,10 @@
       "toConfirm": {
         "hint": "Ha accettato di ricevere e-mail ma non ha ancora confermato l'indirizzo (oppure ha chiesto di non riceverne più). Per ora non puoi scrivergli per novità e offerte: apri la scheda per vedere come stanno le cose.",
         "label": "Deve confermare l'e-mail"
+      },
+      "undeliverable": {
+        "hint": "Le e-mail promozionali a questo indirizzo non sono arrivate: l'indirizzo non esiste o non accetta posta, oppure l'ospite le ha segnalate come spam. CasaZen non gli invia più novità e offerte; per i messaggi sul soggiorno verifica l'indirizzo con l'ospite.",
+        "label": "E-mail non consegnate"
       },
       "unsubscribed": {
         "hint": "Ha chiesto di non ricevere più e-mail promozionali, quindi non puoi scrivergli per novità e offerte. I messaggi sul soggiorno possono comunque arrivare.",
@@ -16459,7 +16465,11 @@
         "description": "Hai chiesto di non ricevere più le e-mail di questa struttura, quindi non abbiamo confermato nulla. Se vuoi tornare a riceverle, chiedile di iscriverti di nuovo.",
         "title": "Iscrizione non confermata"
       },
-      "title": "Confermi la tua iscrizione?"
+      "title": "Confermi la tua iscrizione?",
+      "undeliverable": {
+        "description": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non possiamo confermare l'iscrizione. Se vuoi ricevere le offerte, scrivi alla struttura.",
+        "title": "Iscrizione non confermata"
+      }
     },
     "unsubscribe": {
       "action": "Annulla iscrizione",
@@ -25367,6 +25377,7 @@
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
         "softOptIn": "Ricevi offerte su soggiorni simili",
+        "undeliverable": "E-mail non consegnate",
         "withdrawn": "Annullato"
       },
       "stateDetail": {
@@ -25374,6 +25385,7 @@
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
         "softOptIn": "Ti scriviamo perché hai prenotato direttamente dalla struttura. Puoi opporti in ogni momento, gratis.",
+        "undeliverable": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non ti mandiamo offerte qui. Se l'indirizzo è sbagliato o vuoi usarne un altro, scrivi alla struttura.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },
       "title": "Offerte e novità",

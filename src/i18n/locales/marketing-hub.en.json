@@ -416,7 +416,7 @@
       "next": {
         "approve": "You approve the campaign in the “To approve” queue.",
         "schedule": "You choose when it goes out.",
-        "results": "Here you will see how many people opened it."
+        "results": "Here you will see how many e-mails went out, how many were not delivered and how many visits the link to your property brought."
       }
     }
   },
@@ -464,9 +464,11 @@
     "showText": "See the text",
     "results": {
       "sent": "Sent",
-      "opened": "Opened",
-      "clicked": "Clicks",
-      "unsubscribed": "Unsubscribed"
+      "bounced": "Not delivered",
+      "visits": "Link visits",
+      "unsubscribed": "Unsubscribed",
+      "privacy": "Out of respect for your guests, CasaZen does not record who opens the e-mail and counts clicks only as a total; a booking made from the link in the e-mail is still linked to the campaign.",
+      "visitsHint": "Link visits are an estimate of the visits that reached the property page from the link in the e-mail: one per network every 30 minutes. Link previews and automatic checks we recognise do not count, others may, and so do your own tests."
     },
     "empty": {
       "title": "Take the first step with your guests",

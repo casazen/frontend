@@ -133,6 +133,19 @@ describe('ProfileContacts: the contacts of a profile (E07/F01/US04/T02, NF-89)',
     expect(CrmApi.sendConfirmation).not.toHaveBeenCalled();
   });
 
+  it('ProfileContacts_AnAddressWhoseEmailsBounced_IsUndeliverableNotUnsubscribed_AndCannotBeAsked', () => {
+    renderContacts([contact({ isSuppressed: true, reachabilityReason: 'undeliverable' })]);
+
+    expect(screen.getByTestId('contact-state-badge')).toHaveAttribute('data-state', 'undeliverable');
+    expect(screen.getByTestId('crm-contact-reachability')).toHaveTextContent(i18n.t('crm.contacts.reachability.undeliverable'));
+    expect(screen.getByText(i18n.t('crm.contacts.undeliverable'))).toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('crm.contacts.suppressed'))).not.toBeInTheDocument();
+    expect(sendButton()).toBeDisabled();
+    expect(screen.getByTestId('crm-contact-confirmation-blocked')).toHaveTextContent(i18n.t('crm.contacts.confirmationUndeliverable'));
+    fireEvent.click(sendButton()!);
+    expect(CrmApi.sendConfirmation).not.toHaveBeenCalled();
+  });
+
   it('ProfileContacts_TheServerSaysTheLimitIsReached_TheButtonWaitsAndSaysWhy', async () => {
     vi.mocked(CrmApi.sendConfirmation).mockRejectedValue(problem(409, 'crm_confirmation_limit_reached'));
     renderContacts([contact({ confirmation: 'Pending' })]);

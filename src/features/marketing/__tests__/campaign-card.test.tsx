@@ -40,7 +40,7 @@ const campaign = (extra: Partial<Campaign> = {}): Campaign => ({
 beforeEach(async () => {
   vi.resetAllMocks();
   await i18n.changeLanguage('it');
-  vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', openedCount: 0, clickedCount: 0, bouncedCount: 0, sentCount: 0, errorCount: 0, unsubscribeCount: 0 });
+  vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', sentCount: 0, errorCount: 0, bouncedCount: 0, unsubscribeCount: 0, visitCount: null });
 });
 
 afterEach(() => {
@@ -137,6 +137,29 @@ describe('campaign card', () => {
     await waitFor(() => expect(vi.mocked(ApiClient.get).mock.calls.some(([path]) => path === '/campaigns/segments/audience/preview')).toBe(true));
     expect(screen.queryByTestId('campaign-card-unreachable')).toBeNull();
     expect(screen.getByRole('button', { name: 'Invia per approvazione' })).toBeEnabled();
+  });
+
+  it('shows sent, not delivered and unsubscribed, never an open or click rate, and visits only when the e-mail has the tracked link', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', sentCount: 12, errorCount: 0, bouncedCount: 1, unsubscribeCount: 2, visitCount: null });
+    const { unmount } = view(<CampaignCard campaign={campaign({ sentCount: 12 })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vedi testo e risultati' }));
+
+    expect(await screen.findByTestId('campaign-results')).toBeVisible();
+    expect(screen.getByTestId('campaign-result-sent')).toHaveTextContent('Inviate12');
+    expect(screen.getByTestId('campaign-result-bounced')).toHaveTextContent('Non recapitate1');
+    expect(screen.getByTestId('campaign-result-unsubscribed')).toHaveTextContent('Disiscritti2');
+    expect(screen.queryByTestId('campaign-result-visits')).toBeNull();
+    expect(screen.getByTestId('campaign-results')).not.toHaveTextContent('%');
+    expect(screen.getByTestId('campaign-results-note')).toHaveTextContent(i18n.t('marketingHub.campaigns.results.privacy'));
+    expect(screen.getByTestId('campaign-results-note')).not.toHaveTextContent(i18n.t('marketingHub.campaigns.results.visitsHint'));
+    unmount();
+
+    vi.mocked(ApiClient.get).mockResolvedValue({ id: 'first', sentCount: 12, errorCount: 0, bouncedCount: 1, unsubscribeCount: 2, visitCount: 7 });
+    view(<CampaignCard campaign={campaign({ sentCount: 12 })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Vedi testo e risultati' }));
+
+    expect(await screen.findByTestId('campaign-result-visits')).toHaveTextContent('Visite dal link7');
+    expect(screen.getByTestId('campaign-results-note')).toHaveTextContent(i18n.t('marketingHub.campaigns.results.visitsHint'));
   });
 
   it('shows a hand-written text as text, without a frame and its empty page', () => {

@@ -1,4 +1,4 @@
-import { Mail, MailCheck, MailMinus, MailQuestionMark, MailX, type LucideIcon } from 'lucide-react';
+import { Mail, MailCheck, MailMinus, MailQuestionMark, MailWarning, MailX, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import type { StatusTone } from '@/lib/status-dictionary';
@@ -19,6 +19,7 @@ const STATES: Record<ContactState, StateView> = {
   toConfirm: { tone: 'warning', Icon: MailQuestionMark, labelKey: 'crm.state.toConfirm.label', hintKey: 'crm.state.toConfirm.hint' },
   serviceOnly: { tone: 'neutral', Icon: MailMinus, labelKey: 'crm.state.serviceOnly.label', hintKey: 'crm.state.serviceOnly.hint' },
   unsubscribed: { tone: 'neutral', Icon: MailX, labelKey: 'crm.state.unsubscribed.label', hintKey: 'crm.state.unsubscribed.hint' },
+  undeliverable: { tone: 'warning', Icon: MailWarning, labelKey: 'crm.state.undeliverable.label', hintKey: 'crm.state.undeliverable.hint' },
   noContact: { tone: 'neutral', Icon: Mail, labelKey: 'crm.state.noContact.label', hintKey: 'crm.state.noContact.hint' },
 };
 

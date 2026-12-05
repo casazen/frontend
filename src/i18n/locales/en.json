@@ -6536,8 +6536,6 @@
       "scheduleError": "Could not schedule campaign"
     },
     "report": {
-      "opened": "Opened",
-      "clicked": "Clicked",
       "bounced": "Bounced",
       "title": "Campaign report",
       "sent": "Sent",
@@ -9527,12 +9525,14 @@
       "confirmationSent": "Request sent: the guest will get an e-mail to confirm.",
       "confirmationSuppressed": "You cannot ask for the confirmation: the guest asked not to receive e-mails any more.",
       "confirmationTooSoon": "A request went out a few minutes ago: wait for the guest to answer before sending another.",
+      "confirmationUndeliverable": "You cannot ask for the confirmation: e-mails to this address are not delivered.",
       "description": "How you can reach this guest, and what each contact lets you do.",
       "empty": "No contact is recorded for this guest.",
       "fields": {
         "basis": "Basis",
         "channel": "Channel",
         "confirmation": "Confirmation",
+        "delivery": "Delivery",
         "optOut": "Opt-out",
         "origin": "Where it comes from"
       },
@@ -9553,12 +9553,14 @@
         "notConfirmed": "You cannot write to them about news and offers yet: they gave their consent but have not confirmed the address.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
+        "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
         "unknown": "You cannot write to them about news and offers on this contact."
       },
       "sendConfirmation": "Send the confirmation request",
       "sendConfirmationFor": "Send the confirmation request to {{value}}",
       "suppressed": "Yes, they asked not to be contacted any more on this channel",
       "title": "Contacts",
+      "undeliverable": "Blocked: e-mails do not arrive or were marked as spam",
       "withdrawals": "A consent is withdrawn in the privacy tab of the guest's record, not here.",
       "withdrawalsLink": "Open the privacy tab"
     },
@@ -9833,6 +9835,10 @@
       "toConfirm": {
         "hint": "They agreed to receive e-mails but have not confirmed their address yet (or they asked not to receive e-mails any more). For now you cannot write to them about news and offers: open the card to see which.",
         "label": "Must confirm the e-mail"
+      },
+      "undeliverable": {
+        "hint": "Promotional e-mails to this address did not arrive: the address does not exist or does not accept mail, or the guest marked them as spam. CasaZen no longer sends them news and offers; for messages about the stay, check the address with the guest.",
+        "label": "E-mails not delivered"
       },
       "unsubscribed": {
         "hint": "They asked not to receive promotional e-mails any more, so you cannot write to them about news and offers. Messages about a stay can still reach them.",
@@ -16459,7 +16465,11 @@
         "description": "You asked not to receive e-mails from this property, so we have not confirmed anything. If you want to receive them again, ask the property to subscribe you.",
         "title": "Subscription not confirmed"
       },
-      "title": "Confirm your subscription?"
+      "title": "Confirm your subscription?",
+      "undeliverable": {
+        "description": "One of our e-mails to this address was not delivered or was reported as unwanted, so we cannot confirm the subscription. If you want to receive offers, write to the property.",
+        "title": "Subscription not confirmed"
+      }
     },
     "unsubscribe": {
       "action": "Unsubscribe",
@@ -25367,6 +25377,7 @@
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
         "softOptIn": "You receive offers on similar stays",
+        "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
       "stateDetail": {
@@ -25374,6 +25385,7 @@
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
         "softOptIn": "We write to you because you booked directly with the property. You can object at any time, free of charge.",
+        "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },
       "title": "Offers and news",

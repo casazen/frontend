@@ -416,7 +416,7 @@
       "next": {
         "approve": "Approvi la campagna nella coda «Da approvare».",
         "schedule": "Scegli quando farla partire.",
-        "results": "Qui vedrai quante persone l'hanno aperta."
+        "results": "Qui vedrai quante e-mail sono partite, quante non sono state recapitate e quante visite ha portato il link alla struttura."
       }
     }
   },
@@ -464,9 +464,11 @@
     "showText": "Vedi il testo",
     "results": {
       "sent": "Inviate",
-      "opened": "Aperte",
-      "clicked": "Clic",
-      "unsubscribed": "Disiscritti"
+      "bounced": "Non recapitate",
+      "visits": "Visite dal link",
+      "unsubscribed": "Disiscritti",
+      "privacy": "Per rispetto degli ospiti CasaZen non registra chi apre l'e-mail e dei clic conta solo il totale; una prenotazione fatta dal link dell'e-mail resta però collegata alla campagna.",
+      "visitsHint": "Le visite dal link sono una stima delle visite arrivate alla pagina della struttura dal link dell'e-mail: una per rete ogni 30 minuti. Le anteprime e i controlli automatici che riconosciamo non contano, altri possono contare, e contano anche le tue prove."
     },
     "empty": {
       "title": "Fai il primo passo con i tuoi ospiti",

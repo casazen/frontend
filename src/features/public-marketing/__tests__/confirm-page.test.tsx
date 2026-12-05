@@ -99,6 +99,19 @@ describe('ConfirmPage (CRM-03)', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Iscrizione confermata' })).not.toBeInTheDocument();
   });
 
+  it('ConfirmPage_AddressUndeliverable_DoesNotSayThePersonOptedOut', async () => {
+    post.mockRejectedValue(httpError(409, { code: 'contact_undeliverable' }));
+    window.history.replaceState(null, '', `/marketing/confirm${FRAGMENT}`);
+
+    renderPage();
+    fireEvent.click(confirmButton());
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Iscrizione non confermata' })).toBeInTheDocument();
+    expect(screen.getByText(/non è stata recapitata o è stata segnalata come indesiderata/)).toBeInTheDocument();
+    expect(screen.queryByText(/Hai chiesto di non ricevere/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('ConfirmPage_NoFragment_SaysTheLinkIsNotValidAndAsksNothing', () => {
     window.history.replaceState(null, '', '/marketing/confirm');
 

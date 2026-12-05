@@ -30,7 +30,7 @@ export function UnsubscribePage() {
   const failure = unsubscribe.isError ? linkFailureOf(unsubscribe.error) : null;
   let state: UnsubscribeState = 'ask';
   if (unsubscribe.isSuccess) state = 'done';
-  else if (link === null || failure === 'invalid' || failure === 'notFound' || failure === 'suppressed') state = 'invalid';
+  else if (link === null || failure === 'invalid' || failure === 'notFound' || failure === 'suppressed' || failure === 'undeliverable') state = 'invalid';
   else if (failure === 'expired') state = 'expired';
 
   const cards = {
