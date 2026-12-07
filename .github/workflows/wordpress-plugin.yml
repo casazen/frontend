@@ -51,9 +51,9 @@ jobs:
       matrix:
         php: ['7.4', '8.3']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -107,9 +107,9 @@ jobs:
       WP_ENV_PHP_VERSION: ${{ matrix.php }}
       WP_ENV_CORE: ${{ matrix.core }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -148,7 +148,7 @@ jobs:
 
       - name: Upload the logs of wp-env
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: phpunit-logs-php${{ matrix.php }}
           path: ${{ runner.temp }}/wp-env-logs
@@ -175,9 +175,9 @@ jobs:
       WP_ENV_PHP_VERSION: ${{ matrix.php }}
       WP_ENV_CORE: ${{ matrix.core }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -206,7 +206,7 @@ jobs:
 
       - name: Upload the logs of wp-env
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smoke-logs-php${{ matrix.php }}
           path: ${{ runner.temp }}/wp-env-logs
@@ -220,7 +220,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build the ZIP
         id: build
@@ -256,7 +256,7 @@ jobs:
     outputs:
       version: ${{ steps.build.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build the ZIP
         id: build
@@ -265,7 +265,7 @@ jobs:
           channel: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main') && github.ref_name || '' }}
 
       - name: Upload the ZIP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: casazen-wordpress-plugin
           path: integrations/wordpress/casazen/dist/casazen-${{ steps.build.outputs.version }}.zip
@@ -298,13 +298,13 @@ jobs:
       group: wordpress-plugin-publish-${{ github.ref_name }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       # The artifact of the job `package` of THIS run: the ZIP casazen-<version>.zip, built for the channel of the branch.
       - name: Download the ZIP built by the job package
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: casazen-wordpress-plugin
           path: ${{ runner.temp }}/casazen-zip
