@@ -219,8 +219,6 @@ The texts are in `siteMap.*` (IT and EN); `/dev/maps?s=components` shows everyth
 ## Rules
 
 - **Privacy:** see above; points of interest have no coordinates, only a bearing and a distance.
-- **No network:** nothing in the engine, in the data or in the SVG fetches anything; the data are part of the build. The street map
-  and the 3D view of the page of a house (`public-booking/location`) are not these maps: they load Google Maps, and this engine is
-  their fallback when there is no key or Google refuses it.
+- **No network:** nothing in the engine, in the data or in the SVG fetches anything; the data are part of the build.
 - **Deterministic:** the same input gives the same SVG, except the counter of the ids in the `defs`; `resetMapIds()` zeroes the
   counter (snapshots).

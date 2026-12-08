@@ -10,9 +10,8 @@ Written by hand, not from Natural Earth: ten towns that it lacks (Brescia, Monza
 
 Not used: OpenStreetMap (ODbL: attribution and share-alike of the derived data), tile or map services of any provider.
 
-Outside these maps, the section «Zona» of the page of a house (`src/features/public-booking/location/`) links to Google Maps (Maps URLs,
-free, no key) and, when `VITE_GOOGLE_MAPS_API_KEY` is set, shows Google's street map (Maps JavaScript API, loaded when the section
-comes into view) and offers a 3D view (Photorealistic 3D Maps, loaded only when the guest opens it). Google's code and imagery are
-shown with Google's own attribution and are under the Google Maps Platform Terms of Service; nothing of them enters these maps or
-their data.
+Outside these maps, the section «Zona» of the page of a house (`src/features/public-booking/location/`) shows a street map drawn with
+MapLibre GL JS (BSD-3-Clause) from OpenStreetMap data (ODbL) served by OpenFreeMap (or by the style in `VITE_MAP_STYLE_URL`), with the
+attribution the style declares («OpenFreeMap © OpenMapTiles Data from OpenStreetMap»), and links to Google Maps (Maps URLs, a plain
+link). Nothing of them enters these maps or their data.
 The raw Natural Earth files are not in the repository: only the simplified data generated from them.

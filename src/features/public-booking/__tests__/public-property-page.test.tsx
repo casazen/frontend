@@ -17,10 +17,7 @@ vi.mock('@/api/public-org.api', () => ({
 vi.mock('@/api/public-booking.api', () => ({
   publicBookingApi: { quoteDirectBooking: vi.fn() },
 }));
-vi.mock('@/features/site-maps', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/site-maps')>()),
-  RegionMap: () => <div data-testid="region-map-stub" />,
-}));
+vi.mock('@/features/public-booking/location/load-maplibre', () => ({ loadMapLibre: () => new Promise(() => undefined) }));
 
 configure({ asyncUtilTimeout: 5_000 });
 
@@ -152,7 +149,7 @@ describe('PublicPropertyPage', () => {
     const zone = await screen.findByTestId('property-zone');
     expect(zone).toHaveAttribute('id', 'zona');
     expect(screen.getByTestId('property-location')).toBeInTheDocument();
-    expect(screen.getByTestId('region-map-stub')).toBeInTheDocument();
+    expect(screen.getByTestId('street-map')).toBeInTheDocument();
     expect(screen.getByTestId('property-place-link')).toHaveAttribute('href', '#zona');
     expect(screen.getByRole('link', { name: /Napoli \(80100\)/ })).toBe(screen.getByTestId('property-place-link'));
   });

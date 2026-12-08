@@ -31,10 +31,11 @@ function seaBearing(points: readonly LocalPoi[]): number | undefined {
 }
 
 /**
- * «Zona» (DB-04a): where the house is, in the host's words, its map (Google's street map with the pin of the house when the API gives
- * the position the host entered, the area around the rounded position otherwise, and the 3D view on request), a schematic map of the
- * neighbourhood when the host said what kind of place it is, and the places near it with the time to get there. The neighbourhood map is a scheme drawn by us around a circle (the exact address is never on it, and the note says when
- * it arrives); the list says the same things in words, so the map is a help and never the only way.
+ * «Zona» (DB-04a): where the house is, in the host's words, its street map (OpenStreetMap, with the pin of the house when the API gives
+ * the position the host entered, the area around the rounded position otherwise), a schematic map of the neighbourhood when the host
+ * said what kind of place it is, and the places near it with the time to get there. The neighbourhood map is a scheme drawn by us
+ * around a circle (the exact address is never on it, and the note says when it arrives); the list says the same things in words, so
+ * the map is a help and never the only way.
  */
 export function ZoneSection({ property }: { property: PublicPropertyDetailDto }) {
   const { t, i18n } = useTranslation();

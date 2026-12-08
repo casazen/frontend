@@ -120,15 +120,6 @@ describe('vercel.json security headers', () => {
     expect(headersFor(path)['permissions-policy']).toContain('camera=()');
   });
 
-  it.each(['/book/demo-org/property/villa', '/property/casa-mare'])('headers_propertyPage_%s_reportOnlyPolicyAllowsTheGoogleStreetMapAnd3dView', (path) => {
-    const policy = directives(headersFor(path)['content-security-policy-report-only']);
-
-    expect(policy.get('script-src')).toEqual(expect.arrayContaining(['https://maps.googleapis.com', 'https://*.gstatic.com']));
-    expect(policy.get('frame-src')).toContain('https://www.google.com');
-    expect(policy.get('style-src')).toContain('https://fonts.googleapis.com');
-    expect(policy.get('font-src')).toContain('https://fonts.gstatic.com');
-  });
-
   it('headers_frameAncestorsHttps_onlyOnEmbedPages', () => {
     const framableByOthers = vercel.headers.filter((rule) => rule.headers.some((header) => /frame-ancestors[^;]*\bhttps:/.test(header.value)));
 
@@ -185,15 +176,15 @@ describe('vercel.json security headers', () => {
     expect(checkin).toEqual(app);
   });
 
-  it('contentSecurityPolicy_allowsStripeAuth0GoogleMapsApiAndStorage_withoutInlineScriptsOrEval', () => {
+  it('contentSecurityPolicy_allowsStripeAuth0ApiAndStorage_withoutInlineScriptsOrEval', () => {
     const csp = directives(headersFor('/')['content-security-policy-report-only']);
 
     expect(csp.get('default-src')).toEqual(["'self'"]);
-    expect(csp.get('script-src')).toEqual(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com', 'https://maps.googleapis.com', 'https://*.gstatic.com', 'blob:']);
+    expect(csp.get('script-src')).toEqual(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com']);
     expect(csp.get('frame-src')).toEqual(
       expect.arrayContaining(["'self'", 'https://js.stripe.com', 'https://*.js.stripe.com', 'https://hooks.stripe.com']),
     );
-    expect(csp.get('connect-src')).toEqual(["'self'", 'https:', 'data:', 'blob:']);
+    expect(csp.get('connect-src')).toEqual(["'self'", 'https:']);
     expect(csp.get('img-src')).toEqual(expect.arrayContaining(["'self'", 'data:', 'blob:', 'https:']));
     expect(csp.get('font-src')).toEqual(expect.arrayContaining(["'self'", 'https://*.supabase.co']));
     expect(csp.get('object-src')).toEqual(["'none'"]);

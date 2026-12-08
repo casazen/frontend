@@ -23320,13 +23320,13 @@
       },
       "properties": {
         "title": "Immobili e pubblicazione",
-        "keywords": "annunci cin documenti attivazione foto mappa zona posizione 3d google maps",
+        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap",
         "steps": [
           "In Affitti brevi apri Immobili e crea o seleziona un immobile. Compila indirizzo, capienza, servizi, foto e informazioni richieste. Scegli il tipo di locazione coerente con l’utilizzo dell’immobile.",
           "Segui il percorso di attivazione: controlla CIN, documenti, requisiti di sicurezza e dati fiscali richiesti dalla schermata. Le informazioni mancanti possono impedire la pubblicazione.",
           "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti.",
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
-          "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa: con Google Maps attivo è una mappa stradale che si carica da sola, altrimenti una mappa schematica. Accanto ci sono il collegamento a Google Maps e, quando la vista 3D è disponibile, «Esplora la zona in 3D». Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo."
+          "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo."
         ]
       },
       "bookings": {
@@ -25997,35 +25997,24 @@
       "unnamed": "Luogo"
     },
     "location": {
-      "pinLabel": "Zona della casa",
-      "explore3d": "Esplora la zona in 3D",
       "mapLoading": "Caricamento della mappa…",
+      "view3d": "Vista 3D",
       "exactNote": "Il segnaposto indica dove si trova la casa, nella posizione inserita dall'host.",
       "zoneNote": "La mappa indica la zona della casa, non l'indirizzo esatto.",
       "openGoogleMaps": "Apri la zona in Google Maps",
       "openGoogleMapsExact": "Apri la posizione in Google Maps",
       "newTab": "(si apre in una nuova scheda)",
       "seeOnMap": "vedi sulla mappa",
-      "viewer": {
-        "legend": "Il cerchio arancione è la zona della casa a {{place}} (circa 1 km di raggio), non l'indirizzo esatto.",
-        "exactLegend": "Il segnaposto indica dove si trova la casa a {{place}}.",
-        "mapDescription": "Vista 3D della zona di {{place}}, con il cerchio dell'area in cui si trova la casa.",
-        "exactMapDescription": "Vista 3D di {{place}}, con il segnaposto della casa.",
-        "loading": "Caricamento della vista 3D…",
-        "flying": "Volo verso {{place}}",
-        "arrived": "Sei sopra la zona della casa a {{place}}",
-        "orbiting": "Rotazione intorno alla zona",
-        "orbitStopped": "Rotazione fermata",
-        "controls": "Comandi della vista 3D",
-        "replay": "Rivedi il volo",
-        "recenter": "Torna alla zona",
-        "orbit": "Ruota intorno",
-        "stopOrbit": "Ferma la rotazione",
-        "showMap": "Mappa",
-        "showSatellite": "Satellite",
-        "unsupported": "Questo dispositivo o browser non può mostrare la vista 3D. Puoi vedere la zona in Google Maps.",
-        "failed": "La vista 3D non è disponibile in questo momento. Puoi riprovare o vedere la zona in Google Maps.",
-        "retry": "Riprova"
+      "map": {
+        "exactTitle": "Mappa delle vie intorno a {{name}}, con il segnaposto della casa",
+        "zoneTitle": "Mappa delle vie della zona di {{name}}, con il cerchio dell'area in cui si trova la casa",
+        "marker": "Posizione di {{name}}",
+        "zoomIn": "Ingrandisci",
+        "zoomOut": "Riduci",
+        "resetBearing": "Riporta il nord in alto",
+        "enterFullscreen": "Mappa a schermo intero",
+        "exitFullscreen": "Esci dallo schermo intero",
+        "attribution": "Mostra o nascondi le fonti della mappa"
       }
     }
   },

@@ -23320,13 +23320,13 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos map area position 3d google maps",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
-          "On the public page of the property, the «Where it is» section shows where the home is: with Google Maps on it is a street map that loads by itself, otherwise a schematic map. Next to it are the link to Google Maps and, when the 3D view is available, «Explore the area in 3D». If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
+          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
         ]
       },
       "bookings": {
@@ -25997,35 +25997,24 @@
       "unnamed": "Place"
     },
     "location": {
-      "pinLabel": "Home's area",
-      "explore3d": "Explore the area in 3D",
       "mapLoading": "Loading the map…",
+      "view3d": "3D view",
       "exactNote": "The pin shows where the home is, at the position entered by the host.",
       "zoneNote": "The map shows the home's area, not its exact address.",
       "openGoogleMaps": "Open the area in Google Maps",
       "openGoogleMapsExact": "Open the location in Google Maps",
       "newTab": "(opens in a new tab)",
       "seeOnMap": "see on the map",
-      "viewer": {
-        "legend": "The orange circle is the home's area in {{place}} (a radius of about 1 km), not its exact address.",
-        "exactLegend": "The pin shows where the home is in {{place}}.",
-        "mapDescription": "3D view of the area of {{place}}, with the circle of the area where the home is.",
-        "exactMapDescription": "3D view of {{place}}, with the pin of the home.",
-        "loading": "Loading the 3D view…",
-        "flying": "Flying to {{place}}",
-        "arrived": "You are above the home's area in {{place}}",
-        "orbiting": "Circling the area",
-        "orbitStopped": "Rotation stopped",
-        "controls": "3D view controls",
-        "replay": "Replay the flight",
-        "recenter": "Back to the area",
-        "orbit": "Circle around",
-        "stopOrbit": "Stop rotating",
-        "showMap": "Map",
-        "showSatellite": "Satellite",
-        "unsupported": "This device or browser cannot show the 3D view. You can see the area in Google Maps.",
-        "failed": "The 3D view is not available right now. You can try again or see the area in Google Maps.",
-        "retry": "Try again"
+      "map": {
+        "exactTitle": "Map of the streets around {{name}}, with the pin of the home",
+        "zoneTitle": "Map of the streets in the area of {{name}}, with the circle of the area where the home is",
+        "marker": "Location of {{name}}",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "resetBearing": "Turn north back up",
+        "enterFullscreen": "Full-screen map",
+        "exitFullscreen": "Exit full screen",
+        "attribution": "Show or hide the map sources"
       }
     }
   },

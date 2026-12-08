@@ -35,7 +35,7 @@ function pinName(t: TFunction, pin: MapPinData): string {
 }
 
 export default function RegionMapCanvas(props: RegionMapProps) {
-  const { pins, onSelect, onActiveChange, highlightIds, view: initial, labels = 'auto', highlightTowns, aspect, hideCard = false, hideNote = false } = props;
+  const { pins, onSelect, onActiveChange, highlightIds, view: initial, labels = 'auto', highlightTowns, aspect, hideCard = false } = props;
   const { t } = useTranslation();
   const hintId = useId();
   const phone = useMediaQuery(PHONE);
@@ -201,15 +201,13 @@ export default function RegionMapCanvas(props: RegionMapProps) {
               announcement={announce}
             />
           </div>
-          {hideNote ? null : (
-            <p
-              data-map-ui
-              className="absolute left-3 top-3 z-40 flex max-w-[calc(100%-5rem)] items-center gap-1.5 rounded-full bg-[var(--cz-public-surface,#fff)]/90 px-3 py-1.5 text-xs text-[var(--cz-public-muted,#555)] shadow-sm"
-            >
-              <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {noPosition ? t('siteMap.noPosition') : t('siteMap.approximateNote')}
-            </p>
-          )}
+          <p
+            data-map-ui
+            className="absolute left-3 top-3 z-40 flex max-w-[calc(100%-5rem)] items-center gap-1.5 rounded-full bg-[var(--cz-public-surface,#fff)]/90 px-3 py-1.5 text-xs text-[var(--cz-public-muted,#555)] shadow-sm"
+          >
+            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            {noPosition ? t('siteMap.noPosition') : t('siteMap.approximateNote')}
+          </p>
           <div ref={stage} className="absolute inset-0 will-change-transform">
             <SvgHost svg={svg} />
             <ul aria-label={t('siteMap.pinsLabel')} className="absolute inset-0 m-0 list-none p-0">
