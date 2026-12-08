@@ -222,6 +222,20 @@ describe('the card of the booking (permission and flag rule)', () => {
     expect(changingButtonsIn(card)).toEqual([]);
   });
 
+  it('BookingFiscalDocumentCard_EachDocument_OpensItsOwnPageAndSaysWhatItHoldsAndToWhom', async () => {
+    renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID, bookingLabel: 'Davide Prova' }));
+
+    const card = await screen.findByTestId('booking-fiscal-document');
+    const links = await within(card).findAllByTestId('booking-fiscal-document-link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/app/short-rent/fiscal/documents/d0000000-0000-4000-8000-000000000001',
+      '/app/short-rent/fiscal/documents/d-2',
+    ]);
+    const [contents] = await within(card).findAllByTestId('booking-fiscal-document-contents');
+    expect(contents).toHaveTextContent('Contiene: Soggiorno · Pulizie finali · Servizio extra · Tassa di soggiorno');
+    expect(within(card).getAllByTestId('booking-fiscal-document-recipient')[0]).toHaveTextContent('Intestato a Mario Rossi');
+  });
+
   it('BookingFiscalDocumentCard_ForWhoMayWrite_OffersToIssueTheDraftAndToCreateOneWhenThereIsNone', async () => {
     env.permissions = new Set(WRITE);
     const { unmount } = renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID }));
