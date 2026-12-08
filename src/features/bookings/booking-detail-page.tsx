@@ -250,14 +250,20 @@ export function BookingDetailPage() {
                     title={t('booking.detailPage.checkInOnline')}
                     action={canOpenCheckInWizard ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
-                    <CheckInLinkPanel key={booking.id} bookingId={booking.id} canWrite={canWrite} useGuestPortal={flags.guestPortal}>
+                    <CheckInLinkPanel
+                      key={booking.id}
+                      bookingId={booking.id}
+                      canWrite={canWrite}
+                      useGuestPortal={flags.guestPortal}
+                      onShowGuestData={() => alloggiatiRef.current?.focus()}
+                    >
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
                   </InfoCard>
                   <BookingComplianceSection booking={booking} />
                 </div>
-                <div ref={alloggiatiRef} className="min-w-0 scroll-mt-6">
+                <div ref={alloggiatiRef} tabIndex={-1} className="min-w-0 scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
                   <InfoCard icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
                     <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
                   </InfoCard>

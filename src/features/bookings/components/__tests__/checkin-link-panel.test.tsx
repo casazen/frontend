@@ -39,9 +39,11 @@ const failedEmail: CheckInSessionStatusDto = {
   canIssueLink: true,
 };
 
-function renderPanel(canWrite = true, useGuestPortal = false) {
+function renderPanel(canWrite = true, useGuestPortal = false, onShowGuestData?: () => void) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(createElement(QueryClientProvider, { client }, createElement(CheckInLinkPanel, { bookingId: BOOKING_ID, canWrite, useGuestPortal })));
+  return render(
+    createElement(QueryClientProvider, { client }, createElement(CheckInLinkPanel, { bookingId: BOOKING_ID, canWrite, useGuestPortal, onShowGuestData })),
+  );
 }
 
 beforeAll(async () => {
@@ -168,11 +170,22 @@ describe('CheckInLinkPanel (CO-09, A5-26)', () => {
       completedAt: '2026-10-02T08:00:00Z',
       canIssueLink: false,
     });
-    renderPanel();
+    const onShowGuestData = vi.fn();
+    renderPanel(true, false, onShowGuestData);
 
     expect(await screen.findByText(i18n.t('checkin.link.completed'))).toBeInTheDocument();
     expect(screen.queryByTestId('checkin-resend-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('checkin-generate-button')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai ai dati degli ospiti' }));
+    expect(onShowGuestData).toHaveBeenCalledOnce();
+  });
+
+  it('never points to the guest details when the page has nowhere to take the host', async () => {
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+    renderPanel();
+
+    expect(await screen.findByText(i18n.t('checkin.link.completed'))).toBeInTheDocument();
+    expect(screen.queryByTestId('checkin-show-guest-data')).not.toBeInTheDocument();
   });
 
   it('reports a submitted form with missing guest details as incomplete', async () => {

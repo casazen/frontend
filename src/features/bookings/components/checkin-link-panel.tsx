@@ -45,6 +45,7 @@ interface CheckInLinkPanelProps {
   canWrite: boolean;
   children?: ReactNode;
   useGuestPortal?: boolean;
+  onShowGuestData?: () => void;
 }
 
 function EmailState({ session }: { session: CheckInSessionStatusDto }) {
@@ -137,7 +138,7 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal = false }: CheckInLinkPanelProps) {
+export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal = false, onShowGuestData }: CheckInLinkPanelProps) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
@@ -222,9 +223,16 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
       </div>
 
       {completed && (
-        <p className="text-sm text-foreground/75">
-          {t(guestData.isSuccess && guestData.data.dataComplete === false ? 'dashboard.today.note.submittedIncomplete' : 'checkin.link.completed')}
-        </p>
+        <div className="space-y-1">
+          <p className="text-sm text-foreground/75">
+            {t(guestData.isSuccess && guestData.data.dataComplete === false ? 'dashboard.today.note.submittedIncomplete' : 'checkin.link.completed')}
+          </p>
+          {onShowGuestData ? (
+            <Button type="button" variant="link" size="sm" className="h-auto min-h-11 px-0 md:min-h-0" onClick={onShowGuestData} data-testid="checkin-show-guest-data">
+              {t('checkin.link.showGuestData')}
+            </Button>
+          ) : null}
+        </div>
       )}
       {deliveryData && deliveryLine ? (
         <DeliveryState

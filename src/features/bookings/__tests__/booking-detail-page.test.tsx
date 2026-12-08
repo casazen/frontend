@@ -19,7 +19,7 @@ import { BookingDetailPage } from '../booking-detail-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({
-  bookingsApi: { getById: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn() },
+  bookingsApi: { getById: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn() },
 }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/api/compliance.api', async (importOriginal) => ({
@@ -530,6 +530,19 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
+  });
+
+  it('takes the host from a submitted online check-in to the guest details of Alloggiati Web', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+
+    expect(await screen.findByText(i18n.t('checkin.link.completed'), undefined, WAIT)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai ai dati degli ospiti' }));
+    const card = screen.getByTestId('booking-alloggiati-card');
+    expect(card).toHaveFocus();
+    expect(within(card).getByTestId('alloggiati-panel-stub')).toBeInTheDocument();
   });
 
   it('BookingDetailPage_AlloggiatiTabInTheUrl_OpensTheDocumentsTab', async () => {
