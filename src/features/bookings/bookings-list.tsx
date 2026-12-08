@@ -10,11 +10,11 @@ import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/
 import { cn, formatCurrency } from '@/lib/utils';
 import { BOOKING_ORIGINS, type BookingChannel, type BookingListItem } from '@/types';
 import { ChannelName, OtaBadge } from './components/booking-facts';
-import { BookingOriginBadge } from './components/booking-origin-badge';
+import { ChannelOriginBadge } from './components/booking-origin-badge';
 import { bookingCanCancel } from './lib/booking-change';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/booking-list-query';
-import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview, originRepeatsChannel } from './lib/ota-stay';
+import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 
 export interface BookingRowHandlers {
@@ -113,7 +113,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
                 {detail}
               </span>
             ) : null}
-            {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
+            <ChannelOriginBadge booking={booking} className="mt-1 flex w-fit" />
           </div>
         </div>
       );
