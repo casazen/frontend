@@ -303,7 +303,7 @@ test.describe('Command palette (UI-06)', () => {
       await search(page, 'ospiti');
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { level: 1, name: 'Ospiti' })).toBeFocused();
-      await expect(page.getByTestId('guest-list')).toBeVisible();
+      await expect(page.getByTestId('guest-list').getByText('Mario Rossi').first()).toBeVisible();
 
       await page.keyboard.press('Control+K');
       await expect(palette(page)).toBeVisible();
