@@ -21,6 +21,18 @@ const SEGMENTS_KEY = 'segments';
 const CAMPAIGNS_KEY = 'campaigns';
 const GUEST_CATEGORIES_KEY = 'marketing-categories';
 
+export const SEGMENTS_QUERY_KEY = [SEGMENTS_KEY] as const;
+
+export const GUEST_CATEGORIES_QUERY_KEY = [GUEST_CATEGORIES_KEY] as const;
+
+// The counts of a group follow the guests (their tags, interests and merges), which change on the CRM pages while the counts are off
+// screen: they are marked old and read again when shown (refetchOnMount: true), never all at once, since each one reads the whole org.
+export const refreshAudienceCounts = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({
+    queryKey: SEGMENTS_QUERY_KEY,
+    predicate: (query) => query.queryKey[1] === 'preview-condition' || query.queryKey[2] === 'preview',
+  });
+
 // Each group carries how many campaigns use it: a new campaign changes that number, not the counts of the guests.
 // A query not on screen is not read again when it comes back (refetchOnMount: false), so this one list is read now.
 export const refreshSegmentList = (queryClient: QueryClient) =>
@@ -104,6 +116,8 @@ export function usePreviewCount(segmentId: string, propertyId?: string) {
     queryKey: [SEGMENTS_KEY, segmentId, 'preview', propertyId ?? null],
     queryFn: () => campaignsApi.getSegmentPreview(segmentId, propertyId),
     enabled: !!segmentId,
+    refetchOnMount: true,
+    staleTime: 30_000,
   });
 }
 
@@ -120,6 +134,7 @@ export function usePreviewCondition(condition: ConditionDefinition | null, prope
     },
     enabled: condition !== null,
     retry: false,
+    refetchOnMount: true,
     staleTime: 30_000,
     placeholderData: keepPreviousData,
   });
@@ -135,6 +150,7 @@ export function useGuestCategories(profileId: string) {
   return useQuery({
     queryKey: guestCategoriesQueryKey(profileId),
     queryFn: () => campaignsApi.getGuestCategories(profileId),
+    refetchOnMount: true,
   });
 }
 
@@ -145,6 +161,7 @@ export function useSaveGuestCategories(profileId: string) {
     mutationFn: (edit: GuestMarketingCategoriesEditDto) => campaignsApi.saveGuestCategories(profileId, edit),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: guestCategoriesQueryKey(profileId) });
+      void refreshAudienceCounts(queryClient);
       toast.success(i18n.t('marketingHub.guestCategories.saved'));
     },
   });

@@ -56,6 +56,25 @@ describe('host marketing workflow', () => {
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('https://example.org/t/id')));
     expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/assets/asset/approve', {});
   });
+  it('drafts an e-mail of the library from its stored content, never from the text cached on the screen', async () => {
+    const email = {
+      id: 'mail',
+      channel: 'email',
+      subject: 'Autumn',
+      body: 'Come back',
+      keywords: '',
+      budget: '',
+      audience: '',
+      approvedAt: null,
+      trackingUrl: null,
+    };
+    vi.mocked(ApiClient.get).mockResolvedValue([email]);
+    vi.mocked(ApiClient.post).mockResolvedValue({ id: 'campaign' });
+    view(<CampaignAssets />);
+    fireEvent.click(await screen.findByRole('button', { name: /Autumn/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/assets/mail/draft', {}));
+  });
   it('posts the original import file and the mapped legal-basis evidence as multipart data', async () => {
     const file = new File(['address\na@example.org'], 'guests.csv');
     await marketingStudioApi.importGuests(file, { email: 0 }, 'property', 'consent', 'check-in/v2');

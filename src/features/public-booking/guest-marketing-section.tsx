@@ -31,6 +31,10 @@ const STATES: Record<GuestMarketingState, { labelKey: string; detailKey: string 
   soft_opt_in: { labelKey: 'publicBooking.guestMarketing.state.softOptIn', detailKey: 'publicBooking.guestMarketing.stateDetail.softOptIn' },
   service_only: { labelKey: 'publicBooking.guestMarketing.state.serviceOnly', detailKey: 'publicBooking.guestMarketing.stateDetail.serviceOnly' },
   withdrawn: { labelKey: 'publicBooking.guestMarketing.state.withdrawn', detailKey: 'publicBooking.guestMarketing.stateDetail.withdrawn' },
+  undeliverable: {
+    labelKey: 'publicBooking.guestMarketing.state.undeliverable',
+    detailKey: 'publicBooking.guestMarketing.stateDetail.undeliverable',
+  },
 };
 
 const ACTIVE_STATES: readonly GuestMarketingState[] = ['pending', 'confirmed', 'soft_opt_in'];
@@ -42,7 +46,7 @@ interface GuestMarketingSectionProps {
 }
 
 /**
- * «Offerte e novità» of the guest area (E07/F04/US02/T03, NF-90, CRM-03): what the guest agreed to for e-mail and for WhatsApp, and the way to
+ * «Offerte e novità» of the guest area: what the guest agreed to for e-mail and for WhatsApp, and the way to
  * change it, under the booking of "Le mie prenotazioni" (the {@link GuestAreaSlot} hooks it in, after the messages). Per channel it says where
  * the choice stands (not subscribed, to confirm, confirmed, offers on similar stays, unsubscribed) with the address or number masked; the
  * switches «E-mail» and «WhatsApp» start off, whatever the guest did elsewhere, and exist only when the server has a version of the consent

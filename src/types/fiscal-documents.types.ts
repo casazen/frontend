@@ -40,6 +40,7 @@ export interface FiscalDocumentEntry {
   octoratePdfAvailable: boolean;
   purpose?: string;
   replacesDocumentId?: string | null;
+  creditedDocumentId?: string | null;
   issuerName?: string | null;
 }
 
@@ -165,6 +166,7 @@ export interface BookingFiscalDocument {
   currency: string;
   paymentState: string;
   issueDate: string | null;
+  creditedDocumentId?: string | null;
 }
 
 /**

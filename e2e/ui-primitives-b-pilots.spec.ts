@@ -40,9 +40,8 @@ const GUESTS: GuestSummary[] = [
 ];
 
 async function mockGuestsList(page: Page, guests: GuestSummary[] = GUESTS) {
-  await page.route('**/api/guests**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace(/\/$/, '');
-    if (path !== '/api/guests' || route.request().method() !== 'GET') {
+  await page.route('**/api/guests/search', async (route) => {
+    if (route.request().method() !== 'POST') {
       await route.fallback();
       return;
     }

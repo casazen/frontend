@@ -14,7 +14,8 @@ const NO_LINES: readonly PaymentLedgerLine[] = [];
 
 /**
  * «Incassi» in the tab Pagamento of a booking (FIS-05, NF-85, E06/F04/US01/T04): everything collected for the booking, card, manual and channel payments in one
- * table, each with its commission, its net, the day it is credited, its state in words and the fiscal document of the booking. It reads the ledger of the booking
+ * table, each with its commission, its net, the day it is credited, its state in words and the fiscal document of the booking (not repeated with `showDocuments={false}`,
+ * when the card of the documents is on the same tab). It reads the ledger of the booking
  * and shows what the server sends, as it sends it.
  *
  * It is for who may read payments (`payment.read`: the API refuses the ledger to the others, so nothing is asked and the section is not there for them: they get
@@ -23,7 +24,7 @@ const NO_LINES: readonly PaymentLedgerLine[] = [];
  * channel could not be read the server answers the amounts it had stored and says so: a calm notice, not an error. «Registra incasso» (above) marks the payments stale
  * when it succeeds, and the ledger is read again.
  */
-export function BookingLedgerSection({ bookingId, channel = null }: { bookingId: string; channel?: string | null }) {
+export function BookingLedgerSection({ bookingId, channel = null, showDocuments = true }: { bookingId: string; channel?: string | null; showDocuments?: boolean }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -56,7 +57,8 @@ export function BookingLedgerSection({ bookingId, channel = null }: { bookingId:
             lines={ledgerData?.lines ?? NO_LINES}
             label={t('paymentLedger.section.label')}
             channel={channel}
-            documentHref={documentLinkOf(hasPermission, flags)}
+            documentHref={showDocuments ? documentLinkOf(hasPermission, flags) : null}
+            showDocuments={showDocuments}
             isLoading={read === 'loading'}
             isError={read === 'failed'}
             error={ledger.error}

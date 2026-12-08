@@ -3,17 +3,15 @@ import type {
   CrmProfileDetail,
   CrmProfileList,
   CrmProfileListParams,
+  ImportedConfirmationsResult,
   SendConfirmationResult,
   SetCrmTagsRequest,
 } from '@/types/crm.types';
 
-/**
- * CRM API (NF-23, NF-88, ADR-021): the guest profiles of the org, narrowed to the properties the caller reaches. The server applies
- * the scope (HostScope) to the list, to every filter, to the search and to the detail; a caller with no reach is refused (403), and a
- * profile of another org or out of reach is a 404 `crm_profile_not_found`, never a widened answer.
- */
 export const CrmApi = {
-  getGuests: (params?: CrmProfileListParams) => ApiClient.get<CrmProfileList>('/crm/guests', params),
+  // The search can be an e-mail address or a phone number: the filters go in the body, never in a URL that proxies and access logs keep.
+  getGuests: (params: CrmProfileListParams = {}) =>
+    ApiClient.post<CrmProfileList>('/crm/guests/search', params, { read: true }),
 
   getGuest: (id: string) => ApiClient.get<CrmProfileDetail>(`/crm/guests/${id}`),
 
@@ -21,4 +19,7 @@ export const CrmApi = {
 
   sendConfirmation: (contactId: string) =>
     ApiClient.post<SendConfirmationResult>(`/crm/contacts/${contactId}/send-confirmation`),
+
+  sendImportedConfirmations: (propertyId: string | null) =>
+    ApiClient.post<ImportedConfirmationsResult>('/crm/contacts/imported/send-confirmations', { propertyId }),
 };

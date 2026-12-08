@@ -16,6 +16,7 @@ export type FeatureFlagKey =
   | 'marketingGuestInterestAi'
   | 'marketingContentStudio'
   | 'marketingSocialPublishing'
+  | 'marketingImportConfirmation'
   | 'guestPortal'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
@@ -135,6 +136,13 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * in place: while it is off the «Pubblica» tab is not shown and the backend answers 404.
    */
   marketingSocialPublishing: false,
+  /**
+   * The confirmation e-mail asked for a whole imported list at once (backend `MarketingImportConfirmation`, which needs `CrmMarketing` too): each
+   * imported address with a declared consent or soft opt-in, never asked, gets one message, up to a daily limit of the org. It writes to people
+   * who never asked, so it stays off until the legal review of its text and of the lists it is used on; while it is off the button «Chiedi la
+   * conferma agli importati» is not shown and the backend answers 404.
+   */
+  marketingImportConfirmation: false,
   guestPortal: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,

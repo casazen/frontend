@@ -1,9 +1,9 @@
 import type { PagedResult } from './users.types';
 
 /**
- * The CRM profiles of the guests (E07/F01, NF-88), as `GET api/crm/guests` and `GET api/crm/guests/{id}` send them. Every enumeration is
+ * The CRM profiles of the guests, as `POST api/crm/guests/search` and `GET api/crm/guests/{id}` send them. Every enumeration is
  * written by name, as in the rest of the API. None of these types has a document, a birth date, a place of birth, a co-guest or any other
- * field of the Alloggiati registration, and none ever will: the CRM screens never show or ask for them (AC-NF88-6).
+ * field of the Alloggiati registration, and none ever will: the CRM screens never show or ask for them.
  */
 
 export type CrmLegalBasis = 'None' | 'ServiceOnly' | 'SoftOptIn' | 'Consent';
@@ -26,6 +26,8 @@ export interface CrmProfileListItem {
   emailReachable: boolean;
   whatsappBasis: CrmLegalBasis;
   hasMergeProposal: boolean;
+  /** Why the e-mail of `emailMasked` may not be used for marketing; `null` when it may, or when there is no e-mail. */
+  emailReachabilityReason: CrmReachabilityReason | null;
 }
 
 export interface CrmProfileListParams {
@@ -47,9 +49,9 @@ export type CrmContactChannel = 'Email' | 'Phone' | 'WhatsApp';
 
 type CrmContactConfirmation = 'Unconfirmed' | 'Pending' | 'Confirmed';
 
-export type CrmContactOrigin = 'OtaForward' | 'CheckIn' | 'DirectBooking' | 'Manual' | 'OctorateContactInfo' | 'WelcomePage' | 'GuestPage';
+export type CrmContactOrigin = 'OtaForward' | 'CheckIn' | 'DirectBooking' | 'Manual' | 'OctorateContactInfo' | 'WelcomePage' | 'GuestPage' | 'Imported';
 
-type CrmReachabilityReason = 'suppressed' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
+export type CrmReachabilityReason = 'suppressed' | 'undeliverable' | 'ota_forward' | 'not_confirmed' | 'no_basis' | 'channel_not_available';
 
 export type CrmGroupKind = 'Single' | 'Couple' | 'Family' | 'Group';
 
@@ -120,6 +122,8 @@ export interface CrmContact {
   value: string;
   marketable: boolean;
   reachabilityReason: CrmReachabilityReason | null;
+  /** Whether the host may ask the guest to confirm this address: an e-mail with a consent or a soft opt-in, not confirmed yet, not withdrawn. */
+  canRequestConfirmation: boolean;
 }
 
 export interface CrmProfileDetail {
@@ -146,4 +150,9 @@ export interface SetCrmTagsRequest {
 
 export interface SendConfirmationResult {
   sent: boolean;
+}
+
+export interface ImportedConfirmationsResult {
+  queued: number;
+  remaining: number;
 }

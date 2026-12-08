@@ -5,6 +5,7 @@ import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { useGuestCategories, useSaveGuestCategories } from '@/queries/campaigns';
 import type { GuestMarketingCategoriesDto as Categories } from '@/types/campaign.types';
@@ -32,6 +33,8 @@ const editableKey = (profileId: string, c: Categories) =>
 export function GuestMarketingCategories({ profileId }: { profileId: string }) {
   const { t } = useTranslation();
   const query = useGuestCategories(profileId);
+  // A guest merged into another meanwhile, or no longer within the user's houses, is not found (404): the card stays out rather than show an error.
+  if (getHttpStatus(query.error) === 404) return null;
   return (
     <PlainSection className="rounded-xl border bg-card p-4" title={t('marketingStudio.categories')} data-testid="guest-marketing-categories">
       <p className="text-sm text-foreground/70">{t('marketingHub.guestCategories.description')}</p>

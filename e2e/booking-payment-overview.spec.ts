@@ -84,3 +84,59 @@ test('missing invoice recipient opens the in-place editor from a blocked draft',
   await expect(page.getByTestId('invoice-data-name')).toBeVisible();
   await expect(page).toHaveURL(/tab=payment/);
 });
+
+const RECEIPT_ID = 'cf000000-0000-4000-8000-0000000000d1';
+const CREDIT_ID = 'cf000000-0000-4000-8000-0000000000d2';
+
+async function mockIssuedDocuments(page: Page) {
+  const common = { bookingId, source: 'CasaZen', currency: 'CHF', recipientName: 'Ospite Demo', sdiStatus: 'not_applicable', hasXml: false, purpose: 'GuestStay', series: '2026' };
+  const receipt = { ...common, id: RECEIPT_ID, kind: 'Receipt', status: 'Issued', sequenceNumber: 9, number: '2026/9', issueDate: '2026-12-01', total: 194, paymentState: 'Paid' };
+  const credit = { ...common, id: CREDIT_ID, kind: 'CreditNote', status: 'Issued', sequenceNumber: 10, number: '2026/10', issueDate: '2026-12-02', total: 20, paymentState: 'Unknown', creditedDocumentId: RECEIPT_ID };
+  const line = (lineNumber: number, lineType: string, description: string, amount: number) => ({ lineNumber, lineType, description, quantity: 1, unitPrice: amount, totalPrice: amount, vatRatePercent: 0 });
+  const detail = (document: typeof receipt, lines: ReturnType<typeof line>[]) => ({ ...document, taxableBase: document.total, vatAmount: 0, stampDuty: 0, paymentChannel: null, lines });
+  const listed = ({ id, kind, status, number, total, currency, paymentState, issueDate }: typeof receipt, creditedDocumentId: string | null = null) =>
+    ({ id, kind, status, number, total, currency, paymentState, issueDate, creditedDocumentId });
+  await page.route(`**/api/bookings/${bookingId}/fiscal-documents`, (route) => route.fulfill({ json: [listed(receipt), listed(credit, RECEIPT_ID)] }));
+  await page.route(`**/api/fiscal/documents/${RECEIPT_ID}`, (route) =>
+    route.fulfill({ json: detail(receipt, [line(1, 'Accommodation', 'Soggiorno', 190), line(2, 'TouristTax', 'Imposta di soggiorno', 4)]) }));
+  await page.route(`**/api/fiscal/documents/${CREDIT_ID}`, (route) => route.fulfill({ json: detail(credit, [line(1, 'Accommodation', 'Rettifica del soggiorno', 20)]) }));
+}
+
+for (const width of [390, 1440]) {
+  test(`each document of the booking opens its own page with the related ones and the way back at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockPaidStay(page);
+    await mockIssuedDocuments(page);
+    await page.goto(demoUrl(`/app/short-rent/bookings/${bookingId}?tab=payment`, 'short-stay'));
+
+    const card = page.getByTestId('booking-fiscal-document');
+    await expect(card.getByTestId('booking-fiscal-document-row')).toHaveCount(2);
+    await expect(card.getByTestId('booking-fiscal-document-contents').first()).toContainText('Soggiorno · Imposta di soggiorno');
+    await expect(card.getByTestId('booking-fiscal-document-recipient').first()).toContainText('Ospite Demo');
+    await expect(page.getByTestId('booking-payment-ledger').getByTestId('payment-ledger-document')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const tab = testInfo.outputPath('payment-documents.png');
+    await page.screenshot({ path: tab, fullPage: true });
+    await testInfo.attach('payment-documents', { path: tab, contentType: 'image/png' });
+
+    await card.getByTestId('booking-fiscal-document-link').first().click();
+    await expect(page).toHaveURL(new RegExp(`/fiscal/documents/${RECEIPT_ID}$`));
+    await expect(page.getByTestId('fiscal-document-detail-total')).toContainText(/194,00\s*CHF/);
+    const related = page.getByTestId('fiscal-document-related');
+    await expect(related.getByTestId('fiscal-document-related-item')).toHaveCount(1);
+    await expect(related.getByTestId('fiscal-document-related-note')).toContainText('Storna questo documento');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const documentPage = testInfo.outputPath('document-page.png');
+    await page.screenshot({ path: documentPage, fullPage: true });
+    await testInfo.attach('document-page', { path: documentPage, contentType: 'image/png' });
+
+    await related.getByTestId('fiscal-document-related-open').click();
+    await expect(page).toHaveURL(new RegExp(`/fiscal/documents/${CREDIT_ID}$`));
+    await expect(page.getByTestId('fiscal-document-detail-total')).toContainText(/20,00\s*CHF/);
+    await expect(page.getByTestId('fiscal-document-related-note')).toContainText('Stornato da questo documento');
+
+    await page.getByRole('link', { name: 'Ospite Demo' }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/bookings/${bookingId}[?]tab=payment`));
+    await expect(page.getByTestId('booking-fiscal-document')).toBeVisible();
+  });
+}

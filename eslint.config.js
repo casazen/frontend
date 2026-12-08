@@ -79,6 +79,19 @@ export default defineConfig([
       // data into the browser console of every user. warn/error stay for real problems, without secrets.
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'no-restricted-globals': ['error', { name: 'fetch', message: NO_DIRECT_FETCH }],
+      // The all-in-one editor of the library mounts English menus that take no labels.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@react-email/editor',
+              importNames: ['EmailEditor'],
+              message: 'Use the localized studio editor (src/features/marketing/studio/email-editor).',
+            },
+          ],
+        },
+      ],
       'no-restricted-properties': [
         'error',
         { object: 'window', property: 'fetch', message: NO_DIRECT_FETCH },

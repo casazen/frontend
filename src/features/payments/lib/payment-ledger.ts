@@ -10,7 +10,7 @@ import { PAYMENT_LEDGER_KINDS, type PaymentLedgerLine, type PaymentStatus } from
 import { formatExactAmount } from '@/lib/exact-amount';
 
 /**
- * Where the fiscal documents of the host are (E06/F03/US04/T01, the page of the list of documents). The ledger links the document of a line there only while the
+ * Where the fiscal documents of the host are (E06/F03/US04/T01, the page of the list of documents; each document has its own page below it). The ledger links the document of a line to its page only while the
  * route exists, the caller may open it and its flag is on (`documentLinkOf`): a link to a page that is not there, or that the caller would be turned away from,
  * is never drawn.
  */

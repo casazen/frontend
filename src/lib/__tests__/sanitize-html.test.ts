@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeHtml } from '../sanitize-html';
 
 const XSS_PAYLOADS = [
@@ -159,5 +159,20 @@ describe('sanitizeHtml (allowlist, mirror of backend SeoHtmlSanitizer)', () => {
     const once = sanitizeHtml('<h2>Titolo</h2><p><a href="https://example.com">link</a> &amp; testo</p>');
 
     expect(sanitizeHtml(once)).toBe(once);
+  });
+});
+
+describe('sanitizeHtml without a fragment', () => {
+  afterEach(() => {
+    vi.doUnmock('dompurify');
+    vi.resetModules();
+  });
+
+  it('sanitizeHtml_DomPurifyReturnsNoFragment_ReturnsEmpty', async () => {
+    vi.resetModules();
+    vi.doMock('dompurify', () => ({ default: () => ({ addHook: vi.fn(), sanitize: () => null }) }));
+    const { sanitizeHtml: sanitizeWithoutFragment } = await import('../sanitize-html');
+
+    expect(sanitizeWithoutFragment('<p>testo</p>')).toBe('');
   });
 });

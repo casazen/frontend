@@ -5,18 +5,21 @@ import i18n from '@/i18n/config';
 import { contactStateOf, type ContactState } from '../contact-state';
 import { ContactStateBadge } from '../contact-state-badge';
 
-const STATES: ContactState[] = ['consent', 'softOptIn', 'toConfirm', 'serviceOnly', 'unsubscribed', 'noContact'];
+const STATES: ContactState[] = ['consent', 'softOptIn', 'toConfirm', 'serviceOnly', 'unsubscribed', 'undeliverable', 'noContact'];
 
-describe('contactStateOf: the e-mail state of a profile or of a contact (NF-89)', () => {
+describe('contactStateOf: the e-mail state of a profile or of a contact', () => {
   it.each([
     ['a confirmed consent', { hasAddress: true, basis: 'Consent', reachable: true }, 'consent'],
     ['a soft opt-in that may receive marketing', { hasAddress: true, basis: 'SoftOptIn', reachable: true }, 'softOptIn'],
     ['a consent that is not confirmed yet', { hasAddress: true, basis: 'Consent', reachable: false }, 'toConfirm'],
     ['a service-only address', { hasAddress: true, basis: 'ServiceOnly', reachable: false }, 'serviceOnly'],
-    ['a soft opt-in that cannot be used: the guest withdrew it', { hasAddress: true, basis: 'SoftOptIn', reachable: false }, 'unsubscribed'],
+    ['a soft opt-in of a direct booking not confirmed yet', { hasAddress: true, basis: 'SoftOptIn', reachable: false }, 'toConfirm'],
+    ['a soft opt-in the guest withdrew', { hasAddress: true, basis: 'SoftOptIn', reachable: false, suppressed: true }, 'unsubscribed'],
     ['an address with no basis at all', { hasAddress: true, basis: 'None', reachable: false }, 'noContact'],
     ['no address', { hasAddress: false, basis: 'None', reachable: false }, 'noContact'],
     ['a contact that opted out', { hasAddress: true, basis: 'Consent', reachable: false, suppressed: true }, 'unsubscribed'],
+    ['a contact whose e-mails bounced or were reported as spam', { hasAddress: true, basis: 'SoftOptIn', reachable: false, suppressed: true, undeliverable: true }, 'undeliverable'],
+    ['an undeliverable flag without a suppression', { hasAddress: true, basis: 'Consent', reachable: true, undeliverable: true }, 'consent'],
     ['the forward address of a channel', { hasAddress: true, basis: 'ServiceOnly', reachable: false, otaForward: true }, 'serviceOnly'],
   ] as const)('%s', (_name, facts, expected) => {
     expect(contactStateOf(facts)).toBe(expected);

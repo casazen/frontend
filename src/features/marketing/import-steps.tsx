@@ -400,6 +400,11 @@ export function OriginStep({
           <li className="break-words">{t(`${base}.summaryFile`, { file: fileName, count: rows })}</li>
           <li className="break-words">{t(`${base}.summaryColumns`, { list: fields.map((field) => t(`marketingHub.importWizard.columns.fields.${field}.label`)).join(', ') })}</li>
           <li className="break-words">{t(`${base}.summaryPermission`, { permission: t(`marketingHub.importWizard.permission.${basis}.title`) })}</li>
+          {basis === 'serviceOnly' ? null : (
+            <li className="break-words" data-testid="import-summary-confirmation">
+              {t(`${base}.summaryConfirmation`)}
+            </li>
+          )}
         </ul>
         <p className="text-sm text-foreground/75">{t(`${base}.noteRelay`)}</p>
       </section>
@@ -409,7 +414,7 @@ export function OriginStep({
   );
 }
 
-export function ImportDone({ result }: { result: ImportResult }) {
+export function ImportDone({ result, basis }: { result: ImportResult; basis: ImportBasis }) {
   const { t } = useTranslation();
   const base = 'marketingHub.importWizard.done';
   const tiles = [
@@ -422,7 +427,9 @@ export function ImportDone({ result }: { result: ImportResult }) {
     <div className="space-y-5" data-testid="import-done">
       <div className="flex items-start gap-4 rounded-2xl bg-success-soft p-5 ring-1 ring-inset ring-success-border">
         <CheckCircle2 aria-hidden="true" className="mt-0.5 size-7 shrink-0 text-success-foreground" />
-        <p className="text-foreground/85">{t(result.imported > 0 ? `${base}.text` : `${base}.noneText`)}</p>
+        <p className="text-foreground/85" data-testid="import-done-text">
+          {t(result.imported === 0 ? `${base}.noneText` : basis === 'serviceOnly' ? `${base}.textServiceOnly` : `${base}.textConfirm`)}
+        </p>
       </div>
       <ul role="list" className="grid gap-3 sm:grid-cols-3">
         {tiles.map((tile) => (
