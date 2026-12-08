@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 interface EmailPreviewProps {
   subject: string;
   body: string;
-  propertyName: string;
+  senderName: string;
   photoUrl?: string;
 }
 
-export function EmailPreview({ subject, body, propertyName, photoUrl }: EmailPreviewProps) {
+export function EmailPreview({ subject, body, senderName, photoUrl }: EmailPreviewProps) {
   const { t } = useTranslation();
   return (
     <figure
@@ -18,7 +18,7 @@ export function EmailPreview({ subject, body, propertyName, photoUrl }: EmailPre
     >
       <div className="flex items-center gap-2 bg-muted/60 px-4 py-2.5 text-xs text-foreground/70">
         <Mail aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 truncate">{t('marketingHub.preview.from', { name: propertyName })}</span>
+        <span className="min-w-0 truncate">{t('marketingHub.preview.from', { name: senderName })}</span>
       </div>
       {photoUrl ? <img src={photoUrl} alt="" loading="lazy" className="h-36 w-full object-cover sm:h-44" /> : null}
       <div className="space-y-3 p-4 sm:p-5">

@@ -1,8 +1,8 @@
 name: CI
 
-# Required gate for every PR and push to develop/main: lint, typecheck, unit tests (vitest), build.
+# Required gate for every PR and push to develop/main: critical production advisories, lint, typecheck, unit tests (vitest), build.
 # Mark the "CI / Lint, typecheck, unit tests, build" check as required in branch protection
-# (steps: backend/docs/runbooks/ci-frontend.md).
+# (steps: the frontend runbooks in the docs/ folder of the CasaZen workspace, docs/03-documenti-ai/runbook/frontend/).
 #
 # Shape (CI speed-up): the static checks and the unit tests run as parallel jobs (the unit tests split in vitest shards),
 # and the check `Lint, typecheck, unit tests, build` is the job that waits for all of them. Same checks, same commands.
@@ -36,6 +36,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Blocks only on critical advisories of the production dependencies: a stricter level would turn unrelated pull requests red
+      # whenever an advisory is published upstream. The weekly dependency-audit.yml reports high advisories of the whole tree.
+      - name: Audit production dependencies (critical)
+        run: npm audit --omit=dev --audit-level=critical
 
       - name: Lint
         run: npm run lint

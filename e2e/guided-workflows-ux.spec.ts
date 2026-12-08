@@ -56,7 +56,7 @@ test('invito aperto con un altro account · compare il cambio account prima dei 
 test('menu mobile · ricerca vuota, azzeramento e destinazione anche da tastiera', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockArrivalJourney(page);
-  await page.route(/\/api\/guests(?:\?.*)?$/, route => route.fulfill({ json: { items: [], page: 1, pageSize: 20, totalCount: 0 } }));
+  await page.route(/\/api\/guests\/search$/, route => route.fulfill({ json: { items: [], page: 1, pageSize: 20, totalCount: 0 } }));
   await page.goto(demoUrl('/app/short-rent', 'short-stay'), { waitUntil: 'domcontentloaded' });
   await page.locator('[data-more-trigger]').focus();
   await page.keyboard.press('Enter');

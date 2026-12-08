@@ -85,7 +85,7 @@ beforeEach(async () => {
     if (path === '/properties') return [{ id: 'house', name: 'Villa Sofia', photoUrls: [] }];
     if (path.endsWith('/preview')) return { count: 1 };
     if (path.endsWith('/settings')) return preferences;
-    if (path.endsWith('/report')) return { id: 'first', openedCount: 5, clickedCount: 2, bouncedCount: 0, sentCount: 10, errorCount: 0, unsubscribeCount: 1 };
+    if (path.endsWith('/report')) return { id: 'first', sentCount: 10, errorCount: 0, bouncedCount: 2, unsubscribeCount: 1, visitCount: 4 };
     throw new Error(path);
   });
   vi.mocked(ApiClient.post).mockImplementation(async (path: string) => {
@@ -180,7 +180,11 @@ it('shows how a sent campaign went', async () => {
   campaigns = [campaign('Sent', { sentAt: '2026-11-21T10:00:00Z', sentCount: 10 })];
   view(<CampaignsPage />);
   fireEvent.click(await screen.findByRole('button', { name: 'See text and results' }));
-  expect(await screen.findByTestId('campaign-results')).toHaveTextContent('50%');
+  const results = await screen.findByTestId('campaign-results');
+  expect(screen.getByTestId('campaign-result-bounced')).toHaveTextContent('Not delivered2');
+  expect(screen.getByTestId('campaign-result-visits')).toHaveTextContent('Link visits4');
+  expect(results).not.toHaveTextContent('%');
+  expect(results).not.toHaveTextContent('Opened');
 });
 
 it('welcomes a host with no campaign, and a starter idea opens the wizard at the guests step', async () => {

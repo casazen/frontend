@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import type { TFunction, i18n as I18nInstance } from 'i18next';
+import { isHtmlBody } from '@/features/marketing/studio/email-document';
 import { getProblemCode, translateErrorCode } from '@/lib/api-errors';
 import { APPROVAL_ITEM_TYPES, type ApprovalQueueItem, type KnownApprovalItemType } from '@/types/approval-queue.types';
 import { REVIEW_REPLY_MAX_LENGTH } from '@/types/review.types';
@@ -87,6 +88,50 @@ export interface EditFields {
   text: string;
   subject: string;
   body: string;
+  bodyKind?: CampaignBodyKind;
+}
+
+// Only the HTML the server builds from plain text is edited as text again: any other layout would break in a text field.
+export type CampaignBodyKind = 'text' | 'paragraphs' | 'html';
+
+const isBlank = (node: Node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length === 0;
+
+function isTextParagraph(node: Element): boolean {
+  return Array.from(node.childNodes).every((child) => child.nodeType === Node.TEXT_NODE || child.nodeName === 'BR');
+}
+
+// The link to the property is recognised by its shape, never by its words: they follow the language of the organization.
+function isLinkParagraph(node: Element): boolean {
+  const children = Array.from(node.childNodes).filter((child) => !isBlank(child));
+  if (children.length !== 1 || children[0].nodeName !== 'A') return false;
+  const link = children[0] as Element;
+  return link.hasAttribute('href') && Array.from(link.childNodes).every((child) => child.nodeType === Node.TEXT_NODE);
+}
+
+function textParagraphsOf(body: string): string[] | null {
+  const parsed = new DOMParser().parseFromString(body, 'text/html');
+  const nodes = Array.from(parsed.body.childNodes).filter((node) => !isBlank(node));
+  if (nodes.length === 0 || nodes.some((node) => node.nodeName !== 'P')) return null;
+
+  const paragraphs = nodes as Element[];
+  const last = paragraphs[paragraphs.length - 1];
+  const text = paragraphs.length > 1 && isLinkParagraph(last) ? paragraphs.slice(0, -1) : paragraphs;
+  if (!text.every(isTextParagraph)) return null;
+  return text.map((paragraph) =>
+    Array.from(paragraph.childNodes)
+      .map((child) => (child.nodeName === 'BR' ? '\n' : (child.textContent ?? '')))
+      .join(''),
+  );
+}
+
+export function campaignBodyKind(body: string): CampaignBodyKind {
+  if (!isHtmlBody(body)) return 'text';
+  return textParagraphsOf(body) === null ? 'html' : 'paragraphs';
+}
+
+// The property link is left out: the server adds it back.
+export function paragraphsText(body: string): string {
+  return (textParagraphsOf(body) ?? []).join('\n\n').trim();
 }
 
 export interface EditProblem {
@@ -117,9 +162,22 @@ export function campaignTextOf(subject: string, body: string): string {
 export function editFieldsOf(item: Pick<ApprovalQueueItem, 'itemType'>, text: string): EditFields {
   if (isCampaign(item)) {
     const parsed = parseCampaignText(text);
-    return { text, subject: parsed?.subject ?? '', body: parsed?.body ?? text.trim() };
+    const body = parsed?.body ?? text.trim();
+    const bodyKind = campaignBodyKind(body);
+    return { text, subject: parsed?.subject ?? '', body: bodyKind === 'paragraphs' ? paragraphsText(body) : body, bodyKind };
   }
   return { text, subject: '', body: '' };
+}
+
+// A plain body goes back as text too: cleaned as HTML, words in angle brackets (<info@hotel.it>, <nome>) would be dropped and the
+// line breaks would collapse, while the server turns text into the escaped paragraphs the host sees in the field. The original plain
+// text goes back as it is: rebuilt as paragraphs it would never match the original, so the server could not drop the edit.
+export function editBodyFormatOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields, original?: EditFields): 'text' | undefined {
+  if (!isCampaign(item)) return undefined;
+  if (fields.bodyKind === 'paragraphs') return 'text';
+  if (fields.bodyKind !== 'text') return undefined;
+  const isOriginal = original?.bodyKind === 'text' && editedTextOf(item, fields) === editedTextOf(item, original);
+  return isOriginal ? undefined : 'text';
 }
 
 export function editedTextOf(item: Pick<ApprovalQueueItem, 'itemType'>, fields: EditFields): string {

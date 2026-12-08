@@ -16,15 +16,16 @@ interface EmailRenderPreviewProps {
 
 export function EmailRenderPreview({ rendered, senderName, device, loading, stale }: EmailRenderPreviewProps) {
   const { t } = useTranslation();
+  const from = rendered?.fromName || senderName;
   return (
     <figure aria-label={t('marketingHub.studio.preview.emailLabel')} data-testid="email-render-preview" className="m-0 space-y-3">
       <div className="flex items-start gap-3 rounded-xl bg-card p-3 ring-1 ring-inset ring-border" data-testid="email-inbox-row">
         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary-text">
-          {(senderName[0] ?? 'C').toUpperCase()}
+          {(from[0] ?? 'C').toUpperCase()}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-sm font-semibold">{senderName}</span>
+            <span className="truncate text-sm font-semibold" data-testid="email-sender-name">{from}</span>
             <span className="shrink-0 text-xs text-foreground/60">{t('marketingHub.studio.social.now')}</span>
           </span>
           <span className="block truncate text-sm font-medium">{rendered?.subject || t('marketingHub.preview.subjectEmpty')}</span>

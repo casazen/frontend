@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailOpen, MailX, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailX, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -146,25 +146,32 @@ function Results({ campaign, open }: { campaign: Campaign; open: boolean }) {
   const report = useCampaignReport(open && campaign.status === 'Sent' ? campaign.id : '');
   if (!report.data) return null;
   const data = report.data;
-  const rate = (count: number) => (data.sentCount > 0 ? `${Math.round((count / data.sentCount) * 100)}%` : '—');
-  const tiles = [
-    { id: 'sent', icon: Send, value: String(data.sentCount) },
-    { id: 'opened', icon: MailOpen, value: rate(data.openedCount) },
-    { id: 'clicked', icon: MousePointerClick, value: rate(data.clickedCount) },
-    { id: 'unsubscribed', icon: UserMinus, value: String(data.unsubscribeCount) },
-  ] as const;
+  const visits = typeof data.visitCount === 'number' ? data.visitCount : null;
+  // No open or click rate: the e-mails carry no tracking pixel, and visits are a total that is not tied to a recipient, so not a share of them.
+  const tiles: ReadonlyArray<{ id: 'sent' | 'bounced' | 'visits' | 'unsubscribed'; icon: LucideIcon; value: number }> = [
+    { id: 'sent', icon: Send, value: data.sentCount },
+    { id: 'bounced', icon: MailX, value: data.bouncedCount },
+    ...(visits === null ? [] : [{ id: 'visits' as const, icon: MousePointerClick, value: visits }]),
+    { id: 'unsubscribed', icon: UserMinus, value: data.unsubscribeCount },
+  ];
   return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="campaign-results">
-      {tiles.map((tile) => (
-        <div key={tile.id} className="rounded-xl bg-muted/50 p-3">
-          <dt className="flex items-center gap-1.5 text-xs text-foreground/70">
-            <tile.icon aria-hidden="true" className="size-4 shrink-0" />
-            {t(`marketingHub.campaigns.results.${tile.id}`)}
-          </dt>
-          <dd className="mt-1 text-xl font-bold tabular-nums">{tile.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="space-y-2">
+      <dl className={cn('grid grid-cols-2 gap-2', tiles.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3')} data-testid="campaign-results">
+        {tiles.map((tile) => (
+          <div key={tile.id} className="rounded-xl bg-muted/50 p-3" data-testid={`campaign-result-${tile.id}`}>
+            <dt className="flex items-center gap-1.5 text-xs text-foreground/70">
+              <tile.icon aria-hidden="true" className="size-4 shrink-0" />
+              {t(`marketingHub.campaigns.results.${tile.id}`)}
+            </dt>
+            <dd className="mt-1 text-xl font-bold tabular-nums">{tile.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-foreground/70" data-testid="campaign-results-note">
+        {t('marketingHub.campaigns.results.privacy')}
+        {visits === null ? null : ` ${t('marketingHub.campaigns.results.visitsHint')}`}
+      </p>
+    </div>
   );
 }
 

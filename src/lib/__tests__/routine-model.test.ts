@@ -360,6 +360,10 @@ describe('the log of an execution', () => {
       'cleaning_staff_unavailable',
       'cleaning_setup_invalid',
       'cleaning_supplier_currency_unsupported',
+      'campaign_needs_consent',
+      'campaign_needs_email',
+      'campaign_email_off',
+      'campaign_opt_out_unavailable',
     ];
 
     it.each(CODES)('executionCodeKey_%s_HasItsSentenceInBothLanguages', (code) => {

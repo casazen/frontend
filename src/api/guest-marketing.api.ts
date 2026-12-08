@@ -7,7 +7,7 @@ function marketingPath(bookingCode: string): string {
 }
 
 /**
- * The marketing choices of the guest of a booking, in the guest area (E07/F04/US01/T04, NF-90, CRM-03): the calls are anonymous for the hosts'
+ * The marketing choices of the guest of a booking, in the guest area: the calls are anonymous for the hosts'
  * sign-in and carry the token of the guest session. Never an address or a number in a URL or a log: they go in the body. Not behind the CRM
  * flag on the server: a legal record is made whatever the flag says.
  */

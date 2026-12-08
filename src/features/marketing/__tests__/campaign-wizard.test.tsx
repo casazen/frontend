@@ -170,6 +170,35 @@ describe('campaign wizard', () => {
     expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/assets/asset-1/draft', { subject: 'Ci manchi già', body: 'Ciao! Torna presto a Villa Sofia.' });
   }, 20_000);
 
+  it('saves the draft of a content again after a failed send, so the words changed meanwhile reach the same campaign', async () => {
+    let submits = 0;
+    const post = vi.mocked(ApiClient.post).getMockImplementation();
+    vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown, config?: unknown) => {
+      if (path === '/campaigns/campaign-1/submit' && ++submits === 1) throw new Error('offline');
+      return post?.(path, data, config as never);
+    });
+    view(<CampaignWizard open onOpenChange={() => undefined} initialGoalId="thanks" />);
+    fireEvent.click(await readyNext());
+    fireEvent.click(await screen.findByTestId('campaign-generate'));
+    expect(await screen.findByDisplayValue('Grazie di essere stati con noi')).toBeVisible();
+    fireEvent.click(screen.getByTestId('campaign-wizard-next'));
+    fireEvent.click(await readyNext());
+    await waitFor(() => expect(submits).toBe(1));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Indietro' }));
+    fireEvent.change(await screen.findByTestId('campaign-subject'), { target: { value: 'Ci manchi già' } });
+    fireEvent.click(screen.getByTestId('campaign-wizard-next'));
+    fireEvent.click(await readyNext());
+
+    expect(await screen.findByText('Campagna inviata per approvazione')).toBeVisible();
+    const drafts = vi.mocked(ApiClient.post).mock.calls.filter(([path]) => path === '/campaigns/studio/assets/asset-1/draft');
+    expect(drafts.map(([, data]) => data)).toEqual([
+      { subject: 'Grazie di essere stati con noi', body: 'Ciao! Torna presto a Villa Sofia.' },
+      { subject: 'Ci manchi già', body: 'Ciao! Torna presto a Villa Sofia.' },
+    ]);
+    expect(vi.mocked(ApiClient.post).mock.calls.filter(([path]) => path === '/campaigns/campaign-1/submit')).toHaveLength(2);
+  }, 20_000);
+
   it('asks for what to offer before it lets the AI write, and writes nothing it was not told', async () => {
     view(<CampaignWizard open onOpenChange={() => undefined} initialGoalId="offer" />);
     fireEvent.click(await readyNext());
@@ -230,5 +259,36 @@ describe('campaign wizard', () => {
 
     expect(await screen.findByText('Bozza salvata')).toBeVisible();
     expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', segmentId: 'group-1', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
+  }, 20_000);
+
+  it('creates a campaign written by hand once and reuses it when the send is tried again', async () => {
+    let submits = 0;
+    vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown) => {
+      if (path === '/campaigns/segments/preview') return { count: 12 };
+      if (path === '/campaigns/segments') {
+        const created = { id: 'group-1', createdAt: '2026-11-27T10:00:00Z', ...(data as object) };
+        segments = [created];
+        return created;
+      }
+      if (path === '/campaigns') return { id: 'campaign-9', ...(data as object), status: 'Draft', segmentName: 'Ospiti recenti' };
+      if (path === '/campaigns/campaign-9/submit') {
+        if (++submits === 1) throw new Error('offline');
+        return undefined;
+      }
+      throw new Error(path);
+    });
+    view(<CampaignWizard open onOpenChange={() => undefined} initialGoalId="thanks" />);
+    fireEvent.click(await readyNext());
+    fireEvent.click(await screen.findByTestId('campaign-manual'));
+    fireEvent.change(await screen.findByTestId('campaign-subject'), { target: { value: 'Grazie' } });
+    fireEvent.change(screen.getByTestId('campaign-body'), { target: { value: 'A presto' } });
+    fireEvent.click(screen.getByTestId('campaign-wizard-next'));
+    fireEvent.click(await readyNext());
+    await waitFor(() => expect(submits).toBe(1));
+    fireEvent.click(await readyNext());
+
+    expect(await screen.findByText('Campagna inviata per approvazione')).toBeVisible();
+    expect(vi.mocked(ApiClient.post).mock.calls.filter(([path]) => path === '/campaigns')).toHaveLength(1);
+    expect(submits).toBe(2);
   }, 20_000);
 });

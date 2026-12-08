@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { CrmApi } from '@/api/crm.api';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { refreshAudienceCounts } from '@/queries/campaigns';
 import type { CrmProfileDetail, CrmProfileList, CrmProfileListParams } from '@/types/crm.types';
 
 export const CRM_KEY = 'crm';
@@ -16,7 +17,7 @@ export function crmGuestKey(id: string) {
 }
 
 /**
- * One page of the CRM profiles (NF-88, ADR-021), narrowed by the server to the properties the caller reaches. The list changes on
+ * One page of the CRM profiles, narrowed by the server to the properties the caller reaches. The list changes on
  * other screens, some of which know nothing of it: the tags and the contacts of a profile, a merge, and a consent withdrawn or a guest
  * erased in the privacy tab of the guest record. The query client does not read again on mount, and `true` would still skip a read
  * less than five minutes old (the staleTime of the client), leaving "reachable" on a guest who has just withdrawn the consent; so every
@@ -56,6 +57,7 @@ export function useCrmOverview(): CrmOverview | undefined {
       queryFn: () => CrmApi.getGuests({ ...filters, page: 1, pageSize: 1 }),
       select: (list: CrmProfileList) => list.totalCount,
       staleTime: OVERVIEW_STALE_MS,
+      refetchOnMount: true,
     })),
     combine: combineOverview,
   });
@@ -78,6 +80,7 @@ export function useSaveProfileTags() {
     onSuccess: (_result, { id, tags }) => {
       queryClient.setQueryData<CrmProfileDetail>(crmGuestKey(id), (profile) => (profile ? { ...profile, tags } : profile));
       void queryClient.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void refreshAudienceCounts(queryClient);
       toast.success(i18n.t('crm.tags.success'));
     },
     onError: (error, { id }) => {
@@ -106,6 +109,34 @@ export function useSendContactConfirmation() {
     onError: (error, { profileId }) => {
       toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('crm.contacts.confirmationError'));
       void queryClient.invalidateQueries({ queryKey: crmGuestKey(profileId) });
+    },
+  });
+}
+
+/**
+ * Asks the confirmation e-mail for the imported addresses never asked (`POST api/crm/contacts/imported/send-confirmations`), of one house or of
+ * every house the caller reaches. The server queues the e-mails and answers how many left and how many wait for another day (the daily limit of
+ * the org); the lists and the cards are read again, since their contacts go from «to ask» to «asked».
+ */
+export function useSendImportedConfirmations() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (propertyId: string | null) => CrmApi.sendImportedConfirmations(propertyId),
+    onSuccess: (result) => {
+      void queryClient.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void queryClient.invalidateQueries({ queryKey: CRM_GUEST_KEY });
+      if (result.queued > 0) {
+        toast.success(i18n.t('crm.importedConfirmations.queued', { count: result.queued }));
+        if (result.remaining > 0) toast.info(i18n.t('crm.importedConfirmations.remaining', { count: result.remaining }));
+      } else if (result.remaining > 0) {
+        toast.info(i18n.t('crm.importedConfirmations.limitReached', { count: result.remaining }));
+      } else {
+        toast.info(i18n.t('crm.importedConfirmations.none'));
+      }
+    },
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('crm.importedConfirmations.error'));
     },
   });
 }

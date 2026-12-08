@@ -16,7 +16,7 @@ const LINK_FIELDS = {
 type UnsubscribeState = 'ask' | 'done' | 'expired' | 'invalid';
 
 /**
- * `/unsubscribe`: the page the unsubscribe link of a marketing e-mail opens (CRM-08, NF-95). The signed values are in the fragment of the link; the page
+ * `/unsubscribe`: the page the unsubscribe link of a marketing e-mail opens. The signed values are in the fragment of the link; the page
  * takes them out of the address bar and asks for one explicit confirmation, so that a mail scanner that only loads the page cannot unsubscribe
  * anyone (and the fragment never reaches a server anyway). The button posts the values unchanged; the answer is the same on a repeat. Public and
  * never behind the CRM flag (an e-mail already sent must keep working), not indexed, with no menu, no link to an account and no analytics.
@@ -30,7 +30,7 @@ export function UnsubscribePage() {
   const failure = unsubscribe.isError ? linkFailureOf(unsubscribe.error) : null;
   let state: UnsubscribeState = 'ask';
   if (unsubscribe.isSuccess) state = 'done';
-  else if (link === null || failure === 'invalid' || failure === 'notFound' || failure === 'suppressed') state = 'invalid';
+  else if (link === null || failure === 'invalid' || failure === 'notFound' || failure === 'suppressed' || failure === 'undeliverable') state = 'invalid';
   else if (failure === 'expired') state = 'expired';
 
   const cards = {

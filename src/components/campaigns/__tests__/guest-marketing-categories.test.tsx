@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { AxiosError, type AxiosResponse } from 'axios';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
@@ -69,6 +70,30 @@ describe('guest marketing categories', () => {
     expect(screen.getByTestId('guest-trip-source')).toHaveTextContent('Calcolato dai soggiorni');
   });
 
+  it('names a guest with no stay and none to come in plain words, in both languages', async () => {
+    categories = { ...base, loyalty: 'noStay', spend: 0, spendBand: null, daysSinceLastStay: null, period: [], channels: [] };
+    view(<GuestMarketingCategories profileId="profile-1" />);
+
+    expect(await screen.findByTestId('guest-fact-stage')).toHaveTextContent('Non ha ancora soggiornato');
+    expect(screen.getByTestId('guest-fact-stage')).not.toHaveTextContent('Non riconosciuto');
+    expect(i18n.getFixedT('en')('marketingStudio.category.noStay')).toBe('No stay yet');
+  });
+
+  it('shows nothing when the server no longer finds the guest (merged meanwhile or out of reach), and the error of any other failure', async () => {
+    const failing = (status: number) =>
+      new AxiosError('failed', AxiosError.ERR_BAD_REQUEST, undefined, undefined, { status, data: {}, statusText: '', headers: {}, config: {} } as unknown as AxiosResponse);
+    vi.mocked(ApiClient.get).mockRejectedValue(failing(404));
+    const hidden = view(<GuestMarketingCategories profileId="profile-1" />);
+    await waitFor(() => expect(ApiClient.get).toHaveBeenCalledWith(PATH));
+    await waitFor(() => expect(screen.queryByTestId('guest-marketing-categories')).not.toBeInTheDocument());
+    hidden.unmount();
+
+    vi.mocked(ApiClient.get).mockRejectedValue(failing(500));
+    view(<GuestMarketingCategories profileId="profile-1" />);
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.getByTestId('guest-marketing-categories')).toBeInTheDocument();
+  });
+
   it('names a category it does not know with a neutral word instead of its code', async () => {
     categories = { ...base, loyalty: 'mystery', period: ['monsoon'], spendBand: null, channels: [], daysSinceLastStay: null };
     view(<GuestMarketingCategories profileId="profile-1" />);
@@ -116,6 +141,23 @@ describe('guest marketing categories', () => {
     expect(screen.getByTestId('guest-trip-source')).toHaveTextContent('Il tipo calcolato dai soggiorni torna quando salvi.');
     fireEvent.click(screen.getByTestId('guest-categories-save'));
     await waitFor(() => expect(ApiClient.put).toHaveBeenCalledWith(PATH, expect.objectContaining({ tripType: null })));
+  });
+
+  it('marks the counts of the groups old after a save, since the interests are tags of the group rules, and leaves the list alone', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    const preview = ['segments', 'g1', 'preview', null];
+    const conditionPreview = ['segments', 'preview-condition', { groups: [] }, null];
+    client.setQueryData(['segments'], []);
+    client.setQueryData(preview, { count: 3 });
+    client.setQueryData(conditionPreview, { count: 3 });
+    view(<GuestMarketingCategories profileId="profile-1" />, client);
+
+    fireEvent.click(await screen.findByTestId('guest-trip-family'));
+    fireEvent.click(screen.getByTestId('guest-categories-save'));
+
+    await waitFor(() => expect(client.getQueryState(preview)?.isInvalidated).toBe(true));
+    expect(client.getQueryState(conditionPreview)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(['segments'])?.isInvalidated).toBe(false);
   });
 
   it('says what the AI is doing and adds or dismisses the interests it suggests', async () => {

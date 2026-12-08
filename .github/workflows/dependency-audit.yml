@@ -1,0 +1,51 @@
+name: Dependency audit
+
+# Weekly report of the advisories of the whole dependency tree, dev tooling included, from level high up. It is not a pull request
+# check and must not become a required one: ci.yml blocks only on critical advisories of the production dependencies, so that an
+# advisory published upstream does not turn unrelated pull requests red.
+#
+# xlsx is installed from the SheetJS tarball, so neither npm audit nor Dependabot sees it: src/test/dependency-floors.test.ts keeps it
+# at or above the last patched release, and the SheetJS advisories (https://cdn.sheetjs.com/advisories) are checked by hand.
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  webapp:
+    name: Webapp, whole tree (high)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+  wordpress-plugin:
+    name: WordPress plugin tooling, whole tree (high)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The plugin ships no npm package, and the advisories of its build and test tooling need a major upgrade of @wordpress/scripts and
+    # @wordpress/env: the job reports them in its log without failing the run.
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: integrations/wordpress/casazen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: npm audit
+        run: npm audit --audit-level=high

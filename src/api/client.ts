@@ -26,6 +26,7 @@ export interface ApiRequestOptions {
   headers?: Record<string, string>;
   signal?: AbortSignal;
   timeout?: number;
+  read?: boolean;
 }
 
 export class ApiClient {

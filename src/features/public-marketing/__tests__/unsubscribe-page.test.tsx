@@ -44,7 +44,7 @@ function asText(value: unknown): string {
 const title = () => screen.getByRole('heading', { level: 1 });
 const unsubscribeButton = () => screen.getByRole('button', { name: 'Annulla iscrizione' });
 
-describe('UnsubscribePage (CRM-08)', () => {
+describe('UnsubscribePage', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     post.mockReset();
