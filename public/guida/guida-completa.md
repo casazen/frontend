@@ -8147,6 +8147,7 @@ Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostaz
 Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti sito
 Cosa: Quali case compaiono; Dove lo decidi: Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso (Immobili)
 Cosa: Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione; Dove lo decidi: Scheda dell'immobile (Immobili)
+Cosa: Posizione della casa sulla mappa della sezione «Zona»; Dove lo decidi: Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune (Immobili)
 Cosa: Prezzi, notti minime, date libere; Dove lo decidi: Prezzi e calendario (Prezzi e tariffe, Prenotazioni e calendario)
 Cosa: Pagamento con carta; Dove lo decidi: Impostazioni › Stripe Connect (Incassi e pagamenti)
 Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio pubblico (Dominio, widget e plugin WordPress)
@@ -8210,7 +8211,12 @@ Dopo troppi tentativi sbagliati il sito chiede di aspettare qualche minuto. La s
 
 #### Mappe
 
-Le mappe del sito sono schematiche e mostrano posizioni indicative: l'indirizzo esatto arriva con la conferma della prenotazione.
+Le mappe schematiche del sito mostrano posizioni indicative: l'indirizzo esatto arriva con la conferma della prenotazione.
+Nella pagina della casa la sezione «Zona» («Dove si trova») mostra dove si trova la casa su una mappa stradale (dati OpenStreetMap) che si carica da sola quando l'ospite arriva alla sezione, senza avvisi sulla pagina (in quel momento il servizio delle mappe, OpenFreeMap, riceve l'indirizzo IP dell'ospite: l'informativa privacy del sito deve citarlo). L'ospite vede le singole vie con i loro nomi, sposta la mappa, la ingrandisce con i pulsanti «+» e «−», un doppio clic o due dita e la apre a schermo intero. Il pulsante «Vista 3D» inclina la mappa e mostra gli edifici in rilievo; premuto di nuovo torna alla vista dall'alto. In basso a destra la mappa cita le sue fonti, come chiede la licenza dei dati. Il luogo sotto il nome della casa porta a questa sezione. Nel widget incorporato in un altro sito la mappa non ha lo schermo intero. Se il browser non riesce a disegnare la mappa, la sezione mostra solo il link a Google Maps.
+La precisione dipende da un'impostazione della piattaforma:
+- con la posizione esatta attiva, la mappa mette un segnaposto nel punto di Latitudine e Longitudine della scheda, visibile a chiunque già prima della prenotazione, e il link «Apri la posizione in Google Maps» apre lo stesso punto;
+- altrimenti la mappa mostra un cerchio di circa 1 km intorno alla posizione arrotondata, mai l'indirizzo, e il link «Apri la zona in Google Maps» apre la zona senza segnaposto.
+La posizione viene da Latitudine e Longitudine della scheda dell'immobile (Immobili); se mancano, dal centro del comune quando è noto, e allora non c'è segnaposto. Se il punto sulla mappa non è quello giusto, correggi quei due campi.
 
 ### Come fare
 

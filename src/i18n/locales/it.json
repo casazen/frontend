@@ -23333,12 +23333,13 @@
       },
       "properties": {
         "title": "Immobili e pubblicazione",
-        "keywords": "annunci cin documenti attivazione foto",
+        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap",
         "steps": [
           "In Affitti brevi apri Immobili e crea o seleziona un immobile. Compila indirizzo, capienza, servizi, foto e informazioni richieste. Scegli il tipo di locazione coerente con l’utilizzo dell’immobile.",
           "Segui il percorso di attivazione: controlla CIN, documenti, requisiti di sicurezza e dati fiscali richiesti dalla schermata. Le informazioni mancanti possono impedire la pubblicazione.",
           "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti.",
-          "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio."
+          "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
+          "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo."
         ]
       },
       "bookings": {
@@ -26009,6 +26010,27 @@
         "transport": "Trasporti"
       },
       "unnamed": "Luogo"
+    },
+    "location": {
+      "mapLoading": "Caricamento della mappa…",
+      "view3d": "Vista 3D",
+      "exactNote": "Il segnaposto indica dove si trova la casa, nella posizione inserita dall'host.",
+      "zoneNote": "La mappa indica la zona della casa, non l'indirizzo esatto.",
+      "openGoogleMaps": "Apri la zona in Google Maps",
+      "openGoogleMapsExact": "Apri la posizione in Google Maps",
+      "newTab": "(si apre in una nuova scheda)",
+      "seeOnMap": "vedi sulla mappa",
+      "map": {
+        "exactTitle": "Mappa delle vie intorno a {{name}}, con il segnaposto della casa",
+        "zoneTitle": "Mappa delle vie della zona di {{name}}, con il cerchio dell'area in cui si trova la casa",
+        "marker": "Posizione di {{name}}",
+        "zoomIn": "Ingrandisci",
+        "zoomOut": "Riduci",
+        "resetBearing": "Riporta il nord in alto",
+        "enterFullscreen": "Mappa a schermo intero",
+        "exitFullscreen": "Esci dallo schermo intero",
+        "attribution": "Mostra o nascondi le fonti della mappa"
+      }
     }
   },
   "publicSeo": {
