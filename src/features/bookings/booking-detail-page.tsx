@@ -23,6 +23,7 @@ import { useBookingThread } from '@/queries/use-booking-messages';
 import { BookingComplianceSection } from './booking-compliance-section';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
 import { BookingHero } from './components/booking-hero';
+import { BookingIdentityStatus } from './components/booking-identity-status';
 import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
@@ -255,6 +256,7 @@ export function BookingDetailPage() {
                       bookingId={booking.id}
                       canWrite={canWrite}
                       useGuestPortal={flags.guestPortal}
+                      identity={<BookingIdentityStatus bookingId={booking.id} />}
                       onShowGuestData={() => alloggiatiRef.current?.focus()}
                     >
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />

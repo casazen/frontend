@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 5 dicembre 2026)
+# Guida CasaZen (aggiornata il 8 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -2239,9 +2239,10 @@ Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il li
 #### Capire a che punto è il check-in online
 
 1. Apri la prenotazione › «Check-in online».
-2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link.
-3. Sotto trovi «Alloggiati Web»: lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
-4. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
+2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».
+3. Nella scheda «Alloggiati Web» (a destra sullo schermo largo, più in basso sul telefono) trovi lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
+4. Se è attiva la verifica dell'identità, sotto lo stato del check-in trovi «Identità dell'ospite», con lo stesso stato della pagina Adempimenti: «In regola», «In corso» o «Da fare». Quando serve una decisione, chi può decidere trova «Apri le verifiche», che porta a Cruscotto › Verifiche. Dopo l'invio del modulo l'ospite non può più fare la verifica dal link: se l'arrivo è vicino e l'identità non è verificata, controlla il documento di persona.
+5. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
 
 #### Fare il check-in guidato al posto dell'ospite
 

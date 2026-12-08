@@ -45,6 +45,7 @@ interface CheckInLinkPanelProps {
   canWrite: boolean;
   children?: ReactNode;
   useGuestPortal?: boolean;
+  identity?: ReactNode;
   onShowGuestData?: () => void;
 }
 
@@ -138,7 +139,7 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal = false, onShowGuestData }: CheckInLinkPanelProps) {
+export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal = false, identity, onShowGuestData }: CheckInLinkPanelProps) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
@@ -234,6 +235,7 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
           ) : null}
         </div>
       )}
+      {identity}
       {deliveryData && deliveryLine ? (
         <DeliveryState
           delivery={deliveryData}

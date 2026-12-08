@@ -1,6 +1,6 @@
 {
  "versione": 1,
- "aggiornato": "2026-12-05",
+ "aggiornato": "2026-12-08",
  "lingua": "it",
  "base": "/guida/",
  "note": "Ogni chunk è autosufficiente. «testo» è in italiano semplice. Usa «url» per citare la fonte.",
@@ -3662,7 +3662,7 @@
    "titolo": "Capire a che punto è il check-in online",
    "url": "/guida/ospiti-checkin.html#capire-a-che-punto-e-il-check-in-online",
    "stato": "disponibile",
-   "testo": "Ospiti e check-in online (Affitti brevi; si trova in: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione; per: Gestore, Amministratore, Ospite) — come fare: Capire a che punto è il check-in online\n\n1. Apri la prenotazione › «Check-in online».\n2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link.\n3. Sotto trovi «Alloggiati Web»: lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».\n4. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere»."
+   "testo": "Ospiti e check-in online (Affitti brevi; si trova in: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione; per: Gestore, Amministratore, Ospite) — come fare: Capire a che punto è il check-in online\n\n1. Apri la prenotazione › «Check-in online».\n2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».\n3. Nella scheda «Alloggiati Web» (a destra sullo schermo largo, più in basso sul telefono) trovi lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».\n4. Se è attiva la verifica dell'identità, sotto lo stato del check-in trovi «Identità dell'ospite», con lo stesso stato della pagina Adempimenti: «In regola», «In corso» o «Da fare». Quando serve una decisione, chi può decidere trova «Apri le verifiche», che porta a Cruscotto › Verifiche. Dopo l'invio del modulo l'ospite non può più fare la verifica dal link: se l'arrivo è vicino e l'identità non è verificata, controlla il documento di persona.\n5. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere»."
   },
   {
    "id": "ospiti-checkin#fare-il-check-in-guidato-al-posto-dell-ospite",

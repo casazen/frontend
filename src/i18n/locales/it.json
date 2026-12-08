@@ -7028,6 +7028,11 @@
       "expired": "Il link è scaduto: invia un sollecito o genera un nuovo link da copiare.",
       "completed": "L’ospite ha inviato il modulo di check-in online. I dati degli ospiti sono nella scheda Alloggiati Web.",
       "showGuestData": "Vai ai dati degli ospiti",
+      "identity": {
+        "fromLink": "L'ospite la fa dal link di check-in, prima di inviare il modulo.",
+        "linkClosed": "L'ospite ha già inviato il modulo e dal link non può più verificare l'identità: controlla il suo documento di persona all'arrivo.",
+        "openVerifications": "Apri le verifiche"
+      },
       "notEligible": "Al momento non è possibile emettere un nuovo link per questa prenotazione.",
       "sendByEmail": "Invia link via email",
       "generateToCopy": "Genera link da copiare",
@@ -23251,6 +23256,7 @@
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
+          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Apri le verifiche». Dopo che l’ospite ha inviato il modulo, dal link non può più verificare l’identità: se l’arrivo è vicino e l’identità non è verificata, controlla il documento di persona.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
