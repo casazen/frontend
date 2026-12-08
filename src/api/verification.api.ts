@@ -1,5 +1,7 @@
+import axios from '@/lib/axios';
 import { ApiClient } from './client';
 import type {
+  IdentityEvidenceItem,
   PendingVerification,
   VerificationDecisionRequest,
   VerificationMetrics,
@@ -27,4 +29,15 @@ export const verificationApi = {
 
   rejectVerification: (bookingId: string, data: VerificationRejectionRequest) =>
     ApiClient.post<void>(`/verification/${bookingId}/reject`, data),
+
+  getEvidence: (bookingId: string) =>
+    ApiClient.get<IdentityEvidenceItem[]>(`/verification/${encodeURIComponent(bookingId)}/evidence`),
+
+  getEvidencePicture: async (bookingId: string, evidenceId: string, signal?: AbortSignal) =>
+    (
+      await axios.get<Blob>(`/verification/${encodeURIComponent(bookingId)}/evidence/${encodeURIComponent(evidenceId)}`, {
+        responseType: 'blob',
+        signal,
+      })
+    ).data,
 };

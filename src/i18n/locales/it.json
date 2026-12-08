@@ -7095,7 +7095,14 @@
       "retry": "Riprova",
       "expiresAt": "Scade il {{date}}",
       "expired": "Il link è scaduto: invia un sollecito o genera un nuovo link da copiare.",
-      "completed": "L’ospite ha inviato il modulo di check-in online. Puoi verificare i dati degli ospiti nella sezione Alloggiati Web qui sotto.",
+      "completed": "L’ospite ha inviato il modulo di check-in online. I dati degli ospiti sono nella scheda Alloggiati Web.",
+      "showGuestData": "Vai ai dati degli ospiti",
+      "identity": {
+        "fromLink": "L'ospite la fa dal link di check-in, prima di inviare il modulo.",
+        "linkClosed": "L'ospite ha già inviato il modulo senza verificare l'identità: richiedi una nuova foto e gli arriva un nuovo link per il documento e il selfie.",
+        "linkClosedAsk": "L'ospite ha già inviato il modulo senza verificare l'identità: chi gestisce le verifiche può inviargli un nuovo link per il documento e il selfie.",
+        "openVerifications": "Apri le verifiche"
+      },
       "notEligible": "Al momento non è possibile emettere un nuovo link per questa prenotazione.",
       "sendByEmail": "Invia link via email",
       "generateToCopy": "Genera link da copiare",
@@ -23367,6 +23374,7 @@
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
+          "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
@@ -34681,6 +34689,23 @@
       "loading": "Caricamento coda di verifica...",
       "retry": "Riprova",
       "title": "Coda di verifica"
+    },
+    "review": {
+      "accept": "Accetta",
+      "description": "Guarda se la persona nei selfie è la stessa della foto del documento. Dopo la tua scelta le foto vengono cancellate.",
+      "descriptionNamed": "Guarda se la persona nei selfie è la stessa della foto del documento di {{name}}. Dopo la tua scelta le foto vengono cancellate.",
+      "document": "Foto del documento",
+      "expires": "Se nessuno decide, le foto vengono cancellate il {{date}}.",
+      "loadFailed": "Impossibile caricare le foto. Riprova più tardi oppure decidi dalla coda delle verifiche.",
+      "loading": "Caricamento delle foto…",
+      "none": "Le foto non ci sono più: vengono cancellate dopo una decisione o alla scadenza. Puoi comunque richiedere una nuova foto.",
+      "open": "Confronta le foto",
+      "pictureFailed": "Foto non disponibile",
+      "reasonHint": "L'ospite non riceve il codice di accesso. Il motivo resta nel registro delle verifiche.",
+      "reasonLabel": "Perché rifiuti la verifica? (obbligatorio)",
+      "reject": "Rifiuta",
+      "selfie": "Selfie {{number}}",
+      "title": "Confronta il documento con il selfie"
     },
     "result": {
       "between_thresholds": "tra le due soglie: decide una persona",

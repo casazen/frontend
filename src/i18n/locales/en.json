@@ -7095,7 +7095,14 @@
       "retry": "Retry",
       "expiresAt": "Expires on {{date}}",
       "expired": "The link has expired: send a reminder or generate a new link to copy.",
-      "completed": "The guest has submitted the online check-in form. You can review the guest details in the Alloggiati Web section below.",
+      "completed": "The guest has submitted the online check-in form. The guest details are in the Alloggiati Web card.",
+      "showGuestData": "Go to the guest details",
+      "identity": {
+        "fromLink": "The guest does it from the check-in link, before sending the form.",
+        "linkClosed": "The guest has already submitted the form without verifying their identity: request a new photo and they get a new link for the document and the selfie.",
+        "linkClosedAsk": "The guest has already submitted the form without verifying their identity: whoever handles verifications can send them a new link for the document and the selfie.",
+        "openVerifications": "Open the verifications"
+      },
       "notEligible": "A new check-in link is currently unavailable for this booking.",
       "sendByEmail": "Send link by email",
       "generateToCopy": "Generate link to copy",
@@ -23367,6 +23374,7 @@
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
+          "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
@@ -34681,6 +34689,23 @@
       "loading": "Loading verification queue...",
       "retry": "Try again",
       "title": "Verification Queue"
+    },
+    "review": {
+      "accept": "Accept",
+      "description": "Check whether the person in the selfies is the same as in the document photo. The photos are deleted after your choice.",
+      "descriptionNamed": "Check whether the person in the selfies is the same as in {{name}}'s document photo. The photos are deleted after your choice.",
+      "document": "Document photo",
+      "expires": "If nobody decides, the photos are deleted on {{date}}.",
+      "loadFailed": "The photos could not be loaded. Try again later or decide from the verification queue.",
+      "loading": "Loading the photos…",
+      "none": "The photos are no longer available: they are deleted after a decision or when they expire. You can still request a new photo.",
+      "open": "Compare the photos",
+      "pictureFailed": "Photo not available",
+      "reasonHint": "The guest does not receive the access code. The reason stays in the verification log.",
+      "reasonLabel": "Why do you reject the check? (required)",
+      "reject": "Reject",
+      "selfie": "Selfie {{number}}",
+      "title": "Compare the document with the selfie"
     },
     "result": {
       "between_thresholds": "between the two thresholds: a person decides",
