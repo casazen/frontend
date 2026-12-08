@@ -1,4 +1,4 @@
-type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sent' | 'Sending' | 'Failed';
+export type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sent' | 'Sending' | 'Failed';
 
 interface ConditionField {
   fieldId: string;
@@ -61,6 +61,8 @@ export interface Campaign {
   errorCount: number;
   unsubscribeCount: number;
   isAiGenerated: boolean;
+  coverUrl?: string | null;
+  lastError?: string | null;
 }
 
 export interface CreateDraftDto {
@@ -89,6 +91,108 @@ export interface CampaignReport {
   unsubscribeCount: number;
   /** The visits through the tracked link of the e-mail, as a total: `null` when the e-mail has no such link (absent from an older server). */
   visitCount?: number | null;
+  results?: CampaignResults | null;
+  audienceSnapshot?: CampaignAudienceSnapshot | null;
+}
+
+export type CampaignAction =
+  | 'edit'
+  | 'submit'
+  | 'approve'
+  | 'withdraw'
+  | 'schedule'
+  | 'sendNow'
+  | 'reschedule'
+  | 'unschedule'
+  | 'retry'
+  | 'duplicate'
+  | 'delete'
+  | 'test';
+
+export type CampaignTimelineKind = 'created' | 'submitted' | 'rejected' | 'expired' | 'approved' | 'scheduled' | 'sent' | 'failed';
+
+export interface CampaignTimelineEntry {
+  kind: CampaignTimelineKind;
+  at: string;
+}
+
+export interface CampaignDecision {
+  kind: 'rejected' | 'expired';
+  at: string;
+  reason: string | null;
+}
+
+export interface CampaignReach {
+  reachable: number;
+  eligible: number;
+  matching: number;
+}
+
+export interface CampaignAudienceSnapshot {
+  at: string;
+  matching: number;
+  eligible: number;
+  reachable: number;
+  reasons: Record<string, number>;
+  sent: number;
+  failed: number;
+  suppressed: number;
+  skipped: number;
+}
+
+export interface CampaignRevenue {
+  currency: string;
+  revenue: number;
+  count: number;
+}
+
+export interface CampaignResults {
+  bookings: number;
+  revenueByCurrency: CampaignRevenue[];
+  externalDestination: boolean;
+}
+
+export interface CampaignDetail {
+  id: string;
+  propertyId: string | null;
+  propertyName: string | null;
+  segmentId: string;
+  segmentName: string | null;
+  assetId: string | null;
+  subject: string;
+  preheader: string;
+  coverUrl: string | null;
+  status: CampaignStatus;
+  isAiGenerated: boolean;
+  createdAt: string;
+  submittedAt: string | null;
+  approvedAt: string | null;
+  approvedByName: string | null;
+  scheduledAt: string | null;
+  sentAt: string | null;
+  sentCount: number;
+  errorCount: number;
+  unsubscribeCount: number;
+  lastError: string | null;
+  pendingItemId: string | null;
+  approvalExpiresAt: string | null;
+  lastDecision: CampaignDecision | null;
+  reachNow: CampaignReach | null;
+  audienceSnapshot: CampaignAudienceSnapshot | null;
+  allowedActions: CampaignAction[];
+  timeline: CampaignTimelineEntry[];
+}
+
+export interface CampaignPreview {
+  subject: string;
+  preheader: string;
+  html: string;
+  fromName: string;
+}
+
+export interface UpdateCampaignTextDto {
+  subject: string;
+  body: string;
 }
 
 export interface GuestMarketingCategoriesDto {

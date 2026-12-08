@@ -1,1 +1,207 @@
-{}
+{
+  "back": "Campagne",
+  "off": "La pagina della campagna non è attiva per la tua organizzazione.",
+  "notFound": "Questa campagna non esiste più o non è visibile con i tuoi permessi.",
+  "loadError": "Non riusciamo a caricare la campagna.",
+  "outcome": {
+    "draft": "Bozza",
+    "pending": "In attesa di approvazione",
+    "approved": "Approvata, da programmare",
+    "scheduled": "Programmata",
+    "sending": "In invio",
+    "sent": "Inviata",
+    "sentNone": "Non partita",
+    "failed": "Non inviata"
+  },
+  "row": {
+    "primary": {
+      "draft": "Rivedi e invia",
+      "pending": "Rivedi",
+      "approved": "Programma",
+      "scheduled": "Gestisci",
+      "sending": "Segui l'invio",
+      "sent": "Vedi i risultati",
+      "sentNone": "Vedi perché",
+      "failed": "Vedi perché"
+    },
+    "next": {
+      "draft": "Creata il {{created}}: quando è pronta, inviala per l'approvazione.",
+      "pending": "Aspetta l'approvazione: dopo potrai scegliere quando inviarla.",
+      "approved": "Approvata: scegli quando inviarla.",
+      "scheduled": "Partirà il {{scheduled}}.",
+      "sending": "L'invio è in corso.",
+      "sent_one": "Inviata il {{sent}} a {{count}} ospite.",
+      "sent_other": "Inviata il {{sent}} a {{count}} ospiti.",
+      "sentNone": "Il {{sent}} nessuna e-mail è partita.",
+      "failed": "Non è partita: {{reason}}"
+    },
+    "reachable_one": "{{count}} raggiungibile",
+    "reachable_other": "{{count}} raggiungibili",
+    "more": "Altre azioni per «{{subject}}»",
+    "oneHome": "Una casa",
+    "allHomes": "Tutte le case"
+  },
+  "filters": {
+    "label": "Mostra le campagne",
+    "all": "Tutte",
+    "drafts": "Bozze",
+    "waiting": "In attesa",
+    "scheduled": "Programmate",
+    "sent": "Inviate",
+    "empty": "Nessuna campagna in questo gruppo."
+  },
+  "errors": {
+    "campaign_no_recipients": "nessun ospite del gruppo poteva riceverla (consenso, indirizzo o limite mensile).",
+    "crm_unavailable": "il modulo CRM e marketing non era attivo al momento dell'invio.",
+    "campaign_send_failed": "il servizio di invio non ha risposto dopo tre tentativi.",
+    "other": "l'invio si è interrotto per un errore."
+  },
+  "actions": {
+    "edit": "Modifica",
+    "submit": "Invia per approvazione",
+    "approve": "Approva",
+    "withdraw": "Ritira e torna in bozza",
+    "schedule": "Programma",
+    "sendNow": "Invia ora",
+    "reschedule": "Cambia data",
+    "unschedule": "Annulla programmazione",
+    "retry": "Riprova l'invio",
+    "duplicate": "Duplica",
+    "reuse": "Duplica e riusa",
+    "delete": "Elimina",
+    "test": "Invia una prova a me",
+    "cancel": "Annulla"
+  },
+  "toast": {
+    "duplicated": "Copia creata: è una nuova bozza.",
+    "testSent": "Prova inviata a {{email}}.",
+    "deleted": "Campagna eliminata.",
+    "submit": "Campagna inviata per l'approvazione.",
+    "approve": "Campagna approvata.",
+    "withdraw": "Campagna ritirata: è di nuovo una bozza.",
+    "returnToDraft": "La campagna è di nuovo una bozza: dopo le modifiche va riapprovata.",
+    "unschedule": "Programmazione annullata: la campagna resta approvata.",
+    "schedule": "Campagna programmata.",
+    "reschedule": "Data cambiata.",
+    "sendNow": "L'invio parte tra pochi istanti.",
+    "update": "Testo salvato."
+  },
+  "confirm": {
+    "withdraw": {
+      "title": "Ritirare la campagna?",
+      "text": "Esce dalla coda delle approvazioni e torna una bozza: potrai modificarla e inviarla di nuovo per l'approvazione.",
+      "confirm": "Ritira"
+    },
+    "unschedule": {
+      "title": "Annullare la programmazione?",
+      "text": "La campagna non partirà alla data scelta. Resta approvata e potrai programmarla di nuovo.",
+      "confirm": "Annulla programmazione"
+    },
+    "sendNow": {
+      "title": "Inviare adesso?",
+      "text": "L'e-mail parte tra pochi istanti per gli ospiti del gruppo che possono riceverla oggi.",
+      "confirm": "Invia ora"
+    },
+    "delete": {
+      "title": "Eliminare la campagna?",
+      "text": "La campagna sparisce dall'elenco. Il contenuto resta nella libreria, da cui puoi crearne un'altra.",
+      "confirm": "Elimina"
+    },
+    "editApproved": {
+      "title": "Modificare una campagna approvata?",
+      "text": "Torna una bozza: dopo le modifiche dovrai inviarla di nuovo per l'approvazione.",
+      "confirm": "Torna in bozza e modifica"
+    }
+  },
+  "schedule": {
+    "title": "Quando inviarla",
+    "description": "Scegli il giorno e l'ora: l'e-mail parte da sola a quell'ora.",
+    "tomorrow": "Domani alle 10",
+    "saturday": "Sabato alle 10",
+    "when": "Data e ora",
+    "zone": "Ora italiana (Europe/Rome).",
+    "future": "Scegli una data e un'ora future.",
+    "submit": "Programma"
+  },
+  "edit": {
+    "title": "Modifica il testo",
+    "description": "Cambia l'oggetto e le parole: il disegno dell'e-mail lo aggiunge CasaZen. Dopo questo salvataggio la campagna si modifica nello studio.",
+    "subject": "Oggetto",
+    "body": "Testo",
+    "hint": "Lascia una riga vuota tra un paragrafo e l'altro.",
+    "save": "Salva"
+  },
+  "preview": {
+    "title": "Come la vede l'ospite",
+    "device": "Dispositivo",
+    "desktop": "Computer",
+    "mobile": "Telefono",
+    "error": "Non riusciamo a mostrare l'anteprima."
+  },
+  "notice": {
+    "failedTitle": "La campagna non è partita",
+    "sentNoneTitle": "Nessuna e-mail è partita",
+    "sentNone": "Nessun ospite del gruppo poteva riceverla: servono il consenso marketing e un indirizzo valido. Sistema i contatti, poi duplica la campagna e riprova.",
+    "sentNoneProvider_one": "Il servizio di invio non ha consegnato l'e-mail all'unico ospite raggiungibile.",
+    "sentNoneProvider_other": "Il servizio di invio non ha consegnato l'e-mail a nessuno dei {{count}} ospiti raggiungibili.",
+    "rejected": "È tornata una bozza perché è stata rifiutata il {{date}}.",
+    "expired": "È tornata una bozza perché nessuno l'ha approvata entro il {{date}}.",
+    "openQueue": "Apri le approvazioni",
+    "pending": "Aspetta l'approvazione nella coda delle approvazioni.",
+    "pendingUntil": "Aspetta l'approvazione: se nessuno decide entro il {{date}}, torna una bozza.",
+    "scheduled": "Partirà da sola il {{date}} (ora italiana).",
+    "sending": "L'invio è in corso: questa pagina si aggiorna da sola.",
+    "reachesNobody": "Oggi nessun ospite del gruppo può ricevere questa e-mail: sistema i contatti o scegli un altro gruppo prima di inviarla."
+  },
+  "timeline": {
+    "title": "A che punto è",
+    "created": "Creata",
+    "submitted": "Inviata per l'approvazione",
+    "rejected": "Rifiutata",
+    "expired": "Approvazione scaduta",
+    "approved": "Approvata",
+    "approvedBy": "Approvata da {{name}}",
+    "scheduled": "Programmata per",
+    "sent": "Inviata",
+    "failed": "Non partita",
+    "reason": "Motivo: {{reason}}"
+  },
+  "audience": {
+    "title": "A chi va",
+    "group": "Gruppo",
+    "homes": "Case",
+    "reachNow": "Oggi la ricevono {{reachable}} dei {{matching}} ospiti del gruppo.",
+    "reachWhy": "Gli altri non hanno dato il consenso, non l'hanno ancora confermato o hanno solo un indirizzo del portale di prenotazione.",
+    "atSend": "Al momento dell'invio: {{matching}} ospiti nel gruppo, {{reachable}} raggiungibili, {{sent}} e-mail inviate.",
+    "fixContacts": "Sistema i contatti",
+    "reasons": {
+      "no_consent": "Senza consenso marketing: chiedi il consenso agli ospiti diretti",
+      "pending_confirmation": "Devono ancora confermare l'iscrizione",
+      "ota_address": "Indirizzi dei portali (Booking, Airbnb…): non si possono usare per il marketing",
+      "service_only": "Contatti solo di servizio",
+      "no_email": "Senza indirizzo e-mail",
+      "test_address": "Indirizzi di prova (example.com): non ricevono mai e-mail",
+      "suppressed": "Disiscritti o indirizzi non recapitabili",
+      "capped": "Hanno già ricevuto le e-mail del mese",
+      "other": "Esclusi per altri motivi"
+    }
+  },
+  "results": {
+    "title": "Risultati",
+    "sent": "Inviate",
+    "bounced": "Non recapitate",
+    "visits": "Visite",
+    "unsubscribed": "Disiscritti",
+    "bookings": "Prenotazioni",
+    "revenue": "Ricavi",
+    "privacy": "Non misuriamo aperture e clic dei singoli ospiti: le visite sono il totale delle aperture del link della campagna.",
+    "external": "Il link porta a un sito esterno: le prenotazioni fatte lì non si vedono qui."
+  },
+  "library": {
+    "openCampaign": "Apri la campagna",
+    "duplicate": "Duplica in una nuova campagna"
+  },
+  "approval": {
+    "layoutHint": "Questa e-mail ha il disegno di CasaZen: le parole si cambiano con «Modifica nello studio» dalla coda."
+  }
+}

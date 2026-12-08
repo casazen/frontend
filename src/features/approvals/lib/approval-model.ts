@@ -124,7 +124,15 @@ function textParagraphsOf(body: string): string[] | null {
   );
 }
 
+// A body drawn by the server's e-mail layout carries this marker: its words are edited in the studio, never as raw paragraphs here.
+const LAYOUT_MARKER = '<!--cz-email:v2-->';
+
+export function isLayoutEmail(body: string): boolean {
+  return body.trimStart().startsWith(LAYOUT_MARKER);
+}
+
 export function campaignBodyKind(body: string): CampaignBodyKind {
+  if (isLayoutEmail(body)) return 'html';
   if (!isHtmlBody(body)) return 'text';
   return textParagraphsOf(body) === null ? 'html' : 'paragraphs';
 }

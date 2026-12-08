@@ -15,6 +15,7 @@ import { EventConfidenceBadge, EventSourceLink } from '@/features/marketing/even
 import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
 import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
 import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
+import { LibraryCampaignActions } from '@/features/marketing/viewer/library-campaign-actions';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useProperties } from '@/queries/use-properties';
 import { cn } from '@/lib/utils';
@@ -248,7 +249,9 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
                 ),
             )}
             <div className="flex flex-wrap gap-2">
-              {email ? (
+              {email && item.campaignId && flags.marketingCampaignViewer && flags.marketingContentStudio ? (
+                <LibraryCampaignActions campaignId={item.campaignId} />
+              ) : email ? (
                 <Button disabled={draft.isPending || draft.isSuccess} onClick={() => draft.mutate()}>
                   {t('campaigns.editor.saveDraft')}
                 </Button>
