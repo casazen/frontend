@@ -9,6 +9,7 @@ import type {
   GuestMarketingCategoriesDto,
   GuestMarketingCategoriesEditDto,
   ScheduleCampaignDto,
+  GroupConfirmationsResult,
   Segment,
   SegmentPreviewResult,
   SubmitForApprovalDto,
@@ -20,6 +21,10 @@ const guestCategoriesPath = (profileId: string) => `/marketing/guests/${encodeUR
 
 export const campaignsApi = {
   getSegments: () => ApiClient.get<Segment[]>('/campaigns/segments'),
+
+  getSegment: (id: string) => ApiClient.get<Segment>(segmentPath(id)),
+
+  requestGroupConfirmations: (id: string) => ApiClient.post<GroupConfirmationsResult>(`${segmentPath(id)}/request-confirmations`),
 
   createSegment: (data: CreateSegmentDto) => ApiClient.post<Segment>('/campaigns/segments', data),
 

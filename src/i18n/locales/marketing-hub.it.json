@@ -11,7 +11,7 @@
     "reached_one": "ospite raggiunto",
     "reached_other": "ospiti raggiunti",
     "zeroHint": "Per ora nessuno corrisponde. Prova a togliere una regola per allargare il gruppo.",
-    "consentHint": "Contiamo solo gli ospiti che hanno accettato di ricevere e-mail.",
+    "consentHint": "Raggiungibili sono gli ospiti con il consenso alle e-mail e un indirizzo confermato: gli altri restano nel gruppo ma non ricevono nulla.",
     "reachableOf_one": "{{count}} ospite raggiungibile su {{total}}",
     "reachableOf_other": "{{count}} ospiti raggiungibili su {{total}}",
     "consentShort": "Gli altri non possono riceverle ora: manca il consenso o un indirizzo confermato, oppure hanno già avuto le e-mail del mese.",
@@ -179,7 +179,7 @@
     },
     "all": {
       "title": "Tutti gli ospiti",
-      "description": "Tutti quelli che hanno accettato di ricevere e-mail."
+      "description": "Tutti gli ospiti: la campagna arriva solo a chi ha dato il consenso alle e-mail e confermato l'indirizzo."
     },
     "property": {
       "title": "Chi è stato a {{name}}",
@@ -501,7 +501,7 @@
     "create": "Crea un gruppo",
     "import": "Importa ospiti da un file",
     "rulesLabel": "Regole del gruppo",
-    "everyone": "Tutti gli ospiti che possiamo contattare.",
+    "everyone": "Tutti gli ospiti, senza filtri: ricevono l'e-mail solo quelli raggiungibili.",
     "write": "Scrivi una campagna",
     "more": "Altri gruppi pronti",
     "empty": {

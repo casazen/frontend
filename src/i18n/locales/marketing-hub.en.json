@@ -11,7 +11,7 @@
     "reached_one": "guest reached",
     "reached_other": "guests reached",
     "zeroHint": "Nobody matches yet. Try removing a rule to widen the group.",
-    "consentHint": "We only count guests who agreed to receive e-mails.",
+    "consentHint": "Reachable guests agreed to e-mails and have a confirmed address: the others stay in the group but get nothing.",
     "reachableOf_one": "{{count}} reachable guest of {{total}}",
     "reachableOf_other": "{{count}} reachable guests of {{total}}",
     "consentShort": "The others cannot get them now: no consent or confirmed address, or they already had this month’s e-mails.",
@@ -179,7 +179,7 @@
     },
     "all": {
       "title": "All guests",
-      "description": "Everyone who agreed to receive e-mails."
+      "description": "Every guest: the campaign reaches only those who agreed to e-mails and confirmed the address."
     },
     "property": {
       "title": "Who stayed at {{name}}",
@@ -501,7 +501,7 @@
     "create": "Create a group",
     "import": "Import guests from a file",
     "rulesLabel": "Rules of the group",
-    "everyone": "Every guest we can contact.",
+    "everyone": "Every guest, no filters: only the reachable ones get the e-mail.",
     "write": "Write a campaign",
     "more": "More ready-made groups",
     "empty": {
