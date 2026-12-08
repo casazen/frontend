@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, CircleAlert, Send } from 'lucide-react';
@@ -313,7 +313,7 @@ export function BookingWizard() {
   const submitDisabled =
     createHold.isPending || resolving || (step === 'service' && detailQuery.isLoading) || (step === 'where' && zone === 'checking') || (lastStep && !online);
 
-  let content = null;
+  let content: ReactNode;
   if (resolving) {
     content = (
       <p className="vb-note" role="status">

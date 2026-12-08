@@ -105,7 +105,7 @@ export function LongRentPropertyWizard({ onPlanLimit, onExit }: LongRentProperty
       if (isPlanLimitError(error)) onPlanLimit();
       else if (isDuplicateAddressError(error)) {
         setFailureMessage(t('longRentProperties.wizard.duplicate'));
-        throw new Error('duplicate_property_address');
+        throw new Error('duplicate_property_address', { cause: error });
       }
       throw error;
     }

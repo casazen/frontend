@@ -213,7 +213,7 @@ function RequestWizard() {
           const message = t(`requestWizard.errors.${problem.kind}`);
           setRefusal(message);
           goToStep(problem.step);
-          throw new Error(message);
+          throw new Error(message, { cause: error });
         }
       }}
       draft={{
