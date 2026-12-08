@@ -6370,6 +6370,27 @@
       "guests_one": "Guest",
       "guests_other": "Guests",
       "total": "Total"
+    },
+    "swissNotification": {
+      "title": "Guest notification (Switzerland)",
+      "status": "Notification status",
+      "notice": {
+        "notified": "Notified",
+        "toNotify": "To notify",
+        "overdue": "Overdue",
+        "fromArrival": "Awaiting arrival",
+        "nothing": "No guests to notify"
+      },
+      "open": "Open the arrival notification",
+      "loading": "Loading the obligations of the stay…",
+      "statusError": "I could not read the notification status of this arrival.",
+      "notOwedCancelled": "The stay is cancelled: there are no guests to notify.",
+      "notOwedPending": "The stay is not confirmed yet: guests are notified after confirmation, from the arrival day.",
+      "cantonRules": "In Switzerland the guest notification follows the rules of the canton and municipality of the accommodation: you find them in the property obligations.",
+      "notRequired": "For this property the guest notification is not required.",
+      "dutyAsk": "The sources do not say for certain whether the notification applies to whoever lets a private home: answer in the property obligations.",
+      "structureMissing": "The identification number of the structure is missing: enter it in the property obligations before notifying.",
+      "propertyObligations": "Property obligations"
     }
   },
   "bookingStatus": {
@@ -23242,13 +23263,14 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
-          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration."
+          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
+          "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal."
         ]
       },
       "payments": {

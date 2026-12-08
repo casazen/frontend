@@ -6370,6 +6370,27 @@
       "guests_one": "Ospite",
       "guests_other": "Ospiti",
       "total": "Totale"
+    },
+    "swissNotification": {
+      "title": "Notifica degli ospiti (Svizzera)",
+      "status": "Stato notifica",
+      "notice": {
+        "notified": "Notificata",
+        "toNotify": "Da notificare",
+        "overdue": "Scadenza superata",
+        "fromArrival": "In attesa dell’arrivo",
+        "nothing": "Nessun ospite da notificare"
+      },
+      "open": "Apri la notifica dell’arrivo",
+      "loading": "Carico gli adempimenti del soggiorno…",
+      "statusError": "Non riesco a leggere lo stato della notifica di questo arrivo.",
+      "notOwedCancelled": "Il soggiorno è annullato: non c’è nessun ospite da notificare.",
+      "notOwedPending": "Il soggiorno non è ancora confermato: gli ospiti si notificano dopo la conferma, dal giorno di arrivo.",
+      "cantonRules": "In Svizzera la notifica degli ospiti segue le regole del cantone e del comune dell’alloggio: le trovi negli adempimenti dell’immobile.",
+      "notRequired": "Per questo immobile la notifica degli ospiti non è richiesta.",
+      "dutyAsk": "Le fonti non dicono con certezza se la notifica vale per chi affitta una casa privata: rispondi negli adempimenti dell’immobile.",
+      "structureMissing": "Manca il numero identificativo della struttura: inseriscilo negli adempimenti dell’immobile prima di notificare.",
+      "propertyObligations": "Adempimenti dell’immobile"
     }
   },
   "bookingStatus": {
@@ -23242,13 +23263,14 @@
       },
       "compliance": {
         "title": "Alloggiati e adempimenti",
-        "keywords": "questura tassa soggiorno ross1000 istat ricevuta",
+        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",
-          "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata."
+          "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
+          "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale."
         ]
       },
       "payments": {
