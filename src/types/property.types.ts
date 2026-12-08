@@ -9,6 +9,15 @@ export type AccommodationType = (typeof ACCOMMODATION_TYPES)[number];
 
 export type SmokingPolicy = 'No' | 'OutdoorsOnly' | 'Yes';
 export type PetsPolicy = 'No' | 'OnRequest' | 'Yes';
+
+export type PetFeeUnit = 'PerStay' | 'PerNight';
+
+/** A price per night for each child aged from `fromAge` to `toAge` included at check-in; 0 = free. */
+export interface ChildRateBand {
+  fromAge: number;
+  toAge: number;
+  amountPerNight: number;
+}
 export type PartiesPolicy = 'No' | 'OnRequest';
 export type ChildrenPolicy = 'No' | 'OnRequest' | 'Yes';
 
@@ -52,6 +61,9 @@ export interface Property {
   quietHoursFrom?: string | null;
   quietHoursTo?: string | null;
   extraGuestFeePerNight?: number | null;
+  childRateBands?: ChildRateBand[];
+  petFee?: number | null;
+  petFeeUnit?: PetFeeUnit | null;
   lifecycleStatus?: PropertyLifecycleStatus;
   occupancy30?: number;
   photoCount?: number;
@@ -163,6 +175,9 @@ export interface CreatePropertyDto {
   quietHoursFrom?: string | null;
   quietHoursTo?: string | null;
   extraGuestFeePerNight?: number | null;
+  childRateBands?: ChildRateBand[];
+  petFee?: number | null;
+  petFeeUnit?: PetFeeUnit;
   cinCode?: string | null;
   ticinoStructureId?: string | null;
   timezone?: string;

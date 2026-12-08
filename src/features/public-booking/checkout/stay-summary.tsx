@@ -51,7 +51,7 @@ export function StaySummary({ mode, extras, onEdit, variant = 'aside' }: StaySum
   const locale = siteLocale(i18n.language);
   const photo = displayableMediaUrls(property.photoUrls)[0];
   const place = property.city?.trim() ?? '';
-  const shown = quote.status === 'ready' ? quote : quote.status === 'loading' && quote.stale ? { quote: quote.stale, estimatedTax: false } : null;
+  const shown = quote.status === 'ready' ? quote : quote.status === 'loading' && quote.stale ? { quote: quote.stale, estimatedTax: false, estimatedChildren: false } : null;
   const cancel = cancellationLine(model, i18n.language, t);
 
   return (
@@ -97,7 +97,7 @@ export function StaySummary({ mode, extras, onEdit, variant = 'aside' }: StaySum
       </dl>
 
       {shown ? (
-        <PriceLines extras={checkoutExtraLines(shown.quote.extraOffers, extras, mode)} quote={shown.quote} estimatedTax={shown.estimatedTax} stale={quote.status === 'loading'} idPrefix={`co-sum-${variant}`} />
+        <PriceLines extras={checkoutExtraLines(shown.quote.extraOffers, extras, mode)} quote={shown.quote} estimatedTax={shown.estimatedTax} estimatedChildren={shown.estimatedChildren} stale={quote.status === 'loading'} idPrefix={`co-sum-${variant}`} />
       ) : (
         <p className="co-sum__wait" role="status">
           {quote.status === 'loading' ? t('propertyBooking.price.calculating') : t('publicCheckout.summary.noPrice')}

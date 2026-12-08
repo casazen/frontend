@@ -104,13 +104,16 @@ describe('what the rules and prices steps save', () => {
 
   it('pricesUpdatePayload_BlankAnswers_TurnOffWhatTheApiTurnsOffAndKeepTheRate', () => {
     const blank = pricesUpdatePayload({ ...NEW_PROPERTY_DEFAULTS });
-    expect(blank).toEqual({ weekendSurchargePercent: 0, cleaningFee: 0, minNights: null });
+    expect(blank).toEqual({ weekendSurchargePercent: 0, cleaningFee: 0, minNights: null, childRateBands: [], petFee: null, petFeeUnit: 'PerStay' });
 
     expect(pricesUpdatePayload({ ...NEW_PROPERTY_DEFAULTS, nightlyRate: '135,5', weekendSurcharge: '15', cleaningFee: '50', minNights: 3 })).toEqual({
       nightlyRate: 135.5,
       weekendSurchargePercent: 15,
       cleaningFee: 50,
       minNights: 3,
+      childRateBands: [],
+      petFee: null,
+      petFeeUnit: 'PerStay',
     });
   });
 

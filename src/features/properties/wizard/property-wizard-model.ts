@@ -15,6 +15,7 @@ import type {
   ChildrenPolicy,
   CreatePropertyDto,
   PartiesPolicy,
+  PetFeeUnit,
   PetsPolicy,
   Property,
   PropertyPhotoMeta,
@@ -37,6 +38,7 @@ import {
   type RoomDraft,
 } from './rooms-model';
 import { MAX_STAY_DISCOUNTS, stayDiscountDraftsFromServer, stayDiscountProblem, type StayDiscountDraft } from './stay-discounts-model';
+import { MAX_CHILD_BANDS, childBandDraftsFromServer, childBandProblem, childRateBands, type ChildBandDraft } from './stay-supplements-model';
 
 import { WIZARD_STEP_IDS, type WizardStepId } from './property-setup-progress';
 export { WIZARD_STEP_IDS, type WizardStepId } from './property-setup-progress';
@@ -80,6 +82,9 @@ export interface PropertyWizardValues {
   cleaningFee: string;
   minNights: number;
   stayDiscounts: StayDiscountDraft[];
+  childBands: ChildBandDraft[];
+  petFee: string;
+  petFeeUnit: PetFeeUnit;
   skipChannels: string[];
   publishedOnSite: boolean;
 }
@@ -257,6 +262,17 @@ export const pricesStepSchema: StepSchema = z.object({
         if (problem) context.addIssue({ code: 'custom', path: [index, problem.field], message: problem.message });
       });
     }),
+  childBands: z
+    .array(z.object({ fromAge: z.string(), toAge: z.string(), amount: z.string() }))
+    .max(MAX_CHILD_BANDS, 'propertyWizard.validation.childBands.max')
+    .superRefine((drafts, context) => {
+      drafts.forEach((_draft, index) => {
+        const problem = childBandProblem(drafts, index);
+        if (problem) context.addIssue({ code: 'custom', path: [index, problem.field], message: problem.message });
+      });
+    }),
+  petFee: amount(0, 1000, 'propertyWizard.validation.petFee'),
+  petFeeUnit: z.enum(['PerStay', 'PerNight']),
 });
 
 export const NEW_PROPERTY_DEFAULTS: PropertyWizardValues = {
@@ -295,6 +311,9 @@ export const NEW_PROPERTY_DEFAULTS: PropertyWizardValues = {
   cleaningFee: '',
   minNights: 1,
   stayDiscounts: [],
+  childBands: [],
+  petFee: '',
+  petFeeUnit: 'PerStay',
   skipChannels: [],
   publishedOnSite: true,
 };
@@ -364,6 +383,9 @@ export function wizardDefaults(property?: Property, seed: WizardListingSeed = EM
     cleaningFee: property.cleaningFee > 0 ? String(property.cleaningFee) : '',
     minNights: property.minNights ?? 1,
     stayDiscounts: stayDiscountDraftsFromServer(seed.stayDiscounts),
+    childBands: childBandDraftsFromServer(property.childRateBands),
+    petFee: property.petFee != null ? String(property.petFee) : '',
+    petFeeUnit: property.petFeeUnit ?? 'PerStay',
     skipChannels: [],
     publishedOnSite: property.publishedOnSite ?? true,
   };
@@ -430,6 +452,9 @@ export function pricesUpdatePayload(values: PropertyWizardValues): UpdatePropert
     weekendSurchargePercent: parseAmount(values.weekendSurcharge) ?? 0,
     cleaningFee: parseAmount(values.cleaningFee) ?? 0,
     minNights: values.minNights > 1 ? values.minNights : null,
+    childRateBands: childRateBands(values.childBands),
+    petFee: parseAmount(values.petFee),
+    petFeeUnit: values.petFeeUnit,
   };
 }
 

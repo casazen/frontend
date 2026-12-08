@@ -47,7 +47,8 @@ export type FeatureFlagKey =
   | 'auth0HostSync'
   | 'siteEmbed'
   | 'ownerCloseDeadlineAlerts'
-  | 'askActions';
+  | 'askActions'
+  | 'staySupplements';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -310,6 +311,12 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * «Prepara le istruzioni di arrivo» of a booking is not drawn.
    */
   askActions: false,
+  /**
+   * The supplements of the children and of the pets (backend `StaySupplements`), off until the product owner turns it on: on, the step «Prezzi»
+   * of a property shows the age bands of the children (up to three, an amount per night per child or free) and the pet supplement (per stay or
+   * per night), and the server adds them to the quote of the booking site and of the host. Off, the section is not drawn and no price changes.
+   */
+  staySupplements: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {
