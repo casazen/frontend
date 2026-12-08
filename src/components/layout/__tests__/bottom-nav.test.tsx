@@ -184,9 +184,9 @@ describe('BottomNav (UI-04b)', () => {
 
     it('BottomNav_PageOfTheEntry_MarksTheDestinationItHangsFrom', () => {
       arrange(['supplier']);
-      renderBar('supplier', '/app/supplier/calendar');
+      renderBar('supplier', '/app/supplier/inbox/r1');
 
-      expect(within(bar()).getByRole('link', { name: 'Disponibilità' })).toHaveAttribute('aria-current', 'page');
+      expect(within(bar()).getByRole('link', { name: 'Richieste' })).toHaveAttribute('aria-current', 'page');
       expect(more()).not.toHaveAttribute('aria-current');
     });
 

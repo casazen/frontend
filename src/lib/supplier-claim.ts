@@ -51,7 +51,7 @@ export function readPendingSupplierClaim(now: Date = new Date()): PendingSupplie
   }
   if (!raw) return null;
 
-  let claim: PendingSupplierClaim | null = null;
+  let claim: PendingSupplierClaim | null;
   try {
     claim = parsePendingSupplierClaim(JSON.parse(raw), now);
   } catch {

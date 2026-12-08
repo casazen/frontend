@@ -18,11 +18,11 @@ import { useProperties } from '@/queries/use-properties';
 import type { Booking } from '@/types';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { ChannelName } from './components/booking-facts';
-import { BookingOriginBadge } from './components/booking-origin-badge';
+import { ChannelOriginBadge } from './components/booking-origin-badge';
 import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
-import { bookingSourceName, CHANNEL_ICONS, channelOf, originRepeatsChannel } from './lib/ota-stay';
+import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
 
@@ -115,7 +115,7 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
                 icon={CHANNEL_ICONS[channelOf(booking.source)]}
                 testId="booking-drawer-source"
               />
-              {originRepeatsChannel(booking) ? null : <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />}
+              <ChannelOriginBadge booking={booking} className="mt-1 flex w-fit" />
             </dd>
           </>
         ) : null}

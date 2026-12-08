@@ -73,6 +73,8 @@ export interface Property {
   swissMunicipalityName?: string | null;
   swissCantonCode?: string | null;
   swissPlace?: SwissPlace | null;
+  /** Only on `GET /api/properties/{id}`: its guests go to the Ticino police (notifiche.ti.ch), not to Alloggiati Web. */
+  isInTicino?: boolean;
   timezone: string;
   cancellationPolicyId: string | null;
   cancellationFullRefundHours?: number | null;

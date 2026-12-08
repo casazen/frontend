@@ -23,7 +23,7 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Regime fiscale per immobile | Mostra il regime consigliato dell'anno e ti fa scegliere quello giusto | Incassi › Regime fiscale | gestore, amministratore | Disponibile | Scegliere il regime fiscale di un immobile |
-| Profilo fiscale | Salva partita IVA e codice fiscale del titolare | Regime fiscale › «Profilo fiscale» | gestore, amministratore | Disponibile | Inserire partita IVA e codice fiscale |
+| Profilo fiscale | Salva partita IVA e codice fiscale del titolare | Impostazioni › Profilo fiscale (anche da Regime fiscale) | gestore, amministratore | Disponibile | Inserire partita IVA e codice fiscale |
 | Report fiscali | Riepilogo per immobile, ritenute e tassa di soggiorno, da scaricare in CSV o PDF | Regime fiscale › «Apri i report» | gestore, amministratore | Disponibile | Scaricare un report fiscale |
 | Impostare la fatturazione | Percorso guidato: chi emette, IVA, numerazione, emissione, commercialista | Regime fiscale › «Imposta la fatturazione» | gestore, amministratore | Su attivazione | Impostare la fatturazione |
 | Bozze dei documenti | A fine soggiorno CasaZen prepara da sola la bozza del documento | Documenti fiscali | gestore, amministratore | Su attivazione | Scegliere se emettere da sola o con la tua conferma |
@@ -126,7 +126,7 @@ Se non c'è nessun immobile in affitto breve, vedi «Nessun immobile con affitti
 
 ### Inserire partita IVA e codice fiscale
 **Ti serve:** la partita IVA (11 cifre), se ce l'hai, e il codice fiscale del titolare (16 caratteri; 11 cifre per una società).
-1. In **Regime fiscale** premi «Profilo fiscale» (in alto).
+1. Apri **Impostazioni › Profilo fiscale** (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
 4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».

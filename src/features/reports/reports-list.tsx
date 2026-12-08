@@ -10,14 +10,14 @@ interface ReportsListOptions {
   onDownload: (report: ReportDefinition) => void;
 }
 
-const TYPE_ICONS: Record<ReportType, LucideIcon> = {
+const typeIcons: Record<ReportType, LucideIcon> = {
   fiscal: Landmark,
   operational: ClipboardList,
   financial: Wallet,
 };
 
 const typeCell = (type: ReportType, label: string) => {
-  const Icon = TYPE_ICONS[type];
+  const Icon = typeIcons[type];
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold">
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

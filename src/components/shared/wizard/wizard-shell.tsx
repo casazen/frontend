@@ -271,7 +271,8 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
   const [failedStepId, setFailedStepId] = React.useState<string | null>(null);
   const [focusRequest, setFocusRequest] = React.useState(0);
 
-  React.useEffect(() => {
+  // A layout effect: the resolver reads the step, and a press on Continua can come before the passive effects of the new step run.
+  React.useLayoutEffect(() => {
     stepRef.current = step;
     stepIdRef.current = step.id;
   });

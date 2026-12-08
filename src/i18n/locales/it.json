@@ -2036,6 +2036,50 @@
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione."
       }
+    },
+    "integrations": {
+      "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
+      "status": {
+        "healthy": "Funziona",
+        "degraded": "Da completare",
+        "unhealthy": "Non funziona"
+      },
+      "checks": {
+        "database": "Database",
+        "hangfire": "Code di lavoro (Hangfire)",
+        "dbConnections": "Connessioni al database",
+        "email": "Email (Resend)",
+        "storage": "Archivio file",
+        "stripe": "Pagamenti (Stripe)",
+        "einvoicing": "Fatturazione elettronica (SDI)",
+        "biometrics": "Verifica dell’identità",
+        "auth0": "Accesso (Auth0)",
+        "vercel": "Domini (Vercel)",
+        "apiUrl": "Indirizzo pubblico dell’API",
+        "legal": "Documenti legali",
+        "comuni": "Elenco dei comuni ISTAT"
+      },
+      "health": {
+        "title": "Servizi esterni",
+        "description": "Si aggiorna da solo ogni minuto. Per ogni servizio non configurato è indicato cosa manca, mai i valori delle chiavi.",
+        "refresh": "Aggiorna",
+        "loading": "Caricamento dello stato dei servizi",
+        "loadError": "Non è stato possibile leggere lo stato dei servizi.",
+        "overall": "Stato complessivo",
+        "commit": "Versione {{commit}}"
+      },
+      "flags": {
+        "title": "Funzioni attive",
+        "description": "Le funzioni si accendono e si spengono con le variabili d’ambiente del backend che iniziano con Features__: qui si vede come sono in questo ambiente.",
+        "loading": "Caricamento delle funzioni",
+        "summary": "{{enabled}} attive su {{total}}",
+        "on": "Attiva",
+        "off": "Spenta"
+      },
+      "operations": {
+        "title": "Gestione delle connessioni",
+        "description": "Le pagine della console dove si preparano e si seguono le connessioni delle organizzazioni."
+      }
     }
   },
   "agencyFinance": {
@@ -6370,6 +6414,27 @@
       "guests_one": "Ospite",
       "guests_other": "Ospiti",
       "total": "Totale"
+    },
+    "swissNotification": {
+      "title": "Notifica degli ospiti (Svizzera)",
+      "status": "Stato notifica",
+      "notice": {
+        "notified": "Notificata",
+        "toNotify": "Da notificare",
+        "overdue": "Scadenza superata",
+        "fromArrival": "In attesa dell’arrivo",
+        "nothing": "Nessun ospite da notificare"
+      },
+      "open": "Apri la notifica dell’arrivo",
+      "loading": "Carico gli adempimenti del soggiorno…",
+      "statusError": "Non riesco a leggere lo stato della notifica di questo arrivo.",
+      "notOwedCancelled": "Il soggiorno è annullato: non c’è nessun ospite da notificare.",
+      "notOwedPending": "Il soggiorno non è ancora confermato: gli ospiti si notificano dopo la conferma, dal giorno di arrivo.",
+      "cantonRules": "In Svizzera la notifica degli ospiti segue le regole del cantone e del comune dell’alloggio: le trovi negli adempimenti dell’immobile.",
+      "notRequired": "Per questo immobile la notifica degli ospiti non è richiesta.",
+      "dutyAsk": "Le fonti non dicono con certezza se la notifica vale per chi affitta una casa privata: rispondi negli adempimenti dell’immobile.",
+      "structureMissing": "Manca il numero identificativo della struttura: inseriscilo negli adempimenti dell’immobile prima di notificare.",
+      "propertyObligations": "Adempimenti dell’immobile"
     }
   },
   "bookingStatus": {
@@ -7740,7 +7805,8 @@
           "missingRate": "Manca l'aliquota del comune: non viene salvata",
           "none": "Non disponibile",
           "notCalculable": "Non ancora calcolabile",
-          "toCollect": "{{amount}} da incassare dagli ospiti"
+          "toCollect": "{{amount}} da incassare dagli ospiti",
+          "swissMissing": "Non calcolata: non viene salvata"
         },
         "warnings": "Avvisi",
         "warningsValue_one": "1 avviso",
@@ -7775,7 +7841,8 @@
           "help": "Ogni comune ha le sue regole: i minori sotto l'età fissata dal comune sono esenti da soli; per le altre esenzioni scegli tu il motivo. Se il canale l'ha già incassata, non devi incassarla di nuovo.",
           "label": "Imposta di soggiorno",
           "purpose": "Calcolata ospite per ospite, con le esenzioni.",
-          "title": "Imposta di soggiorno"
+          "title": "Imposta di soggiorno",
+          "helpSwiss": "In Svizzera la tassa di soggiorno la calcoliamo in franchi con le regole del cantone dell'immobile che CasaZen conosce: non devi inserire tu un'aliquota. In Ticino chi ha meno di 14 anni non paga, quindi servono le date di nascita. Se la incassa il portale, non devi incassarla di nuovo."
         }
       },
       "tax": {
@@ -7805,7 +7872,8 @@
             "paidAtPropertyOn": "Il {{date}} hai registrato che l'ospite l'ha pagata in struttura.",
             "paidOnline": "L'ospite ha pagato {{amount}} con la carta: non devi incassarla.",
             "paidOnlinePartly": "L'ospite ha pagato {{paid}} online. Restano {{rest}} da incassare in struttura.",
-            "toCollect": "Importo da incassare: {{amount}}."
+            "toCollect": "Importo da incassare: {{amount}}.",
+            "collectedByChannelSwiss": "La incassa il portale: non devi incassarla tu."
           },
           "guestMayPay": "L'ospite può pagare {{amount}} online nel check-in. Se invece paga in struttura, segnalalo qui sotto.",
           "markPaid": "Segna come pagata in struttura",
@@ -7880,7 +7948,20 @@
         "rateSource": {
           "HostDeclared": "inserita da te",
           "None": "non disponibile",
-          "Official": "ufficiale del comune"
+          "Official": "ufficiale del comune",
+          "Canton": "del cantone {{canton}}"
+        },
+        "swiss": {
+          "gapTitle": "Tassa di soggiorno non calcolata",
+          "openProperty": "Apri i dati dell'immobile",
+          "gap": {
+            "None": "Per ora non possiamo calcolare la tassa di soggiorno di questo soggiorno, quindi non mostriamo nessun importo.",
+            "MunicipalityUnknown": "Non sappiamo in quale comune svizzero si trova l'immobile, quindi neppure il cantone di cui applicare la tassa di soggiorno: non mostriamo nessun importo. Indica il comune svizzero nei dati dell'immobile e la calcoliamo.",
+            "CantonRateUnknown": "Non abbiamo ancora le regole della tassa di soggiorno del cantone {{canton}}, quindi non mostriamo nessun importo. Incassala come prevedono il tuo comune o il tuo ente turistico.",
+            "TicinoLongStay": "Per un soggiorno di almeno tre mesi in Ticino la tassa di soggiorno è forfettaria e non la calcoliamo: chiedi l'importo al tuo ente turistico."
+          },
+          "notCalculable": "In Ticino chi ha meno di 14 anni non paga la tassa di soggiorno: inserisci la data di nascita di tutti gli ospiti e la calcoliamo.",
+          "channelCollectedText": "Per le prenotazioni di questo portale la tassa di soggiorno ({{total}}) la incassa il portale: non devi incassarla tu."
         }
       },
       "title": "Check-in degli ospiti",
@@ -17413,7 +17494,14 @@
       "windowClosed": "Per inviare un altro messaggio prima della risposta del contatto, usa un modello approvato da Nuova chat WhatsApp.",
       "disconnected": "Il numero WhatsApp è scollegato. La cronologia rimane disponibile.",
       "contentUnavailable": "Meta ha comunicato lo stato dell’invio senza il contenuto del messaggio.",
-      "earlier": "Carica messaggi precedenti"
+      "earlier": "Carica messaggi precedenti",
+      "media": {
+        "image": "📷 Foto",
+        "video": "🎬 Video",
+        "audio": "🎤 Audio",
+        "document": "📄 Documento",
+        "sticker": "Sticker"
+      }
     },
     "actions": {
       "anonymized": "I dati dell'ospite sono stati cancellati su sua richiesta.",
@@ -17429,7 +17517,9 @@
       "fileName": "Allegato",
       "imageAlt": "Immagine allegata al messaggio",
       "loading": "Carico l'allegato…",
-      "unavailable": "Allegato non più disponibile"
+      "unavailable": "Allegato non più disponibile",
+      "videoAlt": "Video allegato al messaggio",
+      "audioAlt": "Audio allegato al messaggio"
     },
     "bookingCard": {
       "balance": "Ancora da pagare",
@@ -17617,6 +17707,12 @@
       "hide": "Nascondi la traduzione",
       "unavailable": "La traduzione non è disponibile in questo momento.",
       "use": "Usa la traduzione"
+    },
+    "suppliers": {
+      "filter": "Fornitori",
+      "label": "Fornitore: {{name}}",
+      "empty": "Nessuna chat con i fornitori",
+      "emptyHint": "Apri una chat WhatsApp e collegala a un fornitore dal pannello «Collegamenti»: comparirà qui."
     }
   },
   "bookingFlow": {
@@ -17698,7 +17794,17 @@
       "website": "Sito di prenotazione",
       "money": "Pagamenti e piano",
       "tools": "Integrazioni e assistente",
-      "empty": "Nessuna impostazione disponibile per il tuo ruolo."
+      "empty": "Nessuna impostazione disponibile per il tuo ruolo.",
+      "business": "Attività",
+      "access": "Utenti e accessi",
+      "payments": "Pagamenti",
+      "compliance": "Fisco e adempimenti",
+      "channels": "Canali e integrazioni",
+      "calendars": "Calendari",
+      "operations": "Operatività",
+      "communication": "Comunicazione e AI",
+      "platform": "Piattaforma",
+      "reference": "Tabelle normative"
     },
     "accountant": "Commercialista",
     "accountHome": "Home",
@@ -17829,7 +17935,7 @@
     "activities": "Attività",
     "inviteQr": "QR di invito",
     "reviews": "Recensioni",
-    "bookingFlow": "Flusso",
+    "bookingFlow": "Flusso delle prenotazioni",
     "routines": "Routine AI",
     "channelCommissions": "Commissioni dei canali",
     "channels": "Canali e calendari",
@@ -17841,7 +17947,13 @@
     "selfBilling": "Autofatture (TD17)",
     "withholding": "Ritenute d'acconto",
     "sdiUsage": "Consumi SDI",
-    "serviceDisputes": "Contestazioni"
+    "serviceDisputes": "Contestazioni",
+    "taxProfile": "Profilo fiscale",
+    "billingSetup": "Fatturazione",
+    "policeSender": "Invio a Polizia e ISTAT",
+    "octorateConnect": "Channel manager",
+    "marketingSettings": "Marketing",
+    "adminIntegrations": "Integrazioni"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -23233,7 +23345,7 @@
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
           "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
-          "Per preparare una routine ricorrente vai in Affitti brevi → Routine AI. Su telefono apri Altro. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
+          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
         ]
       },
       "ical": {
@@ -23267,13 +23379,15 @@
       },
       "compliance": {
         "title": "Alloggiati e adempimenti",
-        "keywords": "questura tassa soggiorno ross1000 istat ricevuta",
+        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",
-          "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata."
+          "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
+          "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
+          "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché."
         ]
       },
       "payments": {
@@ -23286,16 +23400,17 @@
           "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
-          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione."
+          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
         ]
       },
       "team": {
         "title": "Organizzazione, persone e permessi",
-        "keywords": "agenzia amministrazione inviti piano fatturazione",
+        "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Impostazioni, in fondo al menu di Affitti brevi, è l’unico posto dove si configura l’area e la vedono solo il titolare e gli amministratori dell’organizzazione. Raccoglie area di lavoro (organizzazione, inviti, fornitori fidati), sito di prenotazione, pagamenti e piano, fisco e adempimenti (profilo fiscale, fatturazione, invio a Polizia e ISTAT, identificazione e accesso), canali e integrazioni (canali e calendari, OTA, channel manager), operatività (flusso delle prenotazioni, routine AI, portale ospiti) e comunicazione (WhatsApp, AI, marketing). Chi ha un altro ruolo non vede Impostazioni e, se apre l’indirizzo di una di queste pagine, legge che è riservata.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
       },
@@ -23315,6 +23430,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
+          "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
@@ -35734,7 +35850,9 @@
       "pending": "Stiamo verificando l’attivazione.",
       "check": "Verifica l’attivazione",
       "canceled": "Attivazione interrotta. Puoi riprenderla da qui.",
-      "tax": "IVA esclusa. Stripe calcola le imposte in fattura."
+      "tax": "IVA esclusa. Stripe calcola le imposte in fattura.",
+      "minimumUnits": "Il piano Agency si fattura per almeno {{count}} immobili, anche se ne gestisci meno.",
+      "roomsHint": "Minimo fatturato: {{count}} immobili."
     },
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
@@ -35784,8 +35902,8 @@
     "changeLater": "Consulta il piano e lo stato dei moduli in Amministrazione. Gli extra si aggiungono solo su scelta.",
     "addons": {
       "channels": {
-        "title": "Canali e distribuzione",
-        "text": "Collega i portali e sincronizza disponibilità e prenotazioni."
+        "title": "Channel manager",
+        "text": "Collega i portali e sincronizza disponibilità, prezzi, contenuti e prenotazioni. Canone mensile più una quota per ogni immobile."
       },
       "direct-booking": {
         "title": "Prenotazioni dirette",
@@ -35798,6 +35916,10 @@
       "identification": {
         "title": "Identificazione ospiti",
         "text": "Accompagna gli ospiti nella verifica e nel check-in."
+      },
+      "ai": {
+        "title": "AI: agenti e assistente messaggi",
+        "text": "Agenti AI per soggiorni, pulizie e ospiti, e risposte assistite nei messaggi. Include un credito mensile di token che si rinnova ogni mese; puoi acquistare ricariche."
       },
       "ai-agents": {
         "title": "AI Agents",
@@ -35814,6 +35936,10 @@
       "fiscal": {
         "title": "Documenti fiscali",
         "text": "Configura documenti, emissione e flussi amministrativi."
+      },
+      "sdi": {
+        "title": "Invio fatture allo SDI",
+        "text": "Invio delle fatture elettroniche al Sistema di Interscambio dal canale di CasaZen. Include {{count}} invii al mese; gli invii oltre la soglia sono fatturati a parte."
       },
       "revenue": {
         "title": "Prezzi e ricavi",
@@ -35839,7 +35965,10 @@
     "baseCommon": "Immobili, contatti e archivio documenti",
     "resumePayment": "Gestisci o completa il pagamento",
     "roomUnit": " per camera",
-    "invitationOnly": "Devi entrare in un’agenzia esistente? Apri il link di invito ricevuto dall’amministratore. Non occorre creare una nuova agenzia o acquistare un piano personale."
+    "invitationOnly": "Devi entrare in un’agenzia esistente? Apri il link di invito ricevuto dall’amministratore. Non occorre creare una nuova agenzia o acquistare un piano personale.",
+    "perPropertyMonth": " / immobile / mese",
+    "plusPerProperty": "+ {{amount}} per immobile",
+    "requiresFiscal": "Richiede «Documenti fiscali»: lo aggiungiamo insieme."
   },
   "complianceJurisdiction": {
     "foreignTitle": "Adempimenti del paese della struttura",
@@ -35937,6 +36066,36 @@
       "line": "Garanzia CasaZen",
       "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
+    }
+  },
+  "addonUsage": {
+    "title": "Consumi degli add-on",
+    "description": "Quanto hai usato questo mese degli add-on a consumo.",
+    "ai": {
+      "title": "Credito AI",
+      "period": "Mese di {{month}}",
+      "used": "{{used}} di {{total}} token usati",
+      "remaining": "Restano {{remaining}} token",
+      "topUps": "Ricariche del mese: {{tokens}} token",
+      "renewal": "Il credito si rinnova il primo giorno di ogni mese; i token non usati non passano al mese successivo, come le ricariche.",
+      "exhausted": "Credito esaurito: gli agenti AI e l'assistente messaggi riprendono con una ricarica o con il rinnovo del mese.",
+      "buy": "Acquista {{tokens}} token",
+      "buying": "Apertura del pagamento…",
+      "unavailable": "La ricarica non è ancora disponibile."
+    },
+    "sdi": {
+      "title": "Invii allo SDI",
+      "sent": "{{sent}} invii questo mese",
+      "included": "{{included}} inclusi nell'add-on",
+      "excess": "{{excess}} oltre la soglia, fatturati a parte",
+      "within": "Sei entro gli invii inclusi."
+    },
+    "error": "Non riesco a leggere i consumi."
+  },
+  "settingsHub": {
+    "marketing": {
+      "description": "Mittente, consensi e stile delle campagne agli ospiti.",
+      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
     }
   }
 }

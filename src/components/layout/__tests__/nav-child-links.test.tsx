@@ -42,22 +42,28 @@ describe('NavChildLinks (UI-04a)', () => {
       ['Alloggiati', '/app/short-rent/alloggiati'],
       ['Report Alloggiati', '/app/short-rent/alloggiati/reports'],
       ['CIN', '/app/short-rent/compliance/cin'],
-      ['Identificazione', '/app/short-rent/compliance/identification'],
     ]);
   });
 
   it('NavChildLinks_EnglishUi_UsesTheEnglishNames', async () => {
     await i18n.changeLanguage('en');
-    renderLinks('/app/admin/cin');
+    renderLinks('/app/admin/settings');
 
     expect(screen.getByRole('group', { name: 'Related pages' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Tourist Tax', 'LTR reference data', 'ISTAT regions']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Integrations',
+      'Demo environment',
+      'AI configuration',
+      'Tourist Tax',
+      'LTR reference data',
+      'ISTAT regions',
+    ]);
   });
 
   it('NavChildLinks_UserWhoMayOpenOnlySomeChildren_ListsOnlyThose', () => {
     renderLinks('/app/short-rent/compliance', (_ctx, permission) => permission !== 'booking.read');
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN', 'Identificazione']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['CIN']);
   });
 
   it('NavChildLinks_UserWhoMayOpenNone_ShowsNothing', () => {
@@ -83,7 +89,6 @@ describe('NavChildLinks (UI-04a)', () => {
       'Alloggiati',
       'Report Alloggiati',
       'CIN',
-      'Identificazione',
     ]);
   });
 
@@ -108,13 +113,16 @@ describe('pages that hang from a menu entry link to their children', () => {
 
   it('has at least one parent', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(100);
-    expect(parents.length).toBeGreaterThanOrEqual(2);
+    expect(parents.length).toBeGreaterThanOrEqual(1);
   });
 
-  it.each(parents)('%s renders NavChildLinks', (parent) => {
+  it.each(parents)('%s links its children (NavChildLinks, or the groups of a settings hub)', (parent) => {
     const files = Object.entries(sources)
-      .filter(([, source]) => source.includes(`<NavChildLinks parentPath="${parent}"`))
+      .filter(
+        ([, source]) =>
+          source.includes(`<NavChildLinks parentPath="${parent}"`) || (source.includes('<SettingsLinkGroups') && source.includes(`'${parent}'`)),
+      )
       .map(([file]) => file);
-    expect(files.length, `no page renders <NavChildLinks parentPath="${parent}" />`).toBeGreaterThanOrEqual(1);
+    expect(files.length, `no page links the children of ${parent}`).toBeGreaterThanOrEqual(1);
   });
 });

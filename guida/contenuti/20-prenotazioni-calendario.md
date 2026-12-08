@@ -52,9 +52,9 @@ Ogni prenotazione ha uno di questi cinque stati.
 > **Attenzione:** «Check-in online» (i dati e i documenti che l'ospite compila) e «Check-in effettuato» (l'arrivo registrato) sono due cose diverse. Il primo si prepara prima dell'arrivo, il secondo è il momento in cui l'ospite entra. Lo spiega [[ospiti-checkin]].
 
 ### Da dove arriva una prenotazione e cosa cambia
-L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il sito da cui arriva un «Sito diretto», o il portale dietro un channel manager.
+L'elenco mostra il **canale** (Sito diretto, Inserita a mano, Airbnb, Booking.com, Expedia, Vrbo, Tripadvisor, Agoda, Altri canali): per i portali vedi il loro logo, per gli altri il nome con un'icona. Sotto compare l'**origine** (Portale, Sito dell'agenzia, Sito CasaZen, Manuale) solo quando aggiunge qualcosa al canale: per esempio il portale dietro un channel manager, o il sito dell'agenzia finché non ne hai caricato il logo.
 
-Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha prenotato l'ospite**: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo dell'agenzia è quello caricato in **Aspetto sito** ([[sito-prenotazione]]): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
+Per un «Sito diretto» al posto della scritta vedi il **logo del sito da cui ha prenotato l'ospite**: il logo della tua agenzia se è arrivato dal sito dell'agenzia, il logo di CasaZen se è arrivato dal sito CasaZen. Il logo basta: nell'elenco, nel riquadro laterale e nel dettaglio della prenotazione sotto non compare anche «Sito dell'agenzia» o «Sito CasaZen»; quelle parole restano nel filtro «Origine» dell'elenco. Il logo dell'agenzia è quello caricato in **Aspetto sito** ([[sito-prenotazione]]): finché non ne carichi uno resta la scritta «Sito diretto». Lo stesso logo compare nel dettaglio della prenotazione, nel calendario, nei prossimi soggiorni dell'immobile, nei soggiorni dell'ospite e nella scheda della prenotazione dentro i messaggi.
 
 | Come arriva | Quando è valida | Chi incassa | Modifica | Annullamento |
 |---|---|---|---|---|
@@ -167,7 +167,7 @@ La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il gi
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato», dal giorno di arrivo; per il check-out guidato, sapere come hai riscosso l'imposta di soggiorno.
 1. Se non fai nulla, con le impostazioni iniziali CasaZen registra la partenza da sola all'orario di check-out: la prenotazione passa a «Check-out effettuato».
 2. Se vuoi dichiarare l'imposta di soggiorno, chiedere le pulizie a un fornitore o dichiarare la casa pronta, avvia il check-out guidato dalla prenotazione, oppure da **Adempimenti** con «Registra partenza», e vai fino a «Chiudi soggiorno». I passi sono in [[imposta-soggiorno-documenti#chiudere-un-soggiorno-con-il-check-out]].
-3. Se preferisci che CasaZen non chiuda mai da sola, in **Prenotazioni › Flusso** metti «Partenza» su «Lo fai tu» ([[prenotazioni#scegliere-cosa-fa-casazen-da-solo]]).
+3. Se preferisci che CasaZen non chiuda mai da sola, in **Impostazioni › Flusso delle prenotazioni** metti «Partenza» su «Lo fai tu» ([[prenotazioni#scegliere-cosa-fa-casazen-da-solo]]).
 
 Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registrata non si disfa da qui.
 
@@ -227,7 +227,7 @@ Non si può creare un soggiorno da un blocco già terminato.
 
 ### Scegliere cosa fa CasaZen da solo
 Serve essere amministratore dell'organizzazione: gli altri vedono la pagina ma non la cambiano.
-1. Apri **Affitti brevi › Prenotazioni › Flusso**.
+1. Apri **Affitti brevi › Impostazioni › Flusso delle prenotazioni** (solo titolare e amministratori).
 2. Per ogni passaggio scegli «In automatico» (lo fa CasaZen) o «Lo fai tu»: «Link del check-in online», «Arrivo», «Partenza», «Casa pronta per il prossimo ospite».
 3. Per il link scegli «Giorni prima dell'arrivo» (da 0 a 7). Per «Casa pronta» scegli «Quando la pulizia è fatta» o «Al check-out».
 4. Premi «Salva il flusso».

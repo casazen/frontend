@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, ShieldCheck, Smartphone, Wallet, XCircle } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -14,13 +14,13 @@ import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
-import { AlloggiatiBookingPanel } from '@/features/alloggiati/components/alloggiati-booking-panel';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
 import { BookingComplianceSection } from './booking-compliance-section';
+import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
 import { BookingHero } from './components/booking-hero';
 import { BookingIdentityStatus } from './components/booking-identity-status';
@@ -266,9 +266,7 @@ export function BookingDetailPage() {
                   <BookingComplianceSection booking={booking} />
                 </div>
                 <div ref={alloggiatiRef} tabIndex={-1} className="min-w-0 scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
-                  <InfoCard icon={ShieldCheck} tone="success" title={t('booking.detailPage.alloggiatiWeb')}>
-                    <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
-                  </InfoCard>
+                  <BookingGuestNotificationCard booking={booking} />
                 </div>
               </div>
             </div>

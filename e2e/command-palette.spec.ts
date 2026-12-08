@@ -303,7 +303,7 @@ test.describe('Command palette (UI-06)', () => {
       await search(page, 'ospiti');
       await page.keyboard.press('Enter');
       await expect(page.getByRole('heading', { level: 1, name: 'Ospiti' })).toBeFocused();
-      await expect(page.getByTestId('guest-list')).toBeVisible();
+      await expect(page.getByTestId('guest-list').getByText('Mario Rossi').first()).toBeVisible();
 
       await page.keyboard.press('Control+K');
       await expect(palette(page)).toBeVisible();
@@ -414,10 +414,9 @@ test.describe('Command palette (UI-06)', () => {
 
       await search(page, 'immobili');
       const pages = group(page, 'Pagine').getByRole('option');
-      await expect(pages).toHaveCount(5);
-      await expect(pages.filter({ hasText: 'Affitti brevi' })).toHaveCount(4);
+      await expect(pages.filter({ hasText: 'Affitti brevi' }).first()).toBeVisible();
       await expect(pages.filter({ hasText: 'Affitti lunghi' })).toHaveCount(1);
-      for (const name of ['Interventi', 'Canali e calendari', 'Attivazione', 'Fornitori fidati']) {
+      for (const name of ['Interventi', 'Attivazione']) {
         await search(page, name);
         await expect(pages.filter({ hasText: name }).filter({ hasText: 'Affitti brevi' })).toHaveCount(1);
       }

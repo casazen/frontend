@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { Check, CircleAlert, Clock, Download, Paperclip, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { messageHubApi } from '@/api/message-hub.api';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
@@ -15,7 +16,18 @@ import type { HubThreadItem } from '../lib/thread-items';
 import { formatMessageTime } from '../lib/thread-format';
 import { TranslateButton } from './translate-button';
 
-const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png'];
+const IMAGE_TYPES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
+const VIDEO_TYPES: readonly string[] = ['video/mp4', 'video/3gpp'];
+const AUDIO_TYPES: readonly string[] = ['audio/aac', 'audio/amr', 'audio/mpeg', 'audio/mp4', 'audio/ogg'];
+
+type ShownMedia = 'image' | 'video' | 'audio';
+
+function shownMediaOf(contentType: string): ShownMedia | null {
+  if (IMAGE_TYPES.includes(contentType)) return 'image';
+  if (VIDEO_TYPES.includes(contentType)) return 'video';
+  if (AUDIO_TYPES.includes(contentType)) return 'audio';
+  return null;
+}
 
 export interface BubbleActions {
   onResend: (message: MessageHubMessage) => void;
@@ -35,28 +47,53 @@ interface MessageBubbleProps {
   actions: BubbleActions;
 }
 
-function AttachmentImage({ blob, alt }: { blob: Blob; alt: string }) {
-  const image = useRef<HTMLImageElement>(null);
+function useBlobSource(elementRef: RefObject<HTMLImageElement | HTMLVideoElement | HTMLAudioElement | null>, blob: Blob) {
   useEffect(() => {
     const url = URL.createObjectURL(blob);
-    if (image.current) image.current.src = url;
+    if (elementRef.current) elementRef.current.src = url;
     return () => URL.revokeObjectURL(url);
-  }, [blob]);
+  }, [elementRef, blob]);
+}
+
+function AttachmentImage({ blob, alt }: { blob: Blob; alt: string }) {
+  const image = useRef<HTMLImageElement>(null);
+  useBlobSource(image, blob);
   return <img ref={image} alt={alt} className="max-h-64 max-w-full rounded-lg border bg-muted object-contain" data-testid="message-attachment-image" />;
 }
 
+function AttachmentVideo({ blob, alt }: { blob: Blob; alt: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  useBlobSource(video, blob);
+  return <video ref={video} controls preload="metadata" playsInline aria-label={alt} className="max-h-80 max-w-full rounded-lg border bg-black" data-testid="message-attachment-video" />;
+}
+
+function AttachmentAudio({ blob, alt }: { blob: Blob; alt: string }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  useBlobSource(audio, blob);
+  return <audio ref={audio} controls preload="metadata" aria-label={alt} className="max-w-full" data-testid="message-attachment-audio" />;
+}
+
+function AttachmentMedia({ blob, kind, alt }: { blob: Blob; kind: ShownMedia; alt: string }) {
+  if (kind === 'video') return <AttachmentVideo blob={blob} alt={alt} />;
+  if (kind === 'audio') return <AttachmentAudio blob={blob} alt={alt} />;
+  return <AttachmentImage blob={blob} alt={alt} />;
+}
+
 /**
- * The file of a message (NF-62): a picture is shown, anything else is a button that downloads it. It is read through the API, which checks
- * the reach of the host and never gives the address of the channel. A file that is gone says «allegato non più disponibile» (the 404 of the
- * API), in simple words, and not a broken picture.
+ * The file of a message: a picture, a video or a sound is shown in the chat, anything else is a button that downloads it. It is read through
+ * the API, which checks the reach of the host and never gives the address of the channel. A file that is gone says «allegato non più
+ * disponibile» (the 404 of the API), in simple words, and not a broken picture.
  */
-function MessageAttachment({ messageId, contentType }: { messageId: string; contentType: string }) {
+function MessageAttachment({ messageId, contentType, fileName, open }: {
+  messageId: string; contentType: string; fileName?: string | null; open?: (messageId: string) => Promise<Blob>;
+}) {
   const { t } = useTranslation();
-  const isImage = IMAGE_TYPES.includes(contentType);
-  const picture = useMessageAttachment(messageId, isImage);
-  const download = useDownloadAttachment();
-  const failure = isImage ? picture.error : download.error;
+  const shown = shownMediaOf(contentType);
+  const picture = useMessageAttachment(messageId, shown !== null, open);
+  const download = useDownloadAttachment(open);
+  const failure = shown ? picture.error : download.error;
   const gone = failure !== null && failure !== undefined && getHttpStatus(failure) === 404;
+  const alt = t(shown === 'video' ? 'messages.attachment.videoAlt' : shown === 'audio' ? 'messages.attachment.audioAlt' : 'messages.attachment.imageAlt');
 
   if (gone) {
     return (
@@ -66,7 +103,7 @@ function MessageAttachment({ messageId, contentType }: { messageId: string; cont
       </p>
     );
   }
-  if (isImage) {
+  if (shown) {
     if (picture.isPending) {
       return (
         <div role="status" aria-busy="true">
@@ -76,7 +113,7 @@ function MessageAttachment({ messageId, contentType }: { messageId: string; cont
       );
     }
     return picture.data ? (
-      <AttachmentImage blob={picture.data} alt={t('messages.attachment.imageAlt')} />
+      <AttachmentMedia blob={picture.data} kind={shown} alt={alt} />
     ) : (
       <p className="px-1 text-xs text-destructive" role="alert">
         {t('messages.attachment.error')}
@@ -89,12 +126,14 @@ function MessageAttachment({ messageId, contentType }: { messageId: string; cont
         type="button"
         variant="outline"
         size="sm"
+        className="max-w-full"
         loading={download.isPending}
-        onClick={() => download.mutate(messageId, { onSuccess: (blob) => saveBlobAs(blob, t('messages.attachment.fileName')) })}
+        onClick={() => download.mutate(messageId, { onSuccess: (blob) => saveBlobAs(blob, fileName || t('messages.attachment.fileName')) })}
         data-testid="message-attachment-download"
       >
-        <Download className="size-4" aria-hidden="true" />
-        {t('messages.attachment.download')}
+        <Download className="size-4 shrink-0" aria-hidden="true" />
+        <span className="truncate">{fileName || t('messages.attachment.download')}</span>
+        {fileName ? <span className="sr-only">{` · ${t('messages.attachment.download')}`}</span> : null}
       </Button>
       {download.isError ? (
         <p className="px-1 text-xs text-destructive" role="alert">
@@ -221,8 +260,15 @@ export function MessageBubble({ item, threadKey, hostLanguage, canWrite, resent,
           {text}
         </div>
       ) : null}
-      {!hasText && threadKey.startsWith('wa:') && <p className="text-sm text-muted-foreground">{t('messages.whatsApp.contentUnavailable')}</p>}
-      {message?.attachment ? <MessageAttachment messageId={message.id} contentType={message.attachment.contentType} /> : null}
+      {!hasText && !message?.attachment && threadKey.startsWith('wa:') && <p className="text-sm text-muted-foreground">{t('messages.whatsApp.contentUnavailable')}</p>}
+      {message?.attachment ? (
+        <MessageAttachment
+          messageId={message.id}
+          contentType={message.attachment.contentType}
+          fileName={message.attachment.fileName}
+          open={threadKey.startsWith('wa:') ? (id) => messageHubApi.whatsAppMedia(threadKey, id) : undefined}
+        />
+      ) : null}
       {message ? <DeliveryProblem message={message} canWrite={canWrite} resent={resent.has(message.id)} actions={actions} /> : null}
       {pending?.status === 'failed' ? <PendingProblem pending={pending} actions={actions} /> : null}
       {message && !threadKey.startsWith('wa:') && message.direction === 'Inbound' && hasText ? (

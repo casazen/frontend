@@ -137,7 +137,8 @@ interface CheckInWizardCapabilities {
 }
 
 export type TouristTaxQuoteStatus = 'Calculated' | 'RateUnavailable' | 'CategoryRequired' | 'ChildAgesRequired' | 'NightlyPriceRequired';
-type TouristTaxRateSource = 'None' | 'Official' | 'HostDeclared';
+type TouristTaxRateSource = 'None' | 'Official' | 'HostDeclared' | 'Canton';
+type SwissTouristTaxGap = 'None' | 'MunicipalityUnknown' | 'CantonRateUnknown' | 'TicinoLongStay';
 export type TouristTaxCollector = 'Channel' | 'Host';
 type TouristTaxCollectorSource = 'Default' | 'ChannelRule' | 'HostDeclared';
 type TouristTaxExemptionKind = 'None' | 'Age' | 'Host';
@@ -191,6 +192,14 @@ export interface StayTouristTax {
   confirmedAt?: string | null;
   stale: boolean;
   collection?: TouristTaxCollection | null;
+  currency?: string;
+  /** Only for a stay in Switzerland: the canton whose tax applies (null while the Swiss municipality of the property is not known) and why no amount is shown. */
+  switzerland?: SwissStayTouristTax | null;
+}
+
+export interface SwissStayTouristTax {
+  canton: string | null;
+  gap: SwissTouristTaxGap;
 }
 
 export interface CheckInWizardState {

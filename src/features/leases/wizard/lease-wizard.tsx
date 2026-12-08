@@ -126,6 +126,7 @@ export function LeaseWizard({ draft, defaults, rules, onReload, reading = null }
 
   const forgetReads = useForgetLeaseReads(draft.id);
   const getValues = useCallback(() => form.getValues(), [form]);
+  const adoptingServerIds = useRef(false);
   const onSaved = useCallback(
     ({ step, saved, parties }: SavedStep) => {
       flowRef.current = saved.flow;
@@ -140,7 +141,12 @@ export function LeaseWizard({ draft, defaults, rules, onReload, reading = null }
           const rows = form.getValues(list);
           const at = rows.findIndex((row) => row.key === key);
           if (at >= 0 && ids[position] && rows[at].serverId !== ids[position]) {
-            form.setValue(`${list}.${at}.serverId`, ids[position], { shouldDirty: false });
+            adoptingServerIds.current = true;
+            try {
+              form.setValue(`${list}.${at}.serverId`, ids[position], { shouldDirty: false });
+            } finally {
+              adoptingServerIds.current = false;
+            }
           }
         });
       }
@@ -152,6 +158,8 @@ export function LeaseWizard({ draft, defaults, rules, onReload, reading = null }
 
   useEffect(() => {
     const subscription = form.watch((_values, info) => {
+      // The id the server gave a party is not a change to save, yet react-hook-form also reports it as a change of the whole row.
+      if (adoptingServerIds.current) return;
       const step = stepOfField(info.name);
       if (step !== null) queue(step);
     });

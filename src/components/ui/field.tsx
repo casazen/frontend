@@ -56,7 +56,7 @@ export function Field({ label, hint, example, error, success, optional, counter,
     "aria-invalid": errorText ? true : undefined,
   };
 
-  let controlNode: React.ReactNode = null;
+  let controlNode: React.ReactNode;
   if (typeof children === "function") {
     controlNode = children(control);
   } else if (element) {

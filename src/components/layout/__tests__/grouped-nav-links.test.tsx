@@ -296,7 +296,6 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
       ['/app/short-rent/payments/revenue', 'Incassi'],
       ['/app/short-rent/documents', 'Incassi'],
       ['/app/short-rent/fiscal', 'Incassi'],
-      ['/app/short-rent/channels', 'Immobili'],
       ['/app/short-rent/interventions', 'Immobili'],
     ])('GroupedNavLinks_TabOfASection_%s_MarksTheEntryOfTheSection_%s', (path, entry) => {
       renderNav(path);

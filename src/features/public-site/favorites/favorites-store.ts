@@ -27,7 +27,7 @@ function parseIds(raw: string | null): readonly string[] {
 }
 
 export function readFavorites(site: string): readonly string[] {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = window.localStorage.getItem(storageKey(site));
   } catch {

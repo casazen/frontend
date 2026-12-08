@@ -7,21 +7,22 @@ ordine: 32
 riassunto: Come CasaZen calcola l'imposta di soggiorno (e cosa non calcola), dove inserisci la tariffa se il tuo comune non c'è, come registri i versamenti al comune, dove trovi tutti i documenti, come si chiude un soggiorno con il check-out guidato e cosa succede ai dati degli ospiti nel tempo.
 chi: [gestore, amministratore, commercialista]
 dove: Affitti brevi › Incassi › Documenti; Report › Imposta di soggiorno; Prenotazioni › check-out
-parole_chiave: [imposta di soggiorno, tassa di soggiorno, tariffa del comune, comune senza tariffa, esenzioni, versamento, registra versamento, ricevuta, report, fine anno, conto dell'agente, StayTour, documenti, archivio, ZIP, check-out, chiudi soggiorno, casa pronta, privacy, conservazione, GDPR, anonimizzare, cancellare dati ospite]
+parole_chiave: [imposta di soggiorno, tassa di soggiorno, Svizzera, Ticino, cantone, franchi, tariffa del comune, comune senza tariffa, esenzioni, versamento, registra versamento, ricevuta, report, fine anno, conto dell'agente, StayTour, documenti, archivio, ZIP, check-out, chiudi soggiorno, casa pronta, privacy, conservazione, GDPR, anonimizzare, cancellare dati ospite]
 copre: [/app/short-rent/bookings/:id/checkout, /app/short-rent/reports/tourist-tax, /app/short-rent/reports/tourist-tax/year-end, /app/short-rent/documents]
 stato: disponibile
-fonte_codice: [frontend/src/features/reports/tourist-tax/tourist-tax-summary-page.tsx, frontend/src/features/reports/tourist-tax/tourist-tax-year-end-page.tsx, frontend/src/features/document-archive/documents-page.tsx, frontend/src/features/compliance/checkout-wizard.tsx, frontend/src/features/compliance/components/checkout-wizard-steps.tsx, frontend/src/features/checkin/wizard/steps/tax-step.tsx, frontend/src/features/checkin/wizard/steps/tax-rate-substep.tsx, frontend/src/features/properties/components/property-institutional-portals.tsx, backend/Casazen.Core/TouristTax/TouristTaxCalculator.cs, backend/Casazen.Web/Controllers/StayTouristTaxController.cs, backend/Casazen.Infrastructure/Services/ComplianceStatusService.cs, backend/docs/runbooks/tourist-tax-rates.md, backend/docs/runbooks/tourist-tax.md, backend/docs/runbooks/gdpr.md, backend/Casazen.Web/appsettings.json]
+fonte_codice: [frontend/src/features/reports/tourist-tax/tourist-tax-summary-page.tsx, frontend/src/features/reports/tourist-tax/tourist-tax-year-end-page.tsx, frontend/src/features/document-archive/documents-page.tsx, frontend/src/features/compliance/checkout-wizard.tsx, frontend/src/features/compliance/components/checkout-wizard-steps.tsx, frontend/src/features/checkin/wizard/steps/tax-step.tsx, frontend/src/features/checkin/wizard/steps/tax-rate-substep.tsx, backend/Casazen.Infrastructure/Services/SwissStayTouristTax.cs, backend/Casazen.Infrastructure/Services/StayTouristTaxService.cs, frontend/src/features/properties/components/property-institutional-portals.tsx, backend/Casazen.Core/TouristTax/TouristTaxCalculator.cs, backend/Casazen.Web/Controllers/StayTouristTaxController.cs, backend/Casazen.Infrastructure/Services/ComplianceStatusService.cs, backend/docs/runbooks/tourist-tax-rates.md, backend/docs/runbooks/tourist-tax.md, backend/docs/runbooks/gdpr.md, backend/Casazen.Web/appsettings.json]
 ---
 
 ## In breve
-CasaZen **calcola** l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è), tiene i totali **per comune e per periodo**, ti fa registrare i **versamenti** e conservare le ricevute. **CasaZen non paga il comune e non presenta la dichiarazione**: le fai tu o il tuo commercialista, poi le registri qui. In **Documenti** trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel **check-out** chiudi il soggiorno con i controlli finali.
+CasaZen **calcola** l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è; per un immobile in Svizzera, in franchi con le regole del cantone), tiene i totali **per comune e per periodo**, ti fa registrare i **versamenti** e conservare le ricevute. **CasaZen non paga il comune e non presenta la dichiarazione**: le fai tu o il tuo commercialista, poi le registri qui. In **Documenti** trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel **check-out** chiudi il soggiorno con i controlli finali.
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Calcolo dell'imposta | Calcola l'imposta del soggiorno notte per notte con la tariffa del comune | Automatico (prenotazioni, attivazione, check-out) | gestore, amministratore | Disponibile dove il comune ha una tariffa | Capire come CasaZen calcola l'imposta |
 | Tariffa nell'attivazione | Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte | Passo «Imposta di soggiorno» dell'attivazione | chi può modificare gli immobili | Disponibile | Capire come CasaZen calcola l'imposta |
-| Tariffa inserita da te | Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola | Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune» | chi può modificare gli immobili | Disponibile | Inserire la tariffa del tuo comune |
+| Tariffa inserita da te | Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola | Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune» | chi può modificare gli immobili | Disponibile (solo immobili in Italia) | Inserire la tariffa del tuo comune |
+| Tassa di soggiorno in Svizzera | Calcola la tassa in franchi con le regole del cantone, ospite per ospite | Check-in guidato › passo «Imposta di soggiorno» | gestore, amministratore | Disponibile per i cantoni che CasaZen conosce (per ora il Ticino) | Controllare la tassa di un soggiorno in Svizzera |
 | Imposta dovuta e versata | Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute | Report › Imposta di soggiorno | gestore, amministratore, commercialista | Disponibile | Registrare un versamento al comune |
 | «Registra versamento» | Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla) | Imposta di soggiorno: dovuta e versata | chi può modificare i pagamenti | Disponibile | Registrare un versamento al comune |
 | «Scarica CSV» | File del riepilogo per il periodo | Imposta di soggiorno: dovuta e versata | chi può leggere i pagamenti | Disponibile | Scaricare il riepilogo dell'imposta |
@@ -47,6 +48,14 @@ Le regole:
 - **Arrotondamento.** Ogni importo per ospite e per notte è arrotondato al centesimo e poi sommato: il totale è esatto al centesimo.
 - **Senza tariffa.** Se per una notte non c'è una tariffa, **non c'è nessun importo**: CasaZen non mette mai zero né una stima, e la prenotazione prosegue senza imposta.
 - **Esenzioni.** CasaZen conosce questi motivi di esenzione: residente nel comune, soggiorno per cure o motivi sanitari, familiare del gestore, forze dell'ordine o altro servizio pubblico in servizio, accompagnatore di una persona con disabilità, altra esenzione prevista dal comune. I minori esenti per età lo sono in automatico. Le altre esenzioni le scegli tu, ospite per ospite (check-in e check-out guidati): CasaZen non controlla che tu ne abbia diritto.
+
+### Immobili in Svizzera
+Per un immobile in Svizzera la tassa di soggiorno non segue le tariffe dei comuni italiani: CasaZen la calcola **in franchi** con le regole del **cantone** dell'immobile che conosce (per ora soltanto il Ticino), a persona per notte. Le regole:
+- **Il cantone** si ricava dal comune svizzero scelto nei dati dell'immobile. Senza quel comune non c'è nessun importo.
+- **Età.** In Ticino chi ha meno di 14 anni non paga: servono le date di nascita di tutti gli ospiti. Chi compie 14 anni durante il soggiorno paga le notti a partire da quella del compleanno.
+- **Soggiorni lunghi.** In Ticino un soggiorno di almeno tre mesi ha una tassa forfettaria: CasaZen non la calcola.
+- **Nessuna tariffa da inserire e nessun motivo di esenzione da scegliere**: le regole sono quelle del cantone, e le esenzioni diverse dall'età non sono gestite.
+- **Chi la incassa.** Se per il portale della prenotazione la tassa la incassa il portale, non devi incassarla tu; altrimenti la incassi tu.
 
 > **Nota:** la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell'attivazione vedi «Fonte ufficiale del comune» e l'avviso «Tariffa registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti sul sito del comune.»
 
@@ -146,6 +155,14 @@ Il **consenso marketing** non lo può dare l'host: lo dà l'ospite dal check-in.
 
 > **Nota:** la tariffa che inserisci resta tua (non la vede nessun altro) e vale per il comune dell'immobile. È sempre un importo fisso a persona per notte: non si inserisce una percentuale. Non puoi inserirla dove esiste già una tariffa ufficiale («Per questo comune esiste già un'aliquota ufficiale: vale quella e non puoi inserirne un'altra»).
 
+### Controllare la tassa di un soggiorno in Svizzera
+1. Apri la prenotazione da **Prenotazioni** e avvia il check-in guidato (vedi [[ospiti-checkin]]) fino al passo **Imposta di soggiorno**.
+2. Leggi l'importo ospite per ospite, in franchi: un minore esente per età è segnato «Esente per età (automatico)». Nel «Riepilogo del soggiorno» l'aliquota è indicata come «… a persona per notte (del cantone TI)».
+3. Se compare «Tassa di soggiorno non calcolata», il testo dice perché: manca il comune svizzero dell'immobile (premi «Apri i dati dell'immobile» e sceglilo), il cantone non ha ancora regole in CasaZen, oppure il soggiorno in Ticino dura almeno tre mesi. In questi casi non c'è nessun importo.
+4. Se il passo dice che in Ticino chi ha meno di 14 anni non paga, torna al passo degli ospiti e inserisci la data di nascita di tutti.
+
+> **Nota:** «Inserisci l'imposta del tuo comune» per un immobile in Svizzera non c'è: la tariffa del comune vale solo per gli immobili in Italia.
+
 ### Registrare un versamento al comune
 **Ti serve:** il permesso di modificare i pagamenti e l'accesso a tutti gli immobili; la ricevuta del versamento (PDF, JPEG o PNG, fino a 10 MB) se vuoi allegarla. **Questo pulsante non paga nulla:** annota in CasaZen che hai già versato tu al comune, fuori da CasaZen.
 1. Apri il report **Imposta di soggiorno: dovuta e versata** (dal rendiconto della scheda dell'immobile oppure dalla sezione Report).
@@ -224,6 +241,7 @@ Se non hai risposto a un passo obbligatorio compare un avviso (per esempio «Con
 - **Ricevute e prove** restano 5 anni; poi CasaZen le cancella.
 - **Anonimizzazione e cancellazione** non si possono annullare.
 - **CasaZen non presenta dichiarazioni** né paga il comune per te.
+- **Svizzera**: CasaZen calcola la tassa solo per i cantoni di cui ha le regole (per ora il Ticino); non gestisce le esenzioni diverse dall'età né la tassa forfettaria dei soggiorni di almeno tre mesi in Ticino.
 
 ## Domande frequenti
 
@@ -235,6 +253,9 @@ Verifica con il comune se l'imposta è dovuta e con quale tariffa. Puoi attivare
 
 ### Dove inserisco la tariffa del mio comune?
 Nel check-in guidato di una prenotazione, passo «Imposta di soggiorno», pulsante «Inserisci l'imposta del tuo comune». La voce «Inserisci l'imposta di soggiorno del comune» in Adempimenti non ha un pulsante, perché la scheda dell'immobile non ha il campo: il motivo che la accompagna ti manda al check-in guidato di un soggiorno.
+
+### Il mio immobile è in Svizzera: devo inserire la tariffa del comune?
+No. Per un immobile in Svizzera CasaZen calcola la tassa in franchi con le regole del cantone (per ora il Ticino) e non ti chiede nessuna tariffa. Se non vedi nessun importo, il check-in guidato ti dice perché: di solito manca il comune svizzero nei dati dell'immobile.
 
 ### Quando devo dichiarare e versare l'imposta di soggiorno?
 Lo decide il tuo comune: CasaZen non conosce la scadenza e non la inventa. La trovi nel regolamento o sul sito del comune (per Como, su StayTour). Quando un mese è finito, in Adempimenti compare la voce «Dichiara e paga l'imposta di soggiorno di {mese}».

@@ -59,7 +59,7 @@ jobs:
         run: |
           echo "::error title=Golden Journey L3 cannot run::Secret BACKEND_REPO_TOKEN (read access to casazen/backend) is not set or not available to this run (fork PR?). This gate is NOT skipped silently: it fails. See backend docs/runbooks/golden-journey-l3.md section 3."
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: frontend
       - name: Pick the matching backend ref
@@ -89,18 +89,18 @@ jobs:
           fi
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "Using ${OTHER_REPO} ref: $ref"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: casazen/backend
           ref: ${{ steps.other.outputs.ref }}
           token: ${{ secrets.BACKEND_REPO_TOKEN }}
           path: backend
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - name: Install Stripe CLI (only when the Stripe test secrets exist)
@@ -147,7 +147,7 @@ jobs:
           ls -la e2e/.stack e2e/.auth 2>/dev/null || true
       - name: Upload logs and traces
         if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gj-l3-logs
           if-no-files-found: ignore
