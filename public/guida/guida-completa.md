@@ -8793,7 +8793,7 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-mail «Prepara il tuo arrivo» o in un messaggio dell'host); i dati di tutte le persone che soggiornano, minori compresi (nome, cognome, sesso, data e luogo di nascita, cittadinanza); il documento d'identità di chi lo lascia (ospite singolo, capofamiglia o capogruppo); la fotocamera del telefono se vuoi far leggere il documento a CasaZen; un selfie e il documento davanti e dietro se l'host usa la verifica dell'identità; una carta se la tassa di soggiorno si paga online. Non serve nessun account. Il check-in di norma si apre 3 giorni prima dell'arrivo: se è ancora chiuso leggi «L'host ti avviserà quando potrai fare il check-in».
 1. Apri dal telefono il link del soggiorno. Se vuoi, cambia lingua dal menu in alto (italiano, inglese, tedesco, francese, spagnolo).
 2. Premi «Fai il check-in» (oppure apri direttamente il link del check-in).
-3. Nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
+3. Se hai aperto il link da un computer o da un tablet, il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre lì, dal primo passo. Altrimenti, nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
 4. Nello stesso passo, controlla e correggi i dati letti. Completa i campi mancanti e le anagrafiche di tutti i componenti, minori compresi. In modalità gruppo o famiglia gli estremi del documento sono richiesti solo per il capogruppo o il capofamiglia. Con «Ognuno per sé» sono richiesti per ogni ospite singolo.
 5. Se compare Verifica dell’identità, dai il consenso e scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
 6. In Informativa e consensi, spunta «Ho preso visione dell’informativa» e accetta le regole della casa quando richiesto. Premi «Invia check-in».
@@ -8879,6 +8879,10 @@ Ti serve: il permesso di gestire gli ospiti.
 - Il portale non è indicizzato dai motori di ricerca.
 
 ### Domande frequenti
+
+#### Ho aperto il check-in dal computer: posso finirlo dal telefono?
+
+Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
 
 #### Il link del portale è lo stesso del check-in?
 

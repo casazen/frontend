@@ -183,6 +183,12 @@
     "scanChooseDocument": "¿Qué documento quieres escanear?",
     "scanIntro": "Puede rellenar los datos a partir de una foto del documento o introducirlos a mano. Podrá revisarlos antes de enviarlos al alojamiento.",
     "scanTemporaryIdentityPhoto": "La foto del documento para verificar tu identidad permanece cifrada hasta que completes el check-in o caduque el enlace.",
+    "continueOnPhone": {
+      "title": "Continuar en el móvil",
+      "body": "Con el móvil es más fácil fotografiar el documento y, si se le pide, hacerse un selfie. Apunte la cámara del móvil al código: el check-in se abre en el móvil y vuelve a empezar desde este paso.",
+      "note": "El código abre su check-in: no lo comparta. Si lo prefiere, también puede continuar aquí.",
+      "qrAlt": "Código QR para abrir este check-in en el móvil"
+    },
     "scanFront": "Encuadra el anverso con la foto",
     "scanLicenceFront": "Encuadra el anverso del permiso de conducir",
     "scanLicenceBack": "Dale la vuelta al permiso y encuadra el reverso",
@@ -554,7 +560,6 @@
       "result": {
         "closed": "Esta verificación ya había terminado: así fue.",
         "ok": {
-
           "codeHeldTouristTax": "Su identidad está verificada. El código de acceso le llegará después de pagar la tasa turística.",
           "codeLabel": "Su código de acceso",
           "noCode": "Su identidad está verificada. Si su reserva tiene una dirección de correo electrónico, el código de acceso se envió allí; si no, su anfitrión le dará las instrucciones de acceso.",
