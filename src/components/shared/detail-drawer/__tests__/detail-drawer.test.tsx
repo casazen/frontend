@@ -301,7 +301,9 @@ describe('Detail drawer (UI-15)', () => {
       await screen.findByRole('dialog');
       await afterTick();
 
-      fireEvent.pointerDown(document.querySelector('[data-state="open"].fixed.inset-0') as HTMLElement);
+      const overlay = document.querySelector('[data-state="open"].fixed.inset-0') as HTMLElement;
+      fireEvent.pointerDown(overlay);
+      fireEvent.click(overlay);
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });

@@ -45,7 +45,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const [params] = useSearchParams();
   const client = useQueryClient();
   const existing = profile?.commercialSignup;
-  const scope = useMemo(() => profile?.id ? { userId: profile.id, orgId: profile.orgId ?? null } : null, [profile?.id, profile?.orgId]);
+  const profileId = profile?.id;
+  const profileOrgId = profile?.orgId ?? null;
+  const scope = useMemo(() => profileId ? { userId: profileId, orgId: profileOrgId } : null, [profileId, profileOrgId]);
   const [restored] = useState(() => scope && !existing ? readCommercialDraft(scope) : null);
   const [paused, setPaused] = useState<null | 'saved' | 'memory'>(null);
   const [showRestored, setShowRestored] = useState(Boolean(restored));

@@ -147,6 +147,7 @@ describe('HelpTip (UI-07)', () => {
       await nextTick();
 
       fireEvent.pointerDown(document.body);
+      fireEvent.click(document.body);
 
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     });
