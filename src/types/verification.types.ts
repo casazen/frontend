@@ -20,6 +20,21 @@ export interface PendingVerification {
   raisedAt: string;
   reasons?: VerificationReason[];
   provisional?: boolean;
+  evidence?: PendingEvidence | null;
+}
+
+export interface PendingEvidence {
+  count: number;
+  expiresAt: string;
+}
+
+export type IdentityEvidenceKind = 'documentPortrait' | 'frame';
+
+export interface IdentityEvidenceItem {
+  id: string;
+  kind: IdentityEvidenceKind | string;
+  createdAt: string;
+  expiresAt: string;
 }
 
 export interface VerificationDecisionRequest {

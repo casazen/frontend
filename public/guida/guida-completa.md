@@ -564,6 +564,7 @@ Gli elementi appena decisi restano nella lista «Decisi adesso». Un elemento pu
 La scheda Verifiche («Coda di verifica») mostra gli ospiti la cui identità aspetta la verifica di una persona. Serve il permesso di decidere sulle verifiche (di base titolare, amministratori e property manager). Compare un elemento quando l'ospite chiede una persona, quando il controllo automatico non è sicuro, o quando le impostazioni dell'organizzazione prevedono sempre una persona. Se non usi questa verifica, la coda è vuota («Nessuna verifica in attesa»).
 Per ogni caso vedi l'ospite, il soggiorno, «Perché è qui» e «Cosa ha rilevato il controllo automatico» (documento, ripresa dal vivo, qualità della foto, confronto del volto…), con i tentativi. In alto, i numeri degli ultimi 30 giorni. Un badge «Soglie provvisorie» ti dice di considerare provvisorio l'esito automatico.
 Azioni:
+- «Confronta le foto» (se è attiva la revisione con le foto): apre la foto del documento accanto ai selfie conservati perché il controllo automatico non bastava. Da lì scegli «Accetta», «Rifiuta» (con il motivo: l'ospite non riceve il codice di accesso) o «Richiedi una nuova foto». Dopo la scelta le foto vengono cancellate, e comunque entro 48 ore; ogni apertura resta nel registro attività. Lo stesso pulsante è nella scheda «Check-in online» della prenotazione.
 - «Videochiamata»: incolla il link di una riunione (deve cominciare con https://); lo mandiamo all'ospite per email e non resta nella scheda della prenotazione.
 - «Registra la decisione»: «Approva la verifica» (l'ospite riceve per email il codice di accesso della struttura, se ne ha uno) oppure «Non verificato» (serve un motivo; il check-in si chiude, l'ospite non può riprovare e non viene inviato nessun codice).
 - «Richiedi una nuova foto»: l'ospite riceve un nuovo link.
@@ -2177,7 +2178,7 @@ Cosa compila l'ospite. I passaggi sono (alcuni compaiono solo se attivi; i passi
 2. Ospiti: tutti quelli che soggiornano, minori compresi (la legge chiede i dati di ognuno). Per ogni persona: tipo (ospite singolo, capofamiglia, capogruppo, familiare, membro del gruppo), nome, cognome, sesso, data di nascita, luogo di nascita (comune e provincia, oppure stato estero), cittadinanza. Residenza e altri dati facoltativi, o richiesti dalla tua regione, compaiono quando servono.
 3. Documento d'identità: tipo, numero, luogo di rilascio e scadenza. Serve solo all'ospite singolo, al capofamiglia o al capogruppo, non ai familiari.
 4. Imposta di soggiorno (su attivazione): se la tassa è dovuta e puoi incassarla online, l'ospite può pagarla con la carta. Altrimenti gli viene detto che la paga a te in struttura, che è già compresa nel pagamento o che la incassa il portale.
-5. Verifica dell'identità (su attivazione): l'ospite sceglie tra «Verifica automatica» e «Verifica con una persona». Con la verifica automatica dà il consenso al controllo del volto, fotografa il documento (fronte e retro) e segue i movimenti del viso indicati a schermo. Con la verifica con una persona non c'è nessun confronto automatico del viso. Il documento non viene archiviato. Se la verifica automatica non riesce, l'ospite può rifare i tentativi che restano oppure passare alla verifica con una persona: tu vieni avvisato e decidi tu.
+5. Verifica dell'identità (su attivazione): l'ospite sceglie tra «Verifica automatica» e «Verifica con una persona». Con la verifica automatica dà il consenso al controllo del volto, fotografa il documento (fronte e retro) e segue i movimenti del viso indicati a schermo. Con la verifica con una persona non c'è nessun confronto automatico del viso. Il documento non viene archiviato. Se la verifica automatica non riesce, l'ospite può rifare i tentativi che restano oppure passare alla verifica con una persona: tu vieni avvisato e decidi tu. Se è attiva la revisione con le foto e il confronto automatico non basta, CasaZen conserva cifrati, per al massimo 48 ore, la parte della foto del documento con il ritratto e fino a tre immagini del viso, perché chi decide possa confrontarli; l'ospite lo legge nel consenso prima di iniziare (fuori dal Ticino, dove non si conserva nulla).
 6. Informativa e consensi: l'ospite legge l'informativa privacy; il consenso al marketing (email, WhatsApp) è facoltativo e non blocca il check-in.
 7. Fattura (facoltativo): l'ospite può dirti se gli serve la fattura e a chi intestarla (persona o azienda, codice fiscale o partita IVA, PEC, codice destinatario). Se ora non ha i dati, li chiederai tu.
 Alla fine l'ospite vede «Check-in completato!». Se riapre il link dopo l'invio, i dati non vengono più mostrati, per proteggere la sua privacy: per correggerli ti contatta.
@@ -2238,9 +2239,10 @@ Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il li
 #### Capire a che punto è il check-in online
 
 1. Apri la prenotazione › «Check-in online».
-2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link.
-3. Sotto trovi «Alloggiati Web»: lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
-4. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
+2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».
+3. Nella scheda «Alloggiati Web» (a destra sullo schermo largo, più in basso sul telefono) trovi lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
+4. Se è attiva la verifica dell'identità, sotto lo stato del check-in trovi «Identità dell'ospite», con lo stesso stato della pagina Adempimenti: «In regola», «In corso» o «Da fare». Quando serve una decisione, chi può decidere trova «Confronta le foto» se CasaZen ha conservato le foto per la revisione, altrimenti «Apri le verifiche», che porta a Cruscotto › Verifiche. In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo: l'ospite non riceve il codice di accesso) o «Richiedi una nuova foto» (l'ospite riceve un nuovo link). Dopo la scelta le foto vengono cancellate; se nessuno decide, vengono cancellate comunque entro 48 ore. Se l'ospite ha inviato il modulo senza verificare l'identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.
+5. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
 
 #### Fare il check-in guidato al posto dell'ospite
 
@@ -8797,7 +8799,7 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-mail «Prepara il tuo arrivo» o in un messaggio dell'host); i dati di tutte le persone che soggiornano, minori compresi (nome, cognome, sesso, data e luogo di nascita, cittadinanza); il documento d'identità di chi lo lascia (ospite singolo, capofamiglia o capogruppo); la fotocamera del telefono se vuoi far leggere il documento a CasaZen; un selfie e il documento davanti e dietro se l'host usa la verifica dell'identità; una carta se la tassa di soggiorno si paga online. Non serve nessun account. Il check-in di norma si apre 3 giorni prima dell'arrivo: se è ancora chiuso leggi «L'host ti avviserà quando potrai fare il check-in».
 1. Apri dal telefono il link del soggiorno. Se vuoi, cambia lingua dal menu in alto (italiano, inglese, tedesco, francese, spagnolo).
 2. Premi «Fai il check-in» (oppure apri direttamente il link del check-in).
-3. Nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
+3. Se hai aperto il link da un computer o da un tablet, il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre lì, dal primo passo. Altrimenti, nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
 4. Nello stesso passo, controlla e correggi i dati letti. Completa i campi mancanti e le anagrafiche di tutti i componenti, minori compresi. In modalità gruppo o famiglia gli estremi del documento sono richiesti solo per il capogruppo o il capofamiglia. Con «Ognuno per sé» sono richiesti per ogni ospite singolo.
 5. Se compare Verifica dell’identità, dai il consenso e scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
 6. In Informativa e consensi, spunta «Ho preso visione dell’informativa» e accetta le regole della casa quando richiesto. Premi «Invia check-in».
@@ -8883,6 +8885,10 @@ Ti serve: il permesso di gestire gli ospiti.
 - Il portale non è indicizzato dai motori di ricerca.
 
 ### Domande frequenti
+
+#### Ho aperto il check-in dal computer: posso finirlo dal telefono?
+
+Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
 
 #### Il link del portale è lo stesso del check-in?
 
