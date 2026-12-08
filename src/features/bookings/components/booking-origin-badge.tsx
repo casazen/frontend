@@ -32,15 +32,15 @@ export function BookingOriginBadge({
   );
 }
 
-// Under the channel the logo of the booking site already says which site it was: the words stay only where they add something.
-export function ChannelOriginBadge({
-  booking,
-  className,
-}: {
-  booking: Pick<Booking, 'origin' | 'originChannel' | 'source' | 'icalFeedId' | 'channelLabel'>;
-  className?: string;
-}) {
-  const siteLogo = siteLogoOf(booking.origin, useAgencyLogo());
-  if (siteLogo || originRepeatsChannel(booking)) return null;
+type OriginOf = Pick<Booking, 'origin' | 'originChannel' | 'source' | 'icalFeedId' | 'channelLabel'>;
+
+// Beside the channel the logo of the booking site already says which site it was: the words stay only where there is no logo.
+export function OriginBadgeBesideLogo({ booking, className }: { booking: OriginOf; className?: string }) {
+  if (siteLogoOf(booking.origin, useAgencyLogo())) return null;
   return <BookingOriginBadge booking={booking} className={className} />;
+}
+
+export function ChannelOriginBadge({ booking, className }: { booking: OriginOf; className?: string }) {
+  if (originRepeatsChannel(booking)) return null;
+  return <OriginBadgeBesideLogo booking={booking} className={className} />;
 }
