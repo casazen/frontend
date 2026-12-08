@@ -17450,7 +17450,14 @@
       "windowClosed": "To send a message before the contact replies, use an approved template from New WhatsApp chat.",
       "disconnected": "This WhatsApp number is disconnected. The conversation history is available.",
       "contentUnavailable": "Meta reported the delivery status without the message content.",
-      "earlier": "Load earlier messages"
+      "earlier": "Load earlier messages",
+      "media": {
+        "image": "📷 Photo",
+        "video": "🎬 Video",
+        "audio": "🎤 Audio",
+        "document": "📄 Document",
+        "sticker": "Sticker"
+      }
     },
     "actions": {
       "anonymized": "The guest's data was erased at their request.",
@@ -17466,7 +17473,9 @@
       "fileName": "Attachment",
       "imageAlt": "Image attached to the message",
       "loading": "Loading the attachment…",
-      "unavailable": "Attachment no longer available"
+      "unavailable": "Attachment no longer available",
+      "videoAlt": "Video attached to the message",
+      "audioAlt": "Audio attached to the message"
     },
     "bookingCard": {
       "balance": "Still to pay",
@@ -17654,6 +17663,12 @@
       "hide": "Hide the translation",
       "unavailable": "Translation is not available at the moment.",
       "use": "Use the translation"
+    },
+    "suppliers": {
+      "filter": "Suppliers",
+      "label": "Supplier: {{name}}",
+      "empty": "No chats with suppliers",
+      "emptyHint": "Open a WhatsApp chat and link it to a supplier from the «Linked records» panel: it will show here."
     }
   },
   "bookingFlow": {
@@ -23338,7 +23353,7 @@
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
-          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking."
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
         ]
       },
       "team": {

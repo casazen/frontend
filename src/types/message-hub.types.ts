@@ -38,6 +38,8 @@ export interface MessageHubThread {
   unreadCount: number;
   needsReply: boolean;
   rating?: number | null;
+  supplierName?: string | null;
+  previewAttachment?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | null;
 }
 
 export interface MessageHubPage {
@@ -55,6 +57,7 @@ export interface MessageHubFilters {
   unread?: boolean;
   kind?: MessageHubThreadKind;
   q?: string;
+  suppliers?: boolean;
   page?: number;
   pageSize?: number;
 }
@@ -80,6 +83,8 @@ type MessageHubDeliveryState = 'Created' | 'WaitingAuthorization' | 'Sent' | 'Er
 
 interface MessageHubAttachment {
   contentType: string;
+  fileName?: string | null;
+  kind?: 'image' | 'video' | 'audio' | 'document' | 'sticker' | null;
 }
 
 export interface MessageHubMessage {
