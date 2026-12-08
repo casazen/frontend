@@ -25,8 +25,8 @@ Il **CIN** (codice identificativo nazionale) è il codice che ogni alloggio in a
 | Identificazione e accesso | Imposta il codice della serratura di ogni immobile e apre il QR di ingresso | Impostazioni › Identificazione | chi può modificare gli immobili | Disponibile | Impostare il codice della serratura |
 | Verifica dell'identità dell'ospite | L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento | Check-in online dell'ospite | ospite | Su attivazione | Capire la verifica dell'identità |
 | Decisione dell'operatore | Una persona approva, rifiuta o chiede una nuova foto | Cruscotto › Verifiche | chi può decidere le verifiche | Disponibile | Registrare la decisione su una verifica d'identità |
-| Notifica alla polizia del Ticino | Prepara il file da caricare sul portale cantonale e tiene traccia del giorno | Adempimenti (voce «Notifica»), scheda immobile | chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti | Disponibile | Notificare gli ospiti alla polizia del Ticino |
-| Notifica agli altri cantoni | Prepara i dati da copiare sul portale dell'autorità del cantone | Adempimenti (voce «Notifica»), scheda immobile | come sopra | Su attivazione | Notificare gli ospiti in un altro cantone |
+| Notifica alla polizia del Ticino | Prepara il file da caricare sul portale cantonale e tiene traccia del giorno | Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online | chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti | Disponibile | Notificare gli ospiti alla polizia del Ticino |
+| Notifica agli altri cantoni | Prepara i dati da copiare sul portale dell'autorità del cantone | Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online | come sopra | Su attivazione | Notificare gli ospiti in un altro cantone |
 | Avvisi sulle 24 ore del Ticino | E-mail e notifiche prima e dopo la scadenza | Arrivano da sole | chi può inviare i dati degli ospiti | Su attivazione | Notificare gli ospiti alla polizia del Ticino |
 
 ## Come funziona
@@ -88,6 +88,8 @@ Nel check-in guidato l’ospite conferma i dati, prende visione dell’informati
 
 **Altri cantoni** (su attivazione). Ogni cantone ha una regola sua: alcuni chiedono solo un registro da tenere, altri una notifica a un'autorità. CasaZen mostra, nella scheda «Notifica degli ospiti nel tuo cantone», quattro riquadri con la loro icona («Obbligo», «Scadenza», «Conservazione», «Come») e un livello di certezza («Verificato», «Parzialmente verificato», «Non verificato»; il «?» accanto al titolo dice che cosa significa: «Letto sulle fonti ufficiali», «Le fonti non sono tutte ufficiali o non dicono tutto», «Non abbiamo trovato una fonte ufficiale»): in ogni caso verifica con il comune o la polizia, perché CasaZen non dà consulenza legale. Dove la notifica è prevista, ti prepara i dati ospite per ospite da **copiare** sul portale del cantone; non c'è un file. Per i cantoni dove le fonti non indicano una scadenza la riga dice «Scadenza non nota». Se le fonti non dicono con certezza che la notifica vale per chi affitta una casa privata, decidi tu e puoi cambiare la risposta nella scheda dell'immobile.
 
+**Nella prenotazione.** Per un soggiorno in un immobile svizzero la scheda «Check-in online» della prenotazione mostra il riquadro della notifica svizzera al posto di quello di Alloggiati Web: lo stato della notifica del giorno di arrivo («Da notificare», «Scadenza superata», «In attesa dell’arrivo», «Notificata»), la scadenza e il pulsante «Apri la notifica dell’arrivo». Negli altri cantoni il riquadro mostra anche «Obbligo», «Scadenza» e «Come» del cantone e il pulsante «Apri il registro ospiti»; dove CasaZen non prepara la notifica rimanda a «Adempimenti dell’immobile». La «Cronologia» di questi soggiorni non ha la voce di Alloggiati Web.
+
 **Avvisi (su attivazione).** Per il Ticino, e per i giorni dei cantoni che li hanno, CasaZen avvisa chi può inviare i dati degli ospiti: la sera del giorno di arrivo (o 2 ore dopo l'arrivo previsto), 6 ore prima della scadenza, alla scadenza e con al massimo 2 promemoria a distanza di 24 ore, finché il giorno non è chiuso. L'e-mail va all'indirizzo dell'organizzazione e non contiene mai nomi o numeri di documento, solo i tipi di dato che mancano.
 
 ### Differenze per paese dell'immobile
@@ -148,7 +150,7 @@ Se il salvataggio non riesce compare «Non siamo riusciti a salvare il codice. Q
 
 ### Notificare gli ospiti alla polizia del Ticino
 **Ti serve:** un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le **tue** credenziali del portale delle notifiche e l'app di autenticazione; un **computer** (si scarica un file e lo si carica sul portale).
-1. In **Adempimenti** cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia». Si apre la finestra «Notifica alla polizia: {immobile}».
+1. In **Adempimenti** cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia», oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica alla polizia (Ticino)», e premi «Apri la notifica dell’arrivo». Si apre la finestra «Notifica alla polizia: {immobile}».
 2. Se manca il numero identificativo, scrivilo in «Numero identificativo LEAR / NO-LEAR» e premi «Salva».
 3. Passo **Ospiti da notificare**: controlla gli arrivi del giorno. Se un ospite non è nel file perché mancano dati, premi «Completa i dati» o apri la prenotazione.
 4. Passo **Scarica il file**: premi «Scarica il file (CSV)» (o «Scarica in formato XML»). Per un gruppo di 6 o più premi anche «Scarica la scheda del gruppo di {nome}».
@@ -162,7 +164,7 @@ Se hai premuto «Ho caricato il file» per sbaglio, usa «Non l'ho caricato: ria
 
 ### Notificare gli ospiti in un altro cantone
 Su attivazione ([[per-iniziare#cosa-significa-su-attivazione]]). Funziona come per il Ticino, ma senza file.
-1. In **Adempimenti** premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»).
+1. In **Adempimenti** premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»), oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica degli ospiti (Svizzera)», e premi «Apri la notifica dell’arrivo».
 2. Leggi i riquadri «Obbligo», «Scadenza», «Conservazione» e «Come» e il livello di certezza.
 3. Passo **Ospiti**: usa «Copia tutto» per ogni ospite o «Copia {campo}» per ogni dato.
 4. Passo **Apri il portale**: premi «Apri il portale ufficiale», incolla i dati e conferma.

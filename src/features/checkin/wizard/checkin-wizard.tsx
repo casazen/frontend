@@ -100,11 +100,13 @@ function SaveAndExit({ onSaveAndExit, busy, problem }: SaveAndExitProps) {
   );
 }
 
-function StepHelp({ step }: { step: CheckInWizardStepId }) {
+function StepHelp({ step, swiss = false }: { step: CheckInWizardStepId; swiss?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="flex justify-end">
-      <HelpTip title={t(`checkin.wizard.steps.${step}.title`)}>{t(`checkin.wizard.steps.${step}.help`)}</HelpTip>
+      <HelpTip title={t(`checkin.wizard.steps.${step}.title`)}>
+        {t(swiss ? `checkin.wizard.steps.${step}.helpSwiss` : `checkin.wizard.steps.${step}.help`)}
+      </HelpTip>
     </div>
   );
 }
@@ -295,7 +297,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       ...stepText('tax'),
       render: ({ form }) => (
         <>
-          <StepHelp step="tax" />
+          <StepHelp step="tax" swiss={!!latest.tax?.switzerland} />
           <TaxStep bookingId={bookingId} form={form} state={latest} />
         </>
       ),

@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 5 dicembre 2026)
+# Guida CasaZen (aggiornata il 8 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -3347,8 +3347,8 @@ Funzionalità: Inserimento del CIN; Cosa fa: Salva il codice e ne controlla il f
 Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Impostazioni › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
 Funzionalità: Verifica dell'identità dell'ospite; Cosa fa: L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire la verifica dell'identità
 Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Cruscotto › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
-Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
-Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
+Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
+Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
 Funzionalità: Avvisi sulle 24 ore del Ticino; Cosa fa: E-mail e notifiche prima e dopo la scadenza; Dove si trova: Arrivano da sole; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti alla polizia del Ticino
 
 ### Come funziona
@@ -3398,6 +3398,7 @@ Canton Ticino. La polizia del Canton Ticino vuole ogni ospite notificato entro 2
 - Una volta caricato il file, il giorno si chiude con la dichiarazione «Ho caricato il file» oppure caricando la ricevuta del portale (il riepilogo come PDF, immagine o CSV, fino a 10 MB). Il giorno si chiude anche senza ricevuta.
 - Se scarichi di nuovo il file di un giorno già chiuso, CasaZen ti chiede conferma: se lo carichi ancora, il portale potrebbe creare notifiche doppie.
 Altri cantoni (su attivazione). Ogni cantone ha una regola sua: alcuni chiedono solo un registro da tenere, altri una notifica a un'autorità. CasaZen mostra, nella scheda «Notifica degli ospiti nel tuo cantone», quattro riquadri con la loro icona («Obbligo», «Scadenza», «Conservazione», «Come») e un livello di certezza («Verificato», «Parzialmente verificato», «Non verificato»; il «?» accanto al titolo dice che cosa significa: «Letto sulle fonti ufficiali», «Le fonti non sono tutte ufficiali o non dicono tutto», «Non abbiamo trovato una fonte ufficiale»): in ogni caso verifica con il comune o la polizia, perché CasaZen non dà consulenza legale. Dove la notifica è prevista, ti prepara i dati ospite per ospite da copiare sul portale del cantone; non c'è un file. Per i cantoni dove le fonti non indicano una scadenza la riga dice «Scadenza non nota». Se le fonti non dicono con certezza che la notifica vale per chi affitta una casa privata, decidi tu e puoi cambiare la risposta nella scheda dell'immobile.
+Nella prenotazione. Per un soggiorno in un immobile svizzero la scheda «Check-in online» della prenotazione mostra il riquadro della notifica svizzera al posto di quello di Alloggiati Web: lo stato della notifica del giorno di arrivo («Da notificare», «Scadenza superata», «In attesa dell’arrivo», «Notificata»), la scadenza e il pulsante «Apri la notifica dell’arrivo». Negli altri cantoni il riquadro mostra anche «Obbligo», «Scadenza» e «Come» del cantone e il pulsante «Apri il registro ospiti»; dove CasaZen non prepara la notifica rimanda a «Adempimenti dell’immobile». La «Cronologia» di questi soggiorni non ha la voce di Alloggiati Web.
 Avvisi (su attivazione). Per il Ticino, e per i giorni dei cantoni che li hanno, CasaZen avvisa chi può inviare i dati degli ospiti: la sera del giorno di arrivo (o 2 ore dopo l'arrivo previsto), 6 ore prima della scadenza, alla scadenza e con al massimo 2 promemoria a distanza di 24 ore, finché il giorno non è chiuso. L'e-mail va all'indirizzo dell'organizzazione e non contiene mai nomi o numeri di documento, solo i tipi di dato che mancano.
 
 #### Differenze per paese dell'immobile
@@ -3459,7 +3460,7 @@ Ti serve: il permesso di decidere le verifiche.
 #### Notificare gli ospiti alla polizia del Ticino
 
 Ti serve: un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le tue credenziali del portale delle notifiche e l'app di autenticazione; un computer (si scarica un file e lo si carica sul portale).
-1. In Adempimenti cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia». Si apre la finestra «Notifica alla polizia: {immobile}».
+1. In Adempimenti cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia», oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica alla polizia (Ticino)», e premi «Apri la notifica dell’arrivo». Si apre la finestra «Notifica alla polizia: {immobile}».
 2. Se manca il numero identificativo, scrivilo in «Numero identificativo LEAR / NO-LEAR» e premi «Salva».
 3. Passo Ospiti da notificare: controlla gli arrivi del giorno. Se un ospite non è nel file perché mancano dati, premi «Completa i dati» o apri la prenotazione.
 4. Passo Scarica il file: premi «Scarica il file (CSV)» (o «Scarica in formato XML»). Per un gruppo di 6 o più premi anche «Scarica la scheda del gruppo di {nome}».
@@ -3472,7 +3473,7 @@ Nota: il vecchio indirizzo della notifica del Ticino non è più una pagina: apr
 #### Notificare gli ospiti in un altro cantone
 
 Su attivazione (Cosa significa «Su attivazione»?). Funziona come per il Ticino, ma senza file.
-1. In Adempimenti premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»).
+1. In Adempimenti premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»), oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica degli ospiti (Svizzera)», e premi «Apri la notifica dell’arrivo».
 2. Leggi i riquadri «Obbligo», «Scadenza», «Conservazione» e «Come» e il livello di certezza.
 3. Passo Ospiti: usa «Copia tutto» per ogni ospite o «Copia {campo}» per ogni dato.
 4. Passo Apri il portale: premi «Apri il portale ufficiale», incolla i dati e conferma.
@@ -3573,13 +3574,14 @@ Sezione: Adempimenti · Si trova in: Affitti brevi › Incassi › Documenti; Re
 
 ### In breve
 
-CasaZen calcola l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è), tiene i totali per comune e per periodo, ti fa registrare i versamenti e conservare le ricevute. CasaZen non paga il comune e non presenta la dichiarazione: le fai tu o il tuo commercialista, poi le registri qui. In Documenti trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel check-out chiudi il soggiorno con i controlli finali.
+CasaZen calcola l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è; per un immobile in Svizzera, in franchi con le regole del cantone), tiene i totali per comune e per periodo, ti fa registrare i versamenti e conservare le ricevute. CasaZen non paga il comune e non presenta la dichiarazione: le fai tu o il tuo commercialista, poi le registri qui. In Documenti trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel check-out chiudi il soggiorno con i controlli finali.
 
 ### Funzionalità
 
 Funzionalità: Calcolo dell'imposta; Cosa fa: Calcola l'imposta del soggiorno notte per notte con la tariffa del comune; Dove si trova: Automatico (prenotazioni, attivazione, check-out); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile dove il comune ha una tariffa; Come si usa: Capire come CasaZen calcola l'imposta
 Funzionalità: Tariffa nell'attivazione; Cosa fa: Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte; Dove si trova: Passo «Imposta di soggiorno» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Capire come CasaZen calcola l'imposta
-Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Inserire la tariffa del tuo comune
+Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile (solo immobili in Italia); Come si usa: Inserire la tariffa del tuo comune
+Funzionalità: Tassa di soggiorno in Svizzera; Cosa fa: Calcola la tassa in franchi con le regole del cantone, ospite per ospite; Dove si trova: Check-in guidato › passo «Imposta di soggiorno»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile per i cantoni che CasaZen conosce (per ora il Ticino); Come si usa: Controllare la tassa di un soggiorno in Svizzera
 Funzionalità: Imposta dovuta e versata; Cosa fa: Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute; Dove si trova: Report › Imposta di soggiorno; Chi può usarla: gestore, amministratore, commercialista; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Registra versamento»; Cosa fa: Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla); Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può modificare i pagamenti; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Scarica CSV»; Cosa fa: File del riepilogo per il periodo; Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può leggere i pagamenti; Disponibilità: Disponibile; Come si usa: Scaricare il riepilogo dell'imposta
@@ -3605,6 +3607,15 @@ Le regole:
 - Arrotondamento. Ogni importo per ospite e per notte è arrotondato al centesimo e poi sommato: il totale è esatto al centesimo.
 - Senza tariffa. Se per una notte non c'è una tariffa, non c'è nessun importo: CasaZen non mette mai zero né una stima, e la prenotazione prosegue senza imposta.
 - Esenzioni. CasaZen conosce questi motivi di esenzione: residente nel comune, soggiorno per cure o motivi sanitari, familiare del gestore, forze dell'ordine o altro servizio pubblico in servizio, accompagnatore di una persona con disabilità, altra esenzione prevista dal comune. I minori esenti per età lo sono in automatico. Le altre esenzioni le scegli tu, ospite per ospite (check-in e check-out guidati): CasaZen non controlla che tu ne abbia diritto.
+
+#### Immobili in Svizzera
+
+Per un immobile in Svizzera la tassa di soggiorno non segue le tariffe dei comuni italiani: CasaZen la calcola in franchi con le regole del cantone dell'immobile che conosce (per ora soltanto il Ticino), a persona per notte. Le regole:
+- Il cantone si ricava dal comune svizzero scelto nei dati dell'immobile. Senza quel comune non c'è nessun importo.
+- Età. In Ticino chi ha meno di 14 anni non paga: servono le date di nascita di tutti gli ospiti. Chi compie 14 anni durante il soggiorno paga le notti a partire da quella del compleanno.
+- Soggiorni lunghi. In Ticino un soggiorno di almeno tre mesi ha una tassa forfettaria: CasaZen non la calcola.
+- Nessuna tariffa da inserire e nessun motivo di esenzione da scegliere: le regole sono quelle del cantone, e le esenzioni diverse dall'età non sono gestite.
+- Chi la incassa. Se per il portale della prenotazione la tassa la incassa il portale, non devi incassarla tu; altrimenti la incassi tu.
 Nota: la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell'attivazione vedi «Fonte ufficiale del comune» e l'avviso «Tariffa registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti sul sito del comune.»
 
 #### Dove si configura
@@ -3692,6 +3703,14 @@ Ti serve: il permesso di modificare gli immobili; l'importo e le regole del comu
 5. Premi «Salva e ricalcola»: CasaZen mostra l'importo ospite per ospite.
 Nota: la tariffa che inserisci resta tua (non la vede nessun altro) e vale per il comune dell'immobile. È sempre un importo fisso a persona per notte: non si inserisce una percentuale. Non puoi inserirla dove esiste già una tariffa ufficiale («Per questo comune esiste già un'aliquota ufficiale: vale quella e non puoi inserirne un'altra»).
 
+#### Controllare la tassa di un soggiorno in Svizzera
+
+1. Apri la prenotazione da Prenotazioni e avvia il check-in guidato (vedi Ospiti e check-in online) fino al passo Imposta di soggiorno.
+2. Leggi l'importo ospite per ospite, in franchi: un minore esente per età è segnato «Esente per età (automatico)». Nel «Riepilogo del soggiorno» l'aliquota è indicata come «… a persona per notte (del cantone TI)».
+3. Se compare «Tassa di soggiorno non calcolata», il testo dice perché: manca il comune svizzero dell'immobile (premi «Apri i dati dell'immobile» e sceglilo), il cantone non ha ancora regole in CasaZen, oppure il soggiorno in Ticino dura almeno tre mesi. In questi casi non c'è nessun importo.
+4. Se il passo dice che in Ticino chi ha meno di 14 anni non paga, torna al passo degli ospiti e inserisci la data di nascita di tutti.
+Nota: «Inserisci l'imposta del tuo comune» per un immobile in Svizzera non c'è: la tariffa del comune vale solo per gli immobili in Italia.
+
 #### Registrare un versamento al comune
 
 Ti serve: il permesso di modificare i pagamenti e l'accesso a tutti gli immobili; la ricevuta del versamento (PDF, JPEG o PNG, fino a 10 MB) se vuoi allegarla. Questo pulsante non paga nulla: annota in CasaZen che hai già versato tu al comune, fuori da CasaZen.
@@ -3778,6 +3797,7 @@ Se non hai risposto a un passo obbligatorio compare un avviso (per esempio «Con
 - Ricevute e prove restano 5 anni; poi CasaZen le cancella.
 - Anonimizzazione e cancellazione non si possono annullare.
 - CasaZen non presenta dichiarazioni né paga il comune per te.
+- Svizzera: CasaZen calcola la tassa solo per i cantoni di cui ha le regole (per ora il Ticino); non gestisce le esenzioni diverse dall'età né la tassa forfettaria dei soggiorni di almeno tre mesi in Ticino.
 
 ### Domande frequenti
 
@@ -3792,6 +3812,10 @@ Verifica con il comune se l'imposta è dovuta e con quale tariffa. Puoi attivare
 #### Dove inserisco la tariffa del mio comune?
 
 Nel check-in guidato di una prenotazione, passo «Imposta di soggiorno», pulsante «Inserisci l'imposta del tuo comune». La voce «Inserisci l'imposta di soggiorno del comune» in Adempimenti non ha un pulsante, perché la scheda dell'immobile non ha il campo: il motivo che la accompagna ti manda al check-in guidato di un soggiorno.
+
+#### Il mio immobile è in Svizzera: devo inserire la tariffa del comune?
+
+No. Per un immobile in Svizzera CasaZen calcola la tassa in franchi con le regole del cantone (per ora il Ticino) e non ti chiede nessuna tariffa. Se non vedi nessun importo, il check-in guidato ti dice perché: di solito manca il comune svizzero nei dati dell'immobile.
 
 #### Quando devo dichiarare e versare l'imposta di soggiorno?
 
