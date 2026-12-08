@@ -99,6 +99,15 @@ export const messageHubApi = {
    * reaches the browser). It needs the token of the user, so it is read as a file and not put in an `<img src>`. 404 `attachment_unavailable`
    * when the file is gone.
    */
+  whatsAppMedia: async (threadKey: string, messageId: string): Promise<Blob> => {
+    try {
+      const path = `/messages/whatsapp/conversations/${encodeURIComponent(threadKey.slice(3))}/messages/${encodeURIComponent(messageId)}/media`;
+      return (await axios.get<Blob>(path, { responseType: 'blob' })).data;
+    } catch (error) {
+      throw await withJsonErrorBody(error);
+    }
+  },
+
   openAttachment: async (messageId: string): Promise<Blob> => {
     try {
       return (await axios.get<Blob>(`/messages/${encodeURIComponent(messageId)}/attachment`, { responseType: 'blob' })).data;
