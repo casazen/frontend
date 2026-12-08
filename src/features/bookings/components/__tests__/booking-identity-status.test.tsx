@@ -1,10 +1,11 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { fetchComplianceSummary } from '@/api/compliance.api';
 import { bookingsApi } from '@/api/bookings.api';
+import { verificationApi } from '@/api/verification.api';
 import type { AppContextKey } from '@/config/route-manifest';
 import i18n from '@/i18n/config';
 import { expectNoAxeViolations } from '@/test/axe';
@@ -14,6 +15,13 @@ import { BookingIdentityStatus } from '../booking-identity-status';
 
 vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getCheckInSession: vi.fn() } }));
+vi.mock('@/api/verification.api', () => ({
+  verificationApi: { getEvidence: vi.fn(), getEvidencePicture: vi.fn(), requestNewPhoto: vi.fn(), recordVerification: vi.fn() },
+}));
+
+const featureFlags = vi.hoisted(() => ({ flags: {} as Record<string, boolean> }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: featureFlags.flags }) }));
+const PHOTOS_ON = { checkInIdentityVerification: true, checkInIdentitySelfHosted: true, checkInIdentityReviewEvidence: true };
 
 const workspace = vi.hoisted(() => ({ granted: [] as string[] }));
 vi.mock('@/hooks/use-workspace', () => ({
@@ -63,7 +71,32 @@ beforeAll(async () => {
 
 beforeEach(() => {
   workspace.granted = ['booking.read', 'booking.write'];
+  featureFlags.flags = {};
+  URL.createObjectURL = vi.fn(() => 'blob:evidence');
+  URL.revokeObjectURL = vi.fn();
 });
+
+const EXPIRES = '2026-12-10T09:00:00Z';
+const evidenceOfTheStay = [
+  { id: 'e-frame-1', kind: 'frame', createdAt: '2026-12-08T09:00:00Z', expiresAt: EXPIRES },
+  { id: 'e-portrait', kind: 'documentPortrait', createdAt: '2026-12-08T09:00:00Z', expiresAt: EXPIRES },
+  { id: 'e-frame-2', kind: 'frame', createdAt: '2026-12-08T09:00:01Z', expiresAt: EXPIRES },
+];
+
+async function openTheReview() {
+  workspace.granted = ['booking.read', 'verification.decision'];
+  featureFlags.flags = PHOTOS_ON;
+  given(summaryWith(identity('Red', 'operator_decision_required')), 'Completo');
+  vi.mocked(verificationApi.getEvidence).mockResolvedValue(evidenceOfTheStay);
+  vi.mocked(verificationApi.getEvidencePicture).mockResolvedValue(new Blob(['png'], { type: 'image/png' }));
+  vi.mocked(verificationApi.recordVerification).mockResolvedValue(undefined);
+  vi.mocked(verificationApi.requestNewPhoto).mockResolvedValue(undefined);
+  renderStatus();
+  fireEvent.click(await screen.findByRole('button', { name: 'Confronta le foto' }));
+  const dialog = await screen.findByRole('dialog');
+  await within(dialog).findByRole('img', { name: 'Foto del documento' });
+  return dialog;
+}
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -94,15 +127,87 @@ describe('BookingIdentityStatus', () => {
     expect(await screen.findByTestId('booking-identity-hint')).toHaveTextContent(i18n.t('checkin.link.identity.fromLink'));
   });
 
-  it('asks for the document in person when the form was sent without a verified identity and the arrival is near', async () => {
+  it('sends a new link for the photos when the form was sent without a verified identity, never a check in person', async () => {
+    workspace.granted = ['booking.read', 'verification.decision'];
     given(summaryWith(identity('Red', 'identity_missing')), 'Completo');
+    vi.mocked(verificationApi.requestNewPhoto).mockResolvedValue(undefined);
     renderStatus();
 
     const block = await screen.findByTestId('booking-identity-status');
     expect(block).toHaveAttribute('data-light', 'red');
     expect(block).toHaveTextContent("L'arrivo è vicino e l'identità dell'ospite non è ancora verificata.");
     expect(await screen.findByTestId('booking-identity-hint')).toHaveTextContent(i18n.t('checkin.link.identity.linkClosed'));
+    expect(block).not.toHaveTextContent(/di persona/);
     await expectNoAxeViolations(block);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Richiedi una nuova foto' }));
+    await vi.waitFor(() => expect(verificationApi.requestNewPhoto).toHaveBeenCalledWith(BOOKING_ID));
+  });
+
+  it('tells who may not send the link who can, with no button', async () => {
+    given(summaryWith(identity('Red', 'identity_missing')), 'Completo');
+    renderStatus();
+
+    expect(await screen.findByTestId('booking-identity-hint')).toHaveTextContent(i18n.t('checkin.link.identity.linkClosedAsk'));
+    expect(screen.queryByTestId('booking-identity-request-photo')).not.toBeInTheDocument();
+  });
+
+  it('opens the document and the selfies side by side when the automatic check left the decision to a person', async () => {
+    const dialog = await openTheReview();
+
+    const pictures = within(dialog).getAllByTestId('identity-review-picture');
+    expect(pictures.map((picture) => picture.getAttribute('data-kind'))).toEqual(['documentPortrait', 'frame', 'frame']);
+    expect(within(dialog).getByRole('img', { name: 'Selfie 1' })).toBeInTheDocument();
+    expect(await within(dialog).findByRole('img', { name: 'Selfie 2' })).toHaveAttribute('src', 'blob:evidence');
+    expect(verificationApi.getEvidencePicture).toHaveBeenCalledWith(BOOKING_ID, 'e-portrait', expect.anything());
+    expect(dialog).toHaveTextContent('Dopo la tua scelta le foto vengono cancellate.');
+    await expectNoAxeViolations(dialog);
+  });
+
+  it('accepts the identity from the photos and closes them', async () => {
+    const dialog = await openTheReview();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Accetta' }));
+
+    await vi.waitFor(() => expect(verificationApi.recordVerification).toHaveBeenCalledWith(BOOKING_ID, { outcome: true }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:evidence');
+  });
+
+  it('rejects the identity only with a reason', async () => {
+    const dialog = await openTheReview();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Rifiuta' }));
+    const confirm = within(dialog).getByRole('button', { name: 'Conferma il rifiuto' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText('Perché rifiuti la verifica? (obbligatorio)'), { target: { value: 'Non è la stessa persona' } });
+    fireEvent.click(confirm);
+
+    await vi.waitFor(() =>
+      expect(verificationApi.recordVerification).toHaveBeenCalledWith(BOOKING_ID, { outcome: false, note: 'Non è la stessa persona' }),
+    );
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('asks the guest for a new photo from the photos', async () => {
+    const dialog = await openTheReview();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Richiedi una nuova foto' }));
+
+    await vi.waitFor(() => expect(verificationApi.requestNewPhoto).toHaveBeenCalledWith(BOOKING_ID));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(verificationApi.recordVerification).not.toHaveBeenCalled();
+  });
+
+  it('keeps the way to the verifications when no photos were kept', async () => {
+    workspace.granted = ['booking.read', 'verification.decision'];
+    featureFlags.flags = PHOTOS_ON;
+    given(summaryWith(identity('Red', 'operator_decision_required')), 'Completo');
+    vi.mocked(verificationApi.getEvidence).mockResolvedValue([]);
+    renderStatus();
+
+    expect(await screen.findByRole('link', { name: 'Apri le verifiche' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confronta le foto' })).not.toBeInTheDocument();
   });
 
   it('takes whoever may decide to the verifications when a person has to decide', async () => {
@@ -112,6 +217,7 @@ describe('BookingIdentityStatus', () => {
 
     expect(await screen.findByRole('link', { name: 'Apri le verifiche' })).toHaveAttribute('href', '/app/short-rent/verifications');
     expect(screen.queryByTestId('booking-identity-hint')).not.toBeInTheDocument();
+    expect(verificationApi.getEvidence).not.toHaveBeenCalled();
   });
 
   it('offers no way into the verifications to who may not decide on them', async () => {

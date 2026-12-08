@@ -256,7 +256,7 @@ export function BookingDetailPage() {
                       bookingId={booking.id}
                       canWrite={canWrite}
                       useGuestPortal={flags.guestPortal}
-                      identity={<BookingIdentityStatus bookingId={booking.id} />}
+                      identity={<BookingIdentityStatus bookingId={booking.id} guestName={guestName} />}
                       onShowGuestData={() => alloggiatiRef.current?.focus()}
                     >
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />

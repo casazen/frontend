@@ -12,6 +12,7 @@ import { COMPLIANCE_KEY } from '@/features/compliance/use-compliance';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { classifyVideoCallError, videoCallProblemKey } from '@/features/verification/lib/video-call-model';
 import { retryTransientErrors } from '@/lib/query-client';
+import { CHECKIN_SESSION_KEY } from '@/queries/use-checkin';
 
 export const VERIFICATION_KEY = 'verification';
 
@@ -26,6 +27,28 @@ export function usePendingVerifications() {
   });
 }
 
+// The pictures are a guest's face and document: kept in the cache only while a screen shows them, and read again each time.
+export function useIdentityEvidence(bookingId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [VERIFICATION_KEY, 'evidence', bookingId],
+    queryFn: () => verificationApi.getEvidence(bookingId),
+    enabled: enabled && !!bookingId,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
+export function useIdentityEvidencePicture(bookingId: string, evidenceId: string) {
+  return useQuery({
+    queryKey: [VERIFICATION_KEY, 'evidence', bookingId, evidenceId],
+    queryFn: ({ signal }) => verificationApi.getEvidencePicture(bookingId, evidenceId, signal),
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+}
+
 export function useVerificationMetrics(period?: VerificationMetricsPeriod) {
   return useQuery({
     queryKey: [VERIFICATION_KEY, 'metrics', period?.from ?? null, period?.to ?? null],
@@ -36,11 +59,15 @@ export function useVerificationMetrics(period?: VerificationMetricsPeriod) {
   });
 }
 
+const isEvidencePicture = (key: readonly unknown[]) => key[1] === 'evidence' && key.length === 4;
+
 function useRefreshAfterDecision() {
   const queryClient = useQueryClient();
   return () => {
-    void queryClient.invalidateQueries({ queryKey: [VERIFICATION_KEY] });
+    // A decision deletes the pictures: reading one again would only fetch a 404.
+    void queryClient.invalidateQueries({ queryKey: [VERIFICATION_KEY], predicate: ({ queryKey }) => !isEvidencePicture(queryKey) });
     void queryClient.invalidateQueries({ queryKey: [COMPLIANCE_KEY] });
+    void queryClient.invalidateQueries({ queryKey: [CHECKIN_SESSION_KEY] });
   };
 }
 

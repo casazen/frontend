@@ -6,33 +6,51 @@ import { ComplianceLight } from '@/features/compliance/components/compliance-lig
 import { reasonText } from '@/features/compliance/lib/compliance-light';
 import { stayLinesOf, type ComplianceLine } from '@/features/compliance/lib/compliance-lines';
 import { lightsOf, useComplianceLights } from '@/features/compliance/use-compliance';
+import { IdentityReviewAction } from '@/features/verification/components/identity-review-dialog';
+import { reviewPhotosOn } from '@/features/verification/lib/review-photos';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
+import { useIdentityEvidence, useRequestNewPhoto } from '@/queries/verification';
 
 const VERIFICATIONS_PATH = '/app/short-rent/verifications';
 const OPERATOR_DECISION = 'operator_decision_required';
 
-// The guest verifies the identity inside the check-in form, before sending it; once the form is sent the link no longer opens the step.
-function hintOf(line: ComplianceLine, submitted: boolean): string | null {
-  if (line.state === 'green' || line.reason === OPERATOR_DECISION) return null;
-  if (!submitted) return 'checkin.link.identity.fromLink';
-  return line.state === 'red' ? 'checkin.link.identity.linkClosed' : null;
+// The guest verifies the identity inside the check-in form, before sending it; once the form is sent only a new link opens the step again.
+function linkClosed(line: ComplianceLine, submitted: boolean): boolean {
+  return submitted && line.state === 'red' && line.reason !== OPERATOR_DECISION;
 }
 
-export function BookingIdentityStatus({ bookingId }: { bookingId: string }) {
+function fromLink(line: ComplianceLine, submitted: boolean): boolean {
+  return !submitted && line.state !== 'green' && line.reason !== OPERATOR_DECISION;
+}
+
+export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: string; guestName?: string }) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
   const lights = useComplianceLights(hasPermission('short-rent', 'booking.read'));
   const summary = lightsOf(lights);
   const line = useMemo(() => stayLinesOf(summary, bookingId).find((candidate) => candidate.action === 'VerifyIdentity'), [summary, bookingId]);
   const { data: session } = useBookingCheckInSession(bookingId);
+  const mayDecide = hasPermission('short-rent', 'verification.decision');
+  const awaitsDecision = line?.reason === OPERATOR_DECISION && mayDecide;
+  const evidence = useIdentityEvidence(bookingId, awaitsDecision && reviewPhotosOn(flags));
+  const requestPhoto = useRequestNewPhoto();
 
   if (!line) return null;
 
   const submitted = session?.status === 'Completo' || session?.status === 'AlloggiatiInviato';
   const reason = reasonText(line.reason, line.state, { t, exists: (key) => i18n.exists(key) });
-  const hint = session ? hintOf(line, submitted) : null;
-  const canDecide = line.reason === OPERATOR_DECISION && hasPermission('short-rent', 'verification.decision');
+  const closed = !!session && linkClosed(line, submitted);
+  const hint = closed
+    ? mayDecide
+      ? 'checkin.link.identity.linkClosed'
+      : 'checkin.link.identity.linkClosedAsk'
+    : session && fromLink(line, submitted)
+      ? 'checkin.link.identity.fromLink'
+      : null;
+  const photos = evidence.isSuccess && evidence.data.length > 0;
   const name = t('compliance.item.VerifyIdentity');
 
   return (
@@ -52,7 +70,21 @@ export function BookingIdentityStatus({ bookingId }: { bookingId: string }) {
           {t(hint)}
         </p>
       ) : null}
-      {canDecide ? (
+      {closed && mayDecide ? (
+        <Button
+          variant="outline"
+          size="sm"
+          className="min-h-11 md:min-h-0"
+          onClick={() => requestPhoto.mutate(bookingId)}
+          disabled={requestPhoto.isPending}
+          loading={requestPhoto.isPending}
+          data-testid="booking-identity-request-photo"
+        >
+          {t('verification.action.request_photo')}
+        </Button>
+      ) : null}
+      {awaitsDecision && photos ? <IdentityReviewAction bookingId={bookingId} guestName={guestName} /> : null}
+      {awaitsDecision && !photos && !evidence.isLoading ? (
         <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-0">
           <Link to={VERIFICATIONS_PATH} data-testid="booking-identity-open-verifications">
             {t('checkin.link.identity.openVerifications')}
