@@ -85,4 +85,17 @@ describe('the state of the list of the messages (NF-61)', () => {
 
     expect(inboxFilters(state)).toEqual({ unread: true, channel: 'Booking', propertyId: PROPERTY, bookingId: BOOKING, q: 'rossi', page: 2, pageSize: INBOX_PAGE_SIZE });
   });
+
+  it('inboxFilters_Suppliers_AsksForTheWhatsAppChatsLinkedToASupplierAndKeepsTheSearch', () => {
+    expect(inboxFilters(parseInboxState(new URLSearchParams('view=suppliers&q=idraulica')))).toEqual({
+      suppliers: true,
+      q: 'idraulica',
+      page: 1,
+      pageSize: INBOX_PAGE_SIZE,
+    });
+    expect(withInboxState(new URLSearchParams(''), { view: 'suppliers' }).toString()).toBe('view=suppliers');
+    for (const search of ['', 'view=all', 'view=reviews']) {
+      expect(inboxFilters(parseInboxState(new URLSearchParams(search))), search).not.toHaveProperty('suppliers');
+    }
+  });
 });

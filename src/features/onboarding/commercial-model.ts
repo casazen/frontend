@@ -19,13 +19,34 @@ export interface CommercialAddon {
   agencyPurchasable?: boolean;
   agencyPriceMonthly?: number | null;
   includedInPlans?: PlanTier[];
-  ownerOffer?: { priceMonthly: number | null; purchasable: boolean };
+  ownerOffer?: { priceMonthly: number | null; purchasable: boolean; pricePerPropertyMonthly?: number | null };
+  pricePerPropertyMonthly?: number | null;
+  requires?: string[];
+  includedMonthlySends?: number | null;
+}
+
+/** Add-ons that cannot be bought alone: the SDI sends need the fiscal documents they send. */
+export function withRequiredAddons(addons: string[], catalog: CommercialAddon[]): string[] {
+  const required = addons.flatMap(code => catalog.find(addon => addon.code === code)?.requires ?? []);
+  return [...new Set([...addons, ...required])];
+}
+
+export function withoutDependents(addons: string[], removed: string, catalog: CommercialAddon[]): string[] {
+  return addons.filter(code => code !== removed && !(catalog.find(addon => addon.code === code)?.requires ?? []).includes(removed));
+}
+
+/** A plan or area change can drop a module another add-on still needs: SDI sends do not stay without fiscal documents. */
+export function withoutMissingRequirements(addons: string[], catalog: CommercialAddon[]): string[] {
+  const selected = new Set(addons);
+  const kept = addons.filter(code => (catalog.find(addon => addon.code === code)?.requires ?? []).every(required => selected.has(required)));
+  return kept.length === addons.length ? addons : withoutMissingRequirements(kept, catalog);
 }
 export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier): CommercialAddon[] {
   if (tier === 'Agency') return catalog.map(addon => ({
     ...addon,
     purchasable: addon.agencyPurchasable === true,
     priceMonthly: addon.agencyIncluded ? 0 : addon.agencyPriceMonthly ?? null,
+    pricePerPropertyMonthly: null,
     includedInPlans: addon.agencyIncluded && addon.agencyPurchasable ? ['Agency'] : [],
   }));
   return catalog.map(addon => addon.includedInPlans?.includes(tier)
@@ -45,13 +66,14 @@ export function commercialUnitPrice(plan: BillingPlan | undefined, addons: Comme
   for (const code of selection.addons) {
     const addon = addons.find(item => item.code === code);
     if (!addon?.purchasable || addon.priceMonthly === null || addon.currency !== plan.currency) return null;
-    total += addon.priceMonthly;
+    total += addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0);
   }
   return total;
 }
 
 export function agencyBaseEstimate(tariff: BillingPlan['agencyTariff'], units: number): number | null {
   if (!tariff || !Number.isSafeInteger(units) || units < 0 || units >= tariff.quoteFrom) return null;
-  const band = tariff.bands.find(band => units <= band.upTo);
-  return band ? Math.max(tariff.minimum, units * band.unitPrice) : null;
+  const billed = Math.max(units, tariff.minimumUnits ?? 0);
+  const band = tariff.bands.find(band => billed <= band.upTo);
+  return band ? Math.max(tariff.minimum, billed * band.unitPrice) : null;
 }

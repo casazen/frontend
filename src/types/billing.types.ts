@@ -14,7 +14,7 @@ export interface BillingPlan {
   displayName: string;
   priceMonthly: number;
   pricesIncludeVat?: boolean;
-  agencyTariff?: { purchasable: boolean; minimum: number; quoteFrom: number; bands: { upTo: number; unitPrice: number }[] } | null;
+  agencyTariff?: { purchasable: boolean; minimum: number; quoteFrom: number; bands: { upTo: number; unitPrice: number }[]; minimumUnits?: number } | null;
   billingUnit?: 'room' | 'plan';
   currency: string;
   unitAllowance: number;
@@ -61,4 +61,26 @@ export interface BillingProfile {
   billingCountry: string;
   vatId: string | null;
   viesValidated: boolean | null;
+}
+
+export interface AiCreditUsage {
+  period: string;
+  includedTokens: number;
+  topUpTokens: number;
+  usedTokens: number;
+  remainingTokens: number;
+  topUpSize: number;
+  topUpAvailable: boolean;
+}
+
+export interface SdiSendsUsage {
+  period: string;
+  sent: number;
+  included: number;
+  excess: number;
+}
+
+export interface AddonUsage {
+  ai: AiCreditUsage | null;
+  sdi: SdiSendsUsage | null;
 }
