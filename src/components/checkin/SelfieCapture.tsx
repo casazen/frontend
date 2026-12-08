@@ -86,6 +86,7 @@ export function SelfieCapture({ onCapture, instruction, confirmLabel, attemptsRe
       };
     }
     let current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the state changes only once getUserMedia answers: the effect subscribes to the camera
     void startCamera(() => current);
     return () => {
       current = false;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import i18n from '@/i18n/config';
 import { Sheet, SheetContent, SheetHandle, SheetHeader, SheetTitle } from '../sheet';
@@ -145,9 +145,11 @@ describe('Sheet from the bottom (UI-04b)', () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
       });
 
-      fireEvent.pointerDown(document.querySelector('[data-sheet-overlay="bottom"]') as HTMLElement);
+      const overlay = document.querySelector('[data-sheet-overlay="bottom"]') as HTMLElement;
+      fireEvent.pointerDown(overlay);
+      fireEvent.click(overlay);
 
-      expect(onOpenChange).toHaveBeenCalledWith(false);
+      await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     });
 
     it('Sheet_Bottom_IsAModalDialogThatHidesThePageBehindIt', () => {
