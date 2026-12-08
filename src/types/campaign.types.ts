@@ -80,12 +80,12 @@ export interface ScheduleCampaignDto {
 
 export interface CampaignReport {
   id: string;
-  openedCount: number;
-  clickedCount: number;
-  bouncedCount: number;
   sentCount: number;
   errorCount: number;
+  bouncedCount: number;
   unsubscribeCount: number;
+  /** The visits through the tracked link of the e-mail, as a total: `null` when the e-mail has no such link (absent from an older server). */
+  visitCount?: number | null;
 }
 
 export interface GuestMarketingCategoriesDto {

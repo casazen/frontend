@@ -175,15 +175,25 @@ describe('content studio', () => {
     expect(screen.queryByTestId('email-render-frame')).not.toBeInTheDocument();
   });
 
-  it('looks for an asset generated after the list was loaded before calling it missing', async () => {
-    let calls = 0;
+  it('opens a content missing from the list by its own link instead of calling it missing', async () => {
     vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
-      if (path === '/campaigns/studio/assets') return ++calls === 1 ? [] : [stored];
+      if (path === '/campaigns/studio/assets') return [];
+      if (path === '/campaigns/studio/assets/asset-1') return stored;
       if (path === '/campaigns/studio/media') return [];
       throw new Error(path);
     });
     view(<ContentStudio assetId="asset-1" />);
     expect(await screen.findByTestId('studio-subject')).toHaveValue('Vendemmia a Villa Sofia');
-    expect(calls).toBe(2);
+    expect(ApiClient.get).toHaveBeenCalledWith('/campaigns/studio/assets/asset-1');
+  });
+
+  it('calls a content missing when its own link does not find it either', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
+      if (path === '/campaigns/studio/assets') return [];
+      if (path === '/campaigns/studio/assets/asset-1') throw httpError(404);
+      throw new Error(path);
+    });
+    view(<ContentStudio assetId="asset-1" />);
+    expect(await screen.findByText(/Questo contenuto non c'è più/)).toBeInTheDocument();
   });
 });

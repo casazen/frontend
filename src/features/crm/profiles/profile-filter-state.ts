@@ -69,7 +69,8 @@ const DIGITS_OF_A_PHONE = 5;
 /**
  * Whether a search text is an e-mail address or a phone number (or the start of one that has most of it): the personal data a host looks
  * a guest up by, which the server finds by the whole value. Such a text is never written to the address (`?q=`), where it would stay in
- * the history of the browser and in the link the host shares: it stays in the state of the page and goes only to the query of the API.
+ * the history of the browser and in the link the host shares: it stays in the state of the page and goes only in the body of the API
+ * request, never in a URL.
  */
 export function looksLikeContact(text: string): boolean {
   return text.includes('@') || (text.match(/\d/g) ?? []).length >= DIGITS_OF_A_PHONE;

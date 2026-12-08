@@ -10,9 +10,9 @@ const guestPath = (guest: GuestSummary) => `/app/short-rent/guests/${guest.id}`;
 const fullName = (guest: GuestSummary) => `${guest.firstName} ${guest.lastName}`.trim();
 
 /**
- * The list of guests (UI-14, the pilot of the unified list) in the words of the person. A server pages it and searches it
- * (`GET /api/guests?search=&page=`), so the list is used in `server` mode and has no column to sort by (sorting the 20 rows of
- * a page would sort a fragment).
+ * The list of guests (the pilot of the unified list) in the words of the person. A server pages it and searches it
+ * (`POST /api/guests/search`, with the search, page and pageSize in the body), so the list is used in `server` mode and has no
+ * column to sort by (sorting the 20 rows of a page would sort a fragment).
  *
  * The columns of the design (docs, section 8) are guest, last stay, stays, documents and marketing. The summary the API gives
  * for the list (`GuestSummaryDto`) holds the name, e-mail, phone, city, country and the day the guest was created, and on

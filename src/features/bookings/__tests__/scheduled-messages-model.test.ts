@@ -68,6 +68,8 @@ const ENDED_CODES = [
   'contact_unavailable',
   'mapping_not_confirmed',
   'campaign_needs_consent',
+  'campaign_needs_email',
+  'campaign_email_off',
   'check_in_completed',
   'check_in_with_operator',
   'check_in_not_open',
@@ -77,8 +79,25 @@ const ENDED_CODES = [
   'missed',
   'check_out_reached',
 ];
-const FAILURE_CODES = ['chat_not_licensed', 'octorate_message_error', 'octorate_rate_limited', 'octorate_unavailable', 'message_unconfirmed', 'manual_verify'];
-const NO_CHANNEL_CODES = ['mapping_not_confirmed', 'thread_closed', 'no_conversation', 'contact_info_unavailable', 'octorate_not_connected', 'channel_unknown'];
+const FAILURE_CODES = [
+  'chat_not_licensed',
+  'octorate_message_error',
+  'octorate_rate_limited',
+  'octorate_unavailable',
+  'message_unconfirmed',
+  'manual_verify',
+  'campaign_opt_out_unavailable',
+];
+const NO_CHANNEL_CODES = [
+  'mapping_not_confirmed',
+  'thread_closed',
+  'no_conversation',
+  'contact_info_unavailable',
+  'octorate_not_connected',
+  'channel_unknown',
+  'campaign_needs_email',
+  'campaign_email_off',
+];
 
 function everyKey(): string[] {
   const keys: string[] = [];
@@ -227,6 +246,15 @@ describe('the words of a scheduled message', () => {
       expect(channelLineOf({ status: 'Blocked', channel: 'None', channelReason: 'thread_closed' })?.reasonKey).toBe('booking.scheduledMessages.channel.reason.threadClosed');
       expect(channelLineOf({ status: 'Failed', channel: 'None', channelReason: 'something_new' })?.reasonKey).toBe('booking.scheduledMessages.channel.reason.other');
       expect(channelLineOf({ status: 'Scheduled', channel: 'None', channelReason: null })?.reasonKey).toBe('booking.scheduledMessages.channel.reason.other');
+    });
+
+    it('APromotionalMessageWithNoOwnAddressOrPaused_SaysWhyAndNotTheGenericReason', () => {
+      expect(channelLineOf({ status: 'Scheduled', channel: 'None', channelReason: 'campaign_needs_email' })?.reasonKey).toBe(
+        'booking.scheduledMessages.channel.reason.campaignNeedsEmail',
+      );
+      expect(channelLineOf({ status: 'Scheduled', channel: 'None', channelReason: 'campaign_email_off' })?.reasonKey).toBe(
+        'booking.scheduledMessages.channel.reason.campaignEmailOff',
+      );
     });
 
     it.each(['Sent', 'Skipped', 'Cancelled', 'Expired'] as const)('AMessageThatIs_%s_HasNoLineAboutTheChannel', (status) => {

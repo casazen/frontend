@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
 import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
-import { emailDocument } from '@/features/marketing/studio/email-document';
+import { emailDocument, isHtmlBody, messageDocument } from '@/features/marketing/studio/email-document';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 
 const campaign = (contentText: string): ApprovalQueueItem => ({
@@ -57,6 +57,15 @@ describe('campaign e-mail in the approval queue', () => {
     view(campaign('Offerta di dicembre\n\nSconto del 10% per chi prenota presto.'));
     expect(screen.getByText('Sconto del 10% per chi prenota presto.')).toBeVisible();
     expect(screen.queryByTestId('approval-item-email')).not.toBeInTheDocument();
+  });
+
+  it('keeps an address or a placeholder in angle brackets as text', () => {
+    const body = 'Scrivi a <info@hotel.it>, ciao <nome>.';
+    view(campaign(`Offerta\n\n${body}`));
+    expect(screen.getByText(body)).toBeVisible();
+    expect(screen.queryByTestId('approval-item-email')).not.toBeInTheDocument();
+    expect(isHtmlBody(body)).toBe(false);
+    expect(messageDocument(body)).toContain('Scrivi a &lt;info@hotel.it&gt;, ciao &lt;nome&gt;.');
   });
 
   it('wraps the preview in a policy that blocks scripts and calls outside https images', () => {

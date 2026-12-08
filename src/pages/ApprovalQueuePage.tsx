@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle } from 'lucide-react';
@@ -11,13 +11,16 @@ import { ApprovalDecidedList } from '@/features/approvals/components/approval-de
 import { ApprovalEditDialog } from '@/features/approvals/components/approval-edit-dialog';
 import { ApprovalItemCard } from '@/features/approvals/components/approval-item-card';
 import { ApprovalRejectDialog } from '@/features/approvals/components/approval-reject-dialog';
-import { FILTERABLE_TYPES, approvalTypeLabel, finalTextOf, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
+import { FILTERABLE_TYPES, approvalTypeLabel, finalTextOf, isCampaign, isReviewReply, originActionErrorOf } from '@/features/approvals/lib/approval-model';
 import { PublishReplyDialog } from '@/features/messages/components/publish-reply-dialog';
-import { useApproveItem, useEditItem, usePendingApprovals, useRejectItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { invalidateQueue, useApproveItem, useEditItem, usePendingApprovals, useRejectItem, useSaveAndApproveItem } from '@/queries/approvalQueue';
 import { invalidateReviews } from '@/queries/use-ota-reviews';
 import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 
 const matchesType = (item: ApprovalQueueItem, typeFilter: string) => typeFilter === 'all' || item.itemType === typeFilter;
+
+const ContentStudioDialog = lazy(() => import('@/features/marketing/studio/content-studio').then((module) => ({ default: module.ContentStudioDialog })));
 
 /**
  * The queue of the items that wait for a decision (NF-06, NF-68): the drafts of messages the assistant wrote, the campaigns, the texts of the AI. Each item
@@ -31,6 +34,7 @@ const matchesType = (item: ApprovalQueueItem, typeFilter: string) => typeFilter 
 export function ApprovalQueuePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { flags } = useFeatureFlags();
   const { data: items, isLoading, error, isFetching, refetch } = usePendingApprovals();
   const approveItem = useApproveItem();
   const editItem = useEditItem();
@@ -39,6 +43,7 @@ export function ApprovalQueuePage() {
 
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [editing, setEditing] = useState<ApprovalQueueItem | null>(null);
+  const [studioAssetId, setStudioAssetId] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<ApprovalQueueItem | null>(null);
   const [publishing, setPublishing] = useState<ApprovalQueueItem | null>(null);
   const [decided, setDecided] = useState<ApprovalQueueItem[]>([]);
@@ -59,6 +64,15 @@ export function ApprovalQueuePage() {
   };
 
   const noteFailure = (id: string, code: string) => setFailures((current) => ({ ...current, [id]: code }));
+
+  // A campaign made in the content studio keeps its layout only there: its edit opens the studio, and what is saved becomes the edit of the item.
+  const studioAssetOf = (item: ApprovalQueueItem) => (flags.marketingContentStudio && isCampaign(item) ? (item.studioAssetId ?? null) : null);
+
+  const handleEdit = (item: ApprovalQueueItem) => {
+    const assetId = studioAssetOf(item);
+    if (assetId) setStudioAssetId(assetId);
+    else setEditing(item);
+  };
 
   const noteDecided = (item: ApprovalQueueItem) => {
     clearFailure(item.id);
@@ -148,8 +162,9 @@ export function ApprovalQueuePage() {
                     failureCode={failures[item.id]}
                     busy={busy}
                     approving={approvingId === item.id}
+                    editInStudio={studioAssetOf(item) !== null}
                     onApprove={handleApprove}
-                    onEdit={setEditing}
+                    onEdit={handleEdit}
                     onReject={setRejecting}
                   />
                 ))}
@@ -169,6 +184,18 @@ export function ApprovalQueuePage() {
         onApproved={noteDecided}
         onApproveFailed={noteFailure}
       />
+      {studioAssetId ? (
+        <Suspense fallback={null}>
+          <ContentStudioDialog
+            assetId={studioAssetId}
+            notice={t('marketingHub.studio.pendingNotice')}
+            onOpenChange={(open) => {
+              if (!open) setStudioAssetId(null);
+            }}
+            onSaved={() => void invalidateQueue(queryClient)}
+          />
+        </Suspense>
+      ) : null}
       <ApprovalRejectDialog item={rejecting} reject={rejectItem} onClose={() => setRejecting(null)} onRejected={noteDecided} />
       <PublishReplyDialog
         text={publishingItem === null ? null : finalTextOf(publishingItem)}

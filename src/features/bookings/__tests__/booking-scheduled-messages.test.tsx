@@ -180,6 +180,13 @@ describe('the timeline', () => {
     expect(await screen.findByTestId('scheduled-message-channel')).toHaveTextContent("Nessun modo per scrivere all'ospite: la conversazione è chiusa");
   });
 
+  it('section_OpenPromotionalMessageOfAPortalBooking_SaysItGoesOnlyToTheGuestsOwnAddress', async () => {
+    list.mockResolvedValue([msg({ channel: 'None', channelReason: 'campaign_needs_email' })]);
+    renderSection();
+
+    expect(await screen.findByTestId('scheduled-message-channel')).toHaveTextContent("parte solo per e-mail all'indirizzo dell'ospite");
+  });
+
   it('section_EditedMessageAndOneSentOutsideTheHours_SayItInWords', async () => {
     list.mockResolvedValue([
       msg({ id: 'm-edited', edited: true }),
@@ -214,6 +221,8 @@ describe('the timeline', () => {
     ['person', 'Saltato da una persona del team.', null],
     ['check_in_completed', "L'ospite ha già completato il check-in online", 'Saltato da CasaZen.'],
     ['campaign_needs_consent', "L'ospite non ha dato il consenso", 'Saltato da CasaZen.'],
+    ['campaign_needs_email', 'la prenotazione viene da un portale', 'Saltato da CasaZen.'],
+    ['campaign_email_off', 'I messaggi promozionali sono in pausa', 'Saltato da CasaZen.'],
     ['a-code-of-a-later-server', "CasaZen non l'ha inviato.", 'Saltato da CasaZen.'],
   ])('section_SkippedMessage_%s_SaysWhoSkippedItAndWhy', async (skipReason, sentence, bySystem) => {
     list.mockResolvedValue([msg({ status: 'Skipped', skipReason, text: null, canEdit: false, canSkip: false, canSendNow: false, channel: 'None' })]);

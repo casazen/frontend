@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '@/i18n/config';
 import { likelihoodLabel, likelihoodOf, reasonLabel } from '../merge-labels';
 
-describe('the words of a merge proposal (E07/F01/US04/T03)', () => {
+describe('the words of a merge proposal', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
   });

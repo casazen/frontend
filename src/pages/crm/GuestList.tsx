@@ -1,4 +1,5 @@
-import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, MapPin, Repeat, SearchX, Send, Upload, Users, UsersRound } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarCheck, Clock, GitMerge, Heart, Languages, Mail, MailCheck, MailQuestionMark, MapPin, Repeat, SearchX, Send, Upload, Users, UsersRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/page-header';
@@ -15,8 +16,10 @@ import { formatDay, formatMoney, formatRelativeDay } from '@/features/crm/lib/cr
 import { countryLabel, languageLabel } from '@/features/crm/lib/crm-labels';
 import { contactStateOf } from '@/features/crm/profiles/contact-state';
 import { ContactStateBadge } from '@/features/crm/profiles/contact-state-badge';
+import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
 import { useProfileFilters } from '@/features/crm/profiles/profile-filter-state';
 import { ProfileFilters } from '@/features/crm/profiles/profile-filters';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
 import { useCampaigns, useSegments } from '@/queries/campaigns';
@@ -40,10 +43,14 @@ const NEXT_STEPS: Record<NextStepKind, { titleKey: string; detailKey: string; ct
 };
 
 function emailStateOfProfile(profile: CrmProfileListItem) {
+  const reason = profile.emailReachabilityReason;
   return contactStateOf({
     hasAddress: profile.emailMasked !== '',
     basis: profile.emailBasis,
     reachable: profile.emailReachable,
+    suppressed: reason === 'suppressed' || reason === 'undeliverable',
+    undeliverable: reason === 'undeliverable',
+    otaForward: reason === 'ota_forward',
   });
 }
 
@@ -191,7 +198,7 @@ function NextStep({ kind }: { kind: NextStepKind }) {
 }
 
 /**
- * The guest list (NF-88, ADR-021): the guests of the properties the caller reaches, with their stays, spend, channels and the state of
+ * The guest list: the guests of the properties the caller reaches, with their stays, spend, channels and the state of
  * their e-mail, under a strip of four numbers. The search, the filters and the order live in the address and are applied by the
  * server, inside the caller's scope; a row opens the guest. Whoever may write the campaigns also finds the ways to do it in the head of
  * the page, and, while there is no group or no campaign yet, the one next step. The page never shows or asks for a document, a birth
@@ -202,6 +209,9 @@ export default function GuestList() {
   const navigate = useNavigate();
   const { hasPermission } = useWorkspace();
   const canMarket = hasPermission('short-rent', 'marketing.manage');
+  const { flags } = useFeatureFlags();
+  const canAskImported = canMarket && flags.marketingImportConfirmation;
+  const [askingImported, setAskingImported] = useState(false);
   const { filters, params, activeCount, hasFilters, change, clear, searchOfPage } = useProfileFilters();
   const { data, isLoading, isError, error, refetch, isPlaceholderData } = useGuestCrmProfiles(params);
   const overview = useCrmOverview();
@@ -286,10 +296,14 @@ export default function GuestList() {
             ? [
                 { label: t('crm.list.actions.group'), icon: UsersRound, to: NEW_GROUP_PATH, testId: 'crm-new-group' },
                 { label: t('crm.list.actions.import'), icon: Upload, to: IMPORT_PATH, testId: 'crm-import' },
+                ...(canAskImported
+                  ? [{ label: t('crm.importedConfirmations.action'), icon: MailQuestionMark, onClick: () => setAskingImported(true), testId: 'crm-imported-confirmations' }]
+                  : []),
               ]
             : undefined
         }
       />
+      {canAskImported ? <ImportedConfirmationsDialog open={askingImported} onOpenChange={setAskingImported} propertyId={null} /> : null}
 
       {overview && overview.guests > 0 ? <GuestOverview overview={overview} /> : null}
 
