@@ -49,6 +49,7 @@ L'indirizzo base del sito ha la forma `…/book/il-nome-del-tuo-sito`. Il nome d
 | Informativa privacy e termini di prenotazione | Impostazioni › Documenti sito |
 | Quali case compaiono | Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso ([[immobili]]) |
 | Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione | Scheda dell'immobile ([[immobili]]) |
+| Posizione della casa sulla mappa della sezione «Zona» | Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune ([[immobili]]) |
 | Prezzi, notti minime, date libere | Prezzi e calendario ([[prezzi-tariffe]], [[prenotazioni]]) |
 | Pagamento con carta | Impostazioni › Stripe Connect ([[incassi]]) |
 | Indirizzo e dominio proprio | Impostazioni › Dominio pubblico ([[dominio-incorpora]]) |
@@ -112,7 +113,18 @@ L'ospite apre **«Le mie prenotazioni»** dal menu del sito, scrive il **codice 
 Dopo troppi tentativi sbagliati il sito chiede di aspettare qualche minuto. La sessione è a tempo: su un telefono condiviso l'ospite usa «Esci».
 
 ### Mappe
-Le mappe del sito sono schematiche e mostrano **posizioni indicative**: l'indirizzo esatto arriva con la conferma della prenotazione.
+Le mappe schematiche del sito mostrano **posizioni indicative**: l'indirizzo esatto arriva con la conferma della prenotazione.
+
+Nella pagina della casa la sezione **«Zona»** («Dove si trova») mostra dove si trova la casa. Se sul sito è attiva Google Maps, è una **mappa stradale di Google** che si carica da sola quando l'ospite arriva alla sezione, senza avvisi sulla pagina (in quel momento Google riceve il suo indirizzo IP: l'informativa privacy del sito deve citare Google Maps): l'ospite vede le singole vie, può ingrandire, passare al satellite e, dove c'è, a Street View. Senza Google Maps, o se Google rifiuta la chiave, la sezione mostra la mappa schematica. Il luogo sotto il nome della casa porta a questa sezione.
+
+La precisione dipende da un'impostazione della piattaforma:
+
+- con la **posizione esatta** attiva, la mappa mette un **segnaposto** nel punto di Latitudine e Longitudine della scheda, visibile a chiunque già prima della prenotazione, e il link **«Apri la posizione in Google Maps»** apre lo stesso punto;
+- altrimenti la mappa mostra un **cerchio di circa 1 km** intorno alla posizione arrotondata, mai l'indirizzo, e il link **«Apri la zona in Google Maps»** apre la zona senza segnaposto.
+
+Quando la vista 3D è disponibile, il pulsante **«Esplora la zona in 3D»** apre a tutto schermo un volo con le immagini 3D di Google fino al segnaposto (o al cerchio della zona); i comandi «Rivedi il volo», «Ruota intorno» e «Mappa» o «Satellite» cambiano la vista. La vista 3D non compare nel widget incorporato in un altro sito.
+
+La posizione viene da **Latitudine** e **Longitudine** della scheda dell'immobile ([[immobili]]); se mancano, dal centro del comune quando è noto, e allora non c'è segnaposto. Se il punto sulla mappa non è quello giusto, correggi quei due campi.
 
 ## Come fare
 

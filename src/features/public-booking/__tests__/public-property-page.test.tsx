@@ -17,6 +17,10 @@ vi.mock('@/api/public-org.api', () => ({
 vi.mock('@/api/public-booking.api', () => ({
   publicBookingApi: { quoteDirectBooking: vi.fn() },
 }));
+vi.mock('@/features/site-maps', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/site-maps')>()),
+  RegionMap: () => <div data-testid="region-map-stub" />,
+}));
 
 configure({ asyncUtilTimeout: 5_000 });
 
@@ -141,6 +145,18 @@ describe('PublicPropertyPage', () => {
     }
   });
 
+  it('PublicPropertyPage_HomeWithOnlyItsPosition_ShowsWhereItIsAndTheHeaderLeadsThere', async () => {
+    vi.mocked(publicOrgApi.getOrgProperty).mockResolvedValue({ ...property, latitude: 40.85, longitude: 14.27 });
+    renderPage();
+
+    const zone = await screen.findByTestId('property-zone');
+    expect(zone).toHaveAttribute('id', 'zona');
+    expect(screen.getByTestId('property-location')).toBeInTheDocument();
+    expect(screen.getByTestId('region-map-stub')).toBeInTheDocument();
+    expect(screen.getByTestId('property-place-link')).toHaveAttribute('href', '#zona');
+    expect(screen.getByRole('link', { name: /Napoli \(80100\)/ })).toBe(screen.getByTestId('property-place-link'));
+  });
+
   it('PublicPropertyPage_HomeWithoutRichData_ShowsNoEmptyBlocks', async () => {
     renderPage();
 
@@ -148,6 +164,7 @@ describe('PublicPropertyPage', () => {
     expect(screen.queryByTestId('property-energy')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-floor-plan')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-zone')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('property-place-link')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-rules')).not.toBeInTheDocument();
     expect(screen.queryByTestId('property-host')).not.toBeInTheDocument();
   });

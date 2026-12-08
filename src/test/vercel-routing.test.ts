@@ -171,7 +171,7 @@ describe('vercel.json routing', () => {
     const withoutRedirects = JSON.stringify(config);
     const hosts = [...withoutRedirects.matchAll(/https?:\/\/([^\s'";/]+)/g)].map((match) => match[1]);
     for (const host of hosts) {
-      expect(host).toMatch(/(^|\.)(stripe\.com|auth0\.com|supabase\.co)$/);
+      expect(host).toMatch(/(^|\.)(stripe\.com|auth0\.com|supabase\.co|googleapis\.com|gstatic\.com|google\.com)$/);
     }
     expect(withoutRedirects).not.toMatch(/casazen|vercel\.app|railway\.app/i);
   });

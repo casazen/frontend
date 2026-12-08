@@ -28,6 +28,8 @@ export interface RegionMapProps {
   activeId?: string | null;
   onActiveChange?: (id: string | null) => void;
   hideCard?: boolean;
+  /** The page says under the map that the positions are approximate, so the map leaves out its own note. */
+  hideNote?: boolean;
   highlightIds?: readonly string[];
   view?: View;
   labels?: LabelMode;
