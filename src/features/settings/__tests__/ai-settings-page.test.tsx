@@ -37,12 +37,12 @@ describe('AI settings module cards', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('links a licensed writer directly to the included module', () => {
-    access.addons = ['ai-agents'];
+  it('opens the agents and the messaging assistant with the one AI add-on', () => {
+    access.addons = ['ai'];
     openSettings();
     expect(screen.getByRole('link', { name: i18n.t('aiSettings.openRoutines') })).toHaveAttribute('href', '/app/short-rent/automations');
     expect(screen.getByRole('link', { name: i18n.t('aiSettings.browseTemplates') })).toHaveAttribute('href', '/app/short-rent/automations?view=library');
-    expect(screen.queryByRole('link', { name: /Assistente/ })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Assistente/ }).length).toBeGreaterThan(0);
   });
 
   it('gives the billing administrator an entry to the plan for an excluded module', () => {

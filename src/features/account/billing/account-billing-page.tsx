@@ -20,6 +20,7 @@ import { useBillingPlans, useOpenBillingPortal } from '@/queries/use-billing';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
 import { arePricesPending, pickShownTier, readPlanUsage, type PortalHandle } from './account-billing-model';
 import { BillingDataSection } from './billing-data-section';
+import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
 import { PlanCompare } from './plan-compare';
 import { PlanFocus } from './plan-focus';
@@ -128,6 +129,7 @@ function AccountBillingBody() {
                 )}
               </div>
             </PlainSection>
+            {signup && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
             {modules.length > 0 && (
               <PlainSection title={t('commercial.moduleStatus')}>
                 <dl className="space-y-2 text-sm">
