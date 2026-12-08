@@ -1,6 +1,6 @@
 import { ApiClient } from './client';
 import { UnexpectedApiResponseError } from '@/lib/api-errors';
-import type { ApprovalQueueItem, EditApprovalRequest, RejectApprovalRequest } from '@/types/approval-queue.types';
+import type { ApprovalEditBodyFormat, ApprovalQueueItem, EditApprovalRequest, RejectApprovalRequest } from '@/types/approval-queue.types';
 
 /**
  * Approval queue API (NF-06, NF-68).
@@ -14,8 +14,8 @@ export const approvalQueueApi = {
     return items;
   },
 
-  edit: (id: string, text: string) =>
-    ApiClient.put<ApprovalQueueItem>(`/approval-queue/${id}/edit`, { text } satisfies EditApprovalRequest),
+  edit: (id: string, text: string, bodyFormat?: ApprovalEditBodyFormat) =>
+    ApiClient.put<ApprovalQueueItem>(`/approval-queue/${id}/edit`, (bodyFormat ? { text, bodyFormat } : { text }) satisfies EditApprovalRequest),
 
   approve: (id: string) =>
     ApiClient.post<ApprovalQueueItem>(`/approval-queue/${id}/approve`),

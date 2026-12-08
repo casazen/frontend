@@ -114,25 +114,24 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 #### Com'è fatto il menu
 
 - Barra laterale (computer e tablet). In alto c'è il selettore d'area con il nome della tua organizzazione. Sotto, le voci sono raggruppate con un titolo: per esempio in Affitti brevi «Ogni giorno», «La tua offerta» e «Gestione». In Amministrazione c'è «Il tuo account» e «Proprietari» (se attivo). Le voci hanno un numero rosso quando c'è qualcosa di urgente (per esempio gli adempimenti con rischio di sanzione o le attività urgenti).
-- Pagine collegate. Molte voci hanno delle schede in alto nella pagina. Per esempio «Immobili» ha le schede «Interventi», «Fornitori fidati», «Canali e calendari», «Attivazione». Così il menu resta corto.
-- «Altro». Raccoglie le pagine meno usate: per esempio in Affitti lunghi «Report fiscale» e «Spese condominiali», nel Portale fornitori «Profilo» e «Guida iCal». Contiene anche le pagine di una sezione che il tuo ruolo non può aprire. Si apre e si chiude con un tocco.
-- Impostazioni e inviti, in basso. Le impostazioni dell'area (e «Consiglia CasaZen») sono fisse sotto il menu.
+- Pagine collegate. Molte voci hanno delle schede in alto nella pagina. Per esempio «Immobili» ha le schede «Interventi» e «Attivazione». Così il menu resta corto.
+- «Altro». Raccoglie le pagine meno usate: per esempio in Affitti lunghi «Report fiscale» e «Spese condominiali», nel Portale fornitori «Guida iCal». Contiene anche le pagine di una sezione che il tuo ruolo non può aprire. Si apre e si chiude con un tocco.
+- Impostazioni e inviti, in basso. Le impostazioni dell'area (e «Consiglia CasaZen») sono fisse sotto il menu. In Affitti brevi Impostazioni è l'unico posto dove si configura l'area e la vedono solo il titolare e gli amministratori dell'organizzazione: nelle altre voci restano solo le pagine del lavoro di tutti i giorni.
 - Comprimi menu / Espandi menu. Riduce la barra alle sole icone. Sul tablet la barra è sempre ridotta; passando sopra un'icona ne vedi il nome.
 - Telefono: barra in basso. Mostra quattro voci fisse e «Altro». In Affitti brevi sono «Cruscotto», «Calendario», «Prenotazioni», «Immobili». «Altro» apre un foglio con il resto del menu, il selettore d'area, il tuo account (profilo, lingua, «Esci»).
 - Menu del profilo. Il cerchio con le tue iniziali in alto a destra apre: il tuo nome ed email, «Profilo», la lingua, «Le tue aree» (se ne hai più di una), «Personalizza area di lavoro» e «Esci».
 Le voci di Affitti brevi. Le schede sono le pagine collegate che trovi in alto dentro la pagina. Non c'è una voce «Prezzi»: i prezzi si impostano dalla scheda di ogni immobile (Prezzi e tariffe). In Affitti brevi la pagina iniziale si chiama «Cruscotto» (in alcune schermate «Home»).
 Gruppo: Ogni giorno; Voce: Cruscotto; Schede in alto: Da fare, Da approvare, Verifiche
 Gruppo: Ogni giorno; Voce: Calendario; Schede in alto: –
-Gruppo: Ogni giorno; Voce: Adempimenti; Schede in alto: Alloggiati, Report Alloggiati, CIN, Identificazione
-Gruppo: Ogni giorno; Voce: Routine AI (su attivazione); Schede in alto: –
-Gruppo: Ogni giorno; Voce: Prenotazioni; Schede in alto: Ospiti, Recensioni, Flusso
+Gruppo: Ogni giorno; Voce: Adempimenti; Schede in alto: Alloggiati, Report Alloggiati, CIN
+Gruppo: Ogni giorno; Voce: Prenotazioni; Schede in alto: Ospiti, Recensioni
 Gruppo: Ogni giorno; Voce: Messaggi; Schede in alto: –
-Gruppo: La tua offerta; Voce: Immobili; Schede in alto: Interventi, Fornitori fidati, Canali e calendari, Attivazione, OTA (su attivazione)
+Gruppo: La tua offerta; Voce: Immobili; Schede in alto: Interventi, Attivazione
 Gruppo: La tua offerta; Voce: Sito di prenotazione; Schede in alto: –
 Gruppo: La tua offerta; Voce: Marketplace; Schede in alto: –
 Gruppo: Gestione; Voce: Incassi; Schede in alto: Ricavi, Report, Commercialista (su attivazione), Documenti, Regime fiscale, Documenti fiscali (su attivazione)
 Gruppo: Gestione; Voce: Ospiti e marketing (su attivazione); Schede in alto: Ospiti, Gruppi, Campagne, Schede doppie
-Gruppo: In fondo; Voce: Impostazioni; Schede in alto: Organizzazione, Consiglia CasaZen, Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito, Stripe Connect, Piano, Fatturazione, Portale ospiti (su attivazione), AI
+Gruppo: In fondo; Voce: Impostazioni (titolare e amministratori); Schede in alto: Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione)
 Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 
 #### «Cerca» e «Cerca nel menu»
@@ -550,6 +549,7 @@ La coda di approvazione raccoglie quello che CasaZen o le tue regole hanno prepa
 Ogni elemento mostra il contenuto, se è «Generato da AI», una affidabilità (alta o bassa, «controllala bene»), quando scade e, per le bozze, la «Situazione» (per esempio Wi-Fi, Come arrivare, Reclamo). Puoi:
 - Approvare («Approva», «Approva e invia» o «Approva e pubblica»);
 - Modificare il testo prima (resta visibile l'originale; «Ripristina l'originale»); un messaggio non può essere vuoto né più lungo di 2000 caratteri; una campagna ha bisogno di oggetto (una sola riga) e testo;
+- per una campagna vedi l'e-mail come la leggerà l'ospite. Se è fatta di semplici paragrafi la correggi come testo: una riga vuota separa i paragrafi e il link alla struttura resta in fondo. Se ha un'impaginazione (foto, pulsante, titoli) qui cambi solo l'oggetto, oppure rifiuti la campagna e ne prepari una nuova. Se la campagna è stata preparata nello studio dei contenuti e lo studio è attivo, al posto di «Modifica» trovi «Modifica nello studio»: si apre lo studio e la versione che salvi diventa quella da approvare (Lo studio dei contenuti);
 - Rifiutare, scrivendo il motivo: viene registrato.
 Cosa succede dopo:
 - Messaggio: parte verso l'ospite («Messaggio inviato all'ospite»). Se il canale lo gestisce il channel manager: «Messaggio preso in carico dal tuo channel manager: sarà lui a inviarlo all'ospite». Se non siamo sicuri della consegna lo diciamo: controlla la conversazione prima di scriverlo di nuovo.
@@ -671,7 +671,7 @@ Se non c'è niente, vedi «Non c'è niente da fare». Se le attività non si car
 
 1. Apri Cruscotto › Da approvare.
 2. Leggi il contenuto, l'affidabilità e la scadenza.
-3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»).
+3. Per cambiare il testo premi «Modifica», correggi e premi «Salva e approva» (o «Salva»). Per una campagna preparata nello studio dei contenuti, con lo studio attivo, premi «Modifica nello studio», correggi e premi «Salva»: poi la approvi dalla coda.
 4. Per approvare premi «Approva» (o «Approva e invia» / «Approva e pubblica»).
 5. Per rifiutare premi «Rifiuta», scrivi il motivo e conferma («Rifiuta elemento»).
 6. Controlla il messaggio di esito: dice se il testo è partito, è in carico al channel manager o se serve riprovare.
@@ -1294,7 +1294,7 @@ Sì, fino al giorno prima, con «Annulla il passaggio».
 
 ## Canali, calendari e Octorate
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Immobili › Canali e calendari · Per: Gestore, Amministratore
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Canali e calendari · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -1304,7 +1304,7 @@ Con iCal le prenotazioni dei portali arrivano come date occupate, senza nome del
 
 ### Funzionalità
 
-Funzionalità: Canali e calendari; Cosa fa: Elenca i calendari collegati di tutte le case, con stato e ultimo aggiornamento; Dove si trova: Affitti brevi › Immobili › Canali e calendari; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato dei calendari
+Funzionalità: Canali e calendari; Cosa fa: Elenca i calendari collegati di tutte le case, con stato e ultimo aggiornamento; Dove si trova: Affitti brevi › Impostazioni › Canali e calendari; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare lo stato dei calendari
 Funzionalità: Collega un calendario iCal; Cosa fa: Importa le date occupate di Airbnb, Booking.com o altri; Dove si trova: Scheda immobile › Calendari iCal › «Collega un calendario»; Chi può usarla: gestore, amministratore (permesso di modifica degli immobili); Disponibilità: Disponibile; Come si usa: Collegare un calendario iCal
 Funzionalità: Link di esportazione di CasaZen; Cosa fa: Link da incollare sui portali perché leggano le date occupate su CasaZen; Dove si trova: Scheda immobile › Calendari iCal; «⋯» in Canali e calendari; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Incollare il link di CasaZen sui portali
 Funzionalità: Calendari incrociati tra portali; Cosa fa: Fa leggere ad Airbnb le date di Booking.com e viceversa: CasaZen non lo fa al posto tuo; Dove si trova: Sui portali (in CasaZen copi solo i link); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Evitare le doppie prenotazioni tra portali con i calendari iCal
@@ -1356,7 +1356,7 @@ Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura de
 
 #### Controllare lo stato dei calendari
 
-1. Apri Affitti brevi › Immobili e poi la scheda Canali e calendari.
+1. Apri Affitti brevi › Impostazioni › Canali e calendari (solo titolare e amministratori).
 2. Ogni riga è un calendario: vedi la casa con la sua foto, il canale (con il logo per Airbnb e Booking.com, oppure «Altro»), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
 3. Lo stato di ogni calendario è «Sincronizzato», «Sincronizzazione in corso», «Sincronizzato in parte», «Errore» oppure «Mai sincronizzato». Una riga con «Da ricontrollare» e un messaggio rosso ha un problema: leggi il messaggio (vedi Risolvere gli errori dei calendari).
 4. Una casa senza calendari mostra «Nessun calendario collegato: le date non si aggiornano da sole» e il pulsante «Collega».
@@ -1366,7 +1366,7 @@ Chi può fare cosa. Vedere Canali e calendari richiede il permesso di lettura de
 
 Importa in CasaZen le date occupate di un portale. Ti serve: il permesso di modifica degli immobili, la casa già creata in CasaZen e l'accesso al tuo account Airbnb, Booking.com (o all'altro portale) per copiare il link del calendario.
 1. Sul portale cerca la funzione che esporta il calendario dell'annuncio e copia il suo link iCal: un indirizzo che comincia con https. Ogni portale lo chiama in modo diverso: «Esporta calendario», «Sincronizza calendari», «Indirizzo segreto iCal». Secondo la guida dentro CasaZen, su Airbnb lo trovi nell'annuncio, in Disponibilità › Sincronizzazione calendari › «Esporta calendario»; su Booking.com, nell'Extranet, in Tariffe e disponibilità, nella sezione per sincronizzare i calendari (i nomi delle voci possono cambiare): scegli di esportare il calendario e copia l'indirizzo iCal che compare. I portali cambiano spesso nomi e posizioni: se non trovi la voce, cerca nel portale «esporta calendario» o «sincronizza calendari». Non usare il link dell'annuncio né quello di importazione.
-2. In CasaZen apri Affitti brevi › Immobili › Canali e calendari e premi «Collega» sulla casa, oppure apri la scheda della casa e la scheda Calendari iCal. Se non sai dove trovare il link sul portale, accanto al campo «URL import (HTTPS)» premi il «?» e poi «Apri nel manuale»: si apre questa sezione della guida. La pagina «Come collegare il calendario via iCal», con i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook, si apre dal «?» «Cos'è iCal» in Canali e calendari.
+2. In CasaZen apri Affitti brevi › Impostazioni › Canali e calendari e premi «Collega» sulla casa, oppure apri la scheda della casa e la scheda Calendari iCal. Se non sai dove trovare il link sul portale, accanto al campo «URL import (HTTPS)» premi il «?» e poi «Apri nel manuale»: si apre questa sezione della guida. La pagina «Come collegare il calendario via iCal», con i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook, si apre dal «?» «Cos'è iCal» in Canali e calendari.
 3. Nel modulo «Collega un calendario» scegli il «Canale»: Airbnb, Booking.com o Altro.
 4. Se vuoi, scrivi un'«Etichetta (facoltativa)», fino a 60 caratteri, per esempio «Airbnb - camera 2». Serve se una casa ha più calendari.
 5. Incolla il link in «URL import (HTTPS)». Deve cominciare con https ed essere raggiungibile da internet.
@@ -1467,7 +1467,7 @@ Quello che imposti resta sul sito del partner: CasaZen non lo cambia. Se un gior
 
 #### Usare la pagina OTA
 
-La pagina Affitti brevi › Immobili › OTA può essere visibile se CasaZen ha abilitato il modulo specifico. Le funzioni disponibili dipendono dalla piattaforma. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri Immobili › Attivazione e seleziona l’immobile.
+La pagina Affitti brevi › Impostazioni › OTA può essere visibile se CasaZen ha abilitato il modulo specifico. Le funzioni disponibili dipendono dalla piattaforma. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri Immobili › Attivazione e seleziona l’immobile.
 
 #### Risolvere gli errori dei calendari
 
@@ -1937,7 +1937,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 - Soggiorno: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione (Cosa significa «Su attivazione»?), i messaggi programmati. A destra l'ospite con i contatti, i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
 - Messaggi: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi Messaggi, assistente e recensioni.
 - Check-in online: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi Ospiti e check-in online.
-- Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso»; sotto i dati di fatturazione e l'elenco degli incassi. Vedi Incassi e pagamenti.
+- Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento (Aprire un documento dalla prenotazione). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi Incassi e pagamenti.
 - Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 #### Registrare l'arrivo di un ospite
@@ -1953,7 +1953,7 @@ La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il gi
 Ti serve: il permesso di modificare «Prenotazioni e calendario»; una prenotazione «Confermata» o «Check-in effettuato», dal giorno di arrivo; per il check-out guidato, sapere come hai riscosso l'imposta di soggiorno.
 1. Se non fai nulla, con le impostazioni iniziali CasaZen registra la partenza da sola all'orario di check-out: la prenotazione passa a «Check-out effettuato».
 2. Se vuoi dichiarare l'imposta di soggiorno, chiedere le pulizie a un fornitore o dichiarare la casa pronta, avvia il check-out guidato dalla prenotazione, oppure da Adempimenti con «Registra partenza», e vai fino a «Chiudi soggiorno». I passi sono in Chiudere un soggiorno con il check-out.
-3. Se preferisci che CasaZen non chiuda mai da sola, in Prenotazioni › Flusso metti «Partenza» su «Lo fai tu» (Scegliere cosa fa CasaZen da solo).
+3. Se preferisci che CasaZen non chiuda mai da sola, in Impostazioni › Flusso delle prenotazioni metti «Partenza» su «Lo fai tu» (Scegliere cosa fa CasaZen da solo).
 Dopo «Chiudi soggiorno» la prenotazione risulta conclusa. La partenza registrata non si disfa da qui.
 
 #### Modificare una prenotazione
@@ -2012,7 +2012,7 @@ Non si può creare un soggiorno da un blocco già terminato.
 #### Scegliere cosa fa CasaZen da solo
 
 Serve essere amministratore dell'organizzazione: gli altri vedono la pagina ma non la cambiano.
-1. Apri Affitti brevi › Prenotazioni › Flusso.
+1. Apri Affitti brevi › Impostazioni › Flusso delle prenotazioni (solo titolare e amministratori).
 2. Per ogni passaggio scegli «In automatico» (lo fa CasaZen) o «Lo fai tu»: «Link del check-in online», «Arrivo», «Partenza», «Casa pronta per il prossimo ospite».
 3. Per il link scegli «Giorni prima dell'arrivo» (da 0 a 7). Per «Casa pronta» scegli «Quando la pulizia è fatta» o «Al check-out».
 4. Premi «Salva il flusso».
@@ -2467,6 +2467,7 @@ Su attivazione (Cosa significa «Su attivazione»?). Le routine (Routine AI, osp
 - Di norma un messaggio parte tra le 8:00 e le 21:00 (ora italiana), e CasaZen li pianifica fino a 30 giorni prima. Se lo invii subito fuori da quella fascia, nell'elenco compare «Inviato fuori orario».
 - Un messaggio Bloccato non parte finché non c'è un dato che manca (per esempio il codice d'accesso, il link del check-in o l'orario di arrivo): l'elenco dice «Manca:» e ti porta alla schermata giusta.
 - Se l'orario previsto è passato da troppo tempo, il messaggio non viene mandato in ritardo.
+- Per un messaggio ancora da mandare l'elenco dice per quale via partirà («Canale: chat del portale», «conversazione diretta con l'ospite» o «e-mail») oppure perché non c'è una via. Un messaggio promozionale di una routine parte solo per e-mail, all'indirizzo dell'ospite (La routine non ha mandato il messaggio. Perché?).
 - Puoi modificarne il testo (vale solo per quella prenotazione), saltarlo (l'ospite non lo riceve e gli altri del team vengono avvisati; non si torna indietro) o inviarlo subito.
 
 #### Le recensioni
@@ -2645,7 +2646,7 @@ Sì, su WhatsApp puoi usare una linea Business collegata all’organizzazione. D
 
 ## Routine AI, ospiti e marketing
 
-Sezione: Affitti brevi · Si trova in: Affitti brevi › Routine AI · Affitti brevi › Ospiti e marketing · Per: Gestore, Amministratore
+Sezione: Affitti brevi · Si trova in: Affitti brevi › Impostazioni › Routine AI · Affitti brevi › Ospiti e marketing · Affitti brevi › Impostazioni › Marketing · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -2674,11 +2675,11 @@ Funzionalità: Impostazioni del marketing; Cosa fa: Stile dei testi (anche propo
 
 #### Cosa è attivo e cosa no
 
-- Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» nel menu, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
+- Routine AI. Di partenza è spenta. Per usarla servono due cose: che CasaZen la abiliti e che il modulo «AI Agents» sia nella tua offerta. Se non vedi «Routine AI» in Impostazioni, o la pagina dice «Le automazioni non sono disponibili in questo momento», non è attiva: chiedine l'attivazione all'assistenza di CasaZen (in alto premi Guida e scegli «Scrivi all'assistenza»). Il modulo si aggiunge da Amministrazione con «Gestisci piano e moduli» (Account, persone, ruoli e piano).
 - Ospiti e marketing. Di partenza è spento. È in fase di rifinitura: quello che trovi funziona (elenco e schede degli ospiti, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati). Per mandare una campagna serve anche il modulo «CRM e Marketing» nella tua offerta.
 - Studio dei contenuti. È un'aggiunta di «Ospiti e marketing», spenta di partenza: quando è attiva, i testi dell'AI si aprono nello studio invece che nei semplici campi di testo.
 - Pubblicazione sui social. Anch'essa spenta di partenza e separata dallo studio. Senza di essa i post restano testi da copiare e pubblicare tu.
-- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email. Sui social CasaZen pubblica i post, ma non risponde ai commenti e non mostra le statistiche dei post.
+- Cosa non c'è. Non c'è l'invio su WhatsApp né per telefono o SMS: l'ospite può dare il consenso a questi canali, ma CasaZen per ora scrive solo per email. Sui social CasaZen pubblica i post, ma non risponde ai commenti e non mostra le statistiche dei post. Non c'è la misura di chi apre le e-mail: CasaZen non mette pixel di tracciamento e conta solo, in totale, le visite arrivate dal link alla struttura e le prenotazioni fatte da quel link; una prenotazione fatta dal link resta collegata alla campagna o al contenuto.
 
 #### Le routine
 
@@ -2698,15 +2699,16 @@ Messaggi programmati. I messaggi che una routine manderà a un soggiorno compaio
 
 #### Ospiti e marketing
 
-La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
+La sezione costruisce una scheda per ogni ospite che ha soggiornato nei tuoi immobili: soggiorni, spesa, canali di prenotazione, recensioni, come viaggia (da solo, in coppia, in famiglia, in gruppo), tag e contatti. Vedi solo gli ospiti dei soggiorni negli immobili a cui hai accesso, gli ospiti importati per quegli immobili e chi ha lasciato l'indirizzo nella loro pagina di benvenuto; di ognuno vedi solo i contatti lasciati in quegli immobili: in un soggiorno, nella pagina di benvenuto della casa o in un elenco importato per quella casa. I contatti lasciati in case che non gestisci restano nascosti. Ha quattro schede in alto: Ospiti (l'elenco), Gruppi (a chi scrivere), Campagne (cosa scrivere) e Schede doppie (le persone comparse due volte). In cima all'elenco trovi un riepilogo (quanti ospiti, quanti raggiungibili via e-mail, quanti sono tornati e quanti sono fedeli) e, se serve, un solo consiglio sul prossimo passo. Nell'elenco e nella scheda di ogni ospite i portali compaiono con il loro logo (Airbnb, Booking.com e gli altri) e le case con la loro foto; la scheda mostra in alto il paese e la lingua dell'ospite.
 Raggiungibilità: cosa puoi scrivere a chi. Ogni scheda ha uno stato che dice se puoi scrivergli per novità e offerte:
 - Raggiungibile, con consenso: l'ospite ha dato il consenso e ha confermato l'email.
-- Raggiungibile, cliente diretto: ha prenotato direttamente da te; puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.
-- Da confermare: ha dato il consenso ma non ha ancora confermato l'indirizzo: per ora non puoi scrivergli.
+- Raggiungibile, cliente diretto: ha prenotato direttamente da te e ha confermato l'indirizzo; puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.
+- Da confermare: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato, ma non ha ancora confermato l'indirizzo dall'e-mail di conferma: per ora non puoi scrivergli. Nella sua scheda, in «Contatti», premi «Invia la richiesta di conferma»: l'ospite riceve un'e-mail e, se conferma, diventa raggiungibile.
 - Solo servizio: puoi scrivergli solo per il soggiorno (conferme, istruzioni di arrivo, fattura). È il caso degli indirizzi dei portali.
 - Iscrizione annullata: ha chiesto di non ricevere più email promozionali.
+- E-mail non consegnate: le e-mail a quell'indirizzo sono tornate indietro (l'indirizzo non esiste o non accetta posta), sono state segnalate come spam oppure il servizio di invio blocca l'indirizzo. L'ospite non ha annullato l'iscrizione, ma CasaZen non gli manda più campagne; per i messaggi sul soggiorno verifica l'indirizzo con l'ospite.
 - Nessun contatto: non c'è un indirizzo utilizzabile.
-Il consenso al marketing. Lo dà l'ospite nel check-in online (Ospiti e check-in online): è facoltativo e non blocca il check-in. Tu non lo puoi dare al suo posto: puoi solo registrarne la revoca su sua richiesta, dalla sua scheda «Privacy». Una campagna parte solo per chi ha il consenso (o è «cliente diretto») e un indirizzo utilizzabile.
+Il consenso al marketing. Lo dà l'ospite nel check-in online (Ospiti e check-in online): è facoltativo e non blocca il check-in. Tu non lo puoi dare al suo posto: puoi solo registrarne la revoca su sua richiesta, dalla sua scheda «Privacy». Una campagna parte solo per chi ha il consenso o è «cliente diretto», ha confermato l'indirizzo e non ha chiesto di non ricevere più e-mail. Se qualcuno scrive nella pagina di benvenuto della casa un indirizzo che hai già, un consenso o un permesso di cliente diretto già registrato non cambia, e nemmeno un indirizzo già confermato; un indirizzo che avevi solo per i messaggi sul soggiorno diventa invece «Da confermare» e riceve l'e-mail di conferma.
 Cosa è disponibile e cosa no. Elenco e schede, tag, unione delle schede doppie, gruppi di ospiti, campagne e-mail con approvazione, programmazione e risultati funzionano. Non c'è l'invio su altri canali (WhatsApp, telefono): CasaZen per ora scrive solo per email. L'invio di una campagna richiede anche che il modulo sia compreso nella tua offerta («CRM e Marketing»).
 
 #### Le schede doppie
@@ -2717,25 +2719,29 @@ CasaZen accosta due schede che potrebbero essere la stessa persona (stessa email
 
 Un gruppo è un elenco di ospiti con qualcosa in comune (per esempio «ha soggiornato almeno 2 volte»), scelto con regole che la schermata scrive in parole semplici, con il numero di ospiti che raggiunge. Lo puoi scegliere tra i gruppi già pronti (ospiti recenti, alla prima visita, di ritorno, fedeli, da riconquistare, con un soggiorno in arrivo, tutti gli ospiti e, se hai più case, chi è stato in ognuna), descriverlo all'AI con parole tue o costruirlo da zero. Nella procedura guidata il numero si aggiorna mentre aggiungi o togli regole, e conta solo gli ospiti che possono ricevere e-mail adesso. Se le regole scelgono anche ospiti che non possono riceverle (senza consenso, senza un indirizzo confermato o con le e-mail del mese già ricevute), lo vedi scritto: sulla scheda del gruppo, per esempio, «0 ospiti raggiungibili su 12». Un gruppo si può modificare (a mano o chiedendo all'AI cosa cambiare) e eliminare finché nessuna campagna, nessun contenuto dell'AI e nessuna newsletter lo usa: sulla scheda del gruppo vedi dove è usato. Le campagne non ancora inviate usano subito le nuove regole; quelle già inviate non cambiano. Nei vecchi testi e nei messaggi di errore lo stesso gruppo si chiama anche «segmento» o «pubblico».
 Una campagna è un'e-mail a un gruppo. La procedura guidata «Nuova campagna» ti chiede, un passo alla volta: l'obiettivo (ringraziare chi è stato da te, far tornare chi manca da tempo, proporre un'offerta o un periodo libero, raccontare un evento nella tua zona, premiare gli ospiti fedeli, oppure scegliere tu di cosa parlare), la casa e il gruppo (ti consiglia il gruppo adatto all'obiettivo e, se non esiste ancora, lo crea per te), l'eventuale evento (l'AI lo cerca vicino alla casa nel periodo che scegli) e il messaggio (l'AI scrive oggetto e testo, tu li correggi e vedi l'anteprima dell'e-mail). Alla fine controlli il riepilogo e la mandi per l'approvazione. Se chiudi la finestra a metà, alla prossima apertura puoi riprendere da dove eri.
-La scheda «Campagne» (pagina «Campagne e post») si apre con «Cosa vuoi creare?»: «Un'e-mail ai tuoi ospiti» apre la procedura guidata, «Un post per i social o un annuncio» apre il modulo dei contenuti per Instagram, Facebook, LinkedIn e annunci. Sotto compaiono le idee dell'AI (per esempio un evento in zona), ognuna con la foto della casa: con «Rivedi e invia» la apri nella procedura guidata, la rivedi e la mandi per l'approvazione. In «Le tue campagne» ogni campagna ha la miniatura dell'e-mail, un'etichetta colorata con lo stato e mostra a che punto è: Bozza → Approvazione → Approvata → Programmata → Inviata, con il prossimo passo e il pulsante giusto; per quelle inviate vedi quante e-mail sono partite e quante disiscrizioni ci sono state; se non ne è partita nessuna, la scheda spiega perché (nessun ospite del gruppo aveva il consenso marketing e un indirizzo valido) e ti porta agli ospiti. In fondo, «I tuoi contenuti» raccoglie in una galleria le e-mail, i post e gli annunci preparati dall'AI, con la foto della casa, il canale e lo stato («Da rivedere», «Approvato», «In una campagna»); i filtri «Tutti», «E-mail», «Social» e «Annunci» mostrano solo un tipo. Una campagna passa da «Da approvare» (Cruscotto: Cruscotto, Da fare, notifiche e assistente) prima di partire.
+La scheda «Campagne» (pagina «Campagne e post») si apre con «Cosa vuoi creare?»: «Un'e-mail ai tuoi ospiti» apre la procedura guidata, «Un post per i social o un annuncio» apre il modulo dei contenuti per Instagram, Facebook, LinkedIn e annunci. Sotto compaiono le idee dell'AI (per esempio un evento in zona), ognuna con la foto della casa: con «Rivedi e invia» la apri nella procedura guidata, la rivedi e la mandi per l'approvazione. In «Le tue campagne» ogni campagna ha la miniatura dell'e-mail, un'etichetta colorata con lo stato e mostra a che punto è: Bozza → Approvazione → Approvata → Programmata → Inviata, con il prossimo passo e il pulsante giusto; per quelle inviate vedi quante e-mail sono partite, quante non sono state recapitate e quante disiscrizioni ci sono state; se non ne è partita nessuna, la scheda spiega perché (nessun ospite del gruppo aveva il consenso marketing e un indirizzo valido) e ti porta agli ospiti. In fondo, «I tuoi contenuti» raccoglie in una galleria le e-mail, i post e gli annunci preparati dall'AI, con la foto della casa, il canale e lo stato («Da rivedere», «Approvato», «In una campagna»); i filtri «Tutti», «E-mail», «Social» e «Annunci» mostrano solo un tipo. Con «Visualizza rapporto» vedi quante visite ha portato il link del contenuto («Clic») e le prenotazioni fatte da quel link. Le visite sono una stima: conta una visita per rete ogni 30 minuti; le anteprime dei link (per esempio su WhatsApp o sui social) e i controlli automatici della posta che CasaZen riconosce non contano, altri possono contare, e contano anche le tue prove. Una campagna passa da «Da approvare» (Cruscotto: Cruscotto, Da fare, notifiche e assistente) prima di partire.
 Per un post o un annuncio scegli il canale tra i social (Instagram, Facebook, LinkedIn) e gli annunci, ognuno con il suo logo; l'e-mail non compare, perché ha la sua procedura. Il gruppo è facoltativo: il post è pubblico e il gruppo aiuta solo l'AI a scegliere il tono («Per tutti» se non ne scegli uno). Basta un'idea scritta da te oppure un evento.
 Gli eventi in zona. «Cerca eventi» cerca sagre, concerti, fiere e feste vicino alla casa nel periodo che scegli (al massimo il numero di giorni indicato nella finestra). Ogni evento trovato ha la sua fonte e un'etichetta: «Data confermata», «Data da verificare» oppure «Evento ricorrente: verifica la data». Gli eventi ricorrenti arrivano dalla pagina Wikipedia del comune quando la ricerca sul web non è disponibile: la data è quella degli anni scorsi e va controllata prima di scriverla agli ospiti. Se l'evento che conosci non c'è, premi «Aggiungi un evento a mano» e scrivi nome, data e un'eventuale nota. Se la ricerca non è disponibile, CasaZen te lo dice e puoi aggiungere l'evento a mano.
 Gli interessi di un ospite. Nella scheda dell'ospite, «Cosa sappiamo di questo ospite» riassume i soggiorni (che ospite è, stagione preferita, quanto spende, dove prenota). Tipo di viaggio e interessi li puoi correggere tu: aggiungi un interesse con un tocco o scrivendolo, toglilo con la X e premi «Salva le categorie». Se l'AI è attiva, legge recensioni, messaggi e richieste dell'ospite e propone degli interessi, che tu aggiungi o scarti; all'AI arrivano solo quante volte i testi parlano di certi argomenti, mai i testi. Se l'ospite non ha scritto niente, se i suoi testi non parlano di interessi riconoscibili o se gli interessi che emergono sono già tra i suoi o li hai scartati tu, CasaZen te lo dice invece di non mostrare nulla.
 Quando una campagna parte:
 - si rivalutano i destinatari al momento dell'invio;
 - si saltano gli ospiti che hanno annullato l'iscrizione o non sono raggiungibili;
-- ogni email ha il link per annullare l'iscrizione;
+- se un'e-mail torna indietro perché l'indirizzo non esiste, o l'ospite la segnala come spam, quell'indirizzo non riceve più campagne (stato «E-mail non consegnate»); un rifiuto temporaneo, come una casella piena, conta solo tra le «Non recapitate» dei risultati;
+- in fondo a ogni e-mail CasaZen aggiunge chi la manda (la ragione sociale, o il nome dell'organizzazione se manca, con la sede legale e la partita IVA se ci sono), i contatti che mostri agli ospiti e il link per annullare l'iscrizione; questo piè di pagina è nella lingua dell'ospite (se non la conosce, in quella dell'account) e il link c'è anche in inglese;
+- le risposte degli ospiti arrivano all'«Email di contatto» dell'organizzazione, anche se non la mostri sul sito: chi riceve l'e-mail vede questo indirizzo;
+- gli indirizzi di prova, che non ricevono posta (per esempio quelli che finiscono con example.com o .test), vengono saltati;
 - c'è un limite mensile di email per ogni ospite (2 al mese, se non lo cambia l'organizzazione dalle «Impostazioni marketing»; con «Nessuna» non parte nulla): chi le ha già ricevute tutte nel mese dell'invio viene saltato;
 - se il modulo viene spento prima dell'invio, la campagna programmata torna «Approvata» e non parte.
 
 #### Lo studio dei contenuti
 
 Quando lo studio è attivo, ogni testo scritto dall'AI (l'e-mail di una campagna o un post) si apre in una finestra con due parti: a sinistra lo modifichi, a destra vedi come lo vedrà l'ospite.
-- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona.
+- L'e-mail è mostrata così come parte, generata dallo stesso motore dell'invio: prima la riga della casella di posta (mittente, oggetto e testo di anteprima), poi il corpo con copertina, pulsante e piè di pagina con chi la manda, i contatti e il link per annullare l'iscrizione. Con «Computer» e «Telefono» cambi la larghezza. Il link per annullare l'iscrizione, in anteprima, non funziona. Sotto l'anteprima CasaZen ti dice a quale indirizzo arrivano le risposte e ti avvisa se mancano la ragione sociale, la sede legale o un contatto (Modificare i dati dell'organizzazione).
 - Il post è mostrato come appare nel feed di Instagram, di Facebook o di LinkedIn (scegli il social in alto): foto, testo tagliato con «altro» dove lo taglia il social, hashtag. È un'anteprima indicativa: ogni social può tagliare testo e foto in modo un po' diverso.
-Nella scheda «Modifica» cambi a mano oggetto, testo di anteprima, titolo, testo, pulsante e foto (per l'e-mail una copertina, per i post fino a 10 foto, 9 su LinkedIn), e per i post gli hashtag. Per l'e-mail puoi passare da «Testo semplice» a «Editor visivo»: scrivi come in un programma di videoscrittura (grassetto, link, titoli, elenchi; digita / per inserire un blocco). Le sole immagini ammesse sono le foto della struttura: le altre vengono tolte. I contatori ti avvisano se superi i limiti di ogni social (per esempio 2.200 caratteri e 30 hashtag su Instagram, dove serve almeno una foto).
+Nella scheda «Modifica» cambi a mano oggetto, testo di anteprima, titolo, testo, pulsante e foto (per l'e-mail una copertina, per i post fino a 10 foto, 9 su LinkedIn), e per i post gli hashtag. Per l'e-mail puoi passare da «Testo semplice» a «Editor visivo»: scrivi come in un programma di videoscrittura. Quando selezioni del testo compare una barra con il tipo di blocco (Testo, Titolo, Sottotitolo, Titoletto, Elenco puntato, Elenco numerato, Citazione), «Grassetto», «Corsivo», «Sottolineato», «Barrato», l'allineamento e «Aggiungi link»; digita / per inserire un blocco, anche un «Separatore». Un link deve iniziare con https:// oppure mailto:. Le sole immagini ammesse sono le foto della struttura: le altre vengono tolte. I contatori ti avvisano se superi i limiti di ogni social (per esempio 2.200 caratteri e 30 hashtag su Instagram, dove serve almeno una foto).
 Nella scheda «Chiedi all'AI» scrivi cosa cambiare («rendila più breve e aggiungi che la colazione è inclusa») o premi una richiesta pronta («Più breve», «Più calorosa», «Più formale», «Più urgenza», «Aggiungi un'offerta», «In inglese», e «Oggetto più forte» per le e-mail o «Prima riga più forte», «Qualche emoji», «Hashtag migliori» per i post). L'AI parte da quello che vedi, anche dalle modifiche non ancora salvate, e cambia solo ciò che chiedi; non inventa prezzi, sconti o date.
 Ogni salvataggio e ogni riscrittura dell'AI è una versione. Nella scheda «Versioni» vedi chi l'ha prodotta (l'AI, l'AI su tua richiesta, tu a mano) e la richiesta fatta all'AI; con «Ripristina» torni a una versione precedente, che diventa la più recente: non si perde niente. Se qualcun altro ha salvato nel frattempo, CasaZen non sovrascrive il suo lavoro: ti avvisa e ti propone «Ricarica l'ultima versione».
+La campagna di un'e-mail. «Salva bozza» sulla scheda di un'e-mail in «I tuoi contenuti», o la fine della procedura guidata, prepara la campagna da quel contenuto; se la bozza c'è già, CasaZen la aggiorna invece di crearne un'altra. Ogni versione che salvi nello studio aggiorna anche la bozza. Quando la campagna è in Da approvare (Cruscotto), chi la decide la apre con «Modifica nello studio»: la versione salvata diventa quella da approvare, e nella coda resta visibile l'originale. Una campagna approvata, programmata o inviata non si modifica più.
 
 #### I post sui social
 
@@ -2747,7 +2753,7 @@ Poi scegli su quali account pubblicare e quando: «Subito» o «Programma», con
 #### Creare una routine da un modello
 
 Ti serve: Routine AI attiva (modulo «AI Agents»); il permesso di modificare gli immobili, con accesso a tutti; per le routine con un messaggio, almeno un modello di messaggio presente; per «Pulizia al check-out», su ogni immobile chi pulisce, il prezzo e l'ora.
-1. Apri Affitti brevi › Routine AI e premi «Apri la libreria» («Modelli di routine»).
+1. Apri Affitti brevi › Impostazioni › Routine AI e premi «Apri la libreria» («Modelli di routine»).
 2. Scegli un modello: «Pulizia al check-out», «Promemoria documenti prima dell'arrivo», «Istruzioni prima dell'arrivo» o «Richiesta di recensione».
 3. Controlla l'evento e il momento, e personalizza le azioni. Dove serve scegli il modello del messaggio («Modello messaggio»); se non ce ne sono, vedi «Invia messaggio all'ospite vuole un modello».
 4. Premi «Salva in pausa». Se il modello contiene azioni non ancora disponibili puoi solo «Crea in modalità test».
@@ -2793,7 +2799,7 @@ Il registro mostra le ultime esecuzioni.
 
 #### Trovare un ospite
 
-Ti serve: «Ospiti e marketing» attivo e il permesso di leggere gli ospiti. Le schede arrivano dalle prenotazioni: un ospite compare dopo il primo soggiorno concluso.
+Ti serve: «Ospiti e marketing» attivo e il permesso di leggere gli ospiti. Le schede arrivano dalle prenotazioni, dagli elenchi importati e dalla pagina di benvenuto delle case. Un soggiorno conta dal check-out o, se il check-out non è stato registrato, dal giorno dopo la partenza; un no-show non conta. Chi non ha ancora soggiornato (per esempio chi ha lasciato solo l'indirizzo nella pagina di benvenuto) in «Che ospite è» risulta «Non ha ancora soggiornato», oppure «In arrivo» se ha una prenotazione confermata non ancora finita.
 1. Apri Affitti brevi › Ospiti e marketing: si apre la scheda «Ospiti».
 2. Scrivi nel campo «Cerca un ospite» (parte del nome, oppure email o telefono interi).
 3. Restringi con «Filtri»: «Prenotato su», «Lingua», «Paese» (codice a due lettere, per esempio IT), «Tag», «Raggiungibile via e-mail», «Soggiorni» (almeno N). Ordina per «Ultimo soggiorno», «Nome (A-Z)», «Spesa più alta» o «Più soggiorni».
@@ -2809,11 +2815,11 @@ Fino a 50 tag per ospite, di massimo 40 caratteri. I tag sono tuoi: servono per 
 
 #### Chiedere la conferma di un contatto
 
-Ti serve: un ospite con il consenso al marketing dato ma non ancora confermato («Da confermare»). Per scrivere per novità e offerte a un ospite con consenso non ancora confermato:
+Ti serve: un ospite «Da confermare»: ha dato il consenso al marketing, ha prenotato direttamente da te o arriva da un elenco importato, e non ha ancora confermato l'indirizzo. Per potergli scrivere per novità e offerte:
 1. Apri il profilo › «Contatti».
 2. Sulla riga dell'email premi «Invia la richiesta di conferma».
 3. L'ospite riceve un'email per confermare l'iscrizione.
-Non puoi rimandare la richiesta dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo, né a chi ha chiesto di non ricevere più email.
+Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
 
 #### Unire due schede doppie
 
@@ -2850,7 +2856,8 @@ Ti serve: «Ospiti e marketing» attivo, il permesso per il marketing, almeno un
 4. Passo «Permesso»: scegli «Hanno acconsentito a ricevere le tue e-mail», «Hanno già soggiornato da te» (serve la data dell'ultimo soggiorno: se non l'hai abbinata, scegli lì la colonna) oppure «Solo messaggi legati al soggiorno». Nel dubbio l'ultima è la scelta più prudente. Resta registrato su ogni contatto.
 5. Passo «Provenienza»: scegli la casa in cui hanno soggiornato (se il file comprende più case, importalo una volta per casa) e scrivi da dove arrivano i contatti, per esempio «Modulo di iscrizione del sito, 2025»: resta registrato come prova.
 6. Premi «Importa gli ospiti». Alla fine vedi quanti ospiti sono stati aggiunti, quanti c'erano già e le righe che non si sono potute leggere, ognuna con il motivo; da lì puoi creare subito un gruppo.
-Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati. I numeri di telefono e gli indirizzi anonimi di Booking.com e Airbnb servono solo per i messaggi legati al soggiorno, non per le promozioni.
+Gli ospiti importati con «Hanno acconsentito a ricevere le tue e-mail» o «Hanno già soggiornato da te» ricevono promozioni solo dopo aver confermato l'indirizzo: apri la scheda di un ospite e, in «Contatti», premi «Invia la richiesta di conferma». L'e-mail spiega che li hai inseriti nella tua lista e chiede se vogliono ricevere le tue offerte; se non confermano, non ricevono nulla di promozionale.
+Gli ospiti che hai già (stessa e-mail o stesso telefono) non vengono duplicati. I soggiorni passati che importi («Hanno già soggiornato da te») si sommano a quelli delle prenotazioni nel numero di soggiorni della scheda e nei gruppi, e restano anche se unisci due schede; nello «Storico dei soggiorni» compaiono solo le prenotazioni. I numeri di telefono e gli indirizzi anonimi di Booking.com e Airbnb servono solo per i messaggi legati al soggiorno, non per le promozioni.
 
 #### Scrivere e mandare una campagna
 
@@ -2860,9 +2867,9 @@ Ti serve: il permesso per il marketing; il modulo «CRM e Marketing» nella tua 
 3. Passo «Ospiti»: scegli la casa (se ne hai più di una) e il gruppo. Quello consigliato è già selezionato; se non esiste ancora, CasaZen lo crea quando premi «Continua». Con «Crea un altro gruppo» ne fai uno nuovo senza uscire. Se nel gruppo nessun ospite può ricevere l'e-mail (consenso marketing e indirizzo valido), la procedura te lo dice: puoi scegliere un altro gruppo o salvare la campagna come bozza, ma non inviarla. Lo stesso vale se nelle «Impostazioni marketing» hai scelto «Nessuna» e-mail al mese. Se invece gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, CasaZen ti avvisa ma non ti blocca: la campagna partirà se la programmi dal mese prossimo.
 4. Solo per l'obiettivo sull'evento, passo «Evento»: scegli il periodo, premi «Cerca eventi» (può durare fino a un minuto), scegli un evento, aggiungilo tu con «Aggiungi un evento a mano» oppure premi «Salta, scrivo senza evento». Per un evento con «Evento ricorrente: verifica la data» controlla la data prima di continuare.
 5. Passo «Messaggio»: premi «Scrivilo con l'AI» (per le offerte e per «Scelgo io di cosa parlare» scrivi prima di cosa si tratta: l'AI non inventa date, prezzi o sconti). Correggi «Oggetto dell'e-mail» e «Testo del messaggio», e guarda l'anteprima. Con «Più breve», «Più caloroso» o «Più formale» fai riscrivere il testo; con «Preferisco scriverlo io» scrivi tutto a mano. Se lo studio dei contenuti è attivo, al posto dei campi trovi lo studio, con l'e-mail vera a destra (Correggere un contenuto nello studio): salva le modifiche prima di premere «Continua».
-6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Chi può decidere la approva da «Da approvare» (Cruscotto).
+6. Passo «Invio»: controlla il riepilogo e premi «Invia per approvazione» (oppure «Salva come bozza»). Sotto l'anteprima vedi a quale indirizzo arrivano le risposte e, se mancano i dati di chi manda l'e-mail (ragione sociale, sede legale, un contatto), l'avviso «Mancano i dati del mittente»: la campagna parte lo stesso, firmata con il nome che l'avviso ti mostra (la ragione sociale, se l'hai scritta, altrimenti il nome dell'organizzazione), ma conviene completarli prima. Chi è titolare o amministratore li completa con «Apri le impostazioni»; gli altri lo chiedono a un amministratore. Chi può decidere la approva da «Da approvare» (Cruscotto).
 7. Dopo l'approvazione, nella scheda della campagna scegli quando farla partire («Domani alle 10», «Sabato alle 10» o una data e un'ora tue) e premi «Programma». Se gli ospiti del gruppo hanno già ricevuto tutte le e-mail di questo mese, scegli una data dal mese prossimo: per una data di questo mese «Programma» resta spento.
-8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Aperte», «Clic», «Disiscritti».
+8. Dopo l'invio apri «Vedi testo e risultati»: «Inviate», «Non recapitate», «Visite dal link» (solo se l'e-mail contiene il link alla struttura) e «Disiscritti». CasaZen non registra chi apre l'e-mail e dei clic conta solo il totale, quindi non c'è una percentuale di aperture; una prenotazione fatta dal link dell'e-mail resta però collegata alla campagna.
 Se chiudi la finestra a metà, alla prossima apertura trovi «Hai una campagna a metà»: «Riprendi» o «Ricomincia» (finché non ricarichi la pagina).
 Una campagna inviata non si ritira. Le email partono solo agli ospiti che hanno dato il consenso e non hanno annullato l'iscrizione.
 
@@ -2871,7 +2878,7 @@ Una campagna inviata non si ritira. Le email partono solo agli ospiti che hanno 
 Ti serve: «Ospiti e marketing» e lo studio dei contenuti attivi, il permesso per il marketing e un testo scritto dall'AI.
 1. Apri lo studio: nella procedura «Nuova campagna» arrivi al passo «Messaggio» e premi «Scrivilo con l'AI»; per un testo già pronto apri Ospiti e marketing › Campagne, scorri fino a «I tuoi contenuti» e premi «Apri nello studio» sulla scheda del contenuto. Per un post nuovo premi «Un post per i social o un annuncio» in «Cosa vuoi creare?»: in «Dove vuoi pubblicarlo?» tocca il logo del social o dell'annuncio, scegli la casa, se vuoi un gruppo («Per chi è? (facoltativo)»), scrivi di cosa parlare o scegli un evento, e premi «Scrivi il post con l'AI» (o «Scrivi l'annuncio con l'AI»). Il contenuto si apre nello studio e resta in «I tuoi contenuti», dove lo riapri con «Apri nello studio».
 2. Guarda a destra «Come lo vedrà l'ospite»: per un'e-mail scegli «Computer» o «Telefono», per un post scegli il social.
-3. Per cambiarlo a mano usa la scheda «Modifica». Per l'e-mail puoi scegliere «Editor visivo» e scrivere con grassetto, link, titoli ed elenchi.
+3. Per cambiarlo a mano usa la scheda «Modifica». Per l'e-mail puoi scegliere «Editor visivo»: seleziona il testo per la barra di formattazione (tipo di blocco, grassetto, allineamento, link) o digita / per inserire un blocco.
 4. Per farlo cambiare all'AI apri «Chiedi all'AI», scrivi cosa vuoi cambiare e premi «Riscrivi con l'AI», oppure premi una richiesta pronta. Il risultato è una nuova versione.
 5. Premi «Salva». Con «Annulla modifiche» torni all'ultima versione salvata.
 6. Per tornare indietro apri «Versioni» e premi «Ripristina» sulla versione che vuoi.
@@ -2897,7 +2904,7 @@ Ti serve: «Ospiti e marketing» attivo, il permesso per il marketing e l'access
 4. Passo «Regole»: scegli quante e-mail di marketing al mese, al massimo, riceve ogni ospite («Nessuna», «Una al mese» o «Fino a due al mese»), dopo quanti soggiorni un ospite è «fedele» e dopo quanti mesi senza soggiorni va «riconquistato».
 5. Passo «Newsletter»: scegli se vuoi che l'AI prepari una newsletter a intervalli regolari. Se sì, scegli la casa, il gruppo di ospiti (o creane uno), ogni quanto e cosa deve contenere. Ogni numero arriva in «Da approvare»: non parte niente senza il tuo via libera.
 6. Passo «Riepilogo»: ricontrolla e premi «Salva le impostazioni». Con «Cambia» torni al passo che vuoi.
-Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scelta, CasaZen non ti fa mandare in approvazione né programmare una campagna. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
+Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scelta, CasaZen non ti fa mandare in approvazione né programmare una campagna, e le routine non mandano i loro messaggi promozionali. Il numero di e-mail al mese conta solo le campagne: i messaggi promozionali delle routine non lo consumano. Lo stile conta per i testi che scrive l'AI; le regole sui soggiorni e sui mesi decidono chi finisce nei gruppi «Ospiti fedeli» e «Da riconquistare».
 
 ### Flussi completi
 
@@ -2914,7 +2921,7 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 1. L'ospite dà il consenso nel check-in online (Ospiti e check-in online) e conferma l'indirizzo.
 2. La sua scheda diventa «Raggiungibile, con consenso».
 3. Crei un gruppo e una campagna con le procedure guidate, la mandi in approvazione e la programmi.
-4. CasaZen manda le email e, a ogni email, mette il link per annullare l'iscrizione.
+4. CasaZen manda le email e, in fondo a ogni email, mette chi la manda, i contatti e il link per annullare l'iscrizione.
 
 ### Regole e limiti
 
@@ -2934,11 +2941,11 @@ Con «Nessuna» non parte nessuna e-mail di marketing: finché non cambi la scel
 
 #### Perché non vedo «Routine AI» o «Ospiti e marketing» nel menu?
 
-Perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI Agents», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
+«Routine AI» è in Impostazioni, che vedono solo il titolare e gli amministratori. Se non la trovi neanche lì, o non vedi «Ospiti e marketing», è perché non sono attivi per la tua organizzazione: sono funzioni su attivazione e di partenza sono spente (Cosa significa «Su attivazione»?). Chiedine l'attivazione all'assistenza di CasaZen: in alto premi Guida e scegli «Scrivi all'assistenza». Il modulo («AI Agents», «CRM e Marketing») si aggiunge anche da Amministrazione con «Gestisci piano e moduli».
 
 #### La routine non ha mandato il messaggio. Perché?
 
-Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione).
+Apri il «Registro» della routine: per ogni azione c'è il motivo (per esempio modello del messaggio assente, nessuna conversazione, canale che non lo accetta, esecuzione in simulazione). Un messaggio promozionale (una campagna) di una routine parte solo per e-mail, all'indirizzo dell'ospite, con chi lo manda e il link per annullare l'iscrizione, e solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione. Non parte per una prenotazione arrivata da un portale, che dà solo un suo indirizzo di inoltro, né per un ospite senza un indirizzo e-mail utilizzabile, né quando nelle «Impostazioni marketing» è scelto «Nessuna». Non dipende dalla conversazione: parte anche se la conversazione è chiusa, per esempio dopo la fine del soggiorno. In ognuno di questi casi il registro dice il motivo, e nella scheda «Soggiorno» della prenotazione il messaggio programmato mostra già prima perché non partirà.
 
 #### Posso provare una routine senza mandare messaggi veri?
 
@@ -2950,7 +2957,7 @@ I messaggi non ancora partiti non partono più: nell'elenco della prenotazione i
 
 #### Perché un ospite non può ricevere la mia campagna?
 
-Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
+Può non avere dato il consenso, non aver confermato l'indirizzo, aver annullato l'iscrizione, avere un indirizzo a cui le e-mail non arrivano più («E-mail non consegnate»), avere un indirizzo di un portale (solo servizio), oppure aver già ricevuto il numero massimo di email del mese. Se nessuna campagna parte, controlla anche che nelle «Impostazioni marketing» non sia scelto «Nessuna» come numero di e-mail al mese.
 
 #### Il CRM manda messaggi su WhatsApp?
 
@@ -2958,7 +2965,7 @@ No: per ora le campagne partono solo per email. Non ci sono nemmeno SMS o telefo
 
 #### L'anteprima dell'e-mail è proprio quella che arriva?
 
-Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima) e il modo in cui ogni programma di posta disegna i caratteri.
+Sì: è generata dallo stesso motore dell'invio, con la stessa copertina, lo stesso pulsante e lo stesso piè di pagina. Cambiano solo il link per annullare l'iscrizione (finto in anteprima), la lingua del piè di pagina e il modo in cui ogni programma di posta disegna i caratteri. Il piè di pagina, in anteprima, è nella lingua dell'account; nell'e-mail vera è nella lingua di ogni ospite (se non la conosce, in quella dell'account). Il testo che scrivi tu resta come l'hai scritto.
 
 #### La routine «Invia codice di accesso» non manda il codice. Perché?
 
@@ -3337,7 +3344,7 @@ Il CIN (codice identificativo nazionale) è il codice che ogni alloggio in affit
 Funzionalità: Conformità CIN; Cosa fa: Mostra il CIN di ogni immobile, se è valido, mancante o non valido, e la scadenza; Dove si trova: Adempimenti › CIN; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare il CIN di tutti gli immobili
 Funzionalità: Richiesta del CIN; Cosa fa: Apre il portale del Ministero del Turismo (BDSR) dove si chiede il codice; Dove si trova: Adempimenti › CIN, pulsante «Richiedi il CIN sul portale»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Chiedere il CIN
 Funzionalità: Inserimento del CIN; Cosa fa: Salva il codice e ne controlla il formato; Dove si trova: Scheda immobile › Modifica, oppure passo «Codice CIN» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Inserire o correggere il CIN
-Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Adempimenti › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
+Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Impostazioni › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
 Funzionalità: Verifica dell'identità dell'ospite; Cosa fa: L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire la verifica dell'identità
 Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Cruscotto › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
 Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
@@ -3432,7 +3439,7 @@ Se non hai ancora il codice, vedi «Chiedere il CIN».
 #### Impostare il codice della serratura
 
 Ti serve: il permesso di modificare gli immobili e il codice della serratura (CasaZen non apre la porta: manda il codice all'ospite).
-1. Apri Adempimenti › Identificazione.
+1. Apri Impostazioni › Identificazione (solo titolare e amministratori).
 2. Sulla riga dell'immobile premi «Imposta codice» (o «Cambia codice»).
 3. Scrivi il «Codice della serratura» e premi «Salva codice». Dopo il salvataggio non lo rivedi più.
 4. Per stampare il QR dell'ingresso premi «QR di ingresso».
@@ -3971,7 +3978,8 @@ Suggerimento: l'elenco si apre su «In arrivo», che non mostra i soggiorni già
 1. Apri Incassi e, sopra l'elenco, scegli «Per prenotazione e periodo».
 2. Imposta «Dal» e «Al». All'apertura c'è il mese in corso. Servono entrambi i giorni, con il primo non dopo l'ultimo.
 3. Leggi la tabella: «Incasso» (da dove vengono i soldi e il giorno), «Prenotazione», «Lordo», «Commissione», «Netto», «Accredito», «Stato» e «Documento».
-4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome è un link a Regime fiscale e documenti fiscali.
+4. Per aprire la prenotazione premi il suo codice. Se il documento fiscale è disponibile e hai il permesso, il suo nome apre la pagina di quel documento (Aprire un documento dalla prenotazione).
+Nella scheda «Pagamento» di una prenotazione l'elenco degli incassi non ripete la colonna «Documento» quando sopra ci sono già i «Documenti fiscali» della prenotazione.
 La tabella non fa totali, perché gli importi di un periodo possono essere in valute diverse. Sotto la tabella vedi quante righe ci sono nel periodo e le pagine.
 
 #### Registrare un incasso ricevuto fuori da CasaZen
@@ -4227,11 +4235,12 @@ Nota: le funzioni dei documenti fiscali (bozze, emissione, invio allo SDI) sono 
 ### Funzionalità
 
 Funzionalità: Regime fiscale per immobile; Cosa fa: Mostra il regime consigliato dell'anno e ti fa scegliere quello giusto; Dove si trova: Incassi › Regime fiscale; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scegliere il regime fiscale di un immobile
-Funzionalità: Profilo fiscale; Cosa fa: Salva partita IVA e codice fiscale del titolare; Dove si trova: Regime fiscale › «Profilo fiscale»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Inserire partita IVA e codice fiscale
+Funzionalità: Profilo fiscale; Cosa fa: Salva partita IVA e codice fiscale del titolare; Dove si trova: Impostazioni › Profilo fiscale (anche da Regime fiscale); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Inserire partita IVA e codice fiscale
 Funzionalità: Report fiscali; Cosa fa: Riepilogo per immobile, ritenute e tassa di soggiorno, da scaricare in CSV o PDF; Dove si trova: Regime fiscale › «Apri i report»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scaricare un report fiscale
 Funzionalità: Impostare la fatturazione; Cosa fa: Percorso guidato: chi emette, IVA, numerazione, emissione, commercialista; Dove si trova: Regime fiscale › «Imposta la fatturazione»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Impostare la fatturazione
 Funzionalità: Bozze dei documenti; Cosa fa: A fine soggiorno CasaZen prepara da sola la bozza del documento; Dove si trova: Documenti fiscali; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Scegliere se emettere da sola o con la tua conferma
 Funzionalità: Emissione di un documento; Cosa fa: Dà il numero al documento e lo emette a nome della tua organizzazione; Dove si trova: Documenti fiscali › «Emetti»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Emettere un documento
+Funzionalità: Pagina del documento; Cosa fa: Mostra un documento da solo: totale, intestatario, cosa contiene, azioni, la sua prenotazione e i documenti collegati; Dove si trova: Prenotazione › «Pagamento» › nome del documento; Incassi › «Per prenotazione e periodo» › «Documento»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Aprire un documento dalla prenotazione
 Funzionalità: Emissione in blocco; Cosa fa: Emette più bozze insieme; Dove si trova: Documenti fiscali › «Emetti selezionate»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Emettere più bozze insieme
 Funzionalità: Invio all'ospite; Cosa fa: Manda all'ospite una e-mail con il link per scaricare il documento; Dove si trova: Documenti fiscali › «Invia al cliente»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare il documento all'ospite per e-mail
 Funzionalità: Nota di credito; Cosa fa: Corregge un documento già emesso; Dove si trova: Documenti fiscali › «Nota di credito»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Correggere un documento emesso con una nota di credito
@@ -4326,7 +4335,7 @@ Se non c'è nessun immobile in affitto breve, vedi «Nessun immobile con affitti
 #### Inserire partita IVA e codice fiscale
 
 Ti serve: la partita IVA (11 cifre), se ce l'hai, e il codice fiscale del titolare (16 caratteri; 11 cifre per una società).
-1. In Regime fiscale premi «Profilo fiscale» (in alto).
+1. Apri Impostazioni › Profilo fiscale (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
 4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».
@@ -4372,6 +4381,17 @@ Ti serve: il permesso di modificare i pagamenti e la funzione attiva; il percors
 3. Premi «Emetti». Vedi numero previsto, serie e totale.
 4. Premi «Emetti» per confermare.
 Cosa succede dopo: il documento ha il suo numero e non si modifica più. Non si annulla: per correggerlo emetti una nota di credito. Il numero definitivo lo assegna CasaZen all'emissione, in ordine e senza buchi.
+
+#### Aprire un documento dalla prenotazione
+
+Ti serve: il permesso di vedere i pagamenti e la funzione attiva.
+1. Apri la prenotazione e scegli la scheda «Pagamento».
+2. In «Documenti fiscali» leggi, per ogni documento, il totale, cosa contiene e a chi è intestato.
+3. Premi il nome del documento (per esempio «Ricevuta 2026/9»): si apre la sua pagina.
+4. In alto vedi il totale, l'intestatario, come è stato pagato e i pulsanti del documento; sotto, «Cosa contiene» con righe, IVA e totali.
+5. A destra trovi la prenotazione e i «Documenti collegati», cioè gli altri documenti della stessa prenotazione (per esempio la nota di credito che storna una fattura): premi un nome per aprirlo.
+6. Per tornare alla prenotazione premi il nome dell'ospite in alto, nel percorso della pagina, oppure «Apri la prenotazione».
+Dall'elenco «Documenti fiscali», invece, premere un documento apre il dettaglio a lato dell'elenco.
 
 #### Emettere più bozze insieme
 
@@ -6728,7 +6748,7 @@ Sì, in due modi. Nella Chiusura mensile le «Scadenze» contano i giorni e «Pr
 
 ## Marketplace dei servizi, interventi e fornitori fidati
 
-Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Immobili › Fornitori fidati · Per: Gestore, Amministratore
+Sezione: Fornitori e marketplace · Si trova in: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati · Per: Gestore, Amministratore
 
 ### In breve
 
@@ -6755,7 +6775,7 @@ Funzionalità: Paga con la carta; Cosa fa: Paghi il fornitore dentro CasaZen, co
 Funzionalità: Segna come pagato; Cosa fa: Registri che hai già pagato il fornitore fuori da CasaZen; Dove si trova: Pagina dell'intervento › «Segna come pagato»; Chi può usarla: gestore, amministratore (anche collaboratori che possono richiedere interventi); Disponibilità: Disponibile; Come si usa: Segnare un intervento come pagato
 Funzionalità: Annulla intervento; Cosa fa: Chiude la richiesta e avvisa il fornitore; Dove si trova: Pagina dell'intervento › menu «⋯»; Chi può usarla: gestore, amministratore (serve poter modificare gli immobili); Disponibilità: Disponibile; Come si usa: Annullare un intervento
 Funzionalità: Richiedi di nuovo; Cosa fa: Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso; Dove si trova: Pagina dell'intervento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere di nuovo un intervento
-Funzionalità: Fornitori fidati; Cosa fa: Elenco dei fornitori che inviti tu, con le case a cui sono assegnati; Dove si trova: Immobili › Fornitori fidati; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Invitare un fornitore di fiducia
+Funzionalità: Fornitori fidati; Cosa fa: Elenco dei fornitori che inviti tu, con le case a cui sono assegnati; Dove si trova: Impostazioni › Fornitori fidati; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Invitare un fornitore di fiducia
 Funzionalità: Pagina «Pagamento di un servizio»; Cosa fa: Il link che arriva per e-mail per pagare un lavoro finito; Dove si trova: Link ricevuto per e-mail; Chi può usarla: chi riceve il link; Disponibilità: Su attivazione; Come si usa: Pagare dal link ricevuto per e-mail
 Funzionalità: Partner esterni; Cosa fa: Aziende esterne a cui ti affidi fuori da CasaZen; Dove si trova: Marketplace › «Partner» e passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Richiedere un intervento
 Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa gestione, legata all'immobile e non al soggiorno; Dove si trova: Affitti lunghi › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedi Affitti lunghi: panoramica e immobili
@@ -7002,7 +7022,7 @@ Cosa succede: annullare è sempre gratuito; il fornitore riceve subito un avviso
 
 Su attivazione e solo per l'amministratore (Cosa significa «Su attivazione»?).
 Ti serve: il piano Agency, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
-1. Apri Affitti brevi › Immobili › Fornitori fidati e premi «Invita fornitore».
+1. Apri Affitti brevi › Impostazioni › Fornitori fidati e premi «Invita fornitore».
 2. Scrivi l'«Email fornitore»: dev'essere quella con cui il fornitore si registrerà.
 3. Scegli le «Proprietà assegnate». Se non ne scegli nessuna, il fornitore lavora su tutte le tue proprietà.
 4. Premi «Invia invito». Compare «Invito inviato: il fornitore riceve un'e-mail con il link per accettare.»
@@ -7151,7 +7171,7 @@ Funzionalità: Preventivo; Cosa fa: Mandi le voci e il totale; il cliente approv
 Funzionalità: Accettare come riserva; Cosa fa: Dici che prenderesti il lavoro se il primo fornitore non risponde; Dove si trova: Richiesta › «Accetta come riserva»; Chi può usarla: fornitore; Disponibilità: Su attivazione; Come si usa: Accettare come riserva
 Funzionalità: Accettazione automatica; Cosa fa: Le richieste dei clienti abituali si accettano da sole; Dove si trova: Impostazioni › Risposte; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Accettare in automatico i clienti abituali
 Funzionalità: Agenda e disponibilità; Cosa fa: Lavori, impegni, ferie e giorni chiusi, a giorno, settimana o mese; Dove si trova: Disponibilità; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Impostare gli orari di lavoro
-Funzionalità: Calendario iCal; Cosa fa: Collega il tuo calendario: i tuoi impegni chiudono le ore; Dove si trova: Disponibilità › Calendario; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
+Funzionalità: Calendario iCal; Cosa fa: Collega il tuo calendario: i tuoi impegni chiudono le ore; Dove si trova: Impostazioni › Calendario; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
 Funzionalità: Guida iCal; Cosa fa: Come trovare il link iCal su Airbnb, Booking.com, Google, Apple, Outlook; Dove si trova: Guida iCal; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Collegare il calendario iCal
 Funzionalità: Servizi e prezzi; Cosa fa: Il tuo listino: nome, prezzo, durata, giorni e foto; Dove si trova: Servizi e prezzi; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Creare un servizio
 Funzionalità: Clienti; Cosa fa: Chi ti ha chiesto un lavoro, con lo storico; Dove si trova: Clienti; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Consultare i clienti
@@ -7349,7 +7369,7 @@ Dopo un rifiuto la richiesta è chiusa («Hai rifiutato la richiesta»); dopo un
 
 #### Collegare il calendario iCal
 
-1. Apri Disponibilità › Calendario («Sincronizzazione Calendario»). Nella sezione «Collega il tuo calendario» (sotto ci sono i loghi dei calendari compatibili: Apple, Outlook, Google Calendar, Airbnb, Booking.com) premi «Incolla link iCal».
+1. Apri Impostazioni › Calendario («Sincronizzazione Calendario»). Nella sezione «Collega il tuo calendario» (sotto ci sono i loghi dei calendari compatibili: Apple, Outlook, Google Calendar, Airbnb, Booking.com) premi «Incolla link iCal».
 2. Nella finestra «Collega feed iCal» incolla il link in «URL feed iCal». Non sai dove trovarlo? Premi «Scopri come fare» (o apri Guida iCal): ci sono i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook.
 3. Premi «Salva e sincronizza». Compare «Sincronizzazione avviata: il calendario si aggiorna tra pochi istanti», poi «Feed iCal connesso».
 4. Per aggiornare subito premi «Sincronizza ora»; di norma si aggiorna da solo ogni 15 minuti. Con «Modifica» cambi il link. Se la sincronizzazione fallisce vedi «Errore durante la sincronizzazione» con il motivo.
@@ -9689,7 +9709,7 @@ Funzionalità: Privacy e dati; Cosa fa: Scarica i dati dell'organizzazione; Dove
 #### Dove trovi le cose
 
 - Amministrazione è l'area di chi gestisce l'account: voci «Home», «Persone», «Immobili», «Fatturazione» e «Impostazioni» (le ultime due sono fisse in fondo al menu). La vedono titolare e amministratori; a un altro ruolo compaiono solo le voci che può aprire.
-- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi ne hanno di più: «Organizzazione», «Consiglia CasaZen», «Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito» (su attivazione), «Documenti sito», «Stripe Connect», «Piano», «Fatturazione», «Portale ospiti» (su attivazione) e «AI»; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Fatturazione e piano» di Amministrazione.
+- Impostazioni di Affitti lunghi (in fondo al menu) ha le schede «Organizzazione», «Consiglia CasaZen», «Piano» e «Fatturazione». Quelle di Affitti brevi sono l'unico posto dove si configura l'area e le vedono solo il titolare e gli amministratori: raccolgono, divise per argomento, «Organizzazione», «Consiglia CasaZen», «Fornitori fidati», le pagine del sito («Aspetto sito», «Dominio pubblico», «Incorpora nel tuo sito», «Documenti sito»), «Stripe Connect», «Piano», «Fatturazione», il fisco e gli adempimenti («Profilo fiscale», «Fatturazione elettronica», «Invio a Polizia e ISTAT», «Identificazione»), i canali («Canali e calendari», «OTA», «Channel manager», «Integrazione»), l'operatività («Flusso delle prenotazioni», «Routine AI», «Portale ospiti») e la comunicazione («WhatsApp», «AI», «Marketing»); le voci su attivazione compaiono solo se attive; quelle del sito e dei pagamenti sono spiegate in Sito di prenotazione e Incassi e pagamenti. Se hai anche l'area Amministrazione, «Piano» e «Fatturazione» ti portano direttamente alla pagina «Fatturazione e piano» di Amministrazione.
 - Posti e titolare. Anche tu, titolare, occupi un posto del piano (con Starter i posti sono 2: tu e un'altra persona). Ogni persona attiva e ogni invito in attesa ne occupa uno. Di base puoi mandare al massimo 10 e-mail di invito ogni 24 ore (anche i «Reinvia» contano) e reinviare lo stesso invito una volta all'ora.
 - Profilo: apri il menu in alto a destra (le tue iniziali) e scegli «Profilo».
 - Chi non è amministratore che apre una pagina riservata legge «Riservato all'amministratore dell'organizzazione» e a chi rivolgersi. Non vede errori né dati.
@@ -9795,7 +9815,7 @@ Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'in
 
 #### Pagine di Amministrazione che non sono per gli utenti
 
-L'area «Console staff» (Cruscotto, Utenti, Fornitori, Inviti, Attività, SEO e Contenuti, Marketing, Conformità, Tassa di Soggiorno, Dati normativi, Regioni ISTAT, Processi, Configurazione AI, Ambiente demo, Preparazione strutture, QR di invito) è riservata al personale di CasaZen. Non serve a chi usa il prodotto e qui non è spiegata.
+L'area «Console staff» (Cruscotto, Utenti, Fornitori, Inviti, Attività, SEO e Contenuti, Marketing, Conformità, Processi, Preparazione strutture, QR di invito e, in fondo, Impostazioni con Integrazioni, Ambiente demo, Configurazione AI, Tassa di Soggiorno, Dati normativi, Regioni ISTAT) è riservata al personale di CasaZen. Non serve a chi usa il prodotto e qui non è spiegata.
 
 ### Come fare
 
@@ -9813,7 +9833,7 @@ Serve essere amministratore dell'organizzazione.
 3. Spunta «Mostra l'email di contatto agli ospiti» solo se vuoi che compaia sul tuo sito di prenotazione (di base non è pubblicata).
 4. Scegli la «Lingua dell'account»: è la lingua delle email che mandi al team, come gli inviti. I tuoi ospiti scelgono la loro.
 5. Premi «Salva impostazioni».
-CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione. Logo, colori e tema del sito si cambiano in «Aspetto sito».
+CasaZen controlla se l'indirizzo è libero. Se lo cambi, il vecchio indirizzo continua a portare al tuo sito e resta riservato a te, ma aggiorna comunque i link che hai condiviso (annunci, QR code, social). Ragione sociale e sede legale compaiono nel piè di pagina del sito di prenotazione e in fondo alle e-mail delle campagne (Ospiti e marketing). L'«Email di contatto» è anche l'indirizzo a cui arrivano le risposte degli ospiti alle campagne, anche se non la mostri sul sito: chi riceve l'e-mail la vede. Logo, colori e tema del sito si cambiano in «Aspetto sito».
 In questa pagina trovi anche Richieste ai fornitori: l'opzione «Invia le richieste anche a fornitori di riserva». Quando chiedi un intervento, la richiesta va al fornitore che scegli e anche ad altri fornitori della zona dichiarati come riserve. Il fornitore scelto ha un'ora per accettare: se non lo fa, il lavoro passa alla prima riserva che accetta. Per ogni richiesta puoi scegliere diversamente.
 
 #### Invitare una persona nel team

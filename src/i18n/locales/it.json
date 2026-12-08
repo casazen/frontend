@@ -2036,6 +2036,50 @@
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione."
       }
+    },
+    "integrations": {
+      "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
+      "status": {
+        "healthy": "Funziona",
+        "degraded": "Da completare",
+        "unhealthy": "Non funziona"
+      },
+      "checks": {
+        "database": "Database",
+        "hangfire": "Code di lavoro (Hangfire)",
+        "dbConnections": "Connessioni al database",
+        "email": "Email (Resend)",
+        "storage": "Archivio file",
+        "stripe": "Pagamenti (Stripe)",
+        "einvoicing": "Fatturazione elettronica (SDI)",
+        "biometrics": "Verifica dell’identità",
+        "auth0": "Accesso (Auth0)",
+        "vercel": "Domini (Vercel)",
+        "apiUrl": "Indirizzo pubblico dell’API",
+        "legal": "Documenti legali",
+        "comuni": "Elenco dei comuni ISTAT"
+      },
+      "health": {
+        "title": "Servizi esterni",
+        "description": "Si aggiorna da solo ogni minuto. Per ogni servizio non configurato è indicato cosa manca, mai i valori delle chiavi.",
+        "refresh": "Aggiorna",
+        "loading": "Caricamento dello stato dei servizi",
+        "loadError": "Non è stato possibile leggere lo stato dei servizi.",
+        "overall": "Stato complessivo",
+        "commit": "Versione {{commit}}"
+      },
+      "flags": {
+        "title": "Funzioni attive",
+        "description": "Le funzioni si accendono e si spengono con le variabili d’ambiente del backend che iniziano con Features__: qui si vede come sono in questo ambiente.",
+        "loading": "Caricamento delle funzioni",
+        "summary": "{{enabled}} attive su {{total}}",
+        "on": "Attiva",
+        "off": "Spenta"
+      },
+      "operations": {
+        "title": "Gestione delle connessioni",
+        "description": "Le pagine della console dove si preparano e si seguono le connessioni delle organizzazioni."
+      }
     }
   },
   "agencyFinance": {
@@ -3129,6 +3173,7 @@
       "edit": "Modifica",
       "edited": "Modifica salvata",
       "editFailed": "Impossibile salvare la modifica",
+      "editInStudio": "Modifica nello studio",
       "executed": {
         "already": "Era già approvato: non è stato inviato di nuovo.",
         "campaign": "Campagna approvata e programmata.",
@@ -3172,8 +3217,12 @@
     "edit": {
       "bodyLabel": "Testo della campagna",
       "campaignHint": "Il testo dell'email, sotto l'oggetto.",
+      "campaignHtmlReadOnly": "Questa e-mail ha un'impaginazione che qui non si modifica: puoi cambiare l'oggetto, oppure rifiutarla e prepararne una nuova.",
+      "campaignTextHint": "Scrivi il testo come lo leggerà l'ospite: una riga vuota separa i paragrafi. Il link alla struttura resta in fondo.",
       "description": "Cambia il testo prima di decidere. L'originale resta qui sotto.",
       "descriptionCampaign": "Cambia l'oggetto e il testo della campagna prima di approvarla. L'originale resta qui sotto.",
+      "descriptionCampaignLayout": "Cambia l'oggetto della campagna prima di approvarla. L'originale resta qui sotto.",
+      "descriptionCampaignSubject": "Cambia l'oggetto della campagna prima di approvarla.",
       "descriptionMessage": "Cambia il messaggio prima che parta verso l'ospite. L'originale resta qui sotto.",
       "descriptionReview": "Cambia la risposta prima che venga pubblicata sotto la recensione. L'originale resta qui sotto.",
       "error": {
@@ -6204,6 +6253,8 @@
         "none": "nessuno",
         "ota": "chat del portale",
         "reason": {
+          "campaignEmailOff": "i messaggi promozionali sono in pausa (nelle regole del marketing hai scelto «Nessuna» e-mail al mese)",
+          "campaignNeedsEmail": "un messaggio promozionale parte solo per e-mail all'indirizzo dell'ospite, e questo ospite non ne ha uno suo (una prenotazione da un portale dà solo l'indirizzo di inoltro del portale)",
           "contactInfoUnavailable": "il canale non comunica l'e-mail di questo ospite",
           "mappingNotConfirmed": "l'annuncio della conversazione non è ancora collegato a un tuo immobile",
           "noConversation": "non c'è una conversazione e non c'è un altro modo",
@@ -6265,6 +6316,7 @@
         "variableUnknown": "Nel testo c'è una parte tra doppie parentesi graffe che non è un dato che conosciamo: inseriscili con i pulsanti."
       },
       "failure": {
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi il messaggio promozionale non è partito. Contatta l'assistenza di CasaZen.",
         "channelRefused": "Non è partito: il canale ha segnalato un errore.",
         "chatNotLicensed": "Non è partito: la chat del portale non è ancora attiva per questo annuncio.",
         "manualVerify": "Non sappiamo se il messaggio è arrivato: controlla la conversazione prima di inviarlo di nuovo.",
@@ -6286,7 +6338,9 @@
       "reason": {
         "bookingCancelled": "La prenotazione è stata annullata: il messaggio non parte.",
         "bySystem": "Saltato da CasaZen.",
-        "campaignNeedsConsent": "L'ospite non ha dato il consenso a ricevere messaggi di marketing.",
+        "campaignNeedsConsent": "L'ospite non ha dato il consenso a ricevere messaggi di marketing, o ha annullato l'iscrizione.",
+        "campaignEmailOff": "I messaggi promozionali sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
+        "campaignNeedsEmail": "Un messaggio promozionale parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
         "channelRule": "Le regole del canale non permettono questo testo in questa conversazione, per esempio un link nella richiesta di una prenotazione.",
         "checkInCompleted": "L'ospite ha già completato il check-in online: il link non serve più.",
         "checkInNotOpen": "Il soggiorno non ha un check-in aperto (non è confermato o è già finito): il link non serve.",
@@ -6536,8 +6590,6 @@
       "scheduleError": "Impossibile programmare la campagna"
     },
     "report": {
-      "opened": "Aperte",
-      "clicked": "Cliccate",
       "bounced": "Rimbalzate",
       "title": "Rapporto campagna",
       "sent": "Inviate",
@@ -9525,14 +9577,14 @@
       "confirmationError": "Non siamo riusciti a inviare la richiesta di conferma. Riprova tra qualche istante.",
       "confirmationLimit": "Hai già inviato il numero massimo di richieste a questo indirizzo: non se ne possono inviare altre.",
       "confirmationSent": "Richiesta inviata: l'ospite riceverà un'e-mail per confermare.",
-      "confirmationSuppressed": "Non puoi chiedere la conferma: l'ospite ha chiesto di non ricevere più e-mail.",
       "confirmationTooSoon": "Una richiesta è partita da pochi minuti: aspetta che l'ospite risponda prima di inviarne un'altra.",
       "description": "Come puoi raggiungere questo ospite e che cosa ti permette di fare ogni contatto.",
-      "empty": "Nessun contatto registrato per questo ospite.",
+      "empty": "Nessun contatto da mostrare per questo ospite. Vedi solo i contatti lasciati nelle case che gestisci.",
       "fields": {
         "basis": "Base",
         "channel": "Canale",
         "confirmation": "Conferma",
+        "delivery": "Consegna",
         "optOut": "Disiscrizione",
         "origin": "Da dove arriva"
       },
@@ -9540,6 +9592,7 @@
         "CheckIn": "Check-in online",
         "DirectBooking": "Prenotazione sul sito diretto",
         "GuestPage": "Pagina dell'ospite",
+        "Imported": "Importato da un file",
         "Manual": "Inserito a mano",
         "OctorateContactInfo": "Prenotazione del channel manager",
         "OtaForward": "Indirizzo di inoltro del portale",
@@ -9548,17 +9601,20 @@
       "otaForward": "Indirizzo di inoltro del portale: solo messaggi di servizio.",
       "reachability": {
         "channelNotAvailable": "L'ospite ha dato il consenso, ma CasaZen non invia ancora messaggi su questo canale.",
-        "marketable": "Puoi scrivergli per novità e offerte.",
+        "importNotConfirmed": "Non puoi ancora scrivergli per novità e offerte: l'indirizzo arriva da un elenco importato e l'ospite non l'ha ancora confermato.",
+        "marketable": "Puoi scrivergli per novità e offerte: ha confermato l'indirizzo.",
         "noBasis": "Non puoi scrivergli per novità e offerte: non ha dato il consenso.",
-        "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: ha dato il consenso ma non ha confermato l'indirizzo.",
+        "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: deve prima confermare l'indirizzo dall'e-mail di conferma.",
         "otaForward": "Non puoi scrivergli per novità e offerte: è l'indirizzo di inoltro del portale, vale solo per i messaggi sul soggiorno.",
         "suppressed": "Non puoi scrivergli per novità e offerte: ha chiesto di non essere più contattato.",
+        "undeliverable": "Non puoi scrivergli per novità e offerte: le e-mail a questo indirizzo non vengono consegnate oppure sono state segnalate come spam.",
         "unknown": "Non puoi scrivergli per novità e offerte su questo contatto."
       },
       "sendConfirmation": "Invia la richiesta di conferma",
       "sendConfirmationFor": "Invia la richiesta di conferma a {{value}}",
       "suppressed": "Sì, ha chiesto di non essere più contattato su questo canale",
       "title": "Contatti",
+      "undeliverable": "Bloccata: le e-mail non arrivano oppure sono state segnalate come spam",
       "withdrawals": "Il ritiro di un consenso si gestisce nella scheda privacy dell'ospite, non qui.",
       "withdrawalsLink": "Apri la scheda privacy"
     },
@@ -9683,6 +9739,23 @@
         "label": "Tag",
         "placeholder": "Es. VIP"
       }
+    },
+    "importedConfirmations": {
+      "action": "Chiedi la conferma agli importati",
+      "confirm": "Invia le richieste",
+      "description": "Ogni ospite importato con il consenso o come cliente passato, che non ha ancora confermato l'indirizzo e a cui non hai mai chiesto la conferma, riceve un'e-mail: spiega che lo hai inserito nella tua lista e chiede se vuole ricevere le tue offerte.",
+      "error": "Non siamo riusciti a inviare le richieste. Riprova tra qualche istante.",
+      "final": "Le e-mail partono subito e non si possono ritirare.",
+      "limit": "Ogni giorno ne parte un numero massimo: se sono di più, le altre partono quando ripeti la richiesta un altro giorno.",
+      "limitReached_one": "Il limite di oggi è già raggiunto: la richiesta per un ospite importato partirà quando la ripeti domani.",
+      "limitReached_other": "Il limite di oggi è già raggiunto: le richieste per {{count}} ospiti importati partiranno quando le ripeti domani.",
+      "none": "Nessuna richiesta da inviare: ogni ospite importato ha già ricevuto la sua e-mail o ha confermato.",
+      "once": "Ognuno riceve una sola e-mail: chi non conferma non riceve nulla di promozionale.",
+      "queued_one": "Una richiesta di conferma in partenza.",
+      "queued_other": "{{count}} richieste di conferma in partenza.",
+      "remaining_one": "Un'altra supera il limite di oggi: ripeti la richiesta domani.",
+      "remaining_other": "Altre {{count}} superano il limite di oggi: ripeti la richiesta domani.",
+      "title": "Inviare la richiesta di conferma agli ospiti importati?"
     },
     "list": {
       "actions": {
@@ -9827,12 +9900,16 @@
         "label": "Solo messaggi sul soggiorno"
       },
       "softOptIn": {
-        "hint": "Ha prenotato direttamente da te: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
-        "label": "Cliente diretto: puoi scrivergli"
+        "hint": "Ha prenotato direttamente da te e ha confermato l'indirizzo: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "label": "Cliente diretto, confermato"
       },
       "toConfirm": {
-        "hint": "Ha accettato di ricevere e-mail ma non ha ancora confermato l'indirizzo (oppure ha chiesto di non riceverne più). Per ora non puoi scrivergli per novità e offerte: apri la scheda per vedere come stanno le cose.",
+        "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
         "label": "Deve confermare l'e-mail"
+      },
+      "undeliverable": {
+        "hint": "Le e-mail promozionali a questo indirizzo non sono arrivate: l'indirizzo non esiste o non accetta posta, oppure l'ospite le ha segnalate come spam. CasaZen non gli invia più novità e offerte; per i messaggi sul soggiorno verifica l'indirizzo con l'ospite.",
+        "label": "E-mail non consegnate"
       },
       "unsubscribed": {
         "hint": "Ha chiesto di non ricevere più e-mail promozionali, quindi non puoi scrivergli per novità e offerte. I messaggi sul soggiorno possono comunque arrivare.",
@@ -10898,7 +10975,8 @@
       "loading": "Carico i documenti fiscali…",
       "notFound": "Non troviamo i documenti di questa prenotazione, oppure non hai accesso.",
       "open": "Tutti i documenti fiscali",
-      "title": "Documento fiscale"
+      "title": "Documenti fiscali",
+      "contains": "Contiene:"
     },
     "correction": {
       "close": "Chiudi",
@@ -11284,6 +11362,22 @@
         "submitted": "Il file è stato preso in carico dal canale: ora aspettiamo la risposta dello SDI. La vedi qui, e nel «Da fare» se viene scartato.",
         "unconfirmed": "Non siamo riusciti a confermare l’invio: controlla lo stato qui sopra prima di riprovare.",
         "ownChannel": "Invii le fatture con il tuo servizio: CasaZen non ha inviato niente. Scarica l’XML, caricalo sul tuo servizio e poi premi «Dichiara inviato a mano»."
+      }
+    },
+    "page": {
+      "summary": "Riepilogo",
+      "content": "Cosa contiene",
+      "booking": "Prenotazione"
+    },
+    "related": {
+      "title": "Documenti collegati",
+      "loading": "Carico i documenti collegati…",
+      "failed": "Non riesco a leggere i documenti collegati.",
+      "none": "Nessun altro documento per questa prenotazione.",
+      "relation": {
+        "replaced": "Sostituito da questo documento",
+        "credited": "Stornato da questo documento",
+        "credits": "Storna questo documento"
       }
     }
   },
@@ -12382,8 +12476,8 @@
       "edit": "Controlla o modifica",
       "empty": "Nessun dato di fatturazione per questa prenotazione.",
       "kind": {
-        "Company": "Fattura per un'azienda.",
-        "Guest": "Fattura per una persona."
+        "Company": "Documenti intestati a un'azienda.",
+        "Guest": "Documenti intestati a una persona."
       },
       "loadFailed": "Non riesco a leggere i dati di fatturazione.",
       "loading": "Leggo i dati di fatturazione…",
@@ -16459,7 +16553,11 @@
         "description": "Hai chiesto di non ricevere più le e-mail di questa struttura, quindi non abbiamo confermato nulla. Se vuoi tornare a riceverle, chiedile di iscriverti di nuovo.",
         "title": "Iscrizione non confermata"
       },
-      "title": "Confermi la tua iscrizione?"
+      "title": "Confermi la tua iscrizione?",
+      "undeliverable": {
+        "description": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non possiamo confermare l'iscrizione. Se vuoi ricevere le offerte, scrivi alla struttura.",
+        "title": "Iscrizione non confermata"
+      }
     },
     "unsubscribe": {
       "action": "Annulla iscrizione",
@@ -17652,7 +17750,17 @@
       "website": "Sito di prenotazione",
       "money": "Pagamenti e piano",
       "tools": "Integrazioni e assistente",
-      "empty": "Nessuna impostazione disponibile per il tuo ruolo."
+      "empty": "Nessuna impostazione disponibile per il tuo ruolo.",
+      "business": "Attività",
+      "access": "Utenti e accessi",
+      "payments": "Pagamenti",
+      "compliance": "Fisco e adempimenti",
+      "channels": "Canali e integrazioni",
+      "calendars": "Calendari",
+      "operations": "Operatività",
+      "communication": "Comunicazione e AI",
+      "platform": "Piattaforma",
+      "reference": "Tabelle normative"
     },
     "accountant": "Commercialista",
     "accountHome": "Home",
@@ -17783,7 +17891,7 @@
     "activities": "Attività",
     "inviteQr": "QR di invito",
     "reviews": "Recensioni",
-    "bookingFlow": "Flusso",
+    "bookingFlow": "Flusso delle prenotazioni",
     "routines": "Routine AI",
     "channelCommissions": "Commissioni dei canali",
     "channels": "Canali e calendari",
@@ -17795,7 +17903,13 @@
     "selfBilling": "Autofatture (TD17)",
     "withholding": "Ritenute d'acconto",
     "sdiUsage": "Consumi SDI",
-    "serviceDisputes": "Contestazioni"
+    "serviceDisputes": "Contestazioni",
+    "taxProfile": "Profilo fiscale",
+    "billingSetup": "Fatturazione",
+    "policeSender": "Invio a Polizia e ISTAT",
+    "octorateConnect": "Channel manager",
+    "marketingSettings": "Marketing",
+    "adminIntegrations": "Integrazioni"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -19737,10 +19851,10 @@
     "slugCheckFailed": "Impossibile verificare la disponibilità ora: verrà controllata al salvataggio.",
     "slugChangeNotice": "Il vecchio indirizzo ({{previous}}) continuerà a portare al tuo sito e resterà riservato a te. Aggiorna comunque i link che hai condiviso (annunci, QR code, social) con quello nuovo.",
     "contactEmailLabel": "Email di contatto",
-    "contactEmailHelp": "Qui ricevi le notifiche di CasaZen (prenotazioni, richieste, avvisi).",
+    "contactEmailHelp": "Qui ricevi le notifiche di CasaZen (prenotazioni, richieste, avvisi) e le risposte degli ospiti ai tuoi messaggi e alle campagne.",
     "contactEmailPublicLabel": "Mostra l'email di contatto agli ospiti",
-    "contactEmailPublicHelp": "Non pubblicata di default. Attiva questa opzione per mostrarla sul tuo sito di prenotazione pubblico.",
-    "operatorHelp": "Obbligatori per legge se eserciti un'attività. Compaiono nel piè di pagina del tuo sito di prenotazione, con la partita IVA del profilo fiscale se ne hai una. (Testo in bozza, da rivedere.)",
+    "contactEmailPublicHelp": "Non pubblicata di default. Attiva questa opzione per mostrarla sul tuo sito di prenotazione pubblico e in fondo alle e-mail delle campagne.",
+    "operatorHelp": "Obbligatori per legge se eserciti un'attività. Compaiono nel piè di pagina del tuo sito di prenotazione, con la partita IVA del profilo fiscale se ne hai una, e in fondo alle e-mail promozionali delle campagne. (Testo in bozza, da rivedere.)",
     "legalNameLabel": "Ragione sociale",
     "registeredOfficeLabel": "Sede legale",
     "registeredOfficeExample": "Via Roma 1, 70121 Bari (BA)",
@@ -23187,7 +23301,7 @@
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
           "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
-          "Per preparare una routine ricorrente vai in Affitti brevi → Routine AI. Su telefono apri Altro. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
+          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
         ]
       },
       "ical": {
@@ -23214,7 +23328,8 @@
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
-          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare."
+          "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare.",
+          "Se «Ospiti e marketing» è attivo, un ospite riceve novità e offerte solo dopo aver confermato l'indirizzo dall'e-mail di conferma: vale per chi ha dato il consenso, per i clienti diretti e per gli ospiti importati da un file. Nella scheda dell'ospite, in «Contatti», premi «Invia la richiesta di conferma». Se gestisci solo alcune case, nella scheda vedi solo i contatti lasciati in quelle case."
         ]
       },
       "compliance": {
@@ -23235,7 +23350,7 @@
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
-          "Nella scheda Pagamento della prenotazione trovi i Dati di fatturazione: a chi va intestata la fattura e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
+          "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
@@ -23243,11 +23358,12 @@
       },
       "team": {
         "title": "Organizzazione, persone e permessi",
-        "keywords": "agenzia amministrazione inviti piano fatturazione",
+        "keywords": "agenzia amministrazione inviti piano fatturazione impostazioni configurazione",
         "steps": [
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Impostazioni, in fondo al menu di Affitti brevi, è l’unico posto dove si configura l’area e la vedono solo il titolare e gli amministratori dell’organizzazione. Raccoglie area di lavoro (organizzazione, inviti, fornitori fidati), sito di prenotazione, pagamenti e piano, fisco e adempimenti (profilo fiscale, fatturazione, invio a Polizia e ISTAT, identificazione e accesso), canali e integrazioni (canali e calendari, OTA, channel manager), operatività (flusso delle prenotazioni, routine AI, portale ospiti) e comunicazione (WhatsApp, AI, marketing). Chi ha un altro ruolo non vede Impostazioni e, se apre l’indirizzo di una di queste pagine, legge che è riservata.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
       },
@@ -23267,6 +23383,7 @@
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
+          "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
@@ -25381,14 +25498,16 @@
         "none": "Non iscritto",
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
-        "softOptIn": "Ricevi offerte su soggiorni simili",
+        "softOptIn": "Offerte su soggiorni simili solo dopo la conferma",
+        "undeliverable": "E-mail non consegnate",
         "withdrawn": "Annullato"
       },
       "stateDetail": {
         "confirmed": "Riceverai novità e offerte della struttura.",
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
-        "softOptIn": "Ti scriviamo perché hai prenotato direttamente dalla struttura. Puoi opporti in ogni momento, gratis.",
+        "softOptIn": "Hai prenotato direttamente dalla struttura: potrà proporti soggiorni simili solo se confermerai il tuo indirizzo dal link di un'e-mail di conferma. Finché non confermi, non ti scriviamo offerte. Puoi opporti in ogni momento, gratis.",
+        "undeliverable": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non ti mandiamo offerte qui. Se l'indirizzo è sbagliato o vuoi usarne un altro, scrivi alla struttura.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },
       "title": "Offerte e novità",
@@ -27472,7 +27591,7 @@
         "alreadyInvited": "L'invito per questa prenotazione è già stato inviato (da te o da una routine): parte una volta sola.",
         "alreadyReviewed": "L'ospite ha già scritto la recensione: nessun invito inviato.",
         "bookingNotActive": "La prenotazione è stata annullata o l'ospite non è arrivato: le azioni dopo l'attesa non sono partite.",
-        "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing.",
+        "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione.",
         "cleaningFailed": "La pulizia non si è potuta creare: non è stato creato nulla e il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningNeedsBooking": "La pulizia si crea per un soggiorno e questo evento non ne ha uno.",
         "cleaningNotConfigured": "Questo immobile non ha chi pulisce, o l'impostazione è spenta: nessuna pulizia creata. Impostala nella scheda dell'immobile.",
@@ -27490,7 +27609,10 @@
         "reviewNeedsBooking": "La richiesta di recensione si fa per una prenotazione e questo evento non ne ha una.",
         "tooEarly": "Il giorno del check-out non è ancora passato: l'invito si può mandare dal giorno dopo.",
         "tooLate": "Sono passati più di 14 giorni dal check-out: il link sarebbe scaduto, nessun invito inviato.",
-        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata."
+        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
+        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
+        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -35867,6 +35989,12 @@
       "line": "Garanzia CasaZen",
       "note": "Comprende {{amount}} di garanzia CasaZen: entro un giorno dal servizio puoi segnalare un problema e ottenere un rimborso.",
       "paid": "Comprende {{amount}} di garanzia CasaZen, che resta a CasaZen anche se ottieni un rimborso."
+    }
+  },
+  "settingsHub": {
+    "marketing": {
+      "description": "Mittente, consensi e stile delle campagne agli ospiti.",
+      "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
     }
   }
 }

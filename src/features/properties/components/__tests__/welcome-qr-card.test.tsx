@@ -32,7 +32,7 @@ function renderCard() {
   );
 }
 
-describe('WelcomeQrCard (CRM-03)', () => {
+describe('WelcomeQrCard', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.clearAllMocks();

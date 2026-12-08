@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { History, ImageIcon, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   assetQueryKey,
+  singleAssetQueryKey,
   contentStudioApi,
   marketingStudioApi,
   revisionsQueryKey,
@@ -46,6 +47,7 @@ import {
   sameCreative,
 } from './channel-rules';
 import { EmailRenderPreview, type PreviewDevice } from './email-render-preview';
+import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
 
@@ -99,15 +101,15 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
   const assets = useQuery({ queryKey: assetQueryKey, queryFn: marketingStudioApi.assets });
-  const asset = assets.data?.find((item) => item.id === assetId);
-  const lookedAgain = useRef<string | null>(null);
-  useEffect(() => {
-    // The list may have been cached before this asset was generated: ask once more before calling it missing.
-    if (assets.isSuccess && !asset && !assets.isFetching && lookedAgain.current !== assetId) {
-      lookedAgain.current = assetId;
-      void assets.refetch();
-    }
-  }, [assets, asset, assetId]);
+  const listed = assets.data?.find((item) => item.id === assetId);
+  // The list holds the newest 200 and may predate this content (a new one, an older one opened from the approvals): it is read by its own link then.
+  const single = useQuery({
+    queryKey: singleAssetQueryKey(assetId),
+    queryFn: () => contentStudioApi.asset(assetId),
+    enabled: assets.isSuccess && !listed && !assets.isFetching,
+    retry: false,
+  });
+  const asset = listed ?? single.data;
   const [baseline, setBaseline] = useState<Baseline | null>(null);
   const [subject, setSubject] = useState('');
   const [creative, setCreative] = useState<MarketingCreative>(() => creativeOf(null, ''));
@@ -127,6 +129,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
     setVisual(fresh.creative.html !== null);
     setEditorSeed((seed) => seed + 1);
     client.setQueryData<GeneratedContent[]>(assetQueryKey, (list) => list?.map((item) => (item.id === next.id ? next : item)));
+    if (client.getQueryData(singleAssetQueryKey(next.id))) client.setQueryData(singleAssetQueryKey(next.id), next);
     void client.invalidateQueries({ queryKey: revisionsQueryKey(next.id) });
   };
 
@@ -189,7 +192,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   });
   const reload = async () => {
     const list = await assets.refetch();
-    const fresh = list.data?.find((item) => item.id === assetId);
+    const fresh = list.data?.find((item) => item.id === assetId) ?? (listed ? undefined : (await single.refetch()).data);
     if (fresh) load(fresh);
     save.reset();
     refine.reset();
@@ -197,7 +200,8 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 
   if (assets.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
   if (assets.isError) return <Alert variant="danger">{marketingErrorText(assets.error, t)}</Alert>;
-  if (!asset && !assets.isFetching) return <Alert variant="warning">{t('marketingHub.studio.missing')}</Alert>;
+  if (!asset && (single.isPending || assets.isFetching)) return <Skeleton className="h-96 w-full rounded-2xl" />;
+  if (!asset) return <Alert variant="warning">{t('marketingHub.studio.missing')}</Alert>;
   if (!asset || !baseline) return <Skeleton className="h-96 w-full rounded-2xl" />;
 
   const patch = (change: Partial<MarketingCreative>) => setCreative((current) => ({ ...current, ...change }));
@@ -547,6 +551,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
           <>
             {preview.isError ? <Alert variant="warning">{t('marketingHub.studio.preview.stale', { reason: marketingErrorText(preview.error, t) })}</Alert> : null}
             <EmailRenderPreview rendered={preview.data} senderName={sender} device={device} loading={preview.isPending} stale={preview.isFetching || preview.isError} />
+            <SenderNotice />
           </>
         ) : (
           <>
@@ -562,11 +567,12 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 interface ContentStudioDialogProps {
   assetId: string | null;
   propertyName?: string;
+  notice?: string;
   onOpenChange: (open: boolean) => void;
   onSaved?: (asset: GeneratedContent) => void;
 }
 
-export function ContentStudioDialog({ assetId, propertyName, onOpenChange, onSaved }: ContentStudioDialogProps) {
+export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChange, onSaved }: ContentStudioDialogProps) {
   const { t } = useTranslation();
   const [dirty, setDirty] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
@@ -602,6 +608,11 @@ export function ContentStudioDialog({ assetId, propertyName, onOpenChange, onSav
             }
           >
             {t('marketingHub.studio.unsavedClose')}
+          </Alert>
+        ) : null}
+        {notice ? (
+          <Alert variant="info" data-testid="studio-notice">
+            {notice}
           </Alert>
         ) : null}
         {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} /> : null}

@@ -3,7 +3,7 @@ import { applyProfileFilters, looksLikeContact, readProfileFilters, toListParams
 
 const read = (query: string) => readProfileFilters(new URLSearchParams(query));
 
-describe('the state of the list of CRM profiles lives in the address (E07/F01/US04/T01)', () => {
+describe('the state of the list of CRM profiles lives in the address', () => {
   it('readProfileFilters_PlainAddress_IsThePlainList', () => {
     expect(read('')).toEqual({
       search: '',

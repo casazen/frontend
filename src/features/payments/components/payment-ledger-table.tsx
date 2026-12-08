@@ -77,7 +77,7 @@ function LedgerDocument({ document, href }: { document: PaymentLedgerDocument | 
   return (
     <div className="min-w-0" data-testid="payment-ledger-document">
       {href ? (
-        <Link to={href} className={LINK} data-testid="payment-ledger-document-link">
+        <Link to={`${href}/${encodeURIComponent(document.id)}`} className={LINK} data-testid="payment-ledger-document-link">
           {name}
         </Link>
       ) : (
@@ -97,6 +97,7 @@ interface PaymentLedgerTableProps {
   /** The channel of the booking whose lines these are (`Airbnb`, `BookingCom`...): the lines it collected show its logo. */
   channel?: string | null;
   documentHref?: string | null;
+  showDocuments?: boolean;
   isLoading?: boolean;
   isError?: boolean;
   error?: unknown;
@@ -111,7 +112,8 @@ interface PaymentLedgerTableProps {
 /**
  * The payment ledger (FIS-05, NF-85, E06/F04/US01/T04): one table with one row for each line of what was collected, whatever the way. A row says where the money
  * comes from and the day, the amount, the commission, the net and the day it is credited, the state in words with a color and an icon, and the fiscal document of
- * the booking with its own state. On a phone each row is a card with the same things.
+ * the booking with its own state, which opens the page of that document (left out with `showDocuments={false}`, where the documents are already listed next to the
+ * table). On a phone each row is a card with the same things.
  *
  * Every amount is shown as the server wrote it, in the language of the person and in the currency of its own line: nothing is added up, rounded to another unit or
  * converted, the commission is written as a deduction, and a figure the server did not give is a dash, never a 0. Two currencies are never in one figure. Only a
@@ -124,6 +126,7 @@ export function PaymentLedgerTable({
   showBooking = false,
   channel = null,
   documentHref = null,
+  showDocuments = true,
   isLoading = false,
   isError = false,
   error,
@@ -200,13 +203,17 @@ export function PaymentLedgerTable({
         header: t('paymentLedger.columns.state'),
         cell: ({ line }) => <StateBadge line={line} />,
       },
-      {
-        key: 'document',
-        header: t('paymentLedger.columns.document'),
-        cell: ({ line }) => <LedgerDocument document={line.document} href={documentHref} />,
-      },
+      ...(showDocuments
+        ? [
+            {
+              key: 'document',
+              header: t('paymentLedger.columns.document'),
+              cell: ({ line }: LedgerRow) => <LedgerDocument document={line.document} href={documentHref} />,
+            } satisfies DataColumn<LedgerRow>,
+          ]
+        : []),
     ];
-  }, [t, language, showBooking, channel, documentHref]);
+  }, [t, language, showBooking, channel, documentHref, showDocuments]);
 
   const renderCard = ({ line }: LedgerRow) => {
     const notAvailable = t('paymentLedger.notAvailable');
@@ -256,9 +263,11 @@ export function PaymentLedgerTable({
             line.creditDate ? <Figure testId="payment-ledger-credit">{formatLedgerDay(line.creditDate, language)}</Figure> : <MissingValue label={notAvailable} testId="payment-ledger-credit" />,
           )}
         </dl>
-        <div className="text-sm">
-          <LedgerDocument document={line.document} href={documentHref} />
-        </div>
+        {showDocuments ? (
+          <div className="text-sm">
+            <LedgerDocument document={line.document} href={documentHref} />
+          </div>
+        ) : null}
       </div>
     );
   };

@@ -136,9 +136,9 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 
 ### Com'è fatto il menu
 - **Barra laterale (computer e tablet).** In alto c'è il selettore d'area con il nome della tua organizzazione. Sotto, le voci sono raggruppate con un titolo: per esempio in Affitti brevi «Ogni giorno», «La tua offerta» e «Gestione». In Amministrazione c'è «Il tuo account» e «Proprietari» (se attivo). Le voci hanno un numero rosso quando c'è qualcosa di urgente (per esempio gli adempimenti con rischio di sanzione o le attività urgenti).
-- **Pagine collegate.** Molte voci hanno delle **schede** in alto nella pagina. Per esempio «Immobili» ha le schede «Interventi», «Fornitori fidati», «Canali e calendari», «Attivazione». Così il menu resta corto.
-- **«Altro».** Raccoglie le pagine meno usate: per esempio in Affitti lunghi «Report fiscale» e «Spese condominiali», nel Portale fornitori «Profilo» e «Guida iCal». Contiene anche le pagine di una sezione che il tuo ruolo non può aprire. Si apre e si chiude con un tocco.
-- **Impostazioni e inviti, in basso.** Le impostazioni dell'area (e «Consiglia CasaZen») sono fisse sotto il menu.
+- **Pagine collegate.** Molte voci hanno delle **schede** in alto nella pagina. Per esempio «Immobili» ha le schede «Interventi» e «Attivazione». Così il menu resta corto.
+- **«Altro».** Raccoglie le pagine meno usate: per esempio in Affitti lunghi «Report fiscale» e «Spese condominiali», nel Portale fornitori «Guida iCal». Contiene anche le pagine di una sezione che il tuo ruolo non può aprire. Si apre e si chiude con un tocco.
+- **Impostazioni e inviti, in basso.** Le impostazioni dell'area (e «Consiglia CasaZen») sono fisse sotto il menu. In Affitti brevi **Impostazioni è l'unico posto dove si configura l'area** e la vedono solo il titolare e gli amministratori dell'organizzazione: nelle altre voci restano solo le pagine del lavoro di tutti i giorni.
 - **Comprimi menu / Espandi menu.** Riduce la barra alle sole icone. Sul tablet la barra è sempre ridotta; passando sopra un'icona ne vedi il nome.
 - **Telefono: barra in basso.** Mostra quattro voci fisse e «Altro». In Affitti brevi sono «Cruscotto», «Calendario», «Prenotazioni», «Immobili». «Altro» apre un foglio con il resto del menu, il selettore d'area, il tuo account (profilo, lingua, «Esci»).
 - **Menu del profilo.** Il cerchio con le tue iniziali in alto a destra apre: il tuo nome ed email, «Profilo», la lingua, «Le tue aree» (se ne hai più di una), «Personalizza area di lavoro» e «Esci».
@@ -149,16 +149,15 @@ Vedi solo le aree che il tuo ruolo permette e solo gli immobili che ti sono asse
 |---|---|---|
 | Ogni giorno | Cruscotto | Da fare, Da approvare, Verifiche |
 | Ogni giorno | Calendario | – |
-| Ogni giorno | Adempimenti | Alloggiati, Report Alloggiati, CIN, Identificazione |
-| Ogni giorno | Routine AI (su attivazione) | – |
-| Ogni giorno | Prenotazioni | Ospiti, Recensioni, Flusso |
+| Ogni giorno | Adempimenti | Alloggiati, Report Alloggiati, CIN |
+| Ogni giorno | Prenotazioni | Ospiti, Recensioni |
 | Ogni giorno | Messaggi | – |
-| La tua offerta | Immobili | Interventi, Fornitori fidati, Canali e calendari, Attivazione, OTA (su attivazione) |
+| La tua offerta | Immobili | Interventi, Attivazione |
 | La tua offerta | Sito di prenotazione | – |
 | La tua offerta | Marketplace | – |
 | Gestione | Incassi | Ricavi, Report, Commercialista (su attivazione), Documenti, Regime fiscale, Documenti fiscali (su attivazione) |
 | Gestione | Ospiti e marketing (su attivazione) | Ospiti, Gruppi, Campagne, Schede doppie |
-| In fondo | Impostazioni | Organizzazione, Consiglia CasaZen, Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito, Stripe Connect, Piano, Fatturazione, Portale ospiti (su attivazione), AI |
+| In fondo | Impostazioni (titolare e amministratori) | Area di lavoro: Organizzazione, Consiglia CasaZen, Fornitori fidati · Sito di prenotazione: Aspetto sito, Dominio pubblico, Incorpora nel tuo sito (su attivazione), Documenti sito · Pagamenti e piano: Stripe Connect, Piano, Fatturazione · Fisco e adempimenti: Profilo fiscale, Fatturazione elettronica (su attivazione), Invio a Polizia e ISTAT, Identificazione · Canali e integrazioni: Canali e calendari, OTA (su attivazione), Channel manager (su attivazione), Integrazione (su attivazione) · Operatività: Flusso delle prenotazioni, Routine AI (su attivazione), Portale ospiti (su attivazione) · Comunicazione e AI: WhatsApp (su attivazione), AI, Marketing (su attivazione) |
 
 Non vedi tutte le voci: dipendono da ruolo, permessi e funzioni attive. In Amministrazione trovi «Home», «Persone», «Immobili», in fondo «Fatturazione» e «Impostazioni» (con il piano Agency anche «Proprietari» e «Chiusura mensile»). Affitti lunghi ha «Panoramica», «Immobili» e, in fondo, «Impostazioni» (schede «Organizzazione», «Consiglia CasaZen», «Piano», «Fatturazione»).
 

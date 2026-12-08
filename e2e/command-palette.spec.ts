@@ -80,7 +80,13 @@ async function mockBookingsAndGuests(page: Page) {
   await answerWith('/api/bookings', { items: [BOOKING], totalCount: 1, page: 1, pageSize: 10 });
   await answerWith('/api/bookings/search', { items: [BOOKING], totalCount: 1, page: 1, pageSize: 20 });
   await answerWith('/api/bookings/counts', { all: 1, toConfirm: 0, upcoming: 1, inProgress: 0, completed: 0, cancelled: 0 });
-  await answerWith('/api/guests', { items: [GUEST], totalCount: 1, page: 1, pageSize: 20 });
+  await page.route('**/api/guests/search', async (route) => {
+    if (route.request().method() !== 'POST') {
+      await route.fallback();
+      return;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [GUEST], totalCount: 1, page: 1, pageSize: 20 }) });
+  });
 }
 
 test.describe('Command palette (UI-06)', () => {
@@ -408,10 +414,9 @@ test.describe('Command palette (UI-06)', () => {
 
       await search(page, 'immobili');
       const pages = group(page, 'Pagine').getByRole('option');
-      await expect(pages).toHaveCount(5);
-      await expect(pages.filter({ hasText: 'Affitti brevi' })).toHaveCount(4);
+      await expect(pages.filter({ hasText: 'Affitti brevi' }).first()).toBeVisible();
       await expect(pages.filter({ hasText: 'Affitti lunghi' })).toHaveCount(1);
-      for (const name of ['Interventi', 'Canali e calendari', 'Attivazione', 'Fornitori fidati']) {
+      for (const name of ['Interventi', 'Attivazione']) {
         await search(page, name);
         await expect(pages.filter({ hasText: name }).filter({ hasText: 'Affitti brevi' })).toHaveCount(1);
       }

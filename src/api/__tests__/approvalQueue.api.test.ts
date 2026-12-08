@@ -36,6 +36,16 @@ describe('approvalQueueApi (NF-68 endpoints of api/approval-queue)', () => {
     expect(ApiClient.put).toHaveBeenCalledWith('/approval-queue/a1/edit', { text: 'Dalle 16.' });
   });
 
+  it('edit_SendsHowTheBodyIsReadOnlyWhenItIsGiven', async () => {
+    vi.mocked(ApiClient.put).mockResolvedValue({ id: 'c1' });
+
+    await approvalQueueApi.edit('c1', 'Offerta\n\nRiga 1', 'text');
+    await approvalQueueApi.edit('c1', 'Offerta\n\nRiga 1', undefined);
+
+    expect(ApiClient.put).toHaveBeenNthCalledWith(1, '/approval-queue/c1/edit', { text: 'Offerta\n\nRiga 1', bodyFormat: 'text' });
+    expect(ApiClient.put).toHaveBeenNthCalledWith(2, '/approval-queue/c1/edit', { text: 'Offerta\n\nRiga 1' });
+  });
+
   it('approve_PostsToTheApproveEndpointOfTheItemWithNoBody', async () => {
     vi.mocked(ApiClient.post).mockResolvedValueOnce({ id: 'a1', originActionResult: 'Sent' });
 

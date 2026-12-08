@@ -82,7 +82,7 @@ interface MergeCandidateCardProps {
 }
 
 /**
- * One merge proposal (E07/F01/US04/T03, NF-88): the two guests facing each other with the words that say how likely it is that they are
+ * One merge proposal: the two guests facing each other with the words that say how likely it is that they are
  * one person between them, why, in words (never a date or a document), and the two decisions. "Merge" asks which card to keep (none is
  * chosen for the host) and says plainly that the history and the contacts of the other move to it, that no choice about e-mails changes
  * and that it cannot be undone. "They are different people" asks once and the pair never comes back. A proposal already decided, or

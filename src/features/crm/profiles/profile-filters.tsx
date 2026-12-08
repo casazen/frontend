@@ -197,7 +197,7 @@ interface ProfileFiltersProps {
 }
 
 /**
- * The search, the order and the filters of the list of profiles (E07/F01/US04/T01): country, language, the channel the guest booked on, a
+ * The search, the order and the filters of the list of profiles: country, language, the channel the guest booked on, a
  * tag, the minimum of stays and whether the guest can be written to by e-mail. The search and the order are always in sight; the filters
  * are in a panel that opens by itself when one is on, so that the page is calm until the host needs it. The server narrows everything
  * to the properties the caller reaches; nothing here asks for a document, a birth date or a birth place.

@@ -5,6 +5,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { toast } from 'sonner';
 import { approvalQueueApi } from '@/api/approvalQueue.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { ApprovalQueuePage } from '@/pages/ApprovalQueuePage';
 import { MESSAGE_HUB_QUERY } from '@/queries/use-message-hub';
@@ -14,6 +16,19 @@ import type { ApprovalQueueItem } from '@/types/approval-queue.types';
 
 vi.mock('@/api/approvalQueue.api', () => ({ approvalQueueApi: { getPending: vi.fn(), edit: vi.fn(), approve: vi.fn(), reject: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
+vi.mock('@/features/marketing/studio/content-studio', () => ({
+  ContentStudioDialog: ({ assetId, notice, onSaved, onOpenChange }: { assetId: string | null; notice?: string; onSaved?: (asset: unknown) => void; onOpenChange: (open: boolean) => void }) => (
+    <div role="dialog" data-testid="studio-dialog" data-asset-id={assetId ?? ''}>
+      <p>{notice}</p>
+      <button type="button" onClick={() => onSaved?.({ id: assetId })}>
+        studio-save
+      </button>
+      <button type="button" onClick={() => onOpenChange(false)}>
+        studio-close
+      </button>
+    </div>
+  ),
+}));
 
 const THREAD = 'ota:6f1c9a52-1111-4222-8333-944455556666';
 
@@ -97,17 +112,33 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 
-function renderPage() {
+function renderPage({ studio = false }: { studio?: boolean } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/app/short-rent/approval-queue']}>
-        <ApprovalQueuePage />
-      </MemoryRouter>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, marketingContentStudio: studio }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent/approval-queue']}>
+          <ApprovalQueuePage />
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
   return { ...view, client };
 }
+
+const PARAGRAPH = '<p style="margin:0 0 16px 0;">';
+
+const PARAGRAPHS_CAMPAIGN = item({
+  ...CAMPAIGN,
+  id: 'campaign-2',
+  contentText: `Oggetto\n\n${PARAGRAPH}Riga uno</p><p><a href="https://api.example.org/api/marketing/visit/asset-9">Scopri la struttura</a></p>`,
+});
+
+const LAYOUT_CAMPAIGN = item({
+  ...CAMPAIGN,
+  id: 'campaign-3',
+  contentText: `Natale sul lago\n\n<table role="presentation"><tr><td><h1>Il camino è acceso</h1>${PARAGRAPH}Ciao <strong>amici</strong></p></td></tr></table>`,
+});
 
 const cards = () => screen.getAllByTestId('approval-item');
 const cardOf = (id: string) => cards().find((card) => card.getAttribute('data-item-id') === id) as HTMLElement;
@@ -376,6 +407,23 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       expect(field).toHaveValue('Il check-in è dalle 15.');
     });
 
+    it('ApprovalQueuePage_PlainCampaignSavedAsText_PutsTheOriginalBackAsItIsSoTheEditIsDropped', async () => {
+      const original = 'Offerta\n\nScrivi a <info@hotel.it>,\nciao <nome>.';
+      const saved = 'Offerta\n\n<p style="margin:0 0 16px 0;">Scrivi a &lt;info@hotel.it&gt;,<br>ciao &lt;nome&gt;.</p>';
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([{ ...CAMPAIGN, contentText: original, editedContentText: saved }]);
+      vi.mocked(approvalQueueApi.edit).mockResolvedValue({ ...CAMPAIGN, contentText: original, editedContentText: null });
+      renderPage();
+      await screen.findByTestId('approval-item');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+      expect(dialog.getByLabelText('Testo della campagna')).toHaveValue('Scrivi a <info@hotel.it>,\nciao <nome>.');
+      fireEvent.click(dialog.getByRole('button', { name: "Ripristina l'originale" }));
+      fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
+
+      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', original));
+    });
+
     it('ApprovalQueuePage_MessageLongerThanTheLimit_SaysSoAndSendsNothing', async () => {
       renderPage();
       await screen.findAllByTestId('approval-item');
@@ -416,7 +464,9 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
       fireEvent.change(subject, { target: { value: 'Nuova offerta' } });
       fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
 
-      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', 'Nuova offerta\n\nSconto del 10% per chi prenota presto.'));
+      await waitFor(() =>
+        expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-1', 'Nuova offerta\n\nSconto del 10% per chi prenota presto.', 'text'),
+      );
     });
 
     it('ApprovalQueuePage_CampaignWithoutASubject_SaysSoAndSendsNothing', async () => {
@@ -769,6 +819,123 @@ describe('ApprovalQueuePage (NF-68, NF-18)', () => {
 
       expect(await screen.findByTestId('approval-decided-reason')).toHaveTextContent('Non è il tono giusto.');
       await waitFor(() => expect(within(cardOf('campaign-1')).getByRole('button', { name: 'Approva' })).toBeEnabled());
+    });
+  });
+  describe('campaign bodies in the edit (HTML built by the server)', () => {
+    it('ApprovalQueuePage_EditedHtmlCampaign_ShowsItsOriginalAsTheGuestReadsIt', async () => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([{ ...PARAGRAPHS_CAMPAIGN, editedContentText: `Oggetto nuovo\n\n${PARAGRAPH}Riga due</p>` }]);
+      renderPage();
+      const card = within(await screen.findByTestId('approval-item'));
+
+      const original = card.getByTestId('approval-item-original-email');
+      expect(original).toHaveAttribute('sandbox', '');
+      expect(original).toHaveAttribute('referrerpolicy', 'no-referrer');
+      expect(original).toHaveAttribute('title', 'Oggetto');
+      expect(screen.queryByText(/<p/)).toBeNull();
+    });
+
+    it('ApprovalQueuePage_EditParagraphsCampaign_IsEditedAsTextAndSentAsText', async () => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([PARAGRAPHS_CAMPAIGN]);
+      vi.mocked(approvalQueueApi.edit).mockResolvedValue({ ...PARAGRAPHS_CAMPAIGN, editedContentText: 'x' });
+      renderPage();
+      await screen.findByTestId('approval-item');
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+
+      const frame = dialog.getByTestId('approval-edit-original').querySelector('iframe');
+      expect(frame).toHaveAttribute('sandbox', '');
+      expect(dialog.getByTestId('approval-edit-original')).not.toHaveTextContent('<p style');
+      const body = dialog.getByLabelText('Testo della campagna');
+      expect(body).toHaveValue('Riga uno');
+      expect(dialog.getByText(/una riga vuota separa i paragrafi/)).toBeInTheDocument();
+      fireEvent.change(body, { target: { value: 'Riga 1\nRiga 2\n\nSecondo' } });
+      fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
+
+      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-2', 'Oggetto\n\nRiga 1\nRiga 2\n\nSecondo', 'text'));
+    });
+
+    it('ApprovalQueuePage_SaveAndApproveParagraphsCampaign_SendsTheTextForm', async () => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([PARAGRAPHS_CAMPAIGN]);
+      vi.mocked(approvalQueueApi.edit).mockResolvedValue(PARAGRAPHS_CAMPAIGN);
+      vi.mocked(approvalQueueApi.approve).mockResolvedValue(approved(PARAGRAPHS_CAMPAIGN, { originActionResult: 'Approved' }));
+      renderPage();
+      await screen.findByTestId('approval-item');
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+
+      fireEvent.change(dialog.getByLabelText('Oggetto'), { target: { value: 'Oggetto nuovo' } });
+      fireEvent.click(dialog.getByRole('button', { name: 'Salva e approva' }));
+
+      await waitFor(() => expect(approvalQueueApi.approve).toHaveBeenCalledWith('campaign-2'));
+      expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-2', 'Oggetto nuovo\n\nRiga uno', 'text');
+    });
+
+    it.each([false, true])('ApprovalQueuePage_EditLaidOutCampaign_KeepsTheBodyAndChangesOnlyTheSubject (studio %s)', async (studio) => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([LAYOUT_CAMPAIGN]);
+      vi.mocked(approvalQueueApi.edit).mockResolvedValue(LAYOUT_CAMPAIGN);
+      renderPage({ studio });
+      await screen.findByTestId('approval-item');
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+
+      expect(dialog.queryByTestId('approval-edit-original')).toBeNull();
+      expect(dialog.queryByLabelText('Testo della campagna')).toBeNull();
+      expect(dialog.getByTestId('approval-edit-layout').querySelector('iframe')).toHaveAttribute('sandbox', '');
+      expect(dialog.getByText(/puoi cambiare l'oggetto, oppure rifiutarla e prepararne una nuova/)).toBeInTheDocument();
+      expect(dialog.queryByText(/studio dei contenuti/)).toBeNull();
+      expect(dialog.getByText("Cambia l'oggetto della campagna prima di approvarla.")).toBeInTheDocument();
+      fireEvent.change(dialog.getByLabelText('Oggetto'), { target: { value: 'Natale, ultimi posti' } });
+      fireEvent.click(dialog.getByRole('button', { name: 'Salva' }));
+
+      const body = LAYOUT_CAMPAIGN.contentText.slice('Natale sul lago\n\n'.length);
+      await waitFor(() => expect(approvalQueueApi.edit).toHaveBeenCalledWith('campaign-3', `Natale, ultimi posti\n\n${body}`));
+    });
+
+    it('ApprovalQueuePage_EditEditedLaidOutCampaign_ShowsTheOriginalAndSaysSo', async () => {
+      const body = LAYOUT_CAMPAIGN.contentText.slice('Natale sul lago\n\n'.length);
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([
+        { ...LAYOUT_CAMPAIGN, editedContentText: `Natale, ultimi posti\n\n${body}`, editedAt: '2026-11-10T09:30:00Z' },
+      ]);
+      renderPage();
+      await screen.findByTestId('approval-item');
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      const dialog = within(await screen.findByTestId('approval-edit-dialog'));
+
+      expect(dialog.getByTestId('approval-edit-original').querySelector('iframe')).toHaveAttribute('sandbox', '');
+      expect(dialog.getByText("Cambia l'oggetto della campagna prima di approvarla. L'originale resta qui sotto.")).toBeInTheDocument();
+      expect(dialog.getByLabelText('Oggetto')).toHaveValue('Natale, ultimi posti');
+    });
+  });
+
+  describe('campaigns of the content studio', () => {
+    const STUDIO_CAMPAIGN = { ...LAYOUT_CAMPAIGN, studioAssetId: 'asset-7' };
+
+    it('ApprovalQueuePage_StudioOn_EditOpensTheStudioAndASaveReadsTheQueueAgain', async () => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([STUDIO_CAMPAIGN]);
+      renderPage({ studio: true });
+      await screen.findByTestId('approval-item');
+      await waitFor(() => expect(approvalQueueApi.getPending).toHaveBeenCalledTimes(1));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica nello studio' }));
+      const studio = await screen.findByTestId('studio-dialog');
+      expect(studio).toHaveAttribute('data-asset-id', 'asset-7');
+      expect(studio).toHaveTextContent('Le modifiche salvate diventano la versione da approvare.');
+      expect(screen.queryByTestId('approval-edit-dialog')).toBeNull();
+
+      fireEvent.click(within(studio).getByRole('button', { name: 'studio-save' }));
+      await waitFor(() => expect(approvalQueueApi.getPending).toHaveBeenCalledTimes(2));
+      fireEvent.click(within(studio).getByRole('button', { name: 'studio-close' }));
+      await waitFor(() => expect(screen.queryByTestId('studio-dialog')).toBeNull());
+    });
+
+    it('ApprovalQueuePage_StudioOff_EditOpensTheTextDialog', async () => {
+      vi.mocked(approvalQueueApi.getPending).mockResolvedValue([STUDIO_CAMPAIGN]);
+      renderPage();
+      await screen.findByTestId('approval-item');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Modifica' }));
+      expect(await screen.findByTestId('approval-edit-dialog')).toBeInTheDocument();
+      expect(screen.queryByTestId('studio-dialog')).toBeNull();
     });
   });
 });

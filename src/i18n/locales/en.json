@@ -2036,6 +2036,50 @@
         "done": "Decision saved.",
         "error": "Could not save the decision."
       }
+    },
+    "integrations": {
+      "description": "The state of the outside services the platform depends on, the functions switched on in this environment and the pages where the connections are managed.",
+      "status": {
+        "healthy": "Working",
+        "degraded": "Incomplete",
+        "unhealthy": "Not working"
+      },
+      "checks": {
+        "database": "Database",
+        "hangfire": "Job queues (Hangfire)",
+        "dbConnections": "Database connections",
+        "email": "Email (Resend)",
+        "storage": "File storage",
+        "stripe": "Payments (Stripe)",
+        "einvoicing": "E-invoicing (SDI)",
+        "biometrics": "Identity verification",
+        "auth0": "Sign-in (Auth0)",
+        "vercel": "Domains (Vercel)",
+        "apiUrl": "Public API address",
+        "legal": "Legal documents",
+        "comuni": "ISTAT municipalities list"
+      },
+      "health": {
+        "title": "Outside services",
+        "description": "Refreshes by itself every minute. For each service that is not configured it says what is missing, never the values of the keys.",
+        "refresh": "Refresh",
+        "loading": "Loading the state of the services",
+        "loadError": "The state of the services could not be read.",
+        "overall": "Overall state",
+        "commit": "Version {{commit}}"
+      },
+      "flags": {
+        "title": "Switched-on functions",
+        "description": "Functions are switched on and off with the backend environment variables that start with Features__: this is how they are in this environment.",
+        "loading": "Loading the functions",
+        "summary": "{{enabled}} on out of {{total}}",
+        "on": "On",
+        "off": "Off"
+      },
+      "operations": {
+        "title": "Managing the connections",
+        "description": "The pages of the console where the connections of the organizations are prepared and followed."
+      }
     }
   },
   "agencyFinance": {
@@ -3129,6 +3173,7 @@
       "edit": "Edit",
       "edited": "Edit saved",
       "editFailed": "Could not save the edit",
+      "editInStudio": "Edit in the studio",
       "executed": {
         "already": "It was already approved: nothing was sent again.",
         "campaign": "Campaign approved and scheduled.",
@@ -3172,8 +3217,12 @@
     "edit": {
       "bodyLabel": "Campaign text",
       "campaignHint": "The body of the email, under the subject line.",
+      "campaignHtmlReadOnly": "This e-mail has a layout that cannot be edited here: you can change the subject, or reject it and prepare a new one.",
+      "campaignTextHint": "Write the text as the guest will read it: a blank line separates paragraphs. The link to the property stays at the end.",
       "description": "Change the text before you decide. The original stays below.",
       "descriptionCampaign": "Change the subject line and the text of the campaign before you approve it. The original stays below.",
+      "descriptionCampaignLayout": "Change the subject line of the campaign before you approve it. The original stays below.",
+      "descriptionCampaignSubject": "Change the subject line of the campaign before you approve it.",
       "descriptionMessage": "Change the message before it goes to the guest. The original stays below.",
       "descriptionReview": "Change the reply before it is published under the review. The original stays below.",
       "error": {
@@ -6204,6 +6253,8 @@
         "none": "none",
         "ota": "portal chat",
         "reason": {
+          "campaignEmailOff": "promotional messages are paused (in the marketing rules you chose “None” e-mails a month)",
+          "campaignNeedsEmail": "a promotional message goes only by e-mail to the guest's own address, and this guest has none (a booking from a portal gives only the portal's forwarding address)",
           "contactInfoUnavailable": "the channel does not give the e-mail of this guest",
           "mappingNotConfirmed": "the listing of the conversation is not linked to one of your properties yet",
           "noConversation": "there is no conversation and no other way",
@@ -6265,6 +6316,7 @@
         "variableUnknown": "The text has a part between double curly brackets that is not a detail we know: insert them with the buttons."
       },
       "failure": {
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the promotional message did not go out. Contact CasaZen support.",
         "channelRefused": "It did not go out: the channel reported an error.",
         "chatNotLicensed": "It did not go out: the portal chat is not active for this listing yet.",
         "manualVerify": "We do not know whether the message arrived: check the conversation before sending it again.",
@@ -6286,7 +6338,9 @@
       "reason": {
         "bookingCancelled": "The booking was cancelled: the message does not go out.",
         "bySystem": "Skipped by CasaZen.",
-        "campaignNeedsConsent": "The guest has not agreed to receive marketing messages.",
+        "campaignNeedsConsent": "The guest has not agreed to receive marketing messages, or has unsubscribed.",
+        "campaignEmailOff": "Promotional messages are paused: in the marketing rules you chose “None” e-mails a month.",
+        "campaignNeedsEmail": "A promotional message goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
         "channelRule": "The rules of the channel do not allow this text in this conversation, for example a link in a booking request.",
         "checkInCompleted": "The guest has already completed the online check-in: the link is no longer needed.",
         "checkInNotOpen": "The stay has no open check-in (it is not confirmed or it is over): the link is not needed.",
@@ -6536,8 +6590,6 @@
       "scheduleError": "Could not schedule campaign"
     },
     "report": {
-      "opened": "Opened",
-      "clicked": "Clicked",
       "bounced": "Bounced",
       "title": "Campaign report",
       "sent": "Sent",
@@ -9525,14 +9577,14 @@
       "confirmationError": "We could not send the confirmation request. Try again in a few moments.",
       "confirmationLimit": "You have already sent the maximum number of requests to this address: no more can be sent.",
       "confirmationSent": "Request sent: the guest will get an e-mail to confirm.",
-      "confirmationSuppressed": "You cannot ask for the confirmation: the guest asked not to receive e-mails any more.",
       "confirmationTooSoon": "A request went out a few minutes ago: wait for the guest to answer before sending another.",
       "description": "How you can reach this guest, and what each contact lets you do.",
-      "empty": "No contact is recorded for this guest.",
+      "empty": "No contact to show for this guest. You only see the contacts left at the houses you manage.",
       "fields": {
         "basis": "Basis",
         "channel": "Channel",
         "confirmation": "Confirmation",
+        "delivery": "Delivery",
         "optOut": "Opt-out",
         "origin": "Where it comes from"
       },
@@ -9540,6 +9592,7 @@
         "CheckIn": "Online check-in",
         "DirectBooking": "Booking on your own site",
         "GuestPage": "Guest page",
+        "Imported": "Imported from a file",
         "Manual": "Entered by hand",
         "OctorateContactInfo": "Channel manager booking",
         "OtaForward": "Forward address of a booking channel",
@@ -9548,17 +9601,20 @@
       "otaForward": "Forward address of the channel: service messages only.",
       "reachability": {
         "channelNotAvailable": "The guest gave their consent, but CasaZen does not send messages on this channel yet.",
-        "marketable": "You can write to them about news and offers.",
+        "importNotConfirmed": "You cannot write to them about news and offers yet: the address comes from an imported list and the guest has not confirmed it.",
+        "marketable": "You can write to them about news and offers: they confirmed the address.",
         "noBasis": "You cannot write to them about news and offers: they gave no consent.",
-        "notConfirmed": "You cannot write to them about news and offers yet: they gave their consent but have not confirmed the address.",
+        "notConfirmed": "You cannot write to them about news and offers yet: they must first confirm the address from the confirmation e-mail.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
+        "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
         "unknown": "You cannot write to them about news and offers on this contact."
       },
       "sendConfirmation": "Send the confirmation request",
       "sendConfirmationFor": "Send the confirmation request to {{value}}",
       "suppressed": "Yes, they asked not to be contacted any more on this channel",
       "title": "Contacts",
+      "undeliverable": "Blocked: e-mails do not arrive or were marked as spam",
       "withdrawals": "A consent is withdrawn in the privacy tab of the guest's record, not here.",
       "withdrawalsLink": "Open the privacy tab"
     },
@@ -9683,6 +9739,23 @@
         "label": "Tag",
         "placeholder": "E.g. VIP"
       }
+    },
+    "importedConfirmations": {
+      "action": "Ask imported guests to confirm",
+      "confirm": "Send the requests",
+      "description": "Every guest imported with a consent or as a past guest, who has not confirmed the address yet and was never asked, gets an e-mail: it says you added them to your list and asks whether they want your offers.",
+      "error": "We could not send the requests. Try again in a few moments.",
+      "final": "The e-mails leave at once and cannot be taken back.",
+      "limit": "Only so many leave each day: if there are more, the others leave when you ask again on another day.",
+      "limitReached_one": "Today's limit is already reached: the request for one imported guest will go when you ask again tomorrow.",
+      "limitReached_other": "Today's limit is already reached: the requests for {{count}} imported guests will go when you ask again tomorrow.",
+      "none": "No request to send: every imported guest has already had their e-mail or has confirmed.",
+      "once": "Each of them gets one e-mail only: whoever does not confirm receives nothing promotional.",
+      "queued_one": "One confirmation request on its way.",
+      "queued_other": "{{count}} confirmation requests on their way.",
+      "remaining_one": "One more is over today's limit: ask again tomorrow.",
+      "remaining_other": "{{count}} more are over today's limit: ask again tomorrow.",
+      "title": "Send the confirmation request to the imported guests?"
     },
     "list": {
       "actions": {
@@ -9827,12 +9900,16 @@
         "label": "Stay messages only"
       },
       "softOptIn": {
-        "hint": "They booked directly with you: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer: you can write"
+        "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed"
       },
       "toConfirm": {
-        "hint": "They agreed to receive e-mails but have not confirmed their address yet (or they asked not to receive e-mails any more). For now you cannot write to them about news and offers: open the card to see which.",
+        "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
+      },
+      "undeliverable": {
+        "hint": "Promotional e-mails to this address did not arrive: the address does not exist or does not accept mail, or the guest marked them as spam. CasaZen no longer sends them news and offers; for messages about the stay, check the address with the guest.",
+        "label": "E-mails not delivered"
       },
       "unsubscribed": {
         "hint": "They asked not to receive promotional e-mails any more, so you cannot write to them about news and offers. Messages about a stay can still reach them.",
@@ -10898,7 +10975,8 @@
       "loading": "Loading the fiscal documents…",
       "notFound": "We cannot find the documents of this booking, or you do not have access.",
       "open": "All fiscal documents",
-      "title": "Fiscal document"
+      "title": "Fiscal documents",
+      "contains": "Contains:"
     },
     "correction": {
       "close": "Close",
@@ -11284,6 +11362,22 @@
         "submitted": "The channel took the file: now we wait for the answer of the SDI. You see it here, and in «To do» if it is rejected.",
         "unconfirmed": "We could not confirm the sending: check the state above before you try again.",
         "ownChannel": "You send the invoices with your own service: CasaZen sent nothing. Download the XML, upload it to your service and then press «Declare sent by hand»."
+      }
+    },
+    "page": {
+      "summary": "Summary",
+      "content": "What it contains",
+      "booking": "Booking"
+    },
+    "related": {
+      "title": "Related documents",
+      "loading": "Loading the related documents…",
+      "failed": "The related documents could not be read.",
+      "none": "No other document for this booking.",
+      "relation": {
+        "replaced": "Replaced by this document",
+        "credited": "Credited by this document",
+        "credits": "Credits this document"
       }
     }
   },
@@ -12382,8 +12476,8 @@
       "edit": "Check or change",
       "empty": "No invoice data for this booking yet.",
       "kind": {
-        "Company": "Invoice for a company.",
-        "Guest": "Invoice for a person."
+        "Company": "Documents made out to a company.",
+        "Guest": "Documents made out to a person."
       },
       "loadFailed": "We could not read the invoice data.",
       "loading": "Reading the invoice data…",
@@ -16459,7 +16553,11 @@
         "description": "You asked not to receive e-mails from this property, so we have not confirmed anything. If you want to receive them again, ask the property to subscribe you.",
         "title": "Subscription not confirmed"
       },
-      "title": "Confirm your subscription?"
+      "title": "Confirm your subscription?",
+      "undeliverable": {
+        "description": "One of our e-mails to this address was not delivered or was reported as unwanted, so we cannot confirm the subscription. If you want to receive offers, write to the property.",
+        "title": "Subscription not confirmed"
+      }
     },
     "unsubscribe": {
       "action": "Unsubscribe",
@@ -17652,7 +17750,17 @@
       "website": "Booking website",
       "money": "Payments and plan",
       "tools": "Integrations and assistant",
-      "empty": "No settings are available for your role."
+      "empty": "No settings are available for your role.",
+      "business": "Business",
+      "access": "Users and access",
+      "payments": "Payments",
+      "compliance": "Tax and compliance",
+      "channels": "Channels and integrations",
+      "calendars": "Calendars",
+      "operations": "Operations",
+      "communication": "Communication and AI",
+      "platform": "Platform",
+      "reference": "Regulatory tables"
     },
     "accountant": "Accountant",
     "accountHome": "Home",
@@ -17783,7 +17891,7 @@
     "activities": "Activities",
     "inviteQr": "Invite QR codes",
     "reviews": "Reviews",
-    "bookingFlow": "Flow",
+    "bookingFlow": "Booking flow",
     "routines": "AI routines",
     "channelCommissions": "Channel commissions",
     "channels": "Channels and calendars",
@@ -17795,7 +17903,13 @@
     "selfBilling": "Self-billed invoices (TD17)",
     "withholding": "Withholding tax",
     "sdiUsage": "SDI usage",
-    "serviceDisputes": "Disputes"
+    "serviceDisputes": "Disputes",
+    "taxProfile": "Tax profile",
+    "billingSetup": "Invoicing",
+    "policeSender": "Police and ISTAT reporting",
+    "octorateConnect": "Channel manager",
+    "marketingSettings": "Marketing",
+    "adminIntegrations": "Integrations"
   },
   "notFound": {
     "title": "Page not found",
@@ -19737,10 +19851,10 @@
     "slugCheckFailed": "Availability cannot be checked right now: it will be checked when you save.",
     "slugChangeNotice": "The old address ({{previous}}) will keep leading to your site and stays reserved to you. Still, update the links you shared (listings, QR codes, social media) with the new one.",
     "contactEmailLabel": "Contact email",
-    "contactEmailHelp": "CasaZen notifications (bookings, requests, alerts) are sent here.",
+    "contactEmailHelp": "CasaZen notifications (bookings, requests, alerts) and the guests' replies to your messages and campaigns are sent here.",
     "contactEmailPublicLabel": "Show the contact email to guests",
-    "contactEmailPublicHelp": "Not published by default. Turn this on to show it on your public booking site.",
-    "operatorHelp": "Required by law if you run a business. They appear in the footer of your booking site, with the VAT number of your tax profile if you have one. (Draft text, to be reviewed.)",
+    "contactEmailPublicHelp": "Not published by default. Turn this on to show it on your public booking site and at the bottom of your campaign e-mails.",
+    "operatorHelp": "Required by law if you run a business. They appear in the footer of your booking site, with the VAT number of your tax profile if you have one, and at the bottom of the promotional e-mails of your campaigns. (Draft text, to be reviewed.)",
     "legalNameLabel": "Legal name",
     "registeredOfficeLabel": "Registered office",
     "registeredOfficeExample": "Via Roma 1, 70121 Bari (BA)",
@@ -23187,7 +23301,7 @@
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
           "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",
           "At departure, open the check-out flow and review the information shown. Check stay status and payment status separately.",
-          "For a recurring task, open Short-term rentals → AI routines. On a phone, start from More. Choose a template from the library, review its trigger and actions, then test the configuration."
+          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration."
         ]
       },
       "ical": {
@@ -23214,7 +23328,8 @@
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
-          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing."
+          "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
+          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses."
         ]
       },
       "compliance": {
@@ -23235,7 +23350,7 @@
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
-          "In the Payment tab of the booking you find the Invoice data: who the invoice is made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
+          "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
@@ -23243,11 +23358,12 @@
       },
       "team": {
         "title": "Organisation, people and permissions",
-        "keywords": "agency administration invitations plan billing",
+        "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
           "In Administration, review organisation members and invite collaborators if authorised. Assign the role and property scope needed for their work.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
+          "Settings, at the foot of the Short-term rentals menu, is the one place where the area is configured, and only the owner and the administrators of the organisation see it. It gathers the workspace (organisation, invitations, trusted suppliers), the booking website, payments and plan, tax and compliance (tax profile, invoicing, police and ISTAT reporting, identification and access), channels and integrations (channels and calendars, OTA, channel manager), operations (booking flow, AI routines, guest portal) and communication (WhatsApp, AI, marketing). Other roles do not see Settings and, if they open the address of one of these pages, they are told it is reserved.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately."
         ]
       },
@@ -23267,6 +23383,7 @@
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
+          "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune.",
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
@@ -25381,14 +25498,16 @@
         "none": "Not subscribed",
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
-        "softOptIn": "You receive offers on similar stays",
+        "softOptIn": "Offers on similar stays only after you confirm",
+        "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
       "stateDetail": {
         "confirmed": "You will receive news and offers from the property.",
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
-        "softOptIn": "We write to you because you booked directly with the property. You can object at any time, free of charge.",
+        "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
+        "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },
       "title": "Offers and news",
@@ -27472,7 +27591,7 @@
         "alreadyInvited": "The invitation of this booking was sent already (by you or by a routine): it goes out once.",
         "alreadyReviewed": "The guest already wrote the review: no invitation sent.",
         "bookingNotActive": "The booking was cancelled or the guest did not show up: the actions after the wait did not run.",
-        "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing.",
+        "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing and has not unsubscribed.",
         "cleaningFailed": "The cleaning could not be made: nothing was created and the stay stays in the to do list as «Cleaning to arrange».",
         "cleaningNeedsBooking": "The cleaning is made for a stay and this event has none.",
         "cleaningNotConfigured": "This property has no cleaner, or the setting is off: no cleaning was made. Set it in the sheet of the property.",
@@ -27490,7 +27609,10 @@
         "reviewNeedsBooking": "The review is requested for a booking and this event has none.",
         "tooEarly": "The check-out day has not passed yet: the invitation can go out from the day after.",
         "tooLate": "More than 14 days have passed since check-out: the link would have expired, no invitation sent.",
-        "waitNotScheduled": "We could not schedule the wait: the routine stopped."
+        "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
+        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
+        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -35867,6 +35989,12 @@
       "line": "CasaZen guarantee",
       "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
       "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
+    }
+  },
+  "settingsHub": {
+    "marketing": {
+      "description": "Sender, consents and style of the campaigns to guests.",
+      "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Guests and marketing."
     }
   }
 }

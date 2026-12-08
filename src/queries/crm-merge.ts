@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { CrmMergeApi } from '@/api/crm-merge.api';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
+import { GUEST_CATEGORIES_QUERY_KEY, guestCategoriesQueryKey, refreshAudienceCounts } from '@/queries/campaigns';
 import { CRM_GUEST_KEY, CRM_GUESTS_KEY, CRM_KEY, crmGuestKey } from '@/queries/crm';
 
 const MERGE_PAGE_SIZE = 20;
@@ -37,8 +38,11 @@ export function useMergeProfiles() {
       CrmMergeApi.merge(candidateId, survivorProfileId),
     onSuccess: (_result, { discardedProfileId }) => {
       queryClient.removeQueries({ queryKey: crmGuestKey(discardedProfileId), exact: true });
+      queryClient.removeQueries({ queryKey: guestCategoriesQueryKey(discardedProfileId), exact: true });
       void queryClient.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
       void queryClient.invalidateQueries({ queryKey: CRM_GUEST_KEY });
+      void queryClient.invalidateQueries({ queryKey: GUEST_CATEGORIES_QUERY_KEY });
+      void refreshAudienceCounts(queryClient);
       toast.success(i18n.t('crm.merge.mergeDone'));
     },
     onError: (error) => {

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { getProblemMessage } from '@/lib/api-errors';
 import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
+import { MARKETING_SENDER_KEY } from '@/queries/marketing-sender';
 
 export const ORG_SETTINGS_QUERY_KEY = ['org-settings'] as const;
 
@@ -64,6 +65,9 @@ export function useUpdateOrgSettings() {
     onSuccess: (settings) => {
       queryClient.setQueryData(ORG_SETTINGS_QUERY_KEY, settings);
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      // The sender block of the promotional e-mails is drawn from these settings.
+      void queryClient.invalidateQueries({ queryKey: MARKETING_SENDER_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['marketing-email-preview'] });
       toast.success(i18n.t('orgSettings.saved'));
     },
     onError: (error) => toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('orgSettings.saveFailed')),

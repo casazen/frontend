@@ -1,5 +1,5 @@
 /**
- * The two public pages the marketing e-mails link to (E07/F06/US03/T01). The signed values of a link travel in its **fragment**
+ * The two public pages the marketing e-mails link to. The signed values of a link travel in its **fragment**
  * (`PublicSiteLinks.MarketingUnsubscribe`, `PublicSiteLinks.MarketingConfirm`), which a browser never sends to a server; the page reads
  * them and posts them back unchanged as the query of the call. The answers are those of `PublicMarketingController`.
  */

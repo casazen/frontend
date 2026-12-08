@@ -13,7 +13,10 @@ import {
   criteriaOf,
   DOCUMENT_STATE_KEYS,
   documentActionsOf,
+  documentContentsOf,
   documentFileName,
+  documentIdOf,
+  documentIntentOf,
   documentsReadOf,
   documentStatesOf,
   documentWriteActionsOf,
@@ -478,5 +481,34 @@ describe('the credit note', () => {
   it('CreditRequestOf_TheWholeDocument_LeavesTheAmountOutAndAPartSendsIt', () => {
     expect(creditRequestOf({ scope: 'whole', amount: '50', reason: ' Errore ' })).toEqual({ reason: 'Errore' });
     expect(creditRequestOf({ scope: 'part', amount: '50,5', reason: 'Errore' })).toEqual({ amount: 50.5, reason: 'Errore' });
+  });
+});
+
+describe('the page of one document: its address and what it holds', () => {
+  const ID = 'd0000000-0000-4000-8000-000000000001';
+  const line = (lineType: string | null, description: string) => ({
+    lineNumber: 1, description, quantity: 1, unitPrice: 10, totalPrice: 10, vatRatePercent: 10, vatNatureCode: null, lineType, vatAmount: null,
+  });
+
+  it('DocumentIdOf_OnlyAnIdOfADocument_IsTakenFromTheAddress', () => {
+    expect(documentIdOf(ID)).toBe(ID);
+    expect(documentIdOf('abc')).toBeNull();
+    expect(documentIdOf('')).toBeNull();
+    expect(documentIdOf(undefined)).toBeNull();
+  });
+
+  it('DocumentIntentOf_OnlyCorrectAndReview_AreAStep', () => {
+    expect(documentIntentOf('correct')).toBe('correct');
+    expect(documentIntentOf('review')).toBe('review');
+    expect(documentIntentOf('delete')).toBeUndefined();
+    expect(documentIntentOf(null)).toBeUndefined();
+  });
+
+  it('DocumentContentsOf_TheLines_AreSaidOnceEachInWordsAndALineOfNoKnownTypeByItsDescription', () => {
+    const t = i18n.getFixedT('it');
+    const lines = [line('Accommodation', 'Notte 1'), line('Accommodation', 'Notte 2'), line('TouristTax', 'Imposta'), line(null, ' Navetta '), line('Unknown', '  ')];
+
+    expect(documentContentsOf(t, { lines })).toEqual(['Soggiorno', 'Imposta di soggiorno', 'Navetta']);
+    expect(documentContentsOf(t, { lines: [] })).toEqual([]);
   });
 });
