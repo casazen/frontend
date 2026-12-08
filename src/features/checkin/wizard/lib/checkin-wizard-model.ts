@@ -298,6 +298,12 @@ export function taxOutlook(tax: StayTouristTax | null | undefined): TaxOutlook {
   return 'toCollect';
 }
 
+/** The currency of the tax amounts: the collection's while the server sends it (it may name none), else the property's; an older answer with neither is in euro. */
+export function taxCurrencyOf(tax: StayTouristTax | null | undefined): string | null | undefined {
+  if (tax?.collection) return tax.collection.currency;
+  return tax?.currency ?? 'EUR';
+}
+
 export interface TaxBreakdown {
   nights: number;
   guests: number;

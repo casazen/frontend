@@ -7754,7 +7754,8 @@
           "missingRate": "The rate of the municipality is missing: it is not saved",
           "none": "Not available",
           "notCalculable": "Cannot be calculated yet",
-          "toCollect": "{{amount}} to collect from the guests"
+          "toCollect": "{{amount}} to collect from the guests",
+          "swissMissing": "Not worked out: it is not saved"
         },
         "warnings": "Warnings",
         "warningsValue_one": "1 warning",
@@ -7789,7 +7790,8 @@
           "help": "Every municipality has its own rules: minors under the age set by the municipality are exempt on their own; for the other exemptions you choose the reason. If the channel has already collected it, you must not collect it again.",
           "label": "Tourist tax",
           "purpose": "Worked out guest by guest, with the exemptions.",
-          "title": "Tourist tax"
+          "title": "Tourist tax",
+          "helpSwiss": "In Switzerland we work out the tourist tax in Swiss francs with the rules CasaZen knows for the canton of the property: you do not enter a rate. In Ticino guests under 14 do not pay, so their dates of birth are needed. If the portal collects it, you must not collect it again."
         }
       },
       "tax": {
@@ -7819,7 +7821,8 @@
             "paidAtPropertyOn": "On {{date}} you recorded that the guest paid it at the property.",
             "paidOnline": "The guest paid {{amount}} by card: you do not collect it.",
             "paidOnlinePartly": "The guest paid {{paid}} online. {{rest}} is left to collect at the property.",
-            "toCollect": "Amount to collect: {{amount}}."
+            "toCollect": "Amount to collect: {{amount}}.",
+            "collectedByChannelSwiss": "The portal collects it: you do not collect it."
           },
           "guestMayPay": "The guest can pay {{amount}} online in the check-in. If they pay at the property instead, record it below.",
           "markPaid": "Mark as paid at the property",
@@ -7894,7 +7897,20 @@
         "rateSource": {
           "HostDeclared": "entered by you",
           "None": "not available",
-          "Official": "official of the municipality"
+          "Official": "official of the municipality",
+          "Canton": "of canton {{canton}}"
+        },
+        "swiss": {
+          "gapTitle": "Tourist tax not worked out",
+          "openProperty": "Open the property details",
+          "gap": {
+            "None": "We cannot work out the tourist tax of this stay for now, so no amount is shown.",
+            "MunicipalityUnknown": "We do not know which Swiss municipality the property is in, so neither do we know the canton whose tourist tax applies: no amount is shown. Enter the Swiss municipality in the property details and we work it out.",
+            "CantonRateUnknown": "We do not have the tourist tax rules of canton {{canton}} yet, so no amount is shown. Collect it as your municipality or your tourist board requires.",
+            "TicinoLongStay": "For a stay of at least three months in Ticino the tourist tax is a flat charge and we do not work it out: ask your tourist board for the amount."
+          },
+          "notCalculable": "In Ticino guests under 14 do not pay the tourist tax: enter the date of birth of every guest and we work it out.",
+          "channelCollectedText": "For bookings from this portal the portal collects the tourist tax ({{total}}): you do not collect it."
         }
       },
       "title": "Guest check-in",
@@ -23263,14 +23279,15 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
-          "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal."
+          "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
+          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
         ]
       },
       "payments": {

@@ -18,6 +18,7 @@ interface TaxCollectionProps {
   busy: boolean;
   recording: boolean;
   onRecordPaidAtProperty: () => void;
+  swiss?: boolean;
 }
 
 /**
@@ -27,7 +28,7 @@ interface TaxCollectionProps {
  * it the guest can no longer pay the tax online, so it is never paid twice. Every amount is the API's, in the currency of the API (`currency`): with none, the number alone and a sentence
  * that says so. The block exists only while the server sends it (the flag `touristTaxOnlinePayment` is on): with the flag off the step is the one it always was.
  */
-export function TaxCollection({ collection, busy, recording, onRecordPaidAtProperty }: TaxCollectionProps) {
+export function TaxCollection({ collection, busy, recording, onRecordPaidAtProperty, swiss = false }: TaxCollectionProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const outlook = collectionOutlook(collection);
@@ -60,7 +61,7 @@ export function TaxCollection({ collection, busy, recording, onRecordPaidAtPrope
     paidAtProperty: day
       ? t('checkin.wizard.tax.collection.detail.paidAtPropertyOn', { date: day })
       : t('checkin.wizard.tax.collection.detail.paidAtProperty'),
-    collectedByChannel: t('checkin.wizard.tax.collection.detail.collectedByChannel'),
+    collectedByChannel: t(swiss ? 'checkin.wizard.tax.collection.detail.collectedByChannelSwiss' : 'checkin.wizard.tax.collection.detail.collectedByChannel'),
     includedInBooking: t('checkin.wizard.tax.collection.detail.includedInBooking', { amount: money(collection.includedInBooking) }),
     notDue: t('checkin.wizard.tax.collection.detail.notDue'),
   };

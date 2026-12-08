@@ -7754,7 +7754,8 @@
           "missingRate": "Manca l'aliquota del comune: non viene salvata",
           "none": "Non disponibile",
           "notCalculable": "Non ancora calcolabile",
-          "toCollect": "{{amount}} da incassare dagli ospiti"
+          "toCollect": "{{amount}} da incassare dagli ospiti",
+          "swissMissing": "Non calcolata: non viene salvata"
         },
         "warnings": "Avvisi",
         "warningsValue_one": "1 avviso",
@@ -7789,7 +7790,8 @@
           "help": "Ogni comune ha le sue regole: i minori sotto l'età fissata dal comune sono esenti da soli; per le altre esenzioni scegli tu il motivo. Se il canale l'ha già incassata, non devi incassarla di nuovo.",
           "label": "Imposta di soggiorno",
           "purpose": "Calcolata ospite per ospite, con le esenzioni.",
-          "title": "Imposta di soggiorno"
+          "title": "Imposta di soggiorno",
+          "helpSwiss": "In Svizzera la tassa di soggiorno la calcoliamo in franchi con le regole del cantone dell'immobile che CasaZen conosce: non devi inserire tu un'aliquota. In Ticino chi ha meno di 14 anni non paga, quindi servono le date di nascita. Se la incassa il portale, non devi incassarla di nuovo."
         }
       },
       "tax": {
@@ -7819,7 +7821,8 @@
             "paidAtPropertyOn": "Il {{date}} hai registrato che l'ospite l'ha pagata in struttura.",
             "paidOnline": "L'ospite ha pagato {{amount}} con la carta: non devi incassarla.",
             "paidOnlinePartly": "L'ospite ha pagato {{paid}} online. Restano {{rest}} da incassare in struttura.",
-            "toCollect": "Importo da incassare: {{amount}}."
+            "toCollect": "Importo da incassare: {{amount}}.",
+            "collectedByChannelSwiss": "La incassa il portale: non devi incassarla tu."
           },
           "guestMayPay": "L'ospite può pagare {{amount}} online nel check-in. Se invece paga in struttura, segnalalo qui sotto.",
           "markPaid": "Segna come pagata in struttura",
@@ -7894,7 +7897,20 @@
         "rateSource": {
           "HostDeclared": "inserita da te",
           "None": "non disponibile",
-          "Official": "ufficiale del comune"
+          "Official": "ufficiale del comune",
+          "Canton": "del cantone {{canton}}"
+        },
+        "swiss": {
+          "gapTitle": "Tassa di soggiorno non calcolata",
+          "openProperty": "Apri i dati dell'immobile",
+          "gap": {
+            "None": "Per ora non possiamo calcolare la tassa di soggiorno di questo soggiorno, quindi non mostriamo nessun importo.",
+            "MunicipalityUnknown": "Non sappiamo in quale comune svizzero si trova l'immobile, quindi neppure il cantone di cui applicare la tassa di soggiorno: non mostriamo nessun importo. Indica il comune svizzero nei dati dell'immobile e la calcoliamo.",
+            "CantonRateUnknown": "Non abbiamo ancora le regole della tassa di soggiorno del cantone {{canton}}, quindi non mostriamo nessun importo. Incassala come prevedono il tuo comune o il tuo ente turistico.",
+            "TicinoLongStay": "Per un soggiorno di almeno tre mesi in Ticino la tassa di soggiorno è forfettaria e non la calcoliamo: chiedi l'importo al tuo ente turistico."
+          },
+          "notCalculable": "In Ticino chi ha meno di 14 anni non paga la tassa di soggiorno: inserisci la data di nascita di tutti gli ospiti e la calcoliamo.",
+          "channelCollectedText": "Per le prenotazioni di questo portale la tassa di soggiorno ({{total}}) la incassa il portale: non devi incassarla tu."
         }
       },
       "title": "Check-in degli ospiti",
@@ -23263,14 +23279,15 @@
       },
       "compliance": {
         "title": "Alloggiati e adempimenti",
-        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica",
+        "keywords": "questura tassa soggiorno ross1000 istat ricevuta svizzera ticino cantone polizia notifica franchi",
         "steps": [
           "In Impostazioni → Organizzazione → Mittente degli adempimenti scegli la struttura. Puoi inviare manualmente, affidare gli invii a Octorate o attivare CasaZen per Alloggiati Web e, in provincia di Como, per ROSS1000. Prima di confermare, confronta il mittente attuale e quello successivo per entrambi i servizi.",
           "Controlla per ogni soggiorno i dati richiesti e le scadenze nella sezione Alloggiati. La completezza del check-in non costituisce prova di trasmissione.",
           "Di norma CasaZen prepara i dati e il file per l’invio manuale: accedi al portale Alloggiati Web, effettua l’invio e conserva la ricevuta del portale. Dove è attivo l’invio diretto, la trasmissione la fa CasaZen e la voce è in regola solo con la ricevuta.",
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
-          "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale."
+          "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
+          "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché."
         ]
       },
       "payments": {
