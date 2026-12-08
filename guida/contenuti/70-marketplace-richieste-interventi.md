@@ -6,7 +6,7 @@ sezione: Fornitori e marketplace
 ordine: 70
 riassunto: Come trovi un fornitore nella tua zona (pulizie, idraulico, elettricista…), come gli chiedi un intervento, lo segui, lo paghi e lo annulli, e come inviti i tuoi fornitori di fiducia.
 chi: [gestore, amministratore]
-dove: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Immobili › Fornitori fidati
+dove: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati
 parole_chiave: [marketplace, fornitori, intervento, richiedere un intervento, pulizie, idraulico, elettricista, manutenzione, perdita d'acqua, guasto urgente, emergenza, pronto intervento, preventivo, sollecito, fornitore non risponde, pagamento fornitore, fornitori fidati, riserva, partner, verificato, link di pagamento, annullare un intervento]
 copre: [/app/short-rent/marketplace, /app/short-rent/marketplace/categories, /app/short-rent/marketplace/categories/:category, /app/short-rent/marketplace/search, /app/short-rent/marketplace/mine, /app/short-rent/marketplace/suppliers/:orgId, /app/short-rent/interventions, /app/short-rent/interventions/request, /app/short-rent/interventions/:id, /app/short-rent/trusted-suppliers, /service/pay/:paymentId]
 stato: disponibile
@@ -40,7 +40,7 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Segna come pagato | Registri che hai già pagato il fornitore fuori da CasaZen | Pagina dell'intervento › «Segna come pagato» | gestore, amministratore (anche collaboratori che possono richiedere interventi) | Disponibile | Segnare un intervento come pagato |
 | Annulla intervento | Chiude la richiesta e avvisa il fornitore | Pagina dell'intervento › menu «⋯» | gestore, amministratore (serve poter modificare gli immobili) | Disponibile | Annullare un intervento |
 | Richiedi di nuovo | Riparte dalla stessa richiesta dopo un rifiuto, un annullamento o un lavoro concluso | Pagina dell'intervento | gestore, amministratore | Disponibile | Richiedere di nuovo un intervento |
-| Fornitori fidati | Elenco dei fornitori che inviti tu, con le case a cui sono assegnati | Immobili › Fornitori fidati | amministratore | Su attivazione | Invitare un fornitore di fiducia |
+| Fornitori fidati | Elenco dei fornitori che inviti tu, con le case a cui sono assegnati | Impostazioni › Fornitori fidati | amministratore | Su attivazione | Invitare un fornitore di fiducia |
 | Pagina «Pagamento di un servizio» | Il link che arriva per e-mail per pagare un lavoro finito | Link ricevuto per e-mail | chi riceve il link | Su attivazione | Pagare dal link ricevuto per e-mail |
 | Partner esterni | Aziende esterne a cui ti affidi fuori da CasaZen | Marketplace › «Partner» e passo «Chi» | gestore, amministratore | Disponibile | Richiedere un intervento |
 | Richieste di assistenza degli affitti lunghi | Stessa gestione, legata all'immobile e non al soggiorno | Affitti lunghi › Interventi | gestore, amministratore | Disponibile | Vedi [[affitti-lunghi]] |
@@ -280,7 +280,7 @@ Cosa succede: annullare è **sempre gratuito**; il fornitore riceve subito un av
 
 **Ti serve:** il piano Agency, l'e-mail del fornitore (la stessa con cui si registrerà) e, se vuoi, le case a cui assegnarlo.
 
-1. Apri **Affitti brevi › Immobili › Fornitori fidati** e premi «Invita fornitore».
+1. Apri **Affitti brevi › Impostazioni › Fornitori fidati** e premi «Invita fornitore».
 2. Scrivi l'«Email fornitore»: dev'essere quella con cui il fornitore si registrerà.
 3. Scegli le «Proprietà assegnate». Se non ne scegli nessuna, il fornitore lavora su tutte le tue proprietà.
 4. Premi «Invia invito». Compare «Invito inviato: il fornitore riceve un'e-mail con il link per accettare.»

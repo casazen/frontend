@@ -221,7 +221,7 @@ describe('ConnectionHealthPanel', () => {
   });
 
   it.each(['Alloggiati', 'Istat'] as const)('ConnectionHealthPanel_PersonWhoMayOpenTheSenderWizard_%sOffersTheActivateButtonThatLeadsToIt', async (topic) => {
-    workspace.permissions = ['property.read', 'property.write', 'booking.read'];
+    workspace.permissions = ['property.read', 'property.write', 'booking.read', 'org.billing.admin'];
     const off = line({ state: 'Inactive' });
     vi.mocked(complianceHealthApi.getConnectionHealth).mockResolvedValue(health({ alloggiati: off, istat: off }));
     renderPanel(false);

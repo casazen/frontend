@@ -105,6 +105,7 @@ function entryOf(value: unknown): FiscalDocumentEntry | null {
     !isOptionalText(value.sdiErrorCode) ||
     !isOptionalText(value.purpose) ||
     !isOptionalText(value.replacesDocumentId) ||
+    !isOptionalText(value.creditedDocumentId) ||
     !isOptionalText(value.issuerName)
   ) {
     return null;
@@ -129,6 +130,7 @@ function entryOf(value: unknown): FiscalDocumentEntry | null {
     octoratePdfAvailable: value.octoratePdfAvailable === true,
     purpose: textOf(value.purpose) ?? undefined,
     replacesDocumentId: textOf(value.replacesDocumentId) ?? undefined,
+    creditedDocumentId: textOf(value.creditedDocumentId) ?? undefined,
     issuerName: textOf(value.issuerName) ?? undefined,
   };
 }
@@ -257,7 +259,8 @@ function bookingDocumentOf(value: unknown): BookingFiscalDocument | null {
     typeof value.currency !== 'string' ||
     typeof value.paymentState !== 'string' ||
     !isOptionalText(value.number) ||
-    !isOptionalText(value.issueDate)
+    !isOptionalText(value.issueDate) ||
+    !isOptionalText(value.creditedDocumentId)
   ) {
     return null;
   }
@@ -270,6 +273,7 @@ function bookingDocumentOf(value: unknown): BookingFiscalDocument | null {
     currency: value.currency,
     paymentState: value.paymentState,
     issueDate: textOf(value.issueDate),
+    creditedDocumentId: textOf(value.creditedDocumentId) ?? undefined,
   };
 }
 

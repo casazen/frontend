@@ -946,15 +946,17 @@ describe('the route of the routines page (E01/F04/US02/T01, behind the flag rout
 
   const ON = { routines: true };
 
-  it('RoutinesRoute_Manifest_IsDailyNavigationThatNeedsToWriteTheProperties', () => {
+  it('RoutinesRoute_Manifest_IsASettingOfTheAdministratorsThatNeedsToWriteTheProperties', () => {
     expect(entry).toBeDefined();
     expect(entry?.context).toBe('short-rent');
     expect(entry?.requiredPermissions).toEqual(['property.write']);
     expect(entry?.featureFlag).toBe('routines');
     expect(entry?.navKey).toBe('nav.routines');
-    expect(entry?.navParent).toBeUndefined();
-    expect(entry?.navPlacement).toBe('primary');
-    expect(entry?.navGroup).toBe('everyday');
+    expect(entry?.navParent).toBe('/app/short-rent/settings');
+    expect(entry?.orgBillingAdmin).toBe(true);
+    expect(entry?.adminOnly).toBe(true);
+    expect(entry?.navPlacement).toBeUndefined();
+    expect(entry?.navGroup).toBeUndefined();
     expect(i18n.getFixedT('it')('nav.routines')).toBe('Routine AI');
     expect(i18n.getFixedT('en')('nav.routines')).toBe('AI routines');
   });
@@ -978,21 +980,23 @@ describe('the route of the routines page (E01/F04/US02/T01, behind the flag rout
     }
   });
 
-  it('RoutinesRoute_FlagOn_IsReachableOnlyForWhoMayWriteTheProperties', () => {
+  it('RoutinesRoute_FlagOn_IsInTheSettingsOnlyForTheAdministratorsWhoMayWriteTheProperties', () => {
     const admin = holding('property.read', 'property.write', 'booking.read', 'org.billing.admin');
     const writer = holding('property.read', 'property.write', 'booking.read');
-    const reader = holding('property.read', 'booking.read');
+    const reader = holding('property.read', 'booking.read', 'org.billing.admin');
 
     expect(entry && isEntryFeatureEnabled(entry, ON)).toBe(true);
-    expect(entry && hasEntryPermission(entry, writer)).toBe(true);
+    expect(entry && hasEntryPermission(entry, admin)).toBe(true);
+    expect(entry && hasEntryPermission(entry, writer)).toBe(false);
     expect(entry && hasEntryPermission(entry, reader)).toBe(false);
-    for (const allowed of [admin, writer]) {
-      expect(getVisibleNavEntries('short-rent', allowed, ON).map(page => page.path)).toContain(ROUTINES_PATH);
+    expect(getNavChildren('/app/short-rent/settings', admin, ON).map((page) => page.path)).toContain(ROUTINES_PATH);
+    for (const denied of [writer, reader]) {
+      expect(getNavChildren('/app/short-rent/settings', denied, ON).map((page) => page.path)).not.toContain(ROUTINES_PATH);
     }
-    expect(getVisibleNavEntries('short-rent', reader, ON).map(page => page.path)).not.toContain(ROUTINES_PATH);
-    expect(getSecondaryNavEntries('short-rent', admin, ON).map((page) => page.path)).not.toContain(ROUTINES_PATH);
-    expect(getNavChildren('/app/short-rent/settings', writer, ON).map((page) => page.path)).toContain('/app/short-rent/settings/ai');
-    expect(getSecondaryNavEntries('short-rent', reader, ON).map((page) => page.path)).not.toContain(ROUTINES_PATH);
+    for (const user of [admin, writer, reader]) {
+      expect(getVisibleNavEntries('short-rent', user, ON).map((page) => page.path)).not.toContain(ROUTINES_PATH);
+      expect(getSecondaryNavEntries('short-rent', user, ON).map((page) => page.path)).not.toContain(ROUTINES_PATH);
+    }
   });
 
   it('RoutinesRoute_LoadsAPageThatIsAComponent', async () => {

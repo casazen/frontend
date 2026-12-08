@@ -5,7 +5,7 @@ sezione: Affitti brevi
 ordine: 11
 riassunto: Come evitare le doppie prenotazioni quando la stessa casa è su più portali (Airbnb, Booking.com e altri): calendari iCal (e perché CasaZen non fa da ponte tra i portali), channel manager Octorate, abbinamento degli annunci, canali e funzioni del Marketplace.
 chi: [gestore, amministratore]
-dove: Affitti brevi › Immobili › Canali e calendari
+dove: Affitti brevi › Impostazioni › Canali e calendari
 parole_chiave: [iCal, calendario, Airbnb, Booking.com, doppie prenotazioni, overbooking, due prenotazioni stessa notte, collegare Airbnb, collegare Booking, link calendario, sincronizzare calendari, esportare calendario, link di esportazione, date occupate, Octorate, attivare Octorate, channel manager, abbinamento, Marketplace, funzioni, OTA, canali, portali]
 copre: [/app/short-rent/channels, /app/short-rent/ota, /app/short-rent/ota/create, /app/short-rent/integrations/octorate, /app/short-rent/marketplace/activate/:kind/:code, /app/short-rent/marketplace/request/:moduleCode, /app/short-rent/marketplace/partners/:code/activate]
 stato: disponibile
@@ -22,7 +22,7 @@ Con iCal le prenotazioni dei portali arrivano come **date occupate, senza nome d
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
-| Canali e calendari | Elenca i calendari collegati di tutte le case, con stato e ultimo aggiornamento | Affitti brevi › Immobili › Canali e calendari | gestore, amministratore | Disponibile | Controllare lo stato dei calendari |
+| Canali e calendari | Elenca i calendari collegati di tutte le case, con stato e ultimo aggiornamento | Affitti brevi › Impostazioni › Canali e calendari | gestore, amministratore | Disponibile | Controllare lo stato dei calendari |
 | Collega un calendario iCal | Importa le date occupate di Airbnb, Booking.com o altri | Scheda immobile › Calendari iCal › «Collega un calendario» | gestore, amministratore (permesso di modifica degli immobili) | Disponibile | Collegare un calendario iCal |
 | Link di esportazione di CasaZen | Link da incollare sui portali perché leggano le date occupate su CasaZen | Scheda immobile › Calendari iCal; «⋯» in Canali e calendari | gestore, amministratore | Disponibile | Incollare il link di CasaZen sui portali |
 | Calendari incrociati tra portali | Fa leggere ad Airbnb le date di Booking.com e viceversa: CasaZen non lo fa al posto tuo | Sui portali (in CasaZen copi solo i link) | gestore, amministratore | Disponibile | Evitare le doppie prenotazioni tra portali con i calendari iCal |
@@ -94,7 +94,7 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate per
 ## Come fare
 
 ### Controllare lo stato dei calendari
-1. Apri **Affitti brevi › Immobili** e poi la scheda **Canali e calendari**.
+1. Apri **Affitti brevi › Impostazioni › Canali e calendari** (solo titolare e amministratori).
 2. Ogni riga è un calendario: vedi la casa con la sua foto, il canale (con il logo per Airbnb e Booking.com, oppure «Altro»), l'etichetta e «Aggiornato» seguito da quanto tempo fa. «Non ancora aggiornato» significa che non è mai stato letto.
 3. Lo stato di ogni calendario è «Sincronizzato», «Sincronizzazione in corso», «Sincronizzato in parte», «Errore» oppure «Mai sincronizzato». Una riga con «Da ricontrollare» e un messaggio rosso ha un problema: leggi il messaggio (vedi [[canali-octorate#risolvere-gli-errori-dei-calendari]]).
 4. Una casa senza calendari mostra «Nessun calendario collegato: le date non si aggiornano da sole» e il pulsante «Collega».
@@ -103,7 +103,7 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate per
 ### Collegare un calendario iCal
 Importa in CasaZen le date occupate di un portale. **Ti serve:** il permesso di modifica degli immobili, la casa già creata in CasaZen e l'accesso al tuo account Airbnb, Booking.com (o all'altro portale) per copiare il link del calendario.
 1. Sul portale cerca la funzione che **esporta** il calendario dell'annuncio e copia il suo **link iCal**: un indirizzo che comincia con https. Ogni portale lo chiama in modo diverso: «Esporta calendario», «Sincronizza calendari», «Indirizzo segreto iCal». Secondo la guida dentro CasaZen, su Airbnb lo trovi nell'annuncio, in Disponibilità › Sincronizzazione calendari › «Esporta calendario»; su Booking.com, nell'Extranet, in Tariffe e disponibilità, nella sezione per sincronizzare i calendari (i nomi delle voci possono cambiare): scegli di esportare il calendario e copia l'indirizzo iCal che compare. I portali cambiano spesso nomi e posizioni: se non trovi la voce, cerca nel portale «esporta calendario» o «sincronizza calendari». Non usare il link dell'annuncio né quello di importazione.
-2. In CasaZen apri **Affitti brevi › Immobili › Canali e calendari** e premi «Collega» sulla casa, oppure apri la scheda della casa e la scheda **Calendari iCal**. Se non sai dove trovare il link sul portale, accanto al campo «URL import (HTTPS)» premi il «?» e poi «Apri nel manuale»: si apre questa sezione della guida. La pagina «Come collegare il calendario via iCal», con i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook, si apre dal «?» «Cos'è iCal» in Canali e calendari.
+2. In CasaZen apri **Affitti brevi › Impostazioni › Canali e calendari** e premi «Collega» sulla casa, oppure apri la scheda della casa e la scheda **Calendari iCal**. Se non sai dove trovare il link sul portale, accanto al campo «URL import (HTTPS)» premi il «?» e poi «Apri nel manuale»: si apre questa sezione della guida. La pagina «Come collegare il calendario via iCal», con i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook, si apre dal «?» «Cos'è iCal» in Canali e calendari.
 3. Nel modulo «Collega un calendario» scegli il «Canale»: Airbnb, Booking.com o Altro.
 4. Se vuoi, scrivi un'«Etichetta (facoltativa)», fino a 60 caratteri, per esempio «Airbnb - camera 2». Serve se una casa ha più calendari.
 5. Incolla il link in «URL import (HTTPS)». Deve cominciare con https ed essere raggiungibile da internet.
@@ -205,7 +205,7 @@ Un partner è un'azienda esterna, non un fornitore CasaZen. Serve il permesso di
 Quello che imposti resta sul sito del partner: CasaZen non lo cambia. Se un giorno lo spegni lì, dillo in CasaZen e smetterà di mostrarlo come attivo.
 
 ### Usare la pagina OTA
-La pagina **Affitti brevi › Immobili › OTA** può essere visibile se CasaZen ha abilitato il modulo specifico. Le funzioni disponibili dipendono dalla piattaforma. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri **Immobili › Attivazione** e seleziona l’immobile.
+La pagina **Affitti brevi › Impostazioni › OTA** può essere visibile se CasaZen ha abilitato il modulo specifico. Le funzioni disponibili dipendono dalla piattaforma. Per vedere quali portali sono collegati alla struttura Octorate e attivarli, apri **Immobili › Attivazione** e seleziona l’immobile.
 
 ### Risolvere gli errori dei calendari
 | Cosa vedi | Cosa significa | Cosa fare |

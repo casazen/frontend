@@ -1,3 +1,4 @@
+import { useContext } from 'react';
 import { Building2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,8 @@ import { NoteLine } from '@/features/dashboard/components/note-line';
 import type { NoteTone } from '@/features/dashboard/lib/home-model';
 import { fiscalRegimeStatus } from '@/features/fiscal/fiscal-focus';
 import { TAX_NOTE_KEYS } from '@/features/fiscal/fiscal-format';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
 import {
   STR_FISCAL_REGIMES,
@@ -37,6 +40,9 @@ interface FiscalPropertyItemProps {
 }
 
 export function FiscalPropertyItem({ row, snapshot, pending, canWrite, onAssign }: FiscalPropertyItemProps) {
+  const workspace = useContext(WorkspaceContext);
+  // The tax profile is in «Impostazioni», which only the administrators of the organization open.
+  const canOpenTaxProfile = canWrite && (!workspace || workspace.hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION));
   const { t } = useTranslation();
   const available = new Set(row.availableRegimes ?? []);
   const taxpayers = snapshot.taxpayers ?? [];
@@ -99,7 +105,7 @@ export function FiscalPropertyItem({ row, snapshot, pending, canWrite, onAssign 
         {impresaBlocked && taxpayer?.isOrgTaxProfile ? (
           <div data-testid={`fiscal-piva-required-${row.propertyId}`}>
             <NoteLine note={{ text: t('fiscal.unavailable.partitaIvaHint'), tone: 'info' }} />
-            {canWrite ? (
+            {canOpenTaxProfile ? (
               <Button asChild variant="link" className="h-auto min-h-11 px-0">
                 <Link to="/app/short-rent/fiscal/wizard">{t('fiscal.wizard.link')}</Link>
               </Button>

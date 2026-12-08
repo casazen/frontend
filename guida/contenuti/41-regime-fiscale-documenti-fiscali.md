@@ -7,9 +7,9 @@ riassunto: Come scegli il regime fiscale degli immobili, come imposti la fattura
 chi: [gestore, amministratore]
 dove: Affitti brevi › Incassi › Regime fiscale e Documenti fiscali
 parole_chiave: [regime fiscale, cedolare secca, partita IVA, forfettario, IRPEF, fattura, ricevuta, nota di credito, bozza, emettere, SDI, fattura elettronica, numerazione, bollo, ritenute, report fiscali, fatturazione, documento fiscale, imponibile, aliquota, soglia, XML]
-copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/reports]
+copre: [/app/short-rent/fiscal, /app/short-rent/fiscal/wizard, /app/short-rent/fiscal/setup, /app/short-rent/fiscal/issuer (non-utente), /app/short-rent/fiscal/documents, /app/short-rent/fiscal/documents/:documentId, /app/short-rent/fiscal/reports]
 stato: disponibile
-fonte_codice: [frontend/src/features/fiscal/fiscal-dashboard-page.tsx, frontend/src/features/fiscal/fiscal-wizard-page.tsx, frontend/src/features/fiscal/fiscal-reports-page.tsx, frontend/src/features/fiscal/billing-wizard/billing-wizard-page.tsx, frontend/src/features/fiscal/billing-wizard/steps, frontend/src/features/fiscal/documents/fiscal-documents-page.tsx, frontend/src/features/fiscal/documents/document-actions.tsx, frontend/src/features/fiscal/documents/document-batch.tsx, frontend/src/features/fiscal/documents/document-sdi-panel.tsx, backend/Casazen.Core/Entities/Enums/DocumentIssuerMode.cs, backend/Casazen.Infrastructure/Services/FiscalDocumentService.Automation.cs, backend/Casazen.Infrastructure/Services/FiscalService.cs, backend/Casazen.Core/Services/IFiscalRegimeService.cs, backend/Casazen.Web/Controllers/FiscalDocumentsController.cs, backend/Casazen.Web/Controllers/FiscalDocumentSdiController.cs, backend/Casazen.Web/Controllers/OctorateDocumentsController.cs, backend/Casazen.Web/appsettings.json]
+fonte_codice: [frontend/src/features/fiscal/fiscal-dashboard-page.tsx, frontend/src/features/fiscal/fiscal-wizard-page.tsx, frontend/src/features/fiscal/fiscal-reports-page.tsx, frontend/src/features/fiscal/billing-wizard/billing-wizard-page.tsx, frontend/src/features/fiscal/billing-wizard/steps, frontend/src/features/fiscal/documents/fiscal-documents-page.tsx, frontend/src/features/fiscal/documents/fiscal-document-page.tsx, frontend/src/features/fiscal/documents/related-documents.tsx, frontend/src/features/bookings/components/booking-fiscal-document-card.tsx, frontend/src/features/fiscal/documents/document-actions.tsx, frontend/src/features/fiscal/documents/document-batch.tsx, frontend/src/features/fiscal/documents/document-sdi-panel.tsx, backend/Casazen.Core/Entities/Enums/DocumentIssuerMode.cs, backend/Casazen.Infrastructure/Services/FiscalDocumentService.Automation.cs, backend/Casazen.Infrastructure/Services/FiscalService.cs, backend/Casazen.Core/Services/IFiscalRegimeService.cs, backend/Casazen.Web/Controllers/FiscalDocumentsController.cs, backend/Casazen.Web/Controllers/FiscalDocumentSdiController.cs, backend/Casazen.Web/Controllers/OctorateDocumentsController.cs, backend/Casazen.Web/appsettings.json]
 ---
 
 ## In breve
@@ -23,11 +23,12 @@ Il commercialista **non emette niente**: riceve soltanto i dati (vedi [[report-c
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Regime fiscale per immobile | Mostra il regime consigliato dell'anno e ti fa scegliere quello giusto | Incassi › Regime fiscale | gestore, amministratore | Disponibile | Scegliere il regime fiscale di un immobile |
-| Profilo fiscale | Salva partita IVA e codice fiscale del titolare | Regime fiscale › «Profilo fiscale» | gestore, amministratore | Disponibile | Inserire partita IVA e codice fiscale |
+| Profilo fiscale | Salva partita IVA e codice fiscale del titolare | Impostazioni › Profilo fiscale (anche da Regime fiscale) | gestore, amministratore | Disponibile | Inserire partita IVA e codice fiscale |
 | Report fiscali | Riepilogo per immobile, ritenute e tassa di soggiorno, da scaricare in CSV o PDF | Regime fiscale › «Apri i report» | gestore, amministratore | Disponibile | Scaricare un report fiscale |
 | Impostare la fatturazione | Percorso guidato: chi emette, IVA, numerazione, emissione, commercialista | Regime fiscale › «Imposta la fatturazione» | gestore, amministratore | Su attivazione | Impostare la fatturazione |
 | Bozze dei documenti | A fine soggiorno CasaZen prepara da sola la bozza del documento | Documenti fiscali | gestore, amministratore | Su attivazione | Scegliere se emettere da sola o con la tua conferma |
 | Emissione di un documento | Dà il numero al documento e lo emette a nome della tua organizzazione | Documenti fiscali › «Emetti» | gestore, amministratore | Su attivazione | Emettere un documento |
+| Pagina del documento | Mostra un documento da solo: totale, intestatario, cosa contiene, azioni, la sua prenotazione e i documenti collegati | Prenotazione › «Pagamento» › nome del documento; Incassi › «Per prenotazione e periodo» › «Documento» | gestore, amministratore | Su attivazione | Aprire un documento dalla prenotazione |
 | Emissione in blocco | Emette più bozze insieme | Documenti fiscali › «Emetti selezionate» | gestore, amministratore | Su attivazione | Emettere più bozze insieme |
 | Invio all'ospite | Manda all'ospite una e-mail con il link per scaricare il documento | Documenti fiscali › «Invia al cliente» | gestore, amministratore | Su attivazione | Inviare il documento all'ospite per e-mail |
 | Nota di credito | Corregge un documento già emesso | Documenti fiscali › «Nota di credito» | gestore, amministratore | Su attivazione | Correggere un documento emesso con una nota di credito |
@@ -125,7 +126,7 @@ Se non c'è nessun immobile in affitto breve, vedi «Nessun immobile con affitti
 
 ### Inserire partita IVA e codice fiscale
 **Ti serve:** la partita IVA (11 cifre), se ce l'hai, e il codice fiscale del titolare (16 caratteri; 11 cifre per una società).
-1. In **Regime fiscale** premi «Profilo fiscale» (in alto).
+1. Apri **Impostazioni › Profilo fiscale** (solo titolare e amministratori).
 2. Se hai la partita IVA, spunta «Ho una Partita IVA» e scrivila (11 cifre).
 3. Scrivi il «Codice fiscale» (16 caratteri; 11 cifre per una società).
 4. Premi «Salva». Vedi «Profilo fiscale salvato». Se non hai cambiato nulla vedi «Nessuna modifica da salvare».
@@ -172,6 +173,17 @@ Se non vedi «Imposta la fatturazione», la funzione non è attiva per te o ti m
 4. Premi «Emetti» per confermare.
 
 Cosa succede dopo: il documento ha il suo numero e **non si modifica più**. Non si annulla: per correggerlo emetti una nota di credito. Il numero definitivo lo assegna CasaZen all'emissione, in ordine e senza buchi.
+
+### Aprire un documento dalla prenotazione
+**Ti serve:** il permesso di vedere i pagamenti e la funzione attiva.
+1. Apri la prenotazione e scegli la scheda «Pagamento».
+2. In «Documenti fiscali» leggi, per ogni documento, il totale, cosa contiene e a chi è intestato.
+3. Premi il nome del documento (per esempio «Ricevuta 2026/9»): si apre la sua pagina.
+4. In alto vedi il totale, l'intestatario, come è stato pagato e i pulsanti del documento; sotto, «Cosa contiene» con righe, IVA e totali.
+5. A destra trovi la prenotazione e i «Documenti collegati», cioè gli altri documenti della stessa prenotazione (per esempio la nota di credito che storna una fattura): premi un nome per aprirlo.
+6. Per tornare alla prenotazione premi il nome dell'ospite in alto, nel percorso della pagina, oppure «Apri la prenotazione».
+
+Dall'elenco «Documenti fiscali», invece, premere un documento apre il dettaglio a lato dell'elenco.
 
 ### Emettere più bozze insieme
 **Ti serve:** come per «Emettere un documento».
