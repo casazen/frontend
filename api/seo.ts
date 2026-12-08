@@ -124,7 +124,7 @@ const APP_HOST_SUFFIXES = ['localhost', 'vercel.app'];
 
 export function isAppHost(host: string, publicSiteUrl: string | undefined): boolean {
   const name = host.split(':')[0].toLowerCase();
-  let publicSiteHost: string | null = null;
+  let publicSiteHost: string | null;
   try {
     publicSiteHost = publicSiteUrl?.trim() ? new URL(publicSiteUrl.trim()).hostname.toLowerCase() : null;
   } catch {

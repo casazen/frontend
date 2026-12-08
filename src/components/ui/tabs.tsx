@@ -101,7 +101,7 @@ export function Tabs<T extends string>({
     if (![forward, back, 'Home', 'End'].includes(event.key)) return;
     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]'));
     const index = tabs.indexOf(target);
-    let next = index;
+    let next: number;
     if (event.key === forward) next = (index + 1) % tabs.length;
     else if (event.key === back) next = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === 'Home') next = 0;
