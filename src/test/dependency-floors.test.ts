@@ -25,7 +25,7 @@ const FLOORS: Readonly<Record<string, readonly string[]>> = {
   'react-router': ['7.18.5', '8.5.1'],
   'react-router-dom': ['7.18.5'],
   dompurify: ['3.5.0'],
-  i18next: ['26.3.4'],
+  i18next: ['26.3.4', '27.0.0'],
   zod: ['4.6.6'],
   '@vercel/functions': ['3.12.1'],
   'cross-spawn': ['7.1.1'],

@@ -94,8 +94,7 @@ test.describe('Supplier layout standardization', () => {
       ]);
       await expect(sidebar.getByRole('link', { name: /Calendario|Calendar/i })).toHaveCount(0);
       await expect(sidebar.getByRole('link', { name: /Profilo|Profile/i })).toHaveCount(0);
-      await sidebar.getByRole('button', { name: /Altro|More/i }).click();
-      await expect(sidebar.getByRole('link', { name: /Profilo|Profile/i })).toBeVisible();
+      await expect(sidebar.getByRole('link', { name: /^(Impostazioni|Settings)$/i })).toHaveAttribute('href', '/app/supplier/settings');
     });
 
     test('sidebar is headed by the supplier area', async ({ page }) => {
@@ -182,7 +181,7 @@ test.describe('Supplier layout standardization', () => {
       await moreOfTheBar(page).click();
       const sheet = page.getByRole('dialog');
       await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole('link', { name: /Profilo|Profile/i })).toBeVisible();
+      await expect(sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/i })).toBeVisible();
       await expect(sheet.getByRole('link', { name: /Vetrina|Showcase/i })).toBeVisible();
     });
 
@@ -193,8 +192,8 @@ test.describe('Supplier layout standardization', () => {
 
       await moreOfTheBar(page).click();
       const sheet = page.getByRole('dialog');
-      await sheet.getByRole('link', { name: /Profilo|Profile/i }).click();
-      await expect(page).toHaveURL(/\/app\/supplier\/profile/);
+      await sheet.getByRole('link', { name: /^(Impostazioni|Settings)$/i }).click();
+      await expect(page).toHaveURL(/\/app\/supplier\/settings/);
       await expect(sheet).not.toBeVisible();
     });
   });

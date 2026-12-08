@@ -15,6 +15,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select } from '@/components/ui/select';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
 import { complianceActionRoute } from '@/lib/compliance-routes';
@@ -64,7 +65,7 @@ export function DashboardPage() {
   const canWriteProperty = hasPermission('short-rent', 'property.write');
   const canRequestService = hasPermission('short-rent', 'servicerequest.write');
   const canOpenPath = useCommercialRouteAccess();
-  const showRoutineStatus = flags.routines && canWriteProperty && canOpenPath('/app/short-rent/automations');
+  const showRoutineStatus = flags.routines && canWriteProperty && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && canOpenPath('/app/short-rent/automations');
   const routines = useRoutines(showRoutineStatus);
   const activeRoutineCount = showRoutineStatus && routines.isSuccess
     ? routines.data.filter(routine => routine.active && !routine.testMode).length

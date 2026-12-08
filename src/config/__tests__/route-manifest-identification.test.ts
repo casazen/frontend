@@ -15,24 +15,27 @@ const qrPageSource = Object.values(
 )[0];
 
 describe('route-manifest identification and entrance QR (E03/F01/US03)', () => {
-  it('registers Identificazione e accesso as a tab of Adempimenti for who may write the properties', () => {
+  it('registers Identificazione e accesso in the settings, for the administrators who may write the properties', () => {
     const entry = entryOf(IDENTIFICATION);
 
     expect(entry).toMatchObject({
       context: 'short-rent',
       requiredPermissions: ['property.write'],
-      navParent: '/app/short-rent/compliance',
+      navParent: '/app/short-rent/settings',
       navKey: 'nav.identification',
+      orgBillingAdmin: true,
+      adminOnly: true,
     });
     expect(entry.navPlacement).toBeUndefined();
     expect(getVisibleNavEntries('short-rent', () => true).map((page) => page.path)).not.toContain(IDENTIFICATION);
-    expect(getNavChildren('/app/short-rent/compliance', () => true).map((page) => page.path)).toContain(IDENTIFICATION);
+    expect(getNavChildren('/app/short-rent/settings', () => true).map((page) => page.path)).toContain(IDENTIFICATION);
+    expect(getNavChildren('/app/short-rent/compliance', () => true).map((page) => page.path)).not.toContain(IDENTIFICATION);
   });
 
-  it('gives no tab to who may only read the properties: setting a code is writing', () => {
+  it('gives no link to who may only read the properties: setting a code is writing', () => {
     const readOnly = (_context: string, permission: string) => permission !== 'property.write';
 
-    expect(getNavChildren('/app/short-rent/compliance', readOnly).map((page) => page.path)).not.toContain(IDENTIFICATION);
+    expect(getNavChildren('/app/short-rent/settings', readOnly).map((page) => page.path)).not.toContain(IDENTIFICATION);
   });
 
   it('registers the entrance QR of a property in no menu, for who may read the properties', () => {

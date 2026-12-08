@@ -42,7 +42,7 @@ function today(items: DashboardTodayStay[], count = items.length): DashboardToda
 }
 
 const HOST = ['booking.read', 'booking.write'];
-const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage'];
+const DRAFTER = [...HOST, 'property.read', 'property.write', 'guestportal.manage', 'org.billing.admin'];
 const ASK_FLAGS: FeatureFlags = { ...DEFAULT_FEATURE_FLAGS, guestPortal: true, askActions: true };
 
 function view(path = '/app/short-rent', org = 'A', permissions = HOST, flags = DEFAULT_FEATURE_FLAGS) {
@@ -425,7 +425,7 @@ describe('Ask answers a topic and offers to do it', () => {
 
   it('keeps the shortcut and the offer away from a role that may not change the guest portal', async () => {
     serve([]);
-    view('/app/short-rent/bookings/booking1', 'A', [...HOST, 'property.read', 'guestportal.manage'], ASK_FLAGS);
+    view('/app/short-rent/bookings/booking1', 'A', [...HOST, 'property.read', 'guestportal.manage', 'org.billing.admin'], ASK_FLAGS);
     expect(screen.queryByRole('button', { name: i18n.t('ask.draftShortcut') })).toBeNull();
     const panel = await askTyped('Come imposto le istruzioni di arrivo?');
     expect(await panel.findByTestId('ask-topic')).toHaveAttribute('data-topic', 'arrival-instructions');
