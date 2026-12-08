@@ -47,7 +47,7 @@ const optionalNumber = {
 } as const;
 
 function timeZoneOptions(current: string | undefined): string[] {
-  let zones: string[] = [];
+  let zones: string[];
   try {
     zones = Intl.supportedValuesOf('timeZone');
   } catch {

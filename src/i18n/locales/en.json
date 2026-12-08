@@ -6414,6 +6414,27 @@
       "guests_one": "Guest",
       "guests_other": "Guests",
       "total": "Total"
+    },
+    "swissNotification": {
+      "title": "Guest notification (Switzerland)",
+      "status": "Notification status",
+      "notice": {
+        "notified": "Notified",
+        "toNotify": "To notify",
+        "overdue": "Overdue",
+        "fromArrival": "Awaiting arrival",
+        "nothing": "No guests to notify"
+      },
+      "open": "Open the arrival notification",
+      "loading": "Loading the obligations of the stay…",
+      "statusError": "I could not read the notification status of this arrival.",
+      "notOwedCancelled": "The stay is cancelled: there are no guests to notify.",
+      "notOwedPending": "The stay is not confirmed yet: guests are notified after confirmation, from the arrival day.",
+      "cantonRules": "In Switzerland the guest notification follows the rules of the canton and municipality of the accommodation: you find them in the property obligations.",
+      "notRequired": "For this property the guest notification is not required.",
+      "dutyAsk": "The sources do not say for certain whether the notification applies to whoever lets a private home: answer in the property obligations.",
+      "structureMissing": "The identification number of the structure is missing: enter it in the property obligations before notifying.",
+      "propertyObligations": "Property obligations"
     }
   },
   "bookingStatus": {
@@ -7777,7 +7798,8 @@
           "missingRate": "The rate of the municipality is missing: it is not saved",
           "none": "Not available",
           "notCalculable": "Cannot be calculated yet",
-          "toCollect": "{{amount}} to collect from the guests"
+          "toCollect": "{{amount}} to collect from the guests",
+          "swissMissing": "Not worked out: it is not saved"
         },
         "warnings": "Warnings",
         "warningsValue_one": "1 warning",
@@ -7812,7 +7834,8 @@
           "help": "Every municipality has its own rules: minors under the age set by the municipality are exempt on their own; for the other exemptions you choose the reason. If the channel has already collected it, you must not collect it again.",
           "label": "Tourist tax",
           "purpose": "Worked out guest by guest, with the exemptions.",
-          "title": "Tourist tax"
+          "title": "Tourist tax",
+          "helpSwiss": "In Switzerland we work out the tourist tax in Swiss francs with the rules CasaZen knows for the canton of the property: you do not enter a rate. In Ticino guests under 14 do not pay, so their dates of birth are needed. If the portal collects it, you must not collect it again."
         }
       },
       "tax": {
@@ -7842,7 +7865,8 @@
             "paidAtPropertyOn": "On {{date}} you recorded that the guest paid it at the property.",
             "paidOnline": "The guest paid {{amount}} by card: you do not collect it.",
             "paidOnlinePartly": "The guest paid {{paid}} online. {{rest}} is left to collect at the property.",
-            "toCollect": "Amount to collect: {{amount}}."
+            "toCollect": "Amount to collect: {{amount}}.",
+            "collectedByChannelSwiss": "The portal collects it: you do not collect it."
           },
           "guestMayPay": "The guest can pay {{amount}} online in the check-in. If they pay at the property instead, record it below.",
           "markPaid": "Mark as paid at the property",
@@ -7917,7 +7941,20 @@
         "rateSource": {
           "HostDeclared": "entered by you",
           "None": "not available",
-          "Official": "official of the municipality"
+          "Official": "official of the municipality",
+          "Canton": "of canton {{canton}}"
+        },
+        "swiss": {
+          "gapTitle": "Tourist tax not worked out",
+          "openProperty": "Open the property details",
+          "gap": {
+            "None": "We cannot work out the tourist tax of this stay for now, so no amount is shown.",
+            "MunicipalityUnknown": "We do not know which Swiss municipality the property is in, so neither do we know the canton whose tourist tax applies: no amount is shown. Enter the Swiss municipality in the property details and we work it out.",
+            "CantonRateUnknown": "We do not have the tourist tax rules of canton {{canton}} yet, so no amount is shown. Collect it as your municipality or your tourist board requires.",
+            "TicinoLongStay": "For a stay of at least three months in Ticino the tourist tax is a flat charge and we do not work it out: ask your tourist board for the amount."
+          },
+          "notCalculable": "In Ticino guests under 14 do not pay the tourist tax: enter the date of birth of every guest and we work it out.",
+          "channelCollectedText": "For bookings from this portal the portal collects the tourist tax ({{total}}): you do not collect it."
         }
       },
       "title": "Guest check-in",
@@ -17450,7 +17487,14 @@
       "windowClosed": "To send a message before the contact replies, use an approved template from New WhatsApp chat.",
       "disconnected": "This WhatsApp number is disconnected. The conversation history is available.",
       "contentUnavailable": "Meta reported the delivery status without the message content.",
-      "earlier": "Load earlier messages"
+      "earlier": "Load earlier messages",
+      "media": {
+        "image": "📷 Photo",
+        "video": "🎬 Video",
+        "audio": "🎤 Audio",
+        "document": "📄 Document",
+        "sticker": "Sticker"
+      }
     },
     "actions": {
       "anonymized": "The guest's data was erased at their request.",
@@ -17466,7 +17510,9 @@
       "fileName": "Attachment",
       "imageAlt": "Image attached to the message",
       "loading": "Loading the attachment…",
-      "unavailable": "Attachment no longer available"
+      "unavailable": "Attachment no longer available",
+      "videoAlt": "Video attached to the message",
+      "audioAlt": "Audio attached to the message"
     },
     "bookingCard": {
       "balance": "Still to pay",
@@ -17654,6 +17700,12 @@
       "hide": "Hide the translation",
       "unavailable": "Translation is not available at the moment.",
       "use": "Use the translation"
+    },
+    "suppliers": {
+      "filter": "Suppliers",
+      "label": "Supplier: {{name}}",
+      "empty": "No chats with suppliers",
+      "emptyHint": "Open a WhatsApp chat and link it to a supplier from the «Linked records» panel: it will show here."
     }
   },
   "bookingFlow": {
@@ -23320,13 +23372,15 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
-          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration."
+          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
+          "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
+          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
         ]
       },
       "payments": {
@@ -23339,7 +23393,7 @@
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
-          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking."
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
         ]
       },
       "team": {
@@ -35804,7 +35858,9 @@
       "pending": "Verifying activation.",
       "check": "Check activation",
       "canceled": "Activation interrupted. You can resume it here.",
-      "tax": "Excluding tax. Stripe calculates taxes on the invoice."
+      "tax": "Excluding tax. Stripe calculates taxes on the invoice.",
+      "minimumUnits": "The Agency plan is billed for at least {{count}} properties, even if you manage fewer.",
+      "roomsHint": "Minimum billed: {{count}} properties."
     },
     "included": "Included in your plan",
     "extras": "What else do you need?",
@@ -35854,8 +35910,8 @@
     "changeLater": "View your plan and module status in Administration. Extras are added only when selected.",
     "addons": {
       "channels": {
-        "title": "Channels and distribution",
-        "text": "Connect portals and sync availability and bookings."
+        "title": "Channel manager",
+        "text": "Connect portals and sync availability, rates, content and bookings. A monthly fee plus a fee for each property."
       },
       "direct-booking": {
         "title": "Direct bookings",
@@ -35868,6 +35924,10 @@
       "identification": {
         "title": "Guest identification",
         "text": "Guide guests through verification and check-in."
+      },
+      "ai": {
+        "title": "AI: agents and messaging assistant",
+        "text": "AI agents for stays, cleaning and guests, and assisted replies in messages. Includes a monthly token credit that renews every month; you can buy top-ups."
       },
       "ai-agents": {
         "title": "AI Agents",
@@ -35884,6 +35944,10 @@
       "fiscal": {
         "title": "Fiscal documents",
         "text": "Configure documents, issuance and administration."
+      },
+      "sdi": {
+        "title": "Sending invoices to SDI",
+        "text": "Electronic invoices sent to the Italian Exchange System (SDI) through the CasaZen channel. Includes {{count}} sends a month; sends beyond that are billed separately."
       },
       "revenue": {
         "title": "Rates and revenue",
@@ -35909,7 +35973,10 @@
     "baseCommon": "Properties, contacts and document archive",
     "resumePayment": "Manage or complete payment",
     "roomUnit": " per room",
-    "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan."
+    "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan.",
+    "perPropertyMonth": " / property / month",
+    "plusPerProperty": "+ {{amount}} per property",
+    "requiresFiscal": "Requires “Fiscal documents”: we add it too."
   },
   "complianceJurisdiction": {
     "foreignTitle": "Requirements in the property’s country",
@@ -36008,6 +36075,30 @@
       "note": "Includes {{amount}} CasaZen guarantee: within a day of the service you can report a problem and get a refund.",
       "paid": "Includes {{amount}} CasaZen guarantee, which CasaZen keeps even if you get a refund."
     }
+  },
+  "addonUsage": {
+    "title": "Add-on usage",
+    "description": "What you have used this month of the usage-based add-ons.",
+    "ai": {
+      "title": "AI credit",
+      "period": "{{month}}",
+      "used": "{{used}} of {{total}} tokens used",
+      "remaining": "{{remaining}} tokens left",
+      "topUps": "Top-ups this month: {{tokens}} tokens",
+      "renewal": "The credit renews on the first day of each month; unused tokens, top-ups included, do not carry over to the next month.",
+      "exhausted": "Credit used up: AI agents and the messaging assistant resume with a top-up or with next month's renewal.",
+      "buy": "Buy {{tokens}} tokens",
+      "buying": "Opening payment…",
+      "unavailable": "Top-ups are not available yet."
+    },
+    "sdi": {
+      "title": "SDI sends",
+      "sent": "{{sent}} sends this month",
+      "included": "{{included}} included in the add-on",
+      "excess": "{{excess}} beyond the threshold, billed separately",
+      "within": "You are within the included sends."
+    },
+    "error": "Could not load the usage."
   },
   "settingsHub": {
     "marketing": {

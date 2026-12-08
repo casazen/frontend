@@ -455,6 +455,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
 
   const submitInFlight = useRef(false);
   const onSubmit = handleSubmit(
+    // eslint-disable-next-line react-hooks/refs -- handleSubmit only wraps the callback: react-hook-form runs it on submit, never during render
     async (values) => {
       if (submitInFlight.current || current !== steps[steps.length - 1] || !privacyRead || !rulesAccepted || (identity.progress && !identity.concluded)) return;
       submitInFlight.current = true;

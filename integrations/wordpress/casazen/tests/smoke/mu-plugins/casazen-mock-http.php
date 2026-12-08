@@ -316,6 +316,9 @@ function casazen_smoke_pre_http_request( $preempt, $args, $url ) {
 		);
 	}
 	if ( null === $answer ) {
+		$answer = casazen_smoke_update_check( $url );
+	}
+	if ( null === $answer ) {
 		$canned = casazen_smoke_canned( $url );
 		if ( null !== $canned ) {
 			$answer = array(
@@ -345,6 +348,31 @@ function casazen_smoke_pre_http_request( $preempt, $args, $url ) {
 }
 
 add_filter( 'pre_http_request', 'casazen_smoke_pre_http_request', 10, 3 );
+
+/**
+ * "Nothing to update", for an update check of plugins or themes that reaches the network anyway.
+ *
+ * The transients below keep WordPress from asking on most pages, but recent versions of WordPress also ask in other moments (after the
+ * activation of a plugin, for example). An error there is written by WordPress itself as a PHP warning, which the check of the log
+ * rejects, so the check gets the empty answer of api.wordpress.org instead.
+ *
+ * @param string $url The address.
+ * @return array{status: int, body: array}|null
+ */
+function casazen_smoke_update_check( $url ) {
+	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+	if ( 'api.wordpress.org' !== wp_parse_url( $url, PHP_URL_HOST ) || ! preg_match( '#^/(plugins|themes)/update-check/#', $path, $match ) ) {
+		return null;
+	}
+	return array(
+		'status' => 200,
+		'body'   => array(
+			$match[1]      => array(),
+			'translations' => array(),
+			'no_update'    => array(),
+		),
+	);
+}
 
 /**
  * The state "checked a moment ago, nothing to update" of the three update checks of WordPress (core, plugins and themes).

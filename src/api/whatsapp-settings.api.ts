@@ -23,6 +23,7 @@ async function safe(request: Promise<void>) {
   try { await request; }
   catch (error) {
     const code = isAxiosError(error) && getProblemCode(error.response?.data);
+    // eslint-disable-next-line preserve-caught-error -- as a cause the Axios error would carry the request body along
     throw new Error(code || 'whatsapp_setup_unavailable');
   }
 }

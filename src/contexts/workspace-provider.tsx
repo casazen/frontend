@@ -123,6 +123,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isDemoMode && (authLoading || !isAuthenticated)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the areas of the previous sign-in must not stay ready while the session is loading or gone
       setIsReady(false);
       return;
     }
@@ -212,6 +213,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the URL wins over the stored area, which is kept for the next visit
       setActiveContextState((previous) => (previous === fromUrl ? previous : fromUrl));
       localStorage.setItem(ACTIVE_CONTEXT_STORAGE_KEY, fromUrl);
     }

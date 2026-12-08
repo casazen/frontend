@@ -91,7 +91,7 @@ export function HostReviewSection({ review, canWrite, draft, onDraft }: HostRevi
   const reason = capabilities.hostReviewReason ?? capabilities.reason;
   const shownState = sent ? 'Sent' : hostReview.state;
 
-  let body: ReactNode = null;
+  let body: ReactNode;
   if (sent) {
     body = <SentHostReview hostReview={hostReview} />;
   } else if (verifying) {

@@ -2,21 +2,23 @@ import { useState } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { selectClassName } from '@/features/checkin/components/stay-guest-fields';
+import { propertyEditPath } from '@/features/properties/properties-paths';
+import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
-import { formatCurrency } from '@/lib/utils';
 import {
   useRecordTouristTaxPaidAtProperty,
   useSetTouristTaxCollector,
   useSetTouristTaxExemptions,
   useStayTouristTax,
 } from '@/queries/use-checkin-wizard';
-import type { CheckInWizardState, StayTouristTax, StayTouristTaxGuest, TouristTaxCollector } from '@/types/checkin-wizard.types';
+import type { CheckInWizardState, StayTouristTax, StayTouristTaxGuest, SwissStayTouristTax, TouristTaxCollector } from '@/types/checkin-wizard.types';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
-import { exemptionOf, taxBreakdownOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
+import { exemptionOf, taxBreakdownOf, taxCurrencyOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
 import { TaxCollection } from './tax-collection';
 import { TaxRateSubstep } from './tax-rate-substep';
 
@@ -79,7 +81,7 @@ function TaxGuestRow({ index, guest, name, tax, code, money, busy, onChange }: T
         <p className="text-sm" data-testid={`tax-guest-${index}-hidden`}>
           {t('checkin.wizard.tax.exemptHidden')}
         </p>
-      ) : (
+      ) : reasons.length === 0 ? null : (
         <div className="space-y-1">
           <Label htmlFor={selectId}>{t('checkin.wizard.tax.exemptionLabel')}</Label>
           <select
@@ -101,6 +103,32 @@ function TaxGuestRow({ index, guest, name, tax, code, money, busy, onChange }: T
         </div>
       )}
     </li>
+  );
+}
+
+function SwissTaxGap({ swiss, propertyId }: { swiss: SwissStayTouristTax; propertyId: string }) {
+  const { t } = useTranslation();
+  const { hasPermission } = useWorkspace();
+  const canFix = swiss.gap === 'MunicipalityUnknown' && hasPermission('short-rent', 'property.write');
+
+  return (
+    <Alert
+      variant="warning"
+      title={t('checkin.wizard.tax.swiss.gapTitle')}
+      data-testid="checkin-wizard-tax-swiss-gap"
+      data-gap={swiss.gap}
+      action={
+        canFix ? (
+          <Button asChild size="sm" variant="outline">
+            <Link to={propertyEditPath(propertyId)} data-testid="checkin-wizard-tax-swiss-property">
+              {t('checkin.wizard.tax.swiss.openProperty')}
+            </Link>
+          </Button>
+        ) : undefined
+      }
+    >
+      {t(`checkin.wizard.tax.swiss.gap.${swiss.gap}`, { canton: swiss.canton ?? '' })}
+    </Alert>
   );
 }
 
@@ -128,11 +156,7 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
   const [rateOpen, setRateOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'it-IT';
-  const collectionCurrency = taxQuery.data?.collection?.currency;
-  const money = (amount: number) =>
-    taxQuery.data?.collection
-      ? formatTaxMoney(amount, collectionCurrency, locale)
-      : formatCurrency(amount, 'EUR', locale);
+  const money = (amount: number) => formatTaxMoney(amount, taxCurrencyOf(taxQuery.data), locale);
   const { propertyId } = state.booking;
 
   if (taxQuery.isLoading) {
@@ -157,6 +181,7 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
   }
 
   const tax = taxQuery.data;
+  const swiss = tax.switzerland ?? null;
   const outlook = taxOutlook(tax);
   const busy = setExemptions.isPending || setCollector.isPending || recordPaidAtProperty.isPending;
 
@@ -192,6 +217,7 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
     return `${guest?.firstName ?? ''} ${guest?.lastName ?? ''}`.trim() || t('checkin.guestHeading', { index: position + 1 });
   };
 
+  const rateSource = t(`checkin.wizard.tax.rateSource.${tax.rateSource}`, { canton: swiss?.canton ?? '' });
   const showAmounts = outlook === 'toCollect' || outlook === 'collectedByChannel' || outlook === 'collectorNeeded';
   const breakdown = showAmounts ? taxBreakdownOf(tax) : null;
   const canChooseCollector = tax.collectorNeeded || tax.collectorSource === 'HostDeclared';
@@ -200,7 +226,9 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
     <div className="space-y-5" data-testid="checkin-wizard-tax">
       <p className="text-sm text-muted-foreground">{t('checkin.wizard.tax.intro')}</p>
 
-      {outlook === 'missingRate' && (
+      {outlook === 'missingRate' && swiss && <SwissTaxGap swiss={swiss} propertyId={propertyId} />}
+
+      {outlook === 'missingRate' && !swiss && (
         <Alert
           variant="warning"
           title={t('checkin.wizard.tax.missingRateTitle')}
@@ -219,7 +247,7 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
 
       {outlook === 'notCalculable' && (
         <Alert variant="info" title={t('checkin.wizard.tax.notCalculableTitle')} data-testid="checkin-wizard-tax-not-calculable">
-          {t(`checkin.wizard.tax.notCalculable.${tax.status}`)}
+          {swiss ? t('checkin.wizard.tax.swiss.notCalculable', { canton: swiss.canton ?? '' }) : t(`checkin.wizard.tax.notCalculable.${tax.status}`)}
         </Alert>
       )}
 
@@ -229,7 +257,9 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
 
       {outlook === 'collectedByChannel' && breakdown && (
         <Alert variant="success" title={t('checkin.wizard.tax.channelCollectedTitle')} data-testid="checkin-wizard-tax-channel">
-          {t('checkin.wizard.tax.channelCollectedText', { total: breakdown.total === null ? '' : money(breakdown.total) })}
+          {t(swiss ? 'checkin.wizard.tax.swiss.channelCollectedText' : 'checkin.wizard.tax.channelCollectedText', {
+            total: breakdown.total === null ? '' : money(breakdown.total),
+          })}
         </Alert>
       )}
 
@@ -283,21 +313,20 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
               label={t('checkin.wizard.tax.breakdown.rate')}
               value={
                 breakdown.perPersonPerNight === null
-                  ? t('checkin.wizard.tax.breakdown.rateFrom', { source: t(`checkin.wizard.tax.rateSource.${tax.rateSource}`) })
-                  : t('checkin.wizard.tax.breakdown.ratePerNight', {
-                      amount: money(breakdown.perPersonPerNight),
-                      source: t(`checkin.wizard.tax.rateSource.${tax.rateSource}`),
-                    })
+                  ? t('checkin.wizard.tax.breakdown.rateFrom', { source: rateSource })
+                  : t('checkin.wizard.tax.breakdown.ratePerNight', { amount: money(breakdown.perPersonPerNight), source: rateSource })
               }
             />
-            <BreakdownRow
-              label={t('checkin.wizard.tax.breakdown.cap')}
-              value={
-                breakdown.capApplied
-                  ? t('checkin.wizard.tax.breakdown.capApplied', { taxable: breakdown.taxableNights, nights: breakdown.nights })
-                  : t('checkin.wizard.tax.breakdown.capNotApplied')
-              }
-            />
+            {!swiss && (
+              <BreakdownRow
+                label={t('checkin.wizard.tax.breakdown.cap')}
+                value={
+                  breakdown.capApplied
+                    ? t('checkin.wizard.tax.breakdown.capApplied', { taxable: breakdown.taxableNights, nights: breakdown.nights })
+                    : t('checkin.wizard.tax.breakdown.capNotApplied')
+                }
+              />
+            )}
             <BreakdownRow
               label={t('checkin.wizard.tax.breakdown.total')}
               value={breakdown.total === null ? t('checkin.wizard.tax.noAmount') : money(breakdown.total)}
@@ -313,7 +342,13 @@ export function TaxStep({ bookingId, form, state }: TaxStepProps) {
       )}
 
       {tax.collection && (
-        <TaxCollection collection={tax.collection} busy={busy} recording={recordPaidAtProperty.isPending} onRecordPaidAtProperty={recordPaid} />
+        <TaxCollection
+          collection={tax.collection}
+          busy={busy}
+          recording={recordPaidAtProperty.isPending}
+          onRecordPaidAtProperty={recordPaid}
+          swiss={swiss !== null}
+        />
       )}
 
       {problem && (

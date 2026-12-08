@@ -21,6 +21,7 @@ test.describe('Canoni del conduttore on the Railway test API', () => {
       if (/E2E_AUTH0_EMAIL|E2E_AUTH0_PASSWORD|did not lead to Auth0|username field not visible|password field not visible/.test(message)) {
         throw new Error(
           `Login blocked. E2E_AUTH0_EMAIL and E2E_AUTH0_PASSWORD are not in the repository. ${message}`,
+          { cause: error },
         );
       }
       throw error;

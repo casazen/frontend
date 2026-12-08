@@ -9,6 +9,7 @@ import {
   normalizeSubscriptionStatus,
   redirectToStripe,
 } from '@/features/billing/billing-utils';
+import { getProblemMessage } from '@/lib/api-errors';
 import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
 import { ENTITLEMENT_QUERY_KEY } from '@/queries/use-users';
 import type { BillingProfileRequest, BillingSubscription, CheckoutSessionRequest } from '@/types';
@@ -82,4 +83,21 @@ export function useRefreshPlanAfterPayment() {
     void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: ENTITLEMENT_QUERY_KEY });
   }, [queryClient]);
+}
+
+export const ADDON_USAGE_QUERY_KEY = ['billing', 'addon-usage'] as const;
+
+/** AI credit and SDI sends of the month (DEC-GEN-90, DEC-GEN-91); each part is null when its add-on or its feature flag is off. */
+export function useAddonUsage(enabled = true) {
+  return useQuery({ queryKey: ADDON_USAGE_QUERY_KEY, queryFn: BillingApi.getAddonUsage, enabled });
+}
+
+export function useBuyAiCreditTopUp(returnPath?: string) {
+  return useMutation({
+    mutationFn: () => BillingApi.buyAiCreditTopUp(returnPath),
+    onSuccess: ({ checkoutUrl }) => redirectToStripe(checkoutUrl),
+    onError: (error) => {
+      toast.error(getProblemMessage(error, i18n.t) ?? i18n.t('addonUsage.ai.unavailable'));
+    },
+  });
 }

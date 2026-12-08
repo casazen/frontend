@@ -109,8 +109,9 @@ export default function AskPanel({
     }
   };
   useEffect(() => {
-    if (initialQuestion?.trim()) void ask(initialQuestion);
     // Once, when the dialog opens with a question: asking again at every render would be a loop. StrictMode runs this twice and the first request is aborted by the cleanup above.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (initialQuestion?.trim()) void ask(initialQuestion);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const detail = bookingId
