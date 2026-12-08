@@ -111,6 +111,7 @@ La scheda **Verifiche** («Coda di verifica») mostra gli **ospiti la cui identi
 Per ogni caso vedi l'ospite, il soggiorno, «Perché è qui» e «Cosa ha rilevato il controllo automatico» (documento, ripresa dal vivo, qualità della foto, confronto del volto…), con i tentativi. In alto, i numeri degli ultimi 30 giorni. Un badge «Soglie provvisorie» ti dice di considerare provvisorio l'esito automatico.
 
 Azioni:
+- **«Confronta le foto»** (se è attiva la revisione con le foto): apre la foto del documento accanto ai selfie conservati perché il controllo automatico non bastava. Da lì scegli «Accetta», «Rifiuta» (con il motivo: l'ospite non riceve il codice di accesso) o «Richiedi una nuova foto». Dopo la scelta le foto vengono cancellate, e comunque entro 48 ore; ogni apertura resta nel registro attività. Lo stesso pulsante è nella scheda «Check-in online» della prenotazione.
 - **«Videochiamata»**: incolla il link di una riunione (deve cominciare con `https://`); lo mandiamo all'ospite per email e **non resta nella scheda della prenotazione**.
 - **«Registra la decisione»**: «Approva la verifica» (l'ospite riceve per email il codice di accesso della struttura, se ne ha uno) oppure «Non verificato» (serve un motivo; il check-in si chiude, l'ospite non può riprovare e non viene inviato nessun codice).
 - **«Richiedi una nuova foto»**: l'ospite riceve un nuovo link.
