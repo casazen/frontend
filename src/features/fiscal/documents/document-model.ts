@@ -328,10 +328,16 @@ export type DocumentIntent = 'correct' | 'review';
 
 const DOCUMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export function documentIdOf(value: string | undefined): string | null {
+  return value !== undefined && DOCUMENT_ID.test(value) ? value : null;
+}
+
+export function documentIntentOf(step: string | null): DocumentIntent | undefined {
+  return step === 'correct' || step === 'review' ? step : undefined;
+}
+
 export function documentLinkOf(params: URLSearchParams): { documentId: string | null; intent: DocumentIntent | undefined } {
-  const id = params.get('document') ?? '';
-  const step = params.get('step');
-  return { documentId: DOCUMENT_ID.test(id) ? id : null, intent: step === 'correct' || step === 'review' ? step : undefined };
+  return { documentId: documentIdOf(params.get('document') ?? undefined), intent: documentIntentOf(params.get('step')) };
 }
 
 export const SDI_REFERENCE_MAX = 255;
@@ -472,6 +478,16 @@ export function numberingOf(series: string | null, issued: readonly NumberedDocu
 
 export function lineTypeKey(lineType: string | null): string | null {
   return lineType !== null && (FISCAL_DOCUMENT_LINE_TYPES as readonly string[]).includes(lineType) ? `fiscalDocuments.detail.lineType.${lineType}` : null;
+}
+
+export function documentContentsOf(t: TFunction, document: Pick<FiscalDocumentDetail, 'lines'>): string[] {
+  const words: string[] = [];
+  for (const line of document.lines) {
+    const key = lineTypeKey(line.lineType);
+    const word = key ? t(key) : line.description.trim();
+    if (word !== '' && !words.includes(word)) words.push(word);
+  }
+  return words;
 }
 
 export function formatDocumentRate(percent: number, language: string): string {

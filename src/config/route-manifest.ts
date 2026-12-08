@@ -259,6 +259,15 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     }),
   },
   {
+    path: '/app/short-rent/fiscal/documents/:documentId',
+    context: 'short-rent',
+    requiredPermissions: ['property.read', 'payment.read'],
+    featureFlag: ['fiscalDocumentIssuance', 'octorateDocumentImport'],
+    component: async () => ({
+      default: (await import('@/features/fiscal/documents/fiscal-document-page')).FiscalDocumentPage,
+    }),
+  },
+  {
     // The reports of short rent (SR-10): revenue, occupancy and bookings by channel to download, the fiscal ones as the fiscal page
     // has them, and the pages that already hold the rest (Alloggiati, payments). For who may read payments (aggregated money):
     // the others find the reserved page. A tab of Incassi, with Ricavi and Regime fiscale.
