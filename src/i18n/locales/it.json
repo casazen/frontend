@@ -1207,6 +1207,10 @@
         "open": "Apri",
         "title": "I tuoi prossimi passi"
       },
+      "reason": {
+        "document_needs_swiss_issuer": "Soggiorno in Svizzera senza documento: serve un emittente svizzero",
+        "document_needs_italian_issuer": "Soggiorno in Italia senza documento: serve un emittente italiano"
+      },
       "listLabel": "Attività da fare",
       "loadError": "Non riusciamo a caricare le attività.",
       "loading": "Carico le attività…",
@@ -3140,7 +3144,11 @@
       "ownerTaxDecisionNotApplicable": "Questo soggiorno non ha bisogno di una decisione: non è più il caso di un conduttore società.",
       "taxCuDatasetOutdated": "I dati annuali sono stati generati prima che CasaZen salvasse i destinatari: rigenerali dalla chiusura mensile e riprova.",
       "taxCuRecordNotFound": "Nei dati annuali non c'è un record per questo proprietario.",
-      "taxDatasetNotFound": "I dati annuali di quest'anno non sono ancora stati generati: generali dalla chiusura mensile."
+      "taxDatasetNotFound": "I dati annuali di quest'anno non sono ancora stati generati: generali dalla chiusura mensile.",
+      "documentNeedsSwissIssuer": "L'immobile è in Svizzera: il documento del soggiorno lo emette un emittente svizzero, con le regole svizzere. Chi emette per questa prenotazione è italiano, quindi CasaZen non prepara il documento: imposta un emittente svizzero.",
+      "documentNeedsItalianIssuer": "L'immobile è in Italia: il documento del soggiorno lo emette un emittente italiano, con le regole italiane. Chi emette per questa prenotazione è svizzero, quindi CasaZen non prepara il documento: imposta un emittente italiano.",
+      "longRentPropertyNotInItaly": "Gli affitti lunghi seguono le regole italiane (registrazione del contratto, cedolare secca, APE) e valgono solo per gli immobili in Italia. Questo immobile resta in affitto breve.",
+      "withholdingPropertyNotInItaly": "La ritenuta sugli affitti brevi è una regola italiana: per un immobile fuori dall'Italia registra l'incasso senza ritenuta."
     }
   },
   "appShell": {
@@ -10837,6 +10845,7 @@
       "loadError": "Impossibile caricare il report.",
       "notAvailable": "n.d.",
       "total": "Totale",
+      "totalInCurrency": "Totale {{currency}}",
       "overThreshold": "Oltre la soglia degli affitti brevi",
       "annual": {
         "title": "Riepilogo per immobile",
@@ -10885,10 +10894,12 @@
         "irpef": "Non calcolata (IRPEF ordinaria)",
         "impresa": "Non calcolata (regime d'impresa)",
         "noRegime": "Non calcolata (nessun regime)",
-        "threshold": "Non calcolata (oltre la soglia)"
+        "threshold": "Non calcolata (oltre la soglia)",
+        "outsideItaly": "Non calcolata (immobile fuori dall'Italia)"
       },
       "notes": {
         "gross": "Incassato lordo: pagamenti completati nel periodo, al netto dei rimborsi; comprende la tassa di soggiorno, che è esclusa dall'imponibile.",
+        "currencies": "Ogni immobile è nella valuta in cui incassa (euro in Italia, franchi in Svizzera): i totali sono per valuta, senza conversioni. Titolari, ritenute e imposta stimata sono quelli italiani.",
         "commissions": "Commissioni: non registrate in CasaZen (n.d.). Riportale dagli estratti conto degli intermediari; con la cedolare secca non sono deducibili.",
         "estimate": "Imposta stimata solo per la cedolare secca: canone lordo × {{rate}}, o × {{reducedRate}} per l'unità designata ({{source}}).",
         "notEstimated": "Non stimata per IRPEF ordinaria, regimi d'impresa, immobili senza regime e titolari con più di {{max}} appartamenti in affitto breve ({{source}}).",
@@ -14089,6 +14100,7 @@
       "property_missing": "Scegli l'immobile del contratto",
       "property_ok": "Immobile scelto",
       "property_short_mode": "L'immobile è in affitto breve: per usarlo in un contratto lungo deve passare in affitto lungo",
+      "property_not_in_italy": "L'immobile non è in Italia: gli affitti lunghi valgono solo per gli immobili in Italia",
       "rent_in_band": "Il canone è nella fascia dell'accordo (da {{minMonthly}} a {{maxMonthly}} al mese)",
       "rent_invalid": "Il canone non è valido: deve essere maggiore di zero, con al massimo due decimali",
       "rent_missing": "Inserisci il canone mensile",
@@ -23398,6 +23410,7 @@
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
           "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
+          "Il documento di un soggiorno lo emette un emittente del paese dell'immobile, con le regole di quel paese: un soggiorno in Svizzera richiede un emittente svizzero, uno in Italia un emittente italiano. Se chi emette è dell'altro paese, CasaZen non prepara il documento, lo spiega nella scheda della prenotazione e ti lascia una voce in Da fare. Nei report fiscali gli importi restano nella valuta di ogni immobile, con i totali per valuta; ritenute e tassa di soggiorno per comune riguardano solo gli immobili in Italia.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
@@ -23421,7 +23434,8 @@
           "In Affitti lunghi apri Immobili e scegli una casa. Nella scheda di una casa locata, Verifica i canoni apre le rate del contratto in corso. La scheda Contratti mostra anche le pratiche in preparazione.",
           "Per riprendere una bozza, apri il contratto e scegli Continua. Se esci durante una modifica, resta sul passo o salva prima di proseguire. Se il salvataggio fallisce, puoi riprovare con i dati ancora nel modulo. In Canoni, Vedi la rata porta alla scadenza da controllare con importo residuo e stato.",
           "Controlla il contratto prima di scaricarlo per la firma. Il download non dimostra che il documento sia firmato o registrato.",
-          "Consulta nella scheda gli stati e le ricevute disponibili per la registrazione RLI e i canoni. Non considerare conclusa una registrazione solo perché il file è stato generato; verifica l’effettivo esito sul canale utilizzato."
+          "Consulta nella scheda gli stati e le ricevute disponibili per la registrazione RLI e i canoni. Non considerare conclusa una registrazione solo perché il file è stato generato; verifica l’effettivo esito sul canale utilizzato.",
+          "Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e sono disponibili solo per gli immobili in Italia: un immobile in Svizzera resta in affitto breve e non può avere contratti di locazione."
         ]
       },
       "suppliers": {

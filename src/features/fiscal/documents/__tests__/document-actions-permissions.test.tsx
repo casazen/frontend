@@ -249,6 +249,8 @@ describe('the card of the booking (permission and flag rule)', () => {
 
   it.each([
     ['issuer_profile_incomplete', '/app/short-rent/fiscal/setup?step=issuer'],
+    ['document_needs_swiss_issuer', '/app/short-rent/fiscal/setup?step=issuer'],
+    ['document_needs_italian_issuer', '/app/short-rent/fiscal/setup?step=issuer'],
     ['document_rule_not_configured', '/app/short-rent/fiscal/setup?step=vat'],
     ['document_invoice_data_missing', null],
   ])('offers the relevant correction when the server reports %s', async (code, href) => {
@@ -265,6 +267,18 @@ describe('the card of the booking (permission and flag rule)', () => {
       fireEvent.click(within(blocker).getByRole('button'));
       expect(edit).toHaveBeenCalledOnce();
     }
+  });
+
+  it('says that a stay in Switzerland needs a Swiss issuer, in the words of the interface', async () => {
+    env.permissions = new Set(WRITE);
+    vi.mocked(api.listBookingDocuments).mockResolvedValue([]);
+    vi.mocked(api.createDraft).mockRejectedValue({ isAxiosError: true, response: { status: 422, data: { code: 'document_needs_swiss_issuer', detail: 'server text' } } });
+    renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID }));
+    fireEvent.click(await screen.findByTestId('booking-fiscal-document-create'));
+
+    const blocker = await screen.findByTestId('booking-fiscal-document-blocker');
+    expect(blocker).toHaveTextContent(i18n.t('apiErrors.codes.documentNeedsSwissIssuer'));
+    expect(blocker).not.toHaveTextContent('server text');
   });
 
   it('keeps the setup refusal visible without linking to a settings route outside the caller permissions', async () => {

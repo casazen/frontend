@@ -87,9 +87,12 @@ export interface FiscalReportRules {
   thresholdSource: string;
 }
 
+export type AnnualTaxNote = FiscalTaxNote | 'property_outside_italy';
+
 export interface AnnualIncomeLine {
   propertyId: string;
   name: string;
+  currency: string;
   regime: StrFiscalRegime | null;
   grossIncome: number;
   withholding: number;
@@ -101,8 +104,20 @@ export interface AnnualIncomeLine {
   taxableIncome: number | null;
   taxRate: number | null;
   estimatedTax: number | null;
-  taxNote: FiscalTaxNote | null;
+  taxNote: AnnualTaxNote | null;
   taxpayerIndex: number | null;
+}
+
+export interface AnnualIncomeTotals {
+  currency: string;
+  grossIncome: number;
+  withholding: number;
+  net: number;
+  touristTax: number;
+  rentalIncome: number;
+  taxableIncome: number;
+  estimatedTax: number;
+  linesWithoutEstimate: number;
 }
 
 export interface AnnualTaxpayerTotals {
@@ -121,16 +136,9 @@ export interface AnnualIncomeReport {
   packLabel: string;
   disclaimer: string;
   properties: AnnualIncomeLine[];
-  totals: {
-    grossIncome: number;
-    withholding: number;
-    net: number;
-    touristTax: number;
-    rentalIncome: number;
-    taxableIncome: number;
-    estimatedTax: number;
-    linesWithoutEstimate: number;
-  };
+  // Francs are never added to euros: `totals` keeps the euro ones (the Italian return), `totalsByCurrency` has one per currency, euro first.
+  totals: AnnualIncomeTotals;
+  totalsByCurrency: AnnualIncomeTotals[];
   period: FiscalReportPeriod;
   orgName: string;
   generatedOn: string;
