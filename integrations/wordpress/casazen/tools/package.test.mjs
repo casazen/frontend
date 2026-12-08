@@ -1291,7 +1291,7 @@ describe('the workflow that publishes the ZIP: who may write, and when', { skip:
 	});
 
 	it('gives the token to the last step only, and the checkout does not keep it on disk', () => {
-		assert.match(publishJob, /uses: actions\/checkout@v4\n\s+with:\n\s+persist-credentials: false/);
+		assert.match(publishJob, /uses: actions\/checkout@v\d+\n\s+with:\n\s+persist-credentials: false/);
 		const tokenLines = codeLines(pipeline).filter((line) => /GH_TOKEN|github\.token/.test(line));
 		assert.deepEqual(tokenLines.map((line) => line.trim()), ['GH_TOKEN: ${{ github.token }}']);
 		const lastStep = publishJob.slice(publishJob.lastIndexOf('- name:'));
@@ -1303,7 +1303,8 @@ describe('the workflow that publishes the ZIP: who may write, and when', { skip:
 		const steps = stepsOf(publishJob);
 		assert.equal(steps.length, 3, 'the checkout, the download, the script');
 		// The only code that is not the repository's own is the checkout and the download of the artifact: both are actions of GitHub itself.
-		assert.deepEqual(steps.map((step) => /^ +(?:- )?uses: (\S+)$/m.exec(step)?.[1]).filter(Boolean), ['actions/checkout@v4', 'actions/download-artifact@v4']);
+		assert.deepEqual(steps.map((step) => /^ +(?:- )?uses: (actions\/[\w-]+)@v\d+$/m.exec(step)?.[1]).filter(Boolean), ['actions/checkout', 'actions/download-artifact']);
+		assert.equal(steps.filter((step) => /^ +(?:- )?uses: /m.test(step)).length, 2, 'no other action');
 		// The only command is the script of the tool, on one line: no npm, no WP-CLI, no composer, no download by hand, no setup of a tool.
 		assert.deepEqual(
 			steps.flatMap((step) => [...step.matchAll(/^ +run: (.+)$/gm)].map((match) => match[1])),
@@ -1313,7 +1314,7 @@ describe('the workflow that publishes the ZIP: who may write, and when', { skip:
 		assert.ok(!/\.\/\.github\/actions|setup-|npm |npx |composer|wp-cli|\bwp i18n|curl |wget |build-zip|check-translations/.test(publishJob), 'no step of build or install');
 		assert.ok(!/steps\.build/.test(publishJob), 'nothing is read from a build step of this job');
 		// The ZIP is the artifact of the job package, of the same run, and its version is the one that job read.
-		assert.match(publishJob, /uses: actions\/download-artifact@v4\n\s+with:\n\s+name: casazen-wordpress-plugin\n\s+path: \$\{\{ runner\.temp \}\}\/casazen-zip/);
+		assert.match(publishJob, /uses: actions\/download-artifact@v\d+\n\s+with:\n\s+name: casazen-wordpress-plugin\n\s+path: \$\{\{ runner\.temp \}\}\/casazen-zip/);
 		assert.match(publishJob, /VERSION: \$\{\{ needs\.package\.outputs\.version \}\}/);
 		assert.match(publishJob, /ZIP: \$\{\{ runner\.temp \}\}\/casazen-zip\/casazen-\$\{\{ needs\.package\.outputs\.version \}\}\.zip/);
 	});
@@ -1323,7 +1324,7 @@ describe('the workflow that publishes the ZIP: who may write, and when', { skip:
 		// The channel is the branch on a push to develop or main, and nothing (the development ZIP, no address) on a pull request or a manual run.
 		assert.match(pack, /^ {10}channel: \$\{\{ github\.event_name == 'push' && \(github\.ref == 'refs\/heads\/develop' \|\| github\.ref == 'refs\/heads\/main'\) && github\.ref_name \|\| '' \}\}$/m);
 		assert.match(pack, /^ {4}outputs:\n {6}version: \$\{\{ steps\.build\.outputs\.version \}\}$/m);
-		assert.match(pack, /uses: actions\/upload-artifact@v4\n\s+with:\n\s+name: casazen-wordpress-plugin\n/);
+		assert.match(pack, /uses: actions\/upload-artifact@v\d+\n\s+with:\n\s+name: casazen-wordpress-plugin\n/);
 		assert.ok(!/^ {4}permissions:/m.test(pack), 'no permission of its own: the workflow reads only');
 		assert.ok(!/publish-release|GH_TOKEN|github\.token/.test(pack), 'it publishes nothing and has no token');
 		// plugin-check still builds the development ZIP, with no address.

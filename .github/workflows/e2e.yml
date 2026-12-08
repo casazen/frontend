@@ -29,9 +29,9 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -70,7 +70,7 @@ jobs:
 
       - name: Upload base branch setup screens
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'develop' && matrix.shard == 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: onboarding-plan-before
           path: ${{ runner.temp }}/setup-before-results/**/piano-avvio-*
@@ -79,7 +79,7 @@ jobs:
 
       - name: Upload short-rent setup visual evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: onboarding-plan-visual-${{ matrix.shard }}
           path: test-results/**/piano-avvio-*
@@ -88,14 +88,14 @@ jobs:
 
       - name: Upload owner onboarding visual evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: owner-onboarding-visual-${{ matrix.shard }}
           path: test-results/**/owner-onboarding-*.png
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: owner-mandate-visual-${{ matrix.shard }}
@@ -103,7 +103,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-l2-report-${{ matrix.shard }}
@@ -112,7 +112,7 @@ jobs:
             test-results/
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ai-price-visual-${{ matrix.shard }}
@@ -120,7 +120,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: person-access-visual-${{ matrix.shard }}
@@ -128,7 +128,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: listing-ai-visual-${{ matrix.shard }}
@@ -136,7 +136,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: owner-profile-visual-${{ matrix.shard }}
@@ -157,9 +157,9 @@ jobs:
       # rerun sometimes passes: the heap of every Node process of the job is raised to 4 GB.
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -175,7 +175,7 @@ jobs:
         env:
           CI: true
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-embed-report
