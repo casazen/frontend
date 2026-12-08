@@ -154,7 +154,7 @@ function ProfileFigures({ profile, propertyPhotos }: { profile: CrmProfileDetail
 }
 
 /**
- * CRM guest detail (E07/F01/US04/T02, NF-88): one profile read by its own id (`GET api/crm/guests/{id}`), so a reload works. The header
+ * CRM guest detail: one profile read by its own id (`GET api/crm/guests/{id}`), so a reload works. The header
  * says who the guest is and since when, and opens the guest record; under it the totals, the contacts with what the host may do with
  * each, the tags the host can edit, how the guest books and travels, and the history of the stays. A profile of another org or out of the
  * caller's reach is "not found", like a missing one. Nothing of the Alloggiati registration (document, birth date, birth place,

@@ -89,7 +89,7 @@ function renderPage(address = '/app/short-rent/crm/merge') {
 const openMerge = async () => fireEvent.click(await screen.findByTestId('crm-merge-open'));
 const confirmButton = () => within(screen.getByRole('dialog')).getByRole('button', { name: i18n.t('crm.merge.dialog.confirm') });
 
-describe('MergePage: the merge proposals the host decides (E07/F01/US04/T03)', () => {
+describe('MergePage: the merge proposals the host decides', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.mocked(CrmMergeApi.getCandidates).mockResolvedValue(page([candidate()]));

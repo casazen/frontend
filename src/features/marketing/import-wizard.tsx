@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Upload } from 'lucide-react';
+import { MailQuestionMark, Upload } from 'lucide-react';
 import { marketingStudioApi } from '@/api/marketing-studio.api';
 import { Button } from '@/components/ui/button';
+import { ImportedConfirmationsDialog } from '@/features/crm/profiles/imported-confirmations-dialog';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { GUEST_CATEGORIES_QUERY_KEY, SEGMENTS_QUERY_KEY } from '@/queries/campaigns';
 import { CRM_GUESTS_KEY } from '@/queries/crm';
 import { useProperties } from '@/queries/use-properties';
 import {
@@ -50,6 +53,8 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
   const [basis, setBasis] = useState<ImportBasis | null>(null);
   const [chosenProperty, setChosenProperty] = useState('');
   const [source, setSource] = useState('');
+  const [askingConfirmations, setAskingConfirmations] = useState(false);
+  const { flags } = useFeatureFlags();
 
   const propertyId = chosenProperty || (propertyOptions.length === 1 ? propertyOptions[0].id : '');
 
@@ -64,8 +69,9 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
   const submit = useMutation({
     mutationFn: () => marketingStudioApi.importGuests(file as File, wireMapping(mapping), propertyId, basis as ImportBasis, source.trim()),
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['segments'] });
+      void client.invalidateQueries({ queryKey: SEGMENTS_QUERY_KEY });
       void client.invalidateQueries({ queryKey: CRM_GUESTS_KEY });
+      void client.invalidateQueries({ queryKey: GUEST_CATEGORIES_QUERY_KEY });
     },
   });
 
@@ -110,6 +116,7 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
 
   if (submit.data) {
     const result = submit.data;
+    const canAskConfirmations = flags.marketingImportConfirmation && result.imported > 0 && basis !== null && basis !== 'serviceOnly';
     return (
       <LayerWizard
         open
@@ -133,6 +140,12 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
                 </Link>
               </Button>
             ) : null}
+            {canAskConfirmations ? (
+              <Button type="button" variant="outline" onClick={() => setAskingConfirmations(true)} data-testid="import-wizard-confirmations">
+                <MailQuestionMark className="size-4" aria-hidden="true" />
+                {t('crm.importedConfirmations.action')}
+              </Button>
+            ) : null}
             {result.imported > 0 && onCreateGroup ? (
               <Button type="button" onClick={onCreateGroup} data-testid="import-wizard-group">
                 {t('marketingHub.importWizard.done.group')}
@@ -141,7 +154,10 @@ function ImportWizardBody({ onOpenChange, onCreateGroup }: ImportWizardProps) {
           </div>
         }
       >
-        <ImportDone result={result} />
+        <ImportDone result={result} basis={basis ?? 'serviceOnly'} />
+        {canAskConfirmations ? (
+          <ImportedConfirmationsDialog open={askingConfirmations} onOpenChange={setAskingConfirmations} propertyId={propertyId || null} />
+        ) : null}
       </LayerWizard>
     );
   }

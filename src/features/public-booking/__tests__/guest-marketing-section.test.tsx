@@ -46,7 +46,7 @@ function renderSection() {
 const emailSwitch = () => screen.getByTestId('guest-marketing-email-switch');
 const whatsappSwitch = () => screen.getByTestId('guest-marketing-whatsapp-switch');
 
-describe('GuestMarketingSection (NF-90)', () => {
+describe('GuestMarketingSection', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
     vi.clearAllMocks();
@@ -232,6 +232,18 @@ describe('GuestMarketingSection (NF-90)', () => {
     expect(screen.getByTestId('guest-marketing-whatsapp')).toHaveAttribute('data-state', 'none');
   });
 
+  it('GuestMarketingSection_Undeliverable_DoesNotSayTheGuestChoseIt', async () => {
+    get.mockResolvedValue(marketing({ email: { state: 'undeliverable', maskedAddress: 'g***@e***.com', canResend: false } }));
+    renderSection();
+
+    expect(await screen.findByTestId('guest-marketing-email-state')).toHaveTextContent('E-mail non consegnate');
+    const row = screen.getByTestId('guest-marketing-email');
+    expect(row).toHaveTextContent('non è stata recapitata o è stata segnalata come indesiderata');
+    expect(row).not.toHaveTextContent('Hai scelto');
+    expect(screen.queryByTestId('guest-marketing-email-switch')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('guest-marketing-email-withdraw')).not.toBeInTheDocument();
+  });
+
   it('GuestMarketingSection_BackingOutOfTheWithdrawal_SendsNothing', async () => {
     get.mockResolvedValue(marketing({ whatsapp: { state: 'confirmed', maskedPhone: '+39******567' } }));
     renderSection();
@@ -245,11 +257,12 @@ describe('GuestMarketingSection (NF-90)', () => {
     expect(screen.getByTestId('guest-marketing-whatsapp')).toHaveAttribute('data-state', 'confirmed');
   });
 
-  it('GuestMarketingSection_SoftOptIn_SaysYouReceiveOffersOnSimilarStaysAndCanBeRefused', async () => {
+  it('GuestMarketingSection_SoftOptIn_SaysOffersComeOnlyAfterTheConfirmationAndCanBeRefused', async () => {
     get.mockResolvedValue(marketing({ email: { state: 'soft_opt_in', maskedAddress: 'g***@e***.com', canResend: false } }));
     renderSection();
 
-    expect(await screen.findByText('Ricevi offerte su soggiorni simili')).toBeInTheDocument();
+    expect(await screen.findByText('Offerte su soggiorni simili solo dopo la conferma')).toBeInTheDocument();
+    expect(screen.getByText(/Finché non confermi, non ti scriviamo offerte/)).toBeInTheDocument();
     expect(screen.queryByTestId('guest-marketing-email-switch')).not.toBeInTheDocument();
     expect(screen.getByTestId('guest-marketing-email-withdraw')).toBeInTheDocument();
   });

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { marketingStudioApi, type MarketingSettings } from '@/api/marketing-studio.api';
+import { SEGMENTS_QUERY_KEY } from '@/queries/campaigns';
 
 const SETTINGS_KEY = ['marketing-settings'];
 
@@ -13,7 +14,7 @@ export function useSaveMarketingSettings() {
     mutationFn: (value: MarketingSettings) => marketingStudioApi.saveSettings(value),
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: SETTINGS_KEY });
-      await client.invalidateQueries({ queryKey: ['segments'] });
+      await client.invalidateQueries({ queryKey: SEGMENTS_QUERY_KEY });
     },
   });
 }

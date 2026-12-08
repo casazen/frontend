@@ -5,6 +5,7 @@ import {
   Flower2,
   Heart,
   History,
+  Hourglass,
   Landmark,
   Leaf,
   Martini,
@@ -55,6 +56,7 @@ export const STAGE_LOOKS: Readonly<Record<string, { icon: LucideIcon; tone: Calm
   returning: { icon: RotateCcw, tone: 'neutral' },
   loyal: { icon: Heart, tone: 'warning' },
   lost: { icon: History, tone: 'info' },
+  noStay: { icon: Hourglass, tone: 'neutral' },
 };
 
 export const DEFAULT_STAGE_LOOK = { icon: Users, tone: 'neutral' as CalmTone };

@@ -69,6 +69,7 @@ function removeEmptyElements(root: ParentNode): void {
 export function sanitizeHtml(html: string | null | undefined): string {
   if (!html || !html.trim()) return '';
   const fragment = getPurifier().sanitize(html, { ...CONFIG, RETURN_DOM_FRAGMENT: true });
+  if (!fragment) return '';
   removeEmptyElements(fragment);
   const container = window.document.createElement('div');
   container.appendChild(fragment);

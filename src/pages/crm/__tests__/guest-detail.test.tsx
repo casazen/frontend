@@ -111,6 +111,7 @@ function detail(overrides: Partial<CrmProfileDetail> = {}): CrmProfileDetail {
         value: 'mario.rossi@example.it',
         marketable: true,
         reachabilityReason: null,
+        canRequestConfirmation: false,
       },
     ],
     mergeProposalCount: 0,
@@ -138,7 +139,7 @@ function renderDetail(id = PROFILE, client = new QueryClient({ defaultOptions: {
   );
 }
 
-describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () => {
+describe('GuestDetail: one CRM profile read by its id', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     permissions.canWrite = true;
@@ -307,6 +308,7 @@ describe('GuestDetail: one CRM profile read by its id (E07/F01/US04/T02)', () =>
             value: 'mario.rossi@example.it',
             marketable: false,
             reachabilityReason: 'not_confirmed',
+            canRequestConfirmation: true,
           },
         ],
       }),

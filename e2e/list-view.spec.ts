@@ -672,18 +672,24 @@ const GUESTS: GuestRow[] = Array.from({ length: 45 }, (_, index) => {
   };
 });
 
+interface GuestSearch {
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}
+
 async function mockGuests(page: Page, guests: GuestRow[] = GUESTS) {
-  const asked: URL[] = [];
-  await page.route('**/api/guests**', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.pathname.replace(/\/$/, '') !== '/api/guests' || route.request().method() !== 'GET') {
+  const asked: GuestSearch[] = [];
+  await page.route('**/api/guests/search', async (route) => {
+    if (route.request().method() !== 'POST') {
       await route.fallback();
       return;
     }
-    asked.push(url);
-    const search = (url.searchParams.get('search') ?? '').toLowerCase();
-    const pageNumber = Number(url.searchParams.get('page') ?? 1);
-    const pageSize = Number(url.searchParams.get('pageSize') ?? 20);
+    const body = (route.request().postDataJSON() ?? {}) as GuestSearch;
+    asked.push(body);
+    const search = (body.search ?? '').toLowerCase();
+    const pageNumber = body.page ?? 1;
+    const pageSize = body.pageSize ?? 20;
     const matching = guests.filter((guest) => `${guest.firstName} ${guest.lastName} ${guest.email}`.toLowerCase().includes(search));
     await route.fulfill({
       status: 200,
@@ -717,7 +723,7 @@ test.describe('the list of guests', () => {
     await nav.getByRole('button', { name: 'Successiva' }).click();
     await expect(page).toHaveURL(/\/app\/short-rent\/guests\?.*page=2/);
     await expect(nav).toContainText('Pagina 2 di 3');
-    await expect.poll(() => asked.at(-1)?.searchParams.get('page')).toBe('2');
+    await expect.poll(() => asked.at(-1)?.page).toBe(2);
     const secondPage = await guestNames(page);
 
     await page.goBack();
@@ -739,7 +745,7 @@ test.describe('the list of guests', () => {
     await page.getByRole('main').getByRole('searchbox').pressSequentially('verdi', { delay: 50 });
 
     await expect(page).toHaveURL(/[?&]q=verdi$/);
-    await expect.poll(() => asked.at(-1)?.searchParams.get('search')).toBe('verdi');
+    await expect.poll(() => asked.at(-1)?.search).toBe('verdi');
     expect(asked.length - before).toBe(1);
     const names = await guestNames(page);
     expect(names.length).toBeGreaterThan(0);

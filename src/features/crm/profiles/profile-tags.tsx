@@ -16,7 +16,7 @@ interface ProfileTagsProps {
 }
 
 /**
- * The tags of a profile (E07/F01/US04/T02): the host's own words for finding a guest again and for the audiences of the campaigns. Each
+ * The tags of a profile: the host's own words for finding a guest again and for the audiences of the campaigns. Each
  * add or removal is saved at once with the whole list (`PUT`), so nothing is left to save and nothing is lost; the controls wait while a
  * save is on its way, so two changes never cross. At most 50, each 1 to 40 characters, no two alike (the server checks it too).
  */
