@@ -11,6 +11,7 @@ import { bookingsApi } from '@/api/bookings.api';
 import * as serviceRequestsApi from '@/api/service-requests.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
 import { alloggiatiApi } from '@/api/alloggiati.api';
+import { fetchComplianceSummary } from '@/api/compliance.api';
 import { toast } from 'sonner';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, todayInRome } from '@/lib/stay-dates';
@@ -19,7 +20,7 @@ import { BookingDetailPage } from '../booking-detail-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({
-  bookingsApi: { getById: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn() },
+  bookingsApi: { getById: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn() },
 }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/api/compliance.api', async (importOriginal) => ({
@@ -539,6 +540,43 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
 
     expect(await screen.findByTestId('booking-detail-status', undefined, WAIT)).toBeInTheDocument();
     expect(screen.queryByTestId('open-register-arrival')).not.toBeInTheDocument();
+  });
+
+  it('takes the host from a submitted online check-in to the guest details of Alloggiati Web', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+
+    expect(await screen.findByText(i18n.t('checkin.link.completed'), undefined, WAIT)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai ai dati degli ospiti' }));
+    const card = screen.getByTestId('booking-alloggiati-card');
+    expect(card).toHaveFocus();
+    expect(within(card).getByTestId('alloggiati-panel-stub')).toBeInTheDocument();
+  });
+
+  it('shows in the check-in card where the identity verification of the guest stands', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+    const none = { count: 0, items: [] };
+    vi.mocked(fetchComplianceSummary).mockResolvedValueOnce({
+      propertiesPending: none,
+      guestCheckInsIncomplete: none,
+      checkoutsDue: none,
+      alloggiatiFailures: none,
+      alloggiatiManualRequired: none,
+      turnoversPending: none,
+      identityPending: {
+        count: 1,
+        items: [{ id: BOOKING_ID, label: 'Mario Rossi', action: 'VerifyIdentity', propertyId: null, bookingId: BOOKING_ID, light: 'Red', reason: 'identity_missing' }],
+      },
+    });
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+
+    const identity = await screen.findByTestId('booking-identity-status', undefined, WAIT);
+    expect(within(screen.getByTestId('checkin-link-panel')).getByTestId('booking-identity-status')).toBe(identity);
+    expect(identity).toHaveTextContent(i18n.t('checkin.link.identity.linkClosed'));
   });
 
   it('BookingDetailPage_AlloggiatiTabInTheUrl_OpensTheDocumentsTab', async () => {

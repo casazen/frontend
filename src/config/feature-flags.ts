@@ -265,7 +265,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
   checkInIdentityAutoApproval: false,
   /**
    * The minimal evidence kept for the person who reviews a verification (backend `CheckInIdentityReviewEvidence`, NF-195, decision D9), off by default. It works only with `checkInIdentitySelfHosted` and
-   * `checkInIdentityVerification` on. No screen of this client reads it yet: the screens of the review come with their own tasks. The key exists so that every flag the server publishes is typed here.
+   * `checkInIdentityVerification` on. With the three on, the Check-in online tab of a booking and the verification queue show the photos to compare, and the operator's choice deletes them.
    */
   checkInIdentityReviewEvidence: false,
   /**
