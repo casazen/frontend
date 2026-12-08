@@ -27,14 +27,15 @@ describe('route manifest: the connect wizard of the channel manager (E02/F01/US0
     expect(entry && hasEntryPermission(entry, () => true)).toBe(true);
   });
 
-  it('RouteManifest_ConnectWizard_IsInNoMenuAndHangsFromNoEntry', () => {
+  it('RouteManifest_ConnectWizard_IsInTheSettingsOfTheAdministratorsAndInNoMenu', () => {
     expect(entry?.navPlacement).toBeUndefined();
-    expect(entry?.navParent).toBeUndefined();
-    expect(entry?.navKey).toBeUndefined();
+    expect(entry?.navParent).toBe('/app/short-rent/settings');
+    expect(entry?.navKey).toBe('nav.octorateConnect');
+    expect(entry?.adminOnly).toBe(true);
 
     const allOn = { ...DEFAULT_FEATURE_FLAGS, octorateConnector: true };
     expect(getVisibleNavEntries('short-rent', () => true, allOn).map((page) => page.path)).not.toContain(OCTORATE_CONNECT_PATH);
-    expect(getNavMatchEntries('short-rent', () => true, allOn).map((page) => page.path)).not.toContain(OCTORATE_CONNECT_PATH);
+    expect(getNavMatchEntries('short-rent', () => true, allOn).map((page) => page.path)).toContain(OCTORATE_CONNECT_PATH);
   });
 
   it('RouteManifest_ConnectWizard_DoesNotExistWhileTheFlagIsOff', () => {

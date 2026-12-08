@@ -15,6 +15,7 @@ import {
   getVisibleNavEntries,
   hasEntryPermission,
   isEntryFeatureEnabled,
+  isSettingsHubPath,
   type AppContextKey,
   type PermissionPredicate,
   type RouteManifestEntry,
@@ -64,7 +65,7 @@ function userVariants(contextKey: AppContextKey) {
 describe('route-manifest main menu (UI-04a)', () => {
   it('keeps an included module reachable when its parent requires another commercial module', () => {
     const parent = '/app/short-rent/compliance';
-    const child = '/app/short-rent/compliance/identification';
+    const child = '/app/short-rent/compliance/cin';
     const canOpenPath = (path: string) => path !== parent;
     const nav = getContextNav('short-rent', allowAll, {}, { canOpenPath });
     expect(paths(nav.sections.flatMap((section) => section.entries))).not.toContain(parent);
@@ -134,7 +135,6 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/supplier/settings',
     ]);
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
-      '/app/supplier/profile',
       '/app/supplier/help/ical',
     ]);
 
@@ -392,7 +392,40 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
   const SECTIONS: Record<string, string[]> = {
     '/app/short-rent': ['/app/short-rent/activities', '/app/short-rent/approval-queue', '/app/short-rent/verifications'],
-    '/app/short-rent/settings': ['/app/short-rent/settings/organization', '/app/short-rent/settings/invitations', '/app/short-rent/settings/site-appearance', '/app/short-rent/settings/domain', '/app/short-rent/settings/embed', '/app/short-rent/settings/site-documents', '/app/short-rent/settings/payments', '/app/short-rent/settings/plan', '/app/short-rent/settings/billing', '/app/short-rent/settings/guest-portal', '/app/short-rent/settings/integration', '/app/short-rent/settings/whatsapp', '/app/short-rent/settings/ai'],
+    '/app/short-rent/settings': [
+      '/app/short-rent/settings/organization',
+      '/app/short-rent/settings/invitations',
+      '/app/short-rent/trusted-suppliers',
+      '/app/short-rent/settings/site-appearance',
+      '/app/short-rent/settings/domain',
+      '/app/short-rent/settings/embed',
+      '/app/short-rent/settings/site-documents',
+      '/app/short-rent/settings/payments',
+      '/app/short-rent/settings/plan',
+      '/app/short-rent/settings/billing',
+      '/app/short-rent/fiscal/wizard',
+      '/app/short-rent/fiscal/setup',
+      '/app/short-rent/compliance/sender',
+      '/app/short-rent/compliance/identification',
+      '/app/short-rent/channels',
+      '/app/short-rent/ota',
+      '/app/short-rent/integrations/octorate',
+      '/app/short-rent/settings/integration',
+      '/app/short-rent/bookings/flow',
+      '/app/short-rent/automations',
+      '/app/short-rent/settings/guest-portal',
+      '/app/short-rent/settings/whatsapp',
+      '/app/short-rent/settings/ai',
+      '/app/short-rent/settings/marketing',
+    ],
+    '/app/admin/settings': [
+      '/app/admin/integrations',
+      '/app/admin/demo',
+      '/app/admin/ai',
+      '/app/admin/compliance/tax-rates',
+      '/app/admin/compliance/ltr-reference-data',
+      '/app/admin/compliance/istat-regions',
+    ],
     '/app/long-rent/settings': ['/app/long-rent/settings/organization', '/app/long-rent/settings/invitations', '/app/long-rent/settings/plan', '/app/long-rent/settings/billing'],
     '/app/short-rent/settings/ai': [
       '/app/short-rent/settings/assistant',
@@ -407,21 +440,17 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
-    '/app/admin/jobs': ['/app/admin/ai', '/app/admin/demo', '/app/admin/property-preparation', '/app/admin/sdi-usage'],
+    '/app/admin/jobs': ['/app/admin/property-preparation', '/app/admin/sdi-usage'],
     '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'],
-    '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews', '/app/short-rent/bookings/flow'],
+    '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
-      '/app/short-rent/compliance/identification',
     ],
     '/app/short-rent/properties': [
       '/app/short-rent/interventions',
-      '/app/short-rent/trusted-suppliers',
-      '/app/short-rent/channels',
       '/app/short-rent/activation',
-      '/app/short-rent/ota',
     ],
     '/app/short-rent/payments': [
       '/app/short-rent/payments/revenue',
@@ -432,10 +461,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/fiscal/documents',
     ],
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications'],
-    // The ISTAT regions (E21/F01/US02/T01) are the third tab of «Conformità», after the tax rates and the LTR reference data.
-    '/app/admin/cin': ['/app/admin/compliance/tax-rates', '/app/admin/compliance/ltr-reference-data', '/app/admin/compliance/istat-regions'],
-    '/app/supplier/availability': ['/app/supplier/calendar'],
-    '/app/supplier/settings': ['/app/supplier/earnings'],
+    '/app/supplier/settings': ['/app/supplier/profile', '/app/supplier/calendar', '/app/supplier/earnings'],
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
@@ -452,6 +478,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     routines: true,
     siteEmbed: true,
     sdiChannelChoice: true,
+    octorateConnector: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
@@ -490,7 +517,6 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/alloggiati',
       '/app/short-rent/alloggiati/reports',
       '/app/short-rent/compliance/cin',
-      '/app/short-rent/compliance/identification',
     ]);
     expect(paths(getNavMatchEntries('short-rent', allowAll))).toEqual(
       expect.arrayContaining(['/app/short-rent/alloggiati', '/app/short-rent/compliance']),
@@ -505,9 +531,6 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     expect(paths(more)).toContain('/app/short-rent/alloggiati');
     expect(more.find((entry) => entry.path === '/app/short-rent/alloggiati')?.navPlacement).toBe('secondary');
     expect(paths(getVisibleNavEntries('short-rent', allowAll))).not.toContain('/app/short-rent/alloggiati');
-
-    const noAudit = without('admin.cin.read');
-    expect(paths(getSecondaryNavEntries('admin', noAudit))).toContain('/app/admin/compliance/ltr-reference-data');
 
     const noPayments = without('payment.read');
     expect(paths(getVisibleNavEntries('short-rent', noPayments))).not.toContain('/app/short-rent/payments');
@@ -534,12 +557,11 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
   it('lists only the pages the user may open', () => {
     expect(paths(getNavChildren('/app/short-rent/compliance', without('booking.read')))).toEqual([
       '/app/short-rent/compliance/cin',
-      '/app/short-rent/compliance/identification',
     ]);
-    expect(paths(getNavChildren('/app/short-rent/compliance', without('property.write')))).not.toContain(
+    expect(paths(getNavChildren('/app/short-rent/settings', without('property.write')))).not.toContain(
       '/app/short-rent/compliance/identification',
     );
-    expect(paths(getNavChildren('/app/short-rent/settings', notBillingAdmin))).toContain('/app/short-rent/settings/domain');
+    expect(paths(getNavChildren('/app/short-rent/settings', notBillingAdmin))).toEqual([]);
     expect(paths(getNavChildren('/app/short-rent/settings', allowAll))).toEqual(expect.arrayContaining([
       '/app/short-rent/settings/site-appearance',
       '/app/short-rent/settings/site-documents',
@@ -550,7 +572,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
 describe('route-manifest sections as tabs (UI-04a)', () => {
   it('gives every page of a section the same tabs, the entry first', () => {
-    const bookings = ['/app/short-rent/bookings', '/app/short-rent/guests', '/app/short-rent/reviews', '/app/short-rent/bookings/flow'];
+    const bookings = ['/app/short-rent/bookings', '/app/short-rent/guests', '/app/short-rent/reviews'];
     for (const page of bookings) expect(paths(getNavSection(page, allowAll)), page).toEqual(bookings);
 
     const payments = [
@@ -596,26 +618,16 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
     expect(getNavSection('/app/short-rent/guests/', allowAll).length).toBeGreaterThan(1);
   });
 
-  it('shows trusted suppliers to organization administrators on all plans and gates OTA separately', () => {
-    expect(paths(getNavSection('/app/short-rent/properties', allowAll))).toEqual([
+  it('keeps the configuration out of the sections of the work: trusted suppliers, calendars and OTA are in the settings, for the administrators', () => {
+    expect(paths(getNavSection('/app/short-rent/properties', allowAll, { otaPartnerApi: true }))).toEqual([
       '/app/short-rent/properties',
       '/app/short-rent/interventions',
-      '/app/short-rent/trusted-suppliers',
-      '/app/short-rent/channels',
       '/app/short-rent/activation',
     ]);
-    expect(paths(getNavSection('/app/short-rent/properties', without('org.billing.admin')))).not.toContain('/app/short-rent/trusted-suppliers');
-    expect(paths(getNavSection('/app/short-rent/properties', allowAll, { agencyTier: true }))).toEqual([
-      '/app/short-rent/properties',
-      '/app/short-rent/interventions',
-      '/app/short-rent/trusted-suppliers',
-      '/app/short-rent/channels',
-      '/app/short-rent/activation',
-    ]);
-    expect(paths(getNavSection('/app/short-rent/properties', allowAll, { otaPartnerApi: true }))).toContain('/app/short-rent/ota');
-    expect(paths(getNavSection('/app/short-rent/properties', without('ota.read'), { otaPartnerApi: true }))).not.toContain(
-      '/app/short-rent/ota',
-    );
+    const settings = paths(getNavChildren('/app/short-rent/settings', allowAll, { otaPartnerApi: true }));
+    expect(settings).toEqual(expect.arrayContaining(['/app/short-rent/trusted-suppliers', '/app/short-rent/channels', '/app/short-rent/ota']));
+    expect(paths(getNavChildren('/app/short-rent/settings', without('ota.read'), { otaPartnerApi: true }))).not.toContain('/app/short-rent/ota');
+    expect(paths(getNavChildren('/app/short-rent/settings', without('org.billing.admin'), { otaPartnerApi: true }))).toEqual([]);
     expect(paths(getNavSection('/app/short-rent/payments', without('property.write')))).not.toContain('/app/short-rent/settings/payments');
     expect(paths(getNavSection('/app/short-rent/vetrina', notBillingAdmin))).toEqual([]);
   });
@@ -644,6 +656,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       routines: true,
       siteEmbed: true,
       sdiChannelChoice: true,
+      octorateConnector: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, flags));
@@ -665,8 +678,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
           isEntryFeatureEnabled(entry, features),
       );
       for (const entry of reachable) {
-        if (entry.path === `/app/${contextKey}/settings` && (contextKey === 'short-rent' || contextKey === 'long-rent') &&
-            getNavChildren(entry.path, hasPermission, features).length === 0) {
+        if (isSettingsHubPath(entry.path) && getNavChildren(entry.path, hasPermission, features).length === 0) {
           expect(visible).not.toContain(entry.path);
           continue;
         }
@@ -833,7 +845,7 @@ describe('route-manifest nav helpers', () => {
     expect(paths(getVisibleNavEntries('short-rent', notBillingAdmin))).not.toContain(orgPaths[0]);
     expect(paths(getVisibleNavEntries('long-rent', notBillingAdmin))).not.toContain(orgPaths[1]);
     expect(paths(getNavChildren('/app/short-rent/settings', without('booking.read'))).includes(orgPaths[0])).toBe(true);
-    expect(paths(getNavChildren('/app/short-rent/settings', notBillingAdmin))).toContain('/app/short-rent/settings/payments');
+    expect(paths(getNavChildren('/app/short-rent/settings', notBillingAdmin))).toEqual([]);
   });
 
   it('keeps plan and billing for the org billing administrator and in no menu', () => {
@@ -867,7 +879,7 @@ describe('route-manifest nav helpers', () => {
   it('hides OTA when ota.read permission is missing', () => {
     const visible = getVisibleNavEntries('short-rent', denyOta, { otaPartnerApi: true });
     expect(visible.some((e) => e.path === '/app/short-rent/ota')).toBe(false);
-    expect(paths(getNavChildren('/app/short-rent/properties', denyOta, { otaPartnerApi: true }))).not.toContain('/app/short-rent/ota');
+    expect(paths(getNavChildren('/app/short-rent/settings', denyOta, { otaPartnerApi: true }))).not.toContain('/app/short-rent/ota');
   });
 
   it('hides OTA channels while the otaPartnerApi flag is off, even with ota.read', () => {
@@ -880,12 +892,12 @@ describe('route-manifest nav helpers', () => {
       expect(entries.some((e) => e.path.startsWith('/app/short-rent/ota'))).toBe(false);
     }
     for (const features of [{ otaPartnerApi: false }, undefined]) {
-      expect(paths(getNavChildren('/app/short-rent/properties', allowAll, features))).not.toContain('/app/short-rent/ota');
+      expect(paths(getNavChildren('/app/short-rent/settings', allowAll, features))).not.toContain('/app/short-rent/ota');
     }
   });
 
-  it('shows OTA channels when the otaPartnerApi flag is on, as a tab of Immobili', () => {
-    expect(paths(getNavChildren('/app/short-rent/properties', allowAll, { otaPartnerApi: true }))).toContain('/app/short-rent/ota');
+  it('shows OTA channels when the otaPartnerApi flag is on, in the settings', () => {
+    expect(paths(getNavChildren('/app/short-rent/settings', allowAll, { otaPartnerApi: true }))).toContain('/app/short-rent/ota');
     expect(paths(getVisibleNavEntries('short-rent', allowAll, { otaPartnerApi: true }))).not.toContain('/app/short-rent/ota');
   });
 
@@ -957,12 +969,17 @@ describe('route-manifest nav helpers', () => {
     expect(claimants).toEqual(['/app/admin/cin']);
   });
 
-  it('groups the compliance pages of the staff console in one entry', () => {
-    expect(paths(getNavChildren('/app/admin/cin', allowAll))).toEqual([
+  it('puts the regulatory tables of the staff console in its settings, with the integrations, the demo and the AI', () => {
+    expect(paths(getNavChildren('/app/admin/settings', allowAll))).toEqual([
+      '/app/admin/integrations',
+      '/app/admin/demo',
+      '/app/admin/ai',
       '/app/admin/compliance/tax-rates',
       '/app/admin/compliance/ltr-reference-data',
       '/app/admin/compliance/istat-regions',
     ]);
+    expect(paths(getFooterNavEntries('admin', allowAll))).toEqual(['/app/admin/settings']);
+    expect(paths(getNavChildren('/app/admin/cin', allowAll))).toEqual([]);
     expect(paths(getVisibleNavEntries('admin', allowAll))).not.toContain('/app/admin/compliance/tax-rates');
     expect(paths(getVisibleNavEntries('admin', allowAll))).not.toContain('/app/admin/compliance/istat-regions');
   });
@@ -974,12 +991,12 @@ describe('route-manifest nav helpers', () => {
     const entry = entryOf('/app/admin/compliance/istat-regions');
     expect(entry.context).toBe('admin');
     expect(entry.requiredPermissions).toEqual(['admin.cin.read']);
-    expect(entry.navParent).toBe('/app/admin/cin');
+    expect(entry.navParent).toBe('/app/admin/settings');
     expect(entry.featureFlag).toBeUndefined();
     expect(entry.orgBillingAdmin).toBeUndefined();
 
     const withoutCinRead = (_ctx: string, permission: string) => permission !== 'admin.cin.read';
-    expect(paths(getNavChildren('/app/admin/cin', withoutCinRead))).not.toContain(entry.path);
+    expect(paths(getNavChildren('/app/admin/settings', withoutCinRead))).not.toContain(entry.path);
     for (const context of ['short-rent', 'long-rent', 'supplier'] as const) {
       expect(paths(getNavMatchEntries(context, allowAll, { agencyTier: true, octorateOnboarding: true }))).not.toContain(entry.path);
     }
@@ -991,7 +1008,6 @@ describe('route-manifest nav helpers', () => {
     expect(entry?.navKey).toBe('nav.supplierHelpIcal');
 
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
-      '/app/supplier/profile',
       '/app/supplier/help/ical',
     ]);
     expect(paths(getContextNav('supplier', allowAll, {}, { withoutBottom: true }).more)).toContain('/app/supplier/help/ical');
@@ -1058,8 +1074,9 @@ describe('route-manifest nav helpers', () => {
     }
   });
 
-  it('lets the iCal calendar of the supplier hang from the availability', () => {
-    expect(paths(getNavChildren('/app/supplier/availability', allowAll))).toEqual(['/app/supplier/calendar']);
+  it('puts the profile and the iCal calendar of the supplier in its settings', () => {
+    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/profile', '/app/supplier/calendar']);
+    expect(paths(getNavChildren('/app/supplier/availability', allowAll))).toEqual([]);
     expect(paths(getVisibleNavEntries('supplier', allowAll))).not.toContain('/app/supplier/calendar');
   });
 
@@ -1074,14 +1091,31 @@ describe('route-manifest nav helpers', () => {
     expect(paths(nothing)).toEqual([]);
   });
 
-  it('puts the invitation of hosts at the foot of both rental areas, open to every member of a host org', () => {
+  it('puts the invitation of hosts in the settings of both rental areas: in short rent the settings are the administrators\'', () => {
     for (const context of ['short-rent', 'long-rent'] as const) {
       const entry = entryOf(`/app/${context}/settings/invitations`);
       expect(entry.context).toBe(context);
       expect(entry.navKey).toBe('nav.hostInvites');
       expect(entry.navParent).toBe(`/app/${context}/settings`);
       expect(entry.requiredPermissions).toEqual(['property.read']);
-      expect(entry.orgBillingAdmin).toBeUndefined();
+    }
+    expect(entryOf('/app/short-rent/settings/invitations').orgBillingAdmin).toBe(true);
+    expect(entryOf('/app/long-rent/settings/invitations').orgBillingAdmin).toBeUndefined();
+  });
+
+  it('makes «Impostazioni» of short rent the administrators\' one place for the configuration, at the door too', () => {
+    const settingsPages = ROUTE_MANIFEST.filter((entry) => entry.path === '/app/short-rent/settings' || entry.navParent === '/app/short-rent/settings');
+    expect(settingsPages.length).toBeGreaterThan(20);
+    for (const entry of settingsPages) {
+      expect(entry.orgBillingAdmin, entry.path).toBe(true);
+      expect(entry.adminOnly, entry.path).toBe(true);
+      if (entry.navParent) expect(entry.settingsGroup, entry.path).toBeDefined();
+    }
+    expect(paths(getFooterNavEntries('short-rent', notBillingAdmin))).toEqual([]);
+    for (const context of CONTEXTS) {
+      for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.context === context && candidate.navParent && isSettingsHubPath(candidate.navParent))) {
+        expect(entry.settingsGroup, entry.path).toBeDefined();
+      }
     }
   });
 
@@ -1144,7 +1178,7 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(paths(getVisibleNavEntries('short-rent', without('guest.read'), on))).not.toContain('/app/short-rent/crm/guests');
     const accountant: PermissionPredicate = (_ctx, permission) => ['property.read', 'booking.read', 'payment.read'].includes(permission);
     expect(paths(getVisibleNavEntries('short-rent', accountant, on))).not.toContain('/app/short-rent/crm/guests');
-    expect(paths(getNavChildren('/app/short-rent/bookings', allowAll, on))).toEqual(['/app/short-rent/guests', '/app/short-rent/reviews', '/app/short-rent/bookings/flow']);
+    expect(paths(getNavChildren('/app/short-rent/bookings', allowAll, on))).toEqual(['/app/short-rent/guests', '/app/short-rent/reviews']);
     const entries = getNavMatchEntries('short-rent', allowAll, on);
     expect(resolveActiveNavEntry('/app/short-rent/crm/guests', entries)?.path).toBe('/app/short-rent/crm/guests');
     expect(resolveActiveNavEntry('/app/short-rent/crm/guests/c1', entries)?.path).toBe('/app/short-rent/crm/guests');

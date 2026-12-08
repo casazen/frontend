@@ -87,11 +87,11 @@ describe('getManifestCrumbs (UI-05)', () => {
   });
 
   it('getManifestCrumbs_PageAboveIsBehindAFlag_NeedsTheFlagOn', () => {
-    const withoutOta = [{ label: 'Immobili', to: '/app/short-rent/properties' }, { label: 'Questa pagina' }];
+    const withoutOta = [{ label: 'Impostazioni', to: '/app/short-rent/settings' }, { label: 'Questa pagina' }];
     expect(crumbs('short-rent', '/app/short-rent/ota/create')).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: false } })).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: true } })).toEqual([
-      { label: 'Immobili', to: '/app/short-rent/properties' },
+      { label: 'Impostazioni', to: '/app/short-rent/settings' },
       { label: 'OTA', to: '/app/short-rent/ota' },
       { label: 'Questa pagina' },
     ]);

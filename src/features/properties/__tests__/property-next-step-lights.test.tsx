@@ -23,7 +23,7 @@ vi.mock('@/hooks/use-workspace', () => ({
 }));
 
 const PROPERTY_ID = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
-const HOST = ['property.read', 'property.write', 'booking.read', 'booking.write', 'alloggiati.submit'];
+const HOST = ['property.read', 'property.write', 'booking.read', 'booking.write', 'alloggiati.submit', 'org.billing.admin'];
 const PHOTO = 'https://ref.supabase.co/storage/v1/object/public/casazen-test-public/properties/p/photos/a.jpg';
 
 const property = (photos: string[] = [PHOTO]): PropertyDetailDto =>
