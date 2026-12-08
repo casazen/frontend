@@ -47,12 +47,12 @@ interface MessageBubbleProps {
   actions: BubbleActions;
 }
 
-function useBlobSource(element: RefObject<HTMLImageElement | HTMLVideoElement | HTMLAudioElement | null>, blob: Blob) {
+function useBlobSource(elementRef: RefObject<HTMLImageElement | HTMLVideoElement | HTMLAudioElement | null>, blob: Blob) {
   useEffect(() => {
     const url = URL.createObjectURL(blob);
-    if (element.current) element.current.src = url;
+    if (elementRef.current) elementRef.current.src = url;
     return () => URL.revokeObjectURL(url);
-  }, [element, blob]);
+  }, [elementRef, blob]);
 }
 
 function AttachmentImage({ blob, alt }: { blob: Blob; alt: string }) {
