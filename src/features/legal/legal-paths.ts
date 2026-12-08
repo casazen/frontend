@@ -6,6 +6,8 @@ import type { LegalDocumentKey } from '@/types/onboarding.types';
  */
 export const LEGAL_INDEX_PATH = '/legale';
 export const LEGAL_SUBPROCESSORS_PATH = '/legale/sub-responsabili';
+// The status page of a data deletion request made through Meta: its address is given to Meta, never change it.
+export const LEGAL_META_DATA_DELETION_PATH = '/legale/dati-meta';
 
 export const LEGAL_DOCUMENT_PATHS: Record<LegalDocumentKey, string> = {
   tos: '/legale/termini',

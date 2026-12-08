@@ -69,7 +69,7 @@ function draftOfIdea(idea: GeneratedContent): CampaignDraft {
   return {
     ...EMPTY_CAMPAIGN_DRAFT,
     goalId: idea.sourceEvent ? 'event' : 'custom',
-    propertyId: idea.propertyId,
+    propertyId: idea.propertyId ?? '',
     segmentId: idea.segmentId ?? '',
     event: idea.sourceEvent ?? null,
     assetId: idea.id,

@@ -39,7 +39,7 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const properties = useProperties({ mode: 'short' });
   const [studioId, setStudioId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
-  const propertyOf = (id: string | undefined) => properties.data?.find((property) => property.id === id);
+  const propertyOf = (id: string | null | undefined) => properties.data?.find((property) => property.id === id);
   const studioAsset = list.data?.find((item) => item.id === studioId);
   const items = (list.data ?? []).filter((item) => !kinds || kinds.includes(channelKind(item.channel)));
   const countOf = (value: Filter) => (value === 'all' ? items.length : items.filter((item) => channelKind(item.channel) === value).length);

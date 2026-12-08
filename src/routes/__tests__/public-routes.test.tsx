@@ -148,7 +148,7 @@ describe('public routes without Auth0 (SE-03)', () => {
     },
   );
 
-  it.each(['/legale', '/legale/termini', '/legale/privacy', '/legale/dpa', '/legale/sub-responsabili'])(
+  it.each(['/legale', '/legale/termini', '/legale/privacy', '/legale/dpa', '/legale/sub-responsabili', '/legale/dati-meta'])(
     'LegalPage_%s_AnonymousVisitor_IsPublic',
     async (path) => {
       const router = renderPublicApp(path);

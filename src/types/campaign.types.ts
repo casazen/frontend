@@ -1,4 +1,4 @@
-type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sent';
+type CampaignStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Scheduled' | 'Sent' | 'Sending' | 'Failed';
 
 interface ConditionField {
   fieldId: string;
@@ -46,6 +46,9 @@ export interface SegmentPreviewResult {
 
 export interface Campaign {
   id: string;
+  propertyId: string | null;
+  propertyName?: string | null;
+  assetId?: string | null;
   segmentId: string;
   segmentName: string;
   subject: string;

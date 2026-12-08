@@ -4,6 +4,18 @@ import marketingIt from './locales/marketing.it.json';
 import marketingEn from './locales/marketing.en.json';
 import marketingHubIt from './locales/marketing-hub.it.json';
 import marketingHubEn from './locales/marketing-hub.en.json';
+import marketingViewerIt from './locales/marketing-viewer.it.json';
+import marketingViewerEn from './locales/marketing-viewer.en.json';
+import marketingGroupsIt from './locales/marketing-groups.it.json';
+import marketingGroupsEn from './locales/marketing-groups.en.json';
+import marketingMediaIt from './locales/marketing-media.it.json';
+import marketingMediaEn from './locales/marketing-media.en.json';
+import marketingMetaIt from './locales/marketing-meta.it.json';
+import marketingMetaEn from './locales/marketing-meta.en.json';
+import marketingTemplatesIt from './locales/marketing-templates.it.json';
+import marketingTemplatesEn from './locales/marketing-templates.en.json';
+import marketingSocialIt from './locales/marketing-social.it.json';
+import marketingSocialEn from './locales/marketing-social.en.json';
 import { askMessages } from './ask-messages';
 import { ownerMandateWizardMessages } from './owner-mandate-messages';
 import onboardingAccessIt from './locales/it-onboarding-access.json';
@@ -27,6 +39,12 @@ export const APP_RESOURCES = {
     ...it,
     marketingStudio: marketingIt,
     marketingHub: marketingHubIt,
+    marketingViewer: marketingViewerIt,
+    marketingGroups: marketingGroupsIt,
+    marketingMedia: marketingMediaIt,
+    marketingMeta: marketingMetaIt,
+    marketingTemplates: marketingTemplatesIt,
+    marketingSocial: marketingSocialIt,
     listingAi: listingAiIt,
     propertySetup: propertySetupIt,
     userRemoval: userRemovalMessages.it,
@@ -48,6 +66,12 @@ export const APP_RESOURCES = {
     ...en,
     marketingStudio: marketingEn,
     marketingHub: marketingHubEn,
+    marketingViewer: marketingViewerEn,
+    marketingGroups: marketingGroupsEn,
+    marketingMedia: marketingMediaEn,
+    marketingMeta: marketingMetaEn,
+    marketingTemplates: marketingTemplatesEn,
+    marketingSocial: marketingSocialEn,
     listingAi: listingAiEn,
     propertySetup: propertySetupEn,
     userRemoval: userRemovalMessages.en,

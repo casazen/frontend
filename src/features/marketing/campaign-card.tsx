@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CalendarClock, CheckCircle2, ChevronDown, Hourglass, Mail, MailX, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronDown, CircleAlert, Hourglass, Mail, MailX, MousePointerClick, PenLine, Send, UserMinus, UsersRound, type LucideIcon } from 'lucide-react';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -23,9 +23,11 @@ const STATUS_LOOK: Record<Status, { icon: LucideIcon; tone: CalmTone }> = {
   PendingApproval: { icon: Hourglass, tone: 'warning' },
   Approved: { icon: CheckCircle2, tone: 'success' },
   Scheduled: { icon: CalendarClock, tone: 'info' },
+  Sending: { icon: Send, tone: 'info' },
   Sent: { icon: Send, tone: 'success' },
+  Failed: { icon: CircleAlert, tone: 'danger' },
 };
-const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sent: 4 };
+const STATUS_INDEX: Record<Status, number> = { Draft: 0, PendingApproval: 1, Approved: 2, Scheduled: 3, Sending: 4, Sent: 4, Failed: 3 };
 
 const pad = (value: number) => String(value).padStart(2, '0');
 const toLocalInput = (date: Date) =>

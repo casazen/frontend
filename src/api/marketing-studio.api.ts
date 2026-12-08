@@ -51,7 +51,7 @@ export interface LocalEvent {
 }
 
 export interface ContentBrief {
-  propertyId: string;
+  propertyId: string | null;
   segmentId?: string;
   channel: MarketingChannel;
   brief: string;
@@ -73,7 +73,7 @@ export interface GeneratedContent {
   subject: string;
   body: string;
   id: string;
-  propertyId: string;
+  propertyId: string | null;
   segmentId: string | null;
   channel: MarketingChannel;
   approvedAt: string | null;
