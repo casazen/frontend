@@ -183,6 +183,12 @@
     "scanChooseDocument": "Welches Dokument möchtest du scannen?",
     "scanIntro": "Übernehmen Sie die Angaben aus einem Dokumentenfoto oder geben Sie sie von Hand ein. Vor dem Senden an die Unterkunft können Sie alles prüfen.",
     "scanTemporaryIdentityPhoto": "Das Dokumentfoto zur Identitätsprüfung bleibt verschlüsselt, bis Sie den Check-in abschließen oder der Link abläuft.",
+    "continueOnPhone": {
+      "title": "Auf dem Handy fortfahren",
+      "body": "Mit dem Handy lässt sich das Dokument leichter fotografieren und, falls verlangt, ein Selfie aufnehmen. Richten Sie die Handykamera auf den Code: Der Check-in öffnet sich dort und beginnt wieder bei diesem Schritt.",
+      "note": "Der Code öffnet Ihren Check-in: Geben Sie ihn nicht weiter. Sie können auch hier weitermachen.",
+      "qrAlt": "QR-Code, um diesen Check-in auf dem Handy zu öffnen"
+    },
     "scanFront": "Zeige die Vorderseite mit dem Foto",
     "scanLicenceFront": "Zeige die Vorderseite deines Führerscheins",
     "scanLicenceBack": "Drehe deinen Führerschein um und zeige die Rückseite",
@@ -554,7 +560,6 @@
       "result": {
         "closed": "Diese Prüfung war bereits abgeschlossen: So ist sie ausgegangen.",
         "ok": {
-
           "codeHeldTouristTax": "Ihre Identität ist bestätigt. Den Zugangscode erhalten Sie, nachdem die Ortstaxe bezahlt ist.",
           "codeLabel": "Ihr Zugangscode",
           "noCode": "Ihre Identität ist bestätigt. Wenn Ihre Buchung eine E-Mail-Adresse hat, haben wir den Zugangscode dorthin gesendet; andernfalls teilt Ihr Gastgeber Ihnen die Zugangshinweise mit.",

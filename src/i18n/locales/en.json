@@ -6968,6 +6968,12 @@
     "scanChooseDocument": "Which document do you want to scan?",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanTemporaryIdentityPhoto": "The document photo used to verify your identity is encrypted until you complete check-in or the link expires.",
+    "continueOnPhone": {
+      "title": "Continue on your phone",
+      "body": "Photographing the document and, when asked, taking a selfie is easier with your phone. Point your phone camera at the code: the check-in opens there and starts again from this step.",
+      "note": "The code opens your check-in: do not share it. If you prefer, you can also continue here.",
+      "qrAlt": "QR code to open this check-in on your phone"
+    },
     "scanFront": "Show the front with the photo",
     "scanLicenceFront": "Show the front of your driving licence",
     "scanLicenceBack": "Turn your driving licence over and show the back",
@@ -23356,9 +23362,10 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise",
+        "keywords": "documents gdpr export anonymise phone qr computer tablet",
         "steps": [
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
+          "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
