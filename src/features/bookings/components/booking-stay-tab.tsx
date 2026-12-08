@@ -21,7 +21,7 @@ import { bookingChannelText } from '../lib/ota-stay';
 import { BookingScheduledMessages } from './booking-scheduled-messages';
 import { BookingSourceValue, FACT_LINK } from './booking-facts';
 import { BookingPaymentGlance } from './booking-payment-glance';
-import { BookingOriginBadge } from './booking-origin-badge';
+import { OriginBadgeBesideLogo } from './booking-origin-badge';
 import { BookingReviewsSection } from './booking-reviews-section';
 import { OtaChangeGuidance } from './ota-change-guidance';
 
@@ -204,7 +204,7 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
                       {channelText}
                     </span>
                   ) : null}
-                  <BookingOriginBadge booking={booking} className="mt-1 flex w-fit" />
+                  <OriginBadgeBesideLogo booking={booking} className="mt-1 flex w-fit" />
                 </IconFact>
               ) : null}
               <IconFact icon={CalendarPlus}>

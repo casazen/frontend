@@ -129,7 +129,7 @@ function ProfileBody({ ownerId }: { ownerId: string }) {
       <StateChip tone="warning" data-testid="profile-status">{t('ownerProfile.status.todo')}</StateChip>
     );
 
-  let content: ReactNode = null;
+  let content: ReactNode;
   if (profiles.isPending || policies.isPending) {
     content = <SkeletonCard lines={5} label={t('ownerProfile.loading')} />;
   } else if (getHttpStatus(profiles.error) === 404) {

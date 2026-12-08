@@ -5,7 +5,7 @@ import { QueryClientContext } from '@tanstack/react-query';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { RouteTabs, type RouteTabItem } from '@/components/ui/route-tabs';
-import { getNavSection, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
+import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useNavCounts, type NavCounts } from '@/hooks/use-nav-counts';
@@ -57,7 +57,7 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   );
   const [head, ...pages] = section;
   if (!head || !TAB_AREAS.includes(head.context)) return null;
-  if (head.path === '/app/short-rent/settings' || head.path === '/app/long-rent/settings') {
+  if (isSettingsHubPath(head.path)) {
     if (pathname.replace(/\/$/, '') === head.path) return null;
     return (
       <Link to={head.path} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline">

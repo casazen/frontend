@@ -86,7 +86,7 @@ function AssistRequest({ part, context, propertyId, channelCode, label = 'doItFo
   }
 
   const failure = request.isError && !alreadyOpen ? (getProblemMessage(request.error, t) ?? t('onboardingPlan.panel.assist.error')) : null;
-  let body: ReactNode = null;
+  let body: ReactNode;
 
   if (open) {
     body = showStatus ? (

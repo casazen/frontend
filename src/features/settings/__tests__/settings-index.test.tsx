@@ -70,12 +70,22 @@ describe('SettingsIndex: the page «Incorpora nel tuo sito» (E41/F03/US01)', ()
     expect(websiteLinks()).toEqual([labelOf('nav.siteAppearance'), labelOf('nav.domain'), labelOf('nav.siteDocuments')]);
   });
 
-  it('settingsIndex_NotTheAdministrator_HasNoLinkToTheEmbedPage', () => {
+  it('settingsIndex_NotTheAdministrator_ListsNoSettingOfTheOrganization', () => {
     workspace.hasPermission.mockImplementation(notAdministrator);
     renderIndex({ siteEmbed: true });
 
     expect(embedLink()).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: labelOf('nav.domain') })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: labelOf('nav.domain') })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: labelOf('nav.channels') })).not.toBeInTheDocument();
+  });
+
+  it('settingsIndex_Administrator_FindsTheConfigurationOfTheOtherSectionsHere', () => {
+    renderIndex({ siteEmbed: false });
+
+    expect(screen.getByRole('link', { name: labelOf('nav.channels') })).toHaveAttribute('href', '/app/short-rent/channels');
+    expect(screen.getByRole('link', { name: labelOf('nav.trustedSuppliers') })).toHaveAttribute('href', '/app/short-rent/trusted-suppliers');
+    expect(screen.getByRole('link', { name: labelOf('nav.identification') })).toHaveAttribute('href', '/app/short-rent/compliance/identification');
+    expect(screen.getByRole('region', { name: labelOf('nav.settingsGroups.channels') })).toBeInTheDocument();
   });
 
   it('settingsIndex_CommercialAccountWithoutTheBookingSiteModule_HasNoLinkToTheEmbedPage_LikeTheOtherPagesOfTheSite', () => {

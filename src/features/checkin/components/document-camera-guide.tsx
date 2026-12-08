@@ -154,6 +154,7 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
   useEffect(() => {
     if (!canOpenCamera()) return undefined;
     let current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the state changes only once getUserMedia answers: the effect subscribes to the camera
     void openCamera(() => current);
     const shot = shotRef.current;
     return () => {
@@ -180,6 +181,11 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [restart, stopCamera]);
+
+  const captureNow = useRef<() => void>(() => undefined);
+  // The back starts disarmed: right after the front the same card is still in the frame, and it is not photographed again until it has been turned.
+  const armed = useRef(side !== 'back');
+  const leftTheChecksAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (camera !== 'live') return undefined;
@@ -226,10 +232,6 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
     return () => window.clearInterval(timer);
   }, [camera, autoCapture, ratio, isReadingGuide]);
 
-  const captureNow = useRef<() => void>(() => undefined);
-  // The back starts disarmed: right after the front the same card is still in the frame, and it is not photographed again until it has been turned.
-  const armed = useRef(side !== 'back');
-  const leftTheChecksAt = useRef<number | null>(null);
 
   const letGoOfTheShot = (canvas: HTMLCanvasElement | null = shotRef.current) => {
     emptyCanvas(canvas);
@@ -296,7 +298,9 @@ export function DocumentCameraGuide({ side, busy, onPhoto, looksLikeTheFront, au
     void sendShot();
   };
 
-  captureNow.current = capture;
+  useEffect(() => {
+    captureNow.current = capture;
+  });
 
   const takeItAgain = () => {
     if (submitting.current) return;

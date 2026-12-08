@@ -121,6 +121,16 @@ function renderWizard(
 const location = () => screen.getByTestId("location").textContent;
 const next = () => fireEvent.click(screen.getByTestId("wizard-next"));
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const pressNextAsSoonAsShown = (label: string) =>
+  new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!screen.queryByLabelText(label)) return;
+      observer.disconnect();
+      next();
+      resolve();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
 const settleDraft = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, WAIT_FOR_DRAFT_MS))));
 
 beforeEach(async () => {
@@ -388,6 +398,17 @@ describe("WizardShell validation", () => {
     next();
 
     await screen.findByRole("heading", { level: 2, name: "La casa" });
+  });
+
+  it("WizardShell_ContinuaPressedAsSoonAsTheNextStepIsShown_ChecksThatStep", async () => {
+    renderWizard({ steps: makeSteps({ person: { schema: undefined } }), defaultValues: { ...DEFAULTS, rooms: "tre" } });
+
+    const pressed = pressNextAsSoonAsShown("Stanze");
+    next();
+    await pressed;
+
+    expect(await screen.findByTestId("wizard-error-summary")).toHaveTextContent("C'è 1 campo da controllare");
+    expect(screen.getByRole("heading", { level: 2, name: "La casa" })).toBeInTheDocument();
   });
 
   it("WizardShell_BeforeNext_RunsAfterValidationAndAFailureKeepsTheStepWithTheMessage", async () => {

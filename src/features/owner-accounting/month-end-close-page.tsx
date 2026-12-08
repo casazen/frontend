@@ -156,7 +156,7 @@ function MonthEndCloseBody() {
     }
   };
 
-  let content: ReactNode = null;
+  let content: ReactNode;
   if (readinessQuery.isPending) {
     content = (
       <div data-testid="month-loading">

@@ -188,14 +188,14 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(menu.getByRole('link', { name: 'Adempimenti' })).toHaveAttribute('aria-current', 'page');
 
       const tabs = page.getByRole('navigation', { name: 'Sezioni di Adempimenti' });
-      await expect(tabs.getByRole('link')).toHaveText(['Adempimenti', 'Alloggiati', 'Report Alloggiati', 'CIN', 'Identificazione']);
+      await expect(tabs.getByRole('link')).toHaveText(['Adempimenti', 'Alloggiati', 'Report Alloggiati', 'CIN']);
       await expect(tabs.getByRole('link', { name: 'Adempimenti' })).toHaveAttribute('aria-current', 'page');
       await tabs.getByRole('link', { name: 'Alloggiati', exact: true }).click();
 
       await expect(page).toHaveURL(/\/app\/short-rent\/alloggiati$/);
       await expect(menu.getByRole('link', { name: 'Adempimenti' })).toHaveAttribute('aria-current', 'page');
       await expect(menu.getByRole('link', { name: 'Alloggiati', exact: true })).toHaveCount(0);
-      await expect(tabs.getByRole('link')).toHaveText(['Adempimenti', 'Alloggiati', 'Report Alloggiati', 'CIN', 'Identificazione']);
+      await expect(tabs.getByRole('link')).toHaveText(['Adempimenti', 'Alloggiati', 'Report Alloggiati', 'CIN']);
       await expect(tabs.getByRole('link', { name: 'Alloggiati', exact: true })).toHaveAttribute('aria-current', 'page');
     });
 
@@ -213,12 +213,12 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(settings).toHaveAttribute('aria-current', 'page');
     });
 
-    test('the guests, reviews and booking flow are tabs of Prenotazioni (the CRM is behind its flag), the payments figures tabs of Incassi', async ({ page }) => {
+    test('the guests and reviews are tabs of Prenotazioni (the CRM is behind its flag), the payments figures tabs of Incassi', async ({ page }) => {
       await page.goto(demoUrl('/app/short-rent/bookings', 'short-stay'), { waitUntil: 'domcontentloaded' });
 
       const menu = page.getByRole('navigation', { name: 'Menu Affitti brevi' });
       const bookingTabs = page.getByRole('navigation', { name: 'Sezioni di Prenotazioni' });
-      await expect(bookingTabs.getByRole('link')).toHaveText(['Prenotazioni', 'Ospiti', 'Recensioni', 'Flusso']);
+      await expect(bookingTabs.getByRole('link')).toHaveText(['Prenotazioni', 'Ospiti', 'Recensioni']);
       await bookingTabs.getByRole('link', { name: 'Recensioni' }).click();
       await expect(page).toHaveURL(/\/app\/short-rent\/reviews$/);
       await expect(menu.getByRole('link', { name: 'Prenotazioni' })).toHaveAttribute('aria-current', 'page');
@@ -231,16 +231,16 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(menu.getByRole('link', { name: 'Incassi' })).toHaveAttribute('aria-current', 'page');
     });
 
-    test('the iCal calendar of the supplier is reached from the availability', async ({ page }) => {
+    test('the iCal calendar of the supplier is reached from the settings', async ({ page }) => {
       await setDemoProfile(page, 'supplier');
       await mockSupplierConsoleApi(page, { active: true });
-      await page.goto(demoUrl('/app/supplier/availability', 'supplier'), { waitUntil: 'domcontentloaded' });
+      await page.goto(demoUrl('/app/supplier/settings', 'supplier'), { waitUntil: 'domcontentloaded' });
 
-      await page.getByRole('group', { name: 'Pagine collegate' }).getByRole('link', { name: 'Calendario' }).click();
+      await page.getByRole('region', { name: 'Calendari' }).getByRole('link', { name: 'Calendario' }).click();
 
       await expect(page).toHaveURL(/\/app\/supplier\/calendar$/);
       await expect(
-        page.getByRole('navigation', { name: 'Menu Portale fornitori' }).getByRole('link', { name: 'Disponibilità' }),
+        page.getByRole('navigation', { name: 'Menu Portale fornitori' }).getByRole('link', { name: 'Impostazioni' }),
       ).toHaveAttribute('aria-current', 'page');
     });
 

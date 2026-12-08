@@ -66,7 +66,7 @@ describe('BookingInvoiceDataSection - who may see and change it (permission)', (
     stored = invoiceData({ recipientKind: 'Guest', name: 'Mario Rossi', fiscalCode: FISCAL_CODE, source: 'CheckIn' });
     renderSection();
 
-    expect(await screen.findByTestId('booking-invoice-kind')).toHaveTextContent('Fattura per una persona.');
+    expect(await screen.findByTestId('booking-invoice-kind')).toHaveTextContent('Documenti intestati a una persona.');
     expect(screen.getByText('Mario Rossi')).toBeInTheDocument();
     expect(screen.getByTestId('booking-invoice-readonly')).toHaveTextContent('Solo chi gestisce i pagamenti può modificarli.');
     expect(screen.queryByTestId('booking-invoice-open')).not.toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('BookingInvoiceDataSection - what it says', () => {
     await screen.findByTestId('booking-invoice-kind');
     const section = within(screen.getByTestId('booking-invoice-data'));
     expect(section.getByRole('heading', { name: 'Dati di fatturazione' })).toBeInTheDocument();
-    expect(section.getByTestId('booking-invoice-kind')).toHaveTextContent("Fattura per un'azienda.");
+    expect(section.getByTestId('booking-invoice-kind')).toHaveTextContent("Documenti intestati a un'azienda.");
     expect(section.getByText('Ragione sociale')).toBeInTheDocument();
     expect(section.getByText('Rossi S.r.l.')).toBeInTheDocument();
     expect(section.getByText('Partita IVA')).toBeInTheDocument();

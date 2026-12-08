@@ -10,7 +10,7 @@ import { MessageBubble, type BubbleActions } from '../components/message-bubble'
 import type { HubThreadItem } from '../lib/thread-items';
 
 vi.mock('@/api/message-hub.api', () => ({
-  messageHubApi: { translate: vi.fn(), openAttachment: vi.fn() },
+  messageHubApi: { translate: vi.fn(), openAttachment: vi.fn(), whatsAppMedia: vi.fn() },
 }));
 
 const THREAD = 'ota:6f1c9a52-1111-4222-8333-944455556666';
@@ -193,6 +193,33 @@ describe('MessageBubble: files and translation of a message', () => {
     expect(await screen.findByTestId('message-attachment-unavailable')).toHaveTextContent('Allegato non più disponibile');
     expect(screen.queryByTestId('message-attachment-image')).not.toBeInTheDocument();
     expect(messageHubApi.openAttachment).toHaveBeenCalledWith('m-1');
+  });
+
+  it('MessageBubble_WhatsAppVideoOfASupplier_IsPlayedInTheChatThroughTheWhatsAppEndpoint', async () => {
+    const { createObjectURL, revokeObjectURL } = URL;
+    URL.createObjectURL = vi.fn(() => 'blob:video');
+    URL.revokeObjectURL = vi.fn();
+    vi.mocked(messageHubApi.whatsAppMedia).mockResolvedValue(new Blob(['video'], { type: 'video/mp4' }));
+    const threadKey = 'wa:0c9d2a10-aaaa-4bbb-8ccc-123456789abc';
+    renderBubble(itemOf(message({ direction: 'Inbound', origin: 'Guest', text: '', deliveryState: null, attachment: { contentType: 'video/mp4', kind: 'video' } }), 'Mario'), actionsMock(), { threadKey });
+
+    expect(await screen.findByTestId('message-attachment-video')).toBeInTheDocument();
+    expect(messageHubApi.whatsAppMedia).toHaveBeenCalledWith(threadKey, 'm-1');
+    expect(messageHubApi.openAttachment).not.toHaveBeenCalled();
+    expect(screen.queryByText(/senza il contenuto/)).not.toBeInTheDocument();
+    URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
+  });
+
+  it('MessageBubble_WhatsAppDocument_IsADownloadNamedAfterTheFile', () => {
+    renderBubble(
+      itemOf(message({ direction: 'Inbound', origin: 'Guest', text: '', deliveryState: null, attachment: { contentType: 'application/pdf', kind: 'document', fileName: 'preventivo.pdf' } }), 'Mario'),
+      actionsMock(),
+      { threadKey: 'wa:0c9d2a10-aaaa-4bbb-8ccc-123456789abc' },
+    );
+
+    expect(screen.getByTestId('message-attachment-download')).toHaveTextContent('preventivo.pdf');
+    expect(messageHubApi.whatsAppMedia).not.toHaveBeenCalled();
   });
 
   it('MessageBubble_FileThatIsNotAPicture_IsADownloadAskedOnlyWhenTheHostClicks', async () => {

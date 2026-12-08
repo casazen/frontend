@@ -50,9 +50,9 @@ export function OrgBadge({ area }: { area?: AppContextKey }) {
       className={`${badgeClass} transition-colors hover:bg-muted/60`}
       data-testid="org-badge"
       title={t('plan.managePlan')}
-      aria-label={area ? [t(getArea(area).nameKey), org.name, t('plan.managePlan')].join(' · ') : undefined}
     >
       {content}
+      {area ? <span className="sr-only">{t('plan.managePlan')}</span> : null}
     </Link>
   );
 }

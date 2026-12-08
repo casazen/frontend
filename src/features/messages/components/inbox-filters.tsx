@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useState } from 'react';
-import { Search, Star, SlidersHorizontal, X } from 'lucide-react';
+import { Search, Star, SlidersHorizontal, Wrench, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Button } from '@/components/ui/button';
@@ -83,6 +83,7 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
   const commitSearch = useCallback((q: string) => onChange({ q }), [onChange]);
   const narrowed = state.channel !== null || state.propertyId !== null || state.q !== '';
   const reviewsOn = state.view === 'reviews';
+  const suppliersOn = state.view === 'suppliers';
   const views: SegmentedOption<InboxView>[] = [
     { value: 'all', label: t('messages.filter.all'), testId: 'messages-view-all' },
     { value: 'unread', label: t('messages.filter.unread'), testId: 'messages-view-unread' },
@@ -103,17 +104,32 @@ export function InboxFilters({ state, onChange, properties, compact = false }: I
         <Segmented label={t('messages.filter.label')} options={views} value={state.view} onValueChange={(view) => onChange({ view })} className="w-fit max-w-full" />
       </div>
 
-      <Button
-        type="button"
-        variant={reviewsOn ? 'soft' : 'outline'}
-        size="sm"
-        aria-pressed={reviewsOn}
-        onClick={() => onChange({ view: reviewsOn ? DEFAULT_INBOX_VIEW : 'reviews' })}
-        data-testid="messages-view-reviews"
-      >
-        <Star className={cn('size-4', reviewsOn && 'fill-current')} aria-hidden="true" />
-        {t('reviews.hub.filter')}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant={reviewsOn ? 'soft' : 'outline'}
+          size="sm"
+          aria-pressed={reviewsOn}
+          onClick={() => onChange({ view: reviewsOn ? DEFAULT_INBOX_VIEW : 'reviews' })}
+          data-testid="messages-view-reviews"
+        >
+          <Star className={cn('size-4', reviewsOn && 'fill-current')} aria-hidden="true" />
+          {t('reviews.hub.filter')}
+        </Button>
+        {flags.whatsAppHub ? (
+          <Button
+            type="button"
+            variant={suppliersOn ? 'soft' : 'outline'}
+            size="sm"
+            aria-pressed={suppliersOn}
+            onClick={() => onChange({ view: suppliersOn ? DEFAULT_INBOX_VIEW : 'suppliers' })}
+            data-testid="messages-view-suppliers"
+          >
+            <Wrench className="size-4" aria-hidden="true" />
+            {t('messages.suppliers.filter')}
+          </Button>
+        ) : null}
+      </div>
 
       <div id={filterId} hidden={!showFilters}>
         <div className={cn('grid max-w-xl gap-2', properties.length >= 2 && !compact && 'sm:grid-cols-2')}>

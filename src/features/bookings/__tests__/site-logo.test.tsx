@@ -140,18 +140,25 @@ describe('AgencyLogoProvider', () => {
 });
 
 describe('booking list: the channel of a booking of the booking site', () => {
-  it('BookingsList_DirectBookingFromTheAgencySite_ShowsTheAgencyLogoAndKeepsTheOriginInWords', () => {
+  it('BookingsList_DirectBookingFromTheAgencySite_ShowsOnlyTheAgencyLogo', () => {
     const { container } = renderChannelCell(item({ origin: 'AgencySite' }), AGENCY_LOGO);
 
     expect(pictures(container)).toEqual([AGENCY_LOGO]);
-    expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent("Sito dell'agenzia");
+    expect(screen.queryByTestId('booking-origin-badge')).toBeNull();
   });
 
-  it('BookingsList_DirectBookingFromCasaZensSite_ShowsTheCasaZenLogo', () => {
+  it('BookingsList_DirectBookingFromCasaZensSite_ShowsOnlyTheCasaZenLogo', () => {
     const { container } = renderChannelCell(item({ origin: 'CasaZenSite' }), AGENCY_LOGO);
 
     expect(pictures(container)).toEqual([CASAZEN_LOGO]);
-    expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent('Sito CasaZen');
+    expect(screen.queryByTestId('booking-origin-badge')).toBeNull();
+  });
+
+  it('BookingsList_DirectBookingFromTheSiteOfAnAgencyWithNoLogo_KeepsTheOriginInWords', () => {
+    const { container } = renderChannelCell(item({ origin: 'AgencySite' }), null);
+
+    expect(pictures(container)).toEqual([]);
+    expect(screen.getByTestId('booking-origin-badge')).toHaveTextContent("Sito dell'agenzia");
   });
 
   it('BookingsList_DirectBookingOfAnOlderAnswerWithNoOrigin_KeepsTheWordsOfTheChannel', () => {

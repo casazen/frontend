@@ -136,14 +136,16 @@ export function useTranslateMessage() {
   return useMutation({ mutationFn: (request: MessageTranslationRequest) => messageHubApi.translate(request) });
 }
 
-export function useDownloadAttachment() {
-  return useMutation({ mutationFn: (messageId: string) => messageHubApi.openAttachment(messageId) });
+type OpenAttachment = (messageId: string) => Promise<Blob>;
+
+export function useDownloadAttachment(open: OpenAttachment = messageHubApi.openAttachment) {
+  return useMutation({ mutationFn: (messageId: string) => open(messageId) });
 }
 
-export function useMessageAttachment(messageId: string, enabled: boolean) {
+export function useMessageAttachment(messageId: string, enabled: boolean, open: OpenAttachment = messageHubApi.openAttachment) {
   return useQuery({
     queryKey: [MESSAGE_HUB_QUERY, 'attachment', messageId],
-    queryFn: () => messageHubApi.openAttachment(messageId),
+    queryFn: () => open(messageId),
     enabled,
     staleTime: Infinity,
     gcTime: 60_000,

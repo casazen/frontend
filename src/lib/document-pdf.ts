@@ -9,7 +9,7 @@ export async function prepareDocument(selection: DocumentSelection, maxBytes: nu
   try { return await buildDocument(selection, maxBytes); }
   catch (error) {
     if (error instanceof Error && error.message.startsWith('documentPages.')) throw error;
-    throw new Error('documentPages.conversionFailed');
+    throw new Error('documentPages.conversionFailed', { cause: error });
   }
 }
 

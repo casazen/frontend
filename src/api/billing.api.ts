@@ -1,5 +1,6 @@
 import { ApiClient } from '@/api/client';
 import type {
+  AddonUsage,
   BillingPlan,
   BillingProfile,
   BillingProfileRequest,
@@ -22,4 +23,9 @@ export const BillingApi = {
 
   updateProfile: (request: BillingProfileRequest): Promise<BillingProfile> =>
     ApiClient.put<BillingProfile>('/billing/profile', request),
+
+  getAddonUsage: (): Promise<AddonUsage> => ApiClient.get<AddonUsage>('/billing/addon-usage'),
+
+  buyAiCreditTopUp: (returnPath?: string): Promise<CheckoutSessionResponse> =>
+    ApiClient.post<CheckoutSessionResponse>('/billing/ai-credit/top-up', returnPath ? { returnPath } : undefined),
 };
