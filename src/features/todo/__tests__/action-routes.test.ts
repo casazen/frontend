@@ -111,7 +111,7 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
   });
 
   it('todoActionRoute_WithTheWritePermissions_OpensThePageOfTheAction', () => {
-    const everything = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'verification.decision', 'approval.decide']);
+    const everything = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'verification.decision', 'approval.decide', 'org.billing.admin']);
 
     for (const action of R6_ACTIONS) {
       expect(todoActionRoute(itemFor(action), everything), action).toBe(EXPECTED[action]);
@@ -147,7 +147,10 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
     const readOnly = permissions(['property.read']);
 
     expect(todoActionRoute(itemFor('FixListingError'), readOnly)).toBe(`/app/short-rent/properties/${PROPERTY_ID}`);
-    expect(todoActionRoute(itemFor('FixListingError', { propertyId: null, entityType: 'Channel' }), readOnly)).toBe('/app/short-rent/channels');
+    expect(todoActionRoute(itemFor('FixListingError', { propertyId: null, entityType: 'Channel' }), readOnly)).toBeNull();
+    expect(todoActionRoute(itemFor('FixListingError', { propertyId: null, entityType: 'Channel' }), permissions(['property.read', 'org.billing.admin']))).toBe(
+      '/app/short-rent/channels',
+    );
     expect(todoActionRoute(itemFor('FixListingError'), permissions([]))).toBeNull();
   });
 
@@ -208,7 +211,8 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
     const item = itemFor('ReviewFiscalDocument', { entityType: 'PropertyOwner', entityId: OWNER_ID, propertyId: PROPERTY_ID });
 
     expect(todoActionRoute(item)).toBe('/app/short-rent/fiscal/setup?step=owner-issuers');
-    expect(todoActionRoute(item, permissions(['property.read', 'payment.read']))).toBe('/app/short-rent/fiscal/setup?step=owner-issuers');
+    expect(todoActionRoute(item, permissions(['property.read', 'payment.read', 'org.billing.admin']))).toBe('/app/short-rent/fiscal/setup?step=owner-issuers');
+    expect(todoActionRoute(item, permissions(['property.read', 'payment.read']))).toBe('/app/short-rent/fiscal');
     expect(todoActionRoute(item, permissions(['property.read']))).toBe('/app/short-rent/fiscal');
     expect(todoActionRoute(item, permissions([]))).toBeNull();
   });
@@ -267,7 +271,7 @@ describe('ACTION_ROUTE_MAP: the actions of the traffic light', () => {
   });
 
   it('todoActionRoute_ActivateOctorateSend_IsTheWizardOnlyForWhoMayChangeTheSenderAndTheSectionOfThePropertyForWhoMayOnlyRead', () => {
-    const everything = permissions(['property.read', 'property.write']);
+    const everything = permissions(['property.read', 'property.write', 'org.billing.admin']);
     const readOnly = permissions(['property.read']);
 
     expect(todoActionRoute(ofProperty('ActivateOctorateSend'), everything)).toBe(`/app/short-rent/compliance/sender?property=${PROPERTY_ID}`);

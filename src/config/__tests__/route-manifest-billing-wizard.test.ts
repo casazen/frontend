@@ -10,7 +10,7 @@ const legacy = ROUTE_MANIFEST.find((candidate) => candidate.path === LEGACY_ISSU
 const ISSUANCE = { ...DEFAULT_FEATURE_FLAGS, fiscalDocumentIssuance: true };
 
 describe('route manifest: the wizard «Fatturazione» (E11/F02/US01/T01)', () => {
-  it('RouteManifest_BillingWizard_IsOnItsOwnRouteOfShortRentUnderTheFiscalPage', () => {
+  it('RouteManifest_BillingWizard_IsOnItsOwnRouteOfShortRent', () => {
     expect(entry).toBeDefined();
     expect(entry?.path).toBe('/app/short-rent/fiscal/setup');
     expect(getManifestEntry('/app/short-rent/fiscal/setup')).toBe(entry);
@@ -34,18 +34,20 @@ describe('route manifest: the wizard «Fatturazione» (E11/F02/US01/T01)', () =>
     expect(entry && isEntryFeatureEnabled(entry, ISSUANCE)).toBe(true);
   });
 
-  it('RouteManifest_BillingWizard_IsInNoMenuAndHangsFromNoEntry', () => {
+  it('RouteManifest_BillingWizard_IsInTheSettingsOfTheAdministratorsAndInNoMenu', () => {
     expect(entry?.navPlacement).toBeUndefined();
-    expect(entry?.navParent).toBeUndefined();
-    expect(entry?.navKey).toBeUndefined();
+    expect(entry?.navParent).toBe('/app/short-rent/settings');
+    expect(entry?.navKey).toBe('nav.billingSetup');
+    expect(entry?.orgBillingAdmin).toBe(true);
+    expect(entry?.adminOnly).toBe(true);
 
     expect(getVisibleNavEntries('short-rent', () => true, ISSUANCE).map((page) => page.path)).not.toContain(BILLING_SETUP_PATH);
-    expect(getNavMatchEntries('short-rent', () => true, ISSUANCE).map((page) => page.path)).not.toContain(BILLING_SETUP_PATH);
+    expect(getNavMatchEntries('short-rent', () => true, ISSUANCE).map((page) => page.path)).toContain(BILLING_SETUP_PATH);
   });
 
-  it('RouteManifest_BillingWizard_HighlightsIncassiAndItsTrailGoesThroughTheFiscalPage', () => {
+  it('RouteManifest_BillingWizard_HighlightsImpostazioniAndItsTrailGoesThroughTheSettings', () => {
     const active = resolveActiveNavEntry(BILLING_SETUP_PATH, getNavMatchEntries('short-rent', () => true, ISSUANCE));
-    expect(active?.path).toBe('/app/short-rent/payments');
+    expect(active?.path).toBe('/app/short-rent/settings');
 
     const trail = getManifestCrumbs({
       contextKey: 'short-rent',
@@ -53,7 +55,7 @@ describe('route manifest: the wizard «Fatturazione» (E11/F02/US01/T01)', () =>
       current: 'Fatturazione',
       t: ((key: string) => key) as never,
     });
-    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/payments', '/app/short-rent/fiscal', undefined]);
+    expect(trail.map((step) => step.to)).toEqual(['/app/short-rent/settings', undefined]);
   });
 
   it('RouteManifest_BillingWizard_LoadsAPageThatIsAComponent', { timeout: 30_000 }, async () => {

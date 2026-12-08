@@ -18,13 +18,15 @@ describe('route manifest: the sender wizard (E03/F01/US02/T02)', () => {
     expect(entry && hasEntryPermission(entry, () => true)).toBe(true);
   });
 
-  it('RouteManifest_SenderWizard_IsInNoMenuAndHangsFromNoEntry', () => {
+  it('RouteManifest_SenderWizard_IsInTheSettingsOfTheAdministratorsAndInNoMenu', () => {
     expect(entry?.navPlacement).toBeUndefined();
-    expect(entry?.navParent).toBeUndefined();
-    expect(entry?.navKey).toBeUndefined();
+    expect(entry?.navParent).toBe('/app/short-rent/settings');
+    expect(entry?.navKey).toBe('nav.policeSender');
+    expect(entry?.orgBillingAdmin).toBe(true);
+    expect(entry?.adminOnly).toBe(true);
 
     expect(getVisibleNavEntries('short-rent', () => true).map((page) => page.path)).not.toContain(SENDER_WIZARD_PATH);
-    expect(getNavMatchEntries('short-rent', () => true).map((page) => page.path)).not.toContain(SENDER_WIZARD_PATH);
+    expect(getNavMatchEntries('short-rent', () => true).map((page) => page.path)).toContain(SENDER_WIZARD_PATH);
   });
 
   it('RouteManifest_SenderWizard_NeedsNoFlagBecauseTheChannelManagerIsOfferedOnlyWhereTheServerSaysItCanSend', () => {

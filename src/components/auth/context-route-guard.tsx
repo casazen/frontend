@@ -6,6 +6,7 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { searchWithoutOctorateCallback } from '@/features/integrations/octorate/octorate-callback';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { getContextHomeRoute } from '@/routes/context-home';
 import { ReservedPage } from './reserved-page';
 
@@ -25,6 +26,8 @@ interface ContextRouteGuardProps {
    * of the area. Only when there is such a page; otherwise the role is told, as for any page.
    */
   homeWhenDenied?: boolean;
+  /** Only the administrators of the organization may open the page (`adminOnly` of the route manifest): anyone else meets the reserved page. */
+  adminOnly?: boolean;
   children: React.ReactNode;
 }
 
@@ -35,6 +38,7 @@ export function ContextRouteGuard({
   featureFlag,
   alternatePaths,
   homeWhenDenied = false,
+  adminOnly = false,
   children,
 }: ContextRouteGuardProps) {
   const { t } = useTranslation();
@@ -62,8 +66,12 @@ export function ContextRouteGuard({
   }
 
   // The user is in the area but the role lacks the permission of this page (UI-03): say so, instead of a silent redirect.
-  const hasRequiredPermission = (permission: string) => current.permissions.includes(permission);
-  const allowed = permissionMode === 'any' ? requiredPermissions.some(hasRequiredPermission) : requiredPermissions.every(hasRequiredPermission);
+  // Being an administrator of the organization is not a permission of the area: the workspace reads it from the roles of every area.
+  const hasRequiredPermission = (permission: string) =>
+    permission === ORG_BILLING_ADMIN_PERMISSION ? hasPermission(current.contextKey, permission) : current.permissions.includes(permission);
+  const allowed =
+    (!adminOnly || hasRequiredPermission(ORG_BILLING_ADMIN_PERMISSION)) &&
+    (permissionMode === 'any' ? requiredPermissions.some(hasRequiredPermission) : requiredPermissions.every(hasRequiredPermission));
   if (!allowed) {
     if (homeWhenDenied) {
       const home = getContextHomeRoute(current.contextKey, hasPermission, flags);

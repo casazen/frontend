@@ -105,7 +105,7 @@ describe('complianceActionRoute (CO-04, A5-09)', () => {
   });
 
   it('complianceActionRoute_WithTheWritePermissions_OpensTheScreenOfTheAction', () => {
-    const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write']);
+    const writer = permissions(['property.read', 'property.write', 'booking.read', 'booking.write', 'org.billing.admin']);
 
     for (const action of ACTIONS_WITH_A_PAGE) {
       expect(complianceActionRoute(itemFor(action), writer)).toBe(EXPECTED[action]);

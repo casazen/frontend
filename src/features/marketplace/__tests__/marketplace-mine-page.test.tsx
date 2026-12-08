@@ -121,7 +121,7 @@ function target(testId: string) {
 
 beforeEach(async () => {
   vi.clearAllMocks();
-  workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:ota.read', 'short-rent:ota.write']);
+  workspace.permissions = new Set(['short-rent:booking.read', 'short-rent:property.read', 'short-rent:ota.read', 'short-rent:ota.write', 'short-rent:org.billing.admin']);
   flags.connector = true;
   api.getMarketplaceActive.mockResolvedValue({ integrations: [row()], providers: [] });
   api.getMarketplaceHealth.mockResolvedValue(items(item()));

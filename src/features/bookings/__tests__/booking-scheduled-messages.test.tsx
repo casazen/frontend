@@ -321,7 +321,7 @@ describe('the timeline', () => {
 
 describe('nothing scheduled', () => {
   it('empty_OffersTheRoutinesShortcutWithoutAnEmptySection', async () => {
-    state.granted = new Set(['booking.read', 'property.write']);
+    state.granted = new Set(['booking.read', 'property.write', 'org.billing.admin']);
     list.mockResolvedValue([]);
     renderSection({ flags: { routines: true } });
 

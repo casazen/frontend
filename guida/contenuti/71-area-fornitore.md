@@ -35,7 +35,7 @@ Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: [
 | Accettare come riserva | Dici che prenderesti il lavoro se il primo fornitore non risponde | Richiesta › «Accetta come riserva» | fornitore | Su attivazione | Accettare come riserva |
 | Accettazione automatica | Le richieste dei clienti abituali si accettano da sole | Impostazioni › Risposte | fornitore | Disponibile | Accettare in automatico i clienti abituali |
 | Agenda e disponibilità | Lavori, impegni, ferie e giorni chiusi, a giorno, settimana o mese | Disponibilità | fornitore | Disponibile | Impostare gli orari di lavoro |
-| Calendario iCal | Collega il tuo calendario: i tuoi impegni chiudono le ore | Disponibilità › Calendario | fornitore | Disponibile | Collegare il calendario iCal |
+| Calendario iCal | Collega il tuo calendario: i tuoi impegni chiudono le ore | Impostazioni › Calendario | fornitore | Disponibile | Collegare il calendario iCal |
 | Guida iCal | Come trovare il link iCal su Airbnb, Booking.com, Google, Apple, Outlook | Guida iCal | fornitore | Disponibile | Collegare il calendario iCal |
 | Servizi e prezzi | Il tuo listino: nome, prezzo, durata, giorni e foto | Servizi e prezzi | fornitore | Disponibile | Creare un servizio |
 | Clienti | Chi ti ha chiesto un lavoro, con lo storico | Clienti | fornitore | Disponibile | Consultare i clienti |
@@ -229,7 +229,7 @@ Dopo un **rifiuto** la richiesta è chiusa («Hai rifiutato la richiesta»); dop
 3. Per tornare disponibile premi «Riapri questo giorno».
 
 ### Collegare il calendario iCal
-1. Apri **Disponibilità › Calendario** («Sincronizzazione Calendario»). Nella sezione «Collega il tuo calendario» (sotto ci sono i loghi dei calendari compatibili: Apple, Outlook, Google Calendar, Airbnb, Booking.com) premi «Incolla link iCal».
+1. Apri **Impostazioni › Calendario** («Sincronizzazione Calendario»). Nella sezione «Collega il tuo calendario» (sotto ci sono i loghi dei calendari compatibili: Apple, Outlook, Google Calendar, Airbnb, Booking.com) premi «Incolla link iCal».
 2. Nella finestra «Collega feed iCal» incolla il link in «URL feed iCal». Non sai dove trovarlo? Premi «Scopri come fare» (o apri **Guida iCal**): ci sono i passi per Airbnb, Booking.com, VRBO, Google Calendar, Apple Calendar e Outlook.
 3. Premi «Salva e sincronizza». Compare «Sincronizzazione avviata: il calendario si aggiorna tra pochi istanti», poi «Feed iCal connesso».
 4. Per aggiornare subito premi «Sincronizza ora»; di norma si aggiorna da solo ogni 15 minuti. Con «Modifica» cambi il link. Se la sincronizzazione fallisce vedi «Errore durante la sincronizzazione» con il motivo.

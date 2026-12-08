@@ -136,7 +136,6 @@ export function ConnectWordPressPage() {
           i18nKey="siteConnect.wordpress.question"
           values={{ site: request.siteHost, agency: org.name }}
           components={{ strong: <strong className="break-all font-bold" /> }}
-          shouldUnescape
           tOptions={{ interpolation: { escapeValue: true } }}
         />
       }
