@@ -185,12 +185,21 @@ describe('PaymentLedgerTable, the document of the booking', () => {
     expect(within(document).queryByRole('link')).toBeNull();
   });
 
-  it('PaymentLedgerTable_APageOfTheDocuments_MakesTheDocumentALink', () => {
+  it('PaymentLedgerTable_APageOfTheDocuments_LinksTheDocumentToItsOwnPage', () => {
     renderTable([line()], { documentHref: '/app/short-rent/fiscal/documents' });
 
     const link = within(rowsOf()[0]).getByTestId('payment-ledger-document-link');
-    expect(link).toHaveAttribute('href', '/app/short-rent/fiscal/documents');
+    expect(link).toHaveAttribute('href', '/app/short-rent/fiscal/documents/d-1');
     expect(link).toHaveTextContent('Fattura n. 2026/12');
+  });
+
+  it('PaymentLedgerTable_TheDocumentsListedElsewhere_HasNoColumnOfTheDocument', () => {
+    renderTable([line()], { documentHref: '/app/short-rent/fiscal/documents', showDocuments: false });
+
+    expect(within(screen.getByRole('table', { name: 'Incassi della prenotazione' })).queryByRole('columnheader', { name: 'Documento' })).toBeNull();
+    expect(screen.queryByTestId('payment-ledger-document')).toBeNull();
+    expect(screen.queryByTestId('payment-ledger-document-link')).toBeNull();
+    expect(cell(rowsOf()[0], 'gross')).toHaveTextContent(/^100,00\s€$/);
   });
 
   it('PaymentLedgerTable_ADraftWithNoNumberAndACodeTheClientDoesNotKnow_AreToldAsTheyAre', () => {

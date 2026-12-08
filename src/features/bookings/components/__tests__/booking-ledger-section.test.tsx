@@ -63,12 +63,12 @@ const statusError = (status: number) =>
 
 let client: QueryClient;
 
-function renderSection(channel?: string) {
+function renderSection(channel?: string, showDocuments?: boolean) {
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <BookingLedgerSection bookingId={BOOKING_ID} channel={channel} />
+        <BookingLedgerSection bookingId={BOOKING_ID} channel={channel} showDocuments={showDocuments} />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -296,14 +296,24 @@ describe('BookingLedgerSection, no lines and the lines of a booking', () => {
 describe('BookingLedgerSection, the link to the document', () => {
   const entry = { path: '/app/short-rent/fiscal/documents', context: 'short-rent', requiredPermissions: [] } as unknown as RouteManifestEntry;
 
-  it('BookingLedgerSection_ThePageOfTheDocumentsExists_LinksTheDocument', async () => {
+  it('BookingLedgerSection_ThePageOfTheDocumentsExists_LinksTheDocumentToItsOwnPage', async () => {
     vi.mocked(getManifestEntry).mockReturnValue(entry);
     vi.mocked(getBookingLedger).mockResolvedValue(ledger([line()]));
     renderSection();
 
     const links = await screen.findAllByTestId('payment-ledger-document-link');
     expect(links).toHaveLength(2);
-    for (const link of links) expect(link).toHaveAttribute('href', '/app/short-rent/fiscal/documents');
+    for (const link of links) expect(link).toHaveAttribute('href', '/app/short-rent/fiscal/documents/d-1');
+  });
+
+  it('BookingLedgerSection_TheDocumentsListedOnTheSameTab_AreNotRepeatedInTheLedger', async () => {
+    vi.mocked(getManifestEntry).mockReturnValue(entry);
+    vi.mocked(getBookingLedger).mockResolvedValue(ledger([line()]));
+    renderSection(undefined, false);
+
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(screen.queryByTestId('payment-ledger-document')).toBeNull();
+    expect(screen.queryByTestId('payment-ledger-document-link')).toBeNull();
   });
 
   it('BookingLedgerSection_TheCallerLacksWhatThePageOfTheDocumentsAsks_TheDocumentIsToldInWordsWithNoLink', async () => {
