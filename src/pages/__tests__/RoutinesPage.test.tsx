@@ -809,7 +809,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
     const supplierCleaning = {
       kind: 'Supplier' as const, name: 'Pulizie Rapide Srl', trustedSupplier: true, scheduledStartUtc: '2026-11-21T09:00:00Z', timeZone: 'Europe/Rome',
-      durationMinutes: 120, priceCents: 7500, currency: 'EUR', supplierMustAccept: true, backupSuppliers: true,
+      durationMinutes: 120, priceCents: 7500, currency: 'EUR', supplierMustAccept: true, backupSuppliers: true, mustAcceptCode: 'auto_accept_off',
     };
 
     it('names the supplier a real event would ask, and says it has to accept', async () => {
@@ -822,10 +822,35 @@ describe('the routines page (E01/F04/US02/T01)', () => {
         expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.supplier', { name: 'Pulizie Rapide Srl' }));
         expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.trusted'));
         expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAcceptWhy.off'));
         expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.backups'));
+        expect(screen.queryByTestId('simulation-cleaning-auto-accept')).not.toBeInTheDocument();
         expect(cleaning).toHaveTextContent('10:00');
         expect(cleaning).toHaveTextContent('75,00');
         expect(screen.queryByTestId('simulation-test-mode')).not.toBeInTheDocument();
+      } finally { search.mockRestore(); }
+    });
+
+    it('says a trusted supplier with a free time takes the cleaning at once', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null,
+          cleaning: { ...supplierCleaning, supplierMustAccept: false, backupSuppliers: false, mustAcceptCode: null } }], testMode: false, active: true });
+      try {
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(screen.getByTestId('simulation-cleaning-auto-accept')).toHaveTextContent(i18n.t('routines.flow.cleaning.autoAccept'));
+        expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
+        expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.backups'));
+      } finally { search.mockRestore(); }
+    });
+
+    it('says a marketplace supplier always has to accept', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null,
+          cleaning: { ...supplierCleaning, trustedSupplier: false, mustAcceptCode: 'auto_accept_not_trusted' } }], testMode: false, active: true });
+      try {
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.marketplace'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAcceptWhy.notTrusted'));
       } finally { search.mockRestore(); }
     });
 

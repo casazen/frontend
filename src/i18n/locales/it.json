@@ -23547,7 +23547,7 @@
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
-          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
       "troubleshooting": {
@@ -27981,7 +27981,15 @@
         "price": "Prezzo concordato: {{price}}",
         "mustAccept": "Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata.",
         "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
-        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione."
+        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione.",
+        "autoAccept": "È un tuo fornitore di fiducia per questo immobile, ha attivato l’accettazione automatica e a quell’ora è libero: la pulizia risulta subito accettata, senza aspettare la sua risposta.",
+        "mustAcceptWhy": {
+          "notTrusted": "Si accetta da sola solo con i tuoi fornitori di fiducia assegnati a questo immobile; i fornitori del marketplace devono sempre rispondere.",
+          "off": "Il fornitore non ha attivato l’accettazione automatica nelle sue impostazioni.",
+          "tosPending": "Il fornitore deve prima accettare i nuovi termini di servizio.",
+          "startPassed": "L’orario della pulizia è già passato.",
+          "slotBusy": "A quell’ora il fornitore non è libero: è fuori dai suoi orari, in ferie, in un giorno chiuso, ha già un altro lavoro o ha raggiunto i lavori del giorno."
+        }
       }
     }
   },
@@ -30500,6 +30508,7 @@
         "hint": "Quando un tuo cliente abituale ti chiede un servizio a un orario libero, la richiesta risulta subito accettata: non devi rispondere tu.",
         "label": "Accetta in automatico i clienti abituali",
         "rules": {
+          "agreedCleaning": "Vale anche per le pulizie al check-out che un host ti manda in automatico, se ti ha tra i fornitori di fiducia di quell’immobile: al prezzo concordato con lui e solo se l’orario è dentro i tuoi orari e libero. Qui non servono i 3 lavori e non conta il preavviso minimo.",
           "cancel": "Puoi annullare il lavoro dalla richiesta, indicando un motivo, fino a quando non lo avvii.",
           "notice": "Ti avvisiamo ogni volta che una richiesta viene accettata in automatico.",
           "regulars": "Vale per gli host con cui hai già preso almeno 3 lavori (quelli annullati non contano): la prima richiesta accettata in automatico è la quarta.",
@@ -31068,7 +31077,7 @@
         "Pagato": "Pagato",
         "PresoInCarico": "Hai accettato la richiesta",
         "PresoInCaricoAuto": "Accettata in automatico",
-        "PresoInCaricoAutoNote": "È un cliente abituale e hai attivato l’accettazione automatica. Puoi annullare il lavoro fino all’avvio.",
+        "PresoInCaricoAutoNote": "È un cliente abituale, o un host che ti ha tra i suoi fornitori di fiducia per quell’immobile, e hai attivato l’accettazione automatica. Puoi annullare il lavoro fino all’avvio.",
         "quoteAccepted": "Il cliente ha approvato il preventivo",
         "quoteExpired": "Il cliente non ha risposto al preventivo in tempo",
         "quoteRejected": "Il cliente ha rifiutato il preventivo",
@@ -31190,7 +31199,7 @@
           "client": "Vede giorno e ora confermati.",
           "then": "Poi: il cliente vede che il lavoro è finito.",
           "title": "Accettata in automatico: il lavoro è in programma",
-          "you": "Il cliente è tra i tuoi abituali e l’orario era libero, quindi l’abbiamo accettata noi. Se non puoi farlo, annulla il lavoro qui sotto prima di iniziare; altrimenti fallo all’orario indicato e, quando hai finito, segnalo come completato."
+          "you": "Il cliente è tra i tuoi abituali, o ti ha tra i suoi fornitori di fiducia per quell’immobile, e l’orario era libero, quindi l’abbiamo accettata noi. Se non puoi farlo, annulla il lavoro qui sotto prima di iniziare; altrimenti fallo all’orario indicato e, quando hai finito, segnalo come completato."
         },
         "toAnswer": {
           "client": "Ha inviato la richiesta e aspetta la tua risposta.",

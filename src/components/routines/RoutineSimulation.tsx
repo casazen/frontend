@@ -23,9 +23,18 @@ function formatPropertyTime(instant: string, timeZone: string, locale: string): 
   }
 }
 
+const MUST_ACCEPT_WHY: Record<string, string> = {
+  auto_accept_not_trusted: 'routines.flow.cleaning.mustAcceptWhy.notTrusted',
+  auto_accept_off: 'routines.flow.cleaning.mustAcceptWhy.off',
+  auto_accept_tos_pending: 'routines.flow.cleaning.mustAcceptWhy.tosPending',
+  auto_accept_start_passed: 'routines.flow.cleaning.mustAcceptWhy.startPassed',
+  auto_accept_slot_busy: 'routines.flow.cleaning.mustAcceptWhy.slotBusy',
+};
+
 function CleaningTarget({ cleaning }: { cleaning: RoutineSimulatedCleaning }) {
   const { t, i18n } = useTranslation();
   const supplier = cleaning.kind === 'Supplier';
+  const mustAcceptWhy = cleaning.mustAcceptCode ? MUST_ACCEPT_WHY[cleaning.mustAcceptCode] : undefined;
   const who = supplier
     ? cleaning.name ? t('routines.flow.cleaning.supplier', { name: cleaning.name }) : t('routines.flow.cleaning.supplierUnnamed')
     : cleaning.name ? t('routines.flow.cleaning.staff', { name: cleaning.name }) : t('routines.flow.cleaning.staffUnnamed');
@@ -36,7 +45,12 @@ function CleaningTarget({ cleaning }: { cleaning: RoutineSimulatedCleaning }) {
       <p>{t('routines.flow.cleaning.when', { date: formatPropertyTime(cleaning.scheduledStartUtc, cleaning.timeZone, i18n.language), minutes: cleaning.durationMinutes })}</p>
       {cleaning.priceCents != null && <p>{t('routines.flow.cleaning.price', { price: formatMoney(cleaning.priceCents / 100, cleaning.currency, i18n.language, t) })}</p>}
       {supplier
-        ? <>{cleaning.supplierMustAccept && <p>{t('routines.flow.cleaning.mustAccept')}</p>}{cleaning.backupSuppliers && <p>{t('routines.flow.cleaning.backups')}</p>}</>
+        ? <>
+            {cleaning.supplierMustAccept
+              ? <p>{t('routines.flow.cleaning.mustAccept')}{mustAcceptWhy && <> {t(mustAcceptWhy)}</>}</p>
+              : <p data-testid="simulation-cleaning-auto-accept">{t('routines.flow.cleaning.autoAccept')}</p>}
+            {cleaning.backupSuppliers && <p>{t('routines.flow.cleaning.backups')}</p>}
+          </>
         : <p>{t('routines.flow.cleaning.staffDirect')}</p>}
     </div>
   );

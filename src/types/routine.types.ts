@@ -139,6 +139,7 @@ export interface RoutineSimulatedCleaning {
   currency: string;
   supplierMustAccept: boolean;
   backupSuppliers: boolean;
+  mustAcceptCode?: string | null;
 }
 
 interface RoutineSimulatedAction {
