@@ -10,11 +10,12 @@ import {
   FlaskConical,
   IdCard,
   KeyRound,
-  MessageSquareOff,
+  MessageSquare,
   ScrollText,
   ShieldCheck,
   Sparkles,
   Tags,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { CasaZenMark } from '@/components/brand/casazen-mark';
@@ -32,7 +33,12 @@ type BarTone = 'terra' | 'savoia' | 'salvia';
 
 const CALENDAR_ROWS = 3;
 const CALENDAR_DAYS = 7;
-const CALENDAR_BARS: readonly { row: number; from: number; nights: number; tone: BarTone }[] = [
+const CALENDAR_BARS: readonly {
+  row: number;
+  from: number;
+  nights: number;
+  tone: BarTone;
+}[] = [
   { row: 1, from: 1, nights: 3, tone: 'terra' },
   { row: 1, from: 5, nights: 3, tone: 'salvia' },
   { row: 2, from: 2, nights: 4, tone: 'savoia' },
@@ -40,20 +46,32 @@ const CALENDAR_BARS: readonly { row: number; from: number; nights: number; tone:
   { row: 3, from: 4, nights: 4, tone: 'terra' },
 ];
 
-const RULE_CHIPS: readonly { key: 'cin' | 'alloggiati' | 'tax'; icon: LucideIcon }[] = [
+const RULE_CHIPS: readonly {
+  key: 'cin' | 'alloggiati' | 'tax';
+  icon: LucideIcon;
+}[] = [
   { key: 'cin', icon: ShieldCheck },
-  { key: 'alloggiati', icon: Clock },
   { key: 'tax', icon: Coins },
+  { key: 'alloggiati', icon: Clock },
 ];
 
-// Where the leader of each label starts, in em of the board (`.cz-pillar-board` is 28 × 26 em): the right corner of its slab in the
-// exploded state, measured on the rendered scene. The board scales with its font size, so these stay on the slabs at every width.
-const LEADERS: Record<Layer, { from: [number, number]; to: [number, number] }> = {
-  you: { from: [17.1, 6.3], to: [18.6, 3.1] },
-  ai: { from: [16.85, 11.05], to: [18.6, 9.1] },
-  rules: { from: [16.65, 15.75], to: [18.6, 15.1] },
-  data: { from: [16.45, 20.35], to: [18.6, 21.1] },
+// The labels and their leader lines, in em of the board (`.cz-pillar-board`, 28 × 28.5 em): `dot` is the right corner of the slab
+// in the exploded state, measured on the rendered scene, and `top` is where the label starts. The board scales with its font size,
+// so the lines stay on the slabs at every width.
+const LABEL_LEFT = 17.4;
+const TITLE_MIDDLE = 0.74;
+const CALLOUTS: Record<Layer, { dot: [number, number]; top: number }> = {
+  you: { dot: [15.35, 8.1], top: 3.4 },
+  ai: { dot: [15.15, 13.3], top: 9.5 },
+  rules: { dot: [14.95, 18.15], top: 15.5 },
+  data: { dot: [14.8, 22.75], top: 22.7 },
 };
+
+function leaderPoints(layer: Layer): string {
+  const { dot, top } = CALLOUTS[layer];
+  const y = top + TITLE_MIDDLE;
+  return `${dot[0]},${dot[1]} ${LABEL_LEFT - 0.75},${y} ${LABEL_LEFT - 0.2},${y}`;
+}
 
 function GyroBody({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
@@ -92,7 +110,10 @@ function CalendarSlab() {
         <span
           key={cell}
           className="cz-pillar-calendar__day"
-          style={{ gridRow: Math.floor(cell / CALENDAR_DAYS) + 1, gridColumn: (cell % CALENDAR_DAYS) + 1 }}
+          style={{
+            gridRow: Math.floor(cell / CALENDAR_DAYS) + 1,
+            gridColumn: (cell % CALENDAR_DAYS) + 1,
+          }}
         />
       ))}
       {CALENDAR_BARS.map((bar) => (
@@ -100,7 +121,10 @@ function CalendarSlab() {
           key={`${bar.row}-${bar.from}`}
           className="cz-pillar-calendar__stay"
           data-tone={bar.tone}
-          style={{ gridRow: bar.row, gridColumn: `${bar.from} / span ${bar.nights}` }}
+          style={{
+            gridRow: bar.row,
+            gridColumn: `${bar.from} / span ${bar.nights}`,
+          }}
         />
       ))}
     </div>
@@ -164,20 +188,27 @@ export function PillarHeroVisual() {
             </div>
           </div>
         </div>
-        <svg className="cz-pillar-leaders" viewBox="0 0 28 26" aria-hidden="true" focusable="false">
-          {LAYERS_TOP_DOWN.map((layer) => {
-            const { from, to } = LEADERS[layer];
-            return (
-              <g key={layer} data-layer={layer}>
-                <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} />
-                <circle cx={from[0]} cy={from[1]} r={0.22} />
-              </g>
-            );
-          })}
+        <svg className="cz-pillar-leaders" viewBox="0 0 28 28.5" aria-hidden="true" focusable="false">
+          {LAYERS_TOP_DOWN.map((layer) => (
+            <g key={layer} data-layer={layer}>
+              <polyline points={leaderPoints(layer)} />
+              <circle cx={CALLOUTS[layer].dot[0]} cy={CALLOUTS[layer].dot[1]} r={0.24} />
+            </g>
+          ))}
         </svg>
         <ol className="cz-pillar-layers" aria-label={t('site.pillar.hero.label')}>
           {LAYERS_TOP_DOWN.map((layer) => (
-            <li key={layer} data-layer={layer} className="cz-pillar-label">
+            <li
+              key={layer}
+              data-layer={layer}
+              className="cz-pillar-label"
+              style={
+                {
+                  '--top': `${CALLOUTS[layer].top}em`,
+                  '--left': `${LABEL_LEFT}em`,
+                } as CSSProperties
+              }
+            >
               <strong>{t(`site.pillar.hero.layers.${layer}.title`)}</strong>
               <span>{t(`site.pillar.hero.layers.${layer}.text`)}</span>
             </li>
@@ -247,7 +278,10 @@ export function PillarToc() {
         if (link.getAttribute('href') === `#${id}`) {
           link.setAttribute('aria-current', 'true');
           if (scroller.scrollWidth > scroller.clientWidth) {
-            scroller.scrollTo({ left: link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
+            scroller.scrollTo({
+              left: link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2,
+              behavior: reduced ? 'auto' : 'smooth',
+            });
           }
         } else {
           link.removeAttribute('aria-current');
@@ -290,7 +324,7 @@ export function PillarToc() {
 
 const LIMITS: readonly { key: string; icon: LucideIcon }[] = [
   { key: 'alloggiati', icon: FileUp },
-  { key: 'replies', icon: MessageSquareOff },
+  { key: 'replies', icon: MessageSquare },
   { key: 'prices', icon: Tags },
   { key: 'accountant', icon: Calculator },
   { key: 'codes', icon: KeyRound },
@@ -321,6 +355,9 @@ export function AiLimits({ subprocessorsHref }: { subprocessorsHref: string }) {
               <li key={key} className="cz-pillar-limit">
                 <span aria-hidden="true" className="cz-pillar-limit__icon">
                   <Icon strokeWidth={1.75} />
+                  <span className="cz-pillar-limit__no">
+                    <X strokeWidth={3} />
+                  </span>
                 </span>
                 <p>
                   <strong>{t(`site.pillar.limits.items.${key}.lead`)}</strong>

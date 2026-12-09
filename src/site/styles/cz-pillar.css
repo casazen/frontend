@@ -20,14 +20,14 @@
   --rx: 55deg;
   --rz: -30deg;
   --cx: 50%;
-  --cy: 15.4em;
+  --cy: 18.4em;
   position: relative;
   font-size: min(4.3vw, 18px);
 }
 
 .cz-pillar-stage {
   position: relative;
-  height: 21.5em;
+  height: 24.2em;
   overflow: clip;
   border-radius: var(--cz-radius-media);
   background:
@@ -163,12 +163,12 @@
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.45em;
+  flex-wrap: wrap;
+  align-content: flex-end;
+  justify-content: flex-start;
+  gap: 0.45em 0.35em;
   margin: 0;
-  padding: 0 1em;
+  padding: 0 0.75em 0.85em;
   list-style: none;
 }
 
@@ -182,18 +182,10 @@
   background: #ffffff;
   box-shadow: 0 0.15em 0.4em rgb(23 44 46 / 0.08);
   color: var(--ink-800);
-  font-size: 0.78em;
+  font-size: 0.64em;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-}
-
-.cz-pillar-chip:nth-child(2) {
-  margin-inline-start: 1.6em;
-}
-
-.cz-pillar-chip:nth-child(3) {
-  margin-inline-start: 3.2em;
 }
 
 .cz-pillar-chip svg {
@@ -318,14 +310,14 @@
 
 @media (min-width: 640px) {
   .cz-pillar-board {
-    --w: 13.5em;
+    --w: 12.5em;
     --gap: 5.625em;
     --rx: 58deg;
     --rz: -38deg;
-    --cx: 8.6em;
-    --cy: 20.6em;
+    --cx: 8.3em;
+    --cy: 23.3em;
     width: 28em;
-    height: 26em;
+    height: 28.5em;
     margin-inline: auto;
     font-size: clamp(13px, 100cqi / 28, 17px);
   }
@@ -340,10 +332,10 @@
   }
 
   .cz-pillar-gyro--hero {
-    left: -3em;
-    top: -3em;
-    width: 6em;
-    height: 6em;
+    left: -2.75em;
+    top: -2.75em;
+    width: 5.5em;
+    height: 5.5em;
   }
 
   .cz-pillar-leaders {
@@ -356,7 +348,8 @@
     pointer-events: none;
   }
 
-  .cz-pillar-leaders line {
+  .cz-pillar-leaders polyline {
+    fill: none;
     stroke: var(--ink-300);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
@@ -391,8 +384,9 @@
 
   .cz-pillar-label {
     position: absolute;
-    left: 18.6em;
-    width: 9.4em;
+    top: var(--top);
+    right: 0;
+    left: var(--left);
     padding-inline-start: 0;
     font-size: 1em;
     line-height: 1.35;
@@ -402,30 +396,14 @@
     display: none;
   }
 
-  .cz-pillar-label[data-layer='you'] {
-    top: 2.35em;
-  }
-
-  .cz-pillar-label[data-layer='ai'] {
-    top: 8.35em;
-  }
-
-  .cz-pillar-label[data-layer='rules'] {
-    top: 14.35em;
-  }
-
-  .cz-pillar-label[data-layer='data'] {
-    top: 20.35em;
-  }
-
   .cz-pillar-label strong {
-    font-size: 0.95em;
+    font-size: max(0.95em, 14px);
     line-height: 1.55;
   }
 
   .cz-pillar-label span {
     margin-top: 0.15em;
-    font-size: 0.8em;
+    font-size: max(0.8em, 12.5px);
   }
 
   .cz-pillar-caption {
@@ -797,15 +775,34 @@ html:has(.cz-pillar-toc) {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  border: 1px solid rgb(255 155 107 / 0.35);
   border-radius: 0.8rem;
-  background: rgb(255 155 107 / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(255 155 107 / 0.25);
+  background: rgb(255 255 255 / 0.05);
   color: var(--terra-400);
 }
 
-.cz-pillar-limit__icon svg {
+.cz-pillar-limit__icon > svg {
   width: 1.3rem;
   height: 1.3rem;
+}
+
+.cz-pillar-limit__no {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: var(--terra-600);
+  box-shadow: 0 0 0 2px var(--ink-800);
+  color: #ffffff;
+}
+
+.cz-pillar-limit__no svg {
+  width: 0.7rem;
+  height: 0.7rem;
 }
 
 .cz-pillar-limit p {
@@ -927,7 +924,7 @@ html:has(.cz-pillar-toc) {
     background: CanvasText;
   }
 
-  .cz-pillar-leaders line,
+  .cz-pillar-leaders polyline,
   .cz-pillar-leaders circle {
     stroke: CanvasText;
   }
