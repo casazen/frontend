@@ -196,3 +196,41 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
     expect(screen.queryByText('Nessun incasso in arrivo')).not.toBeInTheDocument();
   });
 });
+
+describe('PaymentsPage, the numbers of the month', { timeout: 20000 }, () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    await i18n.changeLanguage('it');
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('PaymentsPage_FrancsAndEuros_AreSummedApartAndNeverTogether', async () => {
+    renderPage([
+      payment({ id: 'eur', processedAt: '2026-11-01T08:00:00Z' }),
+      payment({ id: 'chf', currency: 'CHF', amount: 250, amountCents: 25000, processedAt: '2026-11-01T08:00:00Z' }),
+    ]);
+
+    const collected = await screen.findByTestId('payments-summary-collected');
+
+    expect(collected).toHaveTextContent('100,00 €');
+    expect(collected).toHaveTextContent('250,00 CHF');
+    expect(collected).not.toHaveTextContent('350,00');
+  });
+
+  it('PaymentsPage_OnlyEuros_ShowsOneAmountInEuro', async () => {
+    renderPage([payment({ id: 'eur', processedAt: '2026-11-01T08:00:00Z' })]);
+
+    const collected = await screen.findByTestId('payments-summary-collected');
+
+    expect(collected).toHaveTextContent('100,00 €');
+    expect(collected).not.toHaveTextContent('CHF');
+  });
+});

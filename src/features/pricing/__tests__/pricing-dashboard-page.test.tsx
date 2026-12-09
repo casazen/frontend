@@ -18,8 +18,10 @@ vi.mock('@/components/layout/page-header', () => ({
   PageHeader: ({ title, action }: { title: string; action?: React.ReactNode }) =>
     createElement('header', null, createElement('h1', null, title), action),
 }));
+const shownProperty = vi.hoisted(() => ({ currency: 'EUR' as 'EUR' | 'CHF' }));
+
 vi.mock('@/queries/use-properties', () => ({
-  useProperty: () => ({ data: { id: 'prop-test', name: 'Casa Test' } }),
+  useProperty: () => ({ data: { id: 'prop-test', name: 'Casa Test', currency: shownProperty.currency } }),
 }));
 vi.mock('recharts', () => ({
   LineChart: ({ children }: { children?: React.ReactNode }) => createElement('div', { 'data-testid': 'line-chart' }, children),
@@ -116,6 +118,7 @@ function setupAllMocks(overrides: Partial<{
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  shownProperty.currency = 'EUR';
   await i18n.changeLanguage('it');
 });
 
@@ -153,6 +156,26 @@ describe('PricingDashboardPage', () => {
     expect(screen.queryByTestId('line-chart')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /3 notti/i }));
     expect(screen.getByTestId('line-chart')).toBeInTheDocument();
+  });
+
+  it('PricingDashboardPage_SwissProperty_ShowsEveryPriceInFrancs', () => {
+    shownProperty.currency = 'CHF';
+    setupAllMocks();
+
+    const { container } = renderPage();
+
+    expect(screen.getByTestId('current-base-price')).toHaveTextContent(/180,00\sCHF/);
+    const table = screen.getByTestId('suggestions-table');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent(/234,00\sCHF/);
+    expect(container.textContent).not.toContain('€');
+  });
+
+  it('PricingDashboardPage_ItalianProperty_KeepsTheEuro', () => {
+    setupAllMocks();
+
+    renderPage();
+
+    expect(screen.getByTestId('current-base-price')).toHaveTextContent('180,00 €');
   });
 
   it('PricingDashboardPage_Enabled_StatesThatSuggestionsNeedHostConfirm', () => {

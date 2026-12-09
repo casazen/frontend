@@ -33,6 +33,7 @@ export function PaymentCreatePage() {
         id: booking.id,
         label: `${booking.guest.firstName} ${booking.guest.lastName} - ${booking.id.slice(0, 8)}`,
         balance: balanceOf(booking),
+        currency: booking.currency,
       })),
     [bookingsQuery.data],
   );

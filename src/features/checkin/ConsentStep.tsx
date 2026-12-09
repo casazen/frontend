@@ -8,9 +8,11 @@ interface ConsentStepProps {
   privacyNoticeVersion?: string;
   privacyNoticeOrgSlug?: string;
   marketingConsentVersion?: string;
+  /** The stay is in Switzerland: the guests are registered under the law of the canton, not reported to the Questura through Alloggiati Web. */
+  swissStay?: boolean;
 }
 
-export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, privacyNoticeOrgSlug, marketingConsentVersion }: ConsentStepProps) {
+export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, privacyNoticeOrgSlug, marketingConsentVersion, swissStay = false }: ConsentStepProps) {
   const { t } = useTranslation();
 
   return (
@@ -21,9 +23,11 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
         data-testid="checkin-privacy-notice"
       >
         <h2 id="checkin-privacy-notice-title" className="font-medium">
-          {t('checkin.privacyNotice.title')}
+          {t(swissStay ? 'checkin.privacyNotice.swiss.title' : 'checkin.privacyNotice.title')}
         </h2>
-        <p>{t('checkin.privacyNotice.legalObligation')}</p>
+        <p data-testid="checkin-privacy-legal-obligation">
+          {t(swissStay ? 'checkin.privacyNotice.swiss.legalObligation' : 'checkin.privacyNotice.legalObligation')}
+        </p>
         <p className="text-muted-foreground">{t('checkin.privacyNotice.body')}</p>
         {privacyNoticeOrgSlug && (
           <a href={orgDocumentPath(privacyNoticeOrgSlug, 'privacy')} target="_blank" rel="noopener noreferrer" className="block underline">

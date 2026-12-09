@@ -134,16 +134,16 @@ describe('documentLevelsOf', () => {
     expect(documentLevelsOf(guests, NO_SWISS_RULES)).toEqual(['full', null, null]);
   });
 
-  it('documentLevelsOf_SwissStay_AdultMembersGiveTypeAndNumberAndMinorsNothing', () => {
+  it('documentLevelsOf_SwissStay_EveryAdultGivesTypeAndNumberAndMinorsNothing', () => {
     const guests = [guest({ type: 'HeadOfFamily' }), member(), member({ dateOfBirth: '2015-05-05' })];
 
-    expect(documentLevelsOf(guests, ticino)).toEqual(['full', 'basic', null]);
+    expect(documentLevelsOf(guests, ticino)).toEqual(['basic', 'basic', null]);
   });
 
-  it('documentLevelsOf_SwissRegimeWithoutTheDocument_KeepsTheRuleOfTheHead', () => {
+  it('documentLevelsOf_SwissRegimeWithoutTheDocument_OnlyTheHeadGivesTypeAndNumber', () => {
     const homeOnly = swissRulesOf(['ResidenceStreet'], ARRIVAL);
 
-    expect(documentLevelsOf([guest({ type: 'HeadOfFamily' }), member()], homeOnly)).toEqual(['full', null]);
+    expect(documentLevelsOf([guest({ type: 'HeadOfFamily' }), member()], homeOnly)).toEqual(['basic', null]);
   });
 });
 

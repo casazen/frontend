@@ -407,7 +407,7 @@ function ActivationWizardContent({
             </StepPanel>
 
             <StepPanel active={currentStepId === 'tourist-tax'} stepId="tourist-tax">
-              <TouristTaxStepInfo touristTax={touristTax} city={property.city} />
+              <TouristTaxStepInfo touristTax={touristTax} city={property.city} onCompleteProperty={() => goTo('base-data')} />
             </StepPanel>
 
             <StepPanel active={currentStepId === 'ical'} stepId="ical">

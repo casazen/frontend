@@ -20,6 +20,7 @@ export interface RecordPaymentOption {
   id: string;
   label: string;
   balance: number | null;
+  currency: string;
 }
 
 interface RecordPaymentFormProps {
@@ -58,6 +59,7 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
 
   const selected = options.find((option) => option.id === watch('bookingId'));
   const balance = selected?.balance ?? null;
+  const currency = selected?.currency;
 
   const offerTheBalance = (bookingId: string) => {
     const left = options.find((option) => option.id === bookingId)?.balance ?? null;
@@ -103,7 +105,7 @@ export function RecordPaymentForm({ options, fixedBookingId, initialBookingId, o
 
           {balance !== null ? (
             <p className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm font-semibold tabular-nums" role="status" data-testid="record-payment-balance">
-              {t('payment.create.balance', { amount: formatCurrency(balance) })}
+              {t('payment.create.balance', { amount: formatCurrency(balance, currency) })}
             </p>
           ) : null}
 

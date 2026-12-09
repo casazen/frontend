@@ -139,7 +139,7 @@ interface CheckInWizardCapabilities {
 
 export type TouristTaxQuoteStatus = 'Calculated' | 'RateUnavailable' | 'CategoryRequired' | 'ChildAgesRequired' | 'NightlyPriceRequired';
 type TouristTaxRateSource = 'None' | 'Official' | 'HostDeclared' | 'Canton';
-type SwissTouristTaxGap = 'None' | 'MunicipalityUnknown' | 'CantonRateUnknown' | 'TicinoLongStay';
+export type SwissTouristTaxGap = 'None' | 'MunicipalityUnknown' | 'CantonRateUnknown' | 'TicinoLongStay';
 export type TouristTaxCollector = 'Channel' | 'Host';
 type TouristTaxCollectorSource = 'Default' | 'ChannelRule' | 'HostDeclared';
 type TouristTaxExemptionKind = 'None' | 'Age' | 'Host';

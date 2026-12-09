@@ -11,7 +11,7 @@ import * as compliance from '@/features/compliance/use-compliance';
 import { card, unknownPlaceCard } from '@/features/properties/components/__tests__/guest-registration-fixtures';
 import * as properties from '@/queries/use-properties';
 import * as cin from '@/queries/use-cin';
-import type { ComplianceActivationResult, ComplianceWizardStep } from '@/types/compliance.types';
+import type { ComplianceActivationResult, ComplianceWizardStep, SwissActivationTouristTax } from '@/types/compliance.types';
 import type { Property } from '@/types';
 import { PropertyActivationWizard } from '../activation-wizard';
 
@@ -82,13 +82,23 @@ function swissStep(missing: string[]): ComplianceWizardStep {
   });
 }
 
-function activation(missing: string[]): ComplianceActivationResult {
+const TICINO_TAX: SwissActivationTouristTax = {
+  canton: 'TI',
+  gap: 'None',
+  ratePerPersonPerNight: 2.5,
+  currency: 'CHF',
+  minimumAge: 14,
+  validFrom: '2025-01-01',
+  sourceUrl: 'https://example.com/ticino-tassa',
+};
+
+function activation(missing: string[], switzerland: SwissActivationTouristTax = TICINO_TAX): ComplianceActivationResult {
   return {
     complianceStatus: 'Pending',
     steps: [
       step('base-data'),
       step('documents'),
-      step('tourist-tax', { touristTax: { city: 'Lugano', rate: null, publicPageSlug: null } }),
+      step('tourist-tax', { touristTax: { city: 'Lugano', rate: null, publicPageSlug: null, switzerland } }),
       step('ical'),
       swissStep(missing),
     ],
@@ -184,7 +194,8 @@ describe('PropertyActivationWizard, the step «Notifica degli ospiti» of a prop
     expect(within(panel('guest-registration')).getByTestId('guest-registration-missing')).toHaveTextContent(t('guestRegistration.missing.ticino_structure_id_missing'));
     expect(screen.queryByTestId('activation-step-blockers-guest-registration')).not.toBeInTheDocument();
     expect(screen.queryByText(t('property.swissRegistration.title'))).not.toBeInTheDocument();
-    expect(container.querySelector('a[target="_blank"]')).toBeNull();
+    const outsideTheTaxRule = [...container.querySelectorAll('a[target="_blank"]')].filter((link) => !panel('tourist-tax').contains(link));
+    expect(outsideTheTaxRule).toEqual([]);
     expect(guestRegistrationApi.get).toHaveBeenCalledWith(PROPERTY_ID);
   });
 
@@ -292,6 +303,38 @@ describe('PropertyActivationWizard, the step «Notifica degli ospiti» of a prop
       expect(within(panel('guest-registration')).getByTestId('guest-registration-step-complete')).toHaveTextContent(t('guestRegistration.step.complete'));
       expect(within(panel('guest-registration')).queryByTestId('guest-registration-missing')).not.toBeInTheDocument();
     });
+  });
+
+  it('Wizard_TouristTaxOfASwissProperty_IsTheRuleOfItsCantonInFrancsNeverAnItalianComune', () => {
+    renderWizard('?step=tourist-tax', true);
+
+    const tax = within(panel('tourist-tax'));
+    expect(tax.getByText(t('compliance.activation.touristTax.swiss.rateTitle', { canton: 'TI' }))).toBeInTheDocument();
+    expect(tax.getByTestId('activation-tourist-tax-rate')).toHaveTextContent('CHF');
+    expect(tax.getByText(t('compliance.activation.touristTax.exemptUnder', { count: 14 }))).toBeInTheDocument();
+    expect(tax.getByTestId('activation-tourist-tax-source')).toHaveAttribute('href', TICINO_TAX.sourceUrl);
+    expect(tax.queryByText(t('compliance.activation.touristTax.missingTitle', { city: 'Lugano' }))).not.toBeInTheDocument();
+  });
+
+  it('Wizard_TouristTaxOfASwissCantonWithoutRule_SaysSoAndDoesNotBlock', () => {
+    mockActivation(activation([], { ...TICINO_TAX, canton: 'GR', gap: 'CantonRateUnknown', ratePerPersonPerNight: null, minimumAge: null, validFrom: null, sourceUrl: null }));
+    renderWizard('?step=tourist-tax', true);
+
+    const tax = within(panel('tourist-tax'));
+    expect(tax.getByTestId('activation-tourist-tax-missing')).toHaveTextContent(t('compliance.activation.touristTax.swiss.noRule', { canton: 'GR' }));
+    expect(tax.queryByTestId('activation-tourist-tax-complete-property')).not.toBeInTheDocument();
+  });
+
+  it('Wizard_TouristTaxOfASwissPropertyWithoutItsMunicipality_LeadsToTheStepWhereItIsSet', () => {
+    mockActivation(activation([], { ...TICINO_TAX, canton: null, gap: 'MunicipalityUnknown', ratePerPersonPerNight: null, minimumAge: null, validFrom: null, sourceUrl: null }));
+    renderWizard('?step=tourist-tax', true);
+
+    const tax = within(panel('tourist-tax'));
+    expect(tax.getByTestId('activation-tourist-tax-missing')).toHaveTextContent(t('compliance.activation.touristTax.swiss.municipalityUnknown'));
+    fireEvent.click(tax.getByTestId('activation-tourist-tax-complete-property'));
+
+    expect(panel('base-data')).toBeVisible();
+    expect(screen.getByTestId('where')).toHaveTextContent('step=base-data');
   });
 
   it('Wizard_PropertyInItaly_HasNoSwissStepAndNoCard', () => {

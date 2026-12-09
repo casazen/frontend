@@ -5440,7 +5440,11 @@
         "touristTax": "Tassa di soggiorno",
         "taxNeedsAges": "indica l'età dei minori",
         "taxNotCalculated": "non calcolata (tariffa del comune non disponibile)",
-        "total": "Totale"
+        "total": "Totale",
+        "touristTaxCanton": "Tassa di soggiorno (cantone {{canton}})",
+        "swissMunicipalityUnknown": "non calcolata (comune svizzero dell'alloggio non ancora indicato)",
+        "swissNoRule": "non calcolata (nessuna regola per il cantone {{canton}})",
+        "swissLongStay": "non calcolata per i soggiorni di tre mesi o più"
       }
     },
     "create": {
@@ -6955,7 +6959,11 @@
       "title": "Informativa sul trattamento dei dati personali (art. 13 GDPR)",
       "legalObligation": "La comunicazione dei dati di ogni ospite alla Questura tramite Alloggiati Web è un obbligo di legge (art. 109 TULPS): il trattamento si basa sull'art. 6, par. 1, lett. c) del GDPR e non richiede il tuo consenso. Senza questi dati il soggiorno non può essere registrato.",
       "body": "La struttura utilizza questi dati per registrare il soggiorno e comunicarli alle autorità competenti. Puoi contattarla tramite la prenotazione per consultare l’informativa completa ed esercitare i tuoi diritti.",
-      "version": "Versione dell’informativa: {{version}}"
+      "version": "Versione dell’informativa: {{version}}",
+      "swiss": {
+        "title": "Informativa sul trattamento dei dati personali",
+        "legalObligation": "La legge del cantone in cui si trova l'alloggio obbliga chi ospita a registrare ogni ospite e, dove previsto, a notificarlo alla polizia cantonale. I tuoi dati servono ad adempiere a questo obbligo di legge e non richiedono il tuo consenso. Senza questi dati il soggiorno non può essere registrato."
+      }
     },
     "sessionLabel": "Stato check-in ospite",
     "sessionLoading": "Caricamento stato sessione...",
@@ -7561,7 +7569,7 @@
       "comune": "Comune di residenza",
       "country": "Stato di residenza",
       "hint": "Facoltativo: dove vive abitualmente l’ospite.",
-      "homeHint": "Facoltativo: l’indirizzo dove vive l’ospite. Fa parte della notifica del soggiorno alla polizia.",
+      "homeHint": "Facoltativo: l’indirizzo dove vive l’ospite. Fa parte della registrazione degli ospiti richiesta dal cantone.",
       "inItaly": "In Italia",
       "label": "Residenza",
       "postalCode": "CAP",
@@ -7569,9 +7577,10 @@
       "street": "Via e numero civico"
     },
     "swiss": {
-      "documentIntro": "Tipo e numero del documento d’identità di ogni adulto. Il capofamiglia o il capogruppo indica anche il luogo di rilascio.",
+      "documentIntro": "Tipo e numero del documento d’identità di ogni adulto.",
       "guestsIntro": "Inserisci tutti gli ospiti che soggiornano, minorenni compresi. Ogni adulto indicherà anche il proprio documento d’identità nel passo successivo.",
-      "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo. Il documento d’identità si chiede a ogni adulto (per un gruppo di sei o più, solo al capogruppo)."
+      "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo. Il documento d’identità si chiede a ogni adulto (per un gruppo di sei o più, solo al capogruppo).",
+      "guestsIntroLeaders": "Inserisci tutti gli ospiti che soggiornano, minorenni compresi: il cantone chiede di registrare ciascuno di loro. Il documento d’identità serve solo all’ospite singolo, al capofamiglia o al capogruppo."
     },
     "toast": {
       "saved": "Dati del check-in salvati.",
@@ -8921,7 +8930,17 @@
         "missingHint": "Puoi completare comunque l'attivazione. Verifica con il comune se l'imposta di soggiorno è dovuta e con quale tariffa.",
         "publicPage": "Guida all'imposta di soggiorno a {{city}}",
         "reducedRate": "Tariffa ridotta",
-        "categoryRequiredTitle": "A {{city}} la tariffa dipende dalla categoria della struttura: il calcolo automatico non è ancora disponibile."
+        "categoryRequiredTitle": "A {{city}} la tariffa dipende dalla categoria della struttura: il calcolo automatico non è ancora disponibile.",
+        "swiss": {
+          "rateTitle": "Tassa di soggiorno del cantone {{canton}}",
+          "noAgeRule": "Nessuna esenzione per età registrata in CasaZen",
+          "source": "Fonte ufficiale del cantone",
+          "disclaimer": "Regola registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti con il cantone o il comune.",
+          "municipalityUnknown": "Il comune svizzero dell'immobile non è ancora noto, quindi CasaZen non sa quale cantone applica la tassa di soggiorno.",
+          "noRule": "CasaZen non ha ancora la regola della tassa di soggiorno del cantone {{canton}}.",
+          "missingHint": "Puoi completare comunque l'attivazione. Verifica con il cantone o il comune se la tassa di soggiorno è dovuta e con quale importo.",
+          "completeProperty": "Completa i dati dell'immobile"
+        }
       },
       "loadFailed": "Impossibile caricare il wizard di attivazione.",
       "refreshFailed": "Impossibile aggiornare lo stato dei passaggi: quello mostrato potrebbe non essere aggiornato.",
@@ -23418,7 +23437,7 @@
       },
       "guests": {
         "title": "Ospiti, check-in e privacy",
-        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet",
+        "keywords": "documenti gdpr esportazione anonimizzazione telefono qr computer tablet svizzera cantone",
         "steps": [
           "Durante la lettura attendi il messaggio sullo schermo. Se la connessione si interrompe, usa «Invia di nuovo» per riprovare con la stessa foto. Se è attiva la verifica dell’identità, dopo il consenso l’ospite guarda la fotocamera anteriore e segue una freccia alla volta. Se il viso esce dall’inquadratura, la guida aiuta a riposizionarlo. Nel modulo puoi raggiungere il primo campo da correggere e confermare i dati nello stesso passaggio. Per la patente fotografa fronte e retro. Per il passaporto basta la pagina con la foto. Durante il selfie un’illustrazione accompagna la freccia. CasaZen riusa la foto acquisita per il confronto con il selfie. Le indicazioni compaiono sotto il video sul telefono e accanto al video quando c’è spazio. Nel check-in guidato, dopo i consensi e il confronto riuscito, il portale invia il check-in e mostra la conferma.",
           "Se l’ospite apre il check-in da un computer o da un tablet, il passo Documento mostra un codice QR: inquadrandolo con la fotocamera del telefono, il check-in si apre sul telefono dal primo passo, per fotografare il documento e, quando richiesto, scattare il selfie. I dati già scritti sull’altro dispositivo non passano sul telefono. Il codice apre il check-in come il link: l’ospite non deve condividerlo.",
@@ -23430,7 +23449,8 @@
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",
           "Nel check-in l’ospite sceglie come far validare il documento: con la validazione automatica (consigliata) acconsente a far leggere la foto da un servizio di intelligenza artificiale che completa i dati mancanti; senza, il documento è letto solo dal nostro sistema. I dati completati dall’intelligenza artificiale sono segnalati all’ospite, che li controlla prima di continuare.",
-          "Se «Ospiti e marketing» è attivo, un ospite riceve novità e offerte solo dopo aver confermato l'indirizzo dall'e-mail di conferma: vale per chi ha dato il consenso, per i clienti diretti e per gli ospiti importati da un file. Nella scheda dell'ospite, in «Contatti», premi «Invia la richiesta di conferma». Se gestisci solo alcune case, nella scheda vedi solo i contatti lasciati in quelle case."
+          "Se «Ospiti e marketing» è attivo, un ospite riceve novità e offerte solo dopo aver confermato l'indirizzo dall'e-mail di conferma: vale per chi ha dato il consenso, per i clienti diretti e per gli ospiti importati da un file. Nella scheda dell'ospite, in «Contatti», premi «Invia la richiesta di conferma». Se gestisci solo alcune case, nella scheda vedi solo i contatti lasciati in quelle case.",
+          "Per un immobile in Svizzera il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: nome, cognome, data di nascita, cittadinanza, indirizzo di casa (facoltativo) e tipo e numero del documento dell’ospite singolo, del capofamiglia o del capogruppo (in Ticino di ogni adulto). Non chiede sesso, luogo di nascita né luogo di rilascio del documento, e l’informativa descrive la registrazione richiesta dal cantone, non la comunicazione alla Questura."
         ]
       },
       "compliance": {
@@ -23444,7 +23464,7 @@
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
           "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
-          "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché."
+          "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché. Lo stesso calcolo entra nel prezzo sul sito di prenotazione e in Nuova prenotazione, dove la riga della tassa porta il cantone, e il passo Imposta di soggiorno dell’attivazione mostra la regola del cantone o perché manca, senza bloccare l’attivazione."
         ]
       },
       "payments": {
@@ -24145,7 +24165,10 @@
       "touristTaxHelp": "L'imposta di soggiorno la stabilisce il Comune e si paga per persona e per notte, secondo le sue regole.",
       "touristTaxWhat": "Cos'è l'imposta di soggiorno?",
       "weekendNights_one": "{{count}} notte nel weekend × {{price}}",
-      "weekendNights_other": "{{count}} notti nel weekend × {{price}}"
+      "weekendNights_other": "{{count}} notti nel weekend × {{price}}",
+      "touristTaxCanton": "Imposta di soggiorno (cantone {{canton}})",
+      "touristTaxCantonEstimated": "Imposta di soggiorno, cantone {{canton}} (stimata)",
+      "touristTaxSwissHelp": "L'imposta di soggiorno la stabilisce il cantone in cui si trova l'alloggio e si paga per persona e per notte, secondo le sue regole."
     },
     "mode": {
       "instant": "Prenotazione immediata",
@@ -25660,7 +25683,9 @@
     },
     "orgLoadError": "Non riusciamo a caricare il sito",
     "orgLoadErrorDescription": "Si è verificato un problema temporaneo. Riprova tra un momento.",
-    "termsNote": "Leggi anche i <terms>termini di prenotazione</terms> dell'operatore."
+    "termsNote": "Leggi anche i <terms>termini di prenotazione</terms> dell'operatore.",
+    "tassaSoggiornoCanton": "Tassa di soggiorno (cantone {{canton}})",
+    "touristTaxSwissLongStay": "Non calcolata per i soggiorni di tre mesi o più: chiedila all'host"
   },
   "publicCheckout": {
     "extras": {

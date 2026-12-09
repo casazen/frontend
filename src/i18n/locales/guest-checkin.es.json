@@ -173,7 +173,11 @@
       "title": "Aviso sobre el tratamiento de datos personales (art. 13 RGPD)",
       "legalObligation": "Comunicar a cada huésped a la policía (Questura) a través de Alloggiati Web es una obligación legal (art. 109 TULPS): el tratamiento se basa en el art. 6.1.c) del RGPD y no requiere su consentimiento. Sin estos datos no se puede registrar la estancia.",
       "body": "El alojamiento utiliza estos datos para registrar tu estancia y comunicarla a las autoridades competentes. Contacta con el alojamiento a través de tu reserva para consultar el aviso completo o ejercer tus derechos.",
-      "version": "Versión del aviso: {{version}}"
+      "version": "Versión del aviso: {{version}}",
+      "swiss": {
+        "title": "Información sobre el tratamiento de datos personales",
+        "legalObligation": "La ley del cantón donde se encuentra el alojamiento obliga al anfitrión a registrar a cada huésped y, cuando está previsto, a comunicarlo a la policía cantonal. Tus datos sirven para cumplir esta obligación legal y no requieren tu consentimiento. Sin estos datos la estancia no puede registrarse."
+      }
     },
     "goToField": "Ir al primer campo que corregir",
     "confirmAndContinue": "Confirmar los datos y continuar",
@@ -686,7 +690,7 @@
       "comune": "Municipio de residencia",
       "country": "País de residencia",
       "hint": "Opcional: dónde vive habitualmente el huésped.",
-      "homeHint": "Opcional: la dirección donde vive el huésped. Forma parte de la notificación de la estancia a la policía.",
+      "homeHint": "Opcional: la dirección donde vive el huésped. Forma parte del registro de huéspedes que exige el cantón.",
       "inItaly": "En Italia",
       "label": "Residencia",
       "postalCode": "Código postal",
@@ -694,9 +698,10 @@
       "street": "Calle y número"
     },
     "swiss": {
-      "documentIntro": "Tipo y número del documento de identidad de cada adulto. El cabeza de familia o jefe de grupo indica además el lugar de expedición.",
+      "documentIntro": "Tipo y número del documento de identidad de cada adulto.",
       "guestsIntro": "Introduzca a todos los huéspedes que se alojan, menores incluidos. Cada adulto indicará también su documento de identidad en el paso siguiente.",
-      "stayKindHint": "En una familia o un grupo, el primer huésped es el cabeza de familia o el jefe de grupo. El documento de identidad se pide a cada adulto (en un grupo de seis o más personas, solo al jefe de grupo)."
+      "stayKindHint": "En una familia o un grupo, el primer huésped es el cabeza de familia o el jefe de grupo. El documento de identidad se pide a cada adulto (en un grupo de seis o más personas, solo al jefe de grupo).",
+      "guestsIntroLeaders": "Indica todos los huéspedes que se alojan, menores incluidos: el cantón exige registrar a cada uno de ellos. Solo el huésped individual, el cabeza de familia o el jefe de grupo necesita un documento de identidad."
     },
     "toast": {
       "saved": "Datos del check-in guardados.",

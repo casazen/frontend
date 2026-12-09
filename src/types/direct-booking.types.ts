@@ -1,3 +1,4 @@
+import type { SwissStayTouristTax } from './checkin-wizard.types';
 import type { TouristTaxQuoteStatus } from './tourist-tax.types';
 
 interface DirectBookingGuestPayload {
@@ -76,6 +77,8 @@ interface TouristTaxQuote {
   taxableNights: number;
   ageRulesApply: boolean;
   categories: string[];
+  /** Present for a property in Switzerland: the tax is the one of its canton, never the rate of an Italian comune. */
+  switzerland?: SwissStayTouristTax | null;
 }
 
 interface DirectBookingPaymentOptions {

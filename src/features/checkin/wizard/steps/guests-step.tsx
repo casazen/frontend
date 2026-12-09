@@ -9,10 +9,11 @@ import { StayGuestDocumentFields, StayGuestPersonalFields, VehiclePlateField } f
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
 import {
   MAX_STAY_GUESTS,
-  asksSwissDocument,
   createStayGuestListSchema,
   documentLevelsOf,
   followerTypeOf,
+  guestsIntroKey,
+  isSwissStay,
   stayGuestDefaults,
   stayVehiclePlateSchema,
 } from '@/features/checkin/schemas/checkin.schema';
@@ -46,6 +47,8 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
   const statisticalFields = statisticalFieldsOf(state);
   const swiss = useMemo(() => swissRulesOfState(state), [state]);
   const documentLevels = documentLevelsOf(guests ?? [], swiss);
+  const introKey =
+    isSwissNotification(state.guestNotification) && !isSwissStay(swiss) ? 'checkin.wizard.guestsIntroSwiss' : guestsIntroKey(swiss);
   const declared = state.booking.declaredGuests;
 
   const changeLeaderType = (type: StayGuestType) => {
@@ -58,11 +61,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
   return (
     <div className="space-y-4" data-testid="checkin-wizard-guests">
       <p className="text-sm text-muted-foreground">
-        {asksSwissDocument(swiss)
-          ? t('checkin.swiss.guestsIntro')
-          : isSwissNotification(state.guestNotification)
-            ? t('checkin.wizard.guestsIntroSwiss')
-            : t('checkin.guestsIntro')}
+        {t(introKey)}
       </p>
       {fields.length !== declared && (
         <p className="text-sm text-orange-700" data-testid="checkin-wizard-guest-count-mismatch">
@@ -70,7 +69,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
         </p>
       )}
       {fields.length > 1 && (
-        <nav aria-label={t('checkin.guestsIntro')} className="flex flex-wrap gap-2">
+        <nav aria-label={t(introKey)} className="flex flex-wrap gap-2">
           {fields.map((field, index) => (
             <a key={field.id} href={`#checkin-guest-${field.id}`} className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium text-primary hover:bg-muted">
               {t('checkin.guestHeading', { index: index + 1 })}

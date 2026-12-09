@@ -5,23 +5,23 @@ import { Button } from '@/components/ui/button';
 import type { PublicCheckInContextDto, StayGuestType } from '@/types/public-checkin.types';
 import {
   MAX_STAY_GUESTS,
+  guestsIntroKey,
   type PublicCheckInFormValues,
   type StatisticalGuestField,
-  type swissRulesOf,
+  type SwissStayRules,
 } from '../schemas/checkin.schema';
 import type { CodeTableSource } from './code-table';
 import { StayGuestPersonalFields, VehiclePlateField } from './stay-guest-fields';
 
-export function CheckInGuestsStep({ resumed, step, swissDocuments, fields, declaredGuests, context, codeSource, statisticalFields, swiss, changeLeaderType, remove, addGuest, askVehiclePlate }: {
+export function CheckInGuestsStep({ resumed, step, fields, declaredGuests, context, codeSource, statisticalFields, swiss, changeLeaderType, remove, addGuest, askVehiclePlate }: {
   resumed: boolean;
   step: number | null;
-  swissDocuments: boolean;
   fields: FieldArrayWithId<PublicCheckInFormValues, 'guests'>[];
   declaredGuests: number;
   context: PublicCheckInContextDto;
   codeSource: CodeTableSource;
   statisticalFields: StatisticalGuestField[];
-  swiss: ReturnType<typeof swissRulesOf>;
+  swiss: SwissStayRules;
   changeLeaderType: (type: StayGuestType) => void;
   remove: (index: number) => void;
   addGuest: () => void;
@@ -36,7 +36,7 @@ export function CheckInGuestsStep({ resumed, step, swissDocuments, fields, decla
         </p>
       )}
       <p className="text-sm text-muted-foreground">
-        {swissDocuments ? t('checkin.swiss.guestsIntro') : t('checkin.guestsIntro')}
+        {t(guestsIntroKey(swiss))}
       </p>
       {fields.length !== declaredGuests && (
         <p className="text-sm text-orange-700" data-testid="checkin-guest-count-mismatch">

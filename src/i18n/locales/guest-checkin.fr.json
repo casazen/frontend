@@ -173,7 +173,11 @@
       "title": "Information sur le traitement des données personnelles (art. 13 RGPD)",
       "legalObligation": "La déclaration de chaque invité à la police (Questura) via Alloggiati Web est une obligation légale (art. 109 TULPS) : le traitement repose sur l'art. 6, par. 1, point c) du RGPD et ne nécessite pas votre consentement. Sans ces données, le séjour ne peut pas être déclaré.",
       "body": "L’hébergement utilise ces informations pour enregistrer votre séjour et le déclarer aux autorités compétentes. Contactez-le via votre réservation pour consulter sa notice complète ou exercer vos droits.",
-      "version": "Version de l'information : {{version}}"
+      "version": "Version de l'information : {{version}}",
+      "swiss": {
+        "title": "Information sur le traitement des données personnelles",
+        "legalObligation": "La loi du canton où se trouve le logement oblige l’hôte à enregistrer chaque client et, lorsque c’est prévu, à l’annoncer à la police cantonale. Vos données servent à remplir cette obligation légale et ne nécessitent pas votre consentement. Sans ces données, le séjour ne peut pas être enregistré."
+      }
     },
     "goToField": "Aller au premier champ à corriger",
     "confirmAndContinue": "Confirmer les données et continuer",
@@ -686,7 +690,7 @@
       "comune": "Commune de résidence",
       "country": "Pays de résidence",
       "hint": "Facultatif : où l'invité habite habituellement.",
-      "homeHint": "Facultatif : l'adresse où l'invité habite. Elle fait partie de la déclaration du séjour à la police.",
+      "homeHint": "Facultatif : l’adresse où vit le client. Elle fait partie de l’enregistrement des clients demandé par le canton.",
       "inItaly": "En Italie",
       "label": "Résidence",
       "postalCode": "Code postal",
@@ -694,9 +698,10 @@
       "street": "Rue et numéro"
     },
     "swiss": {
-      "documentIntro": "Type et numéro du document d'identité de chaque adulte. Le chef de famille ou de groupe indique aussi le lieu de délivrance.",
+      "documentIntro": "Type et numéro de la pièce d’identité de chaque adulte.",
       "guestsIntro": "Saisissez tous les invités qui séjournent, mineurs compris. Chaque adulte indique aussi son document d'identité à l'étape suivante.",
-      "stayKindHint": "Pour une famille ou un groupe, le premier invité est le chef de famille ou de groupe. Le document d'identité est demandé à chaque adulte (pour un groupe de six personnes ou plus, au chef de groupe seulement)."
+      "stayKindHint": "Pour une famille ou un groupe, le premier invité est le chef de famille ou de groupe. Le document d'identité est demandé à chaque adulte (pour un groupe de six personnes ou plus, au chef de groupe seulement).",
+      "guestsIntroLeaders": "Indiquez tous les clients qui séjournent, mineurs compris : le canton demande que chacun soit enregistré. Seul le client individuel, le chef de famille ou le chef de groupe doit fournir une pièce d’identité."
     },
     "toast": {
       "saved": "Informations du check-in enregistrées.",
