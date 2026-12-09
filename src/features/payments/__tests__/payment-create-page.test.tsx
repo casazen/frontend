@@ -97,6 +97,25 @@ describe('PaymentCreatePage (pilot of the UI primitives): the form', () => {
     ]);
   });
 
+  it('PaymentCreatePage_SwissBooking_ShowsWhatIsLeftToCollectInFrancs', () => {
+    mockBookings({ data: bookingPage([{ ...GIULIA, currency: 'CHF', totalPrice: 500, paidAmount: 200 }]) });
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Prenotazione *'), { target: { value: GIULIA.id } });
+
+    expect(screen.getByTestId('record-payment-balance')).toHaveTextContent('300,00 CHF');
+    expect(screen.getByTestId('record-payment-balance')).not.toHaveTextContent('€');
+  });
+
+  it('PaymentCreatePage_ItalianBooking_ShowsWhatIsLeftToCollectInEuro', () => {
+    mockBookings({ data: bookingPage([{ ...GIULIA, currency: 'EUR', totalPrice: 500, paidAmount: 200 }]) });
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText('Prenotazione *'), { target: { value: GIULIA.id } });
+
+    expect(screen.getByTestId('record-payment-balance')).toHaveTextContent('300,00 €');
+  });
+
   it('PaymentCreatePage_EmptySubmit_ShowsTheErrorsOnTheFieldsAndSendsNothing', async () => {
     renderPage();
 

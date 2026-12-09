@@ -6,22 +6,27 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { currencyCodeOf, formatAmount, formatMoney } from '@/lib/money-format';
+import { formatDate, formatDateTime } from '@/lib/utils';
 import type { SeasonalSuggestionsResponse } from '@/types';
 import { ruleLabel } from '../seasonal-rules';
 
 const FIRST_NIGHTS = 7;
 
-const AXIS_PRICE = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const AXIS_DIGITS = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 
 interface PricingSuggestionsSectionProps {
   data: SeasonalSuggestionsResponse;
+  currency: string | null | undefined;
   applying?: boolean;
   onApply?: (items: { date: string; price?: number | null }[]) => void;
 }
 
-export function PricingSuggestionsSection({ data, applying, onApply }: PricingSuggestionsSectionProps) {
+export function PricingSuggestionsSection({ data, currency, applying, onApply }: PricingSuggestionsSectionProps) {
   const { t, i18n } = useTranslation();
+  const money = (amount: number) => formatMoney(amount, currency, 'it-IT', t);
+  const axisPrice = (amount: number) =>
+    currencyCodeOf(currency) ? formatMoney(amount, currency, 'it-IT', t, AXIS_DIGITS) : formatAmount(amount, 'it-IT', AXIS_DIGITS);
   const language = i18n.language;
   const items = data.items;
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -80,14 +85,14 @@ export function PricingSuggestionsSection({ data, applying, onApply }: PricingSu
                   >
                     <td className="py-3 pr-4 text-foreground/70 max-md:col-start-1 max-md:row-start-1 max-md:p-0">{shortDay(s.date)}</td>
                     <td className="py-3 pr-4 text-right font-semibold tabular-nums max-md:col-start-2 max-md:row-start-1 max-md:p-0">
-                      {formatCurrency(s.suggestedPrice)}
+                      {money(s.suggestedPrice)}
                     </td>
                     <td className="py-3 pr-4 text-foreground/70 max-md:col-span-2 max-md:p-0">{ruleLabel(s, t, language)}</td>
                     <td className="py-3 max-md:col-span-2 max-md:p-0">
                       {s.appliedPrice != null ? (
                         <p className="mb-1 text-foreground/70">
                           {t('pricing.suggestions.applied')}:{' '}
-                          <span className="font-medium tabular-nums text-foreground">{formatCurrency(s.appliedPrice)}</span>
+                          <span className="font-medium tabular-nums text-foreground">{money(s.appliedPrice)}</span>
                         </p>
                       ) : null}
                       {onApply && (
@@ -140,10 +145,10 @@ export function PricingSuggestionsSection({ data, applying, onApply }: PricingSu
                   <LineChart data={chartData} margin={{ top: 5, right: 8, left: 0, bottom: 5 }} accessibilityLayer={false}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                     <XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" minTickGap={32} />
-                    <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={(value: number) => AXIS_PRICE.format(value)} />
+                    <YAxis tick={{ fontSize: 11 }} width={48} tickFormatter={(value: number) => axisPrice(value)} />
                     <Tooltip
                       formatter={(value, name) => [
-                        formatCurrency(typeof value === 'number' ? value : 0),
+                        money(typeof value === 'number' ? value : 0),
                         name === 'suggested' ? t('pricing.suggestions.suggested') : t('pricing.suggestions.base'),
                       ]}
                       labelFormatter={(label) => `${t('pricing.suggestions.date')}: ${label}`}

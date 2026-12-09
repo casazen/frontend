@@ -13,8 +13,8 @@ function monthStart(date: string, offset: number): string {
   return utcStayDate(new Date(Date.UTC(year, month - 1 + offset, 1)));
 }
 
-export function overviewQueryFor(period: HomePeriod, propertyId: string, today: string = todayInRome()): DashboardOverviewQuery {
-  const scope = propertyId ? { propertyId } : {};
+export function overviewQueryFor(period: HomePeriod, propertyId: string, currency: string, today: string = todayInRome()): DashboardOverviewQuery {
+  const scope = { ...(propertyId ? { propertyId } : {}), ...(currency ? { currency } : {}) };
   switch (period) {
     case '30d':
       return { ...scope, period: 'Last30Days' };

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { documentLevelsOf } from '@/features/checkin/schemas/checkin.schema';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { useStayTouristTax } from '@/queries/use-checkin-wizard';
 import type { CheckInWizardState } from '@/types/checkin-wizard.types';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
@@ -15,9 +16,13 @@ interface SendStepProps {
   state: CheckInWizardState;
 }
 
-type SendRoute = 'channelManager' | 'channelManagerNotConnected' | 'senderCasaZen' | 'senderManual';
+type SendRoute = 'channelManager' | 'channelManagerNotConnected' | 'senderCasaZen' | 'senderManual' | 'swissTicino' | 'swissCanton' | 'notApplicable';
 
 function sendRouteOf(state: CheckInWizardState): SendRoute {
+  // The sender exists only for the Alloggiati Web communication of an Italian property: elsewhere nothing goes to Octorate, and a Swiss stay
+  // owes the notification of its guests to the canton instead.
+  if (isSwissNotification(state.guestNotification)) return state.guestNotification === 'Ticino' ? 'swissTicino' : 'swissCanton';
+  if (!state.sender.applies) return 'notApplicable';
   const { alloggiatiSender } = state.sender;
   if (alloggiatiSender === 'ChannelManager') return state.octorate.mirrored ? 'channelManager' : 'channelManagerNotConnected';
   return alloggiatiSender === 'CasaZen' ? 'senderCasaZen' : 'senderManual';

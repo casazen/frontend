@@ -19,10 +19,10 @@ const FRESH = { staleTime: 0, gcTime: 0, refetchOnMount: 'always' } as const;
  * refetch (a 404 for a property outside the person's reach included): the page reads `isError` first (`reportView`), so the previous figures
  * never stay on screen next to an error, and the figures of other days are never shown for these.
  */
-export function useCollectionsReport(period: ReportPeriod, propertyId: string, enabled: boolean) {
+export function useCollectionsReport(period: ReportPeriod, propertyId: string, enabled: boolean, currency = '') {
   return useQuery({
-    queryKey: [REPORT_COLLECTIONS_KEY, 'collections', period.from, period.to, propertyId],
-    queryFn: () => reportCollectionsApi.getCollections(period, propertyId),
+    queryKey: [REPORT_COLLECTIONS_KEY, 'collections', period.from, period.to, propertyId, currency],
+    queryFn: () => reportCollectionsApi.getCollections(period, propertyId, currency),
     enabled,
     ...FRESH,
   });

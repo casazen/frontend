@@ -15,6 +15,8 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Select } from '@/components/ui/select';
+import { CurrencyScopeNote, CurrencySelect } from '@/components/finance/currency-choice';
+import { offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
@@ -78,10 +80,13 @@ export function DashboardPage() {
   const propertyId = params.get('propertyId') ?? '';
   const analytics = params.get('view') === 'analytics' || (!params.has('view') && params.has('period'));
   const period = parseHomePeriod(params.get('period'));
+  const askedCurrency = params.get('currency') ?? '';
   const showAllTodo = params.get('todo') === 'all';
 
   const today = useDashboardToday(canReadBookings);
-  const overview = useDashboardOverview(overviewQueryFor(period, propertyId), canReadBookings);
+  const overview = useDashboardOverview(overviewQueryFor(period, propertyId, askedCurrency), canReadBookings);
+  const currencyChoice = offersCurrencyChoice(overview.data?.currencies) ? overview.data.currencies : null;
+  const chosenCurrency = shownCurrency(askedCurrency, currencyChoice, overview.data?.currency ?? '');
   const feeds = useDashboardIcalFeeds(canReadProperties && canReadBookings);
   const feedList = useMemo(() => (Array.isArray(feeds.data) ? feeds.data : []), [feeds.data]);
   const threads = useMessageHubThreads({ needsReply: true, pageSize: 20 }, hasPermission('short-rent', 'booking.read'));
@@ -157,7 +162,7 @@ export function DashboardPage() {
             properties={propertyList}
             propertyId={propertyId}
             onPropertyChange={(value) => setQuery({ propertyId: value || null })}
-            onReset={() => setQuery({ propertyId: null, period: null, today: null })}
+            onReset={() => setQuery({ propertyId: null, period: null, today: null, currency: null })}
           />
         ) : null}
 
@@ -213,17 +218,35 @@ export function DashboardPage() {
               <AccordionContent className="space-y-5 border-t py-5">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <span className="text-sm font-medium">{t('dashboard.filter.period')}</span>
-                <Select
-                  size="sm"
-                  aria-label={t('dashboard.filter.period')}
-                  wrapperClassName="w-auto max-w-full"
-                  data-testid="dashboard-period"
-                  value={period}
-                  onChange={event => setQuery({ period: event.target.value === 'month' ? null : event.target.value })}
-                >
-                  {HOME_PERIODS.map(value => <option key={value} value={value}>{t(`dashboard.period.${value}`)}</option>)}
-                </Select>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Select
+                    size="sm"
+                    aria-label={t('dashboard.filter.period')}
+                    wrapperClassName="w-auto max-w-full"
+                    data-testid="dashboard-period"
+                    value={period}
+                    onChange={event => setQuery({ period: event.target.value === 'month' ? null : event.target.value })}
+                  >
+                    {HOME_PERIODS.map(value => <option key={value} value={value}>{t(`dashboard.period.${value}`)}</option>)}
+                  </Select>
+                  {currencyChoice && chosenCurrency ? (
+                    <label className="flex items-center gap-x-3">
+                      <span className="text-sm font-medium">{t('finance.currency.label')}</span>
+                      <CurrencySelect
+                        size="sm"
+                        wrapperClassName="w-auto"
+                        currencies={currencyChoice}
+                        value={chosenCurrency}
+                        onValueChange={(currency) => setQuery({ currency })}
+                        data-testid="dashboard-currency"
+                      />
+                    </label>
+                  ) : null}
+                </div>
               </div>
+              {currencyChoice && overview.data?.currency ? (
+                <CurrencyScopeNote currency={overview.data.currency} scope="money" testId="home-currency-note" />
+              ) : null}
               {overview.data && !overview.isError && !overview.isPlaceholderData ? (
                 <HomeNumbers overview={overview.data} period={period} />
               ) : overview.isError ? (
@@ -236,7 +259,7 @@ export function DashboardPage() {
               )}
               {overview.data && !overview.isError && !overview.isPlaceholderData ? (
                 overview.data.series && overview.data.revenue ? (
-                  <RevenueChart series={overview.data.series} currency={overview.data.revenue.currency} />
+                  <RevenueChart series={overview.data.series} currency={overview.data.currency ?? overview.data.revenue.currency} />
                 ) : (
                   // Not news, only why the chart is not there (UX round 2026-11): a quiet line instead of a blue box.
                   <p className="text-sm text-foreground/70" data-testid="home-chart-locked">

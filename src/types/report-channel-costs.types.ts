@@ -33,4 +33,6 @@ export interface ChannelCostsReport {
   period: ReportPeriodInfo;
   rows: ChannelCostRow[];
   total: ChannelCostRow;
+  currency?: string;
+  currencies?: string[];
 }

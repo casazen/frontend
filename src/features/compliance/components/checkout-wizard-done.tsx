@@ -8,7 +8,7 @@ import { WizardDone } from '@/components/shared/wizard/wizard-done';
 import { guestDataCompletionPath } from '@/features/bookings/lib/stay-actions';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { CheckoutResultTone, CheckoutWizardCompleteResult } from '@/types/compliance.types';
-import { NEXT_STEP_KEYS, checkoutNextStepOf, checkoutResultLines } from '../lib/checkout-result';
+import { NEXT_STEP_KEYS, checkoutNextStepOf, checkoutResultLines, swissNotificationStateOf } from '../lib/checkout-result';
 
 const TONE_ICON: Record<Exclude<CheckoutResultTone, 'done'>, LucideIcon> = {
   attention: Clock,
@@ -17,9 +17,10 @@ const TONE_ICON: Record<Exclude<CheckoutResultTone, 'done'>, LucideIcon> = {
 
 /**
  * "What happens now" after the check-out (CO-17, NF-45, NF-05): one line for each element with its own state, and one suggested next step. Every line
- * comes from what the server answered to the completion, never from an assumption: the departure, the Alloggiati communication, the cleaning, the tourist
- * tax and the property. A line that is not completed is said as such, never as done. It is the end of the flow, so it may link out: back to the booking, to
- * the compliance summary and, when the communication is still to send, to its tab.
+ * comes from what the server answered to the completion, never from an assumption: the departure, the Alloggiati communication (for a Swiss stay,
+ * the notification of the guests to the canton), the cleaning, the tourist tax and the property. A line that is not completed is said as such, never
+ * as done. It is the end of the flow, so it may link out: back to the booking, to the compliance summary and, when the communication is still to send,
+ * to its tab.
  *
  * The channel manager has one neutral line, for a booking that is on it (`channelManager`) and only with the connector on: the server passes the departure to
  * it by itself, and nothing that a screen can read says how that went, so the result reads no state of the channel manager, polls nothing, offers no retry and
@@ -46,7 +47,11 @@ export function CheckoutDone({
       ? { to: requestInterventionPath(result.wizard.stay.propertyId, { bookingId, type: result.wizard.cleaning.category ?? 'cleaning' }), label: t('requestWizard.housekeeping.request') }
       : undefined;
   const lines = checkoutResultLines(result, connectorOn && channelManager, t);
-  const next = checkoutNextStepOf({ alloggiatiSent: result.wizard.alloggiati.sent, propertyReady: result.propertyReady });
+  const next = checkoutNextStepOf({
+    alloggiatiSent: result.wizard.alloggiati.sent,
+    propertyReady: result.propertyReady,
+    swissNotification: swissNotificationStateOf(result.wizard),
+  });
 
   return (
     <WizardDone
@@ -74,6 +79,15 @@ export function CheckoutDone({
               data-testid="checkout-done-alloggiati-link"
             >
               {t('compliance.checkout.done.next.alloggiatiLink')}
+            </Link>
+          )}
+          {(next === 'notifyGuests' || next === 'checkGuestNotification') && (
+            <Link
+              to={guestDataCompletionPath(bookingId)}
+              className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              data-testid="checkout-done-guest-notification-link"
+            >
+              {t('compliance.checkout.done.next.guestNotificationLink')}
             </Link>
           )}
         </div>

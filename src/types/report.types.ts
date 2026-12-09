@@ -41,6 +41,7 @@ export interface PerformanceReport {
   title: string;
   basis: string;
   currency: string;
+  currencies?: string[];
   groupBy: PerformanceGroupBy;
   period: ReportPeriodInfo;
   /** The same calendar days one year earlier; null unless the report compared. */
@@ -73,6 +74,7 @@ export interface TrendReport {
   title: string;
   basis: string;
   currency: string;
+  currencies?: string[];
   groupBy: PerformanceGroupBy;
   unit: TrendUnit;
   period: ReportPeriodInfo;
@@ -108,6 +110,7 @@ export interface OwnerReport {
   title: string;
   basis: string;
   currency: string;
+  currencies?: string[];
   period: ReportPeriodInfo;
   rows: OwnerReportRow[];
   unassigned: OwnerReportRow;

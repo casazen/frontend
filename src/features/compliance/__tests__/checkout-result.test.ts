@@ -3,14 +3,16 @@ import itLocale from '@/i18n/locales/it.json';
 import enLocale from '@/i18n/locales/en.json';
 import type { BookingOctorateSync } from '@/types';
 import type { AlloggiatiStatusDto } from '@/types/alloggiati.types';
-import type { CheckoutWizardCompleteResult, CheckoutWizardState } from '@/types/compliance.types';
+import type { CheckoutGuestNotification, CheckoutWizardCompleteResult, CheckoutWizardState, SwissStayNotificationState } from '@/types/compliance.types';
 import {
   CHANNEL_MANAGER_LINE_KEY,
   NEXT_STEP_KEYS,
+  SWISS_RESULT,
   alloggiatiNow,
   channelManagerLinked,
   checkoutNextStepOf,
   checkoutResultLines,
+  swissNotificationStateOf,
 } from '../lib/checkout-result';
 
 function sync(changes: Partial<BookingOctorateSync> = {}): BookingOctorateSync {
@@ -95,6 +97,61 @@ describe('checkoutResultLines', () => {
     expect(lines.map((line) => line.element)).toEqual(['departure', 'channelManager', 'alloggiati', 'cleaning', 'touristTax', 'propertyReady']);
     expect(lines[1]).toEqual({ element: 'channelManager', tone: 'attention', text: CHANNEL_MANAGER_LINE_KEY });
   });
+
+  it('checkoutResultLines_ItalianStayNotSent_KeepsTheAlloggiatiLine', () => {
+    const notSent = {
+      ...closed,
+      wizard: {
+        ...closed.wizard,
+        alloggiati: { ...closed.wizard.alloggiati, status: 'DaInviareManualmente', sent: false },
+        guestNotification: { kind: 'Alloggiati', swissState: null, arrivalDay: '2026-09-20', dueAt: null },
+      },
+    } as CheckoutWizardCompleteResult;
+
+    const line = checkoutResultLines(notSent, false, key).find((candidate) => candidate.element === 'alloggiati');
+
+    expect(line).toEqual({ element: 'alloggiati', tone: 'attention', text: 'compliance.checkout.done.alloggiatiToSend' });
+  });
+
+  it.each([
+    ['ToNotify', 'attention', 'compliance.checkout.done.swissToNotify'],
+    ['Notified', 'done', 'compliance.checkout.done.swissNotified'],
+    ['NotRequired', 'done', 'compliance.checkout.done.swissNotRequired'],
+    ['NotOwed', 'done', 'compliance.checkout.done.swissNotOwed'],
+    ['Unknown', 'attention', 'compliance.checkout.done.swissToCheck'],
+  ] as const)('checkoutResultLines_SwissStay%s_TellsTheNotificationToTheCantonAndNeverAlloggiati', (swissState, tone, text) => {
+    const swiss = swissClosed({ kind: 'Ticino', swissState, arrivalDay: '2026-09-20', dueAt: null });
+
+    const lines = checkoutResultLines(swiss, false, key);
+
+    expect(lines.map((line) => line.element)).toEqual(['departure', 'guestNotification', 'cleaning', 'touristTax', 'propertyReady']);
+    expect(lines[1]).toEqual({ element: 'guestNotification', tone, text });
+  });
+
+  it('checkoutResultLines_SwissStayFromACantonWithoutAState_IsToCheck', () => {
+    const swiss = swissClosed({ kind: 'SwissCanton', swissState: null, arrivalDay: '2026-09-20', dueAt: null });
+
+    expect(checkoutResultLines(swiss, false, key)[1]).toEqual({ element: 'guestNotification', tone: 'attention', text: 'compliance.checkout.done.swissToCheck' });
+  });
+
+  function swissClosed(guestNotification: CheckoutGuestNotification): CheckoutWizardCompleteResult {
+    return {
+      ...closed,
+      wizard: { ...closed.wizard, alloggiati: { ...closed.wizard.alloggiati, status: 'NotDue', sent: false }, guestNotification },
+    } as CheckoutWizardCompleteResult;
+  }
+});
+
+describe('swissNotificationStateOf', () => {
+  it('swissNotificationStateOf_ItalianOrAnOlderApi_IsNone', () => {
+    expect(swissNotificationStateOf({})).toBeNull();
+    expect(swissNotificationStateOf({ guestNotification: { kind: 'Alloggiati', swissState: null, arrivalDay: '2026-09-20', dueAt: null } })).toBeNull();
+  });
+
+  it('swissNotificationStateOf_SwissStay_IsItsStateOrUnknown', () => {
+    expect(swissNotificationStateOf({ guestNotification: { kind: 'Ticino', swissState: 'ToNotify', arrivalDay: '2026-09-20', dueAt: null } })).toBe('ToNotify');
+    expect(swissNotificationStateOf({ guestNotification: { kind: 'SwissCanton', swissState: null, arrivalDay: '2026-09-20', dueAt: null } })).toBe('Unknown');
+  });
 });
 
 describe('checkoutNextStepOf', () => {
@@ -107,17 +164,47 @@ describe('checkoutNextStepOf', () => {
     expect(checkoutNextStepOf({ alloggiatiSent: true, propertyReady: true })).toBe('nothing');
   });
 
-  it('checkoutNextStepOf_NeverSendsTheHostToTheChannelManager', () => {
-    const steps = [true, false].flatMap((alloggiatiSent) => [true, false].map((propertyReady) => checkoutNextStepOf({ alloggiatiSent, propertyReady })));
+  it('checkoutNextStepOf_SwissStay_IsItsNotificationNeverAlloggiati', () => {
+    expect(checkoutNextStepOf({ alloggiatiSent: false, propertyReady: false, swissNotification: 'ToNotify' })).toBe('notifyGuests');
+    expect(checkoutNextStepOf({ alloggiatiSent: false, propertyReady: true, swissNotification: 'Unknown' })).toBe('checkGuestNotification');
+    expect(checkoutNextStepOf({ alloggiatiSent: false, propertyReady: false, swissNotification: 'Notified' })).toBe('markReady');
+    expect(checkoutNextStepOf({ alloggiatiSent: false, propertyReady: true, swissNotification: 'NotRequired' })).toBe('nothing');
+    expect(checkoutNextStepOf({ alloggiatiSent: false, propertyReady: true, swissNotification: 'NotOwed' })).toBe('nothing');
+  });
 
-    expect(new Set(steps)).toEqual(new Set(['sendAlloggiati', 'markReady', 'nothing']));
-    expect(Object.keys(NEXT_STEP_KEYS).sort()).toEqual(['markReady', 'nothing', 'sendAlloggiati']);
+  it('checkoutNextStepOf_NeverSendsTheHostToTheChannelManager', () => {
+    const swissStates: Array<SwissStayNotificationState | null> = [null, 'ToNotify', 'Unknown', 'Notified'];
+    const steps = swissStates.flatMap((swissNotification) =>
+      [true, false].flatMap((alloggiatiSent) => [true, false].map((propertyReady) => checkoutNextStepOf({ alloggiatiSent, propertyReady, swissNotification }))),
+    );
+
+    expect(new Set(steps)).toEqual(new Set(['sendAlloggiati', 'notifyGuests', 'checkGuestNotification', 'markReady', 'nothing']));
+    expect(Object.keys(NEXT_STEP_KEYS).sort()).toEqual(['checkGuestNotification', 'markReady', 'nothing', 'notifyGuests', 'sendAlloggiati']);
     expect(Object.values(NEXT_STEP_KEYS).flatMap((next) => [valueOf(itLocale, next), valueOf(enLocale, next)]).join(' ')).not.toMatch(/channel manager/i);
   });
 });
 
 describe('words of the result', () => {
   const keys = [...Object.values(NEXT_STEP_KEYS), CHANNEL_MANAGER_LINE_KEY];
+  const swissKeys = [
+    ...Object.values(SWISS_RESULT).map((result) => result.key),
+    NEXT_STEP_KEYS.notifyGuests,
+    NEXT_STEP_KEYS.checkGuestNotification,
+    'compliance.checkout.done.next.guestNotificationLink',
+    'compliance.checkout.steps.guestNotification.label',
+    'compliance.checkout.steps.guestNotification.title',
+    'compliance.checkout.steps.guestNotification.hint',
+    'compliance.checkout.guestNotification.notBlocking',
+    'compliance.checkout.guestNotification.dataIncomplete',
+    'compliance.checkout.guestData.descriptionSwiss',
+  ];
+
+  it.each(swissKeys)('%s_ExistsInItalianAndEnglishAndNamesNoItalianAuthority', (key) => {
+    for (const locale of [itLocale, enLocale]) {
+      expect(hasKey(locale, key)).toBe(true);
+      expect(valueOf(locale, key)).not.toMatch(/alloggiati|questura|tulps/i);
+    }
+  });
 
   it.each(keys)('%s_ExistsInItalianAndEnglish', (key) => {
     expect(hasKey(itLocale, key)).toBe(true);

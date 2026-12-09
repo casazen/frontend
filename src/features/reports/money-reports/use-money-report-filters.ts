@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { ReportPeriod } from '@/api/reports.api';
+import { currenciesOf } from '@/components/finance/currency-scope';
 import { basicPeriodProblem, presetPeriod, type PeriodPresetId } from '@/features/reports/report-period';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { todayInRome } from '@/lib/stay-dates';
@@ -9,6 +10,7 @@ interface MoneyReportFilterState {
   preset: PeriodPresetId;
   custom: ReportPeriod;
   propertyId: string;
+  currency: string;
 }
 
 type MoneyPeriodProblem = ReturnType<typeof basicPeriodProblem>;
@@ -20,9 +22,12 @@ export interface MoneyReportFilters {
   problem: MoneyPeriodProblem;
   propertyId: string;
   properties: ReadonlyArray<{ id: string; name: string }>;
+  currency: string;
+  scope: { currencies: string[]; preferred: string };
   choosePreset: (preset: PeriodPresetId) => void;
   changeCustom: (change: Partial<ReportPeriod>) => void;
   chooseProperty: (propertyId: string) => void;
+  chooseCurrency: (currency: string) => void;
 }
 
 /**
@@ -42,6 +47,7 @@ export function useMoneyReportFilters(defaultPreset: Exclude<PeriodPresetId, 'cu
     preset: defaultPreset,
     custom: presetPeriod(defaultPreset, today),
     propertyId: '',
+    currency: '',
   }));
   const propertyQuery = useProperties({ mode: 'short' }, { enabled: mayListProperties });
   const properties = useMemo(
@@ -51,6 +57,7 @@ export function useMoneyReportFilters(defaultPreset: Exclude<PeriodPresetId, 'cu
 
   const days = state.preset === 'custom' ? state.custom : presetPeriod(state.preset, today);
   const propertyId = properties.some((property) => property.id === state.propertyId) ? state.propertyId : '';
+  const scope = currenciesOf(propertyId ? properties.filter((property) => property.id === propertyId) : properties);
 
   const choosePreset = useCallback(
     (preset: PeriodPresetId) =>
@@ -63,6 +70,20 @@ export function useMoneyReportFilters(defaultPreset: Exclude<PeriodPresetId, 'cu
   );
   const changeCustom = useCallback((change: Partial<ReportPeriod>) => setState((current) => ({ ...current, custom: { ...current.custom, ...change } })), []);
   const chooseProperty = useCallback((next: string) => setState((current) => ({ ...current, propertyId: next })), []);
+  const chooseCurrency = useCallback((next: string) => setState((current) => ({ ...current, currency: next })), []);
 
-  return { preset: state.preset, custom: state.custom, days, problem: basicPeriodProblem(days), propertyId, properties, choosePreset, changeCustom, chooseProperty };
+  return {
+    preset: state.preset,
+    custom: state.custom,
+    days,
+    problem: basicPeriodProblem(days),
+    propertyId,
+    properties,
+    currency: state.currency,
+    scope,
+    choosePreset,
+    changeCustom,
+    chooseProperty,
+    chooseCurrency,
+  };
 }

@@ -246,6 +246,8 @@ La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta sca
 
 La scheda **Riepilogo** (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda **Prove** elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
 
+Nel **Riepilogo** le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
+
 ### Comunicare l'ISTAT della tua Regione
 **Ti serve:** sapere in che Regione è l'immobile e avere l'accesso al portale della Regione (o il channel manager che lo copre); la ricevuta del portale da caricare.
 1. Apri **Adempimenti** e premi «Carica la prova» sulla voce ISTAT del mese, oppure apri la scheda immobile (così leggi l'avviso anche se la voce non c'è).

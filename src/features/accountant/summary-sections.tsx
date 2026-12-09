@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { PAGE_COLUMNS_WIDE } from '@/components/layout/page-columns';
 import { PlainSection } from '@/components/shared/calm';
@@ -22,7 +23,18 @@ import { hasCurrency, useSummaryFormat, type SummaryFormat } from './use-summary
 
 const NOTE = 'break-words text-sm text-foreground/70';
 
-const lacksCurrency = (rows: readonly { currency: string }[]): boolean => rows.some((row) => !hasCurrency(row.currency));
+const lacksCurrency = (rows: readonly { currency?: string | null }[]): boolean => rows.some((row) => !hasCurrency(row.currency));
+
+interface CollectedRow {
+  currency?: string;
+  collected: number;
+  payments: number;
+}
+
+function currencyColumn<Row extends { currency?: string }>(rows: readonly Row[], t: TFunction, rowHeader = true): TableColumn<Row>[] {
+  if (new Set(rows.map((row) => row.currency)).size < 2) return [];
+  return [{ id: 'currency', header: t('accountantPackage.columns.currency'), rowHeader, cell: (row) => row.currency }];
+}
 
 interface AmountsWithVatProps {
   amounts: AgencyAmounts;
@@ -189,8 +201,9 @@ export function OwnersSection({ summary }: SectionProps) {
 
   const performanceColumns: TableColumn<AgencyOwnerRevenue>[] = [
     { id: 'owner', header: t('accountantPackage.columns.owner'), rowHeader: true, cell: (row) => <span className="break-words">{ownerLabel(row, t)}</span> },
+    ...currencyColumn(owners, t, false),
     { id: 'properties', header: t('accountantPackage.columns.properties'), numeric: true, cell: (row) => format.count(row.properties) },
-    { id: 'revenue', header: t('accountantPackage.columns.revenue'), numeric: true, cell: (row) => format.plain(row.revenue) },
+    { id: 'revenue', header: t('accountantPackage.columns.revenue'), numeric: true, cell: (row) => format.money(row.revenue, row.currency) },
     {
       id: 'nights',
       header: t('accountantPackage.columns.occupiedNights'),
@@ -248,13 +261,18 @@ export function OwnersSection({ summary }: SectionProps) {
             </TableBlock>
           ) : null}
           {owners.length > 0 ? (
-            <TableBlock title={t('accountantPackage.owners.performance.title')} note={t('accountantPackage.currencyNotGiven')} wide testId="accountant-owner-performance">
+            <TableBlock
+              title={t('accountantPackage.owners.performance.title')}
+              note={lacksCurrency(owners) ? t('accountantPackage.currencyNotGiven') : undefined}
+              wide
+              testId="accountant-owner-performance"
+            >
               <SummaryTable
                 caption={t('accountantPackage.owners.performance.caption')}
                 testId="accountant-owner-performance-table"
                 columns={performanceColumns}
                 rows={owners}
-                rowKey={(row, index) => `${index}-${row.ownerId ?? 'none'}`}
+                rowKey={(row, index) => `${index}-${row.ownerId ?? 'none'}-${row.currency ?? ''}`}
               />
             </TableBlock>
           ) : null}
@@ -271,13 +289,17 @@ function hasItalianTouristTax(tax: AgencySummary['touristTax']['italy']): boolea
 export function StaysSection({ summary }: SectionProps) {
   const { t } = useTranslation();
   const format = useSummaryFormat();
-  const { stays, collections, touristTax } = summary;
+  const { collections, touristTax } = summary;
+  const stays = summary.staysByCurrency ?? [summary.stays];
+  const collected: readonly CollectedRow[] = summary.collectedByCurrency ?? [collections];
   const costs = summary.portalCosts.filter((row) => row.source !== null);
   const italy = touristTax.italy;
   const notAvailable = <NotAvailable label={t('accountantPackage.notAvailable')} />;
   const orNotAvailable = (value: number | null) => (value === null ? notAvailable : format.plain(value));
+  const moneyOrNotAvailable = (value: number | null, currency: string | undefined) => (value === null ? notAvailable : format.money(value, currency));
 
   const staysColumns: TableColumn<AgencySummary['stays']>[] = [
+    ...currencyColumn(stays, t),
     { id: 'stays', header: t('accountantPackage.columns.stays'), numeric: true, cell: (row) => format.count(row.stays) },
     {
       id: 'nights',
@@ -286,13 +308,14 @@ export function StaysSection({ summary }: SectionProps) {
       cell: (row) => t('accountantPackage.stays.nights', { occupied: format.count(row.occupiedNights), available: format.count(row.availableNights) }),
     },
     { id: 'occupancy', header: t('accountantPackage.columns.occupancy'), numeric: true, cell: (row) => (row.occupancyRate === null ? notAvailable : format.ratio(row.occupancyRate)) },
-    { id: 'revenue', header: t('accountantPackage.columns.revenue'), numeric: true, cell: (row) => format.plain(row.revenue) },
-    { id: 'adr', header: t('accountantPackage.columns.adr'), numeric: true, cell: (row) => orNotAvailable(row.adr) },
-    { id: 'revPar', header: t('accountantPackage.columns.revPar'), numeric: true, cell: (row) => orNotAvailable(row.revPar) },
+    { id: 'revenue', header: t('accountantPackage.columns.revenue'), numeric: true, cell: (row) => format.money(row.revenue, row.currency) },
+    { id: 'adr', header: t('accountantPackage.columns.adr'), numeric: true, cell: (row) => moneyOrNotAvailable(row.adr, row.currency) },
+    { id: 'revPar', header: t('accountantPackage.columns.revPar'), numeric: true, cell: (row) => moneyOrNotAvailable(row.revPar, row.currency) },
   ];
 
-  const collectedColumns: TableColumn<AgencySummary['collections']>[] = [
-    { id: 'collected', header: t('accountantPackage.columns.amount'), numeric: true, cell: (row) => format.plain(row.collected) },
+  const collectedColumns: TableColumn<CollectedRow>[] = [
+    ...currencyColumn(collected, t),
+    { id: 'collected', header: t('accountantPackage.columns.amount'), numeric: true, cell: (row) => format.money(row.collected, row.currency) },
     { id: 'payments', header: t('accountantPackage.columns.payments'), numeric: true, cell: (row) => format.count(row.payments) },
   ];
 
@@ -304,10 +327,11 @@ export function StaysSection({ summary }: SectionProps) {
   const costColumns: TableColumn<AgencyPortalCost>[] = [
     { id: 'channel', header: t('accountantPackage.columns.channel'), rowHeader: true, cell: (row) => channelName(row.source, t) },
     { id: 'kind', header: t('accountantPackage.columns.costKind'), cell: (row) => codeLabel('accountantPackage.costKind', row.kind, t) },
+    ...currencyColumn(costs, t, false),
     { id: 'stays', header: t('accountantPackage.columns.stays'), numeric: true, cell: (row) => format.count(row.stays) },
-    { id: 'gross', header: t('accountantPackage.columns.gross'), numeric: true, cell: (row) => format.plain(row.gross) },
-    { id: 'cost', header: t('accountantPackage.columns.cost'), numeric: true, cell: (row) => orNotAvailable(row.cost) },
-    { id: 'net', header: t('accountantPackage.columns.net'), numeric: true, cell: (row) => orNotAvailable(row.net) },
+    { id: 'gross', header: t('accountantPackage.columns.gross'), numeric: true, cell: (row) => format.money(row.gross, row.currency) },
+    { id: 'cost', header: t('accountantPackage.columns.cost'), numeric: true, cell: (row) => moneyOrNotAvailable(row.cost, row.currency) },
+    { id: 'net', header: t('accountantPackage.columns.net'), numeric: true, cell: (row) => moneyOrNotAvailable(row.net, row.currency) },
     { id: 'costRate', header: t('accountantPackage.columns.costRate'), numeric: true, cell: (row) => (row.costRate === null ? notAvailable : format.ratio(row.costRate)) },
   ];
 
@@ -326,15 +350,17 @@ export function StaysSection({ summary }: SectionProps) {
 
   return (
     <PlainSection title={t('accountantPackage.stays.title')} id="accountant-stays" className="scroll-mt-24" data-testid="accountant-stays">
-      <p className={NOTE} data-testid="accountant-stays-currency-note">
-        {t('accountantPackage.currencyNotGiven')}
-      </p>
+      {lacksCurrency(stays) ? (
+        <p className={NOTE} data-testid="accountant-stays-currency-note">
+          {t('accountantPackage.currencyNotGiven')}
+        </p>
+      ) : null}
       <div className={PAGE_COLUMNS_WIDE}>
         <TableBlock title={t('accountantPackage.stays.stays.title')} wide testId="accountant-stays-figures">
-          <SummaryTable caption={t('accountantPackage.stays.stays.caption')} testId="accountant-stays-table" columns={staysColumns} rows={[stays]} rowKey={() => 'stays'} />
+          <SummaryTable caption={t('accountantPackage.stays.stays.caption')} testId="accountant-stays-table" columns={staysColumns} rows={stays} rowKey={(row, index) => `${index}-${row.currency ?? ''}`} />
         </TableBlock>
         <TableBlock title={t('accountantPackage.stays.collected.title')} testId="accountant-collected">
-          <SummaryTable caption={t('accountantPackage.stays.collected.caption')} testId="accountant-collected-table" columns={collectedColumns} rows={[collections]} rowKey={() => 'collected'} />
+          <SummaryTable caption={t('accountantPackage.stays.collected.caption')} testId="accountant-collected-table" columns={collectedColumns} rows={collected} rowKey={(row, index) => `${index}-${row.currency ?? ''}`} />
         </TableBlock>
         {collections.toCollect.length > 0 ? (
           <TableBlock title={t('accountantPackage.stays.toCollect.title')} note={lacksCurrency(collections.toCollect) ? t('accountantPackage.currencyMissing') : undefined} testId="accountant-to-collect">
@@ -349,7 +375,7 @@ export function StaysSection({ summary }: SectionProps) {
         ) : null}
         {costs.length > 0 ? (
           <TableBlock title={t('accountantPackage.stays.costs.title')} note={t('accountantPackage.stays.costs.note')} wide testId="accountant-portal-costs">
-            <SummaryTable caption={t('accountantPackage.stays.costs.caption')} testId="accountant-portal-costs-table" columns={costColumns} rows={costs} rowKey={(cost, index) => `${index}-${cost.source}-${cost.kind}`} />
+            <SummaryTable caption={t('accountantPackage.stays.costs.caption')} testId="accountant-portal-costs-table" columns={costColumns} rows={costs} rowKey={(cost, index) => `${index}-${cost.source}-${cost.kind}-${cost.currency ?? ''}`} />
           </TableBlock>
         ) : null}
         {hasItalianTouristTax(italy) ? (

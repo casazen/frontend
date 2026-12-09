@@ -1,6 +1,6 @@
 import { LISTING_DESCRIPTION_MAX } from '@/lib/listing-texts';
 import { z } from 'zod';
-import { optionalCinSchema } from '@/lib/cin-format';
+import { isEmptyOrValidCin, optionalCinSchema, requiresItalianCin } from '@/lib/cin-format';
 import type { CreatePropertyDto, Property } from '@/types';
 
 export const DEFAULT_PROPERTY_TIMEZONE = 'Europe/Rome';
@@ -109,7 +109,7 @@ export function propertyFormDefaults(
     cancellationPartialRefundHours: property?.cancellationPartialRefundHours ?? null,
     cancellationPartialRefundPercent: property?.cancellationPartialRefundPercent ?? null,
     cancellationRefundType: property?.cancellationRefundType ?? 'Percent',
-    cinCode: property?.cinCode ?? '',
+    cinCode: requiresItalianCin(property?.country) || isEmptyOrValidCin(property?.cinCode) ? (property?.cinCode ?? '') : '',
     slug: property?.slug ?? '',
     amenities: property?.amenities ?? [],
   };
@@ -182,8 +182,9 @@ export function toPropertyPayload(values: PropertyFormValues, variant: PropertyF
     cancellationPartialRefundHours: values.cancellationPartialRefundHours ?? null,
     cancellationPartialRefundPercent: values.cancellationPartialRefundPercent ?? null,
     cancellationRefundType: values.cancellationRefundType ?? 'Percent',
-    cinCode: values.cinCode ?? '',
+    // The CIN is Italian: a Swiss property sends none, so the API keeps whatever is stored and never takes one for it.
+    ...(values.country === 'CH' ? {} : { cinCode: values.cinCode ?? '' }),
     slug: values.slug ?? '',
   };
 }
-
+

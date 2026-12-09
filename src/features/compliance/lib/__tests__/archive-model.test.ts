@@ -122,6 +122,13 @@ describe('kinds', () => {
     expect(proofKindOfRow('Alloggiati')).toBe('AlloggiatiReceipt');
     expect(proofKindOfRow('Istat')).toBe('IstatProof');
     expect(proofKindOfRow('TouristTax')).toBe('TouristTaxDeclaration');
+    expect(proofKindOfRow('SwissGuestNotification')).toBeUndefined();
+  });
+
+  it('rowMatchesKind_ASwissNotification_IsNoKindOfProofOfTheArchive', () => {
+    expect(rowMatchesKind({ kind: 'SwissGuestNotification' }, undefined)).toBe(true);
+    expect(rowMatchesKind({ kind: 'SwissGuestNotification' }, 'AlloggiatiReceipt')).toBe(false);
+    expect(rowMatchesKind({ kind: 'SwissGuestNotification' }, 'TouristTaxPayment')).toBe(false);
   });
 
   it('rowMatchesKind_TouristTax_IsBothItsDeclarationAndItsPayment', () => {

@@ -16,6 +16,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { addDays, formatStayDate, isStayDate, nightsBetween, todayInRome } from '@/lib/stay-dates';
 import { resizeChildrenAges } from '@/lib/tourist-tax';
 import { formatCurrency } from '@/lib/utils';
+import { quoteTouristTaxLabel, quoteTouristTaxText } from '../lib/quote-tourist-tax';
 import { useHostBookingQuote, useStayAvailability } from '@/queries/use-bookings';
 import { useProperties } from '@/queries/use-properties';
 import type { HostPaymentArrangement, Property } from '@/types';
@@ -289,13 +290,8 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
   }
 
   const money = (value: number) => formatCurrency(value, quote.currency);
-  const tax = quote.touristTax;
-  const taxText =
-    tax.status === 'Calculated'
-      ? money(tax.amount ?? 0)
-      : tax.status === 'ChildAgesRequired'
-        ? t('booking.form.price.taxNeedsAges')
-        : t('booking.form.price.taxNotCalculated');
+  const taxLabel = quoteTouristTaxLabel(quote.touristTax, t);
+  const taxText = quoteTouristTaxText(quote.touristTax, t, money);
 
   return (
     <dl className="min-w-0 space-y-3 rounded-xl border bg-card p-5 text-sm tabular-nums" data-testid="booking-price-summary">
@@ -322,7 +318,7 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
         </div>
       ) : null}
       <div className="flex min-w-0 justify-between gap-3">
-        <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.touristTax')}</dt>
+        <dt className="min-w-0 break-words text-foreground/70">{taxLabel}</dt>
         <dd className="min-w-0 text-right" data-testid="booking-price-tax">
           {taxText}
         </dd>

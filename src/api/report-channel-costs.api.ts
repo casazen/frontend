@@ -19,12 +19,14 @@ function asChannelCosts(data: unknown): ChannelCostsReport {
 }
 
 export const reportChannelCostsApi = {
-  getChannelCosts: async (period: ReportPeriod, propertyId: string): Promise<ChannelCostsReport | null> => {
-    const res = await axios.get<unknown>(CHANNEL_COSTS_PATH, { params: reportQuery(period, propertyId), validateStatus: ACCEPT_FORBIDDEN });
+  getChannelCosts: async (period: ReportPeriod, propertyId: string, currency = ''): Promise<ChannelCostsReport | null> => {
+    const res = await axios.get<unknown>(CHANNEL_COSTS_PATH, { params: reportQuery(period, propertyId, currency), validateStatus: ACCEPT_FORBIDDEN });
     return res.status === 403 ? null : asChannelCosts(res.data);
   },
 
-  downloadCsv: (period: ReportPeriod, propertyId: string): Promise<Blob> => downloadReportFile(CHANNEL_COSTS_PATH, reportQuery(period, propertyId), 'csv'),
+  downloadCsv: (period: ReportPeriod, propertyId: string, currency = ''): Promise<Blob> =>
+    downloadReportFile(CHANNEL_COSTS_PATH, reportQuery(period, propertyId, currency), 'csv'),
 
-  downloadXlsx: (period: ReportPeriod, propertyId: string): Promise<Blob> => downloadReportFile(CHANNEL_COSTS_PATH, reportQuery(period, propertyId), 'xlsx'),
+  downloadXlsx: (period: ReportPeriod, propertyId: string, currency = ''): Promise<Blob> =>
+    downloadReportFile(CHANNEL_COSTS_PATH, reportQuery(period, propertyId, currency), 'xlsx'),
 };

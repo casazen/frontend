@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { CurrencySelect } from '@/components/finance/currency-choice';
+import { offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -8,12 +10,16 @@ import type { MoneyReportFilters as Filters } from './use-money-report-filters';
 
 interface MoneyReportFiltersProps {
   filters: Filters;
+  answer?: { currency?: string; currencies?: string[] } | null;
   testId: string;
 }
 
-export function MoneyReportFilters({ filters, testId }: MoneyReportFiltersProps) {
+export function MoneyReportFilters({ filters, answer, testId }: MoneyReportFiltersProps) {
   const { t, i18n } = useTranslation();
   const { preset, custom, days, problem, propertyId, properties } = filters;
+  // Until the report answers, the homes in reach say which currencies there are, so the choice does not vanish while a currency loads.
+  const currencies = answer?.currencies ?? filters.scope.currencies;
+  const currency = shownCurrency(filters.currency, currencies, answer?.currency ?? filters.scope.preferred);
 
   return (
     <div className="space-y-2 rounded-2xl border bg-surface-2 p-4">
@@ -69,6 +75,12 @@ export function MoneyReportFilters({ filters, testId }: MoneyReportFiltersProps)
                 </option>
               ))}
             </Select>
+          </Field>
+        ) : null}
+
+        {offersCurrencyChoice(currencies) ? (
+          <Field label={t('finance.currency.label')} className="w-full sm:w-32">
+            <CurrencySelect currencies={currencies} value={currency} onValueChange={filters.chooseCurrency} data-testid={`${testId}-currency`} />
           </Field>
         ) : null}
       </div>

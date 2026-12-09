@@ -186,7 +186,7 @@ function Block({ request, block, onOpen }: BlockProps) {
         <div className="rounded-lg bg-muted p-4 text-sm space-y-2" data-testid="assist-checklist-local-requirements">
           <p className="font-medium">{t('complianceJurisdiction.foreignTitle')}</p>
           <p>{t('complianceJurisdiction.foreignDescription')}</p>
-          {block.country?.trim().toUpperCase() === 'CH' ? <a className="inline-flex min-h-11 items-center text-primary hover:underline" href="https://www4.ti.ch/di/pol-new/servizi-online/notifiche-degli-ospiti-alla-polizia-no-lear" target="_blank" rel="noopener noreferrer">{t('complianceJurisdiction.ticinoLink')}</a> : null}
+          {block.country?.trim().toUpperCase() === 'CH' && block.swissCantonCode?.trim().toUpperCase() === 'TI' ? <a className="inline-flex min-h-11 items-center text-primary hover:underline" href="https://www4.ti.ch/di/pol-new/servizi-online/notifiche-degli-ospiti-alla-polizia-no-lear" target="_blank" rel="noopener noreferrer">{t('complianceJurisdiction.ticinoLink')}</a> : null}
         </div>
       ) : request.part === 'compliance' ? (
         <section className="rounded-lg bg-muted p-4 space-y-3" data-testid="assist-checklist-task-guide">

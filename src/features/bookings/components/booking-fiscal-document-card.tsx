@@ -30,6 +30,9 @@ import type { BookingFiscalDocument } from '@/types';
 
 const NO_DOCUMENTS: readonly BookingFiscalDocument[] = [];
 
+// A stay is documented by an issuer of the country of its property: the step of the issuer is where the host sets the one of the other country.
+const ISSUER_REASONS: ReadonlySet<string> = new Set(['issuer_profile_incomplete', 'document_needs_swiss_issuer', 'document_needs_italian_issuer']);
+
 const LINK = 'rounded-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 function DocumentContents({ documentId }: { documentId: string }) {
@@ -94,7 +97,7 @@ export function BookingFiscalDocumentCard({ bookingId, bookingLabel, onEditRecip
 
   const failure = create.isError && create.variables?.bookingId === bookingId ? create.error : null;
   const reason = isAxiosError(failure) ? getProblemCode(failure.response?.data) : undefined;
-  const setup = reason === 'issuer_profile_incomplete' ? `${BILLING_SETUP_PATH}?step=${BILLING_STEPS.issuer}`
+  const setup = reason && ISSUER_REASONS.has(reason) ? `${BILLING_SETUP_PATH}?step=${BILLING_STEPS.issuer}`
     : reason === 'document_rule_not_configured' ? `${BILLING_SETUP_PATH}?step=${BILLING_STEPS.vat}` : null;
 
   return (

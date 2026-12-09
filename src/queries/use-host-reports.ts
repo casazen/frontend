@@ -1,11 +1,12 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
-import { reportsApi, type HostReportKind, type PerformanceQuery, type ReportPeriod } from '@/api/reports.api';
+import { reportsApi, type HostReportKind, type PerformanceQuery, type ReportMoneyScope, type ReportPeriod } from '@/api/reports.api';
 
 const HOST_REPORTS_KEY = 'host-reports';
 
 export function useDownloadHostReport() {
   return useMutation({
-    mutationFn: (args: { kind: HostReportKind; period: ReportPeriod }) => reportsApi.downloadCsv(args.kind, args.period),
+    mutationFn: (args: { kind: HostReportKind; period: ReportPeriod; currency?: string }) =>
+      reportsApi.downloadCsv(args.kind, args.period, { currency: args.currency }),
   });
 }
 
@@ -40,10 +41,10 @@ export function useTrendReport(query: PerformanceQuery, enabled = true) {
  * view is not for this caller (a property manager, an org that is not on the agency plan), and the page leaves the grouping out
  * instead of showing an error. `keepPreviousData` keeps that answer while the days change, so the refusal is not asked again for them.
  */
-export function useOwnerReport(period: ReportPeriod, enabled: boolean) {
+export function useOwnerReport(period: ReportPeriod, enabled: boolean, money: ReportMoneyScope = {}) {
   return useQuery({
-    queryKey: [HOST_REPORTS_KEY, 'by-owner', period],
-    queryFn: () => reportsApi.getByOwner(period),
+    queryKey: [HOST_REPORTS_KEY, 'by-owner', period, money.currency ?? null],
+    queryFn: () => reportsApi.getByOwner(period, money),
     enabled,
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',

@@ -1,11 +1,13 @@
 import { ChartNoAxesColumn, ChevronDown, Table2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { formatMoney, type MoneyDigits } from '@/lib/money-format';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import type { DashboardOverview, DashboardSeriesBucket } from '@/types/dashboard.types';
 
 const FORECAST = 'bg-[repeating-linear-gradient(45deg,var(--color-primary)_0_3px,transparent_3px_6px)] ring-1 ring-inset ring-primary';
 const MAX_LABELLED = 6;
+const WHOLE: MoneyDigits = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 
 interface RevenueChartProps {
   series: NonNullable<DashboardOverview['series']>;
@@ -17,7 +19,7 @@ export function RevenueChart({ series, currency }: RevenueChartProps) {
   const locale = i18n.language;
   const { buckets, unit } = series;
   const max = Math.max(1, ...buckets.flatMap((bucket) => [bucket.amount, bucket.previousAmount]));
-  const money = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+  const money = (value: number) => formatMoney(value, currency, locale, t, WHOLE);
   const nameOf = (bucket: DashboardSeriesBucket) =>
     unit === 'month'
       ? formatStayDate(bucket.from, locale, { month: 'short', year: 'numeric' })

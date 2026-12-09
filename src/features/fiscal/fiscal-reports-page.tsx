@@ -30,18 +30,19 @@ import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate } from '@/lib/stay-dates';
 import type {
   AnnualIncomeReport,
+  AnnualTaxNote,
   FiscalExportFormat,
   FiscalReportKind,
-  FiscalTaxNote,
   TouristTaxReport,
   WithholdingReport,
 } from '@/api/fiscal.api';
 
-const ESTIMATE_NOTE_KEYS: Record<FiscalTaxNote, string> = {
+const ESTIMATE_NOTE_KEYS: Record<AnnualTaxNote, string> = {
   irpef_ordinaria_not_computed: 'fiscal.reports.estimateNote.irpef',
   impresa_not_computed: 'fiscal.reports.estimateNote.impresa',
   regime_not_assigned: 'fiscal.reports.estimateNote.noRegime',
   short_stay_threshold_exceeded: 'fiscal.reports.estimateNote.threshold',
+  property_outside_italy: 'fiscal.reports.estimateNote.outsideItaly',
 };
 
 const EXPORT_TEST_IDS: Record<FiscalReportKind, string> = {
@@ -250,10 +251,11 @@ function ReportSection<T>({
 
 function AnnualTable({ report }: { report: AnnualIncomeReport }) {
   const { t, i18n } = useTranslation();
-  const money = (v: number) => formatMoney(v, i18n.language, FISCAL_REPORT_CURRENCY);
+  const money = (v: number, currency: string = FISCAL_REPORT_CURRENCY) => formatMoney(v, i18n.language, currency);
   const regime = (r: AnnualIncomeReport['properties'][number]['regime']) =>
     r ? t(`fiscal.regime.${r}`) : t('fiscal.notAssigned');
-  const { totals, rules } = report;
+  const { rules, totalsByCurrency } = report;
+  const severalCurrencies = totalsByCurrency.length > 1 || report.properties.some((l) => l.currency !== FISCAL_REPORT_CURRENCY);
   return (
     <div className="space-y-4">
       <div className="overflow-x-auto rounded-xl border">
@@ -275,15 +277,15 @@ function AnnualTable({ report }: { report: AnnualIncomeReport }) {
               <tr key={l.propertyId} className="border-b" data-testid={`fiscal-annual-row-${l.propertyId}`}>
                 <td className={td}>{l.name}</td>
                 <td className={td}>{regime(l.regime)}</td>
-                <td className={tdNum}>{money(l.grossIncome)}</td>
-                <td className={tdNum}>{money(l.touristTax)}</td>
-                <td className={tdNum}>{l.commissions == null ? t('fiscal.reports.notAvailable') : money(l.commissions)}</td>
-                <td className={tdNum}>{money(l.withholding)}</td>
-                <td className={tdNum}>{l.taxableIncome == null ? '—' : money(l.taxableIncome)}</td>
+                <td className={tdNum}>{money(l.grossIncome, l.currency)}</td>
+                <td className={tdNum}>{money(l.touristTax, l.currency)}</td>
+                <td className={tdNum}>{l.commissions == null ? t('fiscal.reports.notAvailable') : money(l.commissions, l.currency)}</td>
+                <td className={tdNum}>{money(l.withholding, l.currency)}</td>
+                <td className={tdNum}>{l.taxableIncome == null ? '—' : money(l.taxableIncome, l.currency)}</td>
                 <td className={tdNum}>
                   {l.estimatedTax != null ? (
                     <>
-                      {money(l.estimatedTax)}
+                      {money(l.estimatedTax, l.currency)}
                       {l.taxRate != null && (
                         <span className="block text-xs text-muted-foreground">{formatRate(l.taxRate, i18n.language)}</span>
                       )}
@@ -298,16 +300,20 @@ function AnnualTable({ report }: { report: AnnualIncomeReport }) {
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-primary-soft font-semibold" data-testid="fiscal-annual-total">
-              <td className={td}>{t('fiscal.reports.total')}</td>
-              <td className={td} />
-              <td className={tdNum}>{money(totals.grossIncome)}</td>
-              <td className={tdNum}>{money(totals.touristTax)}</td>
-              <td className={tdNum}>{t('fiscal.reports.notAvailable')}</td>
-              <td className={tdNum}>{money(totals.withholding)}</td>
-              <td className={tdNum}>{money(totals.taxableIncome)}</td>
-              <td className={tdNum}>{money(totals.estimatedTax)}</td>
-            </tr>
+            {totalsByCurrency.map((totals) => (
+              <tr key={totals.currency} className="bg-primary-soft font-semibold" data-testid={`fiscal-annual-total-${totals.currency}`}>
+                <td className={td}>
+                  {severalCurrencies ? t('fiscal.reports.totalInCurrency', { currency: totals.currency }) : t('fiscal.reports.total')}
+                </td>
+                <td className={td} />
+                <td className={tdNum}>{money(totals.grossIncome, totals.currency)}</td>
+                <td className={tdNum}>{money(totals.touristTax, totals.currency)}</td>
+                <td className={tdNum}>{t('fiscal.reports.notAvailable')}</td>
+                <td className={tdNum}>{money(totals.withholding, totals.currency)}</td>
+                <td className={tdNum}>{money(totals.taxableIncome, totals.currency)}</td>
+                <td className={tdNum}>{money(totals.estimatedTax, totals.currency)}</td>
+              </tr>
+            ))}
           </tfoot>
         </table>
       </div>
@@ -346,6 +352,7 @@ function AnnualTable({ report }: { report: AnnualIncomeReport }) {
       )}
       <ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground" data-testid="fiscal-annual-notes">
         <li>{t('fiscal.reports.notes.gross')}</li>
+        {severalCurrencies && <li data-testid="fiscal-annual-currencies">{t('fiscal.reports.notes.currencies')}</li>}
         <li>{t('fiscal.reports.notes.commissions')}</li>
         <li>
           {t('fiscal.reports.notes.estimate', {

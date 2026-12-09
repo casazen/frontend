@@ -46,6 +46,7 @@ function reportParams(query: OwnerPortalReportQuery): Record<string, string> {
     compare: query.compare ? 'previousYear' : 'none',
   };
   if (query.propertyId) params.propertyId = query.propertyId;
+  if (query.currency) params.currency = query.currency;
   return params;
 }
 

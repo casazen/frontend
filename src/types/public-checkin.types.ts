@@ -115,9 +115,10 @@ export interface StayGuestSubmit {
   type: StayGuestType;
   firstName: string;
   lastName: string;
-  gender: AlloggiatiGender;
+  /** `null` for a stay in Switzerland, whose registration does not read the sex nor the Italian place of birth. */
+  gender: AlloggiatiGender | null;
   dateOfBirth: string;
-  bornInItaly: boolean;
+  bornInItaly: boolean | null;
   birthComuneName: string;
   birthComuneCode: string | null;
   birthProvince: string | null;

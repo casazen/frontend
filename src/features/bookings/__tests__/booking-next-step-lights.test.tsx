@@ -9,6 +9,8 @@ import type { AppContextKey } from '@/config/route-manifest';
 import i18n from '@/i18n/config';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
+import { useProperty } from '@/queries/use-properties';
+import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { expectNoAxeViolations } from '@/test/axe';
 import { freezeClock, NOON_UTC } from '@/test/clock';
 import type { Booking } from '@/types';
@@ -17,6 +19,7 @@ import { BookingNextStep } from '../components/booking-next-step';
 
 vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));
 vi.mock('@/queries/use-alloggiati', () => ({ useAlloggiatiStatus: vi.fn() }));
+vi.mock('@/queries/use-properties', () => ({ useProperty: vi.fn(() => ({ data: undefined })) }));
 vi.mock('@/queries/use-checkin', () => ({
   useBookingCheckInSession: vi.fn(() => ({ data: undefined, isLoading: false })),
   useSendCheckInLink: () => ({ mutate: vi.fn(), isPending: false }),
@@ -91,12 +94,82 @@ beforeEach(async () => {
     isLoading: false,
   } as unknown as ReturnType<typeof useAlloggiatiStatus>);
   vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({}));
+  vi.mocked(useProperty).mockReturnValue({ data: undefined } as ReturnType<typeof useProperty>);
 });
 
 afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   cleanup();
+});
+
+describe('BookingNextStep of a stay in Switzerland', () => {
+  const SWISS_PROPERTY = 'c0c1d2e3-0000-4000-8000-0000000000ch';
+  const swissStay = (status: Booking['status'], checkOutDate = '2026-09-26T00:00:00Z'): Booking =>
+    ({ ...stay(status), propertyId: SWISS_PROPERTY, checkInDate: '2026-09-23T00:00:00Z', checkOutDate }) as Booking;
+  const ticinoDay = (period: string, propertyId = SWISS_PROPERTY): ComplianceSummaryItem => ({
+    id: `${propertyId}-${period}`,
+    label: 'Casa Lugano',
+    action: 'NotifyTicinoPolice',
+    propertyId,
+    bookingId: null,
+    light: 'Red',
+    period,
+    dueAt: '2026-09-24T22:00:00Z',
+  });
+
+  beforeEach(() => {
+    vi.mocked(useAlloggiatiStatus).mockReturnValue({
+      data: { status: 'NotDue', isOverdue: false, deadlineAt: '2026-09-24T22:00:00Z', dataComplete: true, guestNotification: 'Ticino' },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useAlloggiatiStatus>);
+  });
+
+  it('BookingNextStep_TicinoStayInProgress_IsTheNotificationOfItsArrivalDay', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryOf({ ticinoNotifications: section(ticinoDay('2026-09-23')) }));
+    renderStep(swissStay('CheckedIn'));
+
+    expect(await screen.findByTestId('booking-compliance-action')).toHaveAttribute('href', ticinoLayerPath(SWISS_PROPERTY, '2026-09-23'));
+    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
+    const block = await screen.findByTestId('booking-next-step');
+    expect(block).toHaveAttribute('data-next-step', 'compliance');
+    expect(block).toHaveTextContent('Notifica alla polizia gli ospiti arrivati il');
+    expect(block).not.toHaveTextContent(/alloggiati|questura/i);
+  });
+
+  it('BookingNextStep_TicinoDayOfAnotherArrivalOrProperty_IsNotThisStaysStep', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryOf({ ticinoNotifications: section(ticinoDay('2026-09-22'), ticinoDay('2026-09-23', 'c0c1d2e3-0000-4000-8000-0000000000dd')) }),
+    );
+    renderStep(swissStay('CheckedIn'));
+
+    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
+    expect(await screen.findByTestId('booking-next-step')).toHaveAttribute('data-next-step', 'stayInProgress');
+  });
+
+  const noStatusRead = () =>
+    vi.mocked(useAlloggiatiStatus).mockReturnValue({ data: undefined, isLoading: false } as unknown as ReturnType<typeof useAlloggiatiStatus>);
+
+  it('BookingNextStep_SwissStayOnItsDepartureDay_DescribesTheCheckOutWithoutAlloggiati', async () => {
+    noStatusRead();
+    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'CH' } } as unknown as ReturnType<typeof useProperty>);
+    renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
+
+    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
+    const block = await screen.findByTestId('booking-next-step');
+    expect(block).toHaveAttribute('data-next-step', 'registerDeparture');
+    expect(block).toHaveTextContent(i18n.t('booking.next.registerDeparture.bodySwiss'));
+    expect(block).not.toHaveTextContent(/alloggiati|questura/i);
+  });
+
+  it('BookingNextStep_ItalianStayOnItsDepartureDay_KeepsAlloggiatiInTheCheckOut', async () => {
+    noStatusRead();
+    vi.mocked(useProperty).mockReturnValue({ data: { id: SWISS_PROPERTY, country: 'IT' } } as unknown as ReturnType<typeof useProperty>);
+    renderStep(swissStay('CheckedIn', '2026-09-24T00:00:00Z'));
+
+    fireEvent.click(await screen.findByTestId('booking-guidance-trigger'));
+    expect(await screen.findByTestId('booking-next-step')).toHaveTextContent(i18n.t('booking.next.registerDeparture.body'));
+  });
 });
 
 describe('BookingNextStep and the compliance lights of the stay', () => {

@@ -1121,6 +1121,7 @@
       "org_profile_incomplete": "Choose the organization name and a readable public address: for now you have the ones CasaZen generated.",
       "no_property": "Add at least one property.",
       "cin_missing_or_invalid": "Valid CIN on {{done}} of {{total}} properties: add or fix the CIN of the others.",
+      "cin_not_required": "No property in Italy: the CIN is an Italian obligation and Swiss properties need none.",
       "connect_not_started": "You have not connected a Stripe account yet: without it, guests cannot pay.",
       "connect_requirements_due": "Stripe still asks for data or documents to enable payments.",
       "connect_pending_verification": "You sent the data: Stripe is verifying the account and has not enabled payments yet.",
@@ -1206,6 +1207,10 @@
         "scheduledFor": "Scheduled for {{when}}",
         "open": "Open",
         "title": "Your next steps"
+      },
+      "reason": {
+        "document_needs_swiss_issuer": "Stay in Switzerland without a document: a Swiss issuer is needed",
+        "document_needs_italian_issuer": "Stay in Italy without a document: an Italian issuer is needed"
       },
       "listLabel": "Tasks to do",
       "loadError": "We could not load your tasks.",
@@ -3141,6 +3146,10 @@
       "taxCuDatasetOutdated": "The annual data was generated before CasaZen stored the recipients: generate it again from the month-end close and try again.",
       "taxCuRecordNotFound": "The annual data has no record for this owner.",
       "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close.",
+      "documentNeedsSwissIssuer": "The property is in Switzerland: the document of the stay is issued by a Swiss issuer, under Swiss rules. The issuer of this booking is Italian, so CasaZen does not prepare the document: set up a Swiss issuer.",
+      "documentNeedsItalianIssuer": "The property is in Italy: the document of the stay is issued by an Italian issuer, under Italian rules. The issuer of this booking is Swiss, so CasaZen does not prepare the document: set up an Italian issuer.",
+      "longRentPropertyNotInItaly": "Long-term rentals follow Italian rules (contract registration, cedolare secca, energy certificate) and are available only for properties in Italy. This property stays in short-term mode.",
+      "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding.",
       "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
       "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
     }
@@ -5443,6 +5452,10 @@
         "taxNeedsAges": "enter the ages of the minors",
         "taxNotCalculated": "not calculated (no rate for the comune)",
         "total": "Total",
+        "touristTaxCanton": "Tourist tax (canton {{canton}})",
+        "swissMunicipalityUnknown": "not calculated (the property's Swiss municipality is not set yet)",
+        "swissNoRule": "not calculated (no rule for canton {{canton}})",
+        "swissLongStay": "not calculated for stays of three months or more",
         "childrenSupplement": "Children supplement",
         "petSupplement": "Pet fee"
       }
@@ -5778,14 +5791,20 @@
       "guestDataChecking": "Checking the guest data…",
       "guestDataComplete": "The guest data for Alloggiati Web are complete.",
       "guestDataIncomplete": "Some guest data for the Alloggiati Web communication are missing. You can register the arrival anyway and complete them right after.",
-      "guestDataUnknown": "The guest data could not be checked: you can go on and review them in the Alloggiati tab.",
+      "guestDataUnknown": "The guest data could not be checked: you can go on and review them later.",
       "completeGuestData": "Complete the guest data",
       "keep": "Cancel",
       "submit": "Register arrival",
       "submitting": "Registering…",
       "failed": "The arrival could not be registered.",
       "registered": "Arrival registered.",
-      "registeredDataIncomplete": "Arrival registered. Complete the guest data for Alloggiati Web."
+      "registeredDataIncomplete": "Arrival registered. Complete the guest data for Alloggiati Web.",
+      "lateNoticeSwiss": "The check-in day was {{date}}: you can register the arrival now as well. The notification of the guests to the cantonal police is still the one of the check-in day.",
+      "lateNoticePlain": "The check-in day was {{date}}: you can register the arrival now as well.",
+      "guestDataCompleteSwiss": "The guest data for the notification to the cantonal police are complete.",
+      "guestDataIncompleteSwiss": "Some guest data for the notification to the cantonal police are missing. You can register the arrival anyway and complete them right after.",
+      "registeredDataIncompleteSwiss": "Arrival registered. Complete the guest data for the notification to the cantonal police.",
+      "registeredDataIncompletePlain": "Arrival registered. Complete the guest data."
     },
     "detailPage": {
       "loading": "Loading booking...",
@@ -5892,7 +5911,8 @@
       },
       "registerDeparture": {
         "body": "A guided procedure closes the stay: departure, Alloggiati Web, cleaning, tourist tax and property ready.",
-        "title": "Register {{guest}}'s departure"
+        "title": "Register {{guest}}'s departure",
+        "bodySwiss": "A guided procedure closes the stay: departure, guest notification, cleaning, tourist tax and property ready."
       },
       "resendLink": {
         "body": "The guests can no longer use it: send a new one.",
@@ -5904,7 +5924,8 @@
       },
       "sendLink": {
         "body": "With the online check-in the guests fill in the Alloggiati Web data themselves: the link goes out by email.",
-        "title": "Send the guest the link for the documents"
+        "title": "Send the guest the link for the documents",
+        "bodySwiss": "With the online check-in the guests fill in the data for the notification to the cantonal police themselves: the link goes out by email."
       },
       "stayInProgress": {
         "body": "Departure is expected on {{date}}. When the guest leaves, register it: a guided procedure closes the stay.",
@@ -6951,7 +6972,11 @@
       "title": "Notice on the processing of personal data (art. 13 GDPR)",
       "legalObligation": "Reporting every guest to the police (Questura) through Alloggiati Web is a legal obligation (art. 109 TULPS): the processing is based on art. 6(1)(c) GDPR and does not require your consent. Without this data the stay cannot be registered.",
       "body": "The property uses these details to register your stay and report it to the relevant authorities. Contact the property through your booking for its full privacy notice or to exercise your rights.",
-      "version": "Notice version: {{version}}"
+      "version": "Notice version: {{version}}",
+      "swiss": {
+        "title": "Notice on the processing of personal data",
+        "legalObligation": "The law of the canton where the accommodation is located requires the host to register every guest and, where it applies, to notify them to the cantonal police. Your data is used to comply with this legal obligation and does not require your consent. Without this data the stay cannot be registered."
+      }
     },
     "sessionLabel": "Guest check-in status",
     "sessionLoading": "Loading session status...",
@@ -7172,7 +7197,10 @@
         "emailQueued": "New link generated: the email to the guest is queued.",
         "emailFailed": "New link generated, but the email did not leave: {{reason}}. Copy the link and send it to the guest.",
         "generated": "New link generated: copy it and send it to the guest."
-      }
+      },
+      "submitted": "The guest has submitted the online check-in form.",
+      "completedSwiss": "The guest has submitted the online check-in form. The guest details are used for the notification to the cantonal police.",
+      "showGuestNotification": "Go to the guest notification"
     },
     "choose": "Select",
     "documentExpiresOn": {
@@ -7554,7 +7582,7 @@
       "comune": "Municipality of residence",
       "country": "Country of residence",
       "hint": "Optional: where the guest usually lives.",
-      "homeHint": "Optional: the address where the guest lives. It is part of the notification of the stay to the police.",
+      "homeHint": "Optional: the address where the guest lives. It is part of the guest registration the canton requires.",
       "inItaly": "In Italy",
       "label": "Residence",
       "postalCode": "Postal code",
@@ -7562,9 +7590,10 @@
       "street": "Street and house number"
     },
     "swiss": {
-      "documentIntro": "Type and number of the identity document of every adult. The head of the family or group also gives the place of issue.",
+      "documentIntro": "Type and number of the identity document of every adult.",
       "guestsIntro": "Enter every guest staying, minors included. Every adult also gives their identity document on the next step.",
-      "stayKindHint": "For a family or a group the first guest is the head of family or group. The identity document is asked of every adult (for a group of six or more, of the head of the group only)."
+      "stayKindHint": "For a family or a group the first guest is the head of family or group. The identity document is asked of every adult (for a group of six or more, of the head of the group only).",
+      "guestsIntroLeaders": "Enter every guest staying, minors included: the canton requires each of them to be registered. Only the single guest, the head of family or the head of group needs an identity document."
     },
     "toast": {
       "saved": "Check-in details saved.",
@@ -7683,7 +7712,8 @@
           "partlyFailed": "Some guests are on Octorate, some are not: {{reason}}.",
           "directSubmission": "CasaZen has already started a direct submission for this stay. Check its status in Alloggiati before proceeding.",
           "senderNotChannelManager": "The guests were not sent to Octorate: for this property the communication to the police does not go through the channel manager.",
-          "sent": "The guests were sent to Octorate."
+          "sent": "The guests were sent to Octorate.",
+          "notActiveSwiss": "The guests were not sent to Octorate: the notification to the cantonal police does not go through the channel manager."
         },
         "octorateError": {
           "octorate_auth": "the connection to Octorate needs to be renewed",
@@ -7699,7 +7729,9 @@
           "CasaZen": "With direct sending CasaZen transmits the communication to the police, not this button: check the status on the Compliance page.",
           "ChannelManagerSends": "Octorate sends the communication to the police when you register the arrival.",
           "Manual": "You make the communication to the police on the Alloggiati Web portal.",
-          "NotApplicable": "This stay owes no communication to the police."
+          "NotApplicable": "This stay owes no communication to the police.",
+          "SwissTicino": "The guests must be notified to the cantonal police within 24 hours of the arrival, on notifiche.ti.ch: CasaZen prepares the file in the guest notification of the booking.",
+          "SwissCanton": "The notification of the guests to the cantonal police follows the law of the canton: check it in the guest notification of the booking."
         },
         "registerArrival": "Register arrival",
         "retryFailed": "We could not try again. Try again in a moment.",
@@ -7718,7 +7750,8 @@
         },
         "title": "Check-in recorded",
         "toBooking": "Back to the booking",
-        "toCompliance": "Go to the compliance page"
+        "toCompliance": "Go to the compliance page",
+        "guestNotificationLink": "Open the guest notification"
       },
       "exitIncomplete": "To save we need the complete data of the guests and the document of the single guest or head of family. Complete them and try again.",
       "field": {
@@ -7761,7 +7794,8 @@
         "consequences": "What happens",
         "description": "Do you confirm that the guests did not arrive?",
         "failed": "We could not mark the stay. Please try again.",
-        "title": "The guest did not arrive"
+        "title": "The guest did not arrive",
+        "consequencePoliceSwiss": "The guests of this stay are not to be notified to the cantonal police."
       },
       "notExpected": {
         "Inactive": {
@@ -7805,6 +7839,18 @@
           "senderManual": {
             "long": "You are the sender: we send nothing to Octorate. You make the communication to the police on the Alloggiati Web portal, and after you confirm we show you the guide.",
             "short": "For now nothing is sent to Octorate"
+          },
+          "swissTicino": {
+            "short": "Nothing is sent to Octorate",
+            "long": "In Ticino we send nothing to Octorate and this button notifies nobody to the police. The guests must be notified to the cantonal police within 24 hours of the arrival: CasaZen prepares the file in the guest notification of the booking, and you upload it on notifiche.ti.ch."
+          },
+          "swissCanton": {
+            "short": "Nothing is sent to Octorate",
+            "long": "In Switzerland we send nothing to Octorate and this button notifies nobody. The guest notification follows the law of the canton and municipality of the accommodation: you find it in the guest notification of the booking and in the property obligations."
+          },
+          "notApplicable": {
+            "short": "Nothing is sent to Octorate",
+            "long": "This property is not in Italy: there is no Alloggiati Web communication and we send nothing to Octorate."
           }
         },
         "routeTitle": "What is sent and how",
@@ -7839,7 +7885,8 @@
           "help": "The law (art. 109 TULPS) requires the data of every guest, minors included. They are needed for the communication to the police and, if the booking is on Octorate, to send the guests.",
           "label": "Guests",
           "purpose": "Check the data of each guest and complete what is missing.",
-          "title": "Who is staying"
+          "title": "Who is staying",
+          "helpSwiss": "These data are needed for the notification of the guests to the cantonal police, as the law of the canton asks: complete what is missing."
         },
         "send": {
           "help": "Nothing is sent until you press “Confirm and send”. Each block has “Edit” to go back to the right step.",
@@ -7976,7 +8023,8 @@
       },
       "title": "Guest check-in",
       "toBooking": "Back to the booking",
-      "toBookings": "Go to the bookings"
+      "toBookings": "Go to the bookings",
+      "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police."
     }
   },
   "cin": {
@@ -8895,7 +8943,17 @@
         "missingHint": "You can still complete the activation. Check with the municipality whether the tourist tax is due and at which rate.",
         "publicPage": "Guide to the tourist tax in {{city}}",
         "reducedRate": "Reduced rate",
-        "categoryRequiredTitle": "In {{city}} the rate depends on the accommodation category: the automatic calculation is not available yet."
+        "categoryRequiredTitle": "In {{city}} the rate depends on the accommodation category: the automatic calculation is not available yet.",
+        "swiss": {
+          "rateTitle": "Tourist tax of canton {{canton}}",
+          "noAgeRule": "No age exemption recorded in CasaZen",
+          "source": "Official source of the canton",
+          "disclaimer": "Rule recorded in CasaZen: before collecting it, check exemptions and updates with the canton or the municipality.",
+          "municipalityUnknown": "The property's Swiss municipality is not known yet, so CasaZen does not know which canton's tourist tax applies.",
+          "noRule": "CasaZen does not have the tourist tax rule of canton {{canton}} yet.",
+          "missingHint": "You can still complete the activation. Check with the canton or the municipality whether the tourist tax is due and how much it is.",
+          "completeProperty": "Complete the property's details"
+        }
       },
       "loadFailed": "Unable to load the activation wizard.",
       "refreshFailed": "Unable to refresh the status of the steps: what is shown may be out of date.",
@@ -8996,6 +9054,11 @@
           "label": "Property",
           "title": "Property ready",
           "hint": "Confirm whether the property is ready for the next guest."
+        },
+        "guestNotification": {
+          "label": "Guest notification",
+          "title": "Guest notification",
+          "hint": "Status of the notification of the guests to the cantonal police for the arrival day."
         }
       },
       "stay": {
@@ -9068,7 +9131,8 @@
         "open": "Complete the guests' data",
         "saved": "Guests' data saved.",
         "title": "Guests' data",
-        "unsaved": "You have changes that are not saved. Save the guests' data, or cancel to leave them."
+        "unsaved": "You have changes that are not saved. Save the guests' data, or cancel to leave them.",
+        "descriptionSwiss": "Fill in what the notification of the guests to the cantonal police needs. Your check-out answers stay as they are."
       },
       "saveAndExit": "Save and exit",
       "summary": {
@@ -9096,14 +9160,26 @@
           "markReady": "Declare the property ready from the compliance page, when it is.",
           "nothing": "There is nothing else to do for this stay.",
           "sendAlloggiati": "Send the Alloggiati communication from the booking page.",
-          "title": "Next step"
+          "title": "Next step",
+          "notifyGuests": "Notify the guests to the cantonal police from the booking page.",
+          "checkGuestNotification": "Check the guest notification from the booking page.",
+          "guestNotificationLink": "Open the guest notification of the booking"
         },
         "propertyNotReady": "The property is not ready yet: it stays in the compliance summary until you declare it ready.",
         "propertyReady": "The property is marked as ready for the next guest.",
         "stayClosed": "In the booking the stay now shows as concluded.",
         "title": "The stay is closed",
         "touristTax": "Tourist tax declared: {{collection}}.",
-        "touristTaxNotCollected": "Tourist tax: not collected. It must be handled according to the municipality's rules."
+        "touristTaxNotCollected": "Tourist tax: not collected. It must be handled according to the municipality's rules.",
+        "swissNotified": "The notification of the guests to the cantonal police is recorded as done for the arrival day.",
+        "swissNotRequired": "For this property the guest notification is not required.",
+        "swissNotOwed": "This stay has no guests to notify.",
+        "swissToNotify": "The notification of the guests to the cantonal police does not show as done yet: check it from the booking page.",
+        "swissToCheck": "CasaZen does not know the status of the notification of the guests to the cantonal police: check it from the booking page."
+      },
+      "guestNotification": {
+        "notBlocking": "The check-out is not blocked.",
+        "dataIncomplete": "Some guest data the notification needs are missing."
       }
     },
     "safety": {
@@ -9285,12 +9361,14 @@
       },
       "narrowed": "List limited to: {{kind}}.",
       "openStay": "Open the stay",
+      "openNotification": "Open the notification of the day",
       "period": "From {{from}} to {{to}}",
       "proofAt": "Proof archived on {{when}}",
       "row": {
         "Alloggiati": "Stay {{code}} · arrival {{day}}",
         "Istat": "ISTAT · {{month}}",
-        "TouristTax": "Tourist tax · {{month}}"
+        "TouristTax": "Tourist tax · {{month}}",
+        "SwissGuestNotification": "Cantonal notification · stay {{code}} · arrival {{day}}"
       },
       "showMore": "Show {{count}} more",
       "toVerifyByHand": "The outcome is in the area of your channel manager: check it there.",
@@ -9350,6 +9428,7 @@
       "entrusted_to_channel_manager": "The guests were handed to your channel manager: we are waiting for the receipt.",
       "evidence_missing": "No proof is archived.",
       "external_verification_required": "The outcome is in the area of your channel manager: CasaZen has no proof of it.",
+      "guest_notification_pending": "The guests have not been notified to the cantonal authority yet.",
       "no_show": "The guests did not arrive: there is nothing to communicate.",
       "over_thirty_nights_not_sent": "The stay is over 30 nights and the channel manager does not send it by itself: it must be sent by hand.",
       "period_open": "The period is still open: the deadline has not passed.",
@@ -10797,7 +10876,12 @@
   "finance": {
     "payments": "Payments",
     "revenue": "Revenue",
-    "payouts": "Payouts"
+    "payouts": "Payouts",
+    "currency": {
+      "label": "Currency",
+      "noteAll": "Figures cover only the properties in {{currency}}: different currencies are never added up.",
+      "noteMoney": "Amounts cover only the properties in {{currency}}; occupancy and arrivals cover all properties."
+    }
   },
   "fiscal": {
     "page": {
@@ -10847,6 +10931,7 @@
       "loadError": "Unable to load the report.",
       "notAvailable": "n/a",
       "total": "Total",
+      "totalInCurrency": "Total {{currency}}",
       "overThreshold": "Over the short-term rental threshold",
       "annual": {
         "title": "Summary per property",
@@ -10895,10 +10980,12 @@
         "irpef": "Not computed (ordinary IRPEF)",
         "impresa": "Not computed (business regime)",
         "noRegime": "Not computed (no regime)",
-        "threshold": "Not computed (over the threshold)"
+        "threshold": "Not computed (over the threshold)",
+        "outsideItaly": "Not computed (property outside Italy)"
       },
       "notes": {
         "gross": "Gross collected: payments completed in the period, net of refunds; it includes the tourist tax, which is excluded from the taxable income.",
+        "currencies": "Each property is in the currency it collects in (euros in Italy, francs in Switzerland): totals are per currency, with no conversion. Taxpayers, withholding and estimated tax are the Italian ones.",
         "commissions": "Commissions: not recorded in CasaZen (n/a). Take them from the intermediaries' statements; with the cedolare secca they are not deductible.",
         "estimate": "Tax estimated for the cedolare secca only: gross rent × {{rate}}, or × {{reducedRate}} for the designated unit ({{source}}).",
         "notEstimated": "Not estimated for ordinary IRPEF, business regimes, properties without a regime and taxpayers with more than {{max}} apartments let short-term ({{source}}).",
@@ -14099,6 +14186,7 @@
       "property_missing": "Choose the property of the lease",
       "property_ok": "Property chosen",
       "property_short_mode": "The property is let for short stays: it has to move to long stays to be used in a long-term lease",
+      "property_not_in_italy": "The property is not in Italy: long-term rentals are available only for properties in Italy",
       "rent_in_band": "The rent is within the range of the agreement ({{minMonthly}} to {{maxMonthly}} a month)",
       "rent_invalid": "The rent is not valid: it must be more than zero, with at most two decimals",
       "rent_missing": "Enter the monthly rent",
@@ -23346,7 +23434,8 @@
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
           "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
-          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
+          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
+          "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required."
         ]
       },
       "bookings": {
@@ -23377,7 +23466,7 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise phone qr computer tablet",
+        "keywords": "documents gdpr export anonymise phone qr computer tablet switzerland canton",
         "steps": [
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
@@ -23389,7 +23478,8 @@
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
           "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
-          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses."
+          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses.",
+          "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police."
         ]
       },
       "compliance": {
@@ -23402,7 +23492,9 @@
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
-          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
+          "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
+          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation.",
+          "In the Proof archive the Alloggiati Web and ISTAT rows cover stays in Italy only. For a stay in Switzerland, when CasaZen follows the duty of the canton, the Cantonal notification row appears: Open the notification of the day takes you to the guest notification, and the row counts as proven only once the receipt is archived. The monthly compliance summary also counts the Swiss notifications still open."
         ]
       },
       "payments": {
@@ -23413,6 +23505,8 @@
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
+          "The document of a stay is issued by an issuer of the country of the property, under that country's rules: a stay in Switzerland needs a Swiss issuer, one in Italy an Italian issuer. If the issuer is of the other country, CasaZen does not prepare the document, explains why in the booking and leaves an item in To do. In the fiscal reports, amounts stay in the currency of each property, with totals per currency; withholding and the tourist tax per comune cover only properties in Italy.",
+          "In Reports and in «The numbers that matter» on the Dashboard, amounts are in the currency of the properties: if you have properties in Italy and in Switzerland, euros and francs are never added up or converted. Choose the currency in «Currency» (in the filters of «Activity overview», «Collected and still to collect» and «Channel costs», when downloading «Revenue by property» and «Bookings by channel», and next to the period of the numbers): the figures and the files cover only the properties in that currency; on the Dashboard, occupancy and arrivals still cover all properties, and credits and balances to collect show the currency of each row. In «Accountant» the summary has a row for each currency. When your properties have a single currency, the choice does not show.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
@@ -23436,7 +23530,8 @@
           "In Long-term rentals, open Properties and choose a home. For a rented home, Check rent payments opens the installments for its current lease. The Leases tab also shows leases in preparation.",
           "To resume a draft, open the lease and choose Continue. If you leave while editing, stay on the step or save before continuing. If saving fails, retry while your entries are still in the form. In Rent, View installment takes you to the due date to check, with the balance and status.",
           "Review the lease before downloading it for signature. Downloading is not proof that it has been signed or registered.",
-          "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used."
+          "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used.",
+          "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases."
         ]
       },
       "suppliers": {
@@ -23997,7 +24092,8 @@
       "created": "Property created. Let's finish the setup.",
       "validation": {
         "comuneRequired": "Pick the comune from the list.",
-        "duplicate": "A property with this address already exists."
+        "duplicate": "A property with this address already exists.",
+        "swissPlaceRequired": "Pick the Swiss locality from the list."
       }
     },
     "qr": {
@@ -24104,6 +24200,9 @@
       "touristTaxWhat": "What is the tourist tax?",
       "weekendNights_one": "{{count}} weekend night × {{price}}",
       "weekendNights_other": "{{count}} weekend nights × {{price}}",
+      "touristTaxCanton": "Tourist tax (canton {{canton}})",
+      "touristTaxCantonEstimated": "Tourist tax, canton {{canton}} (estimate)",
+      "touristTaxSwissHelp": "The tourist tax is set by the canton where the accommodation is located and is paid per person per night, under its rules.",
       "children_one": "{{count}} child × {{price}} per night",
       "children_other": "{{count}} children × {{price}} per night",
       "childrenBand_one": "{{count}} child aged {{from}}–{{to}} × {{price}} per night",
@@ -25661,7 +25760,9 @@
     },
     "orgLoadError": "We can't load this site right now",
     "orgLoadErrorDescription": "A temporary problem occurred. Please try again in a moment.",
-    "termsNote": "Also read the operator's <terms>booking terms</terms>."
+    "termsNote": "Also read the operator's <terms>booking terms</terms>.",
+    "tassaSoggiornoCanton": "Tourist tax (canton {{canton}})",
+    "touristTaxSwissLongStay": "Not worked out for stays of three months or more: ask the host"
   },
   "publicCheckout": {
     "extras": {
@@ -26547,6 +26648,7 @@
         "withoutFigures_one": "Of {{total}} card payments, {{count}} does not have its credit figures yet: it is in no row.",
         "withoutFigures_other": "Of {{total}} card payments, {{count}} do not have their credit figures yet: they are in no row."
       },
+      "currencyNote": "Collected money covers only the properties in {{currency}}: different currencies are never added up. Credits and balances show the currency of each row.",
       "description": "What came in, what is still to collect and what reached your account. Every number is the system’s own.",
       "empty": "No payment collected in the chosen period.",
       "error": "The collections could not be loaded.",

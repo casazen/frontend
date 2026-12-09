@@ -93,7 +93,7 @@ export function PropertyDocumentsTab({ property, canWrite, onEditCin }: Property
         </div>
 
         <div className="min-w-0 space-y-4">
-          <PropertyDocumentsSection icon={FileText} propertyId={property.id} documents={property.documents} />
+          <PropertyDocumentsSection icon={FileText} propertyId={property.id} documents={property.documents} country={property.country} />
         </div>
       </div>
     </div>

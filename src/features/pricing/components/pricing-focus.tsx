@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { FocusBlock, type CalmAction } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatCurrency } from '@/lib/utils';
+import { formatMoney } from '@/lib/money-format';
 import type { PricingAdapterConfig, SeasonalSuggestionsResponse } from '@/types';
 import { Button } from '@/components/ui/button';
 
@@ -16,6 +16,7 @@ interface SuggestionsState {
 
 interface PricingFocusProps {
   propertyId: string;
+  currency: string | null | undefined;
   config: PricingAdapterConfig;
   suggestions: SuggestionsState;
   isApplying: boolean;
@@ -26,6 +27,7 @@ interface PricingFocusProps {
 
 export function PricingFocus({
   propertyId,
+  currency,
   config,
   suggestions,
   isApplying,
@@ -36,6 +38,7 @@ export function PricingFocus({
   const { t } = useTranslation();
   const data = suggestions.data;
   const basePrice = data?.currentBasePrice ?? 0;
+  const money = (amount: number) => formatMoney(amount, currency, 'it-IT', t);
 
   const recalculate: CalmAction = {
     label: isRecalculating ? t('pricing.config.recalculating') : t('pricing.config.recalculateNow'),
@@ -54,7 +57,7 @@ export function PricingFocus({
     return (
       <div className="space-y-2 text-sm text-muted-foreground" data-testid="pricing-focus" data-state="off">
         <p>{t('pricing.dashboard.disabledDescription')}</p>
-        {basePrice > 0 && <p>{t('pricing.focus.offPrice', { price: formatCurrency(basePrice) })}</p>}
+        {basePrice > 0 && <p>{t('pricing.focus.offPrice', { price: money(basePrice) })}</p>}
       </div>
     );
   }
@@ -117,7 +120,7 @@ export function PricingFocus({
         title={t('pricing.focus.baseChangedTitle')}
         body={
           <span data-testid="base-changed-warning">
-            {t('pricing.suggestions.baseChanged', { computed: formatCurrency(computedBase), current: formatCurrency(basePrice) })}
+            {t('pricing.suggestions.baseChanged', { computed: money(computedBase), current: money(basePrice) })}
           </span>
         }
         primary={recalculate}
@@ -130,7 +133,7 @@ export function PricingFocus({
     <div className="flex flex-wrap items-center justify-between gap-3" data-testid="current-base-price" data-state="ready">
       <div className="space-y-1">
         <p className="text-sm text-muted-foreground">{t('pricing.focus.kicker')}</p>
-        <p className="text-xl font-semibold tabular-nums">{t('pricing.focus.price', { price: formatCurrency(basePrice) })}</p>
+        <p className="text-xl font-semibold tabular-nums">{t('pricing.focus.price', { price: money(basePrice) })}</p>
         <p className="text-sm text-muted-foreground" data-testid="apply-notice">{t('pricing.suggestions.applyNotice')}</p>
       </div>
       <div className="flex flex-wrap gap-2">

@@ -94,8 +94,11 @@ export function formatPeriod(period: string, language: string): string {
   return new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1)));
 }
 
-/** The kind of proof a row of the report is about, to start an upload from it: the receipt, the ISTAT proof, the declaration (the payment is chosen in the dialog). */
-export function proofKindOfRow(kind: CoverageKind): ComplianceProofKind {
+/**
+ * The kind of proof a row of the report is about, to start an upload from it: the receipt, the ISTAT proof, the declaration (the payment is chosen in the dialog).
+ * None for a Swiss notification: its receipt is not a proof of this archive, it is uploaded with the notification of its day.
+ */
+export function proofKindOfRow(kind: CoverageKind): ComplianceProofKind | undefined {
   switch (kind) {
     case 'Alloggiati':
       return 'AlloggiatiReceipt';
@@ -103,6 +106,8 @@ export function proofKindOfRow(kind: CoverageKind): ComplianceProofKind {
       return 'IstatProof';
     case 'TouristTax':
       return 'TouristTaxDeclaration';
+    case 'SwissGuestNotification':
+      return undefined;
   }
 }
 
