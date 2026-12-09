@@ -14,6 +14,7 @@ import { SEARCH_PATH, sitePageById, type SitePageId } from '../site-pages';
 const MENU_ID = 'cz-reach-menu';
 const DEMO_TIP_ID = 'cz-reach-tip-demo';
 const INVITE_TIP_ID = 'cz-reach-tip-invite';
+const LANGUAGE_HINT_ID = 'cz-reach-lang-hint';
 
 // Same width as the inline nav of cz-reach.css: below it the nav is the Menu sheet.
 const INLINE_NAV_QUERY = '(min-width: 75rem)';
@@ -191,10 +192,12 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
           </ul>
 
           <div className="cz-reach-actions">
-            <button type="button" onClick={switchLanguage} className="cz-reach-lang">
+            <button type="button" onClick={switchLanguage} aria-describedby={LANGUAGE_HINT_ID} className="cz-reach-lang">
               <Globe aria-hidden="true" className="cz-reach-lang__icon" />
               <span lang={otherLanguage}>{t('site.reach.nav.switchLanguage')}</span>
-              <span className="sr-only">, {t('site.reach.nav.switchLanguageLabel')}</span>
+              <span id={LANGUAGE_HINT_ID} hidden>
+                {t('site.reach.nav.switchLanguageLabel')}
+              </span>
             </button>
             <span className="cz-reach-cta">
               <DemoLink area={area} className="cz-reach-pill cz-reach-pill--ghost" describedBy={DEMO_TIP_ID} />
