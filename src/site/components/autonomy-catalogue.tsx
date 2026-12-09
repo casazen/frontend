@@ -26,6 +26,7 @@ import {
 import { sitePageById } from '../site-pages';
 import { ShotCrop, type ShotFade, type ShotRect } from './shot-crop';
 import { IconTile, type Tint } from './site-blocks';
+import { usePlayOnView } from './use-play-on-view';
 import { useTilt } from './use-tilt';
 
 type Mode = 'suggest' | 'approve' | 'auto';
@@ -172,8 +173,9 @@ function ModeIcon({ mode }: { mode: Mode }) {
 function Dial() {
   const { t } = useTranslation();
   const stage = useTilt<HTMLDivElement>(6);
+  usePlayOnView(stage);
   return (
-    <div ref={stage} className="cz-cat-dial" aria-hidden="true">
+    <div ref={stage} className="cz-cat-dial" aria-hidden="true" data-play="">
       <div className="cz-cat-dial__disc">
         <svg className="cz-cat-dial__gauge" viewBox="0 0 220 120" focusable="false">
           <path className="cz-cat-dial__ticks" d="M 30 110 A 80 80 0 0 1 190 110" pathLength={180} />

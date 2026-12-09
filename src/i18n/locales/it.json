@@ -8449,7 +8449,7 @@
         "beyond_other": "Ne restano {{count}} per la prossima volta: poi avvii di nuovo.",
         "ai": "I messaggi per WhatsApp e SMS li scrive l'AI: li leggi prima di mandarli.",
         "noAi": "I messaggi per WhatsApp e SMS sono testi pronti di CasaZen.",
-        "footnote": "Alloggiati Web e ISTAT non si inviano ancora da CasaZen: li fai dai portali, io ti dico quando i dati sono pronti.",
+        "footnote": "Alloggiati Web e ISTAT li invia CasaZen dove l'invio è attivo per l'alloggio; altrimenti ti dico quando i dati sono pronti da caricare.",
         "reason": {
           "asked_recently": "Dati già chiesti da poco a {{names}}: per oggi non li disturbo.",
           "awaiting_guest_data": "Chiuderò la partenza di {{names}} appena arrivano i dati degli ospiti: se la chiudessi adesso il loro link smetterebbe di funzionare.",
@@ -28429,7 +28429,7 @@
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
-        "description": "Controllo del CIN, dati degli ospiti per Alloggiati Web, imposta di soggiorno, calendario iCal, sito di prenotazione diretta con Stripe, richieste ai fornitori e contratti di affitto lungo."
+        "description": "Controllo del CIN, invio ad Alloggiati Web, imposta di soggiorno, channel manager con Airbnb, Booking.com, Vrbo ed Expedia, sito di prenotazione diretta con Stripe, richieste ai fornitori e contratti di affitto lungo."
       },
       "suppliers": {
         "title": "Per i fornitori: lavora con gli host della tua zona | CasaZen",
@@ -28445,7 +28445,7 @@
       },
       "longRent": {
         "title": "Affitti lunghi: contratti, canoni e scadenze | CasaZen",
-        "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, promemoria di registrazione (RLI) e cedolare secca."
+        "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, registrazione del contratto (RLI) con la tua delega e cedolare secca."
       },
       "aiPms": {
         "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
@@ -28465,7 +28465,7 @@
         "screen": "Affitti brevi · Cruscotto",
         "alt": "Il Cruscotto degli affitti brevi: gli arrivi di oggi con lo stato del check-in e le priorità operative con le loro scadenze",
         "fact1": "4 agenti AI pronti da attivare: pulizia al check-out, istruzioni d'arrivo, richiesta di recensione, promemoria dei documenti",
-        "fact2": "Alloggiati Web: scadenze di 6 e 24 ore sotto controllo e file pronto da caricare",
+        "fact2": "Alloggiati Web: scadenze di 6 e 24 ore sotto controllo, invio dei dati e ricevute della Questura",
         "fact3": "Il tuo sito di prenotazione, con 0% di commissioni CasaZen",
         "more": "Scopri gli affitti brevi"
       },
@@ -28477,7 +28477,7 @@
         "alt": "Un contratto 4+4 a canone libero con cedolare secca: le parti, le condizioni economiche, la durata e la scadenza della registrazione",
         "fact1": "Contratti 4+4, 3+2 e transitori",
         "fact2": "Canoni pagati online con Stripe o segnati come pagati, con promemoria via e-mail",
-        "fact3": "Scadenze della registrazione (RLI), cedolare secca o regime ordinario",
+        "fact3": "Registrazione del contratto (RLI) con la tua delega, cedolare secca o regime ordinario",
         "more": "Scopri gli affitti lunghi"
       },
       "agency": {
@@ -28747,25 +28747,25 @@
         "title": "Domande frequenti",
         "intro": "Cosa fa CasaZen e cosa no, senza giri di parole.",
         "q1": "CasaZen fa anche da channel manager?",
-        "a1": "No. CasaZen allinea i calendari con Airbnb, Booking.com e gli altri portali tramite iCal, circa ogni 15 minuti: importa i loro calendari e te ne dà uno da esportare. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
+        "a1": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
         "q2": "CasaZen invia i dati degli ospiti ad Alloggiati Web?",
-        "a2": "CasaZen raccoglie i dati con le tabelle ufficiali, tiene d'occhio le scadenze di 6 e 24 ore e ti fa scaricare il file pronto da caricare sul portale della Polizia di Stato. Il caricamento sul portale resta a te.",
+        "a2": "Sì. Quando i dati degli ospiti sono completi, CasaZen li invia ad Alloggiati Web per te, con il tuo account Alloggiati e la tua delega oppure tramite il channel manager integrato, e conserva le ricevute della Questura. Le scadenze di 6 e 24 ore restano sotto controllo.",
         "q3": "L'imposta di soggiorno viene calcolata per ogni comune?",
-        "a3": "La calcola per notte con le regole del comune (stagioni, età, notti massime) dove la tariffa è disponibile in CasaZen. Dove non lo è, lo dice invece di inventare un importo. Il totale pagato dall'ospite la include e hai i report per comune e mese.",
+        "a3": "La calcola per notte con le regole del comune (stagioni, età, notti massime) dove la tariffa è disponibile in CasaZen; dove non lo è, lo dice invece di inventare un importo. Se lo attivi, l'ospite la paga online al check-in sul tuo conto. Hai i report per comune e mese, registri i versamenti al comune con le ricevute e a fine anno hai i dati per la dichiarazione.",
         "q4": "Come funzionano i pagamenti del sito di prenotazione?",
         "a4": "L'ospite paga con Stripe direttamente sul tuo conto: subito, più tardi o in struttura. CasaZen non trattiene commissioni sulle prenotazioni, restano quelle di Stripe.",
         "q5": "Posso usare CasaZen con un solo alloggio?",
         "a5": "Sì. Con un alloggio o con molti la procedura è la stessa: attivi l'alloggio e CasaZen ti dice cosa manca.",
         "q6": "CasaZen gestisce anche gli affitti lunghi?",
-        "a6": "Sì. Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario, canoni pagabili online con Stripe o segnati come pagati, promemoria via email e scadenze di registrazione del contratto (RLI).",
+        "a6": "Sì. Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario, canoni pagabili online con Stripe o segnati come pagati, promemoria via email e registrazione del contratto (RLI) fatta da CasaZen con la tua delega.",
         "q7": "Le stime fiscali sostituiscono il commercialista?",
-        "a7": "No. I riepiloghi per la cedolare secca e per la dichiarazione dei redditi sono stime di supporto: per dichiarare e versare, parlane con il tuo commercialista.",
+        "a7": "No. CasaZen emette fatture e ricevute e ogni mese prepara il pacchetto per il commercialista; i riepiloghi per la cedolare secca e per la dichiarazione dei redditi sono stime di supporto: per dichiarare e versare, parlane con il tuo commercialista.",
         "q8": "Quanto costa e come si entra?",
         "a8": "I piani partono da {{price}} al mese, IVA esclusa: trovi i prezzi in questa pagina. Per ora si entra su invito: scrivici e ti spieghiamo come iniziare.",
         "q9": "CasaZen è un PMS con intelligenza artificiale?",
         "a9": "Sì: è un PMS AI. L'AI prepara le risposte agli ospiti, gli agenti organizzano pulizie e arrivi, e annunci, campagne, prezzi e adempimenti hanno il loro aiuto dell'AI, sempre con il livello di controllo che scegli tu.",
         "q10": "L'AI fa tutto da sola?",
-        "a10": "Solo quello che le lasci fare. Gli agenti che attivi lavorano da soli; le risposte agli ospiti, le campagne e le recensioni restano bozze da approvare; prezzi e testi sono proposte che usi se ti convincono."
+        "a10": "Solo quello che le lasci fare. Gli agenti che attivi lavorano da soli; le risposte agli ospiti, le campagne e le recensioni restano bozze da approvare; prezzi e testi sono proposte che usi se ti convincono. Nella chat dell'ospite puoi anche attivare risposte automatiche, prese dalla guida della casa, alle domande più comuni."
       },
       "finalCta": {
         "title": "Vuoi provare CasaZen?",
@@ -28786,7 +28786,7 @@
       "channels": {
         "title": "Si collega a Booking.com, Airbnb, Vrbo, Expedia e a molti altri canali",
         "more": "…e oltre {{count}} tra canali di vendita, metasearch, pagamenti e strumenti per l'accoglienza.",
-        "note": "I collegamenti si attivano canale per canale; oggi i calendari dei portali si sincronizzano tramite iCal. Chiedici lo stato del canale che ti interessa.",
+        "note": "I portali si collegano tramite il channel manager integrato, canale per canale. Chiedici lo stato del canale che ti interessa.",
         "groups": {
           "ota": {
             "title": "Canali di vendita (OTA)",
@@ -28839,7 +28839,7 @@
         "showLess": "Mostra meno",
         "seeAll": "Vedi tutti",
         "catalogTitle": "Tutti i canali e gli strumenti",
-        "catalogIntro": "L'elenco completo dei canali di vendita e dei partner che si possono collegare, per categoria."
+        "catalogIntro": "L'elenco completo dei canali di vendita e degli strumenti che si possono collegare, per categoria."
       },
       "showcase": {
         "title": "CasaZen al lavoro",
@@ -28852,7 +28852,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web sotto controllo",
-          "text": "Per ogni soggiorno vedi lo stato della comunicazione alla Questura, la scadenza e cosa manca. CasaZen prepara i dati; l'invio al portale resta a te.",
+          "text": "Per ogni soggiorno vedi lo stato della comunicazione alla Questura, la scadenza e cosa manca. Quando i dati sono completi CasaZen li invia e conserva le ricevute.",
           "alt": "Pagina Alloggiati Web con le comunicazioni da inviare e la scadenza superata",
           "tab": "Alloggiati Web"
         },
@@ -28898,7 +28898,7 @@
       "status": {
         "does": "Lo fa CasaZen",
         "guides": "Ti guida CasaZen",
-        "you": "Resta a te: il caricamento sul portale"
+        "you": "Resta a te"
       },
       "steps": {
         "activation": {
@@ -28915,7 +28915,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web",
-          "text": "Dati raccolti con le tabelle ufficiali, scadenze di 6 e 24 ore sotto controllo, file pronto da scaricare."
+          "text": "Dati raccolti con le tabelle ufficiali, scadenze di 6 e 24 ore sotto controllo; quando sono completi CasaZen li invia e conserva le ricevute della Questura."
         },
         "touristTax": {
           "title": "Imposta di soggiorno",
@@ -28923,7 +28923,7 @@
         },
         "reports": {
           "title": "Report e stime",
-          "text": "Report per comune e mese in CSV o PDF; stime per cedolare secca e dichiarazione, come supporto al commercialista."
+          "text": "Report per comune e mese in CSV o PDF, pacchetto mensile per il commercialista e stime per cedolare secca e dichiarazione."
         }
       },
       "window": {
@@ -28943,7 +28943,7 @@
         },
         "you": {
           "term": "Resta a te",
-          "text": "Alloggiati Web e ISTAT non si inviano ancora da CasaZen: li invii tu dai portali, CasaZen ti dice quando i dati sono pronti"
+          "text": "Quello che solo tu puoi confermare, come l'arrivo di un ospite: CasaZen ti dice cosa manca e perché"
         },
         "caption": "Schermata registrata dall'app con dati di esempio."
       },
@@ -28958,40 +28958,40 @@
       "complianceTitle": "Conformità",
       "complianceItem1": "Controllo del formato del CIN e avviso se il codice del comune non corrisponde a quello dell'alloggio.",
       "complianceItem2": "Attivazione guidata dell'alloggio: dati, CIN, documenti richiesti e dotazioni di sicurezza.",
-      "complianceItem3": "Dati degli ospiti con le tabelle ufficiali di Alloggiati Web, scadenze di 6 e 24 ore e file pronto per il caricamento sul portale.",
+      "complianceItem3": "Dati degli ospiti con le tabelle ufficiali di Alloggiati Web, scadenze di 6 e 24 ore, invio ad Alloggiati Web e ricevute della Questura conservate.",
       "complianceItem4": "Check-in online degli ospiti con un link inviato prima dell'arrivo.",
       "touristTaxTitle": "Imposta di soggiorno",
       "touristTaxItem1": "Calcolo per notte con stagioni, esenzioni per età e numero massimo di notti, dove la tariffa del comune è disponibile.",
       "touristTaxItem2": "Imposta inclusa nel totale pagato dall'ospite sul sito di prenotazione.",
-      "touristTaxItem3": "Report per comune e mese in JSON, CSV o PDF, come base per il versamento al comune.",
+      "touristTaxItem3": "Report per comune e mese in JSON, CSV o PDF, versamenti al comune con le ricevute e dati di fine anno per la dichiarazione.",
       "bookingTitle": "Sito di prenotazione diretta",
       "bookingItem1": "Tre stili grafici, con il tuo logo e il tuo colore, e le tue pagine di privacy e termini.",
       "bookingItem2": "Pagamento con Stripe sul tuo conto, senza commissioni CasaZen sulle prenotazioni: subito, più tardi o in struttura.",
       "bookingItem3": "Un indirizzo CasaZen oppure il tuo dominio.",
       "bookingItem4": "Pagine pronte per i motori di ricerca: titolo, descrizione e dati strutturati di ogni alloggio.",
       "calendarTitle": "Calendario",
-      "calendarItem1": "Prenotazioni, blocchi manuali e calendari iCal importati da Airbnb, Booking.com e altri portali.",
-      "calendarItem2": "Un calendario iCal da esportare verso i portali, sincronizzato circa ogni 15 minuti.",
+      "calendarItem1": "Prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati, che arrivano da sole, più i blocchi manuali.",
+      "calendarItem2": "Prezzi, disponibilità, soggiorno minimo e chiusure inviati ai portali; in alternativa calendari iCal, sincronizzati circa ogni 15 minuti.",
       "suppliersTitle": "Fornitori",
       "suppliersItem1": "Ricerca dei fornitori per comune e categoria: pulizie, manutenzione, lavanderia, biancheria e altro.",
       "suppliersItem2": "Richieste per soggiorno o per alloggio, con lo stato di ogni richiesta e lo storico.",
       "fiscalTitle": "Fiscale",
-      "fiscalItem1": "Regime fiscale per alloggio e riepilogo annuale per la cedolare secca.",
-      "fiscalItem2": "Simulazioni e report delle ritenute dei portali: stime di supporto, non sostituiscono il commercialista.",
+      "fiscalItem1": "Fatture e ricevute delle prenotazioni emesse da CasaZen, fatture elettroniche per lo SDI e ogni mese il pacchetto per il commercialista.",
+      "fiscalItem2": "Regime fiscale per alloggio, riepilogo annuale per la cedolare secca e report delle ritenute dei portali: stime di supporto, non sostituiscono il commercialista.",
       "longRentTitle": "Affitti lunghi",
       "longRentItem1": "Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario.",
       "longRentItem2": "Canoni pagabili online con Stripe o segnati come pagati, con promemoria via email.",
-      "longRentItem3": "Promemoria delle scadenze di registrazione del contratto (RLI).",
+      "longRentItem3": "Registrazione del contratto (RLI) all'Agenzia delle Entrate fatta da CasaZen con la tua delega, oppure promemoria delle scadenze se preferisci farla tu.",
       "complianceIntro": "Cosa serve per affittare in regola, controllato al posto tuo.",
       "touristTaxIntro": "Calcolata per notte, inclusa nel totale, pronta per il comune.",
       "bookingIntro": "Il tuo sito, i tuoi ospiti, i tuoi incassi.",
-      "calendarIntro": "Un calendario solo, allineato ai portali.",
+      "calendarIntro": "Un calendario solo, collegato ai portali.",
       "suppliersIntro": "Pulizie e manutenzione a portata di richiesta.",
       "fiscalIntro": "Numeri chiari per la dichiarazione, con le dovute cautele.",
       "longRentIntro": "Dal contratto al canone, senza perdere le scadenze.",
       "noteTitle": "Buono a sapersi",
-      "note1": "I calendari dei portali si sincronizzano tramite iCal: non c'è una connessione diretta tramite API.",
-      "note2": "Per Alloggiati Web CasaZen prepara il file da caricare: il caricamento sul portale resta a te.",
+      "note1": "Con il channel manager integrato prenotazioni, prezzi e disponibilità si sincronizzano con i portali; in alternativa puoi usare i calendari iCal.",
+      "note2": "Alloggiati Web: CasaZen invia i dati con il tuo account e la tua delega, o tramite il channel manager integrato.",
       "note3": "I riepiloghi fiscali sono stime di supporto e non sostituiscono il commercialista."
     },
     "sandbox": {
@@ -29118,7 +29118,7 @@
           },
           "data": {
             "title": "I tuoi dati",
-            "text": "Prenotazioni, calendario con iCal, ospiti e immobili"
+            "text": "Prenotazioni, calendario sincronizzato con i portali, ospiti e immobili"
           }
         },
         "chips": {
@@ -29152,16 +29152,16 @@
         "intro": "I confini, scritti chiaro: cosa resta a te e come vengono trattati i dati degli ospiti.",
         "items": {
           "alloggiati": {
-            "lead": "Non invia nulla ad Alloggiati Web né all'ISTAT",
-            "text": "Per Alloggiati Web raccoglie i dati e prepara il file; il caricamento sul portale resta a te."
+            "lead": "Non invia i dati degli ospiti senza la tua delega",
+            "text": "Alloggiati Web parte con il tuo account e la delega che dai una volta, o tramite il channel manager integrato; le ricevute della Questura restano in CasaZen."
           },
           "replies": {
             "lead": "Non risponde agli ospiti senza il tuo sì",
-            "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli."
+            "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli, e, se le attivi, le risposte della guida della casa alle domande più comuni nella chat dell'ospite."
           },
           "prices": {
-            "lead": "Non aggiorna i prezzi sui portali",
-            "text": "Il prezzo consigliato lo applichi tu."
+            "lead": "Non cambia i prezzi da sola",
+            "text": "Il prezzo consigliato lo applichi tu; quando salvi prezzi e disponibilità, CasaZen li manda ai portali collegati."
           },
           "accountant": {
             "lead": "Non sostituisce il commercialista",
@@ -29359,7 +29359,7 @@
       "q2": "Cosa fa da sola l'AI di CasaZen?",
       "a2": "Gli agenti AI che attivi lavorano da soli sugli eventi dei soggiorni: per esempio organizzano la pulizia dopo il check-out o mandano le istruzioni prima dell'arrivo, con i tuoi modelli di messaggio. Le risposte agli ospiti, le campagne e le risposte alle recensioni restano bozze finché non le approvi.",
       "q3": "L'AI risponde agli ospiti senza di me?",
-      "a3": "No: l'assistente prepara la risposta e la mette in «Da approvare», e parte solo quando la approvi. Puoi però attivare agenti che mandano messaggi con i tuoi modelli, come le istruzioni prima dell'arrivo.",
+      "a3": "No: l'assistente prepara la risposta e la mette in «Da approvare», e parte solo quando la approvi. Puoi però attivare agenti che mandano messaggi con i tuoi modelli, come le istruzioni prima dell'arrivo, e risposte automatiche dalla guida della casa alle domande più comuni nella chat dell'ospite (orari, parcheggio, Wi-Fi).",
       "q4": "In quali lingue lavora?",
       "a4": "L'assistente scrive in italiano, inglese, francese, spagnolo e tedesco, i testi dell'annuncio arrivano fino a 14 lingue e la traduzione ti fa leggere ogni messaggio nella tua lingua.",
       "q5": "Come vengono trattati i dati degli ospiti?",
@@ -29372,8 +29372,8 @@
       "a8": "Sì: in modalità di prova vedi cosa farebbe su una prenotazione vera, senza che parta nulla. Poi lo attivi, e ogni esecuzione finisce nel registro.",
       "q9": "Che differenza c'è tra un agente e l'assistente dei messaggi?",
       "a9": "L'assistente prepara una bozza per ogni messaggio e aspetta la tua approvazione. Un agente, una volta attivato, esegue da solo le azioni che hai scelto su un evento del soggiorno, con i tuoi modelli.",
-      "q10": "Un PMS AI fa anche da channel manager?",
-      "a10": "No. CasaZen allinea i calendari dei portali tramite iCal, circa ogni 15 minuti. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
+      "q10": "CasaZen fa anche da channel manager?",
+      "a10": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
       "moreTitle": "Approfondisci"
     }
   },

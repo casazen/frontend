@@ -28,7 +28,7 @@
   flex-direction: column;
   gap: 0.875rem;
   transform-style: preserve-3d;
-  transform: rotateX(8deg) rotateY(-6deg);
+  transform: rotateX(calc(8deg + var(--cz-tilt-x))) rotateY(calc(-6deg + var(--cz-tilt-y)));
 }
 
 .cz-desk-scene > * {
@@ -390,12 +390,18 @@
   }
 }
 
-/* On a phone the desk sits under the call to action, often below the fold: it shows the finished story at once, never an empty frame. */
+/* The pointer's tilt eases in; on a phone the scroll drives it frame by frame (`site.css`), so nothing would lag behind the finger. */
 @media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
   .cz-desk-scene {
     transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
+}
 
+/*
+ * On a phone the desk sits under the call to action, often below the fold: `use-play-on-view.ts` shows it finished while it is off
+ * screen and plays the story when it scrolls in, so it never plays unseen and never waits as an empty frame.
+ */
+@media (prefers-reduced-motion: no-preference) {
   .cz-desk-scene[data-play] > .cz-desk-context {
     animation: cz-desk-fade 600ms ease-out backwards;
   }
@@ -479,7 +485,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce), (max-width: 639px) {
+@media (prefers-reduced-motion: reduce) {
   .cz-desk-replay {
     display: none;
   }

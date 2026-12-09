@@ -25,7 +25,7 @@ const TEXTS = {
     tocLabel: 'Indice della pagina',
     toc: ["Cos'è", 'Prova', 'Le 12 attività', 'Differenze', 'Cosa non fa', 'Prezzi', 'Domande'],
     limitsTitle: "Cosa l'AI di CasaZen non fa",
-    firstLimit: "Non invia nulla ad Alloggiati Web né all'ISTAT",
+    firstLimit: 'Non invia i dati degli ospiti senza la tua delega',
     dataTitle: 'Dati degli ospiti e controllo',
     subprocessors: 'Sub-responsabili del trattamento',
   },
@@ -40,7 +40,7 @@ const TEXTS = {
     tocLabel: 'Page contents',
     toc: ['What it is', 'Try it', 'The 12 tasks', 'Differences', 'What it does not do', 'Pricing', 'Questions'],
     limitsTitle: 'What CasaZen AI does not do',
-    firstLimit: 'It sends nothing to Alloggiati Web or ISTAT',
+    firstLimit: "It does not send guests' data without your delegation",
     dataTitle: 'Guest data and control',
     subprocessors: 'Sub-processors',
   },
@@ -310,10 +310,10 @@ describe('AiLimits («Cosa l\'AI di CasaZen non fa»)', () => {
     expect(links[0].textContent).toBe(TEXTS[lng].subprocessors);
   });
 
-  it.each(LANGS)('render_%s_neverClaimsAnAutomaticSubmissionOrAReplyWithoutApproval', (lng) => {
+  it.each(LANGS)('render_%s_sendsAlloggiatiOnlyOnTheHostsDelegationAndNeverRepliesWithoutApproval', (lng) => {
     const text = serverDom(<Pillar lng={lng} />).textContent ?? '';
 
-    expect(text).toContain(lng === 'it' ? 'il caricamento sul portale resta a te' : 'uploading it to the portal stays with you');
+    expect(text).toContain(lng === 'it' ? 'la delega che dai una volta' : 'the delegation you give once');
     expect(text).not.toMatch(/invia(mo)? automaticamente|inviato in automatico|automatic(ally)? (submit|send)/i);
   });
 });
@@ -332,7 +332,8 @@ describe('server HTML', () => {
 
     expect(root.querySelectorAll('figure ol > li')).toHaveLength(4);
     expect([...root.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([...ANCHORS.map((id) => `#${id}`), SUBPROCESSORS]);
-    expect(root.querySelector('[aria-current], [hidden], [data-state], [data-play]')).toBeNull();
+    expect(root.querySelector('[aria-current], [hidden], [data-state]')).toBeNull();
+    expect(root.querySelector('.cz-pillar-board')?.getAttribute('data-play')).toBe('');
     expect([...root.querySelectorAll('.cz-pillar-layer')].map((layer) => layer.getAttribute('style'))).toEqual([
       '--i:0',
       '--i:1',
