@@ -5,8 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import i18n from '@/i18n/config';
+import { bookingsApi } from '@/api/bookings.api';
 import { messageHubApi } from '@/api/message-hub.api';
-import type { MessageBookingCard, MessageHubMessage, MessageHubThreadDetail } from '@/types';
+import type { Booking, MessageBookingCard, MessageHubMessage, MessageHubThreadDetail } from '@/types';
 import { ThreadPage } from '../thread-page';
 
 const permissions = vi.hoisted(() => ({ canWrite: true }));
@@ -24,6 +25,10 @@ vi.mock('@/api/message-hub.api', () => ({
     translate: vi.fn(),
     openAttachment: vi.fn(),
   },
+}));
+vi.mock('@/api/bookings.api', async (original) => ({
+  ...(await original<typeof import('@/api/bookings.api')>()),
+  bookingsApi: { getById: vi.fn() },
 }));
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permissions.canWrite || permission !== 'booking.write' }),
@@ -166,6 +171,37 @@ describe('ThreadPage (NF-61, NF-63, NF-64)', () => {
     expect(screen.queryByTestId('messages-inbox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Dettagli soggiorno' }));
     expect(within(await screen.findByRole('dialog', { name: 'Dettagli soggiorno' })).getByTestId('booking-card')).toBeVisible();
+  });
+
+  it('ThreadPage_GuestWithAPhone_CanBeWrittenToOnWhatsAppAboutTheStay', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue({
+      id: 'b-1',
+      propertyName: 'Casa Rossi',
+      checkInDate: '2026-11-20',
+      checkOutDate: '2026-11-23',
+      guest: { firstName: 'Sofia', lastName: 'Marino', email: '', phone: '+39 347 123 4567', country: 'IT' },
+    } as Booking);
+    renderThread();
+
+    const link = await (await openStayDetails()).findByRole('link', { name: /Scrivi su WhatsApp/ });
+    const href = new URL(link.getAttribute('href') ?? '');
+    expect(href.pathname).toBe('/393471234567');
+    expect(href.searchParams.get('text')).toBe('Ciao Sofia, ti scrivo per il tuo soggiorno a Casa Rossi dal 20 novembre al 23 novembre.');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
+  it('ThreadPage_GuestWithoutAPhone_HasNoWhatsAppLink', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue({
+      id: 'b-1',
+      checkInDate: '2026-11-20',
+      checkOutDate: '2026-11-23',
+      guest: { firstName: 'Sofia', lastName: 'Marino', email: '', phone: '', country: 'IT' },
+    } as Booking);
+    renderThread();
+
+    const details = await openStayDetails();
+    await waitFor(() => expect(bookingsApi.getById).toHaveBeenCalledWith('b-1'));
+    expect(details.queryByTestId('booking-card-whatsapp')).not.toBeInTheDocument();
   });
 
   it('ThreadPage_FigureTheChannelHasNotGiven_IsLeftOutNeverShownAsZero', async () => {

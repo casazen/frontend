@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { hasInternationalPrefix } from '@/features/public-booking/checkout/details-schema';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { useGuestMarketing, useResendMarketingConfirmation, useSaveGuestMarketing } from '@/queries/use-guest-marketing';
 import type { GuestBookingDetails, GuestSession } from '@/types';
@@ -35,6 +37,12 @@ const STATES: Record<GuestMarketingState, { labelKey: string; detailKey: string 
     labelKey: 'publicBooking.guestMarketing.state.undeliverable',
     detailKey: 'publicBooking.guestMarketing.stateDetail.undeliverable',
   },
+};
+
+// With the soft opt-in of the stay (`checkInSoftOptIn`) a customer on soft opt-in receives the offers with no confirmation, so the words change.
+const SOFT_OPT_IN_STAY = {
+  labelKey: 'publicBooking.guestMarketing.state.softOptInStay',
+  detailKey: 'publicBooking.guestMarketing.stateDetail.softOptInStay',
 };
 
 const ACTIVE_STATES: readonly GuestMarketingState[] = ['pending', 'confirmed', 'soft_opt_in'];
@@ -75,7 +83,8 @@ interface ChannelRowProps {
 function ChannelRow({ channel, name, state, masked, canTurnOn, ticked, busy, onTick, onWithdraw, children }: ChannelRowProps) {
   const { t } = useTranslation();
   const switchId = useId();
-  const stateText = STATES[state];
+  const { flags } = useFeatureFlags();
+  const stateText = state === 'soft_opt_in' && isFeatureEnabled(flags, 'checkInSoftOptIn') ? SOFT_OPT_IN_STAY : STATES[state];
   const active = ACTIVE_STATES.includes(state);
 
   return (

@@ -13,7 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { isDemoMode } from '@/config/demo.config';
 import type { SiteLegal } from '../site-config';
 import { sitePageById } from '../site-pages';
-import { BrowserFrame, ChannelsCatalogue, ChannelsStrip, ProductShowcase } from './home-showcase';
+import { BrowserFrame, ChannelsCatalogue, ChannelsStrip } from './home-showcase';
+import { ItalyJourney } from './italy-journey';
 import { BulletList, CardGrid, FeatureCard, PageHeader, Section, SecondaryLink, type Tint } from './site-blocks';
 import { TourEntry, PublicTour } from './demo-tour';
 import { InviteCta } from './site-pages-content';
@@ -68,7 +69,7 @@ export function ShortRentPage({ legal }: { legal: SiteLegal }) {
           ))}
         </CardGrid>
       </Section>
-      <ProductShowcase only={['cockpit', 'alloggiati', 'cin', 'checkin']} />
+      <ItalyJourney />
       <ChannelsCatalogue />
       <Section title={t('site.shortRent.siteTitle')} intro={t('site.shortRent.siteIntro')} tone="cream">
         <div className="max-w-4xl">

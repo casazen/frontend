@@ -18,6 +18,8 @@ import { longRentRequestPath } from '../long-rent/paths';
 import { MarkPaidDialog } from './mark-paid-dialog';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { ServiceRequestForm } from './service-request-form';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 
 const STEP_DAY_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
@@ -73,9 +75,9 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
   const whenLine = [when.day, when.time].filter(Boolean).join(' · ');
   const step = lastStep(request);
   const closing = [byText(step.actor, t), stepMoment(step.at, i18n.language)].filter(Boolean).join(' · ');
-  const detail = closed
-    ? closing
-    : [showProperty ? request.propertyName?.trim() : null, whenLine || t('serviceRequest.list.noTime')].filter(Boolean).join(' · ');
+  const propertyName = !closed && showProperty ? request.propertyName?.trim() : null;
+  const propertyPhotos = usePropertyPhotoMap(!!propertyName);
+  const detail = closed ? closing : whenLine || t('serviceRequest.list.noTime');
 
   const rejection = request.status === 'Rifiutato' ? rejectionReasonOf(request) : null;
   const cancellation = request.status === 'Annullato' ? cancellationReasonOf(request, t) : null;
@@ -101,7 +103,12 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
                   </span>
                 ) : null}
               </span>
-              {detail ? <span className="block break-words text-sm text-foreground/70">{detail}</span> : null}
+              {propertyName || detail ? (
+                <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
+                  {propertyName ? <PropertyNameWithThumb name={propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" /> : null}
+                  {detail ? <span className="min-w-0 break-words">{propertyName ? '· ' : ''}{detail}</span> : null}
+                </span>
+              ) : null}
             </Link>
 
             {waitingKey && !compact ? (

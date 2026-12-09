@@ -66,7 +66,7 @@ describe('useSubmitGuestCheckIn onError (FIS-01)', () => {
     vi.mocked(publicCheckinApi.submit).mockRejectedValueOnce(error);
     const { result } = renderHook(() => useSubmitGuestCheckIn('tok-1'), { wrapper });
     await act(async () => {
-      result.current.mutate({ guests: [], marketingConsentEmail: false, marketingConsentWhatsApp: false });
+      result.current.mutate({ guests: [], marketingConsentEmail: false, marketingConsentWhatsApp: false, marketingObjection: false });
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
   }

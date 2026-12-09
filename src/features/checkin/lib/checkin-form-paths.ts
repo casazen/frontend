@@ -57,6 +57,8 @@ export function toFormPath(path: string, guestCount: number): FormPath | null {
   if (path === 'marketingConsentEmail') return 'marketingConsentEmail';
   if (path === 'marketingConsentWhatsApp') return 'marketingConsentWhatsApp';
   if (path === 'marketingEmail') return 'marketingEmail';
+  if (path === 'marketingObjection') return 'marketingObjection';
+  if (path === 'softOptInEmail') return 'softOptInEmail';
   if (path === 'vehiclePlate') return 'vehiclePlate';
   return guestFormPathOf(path, guestCount);
 }
@@ -92,7 +94,9 @@ export function emptyForm(): PublicCheckInFormValues {
   return {
     guests: [stayGuestDefaults('SingleGuest')],
     marketingConsentEmail: false,
-    marketingConsentWhatsApp: true,
+    marketingConsentWhatsApp: false,
     marketingEmail: '',
+    marketingObjection: false,
+    softOptInEmail: '',
   };
 }

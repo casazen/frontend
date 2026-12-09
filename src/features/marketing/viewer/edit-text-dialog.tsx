@@ -26,7 +26,7 @@ export function EditTextDialog({ campaignId, pending, error, onOpenChange, onSav
   const { t } = useTranslation();
   return (
     <Dialog open={campaignId !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:w-[94vw] sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t('marketingViewer.edit.title')}</DialogTitle>
           <DialogDescription>{t('marketingViewer.edit.description')}</DialogDescription>

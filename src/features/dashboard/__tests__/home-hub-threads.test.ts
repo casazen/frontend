@@ -45,16 +45,17 @@ describe('the rows of the Home for the conversations of the hub (NF-61)', () => 
     expect(row.title).toBe('Rispondi a Sofia Marino');
     expect(row.to).toBe(`/app/short-rent/messages/${encodeURIComponent(OTA_KEY)}`);
     expect(row.action).toEqual(expect.objectContaining({ kind: 'link', to: row.to }));
-    expect(row.sub).toBe('Casa Mare · «Che ore sono il check-in?»');
+    expect(row.property).toEqual(expect.objectContaining({ name: 'Casa Mare' }));
+    expect(row.sub).toBe('«Che ore sono il check-in?»');
     expect(row.unread).toBe(2);
     expect(row.bookingId).toBe('b-2');
   });
 
-  it('buildTodoRows_ConversationOfAChannel_CarriesItsChannelForTheLogo', () => {
+  it('buildTodoRows_ConversationOfAChannel_CarriesItsChannelForTheBadge', () => {
     const [portal, direct] = rows([thread({ threadKey: OTA_KEY, channel: 'Booking' }), thread({ threadKey: DIRECT_KEY, source: 'Direct', channel: 'Direct', bookingId: 'b-1' })]);
 
-    expect(portal.channel).toEqual({ code: 'Booking', name: 'Booking.com' });
-    expect(direct.channel).toEqual({ code: 'Direct', name: 'Diretto' });
+    expect(portal.channel).toBe('Booking');
+    expect(direct.channel).toBe('Direct');
   });
 
   it('buildTodoRows_RequestWithNoBookingYet_HasNoBookingToOpenAndGoesToTheMessages', () => {

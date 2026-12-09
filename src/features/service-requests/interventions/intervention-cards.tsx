@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, TriangleAlert, Users } from 'lucide-react';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { FACT_LINK } from '@/features/bookings/components/booking-facts';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
@@ -12,7 +13,7 @@ import { cn } from '@/lib/utils';
 import type { ServiceRequest, ServiceRequestGroup } from '@/types/service-request';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
-import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel } from './intervention-model';
+import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
 
 const SECTION = 'border-t border-border pt-3';
@@ -67,7 +68,7 @@ function WhenWhereCard({ request }: { request: ServiceRequest }) {
 }
 
 function SupplierCard({ request }: { request: ServiceRequest }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const name = request.supplierName?.trim();
   const phone = request.supplierContact?.phone?.trim();
   const email = request.supplierContact?.email?.trim();
@@ -98,6 +99,7 @@ function SupplierCard({ request }: { request: ServiceRequest }) {
           ) : null}
         </IconFacts>
       ) : null}
+      <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
     </InfoCard>
   );
 }

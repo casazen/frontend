@@ -6,6 +6,8 @@ import { useProperty } from '@/queries/use-properties';
 import { requestInterventionPath } from '@/features/service-requests/interventions/paths';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { guestStayMessage } from '@/lib/whatsapp-messages';
 import { Button } from '@/components/ui/button';
 import { ServiceRequestsCard } from '@/features/service-requests/components/service-requests-card';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
@@ -184,6 +186,12 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
                   ) : null}
                 </ul>
               ) : null}
+              <WhatsAppButton
+                phone={guest.phone}
+                message={guestStayMessage({ ...booking, firstName: guest.firstName }, i18n.language, t)}
+                className="mt-3 w-full"
+                testId="booking-guest-whatsapp"
+              />
             </section>
           ) : null}
 

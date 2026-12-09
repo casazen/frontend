@@ -6,6 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { formatStayDate } from '@/lib/stay-dates';
 import type { ComplianceHandoff, ComplianceHandoffTopic } from '@/types/compliance-handoff.types';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { describeFailure } from './compliance-drawer-model';
 
 export type ComplianceDrawerState =
@@ -42,6 +44,7 @@ function Fact({ label, testId, children }: { label: string; testId: string; chil
 function ReadyBody({ handoff }: { handoff: ComplianceHandoff }) {
   const { t, i18n } = useTranslation();
   const { context, guide } = handoff;
+  const propertyPhotos = usePropertyPhotoMap();
 
   return (
     <div className="space-y-4" data-testid="compliance-drawer-ready">
@@ -50,7 +53,7 @@ function ReadyBody({ handoff }: { handoff: ComplianceHandoff }) {
           {t(`compliance.drawer.topic.${handoff.topic}`)}
         </Fact>
         <Fact label={t('compliance.drawer.target.property')} testId="compliance-drawer-property">
-          {context.propertyName}
+          <PropertyNameWithThumb name={context.propertyName} photoUrls={propertyPhotos.get(context.propertyId)} className="max-w-full" />
         </Fact>
         {context.octorateListingName ? (
           <Fact label={t('compliance.drawer.target.listing')} testId="compliance-drawer-listing">
