@@ -94,6 +94,7 @@ html {
   .cz-snap-row {
     display: flex;
     flex-wrap: nowrap;
+    align-items: flex-start;
     margin-inline: -1.25rem;
     overflow-x: auto;
     padding: 0.25rem 1.25rem 1rem;

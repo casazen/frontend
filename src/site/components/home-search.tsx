@@ -97,7 +97,7 @@ export function HomeSearch() {
   const submit = (
     <button
       type="submit"
-      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-ink-700 px-4 text-base font-semibold text-white transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 lg:w-auto lg:px-6"
+      className="col-span-2 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent bg-ink-700 px-4 text-base font-semibold text-white transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 sm:col-span-1 lg:w-auto lg:px-6"
     >
       <Search aria-hidden="true" className="size-5" />
       {t('site.home.search.submit')}

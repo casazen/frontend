@@ -1,4 +1,5 @@
 import type { i18n as I18n } from 'i18next';
+import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { AiPmsPage } from './components/ai-pms-page';
 import { SiteLayout } from './components/site-layout';
@@ -13,6 +14,7 @@ export interface SiteAppProps {
   legal: SiteLegal;
   year: number;
   showLogin?: boolean;
+  locale?: 'it' | 'en';
 }
 
 function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
@@ -34,7 +36,14 @@ function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
   }
 }
 
-export function SiteApp({ page, i18n, legal, year, showLogin = true }: SiteAppProps) {
+export function SiteApp({ page, i18n, legal, year, showLogin = true, locale }: SiteAppProps) {
+  // The static HTML is Italian: another stored language is applied only once hydration has committed, never during it.
+  useEffect(() => {
+    if (!locale || locale === i18n.language) return;
+    document.documentElement.lang = locale;
+    void i18n.changeLanguage(locale);
+  }, [i18n, locale]);
+
   return (
     <I18nextProvider i18n={i18n}>
       <SiteLayout current={page} legal={legal} year={year} showLogin={showLogin}>

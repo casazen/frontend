@@ -235,6 +235,33 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(html).not.toContain('Registrati come fornitore');
   });
 
+  it.each(['home', 'aiPms'] as const)('hydrate_%s_withEnglishStored_switchesLanguageOnlyAfterHydration', async (page) => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const container = document.createElement('div');
+    container.innerHTML = render(page);
+    document.body.appendChild(container);
+
+    const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const previousActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
+    actEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
+
+    const recoverable = vi.fn();
+    try {
+      await act(async () => {
+        hydrateRoot(container, <SiteApp page={page} i18n={createSiteI18n('it')} legal={LEGAL} year={2026} locale="en" />, {
+          onRecoverableError: recoverable,
+        });
+      });
+    } finally {
+      actEnvironment.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
+      document.documentElement.lang = 'it';
+    }
+
+    expect(recoverable).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'Let the AI handle the rest.' : 'AI PMS for short and long-term rentals');
+  });
+
   it.each(SITE_PAGES.map((page) => page.id))('hydrate_%s_matchesTheStaticHtml', async (page) => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const container = document.createElement('div');
