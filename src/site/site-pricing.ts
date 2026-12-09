@@ -1,6 +1,6 @@
 /**
- * The prices of CasaZen shown by the public site: the monthly amounts of the price list (listino v1.1.0, the version the product owner
- * chose to publish on 2026-12-09), excluding VAT, with the limits of the plans that the app enforces (`PlanCatalog` of the backend).
+ * The prices of CasaZen shown by the public site: the public monthly amounts the product owner chose to publish on
+ * 2026-12-09, excluding VAT, with the limits of the plans that the app enforces (`PlanCatalog` of the backend).
  * The app reads the amounts it charges from Stripe and from the billing configuration: when the price list changes, this file
  * changes with it. Pure module: the prerender, the JSON-LD of the head and the tests read it.
  */

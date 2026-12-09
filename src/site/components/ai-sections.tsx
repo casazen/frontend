@@ -227,7 +227,7 @@ export function AutomationGallery() {
                   alt={offset === 0 ? t(`site.ai.gallery.${item}.alt`) : ''}
                   width={1440}
                   height={900}
-                  loading={distance <= 1 ? 'eager' : 'lazy'}
+                  loading="lazy"
                   decoding="async"
                   className="block h-auto w-full"
                 />
