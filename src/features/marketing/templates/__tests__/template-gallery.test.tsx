@@ -100,6 +100,7 @@ describe('template apply panel', () => {
       template: 'comeback-discount',
       language: 'it',
       propertyId: null,
+      subjectKind: null,
       segmentId: 'group-1',
       variables: { discount: '10%', offer_period: 'novembre' },
       sourceEvent: undefined,

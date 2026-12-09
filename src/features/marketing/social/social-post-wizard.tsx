@@ -28,7 +28,7 @@ import { marketingErrorText } from '../marketing-error';
 import { META_SOCIAL_PAGE_PATH } from '../meta/meta-callback';
 import { MediaPicker } from '../media/media-picker';
 import { PropertyScopePicker } from '../places/property-scope-picker';
-import { apiPropertyId, isAllHomes, useAllHomesAllowed } from '../places/property-scope';
+import { apiPropertyId, apiSubject, isAllHomes, isNoHome, useAllHomesAllowed, useNoHomeAllowed } from '../places/property-scope';
 import { propertyOption } from '../property-options';
 import { SocialChannelPicker } from '../social-channel-picker';
 import { isSocialChannel, mediaMax } from '../studio/channel-rules';
@@ -67,6 +67,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
   const properties = useProperties({ mode: 'short' });
   const options = useMemo(() => (properties.data ?? []).map(propertyOption), [properties.data]);
   const allowAll = useAllHomesAllowed(options.length);
+  const allowNoHome = useNoHomeAllowed(options.length);
   const [step, setStep] = useState<Step>('where');
   const [channel, setChannel] = useState<SocialAdChannel>(initialKind === 'ad' ? 'meta-ads' : 'instagram');
   const [chosenPlace, setPlace] = useState('');
@@ -83,8 +84,8 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
   const propertyName = options.find((option) => option.id === place)?.name ?? t('marketingHub.studio.preview.sender');
 
   const media = useQuery({
-    queryKey: ['marketing-studio-media', apiPropertyId(place) ?? 'all'],
-    queryFn: () => contentStudioApi.media(apiPropertyId(place)),
+    queryKey: ['marketing-studio-media', apiPropertyId(place) ?? apiSubject(place) ?? 'all'],
+    queryFn: () => contentStudioApi.media(apiPropertyId(place), apiSubject(place)),
     enabled: step === 'preview' && social && place !== '',
   });
 
@@ -92,6 +93,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
     mutationFn: () =>
       marketingStudioApi.generate({
         propertyId: apiPropertyId(place),
+        subjectKind: apiSubject(place),
         channel,
         brief: brief.trim() || eventName,
         eventName: eventName || undefined,
@@ -143,7 +145,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
   const busy = generate.isPending || savePhotos.isPending;
   const stepIndex = STEPS.indexOf(step);
   const steps = STEPS.map((id) => ({ id, label: t(`marketingSocial.wizard.steps.${id}`) }));
-  const placeMissing = place === '' || (isAllHomes(place) && !allowAll);
+  const placeMissing = place === '' || (isAllHomes(place) && !allowAll) || (isNoHome(place) && !allowNoHome);
   const topicMissing = !brief.trim() && !eventName;
   const canPublish = social && flags.marketingSocialPublishing;
   // Once written, the content exists: going back to the first steps would write a second one, so the stepper only moves forward from here.
@@ -214,6 +216,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
                   options={options}
                   value={place}
                   allowAll={allowAll}
+                  allowNoHome={allowNoHome}
                   minCardWidth={11}
                   testIdPrefix="social-wizard-place"
                   onChange={(choice) => {
@@ -282,7 +285,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
               {social && creative ? (
                 <section className="space-y-3">
                   <h3 className="font-semibold">{t('marketingSocial.wizard.preview.photos')}</h3>
-                  <MediaPicker homePhotos={media.data} homePhotosLoading={media.isPending} selected={photos ?? []} onToggle={togglePhoto} propertyId={apiPropertyId(place)} />
+                  <MediaPicker homePhotos={media.data} homePhotosLoading={media.isPending} selected={photos ?? []} onToggle={togglePhoto} propertyId={apiPropertyId(place)} noHome={isNoHome(place)} />
                 </section>
               ) : (
                 <div className="space-y-2 rounded-2xl bg-muted/50 p-4">

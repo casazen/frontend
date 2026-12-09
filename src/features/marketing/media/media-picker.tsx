@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Brush, Home, ImageIcon, Images, MapPin, Trash2, Upload } from 'lucide-react';
+import { Brush, CalendarHeart, Home, ImageIcon, Images, MapPin, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { MEDIA_LIBRARY_QUERY_KEY, MEDIA_MAX_BYTES, marketingMediaApi, type MarketingMediaItem } from '@/api/marketing-media.api';
 import { Alert } from '@/components/ui/alert';
@@ -22,17 +22,19 @@ interface MediaPickerProps {
   selected: string[];
   onToggle: (url: string) => void;
   propertyId: string | null;
+  // A content of no home: homePhotos holds only the org's cover, and the picker opens on the host's own images.
+  noHome?: boolean;
 }
 
 function useMediaLibrary(enabled: boolean) {
   return useQuery({ queryKey: MEDIA_LIBRARY_QUERY_KEY, queryFn: marketingMediaApi.list, enabled, staleTime: 60 * 1000 });
 }
 
-export function MediaPicker({ homePhotos, homePhotosLoading, selected, onToggle, propertyId }: MediaPickerProps) {
+export function MediaPicker({ homePhotos, homePhotosLoading, selected, onToggle, propertyId, noHome = false }: MediaPickerProps) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const libraryOn = flags.marketingMediaLibrary;
-  const [tab, setTab] = useState<MediaTab>('homes');
+  const [tab, setTab] = useState<MediaTab>(noHome && libraryOn ? 'library' : 'homes');
   const queryClient = useQueryClient();
   const library = useMediaLibrary(libraryOn);
   const added = (item: MarketingMediaItem) => {
@@ -46,7 +48,7 @@ export function MediaPicker({ homePhotos, homePhotosLoading, selected, onToggle,
   ) : homePhotos && homePhotos.length === 0 ? (
     <p className="flex items-center gap-2 text-sm text-foreground/70">
       <ImageIcon aria-hidden="true" className="size-4" />
-      {t('marketingHub.studio.edit.noPhotos')}
+      {noHome ? t('marketingMedia.picker.noBrandImage') : t('marketingHub.studio.edit.noPhotos')}
     </p>
   ) : homePhotos ? (
     <PhotoGrid
@@ -58,12 +60,15 @@ export function MediaPicker({ homePhotos, homePhotosLoading, selected, onToggle,
 
   if (!libraryOn) return homes;
 
-  const tabs = [
-    { value: 'homes' as const, label: t('marketingMedia.picker.tabs.homes'), icon: Home, testId: 'media-tab-homes' },
+  const ownTabs = [
     { value: 'library' as const, label: t('marketingMedia.picker.tabs.library'), icon: Images, testId: 'media-tab-library' },
     { value: 'create' as const, label: t('marketingMedia.picker.tabs.create'), icon: Brush, testId: 'media-tab-create' },
     { value: 'place' as const, label: t('marketingMedia.picker.tabs.place'), icon: MapPin, testId: 'media-tab-place' },
   ];
+  // Without a home there are no photos of the homes to offer: only the org's cover, after the host's own images, when it has one.
+  const tabs = noHome
+    ? [...ownTabs, ...(homePhotos?.length ? [{ value: 'homes' as const, label: t('marketingMedia.picker.tabs.brand'), icon: CalendarHeart, testId: 'media-tab-brand' }] : [])]
+    : [{ value: 'homes' as const, label: t('marketingMedia.picker.tabs.homes'), icon: Home, testId: 'media-tab-homes' }, ...ownTabs];
 
   return (
     <div className="space-y-3" data-testid="media-picker">

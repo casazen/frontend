@@ -208,18 +208,20 @@ const row = (extra: Partial<Campaign>): Campaign => ({
 });
 
 describe('campaign list', () => {
-  it('links each row to its page, names «Tutte le case» and never shows a zero send as a success', async () => {
+  it('links each row to its page, names «Tutte le case» and «Nessuna casa» and never shows a zero send as a success', async () => {
     vi.mocked(ApiClient.get).mockResolvedValue({ count: 3, eligible: 3, matching: 8 });
     view(
       <CampaignList
         campaigns={[
           row({ id: 'r1', status: 'Sent', sentAt: '2026-11-20T09:00:00Z', propertyId: 'p1', propertyName: 'Villa Ulivi' }),
           row({ id: 'r2' }),
+          row({ id: 'r3', subjectKind: 'brand' }),
         ]}
       />,
       '/list',
     );
     const rows = screen.getAllByTestId('campaign-row');
+    expect(within(rows[2]).getByTestId('campaign-row-property')).toHaveTextContent('Nessuna casa');
     expect(within(rows[0]).getByTestId('campaign-pill')).toHaveTextContent('Non partita');
     expect(within(rows[0]).getByTestId('campaign-row-property')).toHaveTextContent('Villa Ulivi');
     expect(within(rows[1]).getByTestId('campaign-row-property')).toHaveTextContent('Tutte le case');

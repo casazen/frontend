@@ -258,7 +258,7 @@ describe('campaign wizard', () => {
     fireEvent.click(await screen.findByTestId('campaign-save-draft'));
 
     expect(await screen.findByText('Bozza salvata')).toBeVisible();
-    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', segmentId: 'group-1', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
+    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', subjectKind: null, segmentId: 'group-1', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
   }, 20_000);
 
   it('creates a campaign written by hand once and reuses it when the send is tried again', async () => {

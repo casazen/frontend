@@ -33,7 +33,7 @@ import { replaceManualEvent, type ManualEvent } from './manual-event';
 import { marketingErrorText } from './marketing-error';
 import { PickCard } from './pick-card';
 import { PropertyScopePicker } from './places/property-scope-picker';
-import { ALL_HOMES, apiPropertyId, isAllHomes, useAllHomesAllowed } from './places/property-scope';
+import { apiPropertyId, apiSubject, choiceOf, isAllHomes, isNoHome, useAllHomesAllowed, useNoHomeAllowed } from './places/property-scope';
 import { propertyOption, type PropertyOption } from './property-options';
 import { reachOf, useEmailsPaused } from './reach';
 import { recipeText } from './recipe-text';
@@ -78,7 +78,7 @@ function draftOfIdea(idea: GeneratedContent): CampaignDraft {
   return {
     ...EMPTY_CAMPAIGN_DRAFT,
     goalId: idea.sourceEvent ? 'event' : 'custom',
-    propertyId: idea.propertyId ?? ALL_HOMES,
+    propertyId: choiceOf(idea),
     segmentId: idea.segmentId ?? '',
     event: idea.sourceEvent ?? null,
     assetId: idea.id,
@@ -216,7 +216,16 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         campaignId = (await saveAssetDraft(draft.assetId, { subject, body })).id;
         setSavedId(campaignId);
       } else if (!campaignId) {
-        campaignId = (await campaignsApi.createDraft({ propertyId: apiPropertyId(propertyId), segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
+        campaignId = (
+          await campaignsApi.createDraft({
+            propertyId: apiPropertyId(propertyId),
+            subjectKind: apiSubject(propertyId),
+            segmentId: draft.segmentId,
+            subject,
+            body,
+            bodyFormat: 'text',
+          })
+        ).id;
         setSavedId(campaignId);
       }
       if (submit) await campaignsApi.submitForApproval({ campaignId });
@@ -450,6 +459,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
             goal={goal}
             property={property}
             allHomes={isAllHomes(propertyId) ? propertyOptions.length : null}
+            noHome={isNoHome(propertyId)}
             segment={segment}
             unreachable={unreachable}
             capped={capped}
@@ -496,6 +506,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
   const selectedSegmentId = draft.segmentId || (recommendedId && draft.recipeId === goal?.recipeId ? recommendedId : '');
   const env = { t, language: i18n.language, propertyName: (id: string) => properties.find((item) => item.id === id)?.name };
   const allowAll = useAllHomesAllowed(properties.length);
+  const allowNoHome = useNoHomeAllowed(properties.length) || isNoHome(propertyId);
   const reachProperty = apiPropertyId(propertyId) ?? undefined;
   const chosenRecipe = !selectedSegmentId && recipe && draft.recipeId === recipe.id ? recipe : undefined;
   const segmentReach = usePreviewCount(selectedSegmentId, reachProperty);
@@ -518,7 +529,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
           {t('marketingHub.campaignWizard.audience.noProperties')}
         </Alert>
       ) : null}
-      {properties.length > 1 || loadingProperties ? (
+      {properties.length > 1 || loadingProperties || (allowNoHome && properties.length > 0) ? (
         <section aria-labelledby="campaign-property-title" className="space-y-3">
           <h4 id="campaign-property-title" className="font-semibold">
             {t('marketingHub.campaignWizard.audience.property')}
@@ -534,6 +545,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
               onChange={(id) => onUpdate({ propertyId: id })}
               testIdPrefix="campaign-property"
               allowAll={allowAll || isAllHomes(propertyId)}
+              allowNoHome={allowNoHome}
             />
           )}
         </section>
@@ -698,6 +710,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
     mutationFn: (steer: ToneSteer | null) =>
       marketingStudioApi.generate({
         propertyId: apiPropertyId(propertyId),
+        subjectKind: apiSubject(propertyId),
         segmentId: draft.segmentId,
         channel: 'email',
         brief: briefFor(steer),
@@ -723,7 +736,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
     setChosen(null);
     onDraftChange({ ...draft, assetId: applied.assetId, subject: applied.subject, body: applied.body, steer: null });
   };
-  const templateTarget = { propertyId: apiPropertyId(propertyId), segmentId: draft.segmentId, event: draft.event };
+  const templateTarget = { propertyId: apiPropertyId(propertyId), subjectKind: apiSubject(propertyId), segmentId: draft.segmentId, event: draft.event };
   // With templates on, writing by hand starts from the blank template: the text is a content of the studio, with its layout and history.
   const writeMyself = () =>
     templates
@@ -732,6 +745,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
             template: BLANK_TEMPLATE,
             language: defaultTemplateLanguage(i18n.language),
             propertyId: templateTarget.propertyId,
+            subjectKind: templateTarget.subjectKind,
             segmentId: draft.segmentId,
             sourceEvent: draft.event ?? undefined,
           },
@@ -892,6 +906,7 @@ interface ConfirmStepProps {
   goal: CampaignGoal;
   property: PropertyOption | undefined;
   allHomes: number | null;
+  noHome: boolean;
   segment: Segment | undefined;
   unreachable: boolean;
   capped: boolean;
@@ -900,7 +915,7 @@ interface ConfirmStepProps {
   onChangeGroup: () => void;
 }
 
-function ConfirmStep({ draft, studio, goal, property, allHomes, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
+function ConfirmStep({ draft, studio, goal, property, allHomes, noHome, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
   const senderName = useMarketingSender().data?.fromName || property?.name || '';
@@ -915,7 +930,11 @@ function ConfirmStep({ draft, studio, goal, property, allHomes, segment, unreach
     { label: t('marketingHub.campaignWizard.confirm.goal'), value: t(`marketingHub.goals.${goal.id}.title`) },
     {
       label: t('marketingHub.campaignWizard.confirm.property'),
-      value: allHomes !== null ? t('marketingMedia.scope.allSummary', { count: allHomes }) : (property?.name ?? '—'),
+      value: noHome
+        ? t('marketingMedia.scope.noHomeSummary')
+        : allHomes !== null
+          ? t('marketingMedia.scope.allSummary', { count: allHomes })
+          : (property?.name ?? '—'),
     },
     {
       label: t('marketingHub.campaignWizard.confirm.group'),

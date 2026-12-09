@@ -2,7 +2,10 @@
   "scope": {
     "allTitle": "Tutte le case",
     "allDescription": "Un contenuto per le tue {{count}} case insieme: foto di ognuna e link alla pagina del tuo sito.",
-    "allSummary": "Tutte le case ({{count}})"
+    "allSummary": "Tutte le case ({{count}})",
+    "noHomeTitle": "Nessuna casa",
+    "noHomeDescription": "Per un evento o per il tuo marchio: niente foto né dati delle case, le immagini le scegli tu.",
+    "noHomeSummary": "Nessuna casa (evento o marchio)"
   },
   "events": {
     "modeLabel": "Dove cercare gli eventi",
@@ -20,8 +23,10 @@
       "homes": "Foto delle case",
       "library": "Le mie immagini",
       "create": "Crea grafica",
-      "place": "Foto del luogo"
-    }
+      "place": "Foto del luogo",
+      "brand": "Immagine del marchio"
+    },
+    "noBrandImage": "Il tuo profilo non ha un'immagine di copertina: scegli un'immagine tra le tue, creane una o aggiungi una foto del luogo."
   },
   "library": {
     "hint": "Immagini JPEG o PNG fino a 10 MB. Prima di caricarle togliamo i dati nascosti, come la posizione.",
