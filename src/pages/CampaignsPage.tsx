@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import type { GeneratedContent } from '@/api/marketing-studio.api';
@@ -18,6 +18,8 @@ import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
 import { IdeasStrip } from '@/features/marketing/ideas-strip';
 import { PickCard } from '@/features/marketing/pick-card';
 import { SettingsWizard } from '@/features/marketing/settings-wizard';
+import { META_SOCIAL_PAGE_PATH } from '@/features/marketing/meta/meta-callback';
+import { SocialPostWizard } from '@/features/marketing/social/social-post-wizard';
 import { CARD_LIFT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useCampaigns } from '@/queries/campaigns';
@@ -28,6 +30,8 @@ interface WizardRequest {
 }
 
 const STARTER_GOALS = CAMPAIGN_GOALS.slice(0, 3);
+// With the social page, posts and adverts live there: this library keeps the e-mails.
+const EMAIL_ONLY = ['email'] as const;
 const EMPTY_STEPS = [
   { id: 'group', icon: UsersRound },
   { id: 'write', icon: Sparkles },
@@ -77,6 +81,13 @@ export function CampaignsPage() {
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [contentOpen, setContentOpen] = useState(false);
+  const navigate = useNavigate();
+  const createdPost = useRef(false);
+  const socialHub = flags.marketingSocialHub;
+  const closeSocialWizard = () => {
+    setContentOpen(false);
+    if (createdPost.current) navigate(META_SOCIAL_PAGE_PATH);
+  };
   const libraryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -198,7 +209,7 @@ export function CampaignsPage() {
       ) : null}
 
       <div ref={libraryRef} className="scroll-mt-24" data-testid="campaigns-ideas-view">
-        <CampaignAssets onCreate={() => setContentOpen(true)} />
+        <CampaignAssets onCreate={socialHub ? undefined : () => setContentOpen(true)} kinds={socialHub ? EMAIL_ONLY : undefined} />
       </div>
 
       <CampaignWizard
@@ -219,22 +230,32 @@ export function CampaignsPage() {
         }}
       />
 
-      <Dialog open={contentOpen} onOpenChange={setContentOpen}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{t('marketingHub.campaigns.content')}</DialogTitle>
-            <DialogDescription>{t('marketingHub.campaigns.contentIntro')}</DialogDescription>
-          </DialogHeader>
-          {contentOpen ? (
-            <CampaignEditor
-              onSaved={() => {
-                setContentOpen(false);
-                requestAnimationFrame(showLibrary);
-              }}
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      {socialHub ? (
+        <SocialPostWizard
+          open={contentOpen}
+          onOpenChange={(open) => !open && closeSocialWizard()}
+          onCreated={() => {
+            createdPost.current = true;
+          }}
+        />
+      ) : (
+        <Dialog open={contentOpen} onOpenChange={setContentOpen}>
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{t('marketingHub.campaigns.content')}</DialogTitle>
+              <DialogDescription>{t('marketingHub.campaigns.contentIntro')}</DialogDescription>
+            </DialogHeader>
+            {contentOpen ? (
+              <CampaignEditor
+                onSaved={() => {
+                  setContentOpen(false);
+                  requestAnimationFrame(showLibrary);
+                }}
+              />
+            ) : null}
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

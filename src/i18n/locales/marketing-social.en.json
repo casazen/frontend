@@ -1,1 +1,93 @@
-{}
+{
+  "page": {
+    "intro": "Prepare posts for Instagram, Facebook and LinkedIn, see when they go out and fix the ones that did not.",
+    "newPost": "New post",
+    "newAd": "New advert",
+    "postsTitle": "Your posts",
+    "viewLabel": "View",
+    "viewList": "List",
+    "viewCalendar": "Calendar",
+    "empty": "You have not published or scheduled any post yet. Write one: the AI proposes the text, you pick the photos and when to publish it.",
+    "nothingToPublish": "No post to publish: the ones you wrote are already scheduled or published.",
+    "loadMore": "Show more"
+  },
+  "filters": {
+    "statusLabel": "Filter by status",
+    "status": {
+      "all": "All",
+      "toPublish": "To publish",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "failed": "Not published"
+    },
+    "platformLabel": "Filter by network",
+    "allPlatforms": "All networks"
+  },
+  "post": {
+    "open": "Open",
+    "openToPublish": "Open and publish",
+    "view": "View on {{platform}}",
+    "retry": "Retry",
+    "retried": "New attempt started: the post goes out again on the networks it missed.",
+    "reschedule": "Move",
+    "newTime": "New date and time (Italian time)",
+    "saveTime": "Save the new time",
+    "rescheduled": "Time updated."
+  },
+  "calendar": {
+    "previous": "Previous month",
+    "next": "Next month"
+  },
+  "ads": {
+    "title": "Adverts to copy",
+    "intro": "CasaZen writes the advert; you paste it into the network's ads manager. Copying the advert approves it."
+  },
+  "copy": {
+    "headline": "Headline",
+    "text": "Text",
+    "callToAction": "Call to action",
+    "keywords": "Keywords",
+    "link": "Link"
+  },
+  "wizard": {
+    "titlePost": "New post",
+    "titleAd": "New advert",
+    "done": "Done",
+    "steps": {
+      "where": "Where",
+      "topic": "Topic",
+      "preview": "Photos and preview",
+      "publish": "Publish"
+    },
+    "where": {
+      "heading": "Where it goes out and which home it is about",
+      "purpose": "Pick the network or the advert and the home (or all homes) you want to talk about."
+    },
+    "topic": {
+      "heading": "What do you want to talk about",
+      "purpose": "Pick a local event or write the idea in a few words: the AI writes the text in the language you ask for."
+    },
+    "preview": {
+      "heading": "Photos and preview",
+      "purpose": "Pick the photos and see how it will look. You can fix the text in the studio.",
+      "photos": "Photos of the post",
+      "edit": "Edit the text in the studio",
+      "photosPending": "The chosen photos are saved when you continue."
+    },
+    "publish": {
+      "heading": "Publish or copy",
+      "purpose": "Publish now, schedule a time or copy the text to publish it yourself.",
+      "copyTitle": "Copy and publish it yourself",
+      "copyText": "Copy the public text of the post (without the internal title) and paste it on the network. Copying it approves it.",
+      "adTitle": "Copy the advert",
+      "adText": "Copy the fields of the advert, one per line, and paste them into the ads manager. Copying it approves it."
+    }
+  },
+  "errors": {
+    "notRetryable": "This post cannot be retried: it already went out everywhere or a newer one was made.",
+    "notReschedulable": "This post can no longer be moved: it is being published, published or cancelled.",
+    "filterInvalid": "The chosen filters are not valid. Reload the page and try again.",
+    "postNotFound": "This post no longer exists or is not one you can see.",
+    "scheduleTime": "Pick a time at least a few minutes ahead and no more than 6 months away."
+  }
+}

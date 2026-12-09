@@ -1,4 +1,5 @@
 import { ApiClient } from './client';
+import type { LatestSocialPost } from './marketing-social.api';
 
 export const marketingChannels = [
   'email',
@@ -91,6 +92,9 @@ export interface GeneratedContent {
   revision?: number;
   updatedAt?: string | null;
   content?: MarketingCreative | null;
+  // The page the content points to, tagged for the count: what a copied post links, never the API address that redirects.
+  publicUrl?: string | null;
+  latestPost?: LatestSocialPost | null;
 }
 
 export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore';
@@ -140,6 +144,7 @@ export const assetQueryKey = ['marketing-assets'];
 // answers the same campaign, and refuses once it left the draft).
 export const saveAssetDraft = (id: string, edit?: { subject: string; body: string; baseRevision?: number }) =>
   ApiClient.post<{ id: string }>(studio + '/assets/' + id + '/draft', edit ?? {});
+export const approveAsset = (id: string) => ApiClient.post<GeneratedContent>(studio + '/assets/' + id + '/approve', {});
 export const dismissAsset = (id: string) => ApiClient.post<void>(studio + '/assets/' + id + '/dismiss', {});
 export const marketingStudioApi = {
   assets: () => ApiClient.get<GeneratedContent[]>(studio + '/assets'),

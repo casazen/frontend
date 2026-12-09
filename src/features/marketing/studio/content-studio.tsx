@@ -97,9 +97,11 @@ interface ContentStudioProps {
   onSaved?: (asset: GeneratedContent) => void;
   onDirtyChange?: (dirty: boolean) => void;
   className?: string;
+  // Inside a dialog the studio fills it: the fields and the preview scroll, the save bar stays below them and never covers a field.
+  fill?: boolean;
 }
 
-export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className }: ContentStudioProps) {
+export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className, fill = false }: ContentStudioProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
@@ -251,8 +253,28 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   ];
   const quickAsks = [...QUICK_ASKS.common, ...(email ? QUICK_ASKS.email : QUICK_ASKS.social)];
 
-  return (
-    <div className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', className)} data-testid="content-studio">
+  const saveBar = (
+    <div
+      className={cn('flex flex-wrap items-center gap-2 border-t bg-background/95 py-3', fill ? 'shrink-0' : 'sticky bottom-0 mt-auto backdrop-blur')}
+      data-testid="studio-save-bar"
+    >
+      <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
+        {dirty ? t('marketingHub.studio.unsaved') : t('marketingHub.studio.savedVersion', { number: baseline.revision })}
+      </span>
+      <Button type="button" variant="ghost" disabled={!dirty || busy} onClick={() => load(asset)} data-testid="studio-discard">
+        {t('marketingHub.studio.discard')}
+      </Button>
+      <Button type="button" disabled={!dirty || busy} loading={save.isPending} onClick={() => save.mutate()} data-testid="studio-save">
+        {t('marketingHub.studio.save')}
+      </Button>
+    </div>
+  );
+
+  const grid = (
+    <div
+      className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', fill ? 'flex-1 overflow-y-auto overscroll-contain pb-2' : className)}
+      data-testid={fill ? 'studio-scroll' : 'content-studio'}
+    >
       <div className="flex min-h-0 flex-col gap-4">
         <Segmented label={t('marketingHub.studio.sections.label')} value={section} onValueChange={setSection} options={sections} />
 
@@ -484,17 +506,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
           </ul>
         ) : null}
 
-        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t bg-background/95 py-3 backdrop-blur">
-          <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
-            {dirty ? t('marketingHub.studio.unsaved') : t('marketingHub.studio.savedVersion', { number: baseline.revision })}
-          </span>
-          <Button type="button" variant="ghost" disabled={!dirty || busy} onClick={() => load(asset)} data-testid="studio-discard">
-            {t('marketingHub.studio.discard')}
-          </Button>
-          <Button type="button" disabled={!dirty || busy} loading={save.isPending} onClick={() => save.mutate()} data-testid="studio-save">
-            {t('marketingHub.studio.save')}
-          </Button>
-        </div>
+        {fill ? null : saveBar}
       </div>
 
       <div className="min-w-0 space-y-3 rounded-2xl bg-muted/40 p-3 sm:p-4" data-testid="studio-preview">
@@ -538,6 +550,15 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
       </div>
     </div>
   );
+
+  return fill ? (
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)} data-testid="content-studio">
+      {grid}
+      {saveBar}
+    </div>
+  ) : (
+    grid
+  );
 }
 
 interface ContentStudioDialogProps {
@@ -564,13 +585,14 @@ export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChang
   };
   return (
     <Dialog open={assetId !== null} onOpenChange={close}>
-      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-y-auto p-4 sm:p-6">
-        <DialogHeader>
+      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-hidden p-4 sm:p-6" data-testid="studio-dialog">
+        <DialogHeader className="shrink-0 pr-10">
           <DialogTitle>{t('marketingHub.studio.title')}</DialogTitle>
           <DialogDescription>{t('marketingHub.studio.description')}</DialogDescription>
         </DialogHeader>
         {confirmClose ? (
           <Alert
+            className="shrink-0"
             variant="warning"
             action={
               <div className="flex gap-2">
@@ -587,11 +609,11 @@ export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChang
           </Alert>
         ) : null}
         {notice ? (
-          <Alert variant="info" data-testid="studio-notice">
+          <Alert variant="info" className="shrink-0" data-testid="studio-notice">
             {notice}
           </Alert>
         ) : null}
-        {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} /> : null}
+        {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} fill /> : null}
       </DialogContent>
     </Dialog>
   );

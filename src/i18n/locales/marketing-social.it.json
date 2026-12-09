@@ -1,1 +1,93 @@
-{}
+{
+  "page": {
+    "intro": "Prepara i post per Instagram, Facebook e LinkedIn, guarda quando escono e sistema quelli che non sono partiti.",
+    "newPost": "Nuovo post",
+    "newAd": "Nuovo annuncio",
+    "postsTitle": "I tuoi post",
+    "viewLabel": "Vista",
+    "viewList": "Elenco",
+    "viewCalendar": "Calendario",
+    "empty": "Non hai ancora pubblicato o programmato post. Scrivine uno: l'AI ti propone il testo, tu scegli le foto e quando pubblicarlo.",
+    "nothingToPublish": "Nessun post da pubblicare: quelli che hai scritto sono già programmati o pubblicati.",
+    "loadMore": "Mostra altri"
+  },
+  "filters": {
+    "statusLabel": "Filtra per stato",
+    "status": {
+      "all": "Tutti",
+      "toPublish": "Da pubblicare",
+      "scheduled": "Programmati",
+      "published": "Pubblicati",
+      "failed": "Non pubblicati"
+    },
+    "platformLabel": "Filtra per social",
+    "allPlatforms": "Tutti i social"
+  },
+  "post": {
+    "open": "Apri",
+    "openToPublish": "Apri e pubblica",
+    "view": "Vedi su {{platform}}",
+    "retry": "Riprova",
+    "retried": "Nuovo tentativo avviato: il post riparte sui social dove non era uscito.",
+    "reschedule": "Sposta",
+    "newTime": "Nuova data e ora (ora italiana)",
+    "saveTime": "Salva il nuovo orario",
+    "rescheduled": "Orario aggiornato."
+  },
+  "calendar": {
+    "previous": "Mese precedente",
+    "next": "Mese successivo"
+  },
+  "ads": {
+    "title": "Annunci da copiare",
+    "intro": "CasaZen scrive il testo dell'annuncio; lo incolli tu nel gestore inserzioni del social. Copiando l'annuncio lo approvi."
+  },
+  "copy": {
+    "headline": "Titolo",
+    "text": "Testo",
+    "callToAction": "Invito all'azione",
+    "keywords": "Parole chiave",
+    "link": "Link"
+  },
+  "wizard": {
+    "titlePost": "Nuovo post",
+    "titleAd": "Nuovo annuncio",
+    "done": "Fine",
+    "steps": {
+      "where": "Dove",
+      "topic": "Di cosa parli",
+      "preview": "Foto e anteprima",
+      "publish": "Pubblica"
+    },
+    "where": {
+      "heading": "Dove esce e di quale casa parla",
+      "purpose": "Scegli il social o l'annuncio e la casa (o tutte le case) di cui vuoi parlare."
+    },
+    "topic": {
+      "heading": "Di cosa vuoi parlare",
+      "purpose": "Scegli un evento della zona o scrivi in poche parole l'idea: l'AI scrive il testo nella lingua che chiedi."
+    },
+    "preview": {
+      "heading": "Foto e anteprima",
+      "purpose": "Scegli le foto e guarda come apparirà. Puoi correggere il testo nello studio.",
+      "photos": "Foto del post",
+      "edit": "Modifica il testo nello studio",
+      "photosPending": "Le foto scelte si salvano quando prosegui."
+    },
+    "publish": {
+      "heading": "Pubblica o copia",
+      "purpose": "Pubblica subito, programma un orario o copia il testo per pubblicarlo tu.",
+      "copyTitle": "Copia e pubblica tu",
+      "copyText": "Copia il testo pubblico del post (senza il titolo interno) e incollalo sul social. Copiandolo lo approvi.",
+      "adTitle": "Copia l'annuncio",
+      "adText": "Copia i campi dell'annuncio, uno per riga, e incollali nel gestore inserzioni. Copiandolo lo approvi."
+    }
+  },
+  "errors": {
+    "notRetryable": "Questo post non si può riprovare: è già uscito ovunque o ne è stato fatto uno più recente.",
+    "notReschedulable": "Questo post non si può più spostare: è già in pubblicazione, pubblicato o annullato.",
+    "filterInvalid": "I filtri scelti non sono validi. Ricarica la pagina e riprova.",
+    "postNotFound": "Questo post non esiste più o non è tra quelli che puoi vedere.",
+    "scheduleTime": "Scegli un orario tra almeno qualche minuto e non oltre 6 mesi."
+  }
+}
