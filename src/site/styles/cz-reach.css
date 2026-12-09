@@ -140,6 +140,10 @@
   font-size: 0.875rem;
 }
 
+.cz-reach-quick .cz-reach-pill--primary {
+  box-shadow: 0 1px 2px rgb(23 44 46 / 0.12), 0 6px 14px -10px rgb(181 58 10 / 0.7);
+}
+
 @media (max-width: 379px) {
   .cz-reach-quick .cz-reach-pill {
     padding: 0 0.625rem;
@@ -292,6 +296,7 @@
 }
 
 .cz-reach-drop__link[aria-current='page'] {
+  background-color: var(--cream-100);
   color: var(--ink-800);
   font-weight: 600;
 }

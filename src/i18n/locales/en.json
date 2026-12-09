@@ -29255,7 +29255,7 @@
         "demo": "Try the demo",
         "demoHint": "Sample data, no account needed.",
         "invite": "Request an invite",
-        "inviteHint": "Opens an e-mail for you to check and send: we will get back to you.",
+        "inviteHint": "Opens an e-mail for you to check and send. We will get back to you.",
         "inviteOnly": "Invite-only access",
         "subject": "Invitation request for CasaZen"
       },
