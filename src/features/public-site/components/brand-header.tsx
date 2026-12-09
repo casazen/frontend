@@ -9,6 +9,7 @@ import { inviteHref } from '@/site/site-links';
 import { sitePageById, type SitePageId } from '@/site/site-pages';
 
 const SITE_NAV: { id: SitePageId; key: string }[] = [
+  { id: 'aiPms', key: 'site.nav.ai' },
   { id: 'shortRent', key: 'site.nav.shortRent' },
   { id: 'longRent', key: 'site.nav.longRent' },
   { id: 'features', key: 'site.nav.features' },

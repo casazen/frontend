@@ -18,6 +18,7 @@ interface SiteLayoutProps {
 }
 
 const NAV: { id: SitePageId; key: string }[] = [
+  { id: 'aiPms', key: 'site.nav.ai' },
   { id: 'shortRent', key: 'site.nav.shortRent' },
   { id: 'longRent', key: 'site.nav.longRent' },
   { id: 'features', key: 'site.nav.features' },
@@ -30,6 +31,13 @@ const SOLUTIONS: { id: SitePageId; key: string }[] = [
   { id: 'longRent', key: 'site.nav.longRent' },
   { id: 'suppliers', key: 'site.nav.suppliers' },
 ];
+
+const TOP_PAGES: { id: SitePageId; key: string }[] = [
+  { id: 'aiPms', key: 'site.nav.ai' },
+  { id: 'features', key: 'site.nav.features' },
+];
+
+const PRICING_HREF = '/#prezzi';
 
 const FOOTER_LINK = 'text-ink-200 hover:text-white hover:underline underline-offset-4';
 
@@ -81,17 +89,24 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
                   </ul>
                 </details>
               </li>
+              {TOP_PAGES.map(({ id, key }) => (
+                <li key={id}>
+                  <a
+                    href={sitePageById(id).path}
+                    aria-current={current === id ? 'page' : undefined}
+                    className={
+                      current === id
+                        ? 'border-b-2 border-terra-500 pb-1 font-semibold text-ink-800'
+                        : 'border-b-2 border-transparent pb-1 text-ink-500 hover:text-ink-800'
+                    }
+                  >
+                    {t(key)}
+                  </a>
+                </li>
+              ))}
               <li>
-                <a
-                  href={sitePageById('features').path}
-                  aria-current={current === 'features' ? 'page' : undefined}
-                  className={
-                    current === 'features'
-                      ? 'border-b-2 border-terra-500 pb-1 font-semibold text-ink-800'
-                      : 'border-b-2 border-transparent pb-1 text-ink-500 hover:text-ink-800'
-                  }
-                >
-                  {t('site.nav.features')}
+                <a href={PRICING_HREF} className="border-b-2 border-transparent pb-1 text-ink-500 hover:text-ink-800">
+                  {t('site.nav.pricing')}
                 </a>
               </li>
               <li>
@@ -149,6 +164,11 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
                   </a>
                 </li>
               ))}
+              <li>
+                <a href={PRICING_HREF} className={FOOTER_LINK}>
+                  {t('site.nav.pricing')}
+                </a>
+              </li>
             </ul>
           </div>
           <div>

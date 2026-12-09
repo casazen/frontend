@@ -6,6 +6,7 @@ import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES } from '@/features/public-s
 import { createSiteI18n } from '../site-i18n';
 import { SiteApp } from '../site-app';
 import { SITE_PAGES, type SitePageId } from '../site-pages';
+import { AGENCY_BANDS, formatEuro, SITE_PLANS } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 
 const LEGAL: SiteLegal = {
@@ -98,12 +99,52 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render('home', LEGAL, 'it', false)).toContain('href="mailto:info@example.com');
   });
 
-  it.each(SITE_PAGES.map((page) => page.id))('render_%s_hasNoSignupNoRegistrationAndNoPrices', (page) => {
+  it.each(SITE_PAGES.map((page) => page.id))('render_%s_hasNoSignupAndNoRegistration', (page) => {
     for (const lng of ['it', 'en'] as const) {
       const html = render(page, LEGAL, lng);
       expect(html, `${page} ${lng}`).not.toMatch(/href="\/(signup|register)/);
       expect(html, `${page} ${lng}`).not.toMatch(/href="\/prezzi/);
-      expect(html, `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
+    }
+  });
+
+  it.each(['home', 'aiPms'] as const)('render_%s_showsThePublicPricesOfEveryPlan', (page) => {
+    for (const lng of ['it', 'en'] as const) {
+      const doc = new DOMParser().parseFromString(render(page, LEGAL, lng), 'text/html');
+      const pricing = doc.querySelector('#prezzi');
+      expect(pricing, `${page} ${lng}`).not.toBeNull();
+      const text = pricing?.textContent ?? '';
+      for (const plan of SITE_PLANS) expect(text, `${page} ${lng} ${plan.id}`).toContain(formatEuro(plan.monthly, lng));
+      for (const band of AGENCY_BANDS) expect(text, `${page} ${lng} ${band.from}`).toContain(formatEuro(band.monthly, lng));
+      for (const name of ['Starter', 'Pro', 'Scale', 'Agency']) expect(text, `${page} ${lng}`).toContain(name);
+    }
+    expect(render(page)).toContain('€\u00a029');
+    expect(render(page, LEGAL, 'en')).toContain('€9.90');
+  });
+
+  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+    for (const lng of ['it', 'en'] as const) {
+      expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
+    }
+  });
+
+  it('render_home_putsTheAiFirstAndLinksThePmsAiPage', () => {
+    const doc = new DOMParser().parseFromString(render('home'), 'text/html');
+    expect(doc.querySelector('h1')?.textContent).toContain("Il resto lo gestisce l'AI.");
+    expect(doc.querySelector('#automazioni')).not.toBeNull();
+    expect(doc.querySelector('#ai-al-lavoro')).not.toBeNull();
+    expect(doc.querySelectorAll('img[src^="/site/ai/"]').length).toBeGreaterThanOrEqual(8);
+    expect(doc.querySelector('header a[href="/pms-ai"]')?.textContent).toBe('PMS AI');
+    expect(doc.querySelector('header a[href="/#prezzi"]')).not.toBeNull();
+    expect(doc.querySelector('footer a[href="/pms-ai"]')).not.toBeNull();
+  });
+
+  it('render_aiPms_answersWhatAnAiPmsIsWithThePriceOfTheCheapestPlan', () => {
+    for (const lng of ['it', 'en'] as const) {
+      const doc = new DOMParser().parseFromString(render('aiPms', LEGAL, lng), 'text/html');
+      expect(doc.querySelector('h1')?.textContent, lng).toMatch(lng === 'it' ? /^PMS AI per affitti brevi e lunghi$/ : /^AI PMS for short and long-term rentals$/);
+      const answers = Array.from(doc.querySelectorAll('details p'), (node) => node.textContent ?? '');
+      expect(answers.some((answer) => answer.includes(formatEuro(29, lng))), lng).toBe(true);
+      expect(answers.join(' '), lng).not.toContain('{{');
     }
   });
 

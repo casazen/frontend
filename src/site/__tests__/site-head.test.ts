@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOrganizationJsonLd, buildSiteHead, buildWebSiteJsonLd } from '../site-head';
+import { buildFaqJsonLd, buildOrganizationJsonLd, buildSiteHead, buildSoftwareApplicationJsonLd, buildWebSiteJsonLd } from '../site-head';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 
@@ -32,7 +32,8 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
   it('buildSiteHead_homeWithPublicOrigin_declaresTheSearchOfHomesAsTheSearchOfTheSite', () => {
     const head = buildSiteHead({ page: sitePageById('home'), title: 'T', description: 'D', origin: 'https://site.example.test', legal: NO_LEGAL });
 
-    expect(head.match(/application\/ld\+json/g)).toHaveLength(2);
+    expect(head.match(/application\/ld\+json/g)).toHaveLength(3);
+    expect(head).toContain('"@type":"SoftwareApplication"');
     expect(head).toContain('"urlTemplate":"https://site.example.test/search?where={search_term_string}"');
     expect(buildWebSiteJsonLd('https://site.example.test')).toMatchObject({
       '@type': 'WebSite',
@@ -59,7 +60,7 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
     expect(head).toContain('<title>A &amp; B &lt;x&gt;</title>');
     expect(head).toContain('content="&quot;quoted&quot;"');
     expect(head).not.toContain('</script><script>');
-    expect(head.match(/<\/script>/g)).toHaveLength(1);
+    expect(head.match(/<\/script>/g)).toHaveLength(2);
   });
 
   it('buildOrganizationJsonLd_holderWithoutPartitaIva_isNotDeclaredAsALegalEntity', () => {
@@ -90,5 +91,29 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       address: 'Via Esempio 1, 22100 Como',
       email: 'info@example.com',
     });
+  });
+
+  it('buildSiteHead_pmsAi_declaresTheSoftwareWithItsPricesAndTheQuestionsOfThePage', () => {
+    const faq = [{ question: "Che cos'è un PMS AI?", answer: 'Un gestionale <con> AI.' }];
+    const head = buildSiteHead({ page: sitePageById('aiPms'), title: 'T', description: 'D', origin: 'https://site.example.test', legal: NO_LEGAL, faq });
+
+    expect(head.match(/application\/ld\+json/g)).toHaveLength(2);
+    expect(head).toContain('<link rel="canonical" href="https://site.example.test/pms-ai" />');
+    expect(head).not.toContain('<con>');
+    expect(buildFaqJsonLd(faq)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [{ '@type': 'Question', name: "Che cos'è un PMS AI?", acceptedAnswer: { '@type': 'Answer', text: 'Un gestionale <con> AI.' } }],
+    });
+    expect(buildSoftwareApplicationJsonLd('https://site.example.test', 'D')).toMatchObject({
+      '@type': 'SoftwareApplication',
+      name: 'CasaZen',
+      url: 'https://site.example.test/',
+      description: 'D',
+      offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: 29, highPrice: 199, offerCount: 3 },
+    });
+    expect(buildSoftwareApplicationJsonLd(null, 'D')).not.toHaveProperty('url');
+    expect(Object.keys(buildSoftwareApplicationJsonLd(null, 'D'))).not.toEqual(expect.arrayContaining(['aggregateRating']));
+    expect(buildSoftwareApplicationJsonLd(null, 'D')).not.toHaveProperty('review');
   });
 });

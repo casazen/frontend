@@ -24,18 +24,20 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CasaZenRing } from '@/components/brand/casazen-mark';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH, type SeoFeaturedPage } from '@/features/public-seo/seo-paths';
+import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { TourEntry } from './demo-tour';
 import { HomeSearch } from './home-search';
-import { ChannelsCatalogue, ChannelsStrip, ProductShowcase, SiteExamples } from './home-showcase';
-import { HeroArt, ThemeSwatches } from './site-art';
+import { ChannelsCatalogue, ChannelsStrip, SiteExamples } from './home-showcase';
+import { ThemeSwatches } from './site-art';
+import { AiHeroScene } from './ai-3d';
+import { AiDay, AutomationGallery, AutomationGrid, ControlLevels, PricingSection } from './ai-sections';
 import {
   BulletList,
   CardGrid,
   CheckList,
-  Compare,
   Eyebrow,
   Faq,
   FactsStrip,
@@ -50,16 +52,15 @@ import {
 } from './site-blocks';
 
 /**
- * Content of the pages of the public site (SEO-VETRINA). Every claim matches a feature that exists today (inventory of
- * 2026-10-13): no channel-manager API, no automatic Alloggiati Web transmission, no Ross1000/CIR in the product, no team,
- * mobile app. AI Agents are offered as a separate module. The figures of the strip under the hero are facts of the product, not
- * statistics: there are no customers, ratings or testimonials to quote, and none is invented.
+ * Content of the pages of the public site (SEO-VETRINA). Every claim matches a feature that exists today: the AI automations of the
+ * home are the inventory of 2026-12-09 (`ai-sections.tsx`), each with the control the host keeps over it. The figures of the strip under
+ * the hero are facts of the product, not statistics: there are no customers, ratings or testimonials to quote, and none is invented.
  *
- * CasaZen is on private invitation (product owner, 2026-10-13): there is no sign-up button, no prices and no plans. The call
- * to action is "ask for an invitation", an e-mail to the configured contact address (`InviteCta`).
+ * Access is still by invitation: there is no sign-up button, the call to action is "ask for an invitation", an e-mail to the configured
+ * contact address (`InviteCta`). The public prices of the plans are the ones of `site-pricing.ts` (product owner, 2026-12-09).
  *
- * The look is the brand's (the ink and the terracotta of the logo, the accents of the areas of the app for the tiles); the
- * icons and the illustrations are decoration, they add no text and no claim. The copy is in `site.*` of it.json and en.json.
+ * The look is the brand's (the ink and the terracotta of the logo, the accents of the areas of the app for the tiles); the icons, the 3D
+ * scene and the illustrations are decoration, they add no text and no claim. The copy is in `site.*` of it.json and en.json.
  */
 
 /** "Ask for an invitation": an e-mail link when the contact address is configured, otherwise only the notice. */
@@ -119,31 +120,32 @@ function GuideLinks({ title, pages, text }: { title: string; pages: readonly Seo
 const RENT_KINDS = ['short', 'long'] as const;
 
 export function HomePage({ legal }: { legal: SiteLegal }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <>
       <section className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
         <CasaZenRing size={640} className="pointer-events-none absolute -left-44 -top-60 opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:py-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:py-20">
           <div>
-            <Eyebrow>{t('site.home.hero.eyebrow')}</Eyebrow>
+            <Eyebrow>{t('site.ai.hero.eyebrow')}</Eyebrow>
             <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.03] tracking-tight text-ink-800 sm:text-5xl xl:text-6xl">
-              <span className="block">{t('site.home.hero.title1')}</span>
-              <span className="block">{t('site.home.hero.title2')}</span>
-              <span className="block text-terra-700">{t('site.home.hero.title3')}</span>
+              <span className="block">{t('site.ai.hero.title1')}</span>
+              <span className="cz-ai-gradient block">{t('site.ai.hero.title2')}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-500">{t('site.home.hero.subtitle')}</p>
-            <p className="mt-4 max-w-xl text-base text-ink-600">{t('site.tour.intro')}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <TourEntry area="short" />
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-500">{t('site.ai.hero.subtitle')}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <PrimaryLink href="#ai-al-lavoro">{t('site.ai.hero.ctaWatch')}</PrimaryLink>
+              <SecondaryLink href="#prezzi">{t('site.ai.hero.ctaPrices')}</SecondaryLink>
+            </div>
+            <p className="mt-6 max-w-xl text-base text-ink-600">{t('site.ai.hero.tourLabel')}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <TourEntry area="short" secondary />
               <TourEntry area="long" secondary />
             </div>
           </div>
-          <HeroArt />
+          <AiHeroScene />
         </div>
       </section>
-
-      <ChannelsStrip />
 
       <FactsStrip
         items={range(4).map((n) => ({
@@ -152,29 +154,17 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
         }))}
       />
 
-      <HomeSearch />
+      <AutomationGrid />
 
-      <Section title={t('site.home.contrast.title')} intro={t('site.home.contrast.intro')} tone="cream">
-        <Compare
-          beforeTitle={t('site.home.contrast.beforeTitle')}
-          before={range(4).map((n) => t(`site.home.contrast.before${n}`))}
-          afterTitle={t('site.home.contrast.afterTitle')}
-          after={range(4).map((n) => t(`site.home.contrast.after${n}`))}
-        />
-      </Section>
+      <AiDay />
 
-      <div id="come-funziona">
-        <Section title={t('site.home.how.title')} intro={t('site.home.how.intro')}>
-          <Steps
-            items={range(3).map((n) => ({
-              title: t(`site.home.how.step${n}Title`),
-              text: t(`site.home.how.step${n}Text`),
-            }))}
-          />
-        </Section>
-      </div>
+      <AutomationGallery />
 
-      <Section title={t('site.home.rents.title')} intro={t('site.home.rents.intro')}>
+      <ControlLevels />
+
+      <ChannelsStrip />
+
+      <Section title={t('site.home.rents.title')} intro={t('site.home.rents.intro')} tone="cream">
         <div className="grid gap-6 md:grid-cols-2">
           {RENT_KINDS.map((kind) => (
             <FeatureCard
@@ -194,25 +184,16 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
         </div>
       </Section>
 
-      <ProductShowcase />
-
-      <SiteExamples />
-
-      <ChannelsCatalogue />
-
-      <Section title={t('site.home.compliance.title')} intro={t('site.home.compliance.intro')} tone="cream">
-        <CardGrid count={5}>
-          {COMPLIANCE.map(({ key, icon, tint }) => (
-            <FeatureCard
-              key={key}
-              icon={icon}
-              tint={tint}
-              title={t(`site.home.compliance.${key}Title`)}
-              text={t(`site.home.compliance.${key}Text`)}
-            />
-          ))}
-        </CardGrid>
-      </Section>
+      <div id="come-funziona">
+        <Section title={t('site.home.how.title')} intro={t('site.home.how.intro')}>
+          <Steps
+            items={range(3).map((n) => ({
+              title: t(`site.home.how.step${n}Title`),
+              text: t(`site.home.how.step${n}Text`),
+            }))}
+          />
+        </Section>
+      </div>
 
       <section className="relative overflow-hidden bg-ink-700">
         <CasaZenRing size={460} color="#ff9b6b" className="pointer-events-none absolute -left-32 -bottom-40 opacity-[0.1]" />
@@ -229,6 +210,8 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
         </div>
       </section>
 
+      <SiteExamples />
+
       <Section title={t('site.home.operations.title')} intro={t('site.home.operations.intro')}>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {OPERATIONS.map(({ key, icon, tint }) => (
@@ -243,7 +226,23 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
         </div>
       </Section>
 
-      <Section title={t('site.home.audience.title')} intro={t('site.home.audience.intro')} tone="cream">
+      <Section title={t('site.home.compliance.title')} intro={t('site.home.compliance.intro')} tone="cream">
+        <CardGrid count={5}>
+          {COMPLIANCE.map(({ key, icon, tint }) => (
+            <FeatureCard
+              key={key}
+              icon={icon}
+              tint={tint}
+              title={t(`site.home.compliance.${key}Title`)}
+              text={t(`site.home.compliance.${key}Text`)}
+            />
+          ))}
+        </CardGrid>
+      </Section>
+
+      <PricingSection legal={legal} />
+
+      <Section title={t('site.home.audience.title')} intro={t('site.home.audience.intro')}>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {AUDIENCE.map(({ key, icon, tint }) => (
             <FeatureCard
@@ -267,6 +266,10 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
         </div>
       </Section>
 
+      <ChannelsCatalogue />
+
+      <HomeSearch />
+
       <Section title={t('site.home.guides.title')} intro={t('site.home.guides.text')} icon={BookOpen} tint="terra">
         <div className="grid gap-8 sm:grid-cols-2">
           <GuideLinks
@@ -280,18 +283,14 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
             text={(comune) => t('site.home.guides.taxLink', { comune })}
           />
         </div>
-        <div className="mt-8">
+        <div className="mt-8 flex flex-wrap gap-3">
           <SecondaryLink href={SEO_HUB_PATH}>{t('site.home.guides.cta')}</SecondaryLink>
+          <SecondaryLink href={sitePageById('aiPms').path}>{t('site.aiPms.title')}</SecondaryLink>
         </div>
       </Section>
 
       <Section title={t('site.home.faq.title')} intro={t('site.home.faq.intro')} tone="cream">
-        <Faq
-          items={range(8).map((n) => ({
-            question: t(`site.home.faq.q${n}`),
-            answer: t(`site.home.faq.a${n}`),
-          }))}
-        />
+        <Faq items={homeFaq(t, i18n.language)} />
       </Section>
 
       <Section title={t('site.home.finalCta.title')} intro={t('site.home.finalCta.text')} tone="terra">

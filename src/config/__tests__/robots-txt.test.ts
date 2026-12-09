@@ -69,6 +69,7 @@ describe('buildRobotsTxt (SE-02, A8-02)', () => {
       '/sitemap.xml',
       '/fornitori/pulizie-roma',
       '/sitemap-supplier.xml',
+      '/pms-ai',
       '/affitti-brevi',
       '/affitti-lunghi',
       '/funzionalita',
