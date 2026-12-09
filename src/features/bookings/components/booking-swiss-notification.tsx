@@ -27,6 +27,8 @@ type SwissStay = Pick<Booking, 'id' | 'propertyId' | 'checkInDate' | 'status'>;
 interface BookingSwissNotificationProps {
   booking: SwissStay;
   ticino: boolean;
+  // A wizard keeps the host inside its steps: the arrival opens in a panel over it, the property obligations are another page.
+  propertyLink?: boolean;
 }
 
 const NOTICE_VARIANTS: Record<SwissStayNotice, BadgeProps['variant']> = {
@@ -37,7 +39,7 @@ const NOTICE_VARIANTS: Record<SwissStayNotice, BadgeProps['variant']> = {
   nothing: 'outline',
 };
 
-export function BookingSwissNotification({ booking, ticino }: BookingSwissNotificationProps) {
+export function BookingSwissNotification({ booking, ticino, propertyLink = true }: BookingSwissNotificationProps) {
   const { t } = useTranslation();
   const owed = owesSwissNotification(booking.status);
 
@@ -59,7 +61,7 @@ export function BookingSwissNotification({ booking, ticino }: BookingSwissNotifi
         ) : (
           <CantonStay booking={booking} />
         )}
-        <PropertyObligationsLink propertyId={booking.propertyId} />
+        {propertyLink ? <PropertyObligationsLink propertyId={booking.propertyId} /> : null}
       </div>
     </InfoCard>
   );

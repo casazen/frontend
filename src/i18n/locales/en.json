@@ -5774,14 +5774,20 @@
       "guestDataChecking": "Checking the guest data…",
       "guestDataComplete": "The guest data for Alloggiati Web are complete.",
       "guestDataIncomplete": "Some guest data for the Alloggiati Web communication are missing. You can register the arrival anyway and complete them right after.",
-      "guestDataUnknown": "The guest data could not be checked: you can go on and review them in the Alloggiati tab.",
+      "guestDataUnknown": "The guest data could not be checked: you can go on and review them later.",
       "completeGuestData": "Complete the guest data",
       "keep": "Cancel",
       "submit": "Register arrival",
       "submitting": "Registering…",
       "failed": "The arrival could not be registered.",
       "registered": "Arrival registered.",
-      "registeredDataIncomplete": "Arrival registered. Complete the guest data for Alloggiati Web."
+      "registeredDataIncomplete": "Arrival registered. Complete the guest data for Alloggiati Web.",
+      "lateNoticeSwiss": "The check-in day was {{date}}: you can register the arrival now as well. The notification of the guests to the cantonal police is still the one of the check-in day.",
+      "lateNoticePlain": "The check-in day was {{date}}: you can register the arrival now as well.",
+      "guestDataCompleteSwiss": "The guest data for the notification to the cantonal police are complete.",
+      "guestDataIncompleteSwiss": "Some guest data for the notification to the cantonal police are missing. You can register the arrival anyway and complete them right after.",
+      "registeredDataIncompleteSwiss": "Arrival registered. Complete the guest data for the notification to the cantonal police.",
+      "registeredDataIncompletePlain": "Arrival registered. Complete the guest data."
     },
     "detailPage": {
       "loading": "Loading booking...",
@@ -5888,7 +5894,8 @@
       },
       "registerDeparture": {
         "body": "A guided procedure closes the stay: departure, Alloggiati Web, cleaning, tourist tax and property ready.",
-        "title": "Register {{guest}}'s departure"
+        "title": "Register {{guest}}'s departure",
+        "bodySwiss": "A guided procedure closes the stay: departure, guest notification, cleaning, tourist tax and property ready."
       },
       "resendLink": {
         "body": "The guests can no longer use it: send a new one.",
@@ -5900,7 +5907,8 @@
       },
       "sendLink": {
         "body": "With the online check-in the guests fill in the Alloggiati Web data themselves: the link goes out by email.",
-        "title": "Send the guest the link for the documents"
+        "title": "Send the guest the link for the documents",
+        "bodySwiss": "With the online check-in the guests fill in the data for the notification to the cantonal police themselves: the link goes out by email."
       },
       "stayInProgress": {
         "body": "Departure is expected on {{date}}. When the guest leaves, register it: a guided procedure closes the stay.",
@@ -7168,7 +7176,10 @@
         "emailQueued": "New link generated: the email to the guest is queued.",
         "emailFailed": "New link generated, but the email did not leave: {{reason}}. Copy the link and send it to the guest.",
         "generated": "New link generated: copy it and send it to the guest."
-      }
+      },
+      "submitted": "The guest has submitted the online check-in form.",
+      "completedSwiss": "The guest has submitted the online check-in form. The guest details are used for the notification to the cantonal police.",
+      "showGuestNotification": "Go to the guest notification"
     },
     "choose": "Select",
     "documentExpiresOn": {
@@ -7679,7 +7690,8 @@
           "partlyFailed": "Some guests are on Octorate, some are not: {{reason}}.",
           "directSubmission": "CasaZen has already started a direct submission for this stay. Check its status in Alloggiati before proceeding.",
           "senderNotChannelManager": "The guests were not sent to Octorate: for this property the communication to the police does not go through the channel manager.",
-          "sent": "The guests were sent to Octorate."
+          "sent": "The guests were sent to Octorate.",
+          "notActiveSwiss": "The guests were not sent to Octorate: the notification to the cantonal police does not go through the channel manager."
         },
         "octorateError": {
           "octorate_auth": "the connection to Octorate needs to be renewed",
@@ -7695,7 +7707,9 @@
           "CasaZen": "With direct sending CasaZen transmits the communication to the police, not this button: check the status on the Compliance page.",
           "ChannelManagerSends": "Octorate sends the communication to the police when you register the arrival.",
           "Manual": "You make the communication to the police on the Alloggiati Web portal.",
-          "NotApplicable": "This stay owes no communication to the police."
+          "NotApplicable": "This stay owes no communication to the police.",
+          "SwissTicino": "The guests must be notified to the cantonal police within 24 hours of the arrival, on notifiche.ti.ch: CasaZen prepares the file in the guest notification of the booking.",
+          "SwissCanton": "The notification of the guests to the cantonal police follows the law of the canton: check it in the guest notification of the booking."
         },
         "registerArrival": "Register arrival",
         "retryFailed": "We could not try again. Try again in a moment.",
@@ -7714,7 +7728,8 @@
         },
         "title": "Check-in recorded",
         "toBooking": "Back to the booking",
-        "toCompliance": "Go to the compliance page"
+        "toCompliance": "Go to the compliance page",
+        "guestNotificationLink": "Open the guest notification"
       },
       "exitIncomplete": "To save we need the complete data of the guests and the document of the single guest or head of family. Complete them and try again.",
       "field": {
@@ -7757,7 +7772,8 @@
         "consequences": "What happens",
         "description": "Do you confirm that the guests did not arrive?",
         "failed": "We could not mark the stay. Please try again.",
-        "title": "The guest did not arrive"
+        "title": "The guest did not arrive",
+        "consequencePoliceSwiss": "The guests of this stay are not to be notified to the cantonal police."
       },
       "notExpected": {
         "Inactive": {
@@ -7801,6 +7817,18 @@
           "senderManual": {
             "long": "You are the sender: we send nothing to Octorate. You make the communication to the police on the Alloggiati Web portal, and after you confirm we show you the guide.",
             "short": "For now nothing is sent to Octorate"
+          },
+          "swissTicino": {
+            "short": "Nothing is sent to Octorate",
+            "long": "In Ticino we send nothing to Octorate and this button notifies nobody to the police. The guests must be notified to the cantonal police within 24 hours of the arrival: CasaZen prepares the file in the guest notification of the booking, and you upload it on notifiche.ti.ch."
+          },
+          "swissCanton": {
+            "short": "Nothing is sent to Octorate",
+            "long": "In Switzerland we send nothing to Octorate and this button notifies nobody. The guest notification follows the law of the canton and municipality of the accommodation: you find it in the guest notification of the booking and in the property obligations."
+          },
+          "notApplicable": {
+            "short": "Nothing is sent to Octorate",
+            "long": "This property is not in Italy: there is no Alloggiati Web communication and we send nothing to Octorate."
           }
         },
         "routeTitle": "What is sent and how",
@@ -7835,7 +7863,8 @@
           "help": "The law (art. 109 TULPS) requires the data of every guest, minors included. They are needed for the communication to the police and, if the booking is on Octorate, to send the guests.",
           "label": "Guests",
           "purpose": "Check the data of each guest and complete what is missing.",
-          "title": "Who is staying"
+          "title": "Who is staying",
+          "helpSwiss": "These data are needed for the notification of the guests to the cantonal police, as the law of the canton asks: complete what is missing."
         },
         "send": {
           "help": "Nothing is sent until you press “Confirm and send”. Each block has “Edit” to go back to the right step.",
@@ -7972,7 +8001,8 @@
       },
       "title": "Guest check-in",
       "toBooking": "Back to the booking",
-      "toBookings": "Go to the bookings"
+      "toBookings": "Go to the bookings",
+      "guestsIntroSwiss": "Enter every guest staying: their data are needed for the notification of the guests to the cantonal police."
     }
   },
   "cin": {
@@ -8992,6 +9022,11 @@
           "label": "Property",
           "title": "Property ready",
           "hint": "Confirm whether the property is ready for the next guest."
+        },
+        "guestNotification": {
+          "label": "Guest notification",
+          "title": "Guest notification",
+          "hint": "Status of the notification of the guests to the cantonal police for the arrival day."
         }
       },
       "stay": {
@@ -9064,7 +9099,8 @@
         "open": "Complete the guests' data",
         "saved": "Guests' data saved.",
         "title": "Guests' data",
-        "unsaved": "You have changes that are not saved. Save the guests' data, or cancel to leave them."
+        "unsaved": "You have changes that are not saved. Save the guests' data, or cancel to leave them.",
+        "descriptionSwiss": "Fill in what the notification of the guests to the cantonal police needs. Your check-out answers stay as they are."
       },
       "saveAndExit": "Save and exit",
       "summary": {
@@ -9092,14 +9128,26 @@
           "markReady": "Declare the property ready from the compliance page, when it is.",
           "nothing": "There is nothing else to do for this stay.",
           "sendAlloggiati": "Send the Alloggiati communication from the booking page.",
-          "title": "Next step"
+          "title": "Next step",
+          "notifyGuests": "Notify the guests to the cantonal police from the booking page.",
+          "checkGuestNotification": "Check the guest notification from the booking page.",
+          "guestNotificationLink": "Open the guest notification of the booking"
         },
         "propertyNotReady": "The property is not ready yet: it stays in the compliance summary until you declare it ready.",
         "propertyReady": "The property is marked as ready for the next guest.",
         "stayClosed": "In the booking the stay now shows as concluded.",
         "title": "The stay is closed",
         "touristTax": "Tourist tax declared: {{collection}}.",
-        "touristTaxNotCollected": "Tourist tax: not collected. It must be handled according to the municipality's rules."
+        "touristTaxNotCollected": "Tourist tax: not collected. It must be handled according to the municipality's rules.",
+        "swissNotified": "The notification of the guests to the cantonal police is recorded as done for the arrival day.",
+        "swissNotRequired": "For this property the guest notification is not required.",
+        "swissNotOwed": "This stay has no guests to notify.",
+        "swissToNotify": "The notification of the guests to the cantonal police does not show as done yet: check it from the booking page.",
+        "swissToCheck": "CasaZen does not know the status of the notification of the guests to the cantonal police: check it from the booking page."
+      },
+      "guestNotification": {
+        "notBlocking": "The check-out is not blocked.",
+        "dataIncomplete": "Some guest data the notification needs are missing."
       }
     },
     "safety": {
@@ -23395,6 +23443,7 @@
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
+          "For a property in Switzerland the guided check-in, Register arrival and the guided check-out also speak of the notification of the guests to the cantonal police, not of Alloggiati Web: guest data are judged complete on what the notification needs, and Confirm and send notifies no one. In the guided check-out the Guest notification step shows the status of the arrival-day notification without blocking the closing; if it does not show as done, the Next step and What happens now on the booking point you to the guest notification.",
           "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
         ]
       },

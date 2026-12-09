@@ -1,4 +1,4 @@
-import type { AlloggiatiWebStatus } from '@/types/alloggiati.types';
+import type { AlloggiatiWebStatus, GuestNotificationKind } from '@/types/alloggiati.types';
 import type { ComplianceHandoffTopic } from '@/types/compliance-handoff.types';
 import type { DashboardMissing } from '@/types/dashboard.types';
 import type { TouristTaxRateRule, TouristTaxRateVerification } from '@/types/tourist-tax.types';
@@ -301,6 +301,16 @@ export type CheckoutCleaningChoice = 'Request' | 'Skip';
 export const TOURIST_TAX_COLLECTIONS = ['CollectedOnline', 'CollectedAtProperty', 'NotCollected', 'NotDue'] as const;
 export type TouristTaxCollection = (typeof TOURIST_TAX_COLLECTIONS)[number];
 
+export type SwissStayNotificationState = 'Unknown' | 'ToNotify' | 'Notified' | 'NotRequired' | 'NotOwed';
+
+/** `swissState` is null for an Italian stay, and `Unknown` where CasaZen cannot tell (a canton it does not assist, the regimes off, a duty not answered). */
+export interface CheckoutGuestNotification {
+  kind: GuestNotificationKind;
+  swissState: SwissStayNotificationState | null;
+  arrivalDay: string;
+  dueAt: string | null;
+}
+
 export interface CheckoutWizardState {
   bookingId: string;
   bookingStatus: string;
@@ -348,6 +358,8 @@ export interface CheckoutWizardState {
     readyAt: string | null;
     notes: string | null;
   };
+  /** Absent on an API that does not send it yet: the step is the Alloggiati one. */
+  guestNotification?: CheckoutGuestNotification;
 }
 
 export interface CheckoutWizardCompleteResult {
@@ -357,7 +369,7 @@ export interface CheckoutWizardCompleteResult {
   wizard: CheckoutWizardState;
 }
 
-type CheckoutResultElementId = 'departure' | 'channelManager' | 'alloggiati' | 'cleaning' | 'touristTax' | 'propertyReady';
+type CheckoutResultElementId = 'departure' | 'channelManager' | 'alloggiati' | 'guestNotification' | 'cleaning' | 'touristTax' | 'propertyReady';
 
 export type CheckoutResultTone = 'done' | 'attention' | 'problem';
 

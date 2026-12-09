@@ -202,7 +202,7 @@ Su attivazione.
 **Ti serve:** il permesso di modificare le prenotazioni; una prenotazione confermata o con arrivo registrato, dal giorno di arrivo in poi; sapere come è stata riscossa l'imposta di soggiorno.
 1. Apri la prenotazione da **Prenotazioni** e avvia il check-out, oppure premi «Registra partenza» sulla voce «Chiudi la partenza di {nome}» in Adempimenti.
 2. Passo **Soggiorno**: spunta «Confermo che l'ospite ha lasciato la struttura.»
-3. Passo **Alloggiati**: leggi lo stato; se mancano dati degli ospiti premi «Completa i dati degli ospiti».
+3. Passo **Alloggiati** (per un immobile in Svizzera **Notifica ospiti**: mostra lo stato della notifica del giorno di arrivo alla polizia del cantone e non blocca il check-out): leggi lo stato; se mancano dati degli ospiti premi «Completa i dati degli ospiti».
 4. Passo **Pulizie**: scegli il fornitore e il tipo di servizio, oppure salta.
 5. Passo **Imposta**: indica come è stata riscossa.
 6. Passo **Proprietà pronta**: rispondi «Sì, è pronta» o «Non ancora».

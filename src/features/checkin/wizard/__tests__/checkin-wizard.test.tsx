@@ -737,6 +737,70 @@ describe('CheckInWizardPage', () => {
       expect(screen.queryByTestId('checkin-wizard-done-manual')).not.toBeInTheDocument();
     });
 
+    it.each([
+      ['Ticino', 'swissTicino', 'SwissTicino', /notifiche\.ti\.ch/],
+      ['SwissCanton', 'swissCanton', 'SwissCanton', /legge del cantone/],
+    ] as const)('sendStep_SwissStay%s_SaysNothingGoesToOctorateAndTheGuestsAreNotifiedToTheCanton', { timeout: FORM_TEST_TIMEOUT_MS }, async (guestNotification, route, police, canton) => {
+      const swissState = wizardState({
+        guestNotification,
+        sender: { alloggiatiSender: 'Manual', source: 'Default', applies: false },
+        alloggiati: { status: 'NotDue', dataComplete: true, deadlineAt: '2026-10-11T00:00:00Z', isOverdue: false },
+      });
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(swissState);
+      vi.mocked(checkInWizardApi.confirm).mockResolvedValue(
+        confirmation({
+          octorate: { state: 'NotApplicable', reason: 'sender_not_applicable', draft: false, correctionAfterSend: false, guests: [] },
+          alloggiati: { step: 'NotApplicable', sender: 'Manual' },
+          state: swissState,
+        }),
+      );
+      renderWizard('?step=send');
+
+      const routeAlert = await screen.findByTestId('checkin-wizard-send-route');
+      expect(routeAlert).toHaveAttribute('data-route', route);
+      expect(screen.getByTestId('checkin-wizard-send')).not.toHaveTextContent(/alloggiati|questura/i);
+      expect(routeAlert).toHaveTextContent(canton);
+      fireEvent.click(screen.getByTestId('checkin-wizard-confirm'));
+
+      const done = await screen.findByTestId('checkin-wizard-done');
+      expect(screen.getByText(i18n.t(`checkin.wizard.done.police.${police}`))).toBeInTheDocument();
+      expect(screen.getByText(i18n.t('checkin.wizard.done.octorate.notActiveSwiss'))).toBeInTheDocument();
+      expect(within(done).getByTestId('checkin-wizard-done-guest-notification').querySelector('a')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=alloggiati`);
+      expect(screen.getByRole('region', { name: i18n.t('wizard.done.whatNext') })).not.toHaveTextContent(/alloggiati|questura/i);
+      expect(screen.queryByTestId('checkin-wizard-done-manual')).not.toBeInTheDocument();
+    });
+
+    it('sendStep_PropertyOutsideItalyAndSwitzerland_SaysNothingGoesToOctorate', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(
+        wizardState({ sender: { alloggiatiSender: 'ChannelManager', source: 'Default', applies: false } }),
+      );
+      renderWizard('?step=send');
+
+      expect(await screen.findByTestId('checkin-wizard-send-route')).toHaveAttribute('data-route', 'notApplicable');
+      expect(screen.getByTestId('checkin-wizard-send')).not.toHaveTextContent(/Octorate invia i dati alla Questura/);
+    });
+
+    it('guestsStep_SwissStay_HelpNamesTheCantonNotTheTulps', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(wizardState({ guestNotification: 'SwissCanton' }));
+      renderWizard();
+      await screen.findByTestId('checkin-wizard-guests');
+
+      fireEvent.click(screen.getByRole('button', { name: `Cos'è: ${i18n.t('checkin.wizard.steps.guests.title')}` }));
+
+      expect(await screen.findByText(i18n.t('checkin.wizard.steps.guests.helpSwiss'))).toBeInTheDocument();
+      expect(screen.queryByText(/TULPS|Questura/)).not.toBeInTheDocument();
+    });
+
+    it('guestsStep_ItalianStay_HelpKeepsTheTulps', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue(wizardState({ guestNotification: 'Alloggiati' }));
+      renderWizard();
+      await screen.findByTestId('checkin-wizard-guests');
+
+      fireEvent.click(screen.getByRole('button', { name: `Cos'è: ${i18n.t('checkin.wizard.steps.guests.title')}` }));
+
+      expect(await screen.findByText(i18n.t('checkin.wizard.steps.guests.help'))).toBeInTheDocument();
+    });
+
     it('done_GuestsFailedOnOctorate_ShowsThePlainReasonAndRetryConfirmsAgain',{ timeout: FORM_TEST_TIMEOUT_MS }, async () => {
       vi.mocked(checkInWizardApi.confirm)
         .mockResolvedValueOnce(

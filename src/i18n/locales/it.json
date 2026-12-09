@@ -5774,14 +5774,20 @@
       "guestDataChecking": "Verifica dei dati degli ospiti…",
       "guestDataComplete": "I dati degli ospiti per Alloggiati Web sono completi.",
       "guestDataIncomplete": "Mancano dati degli ospiti per la comunicazione ad Alloggiati Web. Puoi registrare l'arrivo lo stesso e completarli subito dopo.",
-      "guestDataUnknown": "Impossibile verificare i dati degli ospiti: puoi procedere e controllarli nella scheda Alloggiati.",
+      "guestDataUnknown": "Impossibile verificare i dati degli ospiti: puoi procedere e controllarli dopo.",
       "completeGuestData": "Completa i dati degli ospiti",
       "keep": "Annulla",
       "submit": "Registra arrivo",
       "submitting": "Registrazione…",
       "failed": "Impossibile registrare l'arrivo.",
       "registered": "Arrivo registrato.",
-      "registeredDataIncomplete": "Arrivo registrato. Completa i dati degli ospiti per Alloggiati Web."
+      "registeredDataIncomplete": "Arrivo registrato. Completa i dati degli ospiti per Alloggiati Web.",
+      "lateNoticeSwiss": "Il giorno di check-in era il {{date}}: puoi registrare l'arrivo anche adesso. La notifica degli ospiti alla polizia del cantone resta quella del giorno di check-in.",
+      "lateNoticePlain": "Il giorno di check-in era il {{date}}: puoi registrare l'arrivo anche adesso.",
+      "guestDataCompleteSwiss": "I dati degli ospiti per la notifica alla polizia del cantone sono completi.",
+      "guestDataIncompleteSwiss": "Mancano dati degli ospiti per la notifica alla polizia del cantone. Puoi registrare l'arrivo lo stesso e completarli subito dopo.",
+      "registeredDataIncompleteSwiss": "Arrivo registrato. Completa i dati degli ospiti per la notifica alla polizia del cantone.",
+      "registeredDataIncompletePlain": "Arrivo registrato. Completa i dati degli ospiti."
     },
     "detailPage": {
       "loading": "Caricamento prenotazione...",
@@ -5888,7 +5894,8 @@
       },
       "registerDeparture": {
         "body": "Una procedura guidata chiude il soggiorno: partenza, Alloggiati Web, pulizia, tassa di soggiorno e immobile pronto.",
-        "title": "Registra la partenza di {{guest}}"
+        "title": "Registra la partenza di {{guest}}",
+        "bodySwiss": "Una procedura guidata chiude il soggiorno: partenza, notifica degli ospiti, pulizia, tassa di soggiorno e immobile pronto."
       },
       "resendLink": {
         "body": "Gli ospiti non possono più usarlo: mandane uno nuovo.",
@@ -5900,7 +5907,8 @@
       },
       "sendLink": {
         "body": "Con il check-in online gli ospiti compilano da soli i dati per Alloggiati Web: il link parte per email.",
-        "title": "Manda all'ospite il link per i documenti"
+        "title": "Manda all'ospite il link per i documenti",
+        "bodySwiss": "Con il check-in online gli ospiti compilano da soli i dati per la notifica alla polizia del cantone: il link parte per email."
       },
       "stayInProgress": {
         "body": "La partenza è prevista il {{date}}. Quando l'ospite parte, registrala: una procedura guidata chiude il soggiorno.",
@@ -7168,7 +7176,10 @@
         "emailQueued": "Nuovo link generato: l'email all'ospite è in coda di invio.",
         "emailFailed": "Nuovo link generato, ma l'email non è partita: {{reason}}. Copia il link e invialo all'ospite.",
         "generated": "Nuovo link generato: copialo e invialo all'ospite."
-      }
+      },
+      "submitted": "L’ospite ha inviato il modulo di check-in online.",
+      "completedSwiss": "L’ospite ha inviato il modulo di check-in online. I dati degli ospiti servono per la notifica alla polizia del cantone.",
+      "showGuestNotification": "Vai alla notifica degli ospiti"
     },
     "choose": "Seleziona",
     "documentExpiresOn": {
@@ -7679,7 +7690,8 @@
           "partlyFailed": "Alcuni ospiti sono su Octorate, altri no: {{reason}}.",
           "directSubmission": "CasaZen ha già avviato un invio diretto per questo soggiorno. Controlla l’esito in Alloggiati prima di procedere.",
           "senderNotChannelManager": "Gli ospiti non sono stati inviati a Octorate: per questa struttura la comunicazione alla Questura non passa dal gestionale.",
-          "sent": "Gli ospiti sono stati inviati a Octorate."
+          "sent": "Gli ospiti sono stati inviati a Octorate.",
+          "notActiveSwiss": "Gli ospiti non sono stati inviati a Octorate: la notifica alla polizia del cantone non passa dal gestionale."
         },
         "octorateError": {
           "octorate_auth": "il collegamento con Octorate va rinnovato",
@@ -7695,7 +7707,9 @@
           "CasaZen": "Con l'invio diretto la comunicazione alla Questura la trasmette CasaZen, non questo pulsante: controlla lo stato in Adempimenti › Alloggiati.",
           "ChannelManagerSends": "Octorate invia la comunicazione alla Questura quando registri l'arrivo.",
           "Manual": "La comunicazione alla Questura la fai tu sul portale Alloggiati Web.",
-          "NotApplicable": "Per questo soggiorno non c’è nessuna comunicazione alla Questura da fare."
+          "NotApplicable": "Per questo soggiorno non c’è nessuna comunicazione alla Questura da fare.",
+          "SwissTicino": "Gli ospiti vanno notificati alla polizia cantonale entro 24 ore dall'arrivo, su notifiche.ti.ch: CasaZen prepara il file nella notifica degli ospiti della prenotazione.",
+          "SwissCanton": "La notifica degli ospiti alla polizia del cantone segue la legge del cantone: controllala nella notifica degli ospiti della prenotazione."
         },
         "registerArrival": "Registra arrivo",
         "retryFailed": "Non siamo riusciti a riprovare. Riprova tra poco.",
@@ -7714,7 +7728,8 @@
         },
         "title": "Check-in registrato",
         "toBooking": "Torna alla prenotazione",
-        "toCompliance": "Vai agli adempimenti"
+        "toCompliance": "Vai agli adempimenti",
+        "guestNotificationLink": "Apri la notifica degli ospiti"
       },
       "exitIncomplete": "Per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia. Completali e riprova.",
       "field": {
@@ -7757,7 +7772,8 @@
         "consequences": "Cosa succede",
         "description": "Confermi che gli ospiti non sono arrivati?",
         "failed": "Non siamo riusciti a segnare il soggiorno. Riprova.",
-        "title": "L'ospite non è arrivato"
+        "title": "L'ospite non è arrivato",
+        "consequencePoliceSwiss": "Gli ospiti di questo soggiorno non vanno notificati alla polizia del cantone."
       },
       "notExpected": {
         "Inactive": {
@@ -7801,6 +7817,18 @@
           "senderManual": {
             "long": "Il mittente sei tu: non mandiamo nulla a Octorate. La comunicazione alla Questura la fai sul portale Alloggiati Web, e dopo la conferma ti mostriamo la guida.",
             "short": "Per ora non viene inviato nulla a Octorate"
+          },
+          "swissTicino": {
+            "short": "Non viene inviato nulla a Octorate",
+            "long": "In Ticino non mandiamo nulla a Octorate e questo pulsante non notifica nessuno alla polizia. Gli ospiti vanno notificati alla polizia cantonale entro 24 ore dall'arrivo: CasaZen prepara il file nella notifica degli ospiti della prenotazione e lo carichi tu su notifiche.ti.ch."
+          },
+          "swissCanton": {
+            "short": "Non viene inviato nulla a Octorate",
+            "long": "In Svizzera non mandiamo nulla a Octorate e questo pulsante non notifica nessuno. La notifica degli ospiti segue la legge del cantone e del comune dell'alloggio: la trovi nella notifica degli ospiti della prenotazione e negli adempimenti dell'immobile."
+          },
+          "notApplicable": {
+            "short": "Non viene inviato nulla a Octorate",
+            "long": "Questo immobile non è in Italia: non c'è una comunicazione ad Alloggiati Web e non mandiamo nulla a Octorate."
           }
         },
         "routeTitle": "Cosa viene inviato e come",
@@ -7835,7 +7863,8 @@
           "help": "La legge (art. 109 TULPS) chiede i dati di tutti gli ospiti, minorenni compresi. Servono per la comunicazione alla Questura e, se la prenotazione è su Octorate, per inviare gli ospiti.",
           "label": "Ospiti",
           "purpose": "Controlla i dati di ogni ospite e completa quelli che mancano.",
-          "title": "Chi soggiorna"
+          "title": "Chi soggiorna",
+          "helpSwiss": "Questi dati servono per la notifica degli ospiti alla polizia del cantone, come chiede la legge del cantone: completa quelli che mancano."
         },
         "send": {
           "help": "Non parte nulla finché non premi «Conferma e invia». Ogni blocco ha «Modifica» per tornare al passo giusto.",
@@ -7972,7 +8001,8 @@
       },
       "title": "Check-in degli ospiti",
       "toBooking": "Torna alla prenotazione",
-      "toBookings": "Vai alle prenotazioni"
+      "toBookings": "Vai alle prenotazioni",
+      "guestsIntroSwiss": "Inserisci tutti gli ospiti che soggiornano: i loro dati servono per la notifica degli ospiti alla polizia del cantone."
     }
   },
   "cin": {
@@ -8992,6 +9022,11 @@
           "label": "Proprietà",
           "title": "Proprietà pronta",
           "hint": "Conferma se la proprietà è pronta per il prossimo ospite."
+        },
+        "guestNotification": {
+          "label": "Notifica ospiti",
+          "title": "Notifica degli ospiti",
+          "hint": "Stato della notifica degli ospiti alla polizia del cantone per il giorno di arrivo."
         }
       },
       "stay": {
@@ -9064,7 +9099,8 @@
         "open": "Completa i dati degli ospiti",
         "saved": "Dati degli ospiti salvati.",
         "title": "Dati degli ospiti",
-        "unsaved": "Hai modifiche non salvate. Salva i dati degli ospiti, oppure annulla per lasciarle."
+        "unsaved": "Hai modifiche non salvate. Salva i dati degli ospiti, oppure annulla per lasciarle.",
+        "descriptionSwiss": "Compila i dati che servono alla notifica degli ospiti alla polizia del cantone. Le risposte del check-out restano come sono."
       },
       "saveAndExit": "Salva ed esci",
       "summary": {
@@ -9092,14 +9128,26 @@
           "markReady": "Dichiara l'immobile pronto dagli adempimenti, quando lo è.",
           "nothing": "Non resta altro da fare per questo soggiorno.",
           "sendAlloggiati": "Invia la comunicazione Alloggiati dalla scheda della prenotazione.",
-          "title": "Prossimo passo"
+          "title": "Prossimo passo",
+          "notifyGuests": "Notifica gli ospiti alla polizia del cantone dalla scheda della prenotazione.",
+          "checkGuestNotification": "Controlla la notifica degli ospiti dalla scheda della prenotazione.",
+          "guestNotificationLink": "Apri la notifica degli ospiti della prenotazione"
         },
         "propertyNotReady": "L'immobile non è ancora pronto: resta nel riepilogo compliance finché non lo dichiari pronto.",
         "propertyReady": "L'immobile è segnato come pronto per il prossimo ospite.",
         "stayClosed": "Nella prenotazione il soggiorno risulta concluso.",
         "title": "Il soggiorno è chiuso",
         "touristTax": "Imposta di soggiorno dichiarata: {{collection}}.",
-        "touristTaxNotCollected": "Imposta di soggiorno: non riscossa. Va gestita secondo il regolamento del comune."
+        "touristTaxNotCollected": "Imposta di soggiorno: non riscossa. Va gestita secondo il regolamento del comune.",
+        "swissNotified": "La notifica degli ospiti alla polizia del cantone risulta fatta per il giorno di arrivo.",
+        "swissNotRequired": "Per questo immobile la notifica degli ospiti non è richiesta.",
+        "swissNotOwed": "Per questo soggiorno non c'è nessun ospite da notificare.",
+        "swissToNotify": "La notifica degli ospiti alla polizia del cantone non risulta ancora fatta: controllala dalla scheda della prenotazione.",
+        "swissToCheck": "CasaZen non conosce lo stato della notifica degli ospiti alla polizia del cantone: controllala dalla scheda della prenotazione."
+      },
+      "guestNotification": {
+        "notBlocking": "Il check-out non è bloccato.",
+        "dataIncomplete": "Mancano dati degli ospiti che servono alla notifica."
       }
     },
     "safety": {
@@ -23395,6 +23443,7 @@
           "Dopo l’invio effettivo usa Segna come inviato manualmente e indica la data corretta. Questo stato registra la tua dichiarazione; non certifica che CasaZen abbia trasmesso o acquisito una ricevuta. Da quel momento CasaZen non ti manda più avvisi su quel soggiorno e considera concluso il check-in online dell’ospite (il link non gli viene più mandato); da lì la dichiarazione non si annulla.",
           "Controlla separatamente imposta di soggiorno, esenzioni e flussi turistici regionali. Verifica sul portale competente aliquote e obblighi applicabili: un calcolo o un file esportato non costituisce una dichiarazione già presentata.",
           "Per un immobile in Svizzera la scheda Check-in online del soggiorno mostra Notifica degli ospiti al posto di Alloggiati Web: in Ticino la notifica dell’arrivo alla polizia cantonale, negli altri cantoni le regole del cantone dell’alloggio e, dove CasaZen la prepara, la notifica assistita del giorno di arrivo. Con Apri la notifica dell’arrivo copi i dati sul portale ufficiale e dichiari l’invio: CasaZen non trasmette nulla al portale.",
+          "Per un immobile in Svizzera anche il check-in guidato, Registra arrivo e il check-out guidato parlano della notifica degli ospiti alla polizia del cantone e non di Alloggiati Web: i dati degli ospiti sono giudicati completi su ciò che serve alla notifica e Conferma e invia non notifica nessuno. Nel check-out guidato il passo Notifica ospiti mostra lo stato della notifica del giorno di arrivo senza bloccare la chiusura; se non risulta fatta, il Prossimo passo e Cosa succede ora nella prenotazione ti rimandano alla notifica degli ospiti.",
           "Per un immobile in Svizzera il passo Imposta di soggiorno del check-in guidato calcola la tassa in franchi con le regole del cantone che CasaZen conosce (per ora il Ticino, dove chi ha meno di 14 anni non paga): non c’è una tariffa del comune da inserire né un motivo di esenzione da scegliere. Se manca il comune svizzero dell’immobile, o il cantone non ha ancora regole in CasaZen, non compare nessun importo e il passo ti dice perché."
         ]
       },

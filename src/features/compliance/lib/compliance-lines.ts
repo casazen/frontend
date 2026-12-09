@@ -17,7 +17,7 @@ export interface ComplianceLine {
   item: ComplianceSummaryItem;
 }
 
-/** What a stay shows: its identity, the Alloggiati Web communication (to send by hand, to resolve, the receipt). Its guest data, departure and turnover have their own steps. */
+/** What a stay shows: its identity, the Alloggiati Web communication (to send by hand, to resolve, the receipt) or, for a Swiss stay, the notification of its arrival day. Its guest data, departure and turnover have their own steps. */
 const STAY_ACTIONS: readonly ComplianceCockpitAction[] = ['VerifyIdentity', 'UploadAlloggiatiReceipt', 'SendAlloggiatiManually', 'SendAlloggiati', 'ResolveAlloggiatiFailure'];
 
 /** What a property shows: the police send and credentials, the rate of the tourist tax and its months, ISTAT. Its activation and its CIN have their own steps. */
@@ -55,8 +55,22 @@ function linesOf(
   return lines.sort((a, b) => byUrgency(a, b, actions));
 }
 
-export function stayLinesOf(summary: Partial<ComplianceSummaryResult> | null | undefined, bookingId: string): ComplianceLine[] {
-  return bookingId ? linesOf(summary, STAY_ACTIONS, (item) => item.bookingId === bookingId) : [];
+const ARRIVAL_DAY_ACTIONS: readonly ComplianceCockpitAction[] = ['NotifyTicinoPolice', 'NotifyGuestsAuthority'];
+
+export interface StayArrival {
+  propertyId: string;
+  day: string;
+}
+
+// A Swiss property notifies its guests one arrival day at a time, so its item names no stay: a stay owes the item of its property and arrival day.
+function ownsArrivalDay(item: ComplianceSummaryItem, arrival: StayArrival | undefined): boolean {
+  return arrival !== undefined && ARRIVAL_DAY_ACTIONS.includes(item.action) && item.propertyId === arrival.propertyId && item.period === arrival.day;
+}
+
+export function stayLinesOf(summary: Partial<ComplianceSummaryResult> | null | undefined, bookingId: string, arrival?: StayArrival): ComplianceLine[] {
+  if (!bookingId) return [];
+  const actions = arrival ? [...STAY_ACTIONS, ...ARRIVAL_DAY_ACTIONS] : STAY_ACTIONS;
+  return linesOf(summary, actions, (item) => (STAY_ACTIONS.includes(item.action) ? item.bookingId === bookingId : ownsArrivalDay(item, arrival)));
 }
 
 export function propertyLinesOf(summary: Partial<ComplianceSummaryResult> | null | undefined, propertyId: string): ComplianceLine[] {

@@ -18,6 +18,7 @@ import { WizardSummary } from '@/components/shared/wizard/wizard-summary';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBooking } from '@/queries/use-bookings';
 import {
   useCheckoutWizard,
@@ -29,6 +30,7 @@ import {
 } from '@/features/compliance/use-compliance';
 import { GuestDataNotice } from '@/features/bookings/components/guest-data-notice';
 import { hasStayStarted } from '@/features/bookings/lib/stay-actions';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import {
   CHECKOUT_WIZARD_STEPS,
   type CheckoutWizardCompleteResult,
@@ -49,6 +51,7 @@ import {
   CleaningStep,
   PropertyReadyStep,
   StaySummaryStep,
+  SwissNotificationStep,
   TouristTaxStep,
 } from './components/checkout-wizard-steps';
 import { CheckoutDone } from './components/checkout-wizard-done';
@@ -83,6 +86,7 @@ export function CheckoutWizardPage() {
   const [closedHere, setClosedHere] = useState<CheckoutWizardCompleteResult | null>(null);
   // The panel that completes the guests' data from the card of the arrival that was never registered (the one of the Alloggiati step is the wizard's own).
   const [guestDataOpen, setGuestDataOpen] = useState(false);
+  const arrivalGuestData = useAlloggiatiStatus(bookingId, booking?.status === 'Confirmed');
 
   if (bookingLoading) {
     return <LoadingScreen message={t('compliance.checkout.loading')} />;
@@ -180,7 +184,14 @@ export function CheckoutWizardPage() {
             </CardContent>
           </Card>
         )}
-        {arrivalMissing && <CheckoutGuestDataSubflow bookingId={bookingId} open={guestDataOpen} onOpenChange={setGuestDataOpen} />}
+        {arrivalMissing && (
+          <CheckoutGuestDataSubflow
+            bookingId={bookingId}
+            open={guestDataOpen}
+            onOpenChange={setGuestDataOpen}
+            description={isSwissNotification(arrivalGuestData.data?.guestNotification) ? t('compliance.checkout.guestData.descriptionSwiss') : undefined}
+          />
+        )}
 
         {arrivalRegistered && start.isLoading && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="checkout-starting">
@@ -247,8 +258,14 @@ function CheckoutStepPanel({
   switch (step) {
     case 'stay-summary':
       return <StaySummaryStep state={state} draft={answers} onChange={change} />;
-    case 'alloggiati':
-      return <AlloggiatiStep state={state} onCompleteGuestData={onCompleteGuestData} />;
+    case 'alloggiati': {
+      const kind = state.guestNotification?.kind;
+      return isSwissNotification(kind) ? (
+        <SwissNotificationStep state={state} kind={kind} onCompleteGuestData={onCompleteGuestData} />
+      ) : (
+        <AlloggiatiStep state={state} onCompleteGuestData={onCompleteGuestData} />
+      );
+    }
     case 'cleaning':
       return <CleaningStep state={state} draft={answers} onChange={change} />;
     case 'tourist-tax':
@@ -367,11 +384,14 @@ function CheckoutWizardForm({
     setExiting(value);
   }, []);
 
+  const swiss = isSwissNotification(state.guestNotification?.kind);
+  // The step keeps its id `alloggiati` for a Swiss stay, so that a wizard saved on it resumes there; only its words change.
+  const textsOf = (stepId: CheckoutWizardStepId) => (swiss && stepId === 'alloggiati' ? 'guestNotification' : stepId);
   const steps: WizardStep<CheckoutAnswers>[] = CHECKOUT_WIZARD_STEPS.map((stepId) => ({
     id: stepId,
-    label: t(`compliance.checkout.steps.${stepId}.label`),
-    title: t(`compliance.checkout.steps.${stepId}.title`),
-    purpose: t(`compliance.checkout.steps.${stepId}.hint`),
+    label: t(`compliance.checkout.steps.${textsOf(stepId)}.label`),
+    title: t(`compliance.checkout.steps.${textsOf(stepId)}.title`),
+    purpose: t(`compliance.checkout.steps.${textsOf(stepId)}.hint`),
     schema: checkoutStepSchemas[stepId],
     nextDisabled: exiting,
     render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={() => setGuestDataOpen(true)} />,
@@ -441,7 +461,12 @@ function CheckoutWizardForm({
           finishError: 'checkout-complete-error',
         }}
       />
-      <CheckoutGuestDataSubflow bookingId={bookingId} open={guestDataOpen} onOpenChange={setGuestDataOpen} />
+      <CheckoutGuestDataSubflow
+        bookingId={bookingId}
+        open={guestDataOpen}
+        onOpenChange={setGuestDataOpen}
+        description={swiss ? t('compliance.checkout.guestData.descriptionSwiss') : undefined}
+      />
     </>
   );
 }

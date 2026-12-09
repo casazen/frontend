@@ -16,6 +16,7 @@ import {
   stayGuestDefaults,
   stayVehiclePlateSchema,
 } from '@/features/checkin/schemas/checkin.schema';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { getProblemMessage } from '@/lib/api-errors';
 import { useCheckInWizardState, useSaveCheckInGuests } from '@/queries/use-checkin-wizard';
 import type { CheckInWizardState } from '@/types/checkin-wizard.types';
@@ -57,7 +58,11 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
   return (
     <div className="space-y-4" data-testid="checkin-wizard-guests">
       <p className="text-sm text-muted-foreground">
-        {asksSwissDocument(swiss) ? t('checkin.swiss.guestsIntro') : t('checkin.guestsIntro')}
+        {asksSwissDocument(swiss)
+          ? t('checkin.swiss.guestsIntro')
+          : isSwissNotification(state.guestNotification)
+            ? t('checkin.wizard.guestsIntroSwiss')
+            : t('checkin.guestsIntro')}
       </p>
       {fields.length !== declared && (
         <p className="text-sm text-orange-700" data-testid="checkin-wizard-guest-count-mismatch">
