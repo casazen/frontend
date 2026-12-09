@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useSupplierCurrency } from '@/queries/supplier/use-profile';
 import { useDownloadSupplierEarnings, useSupplierEarnings } from '@/queries/use-supplier-earnings';
 import type { SupplierEarningsParams, SupplierEarningsTab } from '@/types/supplier-earnings';
 import { formatMoney } from '../services/lib/service-money';
@@ -21,6 +22,7 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function SupplierEarningsPage() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
+  const currency = useSupplierCurrency();
   const list = useSupplierEarningsList();
   const viewsScope = useListViewsScope();
   const { state } = useListState(list);
@@ -66,14 +68,14 @@ export function SupplierEarningsPage() {
           <StatTile
             data-testid="supplier-earnings-to-collect"
             label={t('supplier.earnings.numbers.toCollect')}
-            value={formatMoney(summary.toCollectNetCents, locale)}
+            value={formatMoney(summary.toCollectNetCents, locale, currency)}
             delta={t('supplier.earnings.numbers.toCollectJobs', { count: summary.toCollectJobs })}
           />
-          <StatTile data-testid="supplier-earnings-paid" label={t('supplier.earnings.numbers.paid')} value={formatMoney(summary.paidThisMonthNetCents, locale)} />
+          <StatTile data-testid="supplier-earnings-paid" label={t('supplier.earnings.numbers.paid')} value={formatMoney(summary.paidThisMonthNetCents, locale, currency)} />
           <StatTile
             data-testid="supplier-earnings-commission"
             label={t('supplier.earnings.numbers.commission')}
-            value={formatMoney(summary.commissionThisMonthCents, locale)}
+            value={formatMoney(summary.commissionThisMonthCents, locale, currency)}
             delta={
               freeEnds
                 ? t('supplier.earnings.rate.free', { day: formatRomeDateTime(freeEnds, locale, { day: 'numeric', month: 'long', year: 'numeric' }) })

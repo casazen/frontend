@@ -295,6 +295,7 @@
     "consent": {
       "title": "Einwilligung in Werbemitteilungen (freiwillig)",
       "intro": "Möchten Sie Neuigkeiten, Angebote und Nachrichten der Unterkunft erhalten? Wählen Sie Ihre bevorzugten Kanäle. Das ist nicht verpflichtend: Sie können den Check-in auch ohne Einwilligung abschließen.",
+      "emailIntro": "Möchten Sie Angebote und Neuigkeiten der Unterkunft per E-Mail erhalten? Das ist nicht verpflichtend: Sie können den Check-in auch ohne Einwilligung abschließen.",
       "emailChannel": "Ich willige in den Erhalt von Werbemitteilungen per E-Mail ein",
       "emailChannelDescription": "Sie erhalten Angebote, Neuigkeiten und Aktionen per E-Mail.",
       "whatsappChannel": "Ich willige in den Erhalt von Werbemitteilungen per WhatsApp ein",
@@ -302,7 +303,17 @@
       "marketingEmail": "Ihre E-Mail-Adresse *",
       "marketingEmailPlaceholder": "beispiel@email.com",
       "marketingEmailHint": "Geben Sie Ihre persönliche E-Mail-Adresse ein. Verwenden Sie nicht die temporäre Buchungsadresse (z. B. von Booking.com).",
-      "skipAllowed": "Sie können diesen Schritt überspringen: Der Check-in wird trotzdem abgeschlossen."
+      "skipAllowed": "Sie können diesen Schritt überspringen: Der Check-in wird trotzdem abgeschlossen.",
+      "otherGuestsTitle": "Weitere Gäste: Angebote per E-Mail (freiwillig)",
+      "otherGuestsIntro": "Möchte ein weiterer Gast des Aufenthalts Angebote und Neuigkeiten der Unterkunft erhalten? Er kann das Kästchen ankreuzen und seine eigene E-Mail-Adresse eingeben. Das ist nicht verpflichtend."
+    },
+    "softOptIn": {
+      "title": "Angebote für die buchende Person",
+      "notice": "Die Person, die gebucht hat, erhält von der Unterkunft per E-Mail Angebote und Neuigkeiten zu Aufenthalten und Leistungen, die der gebuchten ähnlich sind. Es muss nichts bestätigt werden. Sie können unten oder jederzeit kostenlos über den Link in jeder E-Mail widersprechen.",
+      "version": "Version des Hinweises: {{version}}",
+      "emailLabel": "E-Mail-Adresse für die Angebote (freiwillig)",
+      "emailHint": "Wenn Sie über ein Portal gebucht haben (z. B. Booking.com, Airbnb), ist die Buchungsadresse vorübergehend: Geben Sie hier Ihre eigene ein, um die Angebote zu erhalten.",
+      "objection": "Ich möchte keine Angebote und Neuigkeiten erhalten"
     },
     "documentIntro": "Ausweisdokument des Einzelgastes bzw. des Familienoberhaupts oder Gruppenleiters. Familien- und Gruppenmitglieder benötigen keines.",
     "documentOf": "Dokument von {{name}}",
@@ -378,7 +389,8 @@
       "summary_one": "1 Feld muss geprüft werden",
       "summary_other": "{{count}} Felder müssen geprüft werden",
       "tooManyRequests": "Zu viele Anfragen in kurzer Zeit: Bitte warten Sie einen Moment und versuchen Sie es erneut.",
-      "vehiclePlateInvalid": "Das Kennzeichen ist ungültig: Bitte Buchstaben, Ziffern und Bindestriche verwenden, höchstens 20 Zeichen."
+      "vehiclePlateInvalid": "Das Kennzeichen ist ungültig: Bitte Buchstaben, Ziffern und Bindestriche verwenden, höchstens 20 Zeichen.",
+      "marketingObjectionConflict": "Sie haben gewählt, keine Angebote und Neuigkeiten zu erhalten: Entfernen Sie das Häkchen bei der Einwilligung der buchenden Person oder beim Widerspruch."
     },
     "guestKind": {
       "FamilyMember": "Familienmitglied",

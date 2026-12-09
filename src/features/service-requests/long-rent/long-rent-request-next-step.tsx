@@ -68,7 +68,7 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
   const when = whenText(request, language, t, true);
   const line = (w: { day: string | null; time: string | null }) => [w.day, w.time].filter(Boolean).join(', ');
   const turn = PHASE_TURN[phase];
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language));
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language, request.price?.currency));
   const amount = money(request.price?.amountCents);
 
   const allRequests: CalmAction = { label: t('longRentRequests.next.allRequests'), href: `${longRentPropertyPath(request.propertyId)}?tab=requests` };

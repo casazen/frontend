@@ -160,7 +160,7 @@ Puoi avere al massimo 50 routine. Se premi «Crea e attiva la routine» parte su
 3. Premi «Simula con questi dati».
 4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi per ogni azione se «Partirebbe» o è «Bloccata», e perché.
 
-La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo e lavori nel comune dell'immobile, che la persona dello staff possa ancora lavorarci e che per un fornitore l'immobile sia in euro. Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia, un fornitore del marketplace CasaZen o una persona dello staff), quando, per quanto tempo e a che prezzo concordato. Un **fornitore** riceve una richiesta che **deve accettare**: finché non la accetta, la pulizia non è confermata. Fa eccezione un tuo **fornitore di fiducia** assegnato all'immobile che ha attivato l'accettazione automatica: se a quell'ora è libero nella sua agenda (dentro i suoi orari, senza ferie, giorni chiusi o altri lavori), la pulizia risulta **subito accettata**. Un fornitore del marketplace deve sempre rispondere. Se non si accetta da sola, la prova dice perché. Alla **persona dello staff** l'attività arriva direttamente.
+La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo, lavori nel comune dell'immobile e nella stessa valuta dell'immobile (prezzi e pagamenti sono nella valuta dell'immobile e nulla viene convertito). Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia o un fornitore del marketplace CasaZen), quando, per quanto tempo e a che prezzo concordato. Un **fornitore** riceve una richiesta che **deve accettare**: finché non la accetta, la pulizia non è confermata. Fa eccezione un tuo **fornitore di fiducia** assegnato all'immobile che ha attivato l'accettazione automatica: se a quell'ora è libero nella sua agenda (dentro i suoi orari, senza ferie, giorni chiusi o altri lavori), la pulizia risulta **subito accettata**. Un fornitore del marketplace deve sempre rispondere. Se non si accetta da sola, la prova dice perché. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore.
 
 Se la routine è in modalità test o è spenta, la prova lo dice: in quel caso un evento reale non fa nulla davvero. La prova lascia invariati la prenotazione e lo stato della routine.
 
@@ -204,6 +204,8 @@ Fino a 50 tag per ospite, di massimo 40 caratteri. I tag sono tuoi: servono per 
 3. L'ospite riceve un'email per confermare l'iscrizione.
 
 Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
+
+In «Contatti», accanto a un numero di telefono o WhatsApp, «Scrivi su WhatsApp» apre la chat con l'ospite nel tuo WhatsApp, in una nuova scheda; manca per un contatto che ha chiesto di non essere più contattato. Il messaggio lo scrivi e lo invii tu, fuori da CasaZen: per novità e offerte vale il consenso dell'ospite, come per le email, e un numero anonimo di Booking.com o Airbnb serve solo per i messaggi del soggiorno.
 
 ### Unire due schede doppie
 **Ti serve:** il permesso di modificare gli ospiti.

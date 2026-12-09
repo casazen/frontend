@@ -537,7 +537,8 @@ export function toPublicCheckInInvoice(step: InvoiceStepValues | undefined): Pub
 
 /**
  * The guest portal form. No consent is asked for the registration of the guests (CO-15, A5-15): it is a legal obligation
- * (in Italy art. 109 TULPS, art. 6.1.c GDPR; in Switzerland the law of the canton) and receipt of the privacy notice is acknowledged separately. The marketing consent is optional (NF-05).
+ * (in Italy art. 109 TULPS, art. 6.1.c GDPR; in Switzerland the law of the canton) and receipt of the privacy notice is acknowledged separately. The marketing choices are
+ * optional and never pre-ticked: the objection of the guest who booked to the soft opt-in, the address they want the offers at, the consent of another guest.
  * `required` lists the statistical fields the region requires (the `requiredGuestFields` of the public view); `swiss` what a property in Switzerland
  * asks on top (NF-132): the document of every adult, whose number has to look like one too, and the plate of the car.
  */
@@ -550,6 +551,8 @@ export function createPublicCheckInFormSchema(required: readonly StatisticalGues
       marketingConsentEmail: z.boolean().optional(),
       marketingConsentWhatsApp: z.boolean().optional(),
       marketingEmail: z.string().optional(),
+      marketingObjection: z.boolean().optional(),
+      softOptInEmail: z.string().optional(),
       vehiclePlate: stayVehiclePlateSchema,
     })
     .superRefine((data, ctx) => {
@@ -567,17 +570,26 @@ export function createPublicCheckInFormSchema(required: readonly StatisticalGues
           message: 'checkin.validation.marketingEmail.required',
         });
       }
-      if (data.marketingConsentEmail && data.marketingEmail?.trim()) {
-        const email = data.marketingEmail.trim();
-        if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['marketingEmail'],
-            message: 'checkin.validation.marketingEmail.invalid',
-          });
-        }
+      if (data.marketingConsentEmail && data.marketingEmail?.trim() && !isPlausibleEmail(data.marketingEmail)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['marketingEmail'],
+          message: 'checkin.validation.marketingEmail.invalid',
+        });
+      }
+      if (!data.marketingObjection && data.softOptInEmail?.trim() && !isPlausibleEmail(data.softOptInEmail)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['softOptInEmail'],
+          message: 'checkin.validation.marketingEmail.invalid',
+        });
       }
     });
+}
+
+function isPlausibleEmail(value: string): boolean {
+  const email = value.trim();
+  return email.length <= 255 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export const publicCheckInFormSchema = createPublicCheckInFormSchema();
@@ -753,6 +765,8 @@ export function toPublicCheckInSubmitRequest(
     marketingConsentEmail: values.marketingConsentEmail ?? false,
     marketingConsentWhatsApp: values.marketingConsentWhatsApp ?? false,
     marketingEmail: values.marketingEmail?.trim() || null,
+    marketingObjection: values.marketingObjection ?? false,
+    softOptInEmail: values.marketingObjection ? null : values.softOptInEmail?.trim() || null,
     ...(invoice ? { invoice } : {}),
     ...(vehiclePlate ? { vehiclePlate } : {}),
   };

@@ -75,8 +75,10 @@ beforeEach(async () => {
         {
           title: 'File:Lucca mura.jpg',
           thumbnailUrl: 'https://upload.wikimedia.org/thumb/lucca.jpg',
-          width: 640,
-          height: 427,
+          imageUrl: 'https://upload.wikimedia.org/lucca.jpg',
+          quality: 'featured',
+          width: 4000,
+          height: 2667,
           credit: 'Mario Rossi / Wikimedia Commons',
           license: 'CC BY-SA 4.0',
           sourceUrl: 'https://commons.wikimedia.org/wiki/File:Lucca_mura.jpg',
@@ -162,6 +164,9 @@ describe('media picker', () => {
     const result = await screen.findByText(/Mario Rossi \/ Wikimedia Commons · CC BY-SA 4.0/);
     expect(within(result).getByRole('link', { name: /Fonte/ })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Lucca_mura.jpg');
     expect(ApiClient.get).toHaveBeenCalledWith('/campaigns/studio/library/places', { q: 'Lucca mura' }, expect.anything());
+    expect(screen.getByTestId('place-resolution')).toHaveTextContent('4K');
+    expect(screen.getByTestId('place-resolution')).toHaveAttribute('title', '4000 × 2667 pixel');
+    expect(screen.getByText('Immagine in vetrina')).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Usa la foto Lucca mura.jpg' }));
 

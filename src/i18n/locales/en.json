@@ -2410,15 +2410,15 @@
       "channelNotIntegrated": "This channel does not let CasaZen read the reviews or reply to them.",
       "cleaningSetupBulkEmpty": "Choose at least one property: an empty list does not mean «all».",
       "cleaningSetupBulkTooMany": "You can set at most 200 properties at a time.",
-      "cleaningSetupCleanerMismatch": "The supplier or the member of the staff does not match the kind of cleaner chosen: give only what is needed.",
-      "cleaningSetupCleanerRequired": "Choose who cleans: a supplier or a member of the staff.",
+      "cleaningSetupCleanerMismatch": "Give only the supplier who cleans.",
+      "cleaningSetupCleanerRequired": "Choose the supplier who does the cleaning.",
       "cleaningSetupCurrencyMismatch": "The currency of the price must be the one of the property.",
       "cleaningSetupCurrencyRequired": "State the currency of the price: an amount does not apply to a currency nobody chose.",
       "cleaningSetupDurationInvalid": "The cleaning lasts from 5 to 1,440 minutes.",
       "cleaningSetupPriceInvalid": "The agreed price starts from 1 cent and cannot exceed the highest allowed; for a supplier it is required.",
-      "cleaningSetupStaffInvalid": "The person chosen is not an active member of your organization with access to this property.",
+      "cleaningSetupStaffNotSupported": "Cleanings are always done by a supplier: even a collaborator of the agency registers as a supplier (trusted or private). Choose a supplier.",
       "cleaningSetupStartTimeInvalid": "The start time must be in whole minutes (for example 11:00).",
-      "cleaningSetupSupplierCurrencyUnsupported": "The suppliers of the marketplace work in euro and nothing is converted: a property in another currency can only have a member of the staff clean it.",
+      "cleaningSetupSupplierCurrencyMismatch": "This supplier works in a different currency from the property and nothing is converted: choose a supplier that works in the currency of the property.",
       "cleaningSetupSupplierInactive": "The supplier chosen is not active: it cannot receive requests.",
       "cleaningSetupSupplierNotFound": "The supplier chosen does not exist.",
       "cleaningSetupSupplierOutsideComune": "The supplier chosen does not work in the comune of the property.",
@@ -3154,7 +3154,10 @@
       "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros.",
       "ownerSettlementCompanyInUse": "The company has already issued invoices or slips: it cannot be deleted.",
       "ownerSettlementCompanyNotFound": "Company not found: reload the page.",
-      "ownerSettlementLogoInvalid": "The logo must be a PNG or JPEG image of at most 1 MB."
+      "ownerSettlementLogoInvalid": "The logo must be a PNG or JPEG image of at most 1 MB.",
+      "serviceRequestSupplierCurrencyMismatch": "This supplier works in a different currency from the property and nothing is converted: they cannot receive requests for the property.",
+      "supplierCurrencyInvalid": "For now you can work only in euro (EUR) or Swiss francs (CHF).",
+      "supplierCurrencyLocked": "You cannot change currency while you have requests or orders that are not over: nothing is converted, so the currency changes only between jobs."
     }
   },
   "appShell": {
@@ -7108,6 +7111,7 @@
     "consent": {
       "title": "Marketing consent (optional)",
       "intro": "Would you like to receive updates, offers and news from the property? Choose your preferred channels. It's not mandatory: you can complete the check-in without giving consent.",
+      "emailIntro": "Would you like to receive offers and news from the property by email? It's not mandatory: you can complete the check-in without giving consent.",
       "emailChannel": "I consent to receive promotional communications via email",
       "emailChannelDescription": "You will receive offers, news and promotions via email.",
       "whatsappChannel": "I consent to receive promotional communications via WhatsApp",
@@ -7115,7 +7119,17 @@
       "marketingEmail": "Your email address *",
       "marketingEmailPlaceholder": "example@email.com",
       "marketingEmailHint": "Enter your personal email address. Do not use the temporary booking email (e.g. Booking.com).",
-      "skipAllowed": "You can skip this step: the check-in will be completed anyway."
+      "skipAllowed": "You can skip this step: the check-in will be completed anyway.",
+      "otherGuestsTitle": "Other guests: offers by email (optional)",
+      "otherGuestsIntro": "Does another guest of the stay want offers and news from the property? They can tick the box and enter their own email address. It is not mandatory."
+    },
+    "softOptIn": {
+      "title": "Offers for the guest who booked",
+      "notice": "The guest who booked will receive from the property, by email, offers and news about stays and services similar to the one purchased. Nothing needs to be confirmed. You can object below or at any time, free of charge, with the link in every email.",
+      "version": "Notice version: {{version}}",
+      "emailLabel": "Email address for the offers (optional)",
+      "emailHint": "If you booked through a portal (e.g. Booking.com, Airbnb) the booking address is temporary: enter yours here to receive the offers.",
+      "objection": "I don't want to receive offers and news"
     },
     "documentIntro": "Identity document of the single guest or of the head of family or group. Family and group members do not need one.",
     "documentOf": "Document of {{name}}",
@@ -7273,7 +7287,8 @@
       "summary_one": "1 field needs your attention",
       "summary_other": "{{count}} fields need your attention",
       "tooManyRequests": "Too many requests in a short time: wait a moment and try again.",
-      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters."
+      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters.",
+      "marketingObjectionConflict": "You chose not to receive offers and news: untick the consent of the guest who booked or the objection."
     },
     "guestKind": {
       "FamilyMember": "Family member",
@@ -8440,7 +8455,7 @@
         "beyond_other": "{{count}} are left for next time: then you start again.",
         "ai": "The AI writes the WhatsApp and SMS messages: you read them before sending.",
         "noAi": "The WhatsApp and SMS messages are ready-made CasaZen texts.",
-        "footnote": "Alloggiati Web and ISTAT cannot be sent from CasaZen yet: you do it on the portals, and I tell you when the data is ready.",
+        "footnote": "CasaZen sends Alloggiati Web and ISTAT where sending is switched on for the property; elsewhere I tell you when the data is ready to upload.",
         "reason": {
           "asked_recently": "I asked {{names}} for their details a moment ago: I leave them alone for today.",
           "awaiting_guest_data": "I will close the departure of {{names}} as soon as the guests' details arrive: closing it now would stop their link from working.",
@@ -9737,11 +9752,13 @@
       "otaForward": "Forward address of the channel: service messages only.",
       "reachability": {
         "channelNotAvailable": "The guest gave their consent, but CasaZen does not send messages on this channel yet.",
+        "givenForStay": "You can write to them about news and offers: they gave their consent while booking or staying.",
         "importNotConfirmed": "You cannot write to them about news and offers yet: the address comes from an imported list and the guest has not confirmed it.",
         "marketable": "You can write to them about news and offers: they confirmed the address.",
         "noBasis": "You cannot write to them about news and offers: they gave no consent.",
         "notConfirmed": "You cannot write to them about news and offers yet: they must first confirm the address from the confirmation e-mail.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
+        "softOptIn": "You can write to them with offers on your stays and similar services: they are your customer, received the notice and did not object.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
         "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
         "unknown": "You cannot write to them about news and offers on this contact."
@@ -10025,6 +10042,7 @@
     "state": {
       "consent": {
         "hint": "They agreed to receive e-mails from you and confirmed their address: you can write to them about news and offers.",
+        "hintStay": "They agreed to receive e-mails from you: you can write to them about news and offers.",
         "label": "Accepted e-mails"
       },
       "noContact": {
@@ -10037,10 +10055,13 @@
       },
       "softOptIn": {
         "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer, confirmed"
+        "hintStay": "They booked with you, received the notice and did not object: you may offer them stays and services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed",
+        "labelStay": "Direct customer"
       },
       "toConfirm": {
         "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
+        "hintStay": "They have not confirmed their address from the confirmation e-mail yet: it comes from an imported list or the welcome page. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
       },
       "undeliverable": {
@@ -12460,6 +12481,10 @@
       "proposalAccepted": "Time accepted: the job is confirmed",
       "proposalRejected": "Time turned down: the request keeps waiting",
       "reminded": "Reminder sent to the supplier"
+    },
+    "whatsApp": {
+      "message": "Hi, I'm writing about the request “{{title}}” for {{place}} that I sent you on CasaZen.",
+      "messageWithDay": "Hi, I'm writing about the request “{{title}}” for {{place}}, {{day}}, that I sent you on CasaZen."
     }
   },
   "invitation": {
@@ -23803,7 +23828,7 @@
       },
       "payments": {
         "title": "Payments and guest messages",
-        "keywords": "stripe refunds revenue conversation",
+        "keywords": "stripe refunds revenue conversation whatsapp",
         "steps": [
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
@@ -23813,7 +23838,8 @@
           "In Reports and in «The numbers that matter» on the Dashboard, amounts are in the currency of the properties: if you have properties in Italy and in Switzerland, euros and francs are never added up or converted. Choose the currency in «Currency» (in the filters of «Activity overview», «Collected and still to collect» and «Channel costs», when downloading «Revenue by property» and «Bookings by channel», and next to the period of the numbers): the figures and the files cover only the properties in that currency; on the Dashboard, occupancy and arrivals still cover all properties, and credits and balances to collect show the currency of each row. In «Accountant» the summary has a row for each currency. When your properties have a single currency, the choice does not show.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
-          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
+          "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian."
         ]
       },
       "owner-settlement": {
@@ -23855,7 +23881,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote",
+        "keywords": "cleaning maintenance availability quote whatsapp",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
@@ -23865,7 +23891,8 @@
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
-          "The automatic cleaning at check-out is created by a routine for whoever is set in the property page, under «Cleaning at check-out»: a supplier (one of your trusted suppliers or one from the CasaZen marketplace) or a staff member. The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, it turned automatic acceptance on and it is free in its agenda at that time, the cleaning is accepted at once; a marketplace supplier always has to answer. A staff member gets the task directly. Suppliers work in euro: for a property in another currency choose a staff member. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
+          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
+          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
       "troubleshooting": {
@@ -24632,15 +24659,14 @@
       "unknownProperty": "Property"
     },
     "cancel": "Cancel",
+    "chooseSupplier": "Choose a supplier",
     "description": "Who cleans when the guests leave, at what price and at what time. The routine «Cleaning at check-out» makes the cleaning by itself for every stay.",
     "edit": "Edit",
     "fields": {
       "active": "Automatic cleaning on",
       "duration": "Length (minutes)",
-      "kind": "Who cleans",
       "price": "Agreed price",
       "priceIn": "Agreed price ({{currency}})",
-      "staff": "Member of the staff",
       "supplier": "Supplier",
       "time": "Start time"
     },
@@ -24651,22 +24677,11 @@
       "duration": "From {{min}} to {{max}} minutes. If you leave it empty: {{default}} minutes.",
       "noCurrency": "The currency of the property is not stated: we cannot save a price.",
       "price": "What the cleaner asks for each cleaning, in {{currency}} (the currency of the property).",
-      "priceStaff": "Optional: the cost of each cleaning, in {{currency}} (the currency of the property).",
       "time": "If you leave it empty, the cleaning starts at the check-out time of the property or, if the property has none, at a default time.",
       "timeDefault": "If you leave it empty, the cleaning starts at {{time}}: the property has no check-out time.",
       "timeProperty": "If you leave it empty, the cleaning starts at the check-out time of the property ({{time}})."
     },
-    "kind": {
-      "staff": {
-        "description": "A member of your team: the cleaning becomes a task of theirs, with its cost.",
-        "title": "A member of the staff"
-      },
-      "supplier": {
-        "description": "A supplier of the marketplace, preferably one of your trusted ones: it receives the request at the agreed price.",
-        "euroOnly": "The suppliers work in euro: for a property in {{currency}} a member of the staff cleans.",
-        "title": "A supplier"
-      }
-    },
+    "legacyStaff": "A member of the staff was chosen for this property, which is no longer supported: whoever cleans must be a supplier. Until you choose one, no cleaning starts by itself.",
     "loadError": "We cannot read who cleans this property: we do not know how it is set.",
     "loading": "Loading who cleans…",
     "none": "Nobody chosen to clean this property.",
@@ -24676,7 +24691,6 @@
       "priceInvalid": "Write the price as an amount (for example 45 or 45.50).",
       "priceRange": "The price starts from 1 cent and cannot exceed the highest allowed. If there is no cost, leave the field empty.",
       "priceRequired": "A supplier needs the agreed price.",
-      "staffRequired": "Choose the member of the staff who cleans.",
       "supplierRequired": "Choose the supplier who cleans.",
       "time": "Write the time as hours and minutes (for example 11:00)."
     },
@@ -24689,17 +24703,9 @@
       "unknown": "Routine status unknown"
     },
     "save": "Save",
-    "saved": "Who cleans was saved",
     "saveError": "We could not save who cleans. Try again.",
+    "saved": "Who cleans was saved",
     "set": "Set who cleans",
-    "staff": {
-      "choose": "Choose a person",
-      "loadError": "We cannot load the people of your team.",
-      "loading": "Loading the people…",
-      "needsTeamPermission": "To choose a member of the staff you need the permission to manage the team: ask whoever administers the account.",
-      "none": "There are no active people in the team.",
-      "stored": "Person already set"
-    },
     "state": {
       "off": "Off",
       "on": "On"
@@ -24711,8 +24717,6 @@
       "minutes_other": "{{count}} minutes",
       "noPrice": "No price stated",
       "price": "Agreed price",
-      "staffNamed": "{{name}} (staff)",
-      "staffUnknown": "A member of the staff",
       "supplierUnknown": "A supplier",
       "time": "Start time",
       "trusted": "Trusted"
@@ -24723,7 +24727,7 @@
       "covers_other": "{{name}} (covers {{count}} properties)",
       "loadError": "We cannot load the suppliers of this area.",
       "loading": "Loading the suppliers…",
-      "none": "No active supplier for cleaning in this area: choose a member of the staff.",
+      "none": "No cleaning supplier available for this property (area and currency). Whoever cleans must be registered as a supplier, even if they are part of your staff: add them to your suppliers.",
       "stored": "Supplier already set"
     },
     "title": "Cleaning at check-out"
@@ -26023,6 +26027,7 @@
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
         "softOptIn": "Offers on similar stays only after you confirm",
+        "softOptInStay": "Offers on similar stays",
         "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
@@ -26031,6 +26036,7 @@
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
         "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
+        "softOptInStay": "You booked with the property: it may offer you by e-mail stays and services similar to the one you bought. You can object at any time, free of charge.",
         "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },
@@ -28125,49 +28131,49 @@
         "waiting": "Waiting"
       },
       "code": {
-        "accessCodeUnavailable": "The access code is unavailable for this stay.",
-        "crmProfileMissing": "The guest CRM profile is unavailable.",
-        "messageUnconfirmed": "The channel has yet to confirm the message delivery.",
-        "emailQueueFailed": "The email could not be queued for delivery.",
-        "messageTemplateMissing": "The message template is missing or inactive.",
-        "noConversation": "The booking has no active conversation.",
-        "routineContactMissing": "The guest contact is unavailable.",
         "accessCodeNeedsIdVerification": "The access code goes out only after the guest's identity is verified.",
+        "accessCodeUnavailable": "The access code is unavailable for this stay.",
         "actionError": "An action failed because of a problem on our side: CasaZen tries again by itself.",
         "actionNotAvailable": "The action is not available yet: it did nothing.",
         "actionsInvalid": "The actions of the routine cannot be read: it did not run.",
         "activityNeedsBooking": "The task is made for a booking and this event has none.",
+        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
         "airbnbNotConfirmed": "An Airbnb guest is not contacted before the booking is confirmed.",
         "alreadyInvited": "The invitation of this booking was sent already (by you or by a routine): it goes out once.",
         "alreadyReviewed": "The guest already wrote the review: no invitation sent.",
         "bookingNotActive": "The booking was cancelled or the guest did not show up: the actions after the wait did not run.",
+        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
         "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing and has not unsubscribed.",
+        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
+        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
         "cleaningFailed": "The cleaning could not be made: nothing was created and the stay stays in the to do list as «Cleaning to arrange».",
         "cleaningNeedsBooking": "The cleaning is made for a stay and this event has none.",
         "cleaningNotConfigured": "This property has no cleaner, or the setting is off: no cleaning was made. Set it in the sheet of the property.",
         "cleaningSetupInvalid": "The cleaning setting of this property is not valid any more: check it in the sheet of the property. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningStaffUnavailable": "The member of the staff chosen cannot do this cleaning (no longer active, or no longer has access to the property). The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierCurrency": "The suppliers work in euro: for a property in another currency only a member of the staff cleans. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningStaffNotSupported": "A member of the staff was chosen for this property, which is no longer supported: choose a supplier in the property page. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierCurrencyMismatch": "The chosen supplier works in a different currency from the property: choose one that works in the same currency, in the property page. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
         "conditionInvalid": "The condition of the routine is not valid: it did not run.",
+        "crmProfileMissing": "The guest CRM profile is unavailable.",
+        "emailQueueFailed": "The email could not be queued for delivery.",
         "inactive": "The routine was switched off while it waited: it did not go on.",
+        "messageTemplateMissing": "The message template is missing or inactive.",
+        "messageUnconfirmed": "The channel has yet to confirm the message delivery.",
+        "noConversation": "The booking has no active conversation.",
         "noEmail": "There is no email address to write to (none was given, or the guest was erased or asked for the erasure): no invitation sent.",
         "noShow": "The guest did not show up (the stay is marked as a no-show): no invitation sent.",
         "notConfirmed": "The booking was cancelled or never confirmed: no invitation sent.",
-        "reviewsDisabled": "Reviews are turned off for this property.",
         "notDirect": "The booking does not come from your booking site (a portal asks its own guests for the review): no invitation sent.",
         "reviewInviteNotSent": "The invitation e-mail did not go out (the mail is not configured, or it could not be queued): you can still ask for the review by hand from the booking.",
         "reviewNeedsBooking": "The review is requested for a booking and this event has none.",
+        "reviewsDisabled": "Reviews are turned off for this property.",
+        "routineContactMissing": "The guest contact is unavailable.",
         "tooEarly": "The check-out day has not passed yet: the invitation can go out from the day after.",
         "tooLate": "More than 14 days have passed since check-out: the link would have expired, no invitation sent.",
-        "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
-        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
-        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
-        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
-        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
-        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
-        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange»."
+        "waitNotScheduled": "We could not schedule the wait: the routine stopped."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -28282,8 +28288,8 @@
         "cleaningAlreadyPlanned": "This stay already has a cleaning: the routine would not create another one.",
         "cleaningNotConfigured": "No cleaning would start: nobody is set to clean this property, or the setting is off. Set it in the property page, under «Cleaning at check-out».",
         "cleaningSetupInvalid": "The cleaning setting of this property is incomplete: the cleaning would not start. Check it in the property page.",
-        "cleaningStaffUnavailable": "The chosen staff member is no longer active or no longer has access to the property: the cleaning would not start. Choose someone else in the property page.",
-        "cleaningSupplierCurrency": "Suppliers work in euro only and this property uses another currency: the request would not start. Choose a staff member for this property.",
+        "cleaningStaffNotSupported": "A member of the staff was chosen for this property, which is no longer supported: the cleaning would not start. Choose a supplier in the property page.",
+        "cleaningSupplierCurrencyMismatch": "The chosen supplier works in a different currency from the property: the request would not start. Choose one that works in the same currency.",
         "supplierInactive": "The cleaning supplier you chose is suspended or not active: the request would not start. Choose another one in the property page.",
         "supplierNotFound": "The supplier you chose is no longer available for this property: the request would not start. Choose another one in the property page.",
         "supplierOutsideComune": "The supplier you chose does not work in the municipality of the property: the request would not start. Choose another one in the property page."
@@ -28293,13 +28299,10 @@
         "supplierUnnamed": "Request to the supplier chosen for the property",
         "trusted": "It is one of your trusted suppliers.",
         "marketplace": "It is a supplier from the CasaZen marketplace.",
-        "staff": "Assigned to {{name}}, from your staff",
-        "staffUnnamed": "Assigned to the staff member chosen for the property",
         "when": "{{date}}, {{minutes}} min",
         "price": "Agreed price: {{price}}",
         "mustAccept": "The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed.",
         "backups": "Some backup suppliers in the area receive it too: if the chosen supplier does not accept in time, the job goes to the first backup that accepted.",
-        "staffDirect": "The cleaning goes straight into the staff member’s tasks: no acceptance is needed.",
         "autoAccept": "It is one of your trusted suppliers for this property, it turned automatic acceptance on and it is free at that time: the cleaning is accepted at once, without waiting for its answer.",
         "mustAcceptWhy": {
           "notTrusted": "It is accepted by itself only with your trusted suppliers assigned to this property; marketplace suppliers always have to answer.",
@@ -28722,7 +28725,7 @@
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
-        "description": "CIN checks, guest data for Alloggiati Web, tourist tax, iCal calendar, a direct booking site with Stripe payments, supplier requests and long-term lease contracts."
+        "description": "CIN checks, Alloggiati Web reporting, tourist tax, a channel manager with Airbnb, Booking.com, Vrbo and Expedia, a direct booking site with Stripe payments, supplier requests and long-term lease contracts."
       },
       "suppliers": {
         "title": "For suppliers: work with the hosts in your area | CasaZen",
@@ -28738,7 +28741,7 @@
       },
       "longRent": {
         "title": "Long rentals: contracts, rent and deadlines | CasaZen",
-        "description": "For long-term landlords: 4+4, 3+2 and temporary contracts, rent with Stripe, registration reminders (RLI) and flat-rate tax."
+        "description": "For long-term landlords: 4+4, 3+2 and temporary contracts, rent with Stripe, contract registration (RLI) on your delegation and flat-rate tax."
       },
       "aiPms": {
         "title": "AI PMS: what it is, how it works and what it automates | CasaZen",
@@ -28758,7 +28761,7 @@
         "screen": "Short-term · Dashboard",
         "alt": "The short-term rentals dashboard: today's arrivals with their check-in status and the operational priorities with their deadlines",
         "fact1": "4 AI agents ready to switch on: cleaning at check-out, arrival instructions, review request, document reminders",
-        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control and a file ready to upload",
+        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control, data sent and police receipts kept",
         "fact3": "Your own booking site, with 0% CasaZen commission",
         "more": "Explore short-term rentals"
       },
@@ -28770,7 +28773,7 @@
         "alt": "A 4+4 open-market lease with cedolare secca: the parties, the financial terms, the duration and the registration deadline",
         "fact1": "4+4, 3+2 and transitional leases",
         "fact2": "Rent paid online with Stripe or marked as paid, with e-mail reminders",
-        "fact3": "Registration (RLI) deadlines, cedolare secca or ordinary regime",
+        "fact3": "Contract registration (RLI) on your delegation, cedolare secca or ordinary regime",
         "more": "Explore long-term rentals"
       },
       "agency": {
@@ -29040,25 +29043,25 @@
         "title": "Frequently asked questions",
         "intro": "What CasaZen does and what it does not, plainly.",
         "q1": "Is CasaZen also a channel manager?",
-        "a1": "No. CasaZen aligns the calendars with Airbnb, Booking.com and the other portals through iCal, about every 15 minutes: it imports theirs and gives you one to export. There is no direct API connection, so CasaZen does not update the prices on the portals.",
+        "a1": "Yes. CasaZen has a built-in channel manager: bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals come in on their own, and the prices, availability, minimum stays and closures you set in CasaZen go out to the portals, together with the listing texts and photos. You handle the portals' messages and reviews from CasaZen.",
         "q2": "Does CasaZen send guest data to Alloggiati Web?",
-        "a2": "CasaZen collects the data with the official tables, watches the 6- and 24-hour deadlines and lets you download the file ready to upload to the State Police portal. The upload to the portal is up to you.",
+        "a2": "Yes. When the guests' data is complete, CasaZen sends it to Alloggiati Web for you, with your Alloggiati account and your delegation or through the built-in channel manager, and keeps the police receipts. The 6- and 24-hour deadlines stay under control.",
         "q3": "Is the tourist tax calculated for every comune?",
-        "a3": "It is calculated per night with the comune's rules (seasons, ages, maximum nights) where the rate is available in CasaZen. Where it is not, it says so instead of inventing an amount. The total the guest pays includes it, and you get reports by comune and month.",
+        "a3": "It is calculated per night with the comune's rules (seasons, ages, maximum nights) where the rate is available in CasaZen; where it is not, it says so instead of inventing an amount. If you switch it on, the guest pays it online at check-in, to your account. You get reports by comune and month, record your payments to the comune with their receipts, and at year end you have the data for the declaration.",
         "q4": "How do payments on the booking site work?",
         "a4": "The guest pays with Stripe straight into your account: now, later or at the property. CasaZen takes no commission on bookings; Stripe's fees apply.",
         "q5": "Can I use CasaZen with a single property?",
         "a5": "Yes. With one property or many the process is the same: you set up the property and CasaZen tells you what is missing.",
         "q6": "Does CasaZen handle long-term rentals too?",
-        "a6": "Yes. Contracts 4+4, 3+2 and transitional, with the flat tax (cedolare secca) or the ordinary regime, rents payable online with Stripe or marked as paid, email reminders and contract registration deadlines (RLI).",
+        "a6": "Yes. Contracts 4+4, 3+2 and transitional, with the flat tax (cedolare secca) or the ordinary regime, rents payable online with Stripe or marked as paid, email reminders and contract registration (RLI) filed by CasaZen on your delegation.",
         "q7": "Do the tax estimates replace my accountant?",
-        "a7": "No. The summaries for the flat tax and for your tax return are supporting estimates: to file and pay, talk to your accountant.",
+        "a7": "No. CasaZen issues invoices and receipts and prepares a monthly package for your accountant; the summaries for the flat tax and your tax return are supporting estimates: to file and pay, talk to your accountant.",
         "q8": "How much does it cost and how do I get in?",
         "a8": "Plans start at {{price}} per month, excluding VAT: you will find the prices on this page. For now access is by invitation: write to us and we will tell you how to start.",
         "q9": "Is CasaZen a PMS with artificial intelligence?",
         "a9": "Yes: it is an AI PMS. The AI drafts replies to guests, agents arrange cleaning and arrivals, and listings, campaigns, pricing and compliance get help from the AI, always with the level of control you choose.",
         "q10": "Does the AI do everything on its own?",
-        "a10": "Only what you let it do. The agents you switch on work on their own; replies to guests, campaigns and reviews stay drafts to approve; prices and texts are suggestions you use if they convince you."
+        "a10": "Only what you let it do. The agents you switch on work on their own; replies to guests, campaigns and reviews stay drafts to approve; prices and texts are suggestions you use if they convince you. In the guest chat you can also switch on automatic answers to the most common questions, taken from your house guide."
       },
       "finalCta": {
         "title": "Want to try CasaZen?",
@@ -29079,7 +29082,7 @@
       "channels": {
         "title": "Connects to Booking.com, Airbnb, Vrbo, Expedia and many more channels",
         "more": "…and over {{count}} sales channels, metasearch sites, payment and hospitality tools.",
-        "note": "Connections are enabled channel by channel; today portal calendars are synchronised through iCal. Ask us about the status of the channel you care about.",
+        "note": "Portals connect through the built-in channel manager, channel by channel. Ask us about the status of the channel you care about.",
         "groups": {
           "ota": {
             "title": "Sales channels (OTAs)",
@@ -29132,7 +29135,7 @@
         "showLess": "Show less",
         "seeAll": "See all",
         "catalogTitle": "All channels and tools",
-        "catalogIntro": "The full list of sales channels and partners that can be connected, by category."
+        "catalogIntro": "The full list of sales channels and tools that can be connected, by category."
       },
       "showcase": {
         "title": "CasaZen at work",
@@ -29145,7 +29148,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web under control",
-          "text": "For each stay you see the status of the report to the police, the deadline and what is missing. CasaZen prepares the data; sending it to the portal is up to you.",
+          "text": "For each stay you see the status of the report to the police, the deadline and what is missing. When the data is complete CasaZen sends it and keeps the receipts.",
           "alt": "Alloggiati Web page with the reports to send and an overdue deadline",
           "tab": "Alloggiati Web"
         },
@@ -29191,7 +29194,7 @@
       "status": {
         "does": "CasaZen does it",
         "guides": "CasaZen guides you",
-        "you": "Left to you: uploading it to the portal"
+        "you": "Left to you"
       },
       "steps": {
         "activation": {
@@ -29208,7 +29211,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web",
-          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked, a file ready to download."
+          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked; when it is complete CasaZen sends it and keeps the police receipts."
         },
         "touristTax": {
           "title": "Tourist tax",
@@ -29216,7 +29219,7 @@
         },
         "reports": {
           "title": "Reports and estimates",
-          "text": "Reports by comune and month in CSV or PDF; estimates for cedolare secca and the tax return, as support for your accountant."
+          "text": "Reports by comune and month in CSV or PDF, a monthly package for your accountant and estimates for cedolare secca and the tax return."
         }
       },
       "window": {
@@ -29236,7 +29239,7 @@
         },
         "you": {
           "term": "Left to you",
-          "text": "CasaZen does not send Alloggiati Web and ISTAT yet: you send them from the portals, and CasaZen tells you when the data is ready"
+          "text": "What only you can confirm, such as a guest's arrival: CasaZen tells you what is missing and why"
         },
         "caption": "Screen recorded from the app with sample data."
       },
@@ -29251,40 +29254,40 @@
       "complianceTitle": "Compliance",
       "complianceItem1": "CIN format check and a warning when the comune code in it does not match the property's comune.",
       "complianceItem2": "Guided property activation: details, CIN, required documents and safety equipment.",
-      "complianceItem3": "Guest data with the official Alloggiati Web code tables, 6- and 24-hour deadlines and a file ready to upload to the portal.",
+      "complianceItem3": "Guest data with the official Alloggiati Web code tables, 6- and 24-hour deadlines, sending to Alloggiati Web and the police receipts kept.",
       "complianceItem4": "Online guest check-in with a link sent before arrival.",
       "touristTaxTitle": "Tourist tax",
       "touristTaxItem1": "Per-night calculation with seasons, age exemptions and maximum nights, where the comune's rate is available.",
       "touristTaxItem2": "Tax included in the total the guest pays on the booking site.",
-      "touristTaxItem3": "Reports per comune and month as JSON, CSV or PDF, as a basis for paying the comune.",
+      "touristTaxItem3": "Reports per comune and month as JSON, CSV or PDF, payments to the comune with their receipts, and year-end data for the declaration.",
       "bookingTitle": "Direct booking site",
       "bookingItem1": "Three visual styles with your logo and colour, and your own privacy and terms pages.",
       "bookingItem2": "Stripe payments into your account with no CasaZen commission on bookings: now, later or at the property.",
       "bookingItem3": "A CasaZen address or your own domain.",
       "bookingItem4": "Search-engine-ready pages: title, description and structured data for every property.",
       "calendarTitle": "Calendar",
-      "calendarItem1": "Bookings, manual blocks and iCal calendars imported from Airbnb, Booking.com and other portals.",
-      "calendarItem2": "An iCal calendar to export to the portals, synced about every 15 minutes.",
+      "calendarItem1": "Bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals, coming in on their own, plus manual blocks.",
+      "calendarItem2": "Prices, availability, minimum stays and closures sent to the portals; alternatively iCal calendars, synced about every 15 minutes.",
       "suppliersTitle": "Suppliers",
       "suppliersItem1": "Find suppliers by comune and category: cleaning, maintenance, laundry, linen and more.",
       "suppliersItem2": "Requests per stay or per property, with the status and history of each request.",
       "fiscalTitle": "Tax",
-      "fiscalItem1": "Tax regime per property and annual summary for the cedolare secca flat tax.",
-      "fiscalItem2": "Simulations and reports of the portals' withholdings: supporting estimates, not a replacement for your accountant.",
+      "fiscalItem1": "Invoices and receipts for bookings issued by CasaZen, e-invoices for the SDI and, every month, the package for your accountant.",
+      "fiscalItem2": "Tax regime per property, annual cedolare secca summary and reports of the portals' withholdings: supporting estimates, not a replacement for your accountant.",
       "longRentTitle": "Long-term rentals",
       "longRentItem1": "4+4, 3+2 and transitional contracts, with cedolare secca or the ordinary regime.",
       "longRentItem2": "Rent paid online with Stripe or marked as paid, with email reminders.",
-      "longRentItem3": "Reminders of the contract registration (RLI) deadlines.",
+      "longRentItem3": "Contract registration (RLI) with the Revenue Agency filed by CasaZen on your delegation, or deadline reminders if you prefer to do it yourself.",
       "complianceIntro": "What it takes to rent by the rules, checked for you.",
       "touristTaxIntro": "Calculated per night, included in the total, ready for the comune.",
       "bookingIntro": "Your site, your guests, your income.",
-      "calendarIntro": "One calendar, aligned with the portals.",
+      "calendarIntro": "One calendar, connected to the portals.",
       "suppliersIntro": "Cleaning and maintenance one request away.",
       "fiscalIntro": "Clear numbers for your tax return, with the right caution.",
       "longRentIntro": "From the contract to the rent, without missing a deadline.",
       "noteTitle": "Good to know",
-      "note1": "Portal calendars are synchronised through iCal: there is no direct API connection.",
-      "note2": "For Alloggiati Web CasaZen prepares the file to upload: the upload to the portal is up to you.",
+      "note1": "With the built-in channel manager, bookings, prices and availability stay in sync with the portals; alternatively you can use iCal calendars.",
+      "note2": "Alloggiati Web: CasaZen sends the data with your account and your delegation, or through the built-in channel manager.",
       "note3": "The tax summaries are supporting estimates and do not replace your accountant."
     },
     "sandbox": {
@@ -29411,7 +29414,7 @@
           },
           "data": {
             "title": "Your data",
-            "text": "Bookings, calendar with iCal, guests and properties"
+            "text": "Bookings, a calendar synced with the portals, guests and properties"
           }
         },
         "chips": {
@@ -29445,16 +29448,16 @@
         "intro": "The limits, stated plainly: what stays with you and how guest data is handled.",
         "items": {
           "alloggiati": {
-            "lead": "It sends nothing to Alloggiati Web or ISTAT",
-            "text": "For Alloggiati Web it collects the data and prepares the file; uploading it to the portal stays with you."
+            "lead": "It does not send guests' data without your delegation",
+            "text": "Alloggiati Web reports go out with your account and the delegation you give once, or through the built-in channel manager; the police receipts stay in CasaZen."
           },
           "replies": {
             "lead": "It does not reply to guests without your yes",
-            "text": "Only the agents you switched on send messages by themselves, with your templates."
+            "text": "Only the agents you switched on send messages by themselves, with your templates, plus, if you switch them on, the house-guide answers to the most common questions in the guest chat."
           },
           "prices": {
-            "lead": "It does not update prices on the portals",
-            "text": "You apply the suggested price."
+            "lead": "It does not change prices on its own",
+            "text": "You apply the suggested price; when you save prices and availability, CasaZen sends them to the connected portals."
           },
           "accountant": {
             "lead": "It does not replace your accountant",
@@ -29652,7 +29655,7 @@
       "q2": "What does CasaZen's AI do on its own?",
       "a2": "The AI agents you switch on work on their own on the events of each stay: for example they arrange the cleaning after check-out or send the instructions before arrival, with your message templates. Replies to guests, campaigns and replies to reviews stay drafts until you approve them.",
       "q3": "Does the AI reply to guests without me?",
-      "a3": "No: the assistant drafts the reply and puts it in your approval queue, and it goes out only when you approve it. You can, however, switch on agents that send messages with your templates, such as the instructions before arrival.",
+      "a3": "No: the assistant drafts the reply and puts it in your approval queue, and it goes out only when you approve it. You can, however, switch on agents that send messages with your templates, such as the instructions before arrival, and automatic answers from your house guide to the most common questions in the guest chat (times, parking, Wi-Fi).",
       "q4": "Which languages does it work in?",
       "a4": "The assistant writes in Italian, English, French, Spanish and German, listing texts go up to 14 languages and translation lets you read every message in your own language.",
       "q5": "How is guest data handled?",
@@ -29665,8 +29668,8 @@
       "a8": "Yes: in test mode you see what it would do on a real booking, without anything being sent. Then you switch it on, and every run ends up in the log.",
       "q9": "What is the difference between an agent and the message assistant?",
       "a9": "The assistant drafts a reply to every message and waits for your approval. An agent, once switched on, runs the actions you chose on an event of the stay by itself, with your templates.",
-      "q10": "Does an AI PMS also work as a channel manager?",
-      "a10": "No. CasaZen syncs the portals' calendars through iCal, about every 15 minutes. There is no direct API connection, so CasaZen does not update the prices on the portals.",
+      "q10": "Does CasaZen also work as a channel manager?",
+      "a10": "Yes. CasaZen has a built-in channel manager: bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals come in on their own, and the prices, availability, minimum stays and closures you set in CasaZen go out to the portals, together with the listing texts and photos. You handle the portals' messages and reviews from CasaZen.",
       "moreTitle": "Learn more"
     }
   },
@@ -32978,6 +32981,12 @@
       "accountEmailHint": "To change it, write to support.",
       "business": {
         "title": "Business details"
+      },
+      "currency": {
+        "label": "Currency you work in",
+        "hint": "Prices, payments and commissions are in this currency and nothing is converted: you get requests only for properties in the same currency. You can change it only when you have no open requests or orders.",
+        "EUR": "Euro (EUR)",
+        "CHF": "Swiss franc (CHF)"
       },
       "focus": {
         "hours": {
@@ -37179,5 +37188,14 @@
       "description": "Sender, consents and style of the campaigns to guests.",
       "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Guests and marketing."
     }
+  },
+  "whatsAppLink": {
+    "open": "Message on WhatsApp",
+    "newTab": "(opens WhatsApp in a new tab)",
+    "guestStay": "Hi {{name}}, I'm writing about your stay at {{property}} from {{from}} to {{to}}.",
+    "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
+    "greeting": "Hi {{name}},",
+    "supplierRequest": "Hi, I'm writing about the request “{{title}}” you sent me on CasaZen.",
+    "marketplace": "Hi, I found you on CasaZen and would like some information about your services."
   }
 }

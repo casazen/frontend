@@ -1,20 +1,26 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Copy, ExternalLink } from 'lucide-react';
+import { Copy, ExternalLink, PenLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCampaignCommand } from '@/queries/campaigns';
 import { marketingErrorText } from '../marketing-error';
 import { campaignPath } from './campaign-status';
 
 // A content already in a campaign is not saved as a second draft of the same e-mail: the copy gets its own content and its own link.
-export function LibraryCampaignActions({ campaignId }: { campaignId: string }) {
+export function LibraryCampaignActions({ campaignId, onEdit }: { campaignId: string; onEdit?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const command = useCampaignCommand(campaignId);
   return (
     <>
-      <Button asChild>
+      {onEdit ? (
+        <Button type="button" onClick={onEdit} data-testid="library-edit-content">
+          <PenLine aria-hidden="true" className="size-4" />
+          {t('marketingViewer.library.edit')}
+        </Button>
+      ) : null}
+      <Button asChild variant={onEdit ? 'outline' : 'default'}>
         <Link to={campaignPath(campaignId)} data-testid="library-open-campaign">
           <ExternalLink aria-hidden="true" className="size-4" />
           {t('marketingViewer.library.openCampaign')}

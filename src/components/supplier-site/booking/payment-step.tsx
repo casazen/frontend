@@ -4,7 +4,7 @@ import { CircleAlert, Clock, Lock, ShieldCheck, Undo2 } from 'lucide-react';
 import type { PublicBookingCardBlock } from '@/api/public-supplier-booking.api';
 import { StripeIntentPayment } from '@/features/public-booking/components/stripe-intent-payment';
 import type { ClientPaymentStatus } from '@/features/public-booking/checkout-outcome';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { stripeLocale } from '@/lib/stripe-appearance';
 import { stripeAppearanceFor } from '@/lib/supplier-site/payment-appearance';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -21,9 +21,10 @@ interface PaymentStepProps {
 
 export function PaymentStep({ slug, supplierName, block, expiresAt, buttonColor, onAuthorized }: PaymentStepProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const [error, setError] = useState<string | null>(null);
   const until = formatRomeDateTime(expiresAt, i18n.language, { hour: '2-digit', minute: '2-digit' });
-  const amount = formatMoney(block.amountCents, i18n.language);
+  const amount = siteMoney(block.amountCents);
 
   return (
     <div className="vb-step-payment" data-testid="supplier-booking-payment">

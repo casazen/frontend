@@ -77,11 +77,17 @@
     "label": "Luogo da cercare",
     "placeholder": "Es. Lucca mura, Lago di Garda",
     "search": "Cerca",
-    "licenceNotice": "Mostriamo solo foto di Wikimedia Commons con licenze che permettono l'uso con citazione dell'autore. L'autore e la licenza vengono aggiunti in automatico dove usi la foto.",
+    "licenceNotice": "Mostriamo solo fotografie di Wikimedia Commons in Full HD o 4K, con licenze che permettono l'uso con citazione dell'autore. L'autore e la licenza vengono aggiunti in automatico dove usi la foto.",
     "empty": "Nessuna foto riutilizzabile per questa ricerca.",
     "source": "Fonte",
     "use": "Usa questa foto",
     "useNamed": "Usa la foto {{name}}",
-    "imported": "Foto aggiunta alle tue immagini con autore e licenza."
+    "imported": "Foto aggiunta alle tue immagini con autore e licenza.",
+    "resolution4k": "4K",
+    "resolutionFullHd": "Full HD",
+    "resolutionSize": "{{width}} × {{height}} pixel",
+    "qualityFeatured": "Immagine in vetrina",
+    "qualityQuality": "Immagine di qualità",
+    "qualityValued": "Immagine di valore"
   }
 }

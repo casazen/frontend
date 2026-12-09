@@ -61,7 +61,7 @@ Le richieste arrivano da due strade:
 - da un **gestore** CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un **cliente della tua vetrina** («Dal tuo sito»), dove è attiva la prenotazione online (vedi [[vetrina-fornitore]]).
 
-**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail); accanto al telefono, «Scrivi su WhatsApp» apre in una nuova scheda la chat con il cliente, con un messaggio già pronto sulla richiesta. La chat resta in WhatsApp: per orari e importi usa i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 ### Il tempo per rispondere
 Ogni richiesta ha un tempo limite, scritto nella richiesta («Rispondi entro le 14:30»). Per impostazione predefinita un gestore aspetta **due ore**; se ha chiesto anche ad altri fornitori di riserva, il fornitore scelto ha **un'ora**. Dove l'annullamento automatico è attivo ([[per-iniziare#cosa-significa-su-attivazione]]: lo accende CasaZen), passato il tempo CasaZen annulla la richiesta e avvisa te e il gestore («Nessuno ha risposto in tempo»); dove non è attivo, la richiesta resta aperta finché non rispondi o il gestore non la annulla. In ogni caso il gestore sta aspettando: rispondi appena puoi. La risposta più rapida migliora il tuo «Tempo di risposta» (lo vedi in Dashboard e i gestori lo vedono sulla tua scheda come «Risponde in genere entro…»).
@@ -105,6 +105,9 @@ CasaZen controlla i lavori dei prossimi 30 giorni e ti segnala quelli con un ora
 ### Il calendario iCal
 Se colleghi il tuo calendario (Google, Apple, Outlook, Airbnb, Booking.com), i tuoi impegni chiudono automaticamente quelle ore. CasaZen **aggiorna il calendario ogni 15 minuti**: una modifica fatta sul calendario esterno si vede entro 15 minuti. Gli eventi segnati **«Disponibile»** nel tuo calendario aspettano una tua risposta: finché non decidi, quei giorni risultano **occupati**.
 
+### La valuta in cui lavori
+Nel **Profilo** scegli la valuta in cui lavori: **euro (EUR)** o **franco svizzero (CHF)**. Prezzi, preventivi, pagamenti e commissioni sono in quella valuta e **nulla viene convertito**: ricevi richieste solo per gli immobili che usano la stessa valuta, e i gestori vedono il tuo profilo solo per quegli immobili. La valuta si cambia solo quando non hai richieste o ordini aperti; i lavori già chiusi restano nella valuta in cui li hai fatti.
+
 ### Come ti paga CasaZen
 Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, alla voce «Come si paga»:
 - **«Online, con CasaZen»** (su attivazione): il cliente paga con la carta dentro CasaZen. CasaZen **trattiene** il pagamento: quando segni il lavoro come completato, il cliente ha un po' di tempo per dire che va tutto bene o per segnalare un problema; poi il pagamento viene **rilasciato** a te, al netto della commissione. Per impostazione predefinita il rilascio avviene un'ora dopo, se il cliente non dice nulla. Se un trasferimento non riesce, CasaZen riprova.
@@ -121,7 +124,7 @@ Dove i pagamenti online sono attivi, in **Incassi** leggi la regola che vale per
 Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una **segnalazione** nella richiesta. Il pagamento resta **trattenuto da CasaZen**. Hai **6 ore** per rispondere, **una volta sola**, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo). Se non rispondi la segnalazione passa comunque al team CasaZen, che decide; puoi rispondere anche dopo, finché CasaZen non ha deciso. La segnalazione si chiude **entro un giorno** dall'apertura: se a quel punto CasaZen non ha deciso, è risolta **a favore del cliente**, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
 ### Dove sono i dati del cliente
-Telefono ed e-mail del cliente li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
+Telefono ed e-mail del cliente (con «Scrivi su WhatsApp» accanto al telefono) li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
 
 ## Come fare
 
@@ -339,7 +342,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - **iCal**: aggiornamento ogni 15 minuti.
 - **Promemoria di pagamento**: uno al giorno per richiesta.
 - **Segnalazione**: 6 ore per rispondere, una sola risposta; chiusa entro un giorno, e senza decisione è risolta a favore del cliente.
-- **Pagamenti online**: dove sono attivi; sotto € 0,50 non si pagano online.
+- **Pagamenti online**: dove sono attivi; sotto 0,50 (nella tua valuta) non si pagano online.
 - I dati del cliente (indirizzo, telefono, e-mail) si vedono **dopo** l'accettazione.
 
 ## Domande frequenti

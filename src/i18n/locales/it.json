@@ -2410,15 +2410,15 @@
       "channelNotIntegrated": "Questo canale non permette a CasaZen di leggere le recensioni né di rispondere.",
       "cleaningSetupBulkEmpty": "Scegli almeno un immobile: un elenco vuoto non vale «tutti».",
       "cleaningSetupBulkTooMany": "Puoi impostare al massimo 200 immobili alla volta.",
-      "cleaningSetupCleanerMismatch": "Il fornitore o la persona dello staff non corrispondono al tipo di addetto scelto: indica solo quello che serve.",
-      "cleaningSetupCleanerRequired": "Scegli chi fa la pulizia: un fornitore o una persona dello staff.",
+      "cleaningSetupCleanerMismatch": "Indica solo il fornitore che pulisce.",
+      "cleaningSetupCleanerRequired": "Scegli il fornitore che fa la pulizia.",
       "cleaningSetupCurrencyMismatch": "La valuta del prezzo deve essere quella dell'immobile.",
       "cleaningSetupCurrencyRequired": "Indica la valuta del prezzo: un importo non si applica a una valuta che nessuno ha scelto.",
       "cleaningSetupDurationInvalid": "La durata della pulizia va da 5 a 1.440 minuti.",
       "cleaningSetupPriceInvalid": "Il prezzo concordato parte da 1 centesimo e non può superare il massimo ammesso; per un fornitore è obbligatorio.",
-      "cleaningSetupStaffInvalid": "La persona scelta non è un membro attivo della tua organizzazione con accesso a questo immobile.",
+      "cleaningSetupStaffNotSupported": "Le pulizie le fa sempre un fornitore: anche un collaboratore dell'agenzia si registra come fornitore (di fiducia o privato). Scegli un fornitore.",
       "cleaningSetupStartTimeInvalid": "L'ora di inizio deve essere in minuti interi (per esempio 11:00).",
-      "cleaningSetupSupplierCurrencyUnsupported": "I fornitori del marketplace lavorano in euro e non si converte nulla: un immobile in un'altra valuta può avere la pulizia solo a una persona dello staff.",
+      "cleaningSetupSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: scegli un fornitore che lavora nella valuta dell'immobile.",
       "cleaningSetupSupplierInactive": "Il fornitore scelto non è attivo: non può ricevere richieste.",
       "cleaningSetupSupplierNotFound": "Il fornitore scelto non esiste.",
       "cleaningSetupSupplierOutsideComune": "Il fornitore scelto non opera nel comune dell'immobile.",
@@ -3154,7 +3154,10 @@
       "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro.",
       "ownerSettlementCompanyInUse": "La società ha già emesso fatture o distinte: non si può eliminare.",
       "ownerSettlementCompanyNotFound": "Società non trovata: ricarica la pagina.",
-      "ownerSettlementLogoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB."
+      "ownerSettlementLogoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB.",
+      "serviceRequestSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: non può ricevere richieste per l'immobile.",
+      "supplierCurrencyInvalid": "Per ora si può lavorare solo in euro (EUR) o in franchi svizzeri (CHF).",
+      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro."
     }
   },
   "appShell": {
@@ -7108,6 +7111,7 @@
     "consent": {
       "title": "Consenso al marketing (facoltativo)",
       "intro": "Vuoi ricevere aggiornamenti, offerte e novità dalla struttura? Scegli i canali che preferisci. Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
+      "emailIntro": "Vuoi ricevere offerte e novità dalla struttura via email? Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
       "emailChannel": "Acconsento a ricevere comunicazioni promozionali via email",
       "emailChannelDescription": "Riceverai offerte, novità e promozioni via email.",
       "whatsappChannel": "Acconsento a ricevere comunicazioni promozionali via WhatsApp",
@@ -7115,7 +7119,17 @@
       "marketingEmail": "Il tuo indirizzo email *",
       "marketingEmailPlaceholder": "esempio@email.com",
       "marketingEmailHint": "Inserisci il tuo indirizzo email personale. Non usare l'email temporanea della prenotazione (es. Booking.com).",
-      "skipAllowed": "Puoi saltare questo passaggio: il check-in sarà completato comunque."
+      "skipAllowed": "Puoi saltare questo passaggio: il check-in sarà completato comunque.",
+      "otherGuestsTitle": "Altri ospiti: offerte via email (facoltativo)",
+      "otherGuestsIntro": "Un altro ospite del soggiorno vuole ricevere offerte e novità dalla struttura? Può spuntare la casella e scrivere il proprio indirizzo email. Non è obbligatorio."
+    },
+    "softOptIn": {
+      "title": "Offerte per chi ha prenotato",
+      "notice": "Chi ha prenotato riceverà dalla struttura, via email, offerte e novità su soggiorni e servizi simili a quello acquistato. Non serve confermare nulla. Puoi opporti qui sotto oppure in qualsiasi momento, gratis, con il link presente in ogni email.",
+      "version": "Versione dell'informativa: {{version}}",
+      "emailLabel": "Indirizzo email per le offerte (facoltativo)",
+      "emailHint": "Se hai prenotato con un portale (es. Booking.com, Airbnb) l'indirizzo della prenotazione è temporaneo: scrivi qui il tuo per ricevere le offerte.",
+      "objection": "Non voglio ricevere offerte e novità"
     },
     "documentIntro": "Documento d'identità dell'ospite singolo o del capofamiglia o capogruppo. Per familiari e membri del gruppo non serve.",
     "documentOf": "Documento di {{name}}",
@@ -7273,7 +7287,8 @@
       "summary_one": "C'è 1 campo da controllare",
       "summary_other": "Ci sono {{count}} campi da controllare",
       "tooManyRequests": "Troppe richieste in poco tempo: attendi qualche istante e riprova.",
-      "vehiclePlateInvalid": "La targa non è valida: usa lettere, cifre e trattini, al massimo 20 caratteri."
+      "vehiclePlateInvalid": "La targa non è valida: usa lettere, cifre e trattini, al massimo 20 caratteri.",
+      "marketingObjectionConflict": "Hai scelto di non ricevere offerte e novità: togli la spunta al consenso di chi ha prenotato oppure all'opposizione."
     },
     "guestKind": {
       "FamilyMember": "Familiare",
@@ -8440,7 +8455,7 @@
         "beyond_other": "Ne restano {{count}} per la prossima volta: poi avvii di nuovo.",
         "ai": "I messaggi per WhatsApp e SMS li scrive l'AI: li leggi prima di mandarli.",
         "noAi": "I messaggi per WhatsApp e SMS sono testi pronti di CasaZen.",
-        "footnote": "Alloggiati Web e ISTAT non si inviano ancora da CasaZen: li fai dai portali, io ti dico quando i dati sono pronti.",
+        "footnote": "Alloggiati Web e ISTAT li invia CasaZen dove l'invio è attivo per l'alloggio; altrimenti ti dico quando i dati sono pronti da caricare.",
         "reason": {
           "asked_recently": "Dati già chiesti da poco a {{names}}: per oggi non li disturbo.",
           "awaiting_guest_data": "Chiuderò la partenza di {{names}} appena arrivano i dati degli ospiti: se la chiudessi adesso il loro link smetterebbe di funzionare.",
@@ -9737,11 +9752,13 @@
       "otaForward": "Indirizzo di inoltro del portale: solo messaggi di servizio.",
       "reachability": {
         "channelNotAvailable": "L'ospite ha dato il consenso, ma CasaZen non invia ancora messaggi su questo canale.",
+        "givenForStay": "Puoi scrivergli per novità e offerte: ha dato il consenso durante la prenotazione o il soggiorno.",
         "importNotConfirmed": "Non puoi ancora scrivergli per novità e offerte: l'indirizzo arriva da un elenco importato e l'ospite non l'ha ancora confermato.",
         "marketable": "Puoi scrivergli per novità e offerte: ha confermato l'indirizzo.",
         "noBasis": "Non puoi scrivergli per novità e offerte: non ha dato il consenso.",
         "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: deve prima confermare l'indirizzo dall'e-mail di conferma.",
         "otaForward": "Non puoi scrivergli per novità e offerte: è l'indirizzo di inoltro del portale, vale solo per i messaggi sul soggiorno.",
+        "softOptIn": "Puoi scrivergli offerte sui tuoi soggiorni e su servizi simili: è un tuo cliente, ha ricevuto l'informativa e non si è opposto.",
         "suppressed": "Non puoi scrivergli per novità e offerte: ha chiesto di non essere più contattato.",
         "undeliverable": "Non puoi scrivergli per novità e offerte: le e-mail a questo indirizzo non vengono consegnate oppure sono state segnalate come spam.",
         "unknown": "Non puoi scrivergli per novità e offerte su questo contatto."
@@ -10025,6 +10042,7 @@
     "state": {
       "consent": {
         "hint": "Ha accettato di ricevere e-mail da te e ha confermato l'indirizzo: puoi scrivergli per novità e offerte.",
+        "hintStay": "Ha accettato di ricevere e-mail da te: puoi scrivergli per novità e offerte.",
         "label": "Ha accettato le e-mail"
       },
       "noContact": {
@@ -10037,10 +10055,13 @@
       },
       "softOptIn": {
         "hint": "Ha prenotato direttamente da te e ha confermato l'indirizzo: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
-        "label": "Cliente diretto, confermato"
+        "hintStay": "Ha prenotato da te, ha ricevuto l'informativa e non si è opposto: puoi proporgli soggiorni e servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "label": "Cliente diretto, confermato",
+        "labelStay": "Cliente diretto"
       },
       "toConfirm": {
         "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
+        "hintStay": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: arriva da un elenco importato o dalla pagina di benvenuto. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
         "label": "Deve confermare l'e-mail"
       },
       "undeliverable": {
@@ -12460,6 +12481,10 @@
       "proposalAccepted": "Orario accettato: l'intervento è confermato",
       "proposalRejected": "Orario rifiutato: la richiesta resta in attesa",
       "reminded": "Sollecito inviato al fornitore"
+    },
+    "whatsApp": {
+      "message": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}} che ti ho inviato su CasaZen.",
+      "messageWithDay": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}}, {{day}}, che ti ho inviato su CasaZen."
     }
   },
   "invitation": {
@@ -23803,7 +23828,7 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp",
         "steps": [
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
@@ -23813,7 +23838,8 @@
           "In Report e in «I numeri essenziali» del Cruscotto gli importi sono nella valuta degli immobili: se ne hai in Italia e in Svizzera, euro e franchi non si sommano e non si convertono. Scegli la valuta in «Valuta» (nei filtri di «Andamento dell'attività», «Incassato e da incassare» e «Costi dei canali», nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» e accanto al periodo dei numeri): le cifre e i file riguardano solo gli immobili in quella valuta; nel Cruscotto occupazione e arrivi restano di tutti gli immobili, e accrediti e saldi da incassare indicano la valuta di ogni riga. In «Commercialista» il riepilogo ha una riga per valuta. Se gli immobili hanno una sola valuta, la scelta non compare.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
-          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
+          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome.",
+          "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano."
         ]
       },
       "owner-settlement": {
@@ -23855,7 +23881,7 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
@@ -23865,7 +23891,8 @@
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
-          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+          "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
+          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
       "troubleshooting": {
@@ -24632,15 +24659,14 @@
       "unknownProperty": "Immobile"
     },
     "cancel": "Annulla",
+    "chooseSupplier": "Scegli un fornitore",
     "description": "Chi pulisce quando gli ospiti partono, a che prezzo e a che ora. La routine «Pulizia al check-out» crea la pulizia da sola per ogni soggiorno.",
     "edit": "Modifica",
     "fields": {
       "active": "Pulizia automatica attiva",
       "duration": "Durata (minuti)",
-      "kind": "Chi pulisce",
       "price": "Prezzo concordato",
       "priceIn": "Prezzo concordato ({{currency}})",
-      "staff": "Persona dello staff",
       "supplier": "Fornitore",
       "time": "Ora di inizio"
     },
@@ -24651,22 +24677,11 @@
       "duration": "Da {{min}} a {{max}} minuti. Se la lasci vuota: {{default}} minuti.",
       "noCurrency": "La valuta dell'immobile non è indicata: non possiamo salvare un prezzo.",
       "price": "Quanto chiede chi pulisce per ogni pulizia, in {{currency}} (la valuta dell'immobile).",
-      "priceStaff": "Facoltativo: il costo di ogni pulizia, in {{currency}} (la valuta dell'immobile).",
       "time": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile o, se l'immobile non ne ha una, a un'ora predefinita.",
       "timeDefault": "Se la lasci vuota, la pulizia parte alle {{time}}: l'immobile non ha un'ora di check-out.",
       "timeProperty": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile ({{time}})."
     },
-    "kind": {
-      "staff": {
-        "description": "Un membro del tuo team: la pulizia diventa un'attività sua, con il costo.",
-        "title": "Una persona dello staff"
-      },
-      "supplier": {
-        "description": "Un fornitore del marketplace, di preferenza uno dei tuoi di fiducia: riceve la richiesta al prezzo concordato.",
-        "euroOnly": "I fornitori lavorano in euro: per un immobile in {{currency}} la pulizia la fa una persona dello staff.",
-        "title": "Un fornitore"
-      }
-    },
+    "legacyStaff": "Per questo immobile era scelta una persona dello staff, che non è più prevista: chi pulisce deve essere un fornitore. Fino a quando non ne scegli uno, nessuna pulizia parte da sola.",
     "loadError": "Non riusciamo a leggere chi pulisce questo immobile: non sappiamo come è impostato.",
     "loading": "Carico chi pulisce…",
     "none": "Nessuno scelto per pulire questo immobile.",
@@ -24676,7 +24691,6 @@
       "priceInvalid": "Scrivi il prezzo come un importo (per esempio 45 oppure 45,50).",
       "priceRange": "Il prezzo parte da 1 centesimo e non può superare il massimo ammesso. Se non c'è un costo, lascia il campo vuoto.",
       "priceRequired": "Per un fornitore serve il prezzo concordato.",
-      "staffRequired": "Scegli la persona dello staff che pulisce.",
       "supplierRequired": "Scegli il fornitore che pulisce.",
       "time": "Scrivi l'ora come ore e minuti (per esempio 11:00)."
     },
@@ -24689,17 +24703,9 @@
       "unknown": "Stato della routine non noto"
     },
     "save": "Salva",
-    "saved": "Chi pulisce è stato salvato",
     "saveError": "Non siamo riusciti a salvare chi pulisce. Riprova.",
+    "saved": "Chi pulisce è stato salvato",
     "set": "Imposta chi pulisce",
-    "staff": {
-      "choose": "Scegli una persona",
-      "loadError": "Non riusciamo a caricare le persone del tuo team.",
-      "loading": "Carico le persone…",
-      "needsTeamPermission": "Per scegliere una persona dello staff serve il permesso di gestire il team: chiedilo a chi amministra l'account.",
-      "none": "Non ci sono persone attive nel team.",
-      "stored": "Persona già impostata"
-    },
     "state": {
       "off": "Spenta",
       "on": "Attiva"
@@ -24711,8 +24717,6 @@
       "minutes_other": "{{count}} minuti",
       "noPrice": "Nessun prezzo indicato",
       "price": "Prezzo concordato",
-      "staffNamed": "{{name}} (staff)",
-      "staffUnknown": "Una persona dello staff",
       "supplierUnknown": "Un fornitore",
       "time": "Ora di inizio",
       "trusted": "Di fiducia"
@@ -24723,7 +24727,7 @@
       "covers_other": "{{name}} (copre {{count}} immobili)",
       "loadError": "Non riusciamo a caricare i fornitori di questa zona.",
       "loading": "Carico i fornitori…",
-      "none": "Nessun fornitore attivo per le pulizie in questa zona: scegli una persona dello staff.",
+      "none": "Nessun fornitore di pulizie disponibile per questo immobile (zona e valuta). Chi pulisce deve essere registrato come fornitore, anche se fa parte del tuo staff: aggiungilo tra i tuoi fornitori.",
       "stored": "Fornitore già impostato"
     },
     "title": "Pulizie al check-out"
@@ -26023,6 +26027,7 @@
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
         "softOptIn": "Offerte su soggiorni simili solo dopo la conferma",
+        "softOptInStay": "Offerte su soggiorni simili",
         "undeliverable": "E-mail non consegnate",
         "withdrawn": "Annullato"
       },
@@ -26031,6 +26036,7 @@
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
         "softOptIn": "Hai prenotato direttamente dalla struttura: potrà proporti soggiorni simili solo se confermerai il tuo indirizzo dal link di un'e-mail di conferma. Finché non confermi, non ti scriviamo offerte. Puoi opporti in ogni momento, gratis.",
+        "softOptInStay": "Hai prenotato dalla struttura: può proporti via e-mail soggiorni e servizi simili a quello acquistato. Puoi opporti in ogni momento, gratis.",
         "undeliverable": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non ti mandiamo offerte qui. Se l'indirizzo è sbagliato o vuoi usarne un altro, scrivi alla struttura.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },
@@ -28125,49 +28131,49 @@
         "waiting": "In attesa"
       },
       "code": {
-        "accessCodeUnavailable": "Il codice di accesso non è disponibile per questo soggiorno.",
-        "crmProfileMissing": "Il profilo CRM dell’ospite non è ancora disponibile.",
-        "messageUnconfirmed": "Il canale non ha confermato l’invio del messaggio.",
-        "emailQueueFailed": "L’email non è stata accodata per l’invio.",
-        "messageTemplateMissing": "Il modello messaggio è assente o disattivato.",
-        "noConversation": "La prenotazione non ha una conversazione attiva.",
-        "routineContactMissing": "Il contatto dell’ospite non è disponibile.",
         "accessCodeNeedsIdVerification": "Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite.",
+        "accessCodeUnavailable": "Il codice di accesso non è disponibile per questo soggiorno.",
         "actionError": "Un'azione non è riuscita per un problema nostro: CasaZen riprova da solo.",
         "actionNotAvailable": "L'azione non è ancora disponibile: non ha fatto nulla.",
         "actionsInvalid": "Le azioni della routine non si possono leggere: non è partita.",
         "activityNeedsBooking": "L'attività si crea per una prenotazione e questo evento non ne ha una.",
+        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
         "airbnbNotConfirmed": "Un ospite di Airbnb non si contatta prima che la prenotazione sia confermata.",
         "alreadyInvited": "L'invito per questa prenotazione è già stato inviato (da te o da una routine): parte una volta sola.",
         "alreadyReviewed": "L'ospite ha già scritto la recensione: nessun invito inviato.",
         "bookingNotActive": "La prenotazione è stata annullata o l'ospite non è arrivato: le azioni dopo l'attesa non sono partite.",
+        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
         "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione.",
+        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
         "cleaningFailed": "La pulizia non si è potuta creare: non è stato creato nulla e il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningNeedsBooking": "La pulizia si crea per un soggiorno e questo evento non ne ha uno.",
         "cleaningNotConfigured": "Questo immobile non ha chi pulisce, o l'impostazione è spenta: nessuna pulizia creata. Impostala nella scheda dell'immobile.",
         "cleaningSetupInvalid": "L'impostazione della pulizia di questo immobile non è più valida: controllala nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningStaffUnavailable": "La persona dello staff scelta non può fare questa pulizia (non è più attiva o non ha più accesso all'immobile). Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierCurrency": "I fornitori lavorano in euro: per un immobile in un'altra valuta la pulizia la fa solo una persona dello staff. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: scegli un fornitore nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: scegline uno che lavori nella stessa valuta, nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "conditionInvalid": "La condizione della routine non è valida: non è partita.",
+        "crmProfileMissing": "Il profilo CRM dell’ospite non è ancora disponibile.",
+        "emailQueueFailed": "L’email non è stata accodata per l’invio.",
         "inactive": "La routine è stata disattivata mentre aspettava: non è andata avanti.",
+        "messageTemplateMissing": "Il modello messaggio è assente o disattivato.",
+        "messageUnconfirmed": "Il canale non ha confermato l’invio del messaggio.",
+        "noConversation": "La prenotazione non ha una conversazione attiva.",
         "noEmail": "Non c'è un indirizzo email a cui scrivere (manca, oppure l'ospite è stato cancellato o ha chiesto la cancellazione): nessun invito inviato.",
         "noShow": "L'ospite non è arrivato (soggiorno segnato come no-show): nessun invito inviato.",
         "notConfirmed": "La prenotazione è stata annullata o non è mai stata confermata: nessun invito inviato.",
-        "reviewsDisabled": "Le recensioni sono disattivate per questo immobile.",
         "notDirect": "La prenotazione non arriva dal tuo sito di prenotazione (un portale chiede la recensione ai suoi ospiti): nessun invito inviato.",
         "reviewInviteNotSent": "L'email di invito non è partita (la posta non è configurata o non è entrata in coda): puoi chiedere la recensione a mano dalla prenotazione.",
         "reviewNeedsBooking": "La richiesta di recensione si fa per una prenotazione e questo evento non ne ha una.",
+        "reviewsDisabled": "Le recensioni sono disattivate per questo immobile.",
+        "routineContactMissing": "Il contatto dell’ospite non è disponibile.",
         "tooEarly": "Il giorno del check-out non è ancora passato: l'invito si può mandare dal giorno dopo.",
         "tooLate": "Sono passati più di 14 giorni dal check-out: il link sarebbe scaduto, nessun invito inviato.",
-        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
-        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
-        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
-        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
-        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
-        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
-        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -28282,8 +28288,8 @@
         "cleaningAlreadyPlanned": "Per questo soggiorno c’è già una pulizia: la routine non ne creerebbe un’altra.",
         "cleaningNotConfigured": "Nessuna pulizia partirebbe: per questo immobile non è impostato chi pulisce, oppure l’impostazione è spenta. Impostalo nella scheda dell’immobile, in «Pulizie al check-out».",
         "cleaningSetupInvalid": "L’impostazione delle pulizie di questo immobile è incompleta: la pulizia non partirebbe. Controllala nella scheda dell’immobile.",
-        "cleaningStaffUnavailable": "La persona dello staff scelta non è più attiva o non ha più accesso all’immobile: la pulizia non partirebbe. Scegline un’altra nella scheda dell’immobile.",
-        "cleaningSupplierCurrency": "I fornitori lavorano solo in euro e questo immobile usa un’altra valuta: la richiesta non partirebbe. Per questo immobile scegli una persona dello staff.",
+        "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: la pulizia non partirebbe. Scegli un fornitore nella scheda dell'immobile.",
+        "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: la richiesta non partirebbe. Scegline uno che lavori nella stessa valuta.",
         "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile."
@@ -28293,13 +28299,10 @@
         "supplierUnnamed": "Richiesta al fornitore scelto per l’immobile",
         "trusted": "È uno dei tuoi fornitori di fiducia.",
         "marketplace": "È un fornitore del marketplace CasaZen.",
-        "staff": "Assegnata a {{name}}, del tuo staff",
-        "staffUnnamed": "Assegnata alla persona dello staff scelta per l’immobile",
         "when": "{{date}}, durata {{minutes}} min",
         "price": "Prezzo concordato: {{price}}",
         "mustAccept": "Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata.",
         "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
-        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione.",
         "autoAccept": "È un tuo fornitore di fiducia per questo immobile, ha attivato l’accettazione automatica e a quell’ora è libero: la pulizia risulta subito accettata, senza aspettare la sua risposta.",
         "mustAcceptWhy": {
           "notTrusted": "Si accetta da sola solo con i tuoi fornitori di fiducia assegnati a questo immobile; i fornitori del marketplace devono sempre rispondere.",
@@ -28722,7 +28725,7 @@
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
-        "description": "Controllo del CIN, dati degli ospiti per Alloggiati Web, imposta di soggiorno, calendario iCal, sito di prenotazione diretta con Stripe, richieste ai fornitori e contratti di affitto lungo."
+        "description": "Controllo del CIN, invio ad Alloggiati Web, imposta di soggiorno, channel manager con Airbnb, Booking.com, Vrbo ed Expedia, sito di prenotazione diretta con Stripe, richieste ai fornitori e contratti di affitto lungo."
       },
       "suppliers": {
         "title": "Per i fornitori: lavora con gli host della tua zona | CasaZen",
@@ -28738,7 +28741,7 @@
       },
       "longRent": {
         "title": "Affitti lunghi: contratti, canoni e scadenze | CasaZen",
-        "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, promemoria di registrazione (RLI) e cedolare secca."
+        "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, registrazione del contratto (RLI) con la tua delega e cedolare secca."
       },
       "aiPms": {
         "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
@@ -28758,7 +28761,7 @@
         "screen": "Affitti brevi · Cruscotto",
         "alt": "Il Cruscotto degli affitti brevi: gli arrivi di oggi con lo stato del check-in e le priorità operative con le loro scadenze",
         "fact1": "4 agenti AI pronti da attivare: pulizia al check-out, istruzioni d'arrivo, richiesta di recensione, promemoria dei documenti",
-        "fact2": "Alloggiati Web: scadenze di 6 e 24 ore sotto controllo e file pronto da caricare",
+        "fact2": "Alloggiati Web: scadenze di 6 e 24 ore sotto controllo, invio dei dati e ricevute della Questura",
         "fact3": "Il tuo sito di prenotazione, con 0% di commissioni CasaZen",
         "more": "Scopri gli affitti brevi"
       },
@@ -28770,7 +28773,7 @@
         "alt": "Un contratto 4+4 a canone libero con cedolare secca: le parti, le condizioni economiche, la durata e la scadenza della registrazione",
         "fact1": "Contratti 4+4, 3+2 e transitori",
         "fact2": "Canoni pagati online con Stripe o segnati come pagati, con promemoria via e-mail",
-        "fact3": "Scadenze della registrazione (RLI), cedolare secca o regime ordinario",
+        "fact3": "Registrazione del contratto (RLI) con la tua delega, cedolare secca o regime ordinario",
         "more": "Scopri gli affitti lunghi"
       },
       "agency": {
@@ -29040,25 +29043,25 @@
         "title": "Domande frequenti",
         "intro": "Cosa fa CasaZen e cosa no, senza giri di parole.",
         "q1": "CasaZen fa anche da channel manager?",
-        "a1": "No. CasaZen allinea i calendari con Airbnb, Booking.com e gli altri portali tramite iCal, circa ogni 15 minuti: importa i loro calendari e te ne dà uno da esportare. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
+        "a1": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
         "q2": "CasaZen invia i dati degli ospiti ad Alloggiati Web?",
-        "a2": "CasaZen raccoglie i dati con le tabelle ufficiali, tiene d'occhio le scadenze di 6 e 24 ore e ti fa scaricare il file pronto da caricare sul portale della Polizia di Stato. Il caricamento sul portale resta a te.",
+        "a2": "Sì. Quando i dati degli ospiti sono completi, CasaZen li invia ad Alloggiati Web per te, con il tuo account Alloggiati e la tua delega oppure tramite il channel manager integrato, e conserva le ricevute della Questura. Le scadenze di 6 e 24 ore restano sotto controllo.",
         "q3": "L'imposta di soggiorno viene calcolata per ogni comune?",
-        "a3": "La calcola per notte con le regole del comune (stagioni, età, notti massime) dove la tariffa è disponibile in CasaZen. Dove non lo è, lo dice invece di inventare un importo. Il totale pagato dall'ospite la include e hai i report per comune e mese.",
+        "a3": "La calcola per notte con le regole del comune (stagioni, età, notti massime) dove la tariffa è disponibile in CasaZen; dove non lo è, lo dice invece di inventare un importo. Se lo attivi, l'ospite la paga online al check-in sul tuo conto. Hai i report per comune e mese, registri i versamenti al comune con le ricevute e a fine anno hai i dati per la dichiarazione.",
         "q4": "Come funzionano i pagamenti del sito di prenotazione?",
         "a4": "L'ospite paga con Stripe direttamente sul tuo conto: subito, più tardi o in struttura. CasaZen non trattiene commissioni sulle prenotazioni, restano quelle di Stripe.",
         "q5": "Posso usare CasaZen con un solo alloggio?",
         "a5": "Sì. Con un alloggio o con molti la procedura è la stessa: attivi l'alloggio e CasaZen ti dice cosa manca.",
         "q6": "CasaZen gestisce anche gli affitti lunghi?",
-        "a6": "Sì. Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario, canoni pagabili online con Stripe o segnati come pagati, promemoria via email e scadenze di registrazione del contratto (RLI).",
+        "a6": "Sì. Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario, canoni pagabili online con Stripe o segnati come pagati, promemoria via email e registrazione del contratto (RLI) fatta da CasaZen con la tua delega.",
         "q7": "Le stime fiscali sostituiscono il commercialista?",
-        "a7": "No. I riepiloghi per la cedolare secca e per la dichiarazione dei redditi sono stime di supporto: per dichiarare e versare, parlane con il tuo commercialista.",
+        "a7": "No. CasaZen emette fatture e ricevute e ogni mese prepara il pacchetto per il commercialista; i riepiloghi per la cedolare secca e per la dichiarazione dei redditi sono stime di supporto: per dichiarare e versare, parlane con il tuo commercialista.",
         "q8": "Quanto costa e come si entra?",
         "a8": "I piani partono da {{price}} al mese, IVA esclusa: trovi i prezzi in questa pagina. Per ora si entra su invito: scrivici e ti spieghiamo come iniziare.",
         "q9": "CasaZen è un PMS con intelligenza artificiale?",
         "a9": "Sì: è un PMS AI. L'AI prepara le risposte agli ospiti, gli agenti organizzano pulizie e arrivi, e annunci, campagne, prezzi e adempimenti hanno il loro aiuto dell'AI, sempre con il livello di controllo che scegli tu.",
         "q10": "L'AI fa tutto da sola?",
-        "a10": "Solo quello che le lasci fare. Gli agenti che attivi lavorano da soli; le risposte agli ospiti, le campagne e le recensioni restano bozze da approvare; prezzi e testi sono proposte che usi se ti convincono."
+        "a10": "Solo quello che le lasci fare. Gli agenti che attivi lavorano da soli; le risposte agli ospiti, le campagne e le recensioni restano bozze da approvare; prezzi e testi sono proposte che usi se ti convincono. Nella chat dell'ospite puoi anche attivare risposte automatiche, prese dalla guida della casa, alle domande più comuni."
       },
       "finalCta": {
         "title": "Vuoi provare CasaZen?",
@@ -29079,7 +29082,7 @@
       "channels": {
         "title": "Si collega a Booking.com, Airbnb, Vrbo, Expedia e a molti altri canali",
         "more": "…e oltre {{count}} tra canali di vendita, metasearch, pagamenti e strumenti per l'accoglienza.",
-        "note": "I collegamenti si attivano canale per canale; oggi i calendari dei portali si sincronizzano tramite iCal. Chiedici lo stato del canale che ti interessa.",
+        "note": "I portali si collegano tramite il channel manager integrato, canale per canale. Chiedici lo stato del canale che ti interessa.",
         "groups": {
           "ota": {
             "title": "Canali di vendita (OTA)",
@@ -29132,7 +29135,7 @@
         "showLess": "Mostra meno",
         "seeAll": "Vedi tutti",
         "catalogTitle": "Tutti i canali e gli strumenti",
-        "catalogIntro": "L'elenco completo dei canali di vendita e dei partner che si possono collegare, per categoria."
+        "catalogIntro": "L'elenco completo dei canali di vendita e degli strumenti che si possono collegare, per categoria."
       },
       "showcase": {
         "title": "CasaZen al lavoro",
@@ -29145,7 +29148,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web sotto controllo",
-          "text": "Per ogni soggiorno vedi lo stato della comunicazione alla Questura, la scadenza e cosa manca. CasaZen prepara i dati; l'invio al portale resta a te.",
+          "text": "Per ogni soggiorno vedi lo stato della comunicazione alla Questura, la scadenza e cosa manca. Quando i dati sono completi CasaZen li invia e conserva le ricevute.",
           "alt": "Pagina Alloggiati Web con le comunicazioni da inviare e la scadenza superata",
           "tab": "Alloggiati Web"
         },
@@ -29191,7 +29194,7 @@
       "status": {
         "does": "Lo fa CasaZen",
         "guides": "Ti guida CasaZen",
-        "you": "Resta a te: il caricamento sul portale"
+        "you": "Resta a te"
       },
       "steps": {
         "activation": {
@@ -29208,7 +29211,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web",
-          "text": "Dati raccolti con le tabelle ufficiali, scadenze di 6 e 24 ore sotto controllo, file pronto da scaricare."
+          "text": "Dati raccolti con le tabelle ufficiali, scadenze di 6 e 24 ore sotto controllo; quando sono completi CasaZen li invia e conserva le ricevute della Questura."
         },
         "touristTax": {
           "title": "Imposta di soggiorno",
@@ -29216,7 +29219,7 @@
         },
         "reports": {
           "title": "Report e stime",
-          "text": "Report per comune e mese in CSV o PDF; stime per cedolare secca e dichiarazione, come supporto al commercialista."
+          "text": "Report per comune e mese in CSV o PDF, pacchetto mensile per il commercialista e stime per cedolare secca e dichiarazione."
         }
       },
       "window": {
@@ -29236,7 +29239,7 @@
         },
         "you": {
           "term": "Resta a te",
-          "text": "Alloggiati Web e ISTAT non si inviano ancora da CasaZen: li invii tu dai portali, CasaZen ti dice quando i dati sono pronti"
+          "text": "Quello che solo tu puoi confermare, come l'arrivo di un ospite: CasaZen ti dice cosa manca e perché"
         },
         "caption": "Schermata registrata dall'app con dati di esempio."
       },
@@ -29251,40 +29254,40 @@
       "complianceTitle": "Conformità",
       "complianceItem1": "Controllo del formato del CIN e avviso se il codice del comune non corrisponde a quello dell'alloggio.",
       "complianceItem2": "Attivazione guidata dell'alloggio: dati, CIN, documenti richiesti e dotazioni di sicurezza.",
-      "complianceItem3": "Dati degli ospiti con le tabelle ufficiali di Alloggiati Web, scadenze di 6 e 24 ore e file pronto per il caricamento sul portale.",
+      "complianceItem3": "Dati degli ospiti con le tabelle ufficiali di Alloggiati Web, scadenze di 6 e 24 ore, invio ad Alloggiati Web e ricevute della Questura conservate.",
       "complianceItem4": "Check-in online degli ospiti con un link inviato prima dell'arrivo.",
       "touristTaxTitle": "Imposta di soggiorno",
       "touristTaxItem1": "Calcolo per notte con stagioni, esenzioni per età e numero massimo di notti, dove la tariffa del comune è disponibile.",
       "touristTaxItem2": "Imposta inclusa nel totale pagato dall'ospite sul sito di prenotazione.",
-      "touristTaxItem3": "Report per comune e mese in JSON, CSV o PDF, come base per il versamento al comune.",
+      "touristTaxItem3": "Report per comune e mese in JSON, CSV o PDF, versamenti al comune con le ricevute e dati di fine anno per la dichiarazione.",
       "bookingTitle": "Sito di prenotazione diretta",
       "bookingItem1": "Tre stili grafici, con il tuo logo e il tuo colore, e le tue pagine di privacy e termini.",
       "bookingItem2": "Pagamento con Stripe sul tuo conto, senza commissioni CasaZen sulle prenotazioni: subito, più tardi o in struttura.",
       "bookingItem3": "Un indirizzo CasaZen oppure il tuo dominio.",
       "bookingItem4": "Pagine pronte per i motori di ricerca: titolo, descrizione e dati strutturati di ogni alloggio.",
       "calendarTitle": "Calendario",
-      "calendarItem1": "Prenotazioni, blocchi manuali e calendari iCal importati da Airbnb, Booking.com e altri portali.",
-      "calendarItem2": "Un calendario iCal da esportare verso i portali, sincronizzato circa ogni 15 minuti.",
+      "calendarItem1": "Prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati, che arrivano da sole, più i blocchi manuali.",
+      "calendarItem2": "Prezzi, disponibilità, soggiorno minimo e chiusure inviati ai portali; in alternativa calendari iCal, sincronizzati circa ogni 15 minuti.",
       "suppliersTitle": "Fornitori",
       "suppliersItem1": "Ricerca dei fornitori per comune e categoria: pulizie, manutenzione, lavanderia, biancheria e altro.",
       "suppliersItem2": "Richieste per soggiorno o per alloggio, con lo stato di ogni richiesta e lo storico.",
       "fiscalTitle": "Fiscale",
-      "fiscalItem1": "Regime fiscale per alloggio e riepilogo annuale per la cedolare secca.",
-      "fiscalItem2": "Simulazioni e report delle ritenute dei portali: stime di supporto, non sostituiscono il commercialista.",
+      "fiscalItem1": "Fatture e ricevute delle prenotazioni emesse da CasaZen, fatture elettroniche per lo SDI e ogni mese il pacchetto per il commercialista.",
+      "fiscalItem2": "Regime fiscale per alloggio, riepilogo annuale per la cedolare secca e report delle ritenute dei portali: stime di supporto, non sostituiscono il commercialista.",
       "longRentTitle": "Affitti lunghi",
       "longRentItem1": "Contratti 4+4, 3+2 e transitori, con cedolare secca o regime ordinario.",
       "longRentItem2": "Canoni pagabili online con Stripe o segnati come pagati, con promemoria via email.",
-      "longRentItem3": "Promemoria delle scadenze di registrazione del contratto (RLI).",
+      "longRentItem3": "Registrazione del contratto (RLI) all'Agenzia delle Entrate fatta da CasaZen con la tua delega, oppure promemoria delle scadenze se preferisci farla tu.",
       "complianceIntro": "Cosa serve per affittare in regola, controllato al posto tuo.",
       "touristTaxIntro": "Calcolata per notte, inclusa nel totale, pronta per il comune.",
       "bookingIntro": "Il tuo sito, i tuoi ospiti, i tuoi incassi.",
-      "calendarIntro": "Un calendario solo, allineato ai portali.",
+      "calendarIntro": "Un calendario solo, collegato ai portali.",
       "suppliersIntro": "Pulizie e manutenzione a portata di richiesta.",
       "fiscalIntro": "Numeri chiari per la dichiarazione, con le dovute cautele.",
       "longRentIntro": "Dal contratto al canone, senza perdere le scadenze.",
       "noteTitle": "Buono a sapersi",
-      "note1": "I calendari dei portali si sincronizzano tramite iCal: non c'è una connessione diretta tramite API.",
-      "note2": "Per Alloggiati Web CasaZen prepara il file da caricare: il caricamento sul portale resta a te.",
+      "note1": "Con il channel manager integrato prenotazioni, prezzi e disponibilità si sincronizzano con i portali; in alternativa puoi usare i calendari iCal.",
+      "note2": "Alloggiati Web: CasaZen invia i dati con il tuo account e la tua delega, o tramite il channel manager integrato.",
       "note3": "I riepiloghi fiscali sono stime di supporto e non sostituiscono il commercialista."
     },
     "sandbox": {
@@ -29411,7 +29414,7 @@
           },
           "data": {
             "title": "I tuoi dati",
-            "text": "Prenotazioni, calendario con iCal, ospiti e immobili"
+            "text": "Prenotazioni, calendario sincronizzato con i portali, ospiti e immobili"
           }
         },
         "chips": {
@@ -29445,16 +29448,16 @@
         "intro": "I confini, scritti chiaro: cosa resta a te e come vengono trattati i dati degli ospiti.",
         "items": {
           "alloggiati": {
-            "lead": "Non invia nulla ad Alloggiati Web né all'ISTAT",
-            "text": "Per Alloggiati Web raccoglie i dati e prepara il file; il caricamento sul portale resta a te."
+            "lead": "Non invia i dati degli ospiti senza la tua delega",
+            "text": "Alloggiati Web parte con il tuo account e la delega che dai una volta, o tramite il channel manager integrato; le ricevute della Questura restano in CasaZen."
           },
           "replies": {
             "lead": "Non risponde agli ospiti senza il tuo sì",
-            "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli."
+            "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli, e, se le attivi, le risposte della guida della casa alle domande più comuni nella chat dell'ospite."
           },
           "prices": {
-            "lead": "Non aggiorna i prezzi sui portali",
-            "text": "Il prezzo consigliato lo applichi tu."
+            "lead": "Non cambia i prezzi da sola",
+            "text": "Il prezzo consigliato lo applichi tu; quando salvi prezzi e disponibilità, CasaZen li manda ai portali collegati."
           },
           "accountant": {
             "lead": "Non sostituisce il commercialista",
@@ -29652,7 +29655,7 @@
       "q2": "Cosa fa da sola l'AI di CasaZen?",
       "a2": "Gli agenti AI che attivi lavorano da soli sugli eventi dei soggiorni: per esempio organizzano la pulizia dopo il check-out o mandano le istruzioni prima dell'arrivo, con i tuoi modelli di messaggio. Le risposte agli ospiti, le campagne e le risposte alle recensioni restano bozze finché non le approvi.",
       "q3": "L'AI risponde agli ospiti senza di me?",
-      "a3": "No: l'assistente prepara la risposta e la mette in «Da approvare», e parte solo quando la approvi. Puoi però attivare agenti che mandano messaggi con i tuoi modelli, come le istruzioni prima dell'arrivo.",
+      "a3": "No: l'assistente prepara la risposta e la mette in «Da approvare», e parte solo quando la approvi. Puoi però attivare agenti che mandano messaggi con i tuoi modelli, come le istruzioni prima dell'arrivo, e risposte automatiche dalla guida della casa alle domande più comuni nella chat dell'ospite (orari, parcheggio, Wi-Fi).",
       "q4": "In quali lingue lavora?",
       "a4": "L'assistente scrive in italiano, inglese, francese, spagnolo e tedesco, i testi dell'annuncio arrivano fino a 14 lingue e la traduzione ti fa leggere ogni messaggio nella tua lingua.",
       "q5": "Come vengono trattati i dati degli ospiti?",
@@ -29665,8 +29668,8 @@
       "a8": "Sì: in modalità di prova vedi cosa farebbe su una prenotazione vera, senza che parta nulla. Poi lo attivi, e ogni esecuzione finisce nel registro.",
       "q9": "Che differenza c'è tra un agente e l'assistente dei messaggi?",
       "a9": "L'assistente prepara una bozza per ogni messaggio e aspetta la tua approvazione. Un agente, una volta attivato, esegue da solo le azioni che hai scelto su un evento del soggiorno, con i tuoi modelli.",
-      "q10": "Un PMS AI fa anche da channel manager?",
-      "a10": "No. CasaZen allinea i calendari dei portali tramite iCal, circa ogni 15 minuti. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
+      "q10": "CasaZen fa anche da channel manager?",
+      "a10": "Sì. CasaZen ha un channel manager integrato: le prenotazioni di Airbnb, Booking.com, Vrbo, Expedia e degli altri portali collegati arrivano da sole, e prezzi, disponibilità, soggiorno minimo e chiusure che imposti in CasaZen vanno ai portali, insieme a testi e foto dell'annuncio. Messaggi e recensioni dei portali li gestisci da CasaZen.",
       "moreTitle": "Approfondisci"
     }
   },
@@ -32978,6 +32981,12 @@
       "accountEmailHint": "Per cambiarla scrivi al supporto.",
       "business": {
         "title": "Dati dell'attività"
+      },
+      "currency": {
+        "label": "Valuta in cui lavori",
+        "hint": "Prezzi, pagamenti e commissioni sono in questa valuta e nulla viene convertito: ricevi richieste solo per gli immobili nella stessa valuta. Si cambia solo quando non hai richieste o ordini aperti.",
+        "EUR": "Euro (EUR)",
+        "CHF": "Franco svizzero (CHF)"
       },
       "focus": {
         "hours": {
@@ -37179,5 +37188,14 @@
       "description": "Mittente, consensi e stile delle campagne agli ospiti.",
       "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
     }
+  },
+  "whatsAppLink": {
+    "open": "Scrivi su WhatsApp",
+    "newTab": "(si apre WhatsApp in una nuova scheda)",
+    "guestStay": "Ciao {{name}}, ti scrivo per il tuo soggiorno a {{property}} dal {{from}} al {{to}}.",
+    "guestStayNoProperty": "Ciao {{name}}, ti scrivo per il tuo soggiorno dal {{from}} al {{to}}.",
+    "greeting": "Ciao {{name}},",
+    "supplierRequest": "Ciao, ti scrivo per la richiesta «{{title}}» che mi hai inviato su CasaZen.",
+    "marketplace": "Ciao, ti ho trovato su CasaZen e vorrei qualche informazione sui tuoi servizi."
   }
 }

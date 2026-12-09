@@ -72,7 +72,7 @@ export function GuestSupplierCheckout({ endpoint, order, language, returned, upd
       <button type="button" onClick={() => verify()}>{text('verify')}</button>}
     {setup && !checkout.data && <label className="flex items-start gap-2">
       <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} />
-      <span>{text('consent').replace('{amount}', orderMoney(order.totalCents, language)).replace('{supplier}', order.supplierName)}</span>
+      <span>{text('consent').replace('{amount}', orderMoney(order.totalCents, language, order.currency)).replace('{supplier}', order.supplierName)}</span>
     </label>}
     {(order.state === 'Quoted' || retryCharge) && !checkFailed && (checkout.data?.mode === 'next-action'
       ? <button type="button" disabled={authenticating} onClick={async () => {

@@ -19,6 +19,7 @@ export const GUEST_ERROR_KEYS: Record<string, string> = {
   CheckInMarketingConsentMinor: 'checkin.errors.marketingConsentMinor',
   CheckInMarketingEmailRequired: 'checkin.errors.marketingEmailRequired',
   CheckInMarketingEmailInvalid: 'checkin.errors.marketingEmailInvalid',
+  CheckInMarketingObjectionConflict: 'checkin.errors.marketingObjectionConflict',
   CheckInGuestsCount: 'checkin.errors.guestsCount',
   CheckInGuestTypeInvalid: 'checkin.errors.guestTypeInvalid',
   CheckInMemberWithoutHead: 'checkin.errors.memberWithoutHead',

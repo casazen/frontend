@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { contactStateOf, type ContactState } from '../contact-state';
 import { ContactStateBadge } from '../contact-state-badge';
@@ -65,5 +67,26 @@ describe('ContactStateBadge', () => {
 
     await i18n.changeLanguage('en');
     expect(await screen.findByText('Must confirm the e-mail')).toBeInTheDocument();
+  });
+
+  it('says a soft opt-in is a confirmed direct customer, unless the soft opt-in of the stay is on', () => {
+    const { unmount } = render(
+      <I18nextProvider i18n={i18n}>
+        <ContactStateBadge state="softOptIn" />
+      </I18nextProvider>,
+    );
+    expect(screen.getByText('Cliente diretto, confermato')).toBeInTheDocument();
+    expect(screen.getByTestId('contact-state-badge').getAttribute('title')).toContain("ha confermato l'indirizzo");
+    unmount();
+
+    render(
+      <I18nextProvider i18n={i18n}>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInSoftOptIn: true }, isLoading: false }}>
+          <ContactStateBadge state="softOptIn" />
+        </FeatureFlagsContext.Provider>
+      </I18nextProvider>,
+    );
+    expect(screen.getByText('Cliente diretto')).toBeInTheDocument();
+    expect(screen.getByTestId('contact-state-badge').getAttribute('title')).toContain('non si è opposto');
   });
 });

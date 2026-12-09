@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { greetingMessage } from '@/lib/whatsapp-messages';
 import { PlainSection } from '@/components/shared/calm';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +17,7 @@ import type { ServiceRequestStatus } from '@/types/service-request';
 import type { SupplierClient, SupplierClientJob } from '@/types/supplier-clients';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { requestPath } from '../requests/request-model';
+import { useSupplierCurrency } from '@/queries/supplier/use-profile';
 import { formatMoney } from '../services/lib/service-money';
 import { ClientFace, ClientTags } from './client-cells';
 import { clientDay, clientEarningsPath, clientRequestsPath, hasContact } from './clients-model';
@@ -29,7 +32,7 @@ function Fact({ label, value, note }: { label: string; value: ReactNode; note?: 
   );
 }
 
-function JobRow({ job }: { job: SupplierClientJob }) {
+function JobRow({ job, currency }: { job: SupplierClientJob; currency: string }) {
   const { t, i18n } = useTranslation();
   const when = job.scheduledStart
     ? formatRomeDateTime(job.scheduledStart, i18n.language, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
@@ -47,7 +50,7 @@ function JobRow({ job }: { job: SupplierClientJob }) {
           <span className="min-w-0">
             <span className="block break-words font-medium">{job.serviceName?.trim() || getServiceCategoryLabel(job.category, t)}</span>
             <span className="block break-words text-sm text-foreground/70">
-              {[when, job.amountCents !== null && job.amountCents !== undefined ? formatMoney(job.amountCents, i18n.language) : t('supplier.requests.facts.priceTbd')]
+              {[when, job.amountCents !== null && job.amountCents !== undefined ? formatMoney(job.amountCents, i18n.language, currency) : t('supplier.requests.facts.priceTbd')]
                 .filter(Boolean)
                 .join(' · ')}
             </span>
@@ -63,6 +66,7 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const showEarnings = isFeatureEnabled(flags, 'supplierOnlinePayments');
+  const currency = useSupplierCurrency();
   const detail = useSupplierClient(client.id);
   const shown: SupplierClient = detail.data ?? client;
   const contact = shown.contact;
@@ -79,7 +83,7 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
           value={shown.jobsAccepted}
           note={t('supplier.clients.detail.jobsCompleted', { count: shown.jobsCompleted })}
         />
-        <Fact label={t('supplier.clients.detail.paid')} value={formatMoney(shown.grossPaidCents, i18n.language)} />
+        <Fact label={t('supplier.clients.detail.paid')} value={formatMoney(shown.grossPaidCents, i18n.language, currency)} />
         <Fact label={t('supplier.clients.detail.last')} value={clientDay(shown.lastJobAt, i18n.language) || t('supplier.clients.none')} />
         <Fact label={t('supplier.clients.detail.next')} value={clientDay(shown.nextJobAt, i18n.language) || t('supplier.clients.none')} />
       </dl>
@@ -90,11 +94,12 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
             <div className="space-y-1 text-sm">
               {contact.name?.trim() ? <p className="break-words font-medium">{contact.name}</p> : null}
               {contact.phone?.trim() ? (
-                <div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-2 underline" data-testid="supplier-client-phone">
                     <Phone aria-hidden="true" className="size-4" />
                     {contact.phone}
                   </a>
+                  <WhatsAppButton phone={contact.phone} message={greetingMessage(contact.name, t)} size="sm" testId="supplier-client-whatsapp" />
                 </div>
               ) : null}
               {contact.email?.trim() ? (
@@ -126,7 +131,7 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
             </Button>
           </div>
         ) : detail.data && detail.data.recentJobs.length > 0 ? (
-          <ul className="divide-y">{detail.data.recentJobs.map((job) => <JobRow key={job.requestId} job={job} />)}</ul>
+          <ul className="divide-y">{detail.data.recentJobs.map((job) => <JobRow key={job.requestId} job={job} currency={currency} />)}</ul>
         ) : (
           <p className="text-sm text-foreground/70">{t('supplier.clients.detail.recentNone')}</p>
         )}

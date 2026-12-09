@@ -1,4 +1,3 @@
-import type { PropertyCleanerKind } from './property-cleaning.types';
 
 export type RoutineEventType =
   | 'BookingNew'
@@ -129,7 +128,7 @@ export interface RoutineExecutionResult {
 }
 
 export interface RoutineSimulatedCleaning {
-  kind: PropertyCleanerKind;
+  kind: 'Supplier';
   name: string | null;
   trustedSupplier: boolean;
   scheduledStartUtc: string;

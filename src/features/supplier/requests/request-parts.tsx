@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, PlainSection, type CalmAction } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
@@ -174,7 +175,7 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
     </>
   );
 
-  const waitingQuote = phase === 'quotePending' && request.quote ? <QuoteSummary quote={request.quote} showcase={request.source === 'showcase'} /> : null;
+  const waitingQuote = phase === 'quotePending' && request.quote ? <QuoteSummary quote={request.quote} showcase={request.source === 'showcase'} currency={request.price?.currency} /> : null;
   const more =
     plan.more.length > 0 ? (
       <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap" data-testid="supplier-request-more-actions">
@@ -300,8 +301,8 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       <Fact
         testId="supplier-request-price"
         label={t('supplier.requests.facts.price')}
-        value={price !== null ? formatMoney(price, i18n.language) : t('supplier.requests.facts.priceTbd')}
-        note={net !== null ? t('supplier.requests.facts.net', { amount: formatMoney(net, i18n.language) }) : quote ? t('supplier.requests.facts.quoteWaiting') : undefined}
+        value={price !== null ? formatMoney(price, i18n.language, request.price?.currency) : t('supplier.requests.facts.priceTbd')}
+        note={net !== null ? t('supplier.requests.facts.net', { amount: formatMoney(net, i18n.language, request.price?.currency) }) : quote ? t('supplier.requests.facts.quoteWaiting') : undefined}
       />
     </dl>
   );
@@ -379,6 +380,7 @@ function JobGroup({ request, open }: { request: SupplierServiceRequest; open: bo
 
 function ContactGroup({ request, open }: { request: SupplierServiceRequest; open: boolean }) {
   const { t } = useTranslation();
+  const whatsAppText = t('whatsAppLink.supplierRequest', { title: requestTitle(request, t) });
   const contact = request.hostContact;
   const phase = phaseOf(request);
   const closed = !request.contactDisclosed && (phase === 'rejected' || phase === 'cancelled');
@@ -394,10 +396,13 @@ function ContactGroup({ request, open }: { request: SupplierServiceRequest; open
         ) : null}
         {contact?.phone ? (
           <Row label={t('supplier.requests.contact.phone')} tall>
-            <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
-              <Phone aria-hidden="true" className="size-4" />
-              {contact.phone}
-            </a>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
+                <Phone aria-hidden="true" className="size-4" />
+                {contact.phone}
+              </a>
+              <WhatsAppButton phone={contact.phone} message={whatsAppText} size="sm" testId="supplier-request-host-whatsapp" />
+            </span>
           </Row>
         ) : null}
         {contact?.email ? (
@@ -435,7 +440,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const payment = request.payment;
   if (!payment) return null;
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language));
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language, request.price?.currency));
   const status = payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
   const plan = payment.hostDocuments;
   const gross = money(plan?.grossCents ?? payment.amountCents);

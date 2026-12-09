@@ -55,7 +55,8 @@ export type FeatureFlagKey =
   | 'ownerCloseDeadlineAlerts'
   | 'askActions'
   | 'staySupplements'
-  | 'ownerSettlementRules';
+  | 'ownerSettlementRules'
+  | 'checkInSoftOptIn';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -366,6 +367,13 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * the server and the backend answers 404 to every one of those endpoints.
    */
   ownerSettlementRules: false,
+  /**
+   * The soft opt-in of the stay (backend `CheckInSoftOptIn`), off until the product owner turns it on: on, the check-in shows the guest who
+   * booked the soft opt-in notice with an unticked box to object (when the context carries `softOptInNoticeVersion`) and an e-mail consent box
+   * for the other guests, and an address given while buying or staying reaches the campaigns with no confirmation e-mail, so the CRM, the
+   * groups and the guest page say so. Off, the check-in has the single consent box and every address waits for the double opt-in, as before.
+   */
+  checkInSoftOptIn: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

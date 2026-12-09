@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ExternalLink, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { marketingMediaApi, type MarketingMediaItem } from '@/api/marketing-media.api';
+import { marketingMediaApi, type MarketingMediaItem, type PlacePhoto } from '@/api/marketing-media.api';
 import { Alert } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,27 @@ import { marketingErrorText } from '../marketing-error';
 interface PlacePhotosProps {
   propertyId: string | null;
   onImported: (item: MarketingMediaItem) => void;
+}
+
+const ULTRA_HD_LONG_SIDE = 3840;
+
+const QUALITY_KEYS = {
+  featured: 'marketingMedia.place.qualityFeatured',
+  quality: 'marketingMedia.place.qualityQuality',
+  valued: 'marketingMedia.place.qualityValued',
+} as const;
+
+function PhotoBadges({ photo }: { photo: PlacePhoto }) {
+  const { t } = useTranslation();
+  const ultraHd = Math.max(photo.width, photo.height) >= ULTRA_HD_LONG_SIDE;
+  return (
+    <div className="pointer-events-none absolute left-1.5 top-1.5 flex flex-wrap gap-1">
+      <Badge variant="secondary" title={t('marketingMedia.place.resolutionSize', { width: photo.width, height: photo.height })} data-testid="place-resolution">
+        {ultraHd ? t('marketingMedia.place.resolution4k') : t('marketingMedia.place.resolutionFullHd')}
+      </Badge>
+      {photo.quality !== 'none' ? <Badge variant="secondary">{t(QUALITY_KEYS[photo.quality])}</Badge> : null}
+    </div>
+  );
 }
 
 export function PlacePhotos({ propertyId, onImported }: PlacePhotosProps) {
@@ -62,7 +84,10 @@ export function PlacePhotos({ propertyId, onImported }: PlacePhotosProps) {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {results.data.map((photo) => (
             <li key={photo.title} className="space-y-1">
-              <img src={photo.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-lg object-cover" />
+              <div className="relative">
+                <img src={photo.thumbnailUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full rounded-lg object-cover" />
+                <PhotoBadges photo={photo} />
+              </div>
               <p className="line-clamp-2 text-[11px] leading-tight text-foreground/70">
                 {photo.credit} · {photo.license}{' '}
                 <a href={photo.sourceUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-0.5 underline">

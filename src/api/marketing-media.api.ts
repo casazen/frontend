@@ -23,9 +23,13 @@ export interface MarketingLibrary {
   brandColor: string;
 }
 
+export type PlacePhotoQuality = 'none' | 'valued' | 'quality' | 'featured';
+
 export interface PlacePhoto {
   title: string;
   thumbnailUrl: string;
+  imageUrl: string;
+  quality: PlacePhotoQuality;
   width: number;
   height: number;
   credit: string;

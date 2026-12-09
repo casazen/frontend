@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banknote, CircleAlert, Lock, ShieldCheck, Undo2 } from 'lucide-react';
 import { COMPLAINT_REASONS, type PublicBookingDispute, type PublicBookingPayment, type PublicBookingView } from '@/api/public-supplier-booking.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { formatSlotLabel } from '@/lib/supplier-site/format';
 import { BookingField } from '../booking/booking-field';
 import { usePanelFocus } from './use-panel-focus';
@@ -19,8 +19,9 @@ const STATUS_ICON: Record<PublicBookingPayment['status'], typeof Lock> = {
 
 function DisputeNote({ dispute, supplierName }: { dispute: PublicBookingDispute; supplierName: string }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const when = (instant: string) => formatSlotLabel(instant, t, i18n.language);
-  const refund = dispute.refundCents ? formatMoney(dispute.refundCents, i18n.language) : null;
+  const refund = dispute.refundCents ? siteMoney(dispute.refundCents) : null;
   return (
     <div className="vf-dispute" data-testid="supplier-request-dispute" data-status={dispute.status}>
       <h3>{t('supplierSite.request.dispute.title')}</h3>
@@ -51,13 +52,14 @@ interface PaymentBlockProps {
 
 export function PaymentBlock({ view, onWithdraw, pending }: PaymentBlockProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const payment = view.payment;
   if (!payment) return null;
   const Icon = STATUS_ICON[payment.status];
   const name = view.supplier.name;
   const own = payment.status === 'awaiting_card' || (view.kind === 'Custom' && payment.status === 'authorized') ? 'supplierSite.inquiry.payment.status' : 'supplierSite.request.payment.status';
-  const amount = formatMoney(payment.amountCents, i18n.language);
-  const refunded = formatMoney(payment.refundedCents > 0 ? payment.refundedCents : payment.amountCents, i18n.language);
+  const amount = siteMoney(payment.amountCents);
+  const refunded = siteMoney(payment.refundedCents > 0 ? payment.refundedCents : payment.amountCents);
   const reportUntil = view.actions.canReportProblem && payment.releaseAtUtc ? formatSlotLabel(payment.releaseAtUtc, t, i18n.language) : '';
   return (
     <section className="vz-section vz-section--tight vf-pay" aria-labelledby="vf-pay-title" data-testid="supplier-request-payment" data-payment={payment.status}>
@@ -73,7 +75,7 @@ export function PaymentBlock({ view, onWithdraw, pending }: PaymentBlockProps) {
             <strong>{t(`${own}.${payment.status}.title`)}</strong>
             <p>{t(`${own}.${payment.status}.text`, { amount, name, refunded })}</p>
             {payment.guaranteeCents ? (
-              <p data-testid="supplier-request-guarantee">{t('serviceGuarantee.site.paid', { amount: formatMoney(payment.guaranteeCents, i18n.language) })}</p>
+              <p data-testid="supplier-request-guarantee">{t('serviceGuarantee.site.paid', { amount: siteMoney(payment.guaranteeCents) })}</p>
             ) : null}
             {reportUntil ? <p className="vf-pay__window">{t('supplierSite.request.payment.window', { when: reportUntil })}</p> : null}
           </div>

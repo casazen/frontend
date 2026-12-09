@@ -6,9 +6,9 @@ import { requestWhen } from './request-model';
 
 const T = 'supplier.requests.quote.summary';
 
-export function QuoteSummary({ quote, showcase }: { quote: ServiceRequestQuote; showcase: boolean }) {
+export function QuoteSummary({ quote, showcase, currency }: { quote: ServiceRequestQuote; showcase: boolean; currency?: string }) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, currency);
   const other = quote.scheduledStart && quote.scheduledEnd ? requestWhen({ scheduledStart: quote.scheduledStart, scheduledEnd: quote.scheduledEnd }, i18n.language) : null;
   const otherText = other ? [other.day, other.time].filter(Boolean).join(', ') : null;
 

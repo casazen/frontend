@@ -5,6 +5,8 @@ export interface SupplierProfile {
   vatNumber?: string | null;
   phone: string;
   email: string;
+  /** EUR or CHF: the currency of the prices and payments of the supplier; it changes only while no job or order is open. */
+  currency?: string;
   categories: string[];
   comuni: string[];
   comuneIstatCodes?: string[];
