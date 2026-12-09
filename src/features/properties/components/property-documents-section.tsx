@@ -21,18 +21,19 @@ interface PropertyDocumentsSectionProps {
   propertyId: string;
   documents: PropertyDocumentDto[];
   defaultUploadType?: PropertyDocumentType;
+  country?: string | null;
   plain?: boolean;
   icon?: LucideIcon;
 }
 
-export function PropertyDocumentsSection({ propertyId, documents, defaultUploadType, plain = false, icon }: PropertyDocumentsSectionProps) {
+export function PropertyDocumentsSection({ propertyId, documents, defaultUploadType, country, plain = false, icon }: PropertyDocumentsSectionProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const deleteMutation = useDeletePropertyDocument();
   const downloadMutation = useDownloadPropertyDocument();
   const latestApe = latestApeDocument(documents);
 
-  const upload = <DocumentUploadDialog propertyId={propertyId} defaultDocumentType={defaultUploadType} />;
+  const upload = <DocumentUploadDialog propertyId={propertyId} defaultDocumentType={defaultUploadType} country={country} />;
   const content =
     documents.length === 0 ? (
       <div className="flex items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-4 text-sm text-foreground/75">

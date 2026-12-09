@@ -612,6 +612,7 @@ export interface AssistChecklistStep {
  */
 export interface AssistChecklistProperty {
   country?: string | null;
+  swissCantonCode?: string | null;
   propertyId: string | null;
   propertyName: string | null;
   comune: string | null;

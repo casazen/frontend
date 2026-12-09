@@ -310,7 +310,7 @@ describe('PropertyForm Swiss place (E29/F01/US02/T01, NF-124)', { timeout: 20_00
     expect(screen.getByRole('button', { name: i18n.t('swissPlace.picker.confirm') })).toBeDisabled();
   });
 
-  it('a new property has no Swiss picker: the API makes it Italian and refuses a municipality, so the place is confirmed when it is edited', async () => {
+  it('a new property in Switzerland confirms its place from the directory and is created Swiss, with no CIN', async () => {
     const onSubmit = vi.fn();
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -331,12 +331,15 @@ describe('PropertyForm Swiss place (E29/F01/US02/T01, NF-124)', { timeout: 20_00
     fireEvent.change(label('property.form.maxGuests'), { target: { value: 4 } });
     fireEvent.change(label('property.form.nightlyRate'), { target: { value: 150 } });
 
-    expect(screen.queryByTestId('property-swiss-place-field')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('swiss-picker-proposal')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-swiss-place-field')).toBeInTheDocument();
+    expect(screen.queryByTestId('property-cin-input')).not.toBeInTheDocument();
+    await screen.findByTestId('swiss-picker-proposal');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('swissPlace.picker.confirm') }));
+    await waitFor(() => expect(placeInput()).toHaveValue('6900 Lugano · TI'));
     fireEvent.click(screen.getByRole('button', { name: i18n.t('property.form.create') }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({ country: 'CH', city: 'Lugano', postalCode: '6900', swissMunicipalityCode: null });
-    expect(api.searchLocalities).not.toHaveBeenCalled();
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ country: 'CH', currency: 'CHF', city: 'Lugano', postalCode: '6900', swissMunicipalityCode: '5192' });
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('cinCode');
   });
 });

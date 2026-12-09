@@ -9356,12 +9356,14 @@
       },
       "narrowed": "List limited to: {{kind}}.",
       "openStay": "Open the stay",
+      "openNotification": "Open the notification of the day",
       "period": "From {{from}} to {{to}}",
       "proofAt": "Proof archived on {{when}}",
       "row": {
         "Alloggiati": "Stay {{code}} · arrival {{day}}",
         "Istat": "ISTAT · {{month}}",
-        "TouristTax": "Tourist tax · {{month}}"
+        "TouristTax": "Tourist tax · {{month}}",
+        "SwissGuestNotification": "Cantonal notification · stay {{code}} · arrival {{day}}"
       },
       "showMore": "Show {{count}} more",
       "toVerifyByHand": "The outcome is in the area of your channel manager: check it there.",
@@ -9421,6 +9423,7 @@
       "entrusted_to_channel_manager": "The guests were handed to your channel manager: we are waiting for the receipt.",
       "evidence_missing": "No proof is archived.",
       "external_verification_required": "The outcome is in the area of your channel manager: CasaZen has no proof of it.",
+      "guest_notification_pending": "The guests have not been notified to the cantonal authority yet.",
       "no_show": "The guests did not arrive: there is nothing to communicate.",
       "over_thirty_nights_not_sent": "The stay is over 30 nights and the channel manager does not send it by itself: it must be sent by hand.",
       "period_open": "The period is still open: the deadline has not passed.",
@@ -24073,7 +24076,8 @@
       "created": "Property created. Let's finish the setup.",
       "validation": {
         "comuneRequired": "Pick the comune from the list.",
-        "duplicate": "A property with this address already exists."
+        "duplicate": "A property with this address already exists.",
+        "swissPlaceRequired": "Pick the Swiss locality from the list."
       }
     },
     "qr": {

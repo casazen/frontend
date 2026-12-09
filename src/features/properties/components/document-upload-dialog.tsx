@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Dialog,
@@ -15,6 +15,7 @@ import { Upload } from 'lucide-react';
 import type { ApeCheckOutcome, PropertyDocumentDto, PropertyDocumentType } from '@/types';
 import { DocumentPages } from '@/components/documents/document-pages';
 import { getProblemMessage } from '@/lib/api-errors';
+import { requiresItalianCin } from '@/lib/cin-format';
 import { EMPTY_DOCUMENT, documentReady, prepareDocument, type DocumentSelection } from '@/lib/document-pdf';
 import { useUploadPropertyDocument } from '@/queries/use-properties';
 import { ApeIdentificationForm } from './ape-identification-form';
@@ -23,12 +24,15 @@ interface DocumentUploadDialogProps {
   propertyId: string;
   defaultDocumentType?: PropertyDocumentType;
   onlyType?: PropertyDocumentType;
+  country?: string | null;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }
 
-function getDocumentTypeLabels(t: ReturnType<typeof useTranslation>['t']): { value: PropertyDocumentType; label: string }[] {
-  return [
+const ITALIAN_DOCUMENT_TYPES: readonly PropertyDocumentType[] = ['CinCertificate', 'Ape'];
+
+function getDocumentTypeLabels(t: ReturnType<typeof useTranslation>['t'], country: string | null | undefined): { value: PropertyDocumentType; label: string }[] {
+  const types: { value: PropertyDocumentType; label: string }[] = [
     { value: 'CinCertificate', label: t('shared.documentUpload.types.cinCertificate') },
     { value: 'FloorPlan', label: t('shared.documentUpload.types.floorPlan') },
     { value: 'InsurancePolicy', label: t('shared.documentUpload.types.insurancePolicy') },
@@ -37,6 +41,7 @@ function getDocumentTypeLabels(t: ReturnType<typeof useTranslation>['t']): { val
     { value: 'Ape', label: t('shared.documentUpload.types.ape') },
     { value: 'Other', label: t('shared.documentUpload.types.other') },
   ];
+  return requiresItalianCin(country) ? types : types.filter((type) => !ITALIAN_DOCUMENT_TYPES.includes(type.value));
 }
 
 const APE_CHECK_VARIANT: Record<ApeCheckOutcome, AlertVariant> = {
@@ -90,9 +95,10 @@ function ApeSaved({ propertyId, document, onDone }: { propertyId: string; docume
   );
 }
 
-export function DocumentUploadDialog({ propertyId, defaultDocumentType = 'CinCertificate', onlyType, open: openFromOutside, onOpenChange }: DocumentUploadDialogProps) {
+export function DocumentUploadDialog({ propertyId, defaultDocumentType, onlyType, country, open: openFromOutside, onOpenChange }: DocumentUploadDialogProps) {
   const { t } = useTranslation();
-  const initialType = onlyType ?? defaultDocumentType;
+  const documentTypes = getDocumentTypeLabels(t, country);
+  const initialType = onlyType ?? (documentTypes.find((type) => type.value === defaultDocumentType) ?? documentTypes[0]).value;
   const [openHere, setOpenHere] = useState(false);
   const controlled = openFromOutside !== undefined;
   const open = controlled ? openFromOutside : openHere;
@@ -106,14 +112,12 @@ export function DocumentUploadDialog({ propertyId, defaultDocumentType = 'CinCer
   const uploadMutation = useUploadPropertyDocument();
   const busy = preparing || uploadMutation.isPending;
 
-  const documentTypes = getDocumentTypeLabels(t);
-
-  const reset = useCallback(() => {
+  const reset = () => {
     setSelection(EMPTY_DOCUMENT);
     setError('');
     setDocumentType(initialType);
     setSavedApe(null);
-  }, [initialType]);
+  };
 
   const close = () => {
     setOpen(false);
@@ -146,8 +150,11 @@ export function DocumentUploadDialog({ propertyId, defaultDocumentType = 'CinCer
       open={open}
       onOpenChange={(next) => {
         if (busy) return;
-        if (next) setOpen(true);
-        else close();
+        if (next) {
+          // The country may arrive after the first render: the dialog opens on a type it offers.
+          setDocumentType(initialType);
+          setOpen(true);
+        } else close();
       }}
     >
       {controlled ? null : (

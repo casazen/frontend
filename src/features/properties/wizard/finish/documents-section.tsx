@@ -24,7 +24,7 @@ export function DocumentsSection({ propertyId, step }: DocumentsSectionProps) {
       </h3>
       <p className="text-sm text-foreground/70">{t('compliance.activation.documentsHint')}</p>
       {step ? <StepBlockers step={step} /> : null}
-      <DocumentUploadDialog propertyId={propertyId} />
+      <DocumentUploadDialog propertyId={propertyId} country={detail.data?.country} />
       {detail.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-foreground/70">
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />

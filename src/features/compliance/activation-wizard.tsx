@@ -373,7 +373,7 @@ function ActivationWizardContent({
             <StepPanel active={currentStepId === 'documents'} stepId="documents">
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">{t('compliance.activation.documentsHint')}</p>
-                <DocumentUploadDialog propertyId={propertyId} />
+                <DocumentUploadDialog propertyId={propertyId} country={property.country} />
                 {documentsLoading ? (
                   <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Loader2 className="h-4 w-4 animate-spin" />
