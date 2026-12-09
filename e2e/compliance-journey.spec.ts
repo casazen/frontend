@@ -472,7 +472,7 @@ test.describe('Italian Compliance Golden Path', () => {
 
       await page.locator('#guest-0-documentType').selectOption('Passport');
       await page.locator('#guest-0-documentNumber').fill('X1234567');
-      await page.locator('#guest-0-documentIssuePlaceName').fill('Zurigo');
+      await expect(page.locator('#guest-0-documentIssuePlaceName')).toHaveCount(0);
       await page.getByTestId('checkin-next').click();
 
       await expect(page.getByTestId('checkin-privacy-notice')).toBeVisible();

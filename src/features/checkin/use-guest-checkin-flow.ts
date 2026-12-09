@@ -266,6 +266,14 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   };
 
   const reportProblems = () => setFocusRequest((n) => n + 1);
+
+  // With `onTouched` a message set by the step check would stay until the field loses focus: the mousedown on «Continua» then removes it, the button moves up
+  // and the click lands outside it. Touching the invalid fields makes a correction clear its message while the guest types.
+  const touchInvalidFields = (paths: readonly FormPath[]) => {
+    for (const path of paths) {
+      if (form.getFieldState(path).invalid) setValue(path, getValues(path), { shouldTouch: true });
+    }
+  };
   const problemCount = countFieldErrors(form.formState.errors);
 
   const validateDetails = async () => {
@@ -281,8 +289,12 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     if (current === STEP_CONSENTS && !consentsGiven) return;
     if (taxBlocksNext || taxPaying) return;
     const valid = current === STEP_SCAN ? await validateDetails() : await trigger(stepPaths(current));
-    if (valid) goToStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
-    else reportProblems();
+    if (valid) {
+      goToStep(steps[Math.min(totalSteps - 1, stepIndex + 1)]);
+      return;
+    }
+    touchInvalidFields(stepPaths(current));
+    reportProblems();
   };
 
   const bindOfficial = async (
@@ -379,7 +391,9 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
   const proceedWithReading = async (result: CheckInDocumentReadResult) => {
     await applyDocument(result);
     moveFromScan();
-    if (!(await validateDetails())) reportProblems();
+    if (await validateDetails()) return;
+    touchInvalidFields(stepPaths(STEP_SCAN));
+    reportProblems();
   };
 
   // Resolves `true` when the photo was read and taken into the step; `false` when it was refused, so the camera waits for a new shot instead of reading the same card again.

@@ -236,6 +236,22 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     expect(publicCheckinApi.submit).not.toHaveBeenCalled();
   });
 
+  it('documentsStep_AFieldCorrectedAfterAFailedCheckLosesItsMessageWhileTyping', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    renderPage();
+    await openGuestsStep(1);
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
+    await goToDocuments();
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
+    fireEvent.click(screen.getByTestId('checkin-next'));
+    await waitFor(() => expect(documentCard(1).getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true'));
+
+    fillDocument(documentCard(1), 'Passport', 'X1234567');
+
+    await waitFor(() => expect(documentCard(1).getByLabelText(/^Numero documento/)).not.toHaveAttribute('aria-invalid', 'true'));
+    expect(documentCard(1).getByLabelText(/^Tipo documento/)).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('submit_Ticino_SendsTheHomeOfEveryGuestTheDocumentOfTheAdultMemberAndThePlate', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
