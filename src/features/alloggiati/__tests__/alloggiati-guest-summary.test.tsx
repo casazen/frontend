@@ -384,7 +384,7 @@ describe('AlloggiatiGuestSummary (CO-11, CO-12)', () => {
       expect(head.getByLabelText(/^Stato di residenza/)).toHaveValue('Svizzera');
       expect(head.queryByLabelText(/^Residenza/)).not.toBeInTheDocument();
       expect(dialog.getByLabelText(/^Targa/)).toHaveValue('TI123456');
-      expect(within(dialog.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/)).toBeInTheDocument();
+      expect(within(dialog.getByTestId('stay-guest-0-document')).queryByLabelText(/^Luogo di rilascio/)).not.toBeInTheDocument();
       const memberDocument = within(dialog.getByTestId('stay-guest-1-document'));
       expect(memberDocument.getByLabelText(/^Numero documento/)).toBeInTheDocument();
       expect(memberDocument.queryByLabelText(/^Luogo di rilascio/)).not.toBeInTheDocument();
@@ -400,7 +400,6 @@ describe('AlloggiatiGuestSummary (CO-11, CO-12)', () => {
       fireEvent.click(await screen.findByTestId('alloggiati-edit-guests'));
       const dialog = within(await screen.findByTestId('stay-guests-edit-dialog'));
       expect(await dialog.findByLabelText(/^Targa/)).toHaveValue('TI123456');
-      fireEvent.change(within(dialog.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/), { target: { value: 'Milano' } });
       const memberDocument = within(dialog.getByTestId('stay-guest-1-document'));
       fireEvent.change(memberDocument.getByLabelText(/^Tipo documento/), { target: { value: 'Passport' } });
       fireEvent.change(memberDocument.getByLabelText(/^Numero documento/), { target: { value: 'x1234567' } });
@@ -442,7 +441,6 @@ describe('AlloggiatiGuestSummary (CO-11, CO-12)', () => {
       expect(memberDocument.getByLabelText(/^Numero documento/)).toHaveValue('');
 
       fireEvent.change(await dialog.findByLabelText(/^Targa/), { target: { value: 'zh 99 99' } });
-      fireEvent.change(within(dialog.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/), { target: { value: 'Milano' } });
       fireEvent.change(memberDocument.getByLabelText(/^Numero documento/), { target: { value: 'ca 54321 ab' } });
       fireEvent.click(dialog.getByTestId('stay-guests-save'));
 
@@ -461,7 +459,6 @@ describe('AlloggiatiGuestSummary (CO-11, CO-12)', () => {
       fireEvent.click(await screen.findByTestId('alloggiati-edit-guests'));
       const dialog = within(await screen.findByTestId('stay-guests-edit-dialog'));
       fireEvent.change(await dialog.findByLabelText(/^Targa/), { target: { value: 'TI123456' } });
-      fireEvent.change(within(dialog.getByTestId('stay-guest-0-document')).getByLabelText(/^Luogo di rilascio/), { target: { value: 'Milano' } });
       fireEvent.click(dialog.getByTestId('stay-guests-save'));
 
       await waitFor(() => expect(within(dialog.getByTestId('stay-guest-1-document')).getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true'));
