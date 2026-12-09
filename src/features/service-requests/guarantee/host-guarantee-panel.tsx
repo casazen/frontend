@@ -45,7 +45,7 @@ export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePa
 
   if (!payment || (!payment.guaranteed && !problem && !payment.canReportProblem)) return null;
 
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => formatMoney(cents, i18n.language, request.price?.currency);
   const until = payment.releaseAt ? formatRomeDateTime(payment.releaseAt, i18n.language) : null;
   const mayAct = canAct && (payment.canConfirmOk || payment.canReportProblem);
   const busy = confirm.isPending || report.isPending || withdraw.isPending;

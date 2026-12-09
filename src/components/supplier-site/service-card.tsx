@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowRight, CalendarCheck, Clock, MessageSquare } from 'lucide-react';
 import type { PublicSupplierService } from '@/api/public-supplier.api';
 import { formatDuration, priceUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatSlotLabel } from '@/lib/supplier-site/format';
 import { SiteMedia } from './site-media';
@@ -22,6 +22,7 @@ interface ServiceCardProps {
  */
 export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const Heading = level === 2 ? 'h2' : 'h3';
   const photo = service.photoUrls.find(isDisplayableMediaUrl) ?? null;
   const onQuote = service.requiresQuote || service.priceFromCents === null;
@@ -64,7 +65,7 @@ export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardP
           ) : (
             <p className="vz-price">
               <span className="vz-price__lead">{t('supplierSite.services.from')}</span>
-              <strong>{formatMoney(service.priceFromCents ?? 0, i18n.language)}</strong>
+              <strong>{siteMoney(service.priceFromCents ?? 0)}</strong>
               <small>{priceUnitLabel(service.priceUnit, t)}</small>
               {service.pricesIncludeVat ? <small className="vz-vat">{t('supplierSite.services.vatIncluded')}</small> : null}
             </p>

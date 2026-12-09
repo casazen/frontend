@@ -62,6 +62,7 @@ export async function updateSupplierProfile(
     coverageRegions?: string[];
     coverageRadiusAreas?: { comuneIstatCode: string; radiusKm: number }[];
     photoUrls?: string[];
+    currency?: string;
   },
 ): Promise<SupplierProfile> {
   return ApiClient.put<SupplierProfile>('/supplier/profile', payload);

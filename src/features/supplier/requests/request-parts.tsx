@@ -175,7 +175,7 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
     </>
   );
 
-  const waitingQuote = phase === 'quotePending' && request.quote ? <QuoteSummary quote={request.quote} showcase={request.source === 'showcase'} /> : null;
+  const waitingQuote = phase === 'quotePending' && request.quote ? <QuoteSummary quote={request.quote} showcase={request.source === 'showcase'} currency={request.price?.currency} /> : null;
   const more =
     plan.more.length > 0 ? (
       <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap" data-testid="supplier-request-more-actions">
@@ -301,8 +301,8 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
       <Fact
         testId="supplier-request-price"
         label={t('supplier.requests.facts.price')}
-        value={price !== null ? formatMoney(price, i18n.language) : t('supplier.requests.facts.priceTbd')}
-        note={net !== null ? t('supplier.requests.facts.net', { amount: formatMoney(net, i18n.language) }) : quote ? t('supplier.requests.facts.quoteWaiting') : undefined}
+        value={price !== null ? formatMoney(price, i18n.language, request.price?.currency) : t('supplier.requests.facts.priceTbd')}
+        note={net !== null ? t('supplier.requests.facts.net', { amount: formatMoney(net, i18n.language, request.price?.currency) }) : quote ? t('supplier.requests.facts.quoteWaiting') : undefined}
       />
     </dl>
   );
@@ -440,7 +440,7 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const payment = request.payment;
   if (!payment) return null;
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language));
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language, request.price?.currency));
   const status = payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
   const plan = payment.hostDocuments;
   const gross = money(plan?.grossCents ?? payment.amountCents);

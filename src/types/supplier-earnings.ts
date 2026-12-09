@@ -28,6 +28,7 @@ export interface SupplierEarning {
   paidAt?: string | null;
   paidVia?: string | null;
   refundedCents: number;
+  currency?: string;
   lateSince?: string | null;
 }
 

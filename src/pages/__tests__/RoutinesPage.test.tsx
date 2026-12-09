@@ -856,12 +856,12 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
     it('says why the cleaning would not start, instead of promising it', async () => {
       const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
-        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: true, code: 'cleaning_supplier_currency_unsupported', cleaning: null }] });
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: true, code: 'cleaning_supplier_currency_mismatch', cleaning: null }] });
       try {
         expect(screen.getByText(i18n.t('routines.flow.matchedWithIssues'))).toBeVisible();
         const action = screen.getByTestId('simulation-action-0');
         expect(action).toHaveTextContent(i18n.t('routines.flow.blocked'));
-        expect(action).toHaveTextContent(i18n.t('routines.flow.why.cleaningSupplierCurrency'));
+        expect(action).toHaveTextContent(i18n.t('routines.flow.why.cleaningSupplierCurrencyMismatch'));
         expect(action).not.toHaveTextContent(i18n.t('routines.flow.possible'));
         expect(screen.queryByTestId('simulation-cleaning')).not.toBeInTheDocument();
       } finally { search.mockRestore(); }
@@ -869,15 +869,15 @@ describe('the routines page (E01/F04/US02/T01)', () => {
 
     it('tells that a routine in test mode or switched off would do nothing for real', async () => {
       const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
-        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: { ...supplierCleaning, kind: 'Staff', name: 'Anna', trustedSupplier: false, supplierMustAccept: false, backupSuppliers: false } }],
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: { ...supplierCleaning, name: 'Anna', trustedSupplier: false, supplierMustAccept: false, backupSuppliers: false } }],
         testMode: true, active: false });
       try {
         expect(screen.getByTestId('simulation-test-mode')).toHaveTextContent(i18n.t('routines.flow.testModeNotice'));
         expect(screen.getByTestId('simulation-inactive')).toHaveTextContent(i18n.t('routines.flow.inactiveNotice'));
         expect(screen.getByTestId('simulation-action-0')).toHaveTextContent(i18n.t('routines.flow.simulatedOnly'));
         const cleaning = screen.getByTestId('simulation-cleaning');
-        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staff', { name: 'Anna' }));
-        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staffDirect'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.supplier', { name: 'Anna' }));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.autoAccept'));
         expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
       } finally { search.mockRestore(); }
     });

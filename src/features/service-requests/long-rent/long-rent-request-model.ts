@@ -96,7 +96,7 @@ export function notesSnippet(notes: string | null | undefined, maxLength = 90): 
 
 export function priceText(request: Pick<ServiceRequest, 'price'>, locale: string): string | null {
   const cents = request.price?.amountCents;
-  return cents === null || cents === undefined ? null : formatMoney(cents, locale);
+  return cents === null || cents === undefined ? null : formatMoney(cents, locale, request.price?.currency);
 }
 
 export const PRICE_BASIS_KEYS: Readonly<Record<string, string>> = {

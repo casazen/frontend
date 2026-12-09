@@ -1,3 +1,4 @@
+import { currencyOr } from '@/features/supplier/services/lib/service-money';
 import { supplierOrderState } from './guest-supplier-order-copy';
 
 export interface GuestSupplierOrder {
@@ -27,6 +28,7 @@ export interface GuestSupplierOrder {
     } | null;
   } | null;
   hostOrigin: boolean;
+  currency?: string;
   guaranteed?: boolean;
   maxRefundCents?: number;
   stripeSandbox?: boolean;
@@ -44,5 +46,5 @@ export function orderNeedsUpdates(order: GuestSupplierOrder): boolean {
 }
 
 export const orderStatus = (state: string, language = 'it') => supplierOrderState(state, language);
-export const orderMoney = (cents: number, language = 'it') =>
-  new Intl.NumberFormat(language, { style: 'currency', currency: 'EUR' }).format(cents / 100);
+export const orderMoney = (cents: number, language = 'it', currency?: string | null) =>
+  new Intl.NumberFormat(language, { style: 'currency', currency: currencyOr(currency) }).format(cents / 100);

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PublicSupplierServiceDetail, PublicSupplierSupplement } from '@/api/public-supplier.api';
 import { Qty } from '@/components/ui/qty';
 import { supplementUnitLabel } from '@/features/supplier/services/lib/service-labels';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import {
   isPickedSupplement,
   maxUnits,
@@ -28,13 +28,14 @@ interface ServiceOptionsFieldsProps {
 }
 
 export function ServiceOptionsFields({ service, selection, onQuantity, onSurface, onOption }: ServiceOptionsFieldsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const siteMoney = useSiteMoney();
   const surfaceId = useId();
   const surface = surfaceSupplement(service);
   const supplements = service.supplements.filter(isPickedSupplement);
 
   const supplementControl = (supplement: PublicSupplierSupplement) => {
-    const price = formatMoney(supplement.amountCents, i18n.language);
+    const price = siteMoney(supplement.amountCents);
     if (supplement.per === 'flat') {
       return (
         <label key={supplement.code} className="vd-check">

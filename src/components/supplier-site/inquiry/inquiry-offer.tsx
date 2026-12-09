@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { payableOf, type PublicBookingOffer } from '@/api/public-supplier-booking.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { formatSlotLabel, formatSlotRange } from '@/lib/supplier-site/format';
 
 /**
@@ -10,7 +10,8 @@ import { formatSlotLabel, formatSlotRange } from '@/lib/supplier-site/format';
  */
 export function InquiryOffer({ offer, stale }: { offer: PublicBookingOffer; stale?: boolean }) {
   const { t, i18n } = useTranslation();
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const siteMoney = useSiteMoney();
+  const money = (cents: number) => siteMoney(cents);
   const when = formatSlotRange(offer.startUtc, offer.endUtc, t, i18n.language);
   const until = offer.validUntil && !stale ? formatSlotLabel(offer.validUntil, t, i18n.language) : '';
   return (

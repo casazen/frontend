@@ -37,7 +37,7 @@ export function InterventionNow({ request, steps, busy, permissions, paymentSent
   const names = supplierRef(request, t);
   const when = whenText(request, language, t, true);
   const line = (w: { day: string | null; time: string | null }) => [w.day, w.time].filter(Boolean).join(', ');
-  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language));
+  const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, language, request.price?.currency));
   const amount = money(request.price?.amountCents);
   const phone = request.supplierContact?.phone?.trim();
 

@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { toast } from 'sonner';
-import { orgTeamApi } from '@/api/org-team.api';
 import { propertiesApi } from '@/api/properties.api';
 import { propertyCleaningApi } from '@/api/property-cleaning.api';
 import { routinesApi } from '@/api/routines.api';
@@ -12,7 +11,6 @@ import { fetchServiceRequests, fetchSuppliersByProperty } from '@/api/service-re
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
-import type { OrgMember } from '@/types/org-team.types';
 import type { Property, PropertyCleaningSetup, PropertyDetailDto, Routine } from '@/types';
 import { PropertyActivityTab } from '../components/property-activity-tab';
 import { PropertyCleaningCard } from '../components/property-cleaning-card';
@@ -23,7 +21,6 @@ vi.mock('@/api/properties.api', async (importOriginal) => {
   return { ...original, propertiesApi: { ...original.propertiesApi, getById: vi.fn() } };
 });
 vi.mock('@/api/routines.api', () => ({ routinesApi: { getAll: vi.fn() } }));
-vi.mock('@/api/org-team.api', () => ({ orgTeamApi: { listMembers: vi.fn() } }));
 vi.mock('@/api/service-requests.api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/service-requests.api')>()),
   fetchServiceRequests: vi.fn(),
@@ -41,11 +38,11 @@ function setupOf(overrides: Partial<PropertyCleaningSetup> = {}): PropertyCleani
   return {
     propertyId: PROPERTY_ID,
     configured: true,
-    cleanerKind: 'Staff',
-    supplierOrgId: null,
-    supplierName: null,
+    cleanerKind: 'Supplier',
+    supplierOrgId: 'sup-1',
+    supplierName: 'Pulizie Lago',
     supplierIsTrusted: false,
-    staffUserId: 'user-1',
+    staffUserId: null,
     priceCents: 4500,
     currency: 'CHF',
     startTime: null,
@@ -61,19 +58,7 @@ function setupOf(overrides: Partial<PropertyCleaningSetup> = {}): PropertyCleani
 const withoutSetup = (currency: string) =>
   setupOf({ configured: false, cleanerKind: null, staffUserId: null, priceCents: null, currency, updatedAt: null });
 
-const MEMBER: OrgMember = {
-  id: 'm1',
-  userId: 'user-1',
-  email: 'anna@example.test',
-  firstName: 'Anna',
-  lastName: 'Rossi',
-  role: 'PropertyManager',
-  status: 'Active',
-  propertyScope: 'All',
-  areas: ['short-rent'],
-  createdAt: '2026-01-01T00:00:00Z',
-  deactivatedAt: null,
-};
+const SUPPLIERS = { items: [{ orgId: 'sup-1', legalName: 'Pulizie Lago' }], totalCount: 1, page: 1, pageSize: 20 } as never;
 
 function httpError(status: number, data: Record<string, unknown> = {}): AxiosError {
   return new AxiosError('failed', String(status), undefined, undefined, { status, data, statusText: '', headers: {}, config: {} as never });
@@ -116,15 +101,10 @@ function renderCard(client = new QueryClient({ defaultOptions: { queries: { retr
 describe('the cleaner of a property (E24/F01/US02/T01)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    workspace.permissions = ['short-rent:property.write', 'account:org.members.manage'];
     vi.mocked(propertyCleaningApi.get).mockResolvedValue(setupOf());
     vi.mocked(propertiesApi.getById).mockResolvedValue({ id: PROPERTY_ID, checkOutBy: '11:00:00' } as Property);
     vi.mocked(routinesApi.getAll).mockResolvedValue([]);
-    vi.mocked(orgTeamApi.listMembers).mockResolvedValue({
-      items: [MEMBER],
-      seats: { max: 5, used: 1, available: 4, activeMembers: 1, pendingInvitations: 0, unlimited: false, canInvite: true },
-    });
-    vi.mocked(fetchSuppliersByProperty).mockResolvedValue({ items: [], totalCount: 0, page: 1, pageSize: 20 });
+    vi.mocked(fetchSuppliersByProperty).mockResolvedValue(SUPPLIERS);
     await i18n.changeLanguage('it');
   });
 
@@ -160,7 +140,7 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
 
       expect(price).toHaveTextContent('45,00');
       expect(price).not.toHaveTextContent(/€|CHF|EUR/);
-      expect(price).not.toHaveTextContent('valuta');
+      expect(price).not.toHaveTextContent('valuta diversa');
     });
 
     it('PropertyCleaningCard_SaveWithAPrice_SendsTheCurrencyOfThePropertyWithIt', async () => {
@@ -169,17 +149,15 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
       renderCard();
 
       fireEvent.click(await screen.findByTestId('property-cleaning-set'));
-      expect(screen.getByTestId('property-cleaning-kind-supplier')).toBeDisabled();
-      await screen.findByRole('option', { name: 'Anna Rossi' });
-      fireEvent.change(screen.getByTestId('property-cleaning-staff'), { target: { value: 'user-1' } });
+      await screen.findByRole('option', { name: 'Pulizie Lago' });
+      fireEvent.change(screen.getByTestId('property-cleaning-supplier'), { target: { value: 'sup-1' } });
       fireEvent.change(screen.getByTestId('property-cleaning-price'), { target: { value: '45,50' } });
       fireEvent.click(screen.getByTestId('property-cleaning-save'));
 
       await waitFor(() => expect(propertyCleaningApi.save).toHaveBeenCalledTimes(1));
       expect(propertyCleaningApi.save).toHaveBeenCalledWith(PROPERTY_ID, {
-        cleanerKind: 'Staff',
-        supplierOrgId: null,
-        staffUserId: 'user-1',
+        cleanerKind: 'Supplier',
+        supplierOrgId: 'sup-1',
         priceCents: 4550,
         currency: 'CHF',
         startTime: null,
@@ -189,18 +167,17 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
       await waitFor(() => expect(toast.success).toHaveBeenCalled());
     });
 
-    it('PropertyCleaningCard_SaveWithNoPrice_SendsNoCurrencyEither', async () => {
+    it('PropertyCleaningCard_PropertyInFrancs_OffersTheSuppliersAndNeverAnEuroOnlyNotice', async () => {
       vi.mocked(propertyCleaningApi.get).mockResolvedValue(withoutSetup('CHF'));
-      vi.mocked(propertyCleaningApi.save).mockResolvedValue(setupOf({ priceCents: null }));
       renderCard();
 
       fireEvent.click(await screen.findByTestId('property-cleaning-set'));
-      await screen.findByRole('option', { name: 'Anna Rossi' });
-      fireEvent.change(screen.getByTestId('property-cleaning-staff'), { target: { value: 'user-1' } });
-      fireEvent.click(screen.getByTestId('property-cleaning-save'));
 
-      await waitFor(() => expect(propertyCleaningApi.save).toHaveBeenCalledTimes(1));
-      expect(propertyCleaningApi.save).toHaveBeenCalledWith(PROPERTY_ID, expect.objectContaining({ priceCents: null, currency: null }));
+      expect(await screen.findByRole('option', { name: 'Pulizie Lago' })).toBeInTheDocument();
+      expect(screen.getByTestId('property-cleaning-supplier')).toBeEnabled();
+      expect(screen.queryByText(/euro/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+      expect(screen.queryByText(/staff/i)).not.toBeInTheDocument();
     });
   });
 
@@ -246,6 +223,18 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
       expect(await screen.findByTestId('property-cleaning-none')).toHaveTextContent('Nessuno scelto per pulire questo immobile.');
       expect(screen.getByTestId('property-cleaning-none')).not.toHaveTextContent('Pulizia da richiedere');
       expect(screen.getByTestId('property-cleaning-set')).toBeEnabled();
+    });
+
+    it('PropertyCleaningCard_SetupLeftWithAStaffMember_AsksForASupplierAndNeverShowsItAsTheCleaner', async () => {
+      vi.mocked(propertyCleaningApi.get).mockResolvedValue(setupOf({ cleanerKind: 'Staff', supplierOrgId: null, supplierName: null, staffUserId: 'user-1' }));
+      renderCard();
+
+      const legacy = await screen.findByTestId('property-cleaning-legacy-staff');
+
+      expect(legacy).toHaveTextContent('non è più prevista');
+      expect(screen.queryByTestId('property-cleaning-summary')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('property-cleaning-set'));
+      expect(await screen.findByTestId('property-cleaning-supplier')).toHaveValue('');
     });
 
     it('PropertyCleaningCard_SetupSwitchedOff_IsToldAsOff', async () => {
@@ -369,14 +358,14 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
 
     it('PropertyCleaningCard_RefusedByTheServer_SaysWhyAndKeepsTheForm', async () => {
       vi.mocked(propertyCleaningApi.get).mockResolvedValue(setupOf());
-      vi.mocked(propertyCleaningApi.save).mockRejectedValue(httpError(422, { code: 'cleaning_setup_staff_invalid' }));
+      vi.mocked(propertyCleaningApi.save).mockRejectedValue(httpError(422, { code: 'cleaning_setup_supplier_currency_mismatch' }));
       renderCard();
 
       fireEvent.click(await screen.findByTestId('property-cleaning-edit'));
-      await screen.findByRole('option', { name: 'Anna Rossi' });
+      await screen.findByTestId('property-cleaning-supplier');
       fireEvent.click(screen.getByTestId('property-cleaning-save'));
 
-      expect(await screen.findByTestId('property-cleaning-save-error')).toHaveTextContent('non è un membro attivo');
+      expect(await screen.findByTestId('property-cleaning-save-error')).toHaveTextContent('valuta diversa');
       expect(screen.getByTestId('property-cleaning-form')).toBeInTheDocument();
       expect(toast.success).not.toHaveBeenCalled();
     });
@@ -387,11 +376,11 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
       renderCard();
 
       fireEvent.click(await screen.findByTestId('property-cleaning-edit'));
-      await screen.findByRole('option', { name: 'Anna Rossi' });
+      await screen.findByRole('option', { name: 'Pulizie Lago' });
       fireEvent.click(screen.getByTestId('property-cleaning-save'));
 
       await waitFor(() => expect(screen.getByTestId('property-cleaning-cancel')).toBeDisabled());
-      for (const control of ['property-cleaning-price', 'property-cleaning-time', 'property-cleaning-duration', 'property-cleaning-staff']) {
+      for (const control of ['property-cleaning-price', 'property-cleaning-time', 'property-cleaning-duration', 'property-cleaning-supplier']) {
         expect(screen.getByTestId(control), control).toBeDisabled();
       }
       fireEvent.click(screen.getByTestId('property-cleaning-save'));
@@ -399,19 +388,6 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
 
       pending.resolve(setupOf());
       await waitFor(() => expect(screen.queryByTestId('property-cleaning-form')).not.toBeInTheDocument());
-    });
-
-    it('PropertyCleaningCard_Team_IsReadAgainEveryTimeTheCardOpens', async () => {
-      const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-      const first = renderCard(client);
-      await screen.findByTestId('property-cleaning-summary');
-      await waitFor(() => expect(orgTeamApi.listMembers).toHaveBeenCalledTimes(1));
-      first.unmount();
-
-      renderCard(client);
-      await screen.findByTestId('property-cleaning-summary');
-
-      await waitFor(() => expect(orgTeamApi.listMembers).toHaveBeenCalledTimes(2));
     });
 
     it('PropertyCleaningCard_SuppliersOfTheArea_AreReadAgainWhenTheChoiceStartsAgain', async () => {
@@ -424,17 +400,6 @@ describe('the cleaner of a property (E24/F01/US02/T01)', () => {
       fireEvent.click(await screen.findByTestId('property-cleaning-set'));
 
       await waitFor(() => expect(fetchSuppliersByProperty).toHaveBeenCalledTimes(2));
-    });
-
-    it('PropertyCleaningCard_PersonWhoMayNotManageTheTeam_CannotChooseAMemberAndIsToldWhy', async () => {
-      workspace.permissions = ['short-rent:property.write'];
-      vi.mocked(propertyCleaningApi.get).mockResolvedValue(withoutSetup('CHF'));
-      renderCard();
-
-      fireEvent.click(await screen.findByTestId('property-cleaning-set'));
-
-      expect(screen.getByText(/serve il permesso di gestire il team/)).toBeInTheDocument();
-      expect(orgTeamApi.listMembers).not.toHaveBeenCalled();
     });
   });
 });

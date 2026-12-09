@@ -1,4 +1,6 @@
 import { createContext, useContext } from 'react';
+import { useTranslation } from 'react-i18next';
+import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import type { SupplierShowcaseDto } from '@/api/public-supplier.api';
 import type { SiteModel } from '@/lib/supplier-site/site-model';
 import { siteThemeProps, type SiteThemeProps } from '@/lib/supplier-site/style-config';
@@ -20,4 +22,10 @@ export function useSupplierSite(): SupplierSiteContextValue {
 export function useSiteDialogTheme(): SiteThemeProps {
   const { model } = useSupplierSite();
   return siteThemeProps(model.style, model.font, model.buttonColor);
+}
+
+export function useSiteMoney(currency?: string | null): (cents: number) => string {
+  const { i18n } = useTranslation();
+  const fromSite = useContext(SupplierSiteContext)?.showcase.currency;
+  return (cents) => formatMoney(cents, i18n.language, currency ?? fromSite);
 }
