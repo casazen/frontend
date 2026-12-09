@@ -252,9 +252,10 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
   );
 }
 
-// Space the main column leaves at the bottom for the bar (cz-reach.css) plus margin: a band that stops the bar is seen this
-// early, so the bar and that space go away before the band scrolls into view and nothing on screen jumps.
+// More than the space main keeps free for the bar (cz-reach.css): a band that hides the bar counts as reached this early, so the
+// bar and that space go away before the band scrolls into view and nothing on screen jumps.
 const STOP_MARGIN = '0px 0px 160px 0px';
+// The hero is gone once it has scrolled entirely under the 56 px sticky header.
 const HERO_MARGIN = '-56px 0px 0px 0px';
 
 function useInviteBarVisibility(ref: RefObject<HTMLElement | null>) {

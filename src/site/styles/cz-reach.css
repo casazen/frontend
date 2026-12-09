@@ -388,7 +388,6 @@
   font-weight: 600;
 }
 
-/* Narrow screens: the nav is the sheet the Menu button opens under the header, rows of 48 px. */
 @supports selector(:popover-open) {
   @media (max-width: 74.99rem) {
     .cz-reach-nav[popover] {
@@ -496,7 +495,7 @@
   }
 }
 
-/* Wide screens: the same nav, forced inline over the user-agent style of a closed popover. */
+/* The same nav, forced inline over the user-agent style of a closed popover. */
 @media (min-width: 75rem) {
   .cz-reach-row {
     gap: 1rem;
@@ -669,7 +668,7 @@
   }
 }
 
-/* Mobile invite bar: hidden in the server HTML; the component writes data-show once the hero has scrolled away. */
+/* Hidden in the server HTML: the component writes data-show once the hero has scrolled away. */
 .cz-reach-bar {
   position: fixed;
   right: 0;
