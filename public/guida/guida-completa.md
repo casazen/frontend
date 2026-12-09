@@ -2808,8 +2808,9 @@ Ti serve: una routine già creata e almeno una prenotazione su cui provarla.
 1. Sulla scheda della routine premi «Prova su una prenotazione».
 2. Cerca per codice o ospite («Cerca per codice o ospite», «Cerca») e scegli una prenotazione.
 3. Premi «Simula con questi dati».
-4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi le azioni previste; se ne manca una (dato mancante, azione bloccata) lo dice.
-La prova lascia invariati la prenotazione e lo stato della routine.
+4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi per ogni azione se «Partirebbe» o è «Bloccata», e perché.
+La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo e lavori nel comune dell'immobile, che la persona dello staff possa ancora lavorarci e che per un fornitore l'immobile sia in euro. Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia, un fornitore del marketplace CasaZen o una persona dello staff), quando, per quanto tempo e a che prezzo concordato. Un fornitore riceve una richiesta che deve accettare: finché non la accetta, la pulizia non è confermata. Alla persona dello staff l'attività arriva direttamente.
+Se la routine è in modalità test o è spenta, la prova lo dice: in quel caso un evento reale non fa nulla davvero. La prova lascia invariati la prenotazione e lo stato della routine.
 
 #### Attivare o mettere in pausa una routine
 
@@ -2825,6 +2826,7 @@ Una routine con azioni non ancora disponibili si può provare in simulazione ma 
 1. Sulla scheda della routine premi «Registro».
 2. Per ogni esecuzione vedi l'esito: «Completata», «Simulata», «In attesa» (con «Riprende il …»), «Bloccata», «Non riuscita», «Nulla da fare» o «In corso».
 3. Aprila per vedere le singole azioni («Eseguita», «Simulata: non è stato fatto nulla», «Saltata», «Bloccata», «Non riuscita») e il perché: per esempio «Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite», «Questo immobile non ha chi pulisce» o «L'invito per questa prenotazione è già stato inviato».
+Se il modulo AI non è attivo per la tua organizzazione, nessuna routine lavora: ogni evento che l'avrebbe fatta partire compare nel registro come «Non riuscita», con il motivo.
 Il registro mostra le ultime esecuzioni.
 
 #### Trovare un ospite

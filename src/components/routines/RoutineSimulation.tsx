@@ -6,10 +6,54 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { actionLabelKey, executionCodeKey } from '@/lib/routine-model';
+import { actionLabelKey, simulationCodeKey } from '@/lib/routine-model';
 import { describeRoutineError } from '@/lib/routine-errors';
-import { formatStayDate } from '@/lib/stay-dates';
+import { formatMoney } from '@/lib/money-format';
+import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { useBookingList } from '@/queries/use-bookings';
+import type { RoutineSimulatedCleaning, RoutineSimulationResult } from '@/types';
+
+const CLEANING_TIME: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+
+function formatPropertyTime(instant: string, timeZone: string, locale: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale, { ...CLEANING_TIME, timeZone }).format(new Date(instant));
+  } catch {
+    return formatRomeDateTime(instant, locale, CLEANING_TIME);
+  }
+}
+
+function CleaningTarget({ cleaning }: { cleaning: RoutineSimulatedCleaning }) {
+  const { t, i18n } = useTranslation();
+  const supplier = cleaning.kind === 'Supplier';
+  const who = supplier
+    ? cleaning.name ? t('routines.flow.cleaning.supplier', { name: cleaning.name }) : t('routines.flow.cleaning.supplierUnnamed')
+    : cleaning.name ? t('routines.flow.cleaning.staff', { name: cleaning.name }) : t('routines.flow.cleaning.staffUnnamed');
+  return (
+    <div className="mt-1 space-y-1 text-muted-foreground" data-testid="simulation-cleaning">
+      <p className="font-medium text-foreground">{who}</p>
+      {supplier && <p>{t(cleaning.trustedSupplier ? 'routines.flow.cleaning.trusted' : 'routines.flow.cleaning.marketplace')}</p>}
+      <p>{t('routines.flow.cleaning.when', { date: formatPropertyTime(cleaning.scheduledStartUtc, cleaning.timeZone, i18n.language), minutes: cleaning.durationMinutes })}</p>
+      {cleaning.priceCents != null && <p>{t('routines.flow.cleaning.price', { price: formatMoney(cleaning.priceCents / 100, cleaning.currency, i18n.language, t) })}</p>}
+      {supplier
+        ? <>{cleaning.supplierMustAccept && <p>{t('routines.flow.cleaning.mustAccept')}</p>}{cleaning.backupSuppliers && <p>{t('routines.flow.cleaning.backups')}</p>}</>
+        : <p>{t('routines.flow.cleaning.staffDirect')}</p>}
+    </div>
+  );
+}
+
+function verdictKey(result: RoutineSimulationResult): string {
+  if (result.code) return simulationCodeKey(result.code) ?? 'routines.flow.invalid';
+  if (!result.conditionsMatched) return 'routines.flow.unmatched';
+  if (!result.wouldExecute) return 'routines.flow.skipped';
+  return result.actions.some(action => action.wouldBlock) ? 'routines.flow.matchedWithIssues' : 'routines.flow.matched';
+}
+
+function actionStatusKey(result: RoutineSimulationResult, wouldBlock: boolean): string {
+  if (wouldBlock) return 'routines.flow.blocked';
+  if (!result.wouldExecute) return 'routines.flow.skippedAction';
+  return result.testMode ? 'routines.flow.simulatedOnly' : 'routines.flow.possible';
+}
 
 export function RoutineSimulation({ routineId }: { routineId: string }) {
   const { t, i18n } = useTranslation();
@@ -23,7 +67,6 @@ export function RoutineSimulation({ routineId }: { routineId: string }) {
   const items = bookings.data?.items ?? [];
   const selected = items.find(booking => booking.id === bookingId);
   const result = simulation.data;
-  const reason = executionCodeKey(result?.code ?? undefined);
   function search(event: FormEvent) {
     event.preventDefault();
     setBookingId('');
@@ -59,10 +102,19 @@ export function RoutineSimulation({ routineId }: { routineId: string }) {
       {simulation.isError && <p role="alert" className="text-sm text-destructive">{describeRoutineError(simulation.error, t) ?? t('routines.simulateError')}</p>}
       {result && <section aria-live="polite" className="space-y-3 rounded-lg border bg-muted/50 p-4">
         <h3 className="font-semibold">{t('routines.flow.result')}</h3>
-        <p>{t(reason ?? (result.code ? 'routines.flow.invalid' : !result.conditionsMatched ? 'routines.flow.unmatched' : result.wouldExecute ? 'routines.flow.matched' : 'routines.flow.skipped'))}</p>
-        {result.conditionsMatched && result.actions.length > 0 && <ul className="space-y-2 text-sm">{result.actions.map(action => {
-          const why = executionCodeKey(action.code ?? undefined);
-          return <li key={action.index}><strong>{t(actionLabelKey(action.type) ?? 'routines.log.unknownAction')}</strong><span className="ml-2">{t(action.wouldBlock ? 'routines.flow.blocked' : result.wouldExecute ? 'routines.flow.possible' : 'routines.flow.skippedAction')}</span>{why && <p>{t(why)}</p>}</li>;
+        {result.active === false && <p className="text-sm font-medium" data-testid="simulation-inactive">{t('routines.flow.inactiveNotice')}</p>}
+        {result.testMode && <p className="text-sm font-medium" data-testid="simulation-test-mode">{t('routines.flow.testModeNotice')}</p>}
+        <p>{t(verdictKey(result))}</p>
+        {result.conditionsMatched && result.actions.length > 0 && <ul className="space-y-3 text-sm">{result.actions.map(action => {
+          const why = simulationCodeKey(action.code);
+          return (
+            <li key={action.index} data-testid={`simulation-action-${action.index}`}>
+              <strong>{t(actionLabelKey(action.type) ?? 'routines.log.unknownAction')}</strong>
+              <span className="ml-2">{t(actionStatusKey(result, action.wouldBlock))}</span>
+              {why && <p>{t(why)}</p>}
+              {action.cleaning && !action.wouldBlock && <CleaningTarget cleaning={action.cleaning} />}
+            </li>
+          );
         })}</ul>}
       </section>}
     </div>

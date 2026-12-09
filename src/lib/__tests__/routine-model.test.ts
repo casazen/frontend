@@ -21,6 +21,7 @@ import {
   parseExecutionResult,
   readCondition,
   ruleToCondition,
+  simulationCodeKey,
   toAvailability,
   unavailableActionTypes,
   utcInstant,
@@ -360,6 +361,11 @@ describe('the log of an execution', () => {
       'cleaning_staff_unavailable',
       'cleaning_setup_invalid',
       'cleaning_supplier_currency_unsupported',
+      'routine_cleaning_already_planned',
+      'service_request_supplier_inactive',
+      'service_request_supplier_outside_comune',
+      'supplier_not_found',
+      'routine_ai_subscription_required',
       'campaign_needs_consent',
       'campaign_needs_email',
       'campaign_email_off',
@@ -376,8 +382,26 @@ describe('the log of an execution', () => {
       }
     });
 
+    it.each(CODES)('simulationCodeKey_%s_HasASentenceInBothLanguages', (code) => {
+      const key = simulationCodeKey(code);
+
+      expect(key, code).toBeDefined();
+      for (const lng of ['it', 'en'] as const) {
+        expect(i18n.exists(key!, { lng }), `${key} in ${lng}`).toBe(true);
+      }
+    });
+
+    it('simulationCodeKey_TheCleaningCodes_SayWhatWouldHappen_AndNoCodeSaysNothing', () => {
+      expect(simulationCodeKey('routine_cleaning_not_configured')).toBe('routines.flow.why.cleaningNotConfigured');
+      expect(simulationCodeKey('cleaning_supplier_currency_unsupported')).toBe('routines.flow.why.cleaningSupplierCurrency');
+      expect(simulationCodeKey('routine_action_not_available')).toBe(executionCodeKey('routine_action_not_available'));
+      expect(simulationCodeKey(null)).toBeUndefined();
+      expect(simulationCodeKey('something_new')).toBeUndefined();
+    });
+
     it('actionReasonKey_ACleaningThatFailedForARuleOfTheRequestToASupplier_SaysWhatHappensThen', () => {
-      expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'service_request_supplier_inactive' })).toBe('routines.log.code.cleaningFailed');
+      expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'supplier_commitment_conflict' })).toBe('routines.log.code.cleaningFailed');
+      expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'service_request_supplier_inactive' })).toBe('routines.log.code.cleaningSupplierInactive');
       expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'failed', code: 'cleaning_staff_unavailable' })).toBe('routines.log.code.cleaningStaffUnavailable');
       expect(actionReasonKey({ type: 'RequestReview', outcome: 'failed', code: 'something_new' })).toBeUndefined();
       expect(actionReasonKey({ type: 'CreateCleaningRequest', outcome: 'done' })).toBeUndefined();

@@ -23448,7 +23448,8 @@
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
           "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
-          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
+          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
+          "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento."
         ]
       },
       "ical": {
@@ -23545,7 +23546,8 @@
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
-          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia."
+          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
+          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
       "troubleshooting": {
@@ -27842,7 +27844,12 @@
         "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
         "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
         "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
-        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen."
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
+        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
+        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -27935,7 +27942,7 @@
       "matched": "La prenotazione soddisfa le condizioni. Ecco le azioni previste.",
       "skipped": "La routine salterebbe questo evento.",
       "blocked": "Bloccata",
-      "possible": "Prevista nella simulazione",
+      "possible": "Partirebbe",
       "scope": "Le routine valgono per l’organizzazione. Per salvarle e provarle serve l’accesso a tutti i suoi immobili.",
       "atCheckin": "Al check-in",
       "atCheckout": "Al check-out",
@@ -27946,7 +27953,36 @@
         "AfterCheckout": "{{delay}} dopo il check-out"
       },
       "createLive": "Crea e attiva la routine",
-      "skippedAction": "Saltata"
+      "skippedAction": "Saltata",
+      "simulatedOnly": "Solo simulata (modalità test)",
+      "matchedWithIssues": "La prenotazione soddisfa le condizioni, ma non tutte le azioni partirebbero: sotto trovi il motivo di ciascuna.",
+      "testModeNotice": "Questa routine è in modalità test: con un evento reale registra le azioni come simulate e non fa nulla. Usa «Passa alle azioni reali» per farla lavorare davvero.",
+      "inactiveNotice": "Questa routine è spenta: non parte con nessun evento finché non la attivi.",
+      "why": {
+        "aiModuleRequired": "La routine non partirebbe: il modulo AI non è attivo per la tua organizzazione. Senza il modulo le routine non lavorano, anche quando le condizioni sono soddisfatte.",
+        "bookingNotActive": "La prenotazione è annullata, è ancora una richiesta o l’ospite non è arrivato: nessuna pulizia partirebbe.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’è già una pulizia: la routine non ne creerebbe un’altra.",
+        "cleaningNotConfigured": "Nessuna pulizia partirebbe: per questo immobile non è impostato chi pulisce, oppure l’impostazione è spenta. Impostalo nella scheda dell’immobile, in «Pulizie al check-out».",
+        "cleaningSetupInvalid": "L’impostazione delle pulizie di questo immobile è incompleta: la pulizia non partirebbe. Controllala nella scheda dell’immobile.",
+        "cleaningStaffUnavailable": "La persona dello staff scelta non è più attiva o non ha più accesso all’immobile: la pulizia non partirebbe. Scegline un’altra nella scheda dell’immobile.",
+        "cleaningSupplierCurrency": "I fornitori lavorano solo in euro e questo immobile usa un’altra valuta: la richiesta non partirebbe. Per questo immobile scegli una persona dello staff.",
+        "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
+        "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
+        "supplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile."
+      },
+      "cleaning": {
+        "supplier": "Richiesta a {{name}}",
+        "supplierUnnamed": "Richiesta al fornitore scelto per l’immobile",
+        "trusted": "È uno dei tuoi fornitori di fiducia.",
+        "marketplace": "È un fornitore del marketplace CasaZen.",
+        "staff": "Assegnata a {{name}}, del tuo staff",
+        "staffUnnamed": "Assegnata alla persona dello staff scelta per l’immobile",
+        "when": "{{date}}, durata {{minutes}} min",
+        "price": "Prezzo concordato: {{price}}",
+        "mustAccept": "Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata.",
+        "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
+        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione."
+      }
     }
   },
   "serviceCategories": {

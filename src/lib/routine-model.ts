@@ -419,7 +419,7 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'routine_inactive', labelKey: 'routines.log.code.inactive' },
   { code: 'routine_ai_plan_invalid', labelKey: 'aiSettings.invalidPlan' },
   { code: 'routine_ai_not_selected', labelKey: 'aiSettings.notSelected' },
-  { code: 'routine_ai_subscription_required', labelKey: 'commercial.moduleRequired' },
+  { code: 'routine_ai_subscription_required', labelKey: 'routines.log.code.aiModuleRequired' },
   { code: 'routine_ai_condition_unknown', labelKey: 'routines.aiUnknown' },
   { code: 'routine_access_code_unavailable', labelKey: 'routines.log.code.accessCodeUnavailable' },
   { code: 'routine_crm_profile_missing', labelKey: 'routines.log.code.crmProfileMissing' },
@@ -435,6 +435,10 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
   { code: 'routine_activity_needs_booking', labelKey: 'routines.log.code.activityNeedsBooking' },
   { code: 'routine_cleaning_needs_booking', labelKey: 'routines.log.code.cleaningNeedsBooking' },
   { code: 'routine_cleaning_not_configured', labelKey: 'routines.log.code.cleaningNotConfigured' },
+  { code: 'routine_cleaning_already_planned', labelKey: 'routines.log.code.cleaningAlreadyPlanned' },
+  { code: 'service_request_supplier_inactive', labelKey: 'routines.log.code.cleaningSupplierInactive' },
+  { code: 'service_request_supplier_outside_comune', labelKey: 'routines.log.code.cleaningSupplierOutsideComune' },
+  { code: 'supplier_not_found', labelKey: 'routines.log.code.cleaningSupplierNotFound' },
   { code: 'cleaning_staff_unavailable', labelKey: 'routines.log.code.cleaningStaffUnavailable' },
   { code: 'cleaning_setup_invalid', labelKey: 'routines.log.code.cleaningSetupInvalid' },
   { code: 'cleaning_supplier_currency_unsupported', labelKey: 'routines.log.code.cleaningSupplierCurrency' },
@@ -460,6 +464,25 @@ const EXECUTION_CODES: ReadonlyArray<{ code: string; labelKey: string }> = [
 
 export function executionCodeKey(code: string | undefined): string | undefined {
   return EXECUTION_CODES.find((known) => known.code === code)?.labelKey;
+}
+
+const SIMULATION_CODES: Readonly<Record<string, string>> = {
+  routine_ai_subscription_required: 'routines.flow.why.aiModuleRequired',
+  routine_booking_not_active: 'routines.flow.why.bookingNotActive',
+  routine_cleaning_already_planned: 'routines.flow.why.cleaningAlreadyPlanned',
+  routine_cleaning_not_configured: 'routines.flow.why.cleaningNotConfigured',
+  cleaning_setup_invalid: 'routines.flow.why.cleaningSetupInvalid',
+  cleaning_staff_unavailable: 'routines.flow.why.cleaningStaffUnavailable',
+  cleaning_supplier_currency_unsupported: 'routines.flow.why.cleaningSupplierCurrency',
+  service_request_supplier_inactive: 'routines.flow.why.supplierInactive',
+  service_request_supplier_outside_comune: 'routines.flow.why.supplierOutsideComune',
+  supplier_not_found: 'routines.flow.why.supplierNotFound',
+};
+
+// A test says what a real event would do, the log what it did: these codes need a sentence in the conditional.
+export function simulationCodeKey(code: string | null | undefined): string | undefined {
+  if (!code) return undefined;
+  return SIMULATION_CODES[code] ?? executionCodeKey(code);
 }
 
 /**
