@@ -182,8 +182,9 @@ export function toPropertyPayload(values: PropertyFormValues, variant: PropertyF
     cancellationPartialRefundHours: values.cancellationPartialRefundHours ?? null,
     cancellationPartialRefundPercent: values.cancellationPartialRefundPercent ?? null,
     cancellationRefundType: values.cancellationRefundType ?? 'Percent',
-    cinCode: values.cinCode ?? '',
+    // The CIN is Italian: a Swiss property sends none, so the API keeps whatever is stored and never takes one for it.
+    ...(values.country === 'CH' ? {} : { cinCode: values.cinCode ?? '' }),
     slug: values.slug ?? '',
   };
 }
-
+

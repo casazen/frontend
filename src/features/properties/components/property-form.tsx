@@ -129,8 +129,7 @@ export function PropertyForm({
   const swissMunicipalityCode = watch('swissMunicipalityCode') || null;
   const country = watch('country');
   const currency = country === 'CH' ? 'CHF' : 'EUR';
-  const swissPlaceProperty = country === 'CH' ? property : undefined;
-  const swissPlaceConfirmed = !!swissPlaceProperty && !!swissMunicipalityCode;
+  const swissPlaceConfirmed = country === 'CH' && !!swissMunicipalityCode;
 
   const onCountryChange = (event: ChangeEvent<HTMLSelectElement>) => {
     if (event.target.value !== 'CH') setValue('swissMunicipalityCode', '', { shouldDirty: true });
@@ -232,11 +231,11 @@ export function PropertyForm({
                 )}
                 <FormFieldError error={errors.comuneIstatCode} />
               </div> : null}
-              {swissPlaceProperty ? (
+              {country === 'CH' ? (
                 <SwissPlaceField
                   control={control}
                   setValue={setValue}
-                  property={swissPlaceProperty}
+                  property={property}
                   municipalityCode={swissMunicipalityCode}
                   disabled={!!disabled || !!isLoading}
                   error={errors.swissMunicipalityCode}
@@ -439,7 +438,7 @@ export function PropertyForm({
 interface SwissPlaceFieldProps {
   control: Control<PropertyFormValues>;
   setValue: UseFormSetValue<PropertyFormValues>;
-  property: Property;
+  property?: Property;
   municipalityCode: string | null;
   disabled: boolean;
   error?: { message?: string };
@@ -462,11 +461,11 @@ function SwissPlaceField({ control, setValue, property, municipalityCode, disabl
         municipalityCode={municipalityCode}
         postalCode={postalCode ?? ''}
         city={city ?? ''}
-        stored={{
-          municipalityCode: property.swissMunicipalityCode,
-          municipalityName: property.swissMunicipalityName,
-          cantonCode: property.swissCantonCode,
-        }}
+        stored={
+          property
+            ? { municipalityCode: property.swissMunicipalityCode, municipalityName: property.swissMunicipalityName, cantonCode: property.swissCantonCode }
+            : undefined
+        }
         disabled={disabled}
         describedBy="swiss-place-hint"
         onChange={(place) => {

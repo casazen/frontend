@@ -125,6 +125,18 @@ describe('toPropertyPayload swissMunicipalityCode', () => {
   });
 });
 
+describe('toPropertyPayload cinCode', () => {
+  it('toPropertyPayload_SwissProperty_SendsNoCin_SoTheStoredOneIsKept', () => {
+    const payload = toPropertyPayload(valuesOf({ ...SWISS_PROPERTY, cinCode: 'IT058091C27G5FFZDZ' }), 'short-rent');
+    expect(payload).not.toHaveProperty('cinCode');
+  });
+
+  it('toPropertyPayload_PropertyOfItaly_StillSendsItsCin', () => {
+    const payload = toPropertyPayload(valuesOf(SWISS_PROPERTY, { country: 'IT', currency: 'EUR', cinCode: 'IT058091C27G5FFZDZ' }), 'short-rent');
+    expect(payload.cinCode).toBe('IT058091C27G5FFZDZ');
+  });
+});
+
 describe('activation wizard: what changed with the Swiss municipality', () => {
   it('changedPropertyFields_ConfirmingTheMunicipality_IsTheOnlyChangeSent', () => {
     const stored = propertyFormPayload(SWISS_PROPERTY);
