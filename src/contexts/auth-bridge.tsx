@@ -13,7 +13,7 @@ import { setApiAuthHandlers } from '@/lib/axios';
 import { SIGNUP_PATH } from '@/lib/signup-attribution';
 import { clearAllWizardDrafts } from '@/lib/wizard-draft';
 import { currentReturnTo } from '@/lib/auth-return-to';
-import { isOctorateCallbackPath } from '@/features/integrations/octorate/octorate-callback';
+import { isOAuthCallbackPath } from '@/lib/oauth-callback-paths';
 
 const AUTH_PARAMS = {
   audience: import.meta.env.VITE_AUTH0_AUDIENCE || 'https://casazen-api',
@@ -230,7 +230,7 @@ export function AuthAppProviders({
   return (
     <Auth0Provider
       {...authConfig}
-      skipRedirectCallback={isOctorateCallbackPath(window.location.pathname)}
+      skipRedirectCallback={isOAuthCallbackPath(window.location.pathname)}
       onRedirectCallback={onRedirectCallback}
     >
       <Auth0AuthBridge>{children}</Auth0AuthBridge>

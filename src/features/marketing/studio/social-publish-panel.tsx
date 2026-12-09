@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarClock, Copy, ExternalLink, Link2, RefreshCw, Send, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { assetQueryKey, type GeneratedContent, type MarketingCreative } from '@/api/marketing-studio.api';
+import type { GeneratedContent, MarketingCreative } from '@/api/marketing-studio.api';
 import {
   marketingSocialApi,
   socialPlatforms,
@@ -21,6 +22,10 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { formatRomeDateTime, romeWallClock, romeWallTimeToUtc } from '@/lib/stay-dates';
 import { marketingErrorText } from '../marketing-error';
+import type { MetaReturnState } from '../meta/meta-callback';
+import { useSocialPublish } from '../meta/use-social-publish';
+import { SocialAccountsCard } from '../social/social-accounts-card';
+import { useSocialConnect, useSocialStatus } from '../social/use-social-connection';
 import { caption, issuesOf } from './channel-rules';
 import { postErrorKey } from './publish-errors';
 
@@ -53,18 +58,32 @@ function romeInputToUtc(value: string): string {
   return match ? romeWallTimeToUtc(match[1], match[2]) : '';
 }
 
+// The Facebook login comes back to the page the studio was opened from, with the studio open on this content.
+function studioReturnPath(pathname: string, search: string, assetId: string): string {
+  const params = new URLSearchParams(search);
+  params.set('studio', assetId);
+  return `${pathname}?${params.toString()}`;
+}
+
 export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPublishPanelProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
-  const status = useQuery({ queryKey: socialStatusQueryKey, queryFn: () => marketingSocialApi.status() });
+  const location = useLocation();
+  const returned = (location.state as MetaReturnState | null)?.metaPublish ?? null;
+  const status = useSocialStatus();
   const posts = useQuery({
     queryKey: socialPostsQueryKey(asset.id),
     queryFn: () => marketingSocialApi.posts(asset.id),
     refetchInterval: (query) => (query.state.data?.some((post) => post.status === 'Publishing') ? 5000 : false),
   });
   const linked = new Set((status.data?.accounts ?? []).map((account) => account.platform));
+  const meta = status.data?.connectMode === 'redirect';
+  const offered: readonly string[] = status.data?.platforms ?? socialPlatforms;
+  // Under Meta the first «Pubblica» is also the login: the form shows before any connection, and the login keeps the request.
+  const publishable = Boolean(status.data?.connected || (status.data?.configured && meta && status.data.canManage));
+  const usable = (platform: string) => offered.includes(platform) && (status.data?.connected ? linked.has(platform) : meta);
   const [chosen, setChosen] = useState<string[] | null>(null);
-  const platforms = chosen ?? (linked.has(asset.channel) ? [asset.channel] : []);
+  const platforms = chosen ?? (usable(asset.channel) ? [asset.channel] : []);
   const [when, setWhen] = useState<'now' | 'later'>('now');
   const [at, setAt] = useState('');
   const [earliest] = useState(() => romeInputValue(new Date(Date.now() + 10 * 60 * 1000)));
@@ -77,31 +96,16 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
     mutationFn: () => marketingSocialApi.status(true),
     onSuccess: (data) => client.setQueryData(socialStatusQueryKey, data),
   });
-  const connect = useMutation({ mutationFn: marketingSocialApi.connect });
-  // Browsers block a window opened after an await: open it on the click, then send it to the link page.
-  const startConnect = () => {
-    const popup = window.open('about:blank', '_blank');
-    if (popup) popup.opener = null;
-    connect.mutate(undefined, {
-      onSuccess: ({ url }) => {
-        if (!/^https:\/\//i.test(url)) {
-          popup?.close();
-          return;
-        }
-        if (popup) popup.location.href = url;
-        else window.location.assign(url);
-      },
-      onError: () => popup?.close(),
+  const { start, mutation: connect } = useSocialConnect();
+  const startConnect = () => start(status.data?.connectMode);
+  const publish = useSocialPublish();
+  const submit = () =>
+    publish.mutate({
+      assetId: asset.id,
+      platforms,
+      scheduledAt: scheduleAt || null,
+      returnPath: studioReturnPath(location.pathname, location.search, asset.id),
     });
-  };
-  const publish = useMutation({
-    mutationFn: () => marketingSocialApi.publish(asset.id, platforms, scheduleAt || null),
-    onSuccess: (post) => {
-      void client.invalidateQueries({ queryKey: socialPostsQueryKey(asset.id) });
-      void client.invalidateQueries({ queryKey: assetQueryKey });
-      toast.success(t(post.status === 'Scheduled' ? 'marketingHub.studio.publish.scheduled' : 'marketingHub.studio.publish.sent'));
-    },
-  });
   const cancel = useMutation({
     mutationFn: marketingSocialApi.cancel,
     onSuccess: () => {
@@ -122,6 +126,16 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
   return (
     <div className="space-y-5" data-testid="social-publish-panel">
       {status.isError ? <Alert variant="danger">{marketingErrorText(status.error, t)}</Alert> : null}
+      {returned?.outcome === 'error' ? (
+        <Alert variant="danger" data-testid="social-meta-outcome">
+          {t('marketingMeta.callback.failed', { reason: t(postErrorKey(returned.error)) })}
+        </Alert>
+      ) : returned ? (
+        <Alert variant="success" data-testid="social-meta-outcome">
+          {t(returned.outcome === 'scheduled' ? 'marketingMeta.callback.scheduled' : 'marketingMeta.callback.published')}
+        </Alert>
+      ) : null}
+      {status.data?.configured && meta ? <SocialAccountsCard variant="compact" /> : null}
       {status.data && !status.data.configured ? (
         <Alert
           variant="info"
@@ -137,7 +151,7 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
         </Alert>
       ) : null}
 
-      {status.data?.configured && !status.data.connected ? (
+      {status.data?.configured && !status.data.connected && !meta ? (
         <div className="space-y-3 rounded-xl bg-muted/50 p-4">
           <p className="font-medium">{t('marketingHub.studio.publish.connectTitle')}</p>
           <p className="text-sm text-foreground/75">
@@ -159,32 +173,31 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
         </div>
       ) : null}
 
-      {status.data?.connected ? (
+      {status.data && publishable ? (
         <div className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="text-sm font-medium">{t('marketingHub.studio.publish.where')}</legend>
-            {socialPlatforms.map((platform) => {
+            {offered.map((platform) => {
               const account = status.data.accounts.find((item) => item.platform === platform);
               const id = `publish-${platform}`;
+              const note = account ? `· ${account.displayName ?? account.username ?? ''}` : status.data.connected ? `· ${t('marketingHub.studio.publish.notLinked')}` : '';
               return (
                 <div key={platform} className="flex items-center gap-3">
                   <Checkbox
                     id={id}
                     checked={platforms.includes(platform)}
-                    disabled={!account}
+                    disabled={!usable(platform)}
                     onCheckedChange={(checked) => toggle(platform, checked === true)}
                     data-testid={`publish-platform-${platform}`}
                   />
                   <Label htmlFor={id} className="font-normal">
                     {t(`marketingStudio.channels.${platform}`)}
-                    <span className="ml-1 text-foreground/60">
-                      {account ? `· ${account.displayName ?? account.username ?? ''}` : `· ${t('marketingHub.studio.publish.notLinked')}`}
-                    </span>
+                    {note ? <span className="ml-1 text-foreground/60">{note}</span> : null}
                   </Label>
                 </div>
               );
             })}
-            <button type="button" className="text-sm text-primary-text underline-offset-2 hover:underline" onClick={startConnect} hidden={!status.data.canManage}>
+            <button type="button" className="text-sm text-primary-text underline-offset-2 hover:underline" onClick={startConnect} hidden={!status.data.canManage || meta}>
               {t('marketingHub.studio.publish.manageAccounts')}
             </button>
           </fieldset>
@@ -217,7 +230,12 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
           {dirty ? <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.saveFirst')}</p> : null}
           {pending ? <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.pending')}</p> : null}
           <p className="text-sm text-foreground/75">{t('marketingHub.studio.publish.approvalNote')}</p>
-          <Button type="button" onClick={() => publish.mutate()} disabled={blocked} loading={publish.isPending} data-testid="social-publish">
+          {meta && (!status.data.connected || status.data.reconnectRequired) ? (
+            <p className="text-sm text-foreground/75" data-testid="social-first-publish">
+              {t('marketingMeta.panel.firstPublish')}
+            </p>
+          ) : null}
+          <Button type="button" onClick={submit} disabled={blocked} loading={publish.isPending} data-testid="social-publish">
             {when === 'later' ? <CalendarClock aria-hidden="true" className="size-4" /> : <Send aria-hidden="true" className="size-4" />}
             {t(when === 'later' ? 'marketingHub.studio.publish.schedule' : 'marketingHub.studio.publish.publishNow')}
           </Button>

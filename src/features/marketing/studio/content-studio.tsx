@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { History, ImageIcon, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -28,6 +29,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { marketingErrorText } from '../marketing-error';
+import type { MetaReturnState } from '../meta/meta-callback';
 import {
   CTA_MAX,
   HEADLINE_MAX,
@@ -113,7 +115,8 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const [baseline, setBaseline] = useState<Baseline | null>(null);
   const [subject, setSubject] = useState('');
   const [creative, setCreative] = useState<MarketingCreative>(() => creativeOf(null, ''));
-  const [section, setSection] = useState<Section>('edit');
+  const location = useLocation();
+  const [section, setSection] = useState<Section>(() => ((location.state as MetaReturnState | null)?.metaPublish !== undefined ? 'publish' : 'edit'));
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [platform, setPlatform] = useState<SocialPlatform>('instagram');
   const [instruction, setInstruction] = useState('');

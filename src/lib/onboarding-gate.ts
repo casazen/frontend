@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { searchWithoutOctorateCallback } from '@/features/integrations/octorate/octorate-callback';
+import { searchWithoutOAuthCallback } from '@/lib/oauth-callback-paths';
 
 export const ONBOARDING_PATH = '/onboarding';
 
@@ -28,7 +28,7 @@ export function openOnboardingAfterGate(
   void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
   void router.navigate(ONBOARDING_PATH, {
     replace: true,
-    state: { from: `${pathname}${searchWithoutOctorateCallback(pathname, search)}` },
+    state: { from: `${pathname}${searchWithoutOAuthCallback(pathname, search)}` },
   });
   return true;
 }

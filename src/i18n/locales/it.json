@@ -15223,7 +15223,8 @@
         "backendHosting": "Hosting dell'API",
         "frontendHosting": "Hosting dell'applicazione web",
         "ai": "Generazione di testi con intelligenza artificiale",
-        "aiWebSearch": "Ricerca sul web con intelligenza artificiale (eventi e fornitori in zona)"
+        "aiWebSearch": "Ricerca sul web con intelligenza artificiale (eventi e fornitori in zona)",
+        "socialPublishing": "Pubblicazione dei post sulla Pagina Facebook e sull'account Instagram dell'host"
       }
     }
   },

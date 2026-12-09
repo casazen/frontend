@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { isFeatureRuleEnabled, type FeatureFlagRule } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
-import { searchWithoutOctorateCallback } from '@/features/integrations/octorate/octorate-callback';
+import { searchWithoutOAuthCallback } from '@/lib/oauth-callback-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
@@ -77,7 +77,7 @@ export function ContextRouteGuard({
       const home = getContextHomeRoute(current.contextKey, hasPermission, flags);
       if (home !== pathname) return <Navigate to={`${home}${search}${hash}`} replace />;
     }
-    const kept = searchWithoutOctorateCallback(pathname, search);
+    const kept = searchWithoutOAuthCallback(pathname, search);
     if (kept !== search) return <Navigate to={{ pathname, search: kept, hash }} replace />;
     return <ReservedPage contextKey={current.contextKey} homePath={getDefaultRoute(current.contextKey)} />;
   }
