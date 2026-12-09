@@ -96,7 +96,7 @@ function NewBookingWizard({ propertyId, lead }: { propertyId?: string; lead?: Ch
       setProblem(t('booking.form.price.loadError'));
       throw error;
     });
-    if (quote.touristTax.ageRulesApply && values.minors > 0 && !payload.childrenAges) {
+    if ((quote.touristTax.ageRulesApply || quote.childAgesMatter) && values.minors > 0 && !payload.childrenAges) {
       setAgesMissing(true);
       setProblem(t('booking.form.childrenAgesMissing'));
       throw new Error('The age of each minor is needed for the tourist tax');

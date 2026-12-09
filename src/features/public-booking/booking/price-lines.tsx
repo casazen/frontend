@@ -12,6 +12,8 @@ interface PriceLinesProps {
   quote: DirectBookingQuote;
   /** The tax was worked out for the oldest age of a minor because the ages are not asked yet: it is called an estimate, and says so. */
   estimatedTax: boolean;
+  /** The children were priced at 17 years because their ages are not asked yet, and the price of this house depends on them. */
+  estimatedChildren?: boolean;
   stale?: boolean;
   idPrefix?: string;
 }
@@ -53,7 +55,7 @@ function linesOf(quote: DirectBookingQuote): QuoteLine[] {
   return lines;
 }
 
-export function PriceLines({ quote, estimatedTax, stale = false, idPrefix, extras = [] }: PriceLinesProps) {
+export function PriceLines({ quote, estimatedTax, estimatedChildren = false, stale = false, idPrefix, extras = [] }: PriceLinesProps) {
   const { t, i18n } = useTranslation();
   const uid = useId();
   const [taxOpen, setTaxOpen] = useState(false);
@@ -74,11 +76,21 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix, extra
         return t('propertyBooking.lines.nights', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) });
       case 'WeekendNights':
         return t('propertyBooking.lines.weekendNights', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) });
+      case 'ChildrenSupplement': {
+        const values = { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0), from: line.fromAge ?? 0, to: line.toAge ?? 17 };
+        const text = line.fromAge === 0 && line.toAge === 17 ? t('propertyBooking.lines.children', values) : t('propertyBooking.lines.childrenBand', values);
+        return estimatedChildren ? `${text} ${t('propertyBooking.lines.estimate')}` : text;
+      }
+      case 'PetSupplement':
+        return (line.quantity ?? 1) > 1
+          ? t('propertyBooking.lines.petsPerNight', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) })
+          : t('propertyBooking.lines.petsPerStay');
       case 'CleaningFee':
         return t('publicBooking.pulizia');
       case 'TouristTax':
         return taxLabel();
       case 'Discount':
+      case 'LengthOfStayDiscount':
         return t('propertyBooking.lines.discount');
       case 'Total':
         return t('publicBooking.totale');

@@ -3149,7 +3149,9 @@
       "documentNeedsSwissIssuer": "The property is in Switzerland: the document of the stay is issued by a Swiss issuer, under Swiss rules. The issuer of this booking is Italian, so CasaZen does not prepare the document: set up a Swiss issuer.",
       "documentNeedsItalianIssuer": "The property is in Italy: the document of the stay is issued by an Italian issuer, under Italian rules. The issuer of this booking is Swiss, so CasaZen does not prepare the document: set up an Italian issuer.",
       "longRentPropertyNotInItaly": "Long-term rentals follow Italian rules (contract registration, cedolare secca, energy certificate) and are available only for properties in Italy. This property stays in short-term mode.",
-      "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding."
+      "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding.",
+      "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
+      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
     }
   },
   "appShell": {
@@ -5453,7 +5455,9 @@
         "touristTaxCanton": "Tourist tax (canton {{canton}})",
         "swissMunicipalityUnknown": "not calculated (the property's Swiss municipality is not set yet)",
         "swissNoRule": "not calculated (no rule for canton {{canton}})",
-        "swissLongStay": "not calculated for stays of three months or more"
+        "swissLongStay": "not calculated for stays of three months or more",
+        "childrenSupplement": "Children supplement",
+        "petSupplement": "Pet fee"
       }
     },
     "create": {
@@ -23421,11 +23425,12 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
+          "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address.",
           "For a property in Switzerland choose Switzerland as the country and the locality from the official list: prices and amounts are in Swiss francs. The CIN is an Italian obligation, so a Swiss property is neither asked for one nor shows one on public pages, and the property documents offer no CIN certificate or APE. If you have no property in Italy, the activation path marks the CIN step as not required."
@@ -24195,7 +24200,15 @@
       "weekendNights_other": "{{count}} weekend nights × {{price}}",
       "touristTaxCanton": "Tourist tax (canton {{canton}})",
       "touristTaxCantonEstimated": "Tourist tax, canton {{canton}} (estimate)",
-      "touristTaxSwissHelp": "The tourist tax is set by the canton where the accommodation is located and is paid per person per night, under its rules."
+      "touristTaxSwissHelp": "The tourist tax is set by the canton where the accommodation is located and is paid per person per night, under its rules.",
+      "children_one": "{{count}} child × {{price}} per night",
+      "children_other": "{{count}} children × {{price}} per night",
+      "childrenBand_one": "{{count}} child aged {{from}}–{{to}} × {{price}} per night",
+      "childrenBand_other": "{{count}} children aged {{from}}–{{to}} × {{price}} per night",
+      "estimate": "(estimate)",
+      "petsPerStay": "Pet fee",
+      "petsPerNight_one": "Pets: {{count}} night × {{price}}",
+      "petsPerNight_other": "Pets: {{count}} nights × {{price}}"
     },
     "mode": {
       "instant": "Instant booking",
@@ -25069,6 +25082,33 @@
       "weekend": {
         "hint": "Added to the base price of the nights that start on a Friday or a Saturday. If a date already has its own price, that one applies. Empty = no surcharge.",
         "label": "Weekend surcharge (%)"
+      },
+      "supplements": {
+        "title": "Children and pets",
+        "hint": "What guests travelling with children or pets pay on top. It is added to the price of the stay; the tourist tax stays separate.",
+        "children": {
+          "title": "Children up to 17",
+          "hint": "Up to {{max}} age bands, with an amount per child per night. A child outside every band pays nothing; with no bands, children do not pay for the stay.",
+          "fromAge": "Band {{number}}: from",
+          "toAge": "Band {{number}}: up to",
+          "amount": "Band {{number}}: per child per night ({{currency}})",
+          "amountHint": "Leave it empty or write 0 if it is free.",
+          "choose": "Choose the age",
+          "remove": "Remove band {{number}}",
+          "removeShort": "Remove",
+          "add": "Add a band"
+        },
+        "pets": {
+          "title": "Pets",
+          "amount": "Pet fee ({{currency}})",
+          "amountHint": "Leave it empty if you do not charge a fee.",
+          "unitLabel": "Charged",
+          "unit": {
+            "PerStay": "Once per stay",
+            "PerNight": "Per night"
+          },
+          "notAllowed": "The house rules do not allow pets: the fee applies only once you accept them."
+        }
       }
     },
     "rooms": {
@@ -25353,7 +25393,15 @@
       "unit": {
         "max": "Floor and unit can have at most 30 characters."
       },
-      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15."
+      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15.",
+      "childBands": {
+        "age": "Choose the age from the list, from 0 to 17.",
+        "order": "The “up to” age cannot be lower than the “from” age.",
+        "amount": "Write the amount in euros, from 0 to 1,000, numbers only: for example 15. Leave it empty if it is free.",
+        "overlap": "Two bands cannot cover the same age.",
+        "max": "You can write at most 3 age bands."
+      },
+      "petFee": "Write the amount in euros, from 0 to 1,000, numbers only: for example 30. Leave it empty if you do not charge a fee."
     }
   },
   "publicBooking": {
@@ -25819,7 +25867,9 @@
       "requestsHint": "{{host}} reads it before you arrive.",
       "requestsLabel": "Special requests",
       "requestsPlaceholder": "For example: we arrive late, we need a cot, allergies…",
-      "requestsTitle": "Anything to tell {{host}}?"
+      "requestsTitle": "Anything to tell {{host}}?",
+      "agesHintPrice": "The price for the children depends on their age.",
+      "agesHintPriceAndTax": "The price for the children and the tourist tax depend on their age."
     },
     "steps": {
       "done": "done",

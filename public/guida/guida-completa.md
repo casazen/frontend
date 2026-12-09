@@ -1599,6 +1599,7 @@ E sui portali? Con i soli calendari iCal ai portali passano solo le date occupat
 
 Funzionalità: Prezzo base, weekend, pulizia, soggiorno minimo; Cosa fa: I prezzi e le regole fissi della casa; Dove si trova: Procedura «Aggiungi immobile» › passo «Prezzi»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Impostare i prezzi: prezzo base, weekend e pulizia
 Funzionalità: Sconti per soggiorni lunghi; Cosa fa: Fino a 5 fasce di sconto in base alle notti; Dove si trova: Passo «Prezzi» › «Sconti per soggiorni lunghi»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Impostare gli sconti per soggiorni lunghi
+Funzionalità: Supplementi per bambini e animali; Cosa fa: Fino a 3 fasce d'età per i bambini fino a 17 anni e un supplemento per gli animali; Dove si trova: Passo «Prezzi» › «Bambini e animali»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Far pagare bambini e animali
 Funzionalità: Calcolo del prezzo con l'AI; Cosa fa: Propone prezzo, weekend, pulizia e soggiorno minimo; Dove si trova: Passo «Prezzi» › «Vuoi che calcoli io il prezzo con l'AI?»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Calcolare il prezzo con l'AI
 Funzionalità: Suggerimenti stagionali; Cosa fa: Prezzo suggerito per ogni notte dei prossimi 90 giorni, secondo stagioni e festività; Dove si trova: Scheda immobile › Panoramica › «Prezzi» › «Gestisci i suggerimenti»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Attivare e usare i suggerimenti stagionali
 Funzionalità: Cambia più giorni; Cosa fa: Cambia prezzo e restrizioni di più giorni e più immobili in una volta; Dove si trova: Calendario › «Cambia più giorni»; Chi può usarla: gestore, amministratore (permesso di modifica degli immobili); Disponibilità: Disponibile; Come si usa: Cambiare prezzo e regole di più giorni e immobili
@@ -1611,8 +1612,9 @@ Funzionalità: Prezzo di un singolo giorno; Cosa fa: Prezzo e restrizioni di una
 Come CasaZen calcola il prezzo di un soggiorno. Lo stesso calcolo vale per il preventivo che vede l'ospite, per la prenotazione e per quello che vedi tu:
 1. Notte per notte. Per ogni notte vale, nell'ordine: il prezzo che hai impostato per quella data (anche quello di un suggerimento che hai confermato); altrimenti il prezzo base con il supplemento weekend, se la notte comincia di venerdì o di sabato; altrimenti il prezzo base. Un prezzo scelto per una data vince su tutto: il supplemento weekend non si aggiunge.
 2. Sconto per soggiorni lunghi. Se il soggiorno raggiunge una fascia, la percentuale di quella fascia (la più alta raggiunta) si toglie dal totale delle notti.
-3. Pulizia. Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
-4. Imposta di soggiorno. Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi Imposta di soggiorno, archivio documenti e check-out).
+3. Bambini e animali (su attivazione). Se hai impostato le fasce d'età o il supplemento animali, si aggiungono qui. Lo sconto non li tocca.
+4. Pulizia. Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
+5. Imposta di soggiorno. Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi Imposta di soggiorno, archivio documenti e check-out).
 Esempio. Prezzo base € 100,00, supplemento weekend 20%, pulizia € 50,00, sconto 10% da 7 notti. Un soggiorno di 7 notti da lunedì a lunedì ha 5 notti a € 100,00 e 2 notti weekend (venerdì e sabato) a € 120,00: € 740,00. Sconto 10%: − € 74,00. Pulizia: + € 50,00. Totale € 716,00, più l'imposta di soggiorno. Un soggiorno di 3 notti da venerdì ha 2 notti weekend e 1 normale: € 340,00 + pulizia € 50,00 = € 390,00.
 Dove stanno i prezzi. Nel menu non c'è una voce «Prezzi»: ecco dove si imposta ogni cosa.
 Cosa: Prezzo base, supplemento weekend, pulizia, soggiorno minimo, sconti; Dove lo imposti: Procedura «Aggiungi immobile», passo «Prezzi» (si riapre da «Completa», da «Riprendi configurazione» o da «Modifica» nel «Riepilogo» dell'ultimo passo)
@@ -1624,6 +1626,8 @@ Cosa arriva ai portali. Con i calendari iCal passano ai portali solo le date occ
 Sconti. Gli unici sconti che CasaZen applica da solo sono quelli per soggiorni lunghi. Non ci sono sconti last minute né codici promozionali: se vuoi un prezzo più basso per certe date, scrivilo tu per quelle date nel Calendario o con «Cambia più giorni».
 Soggiorno minimo. Nella procedura va da 1 a 30 notti (1 = nessun minimo) e vale per le prenotazioni dal tuo sito: non limita le prenotazioni che inserisci tu. Per date particolari puoi impostare un minimo (da 1 a 365 notti) con «Cambia più giorni».
 Supplemento per ospite in più. In «Regole» scrivi quanto chiedi a notte per ogni ospite oltre la capienza (da 0 a 1.000 €; vuoto = non accetti ospiti in più). Per ora gli ospiti lo leggono tra le regole: non viene aggiunto da solo al prezzo del soggiorno.
+Bambini e animali (su attivazione, vedi Cosa significa «Su attivazione»?). Se non imposti nulla, i bambini fino a 17 anni non pagano il soggiorno: pagano solo l'imposta di soggiorno, se il Comune la chiede per la loro età. Nel passo «Prezzi», sezione «Bambini e animali», puoi creare fino a 3 fasce d'età (per esempio 0–2 anni gratis, 3–12 anni € 15,00, 13–17 anni € 25,00): l'importo vale per bambino e per notte, e un bambino che non rientra in nessuna fascia non paga. Se le fasce hanno importi diversi, all'ospite viene chiesta l'età di ogni bambino; finché non la indica, il prezzo è una stima calcolata come se tutti i bambini avessero 17 anni. Il supplemento animali è un importo unico che scegli tu: «Una volta a soggiorno» o «A notte». Si aggiunge solo se l'ospite dice che viaggia con animali, e solo se nelle regole della casa gli animali sono ammessi. I supplementi valgono per le prenotazioni dal tuo sito e per quelle che inserisci o modifichi tu (lì si aggiunge il supplemento bambini; quello per gli animali no). Non arrivano ai portali.
+Esempio. 7 notti, 2 adulti e 2 bambini di 1 e 8 anni, fasce 0–2 gratis e 3–12 € 15,00, supplemento animali € 30,00 a soggiorno con un cane: bambini 1 × € 15,00 × 7 notti = € 105,00; animali € 30,00. Si aggiungono al prezzo delle notti e alla pulizia; l'imposta di soggiorno resta a parte.
 Deposito cauzionale. Nel modulo «Modifica immobile» c'è il campo «Deposito cauzionale» (da 0 a 50.000 €). È un dato della casa: CasaZen non lo somma al prezzo del soggiorno.
 Suggerimenti stagionali. Sono prezzi proposti, calcolati dal prezzo base e dalle tue regole su stagioni e festività. Restano proposte finché non li confermi; quando confermi una notte, quel prezzo vale per quella data come un prezzo scelto da te. Se cambi il prezzo base dopo il calcolo, CasaZen te lo dice («I suggerimenti non sono aggiornati») e va ricalcolato.
 Calcolo con l'AI. Parte dai dati della casa (ospiti, camere, metri quadri, dotazioni), dalla zona e, se ce ne sono almeno 3, dai prezzi delle case simili pubblicate su CasaZen nello stesso comune: mai l'indirizzo, mai i dati di altri gestori. È una stima: più sono completi i passi precedenti, più è precisa. Non cambia nulla senza il tuo sì.
@@ -1653,6 +1657,16 @@ Ti serve: il permesso di modifica degli immobili. Per esempio, per uno sconto a 
 4. Per togliere una fascia premi «Togli». Se togli tutte le fasce, gli sconti spariscono.
 Lo sconto si toglie dal soggiorno; pulizia e imposta di soggiorno non cambiano. Se un soggiorno raggiunge più fasce, vale quella con più notti. Lo sconto non cambia il prezzo di una singola notte nel calendario: vale sul soggiorno intero.
 Nota: non esistono sconti last minute né codici promozionali.
+
+#### Far pagare bambini e animali
+
+Su attivazione (vedi Cosa significa «Su attivazione»?): se nel passo «Prezzi» non vedi la sezione «Bambini e animali», per la tua organizzazione non è attiva. Ti serve: il permesso di modifica degli immobili.
+1. Nel passo «Prezzi» vai a «Bambini e animali».
+2. Sotto «Bambini fino a 17 anni» premi «Aggiungi una fascia». Scegli l'età in «Fascia 1: da» e in «Fascia 1: fino a» (da 0 a 17 anni) e scrivi in «Fascia 1: a notte per bambino (€)» quanto paga ogni bambino a notte, da 0 a 1.000. Lascia vuoto o scrivi 0 per una fascia gratuita.
+3. Puoi aggiungere fino a 3 fasce. Due fasce non possono coprire la stessa età. Per togliere una fascia premi «Togli»: senza fasce i bambini non pagano il soggiorno.
+4. Sotto «Animali» scrivi il «Supplemento animali (€)», da 0 a 1.000, e scegli se si paga «Una volta a soggiorno» o «A notte». Lascia vuoto se non chiedi un supplemento.
+5. Premi «Continua». Al passo «Regole» controlla che gli animali siano ammessi: se non lo sono, il supplemento non si applica.
+I supplementi compaiono nella scheda del prezzo che vede l'ospite, come righe a parte («1 bambino 3–12 anni × € 15,00 a notte», «Supplemento animali»), e nel riepilogo del prezzo delle prenotazioni che inserisci tu. Le prenotazioni già fatte non cambiano.
 
 #### Calcolare il prezzo con l'AI
 
@@ -1724,7 +1738,8 @@ Nota: se i pagamenti online sono attivi, gli ospiti possono anche chiedere di pa
 - Sconti per soggiorni lunghi: al massimo 5 fasce, da 2 a 365 notti, percentuale sopra 0 e fino a 100. Non ci sono sconti last minute né codici promozionali.
 - Il supplemento weekend si applica alle notti che cominciano di venerdì o di sabato e si calcola notte per notte, arrotondato al centesimo.
 - Un prezzo scelto per una data prevale sul prezzo base e sul supplemento weekend.
-- Lo sconto per soggiorni lunghi non si applica a pulizia e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
+- Bambini e animali (su attivazione): al massimo 3 fasce d'età, da 0 a 17 anni e senza sovrapposizioni; importo per bambino a notte da € 0,00 a € 1.000,00. Supplemento animali da € 0,00 a € 1.000,00, una volta a soggiorno o a notte. Senza fasce i bambini non pagano il soggiorno.
+- Lo sconto per soggiorni lunghi non si applica a pulizia, supplementi per bambini e animali e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
 - «Cambia più giorni»: fino a 50 case e 366 giorni per volta; prezzo da € 0,01 a € 100.000; minimo e massimo da 1 a 365 notti; anticipo da 0 a 730 giorni. Non tocca i giorni passati né le prenotazioni già fatte.
 - Moltiplicatore dei suggerimenti stagionali: da 0,1 a 5. I suggerimenti coprono i prossimi 90 giorni e si aggiornano ogni giorno o ogni settimana.
 - Il calcolo con l'AI usa i prezzi delle case simili solo se ne esistono almeno 3 nello stesso comune. Non usa mai l'indirizzo né i dati di altri gestori.
@@ -1766,6 +1781,14 @@ No. Sono proposte: valgono solo le notti che confermi con «Applica».
 
 Sì, dal calendario (pannello del giorno) o con «Cambia più giorni» scegliendo «Imposta» su «Prezzo».
 
+#### I bambini pagano il soggiorno?
+
+Solo se lo decidi tu: nel passo «Prezzi», sezione «Bambini e animali» (su attivazione), crei fino a 3 fasce d'età con l'importo per bambino a notte. Senza fasce i bambini fino a 17 anni non pagano il soggiorno; l'imposta di soggiorno invece segue le regole del Comune. Vedi Far pagare bambini e animali.
+
+#### Posso chiedere un supplemento per gli animali?
+
+Sì, nella stessa sezione «Bambini e animali» (su attivazione): un importo unico, una volta a soggiorno o a notte. Si aggiunge solo se l'ospite viaggia con animali e se nelle regole della casa gli animali sono ammessi.
+
 #### Il prezzo include l'imposta di soggiorno?
 
 No. L'imposta si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune.
@@ -1791,6 +1814,8 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 - Prezzo base: prezzo di una notte quando non c'è nessun'altra regola.
 - Supplemento weekend: percentuale in più sulle notti che cominciano di venerdì o di sabato.
 - Fascia di sconto: sconto per soggiorni lunghi a partire da un certo numero di notti.
+- Fascia d'età: intervallo di età dei bambini (da 0 a 17 anni) con il suo importo per bambino a notte.
+- Supplemento animali: importo in più per chi viaggia con animali, una volta a soggiorno o a notte.
 - Suggerimento stagionale: prezzo proposto per una notte secondo stagioni e festività.
 - Moltiplicatore: numero per cui si moltiplica il prezzo base (1,3 = +30%).
 - Restrizioni: soggiorno minimo e massimo, arrivi e partenze chiusi, anticipo minimo e massimo.
@@ -1910,10 +1935,10 @@ Ogni riga mostra ospite (con le iniziali) e immobile, il giorno di arrivo in evi
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito Confermato.
 1. Apri Affitti brevi › Prenotazioni e premi «Nuova prenotazione». Se arrivi dalla scheda di un immobile, l'immobile è già scelto.
-2. Passo Soggiorno: scegli l'immobile, l'«Arrivo (check-in)» e la «Partenza (check-out)», poi gli «Adulti» (18 anni o più) e i «Minori». Se il comune chiede l'età dei minori per la tassa di soggiorno, ti viene chiesta.
+2. Passo Soggiorno: scegli l'immobile, l'«Arrivo (check-in)» e la «Partenza (check-out)», poi gli «Adulti» (18 anni o più) e i «Minori». Se il comune chiede l'età dei minori per la tassa di soggiorno, o se l'immobile ha prezzi diversi per età dei bambini (su attivazione), ti viene chiesta.
 3. Premi «Avanti». CasaZen controlla se le date sono libere, anche nel tuo channel manager se l'immobile è collegato. Se sono occupate, ti propone le date libere più vicine con «Usa …». Se sono già bloccate dal calendario di un portale, puoi premere «Collega» per completare quella prenotazione invece di crearne una seconda.
 4. Passo Ospite: «Nome e cognome» ed «Email» bastano. L'email serve perché l'ospite riceva il link per il check-in online. Telefono e note sono facoltativi. I documenti e i dati di tutti gli ospiti li compila l'ospite con il check-in online.
-5. Passo Prezzo: il prezzo lo calcola CasaZen dalle impostazioni dell'immobile (notti, pulizia, tassa di soggiorno). Cambia il «Totale della prenotazione» solo se hai concordato un altro prezzo; con «Torna al prezzo calcolato» annulli la modifica. La tassa di soggiorno resta quella calcolata.
+5. Passo Prezzo: il prezzo lo calcola CasaZen dalle impostazioni dell'immobile (notti, pulizia, supplemento bambini se impostato, tassa di soggiorno). Cambia il «Totale della prenotazione» solo se hai concordato un altro prezzo; con «Torna al prezzo calcolato» annulli la modifica. La tassa di soggiorno resta quella calcolata.
 6. Passo Pagamento (non c'è se stai completando una prenotazione di un portale): scegli «Link di pagamento» (l'ospite paga online con carta e l'incasso si registra da solo), «Bonifico» o «Paga in struttura» (in questi due casi segni tu l'incasso).
 7. Passo Riepilogo: leggi «Cosa succede quando crei la prenotazione» e premi «Crea la prenotazione».
 8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento. Con «Apri la prenotazione» passi alla scheda.
@@ -8185,9 +8210,9 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 
 1. Pagina iniziale del sito. Copertina, nome, slogan e una barra di ricerca con Dove, Arrivo, Partenza e Ospiti. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), «Le nostre case», «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
 2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. Pagina della casa. Foto, panoramica, descrizione, servizi, planimetria, zona sulla mappa, calendario con i prezzi per notte, regole, politica di cancellazione con le date esatte, recensioni, chi ospita (con «Scrivi a…» e «Chiama»). La scheda «Prenota questa casa» mostra le notti, la pulizia, l'imposta di soggiorno e il totale: nessun costo nascosto. Se le date non vanno bene dice perché (notti minime o massime, arrivi chiusi, troppi ospiti, animali non ammessi) e propone una correzione.
+3. Pagina della casa. Foto, panoramica, descrizione, servizi, planimetria, zona sulla mappa, calendario con i prezzi per notte, regole, politica di cancellazione con le date esatte, recensioni, chi ospita (con «Scrivi a…» e «Chiama»). La scheda «Prenota questa casa» mostra le notti, gli eventuali supplementi per bambini e animali (su attivazione, vedi Far pagare bambini e animali), la pulizia, l'imposta di soggiorno e il totale: nessun costo nascosto. Se le date non vanno bene dice perché (notti minime o massime, arrivi chiusi, troppi ospiti, animali non ammessi) e propone una correzione.
 4. Prenotazione in tre passi:
-   - Il soggiorno: date, ospiti e il modo di prenotare: «Prenotazione immediata» (si paga online) oppure «Su richiesta» (paga in struttura, se l'host accetta). Può aggiungere le richieste speciali.
+   - Il soggiorno: date, ospiti (con l'età dei bambini quando serve per il prezzo o per l'imposta di soggiorno) e il modo di prenotare: «Prenotazione immediata» (si paga online) oppure «Su richiesta» (paga in struttura, se l'host accetta). Può aggiungere le richieste speciali.
    - I tuoi dati: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - Pagamento: sceglie «Paga ora», «Paga alla scadenza» o la richiesta «Paga in struttura», spunta il consenso a termini e privacy e conferma.
 5. Conferma. Appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.

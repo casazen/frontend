@@ -77,7 +77,7 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
 
   const payload = toQuotePayload(values);
   const quote = useHostBookingQuote(payload);
-  const ageRulesApply = payload !== null && quote.data?.touristTax.ageRulesApply === true;
+  const ageRulesApply = payload !== null && (quote.data?.touristTax.ageRulesApply === true || quote.data?.childAgesMatter === true);
   const askAges = ageRulesApply && values.minors > 0;
   const ages = resizeChildrenAges(values.childrenAges ?? [], values.minors);
   const availabilityParams = toAvailabilityParams(values);
@@ -305,6 +305,18 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
         <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.cleaning')}</dt>
         <dd className="shrink-0">{money(quote.cleaningFee)}</dd>
       </div>
+      {(quote.childrenSupplement ?? 0) > 0 ? (
+        <div className="flex min-w-0 justify-between gap-3">
+          <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.childrenSupplement')}</dt>
+          <dd className="shrink-0">{money(quote.childrenSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
+      {(quote.petSupplement ?? 0) > 0 ? (
+        <div className="flex min-w-0 justify-between gap-3">
+          <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.petSupplement')}</dt>
+          <dd className="shrink-0">{money(quote.petSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
       <div className="flex min-w-0 justify-between gap-3">
         <dt className="min-w-0 break-words text-foreground/70">{taxLabel}</dt>
         <dd className="min-w-0 text-right" data-testid="booking-price-tax">

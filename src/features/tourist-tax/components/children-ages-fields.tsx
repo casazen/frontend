@@ -10,9 +10,10 @@ interface ChildrenAgesFieldsProps {
   onChange: (ages: (number | null)[]) => void;
   idPrefix: string;
   showMissing?: boolean;
+  hint?: string;
 }
 
-export function ChildrenAgesFields({ ages, onChange, idPrefix, showMissing = false }: ChildrenAgesFieldsProps) {
+export function ChildrenAgesFields({ ages, onChange, idPrefix, showMissing = false, hint }: ChildrenAgesFieldsProps) {
   const { t } = useTranslation();
   if (ages.length === 0) return null;
 
@@ -25,7 +26,7 @@ export function ChildrenAgesFields({ ages, onChange, idPrefix, showMissing = fal
   return (
     <fieldset className="space-y-2" data-testid={`${idPrefix}-children-ages`}>
       <legend className="text-sm font-medium">{t('touristTaxRules.childAgesTitle')}</legend>
-      <p className="text-xs text-muted-foreground">{t('touristTaxRules.childAgesHint')}</p>
+      <p className="text-xs text-muted-foreground">{hint ?? t('touristTaxRules.childAgesHint')}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {ages.map((age, index) => {
           const id = `${idPrefix}-child-age-${index}`;

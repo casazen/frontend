@@ -3149,7 +3149,9 @@
       "documentNeedsSwissIssuer": "L'immobile è in Svizzera: il documento del soggiorno lo emette un emittente svizzero, con le regole svizzere. Chi emette per questa prenotazione è italiano, quindi CasaZen non prepara il documento: imposta un emittente svizzero.",
       "documentNeedsItalianIssuer": "L'immobile è in Italia: il documento del soggiorno lo emette un emittente italiano, con le regole italiane. Chi emette per questa prenotazione è svizzero, quindi CasaZen non prepara il documento: imposta un emittente italiano.",
       "longRentPropertyNotInItaly": "Gli affitti lunghi seguono le regole italiane (registrazione del contratto, cedolare secca, APE) e valgono solo per gli immobili in Italia. Questo immobile resta in affitto breve.",
-      "withholdingPropertyNotInItaly": "La ritenuta sugli affitti brevi è una regola italiana: per un immobile fuori dall'Italia registra l'incasso senza ritenuta."
+      "withholdingPropertyNotInItaly": "La ritenuta sugli affitti brevi è una regola italiana: per un immobile fuori dall'Italia registra l'incasso senza ritenuta.",
+      "stayChildAgesRequired": "Indica l'età di ogni bambino: serve per calcolare il prezzo del soggiorno.",
+      "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro."
     }
   },
   "appShell": {
@@ -5453,7 +5455,9 @@
         "touristTaxCanton": "Tassa di soggiorno (cantone {{canton}})",
         "swissMunicipalityUnknown": "non calcolata (comune svizzero dell'alloggio non ancora indicato)",
         "swissNoRule": "non calcolata (nessuna regola per il cantone {{canton}})",
-        "swissLongStay": "non calcolata per i soggiorni di tre mesi o più"
+        "swissLongStay": "non calcolata per i soggiorni di tre mesi o più",
+        "childrenSupplement": "Supplemento bambini",
+        "petSupplement": "Supplemento animali"
       }
     },
     "create": {
@@ -23421,11 +23425,12 @@
       },
       "properties": {
         "title": "Immobili e pubblicazione",
-        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap",
+        "keywords": "annunci cin documenti attivazione foto mappa zona posizione vie 3d openstreetmap bambini animali supplementi",
         "steps": [
           "In Affitti brevi apri Immobili e crea o seleziona un immobile. Compila indirizzo, capienza, servizi, foto e informazioni richieste. Scegli il tipo di locazione coerente con l’utilizzo dell’immobile.",
           "Segui il percorso di attivazione: controlla CIN, documenti, requisiti di sicurezza e dati fiscali richiesti dalla schermata. Le informazioni mancanti possono impedire la pubblicazione.",
           "Prima di pubblicare verifica prezzi, disponibilità e dati del sito. La presenza di un annuncio nella tua area di lavoro non significa che sia già visibile agli ospiti.",
+          "Nel passo Prezzi, se vedi la sezione «Bambini e animali», puoi far pagare i bambini fino a 17 anni con al massimo tre fasce d'età (importo per bambino a notte, o gratis) e chiedere un supplemento per gli animali, una volta a soggiorno o a notte. Il supplemento si aggiunge al prezzo delle prenotazioni dirette dal sito; la tassa di soggiorno resta calcolata a parte.",
           "Per cambiare tra affitto breve e lungo usa l’azione dedicata dell’immobile e leggi l’anteprima: prenotazioni, contratti o bozze possono richiedere interventi prima del passaggio.",
           "Nella pagina pubblica dell’immobile la sezione «Dove si trova» mostra la posizione della casa su una mappa stradale (dati OpenStreetMap) che si carica da sola: l’ospite vede le singole vie, con «Vista 3D» inclina la mappa e accanto trova il collegamento a Google Maps. Se sul sito è attiva la posizione esatta, la mappa mette il segnaposto nel punto di Latitudine e Longitudine della scheda dell’immobile, visibile a chiunque già prima della prenotazione: controlla che sia giusto. Altrimenti, o se Latitudine e Longitudine mancano, l’ospite vede solo una zona di circa 1 km (o il centro del comune), mai l’indirizzo.",
           "Per un immobile in Svizzera scegli Svizzera come Paese e la località dall’elenco ufficiale: prezzi e importi sono in franchi. Il CIN è un obbligo italiano, quindi per una casa in Svizzera non viene chiesto né mostrato nelle pagine pubbliche, e tra i documenti dell’immobile non compaiono certificato CIN e APE. Se non hai immobili in Italia, il percorso di attivazione segna il passo CIN come non richiesto."
@@ -24195,7 +24200,15 @@
       "weekendNights_other": "{{count}} notti nel weekend × {{price}}",
       "touristTaxCanton": "Imposta di soggiorno (cantone {{canton}})",
       "touristTaxCantonEstimated": "Imposta di soggiorno, cantone {{canton}} (stimata)",
-      "touristTaxSwissHelp": "L'imposta di soggiorno la stabilisce il cantone in cui si trova l'alloggio e si paga per persona e per notte, secondo le sue regole."
+      "touristTaxSwissHelp": "L'imposta di soggiorno la stabilisce il cantone in cui si trova l'alloggio e si paga per persona e per notte, secondo le sue regole.",
+      "children_one": "{{count}} bambino × {{price}} a notte",
+      "children_other": "{{count}} bambini × {{price}} a notte",
+      "childrenBand_one": "{{count}} bambino {{from}}–{{to}} anni × {{price}} a notte",
+      "childrenBand_other": "{{count}} bambini {{from}}–{{to}} anni × {{price}} a notte",
+      "estimate": "(stima)",
+      "petsPerStay": "Supplemento animali",
+      "petsPerNight_one": "Animali: {{count}} notte × {{price}}",
+      "petsPerNight_other": "Animali: {{count}} notti × {{price}}"
     },
     "mode": {
       "instant": "Prenotazione immediata",
@@ -25069,6 +25082,33 @@
       "weekend": {
         "hint": "Si aggiunge al prezzo base delle notti che iniziano di venerdì o di sabato. Se per una data c'è già un prezzo suo, vale quello. Vuoto = nessun supplemento.",
         "label": "Supplemento weekend (%)"
+      },
+      "supplements": {
+        "title": "Bambini e animali",
+        "hint": "Quanto paga in più chi viaggia con bambini o con animali. Si aggiunge al prezzo del soggiorno; la tassa di soggiorno resta a parte.",
+        "children": {
+          "title": "Bambini fino a 17 anni",
+          "hint": "Fino a {{max}} fasce d'età, con un importo per bambino a notte. Un bambino fuori da tutte le fasce non paga; senza fasce i bambini non pagano il soggiorno.",
+          "fromAge": "Fascia {{number}}: da",
+          "toAge": "Fascia {{number}}: fino a",
+          "amount": "Fascia {{number}}: a notte per bambino ({{currency}})",
+          "amountHint": "Lascia vuoto o scrivi 0 se è gratis.",
+          "choose": "Scegli l'età",
+          "remove": "Togli la fascia {{number}}",
+          "removeShort": "Togli",
+          "add": "Aggiungi una fascia"
+        },
+        "pets": {
+          "title": "Animali",
+          "amount": "Supplemento animali ({{currency}})",
+          "amountHint": "Lascia vuoto se non chiedi un supplemento.",
+          "unitLabel": "Si paga",
+          "unit": {
+            "PerStay": "Una volta a soggiorno",
+            "PerNight": "A notte"
+          },
+          "notAllowed": "Nelle regole della casa gli animali non sono ammessi: il supplemento si applica solo quando li accetti."
+        }
       }
     },
     "rooms": {
@@ -25353,7 +25393,15 @@
       "unit": {
         "max": "Piano e interno possono avere al massimo 30 caratteri."
       },
-      "weekendSurcharge": "Scrivi la percentuale da 0 a 100, per esempio 15."
+      "weekendSurcharge": "Scrivi la percentuale da 0 a 100, per esempio 15.",
+      "childBands": {
+        "age": "Scegli l'età dall'elenco, da 0 a 17 anni.",
+        "order": "L'età «fino a» non può essere minore di quella «da».",
+        "amount": "Scrivi l'importo in euro, da 0 a 1.000, solo numeri: per esempio 15. Lascia vuoto se è gratis.",
+        "overlap": "Due fasce non possono coprire la stessa età.",
+        "max": "Puoi scrivere al massimo 3 fasce d'età."
+      },
+      "petFee": "Scrivi l'importo in euro, da 0 a 1.000, solo numeri: per esempio 30. Lascia vuoto se non chiedi un supplemento."
     }
   },
   "publicBooking": {
@@ -25819,7 +25867,9 @@
       "requestsHint": "{{host}} lo legge prima del tuo arrivo.",
       "requestsLabel": "Richieste speciali",
       "requestsPlaceholder": "Per esempio: arriviamo tardi, ci serve la culla, allergie…",
-      "requestsTitle": "Vuoi dire qualcosa a {{host}}?"
+      "requestsTitle": "Vuoi dire qualcosa a {{host}}?",
+      "agesHintPrice": "Il prezzo per i bambini dipende dalla loro età.",
+      "agesHintPriceAndTax": "Il prezzo per i bambini e la tassa di soggiorno dipendono dalla loro età."
     },
     "steps": {
       "done": "fatto",

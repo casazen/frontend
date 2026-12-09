@@ -69,8 +69,9 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
       numberOfAdults: stay.adults,
       numberOfChildren: stay.children,
       ...(stay.children > 0 ? { childrenAges: knownAges ?? Array.from({ length: stay.children }, () => MINOR_MAX_AGE) } : {}),
+      ...(stay.pets ? { pets: true } : {}),
     };
-  }, [nights, calendarProblem, overCapacity, petsNotAllowed, property.id, stay.checkIn, stay.checkOut, stay.adults, stay.children, knownAges]);
+  }, [nights, calendarProblem, overCapacity, petsNotAllowed, property.id, stay.checkIn, stay.checkOut, stay.adults, stay.children, stay.pets, knownAges]);
   const query = useDirectBookingQuote(payload);
 
   const quote = useMemo<QuoteView>(() => {
@@ -98,7 +99,13 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
       };
     }
     if (query.data && !query.isPlaceholderData) {
-      return { status: 'ready', quote: query.data, estimatedTax: stay.children > 0 && !knownAges && query.data.touristTax.ageRulesApply };
+      const agesGuessed = stay.children > 0 && !knownAges;
+      return {
+        status: 'ready',
+        quote: query.data,
+        estimatedTax: agesGuessed && query.data.touristTax.ageRulesApply,
+        estimatedChildren: agesGuessed && query.data.childAgesMatter === true,
+      };
     }
     return { status: 'loading', stale: query.data ?? null };
   }, [overCapacity, petsNotAllowed, nights, calendarProblem, query, property.maxGuests, property.minNights, stay.children, knownAges, t]);

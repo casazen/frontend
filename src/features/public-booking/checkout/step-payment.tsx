@@ -103,7 +103,7 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
           adults: stay.adults,
           children: stay.children,
           pets: stay.pets,
-          childrenAges: ready.quote.touristTax.ageRulesApply ? completeChildrenAges(ages) : undefined,
+          childrenAges: ready.quote.touristTax.ageRulesApply || ready.quote.childAgesMatter ? completeChildrenAges(ages) : undefined,
           draft: { ...draft, pay, extras: selections },
           marketingConsentVersion: org.marketingConsentVersion,
           softOptInNoticeVersion: org.softOptInNoticeVersion,
