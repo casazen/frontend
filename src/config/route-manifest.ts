@@ -1487,6 +1487,32 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/owner-accounting/channel-commission-rules-page')).ChannelCommissionRulesPage }),
   },
   {
+    // The settlement rules of each property, laid out as in the software the agencies come from: behind its own flag, for the finance administrators (the page
+    // checks the role and the agency plan before it reads anything, as the other tabs of the month-end close).
+    path: '/app/account/owner-settlement',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'ownerSettlementRules',
+    navKey: 'nav.ownerSettlement',
+    navParent: '/app/account/owner-close',
+    navOrder: 5,
+    icon: 'ListChecks',
+    component: async () => ({ default: (await import('@/features/owner-settlement/property-settlement-page')).PropertySettlementPage }),
+  },
+  {
+    path: '/app/account/settlement-companies',
+    context: 'account',
+    requiredPermissions: [],
+    orgBillingAdmin: true,
+    featureFlag: 'ownerSettlementRules',
+    navKey: 'nav.settlementCompanies',
+    navParent: '/app/account/owner-close',
+    navOrder: 6,
+    icon: 'Building2',
+    component: async () => ({ default: (await import('@/features/owner-settlement/settlement-companies-page')).SettlementCompaniesPage }),
+  },
+  {
     path: '/app/account/owner-close',
     context: 'account',
     requiredPermissions: [],

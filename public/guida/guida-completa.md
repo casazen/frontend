@@ -6398,6 +6398,9 @@ Funzionalità: Ritenute e invii fiscali; Cosa fa: Genera l'F24 e i dati annuali 
 Funzionalità: Dati per il commercialista; Cosa fa: Scarica in CSV o Excel F24, Certificazione Unica, 770 e comunicazione dei contratti; Dove si trova: In fondo alla Chiusura mensile; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Preparare i dati per il commercialista
 Funzionalità: Bonifici proprietari; Cosa fa: Crea il file per la banca che paga i proprietari; Dove si trova: Chiusura mensile › Bonifici proprietari; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Creare il file dei bonifici per la banca
 Funzionalità: Conduttore società; Cosa fa: Decide se un soggiorno con una società come conduttore ha la ritenuta; Dove si trova: Finestra «Registra un pagamento» › «Conduttori società»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Decidere il regime di un soggiorno con conduttore società
+Funzionalità: Rendicontazione immobili; Cosa fa: Per ogni immobile e periodo: percentuale del PM, ricavi per prenotazione, addebiti mensili in percentuale, commissioni dei canali e ricavi fissi; Dove si trova: Chiusura mensile › Rendicontazione immobili; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Impostare la rendicontazione di un immobile
+Funzionalità: Società e numerazione; Cosa fa: Le società che emettono distinte e fatture, con logo, formato del numero e prossimi numeri per anno; Dove si trova: Chiusura mensile › Società e numerazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Aggiungere una società e continuare la numerazione
+Funzionalità: Distinta di pagamento; Cosa fa: Numera il pagamento registrato e ne scarica il PDF; Dove si trova: Elenco dei pagamenti del rendiconto › «Scarica distinta»; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Scaricare la distinta di un pagamento
 
 ### Come funziona
 
@@ -6679,6 +6682,30 @@ Cosa succede dopo: i pagamenti scelti entrano nel file e non si possono mettere 
 4. Lo stato diventa «Segnato come pagato dall'amministratore».
 Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il file mostra i pagamenti che contiene («Mostra i pagamenti del file»); uno annullato dopo la creazione è segnato «Annullato dopo la creazione del file».
 
+#### Impostare la rendicontazione di un immobile
+
+Ti serve: essere titolare o amministratore, con il piano Agency.
+1. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l'immobile.
+2. In «Percentuale Property Manager» premi «+ Aggiungi» e compila canali, «Valido dal / al», «Data di riferimento», «Percentuale PM (%)» e le altre scelte della riga. Una riga per ogni periodo e gruppo di canali.
+3. Se servono, aggiungi le righe di «Ricavi per prenotazione», «Addebiti mensili automatici in percentuale - Proprietario» (l'ordine dell'elenco conta: usa le frecce su e giù) e «Commissioni canale per immobile».
+4. Premi «Salva». Si salva tutta la configurazione dell'immobile; se un campo non è valido, la pagina lo segnala e non salva niente.
+«Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento e per ora non cambiano il calcolo.
+Nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell'immobile: un ricavo fisso con «IVA %» è addebitato al lordo dell'IVA, e conta nel conto del proprietario solo dopo «Approva».
+
+#### Aggiungere una società e continuare la numerazione
+
+1. Apri Amministrazione › Chiusura mensile › Società e numerazione. L'organizzazione c'è già: i suoi dati fiscali si cambiano dalla configurazione fiscale.
+2. Premi «Aggiungi società», compila i dati e il formato del numero delle fatture, e salva. L'esempio sotto il formato mostra come apparirà il numero.
+3. Se vuoi, carica il logo (PNG o JPEG fino a 1 MB).
+4. Per continuare la numerazione del programma usato prima, scegli l'anno e scrivi la prossima distinta e la prossima fattura, poi salva. Un numero già usato non si può riutilizzare.
+5. Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura». «Organizzazione» è la scelta di partenza.
+
+#### Scaricare la distinta di un pagamento
+
+1. Registra il pagamento al proprietario come sempre: la distinta prende il numero successivo della sua società.
+2. Nell'elenco dei pagamenti del rendiconto leggi «Distinta n.» e premi «Scarica distinta». Il PDF è nella lingua dell'app.
+Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
+
 ### Flussi completi
 
 #### Flusso: dal mese finito al mese chiuso
@@ -6730,6 +6757,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 - Le pagine dei bonifici, delle ritenute e dei rendiconti riguardano tutti i proprietari: chi ha accesso solo ad alcune strutture non le vede.
 - L'autofattura TD17 si fa solo per commissioni di portali esteri senza IVA, in euro, a un titolare italiano con partita IVA (non a un privato: il portale ha già messo l'IVA italiana).
 - Il numero di una fattura o di un'autofattura emessa è in ordine, senza buchi e non si riusa; una bozza scartata non consuma numeri.
+- Rendicontazione immobili e Società e numerazione sono su attivazione. Una società usata da un proprietario non si cancella; il numero di una distinta si assegna quando registri il pagamento.
 - CasaZen non esegue bonifici, non versa tasse e non trasmette dichiarazioni.
 
 ### Domande frequenti

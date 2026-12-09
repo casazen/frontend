@@ -55,6 +55,7 @@ export type FeatureFlagKey =
   | 'ownerCloseDeadlineAlerts'
   | 'askActions'
   | 'staySupplements'
+  | 'ownerSettlementRules'
   | 'checkInSoftOptIn';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
@@ -358,6 +359,14 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * per night), and the server adds them to the quote of the booking site and of the host. Off, the section is not drawn and no price changes.
    */
   staySupplements: false,
+  /**
+   * The settlement setup of the owners laid out as the agencies had it in their previous software (backend `OwnerSettlementRules`), off until the product
+   * owner turns it on: the rules of each property (the property manager's percent, the revenue items per booking, the monthly percent charges, the commission
+   * of each channel), the companies that issue the payment slips and the owner invoices with where their numbering starts, the company of each owner, the
+   * VAT of a fixed monthly charge, the rounding of the withholding per stay and the payment slip of a payout. While it is off none of it is drawn, nothing asks
+   * the server and the backend answers 404 to every one of those endpoints.
+   */
+  ownerSettlementRules: false,
   /**
    * The soft opt-in of the stay (backend `CheckInSoftOptIn`), off until the product owner turns it on: on, the check-in shows the guest who
    * booked the soft opt-in notice with an unticked box to object (when the context carries `softOptInNoticeVersion`) and an e-mail consent box

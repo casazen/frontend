@@ -8,9 +8,9 @@ riassunto: Come un'agenzia chiude ogni mese i conti dei proprietari, dal control
 chi: [amministratore]
 dove: Amministrazione › Chiusura mensile
 parole_chiave: [chiusura mensile, chiudere il mese, passi della chiusura, scadenze, promemoria, campanella, uno per uno, tutti insieme, rendiconto, pubblicare rendiconto, versione, approvazione, pubblicazione, riconciliazione, rettifica, cambio, fattura al proprietario, fattura del PM, autofattura, TD17, SDI, ritenuta d'acconto, F24, Certificazione Unica, 770, bonifici, pagare proprietario, ISO 20022, SEPA, esegui per tutti, anomalie]
-copre: [/app/account/owner-close, /app/account/owner-close/versions/:versionId, /app/account/statements, /app/account/owner-invoices, /app/account/self-billing, /app/account/withholding, /app/account/wire-transfers]
+copre: [/app/account/owner-close, /app/account/owner-close/versions/:versionId, /app/account/statements, /app/account/owner-invoices, /app/account/self-billing, /app/account/withholding, /app/account/wire-transfers, /app/account/owner-settlement, /app/account/settlement-companies]
 stato: su-attivazione
-fonte_codice: [frontend/src/features/owner-accounting/month-end-close-page.tsx, frontend/src/features/owner-accounting/close-journey-model.ts, frontend/src/features/owner-accounting/components/close-journey/owner-steps.tsx, frontend/src/features/owner-accounting/components/close-journey/deadline-strip.tsx, frontend/src/features/owner-accounting/components/close-journey/choice-cards.tsx, frontend/src/features/notifications/notification-model.ts, backend/Casazen.Core/Services/OwnerCloseDeadlines.cs, frontend/src/features/owner-accounting/statement-detail-page.tsx, frontend/src/features/owner-accounting/owner-accounting-model.ts, frontend/src/features/owner-accounting/components/owner-close-row.tsx, frontend/src/features/owner-accounting/components/close-dialog.tsx, frontend/src/features/owner-accounting/components/tax-filing-panel.tsx, frontend/src/features/owner-accounting/components/tax-exports-section.tsx, frontend/src/features/owner-accounting/components/owner-invoice-panel.tsx, frontend/src/features/owner-accounting/components/external-invoices-panel.tsx, frontend/src/features/owner-accounting/components/bulk-close-dialog.tsx, frontend/src/features/owner-invoices/owner-invoices-page.tsx, frontend/src/features/fiscal/self-billing/self-billing-page.tsx, frontend/src/pages/StatementsPage.tsx, frontend/src/components/statements/StatementDetail.tsx, frontend/src/pages/WithholdingPage.tsx, frontend/src/pages/WireTransferPage.tsx, frontend/src/components/finance/agency-finance-gate.tsx, backend/Casazen.Web/Controllers/OwnerAccountingController.cs, backend/Casazen.Web/Controllers/StatementsController.cs, backend/Casazen.Web/Controllers/OwnerPayoutsController.cs, backend/Casazen.Web/Controllers/OwnerInvoicesController.cs, backend/Casazen.Web/Controllers/SelfBillingController.cs, backend/Casazen.Web/Controllers/WithholdingController.cs, backend/Casazen.Web/Controllers/WireTransferController.cs, backend/Casazen.Core/Services/IOwnerAccountingService.cs, backend/Casazen.Core/Authorization/AgencyPermissions.cs]
+fonte_codice: [frontend/src/features/owner-accounting/month-end-close-page.tsx, frontend/src/features/owner-accounting/close-journey-model.ts, frontend/src/features/owner-accounting/components/close-journey/owner-steps.tsx, frontend/src/features/owner-accounting/components/close-journey/deadline-strip.tsx, frontend/src/features/owner-accounting/components/close-journey/choice-cards.tsx, frontend/src/features/notifications/notification-model.ts, backend/Casazen.Core/Services/OwnerCloseDeadlines.cs, frontend/src/features/owner-accounting/statement-detail-page.tsx, frontend/src/features/owner-accounting/owner-accounting-model.ts, frontend/src/features/owner-accounting/components/owner-close-row.tsx, frontend/src/features/owner-accounting/components/close-dialog.tsx, frontend/src/features/owner-accounting/components/tax-filing-panel.tsx, frontend/src/features/owner-accounting/components/tax-exports-section.tsx, frontend/src/features/owner-accounting/components/owner-invoice-panel.tsx, frontend/src/features/owner-accounting/components/external-invoices-panel.tsx, frontend/src/features/owner-accounting/components/bulk-close-dialog.tsx, frontend/src/features/owner-invoices/owner-invoices-page.tsx, frontend/src/features/fiscal/self-billing/self-billing-page.tsx, frontend/src/pages/StatementsPage.tsx, frontend/src/components/statements/StatementDetail.tsx, frontend/src/pages/WithholdingPage.tsx, frontend/src/pages/WireTransferPage.tsx, frontend/src/components/finance/agency-finance-gate.tsx, backend/Casazen.Web/Controllers/OwnerAccountingController.cs, backend/Casazen.Web/Controllers/StatementsController.cs, backend/Casazen.Web/Controllers/OwnerPayoutsController.cs, backend/Casazen.Web/Controllers/OwnerInvoicesController.cs, backend/Casazen.Web/Controllers/SelfBillingController.cs, backend/Casazen.Web/Controllers/WithholdingController.cs, backend/Casazen.Web/Controllers/WireTransferController.cs, backend/Casazen.Core/Services/IOwnerAccountingService.cs, backend/Casazen.Core/Authorization/AgencyPermissions.cs, frontend/src/features/owner-settlement/property-settlement-page.tsx, frontend/src/features/owner-settlement/settlement-companies-page.tsx]
 ---
 
 ## In breve
@@ -44,6 +44,9 @@ CasaZen prepara e conserva; **non esegue** i bonifici, **non versa** l'F24 e **n
 | Dati per il commercialista | Scarica in CSV o Excel F24, Certificazione Unica, 770 e comunicazione dei contratti | In fondo alla Chiusura mensile | amministratore | Su attivazione | Preparare i dati per il commercialista |
 | Bonifici proprietari | Crea il file per la banca che paga i proprietari | Chiusura mensile › Bonifici proprietari | amministratore | Su attivazione | Creare il file dei bonifici per la banca |
 | Conduttore società | Decide se un soggiorno con una società come conduttore ha la ritenuta | Finestra «Registra un pagamento» › «Conduttori società» | amministratore | Su attivazione | Decidere il regime di un soggiorno con conduttore società |
+| Rendicontazione immobili | Per ogni immobile e periodo: percentuale del PM, ricavi per prenotazione, addebiti mensili in percentuale, commissioni dei canali e ricavi fissi | Chiusura mensile › Rendicontazione immobili | amministratore | Su attivazione | Impostare la rendicontazione di un immobile |
+| Società e numerazione | Le società che emettono distinte e fatture, con logo, formato del numero e prossimi numeri per anno | Chiusura mensile › Società e numerazione | amministratore | Su attivazione | Aggiungere una società e continuare la numerazione |
+| Distinta di pagamento | Numera il pagamento registrato e ne scarica il PDF | Elenco dei pagamenti del rendiconto › «Scarica distinta» | amministratore | Su attivazione | Scaricare la distinta di un pagamento |
 
 ## Come funziona
 
@@ -340,6 +343,30 @@ Cosa succede dopo: i pagamenti scelti entrano nel file e non si possono mettere 
 
 Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il file mostra i pagamenti che contiene («Mostra i pagamenti del file»); uno annullato dopo la creazione è segnato «Annullato dopo la creazione del file».
 
+### Impostare la rendicontazione di un immobile
+**Ti serve:** essere titolare o amministratore, con il piano Agency.
+1. Apri **Amministrazione › Chiusura mensile › Rendicontazione immobili** e scegli l'immobile.
+2. In «Percentuale Property Manager» premi «+ Aggiungi» e compila canali, «Valido dal / al», «Data di riferimento», «Percentuale PM (%)» e le altre scelte della riga. Una riga per ogni periodo e gruppo di canali.
+3. Se servono, aggiungi le righe di «Ricavi per prenotazione», «Addebiti mensili automatici in percentuale - Proprietario» (l'ordine dell'elenco conta: usa le frecce su e giù) e «Commissioni canale per immobile».
+4. Premi «Salva». Si salva tutta la configurazione dell'immobile; se un campo non è valido, la pagina lo segnala e non salva niente.
+
+«Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento e per ora non cambiano il calcolo.
+
+Nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell'immobile: un ricavo fisso con «IVA %» è addebitato al lordo dell'IVA, e conta nel conto del proprietario solo dopo «Approva».
+
+### Aggiungere una società e continuare la numerazione
+1. Apri **Amministrazione › Chiusura mensile › Società e numerazione**. L'organizzazione c'è già: i suoi dati fiscali si cambiano dalla configurazione fiscale.
+2. Premi «Aggiungi società», compila i dati e il formato del numero delle fatture, e salva. L'esempio sotto il formato mostra come apparirà il numero.
+3. Se vuoi, carica il logo (PNG o JPEG fino a 1 MB).
+4. Per continuare la numerazione del programma usato prima, scegli l'anno e scrivi la prossima distinta e la prossima fattura, poi salva. Un numero già usato non si può riutilizzare.
+5. Nella scheda del proprietario (**Proprietari › proprietario › Mandato**) scegli «Società che emette la distinta» e «Società che emette la fattura». «Organizzazione» è la scelta di partenza.
+
+### Scaricare la distinta di un pagamento
+1. Registra il pagamento al proprietario come sempre: la distinta prende il numero successivo della sua società.
+2. Nell'elenco dei pagamenti del rendiconto leggi «Distinta n.» e premi «Scarica distinta». Il PDF è nella lingua dell'app.
+
+Scaricare la distinta non esegue il bonifico: lo fai tu in banca.
+
 ## Flussi completi
 
 ### Flusso: dal mese finito al mese chiuso
@@ -386,6 +413,7 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 - Le pagine dei bonifici, delle ritenute e dei rendiconti riguardano tutti i proprietari: chi ha accesso solo ad alcune strutture non le vede.
 - L'autofattura TD17 si fa solo per commissioni di portali esteri senza IVA, in euro, a un titolare italiano con partita IVA (non a un privato: il portale ha già messo l'IVA italiana).
 - Il numero di una fattura o di un'autofattura emessa è in ordine, senza buchi e non si riusa; una bozza scartata non consuma numeri.
+- Rendicontazione immobili e Società e numerazione sono su attivazione. Una società usata da un proprietario non si cancella; il numero di una distinta si assegna quando registri il pagamento.
 - CasaZen non esegue bonifici, non versa tasse e non trasmette dichiarazioni.
 
 ## Domande frequenti

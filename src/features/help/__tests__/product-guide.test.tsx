@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe('Product guide', () => {
   it('searches instructions as well as titles and restores topics when cleared', () => {
     render(<MemoryRouter initialEntries={['/app/short-rent/help']}><ProductGuidePage /></MemoryRouter>);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(11);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(12);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  WSKEY-no-match  ' } });
     expect(screen.getByRole('status')).toHaveTextContent('Nessun argomento trovato');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'ricevuta del portale' } });
@@ -18,7 +18,7 @@ describe('Product guide', () => {
     expect(screen.getByRole('heading', { name: 'Alloggiati e adempimenti' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Alloggiati e adempimenti' })).toHaveAttribute('href', '/app/short-rent/help#guide-compliance');
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(11);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(12);
   });
 
   it('offers the full static manual right under the search, in a new tab', () => {
@@ -37,7 +37,7 @@ describe('Product guide', () => {
     await act(() => i18n.changeLanguage('en'));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('CasaZen guide');
     expect(screen.getByRole('searchbox', { name: 'Search the guide' })).toBeInTheDocument();
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(11);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(12);
     fireEvent.click(screen.getByRole('link', { name: /Alloggiati/ }));
     expect(screen.getByText(/As a rule CasaZen prepares the information/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2 })).toHaveFocus();

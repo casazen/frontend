@@ -48,6 +48,7 @@ export * from './statement.types';
 export * from './owner-accounting.types';
 export * from './owner-invoice.types';
 export * from './owner-issuer-profile.types';
+export * from './owner-settlement.types';
 export * from './owner-tax-checks.types';
 export * from './cleaning-vat.types';
 export * from './withholding.types';

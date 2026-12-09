@@ -315,6 +315,7 @@ export interface OwnerPayout {
   reversedAt: string | null;
   reversalReason: string | null;
   evidence: TaxObligationEvidence[];
+  slipNumber?: number | null;
 }
 
 export interface OwnerPayoutCommand {
@@ -446,6 +447,7 @@ export interface OwnerAccountingRuleParameters {
   grossBaseComponents: string[];
   rounding?: string | null;
   retentionYears?: number | null;
+  roundPerStay?: boolean;
 }
 
 export interface OwnerAccountingPolicy {
@@ -654,4 +656,47 @@ export interface OwnerMandateReading {
   linenFlatRate: number | null;
   passthroughPaymentFees: boolean | null;
   currency: string | null;
+}
+
+export const OWNER_CHARGE_KINDS = ['Charge', 'Expense'] as const;
+export type OwnerChargeKind = (typeof OWNER_CHARGE_KINDS)[number];
+
+export const OWNER_CHARGE_RECURRENCES = ['OneTime', 'Monthly'] as const;
+export type OwnerChargeRecurrence = (typeof OWNER_CHARGE_RECURRENCES)[number];
+
+export type OwnerChargeStatus = 'Pending' | 'Approved' | 'Cancelled';
+
+export interface OwnerCharge {
+  id: string;
+  propertyId: string;
+  ownerId: string | null;
+  kind: OwnerChargeKind;
+  recurrence: OwnerChargeRecurrence;
+  description: string;
+  amount: number;
+  currency: string;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  attachmentReference: string | null;
+  status: OwnerChargeStatus;
+  approvedAt: string | null;
+  approvedByUserId: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  vatPercent?: number | null;
+}
+
+export interface OwnerChargeCommand {
+  propertyId: string;
+  ownerId?: string | null;
+  kind: OwnerChargeKind;
+  recurrence: OwnerChargeRecurrence;
+  description: string;
+  amount: number;
+  currency: string;
+  effectiveFrom: string;
+  effectiveTo?: string | null;
+  attachmentReference?: string | null;
+  /** Only for kind `Charge`: the charge is a fixed revenue with VAT and is debited gross. */
+  vatPercent?: number | null;
 }
