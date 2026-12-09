@@ -13,6 +13,7 @@ import { channelKind, type ChannelKind } from '@/features/marketing/channel-kind
 import { ContentCover } from '@/features/marketing/channel-visual';
 import { eventDateText } from '@/features/marketing/event-date';
 import { EventConfidenceBadge, EventSourceLink } from '@/features/marketing/event-finder';
+import { publicCopy } from '@/features/marketing/social/public-copy';
 import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
 import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
 import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
@@ -130,8 +131,27 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   );
 }
 
+const POST_TONES = {
+  Scheduled: 'info',
+  Publishing: 'warning',
+  Published: 'success',
+  PartiallyPublished: 'warning',
+  Failed: 'danger',
+  Cancelled: 'neutral',
+} as const;
+
 function AssetStatus({ item }: { item: GeneratedContent }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const post = flags.marketingSocialHub ? item.latestPost : null;
+  if (post) {
+    const style = TONE_STYLES[POST_TONES[post.status]];
+    return (
+      <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm', style.badge, style.accent)} data-testid="asset-post-status">
+        {t(`marketingHub.studio.publish.status.${post.status}`)}
+      </span>
+    );
+  }
   const [key, tone] = item.campaignId
     ? (['inCampaign', 'info'] as const)
     : item.approvedAt
@@ -183,12 +203,7 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
   });
   const email = item.channel === 'email' || item.channel === 'newsletter';
   const copy = useMutation({
-    mutationFn: () =>
-      navigator.clipboard.writeText(
-        [item.subject, item.body, item.keywords, item.audience, item.budget, item.trackingUrl]
-          .filter(Boolean)
-          .join('\n\n'),
-      ),
+    mutationFn: () => navigator.clipboard.writeText(publicCopy(item, (field) => t(`marketingSocial.copy.${field}`))),
     onSuccess: () => toast.success(t('marketingStudio.copied')),
   });
   const social = isSocialChannel(item.channel);

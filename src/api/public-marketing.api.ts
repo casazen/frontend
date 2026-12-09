@@ -29,4 +29,7 @@ export const publicMarketingApi = {
 
   confirm: (params: ConfirmLinkParams) =>
     ApiClient.post<ConfirmResult>(`/public/marketing/confirm?${signedQuery(params)}`, undefined, { public: true }),
+
+  // A visitor reached a public page from a post or a copied text of the host: counted with the rules of the redirect link.
+  visit: (campaign: string) => ApiClient.post<void>('/public/marketing/visit', { source: 'casazen', campaign }, { public: true }),
 };

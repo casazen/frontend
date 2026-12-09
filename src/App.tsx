@@ -20,6 +20,7 @@ import { openOnboardingAfterGate } from '@/lib/onboarding-gate';
 import { hostNeedsAuth, isPublicUnauthenticatedPath, isSecureAuth0Origin, isSignInErrorReturn } from '@/lib/secure-origin';
 import { safeReturnTo } from '@/lib/auth-return-to';
 import { recordLandingTouch } from '@/lib/signup-attribution';
+import { reportMarketingVisit } from '@/lib/marketing-visit';
 import { stashOwnerInvitationToken } from '@/lib/owner-invitation';
 import { stashOwnerContactToken } from '@/lib/owner-contact-invitation';
 import { parsePendingSupplierClaim, savePendingSupplierClaim } from '@/lib/supplier-claim';
@@ -106,7 +107,10 @@ function App() {
   const secureOrigin = isSecureAuth0Origin();
 
   useEffect(() => {
-    if (publicPath && !isEmbedPath(pathname)) recordLandingTouch();
+    if (publicPath && !isEmbedPath(pathname)) {
+      recordLandingTouch();
+      reportMarketingVisit();
+    }
   }, [publicPath, pathname]);
 
   // Direct booking & other public surfaces must never load auth0-spa-js

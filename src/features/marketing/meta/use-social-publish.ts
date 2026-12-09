@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { assetQueryKey } from '@/api/marketing-studio.api';
 import {
   marketingSocialApi,
-  socialPostsQueryKey,
+  socialPostsRootKey,
   socialStatusQueryKey,
   type PublishSocialInput,
   type SocialPublishResponse,
@@ -31,13 +31,13 @@ export function useSocialPublish() {
         scheduledAt,
         returnPath: returnPath ?? `${location.pathname}${location.search}`,
       }),
-    onSuccess: (response, { assetId, returnPath }) => {
+    onSuccess: (response, { returnPath }) => {
       if (response.outcome === 'connect_required') {
         if (!openFacebookLogin(response.authorizeUrl ?? '', returnPath ?? `${location.pathname}${location.search}`))
           toast.error(t('marketingMeta.errors.loginUnavailable'));
         return;
       }
-      void client.invalidateQueries({ queryKey: socialPostsQueryKey(assetId) });
+      void client.invalidateQueries({ queryKey: socialPostsRootKey });
       void client.invalidateQueries({ queryKey: assetQueryKey });
       void client.invalidateQueries({ queryKey: socialStatusQueryKey });
       toast.success(t(response.outcome === 'scheduled' ? 'marketingHub.studio.publish.scheduled' : 'marketingHub.studio.publish.sent'));

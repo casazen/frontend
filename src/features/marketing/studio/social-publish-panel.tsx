@@ -9,6 +9,7 @@ import {
   marketingSocialApi,
   socialPlatforms,
   socialPostsQueryKey,
+  socialPostsRootKey,
   socialStatusQueryKey,
   type SocialPost,
   type SocialPostStatus,
@@ -25,8 +26,9 @@ import { marketingErrorText } from '../marketing-error';
 import type { MetaReturnState } from '../meta/meta-callback';
 import { useSocialPublish } from '../meta/use-social-publish';
 import { SocialAccountsCard } from '../social/social-accounts-card';
+import { publicCopy } from '../social/public-copy';
 import { useSocialConnect, useSocialStatus } from '../social/use-social-connection';
-import { caption, issuesOf } from './channel-rules';
+import { issuesOf } from './channel-rules';
 import { postErrorKey } from './publish-errors';
 
 interface SocialPublishPanelProps {
@@ -34,6 +36,10 @@ interface SocialPublishPanelProps {
   subject: string;
   creative: MarketingCreative;
   dirty: boolean;
+  // The networks ticked when the panel opens; the content's own channel when absent.
+  initialPlatforms?: readonly string[];
+  // The page the Facebook login comes back to; the page of the studio, open on this content, when absent.
+  returnPath?: string;
 }
 
 const STATUS_VARIANT: Record<SocialPostStatus, 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline'> = {
@@ -65,7 +71,7 @@ function studioReturnPath(pathname: string, search: string, assetId: string): st
   return `${pathname}?${params.toString()}`;
 }
 
-export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPublishPanelProps) {
+export function SocialPublishPanel({ asset, subject, creative, dirty, initialPlatforms, returnPath }: SocialPublishPanelProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const location = useLocation();
@@ -83,7 +89,7 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
   const publishable = Boolean(status.data?.connected || (status.data?.configured && meta && status.data.canManage));
   const usable = (platform: string) => offered.includes(platform) && (status.data?.connected ? linked.has(platform) : meta);
   const [chosen, setChosen] = useState<string[] | null>(null);
-  const platforms = chosen ?? (usable(asset.channel) ? [asset.channel] : []);
+  const platforms = chosen ?? (initialPlatforms ?? [asset.channel]).filter(usable);
   const [when, setWhen] = useState<'now' | 'later'>('now');
   const [at, setAt] = useState('');
   const [earliest] = useState(() => romeInputValue(new Date(Date.now() + 10 * 60 * 1000)));
@@ -104,17 +110,17 @@ export function SocialPublishPanel({ asset, subject, creative, dirty }: SocialPu
       assetId: asset.id,
       platforms,
       scheduledAt: scheduleAt || null,
-      returnPath: studioReturnPath(location.pathname, location.search, asset.id),
+      returnPath: returnPath ?? studioReturnPath(location.pathname, location.search, asset.id),
     });
   const cancel = useMutation({
     mutationFn: marketingSocialApi.cancel,
     onSuccess: () => {
-      void client.invalidateQueries({ queryKey: socialPostsQueryKey(asset.id) });
+      void client.invalidateQueries({ queryKey: socialPostsRootKey });
       toast.success(t('marketingHub.studio.publish.cancelled'));
     },
   });
   const copy = useMutation({
-    mutationFn: () => navigator.clipboard.writeText(caption(creative)),
+    mutationFn: () => navigator.clipboard.writeText(publicCopy(asset, (field) => t(`marketingSocial.copy.${field}`), creative)),
     onSuccess: () => toast.success(t('marketingStudio.copied')),
   });
 
