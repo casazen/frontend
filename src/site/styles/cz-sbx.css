@@ -945,7 +945,12 @@
     animation: cz-sbx-half-flip 250ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
   }
 
-  .cz-sbx-lift[data-outcome='sent'] {
+  /* The card is lifted off the table while it turns, as a hand would, and pushed toward the visitor when the draft is sent. */
+  .cz-sbx-lift[data-face='back'] {
+    animation: cz-sbx-toss 700ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  .cz-sbx-lift[data-face='back'][data-outcome='sent'] {
     animation: cz-sbx-push 760ms cubic-bezier(0.3, 0.7, 0.3, 1);
   }
 
@@ -993,6 +998,20 @@
     to {
       opacity: 1;
       transform: rotateX(0deg);
+    }
+  }
+
+  @keyframes cz-sbx-toss {
+    0% {
+      transform: translateZ(0);
+    }
+
+    50% {
+      transform: translateZ(80px);
+    }
+
+    100% {
+      transform: translateZ(0);
     }
   }
 

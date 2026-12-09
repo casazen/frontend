@@ -226,7 +226,7 @@ function SandboxCard({ uid, message, view, selected, reader, refs, actions }: Ca
 
   return (
     <div className="cz-sbx-card" data-message={message.key} hidden={!selected}>
-      <div className="cz-sbx-lift" data-outcome={view.outcome}>
+      <div className="cz-sbx-lift" data-face={view.face} data-outcome={view.outcome}>
         <div className="cz-sbx-flipper" data-face={view.face}>
           <article className="cz-sbx-face cz-sbx-face--front" aria-hidden={front ? undefined : true} inert={!front}>
             <CardBar />
