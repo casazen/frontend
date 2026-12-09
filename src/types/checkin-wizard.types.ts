@@ -1,3 +1,4 @@
+import type { GuestNotificationKind } from './alloggiati.types';
 import type {
   GuestGender,
   StayGuestSubmit,
@@ -213,6 +214,7 @@ export interface CheckInWizardState {
   sender: CheckInWizardSender;
   octorate: CheckInWizardOctorate;
   alloggiati: CheckInWizardAlloggiati;
+  guestNotification?: GuestNotificationKind;
   capabilities: CheckInWizardCapabilities;
   suggestedStep: CheckInSuggestedStep;
 }

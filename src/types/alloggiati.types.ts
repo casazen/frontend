@@ -63,6 +63,8 @@ export interface AlloggiatiRetryResultDto {
   reason: string | null;
 }
 
+export type GuestNotificationKind = 'Alloggiati' | 'Ticino' | 'SwissCanton';
+
 export interface AlloggiatiStatusDto {
   directGuests?: { position: number; outcome: string }[];
   directSubmission?: boolean;
@@ -77,7 +79,10 @@ export interface AlloggiatiStatusDto {
   isShortStay: boolean;
   hoursUntilDeadline: number;
   isOverdue: boolean;
+  /** For a Swiss stay, judged on what its cantonal notification asks, not on the Alloggiati record. */
   dataComplete: boolean;
+  /** Absent on an API that does not send it yet: read as `Alloggiati`. */
+  guestNotification?: GuestNotificationKind;
   channelManager?: AlloggiatiChannelManagerDto | null;
   /** What the retry of the write did; only in the answer of the retry. */
   retry?: AlloggiatiRetryResultDto | null;

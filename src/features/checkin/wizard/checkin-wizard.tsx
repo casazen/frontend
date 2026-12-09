@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { HelpTip } from '@/components/ui/help-tip';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -114,9 +115,10 @@ function StepHelp({ step, swiss = false }: { step: CheckInWizardStepId; swiss?: 
 interface NoShowActionProps {
   bookingId: string;
   returnPath: string;
+  swiss: boolean;
 }
 
-function NoShowAction({ bookingId, returnPath }: NoShowActionProps) {
+function NoShowAction({ bookingId, returnPath, swiss }: NoShowActionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const noShow = useMarkNoShow(bookingId);
@@ -154,7 +156,7 @@ function NoShowAction({ bookingId, returnPath }: NoShowActionProps) {
           </DialogHeader>
           <ul className="list-disc space-y-1 pl-5 text-sm" aria-label={t('checkin.wizard.noShow.consequences')}>
             <li>{t('checkin.wizard.noShow.consequenceMark')}</li>
-            <li>{t('checkin.wizard.noShow.consequencePolice')}</li>
+            <li>{t(swiss ? 'checkin.wizard.noShow.consequencePoliceSwiss' : 'checkin.wizard.noShow.consequencePolice')}</li>
             <li>{t('checkin.wizard.noShow.consequenceLate')}</li>
           </ul>
           {problem && (
@@ -263,7 +265,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       beforeNext: (values) => saveGuests('guests', values),
       render: ({ form }) => (
         <>
-          <StepHelp step="guests" />
+          <StepHelp step="guests" swiss={isSwissNotification(latest.guestNotification)} />
           <GuestsStep bookingId={bookingId} form={form} />
         </>
       ),
@@ -439,7 +441,7 @@ export function CheckInWizardPage() {
         <PageHeader
           title={t('checkin.wizard.title')}
           description={t('checkin.wizard.description', { property: state.booking.propertyName, dates })}
-          action={state.capabilities.canMarkNoShow ? <NoShowAction bookingId={bookingId} returnPath={returnPath} /> : undefined}
+          action={state.capabilities.canMarkNoShow ? <NoShowAction bookingId={bookingId} returnPath={returnPath} swiss={isSwissNotification(state.guestNotification)} /> : undefined}
         />
         <CheckInWizardForm key={bookingId} bookingId={bookingId} state={state} returnPath={returnPath} />
       </div>

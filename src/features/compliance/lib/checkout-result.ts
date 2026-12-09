@@ -1,6 +1,13 @@
 import { isAlloggiatiSent } from '@/features/alloggiati/alloggiati-status.utils';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import type { BookingOctorateSync } from '@/types';
-import type { CheckoutResultLine, CheckoutWizardCompleteResult, CheckoutWizardState } from '@/types/compliance.types';
+import type {
+  CheckoutResultLine,
+  CheckoutResultTone,
+  CheckoutWizardCompleteResult,
+  CheckoutWizardState,
+  SwissStayNotificationState,
+} from '@/types/compliance.types';
 import type { AlloggiatiStatusDto } from '@/types/alloggiati.types';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -48,12 +55,18 @@ export function checkoutResultLines(result: CheckoutWizardCompleteResult, channe
     lines.push({ element: 'channelManager', tone: 'attention', text: t(CHANNEL_MANAGER_LINE_KEY) });
   }
 
-  const alloggiatiFailed = wizard.alloggiati.status === 'Errore' || wizard.alloggiati.status === 'Rifiutato';
-  lines.push(
-    wizard.alloggiati.sent
-      ? { element: 'alloggiati', tone: 'done', text: t('compliance.checkout.done.alloggiatiSent') }
-      : { element: 'alloggiati', tone: alloggiatiFailed ? 'problem' : 'attention', text: t('compliance.checkout.done.alloggiatiToSend') },
-  );
+  const swissState = swissNotificationStateOf(wizard);
+  if (swissState) {
+    const swiss = SWISS_RESULT[swissState];
+    lines.push({ element: 'guestNotification', tone: swiss.tone, text: t(swiss.key) });
+  } else {
+    const alloggiatiFailed = wizard.alloggiati.status === 'Errore' || wizard.alloggiati.status === 'Rifiutato';
+    lines.push(
+      wizard.alloggiati.sent
+        ? { element: 'alloggiati', tone: 'done', text: t('compliance.checkout.done.alloggiatiSent') }
+        : { element: 'alloggiati', tone: alloggiatiFailed ? 'problem' : 'attention', text: t('compliance.checkout.done.alloggiatiToSend') },
+    );
+  }
 
   if (result.serviceRequestId) {
     lines.push({ element: 'cleaning', tone: 'done', text: t('compliance.checkout.done.cleaningRequested') });
@@ -85,17 +98,42 @@ export function checkoutResultLines(result: CheckoutWizardCompleteResult, channe
   return lines;
 }
 
-export type CheckoutNextStep = 'sendAlloggiati' | 'markReady' | 'nothing';
+export type CheckoutNextStep = 'sendAlloggiati' | 'notifyGuests' | 'checkGuestNotification' | 'markReady' | 'nothing';
 
 /** The words of each next step, written out so that a missing translation is found by a test. */
 export const NEXT_STEP_KEYS: Readonly<Record<CheckoutNextStep, string>> = {
   sendAlloggiati: 'compliance.checkout.done.next.sendAlloggiati',
+  notifyGuests: 'compliance.checkout.done.next.notifyGuests',
+  checkGuestNotification: 'compliance.checkout.done.next.checkGuestNotification',
   markReady: 'compliance.checkout.done.next.markReady',
   nothing: 'compliance.checkout.done.next.nothing',
 };
 
-export function checkoutNextStepOf(input: { alloggiatiSent: boolean; propertyReady: boolean }): CheckoutNextStep {
-  if (!input.alloggiatiSent) return 'sendAlloggiati';
+/** The words of each state of the Swiss guest notification in the result, written out so that a missing translation is found by a test. */
+export const SWISS_RESULT: Readonly<Record<SwissStayNotificationState, { tone: CheckoutResultTone; key: string }>> = {
+  Notified: { tone: 'done', key: 'compliance.checkout.done.swissNotified' },
+  NotRequired: { tone: 'done', key: 'compliance.checkout.done.swissNotRequired' },
+  NotOwed: { tone: 'done', key: 'compliance.checkout.done.swissNotOwed' },
+  ToNotify: { tone: 'attention', key: 'compliance.checkout.done.swissToNotify' },
+  Unknown: { tone: 'attention', key: 'compliance.checkout.done.swissToCheck' },
+};
+
+// A Swiss stay owes no Alloggiati Web communication: the police step is the notification of its arrival day to the canton. An API that does not tell the kind is Italian.
+export function swissNotificationStateOf(wizard: Pick<CheckoutWizardState, 'guestNotification'>): SwissStayNotificationState | null {
+  const notification = wizard.guestNotification;
+  if (!notification || !isSwissNotification(notification.kind)) return null;
+  return notification.swissState ?? 'Unknown';
+}
+
+export function checkoutNextStepOf(input: {
+  alloggiatiSent: boolean;
+  propertyReady: boolean;
+  swissNotification?: SwissStayNotificationState | null;
+}): CheckoutNextStep {
+  const swiss = input.swissNotification;
+  if (swiss === 'ToNotify') return 'notifyGuests';
+  if (swiss === 'Unknown') return 'checkGuestNotification';
+  if (!swiss && !input.alloggiatiSent) return 'sendAlloggiati';
   if (!input.propertyReady) return 'markReady';
   return 'nothing';
 }

@@ -15,11 +15,13 @@ import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute } from '@/lib/complian
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBookingCheckInSession, useSendCheckInLink } from '@/queries/use-checkin';
+import { useProperty } from '@/queries/use-properties';
 import type { Booking } from '@/types';
 import { BOOKINGS_PATH } from '../lib/booking-list-query';
 import { claimsAllInOrder, documentsNeeded, nextStepOf } from '../lib/booking-next-step';
 import { stayDateOf } from '../lib/booking-price';
 import { canOpenCheckOut, checkInWizardPath } from '../lib/stay-actions';
+import { isSwissNotification, isSwissProperty } from '../lib/swiss-stay-notice';
 import { useBookingFlowSettings } from '../use-booking-flow-settings';
 
 interface BookingNextStepProps {
@@ -63,7 +65,12 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
   const lights = useComplianceLights(wantsLights);
   const summary = lightsOf(lights);
   const lightsFailed = wantsLights && lightsCouldNotBeRead(lights);
-  const lines = useMemo(() => (summary ? stayLinesOf(summary, booking.id) : []), [summary, booking.id]);
+  const arrivalDay = stayDateOf(booking.checkInDate);
+  const lines = useMemo(
+    () => (summary ? stayLinesOf(summary, booking.id, { propertyId: booking.propertyId, day: arrivalDay }) : []),
+    [summary, booking.id, booking.propertyId, arrivalDay],
+  );
+  const property = useProperty(hasPermission('short-rent', 'property.read') ? booking.propertyId : '');
   const wantsFlow = wantsLights && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const flowSettings = useBookingFlowSettings(wantsFlow);
 
@@ -99,6 +106,9 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
     );
   }
 
+  // A Swiss stay owes the notification of its guests to the canton, never Alloggiati Web: the words of its steps say so.
+  const swiss =
+    isSwissNotification(communication?.guestNotification ?? guestData.data?.guestNotification) || (property.data !== undefined && isSwissProperty(property.data));
   const language = i18n.language;
   const guest = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
   const arrival = formatStayDate(stayDateOf(booking.checkInDate), language);
@@ -181,7 +191,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
       case 'sendLink':
         return {
           title: t('booking.next.sendLink.title'),
-          body: t('booking.next.sendLink.body'),
+          body: t(swiss ? 'booking.next.sendLink.bodySwiss' : 'booking.next.sendLink.body'),
           who: myTurn,
           primary: sendCheckInLink ?? toBookings,
           secondary: completeInWizard ?? undefined,
@@ -218,7 +228,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
       case 'registerDeparture':
         return {
           title: t('booking.next.registerDeparture.title', { guest }),
-          body: t('booking.next.registerDeparture.body'),
+          body: t(swiss ? 'booking.next.registerDeparture.bodySwiss' : 'booking.next.registerDeparture.body'),
           who: myTurn,
           primary: checkOut ?? toBookings,
         };

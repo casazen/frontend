@@ -49,6 +49,29 @@ describe('stayLinesOf (the lights of one stay, NF-52 AC-NF52-9)', () => {
     expect(states(lines)).toEqual(['SendAlloggiatiManually:red', 'UploadAlloggiatiReceipt:yellow', 'VerifyIdentity:green']);
   });
 
+  it('stayLinesOf_SwissStay_HasTheNotificationOfItsPropertyOnItsArrivalDay', () => {
+    const summary = summaryOf({
+      ticinoNotifications: section(
+        ofProperty('NotifyTicinoPolice', 'p1', 'Red', { period: '2026-11-19' }),
+        ofProperty('NotifyTicinoPolice', 'p1', 'Red', { id: 'p1-other-day', period: '2026-11-18' }),
+        ofProperty('NotifyTicinoPolice', 'p2', 'Red', { period: '2026-11-19' }),
+      ),
+      swissNotifications: section(ofProperty('NotifyGuestsAuthority', 'p1', 'Yellow', { id: 'p1-canton', period: '2026-11-19' })),
+      identityPending: section(stay('VerifyIdentity', 'b1', 'Green')),
+    });
+
+    const lines = stayLinesOf(summary, 'b1', { propertyId: 'p1', day: '2026-11-19' });
+
+    expect(states(lines)).toEqual(['NotifyTicinoPolice:red', 'NotifyGuestsAuthority:yellow', 'VerifyIdentity:green']);
+    expect(lines.every((line) => line.action === 'VerifyIdentity' || (line.item.propertyId === 'p1' && line.period === '2026-11-19'))).toBe(true);
+  });
+
+  it('stayLinesOf_WithoutTheArrival_HasNoNotificationOfAProperty', () => {
+    const lines = stayLinesOf(summaryOf({ ticinoNotifications: section(ofProperty('NotifyTicinoPolice', 'p1', 'Red', { period: '2026-11-19' })) }), 'b1');
+
+    expect(lines).toEqual([]);
+  });
+
   it('stayLinesOf_OtherStaysAndOtherActions_AreNotLines', () => {
     const lines = stayLinesOf(
       summaryOf({
