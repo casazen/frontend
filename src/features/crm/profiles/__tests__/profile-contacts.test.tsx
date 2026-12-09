@@ -242,6 +242,23 @@ describe('ProfileContacts: the contacts of a profile', () => {
     expect(sentence).not.toHaveTextContent(i18n.t('crm.contacts.reachability.marketable'));
   });
 
+  it.each([
+    ['SoftOptIn', 'CheckIn', 'crm.contacts.reachability.softOptIn'],
+    ['SoftOptIn', 'DirectBooking', 'crm.contacts.reachability.softOptIn'],
+    ['Consent', 'CheckIn', 'crm.contacts.reachability.givenForStay'],
+    ['Consent', 'GuestPage', 'crm.contacts.reachability.givenForStay'],
+  ] as const)('ProfileContacts_AnAddressGivenForTheStay_%s_%s_IsReachableWithNoConfirmationToAskOrShow', (legalBasis, origin, key) => {
+    renderContacts([contact({ legalBasis, origin, confirmation: 'Unconfirmed', marketable: true, reachabilityReason: null, canRequestConfirmation: false })]);
+
+    const sentence = screen.getByTestId('crm-contact-reachability');
+    expect(sentence).toHaveTextContent(i18n.t(key));
+    expect(sentence).not.toHaveTextContent(i18n.t('crm.contacts.reachability.marketable'));
+    expect(sendButton()).not.toBeInTheDocument();
+    const item = within(screen.getByTestId('crm-contact'));
+    expect(item.queryByText(i18n.t('crm.contacts.fields.confirmation'))).not.toBeInTheDocument();
+    expect(item.queryByText(i18n.t('crm.contacts.confirmation.Unconfirmed'))).not.toBeInTheDocument();
+  });
+
   it('ProfileContacts_NoReasonAndNotMarketable_StillSaysItCannotBeWrittenTo', () => {
     renderContacts([contact({ marketable: false, reachabilityReason: null })]);
 

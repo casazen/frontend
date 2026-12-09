@@ -89,7 +89,7 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           {basisLabel(t, contact.legalBasis)}
           {basisDetail ? ` · ${basisDetail}` : ''}
         </dd>
-        {isEmail && (contact.canRequestConfirmation || contact.legalBasis === 'Consent' || contact.confirmation !== 'Unconfirmed') ? (
+        {isEmail && (contact.canRequestConfirmation || contact.confirmation === 'Confirmed') ? (
           <>
             <dt className="text-foreground/70">{t('crm.contacts.fields.confirmation')}</dt>
             <dd>{confirmationLabel(t, contact.confirmation)}</dd>
@@ -153,8 +153,9 @@ interface ProfileContactsProps {
 /**
  * The contacts of a profile the caller may see: each with its channel, its value, where it came from, its confirmation, its
  * legal basis with the version of the text and the day, whether the guest opted out, and one sentence on whether it may be written
- * to for marketing and why not. The forward address of a booking channel is told for what it is: service messages only. For a
- * consent or a soft opt-in that was never confirmed the host can ask for the confirmation e-mail, when the server says it may. Withdrawing a
+ * to for marketing and why not. The forward address of a booking channel is told for what it is: service messages only. An address given
+ * for a booking or a stay needs no confirmation, so it shows none; for an address of a list or of the welcome page that was never confirmed
+ * the host can ask for the confirmation e-mail, when the server says it may (`canRequestConfirmation`). Withdrawing a
  * consent is not done here: it stays in the privacy tab of the guest's record, which this section links to.
  */
 export function ProfileContacts({ profileId, contacts, primaryGuestId, canWrite }: ProfileContactsProps) {

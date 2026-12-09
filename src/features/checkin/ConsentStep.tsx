@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { orgDocumentPath } from '@/lib/org-document-paths';
-import { ConsentForm } from './components/ConsentForm';
+import { ConsentForm, SoftOptInForm } from './components/ConsentForm';
 
 interface ConsentStepProps {
   privacyRead: boolean;
@@ -8,11 +8,20 @@ interface ConsentStepProps {
   privacyNoticeVersion?: string;
   privacyNoticeOrgSlug?: string;
   marketingConsentVersion?: string;
+  softOptInNoticeVersion?: string;
   /** The stay is in Switzerland: the guests are registered under the law of the canton, not reported to the Questura through Alloggiati Web. */
   swissStay?: boolean;
 }
 
-export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, privacyNoticeOrgSlug, marketingConsentVersion, swissStay = false }: ConsentStepProps) {
+export function ConsentStep({
+  privacyRead,
+  onPrivacyRead,
+  privacyNoticeVersion,
+  privacyNoticeOrgSlug,
+  marketingConsentVersion,
+  softOptInNoticeVersion,
+  swissStay = false,
+}: ConsentStepProps) {
   const { t } = useTranslation();
 
   return (
@@ -45,6 +54,17 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
         </label>
       </section>
 
+      {softOptInNoticeVersion && (
+        <section
+          className="space-y-4 border-t pt-4"
+          aria-labelledby="checkin-soft-opt-in-title"
+          data-testid="checkin-soft-opt-in"
+        >
+          <h2 id="checkin-soft-opt-in-title" className="font-medium text-sm">{t('checkin.softOptIn.title')}</h2>
+          <SoftOptInForm noticeVersion={softOptInNoticeVersion} />
+        </section>
+      )}
+
       {marketingConsentVersion && (
         <section
           className="space-y-4 border-t pt-4"
@@ -53,13 +73,13 @@ export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, 
         >
           <div className="space-y-1">
             <h2 id="checkin-marketing-consent-title" className="font-medium text-sm">
-              {t('checkin.consent.title')}
+              {t(softOptInNoticeVersion ? 'checkin.consent.otherGuestsTitle' : 'checkin.consent.title')}
             </h2>
             <p className="text-xs text-muted-foreground">
               {t('checkin.marketingConsentVersion', { version: marketingConsentVersion })}
             </p>
           </div>
-          <ConsentForm />
+          <ConsentForm forOtherGuests={Boolean(softOptInNoticeVersion)} />
         </section>
       )}
     </div>

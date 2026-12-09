@@ -220,7 +220,6 @@
     "scanRejectButton": "El nombre del documento no es el mío",
     "privacyOpen": "Leer el aviso de privacidad del alojamiento",
     "privacyRead": "He leído el aviso de privacidad.",
-    "marketingOptIn": "Deseo recibir mensajes promocionales.",
     "documentNumberPlausibility": "Comprueba el número impreso en el documento. Introduce al menos cuatro caracteres y un dígito.",
     "scanNotDocument": "No se ha reconocido ningún documento en esta foto. Encuadra el documento entero, derecho y con el texto legible en horizontal, y haz la foto de nuevo.",
     "scanUnread": "No he podido leer el documento. Cargue otra foto o introduzca los datos a mano.",
@@ -294,7 +293,7 @@
     },
     "consent": {
       "title": "Consentimiento para comunicaciones comerciales (opcional)",
-      "intro": "¿Desea recibir novedades, ofertas y noticias del alojamiento? Elija sus canales preferidos. No es obligatorio: puede completar el check-in sin dar su consentimiento.",
+      "intro": "¿Desea recibir ofertas y novedades del alojamiento por correo electrónico? No es obligatorio: puede completar el check-in sin dar su consentimiento.",
       "emailChannel": "Acepto recibir comunicaciones comerciales por correo electrónico",
       "emailChannelDescription": "Recibirá ofertas, novedades y promociones por correo electrónico.",
       "whatsappChannel": "Acepto recibir comunicaciones comerciales por WhatsApp",
@@ -302,7 +301,17 @@
       "marketingEmail": "Su dirección de correo electrónico *",
       "marketingEmailPlaceholder": "ejemplo@email.com",
       "marketingEmailHint": "Introduzca su dirección de correo personal. No utilice la dirección temporal de la reserva (p. ej. la de Booking.com).",
-      "skipAllowed": "Puede omitir este paso: el check-in se completará igualmente."
+      "skipAllowed": "Puede omitir este paso: el check-in se completará igualmente.",
+      "otherGuestsTitle": "Otros huéspedes: ofertas por correo (opcional)",
+      "otherGuestsIntro": "¿Otro huésped de la estancia desea recibir ofertas y novedades del alojamiento? Puede marcar la casilla y escribir su propia dirección de correo. No es obligatorio."
+    },
+    "softOptIn": {
+      "title": "Ofertas para quien ha reservado",
+      "notice": "Quien ha reservado recibirá del alojamiento, por correo electrónico, ofertas y novedades sobre estancias y servicios similares al adquirido. No hace falta confirmar nada. Puede oponerse abajo o en cualquier momento, gratis, con el enlace presente en cada correo.",
+      "version": "Versión de la información: {{version}}",
+      "emailLabel": "Dirección de correo para las ofertas (opcional)",
+      "emailHint": "Si reservó a través de un portal (p. ej. Booking.com, Airbnb), la dirección de la reserva es temporal: escriba aquí la suya para recibir las ofertas.",
+      "objection": "No quiero recibir ofertas ni novedades"
     },
     "documentIntro": "Documento de identidad del huésped individual o del cabeza de familia o jefe de grupo. Los familiares y miembros del grupo no lo necesitan.",
     "documentOf": "Documento de {{name}}",
@@ -378,7 +387,8 @@
       "summary_one": "1 campo requiere su atención",
       "summary_other": "{{count}} campos requieren su atención",
       "tooManyRequests": "Demasiadas solicitudes en poco tiempo: espere un momento e inténtelo de nuevo.",
-      "vehiclePlateInvalid": "La matrícula no es válida: use letras, cifras y guiones, como máximo 20 caracteres."
+      "vehiclePlateInvalid": "La matrícula no es válida: use letras, cifras y guiones, como máximo 20 caracteres.",
+      "marketingObjectionConflict": "Ha elegido no recibir ofertas ni novedades: desmarque el consentimiento de quien ha reservado o la oposición."
     },
     "guestKind": {
       "FamilyMember": "Familiar",

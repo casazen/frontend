@@ -197,10 +197,11 @@ describe('CheckInPage', () => {
     const [, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
     expect(payload).not.toHaveProperty('gdprConsent');
     expect(payload.marketingConsentEmail).toBe(false);
-    expect(payload.marketingConsentWhatsApp).toBe(true);
+    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingObjection).toBe(false);
   });
 
-  it('marketingConsent_offeredWithAVersion_isTickedByDefaultNeedsNoAddressAndIsSentOnlyWhileTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it('marketingConsent_offeredWithAVersion_isNeverPreTickedAndAsksTheAddressOnlyOnceTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, marketingConsentVersion: 'marketing-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
@@ -212,17 +213,119 @@ describe('CheckInPage', () => {
 
     const marketing = screen.getByTestId('checkin-marketing-consent');
     expect(marketing).toHaveTextContent('Facoltativo. Versione del testo: marketing-2026-10');
+    expect(marketing).toHaveTextContent('Consenso al marketing (facoltativo)');
+    expect(screen.queryByTestId('checkin-soft-opt-in')).not.toBeInTheDocument();
     const checkboxes = within(marketing).getAllByRole('checkbox');
-    expect(checkboxes[0]).toBeChecked();
+    expect(checkboxes).toHaveLength(1);
+    expect(checkboxes[0]).not.toBeChecked();
     expect(screen.queryByLabelText(/il tuo indirizzo email/i)).not.toBeInTheDocument();
-    fireEvent.click(checkboxes[0]);
 
     acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentWhatsApp).toBe(false);
-    expect(vi.mocked(publicCheckinApi.submit).mock.calls[0][1].marketingConsentEmail).toBe(false);
+    const payload = vi.mocked(publicCheckinApi.submit).mock.calls[0][1];
+    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingConsentEmail).toBe(false);
+    expect(payload.marketingEmail).toBeNull();
+    expect(payload.marketingObjection).toBe(false);
+  });
+
+  it('softOptIn_noticeForTheGuestWhoBooked_hasOnlyAnUntickedObjectionAndSendsNoObjection', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
+      ...openContext,
+      softOptInNoticeVersion: 'soft-2026-12',
+      marketingConsentVersion: 'marketing-2026-10',
+    });
+    vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
+    renderPage();
+    await screen.findByTestId('checkin-page');
+    fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
+    fillDocument(0);
+    await goToConsents();
+
+    const softOptIn = screen.getByTestId('checkin-soft-opt-in');
+    expect(softOptIn).toHaveTextContent('Offerte per chi ha prenotato');
+    expect(softOptIn).toHaveTextContent('Non serve confermare nulla');
+    expect(softOptIn).toHaveTextContent("Versione dell'informativa: soft-2026-12");
+    const objection = within(softOptIn).getByRole('checkbox', { name: 'Non voglio ricevere offerte e novità' });
+    expect(objection).not.toBeChecked();
+    expect(within(softOptIn).getAllByRole('checkbox')).toHaveLength(1);
+    const companions = screen.getByTestId('checkin-marketing-consent');
+    expect(companions).toHaveTextContent('Altri ospiti: offerte via email (facoltativo)');
+    expect(within(companions).getByRole('checkbox')).not.toBeChecked();
+
+    fireEvent.change(within(softOptIn).getByLabelText(/indirizzo email per le offerte/i), { target: { value: ' Vera.Ospite@Example.it ' } });
+    acknowledgePrivacy();
+    fireEvent.click(screen.getByTestId('checkin-submit'));
+
+    await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(publicCheckinApi.submit).mock.calls[0][1];
+    expect(payload.marketingObjection).toBe(false);
+    expect(payload.softOptInEmail).toBe('Vera.Ospite@Example.it');
+    expect(payload.marketingConsentEmail).toBe(false);
+    expect(payload.marketingConsentWhatsApp).toBe(false);
+  });
+
+  it('softOptIn_objectionTicked_isSentAndDropsTheAddressTypedForTheOffers', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, softOptInNoticeVersion: 'soft-2026-12' });
+    vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
+    renderPage();
+    await screen.findByTestId('checkin-page');
+    fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
+    fillDocument(0);
+    await goToConsents();
+
+    const softOptIn = screen.getByTestId('checkin-soft-opt-in');
+    fireEvent.change(within(softOptIn).getByLabelText(/indirizzo email per le offerte/i), { target: { value: 'vera@example.it' } });
+    fireEvent.click(within(softOptIn).getByRole('checkbox', { name: 'Non voglio ricevere offerte e novità' }));
+    expect(within(softOptIn).queryByLabelText(/indirizzo email per le offerte/i)).not.toBeInTheDocument();
+    acknowledgePrivacy();
+    fireEvent.click(screen.getByTestId('checkin-submit'));
+
+    await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(publicCheckinApi.submit).mock.calls[0][1];
+    expect(payload.marketingObjection).toBe(true);
+    expect(payload.softOptInEmail).toBeNull();
+    expect(payload.marketingConsentEmail).toBe(false);
+  });
+
+  it('companionConsent_tickedWithTheAddress_isSentBesideTheSoftOptInOfTheGuestWhoBooked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
+      ...openContext,
+      softOptInNoticeVersion: 'soft-2026-12',
+      marketingConsentVersion: 'marketing-2026-10',
+    });
+    vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
+    renderPage();
+    await screen.findByTestId('checkin-page');
+    fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
+    fillDocument(0);
+    await goToConsents();
+
+    const companions = screen.getByTestId('checkin-marketing-consent');
+    fireEvent.click(within(companions).getByRole('checkbox'));
+    const address = await within(companions).findByLabelText(/il tuo indirizzo email/i);
+    fireEvent.change(address, { target: { value: 'non-un-indirizzo' } });
+    acknowledgePrivacy();
+    fireEvent.click(screen.getByTestId('checkin-submit'));
+
+    expect(await within(companions).findByText(/inserisci un indirizzo email valido/i)).toBeInTheDocument();
+    expect(publicCheckinApi.submit).not.toHaveBeenCalled();
+
+    fireEvent.change(address, { target: { value: 'compagna@example.it' } });
+    fireEvent.click(screen.getByTestId('checkin-submit'));
+
+    await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
+    const payload = vi.mocked(publicCheckinApi.submit).mock.calls[0][1];
+    expect(payload.marketingConsentEmail).toBe(true);
+    expect(payload.marketingEmail).toBe('compagna@example.it');
+    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingObjection).toBe(false);
+    expect(payload.softOptInEmail).toBeNull();
   });
 
   it('marketingConsent_versionNotConfigured_isNotOffered', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {

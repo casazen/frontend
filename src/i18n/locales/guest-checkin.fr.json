@@ -220,7 +220,6 @@
     "scanRejectButton": "Le nom du document n’est pas le mien",
     "privacyOpen": "Lire la notice de confidentialité de l’hébergement",
     "privacyRead": "J’ai pris connaissance de la notice de confidentialité.",
-    "marketingOptIn": "Je souhaite recevoir des messages promotionnels.",
     "documentNumberPlausibility": "Vérifiez le numéro imprimé sur le document. Saisissez au moins quatre caractères dont un chiffre.",
     "scanNotDocument": "Aucun document n’a été reconnu sur cette photo. Cadrez le document entier, à l’endroit et avec le texte lisible à l’horizontale, puis reprenez la photo.",
     "scanUnread": "Le document n'a pas pu être lu. Chargez une autre photo ou saisissez les données à la main.",
@@ -294,7 +293,7 @@
     },
     "consent": {
       "title": "Consentement aux communications commerciales (facultatif)",
-      "intro": "Souhaitez-vous recevoir des nouvelles, des offres et des actualités du logement ? Choisissez vos canaux préférés. Ce n'est pas obligatoire : vous pouvez terminer le check-in sans donner votre consentement.",
+      "intro": "Souhaitez-vous recevoir des offres et des nouvelles du logement par e-mail ? Ce n'est pas obligatoire : vous pouvez terminer le check-in sans donner votre consentement.",
       "emailChannel": "J'accepte de recevoir des communications commerciales par e-mail",
       "emailChannelDescription": "Vous recevrez des offres, des nouvelles et des promotions par e-mail.",
       "whatsappChannel": "J'accepte de recevoir des communications commerciales par WhatsApp",
@@ -302,7 +301,17 @@
       "marketingEmail": "Votre adresse e-mail *",
       "marketingEmailPlaceholder": "exemple@email.com",
       "marketingEmailHint": "Saisissez votre adresse e-mail personnelle. N'utilisez pas l'adresse temporaire de la réservation (p. ex. celle de Booking.com).",
-      "skipAllowed": "Vous pouvez passer cette étape : le check-in sera terminé quand même."
+      "skipAllowed": "Vous pouvez passer cette étape : le check-in sera terminé quand même.",
+      "otherGuestsTitle": "Autres voyageurs : offres par e-mail (facultatif)",
+      "otherGuestsIntro": "Un autre voyageur du séjour souhaite recevoir des offres et des nouvelles du logement ? Il peut cocher la case et saisir sa propre adresse e-mail. Ce n'est pas obligatoire."
+    },
+    "softOptIn": {
+      "title": "Offres pour la personne qui a réservé",
+      "notice": "La personne qui a réservé recevra du logement, par e-mail, des offres et des nouvelles sur des séjours et services similaires à celui acheté. Rien à confirmer. Vous pouvez vous y opposer ci-dessous ou à tout moment, gratuitement, avec le lien présent dans chaque e-mail.",
+      "version": "Version de l'information : {{version}}",
+      "emailLabel": "Adresse e-mail pour les offres (facultatif)",
+      "emailHint": "Si vous avez réservé via un portail (p. ex. Booking.com, Airbnb), l'adresse de la réservation est temporaire : saisissez ici la vôtre pour recevoir les offres.",
+      "objection": "Je ne veux pas recevoir d'offres ni de nouvelles"
     },
     "documentIntro": "Pièce d'identité de l'invité individuel ou du chef de famille ou de groupe. Les membres de la famille et du groupe n'en ont pas besoin.",
     "documentOf": "Document de {{name}}",
@@ -378,7 +387,8 @@
       "summary_one": "1 champ à vérifier",
       "summary_other": "{{count}} champs à vérifier",
       "tooManyRequests": "Trop de demandes en peu de temps : patientez un instant puis réessayez.",
-      "vehiclePlateInvalid": "La plaque n'est pas valide : utilisez des lettres, des chiffres et des tirets, 20 caractères au maximum."
+      "vehiclePlateInvalid": "La plaque n'est pas valide : utilisez des lettres, des chiffres et des tirets, 20 caractères au maximum.",
+      "marketingObjectionConflict": "Vous avez choisi de ne pas recevoir d'offres ni de nouvelles : décochez le consentement de la personne qui a réservé ou l'opposition."
     },
     "guestKind": {
       "FamilyMember": "Membre de la famille",
