@@ -1,0 +1,82 @@
+{
+  "scope": {
+    "allTitle": "All homes",
+    "allDescription": "One content for your {{count}} homes together: photos of each one and a link to your site's page.",
+    "allSummary": "All homes ({{count}})"
+  },
+  "events": {
+    "modeLabel": "Where to look for events",
+    "mode": {
+      "home": "Near the home",
+      "comune": "Search by municipality"
+    },
+    "comune": "Municipality",
+    "comunePlaceholder": "Type the name of the municipality",
+    "needsComune": "Choose a municipality from the list to search for events."
+  },
+  "picker": {
+    "label": "Where to take the images from",
+    "tabs": {
+      "homes": "Photos of the homes",
+      "library": "My images",
+      "create": "Create a graphic",
+      "place": "Photos of the place"
+    }
+  },
+  "library": {
+    "hint": "JPEG or PNG images up to 10 MB. Before storing them we remove hidden data such as the location.",
+    "upload": "Upload image",
+    "uploading": "Uploading…",
+    "uploaded": "Image added to your images.",
+    "wrongType": "You can upload only JPEG or PNG images.",
+    "tooLarge": "The image is larger than 10 MB.",
+    "empty": "You have no images yet: upload one, create a graphic or add a photo of the place.",
+    "image": "Image {{number}}",
+    "remove": "Remove {{name}} from your images"
+  },
+  "promo": {
+    "template": "Template",
+    "templates": {
+      "discount": "Discount %",
+      "offer": "Offer",
+      "event": "Event"
+    },
+    "defaults": {
+      "discount": "-20%",
+      "offer": "Special offer",
+      "event": "Event in town"
+    },
+    "format": "Format",
+    "formats": {
+      "portrait": "Portrait 4:5",
+      "square": "Square 1:1"
+    },
+    "headline": "Big text",
+    "title": "Title",
+    "titlePlaceholder": "E.g. Autumn weekend",
+    "subtitle": "Details",
+    "subtitlePlaceholder": "E.g. Book by 30 October",
+    "color": "Colour",
+    "background": "Background",
+    "noBackground": "Plain colour",
+    "backgroundPhoto": "Use photo {{number}} as background",
+    "backgroundError": "We cannot use this photo as background. Choose another one.",
+    "previewLabel": "Preview of the graphic",
+    "size": "{{width}} × {{height}} pixels, JPEG",
+    "save": "Save to my images",
+    "saving": "Saving…",
+    "saved": "Graphic saved and added to the content.",
+    "unsupported": "This browser cannot draw the graphic. Try an up-to-date browser."
+  },
+  "place": {
+    "label": "Place to search",
+    "placeholder": "E.g. Lucca walls, Lake Garda",
+    "search": "Search",
+    "licenceNotice": "We show only Wikimedia Commons photos whose licence allows reuse with a credit to the author. The author and the licence are added automatically wherever you use the photo.",
+    "empty": "No reusable photos for this search.",
+    "source": "Source",
+    "use": "Use this photo",
+    "useNamed": "Use the photo {{name}}",
+    "imported": "Photo added to your images with author and licence."
+  }
+}

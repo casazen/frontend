@@ -1,4 +1,5 @@
 import { ApiClient } from './client';
+import type { LatestSocialPost } from './marketing-social.api';
 
 export const marketingChannels = [
   'email',
@@ -50,8 +51,11 @@ export interface LocalEvent {
   confidence?: EventConfidence | null;
 }
 
+// A home of the org, or a comune of the official ISTAT list.
+export type EventPlace = string | { istatCode: string };
+
 export interface ContentBrief {
-  propertyId: string;
+  propertyId: string | null;
   segmentId?: string;
   channel: MarketingChannel;
   brief: string;
@@ -67,13 +71,14 @@ export interface MarketingCreative {
   callToAction: string;
   mediaUrls: string[] | null;
   html: string | null;
+  credits?: string[] | null;
 }
 
 export interface GeneratedContent {
   subject: string;
   body: string;
   id: string;
-  propertyId: string;
+  propertyId: string | null;
   segmentId: string | null;
   channel: MarketingChannel;
   approvedAt: string | null;
@@ -87,9 +92,12 @@ export interface GeneratedContent {
   revision?: number;
   updatedAt?: string | null;
   content?: MarketingCreative | null;
+  // The page the content points to, tagged for the count: what a copied post links, never the API address that redirects.
+  publicUrl?: string | null;
+  latestPost?: LatestSocialPost | null;
 }
 
-export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore';
+export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore' | 'template';
 
 export interface AssetRevision {
   number: number;
@@ -136,6 +144,7 @@ export const assetQueryKey = ['marketing-assets'];
 // answers the same campaign, and refuses once it left the draft).
 export const saveAssetDraft = (id: string, edit?: { subject: string; body: string; baseRevision?: number }) =>
   ApiClient.post<{ id: string }>(studio + '/assets/' + id + '/draft', edit ?? {});
+export const approveAsset = (id: string) => ApiClient.post<GeneratedContent>(studio + '/assets/' + id + '/approve', {});
 export const dismissAsset = (id: string) => ApiClient.post<void>(studio + '/assets/' + id + '/dismiss', {});
 export const marketingStudioApi = {
   assets: () => ApiClient.get<GeneratedContent[]>(studio + '/assets'),
@@ -144,8 +153,12 @@ export const marketingStudioApi = {
   saveSettings: (value: MarketingSettings) => ApiClient.put<void>(studio + '/settings', value),
   suggestVoice: (examples: string, website?: string) =>
     ApiClient.post<{ voice: string }>(studio + '/suggest-voice', { examples, website }, { timeout: 120000 }),
-  events: (propertyId: string, from: string, to: string) =>
-    ApiClient.post<LocalEvent[]>(studio + '/events', { propertyId, from, to }, { timeout: 120000 }),
+  events: (place: EventPlace, from: string, to: string) =>
+    ApiClient.post<LocalEvent[]>(
+      studio + '/events',
+      typeof place === 'string' ? { propertyId: place, from, to } : { istatCode: place.istatCode, from, to },
+      { timeout: 120000 },
+    ),
   generate: (brief: ContentBrief) => ApiClient.post<GeneratedContent>(studio + '/generate', brief, { timeout: 120000 }),
   previewImport: (file: File) => {
     const data = new FormData();
@@ -169,7 +182,7 @@ export const marketingStudioApi = {
 
 export const contentStudioApi = {
   asset: (id: string) => ApiClient.get<GeneratedContent>(studio + '/assets/' + id),
-  media: (propertyId: string) => ApiClient.get<string[]>(studio + '/media', { propertyId }),
+  media: (propertyId: string | null) => ApiClient.get<string[]>(studio + '/media', propertyId ? { propertyId } : {}),
   update: (id: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
     ApiClient.put<GeneratedContent>(studio + '/assets/' + id + '/content', { subject, content, baseRevision }),
   refine: (id: string, instruction: string, subject: string, content: MarketingCreative, baseRevision?: number) =>

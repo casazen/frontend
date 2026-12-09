@@ -34,7 +34,7 @@ export function IdeasStrip({ onUse, onSeeAll }: IdeasStripProps) {
 
   if (ideas.length === 0) return null;
 
-  const photosOf = (propertyId: string) => properties.data?.find((property) => property.id === propertyId)?.photoUrls ?? [];
+  const photosOf = (propertyId: string | null) => properties.data?.find((property) => property.id === propertyId)?.photoUrls ?? [];
 
   return (
     <section aria-labelledby="ideas-title" className="space-y-3" data-testid="campaign-ideas">

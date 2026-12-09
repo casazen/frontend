@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import type { GeneratedContent } from '@/api/marketing-studio.api';
+import type { MarketingTemplate } from '@/api/marketing-templates.api';
 import { CampaignAssets } from '@/components/campaigns/CampaignAssets';
 import { CampaignEditor } from '@/components/campaigns/CampaignEditor';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,10 +13,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CampaignCard } from '@/features/marketing/campaign-card';
 import { CAMPAIGN_GOALS, type GoalId } from '@/features/marketing/campaign-goals';
 import { CampaignWizard } from '@/features/marketing/campaign-wizard';
+import { CampaignList } from '@/features/marketing/viewer/campaign-list';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
 import { IdeasStrip } from '@/features/marketing/ideas-strip';
 import { PickCard } from '@/features/marketing/pick-card';
 import { SettingsWizard } from '@/features/marketing/settings-wizard';
+import { META_SOCIAL_PAGE_PATH } from '@/features/marketing/meta/meta-callback';
+import { SocialPostWizard } from '@/features/marketing/social/social-post-wizard';
+import { SeasonalStrip } from '@/features/marketing/templates/seasonal-strip';
+import { TemplateArt } from '@/features/marketing/templates/template-art';
+import { TemplatesDialog } from '@/features/marketing/templates/templates-dialog';
 import { CARD_LIFT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useCampaigns } from '@/queries/campaigns';
@@ -23,9 +31,12 @@ import { useCampaigns } from '@/queries/campaigns';
 interface WizardRequest {
   goalId?: GoalId;
   idea?: GeneratedContent;
+  template?: MarketingTemplate;
 }
 
 const STARTER_GOALS = CAMPAIGN_GOALS.slice(0, 3);
+// With the social page, posts and adverts live there: this library keeps the e-mails.
+const EMAIL_ONLY = ['email'] as const;
 const EMPTY_STEPS = [
   { id: 'group', icon: UsersRound },
   { id: 'write', icon: Sparkles },
@@ -70,9 +81,20 @@ export function CampaignsPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const campaigns = useCampaigns();
+  const { flags } = useFeatureFlags();
+  const viewer = flags.marketingCampaignViewer && flags.marketingContentStudio;
+  const templates = flags.marketingEmailTemplates && flags.marketingContentStudio;
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [contentOpen, setContentOpen] = useState(false);
+  const navigate = useNavigate();
+  const createdPost = useRef(false);
+  const socialHub = flags.marketingSocialHub;
+  const closeSocialWizard = () => {
+    setContentOpen(false);
+    if (createdPost.current) navigate(META_SOCIAL_PAGE_PATH);
+  };
   const libraryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -101,7 +123,7 @@ export function CampaignsPage() {
         <h2 id="create-title" className="text-lg font-semibold">
           {t('marketingHub.create.title')}
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={cn('grid gap-4 lg:grid-cols-2', templates && '2xl:grid-cols-3')}>
           <CreateCard
             art={CampaignArt}
             title={t('marketingHub.create.email.title')}
@@ -118,10 +140,21 @@ export function CampaignsPage() {
             onClick={() => setContentOpen(true)}
             testId="campaigns-create-social"
           />
+          {templates ? (
+            <CreateCard
+              art={TemplateArt}
+              title={t('marketingTemplates.create.title')}
+              description={t('marketingTemplates.create.description')}
+              cta={t('marketingTemplates.create.cta')}
+              onClick={() => setTemplatesOpen(true)}
+              testId="campaigns-create-template"
+            />
+          ) : null}
         </div>
       </section>
 
       <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showLibrary} />
+      {templates ? <SeasonalStrip onUse={(template) => setWizard({ template })} onSeeAll={() => setTemplatesOpen(true)} /> : null}
 
       {campaigns.isPending ? (
         <div className="space-y-3">
@@ -181,16 +214,20 @@ export function CampaignsPage() {
           <h2 id="campaign-list-title" className="text-lg font-semibold">
             {t('marketingHub.campaigns.listTitle')}
           </h2>
-          <div className="space-y-3" data-testid="campaign-list">
-            {campaigns.data.map((campaign) => (
-              <CampaignCard key={campaign.id} campaign={campaign} />
-            ))}
-          </div>
+          {viewer ? (
+            <CampaignList campaigns={campaigns.data} />
+          ) : (
+            <div className="space-y-3" data-testid="campaign-list">
+              {campaigns.data.map((campaign) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
       <div ref={libraryRef} className="scroll-mt-24" data-testid="campaigns-ideas-view">
-        <CampaignAssets onCreate={() => setContentOpen(true)} />
+        <CampaignAssets onCreate={socialHub ? undefined : () => setContentOpen(true)} kinds={socialHub ? EMAIL_ONLY : undefined} />
       </div>
 
       <CampaignWizard
@@ -200,7 +237,9 @@ export function CampaignsPage() {
         }}
         initialGoalId={wizard?.goalId}
         initialIdea={wizard?.idea}
+        initialTemplate={wizard?.template}
       />
+      {templates ? <TemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} onUse={(template) => setWizard({ template })} /> : null}
 
       <SettingsWizard
         open={settingsOpen}
@@ -211,22 +250,32 @@ export function CampaignsPage() {
         }}
       />
 
-      <Dialog open={contentOpen} onOpenChange={setContentOpen}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{t('marketingHub.campaigns.content')}</DialogTitle>
-            <DialogDescription>{t('marketingHub.campaigns.contentIntro')}</DialogDescription>
-          </DialogHeader>
-          {contentOpen ? (
-            <CampaignEditor
-              onSaved={() => {
-                setContentOpen(false);
-                requestAnimationFrame(showLibrary);
-              }}
-            />
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      {socialHub ? (
+        <SocialPostWizard
+          open={contentOpen}
+          onOpenChange={(open) => !open && closeSocialWizard()}
+          onCreated={() => {
+            createdPost.current = true;
+          }}
+        />
+      ) : (
+        <Dialog open={contentOpen} onOpenChange={setContentOpen}>
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{t('marketingHub.campaigns.content')}</DialogTitle>
+              <DialogDescription>{t('marketingHub.campaigns.contentIntro')}</DialogDescription>
+            </DialogHeader>
+            {contentOpen ? (
+              <CampaignEditor
+                onSaved={() => {
+                  setContentOpen(false);
+                  requestAnimationFrame(showLibrary);
+                }}
+              />
+            ) : null}
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

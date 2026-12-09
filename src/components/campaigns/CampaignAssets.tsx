@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown, Images, Sparkles } from 'lucide-react';
@@ -12,9 +13,11 @@ import { channelKind, type ChannelKind } from '@/features/marketing/channel-kind
 import { ContentCover } from '@/features/marketing/channel-visual';
 import { eventDateText } from '@/features/marketing/event-date';
 import { EventConfidenceBadge, EventSourceLink } from '@/features/marketing/event-finder';
+import { publicCopy } from '@/features/marketing/social/public-copy';
 import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
 import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
 import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
+import { LibraryCampaignActions } from '@/features/marketing/viewer/library-campaign-actions';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useProperties } from '@/queries/use-properties';
 import { cn } from '@/lib/utils';
@@ -37,9 +40,19 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const titleId = useId();
   const list = useQuery({ queryKey: assetQueryKey, queryFn: () => ApiClient.get<GeneratedContent[]>(assets) });
   const properties = useProperties({ mode: 'short' });
-  const [studioId, setStudioId] = useState<string | null>(null);
+  const [search, setSearch] = useSearchParams();
+  // `?studio=` opens a content by its address: the Facebook login of a «Pubblica» comes back to it.
+  const [studioId, setStudioIdState] = useState<string | null>(() => search.get('studio'));
+  const setStudioId = (id: string | null) => {
+    setStudioIdState(id);
+    if (id === null && search.has('studio')) {
+      const next = new URLSearchParams(search);
+      next.delete('studio');
+      setSearch(next, { replace: true, state: null });
+    }
+  };
   const [filter, setFilter] = useState<Filter>('all');
-  const propertyOf = (id: string | undefined) => properties.data?.find((property) => property.id === id);
+  const propertyOf = (id: string | null | undefined) => properties.data?.find((property) => property.id === id);
   const studioAsset = list.data?.find((item) => item.id === studioId);
   const items = (list.data ?? []).filter((item) => !kinds || kinds.includes(channelKind(item.channel)));
   const countOf = (value: Filter) => (value === 'all' ? items.length : items.filter((item) => channelKind(item.channel) === value).length);
@@ -118,8 +131,27 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   );
 }
 
+const POST_TONES = {
+  Scheduled: 'info',
+  Publishing: 'warning',
+  Published: 'success',
+  PartiallyPublished: 'warning',
+  Failed: 'danger',
+  Cancelled: 'neutral',
+} as const;
+
 function AssetStatus({ item }: { item: GeneratedContent }) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const post = flags.marketingSocialHub ? item.latestPost : null;
+  if (post) {
+    const style = TONE_STYLES[POST_TONES[post.status]];
+    return (
+      <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm', style.badge, style.accent)} data-testid="asset-post-status">
+        {t(`marketingHub.studio.publish.status.${post.status}`)}
+      </span>
+    );
+  }
   const [key, tone] = item.campaignId
     ? (['inCampaign', 'info'] as const)
     : item.approvedAt
@@ -171,12 +203,7 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
   });
   const email = item.channel === 'email' || item.channel === 'newsletter';
   const copy = useMutation({
-    mutationFn: () =>
-      navigator.clipboard.writeText(
-        [item.subject, item.body, item.keywords, item.audience, item.budget, item.trackingUrl]
-          .filter(Boolean)
-          .join('\n\n'),
-      ),
+    mutationFn: () => navigator.clipboard.writeText(publicCopy(item, (field) => t(`marketingSocial.copy.${field}`))),
     onSuccess: () => toast.success(t('marketingStudio.copied')),
   });
   const social = isSocialChannel(item.channel);
@@ -248,7 +275,9 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
                 ),
             )}
             <div className="flex flex-wrap gap-2">
-              {email ? (
+              {email && item.campaignId && flags.marketingCampaignViewer && flags.marketingContentStudio ? (
+                <LibraryCampaignActions campaignId={item.campaignId} />
+              ) : email ? (
                 <Button disabled={draft.isPending || draft.isSuccess} onClick={() => draft.mutate()}>
                   {t('campaigns.editor.saveDraft')}
                 </Button>

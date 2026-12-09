@@ -11,7 +11,7 @@ import {
   needsFirstProperty,
   needsOnboarding,
 } from '@/lib/onboarding';
-import { searchWithoutOctorateCallback } from '@/features/integrations/octorate/octorate-callback';
+import { searchWithoutOAuthCallback } from '@/lib/oauth-callback-paths';
 import { readPendingSupplierClaim, SUPPLIER_CLAIM_PATH } from '@/lib/supplier-claim';
 import { useMe } from '@/queries/use-users';
 import { isAccountInactiveError } from '@/lib/api-errors';
@@ -61,7 +61,7 @@ export function OnboardingGuard() {
   }
 
   if (isAuthenticated && (profile?.commercialSetupRequired === true || needsOnboarding(user, profile, roles))) {
-    const from = `${location.pathname}${searchWithoutOctorateCallback(location.pathname, location.search)}`;
+    const from = `${location.pathname}${searchWithoutOAuthCallback(location.pathname, location.search)}`;
     return <Navigate to="/onboarding" replace state={{ from }} />;
   }
 

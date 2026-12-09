@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import { campaignsApi } from '@/api/campaigns.api';
@@ -12,7 +13,11 @@ vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn(), put: 
 
 function view(node: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>{node}</MemoryRouter>
+    </QueryClientProvider>,
+  );
 }
 
 describe('host marketing workflow', () => {
@@ -31,7 +36,7 @@ describe('host marketing workflow', () => {
       scheduledAt: '2027-01-01T10:00:00Z',
     });
   });
-  it('lets the host copy social content with its tracked link only after approval', async () => {
+  it('lets the host copy only the public words of a social content, and only after approval', async () => {
     const draft = {
       id: 'asset',
       channel: 'instagram',
@@ -53,8 +58,33 @@ describe('host marketing workflow', () => {
     expect(screen.queryByRole('button', { name: 'Copy for publication' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Approve content' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Copy for publication' }));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringContaining('https://example.org/t/id')));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith('Come back'));
     expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/studio/assets/asset/approve', {});
+  });
+  it('copies the public page of a Facebook post and the labelled fields of an advert, never the internal title or the API address', async () => {
+    const common = { keywords: 'villa lucca', budget: '300 euro', audience: 'Families', approvedAt: '2027-01-01', trackingUrl: 'https://api.example.org/api/marketing/visit/x' };
+    const content = { headline: 'Autumn in Lucca', preheader: '', body: 'Harvest days', hashtags: [], callToAction: 'Book now', mediaUrls: [], html: null };
+    vi.mocked(ApiClient.get).mockResolvedValue([
+      { ...common, id: 'post', channel: 'facebook', subject: 'Internal post title', body: 'Harvest days', content, publicUrl: 'https://example.org/villa?utm_source=casazen&utm_campaign=post' },
+      { ...common, id: 'ad', channel: 'google-ads', subject: 'Internal ad title', body: 'Harvest days', content, publicUrl: 'https://example.org/villa?utm_source=casazen&utm_campaign=ad' },
+    ]);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    view(<CampaignAssets />);
+    fireEvent.click(await screen.findByRole('button', { name: /Internal post title/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy for publication' }));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenLastCalledWith('Autumn in Lucca\n\nHarvest days\n\nBook now\n\nhttps://example.org/villa?utm_source=casazen&utm_campaign=post'),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Internal post title/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Internal ad title/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy for publication' }));
+    await waitFor(() =>
+      expect(writeText).toHaveBeenLastCalledWith(
+        'Headline: Autumn in Lucca\nText: Harvest days\nCall to action: Book now\nKeywords: villa lucca\nLink: https://example.org/villa?utm_source=casazen&utm_campaign=ad',
+      ),
+    );
+    for (const [text] of writeText.mock.calls) expect(text).not.toMatch(/Internal|api\.example|Families|300 euro/);
   });
   it('drafts an e-mail of the library from its stored content, never from the text cached on the screen', async () => {
     const email = {

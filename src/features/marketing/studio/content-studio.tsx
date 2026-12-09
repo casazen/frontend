@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { History, ImageIcon, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
+import { History, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   assetQueryKey,
@@ -28,6 +29,7 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { marketingErrorText } from '../marketing-error';
+import type { MetaReturnState } from '../meta/meta-callback';
 import {
   CTA_MAX,
   HEADLINE_MAX,
@@ -50,6 +52,8 @@ import { EmailRenderPreview, type PreviewDevice } from './email-render-preview';
 import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
+import { MediaPicker } from '../media/media-picker';
+import { ChangeTemplateButton } from '../templates/change-template-button';
 
 const EmailVisualEditor = lazy(() => import('./email-visual-editor'));
 
@@ -94,9 +98,11 @@ interface ContentStudioProps {
   onSaved?: (asset: GeneratedContent) => void;
   onDirtyChange?: (dirty: boolean) => void;
   className?: string;
+  // Inside a dialog the studio fills it: the fields and the preview scroll, the save bar stays below them and never covers a field.
+  fill?: boolean;
 }
 
-export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className }: ContentStudioProps) {
+export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, className, fill = false }: ContentStudioProps) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
@@ -113,7 +119,8 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const [baseline, setBaseline] = useState<Baseline | null>(null);
   const [subject, setSubject] = useState('');
   const [creative, setCreative] = useState<MarketingCreative>(() => creativeOf(null, ''));
-  const [section, setSection] = useState<Section>('edit');
+  const location = useLocation();
+  const [section, setSection] = useState<Section>(() => ((location.state as MetaReturnState | null)?.metaPublish !== undefined ? 'publish' : 'edit'));
   const [device, setDevice] = useState<PreviewDevice>('desktop');
   const [platform, setPlatform] = useState<SocialPlatform>('instagram');
   const [instruction, setInstruction] = useState('');
@@ -149,9 +156,9 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const email = isEmailChannel(channel);
   const social = isSocialChannel(channel);
   const media = useQuery({
-    queryKey: ['marketing-studio-media', asset?.propertyId],
-    queryFn: () => contentStudioApi.media(asset?.propertyId ?? ''),
-    enabled: Boolean(asset?.propertyId),
+    queryKey: ['marketing-studio-media', asset?.propertyId ?? 'all'],
+    queryFn: () => contentStudioApi.media(asset?.propertyId ?? null),
+    enabled: asset !== undefined && (Boolean(asset.propertyId) || flags.marketingAllHomes),
     staleTime: 5 * 60 * 1000,
   });
   const revisions = useQuery({ queryKey: revisionsQueryKey(assetId), queryFn: () => contentStudioApi.revisions(assetId), enabled: section === 'history' });
@@ -196,6 +203,12 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
     if (fresh) load(fresh);
     save.reset();
     refine.reset();
+  };
+  const templateApplied = async () => {
+    const next = await contentStudioApi.asset(assetId);
+    load(next);
+    onSaved?.(next);
+    toast.success(t('marketingHub.studio.saved', { number: next.revision }));
   };
 
   if (assets.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
@@ -247,13 +260,43 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   ];
   const quickAsks = [...QUICK_ASKS.common, ...(email ? QUICK_ASKS.email : QUICK_ASKS.social)];
 
-  return (
-    <div className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', className)} data-testid="content-studio">
+  const saveBar = (
+    <div
+      className={cn('flex flex-wrap items-center gap-2 border-t bg-background/95 py-3', fill ? 'shrink-0' : 'sticky bottom-0 mt-auto backdrop-blur')}
+      data-testid="studio-save-bar"
+    >
+      <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
+        {dirty ? t('marketingHub.studio.unsaved') : t('marketingHub.studio.savedVersion', { number: baseline.revision })}
+      </span>
+      <Button type="button" variant="ghost" disabled={!dirty || busy} onClick={() => load(asset)} data-testid="studio-discard">
+        {t('marketingHub.studio.discard')}
+      </Button>
+      <Button type="button" disabled={!dirty || busy} loading={save.isPending} onClick={() => save.mutate()} data-testid="studio-save">
+        {t('marketingHub.studio.save')}
+      </Button>
+    </div>
+  );
+
+  const grid = (
+    <div
+      className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', fill ? 'flex-1 overflow-y-auto overscroll-contain pb-2' : className)}
+      data-testid={fill ? 'studio-scroll' : 'content-studio'}
+    >
       <div className="flex min-h-0 flex-col gap-4">
         <Segmented label={t('marketingHub.studio.sections.label')} value={section} onValueChange={setSection} options={sections} />
 
         {section === 'edit' ? (
           <div className="space-y-4" data-testid="studio-edit">
+            {email && flags.marketingEmailTemplates ? (
+              <ChangeTemplateButton
+                assetId={assetId}
+                baseRevision={baseline.revision}
+                event={asset.sourceEvent}
+                senderName={sender}
+                disabled={dirty || busy}
+                onApplied={() => void templateApplied().catch(() => void reload())}
+              />
+            ) : null}
             <FieldRow id="studio-subject" label={t(email ? 'marketingHub.studio.edit.subject' : 'marketingHub.studio.edit.internalTitle')} value={subject} max={SUBJECT_MAX} hint={email ? undefined : t('marketingHub.studio.edit.internalTitleHint')}>
               <Input id="studio-subject" value={subject} onChange={(event) => setSubject(event.target.value)} data-testid="studio-subject" />
             </FieldRow>
@@ -356,41 +399,13 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
                 <span>{t(email ? 'marketingHub.studio.edit.cover' : 'marketingHub.studio.edit.photos')}</span>
                 <Counter value={photos.length} max={mediaMax(channel)} />
               </legend>
-              {media.isPending ? <Skeleton className="h-20 w-full rounded-xl" /> : null}
-              {media.data && media.data.length === 0 ? (
-                <p className="flex items-center gap-2 text-sm text-foreground/70">
-                  <ImageIcon aria-hidden="true" className="size-4" />
-                  {t('marketingHub.studio.edit.noPhotos')}
-                </p>
-              ) : null}
-              {media.data && media.data.length > 0 ? (
-                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-                  {media.data.map((url, index) => {
-                    const position = photos.indexOf(url);
-                    return (
-                      <li key={url}>
-                        <button
-                          type="button"
-                          aria-pressed={position >= 0}
-                          aria-label={t('marketingHub.studio.edit.photo', { number: index + 1 })}
-                          onClick={() => togglePhoto(url)}
-                          className={cn(
-                            'relative block aspect-square w-full overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-ring',
-                            position >= 0 ? 'ring-primary' : 'ring-transparent opacity-80 hover:opacity-100',
-                          )}
-                        >
-                          <img src={url} alt="" loading="lazy" className="size-full object-cover" />
-                          {position >= 0 ? (
-                            <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                              {position + 1}
-                            </span>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
+              <MediaPicker
+                homePhotos={media.data}
+                homePhotosLoading={media.isPending}
+                selected={photos}
+                onToggle={togglePhoto}
+                propertyId={asset.propertyId ?? null}
+              />
             </fieldset>
           </div>
         ) : null}
@@ -453,7 +468,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
                 <li key={revision.number} className="space-y-1 rounded-xl p-3 ring-1 ring-inset ring-border" data-testid="studio-revision">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold">{t('marketingHub.studio.history.version', { number: revision.number })}</span>
-                    <Badge variant={revision.source === 'manual' ? 'outline' : 'secondary'}>{t(`marketingHub.studio.history.source.${revision.source}`)}</Badge>
+                    <Badge variant={revision.source === 'manual' ? 'outline' : 'secondary'}>{revision.source === 'template' ? t('marketingTemplates.history.source') : t(`marketingHub.studio.history.source.${revision.source}`)}</Badge>
                     <span className="text-xs text-foreground/60">
                       {new Date(revision.createdAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' })}
                     </span>
@@ -508,17 +523,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
           </ul>
         ) : null}
 
-        <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-2 border-t bg-background/95 py-3 backdrop-blur">
-          <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
-            {dirty ? t('marketingHub.studio.unsaved') : t('marketingHub.studio.savedVersion', { number: baseline.revision })}
-          </span>
-          <Button type="button" variant="ghost" disabled={!dirty || busy} onClick={() => load(asset)} data-testid="studio-discard">
-            {t('marketingHub.studio.discard')}
-          </Button>
-          <Button type="button" disabled={!dirty || busy} loading={save.isPending} onClick={() => save.mutate()} data-testid="studio-save">
-            {t('marketingHub.studio.save')}
-          </Button>
-        </div>
+        {fill ? null : saveBar}
       </div>
 
       <div className="min-w-0 space-y-3 rounded-2xl bg-muted/40 p-3 sm:p-4" data-testid="studio-preview">
@@ -562,6 +567,15 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
       </div>
     </div>
   );
+
+  return fill ? (
+    <div className={cn('flex min-h-0 flex-1 flex-col', className)} data-testid="content-studio">
+      {grid}
+      {saveBar}
+    </div>
+  ) : (
+    grid
+  );
 }
 
 interface ContentStudioDialogProps {
@@ -588,13 +602,14 @@ export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChang
   };
   return (
     <Dialog open={assetId !== null} onOpenChange={close}>
-      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-y-auto p-4 sm:p-6">
-        <DialogHeader>
+      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-hidden p-4 sm:p-6" data-testid="studio-dialog">
+        <DialogHeader className="shrink-0 pr-10">
           <DialogTitle>{t('marketingHub.studio.title')}</DialogTitle>
           <DialogDescription>{t('marketingHub.studio.description')}</DialogDescription>
         </DialogHeader>
         {confirmClose ? (
           <Alert
+            className="shrink-0"
             variant="warning"
             action={
               <div className="flex gap-2">
@@ -611,11 +626,11 @@ export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChang
           </Alert>
         ) : null}
         {notice ? (
-          <Alert variant="info" data-testid="studio-notice">
+          <Alert variant="info" className="shrink-0" data-testid="studio-notice">
             {notice}
           </Alert>
         ) : null}
-        {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} /> : null}
+        {assetId ? <ContentStudio assetId={assetId} propertyName={propertyName} onSaved={onSaved} onDirtyChange={setDirty} fill /> : null}
       </DialogContent>
     </Dialog>
   );

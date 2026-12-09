@@ -9,6 +9,7 @@ import {
   approvalOutcome,
   approvalTypeLabel,
   campaignBodyKind,
+  isLayoutEmail,
   campaignTextOf,
   confidenceView,
   editBodyFormatOf,
@@ -175,6 +176,13 @@ describe('approval model (NF-68)', () => {
       expect(campaignBodyKind(LINK)).toBe('html');
       expect(campaignBodyKind('<table role="presentation"><tr><td><h1>Torna sul lago</h1></td></tr></table>')).toBe('html');
       expect(campaignBodyKind('<div>Ciao</div>')).toBe('html');
+    });
+
+    it('campaignBodyKind_ABodyDrawnByTheLayout_IsNeverEditedAsParagraphs', () => {
+      const layout = `<!--cz-email:v2--><div>${PARAGRAPH}Ciao</p></div>`;
+      expect(isLayoutEmail(layout)).toBe(true);
+      expect(isLayoutEmail(`${PARAGRAPH}Ciao</p>`)).toBe(false);
+      expect(campaignBodyKind(`<!--cz-email:v2-->${PARAGRAPH}Ciao</p>`)).toBe('html');
     });
 
     it('paragraphsText_DecodesEntitiesTurnsBreaksIntoLinesAndLeavesTheLinkOut', () => {

@@ -56,6 +56,7 @@ export interface SegmentWizardProps {
   initialRecipeId?: string;
   initialBrief?: string;
   segment?: Segment;
+  copyOf?: Segment;
   onCreated?: (segment: Segment) => void;
   onWriteCampaign?: (segment: Segment) => void;
 }
@@ -78,7 +79,7 @@ export function SegmentWizard(props: SegmentWizardProps) {
   return props.open ? <SegmentWizardBody {...props} /> : null;
 }
 
-function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segment, onCreated, onWriteCampaign }: SegmentWizardProps) {
+function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segment, copyOf, onCreated, onWriteCampaign }: SegmentWizardProps) {
   const { t, i18n } = useTranslation();
   const properties = useProperties({ mode: 'short' });
   const propertyList = useMemo(() => (properties.data ?? []).map((property) => ({ id: property.id, name: property.name })), [properties.data]);
@@ -86,9 +87,10 @@ function SegmentWizardBody({ onOpenChange, initialRecipeId, initialBrief, segmen
 
   const editMode = segment !== undefined;
   const initialRecipe = !editMode && initialRecipeId ? recipeById(initialRecipeId, propertyList) : undefined;
-  const [step, setStep] = useState<StepId>(editMode || initialRecipe ? 'refine' : 'choose');
+  const [step, setStep] = useState<StepId>(editMode || initialRecipe || copyOf ? 'refine' : 'choose');
   const [draft, setDraft] = useState<Draft>(() => {
     if (segment) return { name: segment.name, condition: segment.condition, source: 'saved' };
+    if (copyOf) return { name: t('marketingGroups.copyName', { name: copyOf.name }), condition: copyOf.condition, source: 'saved' };
     if (initialRecipe) return { name: recipeText(t, initialRecipe).title, condition: initialRecipe.condition, source: 'recipe' };
     return { name: '', condition: emptyCondition(), source: 'scratch' };
   });

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { CalendarDays, CalendarPlus, CalendarSearch, CalendarX2, Check, CheckCircle2, CircleHelp, ExternalLink, Repeat, type LucideIcon } from 'lucide-react';
 import { marketingStudioApi, type EventConfidence, type LocalEvent } from '@/api/marketing-studio.api';
+import { ComunePicker } from '@/components/shared/comune-picker';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import type { Comune } from '@/types/comune.types';
 import { TONE_STYLES, type CalmTone } from '@/components/shared/calm/calm-tone';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -14,6 +17,7 @@ import { addDays, isStayDate, nightsBetween, todayInRome } from '@/lib/stay-date
 import { cn } from '@/lib/utils';
 import { eventDateText } from './event-date';
 import type { ManualEvent } from './manual-event';
+import { isAllHomes } from './places/property-scope';
 import { marketingErrorText } from './marketing-error';
 
 const EVENT_SEARCH_DEFAULT_DAYS = 60;
@@ -155,7 +159,10 @@ function ManualEventForm({ onUse, onCancel }: { onUse: (event: ManualEvent) => v
   );
 }
 
+type PlaceMode = 'home' | 'comune';
+
 interface EventFinderProps {
+  // A home's id, or «all» for a content of all the homes, which searches by comune.
   propertyId: string;
   selected: LocalEvent | null;
   manual: ManualEvent | null;
@@ -171,7 +178,15 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
   const [from, setFrom] = useState(() => todayInRome());
   const [to, setTo] = useState(() => addDays(todayInRome(), EVENT_SEARCH_DEFAULT_DAYS));
   const [manualOpen, setManualOpen] = useState(false);
-  const search = useMutation({ mutationFn: () => marketingStudioApi.events(propertyId, from, to) });
+  const { flags } = useFeatureFlags();
+  const home = propertyId !== '' && !isAllHomes(propertyId);
+  const byComuneAllowed = flags.marketingAllHomes;
+  const [chosenMode, setMode] = useState<PlaceMode>('home');
+  const mode: PlaceMode = !byComuneAllowed ? 'home' : home ? chosenMode : 'comune';
+  const [comune, setComune] = useState<Comune | null>(null);
+  const search = useMutation({
+    mutationFn: () => marketingStudioApi.events(mode === 'comune' && comune ? { istatCode: comune.istatCode } : propertyId, from, to),
+  });
 
   const validDates = isStayDate(from) && isStayDate(to);
   const periodError = !validDates
@@ -181,7 +196,8 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
       : nightsBetween(from, to) > EVENT_SEARCH_MAX_DAYS
         ? t('marketingStudio.eventFinder.periodTooLong', { count: EVENT_SEARCH_MAX_DAYS })
         : null;
-  const canSearch = Boolean(propertyId) && validDates && periodError === null && !disabled;
+  const placeReady = mode === 'comune' ? comune !== null : home;
+  const canSearch = placeReady && validDates && periodError === null && !disabled;
   const results = search.data ?? [];
   const searched = search.isSuccess || search.isError;
   const nothingFound = search.isSuccess && results.length === 0;
@@ -215,6 +231,44 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
       </div>
 
       <fieldset disabled={disabled} className="m-0 min-w-0 space-y-4 border-0 p-0">
+        {byComuneAllowed && home ? (
+          <div role="radiogroup" aria-label={t('marketingMedia.events.modeLabel')} className="inline-flex rounded-full bg-muted p-1" data-testid="event-mode">
+            {(['home', 'comune'] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="radio"
+                aria-checked={mode === item}
+                onClick={() => {
+                  setMode(item);
+                  search.reset();
+                }}
+                className={cn(
+                  'min-h-9 rounded-full px-3.5 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
+                  mode === item ? 'bg-card shadow-sm ring-1 ring-inset ring-border' : 'text-foreground/75 hover:text-foreground',
+                )}
+                data-testid={`event-mode-${item}`}
+              >
+                {t(`marketingMedia.events.mode.${item}`)}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {mode === 'comune' ? (
+          <div className="max-w-md space-y-1.5">
+            <Label htmlFor={`${id}-comune`}>{t('marketingMedia.events.comune')}</Label>
+            <ComunePicker
+              id={`${id}-comune`}
+              istatCode={comune?.istatCode ?? null}
+              onChange={(next) => {
+                setComune(next);
+                search.reset();
+              }}
+              placeholder={t('marketingMedia.events.comunePlaceholder')}
+              data-testid="event-comune"
+            />
+          </div>
+        ) : null}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-3 sm:flex sm:flex-wrap">
           <div className="min-w-0 space-y-1.5">
             <Label htmlFor={`${id}-from`}>{t('marketingStudio.from')}</Label>
@@ -247,7 +301,7 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
             onClick={() => search.mutate()}
             loading={search.isPending}
             disabled={!canSearch}
-            aria-describedby={propertyId ? undefined : `${id}-needs-property`}
+            aria-describedby={placeReady ? undefined : `${id}-needs-property`}
             className="col-span-full justify-self-start"
             data-testid="event-search"
           >
@@ -259,11 +313,11 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
           <p id={`${id}-period-error`} role="alert" className="text-sm text-danger-foreground">
             {periodError}
           </p>
-        ) : propertyId ? (
+        ) : placeReady ? (
           <p className="text-sm text-foreground/70">{t('marketingStudio.eventFinder.hint')}</p>
         ) : (
           <p id={`${id}-needs-property`} className="text-sm text-foreground/70" data-testid="event-needs-property">
-            {t('marketingStudio.eventFinder.needsProperty')}
+            {t(mode === 'comune' ? 'marketingMedia.events.needsComune' : 'marketingStudio.eventFinder.needsProperty')}
           </p>
         )}
 
