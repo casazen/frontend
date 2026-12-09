@@ -1207,6 +1207,10 @@
         "open": "Open",
         "title": "Your next steps"
       },
+      "reason": {
+        "document_needs_swiss_issuer": "Stay in Switzerland without a document: a Swiss issuer is needed",
+        "document_needs_italian_issuer": "Stay in Italy without a document: an Italian issuer is needed"
+      },
       "listLabel": "Tasks to do",
       "loadError": "We could not load your tasks.",
       "loading": "Loading your tasks…",
@@ -3140,7 +3144,11 @@
       "ownerTaxDecisionNotApplicable": "This stay needs no decision: it is no longer a company tenant case.",
       "taxCuDatasetOutdated": "The annual data was generated before CasaZen stored the recipients: generate it again from the month-end close and try again.",
       "taxCuRecordNotFound": "The annual data has no record for this owner.",
-      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close."
+      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close.",
+      "documentNeedsSwissIssuer": "The property is in Switzerland: the document of the stay is issued by a Swiss issuer, under Swiss rules. The issuer of this booking is Italian, so CasaZen does not prepare the document: set up a Swiss issuer.",
+      "documentNeedsItalianIssuer": "The property is in Italy: the document of the stay is issued by an Italian issuer, under Italian rules. The issuer of this booking is Swiss, so CasaZen does not prepare the document: set up an Italian issuer.",
+      "longRentPropertyNotInItaly": "Long-term rentals follow Italian rules (contract registration, cedolare secca, energy certificate) and are available only for properties in Italy. This property stays in short-term mode.",
+      "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding."
     }
   },
   "appShell": {
@@ -10910,6 +10918,7 @@
       "loadError": "Unable to load the report.",
       "notAvailable": "n/a",
       "total": "Total",
+      "totalInCurrency": "Total {{currency}}",
       "overThreshold": "Over the short-term rental threshold",
       "annual": {
         "title": "Summary per property",
@@ -10958,10 +10967,12 @@
         "irpef": "Not computed (ordinary IRPEF)",
         "impresa": "Not computed (business regime)",
         "noRegime": "Not computed (no regime)",
-        "threshold": "Not computed (over the threshold)"
+        "threshold": "Not computed (over the threshold)",
+        "outsideItaly": "Not computed (property outside Italy)"
       },
       "notes": {
         "gross": "Gross collected: payments completed in the period, net of refunds; it includes the tourist tax, which is excluded from the taxable income.",
+        "currencies": "Each property is in the currency it collects in (euros in Italy, francs in Switzerland): totals are per currency, with no conversion. Taxpayers, withholding and estimated tax are the Italian ones.",
         "commissions": "Commissions: not recorded in CasaZen (n/a). Take them from the intermediaries' statements; with the cedolare secca they are not deductible.",
         "estimate": "Tax estimated for the cedolare secca only: gross rent × {{rate}}, or × {{reducedRate}} for the designated unit ({{source}}).",
         "notEstimated": "Not estimated for ordinary IRPEF, business regimes, properties without a regime and taxpayers with more than {{max}} apartments let short-term ({{source}}).",
@@ -14162,6 +14173,7 @@
       "property_missing": "Choose the property of the lease",
       "property_ok": "Property chosen",
       "property_short_mode": "The property is let for short stays: it has to move to long stays to be used in a long-term lease",
+      "property_not_in_italy": "The property is not in Italy: long-term rentals are available only for properties in Italy",
       "rent_in_band": "The rent is within the range of the agreement ({{minMonthly}} to {{maxMonthly}} a month)",
       "rent_invalid": "The rent is not valid: it must be more than zero, with at most two decimals",
       "rent_missing": "Enter the monthly rent",
@@ -23475,6 +23487,7 @@
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",
+          "The document of a stay is issued by an issuer of the country of the property, under that country's rules: a stay in Switzerland needs a Swiss issuer, one in Italy an Italian issuer. If the issuer is of the other country, CasaZen does not prepare the document, explains why in the booking and leaves an item in To do. In the fiscal reports, amounts stay in the currency of each property, with totals per currency; withholding and the tourist tax per comune cover only properties in Italy.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
@@ -23498,7 +23511,8 @@
           "In Long-term rentals, open Properties and choose a home. For a rented home, Check rent payments opens the installments for its current lease. The Leases tab also shows leases in preparation.",
           "To resume a draft, open the lease and choose Continue. If you leave while editing, stay on the step or save before continuing. If saving fails, retry while your entries are still in the form. In Rent, View installment takes you to the due date to check, with the balance and status.",
           "Review the lease before downloading it for signature. Downloading is not proof that it has been signed or registered.",
-          "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used."
+          "Check registration statuses, available receipts and rent payments in the lease record. Generating a file does not complete registration; verify the actual outcome through the channel used.",
+          "Long-term rentals follow Italian rules (RLI registration, cedolare secca, energy certificate) and are available only for properties in Italy: a property in Switzerland stays in short-term mode and cannot have leases."
         ]
       },
       "suppliers": {
