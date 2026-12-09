@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { CurrencyScopeNote, CurrencySelect } from '@/components/finance/currency-choice';
+import { currenciesOf, offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
@@ -16,6 +18,7 @@ import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useDownloadFiscalReport } from '@/queries/use-fiscal';
 import { useDownloadHostReport } from '@/queries/use-host-reports';
+import { useProperties } from '@/queries/use-properties';
 
 const SHORT_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
@@ -50,6 +53,12 @@ function DownloadForm({ report, onClose }: { report: DownloadableReport; onClose
   const [failure, setFailure] = useState<string | null>(null);
   const hostDownload = useDownloadHostReport();
   const fiscalDownload = useDownloadFiscalReport();
+  const moneyReport = report.source.kind === 'host' && report.source.report !== 'occupancy-by-property';
+  const properties = useProperties({ mode: 'short' }, { enabled: moneyReport });
+  const scope = useMemo(() => currenciesOf(Array.isArray(properties.data) ? properties.data : []), [properties.data]);
+  const [askedCurrency, setAskedCurrency] = useState('');
+  const currencyChoice = moneyReport && offersCurrencyChoice(scope.currencies);
+  const currency = shownCurrency(askedCurrency, scope.currencies, scope.preferred);
 
   const period = preset === 'custom' ? custom : presetPeriod(preset, today);
   const problem = periodProblem(period, report.source);
@@ -80,7 +89,7 @@ function DownloadForm({ report, onClose }: { report: DownloadableReport; onClose
     const { source } = report;
     if (source.kind === 'host') {
       hostDownload.mutate(
-        { kind: source.report, period },
+        { kind: source.report, period, ...(currencyChoice ? { currency } : {}) },
         { onSuccess: (blob) => onSuccess(blob, hostReportFileName(source.report, period)), onError },
       );
     } else {
@@ -139,6 +148,23 @@ function DownloadForm({ report, onClose }: { report: DownloadableReport; onClose
           <p className="text-sm text-foreground/70" data-testid="report-range">
             {t('reports.dialog.range', { from, to })}
           </p>
+        ) : null}
+
+        {currencyChoice ? (
+          <>
+            <Field label={t('finance.currency.label')}>
+              <CurrencySelect
+                currencies={scope.currencies}
+                value={currency}
+                onValueChange={(next) => {
+                  setFailure(null);
+                  setAskedCurrency(next);
+                }}
+                data-testid="report-currency"
+              />
+            </Field>
+            <CurrencyScopeNote currency={currency} scope="all" testId="report-currency-note" />
+          </>
         ) : null}
 
         {report.formats.length > 1 ? (

@@ -15,10 +15,11 @@ export interface OverviewState {
   propertyId: string;
   compare: boolean;
   grouping: OverviewGrouping;
+  currency: string;
 }
 
 export function defaultOverviewState(today: string): OverviewState {
-  return { preset: 'thisMonth', custom: presetPeriod('thisMonth', today), propertyId: '', compare: true, grouping: 'all' };
+  return { preset: 'thisMonth', custom: presetPeriod('thisMonth', today), propertyId: '', compare: true, grouping: 'all', currency: '' };
 }
 
 export function overviewDays(state: Pick<OverviewState, 'preset' | 'custom'>, today: string): ReportPeriod {
@@ -31,8 +32,18 @@ export function groupByOf(grouping: OverviewGrouping): PerformanceGroupBy {
   return grouping === 'property' || grouping === 'channel' ? grouping : 'none';
 }
 
-export function overviewQuery(days: ReportPeriod, state: Pick<OverviewState, 'compare' | 'grouping'>, propertyId: string): PerformanceQuery {
-  return { ...days, ...(propertyId ? { propertyId } : {}), groupBy: groupByOf(state.grouping), compare: state.compare };
+export function overviewQuery(
+  days: ReportPeriod,
+  state: Pick<OverviewState, 'compare' | 'grouping'> & Partial<Pick<OverviewState, 'currency'>>,
+  propertyId: string,
+): PerformanceQuery {
+  return {
+    ...days,
+    ...(propertyId ? { propertyId } : {}),
+    ...(state.currency ? { currency: state.currency } : {}),
+    groupBy: groupByOf(state.grouping),
+    compare: state.compare,
+  };
 }
 
 export const OVERVIEW_METRICS = ['occupancy', 'revenue', 'adr', 'revPar'] as const;

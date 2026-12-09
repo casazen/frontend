@@ -7,6 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Select } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { CurrencySelect } from '@/components/finance/currency-choice';
+import { offersCurrencyChoice } from '@/components/finance/currency-scope';
 import { PERIOD_PRESETS, type PeriodPresetId } from '@/features/reports/report-period';
 import type { OverviewGrouping, OverviewState } from './overview-model';
 
@@ -16,6 +18,8 @@ interface OverviewFiltersProps {
   properties: ReadonlyArray<{ id: string; name: string }>;
   propertyId: string;
   groupings: readonly OverviewGrouping[];
+  currencies?: readonly string[];
+  currency: string;
   onChange: (change: Partial<OverviewState>) => void;
 }
 
@@ -24,7 +28,7 @@ interface OverviewFiltersProps {
  * one property or all, the comparison with last year and how the figures are cut. With one property there is nothing to choose
  * between, so the property is not asked; nor by owner, which is always the whole agency.
  */
-export function OverviewFilters({ state, days, properties, propertyId, groupings, onChange }: OverviewFiltersProps) {
+export function OverviewFilters({ state, days, properties, propertyId, groupings, currencies, currency, onChange }: OverviewFiltersProps) {
   const { t } = useTranslation();
   const compareId = useId();
 
@@ -84,6 +88,17 @@ export function OverviewFilters({ state, days, properties, propertyId, groupings
                 </option>
               ))}
             </Select>
+          </Field>
+        ) : null}
+
+        {offersCurrencyChoice(currencies) ? (
+          <Field label={t('finance.currency.label')} className="w-full sm:w-32">
+            <CurrencySelect
+              currencies={currencies}
+              value={currency}
+              onValueChange={(next) => onChange({ currency: next })}
+              data-testid="reports-overview-currency"
+            />
           </Field>
         ) : null}
       </div>

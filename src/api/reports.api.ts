@@ -10,9 +10,13 @@ export interface ReportPeriod {
   to: string;
 }
 
+export interface ReportMoneyScope {
+  currency?: string;
+}
+
 export type TrendBucketSize = 'auto' | 'week' | 'month';
 
-export interface PerformanceQuery extends ReportPeriod {
+export interface PerformanceQuery extends ReportPeriod, ReportMoneyScope {
   propertyId?: string;
   groupBy: PerformanceGroupBy;
   compare: boolean;
@@ -41,15 +45,16 @@ function performanceParams(query: PerformanceQuery, withBucket: boolean): Record
     compare: query.compare ? 'previousYear' : 'none',
   };
   if (query.propertyId) params.propertyId = query.propertyId;
+  if (query.currency) params.currency = query.currency;
   if (withBucket && query.bucket) params.bucket = query.bucket;
   return params;
 }
 
 export const reportsApi = {
-  downloadCsv: async (kind: HostReportKind, period: ReportPeriod): Promise<Blob> => {
+  downloadCsv: async (kind: HostReportKind, period: ReportPeriod, money: ReportMoneyScope = {}): Promise<Blob> => {
     try {
       const res = await axios.get<Blob>(`/reports/${kind}`, {
-        params: { ...period, format: 'csv' },
+        params: { from: period.from, to: period.to, format: 'csv', ...(money.currency ? { currency: money.currency } : {}) },
         responseType: 'blob',
       });
       return res.data;
@@ -74,9 +79,9 @@ export const reportsApi = {
    * it resolves to `null` ("not for this caller") instead of throwing, because a 403 on a read would make the shared axios client
    * send the whole app to the no-access page, and the page only has to leave the grouping out.
    */
-  getByOwner: async (period: ReportPeriod): Promise<OwnerReport | null> => {
+  getByOwner: async (period: ReportPeriod, money: ReportMoneyScope = {}): Promise<OwnerReport | null> => {
     const res = await axios.get<unknown>(BY_OWNER_PATH, {
-      params: { from: period.from, to: period.to },
+      params: { from: period.from, to: period.to, ...(money.currency ? { currency: money.currency } : {}) },
       validateStatus: (status) => (status >= 200 && status < 300) || status === 403,
     });
     return res.status === 403 ? null : asReport<OwnerReport>(BY_OWNER_PATH, res.data);

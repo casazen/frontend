@@ -10868,7 +10868,12 @@
   "finance": {
     "payments": "Pagamenti",
     "revenue": "Fatturato",
-    "payouts": "Incassi"
+    "payouts": "Incassi",
+    "currency": {
+      "label": "Valuta",
+      "noteAll": "Le cifre riguardano solo gli immobili in {{currency}}: valute diverse non si sommano.",
+      "noteMoney": "Gli importi riguardano solo gli immobili in {{currency}}; occupazione e arrivi riguardano tutti gli immobili."
+    }
   },
   "fiscal": {
     "page": {
@@ -23488,6 +23493,7 @@
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
           "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",
           "Il documento di un soggiorno lo emette un emittente del paese dell'immobile, con le regole di quel paese: un soggiorno in Svizzera richiede un emittente svizzero, uno in Italia un emittente italiano. Se chi emette è dell'altro paese, CasaZen non prepara il documento, lo spiega nella scheda della prenotazione e ti lascia una voce in Da fare. Nei report fiscali gli importi restano nella valuta di ogni immobile, con i totali per valuta; ritenute e tassa di soggiorno per comune riguardano solo gli immobili in Italia.",
+          "In Report e in «I numeri essenziali» del Cruscotto gli importi sono nella valuta degli immobili: se ne hai in Italia e in Svizzera, euro e franchi non si sommano e non si convertono. Scegli la valuta in «Valuta» (nei filtri di «Andamento dell'attività», nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» e accanto al periodo dei numeri): le cifre riguardano solo gli immobili in quella valuta; nel Cruscotto occupazione e arrivi restano di tutti gli immobili. Se gli immobili hanno una sola valuta, la scelta non compare.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."

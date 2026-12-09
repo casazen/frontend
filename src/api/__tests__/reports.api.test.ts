@@ -32,3 +32,29 @@ describe('reportsApi.getByOwner (NF-96)', () => {
     expect(axios.get).toHaveBeenCalledWith('/reports/by-owner', expect.objectContaining({ params: PERIOD }));
   });
 });
+
+describe('reportsApi currency', () => {
+  it('asks the performance, trend, by-owner and CSV reports in the chosen currency', async () => {
+    vi.mocked(axios.get).mockResolvedValue({ status: 200, data: { title: 'r' } });
+
+    await reportsApi.getPerformance({ ...PERIOD, groupBy: 'none', compare: false, currency: 'CHF' });
+    await reportsApi.getTrend({ ...PERIOD, groupBy: 'none', compare: false, currency: 'CHF', bucket: 'auto' });
+    await reportsApi.getByOwner(PERIOD, { currency: 'CHF' });
+    await reportsApi.downloadCsv('revenue-by-property', PERIOD, { currency: 'CHF' });
+
+    for (const [, config] of vi.mocked(axios.get).mock.calls) {
+      expect(config?.params).toMatchObject({ currency: 'CHF' });
+    }
+  });
+
+  it('leaves the currency to the server when none was chosen', async () => {
+    vi.mocked(axios.get).mockResolvedValue({ status: 200, data: { title: 'r' } });
+
+    await reportsApi.getPerformance({ ...PERIOD, groupBy: 'none', compare: false });
+    await reportsApi.downloadCsv('bookings-by-channel', PERIOD);
+
+    for (const [, config] of vi.mocked(axios.get).mock.calls) {
+      expect(config?.params).not.toHaveProperty('currency');
+    }
+  });
+});
