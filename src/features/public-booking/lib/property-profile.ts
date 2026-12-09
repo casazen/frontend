@@ -1,3 +1,4 @@
+import { isPositionSet } from '@/features/site-maps/engine/view';
 import type {
   PublicCancellationPolicy,
   PublicFloorPlanLevel,
@@ -106,6 +107,11 @@ export function usableLevels(property: Pick<PublicPropertyDetailDto, 'floorPlan'
   return (property.floorPlan?.levels ?? []).filter((level) => Boolean(level?.id) && typeof level.imageUrl === 'string' && level.imageUrl.trim() !== '');
 }
 
+export function hasMapPosition(property: Pick<PublicPropertyDetailDto, 'latitude' | 'longitude'>): boolean {
+  const { latitude, longitude } = property;
+  return isPositionSet(latitude, longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude as number) <= 180;
+}
+
 export function propertyHasZone(property: PublicPropertyDetailDto): boolean {
-  return Boolean(property.zone) || Boolean(property.near) || usablePoints(property).length > 0;
+  return Boolean(property.zone) || Boolean(property.near) || usablePoints(property).length > 0 || hasMapPosition(property);
 }

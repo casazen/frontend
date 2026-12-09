@@ -6972,6 +6972,12 @@
     "scanChooseDocument": "Which document do you want to scan?",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanTemporaryIdentityPhoto": "The document photo used to verify your identity is encrypted until you complete check-in or the link expires.",
+    "continueOnPhone": {
+      "title": "Continue on your phone",
+      "body": "Photographing the document and, when asked, taking a selfie is easier with your phone. Point your phone camera at the code: the check-in opens there and starts again from this step.",
+      "note": "The code opens your check-in: do not share it. If you prefer, you can also continue here.",
+      "qrAlt": "QR code to open this check-in on your phone"
+    },
     "scanFront": "Show the front with the photo",
     "scanLicenceFront": "Show the front of your driving licence",
     "scanLicenceBack": "Turn your driving licence over and show the back",
@@ -23331,13 +23337,14 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos children pets fees",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
           "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
-          "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first."
+          "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
+          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
         ]
       },
       "bookings": {
@@ -23368,9 +23375,10 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise",
+        "keywords": "documents gdpr export anonymise phone qr computer tablet",
         "steps": [
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
+          "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
@@ -26052,6 +26060,27 @@
         "transport": "Transport"
       },
       "unnamed": "Place"
+    },
+    "location": {
+      "mapLoading": "Loading the map…",
+      "view3d": "3D view",
+      "exactNote": "The pin shows where the home is, at the position entered by the host.",
+      "zoneNote": "The map shows the home's area, not its exact address.",
+      "openGoogleMaps": "Open the area in Google Maps",
+      "openGoogleMapsExact": "Open the location in Google Maps",
+      "newTab": "(opens in a new tab)",
+      "seeOnMap": "see on the map",
+      "map": {
+        "exactTitle": "Map of the streets around {{name}}, with the pin of the home",
+        "zoneTitle": "Map of the streets in the area of {{name}}, with the circle of the area where the home is",
+        "marker": "Location of {{name}}",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "resetBearing": "Turn north back up",
+        "enterFullscreen": "Full-screen map",
+        "exitFullscreen": "Exit full screen",
+        "attribution": "Show or hide the map sources"
+      }
     }
   },
   "publicSeo": {

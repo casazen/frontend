@@ -349,6 +349,11 @@ interface PublicPropertyProfile {
   floorPlan?: PublicFloorPlan | null;
 }
 
+export interface PublicExactPosition {
+  latitude: number;
+  longitude: number;
+}
+
 export interface PublicPropertyDetailDto extends PublicPropertyDto, PublicPropertyProfile {
   houseRules: string;
   cancellationPolicySummary: string;
@@ -357,6 +362,7 @@ export interface PublicPropertyDetailDto extends PublicPropertyDto, PublicProper
   weekendSurchargePercent?: number;
   currency: string;
   acceptsBookings?: boolean;
+  exactPosition?: PublicExactPosition | null;
   hostName?: string | null;
   publicPhone?: string | null;
   canonicalUrl?: string | null;

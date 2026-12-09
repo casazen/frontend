@@ -20,6 +20,7 @@ import {
 } from '../lib/document-prefill';
 import { ALLOGGIATI_GENDERS } from '../schemas/checkin.schema';
 import { ID1_CARD_RATIO } from '../lib/document-guidance';
+import { ContinueOnPhone } from './continue-on-phone';
 import { DocumentCameraGuide } from './document-camera-guide';
 
 // A long label wraps on a phone instead of running off the screen.
@@ -82,6 +83,7 @@ export function DocumentReadStep({
     <div className="space-y-4" data-testid="checkin-document-step">
       {choosingDocument && <p className="text-sm text-muted-foreground">{t('checkin.scanIntro')}</p>}
       {choosingDocument && keepsPhotoForIdentity && <p className="text-sm text-muted-foreground">{t('checkin.scanTemporaryIdentityPhoto')}</p>}
+      {choosingDocument && <ContinueOnPhone />}
       {choosingDocument ? (
         <fieldset className="space-y-2">
           <legend className="mb-2 text-sm font-semibold">{t('checkin.scanChooseDocument')}</legend>
