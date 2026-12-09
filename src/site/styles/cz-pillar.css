@@ -489,12 +489,13 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* The top slab leaves first: a lower slab that started earlier would pass through the ones still resting above it. */
   .cz-pillar-layer {
-    animation: cz-pillar-explode 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) calc(200ms + var(--i) * 120ms) backwards;
+    animation: cz-pillar-explode 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) calc(200ms + (3 - var(--i)) * 120ms) backwards;
   }
 
   .cz-pillar-float {
-    animation: cz-pillar-rise 1000ms cubic-bezier(0.2, 0.75, 0.2, 1) 560ms backwards;
+    animation: cz-pillar-land 900ms cubic-bezier(0.2, 0.75, 0.2, 1) 700ms backwards;
   }
 
   .cz-pillar-gyro__orbit {
@@ -511,10 +512,11 @@
     }
   }
 
-  @keyframes cz-pillar-rise {
+  /* The gyro comes down from above: rising through the stack, its upright plane would cut the slabs on the way. */
+  @keyframes cz-pillar-land {
     from {
       opacity: 0;
-      transform: translateZ(calc(var(--thick) * 4)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1));
+      transform: translateZ(calc(var(--gap) * 3 + 6.5em)) rotateZ(calc(var(--rz) * -1)) rotateX(calc(var(--rx) * -1));
     }
   }
 
@@ -537,23 +539,23 @@
     animation: cz-pillar-label 500ms ease-out backwards;
   }
 
-  .cz-pillar-leaders g[data-layer='data'],
-  .cz-pillar-label[data-layer='data'] {
+  .cz-pillar-leaders g[data-layer='you'],
+  .cz-pillar-label[data-layer='you'] {
     animation-delay: 1150ms;
-  }
-
-  .cz-pillar-leaders g[data-layer='rules'],
-  .cz-pillar-label[data-layer='rules'] {
-    animation-delay: 1250ms;
   }
 
   .cz-pillar-leaders g[data-layer='ai'],
   .cz-pillar-label[data-layer='ai'] {
+    animation-delay: 1250ms;
+  }
+
+  .cz-pillar-leaders g[data-layer='rules'],
+  .cz-pillar-label[data-layer='rules'] {
     animation-delay: 1350ms;
   }
 
-  .cz-pillar-leaders g[data-layer='you'],
-  .cz-pillar-label[data-layer='you'] {
+  .cz-pillar-leaders g[data-layer='data'],
+  .cz-pillar-label[data-layer='data'] {
     animation-delay: 1450ms;
   }
 
@@ -565,7 +567,6 @@
   }
 }
 
-/* «In breve»: the definition the page answers with. */
 .cz-pillar-summary {
   max-width: 72rem;
   margin-inline: auto;
@@ -623,7 +624,7 @@
   font-size: 0.8125rem;
 }
 
-/* The table of contents sticks under the header; anchors on the page stop under both bars. */
+/* Anchors on a page with the table of contents stop under both sticky bars, not only under the header. */
 html:has(.cz-pillar-toc) {
   scroll-padding-top: calc(var(--cz-header-h, 4.5rem) + var(--cz-pillar-toc-h) + 0.75rem);
 }
@@ -697,7 +698,7 @@ html:has(.cz-pillar-toc) {
   color: #ffffff;
 }
 
-/* «Cosa l'AI di CasaZen non fa»: a dark band between the white comparison and the prices. */
+/* Dark between the white comparison and the cream prices, so that no two neighbouring bands share a tone. */
 .cz-pillar-limits {
   position: relative;
   overflow: hidden;

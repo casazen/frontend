@@ -29182,7 +29182,7 @@
         "items": {
           "alloggiati": {
             "lead": "Non invia nulla ad Alloggiati Web né all'ISTAT",
-            "text": "Per Alloggiati Web raccoglie i dati e prepara il file, il caricamento sul portale resta a te."
+            "text": "Per Alloggiati Web raccoglie i dati e prepara il file; il caricamento sul portale resta a te."
           },
           "replies": {
             "lead": "Non risponde agli ospiti senza il tuo sì",
@@ -29198,7 +29198,7 @@
           },
           "codes": {
             "lead": "Non vede i codici di accesso né la password del Wi-Fi",
-            "text": "Non passano mai dall'AI."
+            "text": "Codici e password non passano mai dall'AI."
           }
         },
         "data": {
@@ -29231,6 +29231,38 @@
       "principle2Text": "Le prenotazioni dirette si pagano con Stripe sul tuo conto: CasaZen non trattiene commissioni sulle prenotazioni.",
       "principle3Title": "Stime, non promesse",
       "principle3Text": "Dove un numero è una stima, come nei riepiloghi fiscali, lo scriviamo. E dove CasaZen non ha una tariffa, non ne inventa una."
+    },
+    "reach": {
+      "nav": {
+        "label": "Menu principale",
+        "home": "CasaZen, pagina iniziale",
+        "solutions": "Soluzioni",
+        "shortRent": "Affitti brevi",
+        "longRent": "Affitti lunghi",
+        "suppliers": "Per i fornitori",
+        "ai": "PMS AI",
+        "features": "Funzionalità",
+        "pricing": "Prezzi",
+        "guides": "Guide",
+        "search": "Cerca casa",
+        "login": "Accedi",
+        "switchLanguage": "English",
+        "switchLanguageLabel": "Passa all'inglese",
+        "menu": "Menu",
+        "closeMenu": "Chiudi il menu"
+      },
+      "cta": {
+        "demo": "Prova la demo",
+        "demoHint": "Dati di esempio, senza account.",
+        "invite": "Richiedi un invito",
+        "inviteHint": "Si apre un'e-mail da controllare e inviare: ti ricontattiamo noi.",
+        "inviteOnly": "Accesso su invito",
+        "subject": "Richiesta di invito a CasaZen"
+      },
+      "bar": {
+        "label": "Azioni rapide",
+        "text": "Su invito · 0% di commissioni CasaZen"
+      }
     },
     "invite": {
       "notice": "CasaZen è in fase di avvio: per ora l'accesso è solo su invito.",

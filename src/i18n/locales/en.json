@@ -29198,7 +29198,7 @@
           },
           "codes": {
             "lead": "It never sees access codes or the Wi-Fi password",
-            "text": "They never go through the AI."
+            "text": "Codes and passwords never go through the AI."
           }
         },
         "data": {
@@ -29231,6 +29231,38 @@
       "principle2Text": "Direct bookings are paid with Stripe into your account: CasaZen takes no commission on bookings.",
       "principle3Title": "Estimates, not promises",
       "principle3Text": "Where a number is an estimate, as in the tax summaries, we say so. And where CasaZen has no rate, it does not invent one."
+    },
+    "reach": {
+      "nav": {
+        "label": "Main menu",
+        "home": "CasaZen, home page",
+        "solutions": "Solutions",
+        "shortRent": "Short rentals",
+        "longRent": "Long rentals",
+        "suppliers": "For suppliers",
+        "ai": "AI PMS",
+        "features": "Features",
+        "pricing": "Pricing",
+        "guides": "Guides",
+        "search": "Find a home",
+        "login": "Log in",
+        "switchLanguage": "Italiano",
+        "switchLanguageLabel": "Switch to Italian",
+        "menu": "Menu",
+        "closeMenu": "Close menu"
+      },
+      "cta": {
+        "demo": "Try the demo",
+        "demoHint": "Sample data, no account needed.",
+        "invite": "Request an invite",
+        "inviteHint": "Opens an e-mail for you to check and send: we will get back to you.",
+        "inviteOnly": "Invite-only access",
+        "subject": "Invitation request for CasaZen"
+      },
+      "bar": {
+        "label": "Quick actions",
+        "text": "Invite only · 0% CasaZen commission"
+      }
     },
     "invite": {
       "notice": "CasaZen is just getting started: for now access is by invitation only.",
