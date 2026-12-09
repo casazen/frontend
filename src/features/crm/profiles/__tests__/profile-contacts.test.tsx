@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import { toast } from 'sonner';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { CrmApi } from '@/api/crm.api';
 import type { CrmContact } from '@/types/crm.types';
@@ -42,20 +44,27 @@ function problem(status: number, code: string): AxiosError {
   return new AxiosError(code, String(status), undefined, undefined, response);
 }
 
-function renderContacts(contacts: CrmContact[], options: { canWrite?: boolean; primaryGuestId?: string | null } = {}) {
+function renderContacts(
+  contacts: CrmContact[],
+  options: { canWrite?: boolean; primaryGuestId?: string | null; checkInSoftOptIn?: boolean } = {},
+) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <ProfileContacts
-            profileId={PROFILE}
-            contacts={contacts}
-            primaryGuestId={options.primaryGuestId === undefined ? GUEST : options.primaryGuestId}
-            canWrite={options.canWrite ?? true}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider
+        value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInSoftOptIn: options.checkInSoftOptIn ?? false }, isLoading: false }}
+      >
+        <QueryClientProvider client={client}>
+          <MemoryRouter>
+            <ProfileContacts
+              profileId={PROFILE}
+              contacts={contacts}
+              primaryGuestId={options.primaryGuestId === undefined ? GUEST : options.primaryGuestId}
+              canWrite={options.canWrite ?? true}
+            />
+          </MemoryRouter>
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </I18nextProvider>,
   );
 }
@@ -240,6 +249,26 @@ describe('ProfileContacts: the contacts of a profile', () => {
     const sentence = screen.getByTestId('crm-contact-reachability');
     expect(sentence).toHaveTextContent(i18n.t('crm.contacts.reachability.channelNotAvailable'));
     expect(sentence).not.toHaveTextContent(i18n.t('crm.contacts.reachability.marketable'));
+  });
+
+  it.each([
+    ['SoftOptIn', 'CheckIn', 'crm.contacts.reachability.softOptIn'],
+    ['SoftOptIn', 'DirectBooking', 'crm.contacts.reachability.softOptIn'],
+    ['Consent', 'CheckIn', 'crm.contacts.reachability.givenForStay'],
+    ['Consent', 'GuestPage', 'crm.contacts.reachability.givenForStay'],
+  ] as const)('ProfileContacts_AnAddressGivenForTheStay_%s_%s_IsReachableWithNoConfirmationToAskOrShow', (legalBasis, origin, key) => {
+    renderContacts(
+      [contact({ legalBasis, origin, confirmation: 'Unconfirmed', marketable: true, reachabilityReason: null, canRequestConfirmation: false })],
+      { checkInSoftOptIn: true },
+    );
+
+    const sentence = screen.getByTestId('crm-contact-reachability');
+    expect(sentence).toHaveTextContent(i18n.t(key));
+    expect(sentence).not.toHaveTextContent(i18n.t('crm.contacts.reachability.marketable'));
+    expect(sendButton()).not.toBeInTheDocument();
+    const item = within(screen.getByTestId('crm-contact'));
+    expect(item.queryByText(i18n.t('crm.contacts.fields.confirmation'))).not.toBeInTheDocument();
+    expect(item.queryByText(i18n.t('crm.contacts.confirmation.Unconfirmed'))).not.toBeInTheDocument();
   });
 
   it('ProfileContacts_NoReasonAndNotMarketable_StillSaysItCannotBeWrittenTo', () => {

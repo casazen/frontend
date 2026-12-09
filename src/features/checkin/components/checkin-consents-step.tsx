@@ -38,6 +38,7 @@ export function CheckInConsentsStep({ context, activeRulesVersion, rulesAccepted
         privacyNoticeVersion={context.privacyNoticeVersion}
         privacyNoticeOrgSlug={context.privacyNoticeOrgSlug}
         marketingConsentVersion={context.marketingConsentVersion}
+        softOptInNoticeVersion={context.softOptInNoticeVersion}
         swissStay={isSwissStay(swissRulesOf(context.requiredGuestFields))}
       />
     </>

@@ -28,7 +28,7 @@ const TEXTS = {
   it: {
     title: 'Le regole italiane, passo per passo',
     steps: ['Attivazione guidata', 'CIN', 'Check-in online', 'Alloggiati Web', 'Imposta di soggiorno', 'Report e stime'],
-    statuses: ['Ti guida CasaZen', 'Lo fa CasaZen', 'Lo fa CasaZen', 'Resta a te: il caricamento sul portale', 'Lo fa CasaZen', 'Lo fa CasaZen'],
+    statuses: ['Ti guida CasaZen', 'Lo fa CasaZen', 'Lo fa CasaZen', 'Lo fa CasaZen', 'Lo fa CasaZen', 'Lo fa CasaZen'],
     leftToYou: 'Resta a te',
     terms: ['Il piano di oggi', 'Faccio io', 'Aspetto', 'Resta a te'],
     src: '/site/ai/autopilot.webp',
@@ -40,7 +40,7 @@ const TEXTS = {
   en: {
     title: 'Italian rules, step by step',
     steps: ['Guided activation', 'CIN', 'Online check-in', 'Alloggiati Web', 'Tourist tax', 'Reports and estimates'],
-    statuses: ['CasaZen guides you', 'CasaZen does it', 'CasaZen does it', 'Left to you: uploading it to the portal', 'CasaZen does it', 'CasaZen does it'],
+    statuses: ['CasaZen guides you', 'CasaZen does it', 'CasaZen does it', 'CasaZen does it', 'CasaZen does it', 'CasaZen does it'],
     leftToYou: 'Left to you',
     terms: ["Today's plan", 'I do', 'I wait', 'Left to you'],
     src: '/site/ai/autopilot-en.webp',
@@ -61,7 +61,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
+describe('ItalyJourney (affitti brevi «Le regole italiane, passo per passo»)', () => {
   it.each(LANGS)('render_%s_listsSixStepsEachWithItsHeadingAndStatus', (lng) => {
     const root = serverDom(<Journey lng={lng} />);
     const texts = TEXTS[lng];
@@ -72,13 +72,12 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
     expect(steps(root).map(statusOf)).toEqual(texts.statuses);
   });
 
-  it.each(LANGS)('render_%s_leavesOnlyTheAlloggiatiUploadToTheHost', (lng) => {
+  it.each(LANGS)('render_%s_letsCasaZenSendAlloggiatiAndLeavesNoStepToTheHost', (lng) => {
     const root = serverDom(<Journey lng={lng} />);
-    const leftToHost = steps(root).filter((step) => statusOf(step).startsWith(TEXTS[lng].leftToYou));
+    const alloggiati = steps(root).find((step) => step.querySelector('h3')?.textContent === 'Alloggiati Web');
 
-    expect(leftToHost).toHaveLength(1);
-    expect(leftToHost[0].querySelector('h3')?.textContent).toBe('Alloggiati Web');
-    expect(leftToHost[0].querySelector('.cz-italy-pill')?.getAttribute('data-status')).toBe('you');
+    expect(steps(root).filter((step) => statusOf(step).startsWith(TEXTS[lng].leftToYou))).toHaveLength(0);
+    expect(alloggiati?.querySelector('.cz-italy-pill')?.getAttribute('data-status')).toBe('does');
   });
 
   it.each(LANGS)('render_%s_showsTheRealWindowCutIntoFourSlabsWithOneDescription', (lng) => {
@@ -110,16 +109,10 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
     }
   });
 
-  it.each(LANGS)('render_%s_namesIstatOnlyWhereItSaysTheHostSendsIt', (lng) => {
-    const root = serverDom(<Journey lng={lng} />);
-    const youLabel = root.querySelector('figure ol > li[data-part="you"]');
-    const elsewhere = [...root.querySelectorAll('h2, p, h3, li, figcaption, a')].filter(
-      (element) => !youLabel?.contains(element) && !element.contains(youLabel),
-    );
+  it.each(LANGS)('render_%s_neverSaysTheHostSendsAlloggiatiOrIstat', (lng) => {
+    const text = serverDom(<Journey lng={lng} />).textContent ?? '';
 
-    expect(youLabel?.textContent).toContain('ISTAT');
-    for (const element of elsewhere) expect(element.textContent, element.outerHTML).not.toContain('ISTAT');
-    for (const image of root.querySelectorAll('img')) expect(image.getAttribute('alt')).not.toContain('ISTAT');
+    expect(text).not.toMatch(/ISTAT|caricamento sul portale|uploading it to the portal|non si inviano|does not send/);
   });
 
   it.each(LANGS)('render_%s_hasNoRawKeysPricesOrInventedProof', (lng) => {

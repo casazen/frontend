@@ -1,6 +1,8 @@
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { greetingMessage } from '@/lib/whatsapp-messages';
 import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-facts';
 import { getGenderLabel } from '@/lib/i18n-labels';
 import { formatDate } from '@/lib/utils';
@@ -28,9 +30,17 @@ export function GuestDataTab({ guest }: GuestDataTabProps) {
           </Fact>
           <Fact label={t('guests.phone')}>
             {guest.phoneNumber ? (
-              <a href={`tel:${guest.phoneNumber.replace(/\s+/g, '')}`} className={FACT_LINK}>
-                <Phone aria-hidden="true" className="me-2 size-4 shrink-0" />{guest.phoneNumber}
-              </a>
+              <span className="flex flex-col items-start gap-2">
+                <a href={`tel:${guest.phoneNumber.replace(/\s+/g, '')}`} className={FACT_LINK}>
+                  <Phone aria-hidden="true" className="me-2 size-4 shrink-0" />{guest.phoneNumber}
+                </a>
+                <WhatsAppButton
+                  phone={guest.phoneNumber}
+                  message={greetingMessage(guest.firstName, t)}
+                  size="sm"
+                  testId="guest-whatsapp"
+                />
+              </span>
             ) : (
               '—'
             )}

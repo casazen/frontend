@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { greetingMessage } from '@/lib/whatsapp-messages';
 import { PlainSection } from '@/components/shared/calm';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Button } from '@/components/ui/button';
@@ -90,11 +92,12 @@ export function ClientDetail({ client }: { client: SupplierClient }) {
             <div className="space-y-1 text-sm">
               {contact.name?.trim() ? <p className="break-words font-medium">{contact.name}</p> : null}
               {contact.phone?.trim() ? (
-                <div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-2 underline" data-testid="supplier-client-phone">
                     <Phone aria-hidden="true" className="size-4" />
                     {contact.phone}
                   </a>
+                  <WhatsAppButton phone={contact.phone} message={greetingMessage(contact.name, t)} size="sm" testId="supplier-client-whatsapp" />
                 </div>
               ) : null}
               {contact.email?.trim() ? (

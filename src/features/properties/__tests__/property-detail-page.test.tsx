@@ -197,6 +197,7 @@ describe('PropertyDetailPage', () => {
       isLoading: false,
       isError: false,
     } as ReturnType<typeof propertyQueries.useProperty>);
+    vi.mocked(propertyQueries.useProperties).mockReturnValue({ data: [] } as unknown as ReturnType<typeof propertyQueries.useProperties>);
     pauseMutation = { mutate: vi.fn(), isPending: false };
     activateMutation = { mutate: vi.fn(), isPending: false };
     vi.mocked(propertyQueries.usePauseProperty).mockReturnValue(

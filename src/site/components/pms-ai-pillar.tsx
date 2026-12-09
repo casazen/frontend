@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { ShotCrop, type ShotRect } from './shot-crop';
+import { usePlayOnView } from './use-play-on-view';
 import { useTilt } from './use-tilt';
 
 type Layer = 'you' | 'ai' | 'rules' | 'data';
@@ -139,9 +140,11 @@ function CalendarSlab() {
 export function PillarHeroVisual() {
   const { t, i18n } = useTranslation();
   const tilt = useTilt<HTMLElement>(6);
+  const board = useRef<HTMLDivElement>(null);
+  usePlayOnView(board);
   return (
     <figure ref={tilt} className="cz-pillar-hero">
-      <div className="cz-pillar-board">
+      <div ref={board} className="cz-pillar-board" data-play="">
         <div className="cz-pillar-stage" aria-hidden="true">
           <div className="cz-pillar-stack">
             <div className="cz-pillar-layer" data-layer="data" style={{ '--i': 0 } as CSSProperties}>

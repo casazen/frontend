@@ -88,6 +88,11 @@ export interface PublicCheckInContextDto {
    */
   orgSlug?: string;
   marketingConsentVersion?: string;
+  /**
+   * Version of the soft opt-in notice (art. 130 c. 4 Codice privacy) for the guest who booked: present only for a confirmed booking and when the
+   * notice is configured. The page shows the notice and the objection box only then.
+   */
+  softOptInNoticeVersion?: string;
   requiredGuestFields?: string[];
   askVehiclePlate?: boolean;
   language?: string;
@@ -166,9 +171,10 @@ export interface PublicCheckInInvoiceRequest extends InvoiceDataText {
 }
 
 /**
- * Body of `POST /public/checkin/{token}` (API DTO `PublicCheckInSubmitRequest`). No consent for the Alloggiati
- * registration (legal obligation, CO-15): only the optional marketing consent, offered when the context has its version.
- * NF-05 adds per-channel consent with a separate marketing email.
+ * Body of `POST /public/checkin/{token}` (API DTO `PublicCheckInSubmitRequest`). No consent for the Alloggiati registration (legal obligation):
+ * only the marketing choices, never pre-ticked. The guest who booked is on the soft opt-in when the context has its notice, and may object
+ * (`marketingObjection`) or give their own address (`softOptInEmail`, needed when the address of the booking is an OTA relay); another guest
+ * of the stay consents with the e-mail channel and their address.
  */
 export interface PublicCheckInSubmitRequest {
   houseRulesVersion?: string;
@@ -177,6 +183,8 @@ export interface PublicCheckInSubmitRequest {
   marketingConsentEmail: boolean;
   marketingConsentWhatsApp: boolean;
   marketingEmail?: string | null;
+  marketingObjection: boolean;
+  softOptInEmail?: string | null;
   /**
    * The optional answer to «Ti serve la fattura?» (FIS-01): present only when the guest said yes. A guest who skips the step, or says no, sends no
    * block at all, and the check-in is never blocked by it.

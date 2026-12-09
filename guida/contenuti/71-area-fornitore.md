@@ -61,7 +61,7 @@ Le richieste arrivano da due strade:
 - da un **gestore** CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un **cliente della tua vetrina** («Dal tuo sito»), dove è attiva la prenotazione online (vedi [[vetrina-fornitore]]).
 
-**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail); accanto al telefono, «Scrivi su WhatsApp» apre in una nuova scheda la chat con il cliente, con un messaggio già pronto sulla richiesta. La chat resta in WhatsApp: per orari e importi usa i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 ### Il tempo per rispondere
 Ogni richiesta ha un tempo limite, scritto nella richiesta («Rispondi entro le 14:30»). Per impostazione predefinita un gestore aspetta **due ore**; se ha chiesto anche ad altri fornitori di riserva, il fornitore scelto ha **un'ora**. Dove l'annullamento automatico è attivo ([[per-iniziare#cosa-significa-su-attivazione]]: lo accende CasaZen), passato il tempo CasaZen annulla la richiesta e avvisa te e il gestore («Nessuno ha risposto in tempo»); dove non è attivo, la richiesta resta aperta finché non rispondi o il gestore non la annulla. In ogni caso il gestore sta aspettando: rispondi appena puoi. La risposta più rapida migliora il tuo «Tempo di risposta» (lo vedi in Dashboard e i gestori lo vedono sulla tua scheda come «Risponde in genere entro…»).
@@ -93,6 +93,7 @@ Se sei una **riserva** lo vedi nella richiesta («Sei una riserva per questa ric
 In **Impostazioni › Risposte** puoi attivare «Accetta in automatico i clienti abituali». Funziona così:
 - vale per i gestori con cui hai già preso **almeno 3 lavori** (quelli annullati non contano): la prima richiesta accettata in automatico è la quarta;
 - vale per i servizi **con un prezzo** e solo se l'orario scelto è **libero nella tua agenda**; non vale per i servizi su preventivo né per i clienti privati della vetrina;
+- vale anche per le **pulizie al check-out** che un gestore ti manda in automatico, se ti ha tra i **fornitori di fiducia** di quell'immobile: al prezzo concordato con lui e solo se l'orario è **dentro i tuoi orari e libero** (niente ferie, giorni chiusi, altri lavori o pause in mezzo, e non oltre i lavori del giorno). Qui non servono i 3 lavori e non conta il preavviso minimo; se l'orario è già passato o non è libero, la richiesta ti arriva da accettare come sempre;
 - ti avvisiamo ogni volta che una richiesta viene accettata da sola;
 - puoi **annullare il lavoro** dalla richiesta, indicando un motivo, fino a quando non lo avvii.
 
@@ -120,7 +121,7 @@ Dove i pagamenti online sono attivi, in **Incassi** leggi la regola che vale per
 Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una **segnalazione** nella richiesta. Il pagamento resta **trattenuto da CasaZen**. Hai **6 ore** per rispondere, **una volta sola**, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo). Se non rispondi la segnalazione passa comunque al team CasaZen, che decide; puoi rispondere anche dopo, finché CasaZen non ha deciso. La segnalazione si chiude **entro un giorno** dall'apertura: se a quel punto CasaZen non ha deciso, è risolta **a favore del cliente**, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
 ### Dove sono i dati del cliente
-Telefono ed e-mail del cliente li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
+Telefono ed e-mail del cliente (con «Scrivi su WhatsApp» accanto al telefono) li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
 
 ## Come fare
 
@@ -330,7 +331,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - Il tempo per rispondere è **due ore** per impostazione predefinita; **un'ora** per il fornitore scelto quando ci sono riserve (poi un'altra ora di gara tra le riserve).
 - Il motivo del rifiuto o dell'annullamento è visibile al cliente: massimo 500 caratteri.
 - Una **riserva** non ha penalità se il primo fornitore accetta.
-- **Accettazione automatica**: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero.
+- **Accettazione automatica**: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero; per le pulizie al check-out dei gestori che ti hanno tra i fornitori di fiducia dell'immobile, al prezzo concordato e con l'orario libero nella tua agenda.
 - **Preventivo**: importi da € 0,01 a € 100.000 (totale massimo € 100.000); il cliente deve approvarlo.
 - **Importo finale** oltre il 20 % del preventivo: conferma del cliente.
 - **Servizio**: nome fino a 60 caratteri, riga fino a 200, descrizione fino a 2000; supplementi fino a 10; il numero massimo di servizi è limitato (se lo raggiungi, elimina un servizio).

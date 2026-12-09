@@ -59,5 +59,7 @@
   ],
   "marketingConsentEmail": false,
   "marketingConsentWhatsApp": false,
-  "marketingEmail": null
+  "marketingEmail": null,
+  "marketingObjection": false,
+  "softOptInEmail": null
 }

@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
+import { BadgeCheck, BellRing, CalendarCheck, CalendarDays, CreditCard, Euro, ExternalLink, MessageCircle, Phone, RotateCcw, UserRound, Wrench, X, XCircle } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
@@ -23,6 +23,7 @@ import {
   mayDo,
   phoneHref,
   remindWaitText,
+  supplierWhatsAppHref,
   waitsForHost,
   type HostPermissions,
 } from './intervention-model';
@@ -252,6 +253,8 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
         const entries: ListMenuEntry[] = [{ id: 'page', label: t('interventions.action.openPage'), icon: ExternalLink, href: interventionPath(request.id) }];
         const phone = request.supplierContact?.phone?.trim();
         if (phone) entries.push({ id: 'call', label: t('interventions.action.call'), icon: Phone, href: phoneHref(phone), testId: 'intervention-row-call' });
+        const whatsApp = supplierWhatsAppHref(request, i18n.language, t);
+        if (whatsApp) entries.push({ id: 'whatsapp', label: t('whatsAppLink.open'), icon: MessageCircle, href: whatsApp, external: true, testId: 'intervention-row-whatsapp' });
         if (canManage && canDo(request, 'rejectProposal')) {
           entries.push({ id: 'reject', label: t('interventions.action.rejectProposal'), icon: X, disabled: busy, onSelect: () => steps.rejectProposal(request) });
         }

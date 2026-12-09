@@ -46,7 +46,8 @@
   "reasons": {
     "reachable": {
       "label": "Reachable",
-      "explain": "They agreed to e-mails and confirmed the address: they get the campaign."
+      "explain": "They agreed to e-mails and confirmed the address: they get the campaign.",
+      "explainStay": "They may receive promotional e-mails: customers who did not object, consent given with the booking or the stay, or a confirmed address. They get the campaign."
     },
     "capped": {
       "label": "Monthly limit reached",
@@ -54,7 +55,8 @@
     },
     "not_confirmed": {
       "label": "To confirm",
-      "explain": "They agreed but have not clicked the link in the confirmation e-mail yet. Until they confirm, nobody may write to them."
+      "explain": "They agreed but have not clicked the link in the confirmation e-mail yet. Until they confirm, nobody may write to them.",
+      "explainStay": "They come from an imported list or the welcome page and have not clicked the link in the confirmation e-mail yet. Until they confirm, nobody may write to them."
     },
     "no_basis": {
       "label": "No consent",

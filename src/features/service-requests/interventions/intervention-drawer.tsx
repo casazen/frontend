@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getHttpStatus } from '@/lib/api-errors';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { useIntervention } from '@/queries/use-service-requests';
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { InterventionGroup } from './intervention-group';
@@ -31,6 +33,7 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
   const permissions = useHostPermissions();
   const actions = useInterventionActions();
   const { data: request, isLoading, isError, error, refetch } = useIntervention(id, { poll: actions.paymentSent });
+  const propertyPhotos = usePropertyPhotoMap();
 
   if (isLoading) return <SkeletonLine lines={5} />;
 
@@ -60,7 +63,12 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
             <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
             <StatusBadge kind="request" status={request.status} />
           </div>
-          {request.propertyName ? <p className="break-words text-sm text-foreground/70">{[request.propertyName, request.propertyCity].filter(Boolean).join(' · ')}</p> : null}
+          {request.propertyName ? (
+            <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
+              <PropertyNameWithThumb name={request.propertyName} photoUrls={propertyPhotos.get(request.propertyId)} className="max-w-full" />
+              {request.propertyCity ? <span className="break-words">· {request.propertyCity}</span> : null}
+            </p>
+          ) : null}
         </div>
       </div>
 

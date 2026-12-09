@@ -128,6 +128,23 @@ describe('the cards of an intervention (the page of the host)', () => {
     expect(within(supplier).getByTestId('intervention-supplier-email')).toHaveAttribute('href', 'mailto:info@quokka.test');
   });
 
+  it('InterventionCards_SupplierPhone_OpensItsWhatsAppChatWithTheRequestWritten', () => {
+    renderCards({ supplierContact: { phone: '+41 91 123 45 67' } });
+
+    const link = within(card('Fornitore')).getByRole('link', { name: /Scrivi su WhatsApp/ });
+    const href = new URL(link.getAttribute('href') ?? '');
+    expect(href.origin + href.pathname).toBe('https://wa.me/41911234567');
+    expect(href.searchParams.get('text')).toMatch(/^Ciao, ti scrivo per la richiesta «Pulizie» per FLORIDA ASCONA Room 10 · Ascona, .+, che ti ho inviato su CasaZen\.$/);
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('InterventionCards_SupplierPhoneWhatsAppCannotOpen_HasNoWhatsAppLink', () => {
+    renderCards({ supplierContact: { phone: 'chiamare in ufficio' } });
+
+    expect(screen.queryByTestId('intervention-supplier-whatsapp')).not.toBeInTheDocument();
+  });
+
   it('InterventionCards_SupplierWithoutContactOrName_ShowsNoLinkAndSaysTheNameIsNotGiven', () => {
     renderCards({ supplierName: null, supplierContact: null });
 

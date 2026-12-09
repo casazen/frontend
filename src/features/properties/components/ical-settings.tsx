@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarOff, CalendarSync, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { InfoCard } from '@/components/shared/calm';
 import { BrandLogo } from '@/components/shared/brand-logo';
+import { ChannelPill } from '@/components/shared/channel-chip';
 import { ManualHint } from '@/components/shared/manual-hint';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +26,7 @@ import {
   useSyncPropertyIcalFeed,
 } from '@/queries/use-property-ical';
 import type { PropertyIcalFeed, PropertyIcalFeedChannel, PropertyIcalImportStatus } from '@/types/property-ical';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { IcalExportSection } from './ical-export-section';
 
 interface IcalSettingsProps {
@@ -191,7 +193,7 @@ function FeedRow({ propertyId, feed, onRemove, removing }: FeedRowProps) {
           <div className="min-w-0 space-y-1">
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {feedName(feed, t)}
-              {feed.label?.trim() && <Badge variant="outline">{t(`ical.channels.${feed.channel}`)}</Badge>}
+              {feed.label?.trim() && <ChannelPill name={t(`ical.channels.${feed.channel}`)} icon={CHANNEL_ICONS[channelOf(feed.channel)]} channel={feed.channel} />}
             </p>
             {feed.maskedImportUrl && (
               <p className="truncate font-mono text-xs text-muted-foreground">{feed.maskedImportUrl}</p>
