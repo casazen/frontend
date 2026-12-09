@@ -1,13 +1,9 @@
 import {
-  BookOpen,
-  Building2,
+  Calculator,
   CalendarClock,
   CalendarDays,
-  Calculator,
-  ClipboardList,
   Globe,
   Handshake,
-  House,
   Inbox,
   Info,
   KeyRound,
@@ -15,8 +11,6 @@ import {
   ListChecks,
   Mail,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
   Store,
   Wallet,
   type LucideIcon,
@@ -24,21 +18,25 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CasaZenRing } from '@/components/brand/casazen-mark';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH, type SeoFeaturedPage } from '@/features/public-seo/seo-paths';
+import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { TourEntry } from './demo-tour';
+import { AiDeskScene, HeroProofRow } from './ai-desk-scene';
+import { PricingSection } from './ai-sections';
+import { AreaPrism } from './area-prism';
+import { AutonomyCatalogue } from './autonomy-catalogue';
+import { DayDeck } from './day-deck';
 import { HomeSearch } from './home-search';
-import { ChannelsCatalogue, ChannelsStrip, ProductShowcase, SiteExamples } from './home-showcase';
-import { HeroArt, ThemeSwatches } from './site-art';
+import { BrowserFrame, ChannelsCatalogue } from './home-showcase';
+import { ItalyJourney } from './italy-journey';
+import { AiGyro } from './pms-ai-pillar';
 import {
   BulletList,
   CardGrid,
   CheckList,
-  Compare,
   Eyebrow,
   Faq,
-  FactsStrip,
   FeatureCard,
   IconTile,
   PageHeader,
@@ -50,62 +48,37 @@ import {
 } from './site-blocks';
 
 /**
- * Content of the pages of the public site (SEO-VETRINA). Every claim matches a feature that exists today (inventory of
- * 2026-10-13): no channel-manager API, no automatic Alloggiati Web transmission, no Ross1000/CIR in the product, no team,
- * mobile app. AI Agents are offered as a separate module. The figures of the strip under the hero are facts of the product, not
- * statistics: there are no customers, ratings or testimonials to quote, and none is invented.
+ * Content of the pages of the public site. Every claim matches a feature that exists today, and the home shows it with
+ * screens recorded from the app with example data: there are no customers, ratings or testimonials to quote, and none is invented.
  *
- * CasaZen is on private invitation (product owner, 2026-10-13): there is no sign-up button, no prices and no plans. The call
- * to action is "ask for an invitation", an e-mail to the configured contact address (`InviteCta`).
+ * Access is still by invitation: there is no sign-up button, the call to action is "ask for an invitation", an e-mail to the configured
+ * contact address (`InviteCta`). The public prices of the plans are the ones of `site-pricing.ts` (product owner, 2026-12-09).
  *
- * The look is the brand's (the ink and the terracotta of the logo, the accents of the areas of the app for the tiles); the
- * icons and the illustrations are decoration, they add no text and no claim. The copy is in `site.*` of it.json and en.json.
+ * The home alternates its band tones (cream, ink, white, terra) so that no two neighbours share one. The copy is in `site.*` of
+ * it.json and en.json.
  */
 
 /** "Ask for an invitation": an e-mail link when the contact address is configured, otherwise only the notice. */
 export function InviteCta({ legal, variant = 'primary' }: { legal: SiteLegal; variant?: 'primary' | 'secondary' }) {
   const { t } = useTranslation();
   const href = inviteHref(legal.email, t('site.invite.subject'));
-  if (!href) return <p className="text-ink-500">{t('site.invite.notice')}</p>;
+  if (!href) return <p className="text-ink-600">{t('site.invite.notice')}</p>;
   const Link = variant === 'primary' ? PrimaryLink : SecondaryLink;
   return <Link href={href}>{t('site.invite.cta')}</Link>;
 }
-
-const COMPLIANCE: { key: string; icon: LucideIcon; tint: Tint }[] = [
-  { key: 'cin', icon: ShieldCheck, tint: 'terra' },
-  { key: 'alloggiati', icon: ClipboardList, tint: 'savoia' },
-  { key: 'checkin', icon: Smartphone, tint: 'salvia' },
-  { key: 'touristTax', icon: Landmark, tint: 'ametista' },
-  { key: 'wizard', icon: ListChecks, tint: 'ink' },
-];
-
-const OPERATIONS: { key: string; icon: LucideIcon; tint: Tint }[] = [
-  { key: 'agents', icon: Sparkles, tint: 'terra' },
-  { key: 'calendar', icon: CalendarDays, tint: 'terra' },
-  { key: 'suppliers', icon: Handshake, tint: 'salvia' },
-  { key: 'fiscal', icon: Calculator, tint: 'ametista' },
-  { key: 'longRent', icon: KeyRound, tint: 'savoia' },
-];
-
-const AUDIENCE: { key: string; icon: LucideIcon; tint: Tint }[] = [
-  { key: 'host', icon: House, tint: 'terra' },
-  { key: 'manager', icon: Building2, tint: 'ink' },
-  { key: 'landlord', icon: KeyRound, tint: 'savoia' },
-  { key: 'supplier', icon: Handshake, tint: 'salvia' },
-];
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 
 function GuideLinks({ title, pages, text }: { title: string; pages: readonly SeoFeaturedPage[]; text: (comune: string) => string }) {
   return (
     <div>
-      <h3 className="text-lg font-semibold text-ink-800">{title}</h3>
-      <ul className="mt-4 flex flex-wrap gap-2.5">
+      <h4 className="text-base font-semibold text-ink-800">{title}</h4>
+      <ul className="mt-3 flex flex-wrap gap-2">
         {pages.map((page) => (
           <li key={page.path}>
             <a
               href={page.path}
-              className="inline-flex rounded-full border border-ink-700/15 bg-white px-4 py-2 text-[0.95rem] font-medium text-ink-700 transition-colors hover:border-terra-500 hover:text-terra-800"
+              className="inline-flex min-h-11 items-center rounded-full border border-ink-700/15 bg-white px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-terra-500 hover:text-terra-800"
             >
               {text(page.comune)}
             </a>
@@ -116,187 +89,159 @@ function GuideLinks({ title, pages, text }: { title: string; pages: readonly Seo
   );
 }
 
-const RENT_KINDS = ['short', 'long'] as const;
+const TEXT_LINK = 'inline-flex min-h-11 items-center text-terra-700 underline underline-offset-4 hover:text-terra-800';
+
+const SITE_EXAMPLES = [
+  { key: 'host', src: '/site/host-site.webp' },
+  { key: 'supplier', src: '/site/supplier-site.webp' },
+] as const;
+
+function BookingBand() {
+  const { t } = useTranslation();
+  return (
+    <section aria-labelledby="sito-diretto-title" className="relative overflow-hidden bg-ink-700">
+      <CasaZenRing size={460} color="#ff9b6b" className="pointer-events-none absolute -left-32 -top-40 opacity-[0.1]" />
+      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:py-16">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
+          <div>
+            <h2 id="sito-diretto-title" className="text-balance font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              {t('site.home.booking.title')}
+            </h2>
+            <p className="mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed text-ink-100 sm:text-lg">{t('site.home.booking.text')}</p>
+          </div>
+          <div className="lg:pt-2">
+            <CheckList items={range(4).map((n) => t(`site.home.booking.point${n}`))} onDark />
+            <p className="mt-5 text-ink-200">{t('site.home.booking.domain')}</p>
+          </div>
+        </div>
+        <ul
+          aria-label={t('site.home.examples.title')}
+          tabIndex={0}
+          className="cz-snap-row mt-10 grid gap-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-2 lg:mt-12 lg:gap-12"
+        >
+          {SITE_EXAMPLES.map((item) => (
+            <li key={item.key} className="min-w-0">
+              <figure>
+                <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
+                <figcaption className="mt-4">
+                  <h3 className="font-display text-xl font-semibold text-white">{t(`site.home.examples.${item.key}.title`)}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-ink-100">{t(`site.home.examples.${item.key}.text`)}</p>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-8 text-sm text-ink-200">{t('site.home.examples.caption')}</p>
+      </div>
+    </section>
+  );
+}
+
+function FaqBand() {
+  const { t, i18n } = useTranslation();
+  return (
+    <Section title={t('site.home.faq.title')} intro={t('site.home.faq.intro')} align="center">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <Faq items={homeFaq(t, i18n.language)} />
+        <aside aria-labelledby="guide-comuni-title" className="rounded-3xl bg-cream-100 p-6 sm:p-7">
+          <h3 id="guide-comuni-title" className="font-display text-2xl font-semibold tracking-tight text-ink-800">
+            {t('site.home.guides.title')}
+          </h3>
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{t('site.home.guides.text')}</p>
+          <div className="mt-6 space-y-6">
+            <GuideLinks
+              title={t('site.home.guides.guidesTitle')}
+              pages={SEO_FEATURED_GUIDES}
+              text={(comune) => t('site.home.guides.guideLink', { comune })}
+            />
+            <GuideLinks
+              title={t('site.home.guides.taxTitle')}
+              pages={SEO_FEATURED_TAX_PAGES}
+              text={(comune) => t('site.home.guides.taxLink', { comune })}
+            />
+          </div>
+          <ul className="mt-5 flex flex-wrap gap-x-6 text-[0.95rem] font-semibold">
+            <li>
+              <a href={SEO_HUB_PATH} className={TEXT_LINK}>
+                {t('site.home.guides.cta')}
+              </a>
+            </li>
+            <li>
+              <a href={sitePageById('aiPms').path} className={TEXT_LINK}>
+                {t('site.aiPms.title')}
+              </a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </Section>
+  );
+}
 
 export function HomePage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   return (
     <>
-      <section className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
+      <section data-cz-hero className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
         <CasaZenRing size={640} className="pointer-events-none absolute -left-44 -top-60 opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:py-20">
-          <div>
-            <Eyebrow>{t('site.home.hero.eyebrow')}</Eyebrow>
-            <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.03] tracking-tight text-ink-800 sm:text-5xl xl:text-6xl">
-              <span className="block">{t('site.home.hero.title1')}</span>
-              <span className="block">{t('site.home.hero.title2')}</span>
-              <span className="block text-terra-700">{t('site.home.hero.title3')}</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-500">{t('site.home.hero.subtitle')}</p>
-            <p className="mt-4 max-w-xl text-base text-ink-600">{t('site.tour.intro')}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <TourEntry area="short" />
-              <TourEntry area="long" secondary />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:gap-10 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pt-16 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:gap-12 min-[80rem]:pb-28">
+          <div className="min-w-0 max-sm:contents">
+            <div className="max-sm:order-1">
+              <Eyebrow>{t('site.ai.hero.eyebrow')}</Eyebrow>
+              <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.03] tracking-tight text-ink-800 sm:text-5xl xl:text-6xl">
+                <span className="block">{t('site.ai.hero.title1')}</span>
+                <span className="cz-ai-gradient block">{t('site.ai.hero.title2')}</span>
+              </h1>
+            </div>
+            <div className="max-sm:order-2">
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-600 max-sm:mt-0 sm:text-lg">{t('site.heroDesk.subtitle')}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <PrimaryLink href="#ai-al-lavoro">{t('site.ai.hero.ctaWatch')}</PrimaryLink>
+                <SecondaryLink href="#prezzi">{t('site.ai.hero.ctaPrices')}</SecondaryLink>
+              </div>
+              <HeroProofRow />
             </div>
           </div>
-          <HeroArt />
+          <div className="min-w-0 max-sm:order-3 min-[80rem]:-mr-12 min-[90rem]:-mr-24">
+            <AiDeskScene core={<AiGyro size={112} />} />
+          </div>
         </div>
       </section>
 
-      <ChannelsStrip />
-
-      <FactsStrip
-        items={range(4).map((n) => ({
-          value: t(`site.home.facts.item${n}Value`),
-          label: t(`site.home.facts.item${n}Label`),
-        }))}
-      />
-
-      <HomeSearch />
-
-      <Section title={t('site.home.contrast.title')} intro={t('site.home.contrast.intro')} tone="cream">
-        <Compare
-          beforeTitle={t('site.home.contrast.beforeTitle')}
-          before={range(4).map((n) => t(`site.home.contrast.before${n}`))}
-          afterTitle={t('site.home.contrast.afterTitle')}
-          after={range(4).map((n) => t(`site.home.contrast.after${n}`))}
-        />
-      </Section>
-
-      <div id="come-funziona">
-        <Section title={t('site.home.how.title')} intro={t('site.home.how.intro')}>
-          <Steps
-            items={range(3).map((n) => ({
-              title: t(`site.home.how.step${n}Title`),
-              text: t(`site.home.how.step${n}Text`),
-            }))}
-          />
-        </Section>
+      <div className="relative z-10 min-[80rem]:-mt-16">
+        <AreaPrism />
       </div>
 
-      <Section title={t('site.home.rents.title')} intro={t('site.home.rents.intro')}>
-        <div className="grid gap-6 md:grid-cols-2">
-          {RENT_KINDS.map((kind) => (
-            <FeatureCard
-              key={kind}
-              title={t(`site.home.rents.${kind}.title`)}
-              text={t(`site.home.rents.${kind}.text`)}
-              icon={kind === 'short' ? House : KeyRound}
-              tint={kind === 'short' ? 'terra' : 'savoia'}
-              heading="h3"
-              extra
-            >
-              <PrimaryLink href={sitePageById(kind === 'short' ? 'shortRent' : 'longRent').path}>
-                {t(`site.home.rents.${kind}.cta`)}
-              </PrimaryLink>
-            </FeatureCard>
-          ))}
-        </div>
-      </Section>
+      <DayDeck />
 
-      <ProductShowcase />
+      <AutonomyCatalogue />
 
-      <SiteExamples />
+      <ItalyJourney />
 
-      <ChannelsCatalogue />
+      <BookingBand />
 
-      <Section title={t('site.home.compliance.title')} intro={t('site.home.compliance.intro')} tone="cream">
-        <CardGrid count={5}>
-          {COMPLIANCE.map(({ key, icon, tint }) => (
-            <FeatureCard
-              key={key}
-              icon={icon}
-              tint={tint}
-              title={t(`site.home.compliance.${key}Title`)}
-              text={t(`site.home.compliance.${key}Text`)}
-            />
-          ))}
-        </CardGrid>
-      </Section>
+      <ChannelsCatalogue lead />
 
-      <section className="relative overflow-hidden bg-ink-700">
-        <CasaZenRing size={460} color="#ff9b6b" className="pointer-events-none absolute -left-32 -bottom-40 opacity-[0.1]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:py-20 lg:grid-cols-2">
-          <div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{t('site.home.booking.title')}</h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-100 sm:text-lg">{t('site.home.booking.text')}</p>
-            <div className="mt-6">
-              <CheckList items={range(4).map((n) => t(`site.home.booking.point${n}`))} onDark />
+      <PricingSection legal={legal} />
+
+      <FaqBand />
+
+      <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">
+        <div className="mx-auto max-w-6xl px-5 py-[var(--cz-section-gap)] sm:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div className="max-w-2xl">
+              <h2 id="invito-title" className="text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-ink-800 sm:text-4xl lg:text-5xl">
+                {t('site.home.finalCta.title')}
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-ink-600 sm:text-lg">{t('site.home.finalCta.text')}</p>
             </div>
-            <p className="mt-6 text-ink-200">{t('site.home.booking.domain')}</p>
+            <InviteCta legal={legal} />
           </div>
-          <ThemeSwatches />
+          <div className="mt-8 sm:mt-10">
+            <HomeSearch />
+          </div>
         </div>
       </section>
-
-      <Section title={t('site.home.operations.title')} intro={t('site.home.operations.intro')}>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {OPERATIONS.map(({ key, icon, tint }) => (
-            <FeatureCard
-              key={key}
-              icon={icon}
-              tint={tint}
-              title={t(`site.home.operations.${key}Title`)}
-              text={t(`site.home.operations.${key}Text`)}
-            />
-          ))}
-        </div>
-      </Section>
-
-      <Section title={t('site.home.audience.title')} intro={t('site.home.audience.intro')} tone="cream">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {AUDIENCE.map(({ key, icon, tint }) => (
-            <FeatureCard
-              key={key}
-              icon={icon}
-              tint={tint}
-              title={t(`site.home.audience.${key}Title`)}
-              text={t(`site.home.audience.${key}Text`)}
-              extra
-            >
-              {key === 'supplier' ? (
-                <a
-                  href={sitePageById('suppliers').path}
-                  className="mt-4 inline-block text-[0.95rem] font-semibold text-terra-700 underline underline-offset-4 hover:text-terra-800"
-                >
-                  {t('site.home.audience.supplierCta')}
-                </a>
-              ) : null}
-            </FeatureCard>
-          ))}
-        </div>
-      </Section>
-
-      <Section title={t('site.home.guides.title')} intro={t('site.home.guides.text')} icon={BookOpen} tint="terra">
-        <div className="grid gap-8 sm:grid-cols-2">
-          <GuideLinks
-            title={t('site.home.guides.guidesTitle')}
-            pages={SEO_FEATURED_GUIDES}
-            text={(comune) => t('site.home.guides.guideLink', { comune })}
-          />
-          <GuideLinks
-            title={t('site.home.guides.taxTitle')}
-            pages={SEO_FEATURED_TAX_PAGES}
-            text={(comune) => t('site.home.guides.taxLink', { comune })}
-          />
-        </div>
-        <div className="mt-8">
-          <SecondaryLink href={SEO_HUB_PATH}>{t('site.home.guides.cta')}</SecondaryLink>
-        </div>
-      </Section>
-
-      <Section title={t('site.home.faq.title')} intro={t('site.home.faq.intro')} tone="cream">
-        <Faq
-          items={range(8).map((n) => ({
-            question: t(`site.home.faq.q${n}`),
-            answer: t(`site.home.faq.a${n}`),
-          }))}
-        />
-      </Section>
-
-      <Section title={t('site.home.finalCta.title')} intro={t('site.home.finalCta.text')} tone="terra">
-        <InviteCta legal={legal} />
-      </Section>
     </>
   );
 }

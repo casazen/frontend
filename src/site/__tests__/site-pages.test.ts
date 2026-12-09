@@ -15,6 +15,7 @@ describe('site pages (SEO-VETRINA)', () => {
     ['/', 'home'],
     ['/funzionalita/', 'features'],
     ['/per-i-fornitori', 'suppliers'],
+    ['/pms-ai', 'aiPms'],
   ])('sitePageByPath_%s_isThePage', (path, id) => {
     expect(sitePageByPath(path)?.id).toBe(id);
   });
@@ -43,8 +44,8 @@ describe('site links (SEO-VETRINA)', () => {
     expect(inviteHref(null, 'x')).toBeNull();
   });
 
-  it('sitePages_doNotIncludeThePricingPageOrAnySignupPath', () => {
-    expect(SITE_PAGES.map((page) => page.path)).toEqual(['/', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo']);
+  it('sitePages_includeThePmsAiPageAndNoPricingPageOrSignupPath', () => {
+    expect(SITE_PAGES.map((page) => page.path)).toEqual(['/', '/pms-ai', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo']);
   });
 });
 

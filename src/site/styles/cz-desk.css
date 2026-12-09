@@ -1,0 +1,528 @@
+/*
+ * Hero «AI desk» (components/ai-desk-scene.tsx). Crops of one real screenshot stand at different depths and tell one sequence:
+ * the guest's message, the translation, the assistant's draft, the host's approval. The resting style is the last frame of the
+ * story: the keyframes only say where each layer comes from (`from` + fill backwards), so the server HTML, reduced motion and a
+ * browser without animations all show the finished, readable composition. Chips never cover a crop.
+ */
+.cz-desk-stage {
+  --cz-tilt-x: 0deg;
+  --cz-tilt-y: 0deg;
+  position: relative;
+  perspective: 1600px;
+}
+
+.cz-desk-stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: -4% 0;
+  background:
+    radial-gradient(55% 50% at 64% 42%, rgb(255 155 107 / 0.26), rgb(255 155 107 / 0) 70%),
+    radial-gradient(45% 40% at 30% 78%, rgb(138 99 224 / 0.12), rgb(138 99 224 / 0) 70%);
+  content: '';
+  pointer-events: none;
+}
+
+.cz-desk-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-6deg);
+}
+
+.cz-desk-scene > * {
+  --cz-desk-z: 0px;
+  margin-block: 0;
+  transform: translateZ(var(--cz-desk-z));
+}
+
+.cz-desk-guest,
+.cz-desk-bubble,
+.cz-desk-draft,
+.cz-desk-draft-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(23 44 46 / 0.1);
+  box-shadow: 0 22px 44px -24px rgb(23 44 46 / 0.5), 0 6px 14px -8px rgb(23 44 46 / 0.18);
+}
+
+/* The thread of the app is #f8f6f5: the frame takes the same color, so the crop has room around it without a visible seam. */
+.cz-desk-guest {
+  border-radius: 1rem;
+  background: #f8f6f5;
+  padding: 0.5rem 0.625rem;
+}
+
+/*
+ * On a phone only the guest's two lines fit at a readable size: the frame draws the bubble around them, and it reaches a little
+ * into the page's side padding so the German stays within 1.6 source pixels per CSS pixel.
+ */
+.cz-desk-bubble {
+  margin-inline: -0.5rem;
+  border-color: #e2e0df;
+  border-radius: 1.125rem 1.125rem 1.125rem 0.375rem;
+  background: #fff;
+}
+
+/* The radii are the card's own 20 source pixels, in percent of each side, so they match at every width. */
+.cz-desk-draft {
+  border: 0;
+  border-radius: 2.39% / 7.91%;
+  background: #fff;
+  box-shadow: 0 44px 70px -34px rgb(23 44 46 / 0.6), 0 14px 26px -14px rgb(23 44 46 / 0.28);
+}
+
+.cz-desk-draft-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.75rem;
+}
+
+/* 366 of the header's 410 source pixels: the buttons keep the header's scale, so both crops read as one card. */
+.cz-desk-actions {
+  position: relative;
+  width: 89.3%;
+}
+
+.cz-desk-draft::after,
+.cz-desk-draft-card::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, rgb(255 155 107 / 0) 15%, rgb(255 155 107 / 0.35) 50%, rgb(255 155 107 / 0) 85%) no-repeat;
+  background-size: 50% 100%;
+  background-position: 200% 0;
+  content: '';
+  pointer-events: none;
+}
+
+.cz-desk-ring {
+  position: absolute;
+  border-radius: 9.2% / 28.6%;
+  outline: 2px solid var(--terra-400);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px rgb(255 155 107 / 0.22);
+  pointer-events: none;
+}
+
+.cz-desk-context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cz-desk-context > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cz-desk-chip {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 0.625rem;
+  border: 1px solid rgb(23 44 46 / 0.08);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.625rem 0.875rem 0.7rem 0.625rem;
+  color: var(--ink-800);
+  box-shadow: 0 18px 32px -18px rgb(23 44 46 / 0.5), 0 4px 10px -6px rgb(23 44 46 / 0.16);
+}
+
+.cz-desk-chip__icon {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--terra-100);
+  color: var(--terra-700);
+}
+
+.cz-desk-chip__label {
+  display: block;
+  color: var(--terra-700);
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.cz-desk-chip__quote {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* A notch under «Traduci» of the crop above: the translation is what that button shows. */
+.cz-desk-chip--translated::before {
+  position: absolute;
+  top: -0.4rem;
+  left: 1.1rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-top: 1px solid rgb(23 44 46 / 0.08);
+  border-left: 1px solid rgb(23 44 46 / 0.08);
+  background: #fff;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.cz-desk-chip--sent {
+  align-self: flex-start;
+  align-items: center;
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--ink-800);
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cz-desk-chip--sent .cz-desk-chip__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: var(--salvia-600);
+  color: #fff;
+}
+
+.cz-desk-chip__detail {
+  color: rgb(255 255 255 / 0.74);
+  font-weight: 500;
+}
+
+.cz-desk-scene > .cz-desk-chip--translated {
+  --cz-desk-z: 30px;
+  margin-top: 0.25rem;
+  margin-inline-start: 0.5rem;
+}
+
+.cz-desk-scene > .cz-desk-draft-card {
+  --cz-desk-z: 30px;
+}
+
+.cz-desk-scene > .cz-desk-chip--sent {
+  --cz-desk-z: 60px;
+  margin-inline-start: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .cz-desk-scene {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: center;
+    gap: 1.125rem 0;
+    padding-block: 2rem 0.75rem;
+    transform: rotateX(calc(3deg + var(--cz-tilt-x))) rotateY(calc(-6deg + var(--cz-tilt-y)));
+  }
+
+  .cz-desk-scene > .cz-desk-guest {
+    --cz-desk-z: 30px;
+    grid-row: 1;
+    grid-column: 1 / span 9;
+  }
+
+  .cz-desk-scene > .cz-desk-core {
+    --cz-desk-z: 120px;
+    grid-row: 1;
+    grid-column: 10 / span 3;
+    justify-self: center;
+  }
+
+  .cz-desk-scene > .cz-desk-chip--translated {
+    --cz-desk-z: 70px;
+    grid-row: 2;
+    grid-column: 1 / span 10;
+    justify-self: start;
+    margin-top: 0.375rem;
+    margin-inline-start: 1rem;
+  }
+
+  /* The full width of the column: at 1440 px the German of the draft reads at about 12 px. */
+  .cz-desk-scene > .cz-desk-draft {
+    --cz-desk-z: 90px;
+    grid-row: 3;
+    grid-column: 1 / span 12;
+  }
+
+  /* Starts where «Approva e invia» starts in the draft above it (2.27% of the same grid area). */
+  .cz-desk-scene > .cz-desk-chip--sent {
+    --cz-desk-z: 150px;
+    grid-row: 4;
+    grid-column: 1 / span 12;
+    justify-self: start;
+    margin-inline-start: calc(2.27% + 1.25rem);
+  }
+
+  /* The whole screen of the app, out of focus far behind the crops: where they come from. */
+  .cz-desk-scene > .cz-desk-context {
+    --cz-desk-z: -180px;
+    top: -1.5rem;
+    right: -1rem;
+    width: 76%;
+    height: auto;
+    clip-path: none;
+    border: 1px solid rgb(23 44 46 / 0.12);
+    border-radius: 1rem;
+    box-shadow: 0 30px 60px -30px rgb(23 44 46 / 0.45);
+    opacity: 0.55;
+    filter: blur(1.5px) saturate(0.6);
+    transform: translateZ(var(--cz-desk-z)) scale(1.12);
+    transform-origin: top right;
+  }
+
+  /* Wide enough for the screen behind to stand out past the column's edge without reaching the viewport's. */
+  @media (min-width: 1360px) {
+    .cz-desk-scene > .cz-desk-context {
+      right: -2.5rem;
+    }
+  }
+}
+
+.cz-desk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  color: var(--ink-500);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.cz-desk-replay {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgb(31 58 61 / 0.15);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-700);
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.cz-desk-replay:hover {
+  border-color: var(--terra-500);
+  color: var(--terra-800);
+}
+
+.cz-desk-replay:focus-visible {
+  outline: 2px solid var(--terra-700);
+  outline-offset: 2px;
+}
+
+@media (scripting: none) {
+  .cz-desk-replay {
+    display: none;
+  }
+}
+
+.cz-desk-proof {
+  display: grid;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: 36rem;
+  color: var(--ink-600);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cz-desk-proof > li {
+  padding: 0.75rem 0;
+}
+
+.cz-desk-proof > li + li {
+  border-top: 1px solid rgb(31 58 61 / 0.15);
+}
+
+.cz-desk-proof strong {
+  color: var(--ink-800);
+  font-weight: 650;
+}
+
+@media (min-width: 640px) {
+  .cz-desk-proof {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cz-desk-proof > li {
+    padding: 0.125rem 1.25rem;
+  }
+
+  .cz-desk-proof > li:first-child {
+    padding-left: 0;
+  }
+
+  .cz-desk-proof > li + li {
+    border-top: 0;
+    border-left: 1px solid rgb(31 58 61 / 0.15);
+  }
+}
+
+/* After the layer rules, and one class more specific, so a layer's own display never brings back the other layout's copy. */
+@media (max-width: 639px) {
+  .cz-desk .cz-desk-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .cz-desk .cz-desk-narrow {
+    display: none;
+  }
+}
+
+/* On a phone the desk sits under the call to action, often below the fold: it shows the finished story at once, never an empty frame. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .cz-desk-scene {
+    transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-context {
+    animation: cz-desk-fade 600ms ease-out backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-guest,
+  .cz-desk-scene[data-play] > .cz-desk-bubble {
+    animation: cz-desk-arrive 800ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-core {
+    animation: cz-desk-chip 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 600ms backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-chip--translated {
+    animation: cz-desk-chip 500ms cubic-bezier(0.2, 0.7, 0.2, 1) 1100ms backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-draft,
+  .cz-desk-scene[data-play] > .cz-desk-draft-card {
+    animation: cz-desk-rise 1000ms cubic-bezier(0.2, 0.7, 0.2, 1) 1600ms backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-draft::after,
+  .cz-desk-scene[data-play] > .cz-desk-draft-card::after {
+    animation: cz-desk-sheen 1000ms linear 1600ms backwards;
+  }
+
+  .cz-desk-scene[data-play] .cz-desk-ring {
+    animation: cz-desk-ring 800ms cubic-bezier(0.2, 0.7, 0.2, 1) 2800ms backwards;
+  }
+
+  .cz-desk-scene[data-play] > .cz-desk-chip--sent {
+    animation: cz-desk-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 3800ms backwards;
+  }
+
+  @keyframes cz-desk-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes cz-desk-arrive {
+    from {
+      opacity: 0;
+      transform: translateZ(-260px) rotateY(-24deg);
+    }
+  }
+
+  @keyframes cz-desk-chip {
+    from {
+      opacity: 0;
+      transform: translateZ(var(--cz-desk-z)) scale(0.9);
+    }
+  }
+
+  @keyframes cz-desk-rise {
+    from {
+      opacity: 0;
+      transform: translateZ(-120px);
+    }
+  }
+
+  @keyframes cz-desk-sheen {
+    from {
+      background-position: -100% 0;
+    }
+  }
+
+  @keyframes cz-desk-ring {
+    from {
+      opacity: 0;
+      outline-offset: 6px;
+    }
+  }
+
+  @keyframes cz-desk-pop {
+    from {
+      opacity: 0;
+      transform: translateZ(var(--cz-desk-z)) translateY(0.5rem) scale(0.8);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (max-width: 639px) {
+  .cz-desk-replay {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cz-desk-guest,
+  .cz-desk-bubble,
+  .cz-desk-draft,
+  .cz-desk-draft-card {
+    border: 1px solid CanvasText;
+  }
+
+  .cz-desk-chip,
+  .cz-desk-chip--sent {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .cz-desk-chip__label,
+  .cz-desk-chip__detail {
+    color: CanvasText;
+  }
+
+  .cz-desk-chip--translated::before {
+    display: none;
+  }
+
+  .cz-desk-ring {
+    outline-color: Highlight;
+  }
+
+  .cz-desk-draft::after,
+  .cz-desk-draft-card::after {
+    display: none;
+  }
+
+  .cz-desk-replay {
+    border-color: ButtonText;
+  }
+
+  .cz-desk-stage::before {
+    display: none;
+  }
+}

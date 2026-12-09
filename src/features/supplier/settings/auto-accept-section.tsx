@@ -6,7 +6,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { useSaveSupplierSettings, useSupplierSettings } from '@/queries/use-supplier-settings';
 import { SwitchRow } from '../services/components/service-fields';
 
-const RULES = ['regulars', 'service', 'cancel', 'notice'] as const;
+const RULES = ['regulars', 'agreedCleaning', 'service', 'cancel', 'notice'] as const;
 
 export function AutoAcceptSection() {
   const { t } = useTranslation();

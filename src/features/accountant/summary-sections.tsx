@@ -17,9 +17,16 @@ import type {
   AgencySwissTouristTax,
   AgencyWire,
 } from '@/types';
-import { channelName, codeLabel, ownerLabel } from './accountant-package-model';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { channelCode, channelName, codeLabel, ownerLabel } from './accountant-package-model';
 import { NotAvailable, SummaryTable, TableBlock, type TableColumn } from './summary-table';
 import { hasCurrency, useSummaryFormat, type SummaryFormat } from './use-summary-format';
+
+function channelCell(source: string | null | undefined, t: TFunction) {
+  const code = channelCode(source);
+  return code ? <ChannelName name={channelName(source, t)} brand={code} icon={CHANNEL_ICONS[channelOf(code)]} /> : null;
+}
 
 const NOTE = 'break-words text-sm text-foreground/70';
 
@@ -195,7 +202,7 @@ export function OwnersSection({ summary }: SectionProps) {
   ];
 
   const borneColumns: TableColumn<AgencyPortalCommissionBorne>[] = [
-    { id: 'channel', header: t('accountantPackage.columns.channel'), rowHeader: true, cell: (row) => channelName(row.source, t) },
+    { id: 'channel', header: t('accountantPackage.columns.channel'), rowHeader: true, cell: (row) => channelCell(row.source, t) },
     { id: 'amount', header: t('accountantPackage.columns.amount'), numeric: true, cell: (row) => format.money(row.amount, row.currency) },
   ];
 
@@ -325,7 +332,7 @@ export function StaysSection({ summary }: SectionProps) {
   ];
 
   const costColumns: TableColumn<AgencyPortalCost>[] = [
-    { id: 'channel', header: t('accountantPackage.columns.channel'), rowHeader: true, cell: (row) => channelName(row.source, t) },
+    { id: 'channel', header: t('accountantPackage.columns.channel'), rowHeader: true, cell: (row) => channelCell(row.source, t) },
     { id: 'kind', header: t('accountantPackage.columns.costKind'), cell: (row) => codeLabel('accountantPackage.costKind', row.kind, t) },
     ...currencyColumn(costs, t, false),
     { id: 'stays', header: t('accountantPackage.columns.stays'), numeric: true, cell: (row) => format.count(row.stays) },

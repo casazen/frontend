@@ -18,6 +18,7 @@ interface TodayCardProps {
   rows: HomeRow[];
   today: DashboardToday;
   propertyId: string;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
 function omitted({ arrivals, departures, services }: DashboardToday, kind: TodayKind | 'all') {
@@ -25,7 +26,7 @@ function omitted({ arrivals, departures, services }: DashboardToday, kind: Today
   return lists.some(list => list.count > list.items.length);
 }
 
-export function TodayCard({ rows, today, propertyId }: TodayCardProps) {
+export function TodayCard({ rows, today, propertyId, propertyPhotos }: TodayCardProps) {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find(value => value === params.get('today')) ?? 'all';
@@ -72,7 +73,7 @@ export function TodayCard({ rows, today, propertyId }: TodayCardProps) {
 
       {shown.length > 0 ? (
         <ul role="list" className="divide-y divide-border">
-          {shown.map(row => <HomeRowItem key={row.id} row={row} icon={row.kind ? KIND_ICONS[row.kind] : undefined} className="px-4 sm:px-5" />)}
+          {shown.map(row => <HomeRowItem key={row.id} row={row} icon={row.kind ? KIND_ICONS[row.kind] : undefined} className="px-4 sm:px-5" propertyPhotos={propertyPhotos} />)}
         </ul>
       ) : !partial ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-5 sm:px-5">

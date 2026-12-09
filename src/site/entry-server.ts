@@ -4,6 +4,7 @@ import { showLoginEntryPoints } from '@/config/login-entry';
 import { createSiteI18n } from './site-i18n';
 import { SiteApp } from './site-app';
 import { readSiteLegal, readSiteOrigin } from './site-config';
+import { aiPmsFaq } from './site-faq';
 import { isPublicSiteEnabled } from './site-gate';
 import { buildSiteHead } from './site-head';
 import { buildSiteSitemap, SITE_ASSET_DIR, SITE_PAGES, type SitePage } from './site-pages';
@@ -31,6 +32,7 @@ export function renderSitePages(year: number): RenderedSitePage[] {
       description: i18n.t(`site.meta.${page.id}.description`),
       origin,
       legal,
+      faq: page.id === 'aiPms' ? aiPmsFaq(i18n.t, i18n.language) : undefined,
     });
     const root = `<div id="root" data-site-page="${page.id}" data-site-year="${year}">${html}</div>`;
     return { page, head, root };
