@@ -24,6 +24,7 @@ import { next, rewrite } from '@vercel/functions';
 /** Public path → file under `dist/_site/` (`SITE_PAGES` of `src/site/site-pages.ts`). */
 export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
   '/': 'index.html',
+  '/pms-ai': 'pms-ai.html',
   '/affitti-brevi': 'affitti-brevi.html',
   '/affitti-lunghi': 'affitti-lunghi.html',
   '/funzionalita': 'funzionalita.html',
@@ -32,7 +33,7 @@ export const SITE_PAGE_FILES: Readonly<Record<string, string>> = {
 };
 
 export const config = {
-  matcher: ['/', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
+  matcher: ['/', '/pms-ai', '/affitti-brevi', '/affitti-lunghi', '/funzionalita', '/per-i-fornitori', '/chi-siamo'],
 };
 
 const SITE_ASSET_DIR = '_site';

@@ -15,6 +15,15 @@
 @import "tailwindcss" source(none);
 @import "../styles/design-foundations.css";
 @import "../styles/public-fonts.css";
+@import "./styles/cz-crop.css";
+@import "./styles/cz-desk.css";
+@import "./styles/cz-prism.css";
+@import "./styles/cz-deck.css";
+@import "./styles/cz-cat.css";
+@import "./styles/cz-italy.css";
+@import "./styles/cz-sbx.css";
+@import "./styles/cz-pillar.css";
+@import "./styles/cz-reach.css";
 @source "./";
 
 @theme inline {
@@ -66,9 +75,26 @@ html {
   background-color: var(--cream-50);
 }
 
-/* Anchors of the header do not hide what they lead to behind the sticky bar. */
+/* One heading size for every band: the same steps as the Tailwind sizes of `Section` (text-3xl, sm:text-4xl, lg:text-5xl). */
+:root {
+  --cz-band-h2: 1.875rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --cz-band-h2: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --cz-band-h2: 3rem;
+  }
+}
+
+/* Anchors of the header do not hide what they lead to behind the sticky bar (`--cz-header-h`, `styles/cz-reach.css`). */
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--cz-header-h, 4.25rem) + 1rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,19 +103,93 @@ html {
   }
 }
 
-.site-product-scene {
-  background-image: radial-gradient(ellipse at top left, var(--ink-500), transparent 70%);
+/*
+ * On phones a few long lists (plans, booking-site examples, channel categories) become one row that scrolls sideways with snap,
+ * the next item peeking in, so the page stays short. From 640 px they are the normal grid or wrapping row again.
+ */
+@media (max-width: 639px) {
+  .cz-snap-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    margin-inline: -1.25rem;
+    overflow-x: auto;
+    padding: 0.25rem 1.25rem 1rem;
+    scroll-padding-inline: 1.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .cz-snap-row > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .cz-snap-row > li {
+    width: 84%;
+  }
+
+  /* A view() timeline inside a sideways scroller has no vertical progress: the cards are shown as they are. */
+  .cz-snap-row > .cz-reveal {
+    animation: none;
+  }
+}
+
+/*
+ * Depth of the pricing cards (`components/ai-sections.tsx`): CSS transforms only. The pointer writes `--cz-tilt-x` and
+ * `--cz-tilt-y` (`use-tilt.ts`); the scroll reveals the cards where the browser supports scroll-driven animations. Under
+ * `prefers-reduced-motion` nothing moves. The 3D of the other bands lives in their own stylesheets under `styles/`.
+ */
+.cz-ai-gradient {
+  color: var(--terra-700);
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .cz-ai-gradient {
+    /* terra-700 (6.1 on cream) to ametista-800 (8.9): both pass AA for large text at every point of the gradient. */
+    background-image: linear-gradient(100deg, var(--terra-700) 10%, var(--terra-800) 45%, var(--ametista-800) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .cz-ai-gradient {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+.cz-3d-tilt {
+  --cz-tilt-x: 0deg;
+  --cz-tilt-y: 0deg;
+  perspective: 900px;
+}
+
+.cz-3d-tilt__body {
+  transform: rotateX(var(--cz-tilt-x)) rotateY(var(--cz-tilt-y));
+  transition: transform 250ms ease-out;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .site-product-scene img {
-    animation: scene-arrival 420ms ease-out both;
+  @supports (animation-timeline: view()) {
+    .cz-reveal {
+      animation: cz-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes cz-reveal {
+      from {
+        opacity: 0;
+        transform: perspective(900px) translateY(2.5rem) rotateX(14deg);
+      }
+    }
   }
-  .site-product-scene img + img {
-    animation-delay: 100ms;
-  }
-  @keyframes scene-arrival {
-    from { transform: translateY(0.6rem); }
-    to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cz-3d-tilt__body {
+    transition: none;
   }
 }
