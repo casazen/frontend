@@ -33,7 +33,7 @@ const VISIBLE_LOGOS = 12;
 function LogoTile({ entry, size = 'md' }: { entry: IntegrationEntry & { logo: string }; size?: 'md' | 'lg' }) {
   return (
     <li
-      className={`flex items-center justify-center rounded-2xl border p-4 shadow-soft ${size === 'lg' ? 'h-24' : 'h-20'} ${
+      className={`flex items-center justify-center rounded-2xl border p-3 shadow-soft sm:p-4 ${size === 'lg' ? 'h-24' : 'h-16 sm:h-20'} ${
         entry.onDark ? 'border-ink-700 bg-ink-700' : 'border-ink-700/10 bg-white'
       }`}
     >
@@ -56,7 +56,7 @@ function CategoryPanel({ group, active }: { group: IntegrationGroup; active: boo
     <div role="tabpanel" tabIndex={0} id={`channels-${group.id}`} aria-labelledby={`channels-tab-${group.id}`} hidden={!active}>
       <p className="mb-5 max-w-3xl text-ink-500">{t(`site.home.channels.groups.${group.id}.intro`)}</p>
       {first.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
           {first.map((entry) => (
             <LogoTile key={entry.name} entry={entry} />
           ))}
@@ -129,7 +129,7 @@ export function ChannelsCatalogue({ lead = false }: { lead?: boolean }) {
       align={lead ? 'center' : 'start'}
     >
       <div id="integrazioni" className="scroll-mt-24">
-        <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="mb-6 flex flex-wrap gap-2">
+        <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="cz-snap-row mb-6 flex flex-wrap gap-2">
           {INTEGRATION_GROUPS.map((group) => (
             <button
               key={group.id}
@@ -140,7 +140,7 @@ export function ChannelsCatalogue({ lead = false }: { lead?: boolean }) {
               aria-selected={active === group.id}
               aria-controls={`channels-${group.id}`}
               onClick={() => setActive(group.id)}
-              className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
                 active === group.id
                   ? 'border-ink-800 bg-ink-800 text-white'
                   : 'border-ink-700/15 bg-white text-ink-700 hover:border-terra-500 hover:text-terra-800'

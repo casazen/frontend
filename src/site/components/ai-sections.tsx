@@ -35,7 +35,7 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
   return (
     <div id="prezzi" className="scroll-mt-24">
       <Section title={t('site.pricing.title')} intro={t('site.pricing.intro')} tone="cream">
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="cz-snap-row grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SITE_PLANS.map((plan) => (
             <li key={plan.id} className="cz-reveal">
               <TiltCard className="h-full">

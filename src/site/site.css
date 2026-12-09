@@ -87,6 +87,37 @@ html {
 }
 
 /*
+ * On phones a few long lists (plans, booking-site examples, channel categories) become one row that scrolls sideways with snap,
+ * the next item peeking in, so the page stays short. From 640 px they are the normal grid or wrapping row again.
+ */
+@media (max-width: 639px) {
+  .cz-snap-row {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-inline: -1.25rem;
+    overflow-x: auto;
+    padding: 0.25rem 1.25rem 1rem;
+    scroll-padding-inline: 1.25rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+
+  .cz-snap-row > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .cz-snap-row > li {
+    width: 84%;
+  }
+
+  /* A view() timeline inside a sideways scroller has no vertical progress: the cards are shown as they are. */
+  .cz-snap-row > .cz-reveal {
+    animation: none;
+  }
+}
+
+/*
  * Depth of the pricing cards (`components/ai-sections.tsx`): CSS transforms only. The pointer writes `--cz-tilt-x` and
  * `--cz-tilt-y` (`use-tilt.ts`); the scroll reveals the cards where the browser supports scroll-driven animations. Under
  * `prefers-reduced-motion` nothing moves. The 3D of the other bands lives in their own stylesheets under `styles/`.

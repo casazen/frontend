@@ -78,7 +78,7 @@ function GuideLinks({ title, pages, text }: { title: string; pages: readonly Seo
           <li key={page.path}>
             <a
               href={page.path}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-700/15 bg-white px-4 py-2 text-[0.95rem] font-medium text-ink-700 transition-colors hover:border-terra-500 hover:text-terra-800"
+              className="inline-flex min-h-11 items-center rounded-full border border-ink-700/15 bg-white px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-terra-500 hover:text-terra-800"
             >
               {text(page.comune)}
             </a>
@@ -88,6 +88,8 @@ function GuideLinks({ title, pages, text }: { title: string; pages: readonly Seo
     </div>
   );
 }
+
+const TEXT_LINK = 'inline-flex min-h-11 items-center text-terra-700 underline underline-offset-4 hover:text-terra-800';
 
 const SITE_EXAMPLES = [
   { key: 'host', src: '/site/host-site.webp' },
@@ -99,7 +101,7 @@ function BookingBand() {
   return (
     <section aria-labelledby="sito-diretto-title" className="relative overflow-hidden bg-ink-700">
       <CasaZenRing size={460} color="#ff9b6b" className="pointer-events-none absolute -left-32 -top-40 opacity-[0.1]" />
-      <div className="relative mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:py-16">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
           <div>
             <h2 id="sito-diretto-title" className="text-balance font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
@@ -112,17 +114,23 @@ function BookingBand() {
             <p className="mt-5 text-ink-200">{t('site.home.booking.domain')}</p>
           </div>
         </div>
-        <div className="mt-12 grid gap-10 md:grid-cols-2 lg:gap-12">
+        <ul
+          aria-label={t('site.home.examples.title')}
+          tabIndex={0}
+          className="cz-snap-row mt-10 grid gap-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-2 lg:mt-12 lg:gap-12"
+        >
           {SITE_EXAMPLES.map((item) => (
-            <figure key={item.key} className="min-w-0">
-              <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
-              <figcaption className="mt-4">
-                <h3 className="font-display text-xl font-semibold text-white">{t(`site.home.examples.${item.key}.title`)}</h3>
-                <p className="mt-2 text-base leading-relaxed text-ink-100">{t(`site.home.examples.${item.key}.text`)}</p>
-              </figcaption>
-            </figure>
+            <li key={item.key} className="min-w-0">
+              <figure>
+                <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
+                <figcaption className="mt-4">
+                  <h3 className="font-display text-xl font-semibold text-white">{t(`site.home.examples.${item.key}.title`)}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-ink-100">{t(`site.home.examples.${item.key}.text`)}</p>
+                </figcaption>
+              </figure>
+            </li>
           ))}
-        </div>
+        </ul>
         <p className="mt-8 text-sm text-ink-200">{t('site.home.examples.caption')}</p>
       </div>
     </section>
@@ -133,7 +141,7 @@ function FaqBand() {
   const { t, i18n } = useTranslation();
   return (
     <Section title={t('site.home.faq.title')} intro={t('site.home.faq.intro')} align="center">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
         <Faq items={homeFaq(t, i18n.language)} />
         <aside aria-labelledby="guide-comuni-title" className="rounded-3xl bg-cream-100 p-6 sm:p-7">
           <h3 id="guide-comuni-title" className="font-display text-2xl font-semibold tracking-tight text-ink-800">
@@ -152,10 +160,18 @@ function FaqBand() {
               text={(comune) => t('site.home.guides.taxLink', { comune })}
             />
           </div>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <SecondaryLink href={SEO_HUB_PATH}>{t('site.home.guides.cta')}</SecondaryLink>
-            <SecondaryLink href={sitePageById('aiPms').path}>{t('site.aiPms.title')}</SecondaryLink>
-          </div>
+          <ul className="mt-5 flex flex-wrap gap-x-6 text-[0.95rem] font-semibold">
+            <li>
+              <a href={SEO_HUB_PATH} className={TEXT_LINK}>
+                {t('site.home.guides.cta')}
+              </a>
+            </li>
+            <li>
+              <a href={sitePageById('aiPms').path} className={TEXT_LINK}>
+                {t('site.aiPms.title')}
+              </a>
+            </li>
+          </ul>
         </aside>
       </div>
     </Section>
@@ -168,7 +184,7 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
     <>
       <section data-cz-hero className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
         <CasaZenRing size={640} className="pointer-events-none absolute -left-44 -top-60 opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pb-32 lg:pt-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pb-28 lg:pt-16">
           <div className="min-w-0 max-sm:contents">
             <div className="max-sm:order-1">
               <Eyebrow>{t('site.ai.hero.eyebrow')}</Eyebrow>
@@ -210,12 +226,22 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
 
       <FaqBand />
 
-      <Section id="invito" title={t('site.home.finalCta.title')} intro={t('site.home.finalCta.text')} tone="terra">
-        <InviteCta legal={legal} />
-        <div className="mt-10">
-          <HomeSearch />
+      <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">
+        <div className="mx-auto max-w-6xl px-5 py-[var(--cz-section-gap)] sm:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+            <div className="max-w-2xl">
+              <h2 id="invito-title" className="text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-ink-800 sm:text-4xl lg:text-5xl">
+                {t('site.home.finalCta.title')}
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-ink-600 sm:text-lg">{t('site.home.finalCta.text')}</p>
+            </div>
+            <InviteCta legal={legal} />
+          </div>
+          <div className="mt-8 sm:mt-10">
+            <HomeSearch />
+          </div>
         </div>
-      </Section>
+      </section>
     </>
   );
 }

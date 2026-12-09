@@ -37,7 +37,7 @@ export function HomeSearch() {
 
   const fields = (
     <>
-      <div>
+      <div className="col-span-2 lg:col-span-1">
         <label htmlFor="home-search-where" className={LABEL}>
           {t('site.home.search.where')}
         </label>
@@ -97,7 +97,7 @@ export function HomeSearch() {
   const submit = (
     <button
       type="submit"
-      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-ink-700 px-6 text-base font-semibold text-white transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 sm:w-auto"
+      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-transparent bg-ink-700 px-4 text-base font-semibold text-white transition-colors hover:bg-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 lg:w-auto lg:px-6"
     >
       <Search aria-hidden="true" className="size-5" />
       {t('site.home.search.submit')}
@@ -111,7 +111,7 @@ export function HomeSearch() {
       </h3>
       <p className="mt-1 text-[0.95rem] leading-relaxed text-ink-600">{t('site.home.search.text')}</p>
       <form action="/search" method="get" role="search" aria-labelledby="home-search-title" className="mt-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_0.9fr_auto] lg:items-end">
+        <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-[1.5fr_1fr_1fr_0.9fr_auto]">
           {fields}
           {submit}
         </div>
