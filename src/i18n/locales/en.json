@@ -23382,7 +23382,7 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise",
+        "keywords": "documents gdpr export anonymise switzerland canton",
         "steps": [
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
@@ -23393,7 +23393,8 @@
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
           "In the check-in the guest chooses how the document is validated: with the automatic validation (recommended) they agree to an artificial intelligence service reading the photo to complete the missing details; without it the document is read only by our own system. Details completed by artificial intelligence are marked for the guest, who checks them before continuing.",
-          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses."
+          "If «Guests & marketing» is on, a guest receives news and offers only after confirming the address from the confirmation e-mail: this holds for guests who gave their consent, for direct customers and for guests imported from a file. In the guest's card, in «Contacts», press «Send the confirmation request». If you manage only some houses, the card shows only the contacts left at those houses.",
+          "For a property in Switzerland the check-in asks only for what the guest registration required by the canton needs: first and last name, date of birth, nationality, home address (optional) and the type and number of the document of the single guest, head of family or group leader (in Ticino, of every adult). It does not ask for sex, place of birth or where the document was issued, and the privacy notice describes the registration the canton requires, not the report to the Italian police."
         ]
       },
       "compliance": {
@@ -23406,7 +23407,7 @@
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
           "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
           "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
-          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
+          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why. The same calculation goes into the price on the booking site and in New booking, where the tax line names the canton, and the Tourist tax step of the activation shows the rule of the canton or why it is missing, without blocking the activation."
         ]
       },
       "payments": {
