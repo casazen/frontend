@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import type { SocialPost, SocialStatus } from '@/api/marketing-social.api';
@@ -40,14 +41,43 @@ const asset = {
 let status: SocialStatus;
 let posts: SocialPost[];
 
-function view(dirty = false) {
+const RETURN_PATH = '/app/short-rent/crm/campaigns?studio=asset-1';
+const FACEBOOK_LOGIN = 'https://www.facebook.com/v27.0/dialog/oauth?client_id=1&config_id=2&state=s';
+
+function view(dirty = false, state: unknown = null) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <SocialPublishPanel asset={asset} subject={asset.subject} creative={creative} dirty={dirty} />
+      <MemoryRouter initialEntries={[{ pathname: '/app/short-rent/crm/campaigns', state }]}>
+        <SocialPublishPanel asset={asset} subject={asset.subject} creative={creative} dirty={dirty} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
 }
+
+function metaStatus(overrides: Partial<SocialStatus> = {}): SocialStatus {
+  return {
+    configured: true,
+    connected: false,
+    canManage: true,
+    checkedAt: null,
+    accounts: [],
+    provider: 'meta',
+    platforms: ['facebook', 'instagram'],
+    connectMode: 'redirect',
+    reconnectRequired: false,
+    scheduledPosts: 0,
+    lastError: null,
+    ...overrides,
+  };
+}
+
+const metaAccounts = [
+  { platform: 'facebook', displayName: 'Villa Sofia', username: null, profileUrl: null },
+  { platform: 'instagram', displayName: 'Villa Sofia', username: 'villasofia', profileUrl: null },
+];
+
+let connectRequired = false;
 
 beforeEach(async () => {
   vi.resetAllMocks();
@@ -63,6 +93,8 @@ beforeEach(async () => {
     ],
   };
   posts = [];
+  connectRequired = false;
+  sessionStorage.clear();
   vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
     if (path === '/campaigns/social') return status;
     if (path === '/campaigns/social/posts') return posts;
@@ -71,6 +103,7 @@ beforeEach(async () => {
   vi.mocked(ApiClient.post).mockImplementation(async (path: string, data?: unknown) => {
     if (path === '/campaigns/social/assets/asset-1/publish') {
       const body = data as { platforms: string[]; scheduledAt: string | null };
+      if (connectRequired) return { outcome: 'connect_required', post: null, authorizeUrl: FACEBOOK_LOGIN };
       const post: SocialPost = {
         id: 'post-1',
         assetId: 'asset-1',
@@ -83,7 +116,7 @@ beforeEach(async () => {
         createdAt: '2026-12-04T09:00:00Z',
       };
       posts = [post];
-      return post;
+      return { outcome: body.scheduledAt ? 'scheduled' : 'publishing', post, authorizeUrl: null };
     }
     if (path === '/campaigns/social/posts/post-1/cancel') {
       posts = posts.map((post) => ({ ...post, status: 'Cancelled' }));
@@ -95,6 +128,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('social publish panel', () => {
@@ -106,7 +140,7 @@ describe('social publish panel', () => {
     fireEvent.click(screen.getByTestId('social-publish'));
 
     await waitFor(() =>
-      expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/social/assets/asset-1/publish', { platforms: ['instagram', 'facebook'], scheduledAt: null }),
+      expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/social/assets/asset-1/publish', { platforms: ['instagram', 'facebook'], scheduledAt: null, returnPath: RETURN_PATH }),
     );
     expect(await screen.findByText('In pubblicazione')).toBeVisible();
   });
@@ -120,7 +154,7 @@ describe('social publish panel', () => {
     fireEvent.click(screen.getByTestId('social-publish'));
 
     await waitFor(() =>
-      expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/social/assets/asset-1/publish', { platforms: ['instagram'], scheduledAt: '2027-01-15T09:30:00.000Z' }),
+      expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/social/assets/asset-1/publish', { platforms: ['instagram'], scheduledAt: '2027-01-15T09:30:00.000Z', returnPath: RETURN_PATH }),
     );
     const row = await screen.findByTestId('social-post-row');
     expect(within(row).getByText('Programmato')).toBeVisible();
@@ -169,12 +203,88 @@ describe('social publish panel', () => {
     status = { ...status, connected: false, accounts: [] };
     const popup = { opener: {}, location: { href: '' }, close: vi.fn() };
     const open = vi.spyOn(window, 'open').mockReturnValue(popup as unknown as Window);
-    vi.mocked(ApiClient.post).mockResolvedValueOnce({ url: 'https://link.example/connect?token=1' });
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({ url: 'https://link.example/connect?token=1', mode: 'popup' });
+    status = { ...status, connectMode: 'popup' };
     view();
     fireEvent.click(await screen.findByTestId('social-connect'));
     expect(open).toHaveBeenCalledWith('about:blank', '_blank');
     expect(popup.opener).toBeNull();
     await waitFor(() => expect(popup.location.href).toBe('https://link.example/connect?token=1'));
     open.mockRestore();
+  });
+});
+
+describe('social publish panel with Meta', () => {
+  it('opens Facebook Login in the same tab on the first «Pubblica» and remembers the content to come back to', async () => {
+    status = metaStatus();
+    connectRequired = true;
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    view();
+
+    expect(await screen.findByTestId('social-first-publish')).toBeVisible();
+    expect(screen.queryByTestId('publish-platform-linkedin')).not.toBeInTheDocument();
+    expect(screen.getByTestId('publish-platform-instagram')).toBeChecked();
+    fireEvent.click(screen.getByTestId('social-publish'));
+
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(FACEBOOK_LOGIN));
+    expect(ApiClient.post).toHaveBeenCalledWith('/campaigns/social/assets/asset-1/publish', { platforms: ['instagram'], scheduledAt: null, returnPath: RETURN_PATH });
+    expect(sessionStorage.getItem('casazen.meta.returnTo')).toBe(RETURN_PATH);
+    expect(posts).toEqual([]);
+  });
+
+  it('never sends the browser to an address that is not Facebook Login', async () => {
+    status = metaStatus();
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    vi.mocked(ApiClient.post).mockResolvedValueOnce({ outcome: 'connect_required', post: null, authorizeUrl: 'https://evil.example/oauth' });
+    view();
+    fireEvent.click(await screen.findByTestId('social-publish'));
+
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalled());
+    expect(assign).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('casazen.meta.returnTo')).toBeNull();
+  });
+
+  it('publishes directly once the Page is connected, without any login', async () => {
+    status = metaStatus({ connected: true, accounts: metaAccounts });
+    const assign = vi.fn();
+    vi.stubGlobal('location', { ...window.location, assign });
+    view();
+
+    expect(await screen.findByTestId('social-accounts-card-compact')).toBeVisible();
+    expect(screen.queryByTestId('social-first-publish')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('social-publish'));
+
+    expect(await screen.findByText('In pubblicazione')).toBeVisible();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it('warns that Facebook revoked the access and that the next «Pubblica» logs in again', async () => {
+    status = metaStatus({ connected: false, reconnectRequired: true, accounts: metaAccounts, lastError: 'meta_token_invalid' });
+    view();
+
+    expect(await screen.findByTestId('social-reconnect-banner')).toHaveTextContent('Facebook ha revocato o invalidato');
+    expect(screen.getByTestId('social-first-publish')).toBeVisible();
+    expect(screen.getByTestId('social-publish')).toBeEnabled();
+  });
+
+  it('shows the outcome of the publication that ran after the login', async () => {
+    status = metaStatus({ connected: true, accounts: metaAccounts });
+    view(false, { metaPublish: { outcome: 'scheduled', post: null, error: null }, metaConnected: true });
+    expect(await screen.findByTestId('social-meta-outcome')).toHaveTextContent('Pagina collegata: il post è programmato.');
+  });
+
+  it('explains why the resumed publication did not leave', async () => {
+    status = metaStatus({ connected: true, accounts: metaAccounts });
+    view(false, { metaPublish: { outcome: 'error', post: null, error: 'meta_daily_limit' }, metaConnected: true });
+    expect(await screen.findByTestId('social-meta-outcome')).toHaveTextContent('limite giornaliero');
+  });
+
+  it('lets only who manages the organization start the first login', async () => {
+    status = metaStatus({ canManage: false });
+    view();
+    await screen.findByTestId('social-accounts-card-compact');
+    expect(screen.queryByTestId('social-publish')).not.toBeInTheDocument();
   });
 });

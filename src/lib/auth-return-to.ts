@@ -1,4 +1,4 @@
-import { searchWithoutOctorateCallback } from '@/features/integrations/octorate/octorate-callback';
+import { searchWithoutOAuthCallback } from '@/lib/oauth-callback-paths';
 
 export function safeReturnTo(value: unknown): string | null {
   if (typeof value !== 'string') return null;
@@ -12,8 +12,8 @@ export function safeReturnTo(value: unknown): string | null {
 /**
  * Path, query and hash of a location: the `returnTo` that brings the user back to that page. A `returnTo` lasts (a history entry, the
  * state Auth0 keeps while the user signs in), so the single-use `code` and `state` of the callback of the channel manager are left out of
- * it (see `searchWithoutOctorateCallback`).
+ * it (see `searchWithoutOAuthCallback`).
  */
 export function currentReturnTo(location: { pathname: string; search: string; hash: string }): string {
-  return `${location.pathname}${searchWithoutOctorateCallback(location.pathname, location.search)}${location.hash}`;
+  return `${location.pathname}${searchWithoutOAuthCallback(location.pathname, location.search)}${location.hash}`;
 }

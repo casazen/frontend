@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, ChevronDown, Images, Sparkles } from 'lucide-react';
@@ -38,7 +39,17 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const titleId = useId();
   const list = useQuery({ queryKey: assetQueryKey, queryFn: () => ApiClient.get<GeneratedContent[]>(assets) });
   const properties = useProperties({ mode: 'short' });
-  const [studioId, setStudioId] = useState<string | null>(null);
+  const [search, setSearch] = useSearchParams();
+  // `?studio=` opens a content by its address: the Facebook login of a «Pubblica» comes back to it.
+  const [studioId, setStudioIdState] = useState<string | null>(() => search.get('studio'));
+  const setStudioId = (id: string | null) => {
+    setStudioIdState(id);
+    if (id === null && search.has('studio')) {
+      const next = new URLSearchParams(search);
+      next.delete('studio');
+      setSearch(next, { replace: true, state: null });
+    }
+  };
   const [filter, setFilter] = useState<Filter>('all');
   const propertyOf = (id: string | null | undefined) => properties.data?.find((property) => property.id === id);
   const studioAsset = list.data?.find((item) => item.id === studioId);

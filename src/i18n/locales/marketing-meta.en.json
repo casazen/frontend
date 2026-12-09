@@ -1,1 +1,77 @@
-{}
+{
+  "card": {
+    "title": "Facebook and Instagram",
+    "intro": "Connect the property's Facebook Page once: CasaZen publishes on the Page and on the professional Instagram account linked to it.",
+    "compactIntro": "You publish on the connected Page, without logging in every time.",
+    "notConnected": "No Page connected. The first «Publish» opens the Facebook login: choose the Page and the publication starts by itself.",
+    "connect": "Connect Facebook",
+    "page": "Page {{name}}",
+    "instagram": "Instagram @{{username}}",
+    "noInstagram": "No professional Instagram account is linked to this Page: posts go to Facebook only.",
+    "connectedBy": "The connection works for the whole organization, from any device.",
+    "manage": "Manage the connection",
+    "ownerOnly": "Only someone who manages the whole organization can connect or disconnect the Page.",
+    "notConfigured": "Direct publishing on Facebook and Instagram is not available in this environment.",
+    "expiring": "The Facebook authorization is about to expire: connect again so that publishing does not stop.",
+    "reconnectTitle": "Connect Facebook again",
+    "reconnectText": "Facebook revoked or invalidated the authorization. The next «Publish» opens the Facebook login, or connect again now.",
+    "deauthorized": "The CasaZen app was removed from your Facebook settings: connect the Page again to publish.",
+    "reconnect": "Connect again now",
+    "disconnect": "Disconnect Meta",
+    "disconnectTitle": "Disconnect the Facebook Page?",
+    "disconnectText": "CasaZen deletes the authorization and the identifiers of the Page and of the Instagram account. Posts already published stay on Facebook and Instagram.",
+    "disconnectScheduled_one": "There is {{count}} scheduled post: it will not go out until you connect the Page again.",
+    "disconnectScheduled_other": "There are {{count}} scheduled posts: they will not go out until you connect the Page again.",
+    "disconnectConfirm": "Disconnect",
+    "cancel": "Cancel",
+    "disconnected": "Facebook Page disconnected."
+  },
+  "panel": {
+    "firstPublish": "The first «Publish» opens the Facebook login in the same tab. Choose the Page and you come back here: the publication starts by itself."
+  },
+  "callback": {
+    "title": "Connecting Facebook",
+    "working": "Completing the connection…",
+    "pickTitle": "Choose the Page",
+    "pickIntro": "You have more than one Page. Choose the property's: the choice is saved and you will not be asked again.",
+    "pickInstagram": "Instagram @{{username}}",
+    "pickNoInstagram": "No Instagram account linked",
+    "pickConfirm": "Use this Page",
+    "refusedTitle": "Connection cancelled",
+    "refused": "The Facebook login was cancelled: nothing was published.",
+    "expiredTitle": "Connection expired",
+    "expired": "The connection is no longer valid. Go back to the content and press «Publish» again.",
+    "back": "Back to the content",
+    "connected": "Facebook Page connected.",
+    "published": "Page connected: the publication has started.",
+    "scheduled": "Page connected: the post is scheduled.",
+    "failed": "Page connected, but the post did not go out: {{reason}}"
+  },
+  "errors": {
+    "loginUnavailable": "The Facebook login could not be opened. Try again."
+  },
+  "deletion": {
+    "title": "Meta data deletion request",
+    "intro": "If you asked Facebook to delete the data CasaZen received when a Page was connected, you can follow the request here with the confirmation code.",
+    "what": "We delete the Page access token and the identifiers of the Page, the Instagram account and the Meta user. Posts already published stay on Facebook and Instagram until you delete them there.",
+    "codeLabel": "Confirmation code",
+    "check": "Check",
+    "received": "Request received on {{date}}: the deletion is in progress.",
+    "completed": "Deletion completed on {{date}}.",
+    "notFound": "No request with this code.",
+    "error": "The status could not be read. Try again later.",
+    "privacy": "Privacy notice"
+  },
+  "postErrors": {
+    "reconnect": "Facebook revoked the authorization: connect the Page again.",
+    "rateLimited": "Facebook asked us to slow down: we will try again later.",
+    "dailyLimit": "The daily Instagram post limit was reached: try again tomorrow.",
+    "unconfirmed": "Facebook did not confirm the post: check the Page before trying again, it may already be there.",
+    "media": "A photo was not accepted (format, size or proportions): choose another photo.",
+    "instagramMedia": "Instagram did not accept a photo: use a gallery photo (CasaZen turns it into a JPEG) or a JPEG, under 20 MB.",
+    "captionTooLong": "The text is too long for the chosen network.",
+    "policy": "Meta blocked the post under its content rules.",
+    "rejected": "Meta refused the post.",
+    "temporary": "Meta did not answer: we will try again."
+  }
+}

@@ -15223,7 +15223,8 @@
         "backendHosting": "API hosting",
         "frontendHosting": "Web app hosting",
         "ai": "AI text generation",
-        "aiWebSearch": "AI web search (local events and suppliers)"
+        "aiWebSearch": "AI web search (local events and suppliers)",
+        "socialPublishing": "Publishing posts on the host's Facebook Page and Instagram account"
       }
     }
   },
