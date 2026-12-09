@@ -1,0 +1,54 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const STYLES = join(process.cwd(), 'src/site/styles');
+
+const MOTION_ALLOWED = /@media[^{]*prefers-reduced-motion:\s*no-preference/;
+
+function stylesheets(): string[] {
+  return readdirSync(STYLES).filter((name) => name.endsWith('.css'));
+}
+
+function stripComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function animationsOutsideNoPreference(css: string): string[] {
+  const blocks: string[] = [];
+  const offending: string[] = [];
+  let prelude = '';
+  for (const char of stripComments(css)) {
+    if (char === '{') {
+      blocks.push(prelude.trim());
+      prelude = '';
+    } else if (char === '}') {
+      blocks.pop();
+      prelude = '';
+    } else if (char === ';') {
+      const declaration = prelude.trim();
+      const animates = /^animation(-name)?\s*:/.test(declaration) && !/:\s*none\s*(!important)?$/.test(declaration);
+      if (animates && !blocks.some((block) => MOTION_ALLOWED.test(block))) offending.push(declaration);
+      prelude = '';
+    } else {
+      prelude += char;
+    }
+  }
+  return offending;
+}
+
+describe('site motion', () => {
+  it.each(stylesheets())('%s_hasNoInfiniteAnimation', (name) => {
+    expect(stripComments(readFileSync(join(STYLES, name), 'utf8'))).not.toMatch(/\binfinite\b/);
+  });
+
+  it.each(stylesheets())('%s_animatesOnlyWithoutAReducedMotionPreference', (name) => {
+    expect(animationsOutsideNoPreference(readFileSync(join(STYLES, name), 'utf8'))).toEqual([]);
+  });
+
+  it('animationsOutsideNoPreference_findsAnAnimationOutsideTheMediaQuery', () => {
+    expect(animationsOutsideNoPreference('.a { animation: spin 1s; }')).toEqual(['animation: spin 1s']);
+    expect(animationsOutsideNoPreference('@media (prefers-reduced-motion: no-preference) { .a { animation: spin 1s; } }')).toEqual([]);
+    expect(animationsOutsideNoPreference('.a { animation: none; }')).toEqual([]);
+  });
+});

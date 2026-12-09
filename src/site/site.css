@@ -15,6 +15,15 @@
 @import "tailwindcss" source(none);
 @import "../styles/design-foundations.css";
 @import "../styles/public-fonts.css";
+@import "./styles/cz-crop.css";
+@import "./styles/cz-desk.css";
+@import "./styles/cz-prism.css";
+@import "./styles/cz-deck.css";
+@import "./styles/cz-cat.css";
+@import "./styles/cz-italy.css";
+@import "./styles/cz-sbx.css";
+@import "./styles/cz-pillar.css";
+@import "./styles/cz-reach.css";
 @source "./";
 
 @theme inline {

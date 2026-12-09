@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AGENCY_BANDS, AGENCY_MINIMUM_UNITS, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
+import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { TiltCard } from './ai-3d';
@@ -376,7 +376,7 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
           </div>
           <ul className="space-y-2 text-sm leading-relaxed text-ink-500">
             <li>{t('site.pricing.noteVat')}</li>
-            <li>{t('site.pricing.noteAgency', { minimum: AGENCY_MINIMUM_UNITS, quote: AGENCY_QUOTE_FROM })}</li>
+            <li>{t('site.pricing.noteAgency', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language), quote: AGENCY_QUOTE_FROM })}</li>
             <li>{t('site.pricing.noteCommission')}</li>
           </ul>
         </div>

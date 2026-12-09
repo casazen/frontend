@@ -1,0 +1,14 @@
+/* ShotCrop: the image is scaled so the crop fills the box, then shifted so the crop's corner sits at the box's corner. */
+.cz-crop {
+  position: relative;
+  overflow: hidden;
+}
+
+.cz-crop > img {
+  position: absolute;
+  max-width: none;
+  width: calc(100% / var(--cw));
+  height: auto;
+  left: calc(-100% * var(--cx) / var(--cw));
+  top: calc(-100% * var(--cy) / var(--ch));
+}

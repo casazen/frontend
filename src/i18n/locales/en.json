@@ -28320,7 +28320,7 @@
     "meta": {
       "home": {
         "title": "CasaZen | AI PMS for short and long-term rentals",
-        "description": "The property management system with artificial intelligence for short and long-term rentals: replies to guests in their language, AI agents for cleaning and arrivals, listings, pricing, check-in and compliance on autopilot. Zero commission on direct bookings."
+        "description": "The property management system with artificial intelligence for short and long-term rentals: replies to guests in their language, AI agents for cleaning and arrivals, listings, pricing, online check-in and compliance prepared for you by the AI. Zero commission on direct bookings."
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
@@ -28989,7 +28989,7 @@
       "modulesTitle": "Add-on modules",
       "modulesText": "AI (agents and message assistant), channel manager, automatic compliance, guest identification, direct bookings, service requests and suppliers, tax documents, e-invoices to SDI, pricing and revenue, CRM and marketing: add them from the Pro plan up, when you need them, and see the price of each before you pay.",
       "noteVat": "Prices in euros per month, excluding VAT.",
-      "noteAgency": "Agency: price per home per month in bands, with a minimum of {{minimum}} homes billed; from {{quote}} homes up, on quote.",
+      "noteAgency": "Agency: price per home per month in bands; up to 9 homes you pay a minimum of {{minimum}} a month; from {{quote}} homes up, on quote.",
       "noteCommission": "No CasaZen commission on the bookings of your site: only Stripe fees apply.",
       "plans": {
         "starter": {
@@ -29004,7 +29004,7 @@
           "text": "For growing hosts and property managers.",
           "point1": "Up to 50 homes",
           "point2": "10 people",
-          "point3": "Add-on modules, AI included, when you need them"
+          "point3": "Add-on modules when you need them, AI too"
         },
         "scale": {
           "name": "Scale",

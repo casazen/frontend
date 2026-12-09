@@ -28320,7 +28320,7 @@
     "meta": {
       "home": {
         "title": "CasaZen | PMS AI per affitti brevi e lunghi",
-        "description": "Il PMS con intelligenza artificiale per affitti brevi e lunghi: risposte agli ospiti nella loro lingua, agenti AI per pulizie e arrivi, annunci, prezzi, check-in e adempimenti automatizzati. Zero commissioni sulle prenotazioni dirette."
+        "description": "Il PMS con intelligenza artificiale per affitti brevi e lunghi: risposte agli ospiti nella loro lingua, agenti AI per pulizie e arrivi, annunci, prezzi, check-in online e adempimenti che l'AI prepara per te. Zero commissioni sulle prenotazioni dirette."
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
@@ -28989,7 +28989,7 @@
       "modulesTitle": "Moduli aggiuntivi",
       "modulesText": "AI (agenti e assistente messaggi), channel manager, adempimenti automatici, identificazione degli ospiti, prenotazioni dirette, interventi e fornitori, documenti fiscali, invio delle fatture allo SDI, prezzi e ricavi, CRM e marketing: li aggiungi dal piano Pro in su, quando ti servono, e vedi il prezzo di ognuno prima di pagare.",
       "noteVat": "Prezzi in euro al mese, IVA esclusa.",
-      "noteAgency": "Agency: prezzo per immobile al mese a fasce, con un minimo di {{minimum}} immobili fatturati; da {{quote}} immobili in su, su preventivo.",
+      "noteAgency": "Agency: prezzo per immobile al mese a fasce; fino a 9 immobili paghi un minimo di {{minimum}} al mese; da {{quote}} immobili in su, su preventivo.",
       "noteCommission": "Nessuna commissione CasaZen sulle prenotazioni del tuo sito: restano solo quelle di Stripe.",
       "plans": {
         "starter": {
@@ -29004,7 +29004,7 @@
           "text": "Per host e property manager in crescita.",
           "point1": "Fino a 50 immobili",
           "point2": "10 persone",
-          "point3": "Moduli aggiuntivi, AI compresa, quando ti servono"
+          "point3": "Moduli aggiuntivi quando ti servono, anche l'AI"
         },
         "scale": {
           "name": "Scale",

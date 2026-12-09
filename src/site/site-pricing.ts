@@ -31,7 +31,8 @@ export const AGENCY_BANDS: readonly { from: number; to: number; monthly: number 
   { from: 150, to: 399, monthly: 8.8 },
 ];
 
-export const AGENCY_MINIMUM_UNITS = 10;
+/** Up to 9 homes the agency plan bills this flat monthly amount (the first tier of `AgencyUsagePricing.Minimum`). */
+export const AGENCY_MINIMUM_MONTHLY = 100;
 
 export const AGENCY_QUOTE_FROM = 400;
 
