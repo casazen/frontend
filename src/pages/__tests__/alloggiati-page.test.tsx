@@ -677,6 +677,35 @@ describe('the summary of the period', () => {
     expect(within(dialog).getByTestId('proof-upload-day')).toHaveValue('2026-08-15');
   });
 
+  it.each([
+    ['NotifyTicinoPolice', 'ticino'],
+    ['NotifyGuestsAuthority', 'swiss-notification'],
+  ])('AlloggiatiPage_MissingSwissRow_SaysTheNotificationToTheCantonAndOpensItsDay_NeverAnAlloggiatiUpload_%s', async (action, layer) => {
+    workspace.permissions = ['property.read', 'booking.read', 'alloggiati.submit'];
+    vi.mocked(complianceArchiveApi.getCoverageReport).mockResolvedValue(
+      report([
+        row('Missing', {
+          kind: 'SwissGuestNotification',
+          bookingId: 'b9',
+          bookingCode: 'ZZ123-YY456',
+          day: '2026-08-15',
+          period: null,
+          action,
+          reason: 'guest_notification_pending',
+        }),
+      ]),
+    );
+    renderPage(ARCHIVE, flags);
+
+    const missing = await screen.findByTestId('coverage-row');
+    expect(missing).toHaveTextContent('Notifica al cantone · soggiorno ZZ123-YY456 · arrivo 15 agosto 2026');
+    expect(missing).toHaveTextContent("Gli ospiti non sono ancora stati notificati all'autorità del cantone.");
+    expect(within(missing).queryByTestId('coverage-upload')).not.toBeInTheDocument();
+    expect(within(missing).queryByTestId('coverage-open-stay')).not.toBeInTheDocument();
+    const open = within(missing).getByTestId('coverage-open-notification');
+    expect(decodeURIComponent(open.getAttribute('href') ?? '')).toContain(`${layer}:${P1}:2026-08-15`);
+  });
+
   it('AlloggiatiPage_MissingRowWithoutTheUploadPermission_HasNoUploadButtonButStillSaysWhatIsMissing', async () => {
     workspace.permissions = ['booking.read'];
     vi.mocked(complianceArchiveApi.getCoverageReport).mockResolvedValue(report([row('Missing')]));

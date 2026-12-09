@@ -9275,12 +9275,14 @@
       },
       "narrowed": "Elenco limitato a: {{kind}}.",
       "openStay": "Apri il soggiorno",
+      "openNotification": "Apri la notifica del giorno",
       "period": "Dal {{from}} al {{to}}",
       "proofAt": "Prova archiviata il {{when}}",
       "row": {
         "Alloggiati": "Soggiorno {{code}} · arrivo {{day}}",
         "Istat": "ISTAT · {{month}}",
-        "TouristTax": "Imposta di soggiorno · {{month}}"
+        "TouristTax": "Imposta di soggiorno · {{month}}",
+        "SwissGuestNotification": "Notifica al cantone · soggiorno {{code}} · arrivo {{day}}"
       },
       "showMore": "Mostra altre {{count}}",
       "toVerifyByHand": "L'esito si trova nell'area del tuo channel manager: controllalo lì.",
@@ -9340,6 +9342,7 @@
       "entrusted_to_channel_manager": "Gli ospiti sono stati affidati al tuo channel manager: aspettiamo la ricevuta.",
       "evidence_missing": "Non c'è nessuna prova archiviata.",
       "external_verification_required": "L'esito è nell'area del tuo channel manager: CasaZen non ne ha una prova.",
+      "guest_notification_pending": "Gli ospiti non sono ancora stati notificati all'autorità del cantone.",
       "no_show": "Gli ospiti non sono arrivati: non c'è niente da comunicare.",
       "over_thirty_nights_not_sent": "Il soggiorno supera i 30 notti e il channel manager non lo invia da solo: va inviato a mano.",
       "period_open": "Il periodo è ancora aperto: la scadenza non è passata.",
