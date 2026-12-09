@@ -65,7 +65,7 @@ interface TemplateEditorDialogProps {
 export function TemplateEditorDialog({ mode, onClose, onSaved }: TemplateEditorDialogProps) {
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl" data-testid="template-editor">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto sm:w-[94vw] sm:max-w-6xl" data-testid="template-editor">
         {mode ? <TemplateEditor key={mode.kind === 'create' ? `create-${mode.language}-${mode.via}` : `${mode.kind}-${mode.template.key}`} mode={mode} onClose={onClose} onSaved={onSaved} /> : null}
       </DialogContent>
     </Dialog>
