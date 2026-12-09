@@ -54,8 +54,12 @@ export interface LocalEvent {
 // A home of the org, or a comune of the official ISTAT list.
 export type EventPlace = string | { istatCode: string };
 
+// 'brand': a content about an event or the host's brand, which speaks of no home (propertyId null).
+export type SubjectKind = 'brand';
+
 export interface ContentBrief {
   propertyId: string | null;
+  subjectKind?: SubjectKind | null;
   segmentId?: string;
   channel: MarketingChannel;
   brief: string;
@@ -79,6 +83,7 @@ export interface GeneratedContent {
   body: string;
   id: string;
   propertyId: string | null;
+  subjectKind?: SubjectKind | null;
   segmentId: string | null;
   channel: MarketingChannel;
   approvedAt: string | null;
@@ -182,7 +187,8 @@ export const marketingStudioApi = {
 
 export const contentStudioApi = {
   asset: (id: string) => ApiClient.get<GeneratedContent>(studio + '/assets/' + id),
-  media: (propertyId: string | null) => ApiClient.get<string[]>(studio + '/media', propertyId ? { propertyId } : {}),
+  media: (propertyId: string | null, subjectKind?: SubjectKind | null) =>
+    ApiClient.get<string[]>(studio + '/media', propertyId ? { propertyId } : subjectKind ? { subjectKind } : {}),
   update: (id: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
     ApiClient.put<GeneratedContent>(studio + '/assets/' + id + '/content', { subject, content, baseRevision }),
   refine: (id: string, instruction: string, subject: string, content: MarketingCreative, baseRevision?: number) =>

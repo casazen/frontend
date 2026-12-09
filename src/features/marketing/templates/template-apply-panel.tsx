@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CalendarDays, LayoutTemplate } from 'lucide-react';
-import type { LocalEvent } from '@/api/marketing-studio.api';
+import type { LocalEvent, SubjectKind } from '@/api/marketing-studio.api';
 import { marketingTemplatesApi, type MarketingTemplate, type TemplateApplied, type TemplateInput } from '@/api/marketing-templates.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { inputsToAsk, missingInputs } from './template-model';
 
 export interface TemplateTarget {
   propertyId?: string | null;
+  subjectKind?: SubjectKind | null;
   segmentId?: string;
   event?: LocalEvent | null;
   assetId?: string;
@@ -42,11 +43,12 @@ export function TemplateApplyPanel({ template, target, senderName, onApplied, on
       template: template.key,
       language: template.language,
       propertyId: target.assetId ? undefined : (target.propertyId ?? null),
+      subjectKind: target.assetId ? undefined : (target.subjectKind ?? null),
       variables: Object.fromEntries(Object.entries(values).filter(([, value]) => value?.trim())),
       sourceEvent: target.event ?? undefined,
       assetId: target.assetId,
     }),
-    [template.key, template.language, target.assetId, target.propertyId, target.event, values],
+    [template.key, template.language, target.assetId, target.propertyId, target.subjectKind, target.event, values],
   );
   const debounced = useDebouncedValue(request, 450);
   const preview = useQuery({

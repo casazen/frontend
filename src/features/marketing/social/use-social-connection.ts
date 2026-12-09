@@ -40,3 +40,10 @@ export function useSocialConnect() {
   };
   return { start, mutation: connect };
 }
+
+export function warningOf(status: SocialStatus): string | null {
+  if (status.lastError === 'meta_deauthorized') return 'marketingMeta.card.deauthorized';
+  if (status.reconnectRequired) return 'marketingMeta.card.reconnectText';
+  if (status.lastError === 'meta_token_expiring') return 'marketingMeta.card.expiring';
+  return null;
+}

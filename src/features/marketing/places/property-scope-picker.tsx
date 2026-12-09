@@ -1,8 +1,8 @@
-import { Home, Building2 } from 'lucide-react';
+import { Building2, CalendarHeart, Home } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import type { PropertyOption } from '../property-options';
-import { ALL_HOMES } from './property-scope';
+import { ALL_HOMES, NO_HOME } from './property-scope';
 
 interface PropertyScopePickerProps {
   legend: string;
@@ -12,6 +12,7 @@ interface PropertyScopePickerProps {
   onChange: (choice: string) => void;
   testIdPrefix: string;
   allowAll: boolean;
+  allowNoHome?: boolean;
   minCardWidth?: number;
 }
 
@@ -33,10 +34,26 @@ function Mosaic({ options }: { options: readonly PropertyOption[] }) {
   );
 }
 
-export function PropertyScopePicker({ legend, name, options, value, onChange, testIdPrefix, allowAll, minCardWidth = 13 }: PropertyScopePickerProps) {
+export function PropertyScopePicker({ legend, name, options, value, onChange, testIdPrefix, allowAll, allowNoHome = false, minCardWidth = 13 }: PropertyScopePickerProps) {
   const { t } = useTranslation();
   return (
     <ChoiceGroup legend={legend} minCardWidth={minCardWidth}>
+      {allowNoHome ? (
+        <ChoiceCard
+          name={name}
+          value={NO_HOME}
+          checked={value === NO_HOME}
+          onChange={() => onChange(NO_HOME)}
+          title={t('marketingMedia.scope.noHomeTitle')}
+          description={t('marketingMedia.scope.noHomeDescription')}
+          media={
+            <span className="grid h-24 w-full place-items-center bg-info-soft text-info-foreground" data-testid="no-home-icon">
+              <CalendarHeart aria-hidden="true" className="size-8" />
+            </span>
+          }
+          data-testid={`${testIdPrefix}-${NO_HOME}`}
+        />
+      ) : null}
       {allowAll ? (
         <ChoiceCard
           name={name}

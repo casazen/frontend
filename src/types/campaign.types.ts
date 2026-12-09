@@ -75,6 +75,8 @@ export interface Campaign {
   id: string;
   propertyId: string | null;
   propertyName?: string | null;
+  // 'brand' when the content behind the campaign speaks of no home (an event or the host's brand).
+  subjectKind?: string | null;
   assetId?: string | null;
   segmentId: string;
   segmentName: string;
@@ -95,6 +97,7 @@ export interface Campaign {
 export interface CreateDraftDto {
   isAiGenerated?: boolean;
   propertyId?: string | null;
+  subjectKind?: string | null;
   segmentId: string;
   subject: string;
   body: string;
@@ -183,6 +186,7 @@ export interface CampaignDetail {
   id: string;
   propertyId: string | null;
   propertyName: string | null;
+  subjectKind?: string | null;
   segmentId: string;
   segmentName: string | null;
   assetId: string | null;

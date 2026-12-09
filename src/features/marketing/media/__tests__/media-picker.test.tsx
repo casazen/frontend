@@ -14,6 +14,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const ON = { ...DEFAULT_FEATURE_FLAGS, marketingMediaLibrary: true };
 const HOME_PHOTOS = ['https://img.example/villa-1.jpg', 'https://img.example/villa-2.jpg'];
+const BRAND_COVER = 'https://img.example/brand-cover.jpg';
 
 function item(overrides: Partial<MarketingMediaItem>): MarketingMediaItem {
   return {
@@ -35,14 +36,15 @@ function item(overrides: Partial<MarketingMediaItem>): MarketingMediaItem {
 
 let library: MarketingMediaItem[];
 
-function Host({ onToggle }: { onToggle?: (url: string) => void }) {
+function Host({ onToggle, noHome = false }: { onToggle?: (url: string) => void; noHome?: boolean }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
     <MediaPicker
-      homePhotos={HOME_PHOTOS}
+      homePhotos={noHome ? [BRAND_COVER] : HOME_PHOTOS}
       homePhotosLoading={false}
       selected={selected}
-      propertyId="house"
+      propertyId={noHome ? null : 'house'}
+      noHome={noHome}
       onToggle={(url) => {
         onToggle?.(url);
         setSelected((current) => (current.includes(url) ? current.filter((entry) => entry !== url) : [...current, url]));
@@ -51,12 +53,12 @@ function Host({ onToggle }: { onToggle?: (url: string) => void }) {
   );
 }
 
-function view(flags = ON, onToggle?: (url: string) => void) {
+function view(flags = ON, onToggle?: (url: string) => void, noHome = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
     <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>
       <QueryClientProvider client={client}>
-        <Host onToggle={onToggle} />
+        <Host onToggle={onToggle} noHome={noHome} />
       </QueryClientProvider>
     </FeatureFlagsContext.Provider>,
   );
@@ -86,6 +88,16 @@ beforeEach(async () => {
 });
 
 describe('media picker', () => {
+  it('opens on the host\'s own images for a content of no home, never on photos of the homes', async () => {
+    view(ON, undefined, true);
+
+    expect(await screen.findByTestId('media-library')).toBeVisible();
+    expect(screen.queryByTestId('media-tab-homes')).toBeNull();
+    expect(screen.getByTestId('media-tab-brand')).toBeVisible();
+    for (const url of HOME_PHOTOS) expect(document.querySelector(`img[src="${url}"]`)).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Piscina' })).toBeVisible();
+  });
+
   it('shows only the photos of the homes while the library is off', () => {
     view(DEFAULT_FEATURE_FLAGS);
 

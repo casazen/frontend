@@ -24,6 +24,7 @@ import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useCampaignReport } from '@/queries/campaigns';
 import type { AudienceReason, CampaignAudienceSnapshot, CampaignDetail, CampaignTimelineKind } from '@/types/campaign.types';
+import { scopeLabel } from '../places/property-scope';
 
 const UNREACHABLE_GUESTS = '/app/short-rent/crm/guests?email=unreachable';
 
@@ -149,7 +150,7 @@ export function AudienceCard({ campaign }: { campaign: CampaignDetail }) {
         <div className="flex items-start gap-2">
           <dt className="sr-only">{t('marketingViewer.audience.homes')}</dt>
           <Home aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
-          <dd className="min-w-0">{campaign.propertyId ? (campaign.propertyName ?? t('marketingViewer.row.oneHome')) : t('marketingViewer.row.allHomes')}</dd>
+          <dd className="min-w-0">{scopeLabel(campaign, t)}</dd>
         </div>
       </dl>
       {reach ? (

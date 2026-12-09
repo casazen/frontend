@@ -71,7 +71,7 @@ it('warns about a group nobody can receive and blocks the sending, while the dra
 
   fireEvent.click(screen.getByTestId('campaign-save-draft'));
   expect(await screen.findByText('Bozza salvata')).toBeVisible();
-  expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', segmentId: 'nobody', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
+  expect(ApiClient.post).toHaveBeenCalledWith('/campaigns', { propertyId: 'house', subjectKind: null, segmentId: 'nobody', subject: 'Grazie', body: 'A presto', bodyFormat: 'text' });
   expect(ApiClient.post).not.toHaveBeenCalledWith('/campaigns/campaign-1/submit', expect.anything());
 }, 20_000);
 

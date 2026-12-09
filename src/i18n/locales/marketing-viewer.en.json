@@ -39,7 +39,8 @@
     "reachable_other": "{{count}} reachable",
     "more": "More actions for “{{subject}}”",
     "oneHome": "One home",
-    "allHomes": "All homes"
+    "allHomes": "All homes",
+    "noHome": "No specific home"
   },
   "filters": {
     "label": "Show campaigns",

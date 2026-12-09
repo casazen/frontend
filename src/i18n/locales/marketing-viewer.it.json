@@ -39,7 +39,8 @@
     "reachable_other": "{{count}} raggiungibili",
     "more": "Altre azioni per «{{subject}}»",
     "oneHome": "Una casa",
-    "allHomes": "Tutte le case"
+    "allHomes": "Tutte le case",
+    "noHome": "Nessuna casa"
   },
   "filters": {
     "label": "Mostra le campagne",

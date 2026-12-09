@@ -14,6 +14,7 @@ import type { Campaign } from '@/types/campaign.types';
 import { marketingErrorText } from '../marketing-error';
 import { CampaignPill } from './campaign-pill';
 import { CAMPAIGN_FILTERS, campaignPath, errorKeyOf, groupByMonth, matchesFilter, mayDelete, outcomeOf, type CampaignFilter, type CampaignOutcome } from './campaign-status';
+import { scopeLabel } from '../places/property-scope';
 
 const PRIMARY_KEY: Record<CampaignOutcome, string> = {
   draft: 'marketingViewer.row.primary.draft',
@@ -152,7 +153,7 @@ export function CampaignRow({ campaign }: { campaign: Campaign }) {
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-foreground/70">
           <span className="inline-flex items-center gap-1" data-testid="campaign-row-property">
             <Home aria-hidden="true" className="size-3.5 shrink-0" />
-            {campaign.propertyId ? (campaign.propertyName ?? t('marketingViewer.row.oneHome')) : t('marketingViewer.row.allHomes')}
+            {scopeLabel(campaign, t)}
           </span>
           <span className="inline-flex items-center gap-1">
             <UsersRound aria-hidden="true" className="size-3.5 shrink-0" />
