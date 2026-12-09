@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { StatStrip, StatTile } from '@/components/shared/calm';
+import { formatMoney, type MoneyDigits } from '@/lib/money-format';
 import { addDays, formatStayDate } from '@/lib/stay-dates';
 import type { DashboardArrival, DashboardOverview } from '@/types/dashboard.types';
 import type { HomePeriod } from '../lib/home-period';
+
+const WHOLE: MoneyDigits = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 
 interface HomeNumbersProps {
   overview: DashboardOverview;
@@ -45,7 +48,6 @@ export function HomeNumbers({ overview, period }: HomeNumbersProps) {
   const locale = i18n.language;
   const { occupancy, revenue, upcoming } = overview;
   const signed = (value: number) => new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }).format(value);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: revenue?.currency ?? 'EUR', maximumFractionDigits: 0 });
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const arrivalsChange = upcoming.count - upcoming.previousCount;
 
@@ -67,7 +69,7 @@ export function HomeNumbers({ overview, period }: HomeNumbersProps) {
       {revenue ? (
         <StatTile
           label={t(`dashboard.numbers.revenue.${period}`)}
-          value={money.format(revenue.amount)}
+          value={formatMoney(revenue.amount, revenue.currency, locale, t, WHOLE)}
           delta={revenue.deltaPercent == null ? undefined : t('dashboard.numbers.delta.percent', { value: `${signed(revenue.deltaPercent)}%` })}
         />
       ) : null}

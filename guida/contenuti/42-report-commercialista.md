@@ -44,6 +44,7 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
 
 ### Cosa mostrano i report
 - **Andamento dell'attività**: «Ricavi», «Occupazione», «ADR» e «RevPAR» del periodo scelto, ognuno con il confronto con gli stessi giorni dell'anno scorso, e un grafico per mese o per settimana. Puoi dividere i numeri «Tutti insieme», «Per immobile», «Per canale» o «Per proprietario». Occupazione e RevPAR non si calcolano per canale, perché appartengono all'immobile.
+- **Immobili in Italia e in Svizzera**: euro e franchi non si sommano e non si convertono. In «Andamento dell'attività» e nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» scegli la valuta in «Valuta»: le cifre riguardano solo gli immobili in quella valuta. Di base vale la valuta della maggior parte degli immobili (a parità, l'euro); con una sola valuta la scelta non compare.
 - **Elenco dei report**: una riga per ogni report (alcune compaiono solo se la funzione è attiva). Alcuni si scaricano, altri aprono la loro pagina:
   - «Ricavi per immobile» (CSV), «Occupazione per immobile» (CSV), «Prenotazioni per canale» (CSV);
   - «Costi dei canali» e «Incassato e da incassare» (pagine con file CSV ed Excel);

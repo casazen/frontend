@@ -1,5 +1,7 @@
 import { useCallback, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CurrencyScopeNote } from '@/components/finance/currency-choice';
+import { offersCurrencyChoice, shownCurrency } from '@/components/finance/currency-scope';
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { periodProblem } from '@/features/reports/report-period';
@@ -44,11 +46,11 @@ export function ReportsOverview() {
 
   const mayGroupByOwner = isAgency && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION);
   const asked = problem === null;
-  const ownerReport = useOwnerReport(days, asked && mayGroupByOwner && state.grouping === 'owner');
+  const ownerReport = useOwnerReport(days, asked && mayGroupByOwner && state.grouping === 'owner', { currency: state.currency || undefined });
   const ownerRefused = ownerReport.data === null;
   const groupings: readonly OverviewGrouping[] = ['all', 'property', 'channel', ...(mayGroupByOwner && !ownerRefused ? (['owner'] as const) : [])];
   const grouping = groupings.includes(state.grouping) ? state.grouping : 'all';
-  const query = overviewQuery(days, { compare: state.compare, grouping }, grouping === 'owner' ? '' : propertyId);
+  const query = overviewQuery(days, { compare: state.compare, grouping, currency: state.currency }, grouping === 'owner' ? '' : propertyId);
 
   const performance = usePerformanceReport(query, asked);
   const trend = useTrendReport(query, asked);
@@ -56,6 +58,7 @@ export function ReportsOverview() {
   const trendReport = asked ? trend.data : undefined;
   const owners = asked && grouping === 'owner' ? ownerReport : undefined;
   const change = useCallback((next: Partial<OverviewState>) => setState((current) => ({ ...current, ...next })), []);
+  const currencies = performance.data?.currencies;
 
   return (
     <section aria-labelledby={headingId} data-testid="reports-overview" className="min-w-0 space-y-4">
@@ -69,6 +72,8 @@ export function ReportsOverview() {
         properties={propertyList}
         propertyId={propertyId}
         groupings={groupings}
+        currencies={currencies}
+        currency={shownCurrency(state.currency, currencies, performance.data?.currency ?? '')}
         onChange={change}
       />
 
@@ -80,6 +85,7 @@ export function ReportsOverview() {
 
       {report ? (
         <div className={cn('space-y-6', performance.isPlaceholderData && 'opacity-60')} aria-busy={performance.isPlaceholderData} data-testid="reports-overview-results">
+          {offersCurrencyChoice(report.currencies) ? <CurrencyScopeNote currency={report.currency} scope="all" testId="reports-overview-currency-note" /> : null}
           <PerformanceTiles
             row={report.total}
             currency={report.currency}

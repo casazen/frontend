@@ -1,6 +1,6 @@
 import type { PropertyIcalFeedChannel, PropertyIcalImportStatus } from './property-ical';
 
-export type DashboardOverviewQuery = { propertyId?: string } & (
+export type DashboardOverviewQuery = { propertyId?: string; currency?: string } & (
   | { period: 'Month' | 'Last30Days' }
   | { period: 'Custom'; from: string; to: string }
 );
@@ -49,6 +49,8 @@ export interface DashboardOverview {
   upcoming: { count: number; previousCount: number; pendingApproval: number };
   nextArrivals: DashboardArrival[];
   series?: { unit: 'week' | 'month'; buckets: DashboardSeriesBucket[] };
+  currency?: string;
+  currencies?: string[];
 }
 
 export interface DashboardList<T> {
