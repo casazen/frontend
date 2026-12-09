@@ -1,0 +1,86 @@
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
+import { PageHeader } from '@/components/layout/page-header';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
+import { SkeletonCard } from '@/components/ui/skeleton';
+import { useProperties } from '@/queries/use-properties';
+import { OwnerAccountingError } from '@/features/owner-accounting/components/owner-accounting-error';
+import { FixedRevenueSection } from './components/fixed-revenue-section';
+import { PropertySettlementEditor } from './components/property-settlement-editor';
+import { SETTLEMENT_COMPANIES_PATH } from './settlement-model';
+
+export function PropertySettlementPage() {
+  const { t } = useTranslation();
+  return (
+    <AgencyFinanceGate
+      testId="owner-settlement-page"
+      title={t('ownerSettlement.title')}
+      description={t('ownerSettlement.description')}
+      loadingLabel={t('ownerSettlement.loading')}
+    >
+      <PropertySettlementBody />
+    </AgencyFinanceGate>
+  );
+}
+
+function PropertySettlementBody() {
+  const { t } = useTranslation();
+  const properties = useProperties();
+  const [params, setParams] = useSearchParams();
+  const list = Array.isArray(properties.data) ? properties.data : [];
+  const asked = params.get('property') ?? '';
+  const propertyId = list.some((property) => property.id === asked) ? asked : '';
+
+  const choose = (id: string) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set('property', id);
+        else next.delete('property');
+        return next;
+      },
+      { replace: true },
+    );
+
+  return (
+    <div className="space-y-6" data-testid="owner-settlement-page">
+      <PageHeader title={t('ownerSettlement.title')} description={t('ownerSettlement.description')} crumbs="auto" />
+      <p className="break-words text-sm text-foreground/70">
+        {t('ownerSettlement.companiesHint')}{' '}
+        <Link to={SETTLEMENT_COMPANIES_PATH} className="font-medium text-primary underline-offset-4 hover:underline focus-visible:underline">
+          {t('ownerSettlement.companiesLink')}
+        </Link>
+      </p>
+      {properties.isPending ? (
+        <SkeletonCard lines={2} label={t('ownerSettlement.loading')} />
+      ) : properties.isError ? (
+        <OwnerAccountingError error={properties.error} title={t('ownerSettlement.propertiesError')} onRetry={() => void properties.refetch()} />
+      ) : (
+        <>
+          <Field label={t('ownerSettlement.property')} className="max-w-md">
+            <Select value={propertyId} onChange={(event) => choose(event.target.value)} data-testid="settlement-property">
+              <option value="">{t('ownerSettlement.chooseProperty')}</option>
+              {list.map((property) => (
+                <option key={property.id} value={property.id}>
+                  {property.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {propertyId ? (
+            <div className="space-y-10">
+              <PropertySettlementEditor key={propertyId} propertyId={propertyId} />
+              <FixedRevenueSection propertyId={propertyId} />
+            </div>
+          ) : (
+            <p className="text-sm text-foreground/60" data-testid="settlement-no-property">
+              {t('ownerSettlement.noProperty')}
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -54,7 +54,8 @@ export type FeatureFlagKey =
   | 'siteEmbed'
   | 'ownerCloseDeadlineAlerts'
   | 'askActions'
-  | 'staySupplements';
+  | 'staySupplements'
+  | 'ownerSettlementRules';
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>;
 
@@ -357,6 +358,14 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * per night), and the server adds them to the quote of the booking site and of the host. Off, the section is not drawn and no price changes.
    */
   staySupplements: false,
+  /**
+   * The settlement setup of the owners laid out as the agencies had it in their previous software (backend `OwnerSettlementRules`), off until the product
+   * owner turns it on: the rules of each property (the property manager's percent, the revenue items per booking, the monthly percent charges, the commission
+   * of each channel), the companies that issue the payment slips and the owner invoices with where their numbering starts, the company of each owner, the
+   * VAT of a fixed monthly charge, the rounding of the withholding per stay and the payment slip of a payout. While it is off none of it is drawn, nothing asks
+   * the server and the backend answers 404 to every one of those endpoints.
+   */
+  ownerSettlementRules: false,
 };
 
 export function parseFeatureFlags(data: unknown): FeatureFlags {

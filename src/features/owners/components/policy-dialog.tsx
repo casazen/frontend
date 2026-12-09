@@ -6,6 +6,8 @@ import { Alert } from '@/components/ui/alert';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { todayInRome } from '@/lib/stay-dates';
 import { useApprovePolicy, useCreatePolicy } from '@/queries/use-owner-accounting';
 import type { OwnerAccountingPolicy, OwnerAccountingPolicyCommand, OwnerAccountingRuleParameters } from '@/types';
@@ -36,6 +38,9 @@ function parsePercent(raw: string): number | null {
 export function PolicyDialog({ open, onOpenChange }: PolicyDialogProps) {
   const { t, i18n } = useTranslation();
   const create = useCreatePolicy();
+  const { flags } = useFeatureFlags();
+  const settlementRules = isFeatureEnabled(flags, 'ownerSettlementRules');
+  const [roundPerStay, setRoundPerStay] = useState(false);
   const [jurisdiction, setJurisdiction] = useState('');
   const [ruleCode, setRuleCode] = useState('');
   const [version, setVersion] = useState('');
@@ -78,6 +83,7 @@ export function PolicyDialog({ open, onOpenChange }: PolicyDialogProps) {
       grossBaseComponents: withholdingApplies ? componentList : [],
       rounding,
       retentionYears: years,
+      ...(settlementRules ? { roundPerStay: withholdingApplies && roundPerStay } : {}),
     };
     const command: OwnerAccountingPolicyCommand = {
       jurisdiction: jurisdiction.trim().toUpperCase(),
@@ -181,6 +187,12 @@ export function PolicyDialog({ open, onOpenChange }: PolicyDialogProps) {
             <Input inputMode="numeric" value={retentionYears} maxLength={2} autoComplete="off" onChange={(event) => setRetentionYears(event.target.value)} data-testid="policy-retention" />
           </Field>
         </div>
+        {settlementRules && withholdingApplies ? (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={roundPerStay} onChange={(event) => setRoundPerStay(event.target.checked)} data-testid="policy-round-per-stay" />
+            {t('ownerProfile.policyDialog.roundPerStay')}
+          </label>
+        ) : null}
       </fieldset>
     </FormDialog>
   );

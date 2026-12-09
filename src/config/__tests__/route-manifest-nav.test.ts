@@ -285,6 +285,23 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getNavMatchEntries('account', notBillingAdmin, both))).not.toContain('/app/account/owner-invoices');
   });
 
+  it('puts the settlement rules and the companies with their numbering among the tabs of the month-end close, behind their own flag', async () => {
+    for (const [path, componentName] of [
+      ['/app/account/owner-settlement', 'PropertySettlementPage'],
+      ['/app/account/settlement-companies', 'SettlementCompaniesPage'],
+    ] as const) {
+      const entry = entryOf(path);
+      expect(entry.featureFlag, path).toBe('ownerSettlementRules');
+      expect(entry.orgBillingAdmin, path).toBe(true);
+      expect(entry.navParent, path).toBe('/app/account/owner-close');
+      expect(isEntryFeatureEnabled(entry, { agencyTier: true }), path).toBe(false);
+      expect(paths(getNavMatchEntries('account', allowAll, { agencyTier: true })), path).not.toContain(path);
+      expect(paths(getNavSection('/app/account/statements', allowAll, { agencyTier: true, ownerSettlementRules: true })), path).toContain(path);
+      expect(paths(getNavMatchEntries('account', notBillingAdmin, { agencyTier: true, ownerSettlementRules: true })), path).not.toContain(path);
+      expect((await entry.component()).default.name, path).toBe(componentName);
+    }
+  }, 30_000);
+
   it.each(AGENCY_PAGES)('%s: keeps %s out of the menus while the agencyTier flag is off', (contextKey, path) => {
     expect(entryOf(path).featureFlag).toBe('agencyTier');
     expect(isEntryFeatureEnabled(entryOf(path), {})).toBe(false);
@@ -437,6 +454,8 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/withholding',
       '/app/account/wire-transfers',
       '/app/account/channel-commissions',
+      '/app/account/owner-settlement',
+      '/app/account/settlement-companies',
     ],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
@@ -480,6 +499,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     siteEmbed: true,
     sdiChannelChoice: true,
     octorateConnector: true,
+    ownerSettlementRules: true,
   };
 
   it('lists the pages of each section in tab order, and no other page hangs', () => {
@@ -659,6 +679,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       siteEmbed: true,
       sdiChannelChoice: true,
       octorateConnector: true,
+      ownerSettlementRules: true,
     };
     for (const entry of ROUTE_MANIFEST.filter((candidate) => candidate.navParent)) {
       const tabs = paths(getNavSection(entry.path, allowAll, flags));

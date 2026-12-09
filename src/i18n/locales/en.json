@@ -3151,7 +3151,10 @@
       "longRentPropertyNotInItaly": "Long-term rentals follow Italian rules (contract registration, cedolare secca, energy certificate) and are available only for properties in Italy. This property stays in short-term mode.",
       "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding.",
       "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
-      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
+      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros.",
+      "ownerSettlementCompanyInUse": "The company has already issued invoices or slips: it cannot be deleted.",
+      "ownerSettlementCompanyNotFound": "Company not found: reload the page.",
+      "ownerSettlementLogoInvalid": "The logo must be a PNG or JPEG image of at most 1 MB."
     }
   },
   "appShell": {
@@ -18052,7 +18055,9 @@
     "policeSender": "Police and ISTAT reporting",
     "octorateConnect": "Channel manager",
     "marketingSettings": "Marketing",
-    "adminIntegrations": "Integrations"
+    "adminIntegrations": "Integrations",
+    "ownerSettlement": "Property settlement",
+    "settlementCompanies": "Companies and numbering"
   },
   "notFound": {
     "title": "Page not found",
@@ -21285,6 +21290,301 @@
       }
     }
   },
+  "ownerSettlement": {
+    "title": "Property settlement",
+    "description": "How each owner's account is worked out: the property manager's percent, the revenue per booking, the monthly percent charges and the channel commissions, property by property.",
+    "loading": "Loading the settlement setup…",
+    "loadError": "The settlement setup of the property could not be read.",
+    "propertiesError": "The properties could not be read.",
+    "property": "Property",
+    "chooseProperty": "Choose a property",
+    "noProperty": "Choose a property to see and change its settlement setup.",
+    "companiesHint": "The companies that issue the slips and the invoices, and their numbering, are set in",
+    "companiesLink": "Companies and numbering",
+    "hidePast": "Hide setups of past periods",
+    "hiddenRows_one": "{{count}} row of a past period is hidden.",
+    "hiddenRows_other": "{{count}} rows of past periods are hidden.",
+    "pastRow": "past period",
+    "save": "Save",
+    "saved": "Settlement setup of the property saved.",
+    "actions": {
+      "add": "Add",
+      "remove": "Delete {{row}}",
+      "moveUp": "Move up {{row}}",
+      "moveDown": "Move down {{row}}"
+    },
+    "channels": {
+      "Pms": "PMS",
+      "Airbnb": "Airbnb",
+      "BookingCom": "Booking.com",
+      "BookingEngine": "Booking Engine",
+      "Expedia": "Expedia",
+      "HomeToGo": "HomeToGo",
+      "MarriottHv": "Marriott HV",
+      "Offline": "Offline",
+      "PriceLabs": "Price Labs",
+      "Vrbo": "Vrbo",
+      "Other": "Others (Agoda, TripAdvisor…)"
+    },
+    "dateReference": {
+      "Arrival": "Arrival",
+      "Departure": "Departure",
+      "Booking": "Booking"
+    },
+    "percentBase": {
+      "StayOnly": "Stay",
+      "StayAndFinalCleaning": "Stay + final cleaning"
+    },
+    "party": {
+      "PropertyManager": "Property Manager",
+      "Owner": "Owner"
+    },
+    "target": {
+      "PropertyManager": "Property Manager",
+      "Owner": "Owner",
+      "None": "None"
+    },
+    "taxTreatment": {
+      "Include": "Include",
+      "Exclude": "Exclude"
+    },
+    "frequency": {
+      "PerStay": "Per stay",
+      "PerNight": "Per night"
+    },
+    "guestBasis": {
+      "PerUnit": "Per unit",
+      "PerGuest": "Per guest"
+    },
+    "fields": {
+      "channels": "Channels",
+      "channel": "Channel",
+      "validFrom": "Valid from",
+      "validTo": "Valid to",
+      "dateReference": "Reference date",
+      "managerPercent": "PM percent (%)",
+      "percentBase": "Work out the percent on",
+      "deductChannelCommission": "Deduct channel commissions",
+      "deductVat": "Take out VAT",
+      "stayVatPercent": "Stay VAT %",
+      "commissionsBorneBy": "Commissions borne by",
+      "withholdingOnCommissions": "Tax on commissions",
+      "cedolareSecca": "Cedolare secca",
+      "splitFeesInReceipt": "Show commissions separately in the receipt",
+      "cleaningIn": "Cleaning in",
+      "extrasIn": "Extras in",
+      "touristTaxIn": "Tourist tax in",
+      "commissionsIn": "Commissions in",
+      "channelCommissionVatPercent": "Channel commission VAT %",
+      "cleaningLedger": "Cleaning ledger",
+      "name": "Name",
+      "amount": "Amount",
+      "vatPercent": "VAT %",
+      "frequency": "Frequency",
+      "guestBasis": "Basis",
+      "includeIn": "Include in",
+      "withholdingTreatment": "Tax",
+      "includeInManagerPercent": "Include in the PM percent",
+      "description": "Description",
+      "percent": "Percent (%)",
+      "onStay": "On stay",
+      "onCommissions": "On commissions",
+      "onCleaning": "On cleaning",
+      "percentIncludesVat": "Percent includes VAT",
+      "amountPerBooking": "Amount per booking",
+      "account": "Account"
+    },
+    "rules": {
+      "title": "Property Manager percent",
+      "description": "One row for each period and group of channels: the property manager's percent and how it is worked out.",
+      "empty": "No rule for this property.",
+      "rowTitle": "Rule {{number}}",
+      "referenceNote": "Cedolare secca, «Show commissions separately in the receipt», «Extras in» and «Tourist tax in» are recorded for reference: for now they do not change the calculation. With «Commissions in: None» the portal commission stays out of the owner's account.",
+      "withholdingOnCommissionsHint": "With «Exclude» the base of the cedolare and of the withholding is the owner's share after the property manager's commission.",
+      "commissionsInHint": "«None» keeps the portal commission out of the owner's account.",
+      "cleaningLedgerValue": "[Automatic]"
+    },
+    "revenueItems": {
+      "title": "Revenue per booking",
+      "description": "The items added to each stay, with their VAT and who they go to.",
+      "empty": "No revenue per booking.",
+      "rowTitle": "Revenue {{number}}"
+    },
+    "percentCharges": {
+      "title": "Automatic monthly percent charges - Owner",
+      "description": "The percents charged to the owner every month, in the order of the list.",
+      "empty": "No percent charge.",
+      "rowTitle": "Charge {{number}}",
+      "base": "Apply the percent"
+    },
+    "channelCommissions": {
+      "title": "Channel commissions per property",
+      "description": "The commission of each channel for this property, by period (for example Booking.com 15% or 18%).",
+      "empty": "No channel commission.",
+      "rowTitle": "Commission {{channel}}"
+    },
+    "fixedRevenue": {
+      "title": "Fixed revenue",
+      "description": "The charges to the owner of this property. A monthly fixed revenue with «VAT %» is charged including VAT; a charge counts in the owner's account only after «Approve».",
+      "new": "New charge",
+      "loading": "Loading the charges…",
+      "loadError": "The charges of the property could not be read.",
+      "empty": "No charge for this property.",
+      "approve": "Approve",
+      "approved": "Charge approved.",
+      "cancel": "Cancel the charge",
+      "cancelled": "Charge cancelled.",
+      "created": "Charge created: approve it so that it counts in the owner's account.",
+      "vat": "VAT {{percent}}",
+      "vatHint": "Only for a charge: the amount is without VAT and the owner is charged the gross.",
+      "monthlyFrom": "every month from {{from}}",
+      "monthlyBetween": "every month from {{from}} to {{to}}",
+      "oneTimeOn": "once, on {{date}}",
+      "dialogTitle": "New charge to the owner",
+      "dialogDescription": "A fixed amount of the property, once or every month.",
+      "submit": "Create the charge",
+      "kind": {
+        "Charge": "Charge (fixed revenue)",
+        "Expense": "Expense"
+      },
+      "recurrence": {
+        "OneTime": "Once",
+        "Monthly": "Every month"
+      },
+      "status": {
+        "Pending": "To approve",
+        "Approved": "Approved",
+        "Cancelled": "Cancelled"
+      },
+      "fields": {
+        "kind": "Type",
+        "recurrence": "Frequency",
+        "description": "Description",
+        "amount": "Amount",
+        "currency": "Currency",
+        "vatPercent": "VAT %",
+        "from": "From",
+        "on": "On",
+        "to": "To"
+      }
+    },
+    "errors": {
+      "fixFields": "Fix the fields shown before saving.",
+      "server": "The server did not accept the section «{{section}}»: check its rows.",
+      "validFrom": "Enter the start day.",
+      "validTo": "The end day cannot be before the start day.",
+      "channels": "Choose at least one channel.",
+      "percent": "Enter a percent from 0 to 100, with at most 3 decimals.",
+      "amount": "Enter an amount that is not negative, with at most 2 decimals.",
+      "stayVatRequired": "With «Take out VAT» enter the VAT of the stay.",
+      "nameRequired": "Enter the name.",
+      "nameTooLong": "The name can have at most 100 characters.",
+      "descriptionRequired": "Enter the description.",
+      "descriptionTooLong": "The description can have at most 200 characters.",
+      "accountTooLong": "The account can have at most 100 characters.",
+      "chargeBase": "Choose at least one basis (stay, commissions or cleaning) or an amount per booking.",
+      "commissionDuplicate": "There is already a commission for this channel with the same start day.",
+      "chargeVat": "Enter a VAT from 0 to 100, with at most 2 decimals.",
+      "bic": "The BIC has 8 or 11 letters and digits.",
+      "digits": "Enter a number of digits from 0 to 9.",
+      "country": "Enter the two-letter country code (for example IT).",
+      "nextNumber": "Enter a whole number greater than zero."
+    },
+    "companies": {
+      "title": "Companies and numbering",
+      "description": "The companies that issue the payment slips and the invoices to the owners, the format of the number and where the numbering starts again.",
+      "loading": "Loading the companies…",
+      "loadError": "The companies could not be read.",
+      "add": "Add company",
+      "rulesHint": "The calculation rules of each property are set in",
+      "rulesLink": "Property settlement",
+      "organization": "Organization",
+      "unnamed": "Company without a name",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleted": "Company deleted.",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteDescription": "The owners that used it go back to the organization. A company that has already issued slips or invoices cannot be deleted.",
+      "saved": "Company saved.",
+      "newTitle": "New company",
+      "editTitle": "Edit {{name}}",
+      "dialogDescription": "The data with which the company issues slips and invoices to the owners.",
+      "submit": "Save the company",
+      "organizationNote": "For the organization only the BIC and the format of the invoice number are changed here; the other data are changed in the tax profile.",
+      "fiscalProfileLink": "Open the tax profile",
+      "identity": "Company data",
+      "numbering": "Bank and numbering",
+      "chooseRegime": "Choose the regime",
+      "digitsHint": "The digits of the number, padded with zeros on the left (0 = no zeros).",
+      "example": "Example of an invoice number:",
+      "address": "Address",
+      "empty": "Not given",
+      "missingTitle": "Data missing to issue invoices:",
+      "uploadLogo": "Upload logo",
+      "logoAlt": "Logo of {{name}}",
+      "logoSaved": "Logo uploaded.",
+      "logoInvalid": "The logo must be a PNG or JPEG image of at most 1 MB.",
+      "placement": {
+        "Prefix": "Series before the number (PM2026/000007508)",
+        "Suffix": "Series after the number (000000407/QI)",
+        "Hidden": "Number only (000007508)"
+      },
+      "fields": {
+        "legalName": "Company name",
+        "countryCode": "Country",
+        "documentRegime": "Regime",
+        "regime": "Regime",
+        "vatNumber": "VAT number",
+        "fiscalCode": "Tax code",
+        "swissVatNumber": "Swiss VAT number (UID)",
+        "vatRegistered": "Registered for VAT",
+        "addressStreet": "Street",
+        "addressCivic": "House number",
+        "postalCode": "Postal code",
+        "city": "Town",
+        "province": "Province",
+        "fatturaPaRegimeCode": "FatturaPA regime code",
+        "issuerSdiRecipientCode": "SDI recipient code",
+        "issuerPec": "PEC",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "ownerInvoiceSeries": "Series of the owner invoices",
+        "ownerInvoiceNumberDigits": "Digits of the number",
+        "ownerInvoiceSeriesPlacement": "Place of the series"
+      }
+    },
+    "counters": {
+      "title": "Numbering",
+      "year": "Year",
+      "loading": "Loading the numbering…",
+      "lastSlip": "Last slip",
+      "lastInvoice": "Last invoice",
+      "none": "None",
+      "nextSlip": "Next slip no.",
+      "nextInvoice": "Next invoice no.",
+      "hint": "To go on with the numbering of the software you used before, enter the next number (for example slip 2028, invoice 7508). A number already used cannot be used again.",
+      "save": "Save the numbering",
+      "saved": "Numbering saved."
+    },
+    "ownerCompanies": {
+      "title": "Issuing companies",
+      "description": "Which company issues the payment slip and the invoice of this owner.",
+      "manageLink": "Manage the companies",
+      "loading": "Loading the companies…",
+      "loadError": "The companies of the owner could not be read.",
+      "slip": "Company that issues the slip",
+      "invoice": "Company that issues the invoice",
+      "organization": "Organization",
+      "save": "Save",
+      "saved": "Companies of the owner saved."
+    },
+    "slip": {
+      "number": "Slip no. {{number}}",
+      "download": "Download slip",
+      "downloadNumber": "Download slip no. {{number}}",
+      "fileName": "payment-slip-{{number}}.pdf"
+    }
+  },
   "ownerAddress": {
     "countryHint": "Two letters, for example IT or CH.",
     "countryInvalid": "The country is two letters.",
@@ -22763,7 +23063,10 @@
       "withholding": "Withholding at payment",
       "years_one": "{{count}} year",
       "years_other": "{{count}} years",
-      "yes": "Yes"
+      "yes": "Yes",
+      "roundPerStay": "Rounding per stay",
+      "roundPerStayYes": "Withholding rounded for each stay",
+      "roundPerStayNo": "Withholding rounded on the total"
     },
     "policyDialog": {
       "components": "Items of the gross base",
@@ -22798,7 +23101,8 @@
       "validFrom": "Applies from",
       "validTo": "Applies until",
       "version": "Version",
-      "withholdingApplies": "The rule asks for a withholding at payment"
+      "withholdingApplies": "The rule asks for a withholding at payment",
+      "roundPerStay": "Round the withholding for each stay (as the slip does)"
     },
     "reason": {
       "billingAddressIncomplete": "The billing address is incomplete.",
@@ -23510,6 +23814,21 @@
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
+        ]
+      },
+      "owner-settlement": {
+        "title": "Owner settlement: rules, companies and numbering",
+        "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
+        "steps": [
+          "This part is available on activation, for the owner and the administrators of an organization on the Agency plan. Open Administration › Month-end close › Property settlement and choose the property.",
+          "In «Property Manager percent» add a row for each period and group of channels: channels, «Valid from / to», «Reference date», «PM percent (%)», «Work out the percent on», «Deduct channel commissions», «Take out VAT» with the VAT of the stay, «Commissions borne by», «Tax on commissions» and where cleaning and commissions go. Cedolare secca, «Show commissions separately in the receipt», «Extras in» and «Tourist tax in» are recorded for reference and for now do not change the calculation.",
+          "In «Revenue per booking» enter the items added to each stay; in «Automatic monthly percent charges - Owner» the percents charged every month, in the order of the list (up and down arrows); in «Channel commissions per property» the commission of each channel by period.",
+          "Press «Save»: the whole setup of the property is saved. «Hide setups of past periods» only hides the rows that have already ended, which stay saved. Invalid fields are shown before saving.",
+          "On the same page, «Fixed revenue» lists the charges to the owner of the property. A monthly fixed revenue with «VAT %» is charged including VAT, and a charge counts in the owner's account only after «Approve».",
+          "In Month-end close › Companies and numbering you find the organization and can add other companies with their data, the logo (PNG or JPEG up to 1 MB), the format of the invoice number and, for each year, the next slip and the next invoice, to go on with the numbering of the software used before. A number already used cannot be used again.",
+          "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
+          "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
+          "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip."
         ]
       },
       "team": {

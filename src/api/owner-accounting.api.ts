@@ -13,6 +13,8 @@ import type {
   OwnerAddressCommand,
   OwnerBulkCommand,
   OwnerBulkRun,
+  OwnerCharge,
+  OwnerChargeCommand,
   OwnerClosePeriod,
   OwnerCloseReadiness,
   OwnerExternalDocument,
@@ -48,7 +50,7 @@ async function orNull<T>(request: Promise<T>): Promise<T | null> {
 }
 
 /** The query of a file in the language of the app: the server writes Italian unless it is asked for English (`lang=en`). */
-const fileLanguage = (language: string): { lang: string } | undefined => (language.startsWith('en') ? { lang: 'en' } : undefined);
+export const fileLanguage = (language: string): { lang: string } | undefined => (language.startsWith('en') ? { lang: 'en' } : undefined);
 
 const bulkPath = (year: number, month: number) => `/owner-accounting/periods/${year}/${month}/bulk`;
 
@@ -153,6 +155,14 @@ export const ownerAccountingApi = {
     ApiClient.post<OwnerClosePeriod>(`${ownerMonth(year, month, ownerId)}/legal-hold`, { hold, reason: reason ?? null }),
 
   getEvidence: (year: number, month: number, ownerId: string) => ApiClient.get<OwnerAccountingEvidence>(`${ownerMonth(year, month, ownerId)}/evidence`),
+
+  listCharges: (propertyId: string) => ApiClient.get<OwnerCharge[]>('/owner-accounting/charges', { propertyId }),
+
+  createCharge: (command: OwnerChargeCommand) => ApiClient.post<OwnerCharge>('/owner-accounting/charges', command),
+
+  approveCharge: (chargeId: string) => ApiClient.post<OwnerCharge>(`/owner-accounting/charges/${chargeId}/approve`),
+
+  cancelCharge: (chargeId: string) => ApiClient.post<OwnerCharge>(`/owner-accounting/charges/${chargeId}/cancel`),
 
   listFxRates: () => ApiClient.get<OwnerFxRate[]>('/owner-accounting/fx-rates'),
 

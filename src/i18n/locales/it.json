@@ -3151,7 +3151,10 @@
       "longRentPropertyNotInItaly": "Gli affitti lunghi seguono le regole italiane (registrazione del contratto, cedolare secca, APE) e valgono solo per gli immobili in Italia. Questo immobile resta in affitto breve.",
       "withholdingPropertyNotInItaly": "La ritenuta sugli affitti brevi è una regola italiana: per un immobile fuori dall'Italia registra l'incasso senza ritenuta.",
       "stayChildAgesRequired": "Indica l'età di ogni bambino: serve per calcolare il prezzo del soggiorno.",
-      "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro."
+      "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro.",
+      "ownerSettlementCompanyInUse": "La società ha già emesso fatture o distinte: non si può eliminare.",
+      "ownerSettlementCompanyNotFound": "Società non trovata: ricarica la pagina.",
+      "ownerSettlementLogoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB."
     }
   },
   "appShell": {
@@ -18052,7 +18055,9 @@
     "policeSender": "Invio a Polizia e ISTAT",
     "octorateConnect": "Channel manager",
     "marketingSettings": "Marketing",
-    "adminIntegrations": "Integrazioni"
+    "adminIntegrations": "Integrazioni",
+    "ownerSettlement": "Rendicontazione immobili",
+    "settlementCompanies": "Società e numerazione"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -21285,6 +21290,301 @@
       }
     }
   },
+  "ownerSettlement": {
+    "title": "Rendicontazione immobili",
+    "description": "Come si calcola il conto di ogni proprietario: la percentuale del property manager, i ricavi per prenotazione, gli addebiti mensili in percentuale e le commissioni dei canali, immobile per immobile.",
+    "loading": "Caricamento della rendicontazione…",
+    "loadError": "Non è stato possibile leggere la rendicontazione dell’immobile.",
+    "propertiesError": "Non è stato possibile leggere gli immobili.",
+    "property": "Immobile",
+    "chooseProperty": "Scegli un immobile",
+    "noProperty": "Scegli un immobile per vedere e modificare la sua rendicontazione.",
+    "companiesHint": "Le società che emettono distinte e fatture e la loro numerazione si impostano in",
+    "companiesLink": "Società e numerazione",
+    "hidePast": "Nascondi configurazioni per periodi passati",
+    "hiddenRows_one": "{{count}} riga di un periodo passato è nascosta.",
+    "hiddenRows_other": "{{count}} righe di periodi passati sono nascoste.",
+    "pastRow": "periodo passato",
+    "save": "Salva",
+    "saved": "Rendicontazione dell’immobile salvata.",
+    "actions": {
+      "add": "Aggiungi",
+      "remove": "Elimina {{row}}",
+      "moveUp": "Sposta su {{row}}",
+      "moveDown": "Sposta giù {{row}}"
+    },
+    "channels": {
+      "Pms": "PMS",
+      "Airbnb": "Airbnb",
+      "BookingCom": "Booking.com",
+      "BookingEngine": "Booking Engine",
+      "Expedia": "Expedia",
+      "HomeToGo": "HomeToGo",
+      "MarriottHv": "Marriott HV",
+      "Offline": "Offline",
+      "PriceLabs": "Price Labs",
+      "Vrbo": "Vrbo",
+      "Other": "Altri (Agoda, TripAdvisor…)"
+    },
+    "dateReference": {
+      "Arrival": "Arrivo",
+      "Departure": "Partenza",
+      "Booking": "Prenotazione"
+    },
+    "percentBase": {
+      "StayOnly": "Soggiorno",
+      "StayAndFinalCleaning": "Soggiorno + pulizia finale"
+    },
+    "party": {
+      "PropertyManager": "Property Manager",
+      "Owner": "Proprietario"
+    },
+    "target": {
+      "PropertyManager": "Property Manager",
+      "Owner": "Proprietario",
+      "None": "Nessuno"
+    },
+    "taxTreatment": {
+      "Include": "Includi",
+      "Exclude": "Escludi"
+    },
+    "frequency": {
+      "PerStay": "Per soggiorno",
+      "PerNight": "Per notte"
+    },
+    "guestBasis": {
+      "PerUnit": "Per unità",
+      "PerGuest": "Per ospite"
+    },
+    "fields": {
+      "channels": "Canali",
+      "channel": "Canale",
+      "validFrom": "Valido dal",
+      "validTo": "Valido al",
+      "dateReference": "Data di riferimento",
+      "managerPercent": "Percentuale PM (%)",
+      "percentBase": "Calcola percentuale su",
+      "deductChannelCommission": "Detrai commissioni canale",
+      "deductVat": "Scorpora IVA",
+      "stayVatPercent": "IVA soggiorno %",
+      "commissionsBorneBy": "Commissioni a carico di",
+      "withholdingOnCommissions": "Imposta su commissioni",
+      "cedolareSecca": "Cedolare secca",
+      "splitFeesInReceipt": "Separa commissioni nella ricevuta",
+      "cleaningIn": "Pulizie in",
+      "extrasIn": "Extra in",
+      "touristTaxIn": "Tassa di soggiorno in",
+      "commissionsIn": "Commissioni in",
+      "channelCommissionVatPercent": "IVA commissioni canale %",
+      "cleaningLedger": "Partitario pulizie",
+      "name": "Nome",
+      "amount": "Importo",
+      "vatPercent": "IVA %",
+      "frequency": "Frequenza",
+      "guestBasis": "Base",
+      "includeIn": "Includi in",
+      "withholdingTreatment": "Imposta",
+      "includeInManagerPercent": "Includi nella percentuale PM",
+      "description": "Descrizione",
+      "percent": "Percentuale (%)",
+      "onStay": "Su soggiorno",
+      "onCommissions": "Su commissioni",
+      "onCleaning": "Su pulizia",
+      "percentIncludesVat": "Percentuale IVA inclusa",
+      "amountPerBooking": "Importo per prenotazione",
+      "account": "Conto"
+    },
+    "rules": {
+      "title": "Percentuale Property Manager",
+      "description": "Una riga per ogni periodo e gruppo di canali: la percentuale del property manager e come si calcola.",
+      "empty": "Nessuna regola per questo immobile.",
+      "rowTitle": "Regola {{number}}",
+      "referenceNote": "Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento: per ora non cambiano il calcolo. Con «Commissioni in: Nessuno» la commissione del portale resta fuori dal conto del proprietario.",
+      "withholdingOnCommissionsHint": "Con «Escludi» la base della cedolare e della ritenuta è la quota del proprietario dopo la commissione del property manager.",
+      "commissionsInHint": "«Nessuno» tiene la commissione del portale fuori dal conto del proprietario.",
+      "cleaningLedgerValue": "[Automatico]"
+    },
+    "revenueItems": {
+      "title": "Ricavi per prenotazione",
+      "description": "Le voci che si aggiungono a ogni soggiorno, con la loro IVA e a chi vanno.",
+      "empty": "Nessun ricavo per prenotazione.",
+      "rowTitle": "Ricavo {{number}}"
+    },
+    "percentCharges": {
+      "title": "Addebiti mensili automatici in percentuale - Proprietario",
+      "description": "Le percentuali addebitate ogni mese al proprietario, nell’ordine dell’elenco.",
+      "empty": "Nessun addebito in percentuale.",
+      "rowTitle": "Addebito {{number}}",
+      "base": "Applica la percentuale"
+    },
+    "channelCommissions": {
+      "title": "Commissioni canale per immobile",
+      "description": "La commissione di ciascun canale per questo immobile, per periodo (per esempio Booking.com 15% o 18%).",
+      "empty": "Nessuna commissione per canale.",
+      "rowTitle": "Commissione {{channel}}"
+    },
+    "fixedRevenue": {
+      "title": "Ricavi fissi",
+      "description": "Gli addebiti al proprietario di questo immobile. Un ricavo fisso mensile con «IVA %» è addebitato al lordo dell’IVA; un addebito conta nel conto del proprietario solo dopo «Approva».",
+      "new": "Nuovo addebito",
+      "loading": "Caricamento degli addebiti…",
+      "loadError": "Non è stato possibile leggere gli addebiti dell’immobile.",
+      "empty": "Nessun addebito per questo immobile.",
+      "approve": "Approva",
+      "approved": "Addebito approvato.",
+      "cancel": "Annulla l’addebito",
+      "cancelled": "Addebito annullato.",
+      "created": "Addebito creato: approvalo perché conti nel conto del proprietario.",
+      "vat": "IVA {{percent}}",
+      "vatHint": "Solo per un addebito: l’importo è senza IVA e al proprietario si addebita il lordo.",
+      "monthlyFrom": "ogni mese dal {{from}}",
+      "monthlyBetween": "ogni mese dal {{from}} al {{to}}",
+      "oneTimeOn": "una volta, il {{date}}",
+      "dialogTitle": "Nuovo addebito al proprietario",
+      "dialogDescription": "Un importo fisso dell’immobile, una volta o ogni mese.",
+      "submit": "Crea l’addebito",
+      "kind": {
+        "Charge": "Addebito (ricavo fisso)",
+        "Expense": "Spesa"
+      },
+      "recurrence": {
+        "OneTime": "Una volta",
+        "Monthly": "Ogni mese"
+      },
+      "status": {
+        "Pending": "Da approvare",
+        "Approved": "Approvato",
+        "Cancelled": "Annullato"
+      },
+      "fields": {
+        "kind": "Tipo",
+        "recurrence": "Frequenza",
+        "description": "Descrizione",
+        "amount": "Importo",
+        "currency": "Valuta",
+        "vatPercent": "IVA %",
+        "from": "Dal",
+        "on": "Il giorno",
+        "to": "Al"
+      }
+    },
+    "errors": {
+      "fixFields": "Correggi i campi segnalati prima di salvare.",
+      "server": "Il server non ha accettato la sezione «{{section}}»: controlla le sue righe.",
+      "validFrom": "Indica il giorno di inizio.",
+      "validTo": "Il giorno di fine non può essere prima di quello di inizio.",
+      "channels": "Scegli almeno un canale.",
+      "percent": "Indica una percentuale da 0 a 100, con al massimo 3 decimali.",
+      "amount": "Indica un importo non negativo, con al massimo 2 decimali.",
+      "stayVatRequired": "Con «Scorpora IVA» indica l’IVA del soggiorno.",
+      "nameRequired": "Indica il nome.",
+      "nameTooLong": "Il nome può avere al massimo 100 caratteri.",
+      "descriptionRequired": "Indica la descrizione.",
+      "descriptionTooLong": "La descrizione può avere al massimo 200 caratteri.",
+      "accountTooLong": "Il conto può avere al massimo 100 caratteri.",
+      "chargeBase": "Scegli almeno una base (soggiorno, commissioni o pulizia) o un importo per prenotazione.",
+      "commissionDuplicate": "Esiste già una commissione per questo canale con la stessa data di inizio.",
+      "chargeVat": "Indica un’IVA da 0 a 100, con al massimo 2 decimali.",
+      "bic": "Il BIC ha 8 o 11 lettere e cifre.",
+      "digits": "Indica un numero di cifre da 0 a 9.",
+      "country": "Indica il codice del paese di due lettere (per esempio IT).",
+      "nextNumber": "Indica un numero intero maggiore di zero."
+    },
+    "companies": {
+      "title": "Società e numerazione",
+      "description": "Le società che emettono le distinte di pagamento e le fatture ai proprietari, il formato del numero e da dove riparte la numerazione.",
+      "loading": "Caricamento delle società…",
+      "loadError": "Non è stato possibile leggere le società.",
+      "add": "Aggiungi società",
+      "rulesHint": "Le regole di calcolo di ogni immobile si impostano in",
+      "rulesLink": "Rendicontazione immobili",
+      "organization": "Organizzazione",
+      "unnamed": "Società senza nome",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "deleted": "Società eliminata.",
+      "deleteTitle": "Eliminare {{name}}?",
+      "deleteDescription": "I proprietari che la usavano tornano all’organizzazione. Una società che ha già emesso distinte o fatture non si può eliminare.",
+      "saved": "Società salvata.",
+      "newTitle": "Nuova società",
+      "editTitle": "Modifica {{name}}",
+      "dialogDescription": "I dati con cui la società emette distinte e fatture ai proprietari.",
+      "submit": "Salva la società",
+      "organizationNote": "Per l’organizzazione qui si cambiano solo il BIC e il formato del numero delle fatture; gli altri dati si modificano nel profilo fiscale.",
+      "fiscalProfileLink": "Apri il profilo fiscale",
+      "identity": "Dati della società",
+      "numbering": "Banca e numerazione",
+      "chooseRegime": "Scegli il regime",
+      "digitsHint": "Le cifre del numero, completate con zeri a sinistra (0 = nessuno zero).",
+      "example": "Esempio di numero di fattura:",
+      "address": "Indirizzo",
+      "empty": "Non indicato",
+      "missingTitle": "Mancano dati per emettere fatture:",
+      "uploadLogo": "Carica logo",
+      "logoAlt": "Logo di {{name}}",
+      "logoSaved": "Logo caricato.",
+      "logoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB.",
+      "placement": {
+        "Prefix": "Serie prima del numero (PM2026/000007508)",
+        "Suffix": "Serie dopo il numero (000000407/QI)",
+        "Hidden": "Solo il numero (000007508)"
+      },
+      "fields": {
+        "legalName": "Ragione sociale",
+        "countryCode": "Paese",
+        "documentRegime": "Regime",
+        "regime": "Regime",
+        "vatNumber": "Partita IVA",
+        "fiscalCode": "Codice fiscale",
+        "swissVatNumber": "Numero IVA svizzero (UID)",
+        "vatRegistered": "Iscritta all’IVA",
+        "addressStreet": "Via",
+        "addressCivic": "Numero civico",
+        "postalCode": "CAP",
+        "city": "Comune",
+        "province": "Provincia",
+        "fatturaPaRegimeCode": "Codice regime FatturaPA",
+        "issuerSdiRecipientCode": "Codice destinatario SDI",
+        "issuerPec": "PEC",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "ownerInvoiceSeries": "Serie delle fatture ai proprietari",
+        "ownerInvoiceNumberDigits": "Cifre del numero",
+        "ownerInvoiceSeriesPlacement": "Posizione della serie"
+      }
+    },
+    "counters": {
+      "title": "Numerazione",
+      "year": "Anno",
+      "loading": "Caricamento della numerazione…",
+      "lastSlip": "Ultima distinta",
+      "lastInvoice": "Ultima fattura",
+      "none": "Nessuna",
+      "nextSlip": "Prossima distinta n.",
+      "nextInvoice": "Prossima fattura n.",
+      "hint": "Per continuare la numerazione del programma che usavi prima, indica il prossimo numero (per esempio distinta 2028, fattura 7508). Un numero già usato non si può ripetere.",
+      "save": "Salva la numerazione",
+      "saved": "Numerazione salvata."
+    },
+    "ownerCompanies": {
+      "title": "Società emittenti",
+      "description": "Quale società emette la distinta di pagamento e la fattura di questo proprietario.",
+      "manageLink": "Gestisci le società",
+      "loading": "Caricamento delle società…",
+      "loadError": "Non è stato possibile leggere le società del proprietario.",
+      "slip": "Società che emette la distinta",
+      "invoice": "Società che emette la fattura",
+      "organization": "Organizzazione",
+      "save": "Salva",
+      "saved": "Società del proprietario salvate."
+    },
+    "slip": {
+      "number": "Distinta n. {{number}}",
+      "download": "Scarica distinta",
+      "downloadNumber": "Scarica la distinta n. {{number}}",
+      "fileName": "distinta-{{number}}.pdf"
+    }
+  },
   "ownerAddress": {
     "countryHint": "Due lettere, per esempio IT o CH.",
     "countryInvalid": "Il paese è di due lettere.",
@@ -22763,7 +23063,10 @@
       "withholding": "Ritenuta al pagamento",
       "years_one": "{{count}} anno",
       "years_other": "{{count}} anni",
-      "yes": "Sì"
+      "yes": "Sì",
+      "roundPerStay": "Arrotondamento per soggiorno",
+      "roundPerStayYes": "Ritenuta arrotondata per singolo soggiorno",
+      "roundPerStayNo": "Ritenuta arrotondata sul totale"
     },
     "policyDialog": {
       "components": "Voci della base lorda",
@@ -22798,7 +23101,8 @@
       "validFrom": "Vale dal",
       "validTo": "Vale fino al",
       "version": "Versione",
-      "withholdingApplies": "La regola prevede una ritenuta al pagamento"
+      "withholdingApplies": "La regola prevede una ritenuta al pagamento",
+      "roundPerStay": "Arrotonda la ritenuta per singolo soggiorno (come la distinta)"
     },
     "reason": {
       "billingAddressIncomplete": "L'indirizzo di fatturazione è incompleto.",
@@ -23510,6 +23814,21 @@
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
+        ]
+      },
+      "owner-settlement": {
+        "title": "Rendicontazione proprietari: regole, società e numerazione",
+        "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
+        "steps": [
+          "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
+          "In «Percentuale Property Manager» aggiungi una riga per ogni periodo e gruppo di canali: canali, «Valido dal / al», «Data di riferimento», «Percentuale PM (%)», «Calcola percentuale su», «Detrai commissioni canale», «Scorpora IVA» con l’IVA del soggiorno, «Commissioni a carico di», «Imposta su commissioni» e dove vanno pulizie e commissioni. Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento e per ora non cambiano il calcolo.",
+          "In «Ricavi per prenotazione» indica le voci aggiunte a ogni soggiorno; in «Addebiti mensili automatici in percentuale - Proprietario» le percentuali addebitate ogni mese, nell’ordine dell’elenco (frecce su e giù); in «Commissioni canale per immobile» la commissione di ogni canale per periodo.",
+          "Premi «Salva»: si salva tutta la configurazione dell’immobile. «Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. I campi non validi sono segnalati prima del salvataggio.",
+          "Sempre nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell’immobile. Un ricavo fisso mensile con «IVA %» è addebitato al lordo dell’IVA, e un addebito conta nel conto del proprietario solo dopo «Approva».",
+          "In Chiusura mensile › Società e numerazione trovi l’organizzazione e puoi aggiungere altre società con i loro dati, il logo (PNG o JPEG fino a 1 MB), il formato del numero delle fatture e, per ogni anno, la prossima distinta e la prossima fattura, per continuare la numerazione del programma usato prima. Un numero già usato non si può riutilizzare.",
+          "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
+          "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
+          "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta."
         ]
       },
       "team": {
