@@ -199,8 +199,11 @@
     "external": "Il link porta a un sito esterno: le prenotazioni fatte lì non si vedono qui."
   },
   "library": {
+    "edit": "Modifica",
     "openCampaign": "Apri la campagna",
-    "duplicate": "Duplica in una nuova campagna"
+    "duplicate": "Duplica in una nuova campagna",
+    "followsNotice": "La campagna è approvata o programmata: le modifiche che salvi entrano nell'e-mail che partirà.",
+    "sentNotice": "L'invio di questa campagna è già iniziato o concluso: le e-mail già spedite, i risultati e lo storico restano come sono. Le modifiche si salvano nel contenuto e valgono per i nuovi invii, per esempio con «Duplica in una nuova campagna»."
   },
   "approval": {
     "layoutHint": "Questa e-mail ha il disegno di CasaZen: le parole si cambiano con «Modifica nello studio» dalla coda."
