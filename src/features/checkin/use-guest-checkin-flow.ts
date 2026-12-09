@@ -212,8 +212,10 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
     reset({
       guests: initial,
       marketingConsentEmail: false,
-      marketingConsentWhatsApp: true,
+      marketingConsentWhatsApp: false,
       marketingEmail: '',
+      marketingObjection: false,
+      softOptInEmail: '',
     });
   }, [context, reset, swiss]);
 
@@ -261,7 +263,7 @@ export function useGuestCheckInFlow({ token, embedded, onCompleted, t }: { token
       ...documentPaths(documentLevelsOf(current, swiss)),
       ...(askVehiclePlate ? (['vehiclePlate'] as const) : []),
     ];
-    if (currentStep === STEP_CONSENTS) return ['marketingConsentEmail', 'marketingConsentWhatsApp', 'marketingEmail'];
+    if (currentStep === STEP_CONSENTS) return ['marketingConsentEmail', 'marketingConsentWhatsApp', 'marketingEmail', 'marketingObjection', 'softOptInEmail'];
     return [];
   };
 

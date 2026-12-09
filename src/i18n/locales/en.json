@@ -7105,6 +7105,7 @@
     "consent": {
       "title": "Marketing consent (optional)",
       "intro": "Would you like to receive updates, offers and news from the property? Choose your preferred channels. It's not mandatory: you can complete the check-in without giving consent.",
+      "emailIntro": "Would you like to receive offers and news from the property by email? It's not mandatory: you can complete the check-in without giving consent.",
       "emailChannel": "I consent to receive promotional communications via email",
       "emailChannelDescription": "You will receive offers, news and promotions via email.",
       "whatsappChannel": "I consent to receive promotional communications via WhatsApp",
@@ -7112,7 +7113,17 @@
       "marketingEmail": "Your email address *",
       "marketingEmailPlaceholder": "example@email.com",
       "marketingEmailHint": "Enter your personal email address. Do not use the temporary booking email (e.g. Booking.com).",
-      "skipAllowed": "You can skip this step: the check-in will be completed anyway."
+      "skipAllowed": "You can skip this step: the check-in will be completed anyway.",
+      "otherGuestsTitle": "Other guests: offers by email (optional)",
+      "otherGuestsIntro": "Does another guest of the stay want offers and news from the property? They can tick the box and enter their own email address. It is not mandatory."
+    },
+    "softOptIn": {
+      "title": "Offers for the guest who booked",
+      "notice": "The guest who booked will receive from the property, by email, offers and news about stays and services similar to the one purchased. Nothing needs to be confirmed. You can object below or at any time, free of charge, with the link in every email.",
+      "version": "Notice version: {{version}}",
+      "emailLabel": "Email address for the offers (optional)",
+      "emailHint": "If you booked through a portal (e.g. Booking.com, Airbnb) the booking address is temporary: enter yours here to receive the offers.",
+      "objection": "I don't want to receive offers and news"
     },
     "documentIntro": "Identity document of the single guest or of the head of family or group. Family and group members do not need one.",
     "documentOf": "Document of {{name}}",
@@ -7270,7 +7281,8 @@
       "summary_one": "1 field needs your attention",
       "summary_other": "{{count}} fields need your attention",
       "tooManyRequests": "Too many requests in a short time: wait a moment and try again.",
-      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters."
+      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters.",
+      "marketingObjectionConflict": "You chose not to receive offers and news: untick the consent of the guest who booked or the objection."
     },
     "guestKind": {
       "FamilyMember": "Family member",
@@ -9734,11 +9746,13 @@
       "otaForward": "Forward address of the channel: service messages only.",
       "reachability": {
         "channelNotAvailable": "The guest gave their consent, but CasaZen does not send messages on this channel yet.",
+        "givenForStay": "You can write to them about news and offers: they gave their consent while booking or staying.",
         "importNotConfirmed": "You cannot write to them about news and offers yet: the address comes from an imported list and the guest has not confirmed it.",
         "marketable": "You can write to them about news and offers: they confirmed the address.",
         "noBasis": "You cannot write to them about news and offers: they gave no consent.",
         "notConfirmed": "You cannot write to them about news and offers yet: they must first confirm the address from the confirmation e-mail.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
+        "softOptIn": "You can write to them with offers on your stays and similar services: they are your customer, received the notice and did not object.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
         "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
         "unknown": "You cannot write to them about news and offers on this contact."
@@ -10022,6 +10036,7 @@
     "state": {
       "consent": {
         "hint": "They agreed to receive e-mails from you and confirmed their address: you can write to them about news and offers.",
+        "hintStay": "They agreed to receive e-mails from you: you can write to them about news and offers.",
         "label": "Accepted e-mails"
       },
       "noContact": {
@@ -10034,10 +10049,13 @@
       },
       "softOptIn": {
         "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer, confirmed"
+        "hintStay": "They booked with you, received the notice and did not object: you may offer them stays and services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed",
+        "labelStay": "Direct customer"
       },
       "toConfirm": {
         "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
+        "hintStay": "They have not confirmed their address from the confirmation e-mail yet: it comes from an imported list or the welcome page. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
       },
       "undeliverable": {
@@ -25704,6 +25722,7 @@
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
         "softOptIn": "Offers on similar stays only after you confirm",
+        "softOptInStay": "Offers on similar stays",
         "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
@@ -25712,6 +25731,7 @@
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
         "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
+        "softOptInStay": "You booked with the property: it may offer you by e-mail stays and services similar to the one you bought. You can object at any time, free of charge.",
         "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },

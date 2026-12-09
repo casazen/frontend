@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { MailCheck, QrCode, Settings2, Upload, UserSearch } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -14,6 +15,9 @@ const MARKETING_SETTINGS_PATH = '/app/short-rent/settings/marketing';
 const GUEST_PORTAL_SETTINGS_PATH = '/app/short-rent/settings/guest-portal';
 const PROPERTIES_PATH = '/app/short-rent/properties';
 const IMPORT_PATH = '/app/short-rent/crm/segments?import=1';
+
+// With the soft opt-in of the stay (`checkInSoftOptIn`) only the leads of a list or of the welcome page wait for the confirmation.
+const STAY_EXPLAINED: readonly AudienceReason[] = ['reachable', 'not_confirmed'];
 
 export function ReachBar({ result }: { result: SegmentPreviewResult }) {
   const { t } = useTranslation();
@@ -47,6 +51,8 @@ export function ConsentOffNotice({ result }: { result: SegmentPreviewResult }) {
 
 export function ReachBreakdown({ result, segmentId, onShowMembers }: ReachBreakdownProps) {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const stayTied = isFeatureEnabled(flags, 'checkInSoftOptIn');
   const items = reasonCounts(result);
   return (
     <div className="space-y-4" data-testid="group-reach-breakdown">
@@ -59,7 +65,11 @@ export function ReachBreakdown({ result, segmentId, onShowMembers }: ReachBreakd
               <span className="font-semibold">{t(`marketingGroups.reasons.${item.reason}.label`)}</span>
               <span className="text-sm text-foreground/75">{t('marketingGroups.detail.reasonCount', { count: item.count })}</span>
             </div>
-            <p className="mt-1.5 text-sm text-foreground/80">{t(`marketingGroups.reasons.${item.reason}.explain`)}</p>
+            <p className="mt-1.5 text-sm text-foreground/80">{t(
+                stayTied && STAY_EXPLAINED.includes(item.reason)
+                  ? `marketingGroups.reasons.${item.reason}.explainStay`
+                  : `marketingGroups.reasons.${item.reason}.explain`,
+              )}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <ReasonAction reason={item.reason} segmentId={segmentId} withMembers={Boolean(onShowMembers)} />
               {onShowMembers ? (
