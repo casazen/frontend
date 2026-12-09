@@ -21,7 +21,7 @@ Il **check-in online** è un modulo che l'ospite compila dal telefono, con un li
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Elenco ospiti | Cerca per nome o email, apre la scheda, esporta | Prenotazioni › scheda «Ospiti» | gestore, amministratore | Disponibile | Trovare un ospite e leggere la sua scheda |
-| Scheda ospite | Soggiorni, dati anagrafici, documenti, privacy | Ospiti › «Dettagli» | gestore, amministratore | Disponibile | Trovare un ospite e leggere la sua scheda |
+| Scheda ospite | Soggiorni, dati anagrafici (con «Scrivi su WhatsApp» accanto al telefono), documenti, privacy | Ospiti › «Dettagli» | gestore, amministratore | Disponibile | Trovare un ospite e leggere la sua scheda |
 | Link per il check-in online | Manda o copia il link personale dell'ospite | Prenotazione › scheda «Check-in online» | gestore, amministratore | Disponibile | Mandare il link per il check-in online |
 | Stato del check-in online | Link inviato, In compilazione, Completato, Alloggiati inviato, Scaduto | Prenotazione › «Check-in online» | gestore, amministratore | Disponibile | Capire a che punto è il check-in online |
 | Check-in guidato | Compili tu i dati degli ospiti, i documenti e la tassa di soggiorno | Prenotazione › «Apri il check-in guidato» | gestore, amministratore | Disponibile | Fare il check-in guidato al posto dell'ospite |

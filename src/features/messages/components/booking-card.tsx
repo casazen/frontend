@@ -4,10 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { guestStayMessage } from '@/lib/whatsapp-messages';
 import { ChannelLogo } from '@/features/bookings/components/channel-logo';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate, nightsBetween } from '@/lib/stay-dates';
+import { useBooking } from '@/queries/use-bookings';
 import { cn, formatCurrency } from '@/lib/utils';
 import type { BookingStatus, MessageBookingAmounts, MessageBookingCard } from '@/types';
 
@@ -147,9 +150,24 @@ export function BookingCard({ card, profilePath, bookingPath }: BookingCardProps
                 </Link>
               </Button>
             ) : null}
+            {bookingPath ? <GuestWhatsApp bookingId={card.bookingId} /> : null}
           </div>
         </div>
       ) : null}
     </section>
+  );
+}
+
+function GuestWhatsApp({ bookingId }: { bookingId: string }) {
+  const { t, i18n } = useTranslation();
+  const { data: booking } = useBooking(bookingId);
+  if (!booking?.guest?.phone) return null;
+  return (
+    <WhatsAppButton
+      phone={booking.guest.phone}
+      message={guestStayMessage({ ...booking, firstName: booking.guest.firstName }, i18n.language, t)}
+      size="sm"
+      testId="booking-card-whatsapp"
+    />
   );
 }

@@ -1,22 +1,19 @@
-import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, MessageCircle, Phone, TriangleAlert, Users } from 'lucide-react';
+import { Banknote, BedDouble, Building2, CalendarClock, ClipboardList, Clock, CreditCard, HandCoins, Handshake, History, Hourglass, Images, Mail, Phone, TriangleAlert, Users } from 'lucide-react';
 import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
-import { Button } from '@/components/ui/button';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { StatusPill } from '@/components/shared/status/status-pill';
 import { FACT_LINK } from '@/features/bookings/components/booking-facts';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { propertyPath } from '@/features/properties/properties-paths';
-import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
-import { whatsAppHref } from '@/lib/whatsapp-link';
 import type { ServiceRequest, ServiceRequestGroup } from '@/types/service-request';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
-import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel } from './intervention-model';
+import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
 
 const SECTION = 'border-t border-border pt-3';
@@ -70,19 +67,11 @@ function WhenWhereCard({ request }: { request: ServiceRequest }) {
   );
 }
 
-function whatsAppMessage(request: ServiceRequest, language: string, t: TFunction): string {
-  const title = requestTitle(request, t);
-  const place = placeLabel(request, t);
-  const day = whenText(request, language, t, true).day;
-  return day ? t('interventions.whatsApp.messageWithDay', { title, place, day }) : t('interventions.whatsApp.message', { title, place });
-}
-
 function SupplierCard({ request }: { request: ServiceRequest }) {
   const { t, i18n } = useTranslation();
   const name = request.supplierName?.trim();
   const phone = request.supplierContact?.phone?.trim();
   const email = request.supplierContact?.email?.trim();
-  const whatsApp = phone ? whatsAppHref(phone, whatsAppMessage(request, i18n.language, t)) : null;
 
   return (
     <InfoCard icon={Handshake} title={t('interventions.detail.supplierTitle')} data-testid="intervention-supplier">
@@ -110,15 +99,7 @@ function SupplierCard({ request }: { request: ServiceRequest }) {
           ) : null}
         </IconFacts>
       ) : null}
-      {whatsApp ? (
-        <Button asChild variant="outline" className="min-h-11 w-full sm:w-auto">
-          <a href={whatsApp} target="_blank" rel="noopener noreferrer" data-testid="intervention-supplier-whatsapp">
-            <MessageCircle className="size-4" aria-hidden="true" />
-            {t('interventions.whatsApp.open')}
-            <span className="sr-only"> {t('interventions.whatsApp.newTab')}</span>
-          </a>
-        </Button>
-      ) : null}
+      <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
     </InfoCard>
   );
 }

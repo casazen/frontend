@@ -26,7 +26,7 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 | Servizi per la casa | Mostra le categorie di lavoro (Pulizie, Idraulico, Elettricista…) con quanti fornitori ci sono nella tua zona | Marketplace › Scopri › «Servizi per la casa» | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
 | Cerca | Cerca per nome del fornitore, servizio o categoria | Marketplace › casella «Cerca nel Marketplace» | gestore, amministratore | Disponibile | Cercare un fornitore per nome o servizio |
 | Filtri e ordine | Ordina i fornitori e mostra solo quelli «Verificato» | Marketplace › pagina di una categoria o «Cerca» | gestore, amministratore | Disponibile | Trovare un fornitore nel Marketplace |
-| Scheda del fornitore | Foto, servizi con prezzi, zone, contatti e vetrina del fornitore | Marketplace › tocca un fornitore | gestore, amministratore | Disponibile | Aprire la scheda di un fornitore |
+| Scheda del fornitore | Foto, servizi con prezzi, zone, contatti (anche «Scrivi su WhatsApp») e vetrina del fornitore | Marketplace › tocca un fornitore | gestore, amministratore | Disponibile | Aprire la scheda di un fornitore |
 | Attivi | Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro | Marketplace › «Attivi» | gestore, amministratore | Disponibile | Ritrovare i fornitori già usati |
 | Richiedi un intervento | Guida in sei passi che manda la richiesta a un fornitore | Immobili › Interventi › «Richiedi un intervento» | gestore, amministratore (serve il permesso di richiedere interventi) | Disponibile | Richiedere un intervento |
 | Descrivi a parole | L'AI propone servizio, urgenza e chi chiamare da poche righe di testo | Richiedi un intervento › passo «Chi» | gestore, amministratore | Su attivazione | Descrivere il lavoro a parole |
@@ -231,6 +231,8 @@ Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricar
 2. Nella scheda «Fornitore» premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero del fornitore su WhatsApp (sul telefono l'app WhatsApp o WhatsApp Business, sul computer WhatsApp Web o l'app desktop).
 3. Il messaggio è già scritto: dice quale richiesta, per quale casa e per quale giorno. Modificalo se vuoi e invialo da WhatsApp.
 4. Torna alla scheda di CasaZen per continuare. Ogni volta che premi di nuovo il pulsante si riapre la stessa chat, con i messaggi precedenti.
+
+Lo stesso pulsante c'è nel riquadro che si apre premendo una riga di **Interventi**, nel menu «⋯» di ogni riga dell'elenco e, prima di chiedere un lavoro, nei «Contatti» della scheda di un fornitore del Marketplace (con un messaggio che dice che l'hai trovato su CasaZen).
 
 > **Attenzione:** la conversazione resta solo in WhatsApp: CasaZen non la vede e non la salva, e quello che concordi in chat (orario, prezzo) non cambia la richiesta. Per spostare l'orario o confermare un importo usa i pulsanti della pagina dell'intervento. Il pulsante compare solo se il fornitore ha indicato un numero di telefono; un numero senza prefisso internazionale è considerato italiano.
 

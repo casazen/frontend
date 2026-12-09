@@ -4,6 +4,7 @@ import { Mail, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { PlainSection } from '@/components/shared/calm';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Button } from '@/components/ui/button';
 import { formatInstantDay } from '@/features/crm/lib/crm-format';
 import { basisLabel, confirmationLabel, contactChannelLabel, originLabel, reachabilitySentence } from '@/features/crm/lib/contact-labels';
@@ -65,6 +66,9 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
           <span className="min-w-0 break-all">{contact.value}</span>
         </span>
+        {(contact.channel === 'Phone' || contact.channel === 'WhatsApp') && !contact.isSuppressed ? (
+          <WhatsAppButton phone={contact.value} size="sm" testId="crm-contact-whatsapp" />
+        ) : null}
         {isEmail ? (
           <ContactStateBadge
             state={contactStateOf({
