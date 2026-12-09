@@ -29031,8 +29031,8 @@
       "steps": {
         "title": "How it works",
         "pick": "The guest writes, in any language",
-        "prepare": "The assistant prepares the reply",
-        "decide": "You approve, edit or reject it"
+        "prepare": "The assistant drafts a reply or flags the message",
+        "decide": "You decide: nothing is sent without you"
       },
       "languages": {
         "de": "German",
@@ -29129,6 +29129,91 @@
       "a3": "You find them on a single page, with the date and, once you accept them, the host's address and contacts. You can accept or decline them and follow them through to completion.",
       "q4": "Can I have a page to show my clients?",
       "a4": "Yes: a public page with your categories, the comuni where you work, a description and photos, which you can share."
+    },
+    "pillar": {
+      "hero": {
+        "label": "How an AI PMS is built: four layers",
+        "layers": {
+          "you": {
+            "title": "You decide",
+            "text": "Approve, edit or reject; agents act only if you switch them on"
+          },
+          "ai": {
+            "title": "The AI",
+            "text": "Message assistant, agents, “Handle with AI” and “Ask CasaZen”"
+          },
+          "rules": {
+            "title": "Italian rules",
+            "text": "CIN, Alloggiati Web with the 6- and 24-hour deadlines, the comune's tourist tax"
+          },
+          "data": {
+            "title": "Your data",
+            "text": "Bookings, calendar with iCal, guests and properties"
+          }
+        },
+        "chips": {
+          "cin": "CIN",
+          "alloggiati": "Alloggiati Web · 6 and 24 h",
+          "tax": "Tourist tax"
+        },
+        "caption": "Illustrated layers; the screens are from the app, with sample data."
+      },
+      "summary": {
+        "label": "In short",
+        "lead": "An",
+        "term": "AI PMS",
+        "definition": "is a property management system that uses artificial intelligence to do part of the work: drafting guest replies, organising cleaning, proposing prices and texts, moving compliance forward. In CasaZen every task has a level of autonomy you choose.",
+        "updated": "Updated on 9 December 2026"
+      },
+      "toc": {
+        "label": "Page contents",
+        "items": {
+          "what": "What it is",
+          "try": "Try it",
+          "tasks": "The 12 tasks",
+          "differences": "Differences",
+          "limits": "What it does not do",
+          "pricing": "Pricing",
+          "questions": "Questions"
+        }
+      },
+      "limits": {
+        "title": "What CasaZen AI does not do",
+        "intro": "The limits, stated plainly: what stays with you and how guest data is handled.",
+        "items": {
+          "alloggiati": {
+            "lead": "It sends nothing to Alloggiati Web or ISTAT",
+            "text": "For Alloggiati Web it collects the data and prepares the file; uploading it to the portal stays with you."
+          },
+          "replies": {
+            "lead": "It does not reply to guests without your yes",
+            "text": "Only the agents you switched on send messages by themselves, with your templates."
+          },
+          "prices": {
+            "lead": "It does not update prices on the portals without the direct-connection module",
+            "text": "You apply the suggested price."
+          },
+          "accountant": {
+            "lead": "It does not replace your accountant",
+            "text": "Tax estimates are support only."
+          },
+          "codes": {
+            "lead": "It never sees access codes or the Wi-Fi password",
+            "text": "They never go through the AI."
+          }
+        },
+        "data": {
+          "title": "Guest data and control",
+          "items": {
+            "privacy": "Personal data that is not needed is removed before the AI is asked, and access codes never go through it.",
+            "document": "At check-in the AI reads the ID document only with the guest's consent.",
+            "notice": "Texts written by the AI are marked and stay drafts until you approve them.",
+            "test": "Test mode and simulation: see what an agent would do on a real booking before you switch it on.",
+            "log": "Run log: for every stay you know what the agent did and what it chose not to do."
+          },
+          "subprocessors": "Sub-processors"
+        }
+      }
     },
     "about": {
       "title": "About us",

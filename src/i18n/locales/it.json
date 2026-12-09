@@ -29031,8 +29031,8 @@
       "steps": {
         "title": "Come funziona",
         "pick": "L'ospite scrive, in qualsiasi lingua",
-        "prepare": "L'assistente prepara la risposta",
-        "decide": "Tu approvi, modifichi o rifiuti"
+        "prepare": "L'assistente prepara una bozza o ti segnala il messaggio",
+        "decide": "Decidi tu: non parte nulla senza di te"
       },
       "languages": {
         "de": "Tedesco",
@@ -29129,6 +29129,91 @@
       "a3": "Le trovi in un'unica pagina, con la data e, dopo che le hai accettate, l'indirizzo e i contatti dell'host. Puoi accettarle o rifiutarle e seguirle fino al completamento.",
       "q4": "Posso avere una pagina da mostrare ai clienti?",
       "a4": "Sì: una pagina pubblica con le tue categorie, i comuni in cui lavori, la descrizione e le foto, che puoi condividere."
+    },
+    "pillar": {
+      "hero": {
+        "label": "Come è fatto un PMS con AI: quattro strati",
+        "layers": {
+          "you": {
+            "title": "Decidi tu",
+            "text": "Approvi, modifichi o rifiuti; gli agenti lavorano solo se li attivi"
+          },
+          "ai": {
+            "title": "L'AI",
+            "text": "Assistente dei messaggi, agenti, «Gestisci con AI» e «Chiedi a CasaZen»"
+          },
+          "rules": {
+            "title": "Le regole italiane",
+            "text": "CIN, Alloggiati Web con le scadenze di 6 e 24 ore, imposta di soggiorno del comune"
+          },
+          "data": {
+            "title": "I tuoi dati",
+            "text": "Prenotazioni, calendario con iCal, ospiti e immobili"
+          }
+        },
+        "chips": {
+          "cin": "CIN",
+          "alloggiati": "Alloggiati Web · 6 e 24 ore",
+          "tax": "Imposta di soggiorno"
+        },
+        "caption": "Strati illustrati; le schermate sono dell'app, con dati di esempio."
+      },
+      "summary": {
+        "label": "In breve",
+        "lead": "Un",
+        "term": "PMS AI",
+        "definition": "è un gestionale per affitti (property management system) che usa l'intelligenza artificiale per fare una parte del lavoro: preparare le risposte agli ospiti, organizzare le pulizie, proporre prezzi e testi, portare avanti gli adempimenti. In CasaZen ogni attività ha un livello di autonomia che scegli tu.",
+        "updated": "Aggiornato il 9 dicembre 2026"
+      },
+      "toc": {
+        "label": "Indice della pagina",
+        "items": {
+          "what": "Cos'è",
+          "try": "Prova",
+          "tasks": "Le 12 attività",
+          "differences": "Differenze",
+          "limits": "Cosa non fa",
+          "pricing": "Prezzi",
+          "questions": "Domande"
+        }
+      },
+      "limits": {
+        "title": "Cosa l'AI di CasaZen non fa",
+        "intro": "I confini, scritti chiaro: cosa resta a te e come vengono trattati i dati degli ospiti.",
+        "items": {
+          "alloggiati": {
+            "lead": "Non invia nulla ad Alloggiati Web né all'ISTAT",
+            "text": "Per Alloggiati Web raccoglie i dati e prepara il file, il caricamento sul portale resta a te."
+          },
+          "replies": {
+            "lead": "Non risponde agli ospiti senza il tuo sì",
+            "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli."
+          },
+          "prices": {
+            "lead": "Non aggiorna i prezzi sui portali senza il modulo di collegamento diretto",
+            "text": "Il prezzo consigliato lo applichi tu."
+          },
+          "accountant": {
+            "lead": "Non sostituisce il commercialista",
+            "text": "Le stime fiscali sono un supporto."
+          },
+          "codes": {
+            "lead": "Non vede i codici di accesso né la password del Wi-Fi",
+            "text": "Non passano mai dall'AI."
+          }
+        },
+        "data": {
+          "title": "Dati degli ospiti e controllo",
+          "items": {
+            "privacy": "I dati personali che non servono vengono tolti prima di chiedere all'AI, e i codici di accesso non passano mai da lei.",
+            "document": "Al check-in il documento lo legge l'AI solo con il consenso dell'ospite.",
+            "notice": "I testi scritti dall'AI sono segnalati e restano bozze finché non li approvi.",
+            "test": "Modalità di prova e simulazione: vedi cosa farebbe un agente su una prenotazione vera prima di attivarlo.",
+            "log": "Registro delle esecuzioni: per ogni soggiorno sai cosa ha fatto l'agente e cosa ha scelto di non fare."
+          },
+          "subprocessors": "Sub-responsabili del trattamento"
+        }
+      }
     },
     "about": {
       "title": "Chi siamo",
