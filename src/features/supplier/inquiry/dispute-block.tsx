@@ -28,7 +28,7 @@ export function RequestDispute({ request, suspended }: { request: SupplierServic
   return <DisputeBlock request={request} dispute={dispute.data} suspended={suspended} />;
 }
 
-function MoneyLine({ dispute }: { dispute: SupplierServiceDispute }) {
+function MoneyLine({ dispute, currency }: { dispute: SupplierServiceDispute; currency?: string }) {
   const { t, i18n } = useTranslation();
   const state = KNOWN_STATES.has(dispute.status) ? dispute.status : 'AwaitingDecision';
   if (state === 'ResolvedForCustomer') {
@@ -36,7 +36,7 @@ function MoneyLine({ dispute }: { dispute: SupplierServiceDispute }) {
     return (
       <>
         <p className="break-words font-medium" data-testid="supplier-dispute-money">
-          {refund !== null && refund !== undefined ? t(`${T}.money.ResolvedForCustomerRefund`, { amount: formatMoney(refund, i18n.language) }) : t(`${T}.money.ResolvedForCustomer`)}
+          {refund !== null && refund !== undefined ? t(`${T}.money.ResolvedForCustomerRefund`, { amount: formatMoney(refund, i18n.language, currency) }) : t(`${T}.money.ResolvedForCustomer`)}
         </p>
         <p className="break-words text-sm text-foreground/70">{t(`${T}.weight`)}</p>
       </>
@@ -90,7 +90,7 @@ function DisputeBlock({ request, dispute, suspended }: { request: SupplierServic
         </blockquote>
       ) : null}
 
-      <MoneyLine dispute={dispute} />
+      <MoneyLine dispute={dispute} currency={request.price?.currency} />
 
       {dispute.reply ? (
         <div className="space-y-1" data-testid="supplier-dispute-reply">

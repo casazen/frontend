@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, CircleAlert, FileText, Zap } from 'lucide-react';
 import type { PublicSlot, PublicSlotDay } from '@/api/public-supplier.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { buildInquiryPath } from '@/lib/supplier-site/booking-params';
 import { dayPartOf, slotClock, type DayPart } from '@/lib/supplier-site/booking-flow';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -29,6 +29,7 @@ function groupByPart(slots: PublicSlot[]): Array<[DayPart, PublicSlot[]]> {
 
 export function StepWhen({ supplierSlug, serviceSlug, comuneIstat, slots, chosen, onChoose, preferredDay, urgent, problem }: StepWhenProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const [pick, setPick] = useState<{ urgent: boolean; day: string | null; week: number | null }>({ urgent: urgent.on, day: null, week: null });
   const current = pick.urgent === urgent.on ? pick : { urgent: urgent.on, day: null, week: null };
   const { day: pickedDay, week: pagedWeek } = current;
@@ -56,7 +57,7 @@ export function StepWhen({ supplierSlug, serviceSlug, comuneIstat, slots, chosen
         <strong>{t('supplierSite.booking.when.urgentTitle')}</strong>
         <small>
           {urgent.surchargeCents > 0
-            ? t('supplierSite.booking.when.urgentText', { amount: formatMoney(urgent.surchargeCents, i18n.language) })
+            ? t('supplierSite.booking.when.urgentText', { amount: siteMoney(urgent.surchargeCents) })
             : t('supplierSite.booking.when.urgentTextFree')}
         </small>
       </span>

@@ -113,20 +113,20 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
         return (
           <article className="grid gap-2 rounded-lg border p-3" key={order.id} id={`guest-order-${order.id}`} tabIndex={-1}>
             <h3 className="font-semibold">{order.serviceName} · {order.supplierName}</h3>
-            <p>{orderStatus(order.state)} · {orderMoney(order.totalCents)} · {order.stripeSandbox ? 'Stripe sandbox' : 'Simulazione'}</p>
+            <p>{orderStatus(order.state)} · {orderMoney(order.totalCents, undefined, order.currency)} · {order.stripeSandbox ? 'Stripe sandbox' : 'Simulazione'}</p>
             <p>{new Date(order.requestedFor).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}</p>
             {order.documentPlan && <details>
               <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('supplier.documentPlan.title')}</summary>
               <dl className="grid gap-2">
                 <div><dt>{t('supplier.documentPlan.sale', { seller: order.supplierName })}</dt>
-                  <dd>{orderMoney(order.documentPlan.guestGrossCents, i18n.language)}</dd></div>
+                  <dd>{orderMoney(order.documentPlan.guestGrossCents, i18n.language, order.currency)}</dd></div>
                 {order.documentPlan.guestRefundCents > 0 && <div><dt>{t('supplier.documentPlan.saleRefund')}</dt>
-                  <dd>{orderMoney(order.documentPlan.guestRefundCents, i18n.language)}</dd></div>}
+                  <dd>{orderMoney(order.documentPlan.guestRefundCents, i18n.language, order.currency)}</dd></div>}
                 {order.documentPlan.commission && <>
                   <div><dt>{t(order.documentPlan.commission.issuerRole === 'host' ? 'supplier.documentPlan.hostFee' : 'supplier.documentPlan.platformFee', { seller: order.supplierName })}</dt>
-                    <dd>{orderMoney(order.documentPlan.commission.grossCents, i18n.language)}</dd></div>
+                    <dd>{orderMoney(order.documentPlan.commission.grossCents, i18n.language, order.currency)}</dd></div>
                   {order.documentPlan.commission.refundedCents > 0 && <div><dt>{t('supplier.documentPlan.feeRefund')}</dt>
-                    <dd>{orderMoney(order.documentPlan.commission.refundedCents, i18n.language)}</dd></div>}
+                    <dd>{orderMoney(order.documentPlan.commission.refundedCents, i18n.language, order.currency)}</dd></div>}
                 </>}
               </dl>
               <p className="text-sm">{t('supplier.documentPlan.note')}</p>
@@ -134,9 +134,9 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
             {order.requestNote && <p>Note: {order.requestNote}</p>}
             {order.complaint && <p>Segnalazione: {order.complaint}</p>}
             {order.supplierReply && <p>Risposta fornitore: {order.supplierReply}</p>}
-            {order.decision && <p>Decisione: {order.decision}{(!order.refundStatus || order.refundStatus === 'not_requested') && <> · Rimborso {orderMoney(order.refundCents)}</>}</p>}
+            {order.decision && <p>Decisione: {order.decision}{(!order.refundStatus || order.refundStatus === 'not_requested') && <> · Rimborso {orderMoney(order.refundCents, undefined, order.currency)}</>}</p>}
             {order.refundStatus && order.refundStatus !== 'not_requested' &&
-              <p role="status">{t('supplier.adjustments.' + order.refundStatus)} · {orderMoney(order.refundRequestedCents ?? order.refundCents)}</p>}
+              <p role="status">{t('supplier.adjustments.' + order.refundStatus)} · {orderMoney(order.refundRequestedCents ?? order.refundCents, undefined, order.currency)}</p>}
             {order.bankDisputeStatus && <p>{t(`supplier.adjustments.bank_${order.bankDisputeStatus}`)}</p>}
             {scope.role === 'supplier' && <>
               {order.stripeSandbox && ['Accepted', 'Completed', 'Disputed', 'Resolved', 'Released'].includes(order.state) &&

@@ -25,7 +25,7 @@ interface PayInterventionDialogProps {
 export function PayInterventionDialog({ session, supplierName, returnUrl, onClose, onSubmitted }: PayInterventionDialogProps) {
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
-  const amount = formatMoney(session.amountCents, i18n.language);
+  const amount = formatMoney(session.amountCents, i18n.language, session.currency);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>

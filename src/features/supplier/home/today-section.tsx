@@ -201,7 +201,7 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
     ...whenOf(request, today, locale),
     title: name,
     icon: categoryIcon(request.category),
-    subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale)]
+    subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale, request.price?.currency)]
       .filter(Boolean)
       .join(' · '),
     meta: respond ?? undefined,

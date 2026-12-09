@@ -2819,7 +2819,7 @@ Ti serve: una routine già creata e almeno una prenotazione su cui provarla.
 2. Cerca per codice o ospite («Cerca per codice o ospite», «Cerca») e scegli una prenotazione.
 3. Premi «Simula con questi dati».
 4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi per ogni azione se «Partirebbe» o è «Bloccata», e perché.
-La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo e lavori nel comune dell'immobile, che la persona dello staff possa ancora lavorarci e che per un fornitore l'immobile sia in euro. Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia, un fornitore del marketplace CasaZen o una persona dello staff), quando, per quanto tempo e a che prezzo concordato. Un fornitore riceve una richiesta che deve accettare: finché non la accetta, la pulizia non è confermata. Fa eccezione un tuo fornitore di fiducia assegnato all'immobile che ha attivato l'accettazione automatica: se a quell'ora è libero nella sua agenda (dentro i suoi orari, senza ferie, giorni chiusi o altri lavori), la pulizia risulta subito accettata. Un fornitore del marketplace deve sempre rispondere. Se non si accetta da sola, la prova dice perché. Alla persona dello staff l'attività arriva direttamente.
+La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo, lavori nel comune dell'immobile e nella stessa valuta dell'immobile (prezzi e pagamenti sono nella valuta dell'immobile e nulla viene convertito). Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia o un fornitore del marketplace CasaZen), quando, per quanto tempo e a che prezzo concordato. Un fornitore riceve una richiesta che deve accettare: finché non la accetta, la pulizia non è confermata. Fa eccezione un tuo fornitore di fiducia assegnato all'immobile che ha attivato l'accettazione automatica: se a quell'ora è libero nella sua agenda (dentro i suoi orari, senza ferie, giorni chiusi o altri lavori), la pulizia risulta subito accettata. Un fornitore del marketplace deve sempre rispondere. Se non si accetta da sola, la prova dice perché. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore.
 Se la routine è in modalità test o è spenta, la prova lo dice: in quel caso un evento reale non fa nulla davvero. La prova lascia invariati la prenotazione e lo stato della routine.
 
 #### Attivare o mettere in pausa una routine
@@ -7330,6 +7330,10 @@ CasaZen controlla i lavori dei prossimi 30 giorni e ti segnala quelli con un ora
 
 Se colleghi il tuo calendario (Google, Apple, Outlook, Airbnb, Booking.com), i tuoi impegni chiudono automaticamente quelle ore. CasaZen aggiorna il calendario ogni 15 minuti: una modifica fatta sul calendario esterno si vede entro 15 minuti. Gli eventi segnati «Disponibile» nel tuo calendario aspettano una tua risposta: finché non decidi, quei giorni risultano occupati.
 
+#### La valuta in cui lavori
+
+Nel Profilo scegli la valuta in cui lavori: euro (EUR) o franco svizzero (CHF). Prezzi, preventivi, pagamenti e commissioni sono in quella valuta e nulla viene convertito: ricevi richieste solo per gli immobili che usano la stessa valuta, e i gestori vedono il tuo profilo solo per quegli immobili. La valuta si cambia solo quando non hai richieste o ordini aperti; i lavori già chiusi restano nella valuta in cui li hai fatti.
+
 #### Come ti paga CasaZen
 
 Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, alla voce «Come si paga»:
@@ -7573,7 +7577,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - iCal: aggiornamento ogni 15 minuti.
 - Promemoria di pagamento: uno al giorno per richiesta.
 - Segnalazione: 6 ore per rispondere, una sola risposta; chiusa entro un giorno, e senza decisione è risolta a favore del cliente.
-- Pagamenti online: dove sono attivi; sotto € 0,50 non si pagano online.
+- Pagamenti online: dove sono attivi; sotto 0,50 (nella tua valuta) non si pagano online.
 - I dati del cliente (indirizzo, telefono, e-mail) si vedono dopo l'accettazione.
 
 ### Domande frequenti

@@ -68,6 +68,6 @@ export function PriceCell({ request }: { request: SupplierServiceRequest }) {
   return price === null || price === undefined ? (
     <span className="text-foreground/70">{t('supplier.requests.facts.priceTbd')}</span>
   ) : (
-    <span className="whitespace-nowrap font-medium">{formatMoney(price, i18n.language)}</span>
+    <span className="whitespace-nowrap font-medium">{formatMoney(price, i18n.language, request.price?.currency)}</span>
   );
 }

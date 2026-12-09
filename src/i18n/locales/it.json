@@ -2410,15 +2410,15 @@
       "channelNotIntegrated": "Questo canale non permette a CasaZen di leggere le recensioni né di rispondere.",
       "cleaningSetupBulkEmpty": "Scegli almeno un immobile: un elenco vuoto non vale «tutti».",
       "cleaningSetupBulkTooMany": "Puoi impostare al massimo 200 immobili alla volta.",
-      "cleaningSetupCleanerMismatch": "Il fornitore o la persona dello staff non corrispondono al tipo di addetto scelto: indica solo quello che serve.",
-      "cleaningSetupCleanerRequired": "Scegli chi fa la pulizia: un fornitore o una persona dello staff.",
+      "cleaningSetupCleanerMismatch": "Indica solo il fornitore che pulisce.",
+      "cleaningSetupCleanerRequired": "Scegli il fornitore che fa la pulizia.",
       "cleaningSetupCurrencyMismatch": "La valuta del prezzo deve essere quella dell'immobile.",
       "cleaningSetupCurrencyRequired": "Indica la valuta del prezzo: un importo non si applica a una valuta che nessuno ha scelto.",
       "cleaningSetupDurationInvalid": "La durata della pulizia va da 5 a 1.440 minuti.",
       "cleaningSetupPriceInvalid": "Il prezzo concordato parte da 1 centesimo e non può superare il massimo ammesso; per un fornitore è obbligatorio.",
-      "cleaningSetupStaffInvalid": "La persona scelta non è un membro attivo della tua organizzazione con accesso a questo immobile.",
+      "cleaningSetupStaffNotSupported": "Le pulizie le fa sempre un fornitore: anche un collaboratore dell'agenzia si registra come fornitore (di fiducia o privato). Scegli un fornitore.",
       "cleaningSetupStartTimeInvalid": "L'ora di inizio deve essere in minuti interi (per esempio 11:00).",
-      "cleaningSetupSupplierCurrencyUnsupported": "I fornitori del marketplace lavorano in euro e non si converte nulla: un immobile in un'altra valuta può avere la pulizia solo a una persona dello staff.",
+      "cleaningSetupSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: scegli un fornitore che lavora nella valuta dell'immobile.",
       "cleaningSetupSupplierInactive": "Il fornitore scelto non è attivo: non può ricevere richieste.",
       "cleaningSetupSupplierNotFound": "Il fornitore scelto non esiste.",
       "cleaningSetupSupplierOutsideComune": "Il fornitore scelto non opera nel comune dell'immobile.",
@@ -3151,7 +3151,10 @@
       "longRentPropertyNotInItaly": "Gli affitti lunghi seguono le regole italiane (registrazione del contratto, cedolare secca, APE) e valgono solo per gli immobili in Italia. Questo immobile resta in affitto breve.",
       "withholdingPropertyNotInItaly": "La ritenuta sugli affitti brevi è una regola italiana: per un immobile fuori dall'Italia registra l'incasso senza ritenuta.",
       "stayChildAgesRequired": "Indica l'età di ogni bambino: serve per calcolare il prezzo del soggiorno.",
-      "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro."
+      "propertyChildRateBandsInvalid": "Le fasce d'età dei bambini non sono valide: al massimo 3 fasce, età da 0 a 17 anni senza sovrapposizioni, importi da 0 a 1.000 euro.",
+      "serviceRequestSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: non può ricevere richieste per l'immobile.",
+      "supplierCurrencyInvalid": "Per ora si può lavorare solo in euro (EUR) o in franchi svizzeri (CHF).",
+      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro."
     }
   },
   "appShell": {
@@ -23570,7 +23573,7 @@
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
           "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
-          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
       "troubleshooting": {
@@ -24337,15 +24340,14 @@
       "unknownProperty": "Immobile"
     },
     "cancel": "Annulla",
+    "chooseSupplier": "Scegli un fornitore",
     "description": "Chi pulisce quando gli ospiti partono, a che prezzo e a che ora. La routine «Pulizia al check-out» crea la pulizia da sola per ogni soggiorno.",
     "edit": "Modifica",
     "fields": {
       "active": "Pulizia automatica attiva",
       "duration": "Durata (minuti)",
-      "kind": "Chi pulisce",
       "price": "Prezzo concordato",
       "priceIn": "Prezzo concordato ({{currency}})",
-      "staff": "Persona dello staff",
       "supplier": "Fornitore",
       "time": "Ora di inizio"
     },
@@ -24356,22 +24358,11 @@
       "duration": "Da {{min}} a {{max}} minuti. Se la lasci vuota: {{default}} minuti.",
       "noCurrency": "La valuta dell'immobile non è indicata: non possiamo salvare un prezzo.",
       "price": "Quanto chiede chi pulisce per ogni pulizia, in {{currency}} (la valuta dell'immobile).",
-      "priceStaff": "Facoltativo: il costo di ogni pulizia, in {{currency}} (la valuta dell'immobile).",
       "time": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile o, se l'immobile non ne ha una, a un'ora predefinita.",
       "timeDefault": "Se la lasci vuota, la pulizia parte alle {{time}}: l'immobile non ha un'ora di check-out.",
       "timeProperty": "Se la lasci vuota, la pulizia parte all'ora del check-out dell'immobile ({{time}})."
     },
-    "kind": {
-      "staff": {
-        "description": "Un membro del tuo team: la pulizia diventa un'attività sua, con il costo.",
-        "title": "Una persona dello staff"
-      },
-      "supplier": {
-        "description": "Un fornitore del marketplace, di preferenza uno dei tuoi di fiducia: riceve la richiesta al prezzo concordato.",
-        "euroOnly": "I fornitori lavorano in euro: per un immobile in {{currency}} la pulizia la fa una persona dello staff.",
-        "title": "Un fornitore"
-      }
-    },
+    "legacyStaff": "Per questo immobile era scelta una persona dello staff, che non è più prevista: chi pulisce deve essere un fornitore. Fino a quando non ne scegli uno, nessuna pulizia parte da sola.",
     "loadError": "Non riusciamo a leggere chi pulisce questo immobile: non sappiamo come è impostato.",
     "loading": "Carico chi pulisce…",
     "none": "Nessuno scelto per pulire questo immobile.",
@@ -24381,7 +24372,6 @@
       "priceInvalid": "Scrivi il prezzo come un importo (per esempio 45 oppure 45,50).",
       "priceRange": "Il prezzo parte da 1 centesimo e non può superare il massimo ammesso. Se non c'è un costo, lascia il campo vuoto.",
       "priceRequired": "Per un fornitore serve il prezzo concordato.",
-      "staffRequired": "Scegli la persona dello staff che pulisce.",
       "supplierRequired": "Scegli il fornitore che pulisce.",
       "time": "Scrivi l'ora come ore e minuti (per esempio 11:00)."
     },
@@ -24394,17 +24384,9 @@
       "unknown": "Stato della routine non noto"
     },
     "save": "Salva",
-    "saved": "Chi pulisce è stato salvato",
     "saveError": "Non siamo riusciti a salvare chi pulisce. Riprova.",
+    "saved": "Chi pulisce è stato salvato",
     "set": "Imposta chi pulisce",
-    "staff": {
-      "choose": "Scegli una persona",
-      "loadError": "Non riusciamo a caricare le persone del tuo team.",
-      "loading": "Carico le persone…",
-      "needsTeamPermission": "Per scegliere una persona dello staff serve il permesso di gestire il team: chiedilo a chi amministra l'account.",
-      "none": "Non ci sono persone attive nel team.",
-      "stored": "Persona già impostata"
-    },
     "state": {
       "off": "Spenta",
       "on": "Attiva"
@@ -24416,8 +24398,6 @@
       "minutes_other": "{{count}} minuti",
       "noPrice": "Nessun prezzo indicato",
       "price": "Prezzo concordato",
-      "staffNamed": "{{name}} (staff)",
-      "staffUnknown": "Una persona dello staff",
       "supplierUnknown": "Un fornitore",
       "time": "Ora di inizio",
       "trusted": "Di fiducia"
@@ -24428,7 +24408,7 @@
       "covers_other": "{{name}} (copre {{count}} immobili)",
       "loadError": "Non riusciamo a caricare i fornitori di questa zona.",
       "loading": "Carico i fornitori…",
-      "none": "Nessun fornitore attivo per le pulizie in questa zona: scegli una persona dello staff.",
+      "none": "Nessun fornitore di pulizie disponibile per questo immobile (zona e valuta). Chi pulisce deve essere registrato come fornitore, anche se fa parte del tuo staff: aggiungilo tra i tuoi fornitori.",
       "stored": "Fornitore già impostato"
     },
     "title": "Pulizie al check-out"
@@ -27832,49 +27812,49 @@
         "waiting": "In attesa"
       },
       "code": {
-        "accessCodeUnavailable": "Il codice di accesso non è disponibile per questo soggiorno.",
-        "crmProfileMissing": "Il profilo CRM dell’ospite non è ancora disponibile.",
-        "messageUnconfirmed": "Il canale non ha confermato l’invio del messaggio.",
-        "emailQueueFailed": "L’email non è stata accodata per l’invio.",
-        "messageTemplateMissing": "Il modello messaggio è assente o disattivato.",
-        "noConversation": "La prenotazione non ha una conversazione attiva.",
-        "routineContactMissing": "Il contatto dell’ospite non è disponibile.",
         "accessCodeNeedsIdVerification": "Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite.",
+        "accessCodeUnavailable": "Il codice di accesso non è disponibile per questo soggiorno.",
         "actionError": "Un'azione non è riuscita per un problema nostro: CasaZen riprova da solo.",
         "actionNotAvailable": "L'azione non è ancora disponibile: non ha fatto nulla.",
         "actionsInvalid": "Le azioni della routine non si possono leggere: non è partita.",
         "activityNeedsBooking": "L'attività si crea per una prenotazione e questo evento non ne ha una.",
+        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
         "airbnbNotConfirmed": "Un ospite di Airbnb non si contatta prima che la prenotazione sia confermata.",
         "alreadyInvited": "L'invito per questa prenotazione è già stato inviato (da te o da una routine): parte una volta sola.",
         "alreadyReviewed": "L'ospite ha già scritto la recensione: nessun invito inviato.",
         "bookingNotActive": "La prenotazione è stata annullata o l'ospite non è arrivato: le azioni dopo l'attesa non sono partite.",
+        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
         "campaignNeedsConsent": "Una campagna parte solo verso chi ha dato il consenso al marketing e non ha annullato l'iscrizione.",
+        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
         "cleaningFailed": "La pulizia non si è potuta creare: non è stato creato nulla e il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "cleaningNeedsBooking": "La pulizia si crea per un soggiorno e questo evento non ne ha uno.",
         "cleaningNotConfigured": "Questo immobile non ha chi pulisce, o l'impostazione è spenta: nessuna pulizia creata. Impostala nella scheda dell'immobile.",
         "cleaningSetupInvalid": "L'impostazione della pulizia di questo immobile non è più valida: controllala nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningStaffUnavailable": "La persona dello staff scelta non può fare questa pulizia (non è più attiva o non ha più accesso all'immobile). Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierCurrency": "I fornitori lavorano in euro: per un immobile in un'altra valuta la pulizia la fa solo una persona dello staff. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: scegli un fornitore nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: scegline uno che lavori nella stessa valuta, nella scheda dell'immobile. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
         "conditionInvalid": "La condizione della routine non è valida: non è partita.",
+        "crmProfileMissing": "Il profilo CRM dell’ospite non è ancora disponibile.",
+        "emailQueueFailed": "L’email non è stata accodata per l’invio.",
         "inactive": "La routine è stata disattivata mentre aspettava: non è andata avanti.",
+        "messageTemplateMissing": "Il modello messaggio è assente o disattivato.",
+        "messageUnconfirmed": "Il canale non ha confermato l’invio del messaggio.",
+        "noConversation": "La prenotazione non ha una conversazione attiva.",
         "noEmail": "Non c'è un indirizzo email a cui scrivere (manca, oppure l'ospite è stato cancellato o ha chiesto la cancellazione): nessun invito inviato.",
         "noShow": "L'ospite non è arrivato (soggiorno segnato come no-show): nessun invito inviato.",
         "notConfirmed": "La prenotazione è stata annullata o non è mai stata confermata: nessun invito inviato.",
-        "reviewsDisabled": "Le recensioni sono disattivate per questo immobile.",
         "notDirect": "La prenotazione non arriva dal tuo sito di prenotazione (un portale chiede la recensione ai suoi ospiti): nessun invito inviato.",
         "reviewInviteNotSent": "L'email di invito non è partita (la posta non è configurata o non è entrata in coda): puoi chiedere la recensione a mano dalla prenotazione.",
         "reviewNeedsBooking": "La richiesta di recensione si fa per una prenotazione e questo evento non ne ha una.",
+        "reviewsDisabled": "Le recensioni sono disattivate per questo immobile.",
+        "routineContactMissing": "Il contatto dell’ospite non è disponibile.",
         "tooEarly": "Il giorno del check-out non è ancora passato: l'invito si può mandare dal giorno dopo.",
         "tooLate": "Sono passati più di 14 giorni dal check-out: il link sarebbe scaduto, nessun invito inviato.",
-        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
-        "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
-        "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
-        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
-        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
-        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
-        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+        "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -27989,8 +27969,8 @@
         "cleaningAlreadyPlanned": "Per questo soggiorno c’è già una pulizia: la routine non ne creerebbe un’altra.",
         "cleaningNotConfigured": "Nessuna pulizia partirebbe: per questo immobile non è impostato chi pulisce, oppure l’impostazione è spenta. Impostalo nella scheda dell’immobile, in «Pulizie al check-out».",
         "cleaningSetupInvalid": "L’impostazione delle pulizie di questo immobile è incompleta: la pulizia non partirebbe. Controllala nella scheda dell’immobile.",
-        "cleaningStaffUnavailable": "La persona dello staff scelta non è più attiva o non ha più accesso all’immobile: la pulizia non partirebbe. Scegline un’altra nella scheda dell’immobile.",
-        "cleaningSupplierCurrency": "I fornitori lavorano solo in euro e questo immobile usa un’altra valuta: la richiesta non partirebbe. Per questo immobile scegli una persona dello staff.",
+        "cleaningStaffNotSupported": "Per questo immobile era scelta una persona dello staff, che non è più prevista: la pulizia non partirebbe. Scegli un fornitore nella scheda dell'immobile.",
+        "cleaningSupplierCurrencyMismatch": "Il fornitore scelto lavora in una valuta diversa da quella dell'immobile: la richiesta non partirebbe. Scegline uno che lavori nella stessa valuta.",
         "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
         "supplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile."
@@ -28000,13 +27980,10 @@
         "supplierUnnamed": "Richiesta al fornitore scelto per l’immobile",
         "trusted": "È uno dei tuoi fornitori di fiducia.",
         "marketplace": "È un fornitore del marketplace CasaZen.",
-        "staff": "Assegnata a {{name}}, del tuo staff",
-        "staffUnnamed": "Assegnata alla persona dello staff scelta per l’immobile",
         "when": "{{date}}, durata {{minutes}} min",
         "price": "Prezzo concordato: {{price}}",
         "mustAccept": "Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata.",
         "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
-        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione.",
         "autoAccept": "È un tuo fornitore di fiducia per questo immobile, ha attivato l’accettazione automatica e a quell’ora è libero: la pulizia risulta subito accettata, senza aspettare la sua risposta.",
         "mustAcceptWhy": {
           "notTrusted": "Si accetta da sola solo con i tuoi fornitori di fiducia assegnati a questo immobile; i fornitori del marketplace devono sempre rispondere.",
@@ -32685,6 +32662,12 @@
       "accountEmailHint": "Per cambiarla scrivi al supporto.",
       "business": {
         "title": "Dati dell'attività"
+      },
+      "currency": {
+        "label": "Valuta in cui lavori",
+        "hint": "Prezzi, pagamenti e commissioni sono in questa valuta e nulla viene convertito: ricevi richieste solo per gli immobili nella stessa valuta. Si cambia solo quando non hai richieste o ordini aperti.",
+        "EUR": "Euro (EUR)",
+        "CHF": "Franco svizzero (CHF)"
       },
       "focus": {
         "hours": {

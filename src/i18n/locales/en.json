@@ -2410,15 +2410,15 @@
       "channelNotIntegrated": "This channel does not let CasaZen read the reviews or reply to them.",
       "cleaningSetupBulkEmpty": "Choose at least one property: an empty list does not mean «all».",
       "cleaningSetupBulkTooMany": "You can set at most 200 properties at a time.",
-      "cleaningSetupCleanerMismatch": "The supplier or the member of the staff does not match the kind of cleaner chosen: give only what is needed.",
-      "cleaningSetupCleanerRequired": "Choose who cleans: a supplier or a member of the staff.",
+      "cleaningSetupCleanerMismatch": "Give only the supplier who cleans.",
+      "cleaningSetupCleanerRequired": "Choose the supplier who does the cleaning.",
       "cleaningSetupCurrencyMismatch": "The currency of the price must be the one of the property.",
       "cleaningSetupCurrencyRequired": "State the currency of the price: an amount does not apply to a currency nobody chose.",
       "cleaningSetupDurationInvalid": "The cleaning lasts from 5 to 1,440 minutes.",
       "cleaningSetupPriceInvalid": "The agreed price starts from 1 cent and cannot exceed the highest allowed; for a supplier it is required.",
-      "cleaningSetupStaffInvalid": "The person chosen is not an active member of your organization with access to this property.",
+      "cleaningSetupStaffNotSupported": "Cleanings are always done by a supplier: even a collaborator of the agency registers as a supplier (trusted or private). Choose a supplier.",
       "cleaningSetupStartTimeInvalid": "The start time must be in whole minutes (for example 11:00).",
-      "cleaningSetupSupplierCurrencyUnsupported": "The suppliers of the marketplace work in euro and nothing is converted: a property in another currency can only have a member of the staff clean it.",
+      "cleaningSetupSupplierCurrencyMismatch": "This supplier works in a different currency from the property and nothing is converted: choose a supplier that works in the currency of the property.",
       "cleaningSetupSupplierInactive": "The supplier chosen is not active: it cannot receive requests.",
       "cleaningSetupSupplierNotFound": "The supplier chosen does not exist.",
       "cleaningSetupSupplierOutsideComune": "The supplier chosen does not work in the comune of the property.",
@@ -3151,7 +3151,10 @@
       "longRentPropertyNotInItaly": "Long-term rentals follow Italian rules (contract registration, cedolare secca, energy certificate) and are available only for properties in Italy. This property stays in short-term mode.",
       "withholdingPropertyNotInItaly": "The short-let withholding is an Italian rule: for a property outside Italy, record the payment without withholding.",
       "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
-      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
+      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros.",
+      "serviceRequestSupplierCurrencyMismatch": "This supplier works in a different currency from the property and nothing is converted: they cannot receive requests for the property.",
+      "supplierCurrencyInvalid": "For now you can work only in euro (EUR) or Swiss francs (CHF).",
+      "supplierCurrencyLocked": "You cannot change currency while you have requests or orders that are not over: nothing is converted, so the currency changes only between jobs."
     }
   },
   "appShell": {
@@ -23570,7 +23573,7 @@
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
           "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
-          "The automatic cleaning at check-out is created by a routine for whoever is set in the property page, under «Cleaning at check-out»: a supplier (one of your trusted suppliers or one from the CasaZen marketplace) or a staff member. The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, it turned automatic acceptance on and it is free in its agenda at that time, the cleaning is accepted at once; a marketplace supplier always has to answer. A staff member gets the task directly. Suppliers work in euro: for a property in another currency choose a staff member. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
+          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
       "troubleshooting": {
@@ -24337,15 +24340,14 @@
       "unknownProperty": "Property"
     },
     "cancel": "Cancel",
+    "chooseSupplier": "Choose a supplier",
     "description": "Who cleans when the guests leave, at what price and at what time. The routine «Cleaning at check-out» makes the cleaning by itself for every stay.",
     "edit": "Edit",
     "fields": {
       "active": "Automatic cleaning on",
       "duration": "Length (minutes)",
-      "kind": "Who cleans",
       "price": "Agreed price",
       "priceIn": "Agreed price ({{currency}})",
-      "staff": "Member of the staff",
       "supplier": "Supplier",
       "time": "Start time"
     },
@@ -24356,22 +24358,11 @@
       "duration": "From {{min}} to {{max}} minutes. If you leave it empty: {{default}} minutes.",
       "noCurrency": "The currency of the property is not stated: we cannot save a price.",
       "price": "What the cleaner asks for each cleaning, in {{currency}} (the currency of the property).",
-      "priceStaff": "Optional: the cost of each cleaning, in {{currency}} (the currency of the property).",
       "time": "If you leave it empty, the cleaning starts at the check-out time of the property or, if the property has none, at a default time.",
       "timeDefault": "If you leave it empty, the cleaning starts at {{time}}: the property has no check-out time.",
       "timeProperty": "If you leave it empty, the cleaning starts at the check-out time of the property ({{time}})."
     },
-    "kind": {
-      "staff": {
-        "description": "A member of your team: the cleaning becomes a task of theirs, with its cost.",
-        "title": "A member of the staff"
-      },
-      "supplier": {
-        "description": "A supplier of the marketplace, preferably one of your trusted ones: it receives the request at the agreed price.",
-        "euroOnly": "The suppliers work in euro: for a property in {{currency}} a member of the staff cleans.",
-        "title": "A supplier"
-      }
-    },
+    "legacyStaff": "A member of the staff was chosen for this property, which is no longer supported: whoever cleans must be a supplier. Until you choose one, no cleaning starts by itself.",
     "loadError": "We cannot read who cleans this property: we do not know how it is set.",
     "loading": "Loading who cleans…",
     "none": "Nobody chosen to clean this property.",
@@ -24381,7 +24372,6 @@
       "priceInvalid": "Write the price as an amount (for example 45 or 45.50).",
       "priceRange": "The price starts from 1 cent and cannot exceed the highest allowed. If there is no cost, leave the field empty.",
       "priceRequired": "A supplier needs the agreed price.",
-      "staffRequired": "Choose the member of the staff who cleans.",
       "supplierRequired": "Choose the supplier who cleans.",
       "time": "Write the time as hours and minutes (for example 11:00)."
     },
@@ -24394,17 +24384,9 @@
       "unknown": "Routine status unknown"
     },
     "save": "Save",
-    "saved": "Who cleans was saved",
     "saveError": "We could not save who cleans. Try again.",
+    "saved": "Who cleans was saved",
     "set": "Set who cleans",
-    "staff": {
-      "choose": "Choose a person",
-      "loadError": "We cannot load the people of your team.",
-      "loading": "Loading the people…",
-      "needsTeamPermission": "To choose a member of the staff you need the permission to manage the team: ask whoever administers the account.",
-      "none": "There are no active people in the team.",
-      "stored": "Person already set"
-    },
     "state": {
       "off": "Off",
       "on": "On"
@@ -24416,8 +24398,6 @@
       "minutes_other": "{{count}} minutes",
       "noPrice": "No price stated",
       "price": "Agreed price",
-      "staffNamed": "{{name}} (staff)",
-      "staffUnknown": "A member of the staff",
       "supplierUnknown": "A supplier",
       "time": "Start time",
       "trusted": "Trusted"
@@ -24428,7 +24408,7 @@
       "covers_other": "{{name}} (covers {{count}} properties)",
       "loadError": "We cannot load the suppliers of this area.",
       "loading": "Loading the suppliers…",
-      "none": "No active supplier for cleaning in this area: choose a member of the staff.",
+      "none": "No cleaning supplier available for this property (area and currency). Whoever cleans must be registered as a supplier, even if they are part of your staff: add them to your suppliers.",
       "stored": "Supplier already set"
     },
     "title": "Cleaning at check-out"
@@ -27832,49 +27812,49 @@
         "waiting": "Waiting"
       },
       "code": {
-        "accessCodeUnavailable": "The access code is unavailable for this stay.",
-        "crmProfileMissing": "The guest CRM profile is unavailable.",
-        "messageUnconfirmed": "The channel has yet to confirm the message delivery.",
-        "emailQueueFailed": "The email could not be queued for delivery.",
-        "messageTemplateMissing": "The message template is missing or inactive.",
-        "noConversation": "The booking has no active conversation.",
-        "routineContactMissing": "The guest contact is unavailable.",
         "accessCodeNeedsIdVerification": "The access code goes out only after the guest's identity is verified.",
+        "accessCodeUnavailable": "The access code is unavailable for this stay.",
         "actionError": "An action failed because of a problem on our side: CasaZen tries again by itself.",
         "actionNotAvailable": "The action is not available yet: it did nothing.",
         "actionsInvalid": "The actions of the routine cannot be read: it did not run.",
         "activityNeedsBooking": "The task is made for a booking and this event has none.",
+        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
         "airbnbNotConfirmed": "An Airbnb guest is not contacted before the booking is confirmed.",
         "alreadyInvited": "The invitation of this booking was sent already (by you or by a routine): it goes out once.",
         "alreadyReviewed": "The guest already wrote the review: no invitation sent.",
         "bookingNotActive": "The booking was cancelled or the guest did not show up: the actions after the wait did not run.",
+        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
         "campaignNeedsConsent": "A campaign goes only to a guest who consented to marketing and has not unsubscribed.",
+        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
+        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
         "cleaningFailed": "The cleaning could not be made: nothing was created and the stay stays in the to do list as «Cleaning to arrange».",
         "cleaningNeedsBooking": "The cleaning is made for a stay and this event has none.",
         "cleaningNotConfigured": "This property has no cleaner, or the setting is off: no cleaning was made. Set it in the sheet of the property.",
         "cleaningSetupInvalid": "The cleaning setting of this property is not valid any more: check it in the sheet of the property. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningStaffUnavailable": "The member of the staff chosen cannot do this cleaning (no longer active, or no longer has access to the property). The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierCurrency": "The suppliers work in euro: for a property in another currency only a member of the staff cleans. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningStaffNotSupported": "A member of the staff was chosen for this property, which is no longer supported: choose a supplier in the property page. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierCurrencyMismatch": "The chosen supplier works in a different currency from the property: choose one that works in the same currency, in the property page. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
         "conditionInvalid": "The condition of the routine is not valid: it did not run.",
+        "crmProfileMissing": "The guest CRM profile is unavailable.",
+        "emailQueueFailed": "The email could not be queued for delivery.",
         "inactive": "The routine was switched off while it waited: it did not go on.",
+        "messageTemplateMissing": "The message template is missing or inactive.",
+        "messageUnconfirmed": "The channel has yet to confirm the message delivery.",
+        "noConversation": "The booking has no active conversation.",
         "noEmail": "There is no email address to write to (none was given, or the guest was erased or asked for the erasure): no invitation sent.",
         "noShow": "The guest did not show up (the stay is marked as a no-show): no invitation sent.",
         "notConfirmed": "The booking was cancelled or never confirmed: no invitation sent.",
-        "reviewsDisabled": "Reviews are turned off for this property.",
         "notDirect": "The booking does not come from your booking site (a portal asks its own guests for the review): no invitation sent.",
         "reviewInviteNotSent": "The invitation e-mail did not go out (the mail is not configured, or it could not be queued): you can still ask for the review by hand from the booking.",
         "reviewNeedsBooking": "The review is requested for a booking and this event has none.",
+        "reviewsDisabled": "Reviews are turned off for this property.",
+        "routineContactMissing": "The guest contact is unavailable.",
         "tooEarly": "The check-out day has not passed yet: the invitation can go out from the day after.",
         "tooLate": "More than 14 days have passed since check-out: the link would have expired, no invitation sent.",
-        "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
-        "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
-        "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
-        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
-        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
-        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
-        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
-        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange»."
+        "waitNotScheduled": "We could not schedule the wait: the routine stopped."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -27989,8 +27969,8 @@
         "cleaningAlreadyPlanned": "This stay already has a cleaning: the routine would not create another one.",
         "cleaningNotConfigured": "No cleaning would start: nobody is set to clean this property, or the setting is off. Set it in the property page, under «Cleaning at check-out».",
         "cleaningSetupInvalid": "The cleaning setting of this property is incomplete: the cleaning would not start. Check it in the property page.",
-        "cleaningStaffUnavailable": "The chosen staff member is no longer active or no longer has access to the property: the cleaning would not start. Choose someone else in the property page.",
-        "cleaningSupplierCurrency": "Suppliers work in euro only and this property uses another currency: the request would not start. Choose a staff member for this property.",
+        "cleaningStaffNotSupported": "A member of the staff was chosen for this property, which is no longer supported: the cleaning would not start. Choose a supplier in the property page.",
+        "cleaningSupplierCurrencyMismatch": "The chosen supplier works in a different currency from the property: the request would not start. Choose one that works in the same currency.",
         "supplierInactive": "The cleaning supplier you chose is suspended or not active: the request would not start. Choose another one in the property page.",
         "supplierNotFound": "The supplier you chose is no longer available for this property: the request would not start. Choose another one in the property page.",
         "supplierOutsideComune": "The supplier you chose does not work in the municipality of the property: the request would not start. Choose another one in the property page."
@@ -28000,13 +27980,10 @@
         "supplierUnnamed": "Request to the supplier chosen for the property",
         "trusted": "It is one of your trusted suppliers.",
         "marketplace": "It is a supplier from the CasaZen marketplace.",
-        "staff": "Assigned to {{name}}, from your staff",
-        "staffUnnamed": "Assigned to the staff member chosen for the property",
         "when": "{{date}}, {{minutes}} min",
         "price": "Agreed price: {{price}}",
         "mustAccept": "The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed.",
         "backups": "Some backup suppliers in the area receive it too: if the chosen supplier does not accept in time, the job goes to the first backup that accepted.",
-        "staffDirect": "The cleaning goes straight into the staff member’s tasks: no acceptance is needed.",
         "autoAccept": "It is one of your trusted suppliers for this property, it turned automatic acceptance on and it is free at that time: the cleaning is accepted at once, without waiting for its answer.",
         "mustAcceptWhy": {
           "notTrusted": "It is accepted by itself only with your trusted suppliers assigned to this property; marketplace suppliers always have to answer.",
@@ -32685,6 +32662,12 @@
       "accountEmailHint": "To change it, write to support.",
       "business": {
         "title": "Business details"
+      },
+      "currency": {
+        "label": "Currency you work in",
+        "hint": "Prices, payments and commissions are in this currency and nothing is converted: you get requests only for properties in the same currency. You can change it only when you have no open requests or orders.",
+        "EUR": "Euro (EUR)",
+        "CHF": "Swiss franc (CHF)"
       },
       "focus": {
         "hours": {

@@ -84,6 +84,8 @@ export interface PublicSupplierService {
 export interface SupplierShowcaseDto {
   slug: string | null;
   legalName: string;
+  /** EUR or CHF: the currency of every price of the page. */
+  currency?: string;
   categories: string[];
   comuni: string[];
   bio?: string | null;

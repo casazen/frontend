@@ -105,6 +105,9 @@ CasaZen controlla i lavori dei prossimi 30 giorni e ti segnala quelli con un ora
 ### Il calendario iCal
 Se colleghi il tuo calendario (Google, Apple, Outlook, Airbnb, Booking.com), i tuoi impegni chiudono automaticamente quelle ore. CasaZen **aggiorna il calendario ogni 15 minuti**: una modifica fatta sul calendario esterno si vede entro 15 minuti. Gli eventi segnati **«Disponibile»** nel tuo calendario aspettano una tua risposta: finché non decidi, quei giorni risultano **occupati**.
 
+### La valuta in cui lavori
+Nel **Profilo** scegli la valuta in cui lavori: **euro (EUR)** o **franco svizzero (CHF)**. Prezzi, preventivi, pagamenti e commissioni sono in quella valuta e **nulla viene convertito**: ricevi richieste solo per gli immobili che usano la stessa valuta, e i gestori vedono il tuo profilo solo per quegli immobili. La valuta si cambia solo quando non hai richieste o ordini aperti; i lavori già chiusi restano nella valuta in cui li hai fatti.
+
 ### Come ti paga CasaZen
 Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, alla voce «Come si paga»:
 - **«Online, con CasaZen»** (su attivazione): il cliente paga con la carta dentro CasaZen. CasaZen **trattiene** il pagamento: quando segni il lavoro come completato, il cliente ha un po' di tempo per dire che va tutto bene o per segnalare un problema; poi il pagamento viene **rilasciato** a te, al netto della commissione. Per impostazione predefinita il rilascio avviene un'ora dopo, se il cliente non dice nulla. Se un trasferimento non riesce, CasaZen riprova.
@@ -339,7 +342,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - **iCal**: aggiornamento ogni 15 minuti.
 - **Promemoria di pagamento**: uno al giorno per richiesta.
 - **Segnalazione**: 6 ore per rispondere, una sola risposta; chiusa entro un giorno, e senza decisione è risolta a favore del cliente.
-- **Pagamenti online**: dove sono attivi; sotto € 0,50 non si pagano online.
+- **Pagamenti online**: dove sono attivi; sotto 0,50 (nella tua valuta) non si pagano online.
 - I dati del cliente (indirizzo, telefono, e-mail) si vedono **dopo** l'accettazione.
 
 ## Domande frequenti

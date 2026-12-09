@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ban, CalendarClock, CalendarPlus, Check, CircleAlert, CircleCheck, CircleX, Clock, CreditCard, FileText, Hourglass, MessagesSquare, PartyPopper, RotateCcw, Wrench } from 'lucide-react';
 import { payableOf, publicBookingApi, type PublicBookingAccess, type PublicBookingView } from '@/api/public-supplier-booking.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { buildBookingPath, buildInquiryPath } from '@/lib/supplier-site/booking-params';
 import { buildIcs } from '@/lib/supplier-site/calendar-ics';
 import { formatDeadline, formatSlotLabel, formatSlotRange } from '@/lib/supplier-site/format';
@@ -46,9 +46,10 @@ const PHASE_ICON: Record<RequestPhase, ReactNode> = {
 
 function useHeroText(view: PublicBookingView, phase: RequestPhase) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const name = view.supplier.name;
   const when = (instant: string | null | undefined) => (instant ? formatSlotLabel(instant, t, i18n.language) : '');
-  const money = (cents: number) => formatMoney(cents, i18n.language);
+  const money = (cents: number) => siteMoney(cents);
 
   switch (phase) {
     case 'waiting': {
@@ -179,14 +180,15 @@ function Countdown({ until, who, supplierName }: { until: string | null | undefi
 
 function Ticket({ view }: { view: PublicBookingView }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const { price, place } = view;
   const noTime = view.kind === 'Custom' && view.status === 'Richiesto';
   const offer = noTime ? (view.offer ?? null) : null;
   const where = [place.address, place.floor, place.city].filter(Boolean).join(', ');
   let priceText: string;
-  if (offer) priceText = `${t('supplierSite.inquiry.offer.label')} ${formatMoney(offer.totalCents, i18n.language)}`;
+  if (offer) priceText = `${t('supplierSite.inquiry.offer.label')} ${siteMoney(offer.totalCents)}`;
   else if (price.amountCents === null || price.amountCents === undefined || noTime) priceText = t('supplierSite.request.ticket.priceNone');
-  else priceText = `${t(`supplierSite.request.ticket.price.${price.basis ?? 'estimate'}`)} ${formatMoney(price.amountCents, i18n.language)}`;
+  else priceText = `${t(`supplierSite.request.ticket.price.${price.basis ?? 'estimate'}`)} ${siteMoney(price.amountCents)}`;
   return (
     <aside className="vf-ticket" aria-label={t('supplierSite.booking.confirm.ticket')}>
       <CodeLine code={view.publicCode} />
@@ -250,6 +252,7 @@ function Pipeline({ view, onRefresh, pending }: { view: PublicBookingView; onRef
 
 function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   if (phase === 'proposal' && view.proposal?.message) {
     return (
       <blockquote className="vf-offer">
@@ -265,13 +268,13 @@ function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }
           {quote.lines.map((line, index) => (
             <li key={`${index}-${line.label}`}>
               <span>{line.label}</span>
-              <span>{formatMoney(line.amountCents, i18n.language)}</span>
+              <span>{siteMoney(line.amountCents)}</span>
             </li>
           ))}
         </ul>
         <p className="vf-offer__total">
           <span>{t('supplierSite.request.quote.total')}</span>
-          <strong>{formatMoney(quote.totalCents, i18n.language)}</strong>
+          <strong>{siteMoney(quote.totalCents)}</strong>
         </p>
         {quote.startUtc ? <p className="vf-offer__note">{t('supplierSite.request.quote.otherTime', { when: formatSlotLabel(quote.startUtc, t, i18n.language) })}</p> : null}
         {quote.note ? <p className="vf-offer__note">{quote.note}</p> : null}
@@ -283,6 +286,7 @@ function Offer({ view, phase }: { view: PublicBookingView; phase: RequestPhase }
 
 export function RequestView({ view, failure, pending, act, quiet, site }: RequestViewProps) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const [panel, setPanel] = useState<'cancel' | 'reschedule' | 'confirmOk' | 'report' | null>(null);
   const [answering, setAnswering] = useState(false);
   const [tried, setTried] = useState<{ offerSentAt: string; failure: RequestFailure } | null>(null);
@@ -380,7 +384,7 @@ export function RequestView({ view, failure, pending, act, quiet, site }: Reques
             {busy
               ? t('supplierSite.request.working')
               : offer.paymentRequired
-                ? t('supplierSite.inquiry.offer.acceptPay', { total: formatMoney(payableOf(offer), i18n.language) })
+                ? t('supplierSite.inquiry.offer.acceptPay', { total: siteMoney(payableOf(offer)) })
                 : t('supplierSite.inquiry.offer.accept')}
           </button>
         )}

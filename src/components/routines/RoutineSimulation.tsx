@@ -33,25 +33,18 @@ const MUST_ACCEPT_WHY: Record<string, string> = {
 
 function CleaningTarget({ cleaning }: { cleaning: RoutineSimulatedCleaning }) {
   const { t, i18n } = useTranslation();
-  const supplier = cleaning.kind === 'Supplier';
   const mustAcceptWhy = cleaning.mustAcceptCode ? MUST_ACCEPT_WHY[cleaning.mustAcceptCode] : undefined;
-  const who = supplier
-    ? cleaning.name ? t('routines.flow.cleaning.supplier', { name: cleaning.name }) : t('routines.flow.cleaning.supplierUnnamed')
-    : cleaning.name ? t('routines.flow.cleaning.staff', { name: cleaning.name }) : t('routines.flow.cleaning.staffUnnamed');
+  const who = cleaning.name ? t('routines.flow.cleaning.supplier', { name: cleaning.name }) : t('routines.flow.cleaning.supplierUnnamed');
   return (
     <div className="mt-1 space-y-1 text-muted-foreground" data-testid="simulation-cleaning">
       <p className="font-medium text-foreground">{who}</p>
-      {supplier && <p>{t(cleaning.trustedSupplier ? 'routines.flow.cleaning.trusted' : 'routines.flow.cleaning.marketplace')}</p>}
+      <p>{t(cleaning.trustedSupplier ? 'routines.flow.cleaning.trusted' : 'routines.flow.cleaning.marketplace')}</p>
       <p>{t('routines.flow.cleaning.when', { date: formatPropertyTime(cleaning.scheduledStartUtc, cleaning.timeZone, i18n.language), minutes: cleaning.durationMinutes })}</p>
       {cleaning.priceCents != null && <p>{t('routines.flow.cleaning.price', { price: formatMoney(cleaning.priceCents / 100, cleaning.currency, i18n.language, t) })}</p>}
-      {supplier
-        ? <>
-            {cleaning.supplierMustAccept
-              ? <p>{t('routines.flow.cleaning.mustAccept')}{mustAcceptWhy && <> {t(mustAcceptWhy)}</>}</p>
-              : <p data-testid="simulation-cleaning-auto-accept">{t('routines.flow.cleaning.autoAccept')}</p>}
-            {cleaning.backupSuppliers && <p>{t('routines.flow.cleaning.backups')}</p>}
-          </>
-        : <p>{t('routines.flow.cleaning.staffDirect')}</p>}
+      {cleaning.supplierMustAccept
+        ? <p>{t('routines.flow.cleaning.mustAccept')}{mustAcceptWhy && <> {t(mustAcceptWhy)}</>}</p>
+        : <p data-testid="simulation-cleaning-auto-accept">{t('routines.flow.cleaning.autoAccept')}</p>}
+      {cleaning.backupSuppliers && <p>{t('routines.flow.cleaning.backups')}</p>}
     </div>
   );
 }

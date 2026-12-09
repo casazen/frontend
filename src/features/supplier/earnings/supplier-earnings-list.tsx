@@ -16,7 +16,7 @@ import { daysLate, EARNINGS_PERIODS } from './earnings-model';
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const NO_VALUE = '—';
-const money = (cents: number | null | undefined, locale: string) => (cents === null || cents === undefined ? NO_VALUE : formatMoney(cents, locale));
+const money = (cents: number | null | undefined, locale: string, currency?: string) => (cents === null || cents === undefined ? NO_VALUE : formatMoney(cents, locale, currency));
 
 const jobTitle = (earning: SupplierEarning, t: Translate) => earning.serviceName?.trim() || getServiceCategoryLabel(earning.category, t);
 
@@ -34,7 +34,7 @@ function commissionCell(earning: SupplierEarning, locale: string, t: Translate) 
   const percent = earning.commissionPercent;
   return (
     <>
-      <span>{`−${formatMoney(cents, locale)}`}</span>
+      <span>{`−${formatMoney(cents, locale, earning.currency)}`}</span>
       {percent !== null && percent !== undefined ? (
         <span className="block text-sm text-foreground/70">{new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(percent)} %</span>
       ) : null}
@@ -94,7 +94,7 @@ export function useSupplierEarningsList() {
             default: true,
             align: 'end',
             priority: 2,
-            render: (earning) => money(earning.grossCents, locale),
+            render: (earning) => money(earning.grossCents, locale, earning.currency),
           },
           {
             id: 'commission',
@@ -110,7 +110,7 @@ export function useSupplierEarningsList() {
             default: true,
             align: 'end',
             priority: 4,
-            render: (earning) => <strong className="font-semibold">{money(earning.netCents, locale)}</strong>,
+            render: (earning) => <strong className="font-semibold">{money(earning.netCents, locale, earning.currency)}</strong>,
           },
           {
             id: 'state',

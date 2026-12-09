@@ -10,6 +10,8 @@ vi.mock('@/queries/use-supplier-clients', () => ({
   useSupplierClient: () => ({ data: query.data, isLoading: false, isError: false, refetch: vi.fn() }),
 }));
 
+vi.mock('@/queries/supplier/use-profile', () => ({ useSupplierCurrency: () => 'EUR' }));
+
 const CLIENT: SupplierClient = {
   id: 'c-1',
   kind: 'host',

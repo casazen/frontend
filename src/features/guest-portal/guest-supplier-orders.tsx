@@ -20,6 +20,7 @@ interface Offer {
   summary: string | null;
   priceCents: number | null;
   commissionBasisPoints: number;
+  currency?: string;
 }
 
 interface Catalog { environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
@@ -88,12 +89,12 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
           <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })
             .format(new Date(order.requestedFor))}</p>
           {order.totalCents > 0 && <dl>
-            <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language)}</dd></div>
+            <div><dt>{text.total}</dt><dd>{orderMoney(order.totalCents, language, order.currency)}</dd></div>
             {(order.refundStatus === 'processing' || order.refundStatus === 'failed' || order.refundStatus === 'review') &&
               <div><dt>{checkoutText(language)(order.refundStatus === 'processing' ? 'refundProcessing' :
                 order.refundStatus === 'failed' ? 'refundFailed' : 'refundReview')}</dt>
-                <dd>{orderMoney(order.refundRequestedCents ?? 0, language)}</dd></div>}
-            {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language)}</dd></div>}
+                <dd>{orderMoney(order.refundRequestedCents ?? 0, language, order.currency)}</dd></div>}
+            {order.refundCents > 0 && <div><dt>{text.refund}</dt><dd>{orderMoney(order.refundCents, language, order.currency)}</dd></div>}
           </dl>}
           <GuestSupplierCasePanel endpoint={endpoint} role="guest" language={language} order={order} />
           {order.stripeSandbox && (['Quoted', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing'].includes(order.state) || returnId === order.id) && (
@@ -143,7 +144,7 @@ function OfferForm({ offer, language, sandbox, earliestDate, latestDate, busy, s
     <details className="stay-card stay-content">
       <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:ring-2">
         <ShoppingBag aria-hidden="true" size={17} className="mr-2 inline" />
-        {offer.serviceName} · {price === null ? text.quote : orderMoney(price, language)}
+        {offer.serviceName} · {price === null ? text.quote : orderMoney(price, language, offer.currency)}
       </summary>
       <form className="stay-content" onSubmit={order} onChange={() => {
         setRequestId(crypto.randomUUID());

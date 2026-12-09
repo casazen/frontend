@@ -29,7 +29,7 @@ export function PayLongRentRequestDialog({ session, returnUrl, onClose, onSubmit
       <DialogContent className="max-h-[90vh] overflow-y-auto" data-testid="long-rent-request-pay-dialog">
         <DialogHeader>
           <DialogTitle>{t('longRentRequests.pay.title')}</DialogTitle>
-          <DialogDescription>{t('longRentRequests.pay.description', { amount: formatMoney(session.amountCents, i18n.language) })}</DialogDescription>
+          <DialogDescription>{t('longRentRequests.pay.description', { amount: formatMoney(session.amountCents, i18n.language, session.currency) })}</DialogDescription>
         </DialogHeader>
 
         {error ? (

@@ -144,6 +144,8 @@ interface ServiceRequestHostAction {
 }
 
 interface ServiceRequestPrice {
+  /** The currency of the property: every amount of the request is in it, and nothing is converted. */
+  currency?: string;
   estimatedAmountCents?: number | null;
   quotedAmountCents?: number | null;
   finalAmountCents?: number | null;
@@ -193,6 +195,7 @@ interface ServiceRequestPriceLine {
 }
 
 interface SupplierRequestPrice {
+  currency?: string;
   amountCents?: number | null;
   quotedAmountCents?: number | null;
   finalAmountCents?: number | null;
@@ -402,6 +405,7 @@ export interface SupplierPicker {
   verified?: boolean;
   showcaseSlug?: string | null;
   recommended?: boolean;
+  currency?: string;
 }
 
 export interface SupplierListResponse {

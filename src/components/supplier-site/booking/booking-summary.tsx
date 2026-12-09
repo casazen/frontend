@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Info, Lock, Undo2 } from 'lucide-react';
 import type { PublicQuoteResponse } from '@/api/public-supplier.api';
-import { formatMoney } from '@/features/supplier/services/lib/service-money';
+import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { formatDeadline, formatSlotLabel } from '@/lib/supplier-site/format';
 
 export interface BookingSummaryData {
@@ -22,6 +22,7 @@ export interface BookingSummaryData {
  */
 export function BookingSummary({ data }: { data: BookingSummaryData }) {
   const { t, i18n } = useTranslation();
+  const siteMoney = useSiteMoney();
   const { estimate } = data;
   const result = estimate.data;
   const guarantee = result?.outcome === 'Estimate' ? (result.guaranteeCents ?? 0) : 0;
@@ -60,13 +61,13 @@ export function BookingSummary({ data }: { data: BookingSummaryData }) {
                 {line.kind === 'Urgent' ? t('supplierSite.service.urgentLine') : line.label}
                 {line.quantity > 1 ? ` × ${line.quantity}` : ''}
               </span>
-              <span>{formatMoney(line.amountCents, i18n.language)}</span>
+              <span>{siteMoney(line.amountCents)}</span>
             </li>
           ))}
           {guarantee > 0 ? (
             <li data-testid="supplier-booking-guarantee">
               <span>{t('serviceGuarantee.site.line')}</span>
-              <span>{formatMoney(guarantee, i18n.language)}</span>
+              <span>{siteMoney(guarantee)}</span>
             </li>
           ) : null}
         </ul>
@@ -74,7 +75,7 @@ export function BookingSummary({ data }: { data: BookingSummaryData }) {
       {data.serviceName ? (
         <div className="vb-sum__total" aria-live="polite" aria-busy={estimate.isFetching}>
           <span>{t('supplierSite.service.total')}</span>
-          {total !== null ? <strong>{formatMoney(total, i18n.language)}</strong> : estimate.isError ? <strong>—</strong> : <small>{t('supplierSite.service.estimating')}</small>}
+          {total !== null ? <strong>{siteMoney(total)}</strong> : estimate.isError ? <strong>—</strong> : <small>{t('supplierSite.service.estimating')}</small>}
         </div>
       ) : null}
       {total !== null ? <p className="vb-sum__note">{t('supplierSite.service.estimateNote')}</p> : null}
