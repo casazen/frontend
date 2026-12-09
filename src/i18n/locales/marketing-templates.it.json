@@ -1,1 +1,157 @@
-{}
+{
+  "languages": {
+    "it": "Italiano",
+    "en": "Inglese"
+  },
+  "themes": {
+    "all": "Tutti",
+    "season": "Stagioni e feste",
+    "offer": "Offerte",
+    "relationship": "Relazione con gli ospiti",
+    "news": "Novità ed eventi"
+  },
+  "inputs": {
+    "discount": {
+      "label": "Sconto",
+      "placeholder": "Es. 10%"
+    },
+    "offer_period": {
+      "label": "Periodo dell'offerta",
+      "placeholder": "Es. dal 10 al 30 novembre"
+    },
+    "min_nights": {
+      "label": "Notti minime",
+      "placeholder": "Es. 2"
+    },
+    "event_name": {
+      "label": "Nome dell'evento",
+      "placeholder": "Es. Sagra del tartufo"
+    },
+    "event_date": {
+      "label": "Data dell'evento",
+      "placeholder": "Es. 18 ottobre"
+    }
+  },
+  "variables": {
+    "property_name": "Nome della casa",
+    "host_name": "Il tuo nome",
+    "city": "Città",
+    "discount": "Sconto",
+    "offer_period": "Periodo dell'offerta",
+    "min_nights": "Notti minime",
+    "event_name": "Nome dell'evento",
+    "event_date": "Data dell'evento"
+  },
+  "gallery": {
+    "tabsLabel": "Quali modelli vedere",
+    "tabs": {
+      "preset": "Pronti",
+      "mine": "I miei modelli"
+    },
+    "language": "Lingua dei modelli",
+    "themesLabel": "Filtra per tema",
+    "suggested": "Consigliato",
+    "inSeason": "Di stagione",
+    "aiMade": "Creato con l'AI",
+    "asks": "Ti chiede: {{fields}}",
+    "use": "Usa",
+    "edit": "Modifica",
+    "deleteNamed": "Elimina il modello {{name}}",
+    "duplicate": "Duplica",
+    "createAi": "Crea con l'AI",
+    "createManual": "Crea a mano",
+    "loadError": "Non riesco a caricare i modelli. Riprova tra poco.",
+    "mineEmpty": "Non hai ancora modelli tuoi. Creane uno con l'AI o duplica un modello pronto.",
+    "empty": "Nessun modello per questo tema."
+  },
+  "apply": {
+    "intro": "Il testo è pronto: aggiungi i dettagli che mancano e controlla l'anteprima. Dopo potrai cambiarlo come vuoi.",
+    "replaceIntro": "Il testo e il titolo di questo contenuto saranno sostituiti da quelli del modello. La foto resta la stessa e la versione di prima resta nella cronologia.",
+    "eventFilled": "Nome e data li prendo dall'evento scelto: {{name}}.",
+    "inputsTitle": "Completa il modello",
+    "inputsHint": "Questi dettagli finiscono nel testo così come li scrivi.",
+    "missing": "Completa i campi per continuare.",
+    "apply": "Usa questo modello",
+    "replace": "Sostituisci il testo",
+    "back": "Torna ai modelli",
+    "preview": "Anteprima dell'e-mail"
+  },
+  "editor": {
+    "title": {
+      "createAi": "Crea un modello con l'AI",
+      "createManual": "Crea un modello",
+      "edit": "Modifica il modello",
+      "duplicate": "Duplica il modello"
+    },
+    "describeIntro": "Racconta in poche parole che e-mail ti serve: l'AI scrive un modello da rivedere prima di salvarlo.",
+    "intro": "Il modello è salvato per tutta la tua organizzazione. I campi tra parentesi graffe si riempiono quando lo usi.",
+    "language": "Lingua del modello",
+    "languageNote": "Il modello sarà scritto solo in {{language}}. Per l'altra lingua crea un secondo modello.",
+    "languageFixed": "Lingua del modello: {{language}}.",
+    "theme": "Tema",
+    "description": "Che e-mail ti serve?",
+    "descriptionHint": "Per chi è, cosa vuoi ottenere e il tono.",
+    "descriptionPlaceholder": "Es. un invito per un weekend benessere in autunno, per chi è già stato da noi, tono caldo",
+    "propose": "Scrivi il modello",
+    "writeMyself": "Lo scrivo io",
+    "name": "Nome del modello",
+    "fields": {
+      "subject": "Oggetto",
+      "preheader": "Anteprima nella casella",
+      "headline": "Titolo",
+      "body": "Testo",
+      "callToAction": "Testo del pulsante"
+    },
+    "variables": "Inserisci un dato che cambia",
+    "variablesHint": "Il dato va nel testo dove si trova il cursore. Casa, nome e città si riempiono da soli; gli altri li chiede il modello quando lo usi.",
+    "unknownVariables": "Questi campi non esistono: {{names}}. Toglili o usa i pulsanti qui sopra.",
+    "copyName": "{{name}} (copia)",
+    "cancel": "Annulla",
+    "save": "Salva il modello",
+    "saved": "Modello salvato"
+  },
+  "delete": {
+    "title": "Eliminare il modello?",
+    "description": "Il modello «{{name}}» sparisce per tutta l'organizzazione. Le e-mail già create restano come sono.",
+    "confirm": "Elimina"
+  },
+  "dialog": {
+    "title": "Modelli di e-mail",
+    "description": "Parti da un'e-mail già scritta: scegli un modello, poi il gruppo di ospiti a cui mandarla."
+  },
+  "create": {
+    "title": "Parti da un modello",
+    "description": "E-mail pronte per le stagioni, le offerte e gli ospiti affezionati, in italiano o in inglese.",
+    "cta": "Scegli un modello"
+  },
+  "seasonal": {
+    "title": "Modelli di stagione",
+    "seeAll": "Tutti i modelli",
+    "use": "Usa questo modello"
+  },
+  "wizard": {
+    "fromTemplate": "Parti da un modello",
+    "otherTemplate": "Usa un altro modello",
+    "pickTitle": "Scegli un modello",
+    "close": "Chiudi i modelli"
+  },
+  "change": {
+    "button": "Cambia modello",
+    "saveFirst": "Salva o annulla le modifiche prima di cambiare modello.",
+    "title": "Cambia modello",
+    "description": "Il testo di questo contenuto sarà sostituito da quello del modello scelto."
+  },
+  "history": {
+    "source": "Da un modello"
+  },
+  "errors": {
+    "notFound": "Questo modello non c'è più. Aggiorna la pagina e scegline un altro.",
+    "invalid": "Controlla il modello: nome, oggetto e testo sono obbligatori e non devono superare la lunghezza massima.",
+    "limit": "Hai raggiunto il numero massimo di modelli. Elimina quelli che non usi più.",
+    "nameTaken": "Hai già un modello con questo nome nella stessa lingua. Scegli un altro nome.",
+    "changed": "Qualcuno ha cambiato questo contenuto nel frattempo. Ricarica e riprova.",
+    "variableUnknown": "Il modello usa un campo che non esiste. Toglilo dal testo.",
+    "variableMissing": "Mancano alcuni dettagli che il modello chiede.",
+    "variableInvalid": "Un dettaglio non va bene: usa al massimo 80 caratteri, e per le notti minime un numero da 1 a 60."
+  }
+}

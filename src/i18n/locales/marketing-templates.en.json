@@ -1,1 +1,157 @@
-{}
+{
+  "languages": {
+    "it": "Italian",
+    "en": "English"
+  },
+  "themes": {
+    "all": "All",
+    "season": "Seasons and holidays",
+    "offer": "Offers",
+    "relationship": "Guest relationship",
+    "news": "News and events"
+  },
+  "inputs": {
+    "discount": {
+      "label": "Discount",
+      "placeholder": "E.g. 10%"
+    },
+    "offer_period": {
+      "label": "Offer period",
+      "placeholder": "E.g. from 10 to 30 November"
+    },
+    "min_nights": {
+      "label": "Minimum nights",
+      "placeholder": "E.g. 2"
+    },
+    "event_name": {
+      "label": "Event name",
+      "placeholder": "E.g. Truffle festival"
+    },
+    "event_date": {
+      "label": "Event date",
+      "placeholder": "E.g. 18 October"
+    }
+  },
+  "variables": {
+    "property_name": "Home name",
+    "host_name": "Your name",
+    "city": "City",
+    "discount": "Discount",
+    "offer_period": "Offer period",
+    "min_nights": "Minimum nights",
+    "event_name": "Event name",
+    "event_date": "Event date"
+  },
+  "gallery": {
+    "tabsLabel": "Which templates to show",
+    "tabs": {
+      "preset": "Ready-made",
+      "mine": "My templates"
+    },
+    "language": "Template language",
+    "themesLabel": "Filter by theme",
+    "suggested": "Suggested",
+    "inSeason": "In season",
+    "aiMade": "Made with AI",
+    "asks": "Asks you for: {{fields}}",
+    "use": "Use",
+    "edit": "Edit",
+    "deleteNamed": "Delete the template {{name}}",
+    "duplicate": "Duplicate",
+    "createAi": "Create with AI",
+    "createManual": "Create by hand",
+    "loadError": "I cannot load the templates. Try again in a moment.",
+    "mineEmpty": "You have no templates of your own yet. Create one with AI or duplicate a ready-made one.",
+    "empty": "No templates for this theme."
+  },
+  "apply": {
+    "intro": "The text is ready: add the missing details and check the preview. You can change it as you like afterwards.",
+    "replaceIntro": "The text and title of this content will be replaced by the template's. The photo stays the same and the previous version stays in the history.",
+    "eventFilled": "Name and date come from the chosen event: {{name}}.",
+    "inputsTitle": "Complete the template",
+    "inputsHint": "These details go into the text exactly as you write them.",
+    "missing": "Fill in the fields to continue.",
+    "apply": "Use this template",
+    "replace": "Replace the text",
+    "back": "Back to templates",
+    "preview": "E-mail preview"
+  },
+  "editor": {
+    "title": {
+      "createAi": "Create a template with AI",
+      "createManual": "Create a template",
+      "edit": "Edit the template",
+      "duplicate": "Duplicate the template"
+    },
+    "describeIntro": "Say in a few words what e-mail you need: AI writes a template for you to review before saving it.",
+    "intro": "The template is saved for your whole organization. The fields in curly braces are filled in when you use it.",
+    "language": "Template language",
+    "languageNote": "The template will be written only in {{language}}. For the other language, create a second template.",
+    "languageFixed": "Template language: {{language}}.",
+    "theme": "Theme",
+    "description": "What e-mail do you need?",
+    "descriptionHint": "Who it is for, what you want to achieve and the tone.",
+    "descriptionPlaceholder": "E.g. an invitation to a wellness weekend in autumn, for past guests, warm tone",
+    "propose": "Write the template",
+    "writeMyself": "I'll write it",
+    "name": "Template name",
+    "fields": {
+      "subject": "Subject",
+      "preheader": "Inbox preview",
+      "headline": "Title",
+      "body": "Text",
+      "callToAction": "Button text"
+    },
+    "variables": "Insert a detail that changes",
+    "variablesHint": "The detail goes into the text where the cursor is. Home, name and city are filled in by themselves; the template asks for the others when you use it.",
+    "unknownVariables": "These fields do not exist: {{names}}. Remove them or use the buttons above.",
+    "copyName": "{{name}} (copy)",
+    "cancel": "Cancel",
+    "save": "Save the template",
+    "saved": "Template saved"
+  },
+  "delete": {
+    "title": "Delete the template?",
+    "description": "The template “{{name}}” disappears for the whole organization. E-mails already created stay as they are.",
+    "confirm": "Delete"
+  },
+  "dialog": {
+    "title": "E-mail templates",
+    "description": "Start from an e-mail already written: choose a template, then the group of guests to send it to."
+  },
+  "create": {
+    "title": "Start from a template",
+    "description": "Ready-made e-mails for seasons, offers and loyal guests, in Italian or English.",
+    "cta": "Choose a template"
+  },
+  "seasonal": {
+    "title": "Seasonal templates",
+    "seeAll": "All templates",
+    "use": "Use this template"
+  },
+  "wizard": {
+    "fromTemplate": "Start from a template",
+    "otherTemplate": "Use another template",
+    "pickTitle": "Choose a template",
+    "close": "Close the templates"
+  },
+  "change": {
+    "button": "Change template",
+    "saveFirst": "Save or discard your changes before changing the template.",
+    "title": "Change template",
+    "description": "The text of this content will be replaced by the chosen template's."
+  },
+  "history": {
+    "source": "From a template"
+  },
+  "errors": {
+    "notFound": "This template no longer exists. Refresh the page and choose another one.",
+    "invalid": "Check the template: name, subject and text are required and must not exceed the maximum length.",
+    "limit": "You have reached the maximum number of templates. Delete the ones you no longer use.",
+    "nameTaken": "You already have a template with this name in the same language. Choose another name.",
+    "changed": "Someone changed this content in the meantime. Reload and try again.",
+    "variableUnknown": "The template uses a field that does not exist. Remove it from the text.",
+    "variableMissing": "Some details the template asks for are missing.",
+    "variableInvalid": "A detail is not valid: use at most 80 characters, and a number from 1 to 60 for the minimum nights."
+  }
+}

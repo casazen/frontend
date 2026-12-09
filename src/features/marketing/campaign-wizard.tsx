@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Pencil, Plus, Send, Sparkles, UsersRound } from 'lucide-react';
+import { CheckCircle2, LayoutTemplate, Pencil, Plus, Send, Sparkles, UsersRound } from 'lucide-react';
 import { campaignsApi } from '@/api/campaigns.api';
 import { assetQueryKey, contentStudioApi, dismissAsset, marketingStudioApi, saveAssetDraft, type GeneratedContent, type LocalEvent } from '@/api/marketing-studio.api';
+import type { MarketingTemplate, TemplateApplied, TemplateLanguage } from '@/api/marketing-templates.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
@@ -15,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import { SEGMENTS_QUERY_KEY, refreshSegmentList, usePreviewCondition, usePreviewCount, useSegments } from '@/queries/campaigns';
+import { useApplyTemplate } from '@/queries/marketing-templates';
 import { useMarketingSender } from '@/queries/marketing-sender';
 import { useMarketingSettings } from '@/queries/marketing-settings';
 import { useProperties } from '@/queries/use-properties';
@@ -42,6 +44,9 @@ import { SettingsWizard } from './settings-wizard';
 import { ContentStudio } from './studio/content-studio';
 import { EmailRenderPreview } from './studio/email-render-preview';
 import { SenderNotice } from './studio/sender-notice';
+import { TemplateApplyPanel } from './templates/template-apply-panel';
+import { TemplateGallery } from './templates/template-gallery';
+import { BLANK_TEMPLATE, defaultTemplateLanguage, goalOfTemplate, templatesOfGoal } from './templates/template-model';
 
 type StepId = 'goal' | 'audience' | 'event' | 'message' | 'confirm';
 
@@ -56,6 +61,7 @@ export interface CampaignWizardProps {
   initialSegmentId?: string;
   initialGoalId?: GoalId;
   initialIdea?: GeneratedContent;
+  initialTemplate?: MarketingTemplate;
 }
 
 const RELEVANT_KEYS: ReadonlyArray<keyof CampaignDraft> = ['goalId', 'propertyId', 'segmentId', 'recipeId', 'event'];
@@ -81,7 +87,7 @@ function draftOfIdea(idea: GeneratedContent): CampaignDraft {
   };
 }
 
-function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, initialIdea }: CampaignWizardProps) {
+function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, initialIdea, initialTemplate }: CampaignWizardProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const properties = useProperties({ mode: 'short' });
@@ -90,7 +96,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
   const remember = useCampaignDraftStore((state) => state.remember);
   const forget = useCampaignDraftStore((state) => state.forget);
 
-  const startGoal = goalById(initialGoalId ?? null);
+  const startGoal = goalById(initialGoalId ?? (initialTemplate ? goalOfTemplate(initialTemplate) : null));
   const [draft, setDraft] = useState<CampaignDraft>(() =>
     initialIdea
       ? draftOfIdea(initialIdea)
@@ -148,6 +154,14 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
     const key = systemKeyOfRecipe(recipeId);
     return key ? segments.data?.find((item) => item.systemKey === key) : undefined;
   };
+
+  // A template names the system groups it was written for: the first one the organization has is proposed once, the host can change it.
+  const [templateGroupDone, setTemplateGroupDone] = useState(!initialTemplate);
+  if (!templateGroupDone && segments.data) {
+    setTemplateGroupDone(true);
+    const group = insights && !draft.segmentId ? initialTemplate?.audiences.map((key) => segments.data.find((item) => item.systemKey === key)).find(Boolean) : undefined;
+    if (group) setDraft({ ...draft, segmentId: group.id, recipeId: null });
+  }
 
   const recommendedFor = (chosen: CampaignGoal): Partial<CampaignDraft> => {
     if (draft.segmentId || !chosen.recipeId) return {};
@@ -424,6 +438,8 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
             onStudioDirtyChange={setStudioDirty}
             onUpdate={update}
             onDraftChange={setDraft}
+            templates={flags.marketingEmailTemplates && flags.marketingContentStudio}
+            initialTemplate={initialTemplate}
           />
         ) : null}
 
@@ -651,13 +667,20 @@ interface MessageStepProps {
   onStudioDirtyChange: (dirty: boolean) => void;
   onUpdate: (patch: Partial<CampaignDraft>) => void;
   onDraftChange: (draft: CampaignDraft) => void;
+  templates: boolean;
+  initialTemplate?: MarketingTemplate;
 }
 
-function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, onStudioDirtyChange, onUpdate, onDraftChange }: MessageStepProps) {
-  const { t } = useTranslation();
+function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, onStudioDirtyChange, onUpdate, onDraftChange, templates, initialTemplate }: MessageStepProps) {
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const senderName = useMarketingSender().data?.fromName || property?.name || '';
   const [manual, setManual] = useState(false);
+  const fromTemplate = templates && Boolean(initialTemplate) && draft.assetId === null;
+  const [picking, setPicking] = useState(fromTemplate);
+  const [chosen, setChosen] = useState<MarketingTemplate | null>(fromTemplate ? (initialTemplate ?? null) : null);
+  const [templateLanguage, setTemplateLanguage] = useState<TemplateLanguage | undefined>(initialTemplate?.language);
+  const blank = useApplyTemplate();
   const askDetails = goal.needsDetails || (goal.needsEvent && draft.event === null);
   const hasText = draft.assetId !== null || manual || draft.subject !== '' || draft.body !== '';
 
@@ -693,9 +716,32 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
 
   const canGenerate = !askDetails || draft.details.trim().length >= 5;
 
+  const templateApplied = (applied: TemplateApplied) => {
+    if (draft.assetId && draft.assetId !== applied.assetId) void dismissAsset(draft.assetId).catch(() => undefined);
+    onStudioDirtyChange(false);
+    setPicking(false);
+    setChosen(null);
+    onDraftChange({ ...draft, assetId: applied.assetId, subject: applied.subject, body: applied.body, steer: null });
+  };
+  const templateTarget = { propertyId: apiPropertyId(propertyId), segmentId: draft.segmentId, event: draft.event };
+  // With templates on, writing by hand starts from the blank template: the text is a content of the studio, with its layout and history.
+  const writeMyself = () =>
+    templates
+      ? blank.mutate(
+          {
+            template: BLANK_TEMPLATE,
+            language: defaultTemplateLanguage(i18n.language),
+            propertyId: templateTarget.propertyId,
+            segmentId: draft.segmentId,
+            sourceEvent: draft.event ?? undefined,
+          },
+          { onSuccess: (applied) => templateApplied(applied) },
+        )
+      : setManual(true);
+
   return (
     <div className="space-y-5">
-      {askDetails ? (
+      {askDetails && !picking ? (
         <div className="space-y-1.5">
           <Label htmlFor="campaign-details">{t(`marketingHub.goals.${goal.id}.detailsLabel`)}</Label>
           <Textarea
@@ -711,7 +757,16 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={() => generate.mutate(null)} loading={generate.isPending} disabled={!canGenerate || (studio && studioDirty)} data-testid="campaign-generate">
+        <Button
+          type="button"
+          onClick={() => {
+            setPicking(false);
+            generate.mutate(null);
+          }}
+          loading={generate.isPending}
+          disabled={!canGenerate || (studio && studioDirty) || blank.isPending}
+          data-testid="campaign-generate"
+        >
           <Sparkles aria-hidden="true" className="size-4" />
           {generate.isPending
             ? t('marketingHub.campaignWizard.message.working')
@@ -719,13 +774,44 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
               ? t('marketingHub.campaignWizard.message.regenerate')
               : t('marketingHub.campaignWizard.message.generate')}
         </Button>
+        {templates ? (
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={picking}
+            disabled={(studio && studioDirty) || generate.isPending || blank.isPending}
+            onClick={() => setPicking(true)}
+            data-testid="campaign-from-template"
+          >
+            <LayoutTemplate aria-hidden="true" className="size-4" />
+            {t(draft.assetId ? 'marketingTemplates.wizard.otherTemplate' : 'marketingTemplates.wizard.fromTemplate')}
+          </Button>
+        ) : null}
         {!hasText ? (
-          <Button type="button" variant="ghost" onClick={() => setManual(true)} data-testid="campaign-manual">
+          <Button type="button" variant="ghost" onClick={writeMyself} loading={blank.isPending} disabled={generate.isPending} data-testid="campaign-manual">
             <Pencil aria-hidden="true" className="size-4" />
             {t('marketingHub.campaignWizard.message.manual')}
           </Button>
         ) : null}
       </div>
+      {blank.isError ? <Alert variant="danger">{marketingErrorText(blank.error, t)}</Alert> : null}
+      {picking && !generate.isPending ? (
+        <section aria-label={t('marketingTemplates.wizard.pickTitle')} className="space-y-3 rounded-2xl bg-muted/30 p-3 sm:p-4" data-testid="campaign-template-picker">
+          {chosen ? (
+            <TemplateApplyPanel template={chosen} target={templateTarget} senderName={senderName} onBack={() => setChosen(null)} onApplied={templateApplied} />
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-semibold">{t('marketingTemplates.wizard.pickTitle')}</h4>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setPicking(false)} data-testid="campaign-template-close">
+                  {t('marketingTemplates.wizard.close')}
+                </Button>
+              </div>
+              <TemplateGallery language={templateLanguage} onLanguageChange={setTemplateLanguage} onUse={setChosen} suggested={templatesOfGoal(goal.id)} />
+            </>
+          )}
+        </section>
+      ) : null}
       {generate.isError ? (
         <Alert variant="danger" action={<Button type="button" size="sm" variant="outline" onClick={() => setManual(true)}>{t('marketingHub.campaignWizard.message.manual')}</Button>}>
           {marketingErrorText(generate.error, t)}
@@ -733,7 +819,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
       ) : null}
       {generate.isPending ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
 
-      {studio && draft.assetId && !generate.isPending ? (
+      {studio && draft.assetId && !generate.isPending && !picking ? (
         <div className="space-y-3">
           <p className="flex items-start gap-2 rounded-xl bg-primary-soft/70 p-3 text-sm">
             <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary-text" />
