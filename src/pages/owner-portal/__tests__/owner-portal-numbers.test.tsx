@@ -86,7 +86,7 @@ describe('the properties of the owner say no amount of money (the answer has no 
     renderPortal('/portale-proprietari/immobili/p1');
     const bookings = await screen.findByTestId('owner-recent-bookings');
 
-    expect(bookings.textContent).toContain('Direct');
+    expect(bookings.textContent).toContain('Sito diretto');
     expect(bookings.textContent).toContain('Airbnb');
     expect(bookings.textContent ?? '').not.toMatch(MONEY);
     expect(screen.getByRole('main').textContent ?? '').not.toMatch(MONEY);

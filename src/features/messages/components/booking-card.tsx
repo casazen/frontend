@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ChannelLogo } from '@/features/bookings/components/channel-logo';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { FROM_DESKTOP_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate, nightsBetween } from '@/lib/stay-dates';
@@ -108,7 +109,7 @@ export function BookingCard({ card, profilePath, bookingPath }: BookingCardProps
             <div className="text-muted-foreground">
               <dt className="sr-only">{t('messages.bookingCard.sourceLabel')}</dt>
               <dd>
-                <ChannelLogo brand={card.source} origin={card.origin} label={t('messages.bookingCard.source', { source })} fallback={t('messages.bookingCard.source', { source })} />
+                <ChannelName name={source} brand={card.source} origin={card.origin} icon={CHANNEL_ICONS[channelOf(card.source)]} />
               </dd>
             </div>
           </dl>

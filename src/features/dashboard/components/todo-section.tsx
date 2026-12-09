@@ -12,9 +12,10 @@ interface TodoSectionProps {
   loading?: boolean;
   showAll: boolean;
   onToggleAll: () => void;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-export function TodoSection({ rows, incomplete, loading, showAll, onToggleAll }: TodoSectionProps) {
+export function TodoSection({ rows, incomplete, loading, showAll, onToggleAll, propertyPhotos }: TodoSectionProps) {
   const { t } = useTranslation();
   const shown = showAll ? rows : rows.slice(0, VISIBLE);
   const action: { actionLabel: string; onAction: () => void } | { actionLabel?: undefined } =
@@ -25,7 +26,7 @@ export function TodoSection({ rows, incomplete, loading, showAll, onToggleAll }:
       {rows.length > 0 ? (
         <ul role="list" className="divide-y divide-border border-y border-border">
           {shown.map((row) => (
-            <HomeRowItem key={row.id} row={row} noteFirst />
+            <HomeRowItem key={row.id} row={row} noteFirst propertyPhotos={propertyPhotos} />
           ))}
         </ul>
       ) : loading || incomplete ? (

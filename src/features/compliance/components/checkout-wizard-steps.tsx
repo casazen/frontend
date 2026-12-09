@@ -8,6 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
 import { BookingSwissNotification } from '@/features/bookings/components/booking-swiss-notification';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatCurrency } from '@/lib/utils';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
@@ -57,12 +59,17 @@ export function StaySummaryStep({
 }) {
   const { t, i18n } = useTranslation();
   const { stay } = state;
+  const propertyPhotos = usePropertyPhotoMap();
 
   return (
     <div className="space-y-4" data-testid="checkout-step-panel-stay-summary">
       <dl className="divide-y rounded-xl border bg-muted/30 px-4 py-2">
         <SummaryRow label={t('compliance.checkout.stay.guest')} value={stay.guestName || t('compliance.checkout.guestFallback')} />
-        <SummaryRow label={t('compliance.checkout.stay.property')} value={stay.propertyName} testId="checkout-stay-property" />
+        <SummaryRow
+          label={t('compliance.checkout.stay.property')}
+          value={<PropertyNameWithThumb name={stay.propertyName} photoUrls={propertyPhotos.get(stay.propertyId)} className="max-w-full" />}
+          testId="checkout-stay-property"
+        />
         <SummaryRow
           label={t('compliance.checkout.stay.dates')}
           value={t('compliance.checkout.stay.datesValue', {
