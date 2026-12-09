@@ -33,6 +33,7 @@ import { ComunePicker } from '@/components/shared/comune-picker';
 import { SwissLocalityPicker } from './swiss-locality-picker';
 import { useCancellationPolicies } from '@/queries/use-properties';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isEmptyOrValidCin } from '@/lib/cin-format';
 import { currencyLabel } from '@/lib/utils';
 import { isDuplicateAddressError } from '../property-errors';
 import { usePropertyTextUpdates } from '../lib/property-text-updates';
@@ -88,6 +89,7 @@ export function PropertyForm({
     handleSubmit,
     formState: { errors, isDirty },
     watch,
+    getValues,
     setValue,
     setError,
     resetField,
@@ -133,6 +135,8 @@ export function PropertyForm({
 
   const onCountryChange = (event: ChangeEvent<HTMLSelectElement>) => {
     if (event.target.value !== 'CH') setValue('swissMunicipalityCode', '', { shouldDirty: true });
+    // The CIN field is hidden and never sent for a Swiss property, so an invalid one must not block the form.
+    if (event.target.value === 'CH' && !isEmptyOrValidCin(getValues('cinCode'))) setValue('cinCode', '', { shouldValidate: true });
   };
 
   const toggleAmenity = (amenity: string) => {

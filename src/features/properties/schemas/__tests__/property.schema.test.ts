@@ -86,6 +86,20 @@ describe('propertyFormSchema swissMunicipalityCode', () => {
   });
 });
 
+describe('propertyFormDefaults cinCode of a Swiss property', () => {
+  it('propertyFormDefaults_SwissPropertyWithAnInvalidStoredCin_StartsEmptySoTheHiddenFieldNeverBlocksTheForm', () => {
+    const values = valuesOf({ ...SWISS_PROPERTY, cinCode: 'IT-12345-1234567890' });
+    expect(values.cinCode).toBe('');
+    expect(propertyFormSchema.safeParse(values).success).toBe(true);
+  });
+
+  it('propertyFormDefaults_ItalianPropertyWithAnInvalidStoredCin_KeepsItForTheHostToFix', () => {
+    expect(propertyFormDefaults({ ...SWISS_PROPERTY, country: 'IT', currency: 'EUR', cinCode: 'IT-12345-1234567890' }, 'short-rent').cinCode).toBe(
+      'IT-12345-1234567890',
+    );
+  });
+});
+
 describe('propertyFormDefaults swissMunicipalityCode', () => {
   it('propertyFormDefaults_StoredMunicipality_StartsFromIt', () => {
     expect(propertyFormDefaults({ ...SWISS_PROPERTY, swissMunicipalityCode: '5192' }, 'short-rent').swissMunicipalityCode).toBe('5192');
