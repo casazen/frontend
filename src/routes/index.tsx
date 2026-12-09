@@ -80,7 +80,8 @@ import { SeoHubPage } from '@/features/public-seo/seo-hub-page';
 import { LegalIndexPage } from '@/features/legal/legal-index-page';
 import { DpaPage, PrivacyPage, TermsPage } from '@/features/legal/legal-document-page';
 import { SubprocessorsPage } from '@/features/legal/subprocessors-page';
-import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
+import { MetaDataDeletionPage } from '@/features/legal/meta-data-deletion-page';
+import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_META_DATA_DELETION_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { IcalHelpPage } from '@/features/supplier/ical-help-page';
 import { ProductGuidePage } from '@/features/help/product-guide-page';
 import { devRoutes } from './dev-routes';
@@ -302,6 +303,7 @@ export const appRoutes: RouteObject[] = [
       { path: LEGAL_DOCUMENT_PATHS.privacy, element: <PrivacyPage /> },
       { path: LEGAL_DOCUMENT_PATHS.dpa, element: <DpaPage /> },
       { path: LEGAL_SUBPROCESSORS_PATH, element: <SubprocessorsPage /> },
+      { path: LEGAL_META_DATA_DELETION_PATH, element: <MetaDataDeletionPage /> },
     ],
   },
   {

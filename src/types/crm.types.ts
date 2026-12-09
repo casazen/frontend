@@ -1,3 +1,4 @@
+import type { AudienceReason } from './campaign.types';
 import type { PagedResult } from './users.types';
 
 /**
@@ -28,6 +29,11 @@ export interface CrmProfileListItem {
   hasMergeProposal: boolean;
   /** Why the e-mail of `emailMasked` may not be used for marketing; `null` when it may, or when there is no e-mail. */
   emailReachabilityReason: CrmReachabilityReason | null;
+  /** Only in the members of a group (`segmentId`): the reason of the guest in the audience of the group. */
+  audienceReason?: AudienceReason | null;
+  /** The e-mail contact a confirmation request goes to, when `canRequestConfirmation`. */
+  bestEmailContactId?: string | null;
+  canRequestConfirmation?: boolean;
 }
 
 export interface CrmProfileListParams {
@@ -38,6 +44,9 @@ export interface CrmProfileListParams {
   tag?: string;
   minStays?: number;
   reachableByEmail?: boolean;
+  /** The members of a group, with `marketingAudienceInsights` on; `audienceReason` narrows them to one reason. */
+  segmentId?: string;
+  audienceReason?: AudienceReason;
   sort?: CrmProfileSort;
   page?: number;
   pageSize?: number;

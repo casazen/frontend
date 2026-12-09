@@ -12,11 +12,19 @@ import {
 import { Button } from '@/components/ui/button';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useCheckIn } from '@/queries/use-bookings';
 import type { Booking } from '@/types';
 import { stayDateOf } from '../lib/booking-price';
 import { guestDataCompletionPath } from '../lib/stay-actions';
+import { isSwissNotification } from '../lib/swiss-stay-notice';
 import { GuestDataNotice } from './guest-data-notice';
+
+const ARRIVAL_TEXTS = {
+  alloggiati: { lateNotice: 'booking.arrival.lateNotice', registeredDataIncomplete: 'booking.arrival.registeredDataIncomplete' },
+  swiss: { lateNotice: 'booking.arrival.lateNoticeSwiss', registeredDataIncomplete: 'booking.arrival.registeredDataIncompleteSwiss' },
+  unknown: { lateNotice: 'booking.arrival.lateNoticePlain', registeredDataIncomplete: 'booking.arrival.registeredDataIncompletePlain' },
+} as const;
 
 interface CheckInDialogProps {
   booking: Booking | null;
@@ -26,15 +34,19 @@ interface CheckInDialogProps {
 
 /**
  * "Registra arrivo" (CO-08, A5-08): the host confirms that the guest arrived and the booking becomes checked in. The
- * dialog says beforehand whether the guest data for Alloggiati Web are complete, with the link to complete them: they
+ * dialog says beforehand whether the guest data for Alloggiati Web (or the notification to the canton of a Swiss stay) are complete, with the link to complete them: they
  * never block the arrival. A registration after the check-in day is normal. The API error stays in the dialog.
  */
 export function CheckInDialog({ booking, open, onOpenChange }: CheckInDialogProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const checkIn = useCheckIn();
+  const status = useAlloggiatiStatus(booking?.id ?? '', open);
 
   if (!booking) return null;
+
+  // Until the status says which notification the stay owes, the words name none: a Swiss stay owes no Alloggiati Web communication.
+  const texts = ARRIVAL_TEXTS[!status.isSuccess ? 'unknown' : isSwissNotification(status.data.guestNotification) ? 'swiss' : 'alloggiati'];
 
   const guestName =
     `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
@@ -54,7 +66,7 @@ export function CheckInDialog({ booking, open, onOpenChange }: CheckInDialogProp
           toast.success(t('booking.arrival.registered'));
           return;
         }
-        toast.warning(t('booking.arrival.registeredDataIncomplete'), {
+        toast.warning(t(texts.registeredDataIncomplete), {
           action: {
             label: t('booking.arrival.completeGuestData'),
             onClick: () => navigate(guestDataCompletionPath(booking.id)),
@@ -74,7 +86,7 @@ export function CheckInDialog({ booking, open, onOpenChange }: CheckInDialogProp
         <div className="space-y-3">
           {late && (
             <p className="text-sm text-muted-foreground" data-testid="register-arrival-late">
-              {t('booking.arrival.lateNotice', { date: formatStayDate(checkInDay, i18n.language) })}
+              {t(texts.lateNotice, { date: formatStayDate(checkInDay, i18n.language) })}
             </p>
           )}
           <GuestDataNotice bookingId={booking.id} enabled={open} onNavigate={() => handleOpenChange(false)} />

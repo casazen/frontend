@@ -1733,7 +1733,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   // It is unfinished, so every page of it is behind the flag `crmMarketing` (backend `CrmMarketing`): while the flag is off the entry is in
   // no menu and the addresses lead to the home of the area. The entry «Ospiti e marketing» is in the group «Gestione» of the main menu, after Incassi;
   // the pages of the epic hang from it as tabs (`navParent` set to its path), in
-  // this order: «Ospiti» (the entry itself, `nav.crmGuestsTab`), `nav.crmSegments`, `nav.crmCampaigns`, `nav.crmAutomations`, `nav.crmMerge`.
+  // this order: «Ospiti» (the entry itself, `nav.crmGuestsTab`), `nav.crmSegments`, `nav.crmCampaigns`, `nav.crmSocial`, `nav.crmAutomations`, `nav.crmMerge`.
   // Convention: each page task of the epic adds its own entry here with `featureFlag: 'crmMarketing'` and `navParent:
   // '/app/short-rent/crm/guests'`, never a menu entry of its own. The pages the e-mails link to (`/unsubscribe`, `/marketing/confirm`, the
   // consent and welcome pages) are public routes, not entries of this table, and are never behind the flag: an e-mail already sent keeps working.
@@ -1771,6 +1771,13 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/pages/SegmentsPage')).SegmentsPage }),
   },
   {
+    path: '/app/short-rent/crm/segments/:segmentId',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: 'marketingAudienceInsights',
+    component: async () => ({ default: (await import('@/features/marketing/groups/group-detail-page')).GroupDetailPage }),
+  },
+  {
     path: '/app/short-rent/crm/campaigns',
     context: 'short-rent',
     requiredPermissions: ['marketing.manage'],
@@ -1780,6 +1787,32 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     navOrder: 2,
     icon: 'Users',
     component: async () => ({ default: (await import('@/pages/CampaignsPage')).CampaignsPage }),
+  },
+  {
+    path: '/app/short-rent/crm/campaigns/:campaignId',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: 'marketingCampaignViewer',
+    component: async () => ({ default: (await import('@/features/marketing/viewer/campaign-viewer-page')).CampaignViewerPage }),
+  },
+  {
+    path: '/app/short-rent/crm/social',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: 'marketingSocialHub',
+    navKey: 'nav.crmSocial',
+    navParent: '/app/short-rent/crm/guests',
+    navOrder: 3,
+    icon: 'Users',
+    component: async () => ({ default: (await import('@/features/marketing/social/social-page')).SocialPage }),
+  },
+  // Where Meta sends the host back after the consent (`Social:Meta:RedirectUri` of the backend): the path is registered with Meta, never change it.
+  {
+    path: '/app/short-rent/crm/social/meta-callback',
+    context: 'short-rent',
+    requiredPermissions: ['marketing.manage'],
+    featureFlag: 'marketingSocialPublishing',
+    component: async () => ({ default: (await import('@/features/marketing/meta/meta-callback-page')).MetaCallbackPage }),
   },
   {
     path: '/app/short-rent/crm/merge',

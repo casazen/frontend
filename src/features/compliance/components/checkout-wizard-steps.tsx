@@ -6,6 +6,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { BookingSwissNotification } from '@/features/bookings/components/booking-swiss-notification';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatCurrency } from '@/lib/utils';
@@ -19,6 +20,8 @@ import {
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useServiceRequests, useSuppliersByProperty } from '@/queries/use-service-requests';
 import { ServiceCategorySelect } from '@/features/service-requests/components/service-category-picker';
+import type { Booking } from '@/types';
+import type { GuestNotificationKind } from '@/types/alloggiati.types';
 import {
   TOURIST_TAX_COLLECTIONS,
   type CheckoutWizardState,
@@ -142,6 +145,43 @@ export function AlloggiatiStep({ state, onCompleteGuestData }: { state: Checkout
         </div>
       )}
       <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-alloggiati-complete">
+        <Users aria-hidden className="mr-2 h-4 w-4" />
+        {t('compliance.checkout.guestData.open')}
+      </Button>
+    </div>
+  );
+}
+
+export function SwissNotificationStep({
+  state,
+  kind,
+  onCompleteGuestData,
+}: {
+  state: CheckoutWizardState;
+  kind: Exclude<GuestNotificationKind, 'Alloggiati'>;
+  onCompleteGuestData: () => void;
+}) {
+  const { t } = useTranslation();
+  const live = useAlloggiatiStatus(state.bookingId, true, { refetchOnMount: 'always' });
+  const dataComplete = live.isError || !live.data ? state.alloggiati.dataComplete : live.data.dataComplete;
+  const booking = {
+    id: state.bookingId,
+    propertyId: state.stay.propertyId,
+    checkInDate: state.stay.checkInDate,
+    status: state.bookingStatus as Booking['status'],
+  };
+
+  return (
+    <div className="space-y-4" data-testid="checkout-step-panel-guest-notification">
+      <BookingSwissNotification booking={booking} ticino={kind === 'Ticino'} propertyLink={false} />
+      <p className="text-sm text-muted-foreground">{t('compliance.checkout.guestNotification.notBlocking')}</p>
+      {!dataComplete && (
+        <p className="flex items-start gap-2 text-sm text-amber-900" role="status" data-testid="checkout-guest-notification-data-incomplete">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          {t('compliance.checkout.guestNotification.dataIncomplete')}
+        </p>
+      )}
+      <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-guest-notification-complete">
         <Users aria-hidden className="mr-2 h-4 w-4" />
         {t('compliance.checkout.guestData.open')}
       </Button>

@@ -173,7 +173,11 @@
       "title": "Hinweis zur Verarbeitung personenbezogener Daten (Art. 13 DSGVO)",
       "legalObligation": "Die Meldung jedes Gastes an die Polizei (Questura) über Alloggiati Web ist eine gesetzliche Pflicht (Art. 109 TULPS): Die Verarbeitung beruht auf Art. 6 Abs. 1 Buchst. c DSGVO und erfordert nicht Ihre Einwilligung. Ohne diese Daten kann der Aufenthalt nicht gemeldet werden.",
       "body": "Die Unterkunft verwendet diese Angaben, um Ihren Aufenthalt zu registrieren und den zuständigen Behörden zu melden. Kontaktieren Sie die Unterkunft über Ihre Buchung, um die vollständigen Datenschutzhinweise zu erhalten oder Ihre Rechte auszuüben.",
-      "version": "Version des Hinweises: {{version}}"
+      "version": "Version des Hinweises: {{version}}",
+      "swiss": {
+        "title": "Hinweis zur Verarbeitung personenbezogener Daten",
+        "legalObligation": "Das Recht des Kantons, in dem die Unterkunft liegt, verpflichtet den Gastgeber, jeden Gast zu registrieren und, wo vorgesehen, der Kantonspolizei zu melden. Ihre Daten dienen der Erfüllung dieser gesetzlichen Pflicht und erfordern nicht Ihre Einwilligung. Ohne diese Daten kann der Aufenthalt nicht registriert werden."
+      }
     },
     "goToField": "Zum ersten Feld mit Fehler springen",
     "confirmAndContinue": "Angaben bestätigen und weiter",
@@ -686,7 +690,7 @@
       "comune": "Wohngemeinde",
       "country": "Wohnsitzland",
       "hint": "Freiwillig: Wo der Gast normalerweise wohnt.",
-      "homeHint": "Freiwillig: die Adresse, unter der der Gast wohnt. Sie gehört zur Meldung des Aufenthalts an die Polizei.",
+      "homeHint": "Freiwillig: die Adresse, an der der Gast wohnt. Sie gehört zur Gästeregistrierung, die der Kanton verlangt.",
       "inItaly": "In Italien",
       "label": "Wohnsitz",
       "postalCode": "Postleitzahl",
@@ -694,9 +698,10 @@
       "street": "Straße und Hausnummer"
     },
     "swiss": {
-      "documentIntro": "Art und Nummer des Ausweisdokuments jedes Erwachsenen. Das Familienoberhaupt bzw. der Gruppenleiter gibt zusätzlich den Ausstellungsort an.",
+      "documentIntro": "Art und Nummer des Ausweisdokuments jedes Erwachsenen.",
       "guestsIntro": "Geben Sie alle Gäste an, die übernachten, auch Minderjährige. Jeder Erwachsene gibt im nächsten Schritt auch sein Ausweisdokument an.",
-      "stayKindHint": "Bei einer Familie oder Gruppe ist der erste Gast das Familienoberhaupt bzw. der Gruppenleiter. Das Ausweisdokument wird von jedem Erwachsenen verlangt (bei einer Gruppe ab sechs Personen nur vom Gruppenleiter)."
+      "stayKindHint": "Bei einer Familie oder Gruppe ist der erste Gast das Familienoberhaupt bzw. der Gruppenleiter. Das Ausweisdokument wird von jedem Erwachsenen verlangt (bei einer Gruppe ab sechs Personen nur vom Gruppenleiter).",
+      "guestsIntroLeaders": "Geben Sie alle Gäste an, die übernachten, auch Minderjährige: Der Kanton verlangt, dass jede Person registriert wird. Ein Ausweisdokument wird nur vom Einzelgast, vom Familienoberhaupt oder vom Gruppenleiter benötigt."
     },
     "toast": {
       "saved": "Check-in-Daten gespeichert.",

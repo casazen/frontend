@@ -3,8 +3,9 @@
  * `payment.read`, behind the flag `AccountantPackage`). It is the very summary the ZIP of the accountant holds in `riepilogo-agenzia/`, so the screen and the package never disagree.
  *
  * The words of the wire are stable codes, never a text to show (the kinds of document, the channels, the states): the screen translates them. The API writes the days as `yyyy-MM-dd` and every
- * amount as a number in the currency named beside it (a credit note is negative; a figure nobody reported is `null`, never zero). The figures of the stays, of the collections, of the costs of the
- * channels, of the Italian tourist tax and of the report by owner carry NO currency: the server adds the properties up as it counts them, so the client shows them without a symbol and says so.
+ * amount as a number in the currency named beside it (a credit note is negative; a figure nobody reported is `null`, never zero). The stays, the collections, the costs of the channels and the
+ * report by owner come in a row for each currency of the organization; a server from before that sends them with NO currency, adding the properties up, so the client shows them without a symbol
+ * and says so. The Italian tourist tax is always in euro and carries no currency.
  * The fields of the owner accounting are empty, and `ownerAccountingIncluded` is false, for a caller who may not read it (`agency.statement.view` and the whole organization).
  */
 
@@ -23,6 +24,13 @@ interface AgencyStays {
   revenueNights: number;
   adr: number | null;
   revPar: number | null;
+  currency?: string;
+}
+
+export interface AgencyCollected {
+  currency: string;
+  collected: number;
+  payments: number;
 }
 
 export interface AgencyBalance {
@@ -34,6 +42,7 @@ export interface AgencyBalance {
 interface AgencyCollections {
   collected: number;
   payments: number;
+  currency?: string;
   toCollect: AgencyBalance[];
 }
 
@@ -59,6 +68,7 @@ export interface AgencyPortalCost {
   cost: number | null;
   net: number | null;
   costRate: number | null;
+  currency?: string;
 }
 
 interface AgencyItalianTouristTax {
@@ -152,6 +162,7 @@ export interface AgencyOwnerRevenue {
   availableNights: number;
   occupancyRate: number | null;
   stays: number;
+  currency?: string;
 }
 
 export interface AgencySummary {
@@ -163,6 +174,8 @@ export interface AgencySummary {
   ownerAccountingIncluded: boolean;
   stays: AgencyStays;
   collections: AgencyCollections;
+  staysByCurrency?: AgencyStays[];
+  collectedByCurrency?: AgencyCollected[];
   guestDocuments: AgencyGuestDocuments[];
   portalCosts: AgencyPortalCost[];
   touristTax: AgencyTouristTax;

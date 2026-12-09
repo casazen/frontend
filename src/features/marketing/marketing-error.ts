@@ -16,6 +16,19 @@ const FRIENDLY_CODES: Record<string, string> = {
   invalid_source: 'marketingHub.errors.importDetails',
   property_unavailable: 'marketingHub.errors.importProperty',
   import_concurrent_write: 'marketingHub.errors.importBusy',
+  marketing_template_not_found: 'marketingTemplates.errors.notFound',
+  marketing_template_invalid: 'marketingTemplates.errors.invalid',
+  marketing_template_limit: 'marketingTemplates.errors.limit',
+  marketing_template_name_taken: 'marketingTemplates.errors.nameTaken',
+  marketing_template_changed: 'marketingTemplates.errors.changed',
+  marketing_template_variable_unknown: 'marketingTemplates.errors.variableUnknown',
+  marketing_template_variable_missing: 'marketingTemplates.errors.variableMissing',
+  marketing_template_variable_invalid: 'marketingTemplates.errors.variableInvalid',
+  marketing_social_not_retryable: 'marketingSocial.errors.notRetryable',
+  marketing_social_not_reschedulable: 'marketingSocial.errors.notReschedulable',
+  marketing_social_filter_invalid: 'marketingSocial.errors.filterInvalid',
+  marketing_social_post_not_found: 'marketingSocial.errors.postNotFound',
+  invalid_schedule_time: 'marketingSocial.errors.scheduleTime',
 };
 
 const FRIENDLY_STATUSES: Record<number, string> = {

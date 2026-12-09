@@ -1,3 +1,4 @@
+import type { GuestNotificationKind } from './alloggiati.types';
 import type {
   GuestGender,
   StayGuestSubmit,
@@ -138,7 +139,7 @@ interface CheckInWizardCapabilities {
 
 export type TouristTaxQuoteStatus = 'Calculated' | 'RateUnavailable' | 'CategoryRequired' | 'ChildAgesRequired' | 'NightlyPriceRequired';
 type TouristTaxRateSource = 'None' | 'Official' | 'HostDeclared' | 'Canton';
-type SwissTouristTaxGap = 'None' | 'MunicipalityUnknown' | 'CantonRateUnknown' | 'TicinoLongStay';
+export type SwissTouristTaxGap = 'None' | 'MunicipalityUnknown' | 'CantonRateUnknown' | 'TicinoLongStay';
 export type TouristTaxCollector = 'Channel' | 'Host';
 type TouristTaxCollectorSource = 'Default' | 'ChannelRule' | 'HostDeclared';
 type TouristTaxExemptionKind = 'None' | 'Age' | 'Host';
@@ -213,6 +214,7 @@ export interface CheckInWizardState {
   sender: CheckInWizardSender;
   octorate: CheckInWizardOctorate;
   alloggiati: CheckInWizardAlloggiati;
+  guestNotification?: GuestNotificationKind;
   capabilities: CheckInWizardCapabilities;
   suggestedStep: CheckInSuggestedStep;
 }

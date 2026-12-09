@@ -77,7 +77,7 @@ describe('AssistChecklist, what support needs for each property of a «Fallo per
   });
 
   it('does not ask for Italian credentials or a sender for a Swiss property, even with stale API fields', () => {
-    renderChecklist(request(), [block({ country: 'CH', policeCredentials: { present: false, updatedAt: null } })]);
+    renderChecklist(request(), [block({ country: 'CH', swissCantonCode: 'TI', policeCredentials: { present: false, updatedAt: null } })]);
     expect(screen.getByTestId('assist-checklist-local-requirements')).toHaveTextContent(i18n.t('complianceJurisdiction.foreignDescription'));
     expect(screen.queryByTestId('assist-checklist-police')).not.toBeInTheDocument();
     expect(screen.queryByTestId('assist-checklist-istat')).not.toBeInTheDocument();
@@ -85,6 +85,12 @@ describe('AssistChecklist, what support needs for each property of a «Fallo per
     expect(screen.queryByTestId('assist-checklist-step-policeConnection')).not.toBeInTheDocument();
     expect(openButton('Police')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: i18n.t('complianceJurisdiction.ticinoLink') })).toHaveAttribute('href', 'https://www4.ti.ch/di/pol-new/servizi-online/notifiche-degli-ospiti-alla-polizia-no-lear');
+  });
+
+  it.each([['ZH'], [null]])('points a Swiss property outside Ticino, or one whose canton is not known, to no Ticino portal (%s)', (canton) => {
+    renderChecklist(request(), [block({ country: 'CH', swissCantonCode: canton })]);
+    expect(screen.getByTestId('assist-checklist-local-requirements')).toHaveTextContent(i18n.t('complianceJurisdiction.foreignDescription'));
+    expect(screen.queryByRole('link', { name: i18n.t('complianceJurisdiction.ticinoLink') })).not.toBeInTheDocument();
   });
 
   it('never marks a non-required ISTAT credential missing', () => {

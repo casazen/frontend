@@ -9,6 +9,7 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { LONG_RENT_PROPERTY_CREATE_PATH } from '@/features/properties/long-rent/paths';
 import { useProperties, useProperty } from '@/queries/use-properties';
 import type { LeaseNeed } from '@/types';
+import { allowsLongRent } from '../lib/long-rent-country';
 import { PropertyRequirements } from './property-requirements';
 
 interface PropertyStepProps {
@@ -22,7 +23,7 @@ interface PropertyStepProps {
 export function PropertyStep({ value, onChange, error, needs, imported }: PropertyStepProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError, error: loadError, refetch, isFetching } = useProperties({ mode: 'long' });
-  const listed = data ?? [];
+  const listed = (data ?? []).filter(allowsLongRent);
   const inList = listed.some((property) => property.id === value);
   const { data: outside } = useProperty(data !== undefined && value && !inList ? value : '');
   const options = outside && !inList ? [...listed, outside] : listed;

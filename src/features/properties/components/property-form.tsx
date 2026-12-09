@@ -33,6 +33,7 @@ import { ComunePicker } from '@/components/shared/comune-picker';
 import { SwissLocalityPicker } from './swiss-locality-picker';
 import { useCancellationPolicies } from '@/queries/use-properties';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isEmptyOrValidCin } from '@/lib/cin-format';
 import { currencyLabel } from '@/lib/utils';
 import { isDuplicateAddressError } from '../property-errors';
 import { usePropertyTextUpdates } from '../lib/property-text-updates';
@@ -88,6 +89,7 @@ export function PropertyForm({
     handleSubmit,
     formState: { errors, isDirty },
     watch,
+    getValues,
     setValue,
     setError,
     resetField,
@@ -129,11 +131,12 @@ export function PropertyForm({
   const swissMunicipalityCode = watch('swissMunicipalityCode') || null;
   const country = watch('country');
   const currency = country === 'CH' ? 'CHF' : 'EUR';
-  const swissPlaceProperty = country === 'CH' ? property : undefined;
-  const swissPlaceConfirmed = !!swissPlaceProperty && !!swissMunicipalityCode;
+  const swissPlaceConfirmed = country === 'CH' && !!swissMunicipalityCode;
 
   const onCountryChange = (event: ChangeEvent<HTMLSelectElement>) => {
     if (event.target.value !== 'CH') setValue('swissMunicipalityCode', '', { shouldDirty: true });
+    // The CIN field is hidden and never sent for a Swiss property, so an invalid one must not block the form.
+    if (event.target.value === 'CH' && !isEmptyOrValidCin(getValues('cinCode'))) setValue('cinCode', '', { shouldValidate: true });
   };
 
   const toggleAmenity = (amenity: string) => {
@@ -232,11 +235,11 @@ export function PropertyForm({
                 )}
                 <FormFieldError error={errors.comuneIstatCode} />
               </div> : null}
-              {swissPlaceProperty ? (
+              {country === 'CH' ? (
                 <SwissPlaceField
                   control={control}
                   setValue={setValue}
-                  property={swissPlaceProperty}
+                  property={property}
                   municipalityCode={swissMunicipalityCode}
                   disabled={!!disabled || !!isLoading}
                   error={errors.swissMunicipalityCode}
@@ -439,7 +442,7 @@ export function PropertyForm({
 interface SwissPlaceFieldProps {
   control: Control<PropertyFormValues>;
   setValue: UseFormSetValue<PropertyFormValues>;
-  property: Property;
+  property?: Property;
   municipalityCode: string | null;
   disabled: boolean;
   error?: { message?: string };
@@ -462,11 +465,11 @@ function SwissPlaceField({ control, setValue, property, municipalityCode, disabl
         municipalityCode={municipalityCode}
         postalCode={postalCode ?? ''}
         city={city ?? ''}
-        stored={{
-          municipalityCode: property.swissMunicipalityCode,
-          municipalityName: property.swissMunicipalityName,
-          cantonCode: property.swissCantonCode,
-        }}
+        stored={
+          property
+            ? { municipalityCode: property.swissMunicipalityCode, municipalityName: property.swissMunicipalityName, cantonCode: property.swissCantonCode }
+            : undefined
+        }
         disabled={disabled}
         describedBy="swiss-place-hint"
         onChange={(place) => {

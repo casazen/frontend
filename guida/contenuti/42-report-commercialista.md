@@ -44,6 +44,7 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
 
 ### Cosa mostrano i report
 - **Andamento dell'attività**: «Ricavi», «Occupazione», «ADR» e «RevPAR» del periodo scelto, ognuno con il confronto con gli stessi giorni dell'anno scorso, e un grafico per mese o per settimana. Puoi dividere i numeri «Tutti insieme», «Per immobile», «Per canale» o «Per proprietario». Occupazione e RevPAR non si calcolano per canale, perché appartengono all'immobile.
+- **Immobili in Italia e in Svizzera**: euro e franchi non si sommano e non si convertono. In «Andamento dell'attività», in «Incassato e da incassare», in «Costi dei canali» e nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» scegli la valuta in «Valuta»: le cifre e i file CSV ed Excel riguardano solo gli immobili in quella valuta; accrediti e saldi da incassare indicano la valuta di ogni riga. Di base vale la valuta della maggior parte degli immobili (a parità, l'euro); con una sola valuta la scelta non compare.
 - **Elenco dei report**: una riga per ogni report (alcune compaiono solo se la funzione è attiva). Alcuni si scaricano, altri aprono la loro pagina:
   - «Ricavi per immobile» (CSV), «Occupazione per immobile» (CSV), «Prenotazioni per canale» (CSV);
   - «Costi dei canali» e «Incassato e da incassare» (pagine con file CSV ed Excel);
@@ -57,7 +58,7 @@ I numeri della pagina **Report** e dell'area Incassi non hanno tutti la stessa b
 È un **file ZIP** (si chiama «casazen-commercialista-AAAA-MM.zip») con sempre la stessa struttura, e un **indice** che elenca ogni file. Cosa contiene:
 - **Documenti agli ospiti**: fatture, ricevute e note di credito emesse agli ospiti (PDF, e XML per le fatture);
 - **IVA** per aliquota e per chi ha emesso il documento;
-- **Incassi**: gli incassi, i saldi ancora da incassare e i costi dei portali (con «n.d.» dove nessuno li ha comunicati);
+- **Incassi**: gli incassi, i saldi ancora da incassare e i costi dei portali (con «n.d.» dove nessuno li ha comunicati); con immobili in euro e in franchi gli incassi e i costi dei portali hanno un file per valuta (per esempio «incassato-eur.csv» e «incassato-chf.csv»);
 - **Imposta di soggiorno**;
 - solo per le **agenzie**: fatture ai proprietari, rendiconti, ritenute (con i dati per F24 e Certificazione Unica) e riepilogo dell'agenzia. Per un normale host le cartelle dei proprietari restano fuori e l'indice le segna come omesse. Vedi [[agenzie-proprietari]].
 
@@ -120,7 +121,7 @@ I soggiorni per cui il canale non ha indicato la commissione sono contati a part
 
 Se vedi un messaggio sui file troppo numerosi, scegli un periodo più breve. Durante lo scarico il periodo non si può cambiare. Se vedi «Il pacchetto per il commercialista non è attivo», la funzione non è attiva per te.
 
-Sotto il pulsante c'è il riepilogo dello stesso periodo, che coincide con il file: «Documenti emessi» (agli ospiti, per emittente, tipo e valuta) e «Soggiorni, incassi e imposta di soggiorno» (soggiorni e occupazione, incassato nel periodo al netto dei rimborsi, ancora da incassare, costi dei canali, imposta di soggiorno). I costi che nessuno ha comunicato sono «n.d.», mai zero.
+Sotto il pulsante c'è il riepilogo dello stesso periodo, che coincide con il file: «Documenti emessi» (agli ospiti, per emittente, tipo e valuta) e «Soggiorni, incassi e imposta di soggiorno» (soggiorni e occupazione, incassato nel periodo al netto dei rimborsi, ancora da incassare, costi dei canali, imposta di soggiorno). Con immobili in euro e in franchi soggiorni, incassato, costi dei canali e numeri per proprietario hanno una riga per valuta, mai sommate. I costi che nessuno ha comunicato sono «n.d.», mai zero.
 
 ### Mandare il pacchetto al commercialista ogni mese
 **Ti serve:** il permesso di modificare gli immobili e l'accesso a tutti gli immobili dell'organizzazione; la funzione attiva; l'indirizzo e-mail del commercialista (uno solo).

@@ -59,17 +59,28 @@ export function previousMonthRange(day: string): string {
 }
 
 export interface PaymentsMonth {
+  currency: string;
   collectedCents: number;
   waitingCents: number;
   refundedCents: number;
 }
 
-export function summarizeMonth(payments: readonly PaymentListItem[], today: string): PaymentsMonth {
+/** The three numbers of the month, one set for each currency of the payments: francs and euros are never added together. */
+export function summarizeMonth(payments: readonly PaymentListItem[], today: string): PaymentsMonth[] {
   const first = startOfMonth(today);
   const last = endOfMonth(today);
-  const month: PaymentsMonth = { collectedCents: 0, waitingCents: 0, refundedCents: 0 };
+  const months = new Map<string, PaymentsMonth>();
+  const monthOf = (currency: string) => {
+    let month = months.get(currency);
+    if (!month) {
+      month = { currency, collectedCents: 0, waitingCents: 0, refundedCents: 0 };
+      months.set(currency, month);
+    }
+    return month;
+  };
 
   for (const payment of payments) {
+    const month = monthOf(payment.currency);
     if (isWaiting(payment)) {
       month.waitingCents += payment.amountCents;
       continue;
@@ -79,5 +90,5 @@ export function summarizeMonth(payments: readonly PaymentListItem[], today: stri
     if (isCollected(payment)) month.collectedCents += Math.max(0, payment.amountCents - payment.refundedAmountCents);
     if (isGivenBack(payment)) month.refundedCents += payment.refundedAmountCents;
   }
-  return month;
+  return [...months.values()].sort((a, b) => a.currency.localeCompare(b.currency));
 }

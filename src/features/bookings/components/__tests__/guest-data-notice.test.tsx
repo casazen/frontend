@@ -78,6 +78,34 @@ describe('GuestDataNotice', () => {
     expect(await screen.findByTestId('guest-data-incomplete')).toBeInTheDocument();
   });
 
+  it('GuestDataNotice_ItalianStay_JudgesTheDataForAlloggiatiWeb', async () => {
+    renderNotice(createElement(GuestDataNotice, { bookingId: BOOKING_ID }), { dataComplete: false, guestNotification: 'Alloggiati' } as AlloggiatiStatusDto);
+
+    expect(await screen.findByTestId('guest-data-incomplete')).toHaveTextContent(i18n.t('booking.arrival.guestDataIncomplete'));
+  });
+
+  it.each(['Ticino', 'SwissCanton'] as const)('GuestDataNotice_SwissStay%s_JudgesTheDataForTheCantonAndNeverNamesAlloggiati', async (guestNotification) => {
+    const first = renderNotice(createElement(GuestDataNotice, { bookingId: BOOKING_ID }), { dataComplete: false, guestNotification } as AlloggiatiStatusDto);
+
+    const incompleteNotice = await screen.findByTestId('guest-data-incomplete');
+    expect(incompleteNotice).toHaveTextContent(i18n.t('booking.arrival.guestDataIncompleteSwiss'));
+    expect(incompleteNotice).not.toHaveTextContent(/alloggiati|questura/i);
+    first.unmount();
+
+    renderNotice(createElement(GuestDataNotice, { bookingId: BOOKING_ID }), { dataComplete: true, guestNotification } as AlloggiatiStatusDto);
+
+    const complete = await screen.findByTestId('guest-data-complete');
+    expect(complete).toHaveTextContent(i18n.t('booking.arrival.guestDataCompleteSwiss'));
+    expect(complete).not.toHaveTextContent(/alloggiati|questura/i);
+  });
+
+  it('GuestDataNotice_StatusCannotBeRead_NamesNoNotification', async () => {
+    vi.mocked(alloggiatiApi.getStatus).mockRejectedValue(new Error('network'));
+    renderNotice(createElement(GuestDataNotice, { bookingId: BOOKING_ID }));
+
+    expect(await screen.findByTestId('guest-data-unknown')).not.toHaveTextContent(/alloggiati|questura/i);
+  });
+
   it('GuestDataNotice_LinkMode_KeepsTheStatusOfTheCacheAsBefore', async () => {
     renderNotice(createElement(GuestDataNotice, { bookingId: BOOKING_ID }), { dataComplete: true } as AlloggiatiStatusDto);
 

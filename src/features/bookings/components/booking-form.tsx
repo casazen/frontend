@@ -12,6 +12,7 @@ import { FormFieldError } from '@/components/shared/form-field-error';
 import { ChildrenAgesFields } from '@/features/tourist-tax/components/children-ages-fields';
 import { bookingFormSchema } from '../schemas/booking.schema';
 import { stayDateOf } from '../lib/booking-price';
+import { quoteTouristTaxLabel, quoteTouristTaxText } from '../lib/quote-tourist-tax';
 import { useProperties } from '@/queries/use-properties';
 import { useHostBookingQuote } from '@/queries/use-bookings';
 import { getProblemMessage } from '@/lib/api-errors';
@@ -390,13 +391,7 @@ function StayPriceSummary({ quote, isLoading, error }: StayPriceSummaryProps) {
   }
 
   const money = (value: number) => formatCurrency(value, quote.currency);
-  const tax = quote.touristTax;
-  const taxText =
-    tax.status === 'Calculated'
-      ? money(tax.amount ?? 0)
-      : tax.status === 'ChildAgesRequired'
-        ? t('booking.form.price.taxNeedsAges')
-        : t('booking.form.price.taxNotCalculated');
+  const taxText = quoteTouristTaxText(quote.touristTax, t, money);
 
   return (
     <dl className="rounded-lg bg-muted p-4 space-y-1 text-sm" data-testid="booking-price-summary">
@@ -423,7 +418,7 @@ function StayPriceSummary({ quote, isLoading, error }: StayPriceSummaryProps) {
         </div>
       ) : null}
       <div className="flex justify-between">
-        <dt className="text-muted-foreground">{t('booking.form.price.touristTax')}</dt>
+        <dt className="text-muted-foreground">{quoteTouristTaxLabel(quote.touristTax, t)}</dt>
         <dd data-testid="booking-price-tax">{taxText}</dd>
       </div>
       <div className="flex justify-between border-t pt-1 font-semibold">

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { WizardDone, type WizardDoneProps } from '@/components/shared/wizard/wizard-done';
 import { CheckInDialog } from '@/features/bookings/components/check-in-dialog';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
 import { useBooking } from '@/queries/use-bookings';
@@ -68,10 +69,14 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
     }
   };
 
+  // A Swiss stay owes no communication to the Questura: what it owes is the notification of its guests to the canton, which never goes through Octorate.
+  const swiss = isSwissNotification(state.guestNotification);
   const octorateLine =
     syncFailed
       ? t(`checkin.wizard.done.octorate.${kind}`, { count: failed.length, reason: errorText })
-      : t(`checkin.wizard.done.octorate.${kind}`);
+      : swiss && kind === 'notActive'
+        ? t('checkin.wizard.done.octorate.notActiveSwiss')
+        : t(`checkin.wizard.done.octorate.${kind}`);
 
   const taxTotal = state.tax?.total;
   const taxLine = tax.saved
@@ -82,12 +87,14 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
         reason: tax.reason && TAX_REASON_KEYS[tax.reason] ? t(TAX_REASON_KEYS[tax.reason]) : t('checkin.wizard.done.taxReason.unknown'),
       });
 
-  const policeKey = alloggiati.step === 'Manual' && alloggiati.sender === 'CasaZen' ? 'CasaZen' : alloggiati.step;
+  const policeKey = swiss
+    ? state.guestNotification === 'Ticino' ? 'SwissTicino' : 'SwissCanton'
+    : alloggiati.step === 'Manual' && alloggiati.sender === 'CasaZen' ? 'CasaZen' : alloggiati.step;
 
   const whatNext: WizardDoneProps['whatNext'] = [
     { text: octorateLine, icon: syncFailed ? CircleAlert : Users, tone: syncFailed ? 'problem' : undefined },
     { text: taxLine, icon: tax.saved ? CheckCircle2 : Info, tone: tax.saved ? undefined : 'attention' },
-    { text: t(`checkin.wizard.done.police.${policeKey}`), icon: Info, tone: policeKey === 'Manual' ? 'attention' : undefined },
+    { text: t(`checkin.wizard.done.police.${policeKey}`), icon: Info, tone: policeKey === 'Manual' || swiss ? 'attention' : undefined },
   ];
 
   const stay = `${BOOKINGS_PATH}/${bookingId}`;
@@ -120,6 +127,14 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
           <p className="text-sm" data-testid="checkin-wizard-done-manual">
             <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`${stay}?tab=alloggiati`}>
               {t('checkin.wizard.done.manualGuide')}
+            </Link>
+          </p>
+        )}
+
+        {swiss && (
+          <p className="text-sm" data-testid="checkin-wizard-done-guest-notification">
+            <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`${stay}?tab=alloggiati`}>
+              {t('checkin.wizard.done.guestNotificationLink')}
             </Link>
           </p>
         )}

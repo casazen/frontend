@@ -194,7 +194,6 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
                     <CheckInGuestsStep
                       resumed={resumed}
                       step={step}
-                      swissDocuments={swissDocuments}
                       fields={fields}
                       declaredGuests={declaredGuests}
                       context={context}

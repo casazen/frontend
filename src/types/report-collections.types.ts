@@ -86,6 +86,9 @@ export interface CollectionsReport {
   byMethod: CollectionsMethodRow[];
   byChannel: CollectionsChannelRow[];
   credits: CollectionsCredits;
+  /** The currency of the total and the three cuts; the credits and the balances keep a currency on each row. Absent from an older server. */
+  currency?: string;
+  currencies?: string[];
 }
 
 type BalanceBasis = 'Payments' | 'ChannelManager';

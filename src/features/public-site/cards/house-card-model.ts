@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { useEmbed } from '@/features/embed/embed-context';
 import { embedCampaignOf, embedPropertyHref } from '@/features/embed/embed-urls';
+import { carryLinkAttribution } from '@/lib/booking-link';
 import { buildPropertyBookingPath } from '@/lib/booking-url';
 import { formatDayMonth } from '@/features/public-site/stay/stay-format';
 import { stayHref, type StayState } from '@/features/public-site/stay/stay-state';
@@ -74,9 +75,11 @@ export function cardFacts(card: Pick<PublicStayCard, 'maxGuests' | 'bedrooms' | 
   };
 }
 
-export function cardLink(orgSlug: string, card: Pick<PublicStayCard, 'id' | 'slug'>, stay: StayState | null): string {
+// The utm_* of the landing page go on with the guest to the home: without them a booking from a campaign of all the homes is never attributed.
+export function cardLink(orgSlug: string, card: Pick<PublicStayCard, 'id' | 'slug'>, stay: StayState | null, search = ''): string {
   const path = buildPropertyBookingPath(orgSlug, card);
-  return stay && stay.checkIn && stay.checkOut ? stayHref(path, stay) : path;
+  const href = stay && stay.checkIn && stay.checkOut ? stayHref(path, stay) : path;
+  return search ? carryLinkAttribution(href, new URLSearchParams(search)) : href;
 }
 
 export type CardLink = (orgSlug: string, card: Pick<PublicStayCard, 'id' | 'slug'>, stay: StayState | null) => string;
@@ -92,8 +95,8 @@ export function useCardLink(): CardLink {
   const campaign = embed ? embedCampaignOf(search) : null;
 
   return useCallback<CardLink>(
-    (orgSlug, card, stay) => (embed ? embedPropertyHref(embed, card, { stay, campaign }) : cardLink(orgSlug, card, stay)),
-    [embed, campaign],
+    (orgSlug, card, stay) => (embed ? embedPropertyHref(embed, card, { stay, campaign }) : cardLink(orgSlug, card, stay, search)),
+    [embed, campaign, search],
   );
 }
 

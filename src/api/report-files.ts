@@ -7,8 +7,8 @@ export function compactDay(day: string): string {
   return day.replaceAll('-', '');
 }
 
-export function reportQuery(period: ReportPeriod, propertyId: string): Record<string, string> {
-  return { from: period.from, to: period.to, ...(propertyId ? { propertyId } : {}) };
+export function reportQuery(period: ReportPeriod, propertyId: string, currency = ''): Record<string, string> {
+  return { from: period.from, to: period.to, ...(propertyId ? { propertyId } : {}), ...(currency ? { currency } : {}) };
 }
 
 export type ReportFileFormat = 'csv' | 'xlsx';

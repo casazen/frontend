@@ -57,6 +57,14 @@ const ticinoContext: PublicCheckInContextDto = {
   askVehiclePlate: true,
 };
 
+const SWISS_HOME_FIELDS = ['ResidenceStreet', 'ResidencePostalCode', 'ResidenceCityName', 'ResidenceCountryName'];
+
+const zurichContext: PublicCheckInContextDto = {
+  ...italianContext,
+  propertyName: 'Casa Zurigo',
+  requiredGuestFields: SWISS_HOME_FIELDS,
+};
+
 function httpError(status: number, data?: unknown): AxiosError {
   const config = { headers: new AxiosHeaders() } as InternalAxiosRequestConfig;
   return new AxiosError('Request failed', AxiosError.ERR_BAD_REQUEST, config, {}, { status, data, statusText: '', headers: {}, config });
@@ -102,6 +110,15 @@ function fillGuest(index: number, firstName: string, dateOfBirth: string, gender
   change(card, /^Cittadinanza/, 'Italia');
 }
 
+/** The personal data a Swiss registration needs: no sex and no place of birth, which only the Italian record asks. */
+function fillSwissGuest(index: number, firstName: string, dateOfBirth: string) {
+  const card = guestCard(index);
+  change(card, /^Nome/, firstName);
+  change(card, /^Cognome/, 'Bianchi');
+  change(card, /^Data di nascita/, dateOfBirth);
+  change(card, /^Cittadinanza/, 'Italia');
+}
+
 async function openGuestsStep(lastCard: number) {
   await screen.findByTestId('checkin-document-step');
   fireEvent.click(screen.getByTestId('checkin-enter-manually'));
@@ -117,6 +134,11 @@ function fillDocument(scope: ReturnType<typeof within>, type: string, number: st
   change(scope, /^Tipo documento/, type);
   change(scope, /^Numero documento/, number);
   if (place) change(scope, /^Luogo di rilascio/, place);
+}
+
+async function openPrivacyNotice() {
+  fireEvent.click(screen.getByTestId('checkin-next'));
+  return screen.findByTestId('checkin-privacy-notice');
 }
 
 async function acceptAndSubmit() {
@@ -157,22 +179,28 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
       expect(card.queryByLabelText(/^Residenza/)).not.toBeInTheDocument();
       expect(card.queryByLabelText(/^Comune di residenza/)).not.toBeInTheDocument();
       expect(card.queryByLabelText(/^Provincia di residenza/)).not.toBeInTheDocument();
+      expect(card.queryByLabelText(/^Sesso/)).not.toBeInTheDocument();
+      expect(card.queryByLabelText(/^Luogo di nascita/)).not.toBeInTheDocument();
+      expect(card.queryByLabelText(/^Comune di nascita/)).not.toBeInTheDocument();
     }
+    expect(screen.getByText(i18n.t('checkin.swiss.guestsIntro'))).toBeInTheDocument();
     // One plate for the stay, optional, and no longer the law of art. 109 TULPS in the words of the page.
     expect(screen.getAllByLabelText(/^Targa/)).toHaveLength(1);
     expect(screen.getByLabelText(/^Targa/)).toHaveAttribute('aria-describedby', expect.stringContaining('stay-vehicle-plate-hint'));
     expect(screen.queryByText(/art\. 109 TULPS/)).not.toBeInTheDocument();
   });
 
-  it('documentsStep_Ticino_AsksTheTypeAndNumberOfEveryAdultAndTheFullDocumentOfTheHeadOnly', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it('documentsStep_Ticino_AsksTheTypeAndNumberOfEveryAdultAndNothingOfTheItalianRecord', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '1984-02-02', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
 
     await goToDocuments();
 
-    expect(documentCard(0).getByLabelText(/^Luogo di rilascio/)).toBeInTheDocument();
+    expect(documentCard(0).getByLabelText(/^Tipo documento/)).toBeInTheDocument();
+    expect(documentCard(0).getByLabelText(/^Numero documento/)).toBeInTheDocument();
+    expect(documentCard(0).queryByLabelText(/^Luogo di rilascio/)).not.toBeInTheDocument();
     expect(documentCard(1).getByLabelText(/^Tipo documento/)).toBeInTheDocument();
     expect(documentCard(1).getByLabelText(/^Numero documento/)).toBeInTheDocument();
     expect(documentCard(1).queryByLabelText(/^Luogo di rilascio/)).not.toBeInTheDocument();
@@ -183,8 +211,8 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
   it('documentsStep_Ticino_AMinorMemberIsNotAskedADocument', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '2018-07-21', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '2018-07-21');
 
     await goToDocuments();
 
@@ -195,10 +223,10 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
   it('documentsStep_Ticino_AnAdultMemberWithoutADocumentCannotGoOn', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '1984-02-02', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
     await goToDocuments();
-    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
 
     fireEvent.click(screen.getByTestId('checkin-next'));
 
@@ -208,11 +236,27 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     expect(publicCheckinApi.submit).not.toHaveBeenCalled();
   });
 
+  it('documentsStep_AFieldCorrectedAfterAFailedCheckLosesItsMessageWhileTyping', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    renderPage();
+    await openGuestsStep(1);
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
+    await goToDocuments();
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
+    fireEvent.click(screen.getByTestId('checkin-next'));
+    await waitFor(() => expect(documentCard(1).getByLabelText(/^Numero documento/)).toHaveAttribute('aria-invalid', 'true'));
+
+    fillDocument(documentCard(1), 'Passport', 'X1234567');
+
+    await waitFor(() => expect(documentCard(1).getByLabelText(/^Numero documento/)).not.toHaveAttribute('aria-invalid', 'true'));
+    expect(documentCard(1).getByLabelText(/^Tipo documento/)).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
   it('submit_Ticino_SendsTheHomeOfEveryGuestTheDocumentOfTheAdultMemberAndThePlate', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '1984-02-02', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
     const head = guestCard(0);
     change(head, /^Via e numero civico/, ' Via Nassa 5 ');
     change(head, /^CAP/, '6900');
@@ -221,7 +265,7 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     fireEvent.change(screen.getByLabelText(/^Targa/), { target: { value: 'ti 123 456' } });
 
     await goToDocuments();
-    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
     fillDocument(documentCard(1), 'Passport', 'x1234567');
     await acceptAndSubmit();
 
@@ -231,6 +275,11 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     expect(payload.vehiclePlate).toBe('TI123456');
     expect(payload.guests[0]).toMatchObject({
       type: 'HeadOfFamily',
+      gender: null,
+      bornInItaly: null,
+      birthComuneName: '',
+      birthProvince: null,
+      documentIssuePlaceName: null,
       residenceStreet: 'Via Nassa 5',
       residencePostalCode: '6900',
       residenceCityName: 'Lugano',
@@ -253,10 +302,10 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...ticinoContext, declaredGuests: 1, guests: [{ ...booker, type: 'SingleGuest' }] });
     renderPage();
     await openGuestsStep(0);
-    fillGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
 
     await goToDocuments();
-    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
     await acceptAndSubmit();
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
@@ -272,10 +321,10 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     renderPage();
     await openGuestsStep(0);
     await waitFor(() => expect(guestCard(0).getByLabelText(/^Via e numero civico/)).toHaveValue('Via Nassa 5'));
-    fillGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
 
     await goToDocuments();
-    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
     await acceptAndSubmit();
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
@@ -289,8 +338,8 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
   it('next_Ticino_APlateThatIsNotOneStaysOnTheStepWithTheError', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '1984-02-02', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
     fireEvent.change(screen.getByLabelText(/^Targa/), { target: { value: 'non/una/targa' } });
 
     fireEvent.click(screen.getByTestId('checkin-next'));
@@ -310,16 +359,62 @@ describe('the guest check-in of a Swiss property (NF-132, E30/F01/US02)', () => 
     );
     renderPage();
     await openGuestsStep(1);
-    fillGuest(0, 'Giulia', '1982-05-01');
-    fillGuest(1, 'Marco', '1984-02-02', 'Male');
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
     await goToDocuments();
-    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
     fillDocument(documentCard(1), 'Passport', 'X1234567');
     await acceptAndSubmit();
 
     expect(await screen.findByText('La targa non è valida: usa lettere, cifre e trattini, al massimo 20 caratteri.')).toBeInTheDocument();
     expect(screen.getByLabelText(/^Targa/)).toHaveAttribute('aria-invalid', 'true');
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('privacyNotice_Ticino_DescribesTheRegistrationTheCantonAsksAndNoItalianLaw', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...ticinoContext, declaredGuests: 1, guests: [{ ...booker, type: 'SingleGuest' }] });
+    renderPage();
+    await openGuestsStep(0);
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    await goToDocuments();
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
+
+    const notice = await openPrivacyNotice();
+
+    expect(screen.getByTestId('checkin-privacy-legal-obligation')).toHaveTextContent(i18n.t('checkin.privacyNotice.swiss.legalObligation'));
+    expect(notice).toHaveTextContent(i18n.t('checkin.privacyNotice.swiss.title'));
+    expect(notice.textContent).not.toMatch(/TULPS|Questura|Alloggiati|GDPR/);
+  });
+
+  it('checkIn_SwissOutsideTicino_AsksTheHeadTypeAndNumberOnlyAndNothingOfTheItalianRecord', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue(zurichContext);
+    renderPage();
+    await openGuestsStep(1);
+
+    expect(screen.getByText(i18n.t('checkin.swiss.guestsIntroLeaders'))).toBeInTheDocument();
+    expect(screen.queryByText(/TULPS|Questura/)).not.toBeInTheDocument();
+    expect(guestCard(0).queryByLabelText(/^Sesso/)).not.toBeInTheDocument();
+    expect(guestCard(0).queryByLabelText(/^Luogo di nascita/)).not.toBeInTheDocument();
+    expect(guestCard(0).getByLabelText(/^Via e numero civico/)).toBeInTheDocument();
+    fillSwissGuest(0, 'Giulia', '1982-05-01');
+    fillSwissGuest(1, 'Marco', '1984-02-02');
+
+    await goToDocuments();
+    expect(documentCard(0).queryByLabelText(/^Luogo di rilascio/)).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stay-guest-1-document')).not.toBeInTheDocument();
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB');
+    await acceptAndSubmit();
+
+    await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
+    const [, payload] = vi.mocked(publicCheckinApi.submit).mock.calls[0];
+    expect(payload.guests[0]).toMatchObject({
+      gender: null,
+      bornInItaly: null,
+      documentType: 'IdentityCard',
+      documentNumber: 'CA12345AB',
+      documentIssuePlaceName: null,
+    });
+    expect(payload.guests[1]).toMatchObject({ gender: null, bornInItaly: null, documentType: null, documentNumber: null });
   });
 
   it('scanStep_Ticino_SaysThePhotoOfTheDocumentIsNotStored', async () => {
@@ -376,6 +471,20 @@ describe('the guest check-in of an Italian property is the one it has always bee
       expect(body).not.toHaveProperty('residenceCityName');
     }
     expect(payload.guests[1]).toMatchObject({ documentType: null, documentNumber: null });
+  });
+
+  it('privacyNotice_Italy_KeepsTheAlloggiatiObligation', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...italianContext, declaredGuests: 1, guests: [{ ...booker, type: 'SingleGuest' }] });
+    renderPage();
+    await openGuestsStep(0);
+    fillGuest(0, 'Giulia', '1982-05-01');
+    await goToDocuments();
+    fillDocument(documentCard(0), 'IdentityCard', 'CA12345AB', 'Firenze');
+
+    const notice = await openPrivacyNotice();
+
+    expect(screen.getByTestId('checkin-privacy-legal-obligation')).toHaveTextContent(i18n.t('checkin.privacyNotice.legalObligation'));
+    expect(notice).toHaveTextContent(i18n.t('checkin.privacyNotice.title'));
   });
 
   it('scanStep_Italy_SaysNothingAboutTheDocumentNotBeingStored', async () => {

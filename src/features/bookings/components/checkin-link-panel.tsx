@@ -20,6 +20,7 @@ import {
 import type { CheckInLinkDelivery } from '@/types/checkin-link.types';
 import type { CheckInLinkResponse, CheckInSessionStatusDto, GuestCheckInSessionStatus } from '@/types/public-checkin.types';
 import { describeDelivery, linkToCopy, type DeliveryLine, type DeliveryTone } from '../lib/checkin-link-delivery';
+import { isSwissNotification } from '../lib/swiss-stay-notice';
 
 import { GuestPortalLinkPanel } from './guest-portal-link-panel';
 
@@ -176,6 +177,15 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
   const completed = submitted;
   const hasLink = status !== null && !completed;
   const busy = resend.isPending || create.isPending;
+  const swiss = guestData.isSuccess && isSwissNotification(guestData.data.guestNotification);
+  // Until the status says which notification the stay owes, the line names none: a Swiss stay must never read "Alloggiati Web", not even for a moment.
+  const completedKey = !guestData.isSuccess
+    ? 'checkin.link.submitted'
+    : guestData.data.dataComplete === false
+      ? 'dashboard.today.note.submittedIncomplete'
+      : swiss
+        ? 'checkin.link.completedSwiss'
+        : 'checkin.link.completed';
 
   const deliveryGone = delivery.isError && getHttpStatus(delivery.error) === 404;
   const deliveryUnreadable = delivery.isError && !deliveryGone;
@@ -226,11 +236,11 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
       {completed && (
         <div className="space-y-1">
           <p className="text-sm text-foreground/75">
-            {t(guestData.isSuccess && guestData.data.dataComplete === false ? 'dashboard.today.note.submittedIncomplete' : 'checkin.link.completed')}
+            {t(completedKey)}
           </p>
           {onShowGuestData ? (
             <Button type="button" variant="link" size="sm" className="h-auto min-h-11 px-0 md:min-h-0" onClick={onShowGuestData} data-testid="checkin-show-guest-data">
-              {t('checkin.link.showGuestData')}
+              {t(swiss ? 'checkin.link.showGuestNotification' : 'checkin.link.showGuestData')}
             </Button>
           ) : null}
         </div>

@@ -148,7 +148,7 @@ export function BookingPaymentTab({ booking }: { booking: Booking }) {
                     <Plus aria-hidden="true" className="size-4" />
                     {t('booking.detailPage.recordPayment')}
                   </Button>
-                  <RecordPaymentDialog bookingId={booking.id} balance={balance} open={recordOpen} onOpenChange={setRecordOpen} />
+                  <RecordPaymentDialog bookingId={booking.id} balance={balance} currency={booking.currency} open={recordOpen} onOpenChange={setRecordOpen} />
                 </div>
               ) : null}
             </section>

@@ -8,6 +8,7 @@ export function dashboardOverviewParams(query: DashboardOverviewQuery): Record<s
     params.to = query.to;
   }
   if (query.propertyId) params.propertyId = query.propertyId;
+  if (query.currency) params.currency = query.currency;
   return params;
 }
 

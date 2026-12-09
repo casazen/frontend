@@ -48,6 +48,8 @@ Cosa emetti dipende dal tuo regime, che dici nel percorso «Fatturazione»:
 - **Partita IVA**, regime forfettario o ordinario: una **fattura elettronica**.
 - **Svizzera**: documenti in franchi svizzeri; con iscrizione all'IVA una fattura con IVA e numero UID, senza iscrizione una ricevuta senza IVA.
 
+**Il paese di chi emette è quello dell'immobile.** Un soggiorno in un immobile in Svizzera lo documenta un emittente svizzero, con le regole svizzere; uno in Italia un emittente italiano, con le regole italiane. Se chi emette per quella prenotazione è dell'altro paese (per esempio un'organizzazione con emittente italiano e una casa in Ticino), CasaZen **non prepara il documento**: la scheda della prenotazione spiega che serve un emittente svizzero (o italiano) e porta al passo «Chi emette»; in «Da fare» trovi una voce per quella prenotazione, una sola volta. CasaZen non emette mai un documento con le regole del paese sbagliato.
+
 ### Dalla bozza al documento
 1. **A fine soggiorno** CasaZen prepara la **bozza** del documento, se il percorso «Fatturazione» è completo nelle parti che servono (vedi sotto). Preparare la bozza non è una scelta: la scelta riguarda l'emissione.
 2. Se hai scelto «Emetti in automatico», CasaZen **emette da sola** i documenti dei soggiorni finiti, con i dati della prenotazione di quel momento, senza chiederti conferma. Altrimenti la bozza aspetta la tua conferma e la emetti tu (da soli o in blocco).
@@ -144,6 +146,8 @@ Come leggerli:
 - L'**incassato lordo** conta i pagamenti completati nel periodo, rimborsi tolti. Comprende la tassa di soggiorno, che è esclusa dall'imponibile.
 - Le **commissioni** dei portali non sono registrate in CasaZen: compaiono come «n.d.» (non disponibile). **Le porti tu**: riportale dagli estratti conto e dalle fatture dei portali; con la cedolare secca non sono deducibili.
 - L'**imposta stimata** c'è solo per la cedolare secca (canone lordo per l'aliquota; aliquota ridotta per l'unità designata). Per IRPEF ordinaria, regimi d'impresa, immobili senza regime e titolari sopra la soglia vedi «Non calcolata».
+- Ogni immobile è nella **sua valuta**: euro in Italia, franchi per un immobile in Svizzera. Franchi ed euro non si sommano mai: trovi un «Totale» per ogni valuta. Un immobile fuori dall'Italia non ha imposta stimata («Non calcolata (immobile fuori dall'Italia)»).
+- «Ritenute subite» e «Tassa di soggiorno per comune e periodo» riguardano **solo gli immobili in Italia**: la ritenuta degli intermediari e la tassa per comune sono regole italiane.
 - Le **ritenute** dei portali sono sempre a titolo d'acconto: si scomputano in dichiarazione.
 - Il file è un **pacchetto di dati per il commercialista**: non è una dichiarazione, un F24 o una Certificazione Unica ufficiale.
 
@@ -273,6 +277,8 @@ Puoi chiudere quando vuoi con «Chiudi e riprendi dopo»: la bozza resta nell'el
 - Un documento emesso non si modifica: si corregge con una nota di credito. Una fattura scartata dallo SDI si sostituisce con lo stesso numero. Una bozza scartata non consuma numeri, ma può essere rifatta da CasaZen finché il soggiorno è finito da meno di 31 giorni.
 - La numerazione è progressiva, senza salti, per ogni serie.
 - Senza il percorso «Fatturazione» completo (chi emette e IVA), CasaZen non prepara le bozze.
+- Il documento di un soggiorno lo emette sempre un emittente del paese dell'immobile: un soggiorno in Svizzera richiede un emittente svizzero, uno in Italia un emittente italiano. Altrimenti nessun documento.
+- La ritenuta sugli affitti brevi è italiana: non si può registrare su un incasso di un immobile fuori dall'Italia.
 - Chi può cosa: vedere regime e report serve poter vedere gli immobili; cambiare il regime serve poter modificarli; vedere i documenti serve vedere i pagamenti e gli immobili; emettere, inviare, correggere e scartare serve poter modificare i pagamenti, con la funzione attiva. La fatturazione è dell'intera organizzazione: chi vede solo alcuni immobili la guarda ma non la cambia.
 - L'ospite riceve il documento per e-mail solo se lo scegli e se la prenotazione ha un indirizzo.
 - Il regime fiscale è per anno e per immobile; la cedolare secca al 21% vale per una sola unità del titolare fiscale.

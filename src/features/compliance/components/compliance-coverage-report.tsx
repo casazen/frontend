@@ -4,8 +4,10 @@ import { AlertCircle, AlertTriangle, CheckCircle2, Info, type LucideIcon } from 
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { complianceActionRoute } from '@/lib/compliance-routes';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
+import { useWorkspace } from '@/hooks/use-workspace';
 import type { ComplianceProofKind, CoverageEvidenceClass, CoverageReport, CoverageRow } from '@/types';
 import { ComplianceDrawerButton } from '../compliance-drawer/compliance-drawer-button';
 import { drawerTargetOf } from '../compliance-drawer/compliance-drawer-model';
@@ -40,6 +42,7 @@ const KNOWN_REASONS: ReadonlySet<string> = new Set([
   'entrusted_to_channel_manager',
   'evidence_missing',
   'external_verification_required',
+  'guest_notification_pending',
   'no_show',
   'over_thirty_nights_not_sent',
   'period_open',
@@ -146,8 +149,8 @@ function rowKey(row: CoverageRow): string {
 }
 
 function rowTitle(t: TFunction, row: CoverageRow, language: string): string {
-  if (row.kind === 'Alloggiati') {
-    return t('complianceArchive.coverage.row.Alloggiati', {
+  if (row.kind === 'Alloggiati' || row.kind === 'SwissGuestNotification') {
+    return t(`complianceArchive.coverage.row.${row.kind}`, {
       code: row.bookingCode ?? '',
       day: row.day ? formatStayDate(row.day, language) : '',
     });
@@ -165,14 +168,22 @@ interface CoverageRowItemProps {
 
 function CoverageRowItem({ row, canUpload, onUpload, language }: CoverageRowItemProps) {
   const { t } = useTranslation();
+  const { hasPermission } = useWorkspace();
   const proofKind = proofKindOfRow(row.kind);
-  const mayUpload = canUpload(proofKind);
   const external = row.evidenceClass !== 'OfficialProof' && row.evidenceClass !== 'Missing' && row.evidenceClass !== 'NotApplicable';
   const drawer = useComplianceDrawerAvailable()
     ? drawerTargetOf({ id: row.propertyId, propertyId: row.propertyId, bookingId: row.bookingId, period: row.period, handoffTopic: row.handoffTopic })
     : undefined;
   const title = rowTitle(t, row, language);
-  const prefill: ProofUploadPrefill = { propertyId: row.propertyId, kind: proofKind, ...(row.kind === 'Alloggiati' ? { day: row.day ?? undefined } : { period: row.period ?? undefined }) };
+  const prefill: ProofUploadPrefill | null = proofKind
+    ? { propertyId: row.propertyId, kind: proofKind, ...(row.kind === 'Alloggiati' ? { day: row.day ?? undefined } : { period: row.period ?? undefined }) }
+    : null;
+  const mayUpload = proofKind !== undefined && canUpload(proofKind);
+  const notifyAction = row.action === 'NotifyTicinoPolice' || row.action === 'NotifyGuestsAuthority' ? row.action : null;
+  const notification =
+    row.kind === 'SwissGuestNotification' && notifyAction
+      ? complianceActionRoute({ action: notifyAction, propertyId: row.propertyId, bookingId: row.bookingId, period: row.day }, hasPermission)
+      : null;
   const reason = KNOWN_REASONS.has(row.reason) ? t(`complianceArchive.reason.${row.reason}`) : '';
   const deadline = row.deadlineAt && row.evidenceClass === 'Missing' ? formatRomeDateTime(row.deadlineAt, language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
   const proofAt = row.proofAt && row.evidenceClass === 'OfficialProof' ? formatRomeDateTime(row.proofAt, language, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -191,8 +202,15 @@ function CoverageRowItem({ row, canUpload, onUpload, language }: CoverageRowItem
       {row.evidenceClass === 'Missing' ? (
         <div className="flex flex-wrap gap-2">
           {mayUpload ? (
-            <Button type="button" size="sm" className="min-h-11" onClick={() => onUpload(prefill)} data-testid="coverage-upload">
+            <Button type="button" size="sm" className="min-h-11" onClick={() => prefill && onUpload(prefill)} data-testid="coverage-upload">
               {t('complianceArchive.coverage.upload')}
+            </Button>
+          ) : null}
+          {notification ? (
+            <Button asChild size="sm" className="min-h-11">
+              <Link to={notification} data-testid="coverage-open-notification">
+                {t('complianceArchive.coverage.openNotification')}
+              </Link>
             </Button>
           ) : null}
           {row.kind === 'Alloggiati' && row.bookingId ? (
@@ -212,7 +230,7 @@ function CoverageRowItem({ row, canUpload, onUpload, language }: CoverageRowItem
             <div className="flex flex-wrap items-start gap-2">
               <ComplianceDrawerButton target={drawer} subject={title} className="min-h-11" testId="coverage-drawer" />
               {mayUpload ? (
-                <Button type="button" size="sm" variant="ghost" className="min-h-11" onClick={() => onUpload(prefill)} data-testid="coverage-have-receipt">
+                <Button type="button" size="sm" variant="ghost" className="min-h-11" onClick={() => prefill && onUpload(prefill)} data-testid="coverage-have-receipt">
                   {t('complianceArchive.coverage.haveReceipt')}
                 </Button>
               ) : null}

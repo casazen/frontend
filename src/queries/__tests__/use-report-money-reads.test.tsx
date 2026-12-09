@@ -36,7 +36,7 @@ const READS: ReadonlyArray<{ name: string; useRead: (input: Input) => Read; call
     name: 'useCollectionsReport',
     useRead: ({ period, propertyId }) => useCollectionsReport(period, propertyId, true),
     call: () => vi.mocked(reportCollectionsApi.getCollections) as unknown as ReturnType<typeof vi.fn>,
-    key: ({ period, propertyId }) => [REPORT_COLLECTIONS_KEY, 'collections', period.from, period.to, propertyId],
+    key: ({ period, propertyId }) => [REPORT_COLLECTIONS_KEY, 'collections', period.from, period.to, propertyId, ''],
   },
   {
     name: 'useBalancesToCollect',
@@ -48,7 +48,7 @@ const READS: ReadonlyArray<{ name: string; useRead: (input: Input) => Read; call
     name: 'useChannelCostsReport',
     useRead: ({ period, propertyId }) => useChannelCostsReport(period, propertyId, true),
     call: () => vi.mocked(reportChannelCostsApi.getChannelCosts) as unknown as ReturnType<typeof vi.fn>,
-    key: ({ period, propertyId }) => [REPORT_CHANNEL_COSTS_KEY, period.from, period.to, propertyId],
+    key: ({ period, propertyId }) => [REPORT_CHANNEL_COSTS_KEY, period.from, period.to, propertyId, ''],
   },
 ];
 

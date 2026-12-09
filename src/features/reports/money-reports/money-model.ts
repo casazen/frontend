@@ -56,8 +56,9 @@ export function formatCents(cents: number | null | undefined, currency: string |
   return moneyFormat(locale, currency.toUpperCase()).format(amount);
 }
 
-export function formatSummedCents(cents: number | null | undefined, locale: string): string | null {
-  return formatCents(cents, null, locale);
+// A server from before the one-currency rule sends no currency and adds up the homes of every currency: the number alone, never a symbol.
+export function formatReportCents(cents: number | null | undefined, currency: string | undefined, locale: string): string | null {
+  return formatCents(cents, currency ?? null, locale);
 }
 
 const RATE_FORMATS = new Map<string, Intl.NumberFormat>();

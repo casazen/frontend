@@ -17,6 +17,7 @@ import {
   finalTextOf,
   isCampaign,
   isEdited,
+  isLayoutEmail,
   isMessageDraft,
   isReviewReply,
   itemIsGone,
@@ -215,7 +216,9 @@ function EditDialogBody({ item, edit, saveAndApprove, onClose, onApproved, onApp
                   srcDoc={messageDocument(fields.body)}
                   className="block h-64 w-full rounded-md border-0 bg-white ring-1 ring-border"
                 />
-                <p className="text-sm text-muted-foreground">{t('approval.edit.campaignHtmlReadOnly')}</p>
+                <p className="text-sm text-muted-foreground" data-testid="approval-edit-layout-hint">
+                  {isLayoutEmail(fields.body) ? t('marketingViewer.approval.layoutHint') : t('approval.edit.campaignHtmlReadOnly')}
+                </p>
               </div>
             ) : (
               <Field

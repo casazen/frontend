@@ -64,6 +64,7 @@ export const ACTIVATION_STEP_REASONS = [
   'org_profile_incomplete',
   'no_property',
   'cin_missing_or_invalid',
+  'cin_not_required',
   'connect_not_started',
   'connect_requirements_due',
   'connect_pending_verification',
@@ -612,6 +613,7 @@ export interface AssistChecklistStep {
  */
 export interface AssistChecklistProperty {
   country?: string | null;
+  swissCantonCode?: string | null;
   propertyId: string | null;
   propertyName: string | null;
   comune: string | null;

@@ -76,7 +76,7 @@ La scheda ha sei sezioni:
 Una casa libera ha il blocco «Crea il contratto» (con la ricordata necessità di APE e dati catastali). Una casa con un contratto in corso o in preparazione mostra lo stato del contratto e i link «Verifica i canoni» e «Apri l'elenco degli inquilini».
 
 ### Passare da affitto breve ad affitto lungo (e ritorno)
-Una casa può stare in **Affitti brevi** (prenotazioni, sito di prenotazione) oppure in **Affitti lunghi** (contratti, canoni). Il passaggio è una procedura con una data:
+Una casa può stare in **Affitti brevi** (prenotazioni, sito di prenotazione) oppure in **Affitti lunghi** (contratti, canoni). Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e valgono **solo per le case in Italia**: una casa in Svizzera resta in affitto breve, non può passare all'affitto lungo e non può avere contratti. Il passaggio è una procedura con una data:
 1. scegli la direzione: «Passa all'affitto lungo» oppure «Passa all'affitto breve»;
 2. scegli il giorno («Primo giorno in affitto lungo» o «Primo giorno in affitto breve»): CasaZen ti dice da quando puoi partire e perché;
 3. leggi cosa succede e confermi. Ricevi una e-mail di conferma.
@@ -238,6 +238,7 @@ Per segnare come pagata una scadenza di una casa premi «Segna come pagato» e p
 ## Regole e limiti
 - Per creare un contratto in CasaZen servono APE (con codice e classe) e dati catastali della casa. Per aggiungere la casa bastano indirizzo e comune. Per un contratto già firmato mancano solo gli avvisi.
 - Una casa in affitto breve non si può usare in un contratto lungo: deve prima passare in affitto lungo.
+- Gli affitti lunghi valgono solo per le case in Italia: una casa in Svizzera non passa all'affitto lungo, non compare tra le case di un nuovo contratto e non riceve promemoria RLI o della Questura.
 - Due contratti non possono coprire gli stessi giorni sulla stessa casa.
 - Il passaggio di modalità non parte il giorno stesso: va scelto un giorno non prima del primo giorno possibile mostrato; si annulla fino al giorno prima.
 - Il report fiscale è una stima: conta mesi interi e usa solo gli incassi registrati in CasaZen.
@@ -248,7 +249,7 @@ Per segnare come pagata una scadenza di una casa premi «Segna come pagato» e p
 ## Domande frequenti
 
 ### Perché non riesco a creare il contratto?
-Quasi sempre manca qualcosa alla casa: l'APE (con codice e classe), i dati catastali, oppure la casa è ancora in affitto breve. Apri la scheda della casa: la colonna APE e quella dei dati catastali ti dicono cosa manca.
+Quasi sempre manca qualcosa alla casa: l'APE (con codice e classe), i dati catastali, oppure la casa è ancora in affitto breve. Una casa fuori dall'Italia non può avere contratti di affitto lungo. Apri la scheda della casa: la colonna APE e quella dei dati catastali ti dicono cosa manca.
 
 ### Posso aggiungere una casa se non ho ancora l'APE?
 Sì: per aggiungere la casa bastano indirizzo e comune, e i passi dei dati catastali e dell'APE si possono saltare. Ma senza APE e dati catastali non puoi creare il contratto con CasaZen: caricali dalla scheda della casa quando li hai. L'APE lo rilascia un tecnico abilitato (certificatore energetico). Se il contratto è già firmato, puoi caricarlo anche senza.

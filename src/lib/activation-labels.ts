@@ -11,8 +11,8 @@ export function activationStepDetail(
   exists: (key: string) => boolean,
 ): string {
   const params = { done: step.done ?? 0, total: step.total ?? 0, count: step.done ?? 0 };
-  if (step.state === 'done') return t(`activation.steps.${step.key}.done`, params);
-
   const reasonKey = step.reason ? `activation.reasons.${step.reason}` : null;
+  if (step.state === 'done') return reasonKey && exists(reasonKey) ? t(reasonKey, params) : t(`activation.steps.${step.key}.done`, params);
+
   return reasonKey && exists(reasonKey) ? t(reasonKey, params) : t('activation.reasons.unknown');
 }

@@ -88,7 +88,7 @@ export function PricingDashboardPage() {
     saveConfig.mutate(data);
   }
 
-  if (configQuery.isLoading) {
+  if (configQuery.isLoading || property.isLoading) {
     return <PricingSkeleton label={t('pricing.dashboard.loading')} />;
   }
 
@@ -146,6 +146,7 @@ export function PricingDashboardPage() {
           <div className="min-w-0 space-y-8">
             <PricingFocus
               propertyId={propertyId!}
+              currency={property.data?.currency}
               config={config}
               suggestions={suggestionsQuery}
               isApplying={apply.isPending}
@@ -154,7 +155,7 @@ export function PricingDashboardPage() {
               onRecalculate={() => recalculate.mutate()}
             />
             {hasSuggestions && suggestions ? (
-              <PricingSuggestionsSection key={propertyId} data={suggestions} applying={apply.isPending} onApply={(items) => apply.mutate(items)} />
+              <PricingSuggestionsSection key={propertyId} data={suggestions} currency={property.data?.currency} applying={apply.isPending} onApply={(items) => apply.mutate(items)} />
             ) : null}
           </div>
         )}

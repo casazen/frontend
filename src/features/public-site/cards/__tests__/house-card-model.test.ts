@@ -103,4 +103,17 @@ describe('cardLink', () => {
 
     expect(cardLink('villa-mare', { id: 'p-1', slug: null }, stay)).toBe('/book/villa-mare/property/p-1');
   });
+
+  it('CardLink_FromALandingOfACampaign_KeepsItsUtmForTheBooking', () => {
+    const stay = { checkIn: '', checkOut: '', adults: 2, children: 0, pets: false };
+    const search = '?utm_source=casazen&utm_medium=email&utm_campaign=6f1c2b8e-1d2a-4c3b-9e4f-5a6b7c8d9e0f&other=1';
+
+    const link = new URL(cardLink('villa-mare', { id: 'p-1', slug: 'casa-del-faro' }, stay, search), 'https://site.example');
+
+    expect(link.pathname).toBe('/book/villa-mare/property/casa-del-faro');
+    expect(link.searchParams.get('utm_source')).toBe('casazen');
+    expect(link.searchParams.get('utm_medium')).toBe('email');
+    expect(link.searchParams.get('utm_campaign')).toBe('6f1c2b8e-1d2a-4c3b-9e4f-5a6b7c8d9e0f');
+    expect(link.searchParams.has('other')).toBe(false);
+  });
 });

@@ -188,6 +188,27 @@ describe('CheckInLinkPanel (CO-09, A5-26)', () => {
     expect(screen.queryByTestId('checkin-show-guest-data')).not.toBeInTheDocument();
   });
 
+  it.each(['Ticino', 'SwissCanton'] as const)('points a submitted form of a Swiss stay (%s) to the notification to the canton, never to Alloggiati Web', async (guestNotification) => {
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+    vi.mocked(alloggiatiApi.getStatus).mockResolvedValueOnce({ dataComplete: true, guestNotification } as Awaited<ReturnType<typeof alloggiatiApi.getStatus>>);
+    const onShowGuestData = vi.fn();
+    renderPanel(true, false, onShowGuestData);
+
+    expect(await screen.findByText(i18n.t('checkin.link.completedSwiss'))).toBeInTheDocument();
+    expect(screen.getByTestId('checkin-link-panel')).not.toHaveTextContent(/alloggiati|questura/i);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('checkin.link.showGuestNotification') }));
+    expect(onShowGuestData).toHaveBeenCalledOnce();
+  });
+
+  it('names no notification while the status of the stay is not read yet', async () => {
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
+    vi.mocked(alloggiatiApi.getStatus).mockReturnValueOnce(new Promise(() => undefined));
+    renderPanel();
+
+    expect(await screen.findByText(i18n.t('checkin.link.submitted'))).toBeInTheDocument();
+    expect(screen.getByTestId('checkin-link-panel')).not.toHaveTextContent(/alloggiati|questura/i);
+  });
+
   it('reports a submitted form with missing guest details as incomplete', async () => {
     vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({ status: 'Completo', canIssueLink: false });
     vi.mocked(alloggiatiApi.getStatus).mockResolvedValueOnce({ dataComplete: false } as Awaited<ReturnType<typeof alloggiatiApi.getStatus>>);

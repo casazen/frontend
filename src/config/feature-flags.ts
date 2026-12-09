@@ -17,6 +17,12 @@ export type FeatureFlagKey =
   | 'marketingContentStudio'
   | 'marketingSocialPublishing'
   | 'marketingImportConfirmation'
+  | 'marketingCampaignViewer'
+  | 'marketingAudienceInsights'
+  | 'marketingAllHomes'
+  | 'marketingMediaLibrary'
+  | 'marketingEmailTemplates'
+  | 'marketingSocialHub'
   | 'guestPortal'
   | 'guestPortalAutoReplies'
   | 'guestPortalSupplierServices'
@@ -144,6 +150,40 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * conferma agli importati» is not shown and the backend answers 404.
    */
   marketingImportConfirmation: false,
+  /**
+   * The page of a campaign (backend `MarketingCampaignViewer`, which needs `CrmMarketing` and `MarketingContentStudio`): the e-mail drawn by the
+   * server as the guest receives it, the timeline, the audience counted at the send and the actions its status allows. Off until the product
+   * owner turns it on; while it is off the campaigns keep the card of the list and `/app/short-rent/crm/campaigns/:campaignId` leads to the home.
+   */
+  marketingCampaignViewer: false,
+  /**
+   * Why a group reaches who it reaches (backend `MarketingAudienceInsights`, which needs `CrmMarketing`): the reasons each guest is or is not
+   * reachable, the members of a group and the groups kept up to date by the system. While it is off the groups page is the one of today and
+   * `/app/short-rent/crm/segments/:segmentId` leads to the home.
+   */
+  marketingAudienceInsights: false,
+  /**
+   * Contents for all the homes («Tutte le case», backend `MarketingAllHomes`): an e-mail, a newsletter or a post about the whole portfolio, offered
+   * only to who reaches the whole org, and the search of the events by comune. While it is off the choice is not shown and the backend refuses a
+   * content without a home.
+   */
+  marketingAllHomes: false,
+  /**
+   * The org's own images for the studio (backend `MarketingMediaLibrary`): uploads, promotional graphics drawn in the browser and photos of the
+   * place with their credit. While it is off the studio offers the photos of the homes only.
+   */
+  marketingMediaLibrary: false,
+  /**
+   * The e-mail templates by theme (backend `MarketingEmailTemplates`): preset templates and the org's own, written by hand or by the AI, from
+   * which an e-mail starts. While it is off an e-mail starts from a blank text.
+   */
+  marketingEmailTemplates: false,
+  /**
+   * The «Social» page of «Ospiti e marketing» (backend `MarketingSocialHub`): the connected accounts, the posts and their calendar, and the
+   * step-by-step creation of a post or an ad. While it is off the page is in no menu, `/app/short-rent/crm/social` leads to the home and posts are
+   * created in the window of the campaigns page.
+   */
+  marketingSocialHub: false,
   guestPortal: false,
   guestPortalAutoReplies: false,
   guestPortalSupplierServices: false,

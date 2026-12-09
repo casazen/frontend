@@ -149,6 +149,16 @@ function listText(values: readonly string[], language: string): string {
   return new Intl.ListFormat(language, { type: 'conjunction' }).format(values);
 }
 
+// The fields the system groups read from the stays and the contacts; a value outside these lists (a booking source) is shown as it is.
+const INSIGHT_RULES: Record<string, { sentence: string; valueKey: string; values: readonly string[] }> = {
+  tripType: { sentence: 'tripType', valueKey: 'trip', values: ['single', 'couple', 'family', 'group', 'business', 'withPets'] },
+  bookingChannel: { sentence: 'channel', valueKey: 'channel', values: ['ota', 'Direct'] },
+  staySeason: { sentence: 'season', valueKey: 'season', values: ['winter', 'spring', 'summer', 'autumn'] },
+  spendBand: { sentence: 'spend', valueKey: 'spend', values: ['lower', 'middle', 'upper'] },
+  profileOrigin: { sentence: 'origin', valueKey: 'origin', values: ['booking', 'imported', 'welcomeLead'] },
+  contactState: { sentence: 'contact', valueKey: 'contact', values: ['reachable', 'awaitingConfirmation', 'noConsent', 'otaOnly', 'optedOut', 'noEmail'] },
+};
+
 export function describeRule(rule: ConditionRule, env: DescribeEnv): string {
   const { t, language } = env;
   const values = asList(rule.value);
@@ -213,8 +223,17 @@ export function describeRule(rule: ConditionRule, env: DescribeEnv): string {
         return t(rule.operator === 'in' ? 'marketingHub.rule.tagIn' : 'marketingHub.rule.tagNotIn', { list: listText(values, language) });
       }
       break;
-    default:
+    case 'upcomingStay':
+      if (rule.operator === 'is') return t(asList(rule.value)[0] === 'false' ? 'marketingGroups.rule.noUpcoming' : 'marketingGroups.rule.upcoming');
       break;
+    default: {
+      const insight = INSIGHT_RULES[rule.fieldId];
+      if (insight && (rule.operator === 'in' || rule.operator === 'notIn')) {
+        const labels = values.map((value) => (insight.values.includes(value) ? t(`marketingGroups.rule.${insight.valueKey}.${value}`) : value));
+        return t(`marketingGroups.rule.${insight.sentence}${rule.operator === 'in' ? 'In' : 'NotIn'}`, { list: listText(labels, language) });
+      }
+      break;
+    }
   }
 
   return t('marketingHub.rule.generic', {

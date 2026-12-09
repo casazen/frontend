@@ -441,7 +441,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
     '/app/admin/jobs': ['/app/admin/property-preparation', '/app/admin/sdi-usage'],
-    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'],
+    '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
       '/app/short-rent/alloggiati',
@@ -468,6 +468,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     supplierOnlinePayments: true,
     agencyTier: true,
     crmMarketing: true,
+    marketingSocialHub: true,
     fiscalDocumentIssuance: true,
     octorateOnboarding: true,
     messageAssistant: true,
@@ -646,6 +647,7 @@ describe('route-manifest sections as tabs (UI-04a)', () => {
       supplierOnlinePayments: true,
       agencyTier: true,
       crmMarketing: true,
+      marketingSocialHub: true,
       fiscalDocumentIssuance: true,
       octorateOnboarding: true,
       messageAssistant: true,
@@ -1210,4 +1212,54 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(resolveActiveNavEntry('/app/short-rent/crm/merge', getNavMatchEntries('short-rent', allowAll, on))?.path).toBe('/app/short-rent/crm/guests');
   });
 
+  it('puts the pages of the marketing rework behind their own flags, the social page as a tab between the campaigns and the merge', () => {
+    const pages: [string, keyof FeatureFlags][] = [
+      ['/app/short-rent/crm/campaigns/:campaignId', 'marketingCampaignViewer'],
+      ['/app/short-rent/crm/segments/:segmentId', 'marketingAudienceInsights'],
+      ['/app/short-rent/crm/social', 'marketingSocialHub'],
+      ['/app/short-rent/crm/social/meta-callback', 'marketingSocialPublishing'],
+    ];
+    for (const [path, flag] of pages) {
+      const entry = entryOf(path);
+      expect(entry.context, path).toBe('short-rent');
+      expect(entry.requiredPermissions, path).toEqual(['marketing.manage']);
+      expect(entry.featureFlag, path).toBe(flag);
+      expect(DEFAULT_FEATURE_FLAGS[flag], path).toBe(false);
+      expect(isEntryFeatureEnabled(entry, { crmMarketing: true }), path).toBe(false);
+      expect(isEntryFeatureEnabled(entry, { [flag]: true }), path).toBe(true);
+      if (path !== '/app/short-rent/crm/social') {
+        expect(entry.navKey, path).toBeUndefined();
+        expect(entry.navParent, path).toBeUndefined();
+      }
+    }
+
+    const social = entryOf('/app/short-rent/crm/social');
+    expect(social.navKey).toBe('nav.crmSocial');
+    expect(social.navParent).toBe('/app/short-rent/crm/guests');
+    expect(social.icon).toBe(entryOf('/app/short-rent/crm/campaigns').icon);
+    const tabs = ['/app/short-rent/crm/guests', '/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/merge'];
+    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true }))).toEqual(tabs);
+    expect(paths(getNavSection('/app/short-rent/crm/guests', allowAll, { crmMarketing: true, marketingSocialHub: true }))).toEqual([
+      '/app/short-rent/crm/guests',
+      '/app/short-rent/crm/segments',
+      '/app/short-rent/crm/campaigns',
+      '/app/short-rent/crm/social',
+      '/app/short-rent/crm/merge',
+    ]);
+    expect(paths(getNavChildren('/app/short-rent/crm/guests', without('marketing.manage'), { crmMarketing: true, marketingSocialHub: true }))).not.toContain(
+      '/app/short-rent/crm/social',
+    );
+  });
+
+  it('loads the placeholder of each new page from the module the lanes fill', async () => {
+    const modules = await Promise.all(
+      [
+        '/app/short-rent/crm/campaigns/:campaignId',
+        '/app/short-rent/crm/segments/:segmentId',
+        '/app/short-rent/crm/social',
+        '/app/short-rent/crm/social/meta-callback',
+      ].map((path) => entryOf(path).component()),
+    );
+    expect(modules.map((module) => module.default.name)).toEqual(['CampaignViewerPage', 'GroupDetailPage', 'SocialPage', 'MetaCallbackPage']);
+  });
 });

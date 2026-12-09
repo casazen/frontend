@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { guestDataCompletionPath } from '../lib/stay-actions';
+import { isSwissNotification } from '../lib/swiss-stay-notice';
 
 interface GuestDataNoticeBaseProps {
   bookingId: string;
@@ -24,7 +25,7 @@ interface GuestDataNoticeInlineProps extends GuestDataNoticeBaseProps {
 type GuestDataNoticeProps = GuestDataNoticeLinkProps | GuestDataNoticeInlineProps;
 
 /**
- * Whether the guest data of the stay are complete for Alloggiati Web (CO-08, CO-12). Never blocking: when data are
+ * Whether the guest data of the stay are complete for Alloggiati Web, or for the notification to the canton of a Swiss stay. Never blocking: when data are
  * missing the arrival and the check-out go on. Where to complete them depends on the caller: a link to the Alloggiati tab of the booking
  * (the default, for a dialog that is left behind), or, with `inline`, a button that opens the panel of the data over the wizard the host is in
  * (E08/F04/US01): the notice leads nowhere, and it reads the status again each time it opens, so it shows what the panel saved.
@@ -75,11 +76,13 @@ export function GuestDataNotice(props: GuestDataNoticeProps) {
     );
   }
 
+  const swiss = isSwissNotification(status.guestNotification);
+
   if (status.dataComplete) {
     return (
       <p className="flex items-center gap-2 text-sm text-green-700" data-testid="guest-data-complete">
         <CheckCircle2 className="h-4 w-4 shrink-0" />
-        {t('booking.arrival.guestDataComplete')}
+        {t(swiss ? 'booking.arrival.guestDataCompleteSwiss' : 'booking.arrival.guestDataComplete')}
       </p>
     );
   }
@@ -92,7 +95,7 @@ export function GuestDataNotice(props: GuestDataNoticeProps) {
     >
       <p className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-        {t('booking.arrival.guestDataIncomplete')}
+        {t(swiss ? 'booking.arrival.guestDataIncompleteSwiss' : 'booking.arrival.guestDataIncomplete')}
       </p>
       {completeAction}
     </div>

@@ -19,10 +19,10 @@ const FRESH = { staleTime: 0, gcTime: 0, refetchOnMount: 'always' } as const;
  * this caller"). The query keeps its old data on a failed refetch (a 404 for a property outside the person's reach included): the page
  * reads `isError` first (`reportView`), so the previous figures never stay on screen next to an error.
  */
-export function useChannelCostsReport(period: ReportPeriod, propertyId: string, enabled: boolean) {
+export function useChannelCostsReport(period: ReportPeriod, propertyId: string, enabled: boolean, currency = '') {
   return useQuery({
-    queryKey: [REPORT_CHANNEL_COSTS_KEY, period.from, period.to, propertyId],
-    queryFn: () => reportChannelCostsApi.getChannelCosts(period, propertyId),
+    queryKey: [REPORT_CHANNEL_COSTS_KEY, period.from, period.to, propertyId, currency],
+    queryFn: () => reportChannelCostsApi.getChannelCosts(period, propertyId, currency),
     enabled,
     ...FRESH,
   });

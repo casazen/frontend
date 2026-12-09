@@ -104,3 +104,29 @@ describe('APE document upload', () => {
     expect(screen.getByText(/APE\.pdf/)).toBeInTheDocument();
   });
 });
+
+describe('document types by country', () => {
+  const typeValues = () =>
+    Array.from((screen.getByLabelText(i18n.t('shared.documentUpload.documentType')) as HTMLSelectElement).options).map((option) => option.value);
+
+  beforeEach(async () => {
+    await i18n.changeLanguage('it');
+  });
+
+  it('a Swiss property is offered neither the CIN certificate nor the APE, and opens on a type it may upload', () => {
+    render(<DocumentUploadDialog propertyId="house-ch" country="CH" />);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.documentUpload.uploadDocument') }));
+
+    expect(typeValues()).not.toContain('CinCertificate');
+    expect(typeValues()).not.toContain('Ape');
+    expect(screen.getByLabelText(i18n.t('shared.documentUpload.documentType'))).toHaveValue('FloorPlan');
+  });
+
+  it.each([['IT'], [undefined]])('an Italian property still starts from the CIN certificate and is offered the APE (%s)', (country) => {
+    render(<DocumentUploadDialog propertyId="house-it" country={country} />);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('shared.documentUpload.uploadDocument') }));
+
+    expect(typeValues()).toEqual(expect.arrayContaining(['CinCertificate', 'Ape']));
+    expect(screen.getByLabelText(i18n.t('shared.documentUpload.documentType'))).toHaveValue('CinCertificate');
+  });
+});

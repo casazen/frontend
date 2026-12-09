@@ -4,6 +4,7 @@ import { dayStateOf as ticinoDayStateOf, isFutureDay as isFutureTicinoDay } from
 import { closedLineOf as ticinoClosedLineOf } from '@/features/compliance/ticino/ticino-day-text';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { Booking, Property } from '@/types';
+import type { GuestNotificationKind } from '@/types/alloggiati.types';
 import type { SwissNotificationDay, TicinoNotificationDay } from '@/types/swissCompliance.types';
 
 export type SwissStayNotice = 'notified' | 'toNotify' | 'overdue' | 'fromArrival' | 'nothing';
@@ -16,6 +17,10 @@ export function owesSwissNotification(status: Booking['status']): boolean {
 
 export function isSwissProperty(property: Pick<Property, 'country'> | undefined): boolean {
   return property?.country?.toUpperCase() === 'CH';
+}
+
+export function isSwissNotification(kind: GuestNotificationKind | null | undefined): kind is Exclude<GuestNotificationKind, 'Alloggiati'> {
+  return kind === 'Ticino' || kind === 'SwissCanton';
 }
 
 export function isTicinoProperty(property: Pick<Property, 'isInTicino' | 'swissCantonCode'>): boolean {

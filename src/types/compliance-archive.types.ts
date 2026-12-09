@@ -77,8 +77,11 @@ export interface ComplianceBookingArchive {
 
 export type CoverageEvidenceClass = 'OfficialProof' | 'ExternalVerificationRequired' | 'Missing' | 'NotApplicable';
 
-/** What an obligation is about: the Alloggiati communication of a stay, the ISTAT communication or the tourist tax of a month of a property. */
-export type CoverageKind = 'Alloggiati' | 'Istat' | 'TouristTax';
+/**
+ * What an obligation is about: the Alloggiati communication of a stay, the ISTAT communication or the tourist tax of a month of an Italian property, or the
+ * notification of the guests of a stay at a Swiss property to the canton.
+ */
+export type CoverageKind = 'Alloggiati' | 'Istat' | 'TouristTax' | 'SwissGuestNotification';
 
 export interface CoverageRow {
   kind: CoverageKind;

@@ -1,0 +1,94 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { createElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { DashboardPage } from '../dashboard-page';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { dashboardApi } from '@/api/dashboard.api';
+import type { DashboardOverview } from '@/types/dashboard.types';
+
+vi.mock('@/api/dashboard.api', () => ({
+  dashboardApi: {
+    getToday: vi.fn(() => new Promise(() => {})),
+    getOverview: vi.fn(),
+    getIcalFeeds: vi.fn().mockResolvedValue([]),
+  },
+}));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
+vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: null }) }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [], isSuccess: true }) }));
+vi.mock('@/components/layout/app-shell', () => ({
+  AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', null, children),
+}));
+
+function overview(currency: string, currencies: string[]): DashboardOverview {
+  return {
+    period: { kind: 'Month', from: '2026-10-01', to: '2026-10-31', nights: 31 },
+    today: '2026-10-09',
+    propertyCount: 3,
+    occupancy: { occupiedNights: 10, availableNights: 93, closedNights: 0, rate: 0.11 },
+    revenue: { amount: 1234, currency, stayCount: 2, deltaPercent: null },
+    upcoming: { count: 1, previousCount: 0, pendingApproval: 0 },
+    nextArrivals: [],
+    currency,
+    currencies,
+  };
+}
+
+function renderHome() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, otaPartnerApi: false }, isLoading: false }}>
+        <MemoryRouter initialEntries={['/app/short-rent?view=analytics']}>
+          <DashboardPage />
+        </MemoryRouter>
+      </FeatureFlagsContext.Provider>
+    </QueryClientProvider>,
+  );
+}
+
+describe('Home numbers in the currency of the homes', () => {
+  beforeEach(() => {
+    vi.mocked(dashboardApi.getOverview).mockReset();
+  });
+
+  it('writes the revenue of a Swiss-only org in francs, with no currency to choose', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview('CHF', ['CHF']));
+    renderHome();
+
+    const numbers = await screen.findByTestId('home-numbers');
+    expect(numbers).toHaveTextContent(/CHF/);
+    expect(numbers).not.toHaveTextContent(/€/);
+    expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('home-currency-note')).not.toBeInTheDocument();
+  });
+
+  it('keeps an Italian-only org in euros, with no currency to choose', async () => {
+    vi.mocked(dashboardApi.getOverview).mockResolvedValue(overview('EUR', ['EUR']));
+    renderHome();
+
+    expect(await screen.findByTestId('home-numbers')).toHaveTextContent(/€/);
+    expect(screen.queryByTestId('dashboard-currency')).not.toBeInTheDocument();
+  });
+
+  it('lets a mixed org choose the currency, says what the figures cover and asks the server in it', async () => {
+    vi.mocked(dashboardApi.getOverview).mockImplementation(async (query) =>
+      query.currency === 'CHF' ? overview('CHF', ['CHF', 'EUR']) : overview('EUR', ['CHF', 'EUR']),
+    );
+    renderHome();
+
+    const choice = await screen.findByTestId('dashboard-currency');
+    expect(choice).toHaveValue('EUR');
+    expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual(['CHF', 'EUR']);
+    expect(screen.getByTestId('home-currency-note')).toHaveTextContent('EUR');
+
+    fireEvent.change(choice, { target: { value: 'CHF' } });
+
+    await waitFor(() => expect(dashboardApi.getOverview).toHaveBeenLastCalledWith(expect.objectContaining({ currency: 'CHF' })));
+    await waitFor(() => expect(screen.getByTestId('home-numbers')).toHaveTextContent(/CHF/));
+    expect(screen.getByTestId('home-currency-note')).toHaveTextContent('CHF');
+  });
+});
