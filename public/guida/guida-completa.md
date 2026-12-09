@@ -6833,6 +6833,7 @@ Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi 
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
 Funzionalità: Elenco Interventi; Cosa fa: Tutte le richieste fatte, con stato, prezzo e azione da fare; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Pagina dell'intervento; Cosa fa: «Prossimo passo», dettagli, foto del lavoro, fornitore e cronologia; Dove si trova: Interventi › apri una riga; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
+Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero del fornitore, con un messaggio già pronto sulla richiesta; Dove si trova: Pagina dell'intervento › scheda «Fornitore»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un fornitore su WhatsApp
 Funzionalità: Sollecita; Cosa fa: Ricorda al fornitore di rispondere; Dove si trova: Pagina dell'intervento › «Sollecita»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Sollecitare un fornitore
 Funzionalità: Nuovo orario proposto; Cosa fa: Accetti o rifiuti l'orario che il fornitore propone al posto del tuo; Dove si trova: Pagina dell'intervento › «Accetta l'orario»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un nuovo orario proposto
 Funzionalità: Conferma dell'importo; Cosa fa: Confermi un importo finale molto sopra il preventivo prima di pagare; Dove si trova: Pagina dell'intervento › «Conferma l'importo»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Confermare l'importo finale
@@ -7027,9 +7028,17 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto).
-4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono ed e-mail), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
+4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
+
+#### Scrivere a un fornitore su WhatsApp
+
+1. Apri la pagina dell'intervento.
+2. Nella scheda «Fornitore» premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero del fornitore su WhatsApp (sul telefono l'app WhatsApp o WhatsApp Business, sul computer WhatsApp Web o l'app desktop).
+3. Il messaggio è già scritto: dice quale richiesta, per quale casa e per quale giorno. Modificalo se vuoi e invialo da WhatsApp.
+4. Torna alla scheda di CasaZen per continuare. Ogni volta che premi di nuovo il pulsante si riapre la stessa chat, con i messaggi precedenti.
+Attenzione: la conversazione resta solo in WhatsApp: CasaZen non la vede e non la salva, e quello che concordi in chat (orario, prezzo) non cambia la richiesta. Per spostare l'orario o confermare un importo usa i pulsanti della pagina dell'intervento. Il pulsante compare solo se il fornitore ha indicato un numero di telefono; un numero senza prefisso internazionale è considerato italiano.
 
 #### Sollecitare un fornitore
 

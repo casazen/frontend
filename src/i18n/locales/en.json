@@ -12457,6 +12457,12 @@
       "proposalAccepted": "Time accepted: the job is confirmed",
       "proposalRejected": "Time turned down: the request keeps waiting",
       "reminded": "Reminder sent to the supplier"
+    },
+    "whatsApp": {
+      "open": "Message on WhatsApp",
+      "newTab": "(opens WhatsApp in a new tab)",
+      "message": "Hi, I'm writing about the request “{{title}}” for {{place}} that I sent you on CasaZen.",
+      "messageWithDay": "Hi, I'm writing about the request “{{title}}” for {{place}}, {{day}}, that I sent you on CasaZen."
     }
   },
   "invitation": {
@@ -23536,7 +23542,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote",
+        "keywords": "cleaning maintenance availability quote whatsapp",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
@@ -23545,7 +23551,8 @@
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
-          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee."
+          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
+          "To write to a supplier on WhatsApp, open the job and, in the Supplier card, choose Message on WhatsApp: the chat with its number opens in a new tab with a message about the request already written. You send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen; the conversation stays in WhatsApp only, not in CasaZen. The button appears only when the supplier has given a phone number."
         ]
       },
       "troubleshooting": {

@@ -12457,6 +12457,12 @@
       "proposalAccepted": "Orario accettato: l'intervento è confermato",
       "proposalRejected": "Orario rifiutato: la richiesta resta in attesa",
       "reminded": "Sollecito inviato al fornitore"
+    },
+    "whatsApp": {
+      "open": "Scrivi su WhatsApp",
+      "newTab": "(si apre WhatsApp in una nuova scheda)",
+      "message": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}} che ti ho inviato su CasaZen.",
+      "messageWithDay": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}}, {{day}}, che ti ho inviato su CasaZen."
     }
   },
   "invitation": {
@@ -23536,7 +23542,7 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
@@ -23545,7 +23551,8 @@
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
-          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia."
+          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
+          "Per scrivere a un fornitore su WhatsApp apri l’intervento e, nella scheda «Fornitore», scegli «Scrivi su WhatsApp»: si apre in una nuova scheda la chat con il suo numero, con un messaggio già pronto sulla richiesta. Lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen; la conversazione resta solo in WhatsApp, non in CasaZen. Il pulsante compare solo se il fornitore ha indicato un numero di telefono."
         ]
       },
       "troubleshooting": {
