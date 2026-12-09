@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildFaqJsonLd, buildOrganizationJsonLd, buildSiteHead, buildSoftwareApplicationJsonLd, buildWebSiteJsonLd } from '../site-head';
+import { createSiteI18n } from '../site-i18n';
+import { aiPmsFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 
@@ -115,5 +117,19 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
     expect(buildSoftwareApplicationJsonLd(null, 'D')).not.toHaveProperty('url');
     expect(Object.keys(buildSoftwareApplicationJsonLd(null, 'D'))).not.toEqual(expect.arrayContaining(['aggregateRating']));
     expect(buildSoftwareApplicationJsonLd(null, 'D')).not.toHaveProperty('review');
+  });
+
+  it('aiPmsFaq_declaresTenQuestionsWithTheirAnswersInBothLanguages', () => {
+    for (const lng of ['it', 'en'] as const) {
+      const i18n = createSiteI18n(lng);
+      const faq = aiPmsFaq(i18n.t, i18n.language);
+      expect(faq, lng).toHaveLength(10);
+      for (const item of faq) {
+        expect(item.question, lng).not.toMatch(/^site\./);
+        expect(item.answer, lng).not.toMatch(/^site\.|\{\{/);
+      }
+      const head = buildSiteHead({ page: sitePageById('aiPms'), title: 'T', description: 'D', origin: null, legal: NO_LEGAL, faq });
+      expect(head.match(/"@type":"Question"/g), lng).toHaveLength(10);
+    }
   });
 });

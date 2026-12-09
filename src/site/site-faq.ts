@@ -6,7 +6,7 @@ export interface SiteFaqItem {
   answer: string;
 }
 
-const AI_PMS_FAQ_COUNT = 6;
+const AI_PMS_FAQ_COUNT = 10;
 const HOME_FAQ_COUNT = 10;
 
 function faqItems(t: TFunction, language: string, prefix: string, count: number): SiteFaqItem[] {

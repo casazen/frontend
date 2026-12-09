@@ -2,12 +2,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const STYLES = join(process.cwd(), 'src/site/styles');
+const SITE = join(process.cwd(), 'src/site');
+const STYLES = join(SITE, 'styles');
 
 const MOTION_ALLOWED = /@media[^{]*prefers-reduced-motion:\s*no-preference/;
 
 function stylesheets(): string[] {
-  return readdirSync(STYLES).filter((name) => name.endsWith('.css'));
+  const own = readdirSync(STYLES)
+    .filter((name) => name.endsWith('.css'))
+    .map((name) => join('styles', name));
+  return ['site.css', ...own];
 }
 
 function stripComments(css: string): string {
@@ -39,11 +43,17 @@ function animationsOutsideNoPreference(css: string): string[] {
 
 describe('site motion', () => {
   it.each(stylesheets())('%s_hasNoInfiniteAnimation', (name) => {
-    expect(stripComments(readFileSync(join(STYLES, name), 'utf8'))).not.toMatch(/\binfinite\b/);
+    expect(stripComments(readFileSync(join(SITE, name), 'utf8'))).not.toMatch(/\binfinite\b/);
   });
 
   it.each(stylesheets())('%s_animatesOnlyWithoutAReducedMotionPreference', (name) => {
-    expect(animationsOutsideNoPreference(readFileSync(join(STYLES, name), 'utf8'))).toEqual([]);
+    expect(animationsOutsideNoPreference(readFileSync(join(SITE, name), 'utf8'))).toEqual([]);
+  });
+
+  it('siteCss_keepsNoneOfTheRetiredLoopsOfTheOldHero', () => {
+    const css = stripComments(readFileSync(join(SITE, 'site.css'), 'utf8'));
+    expect(css).not.toMatch(/@keyframes\s+cz-(orbit|float|glow)/);
+    expect(css).not.toMatch(/\.cz-(3d-(scene|screen|chip|core|carousel|stage)|day)\b/);
   });
 
   it('animationsOutsideNoPreference_findsAnAnimationOutsideTheMediaQuery', () => {

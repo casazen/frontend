@@ -114,11 +114,20 @@ export function ChannelsStrip() {
   );
 }
 
-export function ChannelsCatalogue() {
+/**
+ * The catalogue of channels and tools. On the home (`lead`) it is the only channels band: the claim is its heading and the iCal
+ * caveat sits right under it, above the logos, so the two are never read apart.
+ */
+export function ChannelsCatalogue({ lead = false }: { lead?: boolean }) {
   const { t } = useTranslation();
   const [active, setActive] = useState<IntegrationGroupId>('ota');
   return (
-    <Section title={t('site.home.channels.catalogTitle')} intro={t('site.home.channels.catalogIntro')} tone="cream">
+    <Section
+      title={t(lead ? 'site.home.channels.title' : 'site.home.channels.catalogTitle')}
+      intro={t(lead ? 'site.home.channels.note' : 'site.home.channels.catalogIntro')}
+      tone={lead ? 'plain' : 'cream'}
+      align={lead ? 'center' : 'start'}
+    >
       <div id="integrazioni" className="scroll-mt-24">
         <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="mb-6 flex flex-wrap gap-2">
           {INTEGRATION_GROUPS.map((group) => (
@@ -145,8 +154,8 @@ export function ChannelsCatalogue() {
           <CategoryPanel key={group.id} group={group} active={active === group.id} />
         ))}
       </div>
-      <p className="mt-8 max-w-3xl text-sm text-ink-500">{t('site.home.channels.note')}</p>
-      <p className="mt-2 max-w-3xl text-xs text-ink-500">{t('site.home.channels.trademarks')}</p>
+      {lead ? null : <p className="mt-8 max-w-3xl text-sm text-ink-500">{t('site.home.channels.note')}</p>}
+      <p className={`${lead ? 'mt-8' : 'mt-2'} max-w-3xl text-xs text-ink-500`}>{t('site.home.channels.trademarks')}</p>
     </Section>
   );
 }
@@ -248,30 +257,6 @@ export function ProductShowcase({ only }: { only?: readonly ExplorerKey[] } = {}
         )}
       </div>
       <p className="mt-6 text-sm text-ink-500">{t('site.home.showcase.caption')}</p>
-    </Section>
-  );
-}
-
-export function SiteExamples() {
-  const { t } = useTranslation();
-  const items = [
-    { key: 'host', src: '/site/host-site.webp' },
-    { key: 'supplier', src: '/site/supplier-site.webp' },
-  ] as const;
-  return (
-    <Section title={t('site.home.examples.title')} intro={t('site.home.examples.intro')} tone="cream">
-      <div className="grid gap-10 lg:grid-cols-2">
-        {items.map((item) => (
-          <figure key={item.key}>
-            <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
-            <figcaption className="mt-4">
-              <h3 className="font-display text-xl font-semibold text-ink-800">{t(`site.home.examples.${item.key}.title`)}</h3>
-              <p className="mt-2 text-base leading-relaxed text-ink-500">{t(`site.home.examples.${item.key}.text`)}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className="mt-6 text-sm text-ink-500">{t('site.home.examples.caption')}</p>
     </Section>
   );
 }

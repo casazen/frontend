@@ -56,12 +56,15 @@ interface SectionProps {
   tone?: SectionTone;
   icon?: LucideIcon;
   tint?: Tint;
+  id?: string;
+  align?: 'start' | 'center';
 }
 
-export function Section({ title, intro, children, tone = 'plain', icon, tint = 'terra' }: SectionProps) {
+export function Section({ title, intro, children, tone = 'plain', icon, tint = 'terra', id, align = 'start' }: SectionProps) {
   const style = SECTION[tone];
+  const centered = align === 'center';
   return (
-    <section className={`relative overflow-hidden ${style.band}`}>
+    <section id={id} className={`relative overflow-hidden ${style.band}`}>
       {tone === 'ink' ? (
         <CasaZenRing size={420} color="#ff9b6b" className="pointer-events-none absolute -right-24 -top-28 opacity-[0.12]" />
       ) : null}
@@ -71,8 +74,10 @@ export function Section({ title, intro, children, tone = 'plain', icon, tint = '
             <IconTile icon={icon} tint={tint} large />
           </div>
         ) : null}
-        <h2 className={`max-w-4xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl ${style.title}`}>{title}</h2>
-        {intro && <p className={`mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed sm:text-lg ${style.intro}`}>{intro}</p>}
+        <h2 className={`max-w-4xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl ${centered ? 'mx-auto text-center' : ''} ${style.title}`}>{title}</h2>
+        {intro && (
+          <p className={`mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed sm:text-lg ${centered ? 'mx-auto text-center' : ''} ${style.intro}`}>{intro}</p>
+        )}
         {children && <div className="mt-6 sm:mt-9">{children}</div>}
       </div>
     </section>
@@ -134,12 +139,12 @@ export function BulletList({ items }: { items: string[] }) {
   );
 }
 
-const BUTTON = 'inline-flex items-center justify-center rounded-full px-6 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
+const BUTTON = 'inline-flex items-center justify-center rounded-full border px-6 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
 
 export function PrimaryLink({ href, children, inverse = false, onClick }: { href: string; children: ReactNode; inverse?: boolean; onClick?: () => void }) {
   const colors = inverse
-    ? 'bg-terra-400 text-ink-800 hover:bg-terra-300 focus-visible:outline-white'
-    : 'bg-terra-600 text-white hover:bg-terra-800 focus-visible:outline-terra-700';
+    ? 'border-transparent bg-terra-400 text-ink-800 hover:bg-terra-300 focus-visible:outline-white'
+    : 'border-transparent bg-terra-600 text-white hover:bg-terra-800 focus-visible:outline-terra-700';
   return (
     <a href={href} onClick={onClick} className={`${BUTTON} ${colors} shadow-sm`}>
       {children}
@@ -149,8 +154,8 @@ export function PrimaryLink({ href, children, inverse = false, onClick }: { href
 
 export function SecondaryLink({ href, children, inverse = false, onClick }: { href: string; children: ReactNode; inverse?: boolean; onClick?: () => void }) {
   const colors = inverse
-    ? 'border border-white/40 text-white hover:bg-white/10 focus-visible:outline-white'
-    : 'border border-ink-700/25 bg-white/70 text-ink-800 hover:border-ink-700/60 hover:bg-white focus-visible:outline-terra-700';
+    ? 'border-white/40 text-white hover:bg-white/10 focus-visible:outline-white'
+    : 'border-ink-700/25 bg-white/70 text-ink-800 hover:border-ink-700/60 hover:bg-white focus-visible:outline-terra-700';
   return (
     <a href={href} onClick={onClick} className={`${BUTTON} ${colors}`}>
       {children}
@@ -170,21 +175,6 @@ export function PageHeader({ title, intro, children, preview }: { title: string;
         </div>
         {preview}
       </div>
-    </section>
-  );
-}
-
-export function FactsStrip({ items }: { items: { value: string; label: string }[] }) {
-  return (
-    <section className="border-y border-ink-700/10 bg-white">
-      <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((item) => (
-          <div key={item.value}>
-            <dt className="font-display text-3xl font-semibold tracking-tight text-terra-700 lining-nums sm:text-4xl">{item.value}</dt>
-            <dd className="mt-2 text-sm leading-relaxed text-ink-500">{item.label}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }

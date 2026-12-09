@@ -75,9 +75,9 @@ html {
   background-color: var(--cream-50);
 }
 
-/* Anchors of the header do not hide what they lead to behind the sticky bar. */
+/* Anchors of the header do not hide what they lead to behind the sticky bar (`--cz-header-h`, `styles/cz-reach.css`). */
 html {
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--cz-header-h, 4.25rem) + 1rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -87,9 +87,9 @@ html {
 }
 
 /*
- * The 3D of the AI sections (`components/ai-3d.tsx`, `components/ai-sections.tsx`): CSS transforms only. The pointer writes
- * `--cz-tilt-x` and `--cz-tilt-y`; the scroll reveals the cards where the browser supports scroll-driven animations. Under
- * `prefers-reduced-motion` nothing moves: the scene keeps its depth, standing still.
+ * Depth of the pricing cards (`components/ai-sections.tsx`): CSS transforms only. The pointer writes `--cz-tilt-x` and
+ * `--cz-tilt-y` (`use-tilt.ts`); the scroll reveals the cards where the browser supports scroll-driven animations. Under
+ * `prefers-reduced-motion` nothing moves. The 3D of the other bands lives in their own stylesheets under `styles/`.
  */
 .cz-ai-gradient {
   color: var(--terra-700);
@@ -112,155 +112,9 @@ html {
   }
 }
 
-.cz-3d-stage,
 .cz-3d-tilt {
   --cz-tilt-x: 0deg;
   --cz-tilt-y: 0deg;
-}
-
-.cz-3d-stage {
-  perspective: 1400px;
-}
-
-.cz-3d-scene {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(6deg + var(--cz-tilt-x))) rotateY(calc(-12deg + var(--cz-tilt-y)));
-  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.cz-3d-screen {
-  position: absolute;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid rgb(23 44 46 / 0.12);
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 40px 70px -30px rgb(23 44 46 / 0.55), 0 12px 24px -12px rgb(23 44 46 / 0.3);
-}
-
-.cz-3d-screen--back {
-  top: 0;
-  right: 0;
-  width: 76%;
-  transform: translateZ(-90px) translateY(-2%);
-  filter: saturate(0.85);
-}
-
-.cz-3d-screen--front {
-  bottom: 4%;
-  left: 0;
-  width: 80%;
-  transform: translateZ(40px);
-}
-
-.cz-3d-scene__core {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  transform: translateZ(150px);
-}
-
-.cz-3d-chips {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  pointer-events: none;
-  transform-style: preserve-3d;
-}
-
-.cz-3d-chip {
-  position: absolute;
-  display: inline-flex;
-  max-width: 62%;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid rgb(23 44 46 / 0.08);
-  border-radius: 999px;
-  background: #fff;
-  padding: 0.45rem 0.85rem;
-  color: var(--ink-700);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.25;
-  box-shadow: 0 18px 30px -16px rgb(23 44 46 / 0.5);
-  transform: translateZ(var(--cz-depth, 110px));
-}
-
-.cz-3d-chip--1 { top: 6%; left: 2%; --cz-depth: 120px; }
-.cz-3d-chip--2 { top: 30%; right: 2%; --cz-depth: 170px; }
-.cz-3d-chip--3 { top: 52%; left: 4%; --cz-depth: 200px; }
-.cz-3d-chip--4 { bottom: 4%; left: 30%; --cz-depth: 130px; }
-.cz-3d-chip--5 { top: -2%; right: 18%; --cz-depth: 90px; }
-
-.cz-3d-chip__dot {
-  width: 0.55rem;
-  height: 0.55rem;
-  flex: none;
-  border-radius: 999px;
-  background: var(--salvia-600);
-  box-shadow: 0 0 0 4px rgb(11 116 97 / 0.18);
-}
-
-@media (max-width: 639px) {
-  .cz-3d-scene {
-    transform: rotateX(calc(4deg + var(--cz-tilt-x))) rotateY(calc(-6deg + var(--cz-tilt-y)));
-  }
-  .cz-3d-chip {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.65rem;
-    transform: translateZ(60px);
-  }
-  .cz-3d-chip--4,
-  .cz-3d-chip--5 {
-    display: none;
-  }
-  .cz-3d-scene__core {
-    transform: translateZ(150px) scale(0.7);
-    transform-origin: bottom right;
-  }
-}
-
-.cz-3d-core {
-  position: relative;
-  transform-style: preserve-3d;
-}
-
-.cz-3d-core__glow {
-  position: absolute;
-  inset: 12%;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgb(255 155 107 / 0.55), rgb(255 155 107 / 0) 70%);
-  filter: blur(14px);
-}
-
-.cz-3d-core__orbit {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  transform-style: preserve-3d;
-}
-
-.cz-3d-core__orbit--a { transform: rotateX(70deg) rotateZ(0deg); }
-.cz-3d-core__orbit--b { transform: rotateY(64deg) rotateZ(0deg); }
-.cz-3d-core__orbit--c { transform: rotateX(-35deg) rotateY(28deg) rotateZ(0deg); }
-
-.cz-3d-core__house {
-  position: absolute;
-  inset: 28%;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--ink-800);
-  box-shadow: 0 16px 36px -10px rgb(23 44 46 / 0.6), inset 0 0 0 2px rgb(255 155 107 / 0.35);
-  transform: translateZ(30px);
-}
-
-.cz-3d-tilt {
   perspective: 900px;
 }
 
@@ -269,93 +123,7 @@ html {
   transition: transform 250ms ease-out;
 }
 
-.cz-day::before {
-  position: absolute;
-  top: 0.5rem;
-  bottom: 0.5rem;
-  left: calc(1.125rem - 1px);
-  width: 2px;
-  background: linear-gradient(to bottom, var(--terra-500), rgb(226 98 45 / 0));
-  content: '';
-}
-
-@media (min-width: 640px) {
-  .cz-day::before {
-    left: calc(1.375rem - 1px);
-  }
-}
-
-.cz-day__dot {
-  box-shadow: 0 0 0 6px rgb(255 155 107 / 0.16);
-}
-
-@media (min-width: 1024px) {
-  .cz-day__shot {
-    transform: perspective(1200px) rotateY(-9deg) rotateX(3deg);
-    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .cz-day__item:nth-child(even) .cz-day__shot {
-    transform: perspective(1200px) rotateY(9deg) rotateX(3deg);
-  }
-  .cz-day__item:hover .cz-day__shot {
-    transform: perspective(1200px) scale(1.02);
-  }
-}
-
-.cz-3d-carousel {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  perspective: 1600px;
-  transform-style: preserve-3d;
-}
-
-.cz-3d-carousel__slide {
-  position: absolute;
-  inset: 0;
-  z-index: calc(10 - var(--cz-distance, 0));
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid rgb(23 44 46 / 0.12);
-  border-radius: 1rem;
-  background: #fff;
-  box-shadow: 0 40px 70px -30px rgb(23 44 46 / 0.5);
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-  transform: translateX(calc(var(--cz-offset, 0) * 16%)) translateZ(calc(var(--cz-distance, 0) * -260px))
-    rotateY(calc(var(--cz-offset, 0) * -34deg));
-  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 400ms ease, visibility 0s linear 650ms;
-}
-
-.cz-3d-carousel__slide[data-near] {
-  opacity: 0.7;
-  visibility: visible;
-  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 400ms ease;
-}
-
-.cz-3d-carousel__slide:not([aria-hidden]) {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .cz-3d-core__orbit--a { animation: cz-orbit-a 16s linear infinite; }
-  .cz-3d-core__orbit--b { animation: cz-orbit-b 12s linear infinite reverse; }
-  .cz-3d-core__orbit--c { animation: cz-orbit-c 9s linear infinite; }
-  .cz-3d-core__glow { animation: cz-glow 4s ease-in-out infinite; }
-  .cz-3d-chip { animation: cz-float 6s ease-in-out infinite; }
-  .cz-3d-chip--2 { animation-delay: -1.2s; }
-  .cz-3d-chip--3 { animation-delay: -2.4s; }
-  .cz-3d-chip--4 { animation-delay: -3.6s; }
-  .cz-3d-chip--5 { animation-delay: -4.8s; }
-  .cz-3d-chip__dot { animation: cz-glow 2.4s ease-in-out infinite; }
-
-  @keyframes cz-orbit-a { to { transform: rotateX(70deg) rotateZ(360deg); } }
-  @keyframes cz-orbit-b { to { transform: rotateY(64deg) rotateZ(360deg); } }
-  @keyframes cz-orbit-c { to { transform: rotateX(-35deg) rotateY(28deg) rotateZ(360deg); } }
-  @keyframes cz-glow { 50% { opacity: 0.55; } }
-  @keyframes cz-float { 50% { translate: 0 -0.6rem; } }
-
   @supports (animation-timeline: view()) {
     .cz-reveal {
       animation: cz-reveal linear both;
@@ -372,11 +140,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cz-3d-scene,
-  .cz-3d-tilt__body,
-  .cz-day__shot,
-  .cz-3d-carousel__slide,
-  .cz-3d-carousel__slide[data-near] {
+  .cz-3d-tilt__body {
     transition: none;
   }
 }

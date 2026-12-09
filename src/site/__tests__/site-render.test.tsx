@@ -148,6 +148,53 @@ describe('public site render (SEO-VETRINA)', () => {
     }
   });
 
+  it('render_home_hasItsBandsInTheOrderOfThePage', () => {
+    for (const lng of ['it', 'en'] as const) {
+      const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
+      const bands = [
+        doc.querySelector('main [data-cz-hero]'),
+        doc.querySelector('main .cz-prism-band'),
+        doc.querySelector('main #ai-al-lavoro'),
+        doc.querySelector('main #automazioni'),
+        doc.querySelector('main .cz-italy-band'),
+        doc.querySelector('main #sito-diretto-title'),
+        doc.querySelector('main #integrazioni'),
+        doc.querySelector('main #prezzi'),
+        doc.querySelector('main #guide-comuni-title'),
+        doc.querySelector('main #invito'),
+      ];
+      bands.forEach((band, index) => expect(band, `${lng} band ${index}`).not.toBeNull());
+      for (let index = 1; index < bands.length; index += 1) {
+        const order = bands[index - 1]!.compareDocumentPosition(bands[index]!);
+        expect(order & Node.DOCUMENT_POSITION_FOLLOWING, `${lng} band ${index}`).toBeTruthy();
+      }
+      expect(doc.querySelector('#come-funziona'), lng).toBeNull();
+      expect(doc.querySelector('#invito form[role="search"][action="/search"]'), lng).not.toBeNull();
+      expect(doc.querySelector('aside.cz-reach-bar'), lng).not.toBeNull();
+    }
+  });
+
+  it.each(SITE_PAGES.map((page) => page.id))('render_%s_hasNoDuplicateId', (page) => {
+    for (const lng of ['it', 'en'] as const) {
+      const doc = new DOMParser().parseFromString(render(page, LEGAL, lng), 'text/html');
+      const ids = Array.from(doc.querySelectorAll('[id]'), (node) => node.id);
+      expect(ids.filter((id, index) => ids.indexOf(id) !== index), `${page} ${lng}`).toEqual([]);
+    }
+  });
+
+  it('render_aiPms_isThePillarWithATocWhoseTargetsExistAndTenQuestions', () => {
+    for (const lng of ['it', 'en'] as const) {
+      const doc = new DOMParser().parseFromString(render('aiPms', LEGAL, lng), 'text/html');
+      const links = Array.from(doc.querySelectorAll('nav.cz-pillar-toc a'), (link) => link.getAttribute('href') ?? '');
+      expect(links, lng).toEqual(['#cosa-e', '#prova', '#automazioni', '#differenze', '#limiti', '#prezzi', '#domande']);
+      for (const href of links) expect(doc.getElementById(href.slice(1)), `${lng} ${href}`).not.toBeNull();
+      expect(doc.querySelectorAll('#domande details'), lng).toHaveLength(10);
+      expect(doc.querySelectorAll('#automazioni h3[id^="ai-"]'), lng).toHaveLength(12);
+      expect(doc.querySelector('main .cz-pillar-hero'), lng).not.toBeNull();
+      expect(doc.querySelector('main > .cz-pillar-toc, main > nav.cz-pillar-toc'), lng).not.toBeNull();
+    }
+  });
+
   it('render_withoutAContactAddress_saysTheAccessIsByInvitationAndShowsNoMailto', () => {
     const html = render('home', { ...LEGAL, email: null });
     expect(html).not.toContain('mailto:');

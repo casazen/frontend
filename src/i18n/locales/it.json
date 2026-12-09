@@ -28379,8 +28379,8 @@
         "description": "Per chi affitta a lungo termine: contratti 4+4, 3+2 e transitori, canoni con Stripe, promemoria di registrazione (RLI) e cedolare secca."
       },
       "aiPms": {
-        "title": "PMS AI per affitti brevi e lunghi: cos’è e cosa automatizza | CasaZen",
-        "description": "CasaZen è il PMS AI per host, property manager e agenzie: assistente messaggi, agenti AI per pulizie e check-in, annunci dalle foto, prezzi con l'AI e adempimenti in un unico gestionale. Piani da € 29 al mese."
+        "title": "PMS AI: cos'è, come funziona e cosa automatizza | CasaZen",
+        "description": "Cos'è un PMS AI e cosa automatizza: risposte agli ospiti, pulizie, prezzi, annunci e adempimenti, con l'autonomia che scegli tu. Cosa non fa, e piani da € 29 al mese."
       }
     },
     "areas": {
@@ -28656,62 +28656,6 @@
       }
     },
     "home": {
-      "hero": {
-        "eyebrow": "Per host, property manager e proprietari",
-        "title1": "Affitti in regola.",
-        "title2": "Prenotazioni dirette.",
-        "title3": "Zero commissioni CasaZen.",
-        "subtitle": "Il gestionale pensato per le regole italiane: adempimenti (CIN, ospiti, imposta di soggiorno), calendario, sito di prenotazione e fornitori in un'unica app, per affitti brevi e lunghi.",
-        "ctaHow": "Scopri come funziona"
-      },
-      "facts": {
-        "item1Value": "0%",
-        "item1Label": "di commissioni CasaZen sulle prenotazioni del tuo sito (restano quelle di Stripe)",
-        "item2Value": "4 agenti AI",
-        "item2Label": "pronti da attivare: pulizia al check-out, istruzioni prima dell'arrivo, richiesta di recensione, promemoria dei documenti",
-        "item3Value": "14 lingue",
-        "item3Label": "per i testi dell'annuncio scritti dall'AI a partire dalle foto",
-        "item4Value": "4+4 · 3+2",
-        "item4Label": "i contratti di affitto lungo, transitori compresi"
-      },
-      "contrast": {
-        "title": "Meno fogli di calcolo, meno scadenze dimenticate",
-        "intro": "Gli adempimenti cambiano da comune a comune e i dati finiscono ovunque. CasaZen li tiene insieme, con le date e le fonti ufficiali.",
-        "beforeTitle": "Come si fa di solito",
-        "before1": "Il CIN, i dati degli ospiti e le scadenze su fogli di calcolo e promemoria sparsi.",
-        "before2": "L'imposta di soggiorno calcolata a mano, comune per comune.",
-        "before3": "I calendari dei portali da controllare uno per uno.",
-        "before4": "Pulizie e manutenzione chieste con chat e telefonate.",
-        "afterTitle": "Con CasaZen",
-        "after1": "Il CIN controllato, i dati degli ospiti raccolti online e le scadenze di Alloggiati Web sempre in vista.",
-        "after2": "L'imposta calcolata per notte con le regole del comune, dove la tariffa è disponibile.",
-        "after3": "Un calendario solo, allineato ai portali tramite iCal.",
-        "after4": "Le richieste ai fornitori della zona, con stato e storico."
-      },
-      "how": {
-        "title": "Come funziona",
-        "intro": "Dall'attivazione dell'alloggio alla prima prenotazione, un passo alla volta.",
-        "step1Title": "Attiva il tuo alloggio",
-        "step1Text": "Una procedura guidata controlla dati, CIN, documenti e dotazioni di sicurezza prima di pubblicarlo.",
-        "step2Title": "Ricevi prenotazioni",
-        "step2Text": "Arrivano dal tuo sito di prenotazione diretta e i calendari dei portali restano allineati via iCal. L'ospite paga sul tuo conto Stripe.",
-        "step3Title": "Resta in regola",
-        "step3Text": "Gli ospiti fanno il check-in online, CasaZen prepara il file per Alloggiati Web e riepiloga l'imposta di soggiorno per comune e mese."
-      },
-      "compliance": {
-        "title": "Adempimenti italiani sotto controllo",
-        "intro": "Le regole cambiano da comune a comune. CasaZen ti dice cosa manca e quando scade.",
-        "cinTitle": "CIN",
-        "cinText": "Controllo del formato ufficiale del Codice Identificativo Nazionale e avvisi quando manca o non è valido. Sulle pagine pubbliche il CIN compare solo quando è valido.",
-        "alloggiatiTitle": "Comunicazione degli ospiti",
-        "alloggiatiText": "Raccogli i dati degli ospiti con le tabelle ufficiali di Alloggiati Web, tieni d'occhio le scadenze di 6 e 24 ore e scarica il file pronto da caricare sul portale della Polizia di Stato.",
-        "checkinTitle": "Check-in online",
-        "checkinText": "Qualche giorno prima dell'arrivo gli ospiti ricevono un link e inseriscono i propri dati, per tutti i componenti del soggiorno.",
-        "touristTaxTitle": "Imposta di soggiorno",
-        "touristTaxText": "Calcolo per notte con le regole del comune (stagioni, età, notti massime) dove la tariffa è disponibile, incluso nel totale della prenotazione, e report per comune e mese in CSV o PDF.",
-        "wizardTitle": "Attivazione guidata",
-        "wizardText": "Una procedura passo passo controlla dati, CIN, documenti e dotazioni di sicurezza prima di pubblicare un alloggio."
-      },
       "booking": {
         "title": "Il tuo sito di prenotazione diretta, senza commissioni CasaZen",
         "text": "Un sito con i tuoi alloggi, il tuo logo e i tuoi colori. L'ospite paga online con Stripe direttamente sul tuo conto: CasaZen non trattiene commissioni sulle prenotazioni (restano quelle di Stripe).",
@@ -28720,33 +28664,6 @@
         "point2": "L'ospite paga subito, più tardi o in struttura",
         "point3": "Le tue pagine di privacy e termini",
         "point4": "Pagine pronte per i motori di ricerca, con i dati strutturati di ogni alloggio"
-      },
-      "operations": {
-        "title": "Il lavoro di tutti i giorni",
-        "agentsTitle": "AI Agents",
-        "agentsText": "Con il modulo opzionale AI Agents puoi assegnare a un agente la pulizia dopo il check-out o le istruzioni di arrivo. Scegli un agente pronto o definisci il tuo obiettivo e le azioni che può eseguire.",
-        "calendarTitle": "Calendario e iCal",
-        "calendarText": "Prenotazioni, blocchi e sincronizzazione dei calendari iCal di Airbnb, Booking.com e altri portali, aggiornata circa ogni 15 minuti.",
-        "suppliersTitle": "Fornitori della zona",
-        "suppliersText": "Chiedi pulizie, manutenzione, lavanderia o biancheria ai fornitori registrati nel tuo comune e segui ogni richiesta fino alla fine.",
-        "fiscalTitle": "Stime fiscali",
-        "fiscalText": "Riepiloghi per la cedolare secca e per la dichiarazione dei redditi: stime di supporto, da verificare con il tuo commercialista.",
-        "longRentTitle": "Anche affitti lunghi",
-        "longRentText": "Contratti 4+4, 3+2 e transitori, promemoria delle scadenze e canoni pagabili online.",
-        "intro": "Calendario, fornitori, conti e affitti lunghi nello stesso posto."
-      },
-      "audience": {
-        "title": "Per chi è CasaZen",
-        "intro": "Con un alloggio o con molti, le regole sono le stesse: CasaZen le segue per te.",
-        "hostTitle": "Host con pochi alloggi",
-        "hostText": "Metti in ordine adempimenti e calendario una volta sola: CasaZen ti avvisa quando manca qualcosa e quando scade.",
-        "managerTitle": "Property manager",
-        "managerText": "Più alloggi sotto controllo: adempimenti, calendari e richieste ai fornitori nello stesso posto, alloggio per alloggio.",
-        "landlordTitle": "Proprietari di affitti lunghi",
-        "landlordText": "Contratti 4+4, 3+2 e transitori, canoni pagabili online e promemoria delle scadenze, anche della registrazione.",
-        "supplierTitle": "Imprese e professionisti",
-        "supplierText": "Pulizie, manutenzione, lavanderia: ricevi le richieste degli host della tua zona e gestiscile da un'unica pagina.",
-        "supplierCta": "Per i fornitori"
       },
       "guides": {
         "title": "Guide gratuite per comune",
@@ -28854,20 +28771,6 @@
         "seeAll": "Vedi tutti",
         "catalogTitle": "Tutti i canali e gli strumenti",
         "catalogIntro": "L'elenco completo dei canali di vendita e dei partner che si possono collegare, per categoria."
-      },
-      "rents": {
-        "title": "Affitti brevi o affitti lunghi: due percorsi, un solo gestionale",
-        "intro": "CasaZen ha un percorso dedicato a ciascun modo di affittare, con le sue regole e i suoi strumenti.",
-        "short": {
-          "title": "Affitti brevi",
-          "text": "CIN, Alloggiati Web, imposta di soggiorno, calendario e un sito di prenotazione diretta tuo.",
-          "cta": "Scopri gli affitti brevi"
-        },
-        "long": {
-          "title": "Affitti lunghi",
-          "text": "Contratti 4+4, 3+2 e transitori, canoni con Stripe e scadenze di registrazione sempre sotto controllo.",
-          "cta": "Scopri gli affitti lunghi"
-        }
       },
       "showcase": {
         "title": "CasaZen al lavoro",
@@ -29311,195 +29214,8 @@
         "eyebrow": "PMS con AI per affitti brevi e lunghi",
         "title1": "Automatizza i tuoi affitti.",
         "title2": "Il resto lo gestisce l'AI.",
-        "subtitle": "CasaZen è il PMS con intelligenza artificiale che lavora con te tutti i giorni: prepara le risposte agli ospiti nella loro lingua, organizza la pulizia dopo ogni check-out, scrive annunci e campagne, suggerisce i prezzi e porta avanti check-in e adempimenti. Tu scegli cosa lasciare all'AI e approvi quando serve.",
         "ctaWatch": "Guarda l'AI al lavoro",
-        "ctaPrices": "Vedi i prezzi",
-        "tourLabel": "Oppure prova una demo, senza account:",
-        "chipsLabel": "Automazioni che l'AI sta portando avanti",
-        "chips": {
-          "reply": "Risposta pronta in tedesco",
-          "cleaning": "Pulizia organizzata dopo il check-out",
-          "price": "Prezzo suggerito per il weekend",
-          "document": "Documento letto, dati compilati",
-          "checkin": "Link del check-in inviato"
-        }
-      },
-      "automations": {
-        "title": "Cosa puoi lasciare all'AI",
-        "intro": "Dodici attività che CasaZen fa al posto tuo. Accanto a ognuna vedi quanto lavora da sola: ti suggerisce, prepara e aspetta il tuo sì, oppure agisce da sola dopo che l'hai attivata.",
-        "messages": {
-          "title": "Risposte agli ospiti",
-          "text": "L'assistente legge ogni messaggio, capisce di cosa si tratta e prepara la risposta nella lingua dell'ospite, con il tuo tono e le informazioni della casa. Le richieste delicate diventano un «Da fare»; il resto lo approvi e lo invii con un tocco."
-        },
-        "agents": {
-          "title": "Agenti AI",
-          "text": "Pulizia al check-out, istruzioni prima dell'arrivo, richiesta di recensione, promemoria dei documenti: l'agente legge ogni soggiorno e sceglie quali azioni eseguire. Lo provi su una prenotazione, poi lo attivi e lavora da solo, con il registro di ciò che fa."
-        },
-        "autopilot": {
-          "title": "Gestisci con AI",
-          "text": "Un clic sugli adempimenti del giorno: CasaZen prepara il piano, manda agli ospiti il link per completare i dati, chiude le partenze passate e ti scrive i promemoria per WhatsApp e SMS. Parte solo quando premi «Avvia»."
-        },
-        "ask": {
-          "title": "Chiedi a CasaZen",
-          "text": "Scrivi come parli: «prenotazione di Rossi», «fatture di marzo», «prepara le istruzioni di arrivo». CasaZen trova ciò che cerchi o prepara la bozza della guida della casa, delle regole o dell'annuncio, che salvi tu."
-        },
-        "listing": {
-          "title": "Annunci dalle foto",
-          "text": "Carica le foto: l'AI scrive titolo, descrizione, spazi, zona e regole della casa, fino a 14 lingue. Rivedi i testi e li applichi all'annuncio."
-        },
-        "price": {
-          "title": "Prezzo con l'AI",
-          "text": "Dai dati della casa e dai prezzi di alloggi simili nel tuo comune, CasaZen propone prezzo a notte, pulizia, soggiorno minimo e supplemento weekend, e ti spiega perché."
-        },
-        "checkin": {
-          "title": "Check-in che si compila da solo",
-          "text": "L'ospite fotografa il documento e CasaZen ne legge i dati; con il suo consenso l'AI completa i campi mancanti. Il volto viene confrontato con il documento e i casi dubbi passano a una persona."
-        },
-        "translation": {
-          "title": "Messaggi tradotti",
-          "text": "Leggi i messaggi degli ospiti nella tua lingua e rispondi nella loro: la traduzione entra nella risposta solo quando la scegli."
-        },
-        "suppliers": {
-          "title": "Interventi descritti a parole",
-          "text": "Racconta il problema come lo diresti al telefono: l'AI sceglie il servizio, l'urgenza, la nota per il fornitore e a chi chiedere nella tua zona."
-        },
-        "marketing": {
-          "title": "Campagne e social",
-          "text": "Email, newsletter e post scritti con la tua voce, gruppi di ospiti descritti con una frase, eventi della zona trovati sul web. Nulla parte senza la tua approvazione."
-        },
-        "reviews": {
-          "title": "Risposte alle recensioni",
-          "text": "Per ogni nuova recensione l'assistente prepara una risposta adatta al tono dell'ospite: la rivedi e la pubblichi tu."
-        },
-        "mandates": {
-          "title": "Mandati dei proprietari",
-          "text": "Per le agenzie: l'AI legge il mandato firmato e precompila commissioni, base di calcolo, IVA e forfait di pulizia e biancheria. Tu controlli e confermi."
-        }
-      },
-      "modes": {
-        "suggest": {
-          "badge": "Ti suggerisce",
-          "title": "Ti suggerisce",
-          "text": "L'AI propone testi, prezzi e scelte: tu li usi, li cambi o li scarti.",
-          "example1": "Prezzo a notte e supplementi",
-          "example2": "Titolo e descrizione dell'annuncio",
-          "example3": "Servizio e fornitore per un intervento"
-        },
-        "approve": {
-          "badge": "Tu approvi",
-          "title": "Prepara, tu approvi",
-          "text": "L'AI prepara il lavoro e lo mette in «Da approvare»: parte solo con il tuo sì.",
-          "example1": "Risposte agli ospiti e alle recensioni",
-          "example2": "Campagne email e post",
-          "example3": "Il piano di «Gestisci con AI»"
-        },
-        "auto": {
-          "badge": "Automatico",
-          "title": "Lavora da sola",
-          "text": "Gli agenti che attivi agiscono da soli sugli eventi dei soggiorni, con le tue regole e i tuoi modelli di messaggio.",
-          "example1": "Pulizia organizzata dopo ogni check-out",
-          "example2": "Istruzioni prima dell'arrivo",
-          "example3": "Promemoria dei documenti e richiesta di recensione"
-        }
-      },
-      "control": {
-        "title": "Decidi tu quanto lasciare all'AI",
-        "intro": "Ogni automazione ha il suo livello di autonomia e puoi cambiarlo quando vuoi. Si parte con calma: prima le proposte, poi le bozze da approvare, infine gli agenti che lavorano da soli.",
-        "privacy": "I dati personali che non servono vengono tolti prima di chiedere all'AI, e i codici di accesso non passano mai da lei.",
-        "test": "Modalità di prova e simulazione: vedi cosa farebbe un agente su una prenotazione vera prima di attivarlo.",
-        "log": "Registro delle esecuzioni: per ogni soggiorno sai cosa ha fatto l'agente e cosa ha scelto di non fare.",
-        "notice": "I testi scritti dall'AI sono segnalati e restano bozze finché non li approvi."
-      },
-      "day": {
-        "title": "Una giornata con CasaZen AI",
-        "intro": "Così lavora l'AI mentre tu ti occupi d'altro. Gli orari sono un esempio: le automazioni partono dagli eventi dei soggiorni, non da un orologio.",
-        "caption": "Schermate registrate dall'app con dati di esempio.",
-        "arrivals": {
-          "title": "Gli arrivi di oggi, sotto controllo",
-          "text": "Premi «Gestisci con AI»: chi non ha completato i dati riceve il link del check-in, le partenze passate si chiudono e i promemoria per WhatsApp sono pronti da mandare.",
-          "alt": "Finestra «Gestisci con AI» con il piano: cosa fa CasaZen, cosa aspetta e cosa resta a te"
-        },
-        "messages": {
-          "title": "I messaggi della notte, con la risposta pronta",
-          "text": "L'assistente ha letto i messaggi arrivati mentre dormivi e ha preparato le risposte nella lingua di ogni ospite. Le rileggi e le approvi una dopo l'altra.",
-          "alt": "Conversazione con un ospite e la bozza di risposta preparata dall'assistente"
-        },
-        "cleaning": {
-          "title": "La pulizia si organizza da sola",
-          "text": "Un ospite è partito: la routine «Pulizia al check-out» ha già creato la pulizia per il prossimo arrivo, come hai deciso tu.",
-          "alt": "Pagina «Routine AI» con le routine attive: pulizia al check-out, istruzioni per l'arrivo e richiesta di recensione"
-        },
-        "price": {
-          "title": "Il prezzo giusto, con il perché",
-          "text": "Per la nuova casa chiedi il prezzo all'AI: lo confronta con alloggi simili del tuo comune e ti spiega come ci è arrivata.",
-          "alt": "Scheda «Prezzo consigliato» con il prezzo a notte, l'intervallo per case simili e il perché"
-        },
-        "marketing": {
-          "title": "La campagna è già un'idea pronta",
-          "text": "L'AI ti propone un'email per chi è già stato da te, con testo e foto della casa: tu la rivedi e la invii.",
-          "alt": "Pagina «Campagne e post» con un'idea di email scritta dall'AI, da rivedere prima dell'invio"
-        },
-        "night": {
-          "title": "E se ti serve qualcosa, chiedi",
-          "text": "«Fatture di marzo», «prenotazione di Rossi», «prepara le istruzioni di arrivo»: scrivi come parli e CasaZen ti porta lì o prepara la bozza.",
-          "alt": "Finestra «Chiedi a CasaZen» con la domanda «Quali arrivi di oggi hanno il check-in incompleto?» e gli arrivi trovati"
-        }
-      },
-      "gallery": {
-        "title": "Le automazioni, come le vedi nell'app",
-        "intro": "Schermate vere del portale di CasaZen, con dati di esempio. Scegli un'automazione per vederla da vicino.",
-        "previous": "Schermata precedente",
-        "next": "Schermata successiva",
-        "position": "{{current}} di {{total}}",
-        "caption": "Schermate registrate dall'app con dati di esempio.",
-        "assistant": {
-          "tab": "Assistente messaggi",
-          "title": "Ogni messaggio ha la sua bozza",
-          "text": "Nella conversazione trovi la risposta già scritta dall'assistente, con quanto è affidabile. «Approva e invia», «Modifica» o «Rifiuta»: decidi tu.",
-          "alt": "Conversazione con un ospite e la bozza di risposta preparata dall'assistente"
-        },
-        "routines": {
-          "tab": "Routine AI",
-          "title": "Routine pronte da attivare",
-          "text": "Pulizia al check-out, istruzioni per l'arrivo, richiesta di recensione, promemoria dei documenti: scegli un modello, provalo su una prenotazione e attivalo.",
-          "alt": "Pagina «Routine AI» con le routine attive: pulizia al check-out, istruzioni per l'arrivo e richiesta di recensione"
-        },
-        "autopilot": {
-          "tab": "Gestisci con AI",
-          "title": "Gli adempimenti, in un piano",
-          "text": "«Faccio io», «Aspetto», «Resta a te»: CasaZen ti mostra cosa farà, cosa aspetta dagli ospiti e cosa tocca a te. Con «Avvia» parte tutto.",
-          "alt": "Finestra «Gestisci con AI» con il piano: cosa fa CasaZen, cosa aspetta e cosa resta a te"
-        },
-        "ask": {
-          "tab": "Chiedi a CasaZen",
-          "title": "Chiedi come parli",
-          "text": "Una domanda scritta a parole ti porta alla pagina giusta, trova una prenotazione o prepara una bozza da approvare.",
-          "alt": "Finestra «Chiedi a CasaZen» con la domanda «Quali arrivi di oggi hanno il check-in incompleto?» e gli arrivi trovati"
-        },
-        "listing": {
-          "tab": "Annuncio con l'AI",
-          "title": "L'annuncio, dalle tue foto",
-          "text": "Titolo, descrizione, spazi, zona e regole scritti dall'AI guardando le foto e i dati della casa, in più lingue. Li rivedi e li applichi.",
-          "alt": "Finestra «Rivedi i testi» con titolo, descrizione e spazi scritti dall'AI a partire dalle foto della casa"
-        },
-        "price": {
-          "tab": "Prezzo con l'AI",
-          "title": "Un prezzo, con il perché",
-          "text": "Prezzo a notte, pulizia, soggiorno minimo e weekend, confrontati con alloggi simili del tuo comune. «Usa questi valori» o «Lascio il mio».",
-          "alt": "Scheda «Prezzo consigliato» con il prezzo a notte, l'intervallo per case simili e il perché"
-        },
-        "marketing": {
-          "tab": "Campagne",
-          "title": "Idee di campagna, già scritte",
-          "text": "In «Campagne e post» l'AI ti propone email e post per i tuoi ospiti, con testo e foto: li rivedi e li approvi prima che partano.",
-          "alt": "Pagina «Campagne e post» con un'idea di email scritta dall'AI, da rivedere prima dell'invio"
-        },
-        "request": {
-          "tab": "Interventi",
-          "title": "Un guasto, raccontato a parole",
-          "text": "Scrivi cosa è successo: l'AI propone il servizio, l'urgenza, la nota per il fornitore e ti dice quanti fornitori sono disponibili nella tua zona. «Vedi i fornitori» o «Scelgo io».",
-          "alt": "Richiesta di un intervento con il consiglio dell'AI: servizio idraulico, urgenza alta e nota per il fornitore"
-        }
+        "ctaPrices": "Vedi i prezzi"
       }
     },
     "pricing": {
@@ -29580,7 +29296,16 @@
       "q5": "Come vengono trattati i dati degli ospiti?",
       "a5": "Prima di chiedere all'AI, CasaZen toglie i dati personali che non servono, e codici di accesso e Wi-Fi non passano mai dall'AI. Al check-in il documento viene letto con l'AI solo se l'ospite acconsente. I fornitori dei servizi sono elencati nella pagina dei sub-responsabili.",
       "q6": "Quanto costa?",
-      "a6": "I piani partono da {{price}} al mese, IVA esclusa. Il modulo AI è incluso nel piano Scale e si aggiunge ai piani Pro e Agency. Trovi tutti i prezzi in questa pagina."
+      "a6": "I piani partono da {{price}} al mese, IVA esclusa. Il modulo AI è incluso nel piano Scale e si aggiunge ai piani Pro e Agency. Trovi tutti i prezzi in questa pagina.",
+      "q7": "Il modulo AI è incluso nel prezzo?",
+      "a7": "È incluso nel piano Scale. Ai piani Pro e Agency lo aggiungi come modulo, e ne vedi il prezzo nell'app prima di pagare.",
+      "q8": "Posso provare un agente prima di attivarlo?",
+      "a8": "Sì: in modalità di prova vedi cosa farebbe su una prenotazione vera, senza che parta nulla. Poi lo attivi, e ogni esecuzione finisce nel registro.",
+      "q9": "Che differenza c'è tra un agente e l'assistente dei messaggi?",
+      "a9": "L'assistente prepara una bozza per ogni messaggio e aspetta la tua approvazione. Un agente, una volta attivato, esegue da solo le azioni che hai scelto su un evento del soggiorno, con i tuoi modelli.",
+      "q10": "Un PMS AI fa anche da channel manager?",
+      "a10": "CasaZen allinea i calendari dei portali via iCal circa ogni 15 minuti. Il collegamento diretto è un modulo che si attiva canale per canale: senza, CasaZen non aggiorna i prezzi sui portali.",
+      "moreTitle": "Approfondisci"
     }
   },
   "siteAppearance": {
