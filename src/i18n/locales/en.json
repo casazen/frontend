@@ -3140,7 +3140,9 @@
       "ownerTaxDecisionNotApplicable": "This stay needs no decision: it is no longer a company tenant case.",
       "taxCuDatasetOutdated": "The annual data was generated before CasaZen stored the recipients: generate it again from the month-end close and try again.",
       "taxCuRecordNotFound": "The annual data has no record for this owner.",
-      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close."
+      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close.",
+      "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
+      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
     }
   },
   "appShell": {
@@ -5440,7 +5442,9 @@
         "touristTax": "Tourist tax",
         "taxNeedsAges": "enter the ages of the minors",
         "taxNotCalculated": "not calculated (no rate for the comune)",
-        "total": "Total"
+        "total": "Total",
+        "childrenSupplement": "Children supplement",
+        "petSupplement": "Pet fee"
       }
     },
     "create": {
@@ -23333,11 +23337,12 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
+          "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
           "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
           "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
         ]
@@ -24096,7 +24101,15 @@
       "touristTaxHelp": "The tourist tax is set by the municipality and is paid per person per night, under its rules.",
       "touristTaxWhat": "What is the tourist tax?",
       "weekendNights_one": "{{count}} weekend night × {{price}}",
-      "weekendNights_other": "{{count}} weekend nights × {{price}}"
+      "weekendNights_other": "{{count}} weekend nights × {{price}}",
+      "children_one": "{{count}} child × {{price}} per night",
+      "children_other": "{{count}} children × {{price}} per night",
+      "childrenBand_one": "{{count}} child aged {{from}}–{{to}} × {{price}} per night",
+      "childrenBand_other": "{{count}} children aged {{from}}–{{to}} × {{price}} per night",
+      "estimate": "(estimate)",
+      "petsPerStay": "Pet fee",
+      "petsPerNight_one": "Pets: {{count}} night × {{price}}",
+      "petsPerNight_other": "Pets: {{count}} nights × {{price}}"
     },
     "mode": {
       "instant": "Instant booking",
@@ -24970,6 +24983,33 @@
       "weekend": {
         "hint": "Added to the base price of the nights that start on a Friday or a Saturday. If a date already has its own price, that one applies. Empty = no surcharge.",
         "label": "Weekend surcharge (%)"
+      },
+      "supplements": {
+        "title": "Children and pets",
+        "hint": "What guests travelling with children or pets pay on top. It is added to the price of the stay; the tourist tax stays separate.",
+        "children": {
+          "title": "Children up to 17",
+          "hint": "Up to {{max}} age bands, with an amount per child per night. A child outside every band pays nothing; with no bands, children do not pay for the stay.",
+          "fromAge": "Band {{number}}: from",
+          "toAge": "Band {{number}}: up to",
+          "amount": "Band {{number}}: per child per night ({{currency}})",
+          "amountHint": "Leave it empty or write 0 if it is free.",
+          "choose": "Choose the age",
+          "remove": "Remove band {{number}}",
+          "removeShort": "Remove",
+          "add": "Add a band"
+        },
+        "pets": {
+          "title": "Pets",
+          "amount": "Pet fee ({{currency}})",
+          "amountHint": "Leave it empty if you do not charge a fee.",
+          "unitLabel": "Charged",
+          "unit": {
+            "PerStay": "Once per stay",
+            "PerNight": "Per night"
+          },
+          "notAllowed": "The house rules do not allow pets: the fee applies only once you accept them."
+        }
       }
     },
     "rooms": {
@@ -25254,7 +25294,15 @@
       "unit": {
         "max": "Floor and unit can have at most 30 characters."
       },
-      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15."
+      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15.",
+      "childBands": {
+        "age": "Choose the age from the list, from 0 to 17.",
+        "order": "The “up to” age cannot be lower than the “from” age.",
+        "amount": "Write the amount in euros, from 0 to 1,000, numbers only: for example 15. Leave it empty if it is free.",
+        "overlap": "Two bands cannot cover the same age.",
+        "max": "You can write at most 3 age bands."
+      },
+      "petFee": "Write the amount in euros, from 0 to 1,000, numbers only: for example 30. Leave it empty if you do not charge a fee."
     }
   },
   "publicBooking": {
@@ -25718,7 +25766,9 @@
       "requestsHint": "{{host}} reads it before you arrive.",
       "requestsLabel": "Special requests",
       "requestsPlaceholder": "For example: we arrive late, we need a cot, allergies…",
-      "requestsTitle": "Anything to tell {{host}}?"
+      "requestsTitle": "Anything to tell {{host}}?",
+      "agesHintPrice": "The price for the children depends on their age.",
+      "agesHintPriceAndTax": "The price for the children and the tourist tax depend on their age."
     },
     "steps": {
       "done": "done",

@@ -160,6 +160,7 @@ export function buildBookingPayload({
     numberOfAdults: adults,
     numberOfChildren: children,
     ...(childrenAges && childrenAges.length > 0 ? { childrenAges } : {}),
+    ...(pets ? { pets: true } : {}),
     guest: {
       firstName: details.firstName.trim(),
       lastName: details.lastName.trim(),

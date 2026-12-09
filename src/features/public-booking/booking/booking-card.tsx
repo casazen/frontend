@@ -354,7 +354,7 @@ export function BookingCard({ variant = 'aside' }: BookingCardProps) {
   const { quote, hostLabel, contactEmail, nights } = useBooking();
   const locale = siteLocale(i18n.language);
   const sheet = variant === 'sheet';
-  const lines = quote.status === 'ready' ? quote : quote.status === 'loading' && quote.stale ? { quote: quote.stale, estimatedTax: false } : null;
+  const lines = quote.status === 'ready' ? quote : quote.status === 'loading' && quote.stale ? { quote: quote.stale, estimatedTax: false, estimatedChildren: false } : null;
 
   return (
     <div className={cn('pp-book', sheet && 'pp-book--sheet')} data-testid={sheet ? 'booking-card-sheet' : 'booking-card'} aria-busy={quote.status === 'loading' || undefined}>
@@ -372,7 +372,7 @@ export function BookingCard({ variant = 'aside' }: BookingCardProps) {
       {sheet ? <InlinePickers /> : <FieldButtons open={open} onOpenChange={setOpen} />}
       <Messages />
       {sheet ? null : <BookingCta onChoose={setOpen} />}
-      {lines ? <PriceLines quote={lines.quote} estimatedTax={lines.estimatedTax} stale={quote.status === 'loading'} /> : null}
+      {lines ? <PriceLines quote={lines.quote} estimatedTax={lines.estimatedTax} estimatedChildren={lines.estimatedChildren} stale={quote.status === 'loading'} /> : null}
       <Trust />
       {sheet ? null : contactEmail ? (
         <p className="pp-ask">

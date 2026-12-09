@@ -54,6 +54,7 @@ export interface CreateDirectBookingPayload {
   specialRequests?: string;
   paymentOption?: PaymentOption;
   childrenAges?: number[];
+  pets?: boolean;
   expectedArrivalTime?: string;
   marketingConsentEmail?: boolean;
   marketingConsentWhatsApp?: boolean;
@@ -68,6 +69,7 @@ export interface DirectBookingQuotePayload {
   numberOfAdults: number;
   numberOfChildren: number;
   childrenAges?: number[];
+  pets?: boolean;
 }
 
 interface TouristTaxQuote {
@@ -84,13 +86,25 @@ interface DirectBookingPaymentOptions {
   freeCancellationUntil: string | null;
 }
 
-type QuoteLineKind = 'Nights' | 'WeekendNights' | 'CleaningFee' | 'TouristTax' | 'Total' | 'Discount';
+type QuoteLineKind =
+  | 'Nights'
+  | 'WeekendNights'
+  | 'LengthOfStayDiscount'
+  | 'ChildrenSupplement'
+  | 'PetSupplement'
+  | 'CleaningFee'
+  | 'TouristTax'
+  | 'Total'
+  | 'Discount';
 
 export interface QuoteLine {
   kind: QuoteLineKind;
   quantity: number | null;
   unitAmountCents: number | null;
   amountCents: number;
+  /** The age band of a `ChildrenSupplement` line. */
+  fromAge?: number | null;
+  toAge?: number | null;
 }
 
 interface StayCancellation {
@@ -109,6 +123,12 @@ export interface DirectBookingQuote {
   nightlyRate: number;
   lodgingTotal: number;
   cleaningFee: number;
+  childrenSupplement?: number;
+  petSupplement?: number;
+  /** The supplement of the children depends on their ages: the checkout asks them. */
+  childAgesMatter?: boolean;
+  /** It depends on them and not every age was given: the children are not in the price yet. */
+  childAgesRequired?: boolean;
   basePrice: number;
   touristTax: TouristTaxQuote;
   totalPrice: number;

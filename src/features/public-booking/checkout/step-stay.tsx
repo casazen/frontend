@@ -29,8 +29,10 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
   const locale = siteLocale(i18n.language);
   const [datesOpen, setDatesOpen] = useState(false);
 
-  const ageRulesApply = quote.status === 'ready' && quote.quote.touristTax.ageRulesApply;
-  const askAges = stay.children > 0 && (ageRulesApply || ages.some((age) => age !== null));
+  const taxNeedsAges = quote.status === 'ready' && quote.quote.touristTax.ageRulesApply;
+  const priceNeedsAges = quote.status === 'ready' && quote.quote.childAgesMatter === true;
+  const askAges = stay.children > 0 && (taxNeedsAges || priceNeedsAges || ages.some((age) => age !== null));
+  const agesHint = priceNeedsAges ? t(taxNeedsAges ? 'publicCheckout.stay.agesHintPriceAndTax' : 'publicCheckout.stay.agesHintPrice') : undefined;
   const agesMissing = askAges && ages.some((age) => age === null);
   const value = { checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, pets: stay.pets };
 
@@ -108,7 +110,7 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
         <GuestsPicker value={stay} onChange={setStay} maxGuests={property.maxGuests} petsAllowed={petsAllowed} />
         {askAges ? (
           <div className="mt-3">
-            <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing />
+            <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing hint={agesHint} />
           </div>
         ) : null}
       </section>
