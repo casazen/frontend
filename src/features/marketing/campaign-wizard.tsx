@@ -30,7 +30,8 @@ import { LayerWizard } from './layer-wizard';
 import { replaceManualEvent, type ManualEvent } from './manual-event';
 import { marketingErrorText } from './marketing-error';
 import { PickCard } from './pick-card';
-import { PropertyChoice } from './property-choice';
+import { PropertyScopePicker } from './places/property-scope-picker';
+import { ALL_HOMES, apiPropertyId, isAllHomes, useAllHomesAllowed } from './places/property-scope';
 import { propertyOption, type PropertyOption } from './property-options';
 import { reachOf, useEmailsPaused } from './reach';
 import { recipeText } from './recipe-text';
@@ -71,7 +72,7 @@ function draftOfIdea(idea: GeneratedContent): CampaignDraft {
   return {
     ...EMPTY_CAMPAIGN_DRAFT,
     goalId: idea.sourceEvent ? 'event' : 'custom',
-    propertyId: idea.propertyId ?? '',
+    propertyId: idea.propertyId ?? ALL_HOMES,
     segmentId: idea.segmentId ?? '',
     event: idea.sourceEvent ?? null,
     assetId: idea.id,
@@ -115,7 +116,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
   const propertyId = draft.propertyId || (propertyOptions.length === 1 ? propertyOptions[0].id : '');
   const property = propertyOptions.find((option) => option.id === propertyId);
   const segment = segments.data?.find((item) => item.id === draft.segmentId);
-  const reach = usePreviewCount(draft.segmentId, propertyId || undefined);
+  const reach = usePreviewCount(draft.segmentId, apiPropertyId(propertyId) ?? undefined);
   const paused = useEmailsPaused();
   const { unreachable, capped } = reachOf(reach.data, paused);
 
@@ -201,7 +202,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         campaignId = (await saveAssetDraft(draft.assetId, { subject, body })).id;
         setSavedId(campaignId);
       } else if (!campaignId) {
-        campaignId = (await campaignsApi.createDraft({ propertyId, segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
+        campaignId = (await campaignsApi.createDraft({ propertyId: apiPropertyId(propertyId), segmentId: draft.segmentId, subject, body, bodyFormat: 'text' })).id;
         setSavedId(campaignId);
       }
       if (submit) await campaignsApi.submitForApproval({ campaignId });
@@ -432,6 +433,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
             studio={studio}
             goal={goal}
             property={property}
+            allHomes={isAllHomes(propertyId) ? propertyOptions.length : null}
             segment={segment}
             unreachable={unreachable}
             capped={capped}
@@ -477,9 +479,11 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
   const recommendedId = insights ? systemRecommended?.id : matching?.id;
   const selectedSegmentId = draft.segmentId || (recommendedId && draft.recipeId === goal?.recipeId ? recommendedId : '');
   const env = { t, language: i18n.language, propertyName: (id: string) => properties.find((item) => item.id === id)?.name };
+  const allowAll = useAllHomesAllowed(properties.length);
+  const reachProperty = apiPropertyId(propertyId) ?? undefined;
   const chosenRecipe = !selectedSegmentId && recipe && draft.recipeId === recipe.id ? recipe : undefined;
-  const segmentReach = usePreviewCount(selectedSegmentId, propertyId || undefined);
-  const recipeReach = usePreviewCondition(chosenRecipe?.condition ?? null, propertyId || undefined);
+  const segmentReach = usePreviewCount(selectedSegmentId, reachProperty);
+  const recipeReach = usePreviewCondition(chosenRecipe?.condition ?? null, reachProperty);
   const paused = useEmailsPaused();
   const groupReach = reachOf(selectedSegmentId ? segmentReach.data : chosenRecipe ? recipeReach.data : undefined, paused);
 
@@ -506,13 +510,14 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
           {loadingProperties ? (
             <Skeleton className="h-24 w-full rounded-xl" />
           ) : (
-            <PropertyChoice
+            <PropertyScopePicker
               legend={t('marketingHub.campaignWizard.audience.property')}
               name="campaign-property"
               options={properties}
               value={propertyId}
               onChange={(id) => onUpdate({ propertyId: id })}
               testIdPrefix="campaign-property"
+              allowAll={allowAll || isAllHomes(propertyId)}
             />
           )}
         </section>
@@ -529,7 +534,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
             segments={segments}
             selectedId={selectedSegmentId}
             recommendedId={recommendedId}
-            propertyId={propertyId || undefined}
+            propertyId={reachProperty}
             env={env}
             onSelect={(segmentId) => onUpdate({ segmentId, recipeId: null })}
           />
@@ -556,7 +561,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
                     <span className="block space-y-1">
                       <span className="block">{sentences.length > 0 ? sentences.join(' · ') : t('marketingHub.segmentWizard.refine.noRules')}</span>
                       <span className="block font-medium">
-                        <SegmentCount segmentId={item.id} propertyId={propertyId || undefined} />
+                        <SegmentCount segmentId={item.id} propertyId={reachProperty} />
                       </span>
                     </span>
                   }
@@ -581,7 +586,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
                   <span className="block space-y-1">
                     <span className="block">{t('marketingHub.campaignWizard.audience.createForYou', { description: recipeText(t, recipe).description })}</span>
                     <span className="block font-medium">
-                      <ConditionCount condition={recipe.condition} propertyId={propertyId || undefined} />
+                      <ConditionCount condition={recipe.condition} propertyId={reachProperty} />
                     </span>
                   </span>
                 }
@@ -591,7 +596,7 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
           </ChoiceGroup>
         )}
         {groupReach.unreachable && insights && selectedSegmentId ? (
-          <ZeroReachExplanation segmentId={selectedSegmentId} propertyId={propertyId || undefined} />
+          <ZeroReachExplanation segmentId={selectedSegmentId} propertyId={reachProperty} />
         ) : groupReach.unreachable ? (
           <Alert variant="warning" data-testid="campaign-group-unreachable">
             {t('marketingStudio.wizardAudience.zeroEarly')}
@@ -669,7 +674,7 @@ function MessageStep({ draft, goal, propertyId, property, studio, studioDirty, o
   const generate = useMutation({
     mutationFn: (steer: ToneSteer | null) =>
       marketingStudioApi.generate({
-        propertyId,
+        propertyId: apiPropertyId(propertyId),
         segmentId: draft.segmentId,
         channel: 'email',
         brief: briefFor(steer),
@@ -800,6 +805,7 @@ interface ConfirmStepProps {
   studio: boolean;
   goal: CampaignGoal;
   property: PropertyOption | undefined;
+  allHomes: number | null;
   segment: Segment | undefined;
   unreachable: boolean;
   capped: boolean;
@@ -808,7 +814,7 @@ interface ConfirmStepProps {
   onChangeGroup: () => void;
 }
 
-function ConfirmStep({ draft, studio, goal, property, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
+function ConfirmStep({ draft, studio, goal, property, allHomes, segment, unreachable, capped, error, onOpenSettings, onChangeGroup }: ConfirmStepProps) {
   const { t } = useTranslation();
   const settings = useMarketingSettings();
   const senderName = useMarketingSender().data?.fromName || property?.name || '';
@@ -821,7 +827,10 @@ function ConfirmStep({ draft, studio, goal, property, segment, unreachable, capp
   const limit = settings.data?.monthlyEmailLimit ?? 2;
   const rows: Array<{ label: string; value: React.ReactNode }> = [
     { label: t('marketingHub.campaignWizard.confirm.goal'), value: t(`marketingHub.goals.${goal.id}.title`) },
-    { label: t('marketingHub.campaignWizard.confirm.property'), value: property?.name ?? '—' },
+    {
+      label: t('marketingHub.campaignWizard.confirm.property'),
+      value: allHomes !== null ? t('marketingMedia.scope.allSummary', { count: allHomes }) : (property?.name ?? '—'),
+    },
     {
       label: t('marketingHub.campaignWizard.confirm.group'),
       value: (

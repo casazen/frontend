@@ -40,7 +40,8 @@ export function normalizeHashtag(value: string): string {
 
 export function caption(creative: MarketingCreative): string {
   const tags = creative.hashtags ?? [];
-  return [creative.headline.trim(), creative.body.trim(), creative.callToAction.trim(), tags.length > 0 ? tags.map((tag) => '#' + tag).join(' ') : '']
+  const credits = (creative.credits ?? []).join('\n');
+  return [creative.headline.trim(), creative.body.trim(), creative.callToAction.trim(), tags.length > 0 ? tags.map((tag) => '#' + tag).join(' ') : '', credits]
     .filter(Boolean)
     .join('\n\n');
 }
