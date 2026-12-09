@@ -263,7 +263,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 
   const saveBar = (
     <div
-      className={cn('flex flex-wrap items-center gap-2 border-t bg-background/95 py-3', fill ? 'shrink-0' : 'sticky bottom-0 mt-auto backdrop-blur')}
+      className={cn('flex flex-wrap items-center gap-2 border-t bg-background/95 py-3', fill ? 'shrink-0' : 'mt-auto')}
       data-testid="studio-save-bar"
     >
       <span className="mr-auto text-sm text-foreground/70" role="status" data-testid="studio-state">
@@ -280,7 +280,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 
   const grid = (
     <div
-      className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]', fill ? 'flex-1 overflow-y-auto overscroll-contain pb-2' : className)}
+      className={cn('grid min-h-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]', fill ? 'flex-1 overflow-y-auto overscroll-contain pb-2' : className)}
       data-testid={fill ? 'studio-scroll' : 'content-studio'}
     >
       <div className="flex min-h-0 flex-col gap-4">
@@ -604,7 +604,7 @@ export function ContentStudioDialog({ assetId, propertyName, notice, onOpenChang
   };
   return (
     <Dialog open={assetId !== null} onOpenChange={close}>
-      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-7xl flex-col gap-3 overflow-hidden p-4 sm:p-6" data-testid="studio-dialog">
+      <DialogContent sheetOnPhone={false} className="flex h-[96dvh] w-[98vw] max-w-[110rem] flex-col gap-3 overflow-hidden p-4 sm:p-6" data-testid="studio-dialog">
         <DialogHeader className="shrink-0 pr-10">
           <DialogTitle>{t('marketingHub.studio.title')}</DialogTitle>
           <DialogDescription>{t('marketingHub.studio.description')}</DialogDescription>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import type { HostThreadSummary } from '@/types/guest-message.types';
@@ -49,12 +49,12 @@ describe('the unread counter of a thread on the Home (SR-12)', () => {
     expect(screen.getByTestId('unread-messages-badge')).toHaveTextContent('3 messaggi da leggere');
   });
 
-  it('HomeRowItem_RowOfAPortal_ShowsItsLogoAfterTheTitle_AndARowWithNoPortalShowsNone', () => {
-    const { container } = render(
+  it('HomeRowItem_RowOfAPortal_ShowsItsLogo_AndADirectRowShowsTheSameBadgeAsTheMessages', () => {
+    render(
       <MemoryRouter>
         <ul>
-          <HomeRowItem row={{ ...rows(THREAD)[0], channel: { code: 'Airbnb', name: 'Airbnb' } }} />
-          <HomeRowItem row={{ ...rows(THREAD)[0], id: 'direct', channel: { code: 'Direct', name: 'Diretto' } }} />
+          <HomeRowItem row={{ ...rows(THREAD)[0], channel: 'Airbnb' }} />
+          <HomeRowItem row={{ ...rows(THREAD)[0], id: 'direct', channel: 'Direct' }} />
         </ul>
       </MemoryRouter>,
     );
@@ -63,7 +63,7 @@ describe('the unread counter of a thread on the Home (SR-12)', () => {
     expect(portal.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('alt', '');
     expect(screen.getAllByRole('link', { name: /Rispondi a Sofia Marino/ })[0]).toHaveAccessibleName(expect.stringContaining('Airbnb'));
     expect(direct.querySelector('[data-brand-logo]')).toBeNull();
-    expect(container).not.toHaveTextContent('Diretto');
+    expect(within(direct).getByTestId('channel-badge')).toHaveTextContent('Diretto');
   });
 
   it('HomeRowItem_ThreadAlreadyRead_ShowsNoCounter', () => {

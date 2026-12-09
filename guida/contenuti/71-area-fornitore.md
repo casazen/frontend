@@ -93,6 +93,7 @@ Se sei una **riserva** lo vedi nella richiesta («Sei una riserva per questa ric
 In **Impostazioni › Risposte** puoi attivare «Accetta in automatico i clienti abituali». Funziona così:
 - vale per i gestori con cui hai già preso **almeno 3 lavori** (quelli annullati non contano): la prima richiesta accettata in automatico è la quarta;
 - vale per i servizi **con un prezzo** e solo se l'orario scelto è **libero nella tua agenda**; non vale per i servizi su preventivo né per i clienti privati della vetrina;
+- vale anche per le **pulizie al check-out** che un gestore ti manda in automatico, se ti ha tra i **fornitori di fiducia** di quell'immobile: al prezzo concordato con lui e solo se l'orario è **dentro i tuoi orari e libero** (niente ferie, giorni chiusi, altri lavori o pause in mezzo, e non oltre i lavori del giorno). Qui non servono i 3 lavori e non conta il preavviso minimo; se l'orario è già passato o non è libero, la richiesta ti arriva da accettare come sempre;
 - ti avvisiamo ogni volta che una richiesta viene accettata da sola;
 - puoi **annullare il lavoro** dalla richiesta, indicando un motivo, fino a quando non lo avvii.
 
@@ -330,7 +331,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - Il tempo per rispondere è **due ore** per impostazione predefinita; **un'ora** per il fornitore scelto quando ci sono riserve (poi un'altra ora di gara tra le riserve).
 - Il motivo del rifiuto o dell'annullamento è visibile al cliente: massimo 500 caratteri.
 - Una **riserva** non ha penalità se il primo fornitore accetta.
-- **Accettazione automatica**: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero.
+- **Accettazione automatica**: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero; per le pulizie al check-out dei gestori che ti hanno tra i fornitori di fiducia dell'immobile, al prezzo concordato e con l'orario libero nella tua agenda.
 - **Preventivo**: importi da € 0,01 a € 100.000 (totale massimo € 100.000); il cliente deve approvarlo.
 - **Importo finale** oltre il 20 % del preventivo: conferma del cliente.
 - **Servizio**: nome fino a 60 caratteri, riga fino a 200, descrizione fino a 2000; supplementi fino a 10; il numero massimo di servizi è limitato (se lo raggiungi, elimina un servizio).

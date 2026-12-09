@@ -1,3 +1,5 @@
+import type { PropertyCleanerKind } from './property-cleaning.types';
+
 export type RoutineEventType =
   | 'BookingNew'
   | 'BookingConfirmed'
@@ -126,12 +128,27 @@ export interface RoutineExecutionResult {
   code?: string;
 }
 
+export interface RoutineSimulatedCleaning {
+  kind: PropertyCleanerKind;
+  name: string | null;
+  trustedSupplier: boolean;
+  scheduledStartUtc: string;
+  timeZone: string;
+  durationMinutes: number;
+  priceCents: number | null;
+  currency: string;
+  supplierMustAccept: boolean;
+  backupSuppliers: boolean;
+  mustAcceptCode?: string | null;
+}
+
 interface RoutineSimulatedAction {
   index: number;
   type: RoutineActionType;
   config?: RoutineActionConfig;
   wouldBlock: boolean;
   code?: string | null;
+  cleaning?: RoutineSimulatedCleaning | null;
 }
 
 export interface RoutineSimulationResult {
@@ -141,6 +158,8 @@ export interface RoutineSimulationResult {
   wouldExecute: boolean;
   actions: RoutineSimulatedAction[];
   code?: string | null;
+  testMode?: boolean;
+  active?: boolean;
 }
 
 export interface RoutineActionCatalogItem {

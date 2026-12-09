@@ -25,7 +25,7 @@ export function TemplatesDialog({ open, onOpenChange, onUse }: TemplatesDialogPr
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl" data-testid="templates-dialog">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:w-[96vw] sm:max-w-7xl" data-testid="templates-dialog">
           <DialogHeader>
             <DialogTitle>{t('marketingTemplates.dialog.title')}</DialogTitle>
             <DialogDescription>{t('marketingTemplates.dialog.description')}</DialogDescription>

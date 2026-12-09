@@ -6,8 +6,8 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { BookingOriginBadge } from '@/features/bookings/components/booking-origin-badge';
-import { ChannelLogo } from '@/features/bookings/components/channel-logo';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { bookingSourceName, CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { bookingNights, stayDateOf } from '@/features/bookings/lib/booking-price';
 import { formatStayDate } from '@/lib/stay-dates';
@@ -92,12 +92,7 @@ function UpcomingStay({ booking }: { booking: BookingListItem }) {
           </span>
         </span>
         <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
-          <ChannelLogo
-            brand={booking.channel}
-            origin={booking.origin}
-            label={t(`booking.channels.${booking.channel}`)}
-            fallback={<BookingOriginBadge booking={booking} />}
-          />
+          <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} origin={booking.origin} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
           <StatusBadge kind="booking" status={booking.status} />
         </span>
       </Link>

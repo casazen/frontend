@@ -7105,6 +7105,7 @@
     "consent": {
       "title": "Consenso al marketing (facoltativo)",
       "intro": "Vuoi ricevere aggiornamenti, offerte e novità dalla struttura? Scegli i canali che preferisci. Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
+      "emailIntro": "Vuoi ricevere offerte e novità dalla struttura via email? Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
       "emailChannel": "Acconsento a ricevere comunicazioni promozionali via email",
       "emailChannelDescription": "Riceverai offerte, novità e promozioni via email.",
       "whatsappChannel": "Acconsento a ricevere comunicazioni promozionali via WhatsApp",
@@ -7112,7 +7113,17 @@
       "marketingEmail": "Il tuo indirizzo email *",
       "marketingEmailPlaceholder": "esempio@email.com",
       "marketingEmailHint": "Inserisci il tuo indirizzo email personale. Non usare l'email temporanea della prenotazione (es. Booking.com).",
-      "skipAllowed": "Puoi saltare questo passaggio: il check-in sarà completato comunque."
+      "skipAllowed": "Puoi saltare questo passaggio: il check-in sarà completato comunque.",
+      "otherGuestsTitle": "Altri ospiti: offerte via email (facoltativo)",
+      "otherGuestsIntro": "Un altro ospite del soggiorno vuole ricevere offerte e novità dalla struttura? Può spuntare la casella e scrivere il proprio indirizzo email. Non è obbligatorio."
+    },
+    "softOptIn": {
+      "title": "Offerte per chi ha prenotato",
+      "notice": "Chi ha prenotato riceverà dalla struttura, via email, offerte e novità su soggiorni e servizi simili a quello acquistato. Non serve confermare nulla. Puoi opporti qui sotto oppure in qualsiasi momento, gratis, con il link presente in ogni email.",
+      "version": "Versione dell'informativa: {{version}}",
+      "emailLabel": "Indirizzo email per le offerte (facoltativo)",
+      "emailHint": "Se hai prenotato con un portale (es. Booking.com, Airbnb) l'indirizzo della prenotazione è temporaneo: scrivi qui il tuo per ricevere le offerte.",
+      "objection": "Non voglio ricevere offerte e novità"
     },
     "documentIntro": "Documento d'identità dell'ospite singolo o del capofamiglia o capogruppo. Per familiari e membri del gruppo non serve.",
     "documentOf": "Documento di {{name}}",
@@ -7270,7 +7281,8 @@
       "summary_one": "C'è 1 campo da controllare",
       "summary_other": "Ci sono {{count}} campi da controllare",
       "tooManyRequests": "Troppe richieste in poco tempo: attendi qualche istante e riprova.",
-      "vehiclePlateInvalid": "La targa non è valida: usa lettere, cifre e trattini, al massimo 20 caratteri."
+      "vehiclePlateInvalid": "La targa non è valida: usa lettere, cifre e trattini, al massimo 20 caratteri.",
+      "marketingObjectionConflict": "Hai scelto di non ricevere offerte e novità: togli la spunta al consenso di chi ha prenotato oppure all'opposizione."
     },
     "guestKind": {
       "FamilyMember": "Familiare",
@@ -9734,11 +9746,13 @@
       "otaForward": "Indirizzo di inoltro del portale: solo messaggi di servizio.",
       "reachability": {
         "channelNotAvailable": "L'ospite ha dato il consenso, ma CasaZen non invia ancora messaggi su questo canale.",
+        "givenForStay": "Puoi scrivergli per novità e offerte: ha dato il consenso durante la prenotazione o il soggiorno.",
         "importNotConfirmed": "Non puoi ancora scrivergli per novità e offerte: l'indirizzo arriva da un elenco importato e l'ospite non l'ha ancora confermato.",
         "marketable": "Puoi scrivergli per novità e offerte: ha confermato l'indirizzo.",
         "noBasis": "Non puoi scrivergli per novità e offerte: non ha dato il consenso.",
         "notConfirmed": "Non puoi ancora scrivergli per novità e offerte: deve prima confermare l'indirizzo dall'e-mail di conferma.",
         "otaForward": "Non puoi scrivergli per novità e offerte: è l'indirizzo di inoltro del portale, vale solo per i messaggi sul soggiorno.",
+        "softOptIn": "Puoi scrivergli offerte sui tuoi soggiorni e su servizi simili: è un tuo cliente, ha ricevuto l'informativa e non si è opposto.",
         "suppressed": "Non puoi scrivergli per novità e offerte: ha chiesto di non essere più contattato.",
         "undeliverable": "Non puoi scrivergli per novità e offerte: le e-mail a questo indirizzo non vengono consegnate oppure sono state segnalate come spam.",
         "unknown": "Non puoi scrivergli per novità e offerte su questo contatto."
@@ -10022,6 +10036,7 @@
     "state": {
       "consent": {
         "hint": "Ha accettato di ricevere e-mail da te e ha confermato l'indirizzo: puoi scrivergli per novità e offerte.",
+        "hintStay": "Ha accettato di ricevere e-mail da te: puoi scrivergli per novità e offerte.",
         "label": "Ha accettato le e-mail"
       },
       "noContact": {
@@ -10034,10 +10049,13 @@
       },
       "softOptIn": {
         "hint": "Ha prenotato direttamente da te e ha confermato l'indirizzo: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
-        "label": "Cliente diretto, confermato"
+        "hintStay": "Ha prenotato da te, ha ricevuto l'informativa e non si è opposto: puoi proporgli soggiorni e servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "label": "Cliente diretto, confermato",
+        "labelStay": "Cliente diretto"
       },
       "toConfirm": {
         "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
+        "hintStay": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: arriva da un elenco importato o dalla pagina di benvenuto. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
         "label": "Deve confermare l'e-mail"
       },
       "undeliverable": {
@@ -17644,7 +17662,6 @@
       "paid": "Già pagato",
       "people": "Persone",
       "show": "Mostra la prenotazione",
-      "source": "Da: {{source}}",
       "sourceLabel": "Provenienza",
       "stay": "Soggiorno",
       "title": "Prenotazione",
@@ -23452,7 +23469,8 @@
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",
           "Alla partenza apri il percorso di check-out e verifica le informazioni mostrate. Controlla separatamente lo stato del soggiorno e quello dei pagamenti.",
-          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione."
+          "Per preparare una routine ricorrente il titolare o un amministratore apre Affitti brevi → Impostazioni → Routine AI. In Libreria scegli un modello, controlla quando parte e quali azioni include, poi prova la configurazione.",
+          "Prima di attivare una routine scegli «Prova su una prenotazione»: la prova fa gli stessi controlli di un evento reale e dice, azione per azione, se partirebbe e, se no, perché. Per la pulizia mostra chi la riceverebbe, quando e a che prezzo. Una routine in modalità test non fa nulla davvero; nel «Registro esecuzioni» vedi cosa è successo a ogni evento."
         ]
       },
       "ical": {
@@ -23551,7 +23569,8 @@
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
-          "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano."
+          "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
+          "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
       "troubleshooting": {
@@ -25709,6 +25728,7 @@
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
         "softOptIn": "Offerte su soggiorni simili solo dopo la conferma",
+        "softOptInStay": "Offerte su soggiorni simili",
         "undeliverable": "E-mail non consegnate",
         "withdrawn": "Annullato"
       },
@@ -25717,6 +25737,7 @@
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
         "softOptIn": "Hai prenotato direttamente dalla struttura: potrà proporti soggiorni simili solo se confermerai il tuo indirizzo dal link di un'e-mail di conferma. Finché non confermi, non ti scriviamo offerte. Puoi opporti in ogni momento, gratis.",
+        "softOptInStay": "Hai prenotato dalla struttura: può proporti via e-mail soggiorni e servizi simili a quello acquistato. Puoi opporti in ogni momento, gratis.",
         "undeliverable": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non ti mandiamo offerte qui. Se l'indirizzo è sbagliato o vuoi usarne un altro, scrivi alla struttura.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },
@@ -27848,7 +27869,12 @@
         "waitNotScheduled": "Non siamo riusciti a programmare l'attesa: la routine si è fermata.",
         "campaignNeedsEmail": "Una campagna parte solo per e-mail, all'indirizzo dell'ospite, con il mittente e il link per annullare l'iscrizione: questo ospite non ha un suo indirizzo utilizzabile, o la prenotazione viene da un portale, che dà solo un suo indirizzo di inoltro.",
         "campaignEmailOff": "Le campagne delle routine sono in pausa: nelle regole del marketing hai scelto «Nessuna» e-mail al mese.",
-        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen."
+        "campaignOptOutUnavailable": "Il link per annullare l'iscrizione non è disponibile, quindi la campagna non è partita. Contatta l'assistenza di CasaZen.",
+        "aiModuleRequired": "La routine non è partita: il modulo AI non è attivo per la tua organizzazione, o l’abbonamento non è attivo. Nessuna azione eseguita.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’era già una pulizia: non ne è stata creata un’altra.",
+        "cleaningSupplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+        "cleaningSupplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: nessuna richiesta inviata. Il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
       },
       "description": "Le ultime esecuzioni della routine, dalla più recente.",
       "latest": "Sono mostrate le ultime {{max}} esecuzioni.",
@@ -27941,7 +27967,7 @@
       "matched": "La prenotazione soddisfa le condizioni. Ecco le azioni previste.",
       "skipped": "La routine salterebbe questo evento.",
       "blocked": "Bloccata",
-      "possible": "Prevista nella simulazione",
+      "possible": "Partirebbe",
       "scope": "Le routine valgono per l’organizzazione. Per salvarle e provarle serve l’accesso a tutti i suoi immobili.",
       "atCheckin": "Al check-in",
       "atCheckout": "Al check-out",
@@ -27952,7 +27978,44 @@
         "AfterCheckout": "{{delay}} dopo il check-out"
       },
       "createLive": "Crea e attiva la routine",
-      "skippedAction": "Saltata"
+      "skippedAction": "Saltata",
+      "simulatedOnly": "Solo simulata (modalità test)",
+      "matchedWithIssues": "La prenotazione soddisfa le condizioni, ma non tutte le azioni partirebbero: sotto trovi il motivo di ciascuna.",
+      "testModeNotice": "Questa routine è in modalità test: con un evento reale registra le azioni come simulate e non fa nulla. Usa «Passa alle azioni reali» per farla lavorare davvero.",
+      "inactiveNotice": "Questa routine è spenta: non parte con nessun evento finché non la attivi.",
+      "why": {
+        "aiModuleRequired": "La routine non partirebbe: il modulo AI non è attivo per la tua organizzazione. Senza il modulo le routine non lavorano, anche quando le condizioni sono soddisfatte.",
+        "bookingNotActive": "La prenotazione è annullata, è ancora una richiesta o l’ospite non è arrivato: nessuna pulizia partirebbe.",
+        "cleaningAlreadyPlanned": "Per questo soggiorno c’è già una pulizia: la routine non ne creerebbe un’altra.",
+        "cleaningNotConfigured": "Nessuna pulizia partirebbe: per questo immobile non è impostato chi pulisce, oppure l’impostazione è spenta. Impostalo nella scheda dell’immobile, in «Pulizie al check-out».",
+        "cleaningSetupInvalid": "L’impostazione delle pulizie di questo immobile è incompleta: la pulizia non partirebbe. Controllala nella scheda dell’immobile.",
+        "cleaningStaffUnavailable": "La persona dello staff scelta non è più attiva o non ha più accesso all’immobile: la pulizia non partirebbe. Scegline un’altra nella scheda dell’immobile.",
+        "cleaningSupplierCurrency": "I fornitori lavorano solo in euro e questo immobile usa un’altra valuta: la richiesta non partirebbe. Per questo immobile scegli una persona dello staff.",
+        "supplierInactive": "Il fornitore scelto per le pulizie è sospeso o non è attivo: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
+        "supplierNotFound": "Il fornitore scelto non è più disponibile per questo immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile.",
+        "supplierOutsideComune": "Il fornitore scelto non lavora nel comune dell’immobile: la richiesta non partirebbe. Scegline un altro nella scheda dell’immobile."
+      },
+      "cleaning": {
+        "supplier": "Richiesta a {{name}}",
+        "supplierUnnamed": "Richiesta al fornitore scelto per l’immobile",
+        "trusted": "È uno dei tuoi fornitori di fiducia.",
+        "marketplace": "È un fornitore del marketplace CasaZen.",
+        "staff": "Assegnata a {{name}}, del tuo staff",
+        "staffUnnamed": "Assegnata alla persona dello staff scelta per l’immobile",
+        "when": "{{date}}, durata {{minutes}} min",
+        "price": "Prezzo concordato: {{price}}",
+        "mustAccept": "Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata.",
+        "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
+        "staffDirect": "La pulizia entra direttamente tra le attività della persona: non serve un’accettazione.",
+        "autoAccept": "È un tuo fornitore di fiducia per questo immobile, ha attivato l’accettazione automatica e a quell’ora è libero: la pulizia risulta subito accettata, senza aspettare la sua risposta.",
+        "mustAcceptWhy": {
+          "notTrusted": "Si accetta da sola solo con i tuoi fornitori di fiducia assegnati a questo immobile; i fornitori del marketplace devono sempre rispondere.",
+          "off": "Il fornitore non ha attivato l’accettazione automatica nelle sue impostazioni.",
+          "tosPending": "Il fornitore deve prima accettare i nuovi termini di servizio.",
+          "startPassed": "L’orario della pulizia è già passato.",
+          "slotBusy": "A quell’ora il fornitore non è libero: è fuori dai suoi orari, in ferie, in un giorno chiuso, ha già un altro lavoro o ha raggiunto i lavori del giorno."
+        }
+      }
     }
   },
   "serviceCategories": {
@@ -31006,6 +31069,7 @@
         "hint": "Quando un tuo cliente abituale ti chiede un servizio a un orario libero, la richiesta risulta subito accettata: non devi rispondere tu.",
         "label": "Accetta in automatico i clienti abituali",
         "rules": {
+          "agreedCleaning": "Vale anche per le pulizie al check-out che un host ti manda in automatico, se ti ha tra i fornitori di fiducia di quell’immobile: al prezzo concordato con lui e solo se l’orario è dentro i tuoi orari e libero. Qui non servono i 3 lavori e non conta il preavviso minimo.",
           "cancel": "Puoi annullare il lavoro dalla richiesta, indicando un motivo, fino a quando non lo avvii.",
           "notice": "Ti avvisiamo ogni volta che una richiesta viene accettata in automatico.",
           "regulars": "Vale per gli host con cui hai già preso almeno 3 lavori (quelli annullati non contano): la prima richiesta accettata in automatico è la quarta.",
@@ -31574,7 +31638,7 @@
         "Pagato": "Pagato",
         "PresoInCarico": "Hai accettato la richiesta",
         "PresoInCaricoAuto": "Accettata in automatico",
-        "PresoInCaricoAutoNote": "È un cliente abituale e hai attivato l’accettazione automatica. Puoi annullare il lavoro fino all’avvio.",
+        "PresoInCaricoAutoNote": "È un cliente abituale, o un host che ti ha tra i suoi fornitori di fiducia per quell’immobile, e hai attivato l’accettazione automatica. Puoi annullare il lavoro fino all’avvio.",
         "quoteAccepted": "Il cliente ha approvato il preventivo",
         "quoteExpired": "Il cliente non ha risposto al preventivo in tempo",
         "quoteRejected": "Il cliente ha rifiutato il preventivo",
@@ -31696,7 +31760,7 @@
           "client": "Vede giorno e ora confermati.",
           "then": "Poi: il cliente vede che il lavoro è finito.",
           "title": "Accettata in automatico: il lavoro è in programma",
-          "you": "Il cliente è tra i tuoi abituali e l’orario era libero, quindi l’abbiamo accettata noi. Se non puoi farlo, annulla il lavoro qui sotto prima di iniziare; altrimenti fallo all’orario indicato e, quando hai finito, segnalo come completato."
+          "you": "Il cliente è tra i tuoi abituali, o ti ha tra i suoi fornitori di fiducia per quell’immobile, e l’orario era libero, quindi l’abbiamo accettata noi. Se non puoi farlo, annulla il lavoro qui sotto prima di iniziare; altrimenti fallo all’orario indicato e, quando hai finito, segnalo come completato."
         },
         "toAnswer": {
           "client": "Ha inviato la richiesta e aspetta la tua risposta.",

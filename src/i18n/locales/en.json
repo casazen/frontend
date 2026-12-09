@@ -7105,6 +7105,7 @@
     "consent": {
       "title": "Marketing consent (optional)",
       "intro": "Would you like to receive updates, offers and news from the property? Choose your preferred channels. It's not mandatory: you can complete the check-in without giving consent.",
+      "emailIntro": "Would you like to receive offers and news from the property by email? It's not mandatory: you can complete the check-in without giving consent.",
       "emailChannel": "I consent to receive promotional communications via email",
       "emailChannelDescription": "You will receive offers, news and promotions via email.",
       "whatsappChannel": "I consent to receive promotional communications via WhatsApp",
@@ -7112,7 +7113,17 @@
       "marketingEmail": "Your email address *",
       "marketingEmailPlaceholder": "example@email.com",
       "marketingEmailHint": "Enter your personal email address. Do not use the temporary booking email (e.g. Booking.com).",
-      "skipAllowed": "You can skip this step: the check-in will be completed anyway."
+      "skipAllowed": "You can skip this step: the check-in will be completed anyway.",
+      "otherGuestsTitle": "Other guests: offers by email (optional)",
+      "otherGuestsIntro": "Does another guest of the stay want offers and news from the property? They can tick the box and enter their own email address. It is not mandatory."
+    },
+    "softOptIn": {
+      "title": "Offers for the guest who booked",
+      "notice": "The guest who booked will receive from the property, by email, offers and news about stays and services similar to the one purchased. Nothing needs to be confirmed. You can object below or at any time, free of charge, with the link in every email.",
+      "version": "Notice version: {{version}}",
+      "emailLabel": "Email address for the offers (optional)",
+      "emailHint": "If you booked through a portal (e.g. Booking.com, Airbnb) the booking address is temporary: enter yours here to receive the offers.",
+      "objection": "I don't want to receive offers and news"
     },
     "documentIntro": "Identity document of the single guest or of the head of family or group. Family and group members do not need one.",
     "documentOf": "Document of {{name}}",
@@ -7270,7 +7281,8 @@
       "summary_one": "1 field needs your attention",
       "summary_other": "{{count}} fields need your attention",
       "tooManyRequests": "Too many requests in a short time: wait a moment and try again.",
-      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters."
+      "vehiclePlateInvalid": "The plate is not valid: use letters, digits and hyphens, at most 20 characters.",
+      "marketingObjectionConflict": "You chose not to receive offers and news: untick the consent of the guest who booked or the objection."
     },
     "guestKind": {
       "FamilyMember": "Family member",
@@ -9734,11 +9746,13 @@
       "otaForward": "Forward address of the channel: service messages only.",
       "reachability": {
         "channelNotAvailable": "The guest gave their consent, but CasaZen does not send messages on this channel yet.",
+        "givenForStay": "You can write to them about news and offers: they gave their consent while booking or staying.",
         "importNotConfirmed": "You cannot write to them about news and offers yet: the address comes from an imported list and the guest has not confirmed it.",
         "marketable": "You can write to them about news and offers: they confirmed the address.",
         "noBasis": "You cannot write to them about news and offers: they gave no consent.",
         "notConfirmed": "You cannot write to them about news and offers yet: they must first confirm the address from the confirmation e-mail.",
         "otaForward": "You cannot write to them about news and offers: this is the forward address of a booking channel, valid only for messages about the stay.",
+        "softOptIn": "You can write to them with offers on your stays and similar services: they are your customer, received the notice and did not object.",
         "suppressed": "You cannot write to them about news and offers: they asked not to be contacted any more.",
         "undeliverable": "You cannot write to them about news and offers: e-mails to this address are not delivered or were marked as spam.",
         "unknown": "You cannot write to them about news and offers on this contact."
@@ -10022,6 +10036,7 @@
     "state": {
       "consent": {
         "hint": "They agreed to receive e-mails from you and confirmed their address: you can write to them about news and offers.",
+        "hintStay": "They agreed to receive e-mails from you: you can write to them about news and offers.",
         "label": "Accepted e-mails"
       },
       "noContact": {
@@ -10034,10 +10049,13 @@
       },
       "softOptIn": {
         "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer, confirmed"
+        "hintStay": "They booked with you, received the notice and did not object: you may offer them stays and services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed",
+        "labelStay": "Direct customer"
       },
       "toConfirm": {
         "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
+        "hintStay": "They have not confirmed their address from the confirmation e-mail yet: it comes from an imported list or the welcome page. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
       },
       "undeliverable": {
@@ -17644,7 +17662,6 @@
       "paid": "Already paid",
       "people": "People",
       "show": "Show the booking",
-      "source": "From: {{source}}",
       "sourceLabel": "Source",
       "stay": "Stay",
       "title": "Booking",
@@ -23452,7 +23469,8 @@
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
           "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",
           "At departure, open the check-out flow and review the information shown. Check stay status and payment status separately.",
-          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration."
+          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
+          "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event."
         ]
       },
       "ical": {
@@ -23551,7 +23569,8 @@
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
-          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian."
+          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
+          "The automatic cleaning at check-out is created by a routine for whoever is set in the property page, under «Cleaning at check-out»: a supplier (one of your trusted suppliers or one from the CasaZen marketplace) or a staff member. The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, it turned automatic acceptance on and it is free in its agenda at that time, the cleaning is accepted at once; a marketplace supplier always has to answer. A staff member gets the task directly. Suppliers work in euro: for a property in another currency choose a staff member. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
       "troubleshooting": {
@@ -25709,6 +25728,7 @@
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
         "softOptIn": "Offers on similar stays only after you confirm",
+        "softOptInStay": "Offers on similar stays",
         "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
@@ -25717,6 +25737,7 @@
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
         "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
+        "softOptInStay": "You booked with the property: it may offer you by e-mail stays and services similar to the one you bought. You can object at any time, free of charge.",
         "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },
@@ -27848,7 +27869,12 @@
         "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
         "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
         "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
-        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support."
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
+        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
+        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
+        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange»."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -27941,7 +27967,7 @@
       "matched": "This booking matches the conditions. These are the expected actions.",
       "skipped": "The routine would skip this event.",
       "blocked": "Blocked",
-      "possible": "Expected in this simulation",
+      "possible": "Would run",
       "scope": "Routines apply to your organization. Saving and testing them requires access to all its properties.",
       "atCheckin": "At check-in",
       "atCheckout": "At check-out",
@@ -27952,7 +27978,44 @@
         "AfterCheckout": "{{delay}} after check-out"
       },
       "createLive": "Create and activate routine",
-      "skippedAction": "Skipped"
+      "skippedAction": "Skipped",
+      "simulatedOnly": "Simulated only (test mode)",
+      "matchedWithIssues": "This booking matches the conditions, but not every action would run: the reason is under each one.",
+      "testModeNotice": "This routine is in test mode: on a real event it records its actions as simulated and does nothing. Use «Switch to real actions» to make it work for real.",
+      "inactiveNotice": "This routine is switched off: it starts on no event until you activate it.",
+      "why": {
+        "aiModuleRequired": "The routine would not run: the AI module is not active for your organization. Without it routines do not work, even when the conditions are met.",
+        "bookingNotActive": "The booking is cancelled, still a request, or the guest did not arrive: no cleaning would start.",
+        "cleaningAlreadyPlanned": "This stay already has a cleaning: the routine would not create another one.",
+        "cleaningNotConfigured": "No cleaning would start: nobody is set to clean this property, or the setting is off. Set it in the property page, under «Cleaning at check-out».",
+        "cleaningSetupInvalid": "The cleaning setting of this property is incomplete: the cleaning would not start. Check it in the property page.",
+        "cleaningStaffUnavailable": "The chosen staff member is no longer active or no longer has access to the property: the cleaning would not start. Choose someone else in the property page.",
+        "cleaningSupplierCurrency": "Suppliers work in euro only and this property uses another currency: the request would not start. Choose a staff member for this property.",
+        "supplierInactive": "The cleaning supplier you chose is suspended or not active: the request would not start. Choose another one in the property page.",
+        "supplierNotFound": "The supplier you chose is no longer available for this property: the request would not start. Choose another one in the property page.",
+        "supplierOutsideComune": "The supplier you chose does not work in the municipality of the property: the request would not start. Choose another one in the property page."
+      },
+      "cleaning": {
+        "supplier": "Request to {{name}}",
+        "supplierUnnamed": "Request to the supplier chosen for the property",
+        "trusted": "It is one of your trusted suppliers.",
+        "marketplace": "It is a supplier from the CasaZen marketplace.",
+        "staff": "Assigned to {{name}}, from your staff",
+        "staffUnnamed": "Assigned to the staff member chosen for the property",
+        "when": "{{date}}, {{minutes}} min",
+        "price": "Agreed price: {{price}}",
+        "mustAccept": "The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed.",
+        "backups": "Some backup suppliers in the area receive it too: if the chosen supplier does not accept in time, the job goes to the first backup that accepted.",
+        "staffDirect": "The cleaning goes straight into the staff member’s tasks: no acceptance is needed.",
+        "autoAccept": "It is one of your trusted suppliers for this property, it turned automatic acceptance on and it is free at that time: the cleaning is accepted at once, without waiting for its answer.",
+        "mustAcceptWhy": {
+          "notTrusted": "It is accepted by itself only with your trusted suppliers assigned to this property; marketplace suppliers always have to answer.",
+          "off": "The supplier has not turned automatic acceptance on in its settings.",
+          "tosPending": "The supplier first has to accept the new terms of service.",
+          "startPassed": "The time of the cleaning has already passed.",
+          "slotBusy": "The supplier is not free at that time: it is outside its hours, on leave, on a closed day, already has another job or has reached its jobs for the day."
+        }
+      }
     }
   },
   "serviceCategories": {
@@ -31006,6 +31069,7 @@
         "hint": "When a regular customer asks you for a service at a free time, the request is accepted at once: you do not have to answer.",
         "label": "Accept regular customers automatically",
         "rules": {
+          "agreedCleaning": "It also applies to the check-out cleanings a host sends automatically, if you are one of the trusted suppliers of that property: at the price agreed with them and only if the time is within your hours and free. Here the 3 jobs are not needed and the minimum notice does not count.",
           "cancel": "You can cancel the job from the request, with a reason, until you start it.",
           "notice": "We tell you every time a request is accepted automatically.",
           "regulars": "It applies to hosts you have already taken at least 3 jobs from (cancelled ones do not count): the first request accepted automatically is the fourth.",
@@ -31574,7 +31638,7 @@
         "Pagato": "Paid",
         "PresoInCarico": "You accepted the request",
         "PresoInCaricoAuto": "Accepted automatically",
-        "PresoInCaricoAutoNote": "It is a regular customer and you turned on automatic acceptance. You can cancel the job until it starts.",
+        "PresoInCaricoAutoNote": "It is a regular customer, or a host that has you among its trusted suppliers for that property, and you turned on automatic acceptance. You can cancel the job until it starts.",
         "quoteAccepted": "The customer approved the quote",
         "quoteExpired": "The customer did not answer the quote in time",
         "quoteRejected": "The customer declined the quote",
@@ -31696,7 +31760,7 @@
           "client": "Sees the confirmed day and time.",
           "then": "Next: the customer sees that the job is done.",
           "title": "Accepted automatically: the job is scheduled",
-          "you": "The customer is one of your regulars and the time was free, so we accepted it for you. If you cannot do it, cancel the job below before you start; otherwise do it at the time given and, when you are done, mark it as completed."
+          "you": "The customer is one of your regulars, or has you among its trusted suppliers for that property, and the time was free, so we accepted it for you. If you cannot do it, cancel the job below before you start; otherwise do it at the time given and, when you are done, mark it as completed."
         },
         "toAnswer": {
           "client": "Sent the request and is waiting for your answer.",

@@ -2818,8 +2818,9 @@ Ti serve: una routine già creata e almeno una prenotazione su cui provarla.
 1. Sulla scheda della routine premi «Prova su una prenotazione».
 2. Cerca per codice o ospite («Cerca per codice o ospite», «Cerca») e scegli una prenotazione.
 3. Premi «Simula con questi dati».
-4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi le azioni previste; se ne manca una (dato mancante, azione bloccata) lo dice.
-La prova lascia invariati la prenotazione e lo stato della routine.
+4. Leggi il «Risultato della prova»: se la prenotazione soddisfa le condizioni, vedi per ogni azione se «Partirebbe» o è «Bloccata», e perché.
+La prova fa gli stessi controlli di un evento reale: per «Crea la pulizia» controlla che sull'immobile sia impostato chi pulisce, che il fornitore sia attivo e lavori nel comune dell'immobile, che la persona dello staff possa ancora lavorarci e che per un fornitore l'immobile sia in euro. Se la pulizia partirebbe, la prova dice chi la riceverebbe (un tuo fornitore di fiducia, un fornitore del marketplace CasaZen o una persona dello staff), quando, per quanto tempo e a che prezzo concordato. Un fornitore riceve una richiesta che deve accettare: finché non la accetta, la pulizia non è confermata. Fa eccezione un tuo fornitore di fiducia assegnato all'immobile che ha attivato l'accettazione automatica: se a quell'ora è libero nella sua agenda (dentro i suoi orari, senza ferie, giorni chiusi o altri lavori), la pulizia risulta subito accettata. Un fornitore del marketplace deve sempre rispondere. Se non si accetta da sola, la prova dice perché. Alla persona dello staff l'attività arriva direttamente.
+Se la routine è in modalità test o è spenta, la prova lo dice: in quel caso un evento reale non fa nulla davvero. La prova lascia invariati la prenotazione e lo stato della routine.
 
 #### Attivare o mettere in pausa una routine
 
@@ -2835,6 +2836,7 @@ Una routine con azioni non ancora disponibili si può provare in simulazione ma 
 1. Sulla scheda della routine premi «Registro».
 2. Per ogni esecuzione vedi l'esito: «Completata», «Simulata», «In attesa» (con «Riprende il …»), «Bloccata», «Non riuscita», «Nulla da fare» o «In corso».
 3. Aprila per vedere le singole azioni («Eseguita», «Simulata: non è stato fatto nulla», «Saltata», «Bloccata», «Non riuscita») e il perché: per esempio «Il codice di accesso parte solo dopo la verifica dell'identità dell'ospite», «Questo immobile non ha chi pulisce» o «L'invito per questa prenotazione è già stato inviato».
+Se il modulo AI non è attivo per la tua organizzazione, nessuna routine lavora: ogni evento che l'avrebbe fatta partire compare nel registro come «Non riuscita», con il motivo.
 Il registro mostra le ultime esecuzioni.
 
 #### Trovare un ospite
@@ -7315,6 +7317,7 @@ Se sei una riserva lo vedi nella richiesta («Sei una riserva per questa richies
 In Impostazioni › Risposte puoi attivare «Accetta in automatico i clienti abituali». Funziona così:
 - vale per i gestori con cui hai già preso almeno 3 lavori (quelli annullati non contano): la prima richiesta accettata in automatico è la quarta;
 - vale per i servizi con un prezzo e solo se l'orario scelto è libero nella tua agenda; non vale per i servizi su preventivo né per i clienti privati della vetrina;
+- vale anche per le pulizie al check-out che un gestore ti manda in automatico, se ti ha tra i fornitori di fiducia di quell'immobile: al prezzo concordato con lui e solo se l'orario è dentro i tuoi orari e libero (niente ferie, giorni chiusi, altri lavori o pause in mezzo, e non oltre i lavori del giorno). Qui non servono i 3 lavori e non conta il preavviso minimo; se l'orario è già passato o non è libero, la richiesta ti arriva da accettare come sempre;
 - ti avvisiamo ogni volta che una richiesta viene accettata da sola;
 - puoi annullare il lavoro dalla richiesta, indicando un motivo, fino a quando non lo avvii.
 
@@ -7562,7 +7565,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 - Il tempo per rispondere è due ore per impostazione predefinita; un'ora per il fornitore scelto quando ci sono riserve (poi un'altra ora di gara tra le riserve).
 - Il motivo del rifiuto o dell'annullamento è visibile al cliente: massimo 500 caratteri.
 - Una riserva non ha penalità se il primo fornitore accetta.
-- Accettazione automatica: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero.
+- Accettazione automatica: dal quarto lavoro con lo stesso gestore, solo per servizi con prezzo e orario libero; per le pulizie al check-out dei gestori che ti hanno tra i fornitori di fiducia dell'immobile, al prezzo concordato e con l'orario libero nella tua agenda.
 - Preventivo: importi da € 0,01 a € 100.000 (totale massimo € 100.000); il cliente deve approvarlo.
 - Importo finale oltre il 20 % del preventivo: conferma del cliente.
 - Servizio: nome fino a 60 caratteri, riga fino a 200, descrizione fino a 2000; supplementi fino a 10; il numero massimo di servizi è limitato (se lo raggiungi, elimina un servizio).

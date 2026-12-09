@@ -50,8 +50,12 @@ export function codeLabel(prefix: string, code: string | null | undefined, t: TF
   return i18n.exists(key) ? t(key) : code;
 }
 
+export function channelCode(source: string | null | undefined): string {
+  return source ? source.charAt(0).toUpperCase() + source.slice(1) : '';
+}
+
 export function channelName(source: string | null | undefined, t: TFunction): string {
-  return source ? getBookingSourceLabel(source.charAt(0).toUpperCase() + source.slice(1), t) : '';
+  return source ? getBookingSourceLabel(channelCode(source), t) : '';
 }
 
 export function ownerLabel(owner: { ownerId: string | null; ownerName: string | null; anonymized?: boolean }, t: TFunction): string {

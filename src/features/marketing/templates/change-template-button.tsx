@@ -36,7 +36,7 @@ export function ChangeTemplateButton({ assetId, baseRevision, event, senderName,
       </Button>
       {disabled ? <p className="text-xs text-foreground/65">{t('marketingTemplates.change.saveFirst')}</p> : null}
       <Dialog open={open} onOpenChange={close}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-5xl" data-testid="change-template-dialog">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:w-[96vw] sm:max-w-7xl" data-testid="change-template-dialog">
           <DialogHeader>
             <DialogTitle>{t('marketingTemplates.change.title')}</DialogTitle>
             <DialogDescription>{t('marketingTemplates.change.description')}</DialogDescription>

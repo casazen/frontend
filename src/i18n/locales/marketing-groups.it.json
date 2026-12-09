@@ -46,7 +46,8 @@
   "reasons": {
     "reachable": {
       "label": "Raggiungibili",
-      "explain": "Hanno dato il consenso alle e-mail e confermato l'indirizzo: ricevono la campagna."
+      "explain": "Hanno dato il consenso alle e-mail e confermato l'indirizzo: ricevono la campagna.",
+      "explainStay": "Possono ricevere e-mail promozionali: clienti che non si sono opposti, consenso dato con la prenotazione o il soggiorno, oppure indirizzo confermato. Ricevono la campagna."
     },
     "capped": {
       "label": "Limite del mese raggiunto",
@@ -54,7 +55,8 @@
     },
     "not_confirmed": {
       "label": "Da confermare",
-      "explain": "Hanno dato il consenso ma non hanno ancora cliccato il link dell'e-mail di conferma. Finché non confermano, non si può scrivere loro."
+      "explain": "Hanno dato il consenso ma non hanno ancora cliccato il link dell'e-mail di conferma. Finché non confermano, non si può scrivere loro.",
+      "explainStay": "Arrivano da un elenco importato o dalla pagina di benvenuto e non hanno ancora cliccato il link dell'e-mail di conferma. Finché non confermano, non si può scrivere loro."
     },
     "no_basis": {
       "label": "Senza consenso",

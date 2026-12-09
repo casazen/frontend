@@ -326,6 +326,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
         purpose={t(`marketingHub.campaignWizard.${stepId}.purpose`)}
         busy={busy}
         onBack={back}
+        size="wide"
         onStepSelect={(index) => move(ids[index])}
         next={next}
         footerExtra={

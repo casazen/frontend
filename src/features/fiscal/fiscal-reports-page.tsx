@@ -25,7 +25,11 @@ import {
   type FiscalPeriodPreset,
 } from '@/features/fiscal/fiscal-format';
 import { getProblemMessage } from '@/lib/api-errors';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { getBookingSourceLabel } from '@/lib/i18n-labels';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { saveBlobAs } from '@/lib/file-download';
 import { formatStayDate } from '@/lib/stay-dates';
 import type {
@@ -369,6 +373,8 @@ function AnnualTable({ report }: { report: AnnualIncomeReport }) {
 
 function WithholdingTables({ report }: { report: WithholdingReport }) {
   const { t, i18n } = useTranslation();
+  const propertyPhotos = usePropertyPhotoMap();
+  const channel = (source: string) => <ChannelName name={getBookingSourceLabel(source, t)} brand={source} icon={CHANNEL_ICONS[channelOf(source)]} />;
   const money = (v: number) => formatMoney(v, i18n.language, FISCAL_REPORT_CURRENCY);
   return (
     <div className="space-y-4">
@@ -386,7 +392,7 @@ function WithholdingTables({ report }: { report: WithholdingReport }) {
           <tbody>
             {report.byOta.map((b) => (
               <tr key={b.source} className="border-b">
-                <td className={td}>{getBookingSourceLabel(b.source, t)}</td>
+                <td className={td}>{channel(b.source)}</td>
                 <td className={tdNum}>{b.payoutCount}</td>
                 <td className={tdNum}>{money(b.gross)}</td>
                 <td className={tdNum}>{money(b.withholding)}</td>
@@ -422,9 +428,9 @@ function WithholdingTables({ report }: { report: WithholdingReport }) {
             {report.lines.map((l) => (
               <tr key={l.paymentId} className="border-b">
                 <td className={td}>{formatStayDate(l.paidOn, i18n.language, SHORT_DATE)}</td>
-                <td className={td}>{l.propertyName}</td>
+                <td className={td}><PropertyNameWithThumb name={l.propertyName} photoUrls={propertyPhotos.get(l.propertyId)} /></td>
                 <td className={td}>{l.bookingCode}</td>
-                <td className={td}>{getBookingSourceLabel(l.source, t)}</td>
+                <td className={td}>{channel(l.source)}</td>
                 <td className={tdNum}>{money(l.gross)}</td>
                 <td className={tdNum}>{money(l.withholding)}</td>
                 <td className={tdNum}>{money(l.net)}</td>
