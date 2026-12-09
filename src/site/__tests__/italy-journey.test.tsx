@@ -10,10 +10,10 @@ import { expectNoAxeViolations } from '@/test/axe';
 import { createSiteI18n, type SiteLocale } from '../site-i18n';
 import { AutopilotAssembly, ItalyJourney } from '../components/italy-journey';
 
-function Journey({ lng = 'it', cinCheckHref, taxGuideHref }: { lng?: SiteLocale; cinCheckHref?: string; taxGuideHref?: string }) {
+function Journey({ lng = 'it' }: { lng?: SiteLocale }) {
   return (
     <I18nextProvider i18n={createSiteI18n(lng)}>
-      <ItalyJourney cinCheckHref={cinCheckHref} taxGuideHref={taxGuideHref} />
+      <ItalyJourney />
     </I18nextProvider>
   );
 }
@@ -36,7 +36,6 @@ const TEXTS = {
     caption: "Schermata registrata dall'app con dati di esempio.",
     shortRent: 'Affitti brevi in regola',
     tax: 'Tassa di soggiorno a Como',
-    cinCheck: 'Controlla il formato del tuo CIN',
   },
   en: {
     title: 'Italian rules, step by step',
@@ -49,7 +48,6 @@ const TEXTS = {
     caption: 'Screen recorded from the app with sample data.',
     shortRent: 'Compliant short-term rentals',
     tax: 'Tourist tax in Como',
-    cinCheck: 'Check the format of your CIN',
   },
 } as const;
 
@@ -125,7 +123,7 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
   });
 
   it.each(LANGS)('render_%s_hasNoRawKeysPricesOrInventedProof', (lng) => {
-    const html = renderToString(<Journey lng={lng} cinCheckHref="/controlla-cin" />);
+    const html = renderToString(<Journey lng={lng} />);
 
     expect(html).not.toMatch(/site\.[a-z]+\.[A-Za-z]/);
     expect(html).not.toContain('€');
@@ -145,32 +143,13 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
     expect(renderToString(<Journey lng={lng} />)).toContain('<a href="/p/tassa-soggiorno/como"');
   });
 
-  it('render_withATaxGuideHref_pointsTheLinkThere', () => {
-    const root = serverDom(<Journey taxGuideHref="/p/tassa-soggiorno/bellagio" />);
-
-    expect(root.querySelector('.cz-italy-links li:last-child a')?.getAttribute('href')).toBe('/p/tassa-soggiorno/bellagio');
-  });
-
-  it.each(LANGS)('render_%s_linksTheCinCheckOnlyWhenItExists', (lng) => {
-    const without = serverDom(<Journey lng={lng} />);
-    expect(without.textContent).not.toContain(TEXTS[lng].cinCheck);
-    expect(steps(without)[1].querySelector('a')).toBeNull();
-
-    const withCheck = serverDom(<Journey lng={lng} cinCheckHref="/controlla-cin" />);
-    const link = steps(withCheck)[1].querySelector('a');
-    expect(link?.getAttribute('href')).toBe('/controlla-cin');
-    expect(link?.textContent).toBe(TEXTS[lng].cinCheck);
-    expect(withCheck.querySelectorAll('.cz-italy-steps a')).toHaveLength(1);
-  });
-
   it('serverHtml_withoutJavaScript_alreadyHoldsEveryStepLabelAndLink', () => {
-    const root = serverDom(<Journey cinCheckHref="/controlla-cin" />);
+    const root = serverDom(<Journey />);
 
     expect(steps(root)).toHaveLength(6);
     expect(root.querySelectorAll('figure ol > li')).toHaveLength(4);
     expect(root.querySelectorAll('figure img[src="/site/ai/autopilot.webp"]')).toHaveLength(4);
     expect([...root.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
-      '/controlla-cin',
       '/affitti-brevi',
       '/p/tassa-soggiorno/como',
     ]);
@@ -178,17 +157,17 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
   });
 
   it('keyboard_reachesEveryLinkInReadingOrderAndNothingElse', () => {
-    render(<Journey cinCheckHref="/controlla-cin" />);
+    render(<Journey />);
     const section = screen.getByRole('region', { name: TEXTS.it.title });
     const focusable = [...section.querySelectorAll<HTMLElement>('a[href], button, input, [tabindex]')];
 
-    expect(focusable.map((element) => element.textContent)).toEqual([TEXTS.it.cinCheck, TEXTS.it.shortRent, TEXTS.it.tax]);
+    expect(focusable.map((element) => element.textContent)).toEqual([TEXTS.it.shortRent, TEXTS.it.tax]);
     for (const element of focusable) {
       expect(element.getAttribute('tabindex')).toBeNull();
       element.focus();
       expect(document.activeElement).toBe(element);
     }
-    expect(within(section).getByRole('link', { name: TEXTS.it.tax })).toBe(focusable[2]);
+    expect(within(section).getByRole('link', { name: TEXTS.it.tax })).toBe(focusable[1]);
   });
 
   it('accessibility_exposesTheStepsTheWindowAndItsPartsAsListsAndHidesTheDecoration', async () => {
@@ -220,7 +199,7 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
   it.each(LANGS)('hydrate_%s_matchesTheServerHtml', async (lng) => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const container = document.createElement('div');
-    container.innerHTML = renderToString(<Journey lng={lng} cinCheckHref="/controlla-cin" />);
+    container.innerHTML = renderToString(<Journey lng={lng} />);
     document.body.appendChild(container);
 
     const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -229,7 +208,7 @@ describe('ItalyJourney (home «Le regole italiane, passo per passo»)', () => {
     const recoverable = vi.fn();
     try {
       await act(async () => {
-        hydrateRoot(container, <Journey lng={lng} cinCheckHref="/controlla-cin" />, { onRecoverableError: recoverable });
+        hydrateRoot(container, <Journey lng={lng} />, { onRecoverableError: recoverable });
       });
     } finally {
       actEnvironment.IS_REACT_ACT_ENVIRONMENT = previous;

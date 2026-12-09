@@ -33,7 +33,7 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   const href = inviteHref(legal.email, t('site.invite.subject'));
   return (
-    <div id="prezzi" className="scroll-mt-24">
+    <div id="prezzi">
       <Section title={t('site.pricing.title')} intro={t('site.pricing.intro')} tone="cream">
         <ul className="cz-snap-row grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SITE_PLANS.map((plan) => (
@@ -62,20 +62,16 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
                     {PLAN_POINTS.map((point) => (
                       <li key={point} className="flex gap-2.5">
                         <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terra-600" strokeWidth={2.5} />
-                        <span>{t(`site.pricing.plans.${plan.id}.${point}`)}</span>
+                        <span>{t(`site.pricing.plans.${plan.id}.${point}`, { quote: AGENCY_QUOTE_FROM })}</span>
                       </li>
                     ))}
+                    {plan.id === 'agency' ? (
+                      <li className="flex gap-2.5 lining-nums">
+                        <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terra-600" strokeWidth={2.5} />
+                        <span>{t('site.pricing.agencyMinimum', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language) })}</span>
+                      </li>
+                    ) : null}
                   </ul>
-                  {plan.id === 'agency' ? (
-                    <dl className="mt-5 grid grid-cols-3 gap-2 rounded-xl bg-cream-100 p-3 text-center text-xs text-ink-600">
-                      {AGENCY_BANDS.map((band) => (
-                        <div key={band.from}>
-                          <dt>{t('site.pricing.band', { from: band.from, to: band.to })}</dt>
-                          <dd className="mt-0.5 font-semibold text-ink-800 lining-nums">{formatEuro(band.monthly, i18n.language)}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  ) : null}
                   <div className="mt-auto pt-6">
                     {href ? (
                       <a
@@ -103,7 +99,17 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
           </div>
           <ul className="space-y-2 text-sm leading-relaxed text-ink-500">
             <li>{t('site.pricing.noteVat')}</li>
-            <li>{t('site.pricing.noteAgency', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language), quote: AGENCY_QUOTE_FROM })}</li>
+            <li>
+              {t('site.pricing.noteAgency', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language), quote: AGENCY_QUOTE_FROM })}
+              <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 lining-nums">
+                {AGENCY_BANDS.map((band) => (
+                  <div key={band.from} className="flex gap-1">
+                    <dt>{t('site.pricing.band', { from: band.from, to: band.to })}</dt>
+                    <dd className="font-semibold text-ink-800">{formatEuro(band.monthly, i18n.language)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
             <li>{t('site.pricing.noteCommission')}</li>
           </ul>
         </div>

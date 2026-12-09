@@ -14,13 +14,13 @@ interface DeckStep {
 }
 
 // Rectangles are in pixels of the 1600×1000 screenshots. Each focus is a 16:10 window of the screen around the control: z = 1600 / its
-// width and ox, oy place its corner, so the zoomed screen fills the frame and the app's 16 px text reads at 11–13 px at 1440.
+// width and ox, oy place its corner, so the zoomed screen fills the frame and the app's 16 px text reads at about 10–13 px in the 700 px stage at 1440.
 const STEPS: DeckStep[] = [
   { key: 'arrivals', time: '07:30', image: '/site/ai/autopilot.webp', ring: { x: 1015, y: 812, w: 77, h: 44 }, focus: { ox: 54.4, oy: 69.9, z: 1.5 }, mobileCrop: { x: 505, y: 245, w: 590, h: 220 } },
   { key: 'messages', time: '09:00', image: '/site/ai/assistant.webp', ring: { x: 732, y: 710, w: 152, h: 48 }, focus: { ox: 100, oy: 73, z: 1.78 }, mobileCrop: { x: 720, y: 528, w: 470, h: 245 } },
   { key: 'cleaning', time: '11:00', image: '/site/ai/routines.webp', ring: { x: 851, y: 735, w: 51, h: 28 }, focus: { ox: 45.5, oy: 82.5, z: 1.7 }, mobileCrop: { x: 335, y: 440, w: 570, h: 330 } },
   { key: 'request', time: '13:00', image: '/site/ai/request.webp', ring: { x: 357, y: 956, w: 140, h: 44 }, focus: { ox: 47.8, oy: 100, z: 1.8 }, mobileCrop: { x: 340, y: 630, w: 520, h: 180 } },
-  { key: 'price', time: '15:00', image: '/site/ai/price.webp', ring: { x: 357, y: 784, w: 160, h: 43 }, focus: { ox: 55, oy: 93.3, z: 1.6 }, mobileCrop: { x: 350, y: 505, w: 520, h: 140 } },
+  { key: 'price', time: '15:00', image: '/site/ai/price.webp', ring: { x: 357, y: 784, w: 160, h: 43 }, focus: { ox: 68, oy: 85, z: 1.42 }, mobileCrop: { x: 350, y: 505, w: 520, h: 140 } },
   { key: 'listing', time: '16:30', image: '/site/ai/listing.webp', ring: { x: 455, y: 185, w: 690, h: 90 }, focus: { ox: 50.1, oy: 17, z: 1.7 }, mobileCrop: { x: 465, y: 290, w: 540, h: 165 } },
   { key: 'marketing', time: '18:30', image: '/site/ai/marketing.webp', ring: { x: 330, y: 668, w: 152, h: 39 }, focus: { ox: 44, oy: 34, z: 1.7 }, mobileCrop: { x: 313, y: 540, w: 408, h: 190 } },
   { key: 'night', time: '23:00', image: '/site/ai/ask.webp', ring: { x: 455, y: 505, w: 690, h: 170 }, focus: { ox: 50.1, oy: 53.4, z: 1.7 }, mobileCrop: { x: 445, y: 386, w: 530, h: 294 } },
@@ -71,7 +71,9 @@ function StepShot({ step }: { step: DeckStep }) {
   );
 }
 
-export function DayDeck({ id = 'ai-al-lavoro' }: { id?: string }) {
+const id = 'ai-al-lavoro';
+
+export function DayDeck() {
   const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [playback, setPlayback] = useState<Playback>('idle');
@@ -87,7 +89,7 @@ export function DayDeck({ id = 'ai-al-lavoro' }: { id?: string }) {
     const element = root.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
     const motion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-    const canPlay = motion && window.matchMedia('(pointer: fine)').matches && window.matchMedia('(min-width: 1024px)').matches;
+    const canPlay = motion && window.matchMedia('(pointer: fine)').matches && window.matchMedia('(min-width: 1280px)').matches;
     let seen = !motion;
     const observer = new IntersectionObserver(
       (entries) => {

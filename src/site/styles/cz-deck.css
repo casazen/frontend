@@ -5,9 +5,8 @@
  */
 .cz-deck {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
-  scroll-margin-top: 4rem;
   background: var(--ink-800);
   color: var(--ink-100);
 }
@@ -39,7 +38,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.08;
@@ -492,16 +491,23 @@
   }
 }
 
-@media (min-width: 1024px) {
+/*
+ * The device only from 1280 px: below that its zoomed screens would shrink the app's text under 9 px, so tablets and small laptops
+ * keep the crop inside each step, as phones do. The steps share the left edge of the other bands (72rem); the device alone runs
+ * past it toward the viewport's edge, and it stays in view (sticky) while the visitor reads down the list.
+ */
+@media (min-width: 1280px) {
   .cz-deck-inner {
-    padding: 4.75rem 2rem 4rem;
+    max-width: 72rem;
+    padding: 3.5rem 1.25rem 3.5rem;
   }
 
   .cz-deck-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: 2rem;
-    margin-top: 2.75rem;
+    align-items: start;
+    gap: 3rem;
+    margin-top: 2.25rem;
+    margin-right: calc(-1 * max(0px, 50vw - 36.75rem));
   }
 
   .cz-deck-step-button {
@@ -526,7 +532,8 @@
   }
 
   .cz-deck-stage {
-    position: relative;
+    position: sticky;
+    top: calc(var(--cz-header-h, 4.25rem) + 1.5rem);
     display: block;
     perspective: 1600px;
     perspective-origin: 20% 40%;
@@ -542,6 +549,14 @@
     border-radius: 50%;
     background: radial-gradient(closest-side, rgb(5 12 13 / 0.6), rgb(5 12 13 / 0));
     content: '';
+  }
+}
+
+/* Between the phone and the device layouts the single column keeps a reading width. */
+@media (min-width: 640px) and (max-width: 1279px) {
+  .cz-deck-grid {
+    max-width: 46rem;
+    margin-inline: auto;
   }
 }
 
@@ -584,7 +599,7 @@
 }
 
 /* Autoplay: the open step's bar fills in 7 s and its end opens the next step (day-deck.tsx). */
-@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 1280px) {
   /* Longhands: the shorthand would reset the play state that the pauses below set. */
   .cz-deck:is([data-play='on'], [data-play='paused']) .cz-deck-step[data-open] .cz-deck-fill {
     animation-name: cz-deck-fill;
@@ -597,12 +612,6 @@
   .cz-deck:not([data-inview]) .cz-deck-fill,
   .cz-deck:has(.cz-deck-steps:hover, .cz-deck-steps:focus-within, .cz-deck-stage:hover) .cz-deck-fill {
     animation-play-state: paused;
-  }
-}
-
-@media (min-width: 1280px) {
-  .cz-deck-grid {
-    gap: 3rem;
   }
 }
 

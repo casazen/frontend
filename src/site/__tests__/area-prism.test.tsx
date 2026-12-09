@@ -8,12 +8,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@/test/axe';
 import { createSiteI18n, type SiteLocale } from '../site-i18n';
-import { AreaPrism, type AreaId } from '../components/area-prism';
+import { AreaPrism } from '../components/area-prism';
 
-function Prism({ lng = 'it', defaultArea, onAreaChange }: { lng?: SiteLocale; defaultArea?: AreaId; onAreaChange?: (area: AreaId) => void }) {
+function Prism({ lng = 'it' }: { lng?: SiteLocale }) {
   return (
     <I18nextProvider i18n={createSiteI18n(lng)}>
-      <AreaPrism defaultArea={defaultArea} onAreaChange={onAreaChange} />
+      <AreaPrism />
     </I18nextProvider>
   );
 }
@@ -37,7 +37,7 @@ const TEXTS = {
     areas: ['Short-term rentals', 'Long-term rentals', 'Agency or property manager', 'Supplier'],
     live: 'Now showing: ',
     facts: ['4 AI agents ready to switch on', '6- and 24-hour deadlines', 'Rent paid online with Stripe', 'prefills commission', 'followed to the end'],
-    caption: 'Screens recorded from the app with sample data.',
+    caption: 'Screens recorded from the app with sample data. The app is shown in Italian.',
   },
 } as const;
 
@@ -122,19 +122,8 @@ describe('AreaPrism (home «Cosa gestisci?»)', () => {
     expect(renderToString(<Prism lng="en" />)).toBe(renderToString(<Prism lng="en" />));
   });
 
-  it('render_withADefaultArea_turnsToItWithoutReportingAChange', () => {
-    const onAreaChange = vi.fn();
-    render(<Prism defaultArea="supplier" onAreaChange={onAreaChange} />);
-
-    expect(screen.getByRole('radio', { name: 'Fornitore' })).toBeChecked();
-    expect(turn()).toBe('3');
-    expect(shownPanel()).toEqual(['supplier']);
-    expect(onAreaChange).not.toHaveBeenCalled();
-  });
-
   it('choose_long_turnsOneFaceAndShowsItsPanelImageAndName', () => {
-    const onAreaChange = vi.fn();
-    render(<Prism onAreaChange={onAreaChange} />);
+    render(<Prism />);
 
     choose('Affitti lunghi');
 
@@ -143,7 +132,6 @@ describe('AreaPrism (home «Cosa gestisci?»)', () => {
     expect(document.querySelector('.cz-prism-live')).toHaveTextContent('Stai guardando: Affitti lunghi');
     expect(screen.getByRole('img')).toHaveAttribute('src', '/site/ai/long-lease.webp');
     expect(document.querySelector('.cz-prism-band')).toHaveAttribute('data-turned');
-    expect(onAreaChange).toHaveBeenCalledExactlyOnceWith('long');
   });
 
   it('choose_shortAfterSupplier_takesOneStepForwardNotThreeBack', () => {

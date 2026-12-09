@@ -8,7 +8,6 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  scroll-margin-top: 4rem;
   background: var(--ink-800);
   color: var(--ink-100);
 }
@@ -38,7 +37,7 @@
   margin: 0;
   color: #fff;
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.08;
@@ -596,6 +595,15 @@
   padding: 1.125rem 1.125rem 1.25rem;
 }
 
+/* After «Approva e invia» or «Rifiuta» the card holds less: the way on («Scegli un altro messaggio») sits at its foot, not mid-card. */
+.cz-sbx-draft:not([data-outcome='none']) {
+  grid-template-rows: auto auto auto 1fr;
+}
+
+.cz-sbx-draft:not([data-outcome='none']) > .cz-sbx-actions {
+  align-self: end;
+}
+
 .cz-sbx-draft__dim {
   display: grid;
   justify-items: start;
@@ -891,6 +899,11 @@
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     align-items: start;
     gap: 3.5rem;
+  }
+
+  /* As tall as the tallest state (the draft with its three buttons), so the band never changes height while the visitor plays. */
+  .cz-sbx-flipper {
+    min-height: 31rem;
   }
 }
 

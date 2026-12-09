@@ -128,7 +128,7 @@ export function ChannelsCatalogue({ lead = false }: { lead?: boolean }) {
       tone={lead ? 'plain' : 'cream'}
       align={lead ? 'center' : 'start'}
     >
-      <div id="integrazioni" className="scroll-mt-24">
+      <div id="integrazioni">
         <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="cz-snap-row mb-6 flex flex-wrap gap-2">
           {INTEGRATION_GROUPS.map((group) => (
             <button

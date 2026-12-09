@@ -13,7 +13,7 @@
 .cz-italy-inner {
   display: grid;
   gap: 2.75rem;
-  max-width: 80rem;
+  max-width: 72rem;
   margin-inline: auto;
   padding: 3.5rem 1.25rem 4rem;
 }
@@ -59,7 +59,7 @@
   margin: 0;
   color: var(--ink-800);
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -168,7 +168,6 @@
   line-height: 1.55;
 }
 
-.cz-italy-inline-link,
 .cz-italy-link {
   border-radius: 0.25rem;
   color: var(--terra-700);
@@ -178,13 +177,11 @@
   text-underline-offset: 4px;
 }
 
-.cz-italy-inline-link:hover,
 .cz-italy-link:hover {
   color: var(--terra-800);
   text-decoration-thickness: 2px;
 }
 
-.cz-italy-inline-link:focus-visible,
 .cz-italy-link:focus-visible {
   outline: 2px solid var(--terra-700);
   outline-offset: 3px;
@@ -309,12 +306,6 @@
   color: var(--ink-500);
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-@media (min-width: 40rem) {
-  .cz-italy-inner {
-    padding-inline: 2rem;
-  }
 }
 
 /* From a tablet on, the labels stand to the right of the window, each level with the title of its section in the dialog. */
@@ -450,7 +441,7 @@
     grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 1fr) minmax(0, 38.5rem);
     gap: 2rem 4.5rem;
-    padding: 4.75rem 2.5rem;
+    padding-block: 4.75rem;
   }
 
   .cz-italy-copy {
@@ -474,9 +465,10 @@
   }
 }
 
+/* The copy keeps the 72rem edge of the other bands; the window alone runs past it, toward the viewport's edge. */
 @media (min-width: 80rem) {
-  .cz-italy-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 42.5rem);
+  .cz-italy-inner > .cz-italy-figure {
+    margin-right: calc(-1 * min(4rem, max(0px, 50vw - 36.75rem)));
   }
 
   .cz-italy-figure {

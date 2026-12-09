@@ -48,7 +48,7 @@ import {
 } from './site-blocks';
 
 /**
- * Content of the pages of the public site (SEO-VETRINA). Every claim matches a feature that exists today, and the home shows it with
+ * Content of the pages of the public site. Every claim matches a feature that exists today, and the home shows it with
  * screens recorded from the app with example data: there are no customers, ratings or testimonials to quote, and none is invented.
  *
  * Access is still by invitation: there is no sign-up button, the call to action is "ask for an invitation", an e-mail to the configured
@@ -184,7 +184,7 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
     <>
       <section data-cz-hero className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
         <CasaZenRing size={640} className="pointer-events-none absolute -left-44 -top-60 opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:pb-28 lg:pt-16">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:gap-10 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pt-16 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:gap-12 min-[80rem]:pb-28">
           <div className="min-w-0 max-sm:contents">
             <div className="max-sm:order-1">
               <Eyebrow>{t('site.ai.hero.eyebrow')}</Eyebrow>
@@ -193,8 +193,8 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
                 <span className="cz-ai-gradient block">{t('site.ai.hero.title2')}</span>
               </h1>
             </div>
-            <div className="max-sm:order-3">
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600 max-sm:mt-0">{t('site.heroDesk.subtitle')}</p>
+            <div className="max-sm:order-2">
+              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-600 max-sm:mt-0 sm:text-lg">{t('site.heroDesk.subtitle')}</p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <PrimaryLink href="#ai-al-lavoro">{t('site.ai.hero.ctaWatch')}</PrimaryLink>
                 <SecondaryLink href="#prezzi">{t('site.ai.hero.ctaPrices')}</SecondaryLink>
@@ -202,13 +202,13 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
               <HeroProofRow />
             </div>
           </div>
-          <div className="min-w-0 max-sm:order-2">
+          <div className="min-w-0 max-sm:order-3 min-[80rem]:-mr-12 min-[90rem]:-mr-24">
             <AiDeskScene core={<AiGyro size={112} />} />
           </div>
         </div>
       </section>
 
-      <div className="relative z-10 lg:-mt-16">
+      <div className="relative z-10 min-[80rem]:-mt-16">
         <AreaPrism />
       </div>
 

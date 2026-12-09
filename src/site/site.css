@@ -75,6 +75,23 @@ html {
   background-color: var(--cream-50);
 }
 
+/* One heading size for every band: the same steps as the Tailwind sizes of `Section` (text-3xl, sm:text-4xl, lg:text-5xl). */
+:root {
+  --cz-band-h2: 1.875rem;
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --cz-band-h2: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --cz-band-h2: 3rem;
+  }
+}
+
 /* Anchors of the header do not hide what they lead to behind the sticky bar (`--cz-header-h`, `styles/cz-reach.css`). */
 html {
   scroll-padding-top: calc(var(--cz-header-h, 4.25rem) + 1rem);

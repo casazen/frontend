@@ -24,7 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { sitePageById } from '../site-pages';
-import { ShotCrop, type ShotRect } from './shot-crop';
+import { ShotCrop, type ShotFade, type ShotRect } from './shot-crop';
 import { IconTile, type Tint } from './site-blocks';
 import { useTilt } from './use-tilt';
 
@@ -76,6 +76,8 @@ interface Screen {
   src: string;
   wide: ShotRect;
   narrow: ShotRect;
+  fade?: ShotFade;
+  narrowFade?: ShotFade;
   source?: { w: number; h: number };
   phone?: boolean;
 }
@@ -85,11 +87,17 @@ interface Screen {
 // no second download. The check-in is the guest's phone, so it stays portrait and is shown near its own size.
 const CROPS: Record<TaskKey, Screen> = {
   messages: { src: '/site/ai/assistant.webp', wide: { x: 716, y: 318, w: 800, h: 500 }, narrow: { x: 716, y: 524, w: 496, h: 310 } },
-  agents: { src: '/site/ai/routines.webp', wide: { x: 312, y: 356, w: 800, h: 500 }, narrow: { x: 316, y: 444, w: 496, h: 310 } },
+  agents: { src: '/site/ai/routines.webp', wide: { x: 300, y: 400, w: 644, h: 402 }, narrow: { x: 328, y: 430, w: 496, h: 310 }, narrowFade: 'both' },
   autopilot: { src: '/site/ai/autopilot.webp', wide: { x: 480, y: 488, w: 640, h: 400 }, narrow: { x: 496, y: 130, w: 496, h: 310 } },
   ask: { src: '/site/ai/ask.webp', wide: { x: 427, y: 270, w: 752, h: 470 }, narrow: { x: 440, y: 384, w: 496, h: 310 } },
   listing: { src: '/site/ai/listing.webp', wide: { x: 428, y: 64, w: 744, h: 465 }, narrow: { x: 456, y: 196, w: 496, h: 310 } },
-  price: { src: '/site/ai/price.webp', wide: { x: 330, y: 416, w: 800, h: 500 }, narrow: { x: 346, y: 520, w: 496, h: 310 } },
+  price: {
+    src: '/site/ai/price.webp',
+    wide: { x: 330, y: 356, w: 760, h: 475 },
+    narrow: { x: 344, y: 500, w: 528, h: 330 },
+    fade: 'right',
+    narrowFade: 'right',
+  },
   checkin: {
     src: '/site/checkin-poster.webp',
     source: { w: 390, h: 780 },
@@ -99,14 +107,23 @@ const CROPS: Record<TaskKey, Screen> = {
   },
   translation: { src: '/site/ai/assistant.webp', wide: { x: 704, y: 220, w: 800, h: 500 }, narrow: { x: 712, y: 320, w: 496, h: 310 } },
   suppliers: { src: '/site/ai/request.webp', wide: { x: 346, y: 600, w: 640, h: 400 }, narrow: { x: 348, y: 632, w: 496, h: 310 } },
-  marketing: { src: '/site/ai/marketing.webp', wide: { x: 304, y: 326, w: 656, h: 410 }, narrow: { x: 306, y: 396, w: 496, h: 310 } },
-  reviews: { src: '/site/ai/reviews.webp', wide: { x: 720, y: 384, w: 800, h: 500 }, narrow: { x: 716, y: 528, w: 496, h: 310 } },
+  // The idea card stops above its body: the preview there shows the campaign's merge tag ({{nome}}) as the app stores it.
+  marketing: { src: '/site/ai/marketing.webp', wide: { x: 310, y: 322, w: 410, h: 256 }, narrow: { x: 310, y: 322, w: 410, h: 256 } },
+  reviews: {
+    src: '/site/ai/reviews.webp',
+    wide: { x: 716, y: 404, w: 800, h: 500 },
+    narrow: { x: 732, y: 555, w: 480, h: 300 },
+    fade: 'both',
+    narrowFade: 'both',
+  },
   mandates: { src: '/site/ai/mandate.webp', wide: { x: 516, y: 186, w: 568, h: 355 }, narrow: { x: 528, y: 186, w: 496, h: 310 } },
 };
 
-// The English page shows the same window captured with the app in English.
+// The English page shows the same windows captured with the app in English.
 const CROPS_EN: Partial<Record<TaskKey, Screen>> = {
+  messages: { ...CROPS.messages, src: '/site/ai/assistant-en.webp' },
   autopilot: { src: '/site/ai/autopilot-en.webp', wide: { x: 480, y: 500, w: 640, h: 400 }, narrow: { x: 496, y: 120, w: 496, h: 310 } },
+  translation: { ...CROPS.translation, src: '/site/ai/assistant-en.webp' },
 };
 
 const TRUST = ['privacy', 'test', 'log', 'notice'] as const;
@@ -237,13 +254,17 @@ function Shot({ task, alt }: { task: TaskKey; alt: string }) {
   const screen = (i18n.language === 'en' && CROPS_EN[task]) || CROPS[task];
   const source = screen.source ?? { w: 1600, h: 1000 };
   return (
-    <div className={`cz-cat-shot${screen.phone ? ' cz-cat-shot--phone' : ''}`} style={narrowCrop(screen.narrow, source)}>
-      <ShotCrop src={screen.src} crop={screen.wide} source={source} alt={alt} />
+    <div
+      className={`cz-cat-shot${screen.phone ? ' cz-cat-shot--phone' : ''}`}
+      style={narrowCrop(screen.narrow, source)}
+      data-narrow-fade={screen.narrowFade}
+    >
+      <ShotCrop src={screen.src} crop={screen.wide} source={source} alt={alt} fade={screen.fade} />
     </div>
   );
 }
 
-export function AutonomyCatalogue({ variant = 'compact', id = 'automazioni' }: { variant?: 'compact' | 'expanded'; id?: string }) {
+export function AutonomyCatalogue({ variant = 'compact' }: { variant?: 'compact' | 'expanded' }) {
   const { t, i18n } = useTranslation();
   const uid = useId();
   const [filter, setFilter] = useState<Filter>('all');
@@ -283,7 +304,7 @@ export function AutonomyCatalogue({ variant = 'compact', id = 'automazioni' }: {
   const screenHref = (task: TaskKey) => ((i18n.language === 'en' && CROPS_EN[task]) || CROPS[task]).src;
 
   return (
-    <section id={id} className="cz-cat" data-variant={variant} aria-labelledby={`${uid}-title`}>
+    <section id="automazioni" className="cz-cat" data-variant={variant} aria-labelledby={`${uid}-title`}>
       <div className="cz-cat-inner">
         <div className="cz-cat-head">
           <div className="cz-cat-heading">

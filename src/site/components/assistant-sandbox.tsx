@@ -66,7 +66,7 @@ interface CardActions {
   another: () => void;
 }
 
-export function AssistantSandbox({ id = 'prova' }: { id?: string }) {
+export function AssistantSandbox() {
   const { t, i18n } = useTranslation();
   const uid = useId();
   const stage = useTilt<HTMLDivElement>(6);
@@ -112,7 +112,7 @@ export function AssistantSandbox({ id = 'prova' }: { id?: string }) {
   const live = view.outcome === 'sent' ? t('site.sandbox.outcome.sent') : view.outcome === 'discarded' ? t('site.sandbox.outcome.discarded') : '';
 
   return (
-    <section id={id} className="cz-sbx" aria-labelledby={`${uid}-title`}>
+    <section id="prova" className="cz-sbx" aria-labelledby={`${uid}-title`}>
       <div className="cz-sbx-inner">
         <div className="cz-sbx-head">
           <h2 id={`${uid}-title`} className="cz-sbx-title">

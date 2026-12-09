@@ -28678,7 +28678,7 @@
         "title": "Domande frequenti",
         "intro": "Cosa fa CasaZen e cosa no, senza giri di parole.",
         "q1": "CasaZen fa anche da channel manager?",
-        "a1": "Il collegamento diretto ai canali è un modulo aggiuntivo che si attiva canale per canale: chiedici lo stato del canale che ti interessa. Senza il modulo, CasaZen allinea i calendari con Airbnb, Booking.com e gli altri portali tramite iCal, circa ogni 15 minuti, e i prezzi sui portali non vengono aggiornati da CasaZen.",
+        "a1": "No. CasaZen allinea i calendari con Airbnb, Booking.com e gli altri portali tramite iCal, circa ogni 15 minuti: importa i loro calendari e te ne dà uno da esportare. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
         "q2": "CasaZen invia i dati degli ospiti ad Alloggiati Web?",
         "a2": "CasaZen raccoglie i dati con le tabelle ufficiali, tiene d'occhio le scadenze di 6 e 24 ore e ti fa scaricare il file pronto da caricare sul portale della Polizia di Stato. Il caricamento sul portale resta a te.",
         "q3": "L'imposta di soggiorno viene calcolata per ogni comune?",
@@ -28838,8 +28838,7 @@
         },
         "cin": {
           "title": "CIN",
-          "text": "Formato verificato, avviso se manca, se non è valido o se il comune non corrisponde; sulle pagine pubbliche compare solo se valido.",
-          "check": "Controlla il formato del tuo CIN"
+          "text": "Formato verificato, avviso se manca, se non è valido o se il comune non corrisponde; sulle pagine pubbliche compare solo se valido."
         },
         "checkin": {
           "title": "Check-in online",
@@ -29092,7 +29091,7 @@
             "text": "Partono da soli solo i messaggi degli agenti che hai attivato, con i tuoi modelli."
           },
           "prices": {
-            "lead": "Non aggiorna i prezzi sui portali senza il modulo di collegamento diretto",
+            "lead": "Non aggiorna i prezzi sui portali",
             "text": "Il prezzo consigliato lo applichi tu."
           },
           "accountant": {
@@ -29228,9 +29227,10 @@
       "aiIncluded": "AI inclusa",
       "band": "{{from}}–{{to}} immobili",
       "modulesTitle": "Moduli aggiuntivi",
-      "modulesText": "AI (agenti e assistente messaggi), channel manager, adempimenti automatici, identificazione degli ospiti, prenotazioni dirette, interventi e fornitori, documenti fiscali, invio delle fatture allo SDI, prezzi e ricavi, CRM e marketing: li aggiungi dal piano Pro in su, quando ti servono, e vedi il prezzo di ognuno prima di pagare.",
+      "modulesText": "Prenotazioni dirette, controlli e scadenze degli adempimenti, interventi e fornitori sono inclusi nei piani Pro e Scale; l'AI (agenti e assistente messaggi) è inclusa in Scale. Gli altri moduli (l'AI sul Pro, identificazione degli ospiti, documenti fiscali, invio delle fatture allo SDI, prezzi e ricavi, CRM e marketing) li aggiungi dal piano Pro in su, quando ti servono, e ne vedi il prezzo prima di pagare.",
       "noteVat": "Prezzi in euro al mese, IVA esclusa.",
       "noteAgency": "Agency: prezzo per immobile al mese a fasce; fino a 9 immobili paghi un minimo di {{minimum}} al mese; da {{quote}} immobili in su, su preventivo.",
+      "agencyMinimum": "Fino a 9 immobili: {{minimum}} al mese",
       "noteCommission": "Nessuna commissione CasaZen sulle prenotazioni del tuo sito: restano solo quelle di Stripe.",
       "plans": {
         "starter": {
@@ -29257,7 +29257,7 @@
         "agency": {
           "name": "Agency",
           "text": "Per agenzie e property manager: paghi per immobile.",
-          "point1": "Immobili e persone illimitati",
+          "point1": "Persone illimitate; da {{quote}} immobili su preventivo",
           "point2": "Proprietari, rendiconti e bonifici",
           "point3": "Il prezzo per immobile scende con i volumi"
         }
@@ -29304,7 +29304,7 @@
       "q9": "Che differenza c'è tra un agente e l'assistente dei messaggi?",
       "a9": "L'assistente prepara una bozza per ogni messaggio e aspetta la tua approvazione. Un agente, una volta attivato, esegue da solo le azioni che hai scelto su un evento del soggiorno, con i tuoi modelli.",
       "q10": "Un PMS AI fa anche da channel manager?",
-      "a10": "CasaZen allinea i calendari dei portali via iCal circa ogni 15 minuti. Il collegamento diretto è un modulo che si attiva canale per canale: senza, CasaZen non aggiorna i prezzi sui portali.",
+      "a10": "No. CasaZen allinea i calendari dei portali tramite iCal, circa ogni 15 minuti. Non c'è una connessione diretta tramite API, quindi i prezzi sui portali non vengono aggiornati da CasaZen.",
       "moreTitle": "Approfondisci"
     }
   },

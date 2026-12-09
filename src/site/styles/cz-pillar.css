@@ -624,9 +624,9 @@
   font-size: 0.8125rem;
 }
 
-/* Anchors on a page with the table of contents stop under both sticky bars, not only under the header. */
+/* Anchors on a page with the table of contents stop exactly under both sticky bars: any more and a strip of the band above shows. */
 html:has(.cz-pillar-toc) {
-  scroll-padding-top: calc(var(--cz-header-h, 4.5rem) + var(--cz-pillar-toc-h) + 0.75rem);
+  scroll-padding-top: calc(var(--cz-header-h, 4.5rem) + var(--cz-pillar-toc-h));
 }
 
 :root {
@@ -729,7 +729,7 @@ html:has(.cz-pillar-toc) {
   max-width: 22ch;
   color: #ffffff;
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 4.2vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;

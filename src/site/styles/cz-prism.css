@@ -58,7 +58,7 @@
   margin: 0;
   color: var(--ink-800);
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -539,29 +539,18 @@
     --ch: var(--n-ch) !important;
     aspect-ratio: 4 / 3 !important;
   }
+
+  .cz-prism__screen[data-narrow-fade='right'] > .cz-crop {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
 }
 
 @media (min-width: 64rem) {
-  /* The integrator pulls the band 4rem over the hero: only the white card overlaps it, the band's colour starts below. */
-  .cz-prism-band {
-    padding-bottom: 5rem;
-    background: linear-gradient(to bottom, transparent 4rem, var(--cream-100) 4rem);
-  }
-
   .cz-prism-card {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     column-gap: 3rem;
     align-items: center;
-    width: calc(100% - 2.5rem);
-    max-width: 76rem;
-    padding: 3rem 2.75rem;
-    border-radius: 2rem;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgb(23 44 46 / 0.06),
-      0 48px 96px -56px rgb(23 44 46 / 0.5),
-      0 16px 32px -24px rgb(23 44 46 / 0.2);
   }
 
   /* The answer to the choice (area, facts, next steps) runs under both columns, so the two columns above stay balanced. */
@@ -588,6 +577,29 @@
 
   .cz-prism-note {
     flex-basis: auto;
+  }
+}
+
+/*
+ * From 80rem there is room for a white card pulled 4rem over the hero (site-pages-content.tsx): only the card overlaps it, the
+ * band's colour starts below. The card is 75rem wide with 2.75rem of padding, so its content starts on the same edge as the
+ * 72rem container of the other bands.
+ */
+@media (min-width: 80rem) {
+  .cz-prism-band {
+    padding-bottom: 5rem;
+    background: linear-gradient(to bottom, transparent 4rem, var(--cream-100) 4rem);
+  }
+
+  .cz-prism-card {
+    max-width: 75rem;
+    padding: 3rem 2.75rem;
+    border-radius: 2rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(23 44 46 / 0.06),
+      0 48px 96px -56px rgb(23 44 46 / 0.5),
+      0 16px 32px -24px rgb(23 44 46 / 0.2);
   }
 }
 

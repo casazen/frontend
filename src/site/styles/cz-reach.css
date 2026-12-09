@@ -731,9 +731,17 @@
 }
 
 @media (max-width: 767.98px) {
-  body:has(.cz-reach-bar[data-show]) main {
+  body:has(.cz-reach-bar[data-show]):not(:has(.cz-pillar-toc)) main {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
+}
+
+/*
+ * A page with the sticky table of contents (/pms-ai) already has two bars on top, and the header keeps its invite button: a third
+ * bar at the bottom would leave a phone three quarters of its screen.
+ */
+body:has(.cz-pillar-toc) .cz-reach-bar {
+  display: none;
 }
 
 @media (min-width: 768px) {

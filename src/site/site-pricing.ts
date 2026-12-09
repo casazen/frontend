@@ -9,7 +9,6 @@ export type SitePlanId = 'starter' | 'pro' | 'scale' | 'agency';
 
 export interface SitePlan {
   id: SitePlanId;
-  /** Monthly price excluding VAT; for the agency plan, the price of each unit in the first band. */
   monthly: number;
   properties: number | null;
   seats: number | null;
@@ -24,14 +23,13 @@ export const SITE_PLANS: readonly SitePlan[] = [
   { id: 'agency', monthly: 11, properties: null, seats: null, aiIncluded: false },
 ];
 
-/** Bands of the agency plan, monthly price of each unit excluding VAT (`AgencyUsagePricing` of the backend). */
+// The agency bands, minimum and quote threshold must match `AgencyUsagePricing` of the backend: the site cannot read them from there.
 export const AGENCY_BANDS: readonly { from: number; to: number; monthly: number }[] = [
   { from: 10, to: 49, monthly: 11 },
   { from: 50, to: 149, monthly: 9.9 },
   { from: 150, to: 399, monthly: 8.8 },
 ];
 
-/** Up to 9 homes the agency plan bills this flat monthly amount (the first tier of `AgencyUsagePricing.Minimum`). */
 export const AGENCY_MINIMUM_MONTHLY = 100;
 
 export const AGENCY_QUOTE_FROM = 400;

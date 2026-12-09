@@ -86,7 +86,7 @@ export function AutopilotAssembly() {
   );
 }
 
-export function ItalyJourney({ cinCheckHref, taxGuideHref }: { cinCheckHref?: string; taxGuideHref?: string }) {
+export function ItalyJourney() {
   const { t } = useTranslation();
   const id = useId();
   const taxPage = SEO_FEATURED_TAX_PAGES[0];
@@ -109,17 +109,7 @@ export function ItalyJourney({ cinCheckHref, taxGuideHref }: { cinCheckHref?: st
                       <span>{t(`site.italy.status.${status}`)}</span>
                     </p>
                   </div>
-                  <p className="cz-italy-step__text">
-                    {t(`site.italy.steps.${key}.text`)}
-                    {key === 'cin' && cinCheckHref ? (
-                      <>
-                        {' '}
-                        <a href={cinCheckHref} className="cz-italy-inline-link">
-                          {t('site.italy.steps.cin.check')}
-                        </a>
-                      </>
-                    ) : null}
-                  </p>
+                  <p className="cz-italy-step__text">{t(`site.italy.steps.${key}.text`)}</p>
                 </li>
               );
             })}
@@ -134,7 +124,7 @@ export function ItalyJourney({ cinCheckHref, taxGuideHref }: { cinCheckHref?: st
             </a>
           </li>
           <li>
-            <a href={taxGuideHref ?? taxPage.path} className="cz-italy-link">
+            <a href={taxPage.path} className="cz-italy-link">
               {t('site.italy.links.tax', { comune: taxPage.comune })}
               <ArrowRight aria-hidden="true" />
             </a>

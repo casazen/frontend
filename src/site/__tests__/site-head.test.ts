@@ -112,7 +112,14 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       name: 'CasaZen',
       url: 'https://site.example.test/',
       description: 'D',
-      offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: 29, highPrice: 199, offerCount: 3 },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'EUR',
+        lowPrice: 29,
+        highPrice: 199,
+        offerCount: 3,
+        priceSpecification: { '@type': 'UnitPriceSpecification', valueAddedTaxIncluded: false, unitText: 'MONTH' },
+      },
     });
     expect(buildSoftwareApplicationJsonLd(null, 'D')).not.toHaveProperty('url');
     expect(Object.keys(buildSoftwareApplicationJsonLd(null, 'D'))).not.toEqual(expect.arrayContaining(['aggregateRating']));

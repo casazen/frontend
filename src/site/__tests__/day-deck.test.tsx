@@ -31,10 +31,10 @@ const TITLES = {
   ],
 } as const;
 
-function Deck({ lng = 'it', id }: { lng?: SiteLocale; id?: string }) {
+function Deck({ lng = 'it' }: { lng?: SiteLocale }) {
   return (
     <I18nextProvider i18n={createSiteI18n(lng)}>
-      <DayDeck id={id} />
+      <DayDeck />
     </I18nextProvider>
   );
 }
@@ -164,7 +164,7 @@ describe('DayDeck («Una giornata con CasaZen AI»)', () => {
 
   it.each([
     ['it', ['Schermata: Finestra «Gestisci con AI»', 'Qui premi «Avvia»', 'Apri la schermata intera', "Schermate registrate dall'app con dati di esempio.", 'fino a 14 lingue']],
-    ['en', ['Screen: The "Handle with AI" window', 'Press "Avvia" (Start) here', 'Open the full screen', 'Screens recorded from the app with sample data.', 'in up to 14 languages']],
+    ['en', ['Screen: The "Handle with AI" window', 'Press "Avvia" (Start) here', 'Open the full screen', 'Screens recorded from the app with sample data. The app is shown in Italian.', 'in up to 14 languages']],
   ] as const)('render_%s_withoutJavaScript_holdsEveryTextAndTheFirstScreenReady', (lng, texts) => {
     const root = serverDom(lng);
     const panels = [...root.querySelectorAll<HTMLElement>('.cz-deck-panel')];
@@ -186,13 +186,13 @@ describe('DayDeck («Una giornata con CasaZen AI»)', () => {
     expect(renderToString(<Deck lng="en" />)).toBe(renderToString(<Deck lng="en" />));
   });
 
-  it('render_withAnId_usesItForTheAnchorAndEveryControl', () => {
+  it('render_usesTheHeroAnchorForTheSectionAndEveryControl', () => {
     const root = document.createElement('div');
-    root.innerHTML = renderToString(<Deck id="giornata" />);
+    root.innerHTML = renderToString(<Deck />);
 
-    expect(root.querySelector('section')?.id).toBe('giornata');
-    expect(root.querySelector('section')?.getAttribute('aria-labelledby')).toBe('giornata-title');
-    expect(root.querySelector('h3 > button')?.getAttribute('aria-controls')).toBe('giornata-arrivals-panel');
+    expect(root.querySelector('section')?.id).toBe('ai-al-lavoro');
+    expect(root.querySelector('section')?.getAttribute('aria-labelledby')).toBe('ai-al-lavoro-title');
+    expect(root.querySelector('h3 > button')?.getAttribute('aria-controls')).toBe('ai-al-lavoro-arrivals-panel');
   });
 
   it('chooseStep_byClickAndKeyboard_turnsTheDeviceAndMovesTheOpenStep', () => {

@@ -10,10 +10,10 @@ import { expectNoAxeViolations } from '@/test/axe';
 import { createSiteI18n, type SiteLocale } from '../site-i18n';
 import { AssistantSandbox } from '../components/assistant-sandbox';
 
-function Sandbox({ lng = 'it', id }: { lng?: SiteLocale; id?: string }) {
+function Sandbox({ lng = 'it' }: { lng?: SiteLocale }) {
   return (
     <I18nextProvider i18n={createSiteI18n(lng)}>
-      <AssistantSandbox id={id} />
+      <AssistantSandbox />
     </I18nextProvider>
   );
 }
@@ -132,10 +132,10 @@ describe('AssistantSandbox («Prova l\'assistente» on /pms-ai)', () => {
     expect(renderToString(<Sandbox lng={lng} />)).toBe(html);
   });
 
-  it('render_withAnId_usesItAsTheAnchor', () => {
-    render(<Sandbox id="sandbox" />);
+  it('render_isTheProvaAnchorOfThePillarToc', () => {
+    render(<Sandbox />);
 
-    expect(document.querySelector('section')).toHaveAttribute('id', 'sandbox');
+    expect(document.querySelector('section')).toHaveAttribute('id', 'prova');
   });
 
   it('render_withoutJavaScript_keepsTranslationsInTheHtmlAndLetsTheStylesheetFollowTheRadios', () => {

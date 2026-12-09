@@ -12,3 +12,19 @@
   left: calc(-100% * var(--cx) / var(--cw));
   top: calc(-100% * var(--cy) / var(--ch));
 }
+
+/* Where a crop cannot end on a gutter of the app, the cut edge fades out: it reads as "the screen goes on", not as a clipping bug. */
+.cz-crop[data-fade='right'] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+}
+
+.cz-crop[data-fade='bottom'] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+}
+
+.cz-crop[data-fade='both'] {
+  mask-image:
+    linear-gradient(to right, #000 calc(100% - 1.75rem), transparent),
+    linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+  mask-composite: intersect;
+}

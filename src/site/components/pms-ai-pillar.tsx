@@ -137,7 +137,7 @@ function CalendarSlab() {
  * what the leader lines point from.
  */
 export function PillarHeroVisual() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tilt = useTilt<HTMLElement>(6);
   return (
     <figure ref={tilt} className="cz-pillar-hero">
@@ -179,7 +179,12 @@ export function PillarHeroVisual() {
               <div className="cz-pillar-shade" />
               <div className="cz-pillar-slab">
                 <div className="cz-pillar-slab__face">
-                  <ShotCrop src="/site/ai/assistant.webp" crop={DECISION_CROP} loading="eager" className="cz-pillar-shot" />
+                  <ShotCrop
+                    src={i18n.language === 'en' ? '/site/ai/assistant-en.webp' : '/site/ai/assistant.webp'}
+                    crop={DECISION_CROP}
+                    loading="eager"
+                    className="cz-pillar-shot"
+                  />
                 </div>
               </div>
             </div>

@@ -44,7 +44,7 @@ describe('AiDeskScene (home hero «AI desk»)', () => {
 
     expect(images.length).toBeGreaterThan(0);
     for (const image of images) {
-      expect(image.getAttribute('src')).toBe('/site/ai/assistant.webp');
+      expect(image.getAttribute('src')).toBe(lng === 'it' ? '/site/ai/assistant.webp' : '/site/ai/assistant-en.webp');
       expect(image.getAttribute('width')).toBe('1600');
       expect(image.getAttribute('height')).toBe('1000');
     }

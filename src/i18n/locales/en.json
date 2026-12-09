@@ -28387,7 +28387,7 @@
       "title": "What do you manage?",
       "intro": "One login, four areas. Pick yours and see the part of CasaZen you will use.",
       "live": "Now showing: {{area}}",
-      "caption": "Screens recorded from the app with sample data.",
+      "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
       "demoNote": "Demo with sample data, no account needed.",
       "short": {
         "title": "Short-term rentals",
@@ -28454,7 +28454,7 @@
     "dayDeck": {
       "title": "A day with CasaZen AI",
       "intro": "Eight moments of an ordinary day. The times are an example: automations start from stay events.",
-      "caption": "Screens recorded from the app with sample data.",
+      "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
       "pause": "Pause",
       "play": "Play",
       "position": "Step {{current}} of {{total}}",
@@ -28544,7 +28544,7 @@
       "unit": "tasks",
       "details": "How it works",
       "fullScreen": "See the full screen",
-      "caption": "Screens recorded from the app with sample data.",
+      "caption": "Screens recorded from the app with sample data. Most of them show the app in Italian.",
       "note": "Each automation has its own level and you can change it whenever you like.",
       "more": "The twelve tasks with the app's screens, on the AI PMS page",
       "start": "Start slowly: suggestions first, then drafts to approve, then agents that work on their own.",
@@ -28678,7 +28678,7 @@
         "title": "Frequently asked questions",
         "intro": "What CasaZen does and what it does not, plainly.",
         "q1": "Is CasaZen also a channel manager?",
-        "a1": "The direct channel connection is an add-on module that is switched on channel by channel: ask us about the status of the channel you need. Without the module, CasaZen syncs calendars with Airbnb, Booking.com and the other portals through iCal, about every 15 minutes, and prices on the portals are not updated by CasaZen.",
+        "a1": "No. CasaZen aligns the calendars with Airbnb, Booking.com and the other portals through iCal, about every 15 minutes: it imports theirs and gives you one to export. There is no direct API connection, so CasaZen does not update the prices on the portals.",
         "q2": "Does CasaZen send guest data to Alloggiati Web?",
         "a2": "CasaZen collects the data with the official tables, watches the 6- and 24-hour deadlines and lets you download the file ready to upload to the State Police portal. The upload to the portal is up to you.",
         "q3": "Is the tourist tax calculated for every comune?",
@@ -28838,8 +28838,7 @@
         },
         "cin": {
           "title": "CIN",
-          "text": "Format checked, with a warning if it is missing, invalid or the comune does not match; public pages show it only when it is valid.",
-          "check": "Check the format of your CIN"
+          "text": "Format checked, with a warning if it is missing, invalid or the comune does not match; public pages show it only when it is valid."
         },
         "checkin": {
           "title": "Online check-in",
@@ -29092,7 +29091,7 @@
             "text": "Only the agents you switched on send messages by themselves, with your templates."
           },
           "prices": {
-            "lead": "It does not update prices on the portals without the direct-connection module",
+            "lead": "It does not update prices on the portals",
             "text": "You apply the suggested price."
           },
           "accountant": {
@@ -29228,9 +29227,10 @@
       "aiIncluded": "AI included",
       "band": "{{from}}–{{to}} homes",
       "modulesTitle": "Add-on modules",
-      "modulesText": "AI (agents and message assistant), channel manager, automatic compliance, guest identification, direct bookings, service requests and suppliers, tax documents, e-invoices to SDI, pricing and revenue, CRM and marketing: add them from the Pro plan up, when you need them, and see the price of each before you pay.",
+      "modulesText": "Direct bookings, compliance checks and deadlines, service requests and suppliers are included in the Pro and Scale plans; AI (agents and message assistant) is included in Scale. The other modules (AI on Pro, guest identification, tax documents, e-invoices to SDI, pricing and revenue, CRM and marketing) you add from the Pro plan up, when you need them, and you see their price before you pay.",
       "noteVat": "Prices in euros per month, excluding VAT.",
       "noteAgency": "Agency: price per home per month in bands; up to 9 homes you pay a minimum of {{minimum}} a month; from {{quote}} homes up, on quote.",
+      "agencyMinimum": "Up to 9 homes: {{minimum}} a month",
       "noteCommission": "No CasaZen commission on the bookings of your site: only Stripe fees apply.",
       "plans": {
         "starter": {
@@ -29257,7 +29257,7 @@
         "agency": {
           "name": "Agency",
           "text": "For agencies and property managers: pay per home.",
-          "point1": "Unlimited homes and people",
+          "point1": "Unlimited people; from {{quote}} homes on quote",
           "point2": "Owners, statements and transfers",
           "point3": "The price per home goes down with volume"
         }
@@ -29304,7 +29304,7 @@
       "q9": "What is the difference between an agent and the message assistant?",
       "a9": "The assistant drafts a reply to every message and waits for your approval. An agent, once switched on, runs the actions you chose on an event of the stay by itself, with your templates.",
       "q10": "Does an AI PMS also work as a channel manager?",
-      "a10": "CasaZen syncs the portals' calendars via iCal about every 15 minutes. The direct connection is a module you switch on channel by channel: without it, CasaZen does not update prices on the portals.",
+      "a10": "No. CasaZen syncs the portals' calendars through iCal, about every 15 minutes. There is no direct API connection, so CasaZen does not update the prices on the portals.",
       "moreTitle": "Learn more"
     }
   },

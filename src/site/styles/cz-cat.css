@@ -54,7 +54,7 @@
   margin: 0;
   color: var(--ink-800);
   font-family: var(--cz-font-display);
-  font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  font-size: var(--cz-band-h2);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.1;
@@ -742,7 +742,7 @@
     border-top: 1px solid rgb(23 44 46 / 0.08);
   }
 
-  /* A phone gets a compact row: the icon beside the text, the level floated beside the line, the details behind a chevron. */
+  /* A phone gets a compact row: the icon beside the text, the level on its own line under the title, the details behind a chevron. */
   .cz-cat[data-variant='compact'] .cz-cat-card__body {
     display: block;
     padding: 0.8125rem 1rem 0.8125rem 4.25rem;
@@ -762,8 +762,9 @@
 
   .cz-cat[data-variant='compact'] .cz-cat-card__body > .cz-cat-badge {
     position: static;
-    float: right;
-    margin: 0.3125rem 0 0 0.5rem;
+    display: flex;
+    width: fit-content;
+    margin: 0.3125rem 0 0;
     padding-block: 0.0625rem;
     font-size: 0.6875rem;
     translate: none;
@@ -913,6 +914,24 @@
     --cw: var(--n-cw) !important;
     --ch: var(--n-ch) !important;
     aspect-ratio: var(--n-ar) !important;
+  }
+}
+
+/* Where the narrow crop is in use, its own fade replaces the wide crop's (cz-crop.css). */
+@media (max-width: 37.49rem), (min-width: 48rem) and (max-width: 63.99rem) {
+  .cz-cat-shot > .cz-crop[data-fade] {
+    mask-image: none;
+  }
+
+  .cz-cat-shot[data-narrow-fade='right'] > .cz-crop {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+
+  .cz-cat-shot[data-narrow-fade='both'] > .cz-crop {
+    mask-image:
+      linear-gradient(to right, #000 calc(100% - 1.75rem), transparent),
+      linear-gradient(to bottom, #000 calc(100% - 1.75rem), transparent);
+    mask-composite: intersect;
   }
 }
 

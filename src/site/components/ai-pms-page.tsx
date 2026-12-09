@@ -20,10 +20,6 @@ const FURTHER_PAGES: readonly { id: SitePageId; key: string }[] = [
   { id: 'suppliers', key: 'site.nav.suppliers' },
 ];
 
-/**
- * The pillar page of "PMS AI" (`/pms-ai`): the definition, a simulation of the assistant, the twelve tasks with their screens, what
- * the AI does not do and the prices. The questions at the end are also declared as `FAQPage` in the head (`site-head.ts`).
- */
 export function AiPmsPage({ legal }: { legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   return (
@@ -75,6 +71,7 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
 
       <Section id="domande" title={t('site.aiPms.faqTitle')} intro={t('site.aiPms.faqIntro')} align="center">
         <div className="mx-auto max-w-3xl">
+          {/* The same items feed the FAQPage JSON-LD of the head (site-head.ts): search engines reject markup that differs from the page. */}
           <Faq items={aiPmsFaq(t, i18n.language)} />
         </div>
       </Section>
