@@ -93,7 +93,7 @@ export interface GeneratedContent {
   content?: MarketingCreative | null;
 }
 
-export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore';
+export type RevisionSource = 'ai' | 'ai-refine' | 'manual' | 'restore' | 'template';
 
 export interface AssetRevision {
   number: number;

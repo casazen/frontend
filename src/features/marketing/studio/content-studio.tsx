@@ -53,6 +53,7 @@ import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
 import { MediaPicker } from '../media/media-picker';
+import { ChangeTemplateButton } from '../templates/change-template-button';
 
 const EmailVisualEditor = lazy(() => import('./email-visual-editor'));
 
@@ -201,6 +202,12 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
     save.reset();
     refine.reset();
   };
+  const templateApplied = async () => {
+    const next = await contentStudioApi.asset(assetId);
+    load(next);
+    onSaved?.(next);
+    toast.success(t('marketingHub.studio.saved', { number: next.revision }));
+  };
 
   if (assets.isPending) return <Skeleton className="h-96 w-full rounded-2xl" />;
   if (assets.isError) return <Alert variant="danger">{marketingErrorText(assets.error, t)}</Alert>;
@@ -258,6 +265,16 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
 
         {section === 'edit' ? (
           <div className="space-y-4" data-testid="studio-edit">
+            {email && flags.marketingEmailTemplates ? (
+              <ChangeTemplateButton
+                assetId={assetId}
+                baseRevision={baseline.revision}
+                event={asset.sourceEvent}
+                senderName={sender}
+                disabled={dirty || busy}
+                onApplied={() => void templateApplied().catch(() => void reload())}
+              />
+            ) : null}
             <FieldRow id="studio-subject" label={t(email ? 'marketingHub.studio.edit.subject' : 'marketingHub.studio.edit.internalTitle')} value={subject} max={SUBJECT_MAX} hint={email ? undefined : t('marketingHub.studio.edit.internalTitleHint')}>
               <Input id="studio-subject" value={subject} onChange={(event) => setSubject(event.target.value)} data-testid="studio-subject" />
             </FieldRow>
@@ -429,7 +446,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
                 <li key={revision.number} className="space-y-1 rounded-xl p-3 ring-1 ring-inset ring-border" data-testid="studio-revision">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold">{t('marketingHub.studio.history.version', { number: revision.number })}</span>
-                    <Badge variant={revision.source === 'manual' ? 'outline' : 'secondary'}>{t(`marketingHub.studio.history.source.${revision.source}`)}</Badge>
+                    <Badge variant={revision.source === 'manual' ? 'outline' : 'secondary'}>{revision.source === 'template' ? t('marketingTemplates.history.source') : t(`marketingHub.studio.history.source.${revision.source}`)}</Badge>
                     <span className="text-xs text-foreground/60">
                       {new Date(revision.createdAt).toLocaleString(i18n.language, { dateStyle: 'short', timeStyle: 'short' })}
                     </span>

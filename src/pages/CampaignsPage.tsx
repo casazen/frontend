@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import type { GeneratedContent } from '@/api/marketing-studio.api';
+import type { MarketingTemplate } from '@/api/marketing-templates.api';
 import { CampaignAssets } from '@/components/campaigns/CampaignAssets';
 import { CampaignEditor } from '@/components/campaigns/CampaignEditor';
 import { PageHeader } from '@/components/layout/page-header';
@@ -18,6 +19,9 @@ import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
 import { IdeasStrip } from '@/features/marketing/ideas-strip';
 import { PickCard } from '@/features/marketing/pick-card';
 import { SettingsWizard } from '@/features/marketing/settings-wizard';
+import { SeasonalStrip } from '@/features/marketing/templates/seasonal-strip';
+import { TemplateArt } from '@/features/marketing/templates/template-art';
+import { TemplatesDialog } from '@/features/marketing/templates/templates-dialog';
 import { CARD_LIFT } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { useCampaigns } from '@/queries/campaigns';
@@ -25,6 +29,7 @@ import { useCampaigns } from '@/queries/campaigns';
 interface WizardRequest {
   goalId?: GoalId;
   idea?: GeneratedContent;
+  template?: MarketingTemplate;
 }
 
 const STARTER_GOALS = CAMPAIGN_GOALS.slice(0, 3);
@@ -74,6 +79,8 @@ export function CampaignsPage() {
   const campaigns = useCampaigns();
   const { flags } = useFeatureFlags();
   const viewer = flags.marketingCampaignViewer && flags.marketingContentStudio;
+  const templates = flags.marketingEmailTemplates && flags.marketingContentStudio;
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [contentOpen, setContentOpen] = useState(false);
@@ -105,7 +112,7 @@ export function CampaignsPage() {
         <h2 id="create-title" className="text-lg font-semibold">
           {t('marketingHub.create.title')}
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={cn('grid gap-4 lg:grid-cols-2', templates && '2xl:grid-cols-3')}>
           <CreateCard
             art={CampaignArt}
             title={t('marketingHub.create.email.title')}
@@ -122,10 +129,21 @@ export function CampaignsPage() {
             onClick={() => setContentOpen(true)}
             testId="campaigns-create-social"
           />
+          {templates ? (
+            <CreateCard
+              art={TemplateArt}
+              title={t('marketingTemplates.create.title')}
+              description={t('marketingTemplates.create.description')}
+              cta={t('marketingTemplates.create.cta')}
+              onClick={() => setTemplatesOpen(true)}
+              testId="campaigns-create-template"
+            />
+          ) : null}
         </div>
       </section>
 
       <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showLibrary} />
+      {templates ? <SeasonalStrip onUse={(template) => setWizard({ template })} onSeeAll={() => setTemplatesOpen(true)} /> : null}
 
       {campaigns.isPending ? (
         <div className="space-y-3">
@@ -208,7 +226,9 @@ export function CampaignsPage() {
         }}
         initialGoalId={wizard?.goalId}
         initialIdea={wizard?.idea}
+        initialTemplate={wizard?.template}
       />
+      {templates ? <TemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} onUse={(template) => setWizard({ template })} /> : null}
 
       <SettingsWizard
         open={settingsOpen}
