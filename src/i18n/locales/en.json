@@ -28317,6 +28317,42 @@
       "inviteError": "Use the full host invitation link you received for this site.",
       "openInvite": "Open your invitation"
     },
+    "heroDesk": {
+      "subtitle": "CasaZen is the AI PMS for short and long-term rentals: it drafts guest replies, organises cleaning, proposes prices and moves compliance forward. You choose what to leave to the AI and approve when needed.",
+      "label": "Example: a guest writes in German, CasaZen translates the message and drafts the reply, you approve it",
+      "alt": "A conversation with a guest and the reply drafted by the assistant",
+      "steps": {
+        "guest": "The guest writes in German.",
+        "translated": "You read it translated.",
+        "draft": "The assistant drafts the reply in their language.",
+        "approved": "You approve and send it."
+      },
+      "translated": {
+        "label": "Translated for you",
+        "quote": "“We'll arrive around 10 pm, is a late check-in possible? And is there parking nearby?”"
+      },
+      "sent": {
+        "title": "Sent by you",
+        "detail": "in German"
+      },
+      "replay": "Replay the example",
+      "caption": "Screens recorded from the app with sample data.",
+      "proof": {
+        "label": "CasaZen at a glance",
+        "commission": {
+          "lead": "0%",
+          "rest": "CasaZen commission on your own site"
+        },
+        "tasks": {
+          "lead": "12 AI tasks",
+          "rest": "with 3 levels of autonomy"
+        },
+        "rules": {
+          "lead": "CIN, Alloggiati Web and tourist tax",
+          "rest": "following Italian rules"
+        }
+      }
+    },
     "meta": {
       "home": {
         "title": "CasaZen | AI PMS for short and long-term rentals",
@@ -28347,6 +28383,57 @@
         "description": "CasaZen is the AI PMS for hosts, property managers and agencies: message assistant, AI agents for cleaning and check-in, listings from photos, AI pricing and compliance in one system. Plans from €29 per month."
       }
     },
+    "areas": {
+      "title": "What do you manage?",
+      "intro": "One login, four areas. Pick yours and see the part of CasaZen you will use.",
+      "live": "Now showing: {{area}}",
+      "caption": "Screens recorded from the app with sample data.",
+      "demoNote": "Demo with sample data, no account needed.",
+      "short": {
+        "title": "Short-term rentals",
+        "pill": "Short-term",
+        "line": "holiday homes, B&Bs, apartments",
+        "screen": "Short-term · Dashboard",
+        "alt": "The short-term rentals dashboard: today's arrivals with their check-in status and the operational priorities with their deadlines",
+        "fact1": "4 AI agents ready to switch on: cleaning at check-out, arrival instructions, review request, document reminders",
+        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control and a file ready to upload",
+        "fact3": "Your own booking site, with 0% CasaZen commission",
+        "more": "Explore short-term rentals"
+      },
+      "long": {
+        "title": "Long-term rentals",
+        "pill": "Long-term",
+        "line": "4+4, 3+2 and transitional leases",
+        "screen": "Long-term · Lease",
+        "alt": "A 4+4 open-market lease with cedolare secca: the parties, the financial terms, the duration and the registration deadline",
+        "fact1": "4+4, 3+2 and transitional leases",
+        "fact2": "Rent paid online with Stripe or marked as paid, with e-mail reminders",
+        "fact3": "Registration (RLI) deadlines, cedolare secca or ordinary regime",
+        "more": "Explore long-term rentals"
+      },
+      "agency": {
+        "title": "Agency or property manager",
+        "pill": "Agency",
+        "line": "owners' homes, mandates and statements",
+        "screen": "Agency · Mandate",
+        "alt": "An owner's mandate prefilled by the AI, to be checked before saving: commission, base, VAT and the cleaning and linen fees",
+        "fact1": "Banded price per property: the more properties, the lower the price",
+        "fact2": "The AI reads the signed mandate and prefills commission, base, VAT and the cleaning and linen fee",
+        "fact3": "Local suppliers, with the status and history of every request",
+        "more": "See Agency prices"
+      },
+      "supplier": {
+        "title": "Supplier",
+        "pill": "Supplier",
+        "line": "cleaning, maintenance, laundry",
+        "screen": "Supplier area · Requests",
+        "alt": "The requests received by a cleaning company, with the reply deadline and the status of each job",
+        "fact1": "Requests from hosts in your area, followed to the end",
+        "fact2": "A public showcase page for your services",
+        "fact3": "Cleaning, maintenance, plumbing, laundry, linen, check-in and more",
+        "more": "For suppliers"
+      }
+    },
     "nav": {
       "home": "CasaZen, home page",
       "main": "Main menu",
@@ -28364,6 +28451,74 @@
       "ai": "AI PMS",
       "pricing": "Pricing"
     },
+    "dayDeck": {
+      "title": "A day with CasaZen AI",
+      "intro": "Eight moments of an ordinary day. The times are an example: automations start from stay events.",
+      "caption": "Screens recorded from the app with sample data.",
+      "pause": "Pause",
+      "play": "Play",
+      "position": "Step {{current}} of {{total}}",
+      "openFull": "Open the full screen",
+      "screen": "Screen: {{alt}}",
+      "steps": {
+        "arrivals": {
+          "time": "7:30 am",
+          "title": "Today's arrivals, under control",
+          "text": "Press \"Handle with AI\": guests who have not completed their details get the check-in link, past departures are closed and the WhatsApp reminders are ready to send.",
+          "alt": "The \"Handle with AI\" window with the plan: what CasaZen does, what it waits for and what is left to you",
+          "ring": "Press \"Avvia\" (Start) here"
+        },
+        "messages": {
+          "time": "9:00 am",
+          "title": "Last night's messages, with the reply ready",
+          "text": "The assistant read the messages that came in while you slept and drafted the replies in each guest's language. You read them and approve them one after the other.",
+          "alt": "A conversation with a guest and the reply drafted by the assistant",
+          "ring": "Approve and send here"
+        },
+        "cleaning": {
+          "time": "11:00 am",
+          "title": "The cleaning arranges itself",
+          "text": "A guest has checked out: the \"Cleaning at check-out\" routine has already created the cleaning for the next arrival, the way you decided.",
+          "alt": "The \"AI routines\" page with the active routines: cleaning at check-out, arrival instructions and review request",
+          "ring": "Switch it on or off here"
+        },
+        "request": {
+          "time": "1:00 pm",
+          "title": "A fault, described in words",
+          "text": "Describe it as you would on the phone: the AI suggests the service and the urgency and tells you how many suppliers are available in your area.",
+          "alt": "A service request with the AI suggestion: plumbing, high urgency and a note for the supplier",
+          "ring": "Choose the suppliers here"
+        },
+        "price": {
+          "time": "3:00 pm",
+          "title": "The right price, with the reasons",
+          "text": "For the new home, ask the AI for a price: it compares similar homes in your town and explains how it got there.",
+          "alt": "The \"Suggested price\" card with the nightly rate, the range for similar homes and the reasons",
+          "ring": "Use the values or keep yours here"
+        },
+        "listing": {
+          "time": "4:30 pm",
+          "title": "The new listing, written from photos",
+          "text": "Upload the photos and review title and description, in up to 14 languages.",
+          "alt": "The \"Review the texts\" window with title, description and spaces written by the AI from the photos of the home",
+          "ring": "Review the texts here"
+        },
+        "marketing": {
+          "time": "6:30 pm",
+          "title": "The campaign is already an idea",
+          "text": "The AI suggests an e-mail for guests who have stayed with you, with text and photos of the home: you review it and send it.",
+          "alt": "The \"Campaigns and posts\" page with an e-mail idea written by the AI, to review before sending",
+          "ring": "Review and send it here"
+        },
+        "night": {
+          "time": "11:00 pm",
+          "title": "And if you need something, just ask",
+          "text": "\"March invoices\", \"Rossi's booking\", \"prepare the arrival instructions\": type the way you talk and CasaZen takes you there or prepares the draft.",
+          "alt": "The \"Ask CasaZen\" window with the question \"Which of today's arrivals have an incomplete check-in?\" and the arrivals found",
+          "ring": "The arrivals it found"
+        }
+      }
+    },
     "footer": {
       "tagline": "The AI PMS for short and long-term rentals.",
       "productTitle": "Product",
@@ -28378,6 +28533,127 @@
       "contact": "Contact",
       "rights": "© {{year}} CasaZen",
       "search": "Find a home"
+    },
+    "autonomy": {
+      "title": "What you can leave to the AI",
+      "intro": "Twelve tasks, each with its own level of autonomy. Filter to see what it suggests, what it prepares for your yes and what it does on its own once you switch it on.",
+      "legend": "How much autonomy do you give the AI?",
+      "all": "All",
+      "live": "{{total}} tasks",
+      "option": "{{label}}, {{total}} tasks",
+      "unit": "tasks",
+      "details": "How it works",
+      "fullScreen": "See the full screen",
+      "caption": "Screens recorded from the app with sample data.",
+      "note": "Each automation has its own level and you can change it whenever you like.",
+      "more": "The twelve tasks with the app's screens, on the AI PMS page",
+      "start": "Start slowly: suggestions first, then drafts to approve, then agents that work on their own.",
+      "modes": {
+        "suggest": {
+          "badge": "Suggests",
+          "title": "It suggests",
+          "text": "The AI proposes texts, prices and choices: you use them, change them or drop them.",
+          "example1": "Nightly rate and surcharges",
+          "example2": "Listing title and description",
+          "example3": "Service and supplier for a job"
+        },
+        "approve": {
+          "badge": "You approve",
+          "title": "It prepares, you approve",
+          "text": "The AI prepares the work and puts it in your approval queue: it goes out only with your yes.",
+          "example1": "Replies to guests and reviews",
+          "example2": "E-mail campaigns and posts",
+          "example3": "The \"Handle with AI\" plan"
+        },
+        "auto": {
+          "badge": "Automatic",
+          "title": "It works on its own",
+          "text": "The agents you switch on act by themselves on the events of each stay, with your rules and your message templates.",
+          "example1": "Cleaning arranged after every check-out",
+          "example2": "Instructions before arrival",
+          "example3": "Document reminders and review requests"
+        }
+      },
+      "tasks": {
+        "messages": {
+          "title": "Replies to guests",
+          "line": "A draft in the guest's language, sent only with your yes",
+          "text": "The assistant reads every message, understands what it is about and drafts the reply in the guest's language, in your tone and with the facts of the home. Sensitive requests become a to-do; the rest you approve and send with one tap.",
+          "alt": "A reply in German drafted by the assistant, with the buttons to approve and send, edit or reject it"
+        },
+        "agents": {
+          "title": "AI Agents",
+          "line": "Cleaning at check-out, arrival instructions, reviews and documents, with a log",
+          "text": "Cleaning at check-out, instructions before arrival, review request, document reminder: the agent reads each stay and chooses which actions to run. You try it on a booking, then switch it on and it works on its own, with a log of what it does.",
+          "alt": "The AI routines page with the active routines: cleaning at check-out and arrival instructions"
+        },
+        "autopilot": {
+          "title": "Handle with AI",
+          "line": "Today's compliance plan, started when you press Start",
+          "text": "One click on the day's compliance: CasaZen makes the plan, sends guests the link to complete their details, closes past departures and writes your WhatsApp and SMS reminders. Nothing starts until you press Start.",
+          "alt": "The \"Handle with AI\" window with today's compliance plan: what CasaZen does, what it waits for and what is left to you"
+        },
+        "ask": {
+          "title": "Ask CasaZen",
+          "line": "Find data and pages by asking in plain words",
+          "text": "Type the way you talk: \"Rossi's booking\", \"March invoices\", \"prepare the arrival instructions\". CasaZen finds what you are after or drafts the house guide, the rules or the listing, which you save.",
+          "alt": "The \"Ask CasaZen\" window with the question \"Which of today's arrivals have an incomplete check-in?\" and the arrivals found"
+        },
+        "listing": {
+          "title": "Listings from your photos",
+          "line": "Title and description from your photos, in up to 14 languages",
+          "text": "Upload the photos: the AI writes the title, description, spaces, neighbourhood and house rules, in up to 14 languages. You review the texts and apply them to the listing.",
+          "alt": "The window to review the texts, with the title and description written by the AI from the photos of the home"
+        },
+        "price": {
+          "title": "AI pricing",
+          "line": "Nightly price, cleaning fee and minimum stay, with the reason",
+          "text": "From the facts of the home and the prices of similar homes in your town, CasaZen suggests the nightly rate, cleaning fee, minimum stay and weekend surcharge, and tells you why.",
+          "alt": "The \"Suggested price\" card with the nightly rate, the range for similar homes and the reasons"
+        },
+        "checkin": {
+          "title": "Check-in that fills itself in",
+          "line": "ID read with the guest's consent; doubtful cases go to a person",
+          "text": "The guest takes a photo of the ID and CasaZen reads it; with their consent the AI fills in the missing fields. The face is matched with the ID and doubtful cases go to a person.",
+          "alt": "The guest's online check-in on a phone, at the step with the guests' details"
+        },
+        "translation": {
+          "title": "Translated messages",
+          "line": "Every message in your language",
+          "text": "Read guest messages in your language and reply in theirs: the translation goes into the reply only when you choose it.",
+          "alt": "A guest message in German with the button to translate it"
+        },
+        "suppliers": {
+          "title": "Service requests in your own words",
+          "line": "Describe the problem: service and local suppliers",
+          "text": "Describe the problem as you would on the phone: the AI picks the service, the urgency, the note for the supplier and who to ask in your area.",
+          "alt": "A service request with the AI suggestion: plumbing, high urgency and a note for the supplier"
+        },
+        "marketing": {
+          "title": "Campaigns and social posts",
+          "line": "E-mails, newsletters and posts from one sentence",
+          "text": "E-mails, newsletters and posts in your voice, guest groups described in a sentence, local events found on the web. Nothing goes out without your approval.",
+          "alt": "An e-mail idea written by the AI in campaigns and posts, to review before sending"
+        },
+        "reviews": {
+          "title": "Replies to reviews",
+          "line": "Review replies ready to check",
+          "text": "For every new review the assistant drafts a reply that fits the guest's tone: you review and publish it.",
+          "alt": "A 4-out-of-5 review with the reply drafted by the assistant and the buttons to approve and publish, edit or reject it"
+        },
+        "mandates": {
+          "title": "Owner mandates",
+          "line": "The signed mandate becomes prefilled fields",
+          "text": "For agencies: the AI reads the signed management mandate and pre-fills commission, calculation base, VAT and cleaning and linen fees. You check and confirm.",
+          "alt": "The step to check the mandate, with the AI notice and the prefilled fields: start date and commission"
+        }
+      },
+      "trust": {
+        "privacy": "Personal data that is not needed is removed before the AI is asked, and access codes never go through it.",
+        "test": "Test mode and simulation: see what an agent would do on a real booking before you switch it on.",
+        "log": "Run log: for every stay you know what the agent did and what it chose not to do.",
+        "notice": "Texts written by the AI are marked and stay drafts until you approve them."
+      }
     },
     "home": {
       "hero": {
@@ -28642,6 +28918,67 @@
           "alt": "Example of a cleaning supplier's showcase with services and prices"
         },
         "caption": "Example sites with invented names and data."
+      }
+    },
+    "italy": {
+      "title": "Italian rules, step by step",
+      "intro": "From activation to the monthly report: what CasaZen does, where it guides you and what is left to you.",
+      "status": {
+        "does": "CasaZen does it",
+        "guides": "CasaZen guides you",
+        "you": "Left to you: uploading it to the portal"
+      },
+      "steps": {
+        "activation": {
+          "title": "Guided activation",
+          "text": "Details, CIN, documents and safety equipment checked before publishing."
+        },
+        "cin": {
+          "title": "CIN",
+          "text": "Format checked, with a warning if it is missing, invalid or the comune does not match; public pages show it only when it is valid.",
+          "check": "Check the format of your CIN"
+        },
+        "checkin": {
+          "title": "Online check-in",
+          "text": "The link goes out before arrival; the AI reads the ID only with the guest's consent, and doubtful cases go to a person."
+        },
+        "alloggiati": {
+          "title": "Alloggiati Web",
+          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked, a file ready to download."
+        },
+        "touristTax": {
+          "title": "Tourist tax",
+          "text": "Per night with the comune's rules (seasons, ages, maximum nights) where the rate is available, included in the total."
+        },
+        "reports": {
+          "title": "Reports and estimates",
+          "text": "Reports by comune and month in CSV or PDF; estimates for cedolare secca and the tax return, as support for your accountant."
+        }
+      },
+      "window": {
+        "alt": "The “Handle with AI” window with the plan: what CasaZen does, what it waits for and what is left to you",
+        "labelsLabel": "The parts of the “Handle with AI” window",
+        "plan": {
+          "term": "Today's plan",
+          "text": "prepared by the AI"
+        },
+        "do": {
+          "term": "I do",
+          "text": "after your “Start”: asks guests for their details and closes past departures"
+        },
+        "wait": {
+          "term": "I wait",
+          "text": "stops while data is missing and tells you why"
+        },
+        "you": {
+          "term": "Left to you",
+          "text": "CasaZen does not send Alloggiati Web and ISTAT yet: you send them from the portals, and CasaZen tells you when the data is ready"
+        },
+        "caption": "Screen recorded from the app with sample data."
+      },
+      "links": {
+        "shortRent": "Compliant short-term rentals",
+        "tax": "Tourist tax in {{comune}}"
       }
     },
     "features": {

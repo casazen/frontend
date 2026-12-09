@@ -1,1 +1,640 @@
-/* Styles of the italy item of the public site: filled by its component. */
+/*
+ * «Le regole italiane, passo per passo» (components/italy-journey.tsx). The steps say who does what; beside them the real «Gestisci con
+ * AI» window is cut along its own sections into four slabs that abut, so the server HTML, Firefox, a phone and reduced motion all show
+ * the flat, readable window. Where scroll-driven animations run, the slabs arrive apart in depth, each a sheet with an edge and a
+ * shadow, and close into the window by the time it reaches the middle of the viewport: the plan is made of layers, and the last one
+ * stays with the host.
+ */
+.cz-italy-band {
+  overflow-x: clip;
+  background: #fff;
+}
+
+.cz-italy-inner {
+  display: grid;
+  gap: 2.75rem;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 3.5rem 1.25rem 4rem;
+}
+
+.cz-italy-band [data-status='does'],
+.cz-italy-figure [data-part='do'] {
+  --cz-italy-tint-50: var(--salvia-50);
+  --cz-italy-tint-100: var(--salvia-100);
+  --cz-italy-tint-200: var(--salvia-200);
+  --cz-italy-tint-300: var(--salvia-300);
+  --cz-italy-tint-600: var(--salvia-600);
+  --cz-italy-tint-800: var(--salvia-800);
+}
+
+.cz-italy-band [data-status='guides'],
+.cz-italy-figure [data-part='wait'] {
+  --cz-italy-tint-50: var(--savoia-50);
+  --cz-italy-tint-100: var(--savoia-100);
+  --cz-italy-tint-200: var(--savoia-200);
+  --cz-italy-tint-300: var(--savoia-300);
+  --cz-italy-tint-600: var(--savoia-600);
+  --cz-italy-tint-800: var(--savoia-800);
+}
+
+.cz-italy-band [data-status='you'],
+.cz-italy-figure [data-part='you'] {
+  --cz-italy-tint-50: var(--terra-50);
+  --cz-italy-tint-100: var(--terra-100);
+  --cz-italy-tint-200: var(--terra-200);
+  --cz-italy-tint-300: var(--terra-300);
+  --cz-italy-tint-600: var(--terra-600);
+  --cz-italy-tint-800: var(--terra-800);
+}
+
+.cz-italy-figure [data-part='plan'] {
+  --cz-italy-tint-200: var(--ink-200);
+  --cz-italy-tint-300: var(--ink-300);
+  --cz-italy-tint-600: var(--ink-600);
+  --cz-italy-tint-800: var(--ink-800);
+}
+
+.cz-italy-title {
+  margin: 0;
+  color: var(--ink-800);
+  font-family: var(--cz-font-display);
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.cz-italy-intro {
+  max-width: 34rem;
+  margin: 0.875rem 0 0;
+  color: var(--ink-600);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.cz-italy-steps {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-italy-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-bottom: 1.125rem;
+}
+
+.cz-italy-step:last-child {
+  padding-bottom: 0;
+}
+
+/* The line runs from this dot to the next one; a border, not a background, so that forced colours keep it. */
+.cz-italy-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 1.75rem;
+  bottom: 0;
+  left: calc(0.875rem - 1px);
+  border-left: 2px solid rgb(23 44 46 / 0.12);
+}
+
+.cz-italy-step__dot {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  place-items: center;
+  align-self: start;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--cz-italy-tint-300);
+  border-radius: 50%;
+  background: var(--cz-italy-tint-100);
+  color: var(--cz-italy-tint-800);
+  font-family: var(--cz-font-display);
+  font-size: 0.875rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cz-italy-step__head {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  min-height: 1.75rem;
+}
+
+.cz-italy-step__title {
+  margin: 0;
+  color: var(--ink-800);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cz-italy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  margin: 0;
+  padding: 0.1875rem 0.5625rem 0.1875rem 0.4375rem;
+  border: 1px solid var(--cz-italy-tint-200);
+  border-radius: 999px;
+  background: var(--cz-italy-tint-50);
+  color: var(--cz-italy-tint-800);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.cz-italy-pill > svg {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+
+.cz-italy-step__text {
+  grid-column: 2;
+  max-width: 34rem;
+  margin: 0.3125rem 0 0;
+  color: var(--ink-600);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.cz-italy-inline-link,
+.cz-italy-link {
+  border-radius: 0.25rem;
+  color: var(--terra-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.cz-italy-inline-link:hover,
+.cz-italy-link:hover {
+  color: var(--terra-800);
+  text-decoration-thickness: 2px;
+}
+
+.cz-italy-inline-link:focus-visible,
+.cz-italy-link:focus-visible {
+  outline: 2px solid var(--terra-700);
+  outline-offset: 3px;
+}
+
+.cz-italy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-italy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+}
+
+.cz-italy-link > svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The window. On a phone the four slabs are cards with their label above each one: two subgrids share the rows, so the stack and the
+   list of labels stay two elements (the stack is the picture, the list is what a screen reader reads) and still interleave. */
+.cz-italy-figure {
+  margin: 0;
+}
+
+.cz-italy-stage {
+  --cz-italy-gap: 2.25rem;
+  display: grid;
+  grid-template-rows: repeat(8, auto);
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.5rem;
+}
+
+.cz-italy-stack,
+.cz-italy-labels {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-column: 1;
+  grid-template-rows: subgrid;
+}
+
+.cz-italy-labels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-italy-slab {
+  position: relative;
+  margin-inline: -0.75rem;
+}
+
+.cz-italy-slab:nth-child(1) { grid-row: 2; }
+.cz-italy-slab:nth-child(2) { grid-row: 4; }
+.cz-italy-slab:nth-child(3) { grid-row: 6; }
+.cz-italy-slab:nth-child(4) { grid-row: 8; }
+.cz-italy-label:nth-child(1) { grid-row: 1; }
+.cz-italy-label:nth-child(2) { grid-row: 3; }
+.cz-italy-label:nth-child(3) { grid-row: 5; }
+.cz-italy-label:nth-child(4) { grid-row: 7; }
+
+.cz-italy-slab__side {
+  display: none;
+}
+
+/* The colour of the dialog in the capture, so that the padding a wider screen adds reads as the dialog's own margin. */
+.cz-italy-sheet {
+  overflow: hidden;
+  border-radius: 0.875rem;
+  background: #fcfaf8;
+  box-shadow:
+    0 0 0 1px rgb(23 44 46 / 0.1),
+    0 18px 32px -24px rgb(23 44 46 / 0.55);
+}
+
+.cz-italy-label {
+  position: relative;
+  display: flex;
+  gap: 0.625rem;
+  align-items: baseline;
+}
+
+.cz-italy-label:not(:first-child) {
+  margin-top: 0.875rem;
+}
+
+.cz-italy-label__line {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 0.25rem solid var(--cz-italy-tint-600);
+  border-radius: 50%;
+  transform: translateY(-0.0625rem);
+}
+
+.cz-italy-label__body {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.cz-italy-label__term {
+  color: var(--cz-italy-tint-800);
+  font-weight: 700;
+}
+
+.cz-italy-label__term::after {
+  content: ' —';
+}
+
+.cz-italy-caption {
+  margin-top: 1rem;
+  color: var(--ink-500);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@media (min-width: 40rem) {
+  .cz-italy-inner {
+    padding-inline: 2rem;
+  }
+}
+
+/* From a tablet on, the labels stand to the right of the window, each level with the title of its section in the dialog. */
+@media (min-width: 48rem) {
+  /* Room on both sides for the plate's margin and, from 64rem, for the slabs while they are turned. */
+  .cz-italy-figure {
+    --cz-italy-w: 26rem;
+    width: min(46rem, 100% - 3.5rem);
+    margin-inline: auto;
+  }
+
+  .cz-italy-stage {
+    grid-template-rows: repeat(4, auto);
+    grid-template-columns: var(--cz-italy-w) minmax(0, 1fr);
+    column-gap: var(--cz-italy-gap);
+    row-gap: 0;
+  }
+
+  /* The desk the window and its labels lie on, a faintly dotted plate: while the slabs are apart they float over something. */
+  .cz-italy-stage::before {
+    content: '';
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    margin: -1.75rem -1.75rem -1.75rem -1.75rem;
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(23 44 46 / 0.11) 1px, transparent 1.5px) 0 0 / 1rem 1rem,
+      var(--cream-50);
+    box-shadow: inset 0 0 0 1px rgb(23 44 46 / 0.06);
+  }
+
+  .cz-italy-stack {
+    border-radius: 1rem;
+    box-shadow:
+      0 0 0 1px rgb(23 44 46 / 0.08),
+      0 44px 80px -44px rgb(23 44 46 / 0.6),
+      0 14px 28px -20px rgb(23 44 46 / 0.3);
+  }
+
+  .cz-italy-labels {
+    grid-column: 2;
+  }
+
+  .cz-italy-slab {
+    margin-inline: 0;
+  }
+
+  .cz-italy-slab:nth-child(n),
+  .cz-italy-label:nth-child(n) {
+    grid-row: auto;
+  }
+
+  .cz-italy-sheet {
+    padding-inline: 0.5rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .cz-italy-slab[data-part='plan'] .cz-italy-sheet {
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .cz-italy-slab[data-part='you'] .cz-italy-sheet {
+    border-radius: 0 0 1rem 1rem;
+  }
+
+  /* The label takes no height of its own: the row is as tall as its slab, so the slabs abut whatever the length of the text. */
+  .cz-italy-label {
+    display: block;
+  }
+
+  .cz-italy-label:not(:first-child) {
+    margin-top: 0;
+  }
+
+  .cz-italy-label__line {
+    position: absolute;
+    top: var(--lead);
+    right: calc(100% + 0.5rem);
+    width: calc(var(--cz-italy-gap) - 0.5rem);
+    height: 0;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--cz-italy-tint-600) 55%, transparent);
+    border-radius: 0;
+    transform-origin: left center;
+    transform: none;
+  }
+
+  .cz-italy-label__line::before {
+    content: '';
+    position: absolute;
+    top: -0.25rem;
+    left: -0.25rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: 0.21875rem solid var(--cz-italy-tint-600);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--cream-50);
+  }
+
+  .cz-italy-label__body {
+    position: absolute;
+    top: var(--lead);
+    right: 0;
+    left: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    transform: translateY(-0.6875rem);
+  }
+
+  .cz-italy-label__term {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+  }
+
+  .cz-italy-label__term::after {
+    content: none;
+  }
+
+  .cz-italy-caption {
+    margin-top: 2.75rem;
+  }
+}
+
+/* The links close the band after the window on a phone, and under the steps beside it on a desktop. */
+@media (min-width: 75rem) {
+  .cz-italy-inner {
+    grid-template-areas:
+      'copy figure'
+      'links figure';
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38.5rem);
+    gap: 2rem 4.5rem;
+    padding: 4.75rem 2.5rem;
+  }
+
+  .cz-italy-copy {
+    grid-area: copy;
+  }
+
+  .cz-italy-inner > .cz-italy-figure {
+    grid-area: figure;
+    align-self: center;
+    width: auto;
+    margin-inline: 0;
+  }
+
+  .cz-italy-links {
+    grid-area: links;
+    align-self: start;
+  }
+
+  .cz-italy-figure {
+    --cz-italy-w: 25rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .cz-italy-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42.5rem);
+  }
+
+  .cz-italy-figure {
+    --cz-italy-w: 27.5rem;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .cz-italy-stage {
+      view-timeline: --cz-italy block;
+    }
+
+    .cz-italy-stack {
+      transform-style: preserve-3d;
+      animation: cz-italy-tilt linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    .cz-italy-slab {
+      transform-style: preserve-3d;
+      animation: cz-italy-lift linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    .cz-italy-sheet {
+      animation: cz-italy-round linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    /* The thickness of the sheet: its bottom and left faces, turned to stand behind it. */
+    .cz-italy-slab::before,
+    .cz-italy-slab__side {
+      position: absolute;
+      background: linear-gradient(var(--terra-100), var(--terra-200));
+      box-shadow: inset 0 0 0 1px rgb(194 65 12 / 0.16);
+      animation: cz-italy-edge linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    .cz-italy-slab::before {
+      content: '';
+      top: 100%;
+      right: 0;
+      left: 0;
+      height: 6px;
+      transform-origin: top center;
+      transform: rotateX(-90deg);
+    }
+
+    .cz-italy-slab__side {
+      display: block;
+      top: 0;
+      right: 100%;
+      bottom: 0;
+      width: 6px;
+      transform-origin: right center;
+      transform: rotateY(-90deg);
+    }
+
+    .cz-italy-slab::after {
+      content: '';
+      position: absolute;
+      inset: 8% 5%;
+      border-radius: 1rem;
+      background: rgb(15 30 32 / 0.5);
+      filter: blur(14px);
+      transform: translateZ(-44px);
+      animation: cz-italy-shadow linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    .cz-italy-label__line {
+      animation: cz-italy-lead linear both;
+      animation-timeline: --cz-italy;
+      animation-range: entry 10% cover 45%;
+    }
+
+    @keyframes cz-italy-tilt {
+      from {
+        transform: perspective(1600px) rotateX(40deg) rotateZ(-20deg);
+      }
+
+      to {
+        transform: perspective(1600px) rotateX(0deg) rotateZ(0deg);
+      }
+    }
+
+    @keyframes cz-italy-lift {
+      from {
+        transform: translateZ(calc(var(--lift) * 60px));
+      }
+
+      to {
+        transform: translateZ(0);
+      }
+    }
+
+    @keyframes cz-italy-round {
+      from {
+        border-radius: 0.875rem;
+      }
+    }
+
+    @keyframes cz-italy-edge {
+      85% {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes cz-italy-shadow {
+      from {
+        opacity: 0.6;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes cz-italy-lead {
+      from,
+      75% {
+        opacity: 0;
+        transform: scaleX(0);
+      }
+
+      to {
+        opacity: 1;
+        transform: scaleX(1);
+      }
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cz-italy-pill,
+  .cz-italy-step__dot,
+  .cz-italy-sheet {
+    border: 1px solid CanvasText;
+  }
+
+  .cz-italy-label__line,
+  .cz-italy-label__line::before {
+    border-color: CanvasText;
+  }
+
+  .cz-italy-slab::before,
+  .cz-italy-slab__side {
+    border: 1px solid CanvasText;
+  }
+}

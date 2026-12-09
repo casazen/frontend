@@ -1,1 +1,664 @@
-/* Styles of the deck item of the public site: filled by its component. */
+/*
+ * «Una giornata con CasaZen AI» (components/day-deck.tsx). Eight real screens in one device: the open step decides which screen
+ * faces the visitor, then the lens zooms onto the control the host presses and a ring marks it. The resting style is the finished
+ * state (screen turned to the visitor, zoomed, ring on), so the server HTML and reduced motion show it without any movement.
+ */
+.cz-deck {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  scroll-margin-top: 4rem;
+  background: var(--ink-800);
+  color: var(--ink-100);
+}
+
+.cz-deck::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(40% 55% at 72% 58%, rgb(255 155 107 / 0.14), rgb(255 155 107 / 0) 70%),
+    radial-gradient(35% 45% at 8% 10%, rgb(169 196 195 / 0.08), rgb(169 196 195 / 0) 70%);
+  content: '';
+  pointer-events: none;
+}
+
+.cz-deck-inner {
+  max-width: 86rem;
+  margin-inline: auto;
+  padding: 3.25rem 1.25rem 3rem;
+}
+
+.cz-deck-head {
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.cz-deck-title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--cz-font-display);
+  font-size: clamp(1.875rem, 1.25rem + 2.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.cz-deck-intro {
+  margin: 0.875rem 0 0;
+  color: var(--ink-200);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.cz-deck-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.cz-deck-steps {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-deck-step {
+  --cz-deck-time: 3.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--cz-radius-panel);
+}
+
+.cz-deck-step:lang(en) {
+  --cz-deck-time: 4.4rem;
+}
+
+.cz-deck-step:not([data-open]) + .cz-deck-step:not([data-open]) {
+  border-top-color: rgb(255 255 255 / 0.08);
+  border-radius: 0;
+}
+
+.cz-deck-step[data-open] {
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.055);
+}
+
+.cz-deck-step-head {
+  margin: 0;
+  font: inherit;
+}
+
+.cz-deck-step-button {
+  display: grid;
+  grid-template-columns: var(--cz-deck-time) minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5625rem 0.875rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink-200);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cz-deck-step-button:hover {
+  color: #fff;
+}
+
+.cz-deck-step-button:focus-visible,
+.cz-deck-toggle:focus-visible,
+.cz-deck-full:focus-visible {
+  outline: 2px solid var(--terra-400);
+  outline-offset: 2px;
+}
+
+.cz-deck-step[data-open] .cz-deck-step-button {
+  color: #fff;
+}
+
+.cz-deck-time {
+  color: var(--terra-400);
+  font-family: var(--cz-font-display);
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cz-deck-chevron {
+  align-self: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--ink-300);
+}
+
+.cz-deck-step[data-open] .cz-deck-chevron {
+  color: var(--terra-400);
+  transform: rotate(180deg);
+}
+
+.cz-deck-panel {
+  padding: 0 0.875rem 0.875rem;
+}
+
+.cz-deck-text {
+  margin: 0;
+  color: var(--ink-100);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.cz-deck-progress {
+  display: none;
+  height: 3px;
+  margin-top: 0.875rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.12);
+}
+
+.cz-deck-fill {
+  display: block;
+  height: 100%;
+  background: var(--terra-400);
+  transform-origin: left center;
+}
+
+/* The crop of the open step, for the layout without the device. */
+.cz-deck-shotm {
+  margin-top: 0.875rem;
+}
+
+/* On a phone the crop takes the whole width of the card, so the app's 16 px text stays at about 11 px. */
+.cz-deck-crop {
+  position: relative;
+  margin-inline: -0.875rem;
+  overflow: hidden;
+  border-block: 1px solid rgb(255 255 255 / 0.16);
+  background: #fff;
+}
+
+/* Long lines of the app run past the crop: they fade into the screen's white instead of stopping on a cut letter. */
+.cz-deck-crop > .cz-crop {
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+
+.cz-deck-full {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--terra-400);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.cz-deck-full__icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cz-deck-controls {
+  display: none;
+}
+
+.cz-deck-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cz-deck-toggle:hover {
+  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(255 255 255 / 0.1);
+}
+
+.cz-deck-toggle__icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cz-deck-count {
+  margin: 0;
+  color: var(--ink-200);
+  font-size: 0.9375rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cz-deck-caption {
+  margin: 2rem 0 0;
+  color: var(--ink-300);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* The device: a browser frame turned toward the steps, as if the host were reading it from the list. */
+.cz-deck-stage {
+  display: none;
+}
+
+.cz-deck-device {
+  --cz-tilt-x: 0deg;
+  --cz-tilt-y: 0deg;
+  position: relative;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 12px;
+  background: #0f1e20;
+  box-shadow:
+    0 60px 90px -50px rgb(0 0 0 / 0.85),
+    0 26px 40px -26px rgb(0 0 0 / 0.55);
+  transform: rotateY(calc(-9deg + var(--cz-tilt-y))) rotateX(calc(4deg + var(--cz-tilt-x)));
+  transform-style: preserve-3d;
+}
+
+.cz-deck-chrome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 5.5rem 0 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 11px 11px 0 0;
+  background: linear-gradient(#21403f, #1a3335);
+  transform-style: preserve-3d;
+}
+
+.cz-deck-dots {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.cz-deck-dots > span {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.cz-deck-clock {
+  margin-left: auto;
+  color: var(--ink-100);
+  font-family: var(--cz-font-display);
+  font-size: 0.9375rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* The bezel clock stands out of the frame, so the hour reads as part of the device and not of the app's screen. */
+.cz-deck-dial {
+  --cz-hand: 0deg;
+  position: absolute;
+  top: 50%;
+  right: 1rem;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #2f5457, #132527 72%);
+  box-shadow:
+    0 14px 22px -10px rgb(0 0 0 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+  transform: translateZ(34px);
+}
+
+.cz-deck-dial::before {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -1deg, rgb(255 255 255 / 0.6) 0deg 2deg, transparent 2deg 30deg);
+  content: '';
+  mask: radial-gradient(circle, transparent 0 calc(50% - 5px), #000 calc(50% - 4.5px));
+}
+
+.cz-deck-dial::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--terra-400);
+  content: '';
+}
+
+.cz-deck-hand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 17px;
+  margin: -17px 0 0 -1.5px;
+  border-radius: 2px;
+  background: var(--terra-400);
+  transform: rotate(var(--cz-hand));
+  transform-origin: 50% 100%;
+}
+
+/* 1 cqw of the frame is 16 source pixels, so the ring keeps the radius of the app's buttons at every width. */
+.cz-deck-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 0 0 11px 11px;
+  background: #f5f3f1;
+  container-type: inline-size;
+  perspective: 1200px;
+}
+
+/* A faint reflection on the glass: it sits over the screens, so it turns with the device and not with the pages. */
+.cz-deck-frame::after {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 34%);
+  content: '';
+  pointer-events: none;
+}
+
+.cz-deck-shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  backface-visibility: hidden;
+  transform: rotateY(28deg) translateX(12%) translateZ(-160px);
+}
+
+.cz-deck-frame[data-step='2'] > :nth-child(-n + 1),
+.cz-deck-frame[data-step='3'] > :nth-child(-n + 2),
+.cz-deck-frame[data-step='4'] > :nth-child(-n + 3),
+.cz-deck-frame[data-step='5'] > :nth-child(-n + 4),
+.cz-deck-frame[data-step='6'] > :nth-child(-n + 5),
+.cz-deck-frame[data-step='7'] > :nth-child(-n + 6),
+.cz-deck-frame[data-step='8'] > :nth-child(-n + 7) {
+  transform: rotateY(-28deg) translateX(-12%) translateZ(-160px);
+}
+
+/* --cz-deck-on switches the lens and the ring of the current screen; the screens before and after it inherit nothing. */
+.cz-deck-frame[data-step='1'] > :nth-child(1),
+.cz-deck-frame[data-step='2'] > :nth-child(2),
+.cz-deck-frame[data-step='3'] > :nth-child(3),
+.cz-deck-frame[data-step='4'] > :nth-child(4),
+.cz-deck-frame[data-step='5'] > :nth-child(5),
+.cz-deck-frame[data-step='6'] > :nth-child(6),
+.cz-deck-frame[data-step='7'] > :nth-child(7),
+.cz-deck-frame[data-step='8'] > :nth-child(8) {
+  --cz-deck-on: 1;
+  z-index: 2;
+  opacity: 1;
+  transform: translateZ(0);
+}
+
+.cz-deck[data-rest] .cz-deck-shot {
+  --cz-deck-on: 0;
+}
+
+.cz-deck-lens {
+  position: absolute;
+  inset: 0;
+  transform: scale(calc(1 + (var(--z, 1) - 1) * var(--cz-deck-on, 0)));
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+}
+
+.cz-deck-lens > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cz-deck-ring {
+  position: absolute;
+  border-radius: 0.75cqw;
+  box-shadow: 0 0 0 calc(11px / var(--z, 1)) rgb(255 155 107 / 0.22);
+  opacity: var(--cz-deck-on, 0);
+  outline: calc(2px / var(--z, 1)) solid var(--terra-400);
+  outline-offset: calc(3px / var(--z, 1));
+  pointer-events: none;
+  transform: scale(calc(1.2 - 0.2 * var(--cz-deck-on, 0)));
+}
+
+.cz-deck-crop > .cz-deck-ring {
+  --cz-deck-on: 1;
+  border-radius: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .cz-deck-inner {
+    padding: 4.5rem 2rem 4rem;
+  }
+
+  .cz-deck-intro {
+    font-size: 1.125rem;
+  }
+
+  .cz-deck-step {
+    --cz-deck-time: 3.75rem;
+  }
+
+  .cz-deck-step:lang(en) {
+    --cz-deck-time: 4.75rem;
+  }
+
+  .cz-deck-step-button {
+    min-height: 3rem;
+    padding-block: 0.6875rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .cz-deck-panel {
+    padding-left: calc(0.875rem + var(--cz-deck-time) + 0.75rem);
+  }
+
+  .cz-deck-time {
+    font-size: 1.0625rem;
+  }
+
+  .cz-deck-text {
+    font-size: 0.975rem;
+    line-height: 1.6;
+  }
+
+  .cz-deck-crop {
+    margin-inline: 0;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 0.75rem;
+    box-shadow: 0 18px 36px -22px rgb(0 0 0 / 0.7);
+  }
+}
+
+@media (min-width: 1024px) {
+  .cz-deck-inner {
+    padding: 4.75rem 2rem 4rem;
+  }
+
+  .cz-deck-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: 2rem;
+    margin-top: 2.75rem;
+  }
+
+  .cz-deck-step-button {
+    font-size: 1.0625rem;
+  }
+
+  .cz-deck-shotm {
+    display: none;
+  }
+
+  .cz-deck-progress {
+    display: block;
+  }
+
+  .cz-deck-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.5rem;
+    margin-top: 1rem;
+    padding-left: 0.875rem;
+  }
+
+  .cz-deck-stage {
+    position: relative;
+    display: block;
+    perspective: 1600px;
+    perspective-origin: 20% 40%;
+  }
+
+  .cz-deck-stage::after {
+    position: absolute;
+    z-index: -1;
+    right: 8%;
+    bottom: -9%;
+    left: 6%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(5 12 13 / 0.6), rgb(5 12 13 / 0));
+    content: '';
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cz-deck-step-button,
+  .cz-deck-chevron {
+    transition:
+      color 200ms ease,
+      transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-deck-panel:not([hidden]) {
+    animation: cz-deck-panel 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .cz-deck-device {
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-deck-hand {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-deck-shot {
+    transition:
+      transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Zoom in after the screen has turned (250 ms), zoom out at once; the ring lands when the zoom has settled. */
+  .cz-deck-lens {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(250ms * var(--cz-deck-on, 0));
+  }
+
+  .cz-deck-frame .cz-deck-ring {
+    transition:
+      opacity 320ms ease calc(900ms * var(--cz-deck-on, 0)),
+      transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(900ms * var(--cz-deck-on, 0));
+  }
+}
+
+/* Autoplay: the open step's bar fills in 7 s and its end opens the next step (day-deck.tsx). */
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  /* Longhands: the shorthand would reset the play state that the pauses below set. */
+  .cz-deck:is([data-play='on'], [data-play='paused']) .cz-deck-step[data-open] .cz-deck-fill {
+    animation-name: cz-deck-fill;
+    animation-duration: 7s;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .cz-deck[data-play='paused'] .cz-deck-fill,
+  .cz-deck:not([data-inview]) .cz-deck-fill,
+  .cz-deck:has(.cz-deck-steps:hover, .cz-deck-steps:focus-within, .cz-deck-stage:hover) .cz-deck-fill {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cz-deck-grid {
+    gap: 3rem;
+  }
+}
+
+@keyframes cz-deck-fill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cz-deck-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-0.375rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .cz-deck-device,
+  .cz-deck-dial,
+  .cz-deck-crop {
+    border-color: CanvasText;
+  }
+
+  .cz-deck-frame {
+    border-top: 1px solid CanvasText;
+  }
+
+  .cz-deck-step {
+    border-color: Canvas;
+  }
+
+  .cz-deck-step[data-open] {
+    border-color: Highlight;
+  }
+
+  .cz-deck-ring {
+    forced-color-adjust: none;
+    box-shadow: none;
+    outline-color: Highlight;
+  }
+
+  .cz-deck-progress {
+    border: 1px solid CanvasText;
+  }
+
+  .cz-deck-frame::after {
+    content: none;
+  }
+
+  .cz-deck-fill,
+  .cz-deck-hand {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
