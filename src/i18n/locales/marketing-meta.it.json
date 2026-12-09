@@ -73,5 +73,8 @@
     "policy": "Meta ha bloccato il post per le sue regole sui contenuti.",
     "rejected": "Meta ha rifiutato il post.",
     "temporary": "Meta non ha risposto: riproveremo."
+  },
+  "login": {
+    "accountNote": "Facebook userà l'account con cui sei collegato in questo browser. Per usarne un altro scegli «Non sei tu?» oppure esci da Facebook prima di continuare."
   }
 }

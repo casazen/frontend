@@ -59,6 +59,7 @@ describe('social accounts card', () => {
     expect(await screen.findByText('Pagina Villa Sofia')).toHaveAttribute('href', 'https://www.facebook.com/villasofia');
     expect(screen.getByText('Instagram @villasofia')).toBeVisible();
     expect(screen.queryByTestId('social-reconnect-banner')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('facebook-account-note')).not.toBeInTheDocument();
   });
 
   it('warns about the scheduled posts, then deletes the connection on «Scollega Meta»', async () => {
@@ -71,6 +72,7 @@ describe('social accounts card', () => {
     await waitFor(() => expect(ApiClient.delete).toHaveBeenCalledWith('/campaigns/social/connection'));
     expect(toast.success).toHaveBeenCalledWith('Pagina Facebook scollegata.');
     expect(await screen.findByTestId('social-connect')).toHaveTextContent('Collega Facebook');
+    expect(screen.getByTestId('facebook-account-note')).toHaveTextContent('Facebook userà l\'account con cui sei collegato in questo browser');
   });
 
   it('asks to connect again after Facebook removed the app', async () => {
@@ -78,6 +80,7 @@ describe('social accounts card', () => {
     view();
     expect(await screen.findByTestId('social-reconnect-banner')).toHaveTextContent("L'app CasaZen è stata rimossa");
     expect(screen.getByTestId('social-disconnect')).toBeVisible();
+    expect(screen.getByTestId('facebook-account-note')).toHaveTextContent('«Non sei tu?»');
   });
 
   it('leaves the connection to who manages the organization', async () => {
@@ -85,5 +88,6 @@ describe('social accounts card', () => {
     view();
     expect(await screen.findByText(/Solo chi gestisce tutta l'organizzazione/)).toBeVisible();
     expect(screen.queryByTestId('social-disconnect')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('facebook-account-note')).not.toBeInTheDocument();
   });
 });

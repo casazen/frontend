@@ -24,10 +24,11 @@ import { Segmented } from '@/components/ui/segmented';
 import { formatRomeDateTime, romeWallClock, romeWallTimeToUtc } from '@/lib/stay-dates';
 import { marketingErrorText } from '../marketing-error';
 import type { MetaReturnState } from '../meta/meta-callback';
+import { FacebookAccountNote } from '../meta/facebook-account-note';
 import { useSocialPublish } from '../meta/use-social-publish';
 import { SocialAccountsCard } from '../social/social-accounts-card';
 import { publicCopy } from '../social/public-copy';
-import { useSocialConnect, useSocialStatus } from '../social/use-social-connection';
+import { useSocialConnect, useSocialStatus, warningOf } from '../social/use-social-connection';
 import { issuesOf } from './channel-rules';
 import { postErrorKey } from './publish-errors';
 
@@ -241,6 +242,7 @@ export function SocialPublishPanel({ asset, subject, creative, dirty, initialPla
               {t('marketingMeta.panel.firstPublish')}
             </p>
           ) : null}
+          {meta && status.data.canManage && (!status.data.connected || warningOf(status.data)) ? <FacebookAccountNote /> : null}
           <Button type="button" onClick={submit} disabled={blocked} loading={publish.isPending} data-testid="social-publish">
             {when === 'later' ? <CalendarClock aria-hidden="true" className="size-4" /> : <Send aria-hidden="true" className="size-4" />}
             {t(when === 'later' ? 'marketingHub.studio.publish.schedule' : 'marketingHub.studio.publish.publishNow')}
