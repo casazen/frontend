@@ -32,6 +32,6 @@ test('guide topics page remains usable on a phone', async ({ page }) => {
   await page.getByRole('link', { name: 'Torna agli argomenti' }).click();
   await expect(page.getByRole('searchbox', { name: 'Cerca nella guida' })).toHaveValue('ricevuta del portale');
   await page.getByRole('searchbox', { name: 'Cerca nella guida' }).fill('');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(11);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
