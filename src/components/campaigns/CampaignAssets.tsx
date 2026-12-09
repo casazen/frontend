@@ -18,7 +18,9 @@ import { isSocialChannel } from '@/features/marketing/studio/channel-rules';
 import { ContentStudioDialog } from '@/features/marketing/studio/content-studio';
 import { SocialPostPreview } from '@/features/marketing/studio/social-post-preview';
 import { LibraryCampaignActions } from '@/features/marketing/viewer/library-campaign-actions';
+import { useLibraryStudioNotice } from '@/features/marketing/viewer/library-studio-notice';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { refreshCampaign } from '@/queries/campaigns';
 import { useProperties } from '@/queries/use-properties';
 import { cn } from '@/lib/utils';
 import { MarketingError } from './MarketingInputs';
@@ -38,6 +40,7 @@ interface CampaignAssetsProps {
 export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const { t } = useTranslation();
   const titleId = useId();
+  const client = useQueryClient();
   const list = useQuery({ queryKey: assetQueryKey, queryFn: () => ApiClient.get<GeneratedContent[]>(assets) });
   const properties = useProperties({ mode: 'short' });
   const [search, setSearch] = useSearchParams();
@@ -54,6 +57,8 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
   const [filter, setFilter] = useState<Filter>('all');
   const propertyOf = (id: string | null | undefined) => properties.data?.find((property) => property.id === id);
   const studioAsset = list.data?.find((item) => item.id === studioId);
+  const studioCampaignId = studioAsset?.channel === 'email' || studioAsset?.channel === 'newsletter' ? studioAsset.campaignId : null;
+  const studioNotice = useLibraryStudioNotice(studioCampaignId);
   const items = (list.data ?? []).filter((item) => !kinds || kinds.includes(channelKind(item.channel)));
   const countOf = (value: Filter) => (value === 'all' ? items.length : items.filter((item) => channelKind(item.channel) === value).length);
   const shown = filter === 'all' ? items : items.filter((item) => channelKind(item.channel) === filter);
@@ -126,7 +131,13 @@ export function CampaignAssets({ onCreate, kinds }: CampaignAssetsProps) {
           ))}
         </div>
       ) : null}
-      <ContentStudioDialog assetId={studioId} propertyName={propertyOf(studioAsset?.propertyId)?.name} onOpenChange={(open) => !open && setStudioId(null)} />
+      <ContentStudioDialog
+        assetId={studioId}
+        propertyName={propertyOf(studioAsset?.propertyId)?.name}
+        notice={studioNotice}
+        onOpenChange={(open) => !open && setStudioId(null)}
+        onSaved={studioCampaignId ? () => void refreshCampaign(client) : undefined}
+      />
     </section>
   );
 }
@@ -276,7 +287,7 @@ function Asset({ item, propertyName, photoUrls, onOpenStudio }: AssetProps) {
             )}
             <div className="flex flex-wrap gap-2">
               {email && item.campaignId && flags.marketingCampaignViewer && flags.marketingContentStudio ? (
-                <LibraryCampaignActions campaignId={item.campaignId} />
+                <LibraryCampaignActions campaignId={item.campaignId} onEdit={studio ? onOpenStudio : undefined} />
               ) : email ? (
                 <Button disabled={draft.isPending || draft.isSuccess} onClick={() => draft.mutate()}>
                   {t('campaigns.editor.saveDraft')}
