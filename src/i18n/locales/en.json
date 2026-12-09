@@ -23447,7 +23447,8 @@
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
           "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",
           "At departure, open the check-out flow and review the information shown. Check stay status and payment status separately.",
-          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration."
+          "For a recurring task, the owner or an administrator opens Short-term rentals → Settings → AI routines. Choose a template from the library, review its trigger and actions, then test the configuration.",
+          "Before you activate a routine, choose Try on a booking: the test runs the same checks as a real event and tells, action by action, whether it would run and, if not, why. For a cleaning it shows who would receive it, when and at what price. A routine in test mode does nothing for real; the Execution log shows what happened at each event."
         ]
       },
       "ical": {
@@ -23544,7 +23545,8 @@
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
-          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee."
+          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
+          "The automatic cleaning at check-out is created by a routine for whoever is set in the property page, under «Cleaning at check-out»: a supplier (one of your trusted suppliers or one from the CasaZen marketplace) or a staff member. The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, it turned automatic acceptance on and it is free in its agenda at that time, the cleaning is accepted at once; a marketplace supplier always has to answer. A staff member gets the task directly. Suppliers work in euro: for a property in another currency choose a staff member. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
       "troubleshooting": {
@@ -27841,7 +27843,12 @@
         "waitNotScheduled": "We could not schedule the wait: the routine stopped.",
         "campaignNeedsEmail": "A campaign goes only by e-mail, to the guest's own address, with the sender and the unsubscribe link: this guest has no usable address of their own, or the booking comes from a portal, which gives only its own forwarding address.",
         "campaignEmailOff": "The campaigns of routines are paused: in the marketing rules you chose “None” e-mails a month.",
-        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support."
+        "campaignOptOutUnavailable": "The unsubscribe link is not available, so the campaign did not go out. Contact CasaZen support.",
+        "aiModuleRequired": "The routine did not run: the AI module is not active for your organization, or the subscription is not active. No action was taken.",
+        "cleaningAlreadyPlanned": "This stay already had a cleaning: no other one was created.",
+        "cleaningSupplierInactive": "The cleaning supplier you chose is suspended or not active: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierNotFound": "The supplier you chose is no longer available for this property: no request was sent. The stay stays in the to do list as «Cleaning to arrange».",
+        "cleaningSupplierOutsideComune": "The supplier you chose does not work in the municipality of the property: no request was sent. The stay stays in the to do list as «Cleaning to arrange»."
       },
       "description": "The latest runs of the routine, the newest first.",
       "latest": "The latest {{max}} runs are shown.",
@@ -27934,7 +27941,7 @@
       "matched": "This booking matches the conditions. These are the expected actions.",
       "skipped": "The routine would skip this event.",
       "blocked": "Blocked",
-      "possible": "Expected in this simulation",
+      "possible": "Would run",
       "scope": "Routines apply to your organization. Saving and testing them requires access to all its properties.",
       "atCheckin": "At check-in",
       "atCheckout": "At check-out",
@@ -27945,7 +27952,44 @@
         "AfterCheckout": "{{delay}} after check-out"
       },
       "createLive": "Create and activate routine",
-      "skippedAction": "Skipped"
+      "skippedAction": "Skipped",
+      "simulatedOnly": "Simulated only (test mode)",
+      "matchedWithIssues": "This booking matches the conditions, but not every action would run: the reason is under each one.",
+      "testModeNotice": "This routine is in test mode: on a real event it records its actions as simulated and does nothing. Use «Switch to real actions» to make it work for real.",
+      "inactiveNotice": "This routine is switched off: it starts on no event until you activate it.",
+      "why": {
+        "aiModuleRequired": "The routine would not run: the AI module is not active for your organization. Without it routines do not work, even when the conditions are met.",
+        "bookingNotActive": "The booking is cancelled, still a request, or the guest did not arrive: no cleaning would start.",
+        "cleaningAlreadyPlanned": "This stay already has a cleaning: the routine would not create another one.",
+        "cleaningNotConfigured": "No cleaning would start: nobody is set to clean this property, or the setting is off. Set it in the property page, under «Cleaning at check-out».",
+        "cleaningSetupInvalid": "The cleaning setting of this property is incomplete: the cleaning would not start. Check it in the property page.",
+        "cleaningStaffUnavailable": "The chosen staff member is no longer active or no longer has access to the property: the cleaning would not start. Choose someone else in the property page.",
+        "cleaningSupplierCurrency": "Suppliers work in euro only and this property uses another currency: the request would not start. Choose a staff member for this property.",
+        "supplierInactive": "The cleaning supplier you chose is suspended or not active: the request would not start. Choose another one in the property page.",
+        "supplierNotFound": "The supplier you chose is no longer available for this property: the request would not start. Choose another one in the property page.",
+        "supplierOutsideComune": "The supplier you chose does not work in the municipality of the property: the request would not start. Choose another one in the property page."
+      },
+      "cleaning": {
+        "supplier": "Request to {{name}}",
+        "supplierUnnamed": "Request to the supplier chosen for the property",
+        "trusted": "It is one of your trusted suppliers.",
+        "marketplace": "It is a supplier from the CasaZen marketplace.",
+        "staff": "Assigned to {{name}}, from your staff",
+        "staffUnnamed": "Assigned to the staff member chosen for the property",
+        "when": "{{date}}, {{minutes}} min",
+        "price": "Agreed price: {{price}}",
+        "mustAccept": "The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed.",
+        "backups": "Some backup suppliers in the area receive it too: if the chosen supplier does not accept in time, the job goes to the first backup that accepted.",
+        "staffDirect": "The cleaning goes straight into the staff member’s tasks: no acceptance is needed.",
+        "autoAccept": "It is one of your trusted suppliers for this property, it turned automatic acceptance on and it is free at that time: the cleaning is accepted at once, without waiting for its answer.",
+        "mustAcceptWhy": {
+          "notTrusted": "It is accepted by itself only with your trusted suppliers assigned to this property; marketplace suppliers always have to answer.",
+          "off": "The supplier has not turned automatic acceptance on in its settings.",
+          "tosPending": "The supplier first has to accept the new terms of service.",
+          "startPassed": "The time of the cleaning has already passed.",
+          "slotBusy": "The supplier is not free at that time: it is outside its hours, on leave, on a closed day, already has another job or has reached its jobs for the day."
+        }
+      }
     }
   },
   "serviceCategories": {
@@ -30999,6 +31043,7 @@
         "hint": "When a regular customer asks you for a service at a free time, the request is accepted at once: you do not have to answer.",
         "label": "Accept regular customers automatically",
         "rules": {
+          "agreedCleaning": "It also applies to the check-out cleanings a host sends automatically, if you are one of the trusted suppliers of that property: at the price agreed with them and only if the time is within your hours and free. Here the 3 jobs are not needed and the minimum notice does not count.",
           "cancel": "You can cancel the job from the request, with a reason, until you start it.",
           "notice": "We tell you every time a request is accepted automatically.",
           "regulars": "It applies to hosts you have already taken at least 3 jobs from (cancelled ones do not count): the first request accepted automatically is the fourth.",
@@ -31567,7 +31612,7 @@
         "Pagato": "Paid",
         "PresoInCarico": "You accepted the request",
         "PresoInCaricoAuto": "Accepted automatically",
-        "PresoInCaricoAutoNote": "It is a regular customer and you turned on automatic acceptance. You can cancel the job until it starts.",
+        "PresoInCaricoAutoNote": "It is a regular customer, or a host that has you among its trusted suppliers for that property, and you turned on automatic acceptance. You can cancel the job until it starts.",
         "quoteAccepted": "The customer approved the quote",
         "quoteExpired": "The customer did not answer the quote in time",
         "quoteRejected": "The customer declined the quote",
@@ -31689,7 +31734,7 @@
           "client": "Sees the confirmed day and time.",
           "then": "Next: the customer sees that the job is done.",
           "title": "Accepted automatically: the job is scheduled",
-          "you": "The customer is one of your regulars and the time was free, so we accepted it for you. If you cannot do it, cancel the job below before you start; otherwise do it at the time given and, when you are done, mark it as completed."
+          "you": "The customer is one of your regulars, or has you among its trusted suppliers for that property, and the time was free, so we accepted it for you. If you cannot do it, cancel the job below before you start; otherwise do it at the time given and, when you are done, mark it as completed."
         },
         "toAnswer": {
           "client": "Sent the request and is waiting for your answer.",

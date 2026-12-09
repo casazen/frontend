@@ -23,7 +23,7 @@ import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { useWorkspace } from '@/hooks/use-workspace';
 import i18n from '@/i18n/config';
 import { expectNoAxeViolations } from '@/test/axe';
-import type { BookingListItem, Property, Routine, RoutineActionCatalogItem, RoutineExecution } from '@/types';
+import type { BookingListItem, Property, Routine, RoutineActionCatalogItem, RoutineExecution, RoutineSimulationResult } from '@/types';
 import { RoutinesPage } from '../RoutinesPage';
 
 vi.mock('@/api/routines.api', () => ({
@@ -791,6 +791,105 @@ describe('the routines page (E01/F04/US02/T01)', () => {
         expect(routinesApi.setTestMode).not.toHaveBeenCalled();
       } finally { search.mockRestore(); }
     });
+
+    async function simulateWith(result: RoutineSimulationResult) {
+      bookingAccess(true);
+      const search = vi.spyOn(bookingsApi, 'search').mockResolvedValue({
+        page: 1, pageSize: 25, totalCount: 1,
+        items: [{ id: 'stay', bookingCode: 'ROMA1-00200', checkInDate: '2026-11-18' } as BookingListItem],
+      });
+      vi.mocked(routinesApi.simulate).mockResolvedValue(result);
+      renderPage();
+      fireEvent.click(await routineMenuItem('r1', 'simulate'));
+      fireEvent.change(await screen.findByLabelText(i18n.t('routines.flow.chooseBooking')), { target: { value: 'stay' } });
+      fireEvent.click(screen.getByRole('button', { name: i18n.t('routines.flow.try') }));
+      await screen.findByText(i18n.t('routines.flow.result'));
+      return search;
+    }
+
+    const supplierCleaning = {
+      kind: 'Supplier' as const, name: 'Pulizie Rapide Srl', trustedSupplier: true, scheduledStartUtc: '2026-11-21T09:00:00Z', timeZone: 'Europe/Rome',
+      durationMinutes: 120, priceCents: 7500, currency: 'EUR', supplierMustAccept: true, backupSuppliers: true, mustAcceptCode: 'auto_accept_off',
+    };
+
+    it('names the supplier a real event would ask, and says it has to accept', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: supplierCleaning }], testMode: false, active: true });
+      try {
+        const action = screen.getByTestId('simulation-action-0');
+        expect(action).toHaveTextContent(i18n.t('routines.flow.possible'));
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.supplier', { name: 'Pulizie Rapide Srl' }));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.trusted'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAcceptWhy.off'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.backups'));
+        expect(screen.queryByTestId('simulation-cleaning-auto-accept')).not.toBeInTheDocument();
+        expect(cleaning).toHaveTextContent('10:00');
+        expect(cleaning).toHaveTextContent('75,00');
+        expect(screen.queryByTestId('simulation-test-mode')).not.toBeInTheDocument();
+      } finally { search.mockRestore(); }
+    });
+
+    it('says a trusted supplier with a free time takes the cleaning at once', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null,
+          cleaning: { ...supplierCleaning, supplierMustAccept: false, backupSuppliers: false, mustAcceptCode: null } }], testMode: false, active: true });
+      try {
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(screen.getByTestId('simulation-cleaning-auto-accept')).toHaveTextContent(i18n.t('routines.flow.cleaning.autoAccept'));
+        expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
+        expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.backups'));
+      } finally { search.mockRestore(); }
+    });
+
+    it('says a marketplace supplier always has to accept', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null,
+          cleaning: { ...supplierCleaning, trustedSupplier: false, mustAcceptCode: 'auto_accept_not_trusted' } }], testMode: false, active: true });
+      try {
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.marketplace'));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.mustAcceptWhy.notTrusted'));
+      } finally { search.mockRestore(); }
+    });
+
+    it('says why the cleaning would not start, instead of promising it', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: true, code: 'cleaning_supplier_currency_unsupported', cleaning: null }] });
+      try {
+        expect(screen.getByText(i18n.t('routines.flow.matchedWithIssues'))).toBeVisible();
+        const action = screen.getByTestId('simulation-action-0');
+        expect(action).toHaveTextContent(i18n.t('routines.flow.blocked'));
+        expect(action).toHaveTextContent(i18n.t('routines.flow.why.cleaningSupplierCurrency'));
+        expect(action).not.toHaveTextContent(i18n.t('routines.flow.possible'));
+        expect(screen.queryByTestId('simulation-cleaning')).not.toBeInTheDocument();
+      } finally { search.mockRestore(); }
+    });
+
+    it('tells that a routine in test mode or switched off would do nothing for real', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: true,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null, cleaning: { ...supplierCleaning, kind: 'Staff', name: 'Anna', trustedSupplier: false, supplierMustAccept: false, backupSuppliers: false } }],
+        testMode: true, active: false });
+      try {
+        expect(screen.getByTestId('simulation-test-mode')).toHaveTextContent(i18n.t('routines.flow.testModeNotice'));
+        expect(screen.getByTestId('simulation-inactive')).toHaveTextContent(i18n.t('routines.flow.inactiveNotice'));
+        expect(screen.getByTestId('simulation-action-0')).toHaveTextContent(i18n.t('routines.flow.simulatedOnly'));
+        const cleaning = screen.getByTestId('simulation-cleaning');
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staff', { name: 'Anna' }));
+        expect(cleaning).toHaveTextContent(i18n.t('routines.flow.cleaning.staffDirect'));
+        expect(cleaning).not.toHaveTextContent(i18n.t('routines.flow.cleaning.mustAccept'));
+      } finally { search.mockRestore(); }
+    });
+
+    it('says the routine would not run without the AI module', async () => {
+      const search = await simulateWith({ routineId: 'r1', routineName: CLEANING.name, conditionsMatched: true, wouldExecute: false,
+        actions: [{ index: 0, type: 'CreateCleaningRequest', wouldBlock: false, code: null }], code: 'routine_ai_subscription_required' });
+      try {
+        expect(screen.getByText(i18n.t('routines.flow.why.aiModuleRequired'))).toBeVisible();
+        expect(screen.getByTestId('simulation-action-0')).toHaveTextContent(i18n.t('routines.flow.skippedAction'));
+      } finally { search.mockRestore(); }
+    });
   });
 
   describe('the log and the deletion', () => {
@@ -859,6 +958,7 @@ describe('the routines page (E01/F04/US02/T01)', () => {
         run('k4', 'Failed', { type: 'CreateCleaningRequest', outcome: 'failed', code: 'service_request_supplier_inactive' }),
         run('k5', 'Failed', { type: 'RequestReview', outcome: 'failed', code: 'routine_review_needs_booking' }),
         run('k6', 'Success', { type: 'RequestReview', outcome: 'skipped', code: 'already_invited' }),
+        run('k7', 'Failed', { type: 'CreateCleaningRequest', outcome: 'failed', code: 'supplier_commitment_conflict' }),
       ]);
       renderPage();
 
@@ -876,12 +976,14 @@ describe('the routines page (E01/F04/US02/T01)', () => {
       expect(screen.getByTestId('execution-actions-k2')).toHaveTextContent('a mano');
       expect(screen.getByTestId('execution-outcome-k3')).toHaveTextContent('Bloccata');
       expect(screen.getByTestId('execution-actions-k3')).toHaveTextContent('Crea la pulizia: Bloccata - Questo immobile non ha chi pulisce');
-      expect(screen.getByTestId('execution-actions-k4')).toHaveTextContent('La pulizia non si è potuta creare');
+      expect(screen.getByTestId('execution-actions-k4')).toHaveTextContent('Il fornitore scelto per le pulizie è sospeso o non è attivo');
       expect(screen.getByTestId('execution-actions-k4')).toHaveTextContent('Pulizia da richiedere');
+      expect(screen.getByTestId('execution-actions-k7')).toHaveTextContent('La pulizia non si è potuta creare');
+      expect(screen.getByTestId('execution-actions-k7')).toHaveTextContent('Pulizia da richiedere');
       expect(screen.getByTestId('execution-actions-k5')).toHaveTextContent('La richiesta di recensione si fa per una prenotazione');
-      for (const id of ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']) {
+      for (const id of ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7']) {
         expect(screen.getByTestId(`execution-${id}`)).not.toHaveTextContent(
-          /not_direct|review_invite_not_sent|routine_cleaning_not_configured|service_request_supplier_inactive|routine_review_needs_booking|already_invited|skipped/,
+          /not_direct|review_invite_not_sent|routine_cleaning_not_configured|service_request_supplier_inactive|routine_review_needs_booking|already_invited|supplier_commitment_conflict|skipped/,
         );
       }
     });
