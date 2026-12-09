@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { ownSiteLogoOf, useAgencyLogo } from '@/features/bookings/lib/site-logo';
 import { BrandLogo } from './brand-logo';
 
 const PORTALS_WITHOUT_OWN_TONE = new Set(['Booking', 'BookingCom', 'Booking.com', 'Expedia', 'Vrbo', 'TripAdvisor', 'Agoda']);
@@ -39,11 +40,21 @@ interface ChannelChipProps extends ChannelPillProps {
   testId?: string;
 }
 
-/** Where a booking or a conversation comes from, the same everywhere: the portal's logo, or the pill when there is none or it does not load. */
+/**
+ * Where a booking or a conversation comes from, the same everywhere: the portal's logo, the logo of the host's site for its own channels
+ * (`ownSiteLogoOf`), or the pill when there is none or it does not load.
+ */
 export function ChannelChip({ name, icon, channel, brand, src, testId, className }: ChannelChipProps) {
+  const site = ownSiteLogoOf(channel ?? brand, useAgencyLogo());
   return (
     <span className={cn('inline-flex min-w-0 max-w-full', className)} data-testid={testId}>
-      <BrandLogo brand={brand} src={src} variant="chip" label={name} fallback={<ChannelPill name={name} icon={icon} channel={channel ?? brand} />} />
+      <BrandLogo
+        brand={site ? site.brand : brand}
+        src={site?.src ?? src}
+        variant="chip"
+        label={name}
+        fallback={<ChannelPill name={name} icon={icon} channel={channel ?? brand} />}
+      />
     </span>
   );
 }

@@ -19,6 +19,18 @@ export function siteLogoOf(origin: string | null | undefined, agencyLogoUrl: str
   return null;
 }
 
+// The host's own channels: the site, its booking pages and its shop window run on CasaZen, under the agency's logo when it has one.
+const OWN_SITE_CHANNELS = new Set(['Direct', 'Storefront']);
+
+/**
+ * The logo of a channel that is the host's own site, when nothing says which site it was (a conversation, a guest's channels, an older
+ * booking without `origin`): the agency's logo when the org uploaded one, CasaZen's otherwise. `null` for a portal, which keeps its own.
+ */
+export function ownSiteLogoOf(channel: string | null | undefined, agencyLogoUrl: string | null): SiteLogo | null {
+  if (!channel || !OWN_SITE_CHANNELS.has(channel)) return null;
+  return agencyLogoUrl ? { brand: null, src: agencyLogoUrl } : { brand: CASAZEN_BRAND, src: null };
+}
+
 /** Only an https address: the logo is shown to every member, so a value that is not one is never loaded. */
 export function agencyLogoOf(org: { logoUrl?: string | null } | null | undefined): string | null {
   return httpsUrlOrNull(org?.logoUrl);

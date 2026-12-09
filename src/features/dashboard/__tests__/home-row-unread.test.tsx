@@ -62,7 +62,7 @@ describe('the unread counter of a thread on the Home (SR-12)', () => {
     const [portal, direct] = screen.getAllByTestId('home-row');
     expect(portal.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('alt', '');
     expect(screen.getAllByRole('link', { name: /Rispondi a Sofia Marino/ })[0]).toHaveAccessibleName(expect.stringContaining('Airbnb'));
-    expect(direct.querySelector('[data-brand-logo]')).toBeNull();
+    expect(direct.querySelector('[data-brand-logo="CasaZen"]')).not.toBeNull();
     expect(within(direct).getByTestId('channel-badge')).toHaveTextContent('Diretto');
   });
 

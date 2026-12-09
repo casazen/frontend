@@ -127,7 +127,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     expect(CrmApi.getGuests).toHaveBeenCalledWith(expect.objectContaining({ page: 1, pageSize: 20, sort: 'lastStay' }));
   });
 
-  it('GuestList_TheChannels_AreThePortalLogoAndTheIconAndNameOfTheSite', async () => {
+  it('GuestList_TheChannels_AreThePortalLogoAndTheLogoOfTheOwnSite', async () => {
     renderList();
 
     const chips = (await findTable()).querySelector('[data-testid="crm-channels"]')!;
@@ -135,8 +135,7 @@ describe('GuestList: the CRM profiles of the host', () => {
     expect(airbnb.querySelector('[data-brand-logo="Airbnb"] img')).toHaveAttribute('src', '/integrations/ota/airbnb.svg');
     expect(within(airbnb as HTMLElement).getByText('Airbnb')).toHaveClass('sr-only');
     const direct = chips.querySelector('[data-channel="Direct"]')!;
-    expect(direct.querySelector('[data-brand-logo]')).toBeNull();
-    expect(direct.querySelector('svg')).not.toBeNull();
+    expect(direct.querySelector('[data-brand-logo="CasaZen"]')).not.toBeNull();
     expect(direct).toHaveTextContent('Sito diretto');
   });
 
