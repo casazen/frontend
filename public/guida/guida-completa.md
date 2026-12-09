@@ -518,7 +518,7 @@ Se non hai ancora immobili vedi «Aggiungi il tuo primo immobile» (oppure «Com
 - «Link di check-in scaduto».
 I pulsanti sulla riga sono «Vedi check-in» (apre i documenti della prenotazione) e «Registra partenza». Se chi legge non può modificare le prenotazioni, può solo consultare lo stato. La data degli arrivi segue l'ora di Roma. Se la lista è lunga vedi «Altro N oggi» e «Vedi le prenotazioni». Se non c'è niente: «Giornata libera» con «Apri il calendario». Se la Home mostra solo una parte delle attività lo dice: «La Home mostra solo una parte delle attività di oggi».
 «Da fare» nel Cruscotto mostra le prime quattro cose; «Vedi tutte (N)» le apre tutte e «Mostra meno» le richiude. Ogni riga ha un pulsante: «Completa», «Rispondi», «Accetta», «Conferma», «Paga», «Controlla», «Registra partenza», «Completa i dati» e così via. Hanno una scadenza: «Scaduto», «Entro oggi alle 18:00», «Entro domani alle 09:00» o «Quando puoi». Per le richieste di prenotazione puoi accettare o rifiutare; rifiutando, l'ospite riceve un'email e le date tornano disponibili. Se hai attivato «Mostra prima le attività nel cruscotto» (menu del profilo › «Personalizza area di lavoro»), «Da fare» viene prima di «Oggi».
-«I numeri essenziali» è un pannello che si apre dal titolo. Scegli il periodo: «Questo mese» (di base), «Ultimi 30 giorni», «Ultimi 3 mesi», «Quest'anno». Trovi ricavi, occupazione, prenotazioni in arrivo, prossimi arrivi e il numero di richieste da approvare, con il confronto sul periodo precedente. I ricavi sono per competenza: contano le notti dei soggiorni confermati, nel periodo in cui si fanno. Il grafico è per settimana o per mese e può mostrare la parte «Prevista». Chi non gestisce gli incassi vede «I ricavi li vede chi gestisce gli incassi»: occupazione, arrivi e cose da fare restano visibili. Il riquadro «Stato canali OTA» compare solo se hai attivato l'integrazione con i portali.
+«I numeri essenziali» è un pannello che si apre dal titolo. Scegli il periodo: «Questo mese» (di base), «Ultimi 30 giorni», «Ultimi 3 mesi», «Quest'anno». Trovi ricavi, occupazione, prenotazioni in arrivo, prossimi arrivi e il numero di richieste da approvare, con il confronto sul periodo precedente. I ricavi sono per competenza: contano le notti dei soggiorni confermati, nel periodo in cui si fanno. Il grafico è per settimana o per mese e può mostrare la parte «Prevista». Chi non gestisce gli incassi vede «I ricavi li vede chi gestisce gli incassi»: occupazione, arrivi e cose da fare restano visibili. Se hai immobili in Italia e in Svizzera, accanto al periodo compare «Valuta»: ricavi e grafico riguardano solo gli immobili in quella valuta (euro e franchi non si sommano), mentre occupazione e arrivi restano di tutti gli immobili. Il riquadro «Stato canali OTA» compare solo se hai attivato l'integrazione con i portali.
 
 #### Da fare
 
@@ -1086,13 +1086,13 @@ Nota: se l'elenco non si carica vedi «Impossibile caricare gli immobili»: prem
 
 #### Aggiungere il primo immobile
 
-Subito dopo la registrazione CasaZen ti mostra un modulo breve, «Aggiungi il tuo primo immobile». Ti serve: il nome che vuoi dare alla casa, il suo indirizzo con numero civico, il comune, il numero massimo di ospiti e il prezzo per notte.
+Subito dopo la registrazione CasaZen ti mostra un modulo breve, «Aggiungi il tuo primo immobile». Ti serve: il nome che vuoi dare alla casa, il Paese (Italia o Svizzera), il suo indirizzo con numero civico, il comune (in Svizzera la località), il numero massimo di ospiti e il prezzo per notte.
 1. Scrivi il nome in «Come si chiama?», per esempio «Appartamento Duomo».
-2. Scegli il «Comune» dall'elenco e scrivi l'«Indirizzo» (via e numero civico, per esempio «Via Roma 123») e il «CAP».
-3. Scrivi «Ospiti max» (quante persone al massimo) e «Prezzo per notte» (in euro). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
+2. Scegli il «Paese». Per una casa in Italia scegli il «Comune» dall'elenco; per una casa in Svizzera scegli la località da «CAP e località (elenco ufficiale)»: il CAP si compila da solo. Poi scrivi l'«Indirizzo» (via e numero civico, per esempio «Via Roma 123») e, se manca, il «CAP».
+3. Scrivi «Ospiti max» (quante persone al massimo) e «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
 4. Premi «Crea immobile e continua». L'immobile viene creato e CasaZen ti guida a completare il resto (foto, CIN, pagamenti) un passo alla volta.
 5. Se preferisci inserire tutto subito, premi «Preferisco inserire tutti i dettagli ora»: si apre la procedura completa.
-Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'elenco ufficiale) ed «Esiste già un immobile con questo indirizzo» (se sono appartamenti diversi dello stesso edificio, indica l'interno o la scala).
+Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'elenco ufficiale), «Scegli la località svizzera dall'elenco» (per una casa in Svizzera la località va scelta dall'elenco ufficiale) ed «Esiste già un immobile con questo indirizzo» (se sono appartamenti diversi dello stesso edificio, indica l'interno o la scala).
 
 #### Aggiungere un immobile con la procedura guidata
 
@@ -1872,7 +1872,7 @@ Restano a te: rispondere alle richieste «Da confermare»; la comunicazione ad A
 
 La partenza dell'ospite si può registrare in due modi. Non sono la stessa cosa.
 - Partenza registrata da CasaZen. Con le impostazioni iniziali, all'orario di check-out la prenotazione passa a «Check-out effettuato» da sola. CasaZen non ti chiede nulla: non registra come hai riscosso l'imposta di soggiorno (nella chiusura resta «riscossione non indicata»), non chiede le pulizie a un fornitore e dichiara la casa pronta solo come hai scelto nel «Flusso» («Al check-out» o «Quando la pulizia è fatta»).
-- Check-out guidato. Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Finché il check-out guidato è aperto, CasaZen non chiude da sola quel soggiorno.
+- Check-out guidato. Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi CIN, identificazione degli ospiti e notifiche in Svizzera) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Finché il check-out guidato è aperto, CasaZen non chiude da sola quel soggiorno.
 Il check-out guidato non è obbligatorio e non è bloccato da Alloggiati o dalla casa non pronta. Se lo salti non perdi nulla del soggiorno, ma queste cose restano da fare a mano: dichiarare la casa pronta (finché non lo fai resta in Adempimenti › Da chiudere), dire come hai riscosso l'imposta di soggiorno e chiedere le pulizie. I passi del check-out guidato e la pagina dell'imposta sono in Chiudere un soggiorno con il check-out.
 
 #### Il calendario: cosa vedi
@@ -1946,8 +1946,8 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza. Con le impostazioni iniziali lo fa CasaZen alla fine del giorno di arrivo. Se vuoi farlo tu:
 1. Apri la prenotazione (stato «Confermata»).
 2. Premi «Registra arrivo» sulla riga o nella scheda e conferma.
-3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi. Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
-La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in. Se l'ospite non arriva, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» (Segnare che l'ospite non è arrivato): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali (Regime fiscale e documenti fiscali).
+3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
+La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. Se l'ospite non arriva, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» (Segnare che l'ospite non è arrivato): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali (Regime fiscale e documenti fiscali).
 
 #### Chiudere il soggiorno alla partenza
 
@@ -2181,6 +2181,7 @@ Cosa compila l'ospite. I passaggi sono (alcuni compaiono solo se attivi; i passi
 5. Verifica dell'identità (su attivazione): l'ospite sceglie tra «Verifica automatica» e «Verifica con una persona». Con la verifica automatica dà il consenso al controllo del volto, fotografa il documento (fronte e retro) e segue i movimenti del viso indicati a schermo. Con la verifica con una persona non c'è nessun confronto automatico del viso. Il documento non viene archiviato. Se la verifica automatica non riesce, l'ospite può rifare i tentativi che restano oppure passare alla verifica con una persona: tu vieni avvisato e decidi tu. Se è attiva la revisione con le foto e il confronto automatico non basta, CasaZen conserva cifrati, per al massimo 48 ore, la parte della foto del documento con il ritratto e fino a tre immagini del viso, perché chi decide possa confrontarli; l'ospite lo legge nel consenso prima di iniziare (fuori dal Ticino, dove non si conserva nulla).
 6. Informativa e consensi: l'ospite legge l'informativa privacy; il consenso al marketing (email, WhatsApp) è facoltativo e non blocca il check-in.
 7. Fattura (facoltativo): l'ospite può dirti se gli serve la fattura e a chi intestarla (persona o azienda, codice fiscale o partita IVA, PEC, codice destinatario). Se ora non ha i dati, li chiederai tu.
+Immobili in Svizzera. Il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: niente sesso, luogo di nascita, residenza italiana né luogo e date di rilascio del documento, che servono solo ad Alloggiati Web. Per ogni ospite chiede nome, cognome, data di nascita, cittadinanza e, facoltativo, l'indirizzo di casa (via, CAP, località, stato); del documento d'identità chiede solo tipo e numero, all'ospite singolo, al capofamiglia o al capogruppo (in Ticino a ogni adulto, con la targa dell'auto facoltativa: CIN, identificazione degli ospiti e notifiche in Svizzera). L'informativa parla dell'obbligo di registrare gli ospiti e, dove previsto, di notificarli alla polizia cantonale, non della Questura.
 Alla fine l'ospite vede «Check-in completato!». Se riapre il link dopo l'invio, i dati non vengono più mostrati, per proteggere la sua privacy: per correggerli ti contatta.
 Il check-in all'ingresso (su attivazione). Se l'immobile ha un codice QR sulla porta, l'ospite che arriva lo inquadra, scrive il codice della prenotazione (o il cognome) e la data di arrivo, e prosegue fino alla verifica dell'identità. Non serve nessun accesso.
 
@@ -2259,7 +2260,9 @@ Chi invia: «Lo faccio io, con il file»; Cosa fa «Conferma e invia»: Salva l'
 Chi invia: «Il tuo channel manager», prenotazione collegata a Octorate; Cosa fa «Conferma e invia»: Passa gli ospiti a Octorate. Se qualcosa non arriva compare «Qualcosa non è arrivato a Octorate» con «Riprova adesso»; Alla Questura: Li invia Octorate, quando registri l'arrivo («Octorate invia la comunicazione alla Questura quando registri l'arrivo»). CasaZen non mostra il verde finché non c'è la ricevuta
 Chi invia: «Il tuo channel manager», ma prenotazione non collegata a Octorate; Cosa fa «Conferma e invia»: Non manda nulla (la schermata lo dice); Alla Questura: Non parte nulla: la comunicazione va fatta sul portale Alloggiati Web
 Chi invia: «CasaZen» (invio diretto, su attivazione); Cosa fa «Conferma e invia»: Non manda nulla a Octorate: la schermata dice «Il mittente è CasaZen (invio diretto): non mandiamo nulla a Octorate e questo pulsante non invia nulla alla Questura»; Alla Questura: L'invio diretto non parte da questo pulsante: è un processo automatico di CasaZen, attivo solo per gli immobili in cui lo hai attivato (per i soggiorni dalla data di attivazione). In «Check-in registrato» la riga sulla Questura dice «Con l'invio diretto la comunicazione alla Questura la trasmette CasaZen, non questo pulsante: controlla lo stato in Adempimenti › Alloggiati», e non c'è il collegamento alla guida per il portale: finché lì non vedi «Inviato» con la ricevuta, consideralo ancora da fare
-Chi invia: Soggiorno che non richiede la comunicazione (per esempio ospite non arrivato) o immobile non in Italia; Cosa fa «Conferma e invia»: —; Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
+Chi invia: Soggiorno che non richiede la comunicazione (per esempio ospite non arrivato); Cosa fa «Conferma e invia»: —; Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
+Chi invia: Immobile in Svizzera; Cosa fa «Conferma e invia»: Non manda nulla a Octorate e non notifica nessuno alla polizia (la schermata lo dice); Alla Questura: Non c'è Alloggiati Web: «Check-in registrato» ricorda la notifica degli ospiti alla polizia del cantone (in Ticino su notifiche.ti.ch, dove carichi tu il file che prepara CasaZen) e ha il collegamento «Apri la notifica degli ospiti». Vedi CIN, identificazione degli ospiti e notifiche in Svizzera
+Chi invia: Immobile in un altro paese; Cosa fa «Conferma e invia»: Non manda nulla a Octorate (la schermata dice che l'immobile non è in Italia); Alla Questura: La schermata dice «Per questo soggiorno non c'è nessuna comunicazione alla Questura da fare»
 Se la comunicazione era già stata inviata (la schermata dice «La comunicazione alla Questura è già stata fatta»), una correzione dei dati va fatta sul portale Alloggiati Web: compare l'avviso «I dati già inviati alla Questura potrebbero richiedere una correzione sul portale Alloggiati Web».
 Suggerimento: con «Salva ed esci» puoi interrompere e riprendere dopo, ma per salvare servono i dati completi degli ospiti e il documento dell'ospite singolo o del capofamiglia.
 
@@ -2267,7 +2270,7 @@ Suggerimento: con «Salva ed esci» puoi interrompere e riprendere dopo, ma per 
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario». Si può fare dal giorno di arrivo, solo finché la prenotazione è «Confermata» (cioè prima che l'arrivo sia registrato) e solo se la comunicazione ad Alloggiati Web non risulta già inviata. Con le impostazioni iniziali CasaZen registra l'arrivo da sola alla fine del giorno di arrivo: segnalo il giorno stesso.
 1. Apri il check-in guidato della prenotazione.
-2. Premi «L'ospite non è arrivato» e leggi «Cosa succede»: il soggiorno è segnato come «ospite non arrivato» e non c'è nessuna comunicazione alla Questura da fare.
+2. Premi «L'ospite non è arrivato» e leggi «Cosa succede»: il soggiorno è segnato come «ospite non arrivato» e non c'è nessuna comunicazione alla Questura da fare (per un immobile in Svizzera: gli ospiti non vanno notificati alla polizia del cantone).
 3. Premi «Segna come non arrivato».
 Se l'ospite arriva più tardi, registrando l'arrivo il segno viene tolto. Una prenotazione segnata come non arrivata non riceve inviti alla recensione e non ha il link del portale ospite. Se non lo segni in tempo e l'arrivo viene registrato, la comunicazione alla Questura risulta dovuta come per ogni ospite arrivato.
 Cosa cambia per i soldi e per i documenti. Segnare il mancato arrivo non rimborsa e non addebita nulla: i pagamenti già fatti restano come sono e li gestisci tu (Incassi e pagamenti). Se la prenotazione è collegata a Octorate, CasaZen lo mette in coda anche per il channel manager. È anche l'unico modo per dire a CasaZen di non trattare il soggiorno come avvenuto: il controllo giornaliero che prepara (o, con «Emetti in automatico», emette) i documenti fiscali dei soggiorni finiti salta solo quelli già segnati «non arrivato» e guarda gli ultimi 31 giorni; scartare una bozza non basta a escluderlo. Dettagli e cautele in Regime fiscale e documenti fiscali.
@@ -3199,6 +3202,7 @@ Attenzione (su attivazione): quando CasaZen ha la ricevuta di un giorno, cancell
 5. Scegli il file (PDF, JPG o PNG) e premi «Carica la prova».
 La ricevuta Alloggiati è pronta sul portale dal giorno dopo l'invio e resta scaricabile per 30 giorni: se non l'hai ancora, la finestra ti spiega come recuperarla. Il file resta nel tuo archivio privato per cinque anni, poi viene cancellato.
 La scheda Riepilogo (su attivazione) dice cosa è richiesto nel periodo e cosa manca («N con prova · N da verificare · N mancanti · N non applicabili») e si scarica come PDF o CSV. La scheda Prove elenca i file, con filtri per immobile, tipo e periodo, il pulsante «Scarica» e «Scarica l'archivio (ZIP)».
+Nel Riepilogo le voci Alloggiati Web e ISTAT riguardano solo i soggiorni in Italia. Per un soggiorno in un immobile in Svizzera, quando CasaZen segue l'obbligo del cantone, compare la voce «Notifica al cantone»: «Apri la notifica del giorno» porta alla notifica degli ospiti, e la voce risulta con prova solo quando la ricevuta della polizia è archiviata. Per i cantoni diversi dal Ticino non c'è ancora un modo di caricare la ricevuta, quindi la voce resta senza prova.
 
 #### Comunicare l'ISTAT della tua Regione
 
@@ -3401,6 +3405,7 @@ Canton Ticino. La polizia del Canton Ticino vuole ogni ospite notificato entro 2
 - Se scarichi di nuovo il file di un giorno già chiuso, CasaZen ti chiede conferma: se lo carichi ancora, il portale potrebbe creare notifiche doppie.
 Altri cantoni (su attivazione). Ogni cantone ha una regola sua: alcuni chiedono solo un registro da tenere, altri una notifica a un'autorità. CasaZen mostra, nella scheda «Notifica degli ospiti nel tuo cantone», quattro riquadri con la loro icona («Obbligo», «Scadenza», «Conservazione», «Come») e un livello di certezza («Verificato», «Parzialmente verificato», «Non verificato»; il «?» accanto al titolo dice che cosa significa: «Letto sulle fonti ufficiali», «Le fonti non sono tutte ufficiali o non dicono tutto», «Non abbiamo trovato una fonte ufficiale»): in ogni caso verifica con il comune o la polizia, perché CasaZen non dà consulenza legale. Dove la notifica è prevista, ti prepara i dati ospite per ospite da copiare sul portale del cantone; non c'è un file. Per i cantoni dove le fonti non indicano una scadenza la riga dice «Scadenza non nota». Se le fonti non dicono con certezza che la notifica vale per chi affitta una casa privata, decidi tu e puoi cambiare la risposta nella scheda dell'immobile.
 Nella prenotazione. Per un soggiorno in un immobile svizzero la scheda «Check-in online» della prenotazione mostra il riquadro della notifica svizzera al posto di quello di Alloggiati Web: lo stato della notifica del giorno di arrivo («Da notificare», «Scadenza superata», «In attesa dell’arrivo», «Notificata»), la scadenza e il pulsante «Apri la notifica dell’arrivo». Negli altri cantoni il riquadro mostra anche «Obbligo», «Scadenza» e «Come» del cantone e il pulsante «Apri il registro ospiti»; dove CasaZen non prepara la notifica rimanda a «Adempimenti dell’immobile». La «Cronologia» di questi soggiorni non ha la voce di Alloggiati Web.
+Check-in guidato, arrivo e check-out. Per un soggiorno in Svizzera queste schermate parlano della notifica degli ospiti alla polizia del cantone, non di Alloggiati Web o della Questura, e i dati degli ospiti sono giudicati completi su ciò che serve alla notifica. «Conferma e invia» del check-in guidato non notifica nessuno: la schermata «Check-in registrato» ricorda la notifica (in Ticino su notifiche.ti.ch) e ha il collegamento «Apri la notifica degli ospiti». «Registra arrivo» dice se mancano dati per la notifica. Nel check-out guidato il secondo passo è «Notifica ospiti»: mostra lo stato della notifica del giorno di arrivo e non blocca il check-out; se la notifica non risulta fatta, o CasaZen non ne conosce lo stato, il riepilogo «Il soggiorno è chiuso» lo dice e il «Prossimo passo» rimanda a «Apri la notifica degli ospiti della prenotazione». Nella scheda della prenotazione, «Cosa succede ora» propone la notifica del giorno di arrivo finché è da fare.
 Avvisi (su attivazione). Per il Ticino, e per i giorni dei cantoni che li hanno, CasaZen avvisa chi può inviare i dati degli ospiti: la sera del giorno di arrivo (o 2 ore dopo l'arrivo previsto), 6 ore prima della scadenza, alla scadenza e con al massimo 2 promemoria a distanza di 24 ore, finché il giorno non è chiuso. L'e-mail va all'indirizzo dell'organizzazione e non contiene mai nomi o numeri di documento, solo i tipi di dato che mancano.
 
 #### Differenze per paese dell'immobile
@@ -3583,7 +3588,7 @@ CasaZen calcola l'imposta di soggiorno di ogni soggiorno con la tariffa del comu
 Funzionalità: Calcolo dell'imposta; Cosa fa: Calcola l'imposta del soggiorno notte per notte con la tariffa del comune; Dove si trova: Automatico (prenotazioni, attivazione, check-out); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile dove il comune ha una tariffa; Come si usa: Capire come CasaZen calcola l'imposta
 Funzionalità: Tariffa nell'attivazione; Cosa fa: Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte; Dove si trova: Passo «Imposta di soggiorno» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Capire come CasaZen calcola l'imposta
 Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile (solo immobili in Italia); Come si usa: Inserire la tariffa del tuo comune
-Funzionalità: Tassa di soggiorno in Svizzera; Cosa fa: Calcola la tassa in franchi con le regole del cantone, ospite per ospite; Dove si trova: Check-in guidato › passo «Imposta di soggiorno»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile per i cantoni che CasaZen conosce (per ora il Ticino); Come si usa: Controllare la tassa di un soggiorno in Svizzera
+Funzionalità: Tassa di soggiorno in Svizzera; Cosa fa: Calcola la tassa in franchi con le regole del cantone, ospite per ospite, e la mette nel prezzo delle prenotazioni; Dove si trova: Check-in guidato › passo «Imposta di soggiorno»; passo «Imposta di soggiorno» dell'attivazione; prezzo sul sito di prenotazione e in «Nuova prenotazione»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile per i cantoni che CasaZen conosce (per ora il Ticino); Come si usa: Controllare la tassa di un soggiorno in Svizzera
 Funzionalità: Imposta dovuta e versata; Cosa fa: Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute; Dove si trova: Report › Imposta di soggiorno; Chi può usarla: gestore, amministratore, commercialista; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Registra versamento»; Cosa fa: Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla); Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può modificare i pagamenti; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Scarica CSV»; Cosa fa: File del riepilogo per il periodo; Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può leggere i pagamenti; Disponibilità: Disponibile; Come si usa: Scaricare il riepilogo dell'imposta
@@ -3618,6 +3623,8 @@ Per un immobile in Svizzera la tassa di soggiorno non segue le tariffe dei comun
 - Soggiorni lunghi. In Ticino un soggiorno di almeno tre mesi ha una tassa forfettaria: CasaZen non la calcola.
 - Nessuna tariffa da inserire e nessun motivo di esenzione da scegliere: le regole sono quelle del cantone, e le esenzioni diverse dall'età non sono gestite.
 - Chi la incassa. Se per il portale della prenotazione la tassa la incassa il portale, non devi incassarla tu; altrimenti la incassi tu.
+- Nel prezzo delle prenotazioni. Sul sito di prenotazione e in «Nuova prenotazione» la riga della tassa porta il cantone («Imposta di soggiorno (cantone TI)») ed è in franchi; in Ticino, con dei minori, serve la loro età. Se manca il comune svizzero, se il cantone non ha regole in CasaZen o se il soggiorno in Ticino dura almeno tre mesi, il totale non comprende la tassa e la riga dice perché.
+- Nell'attivazione. Il passo «Imposta di soggiorno» mostra la regola del cantone (importo a persona per notte in franchi, esenzione per età, data di inizio, fonte) oppure perché non c'è: comune svizzero non indicato (premi «Completa i dati dell'immobile») o cantone senza regole. Non blocca l'attivazione.
 Nota: la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell'attivazione vedi «Fonte ufficiale del comune» e l'avviso «Tariffa registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti sul sito del comune.»
 
 #### Dove si configura
@@ -3757,7 +3764,7 @@ Su attivazione.
 Ti serve: il permesso di modificare le prenotazioni; una prenotazione confermata o con arrivo registrato, dal giorno di arrivo in poi; sapere come è stata riscossa l'imposta di soggiorno.
 1. Apri la prenotazione da Prenotazioni e avvia il check-out, oppure premi «Registra partenza» sulla voce «Chiudi la partenza di {nome}» in Adempimenti.
 2. Passo Soggiorno: spunta «Confermo che l'ospite ha lasciato la struttura.»
-3. Passo Alloggiati: leggi lo stato; se mancano dati degli ospiti premi «Completa i dati degli ospiti».
+3. Passo Alloggiati (per un immobile in Svizzera Notifica ospiti: mostra lo stato della notifica del giorno di arrivo alla polizia del cantone e non blocca il check-out): leggi lo stato; se mancano dati degli ospiti premi «Completa i dati degli ospiti».
 4. Passo Pulizie: scegli il fornitore e il tipo di servizio, oppure salta.
 5. Passo Imposta: indica come è stata riscossa.
 6. Passo Proprietà pronta: rispondi «Sì, è pronta» o «Non ancora».
@@ -4285,6 +4292,7 @@ Cosa emetti dipende dal tuo regime, che dici nel percorso «Fatturazione»:
 - Privato (senza partita IVA): una ricevuta.
 - Partita IVA, regime forfettario o ordinario: una fattura elettronica.
 - Svizzera: documenti in franchi svizzeri; con iscrizione all'IVA una fattura con IVA e numero UID, senza iscrizione una ricevuta senza IVA.
+Il paese di chi emette è quello dell'immobile. Un soggiorno in un immobile in Svizzera lo documenta un emittente svizzero, con le regole svizzere; uno in Italia un emittente italiano, con le regole italiane. Se chi emette per quella prenotazione è dell'altro paese (per esempio un'organizzazione con emittente italiano e una casa in Ticino), CasaZen non prepara il documento: la scheda della prenotazione spiega che serve un emittente svizzero (o italiano) e porta al passo «Chi emette»; in «Da fare» trovi una voce per quella prenotazione, una sola volta. CasaZen non emette mai un documento con le regole del paese sbagliato.
 
 #### Dalla bozza al documento
 
@@ -4378,6 +4386,8 @@ Come leggerli:
 - L'incassato lordo conta i pagamenti completati nel periodo, rimborsi tolti. Comprende la tassa di soggiorno, che è esclusa dall'imponibile.
 - Le commissioni dei portali non sono registrate in CasaZen: compaiono come «n.d.» (non disponibile). Le porti tu: riportale dagli estratti conto e dalle fatture dei portali; con la cedolare secca non sono deducibili.
 - L'imposta stimata c'è solo per la cedolare secca (canone lordo per l'aliquota; aliquota ridotta per l'unità designata). Per IRPEF ordinaria, regimi d'impresa, immobili senza regime e titolari sopra la soglia vedi «Non calcolata».
+- Ogni immobile è nella sua valuta: euro in Italia, franchi per un immobile in Svizzera. Franchi ed euro non si sommano mai: trovi un «Totale» per ogni valuta. Un immobile fuori dall'Italia non ha imposta stimata («Non calcolata (immobile fuori dall'Italia)»).
+- «Ritenute subite» e «Tassa di soggiorno per comune e periodo» riguardano solo gli immobili in Italia: la ritenuta degli intermediari e la tassa per comune sono regole italiane.
 - Le ritenute dei portali sono sempre a titolo d'acconto: si scomputano in dichiarazione.
 - Il file è un pacchetto di dati per il commercialista: non è una dichiarazione, un F24 o una Certificazione Unica ufficiale.
 
@@ -4513,6 +4523,8 @@ Puoi chiudere quando vuoi con «Chiudi e riprendi dopo»: la bozza resta nell'el
 - Un documento emesso non si modifica: si corregge con una nota di credito. Una fattura scartata dallo SDI si sostituisce con lo stesso numero. Una bozza scartata non consuma numeri, ma può essere rifatta da CasaZen finché il soggiorno è finito da meno di 31 giorni.
 - La numerazione è progressiva, senza salti, per ogni serie.
 - Senza il percorso «Fatturazione» completo (chi emette e IVA), CasaZen non prepara le bozze.
+- Il documento di un soggiorno lo emette sempre un emittente del paese dell'immobile: un soggiorno in Svizzera richiede un emittente svizzero, uno in Italia un emittente italiano. Altrimenti nessun documento.
+- La ritenuta sugli affitti brevi è italiana: non si può registrare su un incasso di un immobile fuori dall'Italia.
 - Chi può cosa: vedere regime e report serve poter vedere gli immobili; cambiare il regime serve poter modificarli; vedere i documenti serve vedere i pagamenti e gli immobili; emettere, inviare, correggere e scartare serve poter modificare i pagamenti, con la funzione attiva. La fatturazione è dell'intera organizzazione: chi vede solo alcuni immobili la guarda ma non la cambia.
 - L'ospite riceve il documento per e-mail solo se lo scegli e se la prenotazione ha un indirizzo.
 - Il regime fiscale è per anno e per immobile; la cedolare secca al 21% vale per una sola unità del titolare fiscale.
@@ -4638,6 +4650,7 @@ ADR (in app «Prezzo medio per notte») è il ricavo medio per notte venduta; Re
 #### Cosa mostrano i report
 
 - Andamento dell'attività: «Ricavi», «Occupazione», «ADR» e «RevPAR» del periodo scelto, ognuno con il confronto con gli stessi giorni dell'anno scorso, e un grafico per mese o per settimana. Puoi dividere i numeri «Tutti insieme», «Per immobile», «Per canale» o «Per proprietario». Occupazione e RevPAR non si calcolano per canale, perché appartengono all'immobile.
+- Immobili in Italia e in Svizzera: euro e franchi non si sommano e non si convertono. In «Andamento dell'attività», in «Incassato e da incassare», in «Costi dei canali» e nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» scegli la valuta in «Valuta»: le cifre e i file CSV ed Excel riguardano solo gli immobili in quella valuta; accrediti e saldi da incassare indicano la valuta di ogni riga. Di base vale la valuta della maggior parte degli immobili (a parità, l'euro); con una sola valuta la scelta non compare.
 - Elenco dei report: una riga per ogni report (alcune compaiono solo se la funzione è attiva). Alcuni si scaricano, altri aprono la loro pagina:
    - «Ricavi per immobile» (CSV), «Occupazione per immobile» (CSV), «Prenotazioni per canale» (CSV);
    - «Costi dei canali» e «Incassato e da incassare» (pagine con file CSV ed Excel);
@@ -4652,7 +4665,7 @@ ADR (in app «Prezzo medio per notte») è il ricavo medio per notte venduta; Re
 È un file ZIP (si chiama «casazen-commercialista-AAAA-MM.zip») con sempre la stessa struttura, e un indice che elenca ogni file. Cosa contiene:
 - Documenti agli ospiti: fatture, ricevute e note di credito emesse agli ospiti (PDF, e XML per le fatture);
 - IVA per aliquota e per chi ha emesso il documento;
-- Incassi: gli incassi, i saldi ancora da incassare e i costi dei portali (con «n.d.» dove nessuno li ha comunicati);
+- Incassi: gli incassi, i saldi ancora da incassare e i costi dei portali (con «n.d.» dove nessuno li ha comunicati); con immobili in euro e in franchi gli incassi e i costi dei portali hanno un file per valuta (per esempio «incassato-eur.csv» e «incassato-chf.csv»);
 - Imposta di soggiorno;
 - solo per le agenzie: fatture ai proprietari, rendiconti, ritenute (con i dati per F24 e Certificazione Unica) e riepilogo dell'agenzia. Per un normale host le cartelle dei proprietari restano fuori e l'indice le segna come omesse. Vedi Agenzie e proprietari, dati finanziari e portale del proprietario.
 Quando lo scarichi tu, il pacchetto si prepara sul momento e CasaZen non lo conserva; quello dell'e-mail resta a disposizione al link per 30 giorni. Il pacchetto lo scarichi tu dalla pagina Commercialista (e lo giri), oppure lo manda CasaZen per e-mail con un link, al solo indirizzo che scrivi. Contiene dati, non dichiarazioni: non è un F24 né una Certificazione Unica ufficiale.
@@ -4712,7 +4725,7 @@ Ti serve: la funzione attiva e il permesso di vedere i pagamenti; un posto dove 
 4. Aspetta: leggi «Sto preparando il pacchetto: può volerci un po'» e poi quanti dati sono arrivati. Non lasciare la pagina. Per fermarti premi «Annulla».
 5. Alla fine vedi «Il pacchetto è stato scaricato» e hai il file ZIP. Mandalo tu al commercialista.
 Se vedi un messaggio sui file troppo numerosi, scegli un periodo più breve. Durante lo scarico il periodo non si può cambiare. Se vedi «Il pacchetto per il commercialista non è attivo», la funzione non è attiva per te.
-Sotto il pulsante c'è il riepilogo dello stesso periodo, che coincide con il file: «Documenti emessi» (agli ospiti, per emittente, tipo e valuta) e «Soggiorni, incassi e imposta di soggiorno» (soggiorni e occupazione, incassato nel periodo al netto dei rimborsi, ancora da incassare, costi dei canali, imposta di soggiorno). I costi che nessuno ha comunicato sono «n.d.», mai zero.
+Sotto il pulsante c'è il riepilogo dello stesso periodo, che coincide con il file: «Documenti emessi» (agli ospiti, per emittente, tipo e valuta) e «Soggiorni, incassi e imposta di soggiorno» (soggiorni e occupazione, incassato nel periodo al netto dei rimborsi, ancora da incassare, costi dei canali, imposta di soggiorno). Con immobili in euro e in franchi soggiorni, incassato, costi dei canali e numeri per proprietario hanno una riga per valuta, mai sommate. I costi che nessuno ha comunicato sono «n.d.», mai zero.
 
 #### Mandare il pacchetto al commercialista ogni mese
 
@@ -4907,7 +4920,7 @@ Una casa libera ha il blocco «Crea il contratto» (con la ricordata necessità 
 
 #### Passare da affitto breve ad affitto lungo (e ritorno)
 
-Una casa può stare in Affitti brevi (prenotazioni, sito di prenotazione) oppure in Affitti lunghi (contratti, canoni). Il passaggio è una procedura con una data:
+Una casa può stare in Affitti brevi (prenotazioni, sito di prenotazione) oppure in Affitti lunghi (contratti, canoni). Gli affitti lunghi seguono le regole italiane (registrazione RLI, cedolare secca, APE) e valgono solo per le case in Italia: una casa in Svizzera resta in affitto breve, non può passare all'affitto lungo e non può avere contratti. Il passaggio è una procedura con una data:
 1. scegli la direzione: «Passa all'affitto lungo» oppure «Passa all'affitto breve»;
 2. scegli il giorno («Primo giorno in affitto lungo» o «Primo giorno in affitto breve»): CasaZen ti dice da quando puoi partire e perché;
 3. leggi cosa succede e confermi. Ricevi una e-mail di conferma.
@@ -5069,6 +5082,7 @@ Ti serve: almeno una casa in affitto lungo; sapere cosa serve e quando. Non è u
 
 - Per creare un contratto in CasaZen servono APE (con codice e classe) e dati catastali della casa. Per aggiungere la casa bastano indirizzo e comune. Per un contratto già firmato mancano solo gli avvisi.
 - Una casa in affitto breve non si può usare in un contratto lungo: deve prima passare in affitto lungo.
+- Gli affitti lunghi valgono solo per le case in Italia: una casa in Svizzera non passa all'affitto lungo, non compare tra le case di un nuovo contratto e non riceve promemoria RLI o della Questura.
 - Due contratti non possono coprire gli stessi giorni sulla stessa casa.
 - Il passaggio di modalità non parte il giorno stesso: va scelto un giorno non prima del primo giorno possibile mostrato; si annulla fino al giorno prima.
 - Il report fiscale è una stima: conta mesi interi e usa solo gli incassi registrati in CasaZen.
@@ -5080,7 +5094,7 @@ Ti serve: almeno una casa in affitto lungo; sapere cosa serve e quando. Non è u
 
 #### Perché non riesco a creare il contratto?
 
-Quasi sempre manca qualcosa alla casa: l'APE (con codice e classe), i dati catastali, oppure la casa è ancora in affitto breve. Apri la scheda della casa: la colonna APE e quella dei dati catastali ti dicono cosa manca.
+Quasi sempre manca qualcosa alla casa: l'APE (con codice e classe), i dati catastali, oppure la casa è ancora in affitto breve. Una casa fuori dall'Italia non può avere contratti di affitto lungo. Apri la scheda della casa: la colonna APE e quella dei dati catastali ti dicono cosa manca.
 
 #### Posso aggiungere una casa se non ho ancora l'APE?
 
@@ -8796,7 +8810,7 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 
 #### Fare il check-in online (per l'ospite)
 
-Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-mail «Prepara il tuo arrivo» o in un messaggio dell'host); i dati di tutte le persone che soggiornano, minori compresi (nome, cognome, sesso, data e luogo di nascita, cittadinanza); il documento d'identità di chi lo lascia (ospite singolo, capofamiglia o capogruppo); la fotocamera del telefono se vuoi far leggere il documento a CasaZen; un selfie e il documento davanti e dietro se l'host usa la verifica dell'identità; una carta se la tassa di soggiorno si paga online. Non serve nessun account. Il check-in di norma si apre 3 giorni prima dell'arrivo: se è ancora chiuso leggi «L'host ti avviserà quando potrai fare il check-in».
+Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-mail «Prepara il tuo arrivo» o in un messaggio dell'host); i dati di tutte le persone che soggiornano, minori compresi (nome, cognome, sesso, data e luogo di nascita, cittadinanza; per un alloggio in Svizzera niente sesso né luogo di nascita, ma l'indirizzo di casa, facoltativo); il documento d'identità di chi lo lascia (ospite singolo, capofamiglia o capogruppo); la fotocamera del telefono se vuoi far leggere il documento a CasaZen; un selfie e il documento davanti e dietro se l'host usa la verifica dell'identità; una carta se la tassa di soggiorno si paga online. Non serve nessun account. Il check-in di norma si apre 3 giorni prima dell'arrivo: se è ancora chiuso leggi «L'host ti avviserà quando potrai fare il check-in».
 1. Apri dal telefono il link del soggiorno. Se vuoi, cambia lingua dal menu in alto (italiano, inglese, tedesco, francese, spagnolo).
 2. Premi «Fai il check-in» (oppure apri direttamente il link del check-in).
 3. Se hai aperto il link da un computer o da un tablet, il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre lì, dal primo passo. Altrimenti, nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
