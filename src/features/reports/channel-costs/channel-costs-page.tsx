@@ -3,6 +3,7 @@ import { channelCostsFileName, reportChannelCostsApi } from '@/api/report-channe
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { Alert } from '@/components/ui/alert';
+import { MoneyCurrencyNote } from '@/features/reports/money-reports/money-currency-note';
 import { MoneyReportFilters } from '@/features/reports/money-reports/money-report-filters';
 import { reportView } from '@/features/reports/money-reports/money-model';
 import { ReportExportButtons } from '@/features/reports/money-reports/report-export-buttons';
@@ -46,10 +47,10 @@ export function ChannelCostsPage() {
 function ChannelCostsContent() {
   const { t } = useTranslation();
   const filters = useMoneyReportFilters('last3Months');
-  const { days, propertyId, problem } = filters;
+  const { days, propertyId, problem, currency } = filters;
   const asked = problem === null;
 
-  const query = useChannelCostsReport(days, propertyId, asked);
+  const query = useChannelCostsReport(days, propertyId, asked, currency);
   const costs = reportView(query);
 
   return (
@@ -60,16 +61,18 @@ function ChannelCostsContent() {
         crumbs="auto"
         action={
           <ReportExportButtons
-            requestKey={`${days.from}|${days.to}|${propertyId}`}
+            requestKey={`${days.from}|${days.to}|${propertyId}|${currency}`}
             disabled={!asked}
-            fetchFile={(format) => (format === 'xlsx' ? reportChannelCostsApi.downloadXlsx(days, propertyId) : reportChannelCostsApi.downloadCsv(days, propertyId))}
+            fetchFile={(format) =>
+              format === 'xlsx' ? reportChannelCostsApi.downloadXlsx(days, propertyId, currency) : reportChannelCostsApi.downloadCsv(days, propertyId, currency)
+            }
             fileName={(format) => channelCostsFileName(days, format)}
             testId="channel-costs-export"
           />
         }
       />
 
-      <MoneyReportFilters filters={filters} testId="channel-costs" />
+      <MoneyReportFilters filters={filters} answer={costs.kind === 'ready' ? costs.data : null} testId="channel-costs" />
 
       {asked ? (
         costs.kind === 'ready' ? (
@@ -80,10 +83,8 @@ function ChannelCostsContent() {
           ) : (
             <>
               <div className="space-y-2">
-                <p className="text-sm text-foreground/70" data-testid="channel-costs-currency-note">
-                  {t('reports.money.currencyNote')}
-                </p>
-                <CostSummaryLine rows={costs.data.rows} />
+                <MoneyCurrencyNote report={costs.data} testId="channel-costs-currency-note" />
+                <CostSummaryLine rows={costs.data.rows} currency={costs.data.currency} />
               </div>
               <ChannelCostsTable report={costs.data} />
             </>

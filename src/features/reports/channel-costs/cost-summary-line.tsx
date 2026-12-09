@@ -2,11 +2,12 @@ import { useId } from 'react';
 import { TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import { channelLabel, formatRate, formatSummedCents } from '@/features/reports/money-reports/money-model';
+import { channelLabel, formatRate, formatReportCents } from '@/features/reports/money-reports/money-model';
 import type { ChannelCostRow } from '@/types';
 
 interface CostSummaryLineProps {
   rows: readonly ChannelCostRow[];
+  currency: string | undefined;
 }
 
 /**
@@ -16,14 +17,14 @@ interface CostSummaryLineProps {
  * report is said to be not available, never as a cost of zero; the stays without a reported commission are counted apart in the same
  * line. Nothing is computed here: the rate and the amount are the server's, only written in words.
  */
-export function CostSummaryLine({ rows }: CostSummaryLineProps) {
+export function CostSummaryLine({ rows, currency }: CostSummaryLineProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const headingId = useId();
 
   const sentence = (row: ChannelCostRow): string => {
     const channel = channelLabel(row.source, t);
-    const amount = formatSummedCents(row.commissionCents, locale);
+    const amount = formatReportCents(row.commissionCents, currency, locale);
     const rate = formatRate(row.costRate, locale);
 
     if (row.kind === 'NoCost') return t('reports.channelCosts.summary.free', { channel });

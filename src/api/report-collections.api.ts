@@ -39,8 +39,8 @@ function asBalances(data: unknown): BalancesToCollectReport {
 }
 
 export const reportCollectionsApi = {
-  getCollections: async (period: ReportPeriod, propertyId: string): Promise<CollectionsReport | null> => {
-    const res = await axios.get<unknown>(COLLECTIONS_PATH, { params: reportQuery(period, propertyId), validateStatus: ACCEPT_FORBIDDEN });
+  getCollections: async (period: ReportPeriod, propertyId: string, currency = ''): Promise<CollectionsReport | null> => {
+    const res = await axios.get<unknown>(COLLECTIONS_PATH, { params: reportQuery(period, propertyId, currency), validateStatus: ACCEPT_FORBIDDEN });
     return res.status === 403 ? null : asCollections(res.data);
   },
 
@@ -52,7 +52,9 @@ export const reportCollectionsApi = {
     return res.status === 403 ? null : asBalances(res.data);
   },
 
-  downloadCsv: (period: ReportPeriod, propertyId: string): Promise<Blob> => downloadReportFile(COLLECTIONS_PATH, reportQuery(period, propertyId), 'csv'),
+  downloadCsv: (period: ReportPeriod, propertyId: string, currency = ''): Promise<Blob> =>
+    downloadReportFile(COLLECTIONS_PATH, reportQuery(period, propertyId, currency), 'csv'),
 
-  downloadXlsx: (period: ReportPeriod, propertyId: string): Promise<Blob> => downloadReportFile(COLLECTIONS_PATH, reportQuery(period, propertyId), 'xlsx'),
+  downloadXlsx: (period: ReportPeriod, propertyId: string, currency = ''): Promise<Blob> =>
+    downloadReportFile(COLLECTIONS_PATH, reportQuery(period, propertyId, currency), 'xlsx'),
 };

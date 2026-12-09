@@ -3,7 +3,7 @@ import { Alert } from '@/components/ui/alert';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
-import { channelLabel, formatRate, formatSummedCents, shortDay } from '@/features/reports/money-reports/money-model';
+import { channelLabel, formatRate, formatReportCents, shortDay } from '@/features/reports/money-reports/money-model';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import type { ChannelCommissionMode, ChannelCostRow, ChannelCostsReport } from '@/types';
 import { groupCostRows, modeOf } from './channel-costs-model';
@@ -30,13 +30,14 @@ const GROUP_TITLES: Record<Group, string> = {
 interface RowProps {
   row: ChannelCostRow;
   group: Group;
+  currency: string | undefined;
 }
 
-function CostRow({ row, group }: RowProps) {
+function CostRow({ row, group, currency }: RowProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const na = t('reports.money.notAvailable');
-  const money = (cents: number | null) => formatSummedCents(cents, locale) ?? na;
+  const money = (cents: number | null) => formatReportCents(cents, currency, locale) ?? na;
   const mode = modeOf(row);
   const noCost = group === 'free' && row.commissionCents === 0;
 
@@ -87,7 +88,7 @@ function CostRow({ row, group }: RowProps) {
   );
 }
 
-function GroupRows({ group, rows }: { group: Group; rows: ChannelCostRow[] }) {
+function GroupRows({ group, rows, currency }: { group: Group; rows: ChannelCostRow[]; currency: string | undefined }) {
   const { t } = useTranslation();
   if (rows.length === 0) return null;
 
@@ -99,7 +100,7 @@ function GroupRows({ group, rows }: { group: Group; rows: ChannelCostRow[] }) {
         </th>
       </tr>
       {rows.map((row, index) => (
-        <CostRow key={`${row.source ?? 'none'}-${index}`} row={row} group={group} />
+        <CostRow key={`${row.source ?? 'none'}-${index}`} row={row} group={group} currency={currency} />
       ))}
     </tbody>
   );
@@ -120,7 +121,7 @@ export function ChannelCostsTable({ report }: ChannelCostsTableProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const na = t('reports.money.notAvailable');
-  const money = (cents: number | null) => formatSummedCents(cents, locale) ?? na;
+  const money = (cents: number | null) => formatReportCents(cents, report.currency, locale) ?? na;
   const groups = groupCostRows(report.rows);
   const { total } = report;
 
@@ -155,9 +156,9 @@ export function ChannelCostsTable({ report }: ChannelCostsTableProps) {
             </th>
           </tr>
         </thead>
-        <GroupRows group="channels" rows={groups.channels} />
-        <GroupRows group="cardFees" rows={groups.cardFees} />
-        <GroupRows group="free" rows={groups.free} />
+        <GroupRows group="channels" rows={groups.channels} currency={report.currency} />
+        <GroupRows group="cardFees" rows={groups.cardFees} currency={report.currency} />
+        <GroupRows group="free" rows={groups.free} currency={report.currency} />
         <tfoot>
           <tr className="border-t-2 border-border" data-testid="channel-costs-total">
             <th scope="row" className={`${STICKY} px-3 py-2 text-left align-top font-semibold`}>

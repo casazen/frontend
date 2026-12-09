@@ -8,6 +8,7 @@ export interface OwnerPortalProperty {
   totalBookings: number;
   totalRevenue: number;
   occupancyRate: number;
+  currency?: string;
   recentBookings: OwnerPortalBookingSummary[];
 }
 
@@ -28,6 +29,7 @@ export interface OwnerPortalReportQuery {
   propertyId?: string;
   groupBy: OwnerPortalGroupBy;
   compare: boolean;
+  currency?: string;
 }
 
 interface OwnerPortalRow {
@@ -47,6 +49,7 @@ export interface OwnerPortalOverview {
   title: string;
   basis: string;
   currency: string;
+  currencies?: string[];
   groupBy: OwnerPortalGroupBy;
   period: ReportPeriodInfo;
   comparePeriod: ReportPeriodInfo | null;
@@ -68,6 +71,7 @@ export interface OwnerPortalTrend {
   title: string;
   basis: string;
   currency: string;
+  currencies?: string[];
   groupBy: OwnerPortalGroupBy;
   unit: TrendUnit;
   period: ReportPeriodInfo;

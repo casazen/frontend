@@ -5,8 +5,9 @@ import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { PaymentMethodName } from '@/features/payments/components/payment-method-name';
+import { MoneyCurrencyNote } from '@/features/reports/money-reports/money-currency-note';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
-import { bucketName, channelLabel, formatRate, formatSummedCents, isPartialMonth, paymentMethodLabel, shortDay } from '@/features/reports/money-reports/money-model';
+import { bucketName, channelLabel, formatRate, formatReportCents, isPartialMonth, paymentMethodLabel, shortDay } from '@/features/reports/money-reports/money-model';
 import type { CollectionsReport, CollectionsTotal } from '@/types';
 
 const VIEWS = ['date', 'method', 'channel'] as const;
@@ -29,14 +30,15 @@ interface CutTableProps {
   rows: CutRow[];
   withShare: boolean;
   total: CollectionsTotal;
+  currency: string | undefined;
   testId: string;
 }
 
-function CutTable({ caption, nameHeader, rows, withShare, total, testId }: CutTableProps) {
+function CutTable({ caption, nameHeader, rows, withShare, total, currency, testId }: CutTableProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const na = t('reports.money.notAvailable');
-  const money = (cents: number) => formatSummedCents(cents, locale) ?? na;
+  const money = (cents: number) => formatReportCents(cents, currency, locale) ?? na;
 
   return (
     <ReportTableFrame caption={caption} testId={testId}>
@@ -108,16 +110,14 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
 
   return (
     <section aria-label={t('reports.collections.sectionLabel')} className="min-w-0 space-y-4" data-testid="collections-breakdown">
-      <p className="text-sm text-foreground/70" data-testid="collections-currency-note">
-        {t('reports.money.currencyNote')}
-      </p>
+      <MoneyCurrencyNote report={report} cuts="collections" testId="collections-currency-note" />
 
       <div className="rounded-xl border border-border bg-card p-4" data-testid="collections-total">
         <p className="text-sm text-foreground/70">
           {t('reports.collections.totalCaption', { from: shortDay(report.period.from, locale), to: shortDay(report.period.to, locale) })}
         </p>
         <p className="mt-1 text-3xl font-semibold tabular-nums" data-testid="collections-total-amount">
-          {formatSummedCents(total.amountCents, locale) ?? na}
+          {formatReportCents(total.amountCents, report.currency, locale) ?? na}
         </p>
         <p className="mt-1 text-sm text-foreground/70" data-testid="collections-total-count">
           {t('reports.collections.paymentCount', { count: total.paymentCount })}
@@ -136,6 +136,7 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
               nameHeader={report.byDate[0]?.unit === 'month' ? t('reports.collections.columns.month') : t('reports.collections.columns.day')}
               withShare={false}
               total={total}
+              currency={report.currency}
               testId="collections-by-date"
               rows={report.byDate.map((bucket) => ({
                 key: bucket.label,
@@ -159,6 +160,7 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
               nameHeader={t('reports.collections.columns.method')}
               withShare
               total={total}
+              currency={report.currency}
               testId="collections-by-method"
               rows={report.byMethod.map((row) => ({
                 key: row.method,
@@ -174,6 +176,7 @@ export function CollectionsBreakdown({ report }: CollectionsBreakdownProps) {
               nameHeader={t('reports.collections.columns.channel')}
               withShare
               total={total}
+              currency={report.currency}
               testId="collections-by-channel"
               rows={report.byChannel.map((row) => ({
                 key: row.source,
