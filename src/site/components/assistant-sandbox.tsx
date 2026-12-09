@@ -450,10 +450,7 @@ function TodoSide({ message, reader, refs, actions }: SideProps) {
       <div className="cz-sbx-task">
         <p className="cz-sbx-task__kicker">
           <ListTodo aria-hidden="true" />
-          {t('site.sandbox.todo.kicker')}
-          <span className="cz-sbx-task__where">
-            {at('property')} · {t(`site.sandbox.channels.${message.channel}`)}
-          </span>
+          {at('property')} · {t(`site.sandbox.channels.${message.channel}`)}
         </p>
         <h3 ref={refs?.heading} tabIndex={-1} className="cz-sbx-side-title cz-sbx-task__title">
           {t('site.sandbox.todo.title')}

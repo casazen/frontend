@@ -29083,7 +29083,6 @@
         "translation": "Translation"
       },
       "todo": {
-        "kicker": "To do",
         "title": "To do — sensitive request",
         "text": "The assistant does not draft a reply: it flags the message so you decide.",
         "sensitive": "Sensitive situation",
