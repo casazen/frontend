@@ -220,6 +220,7 @@
     "scanRejectButton": "Le nom du document n’est pas le mien",
     "privacyOpen": "Lire la notice de confidentialité de l’hébergement",
     "privacyRead": "J’ai pris connaissance de la notice de confidentialité.",
+    "marketingOptIn": "Je souhaite recevoir des messages promotionnels.",
     "documentNumberPlausibility": "Vérifiez le numéro imprimé sur le document. Saisissez au moins quatre caractères dont un chiffre.",
     "scanNotDocument": "Aucun document n’a été reconnu sur cette photo. Cadrez le document entier, à l’endroit et avec le texte lisible à l’horizontale, puis reprenez la photo.",
     "scanUnread": "Le document n'a pas pu être lu. Chargez une autre photo ou saisissez les données à la main.",
@@ -293,7 +294,8 @@
     },
     "consent": {
       "title": "Consentement aux communications commerciales (facultatif)",
-      "intro": "Souhaitez-vous recevoir des offres et des nouvelles du logement par e-mail ? Ce n'est pas obligatoire : vous pouvez terminer le check-in sans donner votre consentement.",
+      "intro": "Souhaitez-vous recevoir des nouvelles, des offres et des actualités du logement ? Choisissez vos canaux préférés. Ce n'est pas obligatoire : vous pouvez terminer le check-in sans donner votre consentement.",
+      "emailIntro": "Souhaitez-vous recevoir des offres et des nouvelles du logement par e-mail ? Ce n'est pas obligatoire : vous pouvez terminer le check-in sans donner votre consentement.",
       "emailChannel": "J'accepte de recevoir des communications commerciales par e-mail",
       "emailChannelDescription": "Vous recevrez des offres, des nouvelles et des promotions par e-mail.",
       "whatsappChannel": "J'accepte de recevoir des communications commerciales par WhatsApp",

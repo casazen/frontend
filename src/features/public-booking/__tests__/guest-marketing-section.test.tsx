@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { guestMarketingApi } from '@/api/guest-marketing.api';
 import { httpError } from '@/features/leases/__tests__/lease-test-utils';
@@ -34,12 +36,14 @@ const get = vi.mocked(guestMarketingApi.get);
 const save = vi.mocked(guestMarketingApi.save);
 const resendConfirmation = vi.mocked(guestMarketingApi.resendConfirmation);
 
-function renderSection() {
+function renderSection({ checkInSoftOptIn = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
-      <GuestMarketingSection session={SESSION} booking={BOOKING} />
-    </QueryClientProvider>,
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, checkInSoftOptIn }, isLoading: false }}>
+      <QueryClientProvider client={client}>
+        <GuestMarketingSection session={SESSION} booking={BOOKING} />
+      </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
 }
 
@@ -257,9 +261,19 @@ describe('GuestMarketingSection', () => {
     expect(screen.getByTestId('guest-marketing-whatsapp')).toHaveAttribute('data-state', 'confirmed');
   });
 
-  it('GuestMarketingSection_SoftOptIn_SaysOffersOnSimilarStaysComeWithNoConfirmationAndCanBeRefused', async () => {
+  it('GuestMarketingSection_SoftOptIn_SaysOffersComeOnlyAfterTheConfirmationAndCanBeRefused', async () => {
     get.mockResolvedValue(marketing({ email: { state: 'soft_opt_in', maskedAddress: 'g***@e***.com', canResend: false } }));
     renderSection();
+
+    expect(await screen.findByText('Offerte su soggiorni simili solo dopo la conferma')).toBeInTheDocument();
+    expect(screen.getByText(/Finché non confermi, non ti scriviamo offerte/)).toBeInTheDocument();
+    expect(screen.queryByTestId('guest-marketing-email-switch')).not.toBeInTheDocument();
+    expect(screen.getByTestId('guest-marketing-email-withdraw')).toBeInTheDocument();
+  });
+
+  it('GuestMarketingSection_SoftOptInOfTheStay_SaysOffersOnSimilarStaysComeWithNoConfirmationAndCanBeRefused', async () => {
+    get.mockResolvedValue(marketing({ email: { state: 'soft_opt_in', maskedAddress: 'g***@e***.com', canResend: false } }));
+    renderSection({ checkInSoftOptIn: true });
 
     expect(await screen.findByText('Offerte su soggiorni simili')).toBeInTheDocument();
     expect(screen.getByText(/può proporti via e-mail soggiorni e servizi simili/)).toBeInTheDocument();

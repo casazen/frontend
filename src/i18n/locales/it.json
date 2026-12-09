@@ -2492,7 +2492,7 @@
       "channelAccessNotValid": "L'accesso al portale non è valido: riaprilo e riprova.",
       "channelConnectionNotFound": "L'accesso è dato ma non troviamo il collegamento del portale: controlla il pannello.",
       "crmConfirmationLimitReached": "Hai già inviato il numero massimo di richieste di conferma a questo indirizzo.",
-      "crmConfirmationNotRequired": "Questo contatto non ha bisogno di una conferma: non ha dato un consenso da confermare, l'ha già confermato oppure ha lasciato l'indirizzo con una prenotazione o un check-in.",
+      "crmConfirmationNotRequired": "Questo contatto non ha bisogno di una conferma: non ha dato un consenso da confermare, oppure l'ha già confermato.",
       "crmContactNotFound": "Non troviamo più questo contatto, oppure non è tra gli immobili a cui hai accesso.",
       "crmContactSuppressed": "L'ospite ha chiesto di non ricevere più e-mail: non possiamo inviargli la richiesta.",
       "crmMergeCandidateNotFound": "Non troviamo più questa proposta, oppure riguarda ospiti che non vedi per intero. Aggiorna l'elenco.",
@@ -7030,6 +7030,7 @@
     "scanRejectButton": "Il nome sul documento non è il mio",
     "privacyOpen": "Apri l’informativa della struttura",
     "privacyRead": "Ho preso visione dell’informativa.",
+    "marketingOptIn": "Desidero ricevere comunicazioni promozionali.",
     "documentNumberPlausibility": "Controlla il numero stampato sul documento. Deve contenere almeno quattro caratteri e una cifra.",
     "scanNotDocument": "Questa foto non è stata riconosciuta come documento. Inquadra il documento intero, dritto e con il testo leggibile in orizzontale, e scatta di nuovo.",
     "scanUnread": "Non sono riuscito a leggere il documento. Puoi caricarne un altro o inserire i dati a mano.",
@@ -7103,7 +7104,8 @@
     },
     "consent": {
       "title": "Consenso al marketing (facoltativo)",
-      "intro": "Vuoi ricevere offerte e novità dalla struttura via email? Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
+      "intro": "Vuoi ricevere aggiornamenti, offerte e novità dalla struttura? Scegli i canali che preferisci. Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
+      "emailIntro": "Vuoi ricevere offerte e novità dalla struttura via email? Non è obbligatorio: puoi completare il check-in senza dare il consenso.",
       "emailChannel": "Acconsento a ricevere comunicazioni promozionali via email",
       "emailChannelDescription": "Riceverai offerte, novità e promozioni via email.",
       "whatsappChannel": "Acconsento a ricevere comunicazioni promozionali via WhatsApp",
@@ -10033,7 +10035,8 @@
     },
     "state": {
       "consent": {
-        "hint": "Ha accettato di ricevere e-mail da te: puoi scrivergli per novità e offerte.",
+        "hint": "Ha accettato di ricevere e-mail da te e ha confermato l'indirizzo: puoi scrivergli per novità e offerte.",
+        "hintStay": "Ha accettato di ricevere e-mail da te: puoi scrivergli per novità e offerte.",
         "label": "Ha accettato le e-mail"
       },
       "noContact": {
@@ -10045,11 +10048,14 @@
         "label": "Solo messaggi sul soggiorno"
       },
       "softOptIn": {
-        "hint": "Ha prenotato da te, ha ricevuto l'informativa e non si è opposto: puoi proporgli soggiorni e servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
-        "label": "Cliente diretto"
+        "hint": "Ha prenotato direttamente da te e ha confermato l'indirizzo: puoi proporgli servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "hintStay": "Ha prenotato da te, ha ricevuto l'informativa e non si è opposto: puoi proporgli soggiorni e servizi simili a quelli già acquistati, e ogni messaggio ha il link per annullare l'iscrizione.",
+        "label": "Cliente diretto, confermato",
+        "labelStay": "Cliente diretto"
       },
       "toConfirm": {
-        "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: arriva da un elenco importato o dalla pagina di benvenuto. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
+        "hint": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: ha dato il consenso, ha prenotato direttamente da te o arriva da un elenco importato. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
+        "hintStay": "Non ha ancora confermato l'indirizzo dall'e-mail di conferma: arriva da un elenco importato o dalla pagina di benvenuto. Finché non conferma non puoi scrivergli per novità e offerte: apri la scheda per inviargli la richiesta di conferma.",
         "label": "Deve confermare l'e-mail"
       },
       "undeliverable": {
@@ -25714,7 +25720,8 @@
         "none": "Non iscritto",
         "pending": "Da confermare",
         "serviceOnly": "Non iscritto",
-        "softOptIn": "Offerte su soggiorni simili",
+        "softOptIn": "Offerte su soggiorni simili solo dopo la conferma",
+        "softOptInStay": "Offerte su soggiorni simili",
         "undeliverable": "E-mail non consegnate",
         "withdrawn": "Annullato"
       },
@@ -25722,7 +25729,8 @@
         "confirmed": "Riceverai novità e offerte della struttura.",
         "pending": "Ti abbiamo scritto per chiederti di confermare: apri il link nel messaggio. Finché non confermi, non ti scriviamo.",
         "serviceOnly": "Usiamo questo contatto solo per il tuo soggiorno, mai per le offerte.",
-        "softOptIn": "Hai prenotato dalla struttura: può proporti via e-mail soggiorni e servizi simili a quello acquistato. Puoi opporti in ogni momento, gratis.",
+        "softOptIn": "Hai prenotato direttamente dalla struttura: potrà proporti soggiorni simili solo se confermerai il tuo indirizzo dal link di un'e-mail di conferma. Finché non confermi, non ti scriviamo offerte. Puoi opporti in ogni momento, gratis.",
+        "softOptInStay": "Hai prenotato dalla struttura: può proporti via e-mail soggiorni e servizi simili a quello acquistato. Puoi opporti in ogni momento, gratis.",
         "undeliverable": "Una nostra e-mail a questo indirizzo non è stata recapitata o è stata segnalata come indesiderata, quindi non ti mandiamo offerte qui. Se l'indirizzo è sbagliato o vuoi usarne un altro, scrivi alla struttura.",
         "withdrawn": "Hai scelto di non ricevere più offerte: non ti scriviamo. La scelta è definitiva."
       },

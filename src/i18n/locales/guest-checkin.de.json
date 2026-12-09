@@ -220,6 +220,7 @@
     "scanRejectButton": "Der Name auf dem Dokument ist nicht meiner",
     "privacyOpen": "Datenschutzhinweise der Unterkunft lesen",
     "privacyRead": "Ich habe die Datenschutzhinweise gelesen.",
+    "marketingOptIn": "Ich möchte Werbenachrichten erhalten.",
     "documentNumberPlausibility": "Prüfen Sie die aufgedruckte Dokumentnummer. Geben Sie mindestens vier Zeichen und eine Ziffer ein.",
     "scanNotDocument": "Auf diesem Foto wurde kein Dokument erkannt. Halten Sie das ganze Dokument aufrecht und mit waagerecht lesbarem Text ins Bild und nehmen Sie das Foto erneut auf.",
     "scanUnread": "Das Dokument konnte nicht gelesen werden. Laden Sie ein anderes Foto hoch oder geben Sie die Daten von Hand ein.",
@@ -293,7 +294,8 @@
     },
     "consent": {
       "title": "Einwilligung in Werbemitteilungen (freiwillig)",
-      "intro": "Möchten Sie Angebote und Neuigkeiten der Unterkunft per E-Mail erhalten? Das ist nicht verpflichtend: Sie können den Check-in auch ohne Einwilligung abschließen.",
+      "intro": "Möchten Sie Neuigkeiten, Angebote und Nachrichten der Unterkunft erhalten? Wählen Sie Ihre bevorzugten Kanäle. Das ist nicht verpflichtend: Sie können den Check-in auch ohne Einwilligung abschließen.",
+      "emailIntro": "Möchten Sie Angebote und Neuigkeiten der Unterkunft per E-Mail erhalten? Das ist nicht verpflichtend: Sie können den Check-in auch ohne Einwilligung abschließen.",
       "emailChannel": "Ich willige in den Erhalt von Werbemitteilungen per E-Mail ein",
       "emailChannelDescription": "Sie erhalten Angebote, Neuigkeiten und Aktionen per E-Mail.",
       "whatsappChannel": "Ich willige in den Erhalt von Werbemitteilungen per WhatsApp ein",

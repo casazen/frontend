@@ -220,6 +220,7 @@
     "scanRejectButton": "El nombre del documento no es el mío",
     "privacyOpen": "Leer el aviso de privacidad del alojamiento",
     "privacyRead": "He leído el aviso de privacidad.",
+    "marketingOptIn": "Deseo recibir mensajes promocionales.",
     "documentNumberPlausibility": "Comprueba el número impreso en el documento. Introduce al menos cuatro caracteres y un dígito.",
     "scanNotDocument": "No se ha reconocido ningún documento en esta foto. Encuadra el documento entero, derecho y con el texto legible en horizontal, y haz la foto de nuevo.",
     "scanUnread": "No he podido leer el documento. Cargue otra foto o introduzca los datos a mano.",
@@ -293,7 +294,8 @@
     },
     "consent": {
       "title": "Consentimiento para comunicaciones comerciales (opcional)",
-      "intro": "¿Desea recibir ofertas y novedades del alojamiento por correo electrónico? No es obligatorio: puede completar el check-in sin dar su consentimiento.",
+      "intro": "¿Desea recibir novedades, ofertas y noticias del alojamiento? Elija sus canales preferidos. No es obligatorio: puede completar el check-in sin dar su consentimiento.",
+      "emailIntro": "¿Desea recibir ofertas y novedades del alojamiento por correo electrónico? No es obligatorio: puede completar el check-in sin dar su consentimiento.",
       "emailChannel": "Acepto recibir comunicaciones comerciales por correo electrónico",
       "emailChannelDescription": "Recibirá ofertas, novedades y promociones por correo electrónico.",
       "whatsappChannel": "Acepto recibir comunicaciones comerciales por WhatsApp",

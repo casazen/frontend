@@ -58,10 +58,36 @@ export function SoftOptInForm({ noticeVersion }: { noticeVersion: string }) {
 }
 
 /**
- * The explicit e-mail consent (art. 6.1.a GDPR), for a guest who is not on the soft opt-in: another guest of the stay, or anyone when no notice
- * is shown. Unticked until the person ticks it, and only for the address they type.
+ * The single consent box of the check-in without the soft opt-in of the stay (`checkInSoftOptIn` off). It starts unticked: a consent is never
+ * pre-ticked.
  */
-export function ConsentForm({ forOtherGuests }: { forOtherGuests: boolean }) {
+export function ConsentForm() {
+  const { t } = useTranslation();
+  const { control, setValue } = useFormContext<PublicCheckInFormValues>();
+  const marketingConsentWhatsApp = useWatch({ control, name: 'marketingConsentWhatsApp' });
+
+  const optedIn = marketingConsentWhatsApp === true;
+
+  return (
+    <div className="space-y-4" data-testid="consent-form">
+      <p className="text-sm text-muted-foreground">{t('checkin.consent.intro')}</p>
+
+      <div className="flex items-center gap-3">
+        <Checkbox id="marketing-opt-in" checked={optedIn} onCheckedChange={value => {
+          setValue('marketingConsentWhatsApp', value === true, { shouldValidate: true });
+        }} />
+        <Label htmlFor="marketing-opt-in">{t('checkin.marketingOptIn')}</Label>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('checkin.consent.skipAllowed')}</p>
+    </div>
+  );
+}
+
+/**
+ * The explicit e-mail consent (art. 6.1.a GDPR) with the soft opt-in of the stay, for a guest who is not on the soft opt-in: another guest of
+ * the stay, or anyone when no notice is shown. Unticked until the person ticks it, and only for the address they type.
+ */
+export function EmailConsentForm({ forOtherGuests }: { forOtherGuests: boolean }) {
   const { t } = useTranslation();
   const { control, setValue, formState: { errors } } = useFormContext<PublicCheckInFormValues>();
   const consented = useWatch({ control, name: 'marketingConsentEmail' }) === true;
@@ -69,7 +95,7 @@ export function ConsentForm({ forOtherGuests }: { forOtherGuests: boolean }) {
 
   return (
     <div className="space-y-4" data-testid="consent-form">
-      <p className="text-sm text-muted-foreground">{t(forOtherGuests ? 'checkin.consent.otherGuestsIntro' : 'checkin.consent.intro')}</p>
+      <p className="text-sm text-muted-foreground">{t(forOtherGuests ? 'checkin.consent.otherGuestsIntro' : 'checkin.consent.emailIntro')}</p>
 
       <div className="flex items-start gap-3 rounded-md border p-4" data-testid="consent-email-channel">
         <Checkbox

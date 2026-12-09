@@ -2492,7 +2492,7 @@
       "channelAccessNotValid": "The access to the portal is not valid: open it again and retry.",
       "channelConnectionNotFound": "The access is given but we cannot find the portal's connection: check the panel.",
       "crmConfirmationLimitReached": "You have already sent the maximum number of confirmation requests to this address.",
-      "crmConfirmationNotRequired": "This contact needs no confirmation: it has no consent to confirm, it is already confirmed, or the address was given with a booking or a check-in.",
+      "crmConfirmationNotRequired": "This contact needs no confirmation: it has no consent to confirm, or it is already confirmed.",
       "crmContactNotFound": "We cannot find this contact any more, or it is not among the properties you have access to.",
       "crmContactSuppressed": "The guest asked not to receive e-mails any more: we cannot send them the request.",
       "crmMergeCandidateNotFound": "We cannot find this proposal any more, or it involves guests you do not see in full. Refresh the list.",
@@ -7030,6 +7030,7 @@
     "scanRejectButton": "The name on the document is not mine",
     "privacyOpen": "Read the property’s privacy notice",
     "privacyRead": "I have read the privacy notice.",
+    "marketingOptIn": "I would like to receive promotional messages.",
     "documentNumberPlausibility": "Check the number printed on the document. Enter at least four characters including a digit.",
     "scanNotDocument": "We could not identify a document in this photo. Frame the whole document, upright and with the text readable left to right, and take the photo again.",
     "scanUnread": "The document could not be read. Upload another photo or enter the details by hand.",
@@ -7103,7 +7104,8 @@
     },
     "consent": {
       "title": "Marketing consent (optional)",
-      "intro": "Would you like to receive offers and news from the property by email? It's not mandatory: you can complete the check-in without giving consent.",
+      "intro": "Would you like to receive updates, offers and news from the property? Choose your preferred channels. It's not mandatory: you can complete the check-in without giving consent.",
+      "emailIntro": "Would you like to receive offers and news from the property by email? It's not mandatory: you can complete the check-in without giving consent.",
       "emailChannel": "I consent to receive promotional communications via email",
       "emailChannelDescription": "You will receive offers, news and promotions via email.",
       "whatsappChannel": "I consent to receive promotional communications via WhatsApp",
@@ -10033,7 +10035,8 @@
     },
     "state": {
       "consent": {
-        "hint": "They agreed to receive e-mails from you: you can write to them about news and offers.",
+        "hint": "They agreed to receive e-mails from you and confirmed their address: you can write to them about news and offers.",
+        "hintStay": "They agreed to receive e-mails from you: you can write to them about news and offers.",
         "label": "Accepted e-mails"
       },
       "noContact": {
@@ -10045,11 +10048,14 @@
         "label": "Stay messages only"
       },
       "softOptIn": {
-        "hint": "They booked with you, received the notice and did not object: you may offer them stays and services similar to those they bought, and every message carries a link to unsubscribe.",
-        "label": "Direct customer"
+        "hint": "They booked directly with you and confirmed their address: you may offer them services similar to those they bought, and every message carries a link to unsubscribe.",
+        "hintStay": "They booked with you, received the notice and did not object: you may offer them stays and services similar to those they bought, and every message carries a link to unsubscribe.",
+        "label": "Direct customer, confirmed",
+        "labelStay": "Direct customer"
       },
       "toConfirm": {
-        "hint": "They have not confirmed their address from the confirmation e-mail yet: it comes from an imported list or the welcome page. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
+        "hint": "They have not confirmed their address from the confirmation e-mail yet: they gave their consent, booked directly with you or come from an imported list. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
+        "hintStay": "They have not confirmed their address from the confirmation e-mail yet: it comes from an imported list or the welcome page. Until they confirm you cannot write to them about news and offers: open the card to send them the confirmation request.",
         "label": "Must confirm the e-mail"
       },
       "undeliverable": {
@@ -25714,7 +25720,8 @@
         "none": "Not subscribed",
         "pending": "To confirm",
         "serviceOnly": "Not subscribed",
-        "softOptIn": "Offers on similar stays",
+        "softOptIn": "Offers on similar stays only after you confirm",
+        "softOptInStay": "Offers on similar stays",
         "undeliverable": "E-mails not delivered",
         "withdrawn": "Unsubscribed"
       },
@@ -25722,7 +25729,8 @@
         "confirmed": "You will receive news and offers from the property.",
         "pending": "We wrote to you to ask you to confirm: open the link in the message. Until you confirm, we will not write to you.",
         "serviceOnly": "We use this contact for your stay only, never for offers.",
-        "softOptIn": "You booked with the property: it may offer you by e-mail stays and services similar to the one you bought. You can object at any time, free of charge.",
+        "softOptIn": "You booked directly with the property: it can offer you similar stays only if you confirm your address from the link in a confirmation e-mail. Until you confirm, we will not send you offers. You can object at any time, free of charge.",
+        "softOptInStay": "You booked with the property: it may offer you by e-mail stays and services similar to the one you bought. You can object at any time, free of charge.",
         "undeliverable": "One of our e-mails to this address was not delivered or was reported as unwanted, so we do not send you offers here. If the address is wrong or you want to use another one, write to the property.",
         "withdrawn": "You chose not to receive offers any more: we will not write to you. This choice is final."
       },

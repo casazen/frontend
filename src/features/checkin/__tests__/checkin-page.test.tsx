@@ -6,6 +6,8 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
 import { CheckInPage } from '../checkin-page';
 import { publicCheckinApi } from '@/api/checkin.api';
@@ -59,16 +61,20 @@ function httpError(status: number, data?: unknown): AxiosError {
   });
 }
 
-function renderPage(search = '') {
+function renderPage(search = '', { checkInSoftOptIn = false } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
     createElement(
-      QueryClientProvider,
-      { client },
+      FeatureFlagsContext.Provider,
+      { value: { flags: { ...DEFAULT_FEATURE_FLAGS, checkInSoftOptIn }, isLoading: false } },
       createElement(
-        MemoryRouter,
-        { initialEntries: [`/checkin/${TOKEN}${search}`] },
-        createElement(Routes, null, createElement(Route, { path: '/checkin/:token', element: createElement(CheckInPage) })),
+        QueryClientProvider,
+        { client },
+        createElement(
+          MemoryRouter,
+          { initialEntries: [`/checkin/${TOKEN}${search}`] },
+          createElement(Routes, null, createElement(Route, { path: '/checkin/:token', element: createElement(CheckInPage) })),
+        ),
       ),
     ),
   );
@@ -201,7 +207,7 @@ describe('CheckInPage', () => {
     expect(payload.marketingObjection).toBe(false);
   });
 
-  it('marketingConsent_offeredWithAVersion_isNeverPreTickedAndAsksTheAddressOnlyOnceTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+  it('marketingConsent_flagOff_isTheSingleBoxOfBefore_neverPreTickedAndSentOnlyOnceTicked', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, marketingConsentVersion: 'marketing-2026-10' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
     renderPage();
@@ -218,14 +224,17 @@ describe('CheckInPage', () => {
     const checkboxes = within(marketing).getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(1);
     expect(checkboxes[0]).not.toBeChecked();
+    expect(marketing).toHaveTextContent('Desidero ricevere comunicazioni promozionali.');
     expect(screen.queryByLabelText(/il tuo indirizzo email/i)).not.toBeInTheDocument();
+    fireEvent.click(checkboxes[0]);
+    expect(checkboxes[0]).toBeChecked();
 
     acknowledgePrivacy();
     fireEvent.click(screen.getByTestId('checkin-submit'));
 
     await waitFor(() => expect(publicCheckinApi.submit).toHaveBeenCalledTimes(1));
     const payload = vi.mocked(publicCheckinApi.submit).mock.calls[0][1];
-    expect(payload.marketingConsentWhatsApp).toBe(false);
+    expect(payload.marketingConsentWhatsApp).toBe(true);
     expect(payload.marketingConsentEmail).toBe(false);
     expect(payload.marketingEmail).toBeNull();
     expect(payload.marketingObjection).toBe(false);
@@ -238,7 +247,7 @@ describe('CheckInPage', () => {
       marketingConsentVersion: 'marketing-2026-10',
     });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
-    renderPage();
+    renderPage('', { checkInSoftOptIn: true });
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
     await goToDocuments();
@@ -271,7 +280,7 @@ describe('CheckInPage', () => {
   it('softOptIn_objectionTicked_isSentAndDropsTheAddressTypedForTheOffers', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, softOptInNoticeVersion: 'soft-2026-12' });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
-    renderPage();
+    renderPage('', { checkInSoftOptIn: true });
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
     await goToDocuments();
@@ -299,7 +308,7 @@ describe('CheckInPage', () => {
       marketingConsentVersion: 'marketing-2026-10',
     });
     vi.mocked(publicCheckinApi.submit).mockResolvedValue({ sessionId: openContext.sessionId!, message: 'ok' });
-    renderPage();
+    renderPage('', { checkInSoftOptIn: true });
     await screen.findByTestId('checkin-page');
     fillGuest(0, { firstName: 'Giulia' });
     await goToDocuments();
@@ -326,6 +335,24 @@ describe('CheckInPage', () => {
     expect(payload.marketingConsentWhatsApp).toBe(false);
     expect(payload.marketingObjection).toBe(false);
     expect(payload.softOptInEmail).toBeNull();
+  });
+
+  it('softOptIn_flagOff_showsNoNoticeAndNoObjectionEvenWithAVersionInTheContext', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
+      ...openContext,
+      softOptInNoticeVersion: 'soft-2026-12',
+      marketingConsentVersion: 'marketing-2026-10',
+    });
+    renderPage();
+    await screen.findByTestId('checkin-page');
+    fillGuest(0, { firstName: 'Giulia' });
+    await goToDocuments();
+    fillDocument(0);
+    await goToConsents();
+
+    expect(screen.queryByTestId('checkin-soft-opt-in')).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'Non voglio ricevere offerte e novità' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('checkin-marketing-consent')).toHaveTextContent('Consenso al marketing (facoltativo)');
   });
 
   it('marketingConsent_versionNotConfigured_isNotOffered', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
