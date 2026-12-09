@@ -36218,7 +36218,7 @@
     "report": {
       "open": "Segnala un problema",
       "title": "Segnala un problema",
-      "text": "Il pagamento al fornitore si ferma finché CasaZen non decide. Il fornitore può rispondere alla segnalazione.",
+      "text": "Il pagamento al fornitore si ferma finché CasaZen non decide. Il fornitore può rispondere alla segnalazione. La segnalazione si chiude entro un giorno: se CasaZen non ha deciso, ricevi il rimborso.",
       "deadline": "Puoi segnalare un problema fino a {{when}}.",
       "reasonLegend": "Che cosa non va?",
       "reasonRequired": "Scegli un motivo.",
