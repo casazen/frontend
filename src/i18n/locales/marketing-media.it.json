@@ -1,1 +1,82 @@
-{}
+{
+  "scope": {
+    "allTitle": "Tutte le case",
+    "allDescription": "Un contenuto per le tue {{count}} case insieme: foto di ognuna e link alla pagina del tuo sito.",
+    "allSummary": "Tutte le case ({{count}})"
+  },
+  "events": {
+    "modeLabel": "Dove cercare gli eventi",
+    "mode": {
+      "home": "Vicino alla casa",
+      "comune": "Cerca per comune"
+    },
+    "comune": "Comune",
+    "comunePlaceholder": "Scrivi il nome del comune",
+    "needsComune": "Scegli un comune dall'elenco per cercare gli eventi."
+  },
+  "picker": {
+    "label": "Da dove prendere le immagini",
+    "tabs": {
+      "homes": "Foto delle case",
+      "library": "Le mie immagini",
+      "create": "Crea grafica",
+      "place": "Foto del luogo"
+    }
+  },
+  "library": {
+    "hint": "Immagini JPEG o PNG fino a 10 MB. Prima di caricarle togliamo i dati nascosti, come la posizione.",
+    "upload": "Carica immagine",
+    "uploading": "Caricamento…",
+    "uploaded": "Immagine aggiunta alle tue immagini.",
+    "wrongType": "Puoi caricare solo immagini JPEG o PNG.",
+    "tooLarge": "L'immagine supera i 10 MB.",
+    "empty": "Non hai ancora immagini: caricane una, crea una grafica o aggiungi una foto del luogo.",
+    "image": "Immagine {{number}}",
+    "remove": "Togli {{name}} dalle tue immagini"
+  },
+  "promo": {
+    "template": "Modello",
+    "templates": {
+      "discount": "Sconto %",
+      "offer": "Offerta",
+      "event": "Evento"
+    },
+    "defaults": {
+      "discount": "-20%",
+      "offer": "Offerta speciale",
+      "event": "Evento in città"
+    },
+    "format": "Formato",
+    "formats": {
+      "portrait": "Verticale 4:5",
+      "square": "Quadrato 1:1"
+    },
+    "headline": "Testo grande",
+    "title": "Titolo",
+    "titlePlaceholder": "Es. Weekend d'autunno",
+    "subtitle": "Dettagli",
+    "subtitlePlaceholder": "Es. Prenota entro il 30 ottobre",
+    "color": "Colore",
+    "background": "Sfondo",
+    "noBackground": "Tinta unita",
+    "backgroundPhoto": "Usa la foto {{number}} come sfondo",
+    "backgroundError": "Non riusciamo a usare questa foto come sfondo. Scegline un'altra.",
+    "previewLabel": "Anteprima della grafica",
+    "size": "{{width}} × {{height}} pixel, JPEG",
+    "save": "Salva nelle mie immagini",
+    "saving": "Salvataggio…",
+    "saved": "Grafica salvata e aggiunta al contenuto.",
+    "unsupported": "Questo browser non permette di disegnare la grafica. Prova con un browser aggiornato."
+  },
+  "place": {
+    "label": "Luogo da cercare",
+    "placeholder": "Es. Lucca mura, Lago di Garda",
+    "search": "Cerca",
+    "licenceNotice": "Mostriamo solo foto di Wikimedia Commons con licenze che permettono l'uso con citazione dell'autore. L'autore e la licenza vengono aggiunti in automatico dove usi la foto.",
+    "empty": "Nessuna foto riutilizzabile per questa ricerca.",
+    "source": "Fonte",
+    "use": "Usa questa foto",
+    "useNamed": "Usa la foto {{name}}",
+    "imported": "Foto aggiunta alle tue immagini con autore e licenza."
+  }
+}

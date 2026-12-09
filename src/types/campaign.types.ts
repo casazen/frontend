@@ -94,7 +94,7 @@ export interface Campaign {
 
 export interface CreateDraftDto {
   isAiGenerated?: boolean;
-  propertyId?: string;
+  propertyId?: string | null;
   segmentId: string;
   subject: string;
   body: string;

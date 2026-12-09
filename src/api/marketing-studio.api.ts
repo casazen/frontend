@@ -50,6 +50,9 @@ export interface LocalEvent {
   confidence?: EventConfidence | null;
 }
 
+// A home of the org, or a comune of the official ISTAT list.
+export type EventPlace = string | { istatCode: string };
+
 export interface ContentBrief {
   propertyId: string | null;
   segmentId?: string;
@@ -67,6 +70,7 @@ export interface MarketingCreative {
   callToAction: string;
   mediaUrls: string[] | null;
   html: string | null;
+  credits?: string[] | null;
 }
 
 export interface GeneratedContent {
@@ -144,8 +148,12 @@ export const marketingStudioApi = {
   saveSettings: (value: MarketingSettings) => ApiClient.put<void>(studio + '/settings', value),
   suggestVoice: (examples: string, website?: string) =>
     ApiClient.post<{ voice: string }>(studio + '/suggest-voice', { examples, website }, { timeout: 120000 }),
-  events: (propertyId: string, from: string, to: string) =>
-    ApiClient.post<LocalEvent[]>(studio + '/events', { propertyId, from, to }, { timeout: 120000 }),
+  events: (place: EventPlace, from: string, to: string) =>
+    ApiClient.post<LocalEvent[]>(
+      studio + '/events',
+      typeof place === 'string' ? { propertyId: place, from, to } : { istatCode: place.istatCode, from, to },
+      { timeout: 120000 },
+    ),
   generate: (brief: ContentBrief) => ApiClient.post<GeneratedContent>(studio + '/generate', brief, { timeout: 120000 }),
   previewImport: (file: File) => {
     const data = new FormData();
@@ -169,7 +177,7 @@ export const marketingStudioApi = {
 
 export const contentStudioApi = {
   asset: (id: string) => ApiClient.get<GeneratedContent>(studio + '/assets/' + id),
-  media: (propertyId: string) => ApiClient.get<string[]>(studio + '/media', { propertyId }),
+  media: (propertyId: string | null) => ApiClient.get<string[]>(studio + '/media', propertyId ? { propertyId } : {}),
   update: (id: string, subject: string, content: MarketingCreative, baseRevision?: number) =>
     ApiClient.put<GeneratedContent>(studio + '/assets/' + id + '/content', { subject, content, baseRevision }),
   refine: (id: string, instruction: string, subject: string, content: MarketingCreative, baseRevision?: number) =>

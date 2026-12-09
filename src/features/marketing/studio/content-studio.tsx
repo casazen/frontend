@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { History, ImageIcon, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
+import { History, Monitor, PenLine, RotateCcw, Send, Smartphone, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   assetQueryKey,
@@ -50,6 +50,7 @@ import { EmailRenderPreview, type PreviewDevice } from './email-render-preview';
 import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
+import { MediaPicker } from '../media/media-picker';
 
 const EmailVisualEditor = lazy(() => import('./email-visual-editor'));
 
@@ -149,9 +150,9 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const email = isEmailChannel(channel);
   const social = isSocialChannel(channel);
   const media = useQuery({
-    queryKey: ['marketing-studio-media', asset?.propertyId],
-    queryFn: () => contentStudioApi.media(asset?.propertyId ?? ''),
-    enabled: Boolean(asset?.propertyId),
+    queryKey: ['marketing-studio-media', asset?.propertyId ?? 'all'],
+    queryFn: () => contentStudioApi.media(asset?.propertyId ?? null),
+    enabled: asset !== undefined && (Boolean(asset.propertyId) || flags.marketingAllHomes),
     staleTime: 5 * 60 * 1000,
   });
   const revisions = useQuery({ queryKey: revisionsQueryKey(assetId), queryFn: () => contentStudioApi.revisions(assetId), enabled: section === 'history' });
@@ -356,41 +357,13 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
                 <span>{t(email ? 'marketingHub.studio.edit.cover' : 'marketingHub.studio.edit.photos')}</span>
                 <Counter value={photos.length} max={mediaMax(channel)} />
               </legend>
-              {media.isPending ? <Skeleton className="h-20 w-full rounded-xl" /> : null}
-              {media.data && media.data.length === 0 ? (
-                <p className="flex items-center gap-2 text-sm text-foreground/70">
-                  <ImageIcon aria-hidden="true" className="size-4" />
-                  {t('marketingHub.studio.edit.noPhotos')}
-                </p>
-              ) : null}
-              {media.data && media.data.length > 0 ? (
-                <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
-                  {media.data.map((url, index) => {
-                    const position = photos.indexOf(url);
-                    return (
-                      <li key={url}>
-                        <button
-                          type="button"
-                          aria-pressed={position >= 0}
-                          aria-label={t('marketingHub.studio.edit.photo', { number: index + 1 })}
-                          onClick={() => togglePhoto(url)}
-                          className={cn(
-                            'relative block aspect-square w-full overflow-hidden rounded-lg ring-2 ring-offset-2 ring-offset-background focus-visible:outline-none focus-visible:ring-ring',
-                            position >= 0 ? 'ring-primary' : 'ring-transparent opacity-80 hover:opacity-100',
-                          )}
-                        >
-                          <img src={url} alt="" loading="lazy" className="size-full object-cover" />
-                          {position >= 0 ? (
-                            <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                              {position + 1}
-                            </span>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
+              <MediaPicker
+                homePhotos={media.data}
+                homePhotosLoading={media.isPending}
+                selected={photos}
+                onToggle={togglePhoto}
+                propertyId={asset.propertyId ?? null}
+              />
             </fieldset>
           </div>
         ) : null}
