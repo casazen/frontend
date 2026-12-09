@@ -205,6 +205,8 @@ Fino a 50 tag per ospite, di massimo 40 caratteri. I tag sono tuoi: servono per 
 
 Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
 
+In «Contatti», accanto a un numero di telefono o WhatsApp, «Scrivi su WhatsApp» apre la chat con l'ospite nel tuo WhatsApp, in una nuova scheda; manca per un contatto che ha chiesto di non essere più contattato. Il messaggio lo scrivi e lo invii tu, fuori da CasaZen: per novità e offerte vale il consenso dell'ospite, come per le email, e un numero anonimo di Booking.com o Airbnb serve solo per i messaggi del soggiorno.
+
 ### Unire due schede doppie
 **Ti serve:** il permesso di modificare gli ospiti.
 1. Apri **Ospiti e marketing › Schede doppie**.

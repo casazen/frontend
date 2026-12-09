@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { parseDateRange, type ListState } from '@/components/shared/list-view/list-state';
 import type { ListSort } from '@/components/shared/list-view/list-types';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
+import { whatsAppHref } from '@/lib/whatsapp-link';
 import type {
   HostActionKind,
   InterventionFilterParams,
@@ -10,7 +11,8 @@ import type {
   ServiceRequest,
   ServiceRequestStatus,
 } from '@/types/service-request';
-import { PRICE_BASIS_KEYS } from '../long-rent/long-rent-request-model';
+import { requestTitle } from '@/features/supplier/requests/request-model';
+import { PRICE_BASIS_KEYS, whenText } from '../long-rent/long-rent-request-model';
 import { requestInterventionPath } from './paths';
 
 export const INTERVENTIONS_PAGE_SIZE = 20;
@@ -225,4 +227,16 @@ export function remindWaitText(request: Pick<ServiceRequest, 'hostAction'>, t: T
   return minutes >= 60
     ? t('interventions.action.remindInHours', { count: Math.ceil(minutes / 60) })
     : t('interventions.action.remindInMinutes', { count: minutes });
+}
+
+export function whatsAppMessage(request: ServiceRequest, language: string, t: TFunction): string {
+  const title = requestTitle(request, t);
+  const place = placeLabel(request, t);
+  const day = whenText(request, language, t, true).day;
+  return day ? t('interventions.whatsApp.messageWithDay', { title, place, day }) : t('interventions.whatsApp.message', { title, place });
+}
+
+export function supplierWhatsAppHref(request: ServiceRequest, language: string, t: TFunction): string | null {
+  const phone = request.supplierContact?.phone?.trim();
+  return phone ? whatsAppHref(phone, whatsAppMessage(request, language, t)) : null;
 }

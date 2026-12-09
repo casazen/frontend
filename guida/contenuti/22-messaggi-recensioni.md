@@ -22,6 +22,7 @@ fonte_codice: [frontend/src/features/messages/inbox-page.tsx, frontend/src/featu
 | Risposta con modelli | Inserisce testi pronti nella risposta (i tuoi modelli, se ne hai, e quelli del canale) | Casella di risposta › «Modelli» | gestore, amministratore | Disponibile | Usare un modello o la traduzione |
 | Traduzione | Traduce il messaggio dell'ospite e la tua risposta | Conversazione › «Traduci» | gestore, amministratore | Disponibile | Usare un modello o la traduzione |
 | Scrivere per primo | Apre un contatto con l'ospite di una prenotazione | Messaggi aperto da una prenotazione | gestore, amministratore | Disponibile | Scrivere per primo a un ospite |
+| Scrivi su WhatsApp | Apre la chat WhatsApp con il numero dell'ospite, con un messaggio già pronto sul soggiorno | Dettagli del soggiorno accanto alla conversazione · Prenotazione › «Soggiorno» · Scheda ospite | gestore, amministratore | Disponibile | Scrivere a un ospite su WhatsApp |
 | Assistente: bozze | L'assistente prepara una bozza; tu approvi, modifichi o rifiuti | Conversazione › «Bozza dell'assistente» | gestore, amministratore | Su attivazione | Approvare o rifiutare una bozza dell'assistente |
 | Assistente: regole e situazioni | Tono, lingue, firma, orari, argomenti e comportamento per ogni situazione | Impostazioni › Assistente | amministratore (regole); chi modifica gli immobili (immobili) | Su attivazione | Accendere e regolare l'assistente |
 | Assistente: risposte della casa | Informazioni su Wi-Fi, regole, orari… che l'assistente può usare | Assistente › «Immobili» e «Regole» | amministratore, chi modifica gli immobili | Su attivazione | Insegnare all'assistente le risposte della tua casa |
@@ -110,6 +111,15 @@ Il messaggio non si può cancellare dopo l'invio. Se l'ospite ha scritto in un'a
 2. Se il soggiorno è del tuo sito e confermato, apri la scheda «Messaggi» e scrivi nel campo «Scrivi un messaggio…»: l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
 3. Se il soggiorno è di un portale, apri **Messaggi** limitato a quella prenotazione. Se non c'è ancora una conversazione, la pagina «Scrivi all'ospite» ti dice come raggiungerlo: se il portale non ha una chat, premi «Scrivi per e-mail» e scrivi attraverso CasaZen, senza vedere né conservare l'indirizzo dell'ospite.
 4. Se compare «Per questa prenotazione CasaZen non ha un modo per scrivere all'ospite», trovi il motivo (annuncio non collegato, collegamento ai canali non attivo, conversazione chiusa): sistemalo oppure scrivi dal portale.
+
+### Scrivere a un ospite su WhatsApp
+**Ti serve:** il numero di telefono dell'ospite nella prenotazione o nella sua scheda. Per i soggiorni dei portali il numero c'è solo se il portale lo passa.
+1. In **Messaggi** apri la conversazione e guarda i dettagli del soggiorno (a destra sullo schermo largo; su telefono premi «Dettagli soggiorno»). In alternativa apri la prenotazione › «Soggiorno» (riquadro dell'ospite) oppure la scheda dell'ospite.
+2. Premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero dell'ospite su WhatsApp o WhatsApp Business (sul computer WhatsApp Web o l'app).
+3. Il messaggio è già scritto, per esempio «Ciao Sofia, ti scrivo per il tuo soggiorno a Casa Rossi dal 20 novembre al 23 novembre.», nella lingua in cui usi CasaZen: correggilo se l'ospite parla un'altra lingua e invialo.
+4. Torna alla scheda di CasaZen. Premendo di nuovo il pulsante si riapre la stessa chat.
+
+> **Attenzione:** la conversazione resta solo in WhatsApp: non compare in Messaggi e CasaZen non la salva. Un numero senza prefisso internazionale è considerato italiano; per un ospite straniero controlla che il numero abbia il prefisso (per esempio +44).
 
 ### Accendere e regolare l'assistente
 **Ti serve:** essere amministratore dell'organizzazione per le regole generali, e poter modificare gli immobili per le eccezioni di un immobile; il modulo «AI: agenti e assistente messaggi» attivo; qualche informazione sulla casa (Wi-Fi, orari, regole) da fargli conoscere.
@@ -220,7 +230,7 @@ Non da solo. Puoi rispondere (una volta) e, per le recensioni del tuo sito, segn
 In questa versione l'app non ha una pagina per creare o modificare i modelli: «I tuoi modelli» mostra solo quelli già presenti nella tua organizzazione (se non ce ne sono compare «Non hai ancora modelli di messaggio»). Puoi scrivere il messaggio a mano o usare i «Modelli del canale», dove il portale li offre. Per i testi che l'assistente deve usare in una situazione (per esempio il Wi-Fi) scrivi il «Testo della risposta» in **Impostazioni › Assistente › Situazioni**. Le routine con un messaggio scelgono tra i modelli presenti ([[routine-ai-crm]]).
 
 ### Posso scrivere agli ospiti su WhatsApp o per SMS da CasaZen?
-Sì, su WhatsApp puoi usare una linea Business collegata all’organizzazione. Da Messaggi scegli Nuova chat WhatsApp per usare il modello di apertura, oppure apri la chat esistente. Per gli SMS puoi copiare il link e inviarlo dal telefono.
+Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (nei dettagli del soggiorno, nella prenotazione o nella scheda dell'ospite) e si apre la chat nel tuo WhatsApp o WhatsApp Business, con un messaggio già pronto. Invii tu il messaggio e la conversazione resta in WhatsApp, non in CasaZen ([[messaggi-recensioni#scrivere-a-un-ospite-su-whatsapp]]). Se la tua organizzazione ha anche una linea WhatsApp Business collegata a CasaZen (su attivazione), da Messaggi puoi scegliere Nuova chat WhatsApp. Per gli SMS puoi copiare il link e inviarlo dal telefono.
 
 ## Glossario
 - **Assistente**: la funzione che prepara bozze di risposta agli ospiti.

@@ -1960,7 +1960,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 1. Apri la prenotazione dall'elenco o dal calendario.
 2. In alto trovi il nome dell'ospite, lo stato e il blocco «Cosa succede ora» con il pulsante giusto (per esempio «Registra l'arrivo di …»). Il blocco dice anche se «Tocca a te» o «Tocca all'ospite». Nelle parti diverse da «Soggiorno», sotto il nome c'è una fascia con la foto dell'immobile, l'arrivo, la partenza, le notti, gli ospiti e il totale.
 3. Sotto trovi le parti della scheda, qui descritte una per una.
-- Soggiorno: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione (Cosa significa «Su attivazione»?), i messaggi programmati. A destra l'ospite con i contatti, i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
+- Soggiorno: a sinistra l'immobile con la sua foto e l'indirizzo, il check-in e il check-out (con gli orari dell'immobile, se li hai indicati), gli ospiti e le richieste speciali; sotto, le richieste ai fornitori (per esempio «Richiedi le pulizie»), le recensioni di quel soggiorno e, su attivazione (Cosa significa «Su attivazione»?), i messaggi programmati. A destra l'ospite con i contatti e, se c'è il suo numero, «Scrivi su WhatsApp» (Scrivere a un ospite su WhatsApp), i «Riferimenti della prenotazione» (codice, origine, data di creazione e ultimo aggiornamento) e il riquadro «Pagamento» con il totale e quanto è già incassato; «Dettagli» apre la parte Pagamento.
 - Messaggi: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi Messaggi, assistente e recensioni.
 - Check-in online: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi Ospiti e check-in online.
 - Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento (Aprire un documento dalla prenotazione). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi Incassi e pagamenti.
@@ -2175,7 +2175,7 @@ Attenzione: il pulsante «Conferma e invia» del check-in guidato non invia null
 ### Funzionalità
 
 Funzionalità: Elenco ospiti; Cosa fa: Cerca per nome o email, apre la scheda, esporta; Dove si trova: Prenotazioni › scheda «Ospiti»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un ospite e leggere la sua scheda
-Funzionalità: Scheda ospite; Cosa fa: Soggiorni, dati anagrafici, documenti, privacy; Dove si trova: Ospiti › «Dettagli»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un ospite e leggere la sua scheda
+Funzionalità: Scheda ospite; Cosa fa: Soggiorni, dati anagrafici (con «Scrivi su WhatsApp» accanto al telefono), documenti, privacy; Dove si trova: Ospiti › «Dettagli»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un ospite e leggere la sua scheda
 Funzionalità: Link per il check-in online; Cosa fa: Manda o copia il link personale dell'ospite; Dove si trova: Prenotazione › scheda «Check-in online»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Mandare il link per il check-in online
 Funzionalità: Stato del check-in online; Cosa fa: Link inviato, In compilazione, Completato, Alloggiati inviato, Scaduto; Dove si trova: Prenotazione › «Check-in online»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Capire a che punto è il check-in online
 Funzionalità: Check-in guidato; Cosa fa: Compili tu i dati degli ospiti, i documenti e la tassa di soggiorno; Dove si trova: Prenotazione › «Apri il check-in guidato»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Fare il check-in guidato al posto dell'ospite
@@ -2446,6 +2446,7 @@ Funzionalità: Elenco conversazioni; Cosa fa: Tutte le conversazioni, con filtri
 Funzionalità: Risposta con modelli; Cosa fa: Inserisce testi pronti nella risposta (i tuoi modelli, se ne hai, e quelli del canale); Dove si trova: Casella di risposta › «Modelli»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Usare un modello o la traduzione
 Funzionalità: Traduzione; Cosa fa: Traduce il messaggio dell'ospite e la tua risposta; Dove si trova: Conversazione › «Traduci»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Usare un modello o la traduzione
 Funzionalità: Scrivere per primo; Cosa fa: Apre un contatto con l'ospite di una prenotazione; Dove si trova: Messaggi aperto da una prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere per primo a un ospite
+Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero dell'ospite, con un messaggio già pronto sul soggiorno; Dove si trova: Dettagli del soggiorno accanto alla conversazione · Prenotazione › «Soggiorno» · Scheda ospite; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un ospite su WhatsApp
 Funzionalità: Assistente: bozze; Cosa fa: L'assistente prepara una bozza; tu approvi, modifichi o rifiuti; Dove si trova: Conversazione › «Bozza dell'assistente»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Approvare o rifiutare una bozza dell'assistente
 Funzionalità: Assistente: regole e situazioni; Cosa fa: Tono, lingue, firma, orari, argomenti e comportamento per ogni situazione; Dove si trova: Impostazioni › Assistente; Chi può usarla: amministratore (regole); chi modifica gli immobili (immobili); Disponibilità: Su attivazione; Come si usa: Accendere e regolare l'assistente
 Funzionalità: Assistente: risposte della casa; Cosa fa: Informazioni su Wi-Fi, regole, orari… che l'assistente può usare; Dove si trova: Assistente › «Immobili» e «Regole»; Chi può usarla: amministratore, chi modifica gli immobili; Disponibilità: Su attivazione; Come si usa: Insegnare all'assistente le risposte della tua casa
@@ -2533,6 +2534,15 @@ Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotaz
 2. Se il soggiorno è del tuo sito e confermato, apri la scheda «Messaggi» e scrivi nel campo «Scrivi un messaggio…»: l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
 3. Se il soggiorno è di un portale, apri Messaggi limitato a quella prenotazione. Se non c'è ancora una conversazione, la pagina «Scrivi all'ospite» ti dice come raggiungerlo: se il portale non ha una chat, premi «Scrivi per e-mail» e scrivi attraverso CasaZen, senza vedere né conservare l'indirizzo dell'ospite.
 4. Se compare «Per questa prenotazione CasaZen non ha un modo per scrivere all'ospite», trovi il motivo (annuncio non collegato, collegamento ai canali non attivo, conversazione chiusa): sistemalo oppure scrivi dal portale.
+
+#### Scrivere a un ospite su WhatsApp
+
+Ti serve: il numero di telefono dell'ospite nella prenotazione o nella sua scheda. Per i soggiorni dei portali il numero c'è solo se il portale lo passa.
+1. In Messaggi apri la conversazione e guarda i dettagli del soggiorno (a destra sullo schermo largo; su telefono premi «Dettagli soggiorno»). In alternativa apri la prenotazione › «Soggiorno» (riquadro dell'ospite) oppure la scheda dell'ospite.
+2. Premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero dell'ospite su WhatsApp o WhatsApp Business (sul computer WhatsApp Web o l'app).
+3. Il messaggio è già scritto, per esempio «Ciao Sofia, ti scrivo per il tuo soggiorno a Casa Rossi dal 20 novembre al 23 novembre.», nella lingua in cui usi CasaZen: correggilo se l'ospite parla un'altra lingua e invialo.
+4. Torna alla scheda di CasaZen. Premendo di nuovo il pulsante si riapre la stessa chat.
+Attenzione: la conversazione resta solo in WhatsApp: non compare in Messaggi e CasaZen non la salva. Un numero senza prefisso internazionale è considerato italiano; per un ospite straniero controlla che il numero abbia il prefisso (per esempio +44).
 
 #### Accendere e regolare l'assistente
 
@@ -2655,7 +2665,7 @@ In questa versione l'app non ha una pagina per creare o modificare i modelli: «
 
 #### Posso scrivere agli ospiti su WhatsApp o per SMS da CasaZen?
 
-Sì, su WhatsApp puoi usare una linea Business collegata all’organizzazione. Da Messaggi scegli Nuova chat WhatsApp per usare il modello di apertura, oppure apri la chat esistente. Per gli SMS puoi copiare il link e inviarlo dal telefono.
+Su WhatsApp sì: quando hai il numero dell'ospite premi «Scrivi su WhatsApp» (nei dettagli del soggiorno, nella prenotazione o nella scheda dell'ospite) e si apre la chat nel tuo WhatsApp o WhatsApp Business, con un messaggio già pronto. Invii tu il messaggio e la conversazione resta in WhatsApp, non in CasaZen (Scrivere a un ospite su WhatsApp). Se la tua organizzazione ha anche una linea WhatsApp Business collegata a CasaZen (su attivazione), da Messaggi puoi scegliere Nuova chat WhatsApp. Per gli SMS puoi copiare il link e inviarlo dal telefono.
 
 ### Glossario
 
@@ -2852,6 +2862,7 @@ Ti serve: un ospite «Da confermare»: ha dato il consenso al marketing, ha pren
 2. Sulla riga dell'email premi «Invia la richiesta di conferma».
 3. L'ospite riceve un'email per confermare l'iscrizione.
 Il pulsante non c'è, e la richiesta non parte, per chi ha chiesto di non ricevere più email e per un indirizzo in «E-mail non consegnate». Non puoi nemmeno rimandarla dopo pochi minuti, né oltre il numero massimo di richieste a quell'indirizzo.
+In «Contatti», accanto a un numero di telefono o WhatsApp, «Scrivi su WhatsApp» apre la chat con l'ospite nel tuo WhatsApp, in una nuova scheda; manca per un contatto che ha chiesto di non essere più contattato. Il messaggio lo scrivi e lo invii tu, fuori da CasaZen: per novità e offerte vale il consenso dell'ospite, come per le email, e un numero anonimo di Booking.com o Airbnb serve solo per i messaggi del soggiorno.
 
 #### Unire due schede doppie
 
@@ -6828,13 +6839,14 @@ Attenzione: CasaZen non è un servizio di pronto intervento. Se c'è un pericolo
 Funzionalità: Servizi per la casa; Cosa fa: Mostra le categorie di lavoro (Pulizie, Idraulico, Elettricista…) con quanti fornitori ci sono nella tua zona; Dove si trova: Marketplace › Scopri › «Servizi per la casa»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un fornitore nel Marketplace
 Funzionalità: Cerca; Cosa fa: Cerca per nome del fornitore, servizio o categoria; Dove si trova: Marketplace › casella «Cerca nel Marketplace»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Cercare un fornitore per nome o servizio
 Funzionalità: Filtri e ordine; Cosa fa: Ordina i fornitori e mostra solo quelli «Verificato»; Dove si trova: Marketplace › pagina di una categoria o «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un fornitore nel Marketplace
-Funzionalità: Scheda del fornitore; Cosa fa: Foto, servizi con prezzi, zone, contatti e vetrina del fornitore; Dove si trova: Marketplace › tocca un fornitore; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Aprire la scheda di un fornitore
+Funzionalità: Scheda del fornitore; Cosa fa: Foto, servizi con prezzi, zone, contatti (anche «Scrivi su WhatsApp») e vetrina del fornitore; Dove si trova: Marketplace › tocca un fornitore; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Aprire la scheda di un fornitore
 Funzionalità: Attivi; Cosa fa: Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro; Dove si trova: Marketplace › «Attivi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Ritrovare i fornitori già usati
 Funzionalità: Richiedi un intervento; Cosa fa: Guida in sei passi che manda la richiesta a un fornitore; Dove si trova: Immobili › Interventi › «Richiedi un intervento»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un intervento
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
 Funzionalità: Elenco Interventi; Cosa fa: Tutte le richieste fatte, con stato, prezzo e azione da fare; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Pagina dell'intervento; Cosa fa: «Prossimo passo», dettagli, foto del lavoro, fornitore e cronologia; Dove si trova: Interventi › apri una riga; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
+Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero del fornitore, con un messaggio già pronto sulla richiesta; Dove si trova: Pagina dell'intervento › scheda «Fornitore»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un fornitore su WhatsApp
 Funzionalità: Sollecita; Cosa fa: Ricorda al fornitore di rispondere; Dove si trova: Pagina dell'intervento › «Sollecita»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Sollecitare un fornitore
 Funzionalità: Nuovo orario proposto; Cosa fa: Accetti o rifiuti l'orario che il fornitore propone al posto del tuo; Dove si trova: Pagina dell'intervento › «Accetta l'orario»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un nuovo orario proposto
 Funzionalità: Conferma dell'importo; Cosa fa: Confermi un importo finale molto sopra il preventivo prima di pagare; Dove si trova: Pagina dell'intervento › «Conferma l'importo»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Confermare l'importo finale
@@ -7029,9 +7041,18 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto).
-4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono ed e-mail), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
+4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
+
+#### Scrivere a un fornitore su WhatsApp
+
+1. Apri la pagina dell'intervento.
+2. Nella scheda «Fornitore» premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero del fornitore su WhatsApp (sul telefono l'app WhatsApp o WhatsApp Business, sul computer WhatsApp Web o l'app desktop).
+3. Il messaggio è già scritto: dice quale richiesta, per quale casa e per quale giorno. Modificalo se vuoi e invialo da WhatsApp.
+4. Torna alla scheda di CasaZen per continuare. Ogni volta che premi di nuovo il pulsante si riapre la stessa chat, con i messaggi precedenti.
+Lo stesso pulsante c'è nel riquadro che si apre premendo una riga di Interventi, nel menu «⋯» di ogni riga dell'elenco e, prima di chiedere un lavoro, nei «Contatti» della scheda di un fornitore del Marketplace (con un messaggio che dice che l'hai trovato su CasaZen).
+Attenzione: la conversazione resta solo in WhatsApp: CasaZen non la vede e non la salva, e quello che concordi in chat (orario, prezzo) non cambia la richiesta. Per spostare l'orario o confermare un importo usa i pulsanti della pagina dell'intervento. Il pulsante compare solo se il fornitore ha indicato un numero di telefono; un numero senza prefisso internazionale è considerato italiano.
 
 #### Sollecitare un fornitore
 
@@ -7264,7 +7285,7 @@ Se CasaZen aggiorna i Termini di Servizio, compare un avviso «Accetta la nuova 
 Le richieste arrivano da due strade:
 - da un gestore CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un cliente della tua vetrina («Dal tuo sito»), dove è attiva la prenotazione online (vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura).
-Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail); accanto al telefono, «Scrivi su WhatsApp» apre in una nuova scheda la chat con il cliente, con un messaggio già pronto sulla richiesta. La chat resta in WhatsApp: per orari e importi usa i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 #### Il tempo per rispondere
 
@@ -7327,7 +7348,7 @@ Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, inc
 
 #### Dove sono i dati del cliente
 
-Telefono ed e-mail del cliente li vedi solo dopo che accetti («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
+Telefono ed e-mail del cliente (con «Scrivi su WhatsApp» accanto al telefono) li vedi solo dopo che accetti («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
 
 ### Come fare
 

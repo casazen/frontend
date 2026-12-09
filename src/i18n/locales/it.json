@@ -12475,6 +12475,10 @@
       "proposalAccepted": "Orario accettato: l'intervento è confermato",
       "proposalRejected": "Orario rifiutato: la richiesta resta in attesa",
       "reminded": "Sollecito inviato al fornitore"
+    },
+    "whatsApp": {
+      "message": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}} che ti ho inviato su CasaZen.",
+      "messageWithDay": "Ciao, ti scrivo per la richiesta «{{title}}» per {{place}}, {{day}}, che ti ho inviato su CasaZen."
     }
   },
   "invitation": {
@@ -23517,7 +23521,7 @@
       },
       "payments": {
         "title": "Pagamenti e comunicazioni agli ospiti",
-        "keywords": "stripe rimborsi incassi messaggi",
+        "keywords": "stripe rimborsi incassi messaggi whatsapp",
         "steps": [
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
@@ -23527,7 +23531,8 @@
           "In Report e in «I numeri essenziali» del Cruscotto gli importi sono nella valuta degli immobili: se ne hai in Italia e in Svizzera, euro e franchi non si sommano e non si convertono. Scegli la valuta in «Valuta» (nei filtri di «Andamento dell'attività», «Incassato e da incassare» e «Costi dei canali», nello scarico di «Ricavi per immobile» e «Prenotazioni per canale» e accanto al periodo dei numeri): le cifre e i file riguardano solo gli immobili in quella valuta; nel Cruscotto occupazione e arrivi restano di tutti gli immobili, e accrediti e saldi da incassare indicano la valuta di ogni riga. In «Commercialista» il riepilogo ha una riga per valuta. Se gli immobili hanno una sola valuta, la scelta non compare.",
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
-          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome."
+          "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome.",
+          "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano."
         ]
       },
       "team": {
@@ -23554,7 +23559,7 @@
       },
       "suppliers": {
         "title": "Fornitori e richieste di servizio",
-        "keywords": "pulizie manutenzione disponibilità preventivo",
+        "keywords": "pulizie manutenzione disponibilità preventivo whatsapp",
         "steps": [
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
@@ -23564,6 +23569,7 @@
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
+          "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per chi è impostato nella scheda dell’immobile, in «Pulizie al check-out»: un fornitore (uno dei tuoi fornitori di fiducia o del marketplace CasaZen) oppure una persona dello staff. Il fornitore riceve la richiesta e deve accettarla: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Alla persona dello staff l’attività arriva direttamente. I fornitori lavorano in euro: per un immobile in un’altra valuta scegli una persona dello staff. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
@@ -36880,5 +36886,14 @@
       "description": "Mittente, consensi e stile delle campagne agli ospiti.",
       "text": "Imposta una volta come CasaZen scrive agli ospiti: tono, strutture incluse, regole di invio e newsletter. Le campagne restano in Ospiti e marketing."
     }
+  },
+  "whatsAppLink": {
+    "open": "Scrivi su WhatsApp",
+    "newTab": "(si apre WhatsApp in una nuova scheda)",
+    "guestStay": "Ciao {{name}}, ti scrivo per il tuo soggiorno a {{property}} dal {{from}} al {{to}}.",
+    "guestStayNoProperty": "Ciao {{name}}, ti scrivo per il tuo soggiorno dal {{from}} al {{to}}.",
+    "greeting": "Ciao {{name}},",
+    "supplierRequest": "Ciao, ti scrivo per la richiesta «{{title}}» che mi hai inviato su CasaZen.",
+    "marketplace": "Ciao, ti ho trovato su CasaZen e vorrei qualche informazione sui tuoi servizi."
   }
 }

@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, PlainSection, type CalmAction } from '@/components/shared/calm';
 import { Monogram } from '@/components/shared/monogram';
@@ -379,6 +380,7 @@ function JobGroup({ request, open }: { request: SupplierServiceRequest; open: bo
 
 function ContactGroup({ request, open }: { request: SupplierServiceRequest; open: boolean }) {
   const { t } = useTranslation();
+  const whatsAppText = t('whatsAppLink.supplierRequest', { title: requestTitle(request, t) });
   const contact = request.hostContact;
   const phase = phaseOf(request);
   const closed = !request.contactDisclosed && (phase === 'rejected' || phase === 'cancelled');
@@ -394,10 +396,13 @@ function ContactGroup({ request, open }: { request: SupplierServiceRequest; open
         ) : null}
         {contact?.phone ? (
           <Row label={t('supplier.requests.contact.phone')} tall>
-            <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
-              <Phone aria-hidden="true" className="size-4" />
-              {contact.phone}
-            </a>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
+                <Phone aria-hidden="true" className="size-4" />
+                {contact.phone}
+              </a>
+              <WhatsAppButton phone={contact.phone} message={whatsAppText} size="sm" testId="supplier-request-host-whatsapp" />
+            </span>
           </Row>
         ) : null}
         {contact?.email ? (

@@ -1,5 +1,6 @@
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { PlainSection } from '@/components/shared/calm';
 import { Badge } from '@/components/ui/badge';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -131,6 +132,7 @@ export function SupplierContacts({ supplier }: { supplier: SupplierPicker }) {
             {supplier.phone}
           </a>
         </div>
+        <WhatsAppButton phone={supplier.phone} message={t('whatsAppLink.marketplace')} size="sm" testId="marketplace-supplier-whatsapp" />
         <div className="flex items-center gap-2">
           <Mail aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <a href={`mailto:${supplier.email}`} className="min-w-0 break-all hover:underline">

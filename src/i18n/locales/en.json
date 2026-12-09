@@ -12475,6 +12475,10 @@
       "proposalAccepted": "Time accepted: the job is confirmed",
       "proposalRejected": "Time turned down: the request keeps waiting",
       "reminded": "Reminder sent to the supplier"
+    },
+    "whatsApp": {
+      "message": "Hi, I'm writing about the request “{{title}}” for {{place}} that I sent you on CasaZen.",
+      "messageWithDay": "Hi, I'm writing about the request “{{title}}” for {{place}}, {{day}}, that I sent you on CasaZen."
     }
   },
   "invitation": {
@@ -23517,7 +23521,7 @@
       },
       "payments": {
         "title": "Payments and guest messages",
-        "keywords": "stripe refunds revenue conversation",
+        "keywords": "stripe refunds revenue conversation whatsapp",
         "steps": [
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
@@ -23527,7 +23531,8 @@
           "In Reports and in «The numbers that matter» on the Dashboard, amounts are in the currency of the properties: if you have properties in Italy and in Switzerland, euros and francs are never added up or converted. Choose the currency in «Currency» (in the filters of «Activity overview», «Collected and still to collect» and «Channel costs», when downloading «Revenue by property» and «Bookings by channel», and next to the period of the numbers): the figures and the files cover only the properties in that currency; on the Dashboard, occupancy and arrivals still cover all properties, and credits and balances to collect show the currency of each row. In «Accountant» the summary has a row for each currency. When your properties have a single currency, the choice does not show.",
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
-          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name."
+          "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
+          "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian."
         ]
       },
       "team": {
@@ -23554,7 +23559,7 @@
       },
       "suppliers": {
         "title": "Suppliers and service requests",
-        "keywords": "cleaning maintenance availability quote",
+        "keywords": "cleaning maintenance availability quote whatsapp",
         "steps": [
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
@@ -23564,6 +23569,7 @@
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
+          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
           "The automatic cleaning at check-out is created by a routine for whoever is set in the property page, under «Cleaning at check-out»: a supplier (one of your trusted suppliers or one from the CasaZen marketplace) or a staff member. The supplier receives the request and has to accept it: until they do, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, it turned automatic acceptance on and it is free in its agenda at that time, the cleaning is accepted at once; a marketplace supplier always has to answer. A staff member gets the task directly. Suppliers work in euro: for a property in another currency choose a staff member. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
@@ -36880,5 +36886,14 @@
       "description": "Sender, consents and style of the campaigns to guests.",
       "text": "Set once how CasaZen writes to guests: tone, included properties, sending rules and newsletter. The campaigns stay in Guests and marketing."
     }
+  },
+  "whatsAppLink": {
+    "open": "Message on WhatsApp",
+    "newTab": "(opens WhatsApp in a new tab)",
+    "guestStay": "Hi {{name}}, I'm writing about your stay at {{property}} from {{from}} to {{to}}.",
+    "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
+    "greeting": "Hi {{name}},",
+    "supplierRequest": "Hi, I'm writing about the request “{{title}}” you sent me on CasaZen.",
+    "marketplace": "Hi, I found you on CasaZen and would like some information about your services."
   }
 }
