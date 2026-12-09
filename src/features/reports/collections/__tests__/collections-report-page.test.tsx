@@ -170,7 +170,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     expect(within(byChannel).getByTestId('collections-by-channel-total')).toHaveTextContent(/1\.?234,56/);
   });
 
-  it('Page_FiguresOfTheCollections_HaveNoCurrencySymbolAndTheNoteIsAboveThem', async () => {
+  it('Page_AServerThatGivesNoCurrency_FiguresHaveNoCurrencySymbolAndTheNoteIsAboveThem', async () => {
     const withFrancs: CollectionsReport = {
       ...COLLECTIONS,
       credits: {
@@ -203,7 +203,7 @@ describe('CollectionsReportPage (NF-97)', () => {
     expect(screen.getByTestId('collections-credits-stripe-row')).toHaveTextContent('55,00 CHF');
   });
 
-  it('Page_FiguresOfTheCollections_InEnglishAreTheNumberAloneToo', async () => {
+  it('Page_AServerThatGivesNoCurrency_InEnglishFiguresAreTheNumberAloneToo', async () => {
     await i18n.changeLanguage('en');
     serve({ collections: ok(COLLECTIONS), balances: ok(NOTHING_TO_COLLECT) });
     renderPage();
@@ -211,6 +211,43 @@ describe('CollectionsReportPage (NF-97)', () => {
     expect(await screen.findByTestId('collections-total-amount')).toHaveTextContent(/^1,234\.56$/);
     expect(screen.getByTestId('collections-currency-note')).toHaveTextContent('Amounts in the currency of each property, added up with no conversion.');
     expect(screen.getByTestId('collections-total')).not.toHaveTextContent(/€|EUR|CHF|\$/);
+  });
+
+  it('Currency_OneCurrencyOfTwo_FiguresAreWrittenInIt_TheOtherCanBeChosen_AndTheFileIsOfTheChosenOne', async () => {
+    const inEuros: CollectionsReport = { ...COLLECTIONS, currency: 'EUR', currencies: ['CHF', 'EUR'] };
+    const inFrancs: CollectionsReport = { ...inEuros, currency: 'CHF', total: { amount: 900, amountCents: 90000, paymentCount: 1 } };
+    get.mockImplementation((url: string, config?: { params?: Record<string, string> }) => {
+      if (config?.params?.format) return Promise.resolve({ status: 200, data: new Blob(['x'], { type: 'text/csv' }) }) as never;
+      if (url !== '/reports/collections') return Promise.resolve(ok(NOTHING_TO_COLLECT)) as never;
+      return Promise.resolve(ok(config?.params?.currency === 'CHF' ? inFrancs : inEuros)) as never;
+    });
+    renderPage();
+
+    expect(await screen.findByTestId('collections-total-amount')).toHaveTextContent(/^1\.?234,56\s€$/);
+    expect(screen.getByTestId('collections-currency-note')).toHaveTextContent('immobili in EUR');
+    const choice = screen.getByTestId('collections-currency');
+    expect(within(choice).getAllByRole('option').map((option) => option.textContent)).toEqual(['CHF', 'EUR']);
+    expect(choice).toHaveValue('EUR');
+
+    fireEvent.change(choice, { target: { value: 'CHF' } });
+
+    await waitFor(() => expect(screen.getByTestId('collections-total-amount')).toHaveTextContent(/^900,00\sCHF$/));
+    expect(callsTo('/reports/collections').at(-1)![1]).toMatchObject({ params: { currency: 'CHF' } });
+    expect(within(screen.getByTestId('collections-by-date')).getByTestId('collections-by-date-total')).toHaveTextContent('CHF');
+    fireEvent.click(screen.getByTestId('collections-export-csv'));
+    await waitFor(() => expect(save).toHaveBeenCalled());
+    const fileCall = get.mock.calls.find(([, config]) => (config as { params?: { format?: string } } | undefined)?.params?.format === 'csv')!;
+    expect(fileCall[1]).toMatchObject({ params: { currency: 'CHF', format: 'csv' } });
+  });
+
+  it('Currency_OneCurrencyOnly_FiguresAreWrittenInItWithNoChoiceAndNoNote', async () => {
+    serve({ collections: ok({ ...COLLECTIONS, currency: 'CHF', currencies: ['CHF'] }), balances: ok(NOTHING_TO_COLLECT) });
+    renderPage();
+
+    expect(await screen.findByTestId('collections-total-amount')).toHaveTextContent(/^1\.?234,56\sCHF$/);
+    expect(screen.queryByTestId('collections-currency')).toBeNull();
+    expect(screen.queryByTestId('collections-currency-note')).toBeNull();
+    expect(callsTo('/reports/collections')[0]![1]).not.toMatchObject({ params: { currency: expect.anything() } });
   });
 
   it('Page_ShareThatTheServerDoesNotHave_IsNotAvailableNeverZero', async () => {

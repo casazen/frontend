@@ -184,7 +184,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     expect(screen.getAllByTestId('channel-costs-summary-row')[0]).toContainElement(marks[0]!);
   });
 
-  it('Page_FiguresOfTheCosts_HaveNoCurrencySymbolAndTheNoteIsAboveThem', async () => {
+  it('Page_AServerThatGivesNoCurrency_FiguresHaveNoCurrencySymbolAndTheNoteIsAboveThem', async () => {
     serve(() => ok(REPORT));
     renderPage();
 
@@ -199,7 +199,7 @@ describe('ChannelCostsPage (NF-98)', () => {
     expect(screen.getByTestId('channel-costs-total')).toHaveTextContent(/^Totale.*5\.?600,00/);
   });
 
-  it('Page_FiguresOfTheCosts_InEnglishAreTheNumberAloneToo', async () => {
+  it('Page_AServerThatGivesNoCurrency_InEnglishFiguresAreTheNumberAloneToo', async () => {
     await i18n.changeLanguage('en');
     serve(() => ok(REPORT));
     renderPage();
@@ -208,6 +208,35 @@ describe('ChannelCostsPage (NF-98)', () => {
     expect(lines[0]).toHaveTextContent('Booking.com costs you 15.34% of the gross (375.50).');
     expect(screen.getByTestId('channel-costs-currency-note')).toHaveTextContent('Amounts in the currency of each property, added up with no conversion.');
     expect(screen.getByTestId('channel-costs-table')).not.toHaveTextContent(/€|EUR|CHF|\$/);
+  });
+
+  it('Currency_OneCurrencyOfTwo_FiguresAreWrittenInIt_AndTheOtherCanBeChosen', async () => {
+    const inEuros: ChannelCostsReport = { ...REPORT, currency: 'EUR', currencies: ['CHF', 'EUR'] };
+    const inFrancs: ChannelCostsReport = { ...inEuros, currency: 'CHF', rows: [AIRBNB], total: { ...AIRBNB, source: null, kind: null } };
+    get.mockImplementation((_url: string, config?: { params?: Record<string, string> }) =>
+      Promise.resolve(ok(config?.params?.currency === 'CHF' ? inFrancs : inEuros)) as never,
+    );
+    renderPage();
+
+    const lines = await screen.findAllByTestId('channel-costs-summary-line');
+    expect(lines[0]).toHaveTextContent(/Booking\.com ti costa il 15,34% del lordo \(375,50\s€\)\./);
+    expect(screen.getByTestId('channel-costs-total')).toHaveTextContent(/5\.?600,00\s€/);
+    expect(screen.getByTestId('channel-costs-currency-note')).toHaveTextContent('immobili in EUR');
+
+    fireEvent.change(screen.getByTestId('channel-costs-currency'), { target: { value: 'CHF' } });
+
+    await waitFor(() => expect(reads().at(-1)![1]).toMatchObject({ params: { currency: 'CHF' } }));
+    await waitFor(() => expect(screen.getByTestId('channel-costs-total')).toHaveTextContent('CHF'));
+    expect(screen.getByTestId('channel-costs-table')).not.toHaveTextContent('€');
+  });
+
+  it('Currency_OneCurrencyOnly_FiguresAreWrittenInItWithNoChoiceAndNoNote', async () => {
+    serve(() => ok({ ...REPORT, currency: 'CHF', currencies: ['CHF'] }));
+    renderPage();
+
+    expect(await screen.findByTestId('channel-costs-total')).toHaveTextContent(/5\.?600,00\sCHF/);
+    expect(screen.queryByTestId('channel-costs-currency')).toBeNull();
+    expect(screen.queryByTestId('channel-costs-currency-note')).toBeNull();
   });
 
   it('Summary_StaysWithoutACommission_AreSaidApartInTheLineNeverTakenAsFree', async () => {

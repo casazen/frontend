@@ -7,7 +7,7 @@ import {
   bucketName,
   formatCents,
   formatRate,
-  formatSummedCents,
+  formatReportCents,
   isPartialMonth,
   paymentMethodLabel,
   reportView,
@@ -86,16 +86,21 @@ describe('money reports: the numbers of the server are written, never worked out
     { cents: -1999, locale: 'en', text: /^-19\.99$/ },
     { cents: 0, locale: 'it', text: /^0,00$/ },
     { cents: 99999999999, locale: 'it', text: /^999\.999\.999,99$/ },
-  ])('FormatSummedCents_IsTheNumberAloneWithNoSymbolNorCode_$cents_$locale', ({ cents, locale, text }) => {
-    const written = formatSummedCents(cents, locale);
+  ])('FormatReportCents_WithoutACurrency_IsTheNumberAloneWithNoSymbolNorCode_$cents_$locale', ({ cents, locale, text }) => {
+    const written = formatReportCents(cents, undefined, locale);
 
     expect(plain(written)).toMatch(text);
     expect(written).not.toMatch(/[€$]|EUR|CHF/);
     expect(formatCents(cents, null, locale)).toBe(written);
   });
 
-  it.each([null, undefined, 12.5, Number.NaN, 2 ** 60])('FormatSummedCents_%s_IsNotAnAmount', (value) => {
-    expect(formatSummedCents(value as number | null, 'it')).toBeNull();
+  it.each([null, undefined, 12.5, Number.NaN, 2 ** 60])('FormatReportCents_%s_IsNotAnAmount', (value) => {
+    expect(formatReportCents(value as number | null, 'CHF', 'it')).toBeNull();
+  });
+
+  it('FormatReportCents_WithTheCurrencyOfTheReport_WritesIt', () => {
+    expect(plain(formatReportCents(123456, 'CHF', 'it'))).toMatch(/1\.?234,56 CHF/);
+    expect(plain(formatReportCents(123456, 'EUR', 'it'))).toMatch(/1\.?234,56 €/);
   });
 
   it.each([

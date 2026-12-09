@@ -47,10 +47,10 @@ export function CollectionsReportPage() {
 function CollectionsReportContent() {
   const { t } = useTranslation();
   const filters = useMoneyReportFilters('thisMonth');
-  const { days, propertyId, problem } = filters;
+  const { days, propertyId, problem, currency } = filters;
   const asked = problem === null;
 
-  const collectionsQuery = useCollectionsReport(days, propertyId, asked);
+  const collectionsQuery = useCollectionsReport(days, propertyId, asked, currency);
   const balancesQuery = useBalancesToCollect(propertyId, true);
   const collections = reportView(collectionsQuery);
   const balances = reportView(balancesQuery);
@@ -64,16 +64,18 @@ function CollectionsReportContent() {
         crumbs="auto"
         action={
           <ReportExportButtons
-            requestKey={`${days.from}|${days.to}|${propertyId}`}
+            requestKey={`${days.from}|${days.to}|${propertyId}|${currency}`}
             disabled={!asked}
-            fetchFile={(format) => (format === 'xlsx' ? reportCollectionsApi.downloadXlsx(days, propertyId) : reportCollectionsApi.downloadCsv(days, propertyId))}
+            fetchFile={(format) =>
+              format === 'xlsx' ? reportCollectionsApi.downloadXlsx(days, propertyId, currency) : reportCollectionsApi.downloadCsv(days, propertyId, currency)
+            }
             fileName={(format) => collectionsFileName(days, format)}
             testId="collections-export"
           />
         }
       />
 
-      <MoneyReportFilters filters={filters} testId="collections" />
+      <MoneyReportFilters filters={filters} answer={collections.kind === 'ready' ? collections.data : null} testId="collections" />
 
       {asked ? (
         collections.kind === 'ready' ? (

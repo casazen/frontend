@@ -89,7 +89,7 @@ describe('the agency summary keeps every currency apart (E15/F02/US01/T01)', () 
     }
   });
 
-  it('AgencySummary_FiguresWithNoCurrency_AreWrittenWithoutASymbolWithASentenceThatSaysSoAndNoTotalOfThem', async () => {
+  it('AgencySummary_AServerThatGivesNoCurrency_FiguresAreWrittenWithoutASymbolWithASentenceThatSaysSoAndNoTotalOfThem', async () => {
     serve(mixedSummary());
     renderPage();
     await screen.findByTestId('accountant-summary');
@@ -109,6 +109,49 @@ describe('the agency summary keeps every currency apart (E15/F02/US01/T01)', () 
     expect(costs).toHaveLength(2);
     expect(text('accountant-portal-costs-table')).not.toContain(figure(2500));
     expect(costs[1]).toContain(i18n.t('accountantPackage.notAvailable'));
+  });
+
+  it('AgencySummary_StaysCollectionsCostsAndOwners_HaveARowForEachCurrency_EachWrittenInItsOwn', async () => {
+    const stays = { occupiedNights: 20, availableNights: 31, occupancyRate: 0.6452, revenue: 1700.5, stays: 3, revenueNights: 20, adr: 85.03, revPar: 54.85 };
+    serve(
+      mixedSummary({
+        stays: { ...stays, currency: 'CHF' },
+        staysByCurrency: [
+          { ...stays, currency: 'CHF' },
+          { occupiedNights: 21, availableNights: 31, occupancyRate: 0.6774, revenue: 800, stays: 3, revenueNights: 21, adr: 38.1, revPar: 25.81, currency: 'EUR' },
+        ],
+        collections: { collected: 4321.5, payments: 7, currency: 'CHF', toCollect: [] },
+        collectedByCurrency: [
+          { currency: 'CHF', collected: 4321.5, payments: 7 },
+          { currency: 'EUR', collected: 640, payments: 2 },
+        ],
+        portalCosts: [
+          { source: 'bookingCom', kind: 'channelCommission', stays: 4, gross: 1700, cost: 255, net: 1445, costRate: 0.15, currency: 'CHF' },
+          { source: null, kind: null, stays: 4, gross: 1700, cost: 255, net: 1445, costRate: 0.15, currency: 'CHF' },
+          { source: 'airbnb', kind: 'channelCommission', stays: 3, gross: 800, cost: 120, net: 680, costRate: 0.15, currency: 'EUR' },
+          { source: null, kind: null, stays: 3, gross: 800, cost: 120, net: 680, costRate: 0.15, currency: 'EUR' },
+        ],
+        owners: [
+          { ownerId: null, ownerName: null, anonymized: false, properties: 1, revenue: 1700.5, occupiedNights: 20, availableNights: 31, occupancyRate: 0.6452, stays: 3, currency: 'CHF' },
+          { ownerId: null, ownerName: null, anonymized: false, properties: 1, revenue: 800, occupiedNights: 21, availableNights: 31, occupancyRate: 0.6774, stays: 3, currency: 'EUR' },
+        ],
+      }),
+    );
+    renderPage();
+    await screen.findByTestId('accountant-summary');
+
+    const stayRows = rows('accountant-stays');
+    expect(stayRows).toHaveLength(2);
+    expect(stayRows[0]).toContain(money(1700.5, 'CHF'));
+    expect(stayRows[1]).toContain(money(800, 'EUR'));
+    expect(rows('accountant-collected')).toEqual([expect.stringContaining(money(4321.5, 'CHF')), expect.stringContaining(money(640, 'EUR'))]);
+    const costs = rows('accountant-portal-costs');
+    expect(costs).toEqual([expect.stringContaining(money(1700, 'CHF')), expect.stringContaining(money(800, 'EUR'))]);
+    const owners = rows('accountant-owner-performance');
+    expect(owners).toEqual([expect.stringContaining(money(1700.5, 'CHF')), expect.stringContaining(money(800, 'EUR'))]);
+    expect(screen.queryByTestId('accountant-stays-currency-note')).toBeNull();
+    expect(screen.queryByTestId('accountant-owner-performance-note')).toBeNull();
+    expect(plain(screen.getByTestId('accountant-summary').textContent)).not.toContain(money(2500.5, 'CHF'));
   });
 
   it('AgencySummary_ARowThatNamesNoCurrency_IsWrittenWithoutASymbolAndItsTableSaysSo', async () => {

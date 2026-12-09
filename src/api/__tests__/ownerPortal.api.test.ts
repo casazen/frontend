@@ -200,3 +200,20 @@ describe('ownerPortalApi: the files (a blob from the authenticated API, a multip
     expect(second.has('file')).toBe(false);
   });
 });
+
+describe('ownerPortalApi: the overview and the trend are of one currency', () => {
+  const QUERY = { from: '2026-10-01', to: '2026-10-31', groupBy: 'property', compare: false } as const;
+
+  it.each([
+    ['getOverview', '/owner-portal/overview', (query: object) => ownerPortalApi.getOverview({ ...QUERY, ...query })],
+    ['getTrend', '/owner-portal/trend', (query: object) => ownerPortalApi.getTrend({ ...QUERY, ...query })],
+  ])('%s_SendsTheAskedCurrency_AndNoneWhenNothingIsAsked', async (_name, url, read) => {
+    vi.mocked(axios.get).mockResolvedValue({ data: { currency: 'CHF', currencies: ['CHF', 'EUR'] } });
+
+    await read({ currency: 'CHF' });
+    await read({});
+
+    expect(vi.mocked(axios.get).mock.calls[0]).toEqual([url, { params: expect.objectContaining({ currency: 'CHF' }) }]);
+    expect(vi.mocked(axios.get).mock.calls[1]![1]).toEqual({ params: expect.not.objectContaining({ currency: expect.anything() }) });
+  });
+});
