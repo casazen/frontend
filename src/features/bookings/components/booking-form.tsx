@@ -116,7 +116,7 @@ export function BookingForm({ booking, stayLock = null, initialValues, initialPr
       : null;
   const quote = useHostBookingQuote(quotePayload);
   const quoteData = quotePayload ? quote.data : undefined;
-  const ageRulesApply = quoteData?.touristTax.ageRulesApply === true;
+  const ageRulesApply = quoteData?.touristTax.ageRulesApply === true || quoteData?.childAgesMatter === true;
   const showChildren = !stayLocked && (ageRulesApply || (Number.isInteger(numberOfChildren) && numberOfChildren > 0));
   const askAges = ageRulesApply && guestsValid && numberOfChildren > 0;
 
@@ -410,6 +410,18 @@ function StayPriceSummary({ quote, isLoading, error }: StayPriceSummaryProps) {
         <dt className="text-muted-foreground">{t('booking.form.price.cleaning')}</dt>
         <dd>{money(quote.cleaningFee)}</dd>
       </div>
+      {(quote.childrenSupplement ?? 0) > 0 ? (
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">{t('booking.form.price.childrenSupplement')}</dt>
+          <dd>{money(quote.childrenSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
+      {(quote.petSupplement ?? 0) > 0 ? (
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">{t('booking.form.price.petSupplement')}</dt>
+          <dd>{money(quote.petSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
       <div className="flex justify-between">
         <dt className="text-muted-foreground">{t('booking.form.price.touristTax')}</dt>
         <dd data-testid="booking-price-tax">{taxText}</dd>

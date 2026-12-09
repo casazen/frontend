@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { documentLevelsOf } from '@/features/checkin/schemas/checkin.schema';
-import { formatCurrency } from '@/lib/utils';
 import { useStayTouristTax } from '@/queries/use-checkin-wizard';
 import type { CheckInWizardState } from '@/types/checkin-wizard.types';
-import { swissRulesOfState, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
+import { formatTaxMoney } from '../../lib/tourist-tax-model';
+import { swissRulesOfState, taxCurrencyOf, taxOutlook, type CheckInWizardValues } from '../lib/checkin-wizard-model';
 
 interface SendStepProps {
   bookingId: string;
@@ -36,7 +36,7 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
   const taxQuery = useStayTouristTax(bookingId);
   const tax = taxQuery.data ?? state.tax;
   const outlook = taxOutlook(tax);
-  const money = (amount: number) => formatCurrency(amount, 'EUR', i18n.language.startsWith('en') ? 'en-GB' : 'it-IT');
+  const money = (amount: number) => formatTaxMoney(amount, taxCurrencyOf(tax), i18n.language.startsWith('en') ? 'en-GB' : 'it-IT');
   const route = sendRouteOf(state);
   const warnings = state.issues.filter((issue) => !issue.blocking).length;
   const blocking = state.issues.filter((issue) => issue.blocking).length;
@@ -56,7 +56,7 @@ export function SendStep({ bookingId, form, state }: SendStepProps) {
       case 'collectedByChannel':
         return t('checkin.wizard.send.tax.channel', { amount: money(tax.total ?? 0) });
       case 'missingRate':
-        return t('checkin.wizard.send.tax.missingRate');
+        return t(tax.switzerland ? 'checkin.wizard.send.tax.swissMissing' : 'checkin.wizard.send.tax.missingRate');
       case 'collectorNeeded':
         return t('checkin.wizard.send.tax.collectorNeeded');
       default:

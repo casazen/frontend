@@ -52,6 +52,9 @@ for (const viewport of [
     await expect(waiting).toBeHidden();
     const passport = page.getByTestId('checkin-scan-type-Passport');
     await expect(passport).toBeVisible();
+    const handoff = page.getByTestId('checkin-continue-on-phone');
+    await expect(handoff.getByRole('img', { name: 'Codice QR per aprire questo check-in sul telefono' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     const currentStep = page.locator('li[aria-current="step"]');
     if (viewport.width >= 1000) {
       await expect(currentStep).toBeVisible();
@@ -95,3 +98,16 @@ for (const viewport of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   });
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('the document step offers no code to continue on a phone', async ({ page }) => {
+    const token = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+    await page.route(`**/api/public/checkin/${token}`, route => route.fulfill({ json: stay }));
+    await page.goto(`/checkin/${token}`);
+
+    await expect(page.getByTestId('checkin-scan-type-Passport')).toBeVisible();
+    await expect(page.getByTestId('checkin-continue-on-phone')).toHaveCount(0);
+  });
+});

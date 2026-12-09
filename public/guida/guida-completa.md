@@ -1,4 +1,4 @@
-# Guida CasaZen (aggiornata il 5 dicembre 2026)
+# Guida CasaZen (aggiornata il 8 dicembre 2026)
 
 ## Per iniziare con CasaZen
 
@@ -564,6 +564,7 @@ Gli elementi appena decisi restano nella lista «Decisi adesso». Un elemento pu
 La scheda Verifiche («Coda di verifica») mostra gli ospiti la cui identità aspetta la verifica di una persona. Serve il permesso di decidere sulle verifiche (di base titolare, amministratori e property manager). Compare un elemento quando l'ospite chiede una persona, quando il controllo automatico non è sicuro, o quando le impostazioni dell'organizzazione prevedono sempre una persona. Se non usi questa verifica, la coda è vuota («Nessuna verifica in attesa»).
 Per ogni caso vedi l'ospite, il soggiorno, «Perché è qui» e «Cosa ha rilevato il controllo automatico» (documento, ripresa dal vivo, qualità della foto, confronto del volto…), con i tentativi. In alto, i numeri degli ultimi 30 giorni. Un badge «Soglie provvisorie» ti dice di considerare provvisorio l'esito automatico.
 Azioni:
+- «Confronta le foto» (se è attiva la revisione con le foto): apre la foto del documento accanto ai selfie conservati perché il controllo automatico non bastava. Da lì scegli «Accetta», «Rifiuta» (con il motivo: l'ospite non riceve il codice di accesso) o «Richiedi una nuova foto». Dopo la scelta le foto vengono cancellate, e comunque entro 48 ore; ogni apertura resta nel registro attività. Lo stesso pulsante è nella scheda «Check-in online» della prenotazione.
 - «Videochiamata»: incolla il link di una riunione (deve cominciare con https://); lo mandiamo all'ospite per email e non resta nella scheda della prenotazione.
 - «Registra la decisione»: «Approva la verifica» (l'ospite riceve per email il codice di accesso della struttura, se ne ha uno) oppure «Non verificato» (serve un motivo; il check-in si chiude, l'ospite non può riprovare e non viene inviato nessun codice).
 - «Richiedi una nuova foto»: l'ospite riceve un nuovo link.
@@ -1598,6 +1599,7 @@ E sui portali? Con i soli calendari iCal ai portali passano solo le date occupat
 
 Funzionalità: Prezzo base, weekend, pulizia, soggiorno minimo; Cosa fa: I prezzi e le regole fissi della casa; Dove si trova: Procedura «Aggiungi immobile» › passo «Prezzi»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Impostare i prezzi: prezzo base, weekend e pulizia
 Funzionalità: Sconti per soggiorni lunghi; Cosa fa: Fino a 5 fasce di sconto in base alle notti; Dove si trova: Passo «Prezzi» › «Sconti per soggiorni lunghi»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Impostare gli sconti per soggiorni lunghi
+Funzionalità: Supplementi per bambini e animali; Cosa fa: Fino a 3 fasce d'età per i bambini fino a 17 anni e un supplemento per gli animali; Dove si trova: Passo «Prezzi» › «Bambini e animali»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Far pagare bambini e animali
 Funzionalità: Calcolo del prezzo con l'AI; Cosa fa: Propone prezzo, weekend, pulizia e soggiorno minimo; Dove si trova: Passo «Prezzi» › «Vuoi che calcoli io il prezzo con l'AI?»; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Su attivazione; Come si usa: Calcolare il prezzo con l'AI
 Funzionalità: Suggerimenti stagionali; Cosa fa: Prezzo suggerito per ogni notte dei prossimi 90 giorni, secondo stagioni e festività; Dove si trova: Scheda immobile › Panoramica › «Prezzi» › «Gestisci i suggerimenti»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Attivare e usare i suggerimenti stagionali
 Funzionalità: Cambia più giorni; Cosa fa: Cambia prezzo e restrizioni di più giorni e più immobili in una volta; Dove si trova: Calendario › «Cambia più giorni»; Chi può usarla: gestore, amministratore (permesso di modifica degli immobili); Disponibilità: Disponibile; Come si usa: Cambiare prezzo e regole di più giorni e immobili
@@ -1610,8 +1612,9 @@ Funzionalità: Prezzo di un singolo giorno; Cosa fa: Prezzo e restrizioni di una
 Come CasaZen calcola il prezzo di un soggiorno. Lo stesso calcolo vale per il preventivo che vede l'ospite, per la prenotazione e per quello che vedi tu:
 1. Notte per notte. Per ogni notte vale, nell'ordine: il prezzo che hai impostato per quella data (anche quello di un suggerimento che hai confermato); altrimenti il prezzo base con il supplemento weekend, se la notte comincia di venerdì o di sabato; altrimenti il prezzo base. Un prezzo scelto per una data vince su tutto: il supplemento weekend non si aggiunge.
 2. Sconto per soggiorni lunghi. Se il soggiorno raggiunge una fascia, la percentuale di quella fascia (la più alta raggiunta) si toglie dal totale delle notti.
-3. Pulizia. Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
-4. Imposta di soggiorno. Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi Imposta di soggiorno, archivio documenti e check-out).
+3. Bambini e animali (su attivazione). Se hai impostato le fasce d'età o il supplemento animali, si aggiungono qui. Lo sconto non li tocca.
+4. Pulizia. Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
+5. Imposta di soggiorno. Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi Imposta di soggiorno, archivio documenti e check-out).
 Esempio. Prezzo base € 100,00, supplemento weekend 20%, pulizia € 50,00, sconto 10% da 7 notti. Un soggiorno di 7 notti da lunedì a lunedì ha 5 notti a € 100,00 e 2 notti weekend (venerdì e sabato) a € 120,00: € 740,00. Sconto 10%: − € 74,00. Pulizia: + € 50,00. Totale € 716,00, più l'imposta di soggiorno. Un soggiorno di 3 notti da venerdì ha 2 notti weekend e 1 normale: € 340,00 + pulizia € 50,00 = € 390,00.
 Dove stanno i prezzi. Nel menu non c'è una voce «Prezzi»: ecco dove si imposta ogni cosa.
 Cosa: Prezzo base, supplemento weekend, pulizia, soggiorno minimo, sconti; Dove lo imposti: Procedura «Aggiungi immobile», passo «Prezzi» (si riapre da «Completa», da «Riprendi configurazione» o da «Modifica» nel «Riepilogo» dell'ultimo passo)
@@ -1623,6 +1626,8 @@ Cosa arriva ai portali. Con i calendari iCal passano ai portali solo le date occ
 Sconti. Gli unici sconti che CasaZen applica da solo sono quelli per soggiorni lunghi. Non ci sono sconti last minute né codici promozionali: se vuoi un prezzo più basso per certe date, scrivilo tu per quelle date nel Calendario o con «Cambia più giorni».
 Soggiorno minimo. Nella procedura va da 1 a 30 notti (1 = nessun minimo) e vale per le prenotazioni dal tuo sito: non limita le prenotazioni che inserisci tu. Per date particolari puoi impostare un minimo (da 1 a 365 notti) con «Cambia più giorni».
 Supplemento per ospite in più. In «Regole» scrivi quanto chiedi a notte per ogni ospite oltre la capienza (da 0 a 1.000 €; vuoto = non accetti ospiti in più). Per ora gli ospiti lo leggono tra le regole: non viene aggiunto da solo al prezzo del soggiorno.
+Bambini e animali (su attivazione, vedi Cosa significa «Su attivazione»?). Se non imposti nulla, i bambini fino a 17 anni non pagano il soggiorno: pagano solo l'imposta di soggiorno, se il Comune la chiede per la loro età. Nel passo «Prezzi», sezione «Bambini e animali», puoi creare fino a 3 fasce d'età (per esempio 0–2 anni gratis, 3–12 anni € 15,00, 13–17 anni € 25,00): l'importo vale per bambino e per notte, e un bambino che non rientra in nessuna fascia non paga. Se le fasce hanno importi diversi, all'ospite viene chiesta l'età di ogni bambino; finché non la indica, il prezzo è una stima calcolata come se tutti i bambini avessero 17 anni. Il supplemento animali è un importo unico che scegli tu: «Una volta a soggiorno» o «A notte». Si aggiunge solo se l'ospite dice che viaggia con animali, e solo se nelle regole della casa gli animali sono ammessi. I supplementi valgono per le prenotazioni dal tuo sito e per quelle che inserisci o modifichi tu (lì si aggiunge il supplemento bambini; quello per gli animali no). Non arrivano ai portali.
+Esempio. 7 notti, 2 adulti e 2 bambini di 1 e 8 anni, fasce 0–2 gratis e 3–12 € 15,00, supplemento animali € 30,00 a soggiorno con un cane: bambini 1 × € 15,00 × 7 notti = € 105,00; animali € 30,00. Si aggiungono al prezzo delle notti e alla pulizia; l'imposta di soggiorno resta a parte.
 Deposito cauzionale. Nel modulo «Modifica immobile» c'è il campo «Deposito cauzionale» (da 0 a 50.000 €). È un dato della casa: CasaZen non lo somma al prezzo del soggiorno.
 Suggerimenti stagionali. Sono prezzi proposti, calcolati dal prezzo base e dalle tue regole su stagioni e festività. Restano proposte finché non li confermi; quando confermi una notte, quel prezzo vale per quella data come un prezzo scelto da te. Se cambi il prezzo base dopo il calcolo, CasaZen te lo dice («I suggerimenti non sono aggiornati») e va ricalcolato.
 Calcolo con l'AI. Parte dai dati della casa (ospiti, camere, metri quadri, dotazioni), dalla zona e, se ce ne sono almeno 3, dai prezzi delle case simili pubblicate su CasaZen nello stesso comune: mai l'indirizzo, mai i dati di altri gestori. È una stima: più sono completi i passi precedenti, più è precisa. Non cambia nulla senza il tuo sì.
@@ -1652,6 +1657,16 @@ Ti serve: il permesso di modifica degli immobili. Per esempio, per uno sconto a 
 4. Per togliere una fascia premi «Togli». Se togli tutte le fasce, gli sconti spariscono.
 Lo sconto si toglie dal soggiorno; pulizia e imposta di soggiorno non cambiano. Se un soggiorno raggiunge più fasce, vale quella con più notti. Lo sconto non cambia il prezzo di una singola notte nel calendario: vale sul soggiorno intero.
 Nota: non esistono sconti last minute né codici promozionali.
+
+#### Far pagare bambini e animali
+
+Su attivazione (vedi Cosa significa «Su attivazione»?): se nel passo «Prezzi» non vedi la sezione «Bambini e animali», per la tua organizzazione non è attiva. Ti serve: il permesso di modifica degli immobili.
+1. Nel passo «Prezzi» vai a «Bambini e animali».
+2. Sotto «Bambini fino a 17 anni» premi «Aggiungi una fascia». Scegli l'età in «Fascia 1: da» e in «Fascia 1: fino a» (da 0 a 17 anni) e scrivi in «Fascia 1: a notte per bambino (€)» quanto paga ogni bambino a notte, da 0 a 1.000. Lascia vuoto o scrivi 0 per una fascia gratuita.
+3. Puoi aggiungere fino a 3 fasce. Due fasce non possono coprire la stessa età. Per togliere una fascia premi «Togli»: senza fasce i bambini non pagano il soggiorno.
+4. Sotto «Animali» scrivi il «Supplemento animali (€)», da 0 a 1.000, e scegli se si paga «Una volta a soggiorno» o «A notte». Lascia vuoto se non chiedi un supplemento.
+5. Premi «Continua». Al passo «Regole» controlla che gli animali siano ammessi: se non lo sono, il supplemento non si applica.
+I supplementi compaiono nella scheda del prezzo che vede l'ospite, come righe a parte («1 bambino 3–12 anni × € 15,00 a notte», «Supplemento animali»), e nel riepilogo del prezzo delle prenotazioni che inserisci tu. Le prenotazioni già fatte non cambiano.
 
 #### Calcolare il prezzo con l'AI
 
@@ -1723,7 +1738,8 @@ Nota: se i pagamenti online sono attivi, gli ospiti possono anche chiedere di pa
 - Sconti per soggiorni lunghi: al massimo 5 fasce, da 2 a 365 notti, percentuale sopra 0 e fino a 100. Non ci sono sconti last minute né codici promozionali.
 - Il supplemento weekend si applica alle notti che cominciano di venerdì o di sabato e si calcola notte per notte, arrotondato al centesimo.
 - Un prezzo scelto per una data prevale sul prezzo base e sul supplemento weekend.
-- Lo sconto per soggiorni lunghi non si applica a pulizia e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
+- Bambini e animali (su attivazione): al massimo 3 fasce d'età, da 0 a 17 anni e senza sovrapposizioni; importo per bambino a notte da € 0,00 a € 1.000,00. Supplemento animali da € 0,00 a € 1.000,00, una volta a soggiorno o a notte. Senza fasce i bambini non pagano il soggiorno.
+- Lo sconto per soggiorni lunghi non si applica a pulizia, supplementi per bambini e animali e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
 - «Cambia più giorni»: fino a 50 case e 366 giorni per volta; prezzo da € 0,01 a € 100.000; minimo e massimo da 1 a 365 notti; anticipo da 0 a 730 giorni. Non tocca i giorni passati né le prenotazioni già fatte.
 - Moltiplicatore dei suggerimenti stagionali: da 0,1 a 5. I suggerimenti coprono i prossimi 90 giorni e si aggiornano ogni giorno o ogni settimana.
 - Il calcolo con l'AI usa i prezzi delle case simili solo se ne esistono almeno 3 nello stesso comune. Non usa mai l'indirizzo né i dati di altri gestori.
@@ -1765,6 +1781,14 @@ No. Sono proposte: valgono solo le notti che confermi con «Applica».
 
 Sì, dal calendario (pannello del giorno) o con «Cambia più giorni» scegliendo «Imposta» su «Prezzo».
 
+#### I bambini pagano il soggiorno?
+
+Solo se lo decidi tu: nel passo «Prezzi», sezione «Bambini e animali» (su attivazione), crei fino a 3 fasce d'età con l'importo per bambino a notte. Senza fasce i bambini fino a 17 anni non pagano il soggiorno; l'imposta di soggiorno invece segue le regole del Comune. Vedi Far pagare bambini e animali.
+
+#### Posso chiedere un supplemento per gli animali?
+
+Sì, nella stessa sezione «Bambini e animali» (su attivazione): un importo unico, una volta a soggiorno o a notte. Si aggiunge solo se l'ospite viaggia con animali e se nelle regole della casa gli animali sono ammessi.
+
 #### Il prezzo include l'imposta di soggiorno?
 
 No. L'imposta si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune.
@@ -1790,6 +1814,8 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 - Prezzo base: prezzo di una notte quando non c'è nessun'altra regola.
 - Supplemento weekend: percentuale in più sulle notti che cominciano di venerdì o di sabato.
 - Fascia di sconto: sconto per soggiorni lunghi a partire da un certo numero di notti.
+- Fascia d'età: intervallo di età dei bambini (da 0 a 17 anni) con il suo importo per bambino a notte.
+- Supplemento animali: importo in più per chi viaggia con animali, una volta a soggiorno o a notte.
 - Suggerimento stagionale: prezzo proposto per una notte secondo stagioni e festività.
 - Moltiplicatore: numero per cui si moltiplica il prezzo base (1,3 = +30%).
 - Restrizioni: soggiorno minimo e massimo, arrivi e partenze chiusi, anticipo minimo e massimo.
@@ -1909,10 +1935,10 @@ Ogni riga mostra ospite (con le iniziali) e immobile, il giorno di arrivo in evi
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario»; l'immobile e le date; nome ed e-mail dell'ospite (l'e-mail serve per mandargli il check-in online); sapere come pagherà (link di pagamento, bonifico o in struttura). Dopo la creazione il soggiorno è subito Confermato.
 1. Apri Affitti brevi › Prenotazioni e premi «Nuova prenotazione». Se arrivi dalla scheda di un immobile, l'immobile è già scelto.
-2. Passo Soggiorno: scegli l'immobile, l'«Arrivo (check-in)» e la «Partenza (check-out)», poi gli «Adulti» (18 anni o più) e i «Minori». Se il comune chiede l'età dei minori per la tassa di soggiorno, ti viene chiesta.
+2. Passo Soggiorno: scegli l'immobile, l'«Arrivo (check-in)» e la «Partenza (check-out)», poi gli «Adulti» (18 anni o più) e i «Minori». Se il comune chiede l'età dei minori per la tassa di soggiorno, o se l'immobile ha prezzi diversi per età dei bambini (su attivazione), ti viene chiesta.
 3. Premi «Avanti». CasaZen controlla se le date sono libere, anche nel tuo channel manager se l'immobile è collegato. Se sono occupate, ti propone le date libere più vicine con «Usa …». Se sono già bloccate dal calendario di un portale, puoi premere «Collega» per completare quella prenotazione invece di crearne una seconda.
 4. Passo Ospite: «Nome e cognome» ed «Email» bastano. L'email serve perché l'ospite riceva il link per il check-in online. Telefono e note sono facoltativi. I documenti e i dati di tutti gli ospiti li compila l'ospite con il check-in online.
-5. Passo Prezzo: il prezzo lo calcola CasaZen dalle impostazioni dell'immobile (notti, pulizia, tassa di soggiorno). Cambia il «Totale della prenotazione» solo se hai concordato un altro prezzo; con «Torna al prezzo calcolato» annulli la modifica. La tassa di soggiorno resta quella calcolata.
+5. Passo Prezzo: il prezzo lo calcola CasaZen dalle impostazioni dell'immobile (notti, pulizia, supplemento bambini se impostato, tassa di soggiorno). Cambia il «Totale della prenotazione» solo se hai concordato un altro prezzo; con «Torna al prezzo calcolato» annulli la modifica. La tassa di soggiorno resta quella calcolata.
 6. Passo Pagamento (non c'è se stai completando una prenotazione di un portale): scegli «Link di pagamento» (l'ospite paga online con carta e l'incasso si registra da solo), «Bonifico» o «Paga in struttura» (in questi due casi segni tu l'incasso).
 7. Passo Riepilogo: leggi «Cosa succede quando crei la prenotazione» e premi «Crea la prenotazione».
 8. Nella schermata finale vedi che cosa è andato a buon fine e cosa resta da fare. Con «Crea e invia il link» mandi il link di pagamento. Con «Apri la prenotazione» passi alla scheda.
@@ -2177,7 +2203,7 @@ Cosa compila l'ospite. I passaggi sono (alcuni compaiono solo se attivi; i passi
 2. Ospiti: tutti quelli che soggiornano, minori compresi (la legge chiede i dati di ognuno). Per ogni persona: tipo (ospite singolo, capofamiglia, capogruppo, familiare, membro del gruppo), nome, cognome, sesso, data di nascita, luogo di nascita (comune e provincia, oppure stato estero), cittadinanza. Residenza e altri dati facoltativi, o richiesti dalla tua regione, compaiono quando servono.
 3. Documento d'identità: tipo, numero, luogo di rilascio e scadenza. Serve solo all'ospite singolo, al capofamiglia o al capogruppo, non ai familiari.
 4. Imposta di soggiorno (su attivazione): se la tassa è dovuta e puoi incassarla online, l'ospite può pagarla con la carta. Altrimenti gli viene detto che la paga a te in struttura, che è già compresa nel pagamento o che la incassa il portale.
-5. Verifica dell'identità (su attivazione): l'ospite sceglie tra «Verifica automatica» e «Verifica con una persona». Con la verifica automatica dà il consenso al controllo del volto, fotografa il documento (fronte e retro) e segue i movimenti del viso indicati a schermo. Con la verifica con una persona non c'è nessun confronto automatico del viso. Il documento non viene archiviato. Se la verifica automatica non riesce, l'ospite può rifare i tentativi che restano oppure passare alla verifica con una persona: tu vieni avvisato e decidi tu.
+5. Verifica dell'identità (su attivazione): l'ospite sceglie tra «Verifica automatica» e «Verifica con una persona». Con la verifica automatica dà il consenso al controllo del volto, fotografa il documento (fronte e retro) e segue i movimenti del viso indicati a schermo. Con la verifica con una persona non c'è nessun confronto automatico del viso. Il documento non viene archiviato. Se la verifica automatica non riesce, l'ospite può rifare i tentativi che restano oppure passare alla verifica con una persona: tu vieni avvisato e decidi tu. Se è attiva la revisione con le foto e il confronto automatico non basta, CasaZen conserva cifrati, per al massimo 48 ore, la parte della foto del documento con il ritratto e fino a tre immagini del viso, perché chi decide possa confrontarli; l'ospite lo legge nel consenso prima di iniziare (fuori dal Ticino, dove non si conserva nulla).
 6. Informativa e consensi: l'ospite legge l'informativa privacy; il consenso al marketing (email, WhatsApp) è facoltativo e non blocca il check-in.
 7. Fattura (facoltativo): l'ospite può dirti se gli serve la fattura e a chi intestarla (persona o azienda, codice fiscale o partita IVA, PEC, codice destinatario). Se ora non ha i dati, li chiederai tu.
 Alla fine l'ospite vede «Check-in completato!». Se riapre il link dopo l'invio, i dati non vengono più mostrati, per proteggere la sua privacy: per correggerli ti contatta.
@@ -2238,9 +2264,10 @@ Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il li
 #### Capire a che punto è il check-in online
 
 1. Apri la prenotazione › «Check-in online».
-2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link.
-3. Sotto trovi «Alloggiati Web»: lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
-4. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
+2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».
+3. Nella scheda «Alloggiati Web» (a destra sullo schermo largo, più in basso sul telefono) trovi lo stato della comunicazione e, se mancano dati, «Dati ospite incompleti».
+4. Se è attiva la verifica dell'identità, sotto lo stato del check-in trovi «Identità dell'ospite», con lo stesso stato della pagina Adempimenti: «In regola», «In corso» o «Da fare». Quando serve una decisione, chi può decidere trova «Confronta le foto» se CasaZen ha conservato le foto per la revisione, altrimenti «Apri le verifiche», che porta a Cruscotto › Verifiche. In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo: l'ospite non riceve il codice di accesso) o «Richiedi una nuova foto» (l'ospite riceve un nuovo link). Dopo la scelta le foto vengono cancellate; se nessuno decide, vengono cancellate comunque entro 48 ore. Se l'ospite ha inviato il modulo senza verificare l'identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.
+5. Per un elenco di tutte le prenotazioni in attesa usa, in Prenotazioni, il filtro «Check-in online» (Documenti ricevuti, Link da inviare, In attesa dell'ospite: la corrispondenza con i cartellini è nella tabella sopra) o la vista «Documenti da ricevere».
 
 #### Fare il check-in guidato al posto dell'ospite
 
@@ -3347,8 +3374,8 @@ Funzionalità: Inserimento del CIN; Cosa fa: Salva il codice e ne controlla il f
 Funzionalità: Identificazione e accesso; Cosa fa: Imposta il codice della serratura di ogni immobile e apre il QR di ingresso; Dove si trova: Impostazioni › Identificazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Impostare il codice della serratura
 Funzionalità: Verifica dell'identità dell'ospite; Cosa fa: L'ospite fotografa il documento e scatta un selfie; il volto è confrontato con il documento; Dove si trova: Check-in online dell'ospite; Chi può usarla: ospite; Disponibilità: Su attivazione; Come si usa: Capire la verifica dell'identità
 Funzionalità: Decisione dell'operatore; Cosa fa: Una persona approva, rifiuta o chiede una nuova foto; Dove si trova: Cruscotto › Verifiche; Chi può usarla: chi può decidere le verifiche; Disponibilità: Disponibile; Come si usa: Registrare la decisione su una verifica d'identità
-Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
-Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
+Funzionalità: Notifica alla polizia del Ticino; Cosa fa: Prepara il file da caricare sul portale cantonale e tiene traccia del giorno; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: chi può leggere i dati degli ospiti; per dichiarare, chi può inviare i dati degli ospiti; Disponibilità: Disponibile; Come si usa: Notificare gli ospiti alla polizia del Ticino
+Funzionalità: Notifica agli altri cantoni; Cosa fa: Prepara i dati da copiare sul portale dell'autorità del cantone; Dove si trova: Adempimenti (voce «Notifica»), scheda immobile, prenotazione › Check-in online; Chi può usarla: come sopra; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti in un altro cantone
 Funzionalità: Avvisi sulle 24 ore del Ticino; Cosa fa: E-mail e notifiche prima e dopo la scadenza; Dove si trova: Arrivano da sole; Chi può usarla: chi può inviare i dati degli ospiti; Disponibilità: Su attivazione; Come si usa: Notificare gli ospiti alla polizia del Ticino
 
 ### Come funziona
@@ -3398,6 +3425,7 @@ Canton Ticino. La polizia del Canton Ticino vuole ogni ospite notificato entro 2
 - Una volta caricato il file, il giorno si chiude con la dichiarazione «Ho caricato il file» oppure caricando la ricevuta del portale (il riepilogo come PDF, immagine o CSV, fino a 10 MB). Il giorno si chiude anche senza ricevuta.
 - Se scarichi di nuovo il file di un giorno già chiuso, CasaZen ti chiede conferma: se lo carichi ancora, il portale potrebbe creare notifiche doppie.
 Altri cantoni (su attivazione). Ogni cantone ha una regola sua: alcuni chiedono solo un registro da tenere, altri una notifica a un'autorità. CasaZen mostra, nella scheda «Notifica degli ospiti nel tuo cantone», quattro riquadri con la loro icona («Obbligo», «Scadenza», «Conservazione», «Come») e un livello di certezza («Verificato», «Parzialmente verificato», «Non verificato»; il «?» accanto al titolo dice che cosa significa: «Letto sulle fonti ufficiali», «Le fonti non sono tutte ufficiali o non dicono tutto», «Non abbiamo trovato una fonte ufficiale»): in ogni caso verifica con il comune o la polizia, perché CasaZen non dà consulenza legale. Dove la notifica è prevista, ti prepara i dati ospite per ospite da copiare sul portale del cantone; non c'è un file. Per i cantoni dove le fonti non indicano una scadenza la riga dice «Scadenza non nota». Se le fonti non dicono con certezza che la notifica vale per chi affitta una casa privata, decidi tu e puoi cambiare la risposta nella scheda dell'immobile.
+Nella prenotazione. Per un soggiorno in un immobile svizzero la scheda «Check-in online» della prenotazione mostra il riquadro della notifica svizzera al posto di quello di Alloggiati Web: lo stato della notifica del giorno di arrivo («Da notificare», «Scadenza superata», «In attesa dell’arrivo», «Notificata»), la scadenza e il pulsante «Apri la notifica dell’arrivo». Negli altri cantoni il riquadro mostra anche «Obbligo», «Scadenza» e «Come» del cantone e il pulsante «Apri il registro ospiti»; dove CasaZen non prepara la notifica rimanda a «Adempimenti dell’immobile». La «Cronologia» di questi soggiorni non ha la voce di Alloggiati Web.
 Avvisi (su attivazione). Per il Ticino, e per i giorni dei cantoni che li hanno, CasaZen avvisa chi può inviare i dati degli ospiti: la sera del giorno di arrivo (o 2 ore dopo l'arrivo previsto), 6 ore prima della scadenza, alla scadenza e con al massimo 2 promemoria a distanza di 24 ore, finché il giorno non è chiuso. L'e-mail va all'indirizzo dell'organizzazione e non contiene mai nomi o numeri di documento, solo i tipi di dato che mancano.
 
 #### Differenze per paese dell'immobile
@@ -3459,7 +3487,7 @@ Ti serve: il permesso di decidere le verifiche.
 #### Notificare gli ospiti alla polizia del Ticino
 
 Ti serve: un immobile in Ticino; il permesso di leggere i dati degli ospiti (per scaricare il file) e di inviare i dati degli ospiti (per dichiarare il giorno); le tue credenziali del portale delle notifiche e l'app di autenticazione; un computer (si scarica un file e lo si carica sul portale).
-1. In Adempimenti cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia». Si apre la finestra «Notifica alla polizia: {immobile}».
+1. In Adempimenti cerca la voce «Notifica alla polizia gli ospiti arrivati il {data}» e premi «Notifica», oppure apri la scheda dell'immobile e premi «Notifica gli ospiti alla polizia», oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica alla polizia (Ticino)», e premi «Apri la notifica dell’arrivo». Si apre la finestra «Notifica alla polizia: {immobile}».
 2. Se manca il numero identificativo, scrivilo in «Numero identificativo LEAR / NO-LEAR» e premi «Salva».
 3. Passo Ospiti da notificare: controlla gli arrivi del giorno. Se un ospite non è nel file perché mancano dati, premi «Completa i dati» o apri la prenotazione.
 4. Passo Scarica il file: premi «Scarica il file (CSV)» (o «Scarica in formato XML»). Per un gruppo di 6 o più premi anche «Scarica la scheda del gruppo di {nome}».
@@ -3472,7 +3500,7 @@ Nota: il vecchio indirizzo della notifica del Ticino non è più una pagina: apr
 #### Notificare gli ospiti in un altro cantone
 
 Su attivazione (Cosa significa «Su attivazione»?). Funziona come per il Ticino, ma senza file.
-1. In Adempimenti premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»).
+1. In Adempimenti premi «Notifica» sulla voce «Notifica all'autorità gli ospiti arrivati il {data}», oppure apri la scheda dell'immobile («Apri la notifica degli ospiti»), oppure apri la prenotazione, scheda «Check-in online», riquadro «Notifica degli ospiti (Svizzera)», e premi «Apri la notifica dell’arrivo».
 2. Leggi i riquadri «Obbligo», «Scadenza», «Conservazione» e «Come» e il livello di certezza.
 3. Passo Ospiti: usa «Copia tutto» per ogni ospite o «Copia {campo}» per ogni dato.
 4. Passo Apri il portale: premi «Apri il portale ufficiale», incolla i dati e conferma.
@@ -3573,13 +3601,14 @@ Sezione: Adempimenti · Si trova in: Affitti brevi › Incassi › Documenti; Re
 
 ### In breve
 
-CasaZen calcola l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è), tiene i totali per comune e per periodo, ti fa registrare i versamenti e conservare le ricevute. CasaZen non paga il comune e non presenta la dichiarazione: le fai tu o il tuo commercialista, poi le registri qui. In Documenti trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel check-out chiudi il soggiorno con i controlli finali.
+CasaZen calcola l'imposta di soggiorno di ogni soggiorno con la tariffa del comune (o con quella che inserisci tu se il comune non c'è; per un immobile in Svizzera, in franchi con le regole del cantone), tiene i totali per comune e per periodo, ti fa registrare i versamenti e conservare le ricevute. CasaZen non paga il comune e non presenta la dichiarazione: le fai tu o il tuo commercialista, poi le registri qui. In Documenti trovi tutto in un posto (fatture, ricevute, prove, contratti) e nel check-out chiudi il soggiorno con i controlli finali.
 
 ### Funzionalità
 
 Funzionalità: Calcolo dell'imposta; Cosa fa: Calcola l'imposta del soggiorno notte per notte con la tariffa del comune; Dove si trova: Automatico (prenotazioni, attivazione, check-out); Chi può usarla: gestore, amministratore; Disponibilità: Disponibile dove il comune ha una tariffa; Come si usa: Capire come CasaZen calcola l'imposta
 Funzionalità: Tariffa nell'attivazione; Cosa fa: Mostra tariffa, notti tassate al massimo, esenzione per età, data di inizio, fonte; Dove si trova: Passo «Imposta di soggiorno» dell'attivazione; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Capire come CasaZen calcola l'imposta
-Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile; Come si usa: Inserire la tariffa del tuo comune
+Funzionalità: Tariffa inserita da te; Cosa fa: Se il comune non ha una tariffa in CasaZen, la inserisci tu e CasaZen ricalcola; Dove si trova: Check-in guidato › passo «Imposta di soggiorno» › «Inserisci l'imposta del tuo comune»; Chi può usarla: chi può modificare gli immobili; Disponibilità: Disponibile (solo immobili in Italia); Come si usa: Inserire la tariffa del tuo comune
+Funzionalità: Tassa di soggiorno in Svizzera; Cosa fa: Calcola la tassa in franchi con le regole del cantone, ospite per ospite; Dove si trova: Check-in guidato › passo «Imposta di soggiorno»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile per i cantoni che CasaZen conosce (per ora il Ticino); Come si usa: Controllare la tassa di un soggiorno in Svizzera
 Funzionalità: Imposta dovuta e versata; Cosa fa: Per ogni comune e periodo: dovuta, versata, saldo, stato, ricevute; Dove si trova: Report › Imposta di soggiorno; Chi può usarla: gestore, amministratore, commercialista; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Registra versamento»; Cosa fa: Annota quanto hai già versato al comune e allega la ricevuta (non paga nulla); Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può modificare i pagamenti; Disponibilità: Disponibile; Come si usa: Registrare un versamento al comune
 Funzionalità: «Scarica CSV»; Cosa fa: File del riepilogo per il periodo; Dove si trova: Imposta di soggiorno: dovuta e versata; Chi può usarla: chi può leggere i pagamenti; Disponibilità: Disponibile; Come si usa: Scaricare il riepilogo dell'imposta
@@ -3605,6 +3634,15 @@ Le regole:
 - Arrotondamento. Ogni importo per ospite e per notte è arrotondato al centesimo e poi sommato: il totale è esatto al centesimo.
 - Senza tariffa. Se per una notte non c'è una tariffa, non c'è nessun importo: CasaZen non mette mai zero né una stima, e la prenotazione prosegue senza imposta.
 - Esenzioni. CasaZen conosce questi motivi di esenzione: residente nel comune, soggiorno per cure o motivi sanitari, familiare del gestore, forze dell'ordine o altro servizio pubblico in servizio, accompagnatore di una persona con disabilità, altra esenzione prevista dal comune. I minori esenti per età lo sono in automatico. Le altre esenzioni le scegli tu, ospite per ospite (check-in e check-out guidati): CasaZen non controlla che tu ne abbia diritto.
+
+#### Immobili in Svizzera
+
+Per un immobile in Svizzera la tassa di soggiorno non segue le tariffe dei comuni italiani: CasaZen la calcola in franchi con le regole del cantone dell'immobile che conosce (per ora soltanto il Ticino), a persona per notte. Le regole:
+- Il cantone si ricava dal comune svizzero scelto nei dati dell'immobile. Senza quel comune non c'è nessun importo.
+- Età. In Ticino chi ha meno di 14 anni non paga: servono le date di nascita di tutti gli ospiti. Chi compie 14 anni durante il soggiorno paga le notti a partire da quella del compleanno.
+- Soggiorni lunghi. In Ticino un soggiorno di almeno tre mesi ha una tassa forfettaria: CasaZen non la calcola.
+- Nessuna tariffa da inserire e nessun motivo di esenzione da scegliere: le regole sono quelle del cantone, e le esenzioni diverse dall'età non sono gestite.
+- Chi la incassa. Se per il portale della prenotazione la tassa la incassa il portale, non devi incassarla tu; altrimenti la incassi tu.
 Nota: la tariffa registrata in CasaZen è un aiuto, non la fonte ufficiale. Nell'attivazione vedi «Fonte ufficiale del comune» e l'avviso «Tariffa registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti sul sito del comune.»
 
 #### Dove si configura
@@ -3692,6 +3730,14 @@ Ti serve: il permesso di modificare gli immobili; l'importo e le regole del comu
 5. Premi «Salva e ricalcola»: CasaZen mostra l'importo ospite per ospite.
 Nota: la tariffa che inserisci resta tua (non la vede nessun altro) e vale per il comune dell'immobile. È sempre un importo fisso a persona per notte: non si inserisce una percentuale. Non puoi inserirla dove esiste già una tariffa ufficiale («Per questo comune esiste già un'aliquota ufficiale: vale quella e non puoi inserirne un'altra»).
 
+#### Controllare la tassa di un soggiorno in Svizzera
+
+1. Apri la prenotazione da Prenotazioni e avvia il check-in guidato (vedi Ospiti e check-in online) fino al passo Imposta di soggiorno.
+2. Leggi l'importo ospite per ospite, in franchi: un minore esente per età è segnato «Esente per età (automatico)». Nel «Riepilogo del soggiorno» l'aliquota è indicata come «… a persona per notte (del cantone TI)».
+3. Se compare «Tassa di soggiorno non calcolata», il testo dice perché: manca il comune svizzero dell'immobile (premi «Apri i dati dell'immobile» e sceglilo), il cantone non ha ancora regole in CasaZen, oppure il soggiorno in Ticino dura almeno tre mesi. In questi casi non c'è nessun importo.
+4. Se il passo dice che in Ticino chi ha meno di 14 anni non paga, torna al passo degli ospiti e inserisci la data di nascita di tutti.
+Nota: «Inserisci l'imposta del tuo comune» per un immobile in Svizzera non c'è: la tariffa del comune vale solo per gli immobili in Italia.
+
 #### Registrare un versamento al comune
 
 Ti serve: il permesso di modificare i pagamenti e l'accesso a tutti gli immobili; la ricevuta del versamento (PDF, JPEG o PNG, fino a 10 MB) se vuoi allegarla. Questo pulsante non paga nulla: annota in CasaZen che hai già versato tu al comune, fuori da CasaZen.
@@ -3778,6 +3824,7 @@ Se non hai risposto a un passo obbligatorio compare un avviso (per esempio «Con
 - Ricevute e prove restano 5 anni; poi CasaZen le cancella.
 - Anonimizzazione e cancellazione non si possono annullare.
 - CasaZen non presenta dichiarazioni né paga il comune per te.
+- Svizzera: CasaZen calcola la tassa solo per i cantoni di cui ha le regole (per ora il Ticino); non gestisce le esenzioni diverse dall'età né la tassa forfettaria dei soggiorni di almeno tre mesi in Ticino.
 
 ### Domande frequenti
 
@@ -3792,6 +3839,10 @@ Verifica con il comune se l'imposta è dovuta e con quale tariffa. Puoi attivare
 #### Dove inserisco la tariffa del mio comune?
 
 Nel check-in guidato di una prenotazione, passo «Imposta di soggiorno», pulsante «Inserisci l'imposta del tuo comune». La voce «Inserisci l'imposta di soggiorno del comune» in Adempimenti non ha un pulsante, perché la scheda dell'immobile non ha il campo: il motivo che la accompagna ti manda al check-in guidato di un soggiorno.
+
+#### Il mio immobile è in Svizzera: devo inserire la tariffa del comune?
+
+No. Per un immobile in Svizzera CasaZen calcola la tassa in franchi con le regole del cantone (per ora il Ticino) e non ti chiede nessuna tariffa. Se non vedi nessun importo, il check-in guidato ti dice perché: di solito manca il comune svizzero nei dati dell'immobile.
 
 #### Quando devo dichiarare e versare l'imposta di soggiorno?
 
@@ -8121,6 +8172,7 @@ Cosa: Logo, copertina, tema, caratteri, colore, slogan; Dove lo decidi: Impostaz
 Cosa: Informativa privacy e termini di prenotazione; Dove lo decidi: Impostazioni › Documenti sito
 Cosa: Quali case compaiono; Dove lo decidi: Immobili: casa attiva, non in pausa e con «Mostra la casa sul sito» acceso (Immobili)
 Cosa: Foto (la prima è la copertina), descrizione, servizi, regole della casa, politica di cancellazione; Dove lo decidi: Scheda dell'immobile (Immobili)
+Cosa: Posizione della casa sulla mappa della sezione «Zona»; Dove lo decidi: Scheda dell'immobile: Latitudine e Longitudine; se mancano, il centro del comune (Immobili)
 Cosa: Prezzi, notti minime, date libere; Dove lo decidi: Prezzi e calendario (Prezzi e tariffe, Prenotazioni e calendario)
 Cosa: Pagamento con carta; Dove lo decidi: Impostazioni › Stripe Connect (Incassi e pagamenti)
 Cosa: Indirizzo e dominio proprio; Dove lo decidi: Impostazioni › Dominio pubblico (Dominio, widget e plugin WordPress)
@@ -8144,9 +8196,9 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 
 1. Pagina iniziale del sito. Copertina, nome, slogan e una barra di ricerca con Dove, Arrivo, Partenza e Ospiti. Sotto: le categorie («Mare», «Centro storico», «Con piscina»…), «Le nostre case», «Perché prenotare direttamente» con un esempio di conto, le recensioni verificate, la mappa delle zone e le domande frequenti. Nel piè di pagina compaiono i contatti, i dati dell'operatore, i documenti del sito e «Powered by CasaZen».
 2. Ricerca. Con le date scelte ogni scheda mostra il totale del soggiorno (notti, pulizia e, dove il Comune la prevede, imposta di soggiorno); senza date mostra il prezzo della notte più bassa dei prossimi 30 giorni. L'ospite ordina («Consigliate», «Prezzo più basso»…), filtra (prezzo, camere, bagni, superficie, servizi, regole della casa), apre la mappa e salva i preferiti sul proprio telefono. Se non c'è nulla di libero propone date vicine.
-3. Pagina della casa. Foto, panoramica, descrizione, servizi, planimetria, zona sulla mappa, calendario con i prezzi per notte, regole, politica di cancellazione con le date esatte, recensioni, chi ospita (con «Scrivi a…» e «Chiama»). La scheda «Prenota questa casa» mostra le notti, la pulizia, l'imposta di soggiorno e il totale: nessun costo nascosto. Se le date non vanno bene dice perché (notti minime o massime, arrivi chiusi, troppi ospiti, animali non ammessi) e propone una correzione.
+3. Pagina della casa. Foto, panoramica, descrizione, servizi, planimetria, zona sulla mappa, calendario con i prezzi per notte, regole, politica di cancellazione con le date esatte, recensioni, chi ospita (con «Scrivi a…» e «Chiama»). La scheda «Prenota questa casa» mostra le notti, gli eventuali supplementi per bambini e animali (su attivazione, vedi Far pagare bambini e animali), la pulizia, l'imposta di soggiorno e il totale: nessun costo nascosto. Se le date non vanno bene dice perché (notti minime o massime, arrivi chiusi, troppi ospiti, animali non ammessi) e propone una correzione.
 4. Prenotazione in tre passi:
-   - Il soggiorno: date, ospiti e il modo di prenotare: «Prenotazione immediata» (si paga online) oppure «Su richiesta» (paga in struttura, se l'host accetta). Può aggiungere le richieste speciali.
+   - Il soggiorno: date, ospiti (con l'età dei bambini quando serve per il prezzo o per l'imposta di soggiorno) e il modo di prenotare: «Prenotazione immediata» (si paga online) oppure «Su richiesta» (paga in struttura, se l'host accetta). Può aggiungere le richieste speciali.
    - I tuoi dati: nome, cognome, e-mail, telefono (facoltativo, ma serve per le offerte su WhatsApp), paese di residenza, orario di arrivo previsto e gli eventuali extra. I documenti dei viaggiatori non si chiedono qui: arrivano dopo, con il check-in online.
    - Pagamento: sceglie «Paga ora», «Paga alla scadenza» o la richiesta «Paga in struttura», spunta il consenso a termini e privacy e conferma.
 5. Conferma. Appare «Prenotazione confermata!» con un biglietto: codice prenotazione, arrivo, partenza e totale. L'ospite può aggiungerla al calendario (Google Calendar, Outlook.com o file .ics), aprire «Gestisci la prenotazione» o scrivere all'host. Riceve anche una e-mail con il codice e il link per il check-in online.
@@ -8184,7 +8236,12 @@ Dopo troppi tentativi sbagliati il sito chiede di aspettare qualche minuto. La s
 
 #### Mappe
 
-Le mappe del sito sono schematiche e mostrano posizioni indicative: l'indirizzo esatto arriva con la conferma della prenotazione.
+Le mappe schematiche del sito mostrano posizioni indicative: l'indirizzo esatto arriva con la conferma della prenotazione.
+Nella pagina della casa la sezione «Zona» («Dove si trova») mostra dove si trova la casa su una mappa stradale (dati OpenStreetMap) che si carica da sola quando l'ospite arriva alla sezione, senza avvisi sulla pagina (in quel momento il servizio delle mappe, OpenFreeMap, riceve l'indirizzo IP dell'ospite: l'informativa privacy del sito deve citarlo). L'ospite vede le singole vie con i loro nomi, sposta la mappa, la ingrandisce con i pulsanti «+» e «−», un doppio clic o due dita e la apre a schermo intero. Il pulsante «Vista 3D» inclina la mappa e mostra gli edifici in rilievo; premuto di nuovo torna alla vista dall'alto. In basso a destra la mappa cita le sue fonti, come chiede la licenza dei dati. Il luogo sotto il nome della casa porta a questa sezione. Nel widget incorporato in un altro sito la mappa non ha lo schermo intero. Se il browser non riesce a disegnare la mappa, la sezione mostra solo il link a Google Maps.
+La precisione dipende da un'impostazione della piattaforma:
+- con la posizione esatta attiva, la mappa mette un segnaposto nel punto di Latitudine e Longitudine della scheda, visibile a chiunque già prima della prenotazione, e il link «Apri la posizione in Google Maps» apre lo stesso punto;
+- altrimenti la mappa mostra un cerchio di circa 1 km intorno alla posizione arrotondata, mai l'indirizzo, e il link «Apri la zona in Google Maps» apre la zona senza segnaposto.
+La posizione viene da Latitudine e Longitudine della scheda dell'immobile (Immobili); se mancano, dal centro del comune quando è noto, e allora non c'è segnaposto. Se il punto sulla mappa non è quello giusto, correggi quei due campi.
 
 ### Come fare
 
@@ -8767,7 +8824,7 @@ La chat del portale arriva nella tua casella Messaggi (Messaggi, assistente e re
 Ti serve: il link del tuo soggiorno (lo trovi nell'e-mail di conferma, nell'e-mail «Prepara il tuo arrivo» o in un messaggio dell'host); i dati di tutte le persone che soggiornano, minori compresi (nome, cognome, sesso, data e luogo di nascita, cittadinanza); il documento d'identità di chi lo lascia (ospite singolo, capofamiglia o capogruppo); la fotocamera del telefono se vuoi far leggere il documento a CasaZen; un selfie e il documento davanti e dietro se l'host usa la verifica dell'identità; una carta se la tassa di soggiorno si paga online. Non serve nessun account. Il check-in di norma si apre 3 giorni prima dell'arrivo: se è ancora chiuso leggi «L'host ti avviserà quando potrai fare il check-in».
 1. Apri dal telefono il link del soggiorno. Se vuoi, cambia lingua dal menu in alto (italiano, inglese, tedesco, francese, spagnolo).
 2. Premi «Fai il check-in» (oppure apri direttamente il link del check-in).
-3. Nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
+3. Se hai aperto il link da un computer o da un tablet, il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre lì, dal primo passo. Altrimenti, nel passo Documento, scegli il tipo di documento e autorizza la fotocamera. Tieni i quattro bordi dentro la cornice. Se lo scatto automatico non parte, usa il pulsante della fotocamera. Acquisisci anche il retro se richiesto. Puoi scegliere «Inserisci i dati a mano».
 4. Nello stesso passo, controlla e correggi i dati letti. Completa i campi mancanti e le anagrafiche di tutti i componenti, minori compresi. In modalità gruppo o famiglia gli estremi del documento sono richiesti solo per il capogruppo o il capofamiglia. Con «Ognuno per sé» sono richiesti per ogni ospite singolo.
 5. Se compare Verifica dell’identità, dai il consenso e scatta il selfie con la fotocamera anteriore. CasaZen riusa il documento acquisito nel passo precedente. Se compare Tassa di soggiorno, puoi pagarla con carta o leggere come saldarla in struttura.
 6. In Informativa e consensi, spunta «Ho preso visione dell’informativa» e accetta le regole della casa quando richiesto. Premi «Invia check-in».
@@ -8853,6 +8910,10 @@ Ti serve: il permesso di gestire gli ospiti.
 - Il portale non è indicizzato dai motori di ricerca.
 
 ### Domande frequenti
+
+#### Ho aperto il check-in dal computer: posso finirlo dal telefono?
+
+Sì. Su un computer o un tablet il passo Documento mostra «Continua dal telefono» con un codice QR: inquadralo con la fotocamera del telefono e il check-in si apre sul telefono, dal primo passo, dove fotografare il documento e fare il selfie è più semplice. I dati già scritti sul computer non passano sul telefono. Il codice apre il tuo check-in come il link: non condividerlo. Sul telefono il codice non compare.
 
 #### Il link del portale è lo stesso del check-in?
 

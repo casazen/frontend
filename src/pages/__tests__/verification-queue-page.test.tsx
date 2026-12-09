@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { verificationApi } from '@/api/verification.api';
 import { VERIFICATION_KEY } from '@/queries/verification';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { expectNoAxeViolations } from '@/test/axe';
 import type { PendingVerification, VerificationMetrics } from '@/types/verification.types';
 import { VerificationQueuePage } from '../VerificationQueuePage';
@@ -18,9 +20,12 @@ vi.mock('@/api/verification.api', () => ({
     requestNewPhoto: vi.fn(),
     recordVerification: vi.fn(),
     rejectVerification: vi.fn(),
+    getEvidence: vi.fn(),
+    getEvidencePicture: vi.fn(),
   },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 
 const BOOKING_A = '11111111-1111-4111-8111-111111111111';
 const BOOKING_B = '22222222-2222-4222-8222-222222222222';
@@ -100,14 +105,16 @@ function httpError(status: number, data?: unknown): AxiosError {
   });
 }
 
-function renderPage() {
+function renderPage(flags: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter>
-        <VerificationQueuePage />
-      </MemoryRouter>
-    </QueryClientProvider>,
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false }}>
+      <QueryClientProvider client={client}>
+        <MemoryRouter>
+          <VerificationQueuePage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </FeatureFlagsContext.Provider>,
   );
   return { ...view, client };
 }
@@ -373,6 +380,35 @@ describe('VerificationQueuePage (E03/F04/US03/T02)', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(screen.getByLabelText(i18n.t('verification.dialog.noteLabel'))).toHaveValue('Controllato a voce');
+  });
+
+  it('VerificationQueuePage_PhotosKeptForTheReview_OpensThemOnTheCardThatHasThemOnly', async () => {
+    vi.mocked(verificationApi.getPending).mockResolvedValue([{ ...uncertain, evidence: { count: 2, expiresAt: '2099-10-03T08:00:00Z' } }, asked]);
+    vi.mocked(verificationApi.getEvidence).mockResolvedValue([
+      { id: 'e-portrait', kind: 'documentPortrait', createdAt: '2099-10-01T08:00:00Z', expiresAt: '2099-10-03T08:00:00Z' },
+      { id: 'e-frame', kind: 'frame', createdAt: '2099-10-01T08:00:00Z', expiresAt: '2099-10-03T08:00:00Z' },
+    ]);
+    vi.mocked(verificationApi.getEvidencePicture).mockResolvedValue(new Blob(['png'], { type: 'image/png' }));
+    URL.createObjectURL = vi.fn(() => 'blob:evidence');
+    URL.revokeObjectURL = vi.fn();
+    renderPage({ checkInIdentityVerification: true, checkInIdentitySelfHosted: true, checkInIdentityReviewEvidence: true });
+    await screen.findByText('Villa Demo');
+
+    expect(card('Casa Mare').queryByRole('button', { name: 'Confronta le foto' })).not.toBeInTheDocument();
+    fireEvent.click(card('Villa Demo').getByRole('button', { name: 'Confronta le foto' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByRole('img', { name: 'Foto del documento' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('img', { name: 'Selfie 1' })).toBeInTheDocument();
+    expect(verificationApi.getEvidence).toHaveBeenCalledWith(BOOKING_A);
+  });
+
+  it('VerificationQueuePage_ReviewPhotosOff_OffersNoPhotos', async () => {
+    vi.mocked(verificationApi.getPending).mockResolvedValue([{ ...uncertain, evidence: { count: 2, expiresAt: '2099-10-03T08:00:00Z' } }]);
+    renderPage();
+    await screen.findByText('Villa Demo');
+
+    expect(screen.queryByRole('button', { name: 'Confronta le foto' })).not.toBeInTheDocument();
   });
 
   it('VerificationQueuePage_Rendered_HasNoAccessibilityViolations', async () => {

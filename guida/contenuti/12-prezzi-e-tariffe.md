@@ -3,13 +3,13 @@ id: prezzi-tariffe
 titolo: Prezzi e tariffe
 sezione: Affitti brevi
 ordine: 12
-riassunto: Come si forma il prezzo di un soggiorno e dove lo imposti: prezzo base, weekend, pulizia, soggiorno minimo, sconti per soggiorni lunghi, suggerimenti stagionali, prezzo calcolato con l'AI, modifiche su più giorni e immobili e politica di cancellazione. Cosa arriva ai portali.
+riassunto: Come si forma il prezzo di un soggiorno e dove lo imposti: prezzo base, weekend, pulizia, soggiorno minimo, sconti per soggiorni lunghi, supplementi per bambini e animali, suggerimenti stagionali, prezzo calcolato con l'AI, modifiche su più giorni e immobili e politica di cancellazione. Cosa arriva ai portali.
 chi: [gestore, amministratore]
 dove: Affitti brevi › Immobili › scheda › Panoramica › Prezzi; Affitti brevi › Calendario › Cambia più giorni
-parole_chiave: [prezzo, tariffa, prezzo base, mettere i prezzi, quanto far pagare, weekend, pulizia, soggiorno minimo, sconto, sconto settimanale, sconto mensile, last minute, codice sconto, stagione, festività, suggerimenti stagionali, AI, cancellazione, cancellazione gratuita, rimborso, cambia più giorni, restrizioni]
+parole_chiave: [prezzo, tariffa, prezzo base, mettere i prezzi, quanto far pagare, weekend, pulizia, soggiorno minimo, sconto, sconto settimanale, sconto mensile, bambini, prezzo bambini, fasce d'età, animali, supplemento animali, last minute, codice sconto, stagione, festività, suggerimenti stagionali, AI, cancellazione, cancellazione gratuita, rimborso, cambia più giorni, restrizioni]
 copre: [/app/short-rent/properties/:id/pricing, /app/short-rent/bookings/calendar/bulk]
 stato: disponibile
-fonte_codice: [frontend/src/features/pricing/pricing-dashboard-page.tsx, frontend/src/features/pricing/components/pricing-suggestions-section.tsx, frontend/src/features/pricing/components/pricing-rules-section.tsx, frontend/src/features/bookings/calendar-bulk-page.tsx, frontend/src/features/bookings/lib/bulk-change-model.ts, frontend/src/features/bookings/lib/day-rules-model.ts, frontend/src/features/properties/wizard/steps/prices-step.tsx, frontend/src/features/properties/wizard/steps/ai-price-card.tsx, frontend/src/features/properties/wizard/steps/rules-step.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/price-estimate.it.json, backend/Casazen.Core/Services/StayPricing.cs, backend/Casazen.Core/Pricing/SeasonalPricing.cs, backend/Casazen.Core/Services/CancellationRefundPolicy.cs, backend/Casazen.Infrastructure/Octorate/CalendarPushService.cs]
+fonte_codice: [frontend/src/features/pricing/pricing-dashboard-page.tsx, frontend/src/features/pricing/components/pricing-suggestions-section.tsx, frontend/src/features/pricing/components/pricing-rules-section.tsx, frontend/src/features/bookings/calendar-bulk-page.tsx, frontend/src/features/bookings/lib/bulk-change-model.ts, frontend/src/features/bookings/lib/day-rules-model.ts, frontend/src/features/properties/wizard/steps/prices-step.tsx, frontend/src/features/properties/wizard/steps/ai-price-card.tsx, frontend/src/features/properties/wizard/steps/stay-supplements-editor.tsx, frontend/src/features/properties/wizard/stay-supplements-model.ts, frontend/src/features/properties/wizard/steps/rules-step.tsx, frontend/src/features/properties/wizard/property-wizard-model.ts, frontend/src/i18n/locales/it.json, frontend/src/i18n/locales/price-estimate.it.json, backend/Casazen.Core/Services/StayPricing.cs, backend/Casazen.Core/Services/StaySupplements.cs, backend/Casazen.Core/Pricing/SeasonalPricing.cs, backend/Casazen.Core/Services/CancellationRefundPolicy.cs, backend/Casazen.Infrastructure/Octorate/CalendarPushService.cs]
 ---
 
 ## In breve
@@ -25,6 +25,7 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 |---|---|---|---|---|---|
 | Prezzo base, weekend, pulizia, soggiorno minimo | I prezzi e le regole fissi della casa | Procedura «Aggiungi immobile» › passo «Prezzi» | gestore, amministratore (permesso di modifica) | Disponibile | Impostare i prezzi: prezzo base, weekend e pulizia |
 | Sconti per soggiorni lunghi | Fino a 5 fasce di sconto in base alle notti | Passo «Prezzi» › «Sconti per soggiorni lunghi» | gestore, amministratore (permesso di modifica) | Disponibile | Impostare gli sconti per soggiorni lunghi |
+| Supplementi per bambini e animali | Fino a 3 fasce d'età per i bambini fino a 17 anni e un supplemento per gli animali | Passo «Prezzi» › «Bambini e animali» | gestore, amministratore (permesso di modifica) | Su attivazione | Far pagare bambini e animali |
 | Calcolo del prezzo con l'AI | Propone prezzo, weekend, pulizia e soggiorno minimo | Passo «Prezzi» › «Vuoi che calcoli io il prezzo con l'AI?» | gestore, amministratore (permesso di modifica) | Su attivazione | Calcolare il prezzo con l'AI |
 | Suggerimenti stagionali | Prezzo suggerito per ogni notte dei prossimi 90 giorni, secondo stagioni e festività | Scheda immobile › Panoramica › «Prezzi» › «Gestisci i suggerimenti» | gestore, amministratore | Disponibile | Attivare e usare i suggerimenti stagionali |
 | Cambia più giorni | Cambia prezzo e restrizioni di più giorni e più immobili in una volta | Calendario › «Cambia più giorni» | gestore, amministratore (permesso di modifica degli immobili) | Disponibile | Cambiare prezzo e regole di più giorni e immobili |
@@ -37,8 +38,9 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 **Come CasaZen calcola il prezzo di un soggiorno.** Lo stesso calcolo vale per il preventivo che vede l'ospite, per la prenotazione e per quello che vedi tu:
 1. **Notte per notte.** Per ogni notte vale, nell'ordine: il prezzo che hai impostato per quella data (anche quello di un suggerimento che hai confermato); altrimenti il prezzo base con il supplemento weekend, se la notte comincia di venerdì o di sabato; altrimenti il prezzo base. Un prezzo scelto per una data vince su tutto: il supplemento weekend non si aggiunge.
 2. **Sconto per soggiorni lunghi.** Se il soggiorno raggiunge una fascia, la percentuale di quella fascia (la più alta raggiunta) si toglie dal totale delle notti.
-3. **Pulizia.** Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
-4. **Imposta di soggiorno.** Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi [[imposta-soggiorno-documenti]]).
+3. **Bambini e animali** (su attivazione). Se hai impostato le fasce d'età o il supplemento animali, si aggiungono qui. Lo sconto non li tocca.
+4. **Pulizia.** Si aggiunge una volta a soggiorno. Lo sconto non la tocca.
+5. **Imposta di soggiorno.** Non è nel prezzo: è la tassa del Comune, a persona e a notte, e si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune. Lo sconto non la tocca. La scheda del prezzo ti dice se per il tuo comune «abbiamo la tariffa» o «non è ancora disponibile» (vedi [[imposta-soggiorno-documenti]]).
 
 *Esempio.* Prezzo base € 100,00, supplemento weekend 20%, pulizia € 50,00, sconto 10% da 7 notti. Un soggiorno di 7 notti da lunedì a lunedì ha 5 notti a € 100,00 e 2 notti weekend (venerdì e sabato) a € 120,00: € 740,00. Sconto 10%: − € 74,00. Pulizia: + € 50,00. Totale € 716,00, più l'imposta di soggiorno. Un soggiorno di 3 notti da venerdì ha 2 notti weekend e 1 normale: € 340,00 + pulizia € 50,00 = € 390,00.
 
@@ -58,6 +60,10 @@ Il prezzo base e le regole fisse si impostano nella procedura della casa. Per le
 **Soggiorno minimo.** Nella procedura va da 1 a 30 notti (1 = nessun minimo) e vale per le prenotazioni dal tuo sito: non limita le prenotazioni che inserisci tu. Per date particolari puoi impostare un minimo (da 1 a 365 notti) con «Cambia più giorni».
 
 **Supplemento per ospite in più.** In «Regole» scrivi quanto chiedi a notte per ogni ospite oltre la capienza (da 0 a 1.000 €; vuoto = non accetti ospiti in più). Per ora gli ospiti lo leggono tra le regole: **non viene aggiunto da solo al prezzo del soggiorno**.
+
+**Bambini e animali** (su attivazione, vedi [[per-iniziare#cosa-significa-su-attivazione]]). Se non imposti nulla, i bambini fino a 17 anni non pagano il soggiorno: pagano solo l'imposta di soggiorno, se il Comune la chiede per la loro età. Nel passo «Prezzi», sezione «Bambini e animali», puoi creare fino a 3 fasce d'età (per esempio 0–2 anni gratis, 3–12 anni € 15,00, 13–17 anni € 25,00): l'importo vale **per bambino e per notte**, e un bambino che non rientra in nessuna fascia non paga. Se le fasce hanno importi diversi, all'ospite viene chiesta l'età di ogni bambino; finché non la indica, il prezzo è una stima calcolata come se tutti i bambini avessero 17 anni. Il supplemento animali è un importo unico che scegli tu: «Una volta a soggiorno» o «A notte». Si aggiunge solo se l'ospite dice che viaggia con animali, e solo se nelle regole della casa gli animali sono ammessi. I supplementi valgono per le prenotazioni dal tuo sito e per quelle che inserisci o modifichi tu (lì si aggiunge il supplemento bambini; quello per gli animali no). Non arrivano ai portali.
+
+*Esempio.* 7 notti, 2 adulti e 2 bambini di 1 e 8 anni, fasce 0–2 gratis e 3–12 € 15,00, supplemento animali € 30,00 a soggiorno con un cane: bambini 1 × € 15,00 × 7 notti = € 105,00; animali € 30,00. Si aggiungono al prezzo delle notti e alla pulizia; l'imposta di soggiorno resta a parte.
 
 **Deposito cauzionale.** Nel modulo «Modifica immobile» c'è il campo «Deposito cauzionale» (da 0 a 50.000 €). È un dato della casa: CasaZen non lo somma al prezzo del soggiorno.
 
@@ -94,6 +100,17 @@ Per cambiare solo il prezzo per notte o la pulizia di una casa già attiva puoi 
 Lo sconto si toglie dal soggiorno; pulizia e imposta di soggiorno non cambiano. Se un soggiorno raggiunge più fasce, vale quella con più notti. Lo sconto non cambia il prezzo di una singola notte nel calendario: vale sul soggiorno intero.
 
 > **Nota:** non esistono sconti last minute né codici promozionali.
+
+### Far pagare bambini e animali
+Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): se nel passo «Prezzi» non vedi la sezione «Bambini e animali», per la tua organizzazione non è attiva.
+**Ti serve:** il permesso di modifica degli immobili.
+1. Nel passo «Prezzi» vai a «Bambini e animali».
+2. Sotto «Bambini fino a 17 anni» premi «Aggiungi una fascia». Scegli l'età in «Fascia 1: da» e in «Fascia 1: fino a» (da 0 a 17 anni) e scrivi in «Fascia 1: a notte per bambino (€)» quanto paga ogni bambino a notte, da 0 a 1.000. Lascia vuoto o scrivi 0 per una fascia gratuita.
+3. Puoi aggiungere fino a 3 fasce. Due fasce non possono coprire la stessa età. Per togliere una fascia premi «Togli»: senza fasce i bambini non pagano il soggiorno.
+4. Sotto «Animali» scrivi il «Supplemento animali (€)», da 0 a 1.000, e scegli se si paga «Una volta a soggiorno» o «A notte». Lascia vuoto se non chiedi un supplemento.
+5. Premi «Continua». Al passo «Regole» controlla che gli animali siano ammessi: se non lo sono, il supplemento non si applica.
+
+I supplementi compaiono nella scheda del prezzo che vede l'ospite, come righe a parte («1 bambino 3–12 anni × € 15,00 a notte», «Supplemento animali»), e nel riepilogo del prezzo delle prenotazioni che inserisci tu. Le prenotazioni già fatte non cambiano.
 
 ### Calcolare il prezzo con l'AI
 Su attivazione (vedi [[per-iniziare#cosa-significa-su-attivazione]]): dipende da come è configurata la tua organizzazione.
@@ -165,7 +182,8 @@ Se non scegli nessuna politica, un ospite che annulla da solo dal tuo sito ricev
 - Sconti per soggiorni lunghi: al massimo 5 fasce, da 2 a 365 notti, percentuale sopra 0 e fino a 100. Non ci sono sconti last minute né codici promozionali.
 - Il supplemento weekend si applica alle notti che cominciano di venerdì o di sabato e si calcola notte per notte, arrotondato al centesimo.
 - Un prezzo scelto per una data prevale sul prezzo base e sul supplemento weekend.
-- Lo sconto per soggiorni lunghi non si applica a pulizia e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
+- Bambini e animali (su attivazione): al massimo 3 fasce d'età, da 0 a 17 anni e senza sovrapposizioni; importo per bambino a notte da € 0,00 a € 1.000,00. Supplemento animali da € 0,00 a € 1.000,00, una volta a soggiorno o a notte. Senza fasce i bambini non pagano il soggiorno.
+- Lo sconto per soggiorni lunghi non si applica a pulizia, supplementi per bambini e animali e imposta di soggiorno e non cambia il prezzo di una singola notte nel calendario.
 - «Cambia più giorni»: fino a 50 case e 366 giorni per volta; prezzo da € 0,01 a € 100.000; minimo e massimo da 1 a 365 notti; anticipo da 0 a 730 giorni. Non tocca i giorni passati né le prenotazioni già fatte.
 - Moltiplicatore dei suggerimenti stagionali: da 0,1 a 5. I suggerimenti coprono i prossimi 90 giorni e si aggiornano ogni giorno o ogni settimana.
 - Il calcolo con l'AI usa i prezzi delle case simili solo se ne esistono almeno 3 nello stesso comune. Non usa mai l'indirizzo né i dati di altri gestori.
@@ -199,6 +217,12 @@ No. Sono proposte: valgono solo le notti che confermi con «Applica».
 ### Posso avere un prezzo diverso per una data speciale?
 Sì, dal calendario (pannello del giorno) o con «Cambia più giorni» scegliendo «Imposta» su «Prezzo».
 
+### I bambini pagano il soggiorno?
+Solo se lo decidi tu: nel passo «Prezzi», sezione «Bambini e animali» (su attivazione), crei fino a 3 fasce d'età con l'importo per bambino a notte. Senza fasce i bambini fino a 17 anni non pagano il soggiorno; l'imposta di soggiorno invece segue le regole del Comune. Vedi [[prezzi-tariffe#far-pagare-bambini-e-animali]].
+
+### Posso chiedere un supplemento per gli animali?
+Sì, nella stessa sezione «Bambini e animali» (su attivazione): un importo unico, una volta a soggiorno o a notte. Si aggiunge solo se l'ospite viaggia con animali e se nelle regole della casa gli animali sono ammessi.
+
 ### Il prezzo include l'imposta di soggiorno?
 No. L'imposta si aggiunge alla prenotazione dove CasaZen conosce la tariffa del comune.
 
@@ -218,6 +242,8 @@ Può non essere attivo per la tua organizzazione, essere sospeso per il mese, o 
 - **Prezzo base**: prezzo di una notte quando non c'è nessun'altra regola.
 - **Supplemento weekend**: percentuale in più sulle notti che cominciano di venerdì o di sabato.
 - **Fascia di sconto**: sconto per soggiorni lunghi a partire da un certo numero di notti.
+- **Fascia d'età**: intervallo di età dei bambini (da 0 a 17 anni) con il suo importo per bambino a notte.
+- **Supplemento animali**: importo in più per chi viaggia con animali, una volta a soggiorno o a notte.
 - **Suggerimento stagionale**: prezzo proposto per una notte secondo stagioni e festività.
 - **Moltiplicatore**: numero per cui si moltiplica il prezzo base (1,3 = +30%).
 - **Restrizioni**: soggiorno minimo e massimo, arrivi e partenze chiusi, anticipo minimo e massimo.

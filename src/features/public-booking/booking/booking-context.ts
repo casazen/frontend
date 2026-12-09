@@ -8,7 +8,7 @@ export type QuoteView =
   | { status: 'none' }
   | { status: 'problem'; problem: StayProblemKind; minNights?: number; maxNights?: number; maxGuests?: number }
   | { status: 'loading'; stale: DirectBookingQuote | null }
-  | { status: 'ready'; quote: DirectBookingQuote; estimatedTax: boolean }
+  | { status: 'ready'; quote: DirectBookingQuote; estimatedTax: boolean; estimatedChildren?: boolean }
   | { status: 'error'; message: string; retry: () => void };
 
 export interface BookingModel {

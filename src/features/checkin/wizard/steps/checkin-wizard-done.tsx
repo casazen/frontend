@@ -8,12 +8,11 @@ import { WizardDone, type WizardDoneProps } from '@/components/shared/wizard/wiz
 import { CheckInDialog } from '@/features/bookings/components/check-in-dialog';
 import { BOOKINGS_PATH } from '@/features/bookings/lib/booking-list-query';
 import { getProblemMessage } from '@/lib/api-errors';
-import { formatCurrency } from '@/lib/utils';
 import { formatTaxMoney } from '../../lib/tourist-tax-model';
 import { useBooking } from '@/queries/use-bookings';
 import { useConfirmCheckIn } from '@/queries/use-checkin-wizard';
 import type { CheckInConfirmation } from '@/types/checkin-wizard.types';
-import { failedGuestPositions, octorateResultKind } from '../lib/checkin-wizard-model';
+import { failedGuestPositions, octorateResultKind, taxCurrencyOf } from '../lib/checkin-wizard-model';
 
 const OCTORATE_ERROR_KEYS: Readonly<Record<string, string>> = {
   octorate_auth: 'checkin.wizard.done.octorateError.octorate_auth',
@@ -58,9 +57,7 @@ export function CheckInWizardDone({ bookingId, guestName, returnPath, result }: 
   const errorCode = octorate.guests.find((guest) => guest.errorCode)?.errorCode ?? octorate.reason ?? null;
   const errorText = errorCode && OCTORATE_ERROR_KEYS[errorCode] ? t(OCTORATE_ERROR_KEYS[errorCode]) : t('checkin.wizard.done.octorateError.unknown');
   const locale = i18n.language.startsWith('en') ? 'en-GB' : 'it-IT';
-  const money = (amount: number) => state.tax?.collection
-    ? formatTaxMoney(amount, state.tax.collection.currency, locale)
-    : formatCurrency(amount, 'EUR', locale);
+  const money = (amount: number) => formatTaxMoney(amount, taxCurrencyOf(state.tax), locale);
 
   const retry = async () => {
     setRetryError(null);

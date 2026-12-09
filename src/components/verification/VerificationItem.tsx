@@ -14,6 +14,8 @@ import {
   useRejectVerification,
 } from '@/queries/verification';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { IdentityReviewAction } from '@/features/verification/components/identity-review-dialog';
+import { reviewPhotosOn } from '@/features/verification/lib/review-photos';
 import { VideoCallAction } from '@/features/verification/components/video-call-dialog';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import {
@@ -70,6 +72,7 @@ export function VerificationItem({ verification }: VerificationItemProps) {
   const proposeVideoCall = useProposeVideoCall();
   const { flags } = useFeatureFlags();
   const videoCallOffered = isFeatureEnabled(flags, 'checkInIdentityVerification');
+  const photos = reviewPhotosOn(flags) && (verification.evidence?.count ?? 0) > 0;
   const busy = requestNewPhoto.isPending || recordVerification.isPending || rejectVerification.isPending || proposeVideoCall.isPending;
 
   const handleRequestPhoto = () => {
@@ -217,6 +220,7 @@ export function VerificationItem({ verification }: VerificationItemProps) {
           </p>
 
           <div className="flex flex-wrap gap-2">
+            {photos ? <IdentityReviewAction bookingId={verification.bookingId} guestName={verification.guestName} /> : null}
             <Button
               variant="outline"
               onClick={handleRequestPhoto}

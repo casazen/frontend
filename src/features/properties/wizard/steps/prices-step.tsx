@@ -7,9 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Qty } from '@/components/ui/qty';
 import { useProperty } from '@/queries/use-properties';
 import { useComplianceActivation } from '@/features/compliance/use-compliance';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { PropertyWizardValues } from '../property-wizard-model';
 import { AiPriceCard } from './ai-price-card';
 import { StayDiscountsEditor } from './stay-discounts-editor';
+import { StaySupplementsEditor } from './stay-supplements-editor';
 
 interface PricesStepProps {
   form: UseFormReturn<PropertyWizardValues>;
@@ -45,6 +47,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
   const { register, formState } = form;
   const property = useProperty(propertyId);
   const currency = property.data?.currency ?? 'EUR';
+  const { flags } = useFeatureFlags();
 
   return (
     <>
@@ -78,6 +81,8 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
       />
 
       <StayDiscountsEditor form={form} />
+
+      {flags.staySupplements ? <StaySupplementsEditor form={form} currency={currency} /> : null}
 
       <TouristTaxNote propertyId={propertyId} city={form.getValues('city')} />
 

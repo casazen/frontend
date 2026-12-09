@@ -3,15 +3,15 @@ import { MapPin, Star } from 'lucide-react';
 import { useEmbed } from '@/features/embed/embed-context';
 import { PublicCinLabel } from '@/features/properties/components/public-cin-label';
 import { formatAverage } from '@/features/reviews/lib/review-format';
-import { pickText } from '@/features/public-booking/lib/property-profile';
+import { pickText, propertyHasZone } from '@/features/public-booking/lib/property-profile';
 import { cn } from '@/lib/utils';
 import type { PublicPropertyDetailDto } from '@/types';
 import '@/features/public-booking/property-page.css';
 
 /**
- * The title of the page (DB-04a): the name of the house, its mark when it has reviews, where it is, and its CIN. In the frame of an embeddable widget (NF-144) the
- * mark is not a link: it leads to the reviews of the page of the site, which the frame does not show, and an address of its own would be one more entry in the
- * history of a frame that has to know where its guest came from.
+ * The title of the page (DB-04a): the name of the house, its mark when it has reviews, where it is (a link to the map of «Zona»), and its CIN. In the frame of an
+ * embeddable widget (NF-144) the mark and the place are not links: they lead to sections of the page of the site, which the frame does not show, and an address of
+ * its own would be one more entry in the history of a frame that has to know where its guest came from.
  */
 export function PropertyHeader({ property }: { property: PublicPropertyDetailDto }) {
   const { t, i18n } = useTranslation();
@@ -51,7 +51,14 @@ export function PropertyHeader({ property }: { property: PublicPropertyDetailDto
         {place ? (
           <li className="inline-flex min-h-9 items-center gap-1.5">
             <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-            <span>{place}</span>
+            {!embed && propertyHasZone(property) ? (
+              <a href="#zona" className="inline-flex min-h-11 items-center text-[var(--cz-public-text)] underline underline-offset-4" data-testid="property-place-link">
+                {place}
+                <span className="sr-only"> · {t('publicProperty.location.seeOnMap')}</span>
+              </a>
+            ) : (
+              <span>{place}</span>
+            )}
           </li>
         ) : null}
         {property.cinStatus === 'Valid' && property.cinCode ? (

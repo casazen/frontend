@@ -3140,7 +3140,9 @@
       "ownerTaxDecisionNotApplicable": "This stay needs no decision: it is no longer a company tenant case.",
       "taxCuDatasetOutdated": "The annual data was generated before CasaZen stored the recipients: generate it again from the month-end close and try again.",
       "taxCuRecordNotFound": "The annual data has no record for this owner.",
-      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close."
+      "taxDatasetNotFound": "This year's annual data has not been generated yet: generate it from the month-end close.",
+      "stayChildAgesRequired": "Enter the age of every child: it is needed to calculate the price of the stay.",
+      "propertyChildRateBandsInvalid": "The children age bands are not valid: at most 3 bands, ages from 0 to 17 without overlaps, amounts from 0 to 1,000 euros."
     }
   },
   "appShell": {
@@ -5440,7 +5442,9 @@
         "touristTax": "Tourist tax",
         "taxNeedsAges": "enter the ages of the minors",
         "taxNotCalculated": "not calculated (no rate for the comune)",
-        "total": "Total"
+        "total": "Total",
+        "childrenSupplement": "Children supplement",
+        "petSupplement": "Pet fee"
       }
     },
     "create": {
@@ -6414,6 +6418,27 @@
       "guests_one": "Guest",
       "guests_other": "Guests",
       "total": "Total"
+    },
+    "swissNotification": {
+      "title": "Guest notification (Switzerland)",
+      "status": "Notification status",
+      "notice": {
+        "notified": "Notified",
+        "toNotify": "To notify",
+        "overdue": "Overdue",
+        "fromArrival": "Awaiting arrival",
+        "nothing": "No guests to notify"
+      },
+      "open": "Open the arrival notification",
+      "loading": "Loading the obligations of the stay…",
+      "statusError": "I could not read the notification status of this arrival.",
+      "notOwedCancelled": "The stay is cancelled: there are no guests to notify.",
+      "notOwedPending": "The stay is not confirmed yet: guests are notified after confirmation, from the arrival day.",
+      "cantonRules": "In Switzerland the guest notification follows the rules of the canton and municipality of the accommodation: you find them in the property obligations.",
+      "notRequired": "For this property the guest notification is not required.",
+      "dutyAsk": "The sources do not say for certain whether the notification applies to whoever lets a private home: answer in the property obligations.",
+      "structureMissing": "The identification number of the structure is missing: enter it in the property obligations before notifying.",
+      "propertyObligations": "Property obligations"
     }
   },
   "bookingStatus": {
@@ -6947,6 +6972,12 @@
     "scanChooseDocument": "Which document do you want to scan?",
     "scanIntro": "Fill in the guest details from a document photo or enter them by hand. You can review them before sending them to the property.",
     "scanTemporaryIdentityPhoto": "The document photo used to verify your identity is encrypted until you complete check-in or the link expires.",
+    "continueOnPhone": {
+      "title": "Continue on your phone",
+      "body": "Photographing the document and, when asked, taking a selfie is easier with your phone. Point your phone camera at the code: the check-in opens there and starts again from this step.",
+      "note": "The code opens your check-in: do not share it. If you prefer, you can also continue here.",
+      "qrAlt": "QR code to open this check-in on your phone"
+    },
     "scanFront": "Show the front with the photo",
     "scanLicenceFront": "Show the front of your driving licence",
     "scanLicenceBack": "Turn your driving licence over and show the back",
@@ -7070,7 +7101,14 @@
       "retry": "Retry",
       "expiresAt": "Expires on {{date}}",
       "expired": "The link has expired: send a reminder or generate a new link to copy.",
-      "completed": "The guest has submitted the online check-in form. You can review the guest details in the Alloggiati Web section below.",
+      "completed": "The guest has submitted the online check-in form. The guest details are in the Alloggiati Web card.",
+      "showGuestData": "Go to the guest details",
+      "identity": {
+        "fromLink": "The guest does it from the check-in link, before sending the form.",
+        "linkClosed": "The guest has already submitted the form without verifying their identity: request a new photo and they get a new link for the document and the selfie.",
+        "linkClosedAsk": "The guest has already submitted the form without verifying their identity: whoever handles verifications can send them a new link for the document and the selfie.",
+        "openVerifications": "Open the verifications"
+      },
       "notEligible": "A new check-in link is currently unavailable for this booking.",
       "sendByEmail": "Send link by email",
       "generateToCopy": "Generate link to copy",
@@ -7777,7 +7815,8 @@
           "missingRate": "The rate of the municipality is missing: it is not saved",
           "none": "Not available",
           "notCalculable": "Cannot be calculated yet",
-          "toCollect": "{{amount}} to collect from the guests"
+          "toCollect": "{{amount}} to collect from the guests",
+          "swissMissing": "Not worked out: it is not saved"
         },
         "warnings": "Warnings",
         "warningsValue_one": "1 warning",
@@ -7812,7 +7851,8 @@
           "help": "Every municipality has its own rules: minors under the age set by the municipality are exempt on their own; for the other exemptions you choose the reason. If the channel has already collected it, you must not collect it again.",
           "label": "Tourist tax",
           "purpose": "Worked out guest by guest, with the exemptions.",
-          "title": "Tourist tax"
+          "title": "Tourist tax",
+          "helpSwiss": "In Switzerland we work out the tourist tax in Swiss francs with the rules CasaZen knows for the canton of the property: you do not enter a rate. In Ticino guests under 14 do not pay, so their dates of birth are needed. If the portal collects it, you must not collect it again."
         }
       },
       "tax": {
@@ -7842,7 +7882,8 @@
             "paidAtPropertyOn": "On {{date}} you recorded that the guest paid it at the property.",
             "paidOnline": "The guest paid {{amount}} by card: you do not collect it.",
             "paidOnlinePartly": "The guest paid {{paid}} online. {{rest}} is left to collect at the property.",
-            "toCollect": "Amount to collect: {{amount}}."
+            "toCollect": "Amount to collect: {{amount}}.",
+            "collectedByChannelSwiss": "The portal collects it: you do not collect it."
           },
           "guestMayPay": "The guest can pay {{amount}} online in the check-in. If they pay at the property instead, record it below.",
           "markPaid": "Mark as paid at the property",
@@ -7917,7 +7958,20 @@
         "rateSource": {
           "HostDeclared": "entered by you",
           "None": "not available",
-          "Official": "official of the municipality"
+          "Official": "official of the municipality",
+          "Canton": "of canton {{canton}}"
+        },
+        "swiss": {
+          "gapTitle": "Tourist tax not worked out",
+          "openProperty": "Open the property details",
+          "gap": {
+            "None": "We cannot work out the tourist tax of this stay for now, so no amount is shown.",
+            "MunicipalityUnknown": "We do not know which Swiss municipality the property is in, so neither do we know the canton whose tourist tax applies: no amount is shown. Enter the Swiss municipality in the property details and we work it out.",
+            "CantonRateUnknown": "We do not have the tourist tax rules of canton {{canton}} yet, so no amount is shown. Collect it as your municipality or your tourist board requires.",
+            "TicinoLongStay": "For a stay of at least three months in Ticino the tourist tax is a flat charge and we do not work it out: ask your tourist board for the amount."
+          },
+          "notCalculable": "In Ticino guests under 14 do not pay the tourist tax: enter the date of birth of every guest and we work it out.",
+          "channelCollectedText": "For bookings from this portal the portal collects the tourist tax ({{total}}): you do not collect it."
         }
       },
       "title": "Guest check-in",
@@ -23285,12 +23339,14 @@
       },
       "properties": {
         "title": "Properties and publishing",
-        "keywords": "listings cin documents activation photos",
+        "keywords": "listings cin documents activation photos map area position streets 3d openstreetmap children pets fees",
         "steps": [
           "In Short-term rentals, open Properties and create or select a property. Complete its address, capacity, amenities, photos and required details. Choose the appropriate rental mode.",
           "Follow activation steps and check the CIN, documents, safety requirements and tax details requested on screen. Missing information may prevent publishing.",
           "Check prices, availability and site information before publishing. A property in your workspace is not necessarily visible to guests yet.",
-          "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first."
+          "In the Prices step, if you see the “Children and pets” section, you can charge children up to 17 with at most three age bands (an amount per child per night, or free) and ask a pet fee, once per stay or per night. The fee is added to the price of direct bookings from the site; the tourist tax is still worked out separately.",
+          "To switch between short-term and long-term rental, use the property’s dedicated action and review the preview. Bookings, leases or drafts may need attention first.",
+          "On the public page of the property, the «Where it is» section shows where the home is on a street map (OpenStreetMap data) that loads by itself: the guest sees the individual streets, tilts the map with «3D view» and finds the link to Google Maps next to it. If the exact position is on for the site, the map puts the pin at the Latitude and Longitude of the property record, visible to anyone even before booking: check that it is right. Otherwise, or when Latitude and Longitude are missing, the guest only sees an area of about 1 km (or the centre of the comune), never the address."
         ]
       },
       "bookings": {
@@ -23321,12 +23377,14 @@
       },
       "guests": {
         "title": "Guests, check-in and privacy",
-        "keywords": "documents gdpr export anonymise",
+        "keywords": "documents gdpr export anonymise phone qr computer tablet",
         "steps": [
           "Wait for the document reading to finish. If the connection drops, use “Send again” to retry with the same photo. When identity verification is enabled, the guest gives consent, looks at the front camera and follows one arrow at a time. The guide helps them get back into view if needed. In the form you can jump to the first field to correct and confirm the details in the same step. For a driving licence, capture both sides. For a passport, capture the photo page. During the selfie, an illustration accompanies the arrow. CasaZen reuses that photo for the selfie comparison. Instructions appear below the video on a phone and beside it when space allows. In guided check-in, once the guest has acknowledged the notices and the selfie check succeeds, the portal submits check-in and displays confirmation.",
+          "If the guest opens the check-in on a computer or a tablet, the Document step shows a QR code: scanning it with the phone camera opens the check-in on the phone from the first step, to photograph the document and, when asked, take the selfie. Details already typed on the other device do not move to the phone. The code opens the check-in just like the link, so the guest should not share it.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
+          "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
@@ -23336,13 +23394,15 @@
       },
       "compliance": {
         "title": "Alloggiati and reporting",
-        "keywords": "police tourist tax ross1000 istat receipt",
+        "keywords": "police tourist tax ross1000 istat receipt switzerland ticino canton police notification francs",
         "steps": [
           "In Settings → Organization → Reporting sender, select the property. Choose manual submission, use Octorate, or activate CasaZen for Alloggiati Web and, in the province of Como, ROSS1000. Check the current and proposed senders for both services before confirming.",
           "Check required guest details and deadlines in Alloggiati for each stay. A complete check-in is not evidence of submission.",
           "As a rule CasaZen prepares the information and the file for manual submission. Sign in to Alloggiati Web, submit the report and keep the portal’s receipt. Where direct sending is active, CasaZen transmits it and the item is in order only with the receipt.",
           "After actually submitting, use Mark as manually submitted and enter the correct date. This records your declaration; it does not certify that CasaZen transmitted the report or received a receipt. From then on CasaZen stops alerting you about that stay and treats the guest’s online check-in as complete (the link is no longer sent); the declaration cannot be undone from there.",
-          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration."
+          "Check tourist tax, exemptions and regional tourism reporting separately. Confirm applicable rates and obligations with the relevant authority: a calculation or exported file is not an already-filed declaration.",
+          "For a property in Switzerland the Online check-in tab of the stay shows Guest notification instead of Alloggiati Web: in Ticino the notification of the arrival to the cantonal police, in the other cantons the rules of the canton of the accommodation and, where CasaZen prepares it, the assisted notification of the arrival day. With Open the arrival notification you copy the data onto the official portal and declare it sent: CasaZen transmits nothing to the portal.",
+          "For a property in Switzerland the Tourist tax step of the guided check-in works out the tax in Swiss francs with the rules CasaZen knows for the canton (for now Ticino, where guests under 14 do not pay): there is no municipal rate to enter and no exemption reason to choose. If the property has no Swiss municipality, or the canton has no rules in CasaZen yet, no amount is shown and the step tells you why."
         ]
       },
       "payments": {
@@ -24043,7 +24103,15 @@
       "touristTaxHelp": "The tourist tax is set by the municipality and is paid per person per night, under its rules.",
       "touristTaxWhat": "What is the tourist tax?",
       "weekendNights_one": "{{count}} weekend night × {{price}}",
-      "weekendNights_other": "{{count}} weekend nights × {{price}}"
+      "weekendNights_other": "{{count}} weekend nights × {{price}}",
+      "children_one": "{{count}} child × {{price}} per night",
+      "children_other": "{{count}} children × {{price}} per night",
+      "childrenBand_one": "{{count}} child aged {{from}}–{{to}} × {{price}} per night",
+      "childrenBand_other": "{{count}} children aged {{from}}–{{to}} × {{price}} per night",
+      "estimate": "(estimate)",
+      "petsPerStay": "Pet fee",
+      "petsPerNight_one": "Pets: {{count}} night × {{price}}",
+      "petsPerNight_other": "Pets: {{count}} nights × {{price}}"
     },
     "mode": {
       "instant": "Instant booking",
@@ -24917,6 +24985,33 @@
       "weekend": {
         "hint": "Added to the base price of the nights that start on a Friday or a Saturday. If a date already has its own price, that one applies. Empty = no surcharge.",
         "label": "Weekend surcharge (%)"
+      },
+      "supplements": {
+        "title": "Children and pets",
+        "hint": "What guests travelling with children or pets pay on top. It is added to the price of the stay; the tourist tax stays separate.",
+        "children": {
+          "title": "Children up to 17",
+          "hint": "Up to {{max}} age bands, with an amount per child per night. A child outside every band pays nothing; with no bands, children do not pay for the stay.",
+          "fromAge": "Band {{number}}: from",
+          "toAge": "Band {{number}}: up to",
+          "amount": "Band {{number}}: per child per night ({{currency}})",
+          "amountHint": "Leave it empty or write 0 if it is free.",
+          "choose": "Choose the age",
+          "remove": "Remove band {{number}}",
+          "removeShort": "Remove",
+          "add": "Add a band"
+        },
+        "pets": {
+          "title": "Pets",
+          "amount": "Pet fee ({{currency}})",
+          "amountHint": "Leave it empty if you do not charge a fee.",
+          "unitLabel": "Charged",
+          "unit": {
+            "PerStay": "Once per stay",
+            "PerNight": "Per night"
+          },
+          "notAllowed": "The house rules do not allow pets: the fee applies only once you accept them."
+        }
       }
     },
     "rooms": {
@@ -25201,7 +25296,15 @@
       "unit": {
         "max": "Floor and unit can have at most 30 characters."
       },
-      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15."
+      "weekendSurcharge": "Write the percentage from 0 to 100, for example 15.",
+      "childBands": {
+        "age": "Choose the age from the list, from 0 to 17.",
+        "order": "The “up to” age cannot be lower than the “from” age.",
+        "amount": "Write the amount in euros, from 0 to 1,000, numbers only: for example 15. Leave it empty if it is free.",
+        "overlap": "Two bands cannot cover the same age.",
+        "max": "You can write at most 3 age bands."
+      },
+      "petFee": "Write the amount in euros, from 0 to 1,000, numbers only: for example 30. Leave it empty if you do not charge a fee."
     }
   },
   "publicBooking": {
@@ -25665,7 +25768,9 @@
       "requestsHint": "{{host}} reads it before you arrive.",
       "requestsLabel": "Special requests",
       "requestsPlaceholder": "For example: we arrive late, we need a cot, allergies…",
-      "requestsTitle": "Anything to tell {{host}}?"
+      "requestsTitle": "Anything to tell {{host}}?",
+      "agesHintPrice": "The price for the children depends on their age.",
+      "agesHintPriceAndTax": "The price for the children and the tourist tax depend on their age."
     },
     "steps": {
       "done": "done",
@@ -25957,6 +26062,27 @@
         "transport": "Transport"
       },
       "unnamed": "Place"
+    },
+    "location": {
+      "mapLoading": "Loading the map…",
+      "view3d": "3D view",
+      "exactNote": "The pin shows where the home is, at the position entered by the host.",
+      "zoneNote": "The map shows the home's area, not its exact address.",
+      "openGoogleMaps": "Open the area in Google Maps",
+      "openGoogleMapsExact": "Open the location in Google Maps",
+      "newTab": "(opens in a new tab)",
+      "seeOnMap": "see on the map",
+      "map": {
+        "exactTitle": "Map of the streets around {{name}}, with the pin of the home",
+        "zoneTitle": "Map of the streets in the area of {{name}}, with the circle of the area where the home is",
+        "marker": "Location of {{name}}",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "resetBearing": "Turn north back up",
+        "enterFullscreen": "Full-screen map",
+        "exitFullscreen": "Exit full screen",
+        "attribution": "Show or hide the map sources"
+      }
     }
   },
   "publicSeo": {
@@ -34594,6 +34720,23 @@
       "loading": "Loading verification queue...",
       "retry": "Try again",
       "title": "Verification Queue"
+    },
+    "review": {
+      "accept": "Accept",
+      "description": "Check whether the person in the selfies is the same as in the document photo. The photos are deleted after your choice.",
+      "descriptionNamed": "Check whether the person in the selfies is the same as in {{name}}'s document photo. The photos are deleted after your choice.",
+      "document": "Document photo",
+      "expires": "If nobody decides, the photos are deleted on {{date}}.",
+      "loadFailed": "The photos could not be loaded. Try again later or decide from the verification queue.",
+      "loading": "Loading the photos…",
+      "none": "The photos are no longer available: they are deleted after a decision or when they expire. You can still request a new photo.",
+      "open": "Compare the photos",
+      "pictureFailed": "Photo not available",
+      "reasonHint": "The guest does not receive the access code. The reason stays in the verification log.",
+      "reasonLabel": "Why do you reject the check? (required)",
+      "reject": "Reject",
+      "selfie": "Selfie {{number}}",
+      "title": "Compare the document with the selfie"
     },
     "result": {
       "between_thresholds": "between the two thresholds: a person decides",
