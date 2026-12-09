@@ -10,12 +10,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ConditionCount } from '@/features/marketing/audience-count';
 import { CampaignWizard } from '@/features/marketing/campaign-wizard';
 import { GroupCard } from '@/features/marketing/group-card';
+import { GroupsPage } from '@/features/marketing/groups/groups-page';
 import { GroupsArt } from '@/features/marketing/illustrations';
 import { ImportWizard } from '@/features/marketing/import-wizard';
 import { PickCard } from '@/features/marketing/pick-card';
 import { recipeText } from '@/features/marketing/recipe-text';
 import { SEGMENT_RECIPES, propertyRecipes, type SegmentRecipe } from '@/features/marketing/segment-recipes';
 import { SegmentWizard } from '@/features/marketing/segment-wizard';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { refreshSegmentList, useSegments } from '@/queries/campaigns';
 import { useProperties } from '@/queries/use-properties';
 import type { Segment } from '@/types/campaign.types';
@@ -29,6 +31,11 @@ interface WizardRequest {
 }
 
 export function SegmentsPage() {
+  const { flags } = useFeatureFlags();
+  return flags.marketingAudienceInsights ? <GroupsPage /> : <RecipeSegmentsPage />;
+}
+
+function RecipeSegmentsPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();

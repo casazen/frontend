@@ -1,1 +1,191 @@
-{}
+{
+  "page": {
+    "systemTitle": "Automatic groups",
+    "systemText": "CasaZen keeps them up to date from the stays and the contacts: whoever fits the rules joins by themselves, future guests too. Open one to see who is in it and why someone does not get the e-mails.",
+    "ownTitle": "Your groups",
+    "ownText": "The groups you created, with your own rules.",
+    "ownEmpty": "You have not created any group yet. Start from scratch or duplicate an automatic group and change its rules.",
+    "ownEmptyCreate": "Create a group"
+  },
+  "themes": {
+    "moment": "Moment of the stay",
+    "trip": "Type of trip",
+    "spend": "Spending",
+    "channel": "Booking channel",
+    "season": "Season",
+    "homes": "Homes",
+    "contacts": "Contacts"
+  },
+  "card": {
+    "auto": "Automatic",
+    "open": "Open the group “{{name}}”",
+    "details": "Who is in it and why",
+    "duplicate": "Duplicate and edit",
+    "duplicateLabel": "Duplicate the group “{{name}}” and edit the copy",
+    "allReachable": "Everyone can receive the e-mails.",
+    "nobody": "No guest is in this group yet."
+  },
+  "top": {
+    "capped_one": "{{count}} already got this month’s e-mails",
+    "capped_other": "{{count}} already got this month’s e-mails",
+    "not_confirmed_one": "{{count}} still has to confirm the e-mail",
+    "not_confirmed_other": "{{count}} still have to confirm the e-mail",
+    "no_basis_one": "{{count}} did not agree to promotions",
+    "no_basis_other": "{{count}} did not agree to promotions",
+    "ota_forward_one": "{{count}} only has the portal’s address",
+    "ota_forward_other": "{{count}} only have the portal’s address",
+    "test_address_one": "{{count}} has a test address",
+    "test_address_other": "{{count}} have a test address",
+    "undeliverable_one": "{{count}} has an address that gets no mail",
+    "undeliverable_other": "{{count}} have an address that gets no mail",
+    "suppressed_one": "{{count}} unsubscribed",
+    "suppressed_other": "{{count}} unsubscribed",
+    "no_email_one": "{{count}} has no e-mail address",
+    "no_email_other": "{{count}} have no e-mail address"
+  },
+  "reasons": {
+    "reachable": {
+      "label": "Reachable",
+      "explain": "They agreed to e-mails and confirmed the address: they get the campaign."
+    },
+    "capped": {
+      "label": "Monthly limit reached",
+      "explain": "They could get the e-mails, but already had this month’s: they will get them again from next month."
+    },
+    "not_confirmed": {
+      "label": "To confirm",
+      "explain": "They agreed but have not clicked the link in the confirmation e-mail yet. Until they confirm, nobody may write to them."
+    },
+    "no_basis": {
+      "label": "No consent",
+      "explain": "They left the e-mail for the stay only, without agreeing to promotions: the law does not allow sending them campaigns."
+    },
+    "ota_forward": {
+      "label": "Portal address only",
+      "explain": "They booked on a portal (Booking.com, Airbnb…) that gives a temporary forwarding address: it is not the guest’s and is not used for promotions."
+    },
+    "test_address": {
+      "label": "Test addresses",
+      "explain": "Addresses on domains that receive no mail, such as example.com: test or demo data, no e-mail really leaves."
+    },
+    "undeliverable": {
+      "label": "Invalid address",
+      "explain": "Earlier e-mails bounced: the address does not exist or refuses mail."
+    },
+    "suppressed": {
+      "label": "Unsubscribed",
+      "explain": "They asked not to get promotions any more or are on the exclusion list: their choice is respected."
+    },
+    "no_email": {
+      "label": "No e-mail",
+      "explain": "We have no e-mail address for these people."
+    }
+  },
+  "actions": {
+    "capped": "Change the monthly limit",
+    "confirmAll": "Send the confirmation request again",
+    "confirmEach": "You can send the confirmation request to each guest from the list below.",
+    "askConsent": "Ask for consent at check-in and on the guest page",
+    "welcomeQr": "Put the welcome QR code in your homes",
+    "import": "Import contacts with consent",
+    "showMembers": "Show who they are"
+  },
+  "detail": {
+    "back": "Groups",
+    "loadError": "We cannot load the group.",
+    "notFound": "This group no longer exists or is not one you can see.",
+    "rules": "Who is in the group",
+    "everyone": "Every guest, no filters.",
+    "autoNote": "This is an automatic group: CasaZen keeps its rules up to date. To change them, duplicate it and edit the copy.",
+    "write": "Write a campaign",
+    "reachTitle": "Who gets the e-mails",
+    "reachSummary_one": "{{count}} reachable guest of {{total}}",
+    "reachSummary_other": "{{count}} reachable guests of {{total}}",
+    "reachEmpty": "No guest is in this group yet: as soon as someone stays and fits the rules, they join by themselves.",
+    "barLabel": "How the guests of the group are split",
+    "reasonCount_one": "{{count}} guest",
+    "reasonCount_other": "{{count}} guests",
+    "consentOffTitle": "Consent collection is not active yet",
+    "consentOffText": "The consent texts for e-mails are not configured on this environment yet: the direct checkout, the guest page and the welcome page cannot ask for it, so no group can grow. Contact CasaZen support to turn it on."
+  },
+  "members": {
+    "title": "The guests of the group",
+    "filter": "Show",
+    "all": "All",
+    "empty": "No guest in this list.",
+    "loadError": "We cannot load the guests of the group.",
+    "countsOnly": "To see the names of the guests you need the permission to view guests.",
+    "confirm": "Ask to confirm",
+    "confirmLabel": "Send {{name}} the request to confirm the e-mail",
+    "noName": "Guest without a name"
+  },
+  "bulk": {
+    "queued_one": "Confirmation request leaving for {{count}} guest.",
+    "queued_other": "Confirmation requests leaving for {{count}} guests.",
+    "remaining_one": "{{count}} guest will get the request in the next days: there is a daily limit.",
+    "remaining_other": "{{count}} guests will get the request in the next days: there is a daily limit.",
+    "none": "No guest to remind: whoever is waiting to confirm already got the request.",
+    "error": "We could not send the confirmation requests."
+  },
+  "wizard": {
+    "system": "Automatic groups",
+    "own": "Your groups",
+    "zeroTitle": "This group reaches nobody for now",
+    "zeroText": "There are guests, but none can receive promotional e-mails. Here is why:",
+    "zeroEmpty": "No guest is in this group yet.",
+    "openDetail": "See who is in it and what to do"
+  },
+  "copyName": "{{name}} (copy)",
+  "rule": {
+    "tripTypeIn": "Travel {{list}}",
+    "tripTypeNotIn": "Do not travel {{list}}",
+    "channelIn": "Booked {{list}}",
+    "channelNotIn": "Did not book {{list}}",
+    "seasonIn": "Stayed in {{list}}",
+    "seasonNotIn": "Did not stay in {{list}}",
+    "spendIn": "Spending: {{list}} among your guests",
+    "spendNotIn": "Spending other than: {{list}}",
+    "originIn": "Came from {{list}}",
+    "originNotIn": "Did not come from {{list}}",
+    "contactIn": "E-mail: {{list}}",
+    "contactNotIn": "E-mail not: {{list}}",
+    "upcoming": "Have a stay coming up",
+    "noUpcoming": "No stay coming up",
+    "trip": {
+      "single": "alone",
+      "couple": "as a couple",
+      "family": "as a family with children",
+      "group": "as a group",
+      "business": "for work",
+      "withPets": "with pets"
+    },
+    "channel": {
+      "ota": "on a portal",
+      "Direct": "direct"
+    },
+    "season": {
+      "winter": "winter",
+      "spring": "spring",
+      "summer": "summer",
+      "autumn": "autumn"
+    },
+    "spend": {
+      "lower": "the lowest",
+      "middle": "average",
+      "upper": "the highest"
+    },
+    "origin": {
+      "booking": "a booking",
+      "imported": "an import",
+      "welcomeLead": "the welcome page"
+    },
+    "contact": {
+      "reachable": "reachable",
+      "awaitingConfirmation": "to confirm",
+      "noConsent": "no consent",
+      "otaOnly": "portal only",
+      "optedOut": "unsubscribed",
+      "noEmail": "missing"
+    }
+  }
+}

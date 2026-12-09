@@ -24,6 +24,8 @@ import { CAMPAIGN_GOALS, TONE_STEERS, goalById, type CampaignGoal, type GoalId, 
 import { EMPTY_CAMPAIGN_DRAFT, useCampaignDraftStore, type CampaignDraft } from './campaign-draft-store';
 import { EmailPreview } from './email-preview';
 import { EventFinder } from './event-finder';
+import { AudienceGroups, ZeroReachExplanation } from './groups/audience-groups';
+import { systemKeyOfRecipe } from './groups/system-groups';
 import { LayerWizard } from './layer-wizard';
 import { replaceManualEvent, type ManualEvent } from './manual-event';
 import { marketingErrorText } from './marketing-error';
@@ -140,8 +142,18 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
 
   const propertyList = propertyOptions.map(({ id, name }) => ({ id, name }));
 
+  const insights = flags.marketingAudienceInsights;
+  const systemGroupOf = (recipeId: string | null | undefined) => {
+    const key = systemKeyOfRecipe(recipeId);
+    return key ? segments.data?.find((item) => item.systemKey === key) : undefined;
+  };
+
   const recommendedFor = (chosen: CampaignGoal): Partial<CampaignDraft> => {
     if (draft.segmentId || !chosen.recipeId) return {};
+    if (insights) {
+      const system = systemGroupOf(chosen.recipeId);
+      return system ? { segmentId: system.id, recipeId: null } : { recipeId: chosen.recipeId };
+    }
     const recipe = recipeById(chosen.recipeId, propertyList);
     const existing = recipe ? segments.data?.find((item) => sameCondition(item.condition, recipe.condition)) : undefined;
     return existing ? { segmentId: existing.id, recipeId: null } : { recipeId: chosen.recipeId };
@@ -166,7 +178,9 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
 
   const confirmAudience = async () => {
     let segmentId = draft.segmentId;
-    if (!segmentId && draft.recipeId) {
+    if (insights) {
+      segmentId ||= systemGroupOf(draft.recipeId)?.id ?? '';
+    } else if (!segmentId && draft.recipeId) {
       const recipe = recipeById(draft.recipeId, propertyList);
       if (recipe) {
         const existing = segments.data?.find((item) => sameCondition(item.condition, recipe.condition));
@@ -260,7 +274,7 @@ function CampaignWizardBody({ onOpenChange, initialSegmentId, initialGoalId, ini
   }
 
   const messageReady = draft.subject.trim().length > 0 && draft.body.trim().length > 0 && !(studio && studioDirty);
-  const audienceReady = Boolean(propertyId) && Boolean(draft.segmentId || draft.recipeId);
+  const audienceReady = Boolean(propertyId) && Boolean(draft.segmentId || (insights ? systemGroupOf(draft.recipeId) : draft.recipeId));
 
   const next =
     stepId === 'audience'
@@ -453,10 +467,15 @@ interface AudienceStepProps {
 
 function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, propertiesError, segments, loadingSegments, onUpdate, onCreateAnother, error }: AudienceStepProps) {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
+  const insights = flags.marketingAudienceInsights;
   const propertyList = properties.map(({ id, name }) => ({ id, name }));
-  const recipe = goal?.recipeId ? recipeById(goal.recipeId, propertyList) : undefined;
+  const recipe = !insights && goal?.recipeId ? recipeById(goal.recipeId, propertyList) : undefined;
   const matching = recipe ? segments.find((item) => sameCondition(item.condition, recipe.condition)) : undefined;
-  const selectedSegmentId = draft.segmentId || (matching && draft.recipeId === recipe?.id ? matching.id : '');
+  const systemKey = insights ? systemKeyOfRecipe(goal?.recipeId) : undefined;
+  const systemRecommended = systemKey ? segments.find((item) => item.systemKey === systemKey) : undefined;
+  const recommendedId = insights ? systemRecommended?.id : matching?.id;
+  const selectedSegmentId = draft.segmentId || (recommendedId && draft.recipeId === goal?.recipeId ? recommendedId : '');
   const env = { t, language: i18n.language, propertyName: (id: string) => properties.find((item) => item.id === id)?.name };
   const chosenRecipe = !selectedSegmentId && recipe && draft.recipeId === recipe.id ? recipe : undefined;
   const segmentReach = usePreviewCount(selectedSegmentId, propertyId || undefined);
@@ -505,6 +524,15 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
         </h4>
         {loadingSegments ? (
           <Skeleton className="h-24 w-full rounded-xl" />
+        ) : insights ? (
+          <AudienceGroups
+            segments={segments}
+            selectedId={selectedSegmentId}
+            recommendedId={recommendedId}
+            propertyId={propertyId || undefined}
+            env={env}
+            onSelect={(segmentId) => onUpdate({ segmentId, recipeId: null })}
+          />
         ) : (
           <ChoiceGroup legend={t('marketingHub.campaignWizard.audience.group')} minCardWidth={16}>
             {segments.map((item) => {
@@ -562,7 +590,9 @@ function AudienceStep({ draft, goal, propertyId, properties, loadingProperties, 
             ) : null}
           </ChoiceGroup>
         )}
-        {groupReach.unreachable ? (
+        {groupReach.unreachable && insights && selectedSegmentId ? (
+          <ZeroReachExplanation segmentId={selectedSegmentId} propertyId={propertyId || undefined} />
+        ) : groupReach.unreachable ? (
           <Alert variant="warning" data-testid="campaign-group-unreachable">
             {t('marketingStudio.wizardAudience.zeroEarly')}
           </Alert>

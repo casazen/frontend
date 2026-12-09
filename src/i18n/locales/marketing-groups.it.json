@@ -1,1 +1,191 @@
-{}
+{
+  "page": {
+    "systemTitle": "Gruppi automatici",
+    "systemText": "CasaZen li tiene aggiornati dai soggiorni e dai contatti: chi rientra nelle regole entra da solo, anche gli ospiti futuri. Aprili per vedere chi c'è e perché qualcuno non riceve le e-mail.",
+    "ownTitle": "I tuoi gruppi",
+    "ownText": "I gruppi che hai creato tu, con le tue regole.",
+    "ownEmpty": "Non hai ancora creato gruppi tuoi. Puoi partire da zero o duplicare un gruppo automatico e cambiarne le regole.",
+    "ownEmptyCreate": "Crea un gruppo"
+  },
+  "themes": {
+    "moment": "Momento del soggiorno",
+    "trip": "Tipo di viaggio",
+    "spend": "Spesa",
+    "channel": "Canale di prenotazione",
+    "season": "Stagione",
+    "homes": "Case",
+    "contacts": "Contatti"
+  },
+  "card": {
+    "auto": "Automatico",
+    "open": "Apri il gruppo «{{name}}»",
+    "details": "Chi c'è e perché",
+    "duplicate": "Duplica e modifica",
+    "duplicateLabel": "Duplica il gruppo «{{name}}» e modifica la copia",
+    "allReachable": "Tutti possono ricevere le e-mail.",
+    "nobody": "Per ora nessun ospite rientra in questo gruppo."
+  },
+  "top": {
+    "capped_one": "{{count}} ha già ricevuto le e-mail di questo mese",
+    "capped_other": "{{count}} hanno già ricevuto le e-mail di questo mese",
+    "not_confirmed_one": "{{count}} deve ancora confermare l'e-mail",
+    "not_confirmed_other": "{{count}} devono ancora confermare l'e-mail",
+    "no_basis_one": "{{count}} non ha dato il consenso alle promozioni",
+    "no_basis_other": "{{count}} non hanno dato il consenso alle promozioni",
+    "ota_forward_one": "{{count}} ha solo l'indirizzo del portale",
+    "ota_forward_other": "{{count}} hanno solo l'indirizzo del portale",
+    "test_address_one": "{{count}} ha un indirizzo di prova",
+    "test_address_other": "{{count}} hanno un indirizzo di prova",
+    "undeliverable_one": "{{count}} ha un indirizzo che non riceve posta",
+    "undeliverable_other": "{{count}} hanno un indirizzo che non riceve posta",
+    "suppressed_one": "{{count}} si è disiscritto",
+    "suppressed_other": "{{count}} si sono disiscritti",
+    "no_email_one": "{{count}} non ha un indirizzo e-mail",
+    "no_email_other": "{{count}} non hanno un indirizzo e-mail"
+  },
+  "reasons": {
+    "reachable": {
+      "label": "Raggiungibili",
+      "explain": "Hanno dato il consenso alle e-mail e confermato l'indirizzo: ricevono la campagna."
+    },
+    "capped": {
+      "label": "Limite del mese raggiunto",
+      "explain": "Potrebbero ricevere le e-mail, ma hanno già avuto quelle previste per questo mese: le riceveranno di nuovo dal mese prossimo."
+    },
+    "not_confirmed": {
+      "label": "Da confermare",
+      "explain": "Hanno dato il consenso ma non hanno ancora cliccato il link dell'e-mail di conferma. Finché non confermano, non si può scrivere loro."
+    },
+    "no_basis": {
+      "label": "Senza consenso",
+      "explain": "Hanno lasciato l'e-mail solo per il soggiorno, senza consenso alle promozioni: la legge non permette di mandare loro campagne."
+    },
+    "ota_forward": {
+      "label": "Solo indirizzo del portale",
+      "explain": "Hanno prenotato da un portale (Booking.com, Airbnb…) che dà un indirizzo di inoltro temporaneo: non è dell'ospite e non si usa per le promozioni."
+    },
+    "test_address": {
+      "label": "Indirizzi di prova",
+      "explain": "Indirizzi su domini che non ricevono posta, come example.com: sono dati di prova o della demo e nessuna e-mail parte davvero."
+    },
+    "undeliverable": {
+      "label": "Indirizzo non valido",
+      "explain": "Le e-mail precedenti sono tornate indietro: l'indirizzo non esiste o rifiuta la posta."
+    },
+    "suppressed": {
+      "label": "Disiscritti",
+      "explain": "Hanno chiesto di non ricevere più promozioni o sono nella lista di esclusione: la loro scelta si rispetta."
+    },
+    "no_email": {
+      "label": "Senza e-mail",
+      "explain": "Di queste persone non abbiamo un indirizzo e-mail."
+    }
+  },
+  "actions": {
+    "capped": "Cambia il limite mensile",
+    "confirmAll": "Invia di nuovo la richiesta di conferma",
+    "confirmEach": "Puoi inviare la richiesta di conferma a ciascun ospite dall'elenco qui sotto.",
+    "askConsent": "Chiedi il consenso al check-in e nella pagina ospite",
+    "welcomeQr": "Metti il QR di benvenuto nelle case",
+    "import": "Importa contatti con il consenso",
+    "showMembers": "Mostra chi sono"
+  },
+  "detail": {
+    "back": "Gruppi",
+    "loadError": "Non riusciamo a caricare il gruppo.",
+    "notFound": "Questo gruppo non esiste più o non è tra quelli che puoi vedere.",
+    "rules": "Chi entra nel gruppo",
+    "everyone": "Tutti gli ospiti, senza filtri.",
+    "autoNote": "È un gruppo automatico: le regole le aggiorna CasaZen. Per cambiarle, duplicalo e modifica la copia.",
+    "write": "Scrivi una campagna",
+    "reachTitle": "Chi riceve le e-mail",
+    "reachSummary_one": "{{count}} ospite raggiungibile su {{total}}",
+    "reachSummary_other": "{{count}} ospiti raggiungibili su {{total}}",
+    "reachEmpty": "Per ora nessun ospite rientra in questo gruppo: appena qualcuno soggiorna e corrisponde alle regole, entra da solo.",
+    "barLabel": "Come si dividono gli ospiti del gruppo",
+    "reasonCount_one": "{{count}} ospite",
+    "reasonCount_other": "{{count}} ospiti",
+    "consentOffTitle": "La raccolta del consenso non è ancora attiva",
+    "consentOffText": "Su questo ambiente non sono ancora configurati i testi del consenso alle e-mail: il checkout diretto, la pagina ospite e la pagina di benvenuto non possono chiederlo, quindi nessun gruppo può crescere. Contatta l'assistenza di CasaZen per attivarla."
+  },
+  "members": {
+    "title": "Gli ospiti del gruppo",
+    "filter": "Mostra",
+    "all": "Tutti",
+    "empty": "Nessun ospite in questo elenco.",
+    "loadError": "Non riusciamo a caricare gli ospiti del gruppo.",
+    "countsOnly": "Per vedere i nomi degli ospiti ti serve il permesso di consultare gli ospiti.",
+    "confirm": "Chiedi conferma",
+    "confirmLabel": "Invia a {{name}} la richiesta di conferma dell'e-mail",
+    "noName": "Ospite senza nome"
+  },
+  "bulk": {
+    "queued_one": "Richiesta di conferma in partenza per {{count}} ospite.",
+    "queued_other": "Richieste di conferma in partenza per {{count}} ospiti.",
+    "remaining_one": "{{count}} ospite riceverà la richiesta nei prossimi giorni: c'è un limite giornaliero.",
+    "remaining_other": "{{count}} ospiti riceveranno la richiesta nei prossimi giorni: c'è un limite giornaliero.",
+    "none": "Nessun ospite da sollecitare: chi aspetta la conferma l'ha già ricevuta.",
+    "error": "Non siamo riusciti a inviare le richieste di conferma."
+  },
+  "wizard": {
+    "system": "Gruppi automatici",
+    "own": "I tuoi gruppi",
+    "zeroTitle": "Questo gruppo per ora non raggiunge nessuno",
+    "zeroText": "Gli ospiti ci sono, ma nessuno può ricevere e-mail promozionali. Ecco perché:",
+    "zeroEmpty": "Nessun ospite rientra ancora in questo gruppo.",
+    "openDetail": "Vedi chi c'è e cosa fare"
+  },
+  "copyName": "{{name}} (copia)",
+  "rule": {
+    "tripTypeIn": "Viaggiano {{list}}",
+    "tripTypeNotIn": "Non viaggiano {{list}}",
+    "channelIn": "Hanno prenotato {{list}}",
+    "channelNotIn": "Non hanno prenotato {{list}}",
+    "seasonIn": "Hanno soggiornato in {{list}}",
+    "seasonNotIn": "Non hanno soggiornato in {{list}}",
+    "spendIn": "Spesa: {{list}} tra i tuoi ospiti",
+    "spendNotIn": "Spesa diversa da: {{list}}",
+    "originIn": "Arrivati da {{list}}",
+    "originNotIn": "Non arrivati da {{list}}",
+    "contactIn": "E-mail: {{list}}",
+    "contactNotIn": "E-mail non: {{list}}",
+    "upcoming": "Hanno un soggiorno in arrivo",
+    "noUpcoming": "Senza soggiorni in arrivo",
+    "trip": {
+      "single": "da soli",
+      "couple": "in coppia",
+      "family": "in famiglia con bambini",
+      "group": "in gruppo",
+      "business": "per lavoro",
+      "withPets": "con animali"
+    },
+    "channel": {
+      "ota": "da un portale",
+      "Direct": "direttamente"
+    },
+    "season": {
+      "winter": "inverno",
+      "spring": "primavera",
+      "summer": "estate",
+      "autumn": "autunno"
+    },
+    "spend": {
+      "lower": "la più bassa",
+      "middle": "nella media",
+      "upper": "la più alta"
+    },
+    "origin": {
+      "booking": "una prenotazione",
+      "imported": "un import",
+      "welcomeLead": "la pagina di benvenuto"
+    },
+    "contact": {
+      "reachable": "raggiungibile",
+      "awaitingConfirmation": "da confermare",
+      "noConsent": "senza consenso",
+      "otaOnly": "solo del portale",
+      "optedOut": "disiscritto",
+      "noEmail": "assente"
+    }
+  }
+}

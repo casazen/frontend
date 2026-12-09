@@ -26,7 +26,25 @@ export interface Segment {
   contentCount?: number;
   usedByNewsletter?: boolean;
   canEdit?: boolean;
+  /** The key of a group the system keeps from the stays (`recent60`, `families`, `property-<id>`…); null for a group of the host. */
+  systemKey?: string | null;
+  isSystem?: boolean;
+  theme?: SystemGroupTheme | null;
 }
+
+export type SystemGroupTheme = 'moment' | 'trip' | 'spend' | 'channel' | 'season' | 'homes' | 'contacts';
+
+/** Why a guest the rules select is or is not written to, best first: one per guest, from the best of its e-mail addresses. */
+export type AudienceReason =
+  | 'reachable'
+  | 'capped'
+  | 'not_confirmed'
+  | 'no_basis'
+  | 'ota_forward'
+  | 'test_address'
+  | 'undeliverable'
+  | 'suppressed'
+  | 'no_email';
 
 export interface CreateSegmentDto {
   name: string;
@@ -42,6 +60,15 @@ export interface SegmentPreviewResult {
   count: number;
   eligible?: number;
   matching?: number;
+  /** With `marketingAudienceInsights` on: the guests of `matching` by reason, summing to it. */
+  reasons?: Partial<Record<AudienceReason, number>> | null;
+  /** False while the versions of the consent texts are not configured on the server: no page can collect a consent yet. */
+  consentCollectionActive?: boolean | null;
+}
+
+export interface GroupConfirmationsResult {
+  queued: number;
+  remaining: number;
 }
 
 export interface Campaign {
