@@ -6947,7 +6947,11 @@
       "title": "Notice on the processing of personal data (art. 13 GDPR)",
       "legalObligation": "Reporting every guest to the police (Questura) through Alloggiati Web is a legal obligation (art. 109 TULPS): the processing is based on art. 6(1)(c) GDPR and does not require your consent. Without this data the stay cannot be registered.",
       "body": "The property uses these details to register your stay and report it to the relevant authorities. Contact the property through your booking for its full privacy notice or to exercise your rights.",
-      "version": "Notice version: {{version}}"
+      "version": "Notice version: {{version}}",
+      "swiss": {
+        "title": "Notice on the processing of personal data",
+        "legalObligation": "The law of the canton where the accommodation is located requires the host to register every guest and, where it applies, to notify them to the cantonal police. Your data is used to comply with this legal obligation and does not require your consent. Without this data the stay cannot be registered."
+      }
     },
     "sessionLabel": "Guest check-in status",
     "sessionLoading": "Loading session status...",
@@ -7544,7 +7548,7 @@
       "comune": "Municipality of residence",
       "country": "Country of residence",
       "hint": "Optional: where the guest usually lives.",
-      "homeHint": "Optional: the address where the guest lives. It is part of the notification of the stay to the police.",
+      "homeHint": "Optional: the address where the guest lives. It is part of the guest registration the canton requires.",
       "inItaly": "In Italy",
       "label": "Residence",
       "postalCode": "Postal code",
@@ -7552,9 +7556,10 @@
       "street": "Street and house number"
     },
     "swiss": {
-      "documentIntro": "Type and number of the identity document of every adult. The head of the family or group also gives the place of issue.",
+      "documentIntro": "Type and number of the identity document of every adult.",
       "guestsIntro": "Enter every guest staying, minors included. Every adult also gives their identity document on the next step.",
-      "stayKindHint": "For a family or a group the first guest is the head of family or group. The identity document is asked of every adult (for a group of six or more, of the head of the group only)."
+      "stayKindHint": "For a family or a group the first guest is the head of family or group. The identity document is asked of every adult (for a group of six or more, of the head of the group only).",
+      "guestsIntroLeaders": "Enter every guest staying, minors included: the canton requires each of them to be registered. Only the single guest, the head of family or the head of group needs an identity document."
     },
     "toast": {
       "saved": "Check-in details saved.",

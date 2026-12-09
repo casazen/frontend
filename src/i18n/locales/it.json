@@ -6947,7 +6947,11 @@
       "title": "Informativa sul trattamento dei dati personali (art. 13 GDPR)",
       "legalObligation": "La comunicazione dei dati di ogni ospite alla Questura tramite Alloggiati Web è un obbligo di legge (art. 109 TULPS): il trattamento si basa sull'art. 6, par. 1, lett. c) del GDPR e non richiede il tuo consenso. Senza questi dati il soggiorno non può essere registrato.",
       "body": "La struttura utilizza questi dati per registrare il soggiorno e comunicarli alle autorità competenti. Puoi contattarla tramite la prenotazione per consultare l’informativa completa ed esercitare i tuoi diritti.",
-      "version": "Versione dell’informativa: {{version}}"
+      "version": "Versione dell’informativa: {{version}}",
+      "swiss": {
+        "title": "Informativa sul trattamento dei dati personali",
+        "legalObligation": "La legge del cantone in cui si trova l'alloggio obbliga chi ospita a registrare ogni ospite e, dove previsto, a notificarlo alla polizia cantonale. I tuoi dati servono ad adempiere a questo obbligo di legge e non richiedono il tuo consenso. Senza questi dati il soggiorno non può essere registrato."
+      }
     },
     "sessionLabel": "Stato check-in ospite",
     "sessionLoading": "Caricamento stato sessione...",
@@ -7544,7 +7548,7 @@
       "comune": "Comune di residenza",
       "country": "Stato di residenza",
       "hint": "Facoltativo: dove vive abitualmente l’ospite.",
-      "homeHint": "Facoltativo: l’indirizzo dove vive l’ospite. Fa parte della notifica del soggiorno alla polizia.",
+      "homeHint": "Facoltativo: l’indirizzo dove vive l’ospite. Fa parte della registrazione degli ospiti richiesta dal cantone.",
       "inItaly": "In Italia",
       "label": "Residenza",
       "postalCode": "CAP",
@@ -7552,9 +7556,10 @@
       "street": "Via e numero civico"
     },
     "swiss": {
-      "documentIntro": "Tipo e numero del documento d’identità di ogni adulto. Il capofamiglia o il capogruppo indica anche il luogo di rilascio.",
+      "documentIntro": "Tipo e numero del documento d’identità di ogni adulto.",
       "guestsIntro": "Inserisci tutti gli ospiti che soggiornano, minorenni compresi. Ogni adulto indicherà anche il proprio documento d’identità nel passo successivo.",
-      "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo. Il documento d’identità si chiede a ogni adulto (per un gruppo di sei o più, solo al capogruppo)."
+      "stayKindHint": "Per una famiglia o un gruppo il primo ospite è il capofamiglia o il capogruppo. Il documento d’identità si chiede a ogni adulto (per un gruppo di sei o più, solo al capogruppo).",
+      "guestsIntroLeaders": "Inserisci tutti gli ospiti che soggiornano, minorenni compresi: il cantone chiede di registrare ciascuno di loro. Il documento d’identità serve solo all’ospite singolo, al capofamiglia o al capogruppo."
     },
     "toast": {
       "saved": "Dati del check-in salvati.",

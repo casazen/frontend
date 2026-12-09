@@ -192,6 +192,19 @@ export function asksSwissResidence(rules: SwissStayRules): boolean {
   return SWISS_HOME_FIELDS.some((field) => rules.asked.has(field)) || rules.asked.has('residenceCountryName');
 }
 
+/**
+ * A stay in Switzerland: the server asks the Swiss home (backend `TicinoCheckInFields.SwissHome`) of every Swiss stay and of no Italian one. Its
+ * registration never reads the fields of the Italian Alloggiati record, so the form does not ask the sex, the place of birth or the place of issue.
+ */
+export function isSwissStay(rules: SwissStayRules): boolean {
+  return rules.asked.size > 0;
+}
+
+export function guestsIntroKey(rules: SwissStayRules): string {
+  if (asksSwissDocument(rules)) return 'checkin.swiss.guestsIntro';
+  return isSwissStay(rules) ? 'checkin.swiss.guestsIntroLeaders' : 'checkin.guestsIntro';
+}
+
 const GROUP_MIN_SIZE = 6;
 
 function groupLeaderIndex(guests: readonly Pick<StayGuestFormValues, 'type'>[]): number | null {
@@ -222,7 +235,8 @@ export function documentLevelsOf(
   swiss: SwissStayRules = NO_SWISS_RULES,
 ): (DocumentLevel | null)[] {
   const notified = asksSwissDocument(swiss) ? notifiedGuestIndexes(guests, swiss.arrivalDate) : null;
-  return guests.map((guest, index) => (requiresDocument(guest.type) ? 'full' : notified?.has(index) ? 'basic' : null));
+  const leaderLevel: DocumentLevel = isSwissStay(swiss) ? 'basic' : 'full';
+  return guests.map((guest, index) => (requiresDocument(guest.type) ? leaderLevel : notified?.has(index) ? 'basic' : null));
 }
 
 export function normalizeVehiclePlate(value: string): string {
@@ -250,13 +264,9 @@ const guestShape = {
     .trim()
     .min(1, 'checkin.validation.lastName.required')
     .max(MAX_LAST_NAME_LENGTH, 'checkin.validation.lastName.maxLength'),
-  gender: z.string().refine((value) => (ALLOGGIATI_GENDERS as readonly string[]).includes(value), {
-    message: 'checkin.validation.gender.required',
-  }),
+  gender: z.string(),
   dateOfBirth: z.string().min(1, 'checkin.validation.dateOfBirth.required'),
-  bornInItaly: z.string().refine((value) => value === 'yes' || value === 'no', {
-    message: 'checkin.validation.bornInItaly.required',
-  }),
+  bornInItaly: z.string(),
   birthComuneName: z.string().max(MAX_LABEL_LENGTH, 'checkin.validation.label.maxLength'),
   birthComuneCode: z.string().nullable(),
   birthProvince: z.string(),
@@ -305,16 +315,9 @@ function isValidDay(value: string): boolean {
   return CALENDAR_DAY_PATTERN.test(value);
 }
 
-function addPersonalIssues(
-  guest: GuestValues,
-  required: readonly StatisticalGuestField[],
-  issue: (path: string, message: string) => void,
-): void {
-  if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) > todayInRome()) {
-    issue('dateOfBirth', 'checkin.validation.dateOfBirth.future');
-  } else if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) < EARLIEST_BIRTH_DATE) {
-    issue('dateOfBirth', 'checkin.validation.dateOfBirth.invalid');
-  }
+function addAlloggiatiPersonalIssues(guest: GuestValues, issue: (path: string, message: string) => void): void {
+  if (!(ALLOGGIATI_GENDERS as readonly string[]).includes(guest.gender)) issue('gender', 'checkin.validation.gender.required');
+  if (guest.bornInItaly !== 'yes' && guest.bornInItaly !== 'no') issue('bornInItaly', 'checkin.validation.bornInItaly.required');
   if (guest.bornInItaly === 'yes') {
     if (!guest.birthComuneName.trim() && !guest.birthComuneCode) issue('birthComuneName', 'checkin.validation.birthComune.required');
     if (!isItalianProvince(guest.birthProvince)) issue('birthProvince', 'checkin.validation.birthProvince.invalid');
@@ -322,6 +325,20 @@ function addPersonalIssues(
   if (guest.bornInItaly === 'no' && !guest.birthCountryName.trim() && !guest.birthCountryCode) {
     issue('birthCountryName', 'checkin.validation.birthCountry.required');
   }
+}
+
+function addPersonalIssues(
+  guest: GuestValues,
+  required: readonly StatisticalGuestField[],
+  issue: (path: string, message: string) => void,
+  swissStay: boolean,
+): void {
+  if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) > todayInRome()) {
+    issue('dateOfBirth', 'checkin.validation.dateOfBirth.future');
+  } else if (guest.dateOfBirth && guest.dateOfBirth.slice(0, 10) < EARLIEST_BIRTH_DATE) {
+    issue('dateOfBirth', 'checkin.validation.dateOfBirth.invalid');
+  }
+  if (!swissStay) addAlloggiatiPersonalIssues(guest, issue);
   if (guest.residenceInItaly === 'yes' && guest.residenceProvince.trim() && !isItalianProvince(guest.residenceProvince)) {
     issue('residenceProvince', 'checkin.validation.residenceProvince.invalid');
   }
@@ -367,11 +384,16 @@ function addDocumentIssues(guest: GuestValues, issue: (path: string, message: st
   }
 }
 
-export function createStayGuestFormSchema(required: readonly StatisticalGuestField[] = [], scope: GuestSchemaScope = 'all') {
+export function createStayGuestFormSchema(
+  required: readonly StatisticalGuestField[] = [],
+  scope: GuestSchemaScope = 'all',
+  swissStay = false,
+) {
   return z.object(guestShape).superRefine((guest, ctx) => {
     const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
-    if (scope !== 'document') addPersonalIssues(guest, required, issue);
-    if (scope !== 'personal') addDocumentIssues(guest, issue);
+    if (scope !== 'document') addPersonalIssues(guest, required, issue, swissStay);
+    // In Switzerland the document of a single guest or a head is only its kind and number, checked with the other notified guests below.
+    if (scope !== 'personal' && !swissStay) addDocumentIssues(guest, issue);
   });
 }
 
@@ -411,7 +433,7 @@ export function createStayGuestListSchema(
   swiss: SwissStayRules = NO_SWISS_RULES,
 ) {
   return z
-    .array(createStayGuestFormSchema(required, scope))
+    .array(createStayGuestFormSchema(required, scope, isSwissStay(swiss)))
     .min(1, 'checkin.validation.guests.count')
     .max(MAX_STAY_GUESTS, 'checkin.validation.guests.count')
     .superRefine((guests, ctx) => {
@@ -514,8 +536,8 @@ export function toPublicCheckInInvoice(step: InvoiceStepValues | undefined): Pub
 }
 
 /**
- * The guest portal form. No consent is asked for the Alloggiati registration (CO-15, A5-15): it is a legal obligation
- * (art. 109 TULPS, art. 6.1.c GDPR) and receipt of the privacy notice is acknowledged separately. The marketing consent is optional (NF-05).
+ * The guest portal form. No consent is asked for the registration of the guests (CO-15, A5-15): it is a legal obligation
+ * (in Italy art. 109 TULPS, art. 6.1.c GDPR; in Switzerland the law of the canton) and receipt of the privacy notice is acknowledged separately. The marketing consent is optional (NF-05).
  * `required` lists the statistical fields the region requires (the `requiredGuestFields` of the public view); `swiss` what a property in Switzerland
  * asks on top (NF-132): the document of every adult, whose number has to look like one too, and the plate of the car.
  */
@@ -565,11 +587,9 @@ export type PublicCheckInFormValues = z.input<typeof publicCheckInFormSchema>;
 export const PUBLIC_CHECKIN_REQUIRED_FIELDS = ['guests'] as const satisfies readonly (keyof PublicCheckInSubmitRequest)[];
 
 export const STAY_GUEST_REQUIRED_FIELDS = [
-  'bornInItaly',
   'citizenshipName',
   'dateOfBirth',
   'firstName',
-  'gender',
   'lastName',
   'type',
 ] as const satisfies readonly (keyof StayGuestSubmit)[];
@@ -661,7 +681,9 @@ function textOrNull(value: string): string | null {
 }
 
 export function toStayGuestSubmit(values: StayGuestFormValues, options: StayGuestSubmitOptions = {}): StayGuestSubmit {
+  const swissStay = options.swiss !== undefined && isSwissStay(options.swiss);
   const bornInItaly = values.bornInItaly === 'yes';
+  const bornAbroad = values.bornInItaly === 'no';
   const withDocument = options.documentLevel === undefined ? requiresDocument(values.type) : options.documentLevel !== null;
   const residenceInItaly = values.residenceInItaly === 'yes' ? true : values.residenceInItaly === 'no' ? false : null;
   const statistical = options.statisticalFields ?? [];
@@ -673,23 +695,24 @@ export function toStayGuestSubmit(values: StayGuestFormValues, options: StayGues
     type: values.type,
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
-    gender: values.gender as AlloggiatiGender,
+    // A Swiss stay does not ask the fields of the Italian record: it sends none, never a value the guest did not see.
+    gender: swissStay ? null : (values.gender as AlloggiatiGender),
     dateOfBirth: values.dateOfBirth,
-    bornInItaly,
-    birthComuneName: bornInItaly ? values.birthComuneName.trim() : '',
-    birthComuneCode: bornInItaly ? values.birthComuneCode : null,
-    birthProvince: bornInItaly ? values.birthProvince.trim().toUpperCase() : null,
-    birthCountryName: bornInItaly ? '' : values.birthCountryName.trim(),
-    birthCountryCode: bornInItaly ? null : values.birthCountryCode,
+    bornInItaly: swissStay ? null : bornInItaly,
+    birthComuneName: !swissStay && bornInItaly ? values.birthComuneName.trim() : '',
+    birthComuneCode: !swissStay && bornInItaly ? values.birthComuneCode : null,
+    birthProvince: !swissStay && bornInItaly ? values.birthProvince.trim().toUpperCase() : null,
+    birthCountryName: !swissStay && bornAbroad ? values.birthCountryName.trim() : '',
+    birthCountryCode: !swissStay && bornAbroad ? values.birthCountryCode : null,
     citizenshipName: values.citizenshipName.trim(),
     citizenshipCode: values.citizenshipCode,
     documentType: withDocument && values.documentType ? values.documentType : null,
     documentTypeCode: withDocument ? values.documentTypeCode : null,
     documentNumber: withDocument ? normalizeDocumentNumber(values.documentNumber) : null,
-    documentIssuePlaceName: withDocument ? values.documentIssuePlaceName.trim() : null,
-    documentIssuePlaceCode: withDocument ? values.documentIssuePlaceCode : null,
-    documentIssuedOn: withDocument && values.documentIssuedOn ? values.documentIssuedOn : null,
-    documentExpiresOn: withDocument && values.documentExpiresOn ? values.documentExpiresOn : null,
+    documentIssuePlaceName: withDocument && !swissStay ? values.documentIssuePlaceName.trim() : null,
+    documentIssuePlaceCode: withDocument && !swissStay ? values.documentIssuePlaceCode : null,
+    documentIssuedOn: withDocument && !swissStay && values.documentIssuedOn ? values.documentIssuedOn : null,
+    documentExpiresOn: withDocument && !swissStay && values.documentExpiresOn ? values.documentExpiresOn : null,
     residenceInItaly,
     residenceComuneName: residenceInItaly === true ? textOrNull(values.residenceComuneName) : null,
     residenceComuneCode: residenceInItaly === true ? values.residenceComuneCode : null,

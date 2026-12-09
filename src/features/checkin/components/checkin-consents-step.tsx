@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicCheckInContextDto } from '@/types/public-checkin.types';
 import { ConsentStep } from '../ConsentStep';
+import { isSwissStay, swissRulesOf } from '../schemas/checkin.schema';
 
 export function CheckInConsentsStep({ context, activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead }: {
   context: PublicCheckInContextDto;
@@ -37,6 +38,7 @@ export function CheckInConsentsStep({ context, activeRulesVersion, rulesAccepted
         privacyNoticeVersion={context.privacyNoticeVersion}
         privacyNoticeOrgSlug={context.privacyNoticeOrgSlug}
         marketingConsentVersion={context.marketingConsentVersion}
+        swissStay={isSwissStay(swissRulesOf(context.requiredGuestFields))}
       />
     </>
   );

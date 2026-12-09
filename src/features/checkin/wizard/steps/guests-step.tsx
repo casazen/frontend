@@ -9,10 +9,10 @@ import { StayGuestDocumentFields, StayGuestPersonalFields, VehiclePlateField } f
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
 import {
   MAX_STAY_GUESTS,
-  asksSwissDocument,
   createStayGuestListSchema,
   documentLevelsOf,
   followerTypeOf,
+  guestsIntroKey,
   stayGuestDefaults,
   stayVehiclePlateSchema,
 } from '@/features/checkin/schemas/checkin.schema';
@@ -57,7 +57,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
   return (
     <div className="space-y-4" data-testid="checkin-wizard-guests">
       <p className="text-sm text-muted-foreground">
-        {asksSwissDocument(swiss) ? t('checkin.swiss.guestsIntro') : t('checkin.guestsIntro')}
+        {t(guestsIntroKey(swiss))}
       </p>
       {fields.length !== declared && (
         <p className="text-sm text-orange-700" data-testid="checkin-wizard-guest-count-mismatch">
@@ -65,7 +65,7 @@ function GuestsFields({ state, source, withDocuments }: GuestsFieldsProps) {
         </p>
       )}
       {fields.length > 1 && (
-        <nav aria-label={t('checkin.guestsIntro')} className="flex flex-wrap gap-2">
+        <nav aria-label={t(guestsIntroKey(swiss))} className="flex flex-wrap gap-2">
           {fields.map((field, index) => (
             <a key={field.id} href={`#checkin-guest-${field.id}`} className="inline-flex min-h-11 items-center rounded-xl border px-3 text-sm font-medium text-primary hover:bg-muted">
               {t('checkin.guestHeading', { index: index + 1 })}

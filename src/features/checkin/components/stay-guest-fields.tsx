@@ -24,6 +24,7 @@ import {
   asksSwissDocument,
   asksSwissResidence,
   isMinorOn,
+  isSwissStay,
   type DocumentLevel,
   type StatisticalGuestField,
   type StayGuestFormValues,
@@ -126,7 +127,8 @@ interface StayGuestPersonalFieldsProps {
 /**
  * Personal data of one guest (all kinds): the kind of stay on the first guest, names, sex, date of birth (minors
  * flagged), place of birth (comune and province in Italy, state abroad), citizenship, the residence (optional) and the
- * statistical fields the region requires. In Switzerland the residence is the home: street, postal code, town and state.
+ * statistical fields the region requires. In Switzerland the residence is the home: street, postal code, town and state,
+ * and the sex and the place of birth of the Italian Alloggiati record are not asked.
  */
 export function StayGuestPersonalFields({
   index,
@@ -144,6 +146,7 @@ export function StayGuestPersonalFields({
   if (!guest) return null;
 
   const minor = isMinorOn(guest.dateOfBirth, arrivalDate);
+  const alloggiatiRecord = !isSwissStay(swiss);
   const typeRegistration = register(`guests.${index}.type`);
   const swissResidence = asksSwissResidence(swiss);
   const asksStreet = swiss.asked.has('residenceStreet');
@@ -207,32 +210,36 @@ export function StayGuestPersonalFields({
           <Input readOnly={!!bookedName?.lastName?.trim()} {...register(`guests.${index}.lastName`)} {...a11y(FIELD.lastName)} />
           <FormFieldError id={`${id('lastName')}-error`} error={errorOf('lastName')} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('gender')}>{t('checkin.genderLabel')}</Label>
-          <select {...register(`guests.${index}.gender`)} {...a11y(FIELD.gender)} className={selectClassName}>
-            <option value="">{t('checkin.selectGender')}</option>
-            {ALLOGGIATI_GENDERS.map((value) => (
-              <option key={value} value={value}>{getGenderLabel(value, t)}</option>
-            ))}
-          </select>
-          <FormFieldError id={`${id('gender')}-error`} error={errorOf('gender')} />
-        </div>
+        {alloggiatiRecord && (
+          <div className="space-y-2">
+            <Label htmlFor={id('gender')}>{t('checkin.genderLabel')}</Label>
+            <select {...register(`guests.${index}.gender`)} {...a11y(FIELD.gender)} className={selectClassName}>
+              <option value="">{t('checkin.selectGender')}</option>
+              {ALLOGGIATI_GENDERS.map((value) => (
+                <option key={value} value={value}>{getGenderLabel(value, t)}</option>
+              ))}
+            </select>
+            <FormFieldError id={`${id('gender')}-error`} error={errorOf('gender')} />
+          </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor={id('dateOfBirth')}>{t('checkin.birthDate')}</Label>
           <Input type="date" min={EARLIEST_BIRTH_DATE} max={todayInRome()} {...register(`guests.${index}.dateOfBirth`)} {...a11y(FIELD.dateOfBirth)} />
           <FormFieldError id={`${id('dateOfBirth')}-error`} error={errorOf('dateOfBirth')} />
         </div>
-        <div className="space-y-2">
-          <Label htmlFor={id('bornInItaly')}>{t('checkin.bornInLabel')}</Label>
-          <select {...register(`guests.${index}.bornInItaly`)} {...a11y(FIELD.bornInItaly)} className={selectClassName}>
-            <option value="">{t('checkin.selectBornIn')}</option>
-            <option value="yes">{t('checkin.bornIn.yes')}</option>
-            <option value="no">{t('checkin.bornIn.no')}</option>
-          </select>
-          <FormFieldError id={`${id('bornInItaly')}-error`} error={errorOf('bornInItaly')} />
-        </div>
+        {alloggiatiRecord && (
+          <div className="space-y-2">
+            <Label htmlFor={id('bornInItaly')}>{t('checkin.bornInLabel')}</Label>
+            <select {...register(`guests.${index}.bornInItaly`)} {...a11y(FIELD.bornInItaly)} className={selectClassName}>
+              <option value="">{t('checkin.selectBornIn')}</option>
+              <option value="yes">{t('checkin.bornIn.yes')}</option>
+              <option value="no">{t('checkin.bornIn.no')}</option>
+            </select>
+            <FormFieldError id={`${id('bornInItaly')}-error`} error={errorOf('bornInItaly')} />
+          </div>
+        )}
 
-        {guest.bornInItaly === 'yes' && (
+        {alloggiatiRecord && guest.bornInItaly === 'yes' && (
           <>
             <div className="space-y-2">
               <Label htmlFor={id('birthComuneName')}>{t('checkin.birthComune')}</Label>
@@ -258,7 +265,7 @@ export function StayGuestPersonalFields({
             </div>
           </>
         )}
-        {guest.bornInItaly === 'no' && (
+        {alloggiatiRecord && guest.bornInItaly === 'no' && (
           <div className="space-y-2">
             <Label htmlFor={id('birthCountryName')}>{t('checkin.birthCountry')}</Label>
             <CodeTableInput
