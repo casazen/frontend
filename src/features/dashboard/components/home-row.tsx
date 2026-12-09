@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronRight, type LucideIcon } from 'lucide-react';
-import { BrandLogo } from '@/components/shared/brand-logo';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { useDetailDrawer } from '@/components/shared/detail-drawer/use-detail-drawer';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
@@ -10,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { useApproveBookingRequest, useDeclineBookingRequest } from '@/queries/use-bookings';
 import { useRefreshDashboard } from '@/queries/use-dashboard';
 import { cn } from '@/lib/utils';
+import { ChannelBadge } from '@/features/messages/components/channel-badge';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import type { HomeRow, RowAction } from '../lib/home-model';
 import { NoteLine } from './note-line';
 
@@ -76,15 +77,28 @@ function RowActionControl({ action, name }: { action: RowAction; name: string })
   }
 }
 
+function RowSub({ row, propertyPhotos, className }: { row: HomeRow; propertyPhotos?: ReadonlyMap<string, readonly string[]>; className?: string }) {
+  if (!row.property && !row.sub) return null;
+  return (
+    <span className={cn('flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm', className)}>
+      {row.property ? (
+        <PropertyNameWithThumb name={row.property.name} photoUrls={row.property.id ? propertyPhotos?.get(row.property.id) : undefined} className="max-w-full" />
+      ) : null}
+      {row.sub ? <span className="min-w-0 break-words">{row.property ? '· ' : ''}{row.sub}</span> : null}
+    </span>
+  );
+}
+
 interface HomeRowItemProps {
   row: HomeRow;
   icon?: LucideIcon;
   /** The deadline above the title ("Da fare"), instead of under it. */
   noteFirst?: boolean;
   className?: string;
+  propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-export function HomeRowItem({ row, icon: Icon, noteFirst = false, className }: HomeRowItemProps) {
+export function HomeRowItem({ row, icon: Icon, noteFirst = false, className, propertyPhotos }: HomeRowItemProps) {
   const { t } = useTranslation();
   const drawer = useDetailDrawer();
   const { search } = useLocation();
@@ -104,7 +118,7 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className }: H
               {Icon ? <Icon aria-hidden="true" className="size-5 shrink-0 text-primary-text" /> : null}
               {row.title}
             </span>
-            <span className="block break-words text-sm text-foreground/75">{row.sub}</span>
+            <RowSub row={row} propertyPhotos={propertyPhotos} className="text-foreground/75" />
             {note}
           </span>
           <span className="inline-flex items-center gap-1 self-center text-sm font-semibold text-primary-text group-hover:underline">
@@ -147,10 +161,10 @@ export function HomeRowItem({ row, icon: Icon, noteFirst = false, className }: H
         >
           <span className={cn('block break-words font-semibold group-hover/open:underline', done && 'text-foreground/70')}>
             {row.title}
-            {row.channel ? <BrandLogo brand={row.channel.code} variant="chip" label={row.channel.name} className="ml-2 h-5 w-12 align-middle" /> : null}
+            {row.channel ? <span className="ml-2 inline-flex align-middle"><ChannelBadge channel={row.channel} /></span> : null}
             {row.unread ? <UnreadMessagesBadge count={row.unread} className="ml-2 align-middle" /> : null}
           </span>
-          {row.sub ? <span className="block break-words text-sm text-foreground/70">{row.sub}</span> : null}
+          <RowSub row={row} propertyPhotos={propertyPhotos} className="text-foreground/70" />
         </Link>
         {noteFirst ? null : note}
       </div>

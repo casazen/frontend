@@ -179,11 +179,19 @@ html {
       animation-timeline: view();
       animation-range: entry 0% entry 35%;
     }
-    @keyframes cz-reveal {
-      from {
-        opacity: 0;
-        transform: perspective(900px) translateY(2.5rem) rotateX(14deg);
-      }
+  }
+
+  /* Without scroll-driven animations (Firefox, Safari before 26) the same rise plays once, when the card comes into view (`use-play-on-view.ts`). */
+  @supports not (animation-timeline: view()) {
+    .cz-reveal[data-play] {
+      animation: cz-reveal 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+  }
+
+  @keyframes cz-reveal {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(2.5rem) rotateX(14deg);
     }
   }
 }
@@ -191,5 +199,43 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .cz-3d-tilt__body {
     transition: none;
+  }
+}
+
+/*
+ * Registered, so the scroll below can ease the tilt from one angle to the other instead of flipping it halfway. Every scene declares
+ * both at 0deg and `use-tilt.ts` writes angles: the syntax only makes that explicit.
+ */
+@property --cz-tilt-x {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --cz-tilt-y {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+/* On a touch screen nothing hovers: the scene leans back as it rises from the bottom of the screen and forward as it leaves at the top. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-tilt] {
+      animation: cz-scroll-tilt linear both;
+      animation-timeline: view();
+    }
+
+    @keyframes cz-scroll-tilt {
+      from {
+        --cz-tilt-x: calc(var(--cz-tilt-max, 6deg) * 0.8);
+        --cz-tilt-y: calc(var(--cz-tilt-max, 6deg) * -0.4);
+      }
+
+      to {
+        --cz-tilt-x: calc(var(--cz-tilt-max, 6deg) * -0.8);
+        --cz-tilt-y: calc(var(--cz-tilt-max, 6deg) * 0.4);
+      }
+    }
   }
 }

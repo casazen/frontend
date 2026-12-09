@@ -4,11 +4,10 @@ import { translateErrorCode } from '@/lib/api-errors';
 import { complianceActionRoute } from '@/lib/compliance-routes';
 import { getServiceCategoryLabel, getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { messageThreadPath } from '@/lib/message-hub-routes';
-import { channelLabel } from '@/features/messages/lib/channels';
 import { addDays, formatRomeDateTime, formatStayDate, romeDateOf, romeWallClock, todayInRome } from '@/lib/stay-dates';
 import { COMPLIANCE_COCKPIT_ACTIONS, type ComplianceCockpitAction } from '@/types/compliance.types';
 import type { HostThreadSummary } from '@/types/guest-message.types';
-import type { MessageHubThread } from '@/types/message-hub.types';
+import type { MessageHubChannel, MessageHubThread } from '@/types/message-hub.types';
 import type {
   DashboardIcalFeed,
   DashboardToday,
@@ -36,12 +35,14 @@ export interface HomeRow {
   done?: boolean;
   title: string;
   subject?: string;
+  /** The property the row is about, drawn with its picture before `sub`. */
+  property?: { id: string | null; name: string };
   sub?: string;
   note?: RowNote;
   to: string;
   bookingId?: string;
   unread?: number;
-  channel?: { code: string; name: string };
+  channel?: MessageHubChannel;
   action?: RowAction;
 }
 
@@ -84,7 +85,8 @@ function arrivalRow(stay: DashboardTodayStay, { t, locale }: Context): HomeRow {
     kind: 'arrivals',
     done: stay.status === 'CheckedIn' || stay.status === 'CheckedOut',
     title: stay.guestName || t('compliance.checkout.guestFallback'),
-    sub: `${stay.propertyName} · ${stayRange(stay.checkInDate, stay.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: stay.numberOfGuests })}`,
+    property: { id: stay.propertyId, name: stay.propertyName },
+    sub: `${stayRange(stay.checkInDate, stay.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: stay.numberOfGuests })}`,
     note: arrivalNote(stay, t),
     to: `${bookingPath(stay.bookingId)}?tab=guest`,
   };
@@ -103,7 +105,8 @@ function departureRow(stay: DashboardTodayStay, canWrite: boolean, { t }: Contex
     kind: 'departures',
     done: departed,
     title: stay.guestName,
-    sub: `${stay.propertyName} · ${t('dashboard.today.guests', { count: stay.numberOfGuests })}`,
+    property: { id: stay.propertyId, name: stay.propertyName },
+    sub: t('dashboard.today.guests', { count: stay.numberOfGuests }),
     note,
     to: bookingPath(stay.bookingId),
     bookingId: stay.bookingId,
@@ -121,7 +124,8 @@ function serviceRow(service: DashboardTodayService, { t }: Context): HomeRow {
     kind: service.category === 'cleaning' ? 'cleaning' : 'jobs',
     done: service.status === 'Completato' || service.status === 'Pagato',
     title: service.serviceName?.trim() || getServiceCategoryLabel(service.category, t),
-    sub: [service.propertyName, service.supplierName, time].filter(Boolean).join(' · '),
+    property: service.propertyName ? { id: service.propertyId, name: service.propertyName } : undefined,
+    sub: [service.supplierName, time].filter(Boolean).join(' · ') || undefined,
     note: { text: getServiceRequestStatusLabel(service.status, t), tone: SERVICE_TONES[service.status] ?? 'neutral' },
     to: service.bookingId ? bookingPath(service.bookingId) : SERVICES_PATH,
   };
@@ -238,7 +242,8 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     id: `message-${hub ? thread.threadKey : thread.bookingId}`,
     title: t('dashboard.todo.RespondToGuest.title', { label: guest }),
     subject: guest,
-    sub: [thread.propertyName, preview ? `«${preview}»` : null].filter(Boolean).join(' · '),
+    property: thread.propertyName ? { id: thread.propertyId ?? null, name: thread.propertyName } : undefined,
+    sub: preview ? `«${preview}»` : undefined,
     note: {
       text: t('dashboard.todo.RespondToGuest.waiting', {
         when: formatRomeDateTime(thread.lastMessageAt, locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
@@ -248,7 +253,7 @@ function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
     to,
     bookingId,
     unread: thread.unreadCount,
-    channel: hub ? { code: thread.channel, name: channelLabel(thread.channel, t) } : undefined,
+    channel: hub ? thread.channel : undefined,
     action: { kind: 'link', label: t('dashboard.todo.RespondToGuest.cta'), to },
   };
 }
@@ -272,8 +277,9 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       const cinMissing = action === 'ActivateProperty' && (item.missing ?? []).some((m) => m.code.startsWith('activation_cin'));
       const conflict = action === 'ResolveCalendarConflict';
       const sub = approval
-        ? `${approval.propertyName} · ${stayRange(approval.checkInDate, approval.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: approval.numberOfGuests })}`
-        : [action === 'ActivateProperty' || conflict ? null : item.propertyName, missingText(item, t)].filter(Boolean).join(' · ');
+        ? `${stayRange(approval.checkInDate, approval.checkOutDate, locale)} · ${t('dashboard.today.guests', { count: approval.numberOfGuests })}`
+        : missingText(item, t);
+      const propertyName = approval ? approval.propertyName : action === 'ActivateProperty' || conflict ? null : item.propertyName;
       const cta = t(cinMissing ? 'dashboard.todo.ActivateProperty.ctaCin' : `dashboard.todo.${action}.cta`);
       const respond = action === 'RespondToRequest' && options.canWrite && item.bookingId;
       const linkLabel = action === 'RespondToRequest' ? t('dashboard.todo.open') : cta;
@@ -281,6 +287,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
         title: t(`dashboard.todo.${action}.title`, { label: item.label }),
         subject: item.label,
+        property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,
         sub: sub || undefined,
         note: conflict ? conflictNote(item, context, now) : urgencyOf(item.dueAt, context, now),
         to,

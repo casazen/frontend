@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { ChannelName } from '@/features/bookings/components/booking-facts';
 import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { ReportTableFrame } from '@/features/reports/overview/performance-table';
 import { balanceSections, channelLabel, formatCents, shortDay, type BalanceSection } from '@/features/reports/money-reports/money-model';
 import type { BalancesToCollectReport } from '@/types';
@@ -21,6 +23,7 @@ interface SectionTableProps {
 
 function SectionTable({ section, caption, testId }: SectionTableProps) {
   const { t, i18n } = useTranslation();
+  const propertyPhotos = usePropertyPhotoMap();
   const locale = i18n.language;
   const na = t('reports.money.notAvailable');
   const money = (cents: number | null) => formatCents(cents, section.currency, locale) ?? na;
@@ -66,7 +69,7 @@ function SectionTable({ section, caption, testId }: SectionTableProps) {
               </Link>
             </th>
             <td className="px-3 py-2 align-top">
-              <span className="break-words">{row.propertyName}</span>
+              <PropertyNameWithThumb name={row.propertyName} photoUrls={propertyPhotos.get(row.propertyId)} />
             </td>
             <td className="px-3 py-2 align-top">
               <ChannelName name={channelLabel(row.source, t)} brand={row.source} icon={CHANNEL_ICONS[channelOf(row.source)]} />

@@ -69,13 +69,20 @@ export function contactChannelLabel(t: TFunction, channel: string): string {
  * Whether the contact may be written to for marketing, as one sentence: the reason when there is one, else that it may. The reason comes
  * first because `marketable` alone does not say it: the server sends `marketable: true` AND `channel_not_available` for a WhatsApp or
  * phone number with the guest's consent (the consent is there, but nothing of CasaZen sends on that channel yet), and "you can write to
- * them" would be false. A reason the app does not know yet still gets a sentence that says it may not.
+ * them" would be false. A reason the app does not know yet still gets a sentence that says it may not. An address given for a booking or a
+ * stay is reachable with no confirmation, so the sentence says why instead of «they confirmed»; the soft opt-in also says its limit (offers on
+ * the host's own stays and similar services).
  */
-export function reachabilitySentence(t: TFunction, contact: Pick<CrmContact, 'marketable' | 'reachabilityReason' | 'origin'>): string {
+export function reachabilitySentence(
+  t: TFunction,
+  contact: Pick<CrmContact, 'marketable' | 'reachabilityReason' | 'origin' | 'confirmation' | 'legalBasis'>,
+): string {
   if (contact.reachabilityReason === 'not_confirmed' && contact.origin === 'Imported') return t('crm.contacts.reachability.importNotConfirmed');
   if (contact.reachabilityReason) {
     const known = REASONS.find((entry) => entry.reason === contact.reachabilityReason);
     return t(known ? known.sentenceKey : 'crm.contacts.reachability.unknown');
   }
-  return t(contact.marketable ? 'crm.contacts.reachability.marketable' : 'crm.contacts.reachability.unknown');
+  if (!contact.marketable) return t('crm.contacts.reachability.unknown');
+  if (contact.confirmation === 'Confirmed') return t('crm.contacts.reachability.marketable');
+  return t(contact.legalBasis === 'SoftOptIn' ? 'crm.contacts.reachability.softOptIn' : 'crm.contacts.reachability.givenForStay');
 }

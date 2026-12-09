@@ -176,6 +176,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
         open
         onOpenChange={onOpenChange}
         icon={Share2}
+        size="wide"
         title={t(ad ? 'marketingSocial.wizard.titleAd' : 'marketingSocial.wizard.titlePost')}
         steps={steps}
         stepIndex={stepIndex}

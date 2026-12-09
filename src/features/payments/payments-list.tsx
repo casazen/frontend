@@ -208,7 +208,12 @@ export function usePaymentsList({ canCreateBooking, canRecordPayment = false, pr
       card: (payment) => ({
         lead: face(payment),
         title: guest(payment),
-        sub: what(payment),
+        sub: (
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
+            {payment.bookingCode ? <span>{t('payment.list.forBooking', { code: payment.bookingCode })}</span> : null}
+            {payment.propertyName ? <PropertyNameWithThumb name={payment.propertyName} photoUrls={propertyPhotos?.get(payment.propertyId)} className="max-w-full" /> : null}
+          </span>
+        ),
         status: (
           <div className="flex flex-col items-end gap-1 text-right">
             <span className={cn('whitespace-nowrap text-base font-semibold tabular-nums', isWaiting(payment) && 'text-foreground/70')}>{money(payment.amount, payment)}</span>

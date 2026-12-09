@@ -533,7 +533,7 @@
   }
 }
 
-@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .cz-pillar-leaders g,
   .cz-pillar-label {
     animation: cz-pillar-label 500ms ease-out backwards;
@@ -565,6 +565,15 @@
       translate: -0.4em 0;
     }
   }
+}
+
+/*
+ * On a phone the stack sits under the title and the summary, below the fold: `use-play-on-view.ts` takes [data-play] off the board
+ * while it is off screen, which shows the layers already apart, and gives it back to take the stack apart as it scrolls in.
+ */
+.cz-pillar-board:not([data-play]) :is(.cz-pillar-layer, .cz-pillar-float, .cz-pillar-gyro__orbit, .cz-pillar-gyro__dot, .cz-pillar-label),
+.cz-pillar-board:not([data-play]) .cz-pillar-leaders g {
+  animation: none;
 }
 
 .cz-pillar-summary {

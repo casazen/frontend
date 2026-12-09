@@ -258,8 +258,8 @@ test('confirms a misread name, reuses the front and the back after consent and s
       const body = request.postDataJSON();
       expect(body.guests).toHaveLength(1);
       expect(body.guests[0]).toMatchObject({ firstName: 'Luca', documentNumber: 'CA12345AB', documentIssuedOn: '2022-03-11', residenceComuneName: 'Firenze', residenceProvince: 'FI' });
-      // The WhatsApp consent is ticked by default and the guest unticks it; the e-mail channel is not offered.
-      expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: true });
+      // A marketing consent is never pre-ticked (GDPR art. 4(11)): a guest who does not tick the box gives none.
+      expect(body).toMatchObject({ privacyNoticeAcknowledged: true, marketingConsentEmail: false, marketingConsentWhatsApp: false });
       expect(body).not.toHaveProperty('invoice');
       steps.push('submit');
       return reply({ sessionId: 'demo', message: 'ok', accessCode: '4821' });

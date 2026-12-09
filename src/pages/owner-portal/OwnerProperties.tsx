@@ -10,6 +10,9 @@ import { PortalPageHeading, PortalReadProblem, TOUCH } from '@/features/owner-po
 import { ownerPortalPaths } from '@/features/owner-portal/paths';
 import { useOwnerProperties } from '@/queries/ownerPortal';
 import { formatStayDate, parseStayDate } from '@/lib/stay-dates';
+import { getBookingSourceLabel } from '@/lib/i18n-labels';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 
 /**
  * Owner portal property detail (ADR-011-R8, E07/F07/US01/T03): property details with the number of its bookings and the recent ones. NO occupancy is drawn: the Home's service that works it
@@ -118,8 +121,9 @@ export function OwnerProperties() {
                         {formatStayDate(parseStayDate(booking.checkInDate), locale)} - {formatStayDate(parseStayDate(booking.checkOutDate), locale)}
                       </span>
                     </div>
-                    <div className="mt-1 break-words text-sm text-muted-foreground">
-                      {t('ownerPortal.properties.channel')}: {booking.channel}
+                    <div className="mt-1 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                      <span>{t('ownerPortal.properties.channel')}:</span>
+                      <ChannelName name={getBookingSourceLabel(booking.channel, t)} brand={booking.channel} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
                     </div>
                   </div>
                   <StatusBadge kind="booking" status={booking.status} className="w-fit sm:self-center" />

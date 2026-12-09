@@ -613,6 +613,72 @@
   }
 }
 
+/*
+ * Without scroll-driven animations (Firefox, Safari before 26) the window still comes apart and settles, once, when it scrolls into
+ * view (`use-play-on-view.ts`): the turn and the lift only, without the edges and the shadow that follow the scroll.
+ */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .cz-italy-stage[data-play] .cz-italy-stack {
+      transform-style: preserve-3d;
+      animation: cz-italy-tilt-in 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms backwards;
+    }
+
+    .cz-italy-stage[data-play] .cz-italy-slab {
+      transform-style: preserve-3d;
+      animation: cz-italy-lift-in 1400ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms backwards;
+    }
+
+    .cz-italy-stage[data-play] .cz-italy-label {
+      animation: cz-italy-label-in 500ms ease-out 1300ms backwards;
+    }
+
+    @keyframes cz-italy-tilt-in {
+      from {
+        transform: perspective(1600px) rotateX(40deg) rotateZ(-20deg);
+      }
+    }
+
+    @keyframes cz-italy-lift-in {
+      from {
+        transform: translateZ(calc(var(--lift) * 60px));
+      }
+    }
+
+    @keyframes cz-italy-label-in {
+      from {
+        opacity: 0;
+        translate: -0.5rem 0;
+      }
+    }
+  }
+}
+
+/* On a phone and a tablet the sheets stand one under the other: each tips up into place as it reaches the screen, its label after it. */
+@media (prefers-reduced-motion: no-preference) and (max-width: 63.99rem) {
+  .cz-italy-slab[data-play] {
+    animation: cz-italy-card-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .cz-italy-label[data-play] {
+    animation: cz-italy-note-in 500ms ease-out backwards;
+  }
+
+  @keyframes cz-italy-card-in {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(2rem) rotateX(24deg);
+    }
+  }
+
+  @keyframes cz-italy-note-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+}
+
 @media (forced-colors: active) {
   .cz-italy-pill,
   .cz-italy-step__dot,

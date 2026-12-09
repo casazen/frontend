@@ -1,10 +1,11 @@
 import { Building2, Check, Sparkles } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { Section } from './site-blocks';
+import { usePlayOnView } from './use-play-on-view';
 import { useTilt } from './use-tilt';
 
 const PLAN_POINTS = ['point1', 'point2', 'point3'] as const;
@@ -32,12 +33,14 @@ function PlanPrice({ plan }: { plan: SitePlan }) {
 export function PricingSection({ legal }: { legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   const href = inviteHref(legal.email, t('site.invite.subject'));
+  const plans = useRef<HTMLUListElement>(null);
+  usePlayOnView(plans, '.cz-reveal');
   return (
     <div id="prezzi">
       <Section title={t('site.pricing.title')} intro={t('site.pricing.intro')} tone="cream">
-        <ul className="cz-snap-row grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <ul ref={plans} className="cz-snap-row grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {SITE_PLANS.map((plan) => (
-            <li key={plan.id} className="cz-reveal">
+            <li key={plan.id} className="cz-reveal" data-play="">
               <TiltCard className="h-full">
                 <div
                   className={`relative flex h-full flex-col rounded-[var(--cz-radius-panel)] border p-[var(--cz-panel-padding)] shadow-soft ${

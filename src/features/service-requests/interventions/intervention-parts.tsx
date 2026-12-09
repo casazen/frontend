@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ImageOff, Phone } from 'lucide-react';
 import { Monogram } from '@/components/shared/monogram';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Timeline } from '@/components/shared/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,7 +15,7 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useWorkPhoto } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestWorkPhoto } from '@/types/service-request';
 import { historyEvents, priceText, whenText } from '../long-rent/long-rent-request-model';
-import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel } from './intervention-model';
+import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
 
 const URGENCY_KEYS = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -77,7 +78,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
 }
 
 export function InterventionSupplier({ request }: { request: ServiceRequest }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const contact = request.supplierContact;
   const phone = contact?.phone?.trim();
   const email = contact?.email?.trim();
@@ -97,10 +98,13 @@ export function InterventionSupplier({ request }: { request: ServiceRequest }) {
       </Fact>
       {phone ? (
         <Fact label={t('interventions.detail.phone')}>
-          <a href={phoneHref(phone)} className={FACT_LINK} data-testid="intervention-supplier-phone">
-            <Phone aria-hidden="true" className="mr-1.5 size-4 shrink-0" />
-            {phone}
-          </a>
+          <span className="flex flex-col items-start gap-2">
+            <a href={phoneHref(phone)} className={FACT_LINK} data-testid="intervention-supplier-phone">
+              <Phone aria-hidden="true" className="mr-1.5 size-4 shrink-0" />
+              {phone}
+            </a>
+            <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} size="sm" testId="intervention-supplier-whatsapp" />
+          </span>
         </Fact>
       ) : null}
       {email ? (

@@ -31,6 +31,7 @@ interface LayerWizardProps {
   footerExtra?: React.ReactNode;
   footer?: React.ReactNode;
   showStepper?: boolean;
+  size?: 'default' | 'wide';
   testId: string;
   children: React.ReactNode;
 }
@@ -58,6 +59,7 @@ export function LayerWizard({
   showStepper = true,
   testId,
   children,
+  size = 'default',
 }: LayerWizardProps) {
   const { t } = useTranslation();
   const headingRef = React.useRef<HTMLHeadingElement>(null);
@@ -91,7 +93,8 @@ export function LayerWizard({
         }}
         {...(purpose ? {} : { 'aria-describedby': undefined })}
         className={cn(
-          'flex max-h-[min(92dvh,52rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl',
+          'flex flex-col gap-0 overflow-hidden p-0',
+          size === 'wide' ? 'max-h-[96dvh] sm:h-[96dvh] sm:w-[96vw] sm:max-w-[96rem]' : 'max-h-[min(92dvh,52rem)] sm:max-w-3xl',
           'max-sm:left-0 max-sm:top-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none',
         )}
       >

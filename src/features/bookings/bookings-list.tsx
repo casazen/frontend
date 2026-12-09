@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { Building2, CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
+import { CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { cn, formatCurrency } from '@/lib/utils';
@@ -27,7 +28,7 @@ export interface BookingRowHandlers {
 
 interface BookingsListOptions {
   canWrite: boolean;
-  properties: readonly { id: string; name: string }[];
+  properties: readonly { id: string; name: string; photoUrls?: readonly string[] }[];
   handlers: BookingRowHandlers;
 }
 
@@ -69,6 +70,9 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
 
   return useMemo(() => {
     const language = i18n.language;
+    const photosOf = (booking: BookingListItem) => properties.find((property) => property.id === booking.propertyId)?.photoUrls;
+    const propertyOf = (booking: BookingListItem) =>
+      booking.propertyName ? <PropertyNameWithThumb name={booking.propertyName} photoUrls={photosOf(booking)} className="max-w-full" /> : null;
     const thisYear = todayInRome().slice(0, 4);
     const day = (value: string) => {
       const stay = stayDateOf(value);
@@ -154,9 +158,9 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
               <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full text-xs" />
               <div className="min-w-0">
                 {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
-                <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-sm text-foreground/70">
-                  <Building2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                  <span className="min-w-0 break-words">{[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}</span>
+                <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-foreground/70">
+                  {propertyOf(booking)}
+                  <span className="whitespace-nowrap">{booking.propertyName ? '· ' : ''}{t('booking.list.guestCount', { count: booking.numberOfGuests })}</span>
                 </span>
               </div>
             </div>
@@ -298,7 +302,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       card: (booking) => ({
         lead: <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full" />,
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
-        sub: booking.propertyName,
+        sub: propertyOf(booking),
         status: <StatusBadge kind="booking" status={booking.status} />,
         meta: [
           { icon: CalendarDays, text: `${range(booking)} · ${nights(booking)}`, label: t('booking.list.columns.dates') },

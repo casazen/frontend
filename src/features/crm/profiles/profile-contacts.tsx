@@ -4,9 +4,12 @@ import { Mail, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { PlainSection } from '@/components/shared/calm';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
 import { Button } from '@/components/ui/button';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { formatInstantDay } from '@/features/crm/lib/crm-format';
 import { basisLabel, confirmationLabel, contactChannelLabel, originLabel, reachabilitySentence } from '@/features/crm/lib/contact-labels';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getProblemCode } from '@/lib/api-errors';
 import { useSendContactConfirmation } from '@/queries/crm';
 import type { CrmContact } from '@/types/crm.types';
@@ -29,6 +32,8 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
   const { t, i18n } = useTranslation();
   const send = useSendContactConfirmation();
   const [limitReached, setLimitReached] = useState(false);
+  // With the soft opt-in of the stay an address given for a booking or a stay needs no confirmation, so it shows none.
+  const stayTied = isFeatureEnabled(useFeatureFlags().flags, 'checkInSoftOptIn');
 
   const Icon = CHANNEL_ICONS[contact.channel] ?? Mail;
   const isEmail = contact.channel === 'Email';
@@ -65,6 +70,9 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
           <span className="min-w-0 break-all">{contact.value}</span>
         </span>
+        {(contact.channel === 'Phone' || contact.channel === 'WhatsApp') && !contact.isSuppressed ? (
+          <WhatsAppButton phone={contact.value} size="sm" testId="crm-contact-whatsapp" />
+        ) : null}
         {isEmail ? (
           <ContactStateBadge
             state={contactStateOf({
@@ -89,7 +97,10 @@ function ContactItem({ contact, profileId, canWrite }: ContactItemProps) {
           {basisLabel(t, contact.legalBasis)}
           {basisDetail ? ` · ${basisDetail}` : ''}
         </dd>
-        {isEmail && (contact.canRequestConfirmation || contact.legalBasis === 'Consent' || contact.confirmation !== 'Unconfirmed') ? (
+        {isEmail
+        && (contact.canRequestConfirmation
+          || contact.confirmation === 'Confirmed'
+          || (!stayTied && (contact.legalBasis === 'Consent' || contact.confirmation !== 'Unconfirmed'))) ? (
           <>
             <dt className="text-foreground/70">{t('crm.contacts.fields.confirmation')}</dt>
             <dd>{confirmationLabel(t, contact.confirmation)}</dd>
@@ -154,7 +165,8 @@ interface ProfileContactsProps {
  * The contacts of a profile the caller may see: each with its channel, its value, where it came from, its confirmation, its
  * legal basis with the version of the text and the day, whether the guest opted out, and one sentence on whether it may be written
  * to for marketing and why not. The forward address of a booking channel is told for what it is: service messages only. For a
- * consent or a soft opt-in that was never confirmed the host can ask for the confirmation e-mail, when the server says it may. Withdrawing a
+ * consent or a soft opt-in that was never confirmed the host can ask for the confirmation e-mail, when the server says it may
+ * (`canRequestConfirmation`); with the soft opt-in of the stay an address given for a booking or a stay needs none, so it shows none. Withdrawing a
  * consent is not done here: it stays in the privacy tab of the guest's record, which this section links to.
  */
 export function ProfileContacts({ profileId, contacts, primaryGuestId, canWrite }: ProfileContactsProps) {
