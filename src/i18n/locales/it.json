@@ -29023,6 +29023,78 @@
       "note2": "Per Alloggiati Web CasaZen prepara il file da caricare: il caricamento sul portale resta a te.",
       "note3": "I riepiloghi fiscali sono stime di supporto e non sostituiscono il commercialista."
     },
+    "sandbox": {
+      "title": "Prova l'assistente",
+      "intro": "Scegli il messaggio di un ospite e guarda cosa prepara CasaZen. È una simulazione con testi di esempio preparati in anticipo: nell'app la bozza la scrive l'assistente con i dati della tua casa.",
+      "label": "Simulazione con testi di esempio",
+      "inbox": "Messaggi degli ospiti",
+      "steps": {
+        "title": "Come funziona",
+        "pick": "L'ospite scrive, in qualsiasi lingua",
+        "prepare": "L'assistente prepara la risposta",
+        "decide": "Tu approvi, modifichi o rifiuti"
+      },
+      "languages": {
+        "de": "Tedesco",
+        "it": "Italiano"
+      },
+      "channels": {
+        "airbnb": "Airbnb",
+        "booking": "Booking.com"
+      },
+      "messages": {
+        "lukas": {
+          "name": "Lukas Weber",
+          "property": "Casa sul Lago",
+          "time": "08:42",
+          "text": "Hallo! Wir kommen gegen 22 Uhr an, ist ein später Check-in möglich? Und gibt es einen Parkplatz in der Nähe?",
+          "translation": "Ciao! Arriviamo verso le 22, è possibile fare il check-in tardi? E c’è un parcheggio vicino?",
+          "situation": "Orario di check-in",
+          "draft": "Hallo Lukas! Ja, ein später Check-in ist kein Problem: Sie erhalten am Anreisetag den Code für das Schlüsselkästchen, so können Sie jederzeit ankommen. Kostenlose Parkplätze finden Sie in der Via Lungolago, 100 Meter vom Haus entfernt. Gute Reise!",
+          "draftTranslation": "Ciao Lukas! Sì, il check-in tardivo non è un problema: il giorno dell’arrivo ricevi il codice della cassetta delle chiavi, così puoi arrivare a qualsiasi ora. Trovi parcheggi gratuiti in via Lungolago, a 100 metri dalla casa. Buon viaggio!",
+          "note": "Il codice non è nella bozza: i codici di accesso non passano mai dall'AI."
+        },
+        "marco": {
+          "name": "Marco Rinaldi",
+          "property": "Attico Duomo",
+          "time": "07:15",
+          "text": "Il riscaldamento non funziona da ieri sera, vorrei un rimborso.",
+          "translation": "Il riscaldamento non funziona da ieri sera, vorrei un rimborso."
+        }
+      },
+      "front": {
+        "hint": "L'assistente capisce di cosa si tratta e risponde nella lingua dell'ospite."
+      },
+      "actions": {
+        "translate": "Traduci",
+        "original": "Mostra l'originale",
+        "prepare": "Prepara la bozza",
+        "approve": "Approva e invia",
+        "edit": "Modifica",
+        "reject": "Rifiuta",
+        "another": "Scegli un altro messaggio"
+      },
+      "draft": {
+        "title": "Bozza dell'assistente",
+        "situation": "Situazione",
+        "confidence": "Alta affidabilità",
+        "field": "Testo della risposta",
+        "edited": "Modificata da te",
+        "translation": "Traduzione"
+      },
+      "todo": {
+        "kicker": "Da fare",
+        "title": "Da fare — richiesta delicata",
+        "text": "L'assistente non prepara una risposta: ti segnala il messaggio perché decida tu.",
+        "sensitive": "Situazione delicata",
+        "mode": "Modalità: decide una persona"
+      },
+      "outcome": {
+        "sent": "Inviata da te",
+        "discarded": "Bozza scartata: non parte nulla"
+      },
+      "notice": "Questa bozza è scritta da un modello di intelligenza artificiale. Non parte nulla senza la tua approvazione."
+    },
     "suppliers": {
       "title": "Lavora con gli host della tua zona",
       "subtitle": "CasaZen mette in contatto imprese e professionisti con gli host di affitti brevi e lunghi che cercano servizi per i propri alloggi: pulizie, manutenzione, lavanderia e altro.",

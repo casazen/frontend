@@ -29023,6 +29023,78 @@
       "note2": "For Alloggiati Web CasaZen prepares the file to upload: the upload to the portal is up to you.",
       "note3": "The tax summaries are supporting estimates and do not replace your accountant."
     },
+    "sandbox": {
+      "title": "Try the assistant",
+      "intro": "Pick a guest message and see what CasaZen prepares. This is a simulation with example texts prepared in advance: in the app the assistant writes the draft with your home's data.",
+      "label": "Simulation with example texts",
+      "inbox": "Guest messages",
+      "steps": {
+        "title": "How it works",
+        "pick": "The guest writes, in any language",
+        "prepare": "The assistant prepares the reply",
+        "decide": "You approve, edit or reject it"
+      },
+      "languages": {
+        "de": "German",
+        "it": "Italian"
+      },
+      "channels": {
+        "airbnb": "Airbnb",
+        "booking": "Booking.com"
+      },
+      "messages": {
+        "lukas": {
+          "name": "Lukas Weber",
+          "property": "Casa sul Lago",
+          "time": "08:42",
+          "text": "Hallo! Wir kommen gegen 22 Uhr an, ist ein später Check-in möglich? Und gibt es einen Parkplatz in der Nähe?",
+          "translation": "Hello! We'll arrive around 10 pm, is a late check-in possible? And is there parking nearby?",
+          "situation": "Check-in time",
+          "draft": "Hallo Lukas! Ja, ein später Check-in ist kein Problem: Sie erhalten am Anreisetag den Code für das Schlüsselkästchen, so können Sie jederzeit ankommen. Kostenlose Parkplätze finden Sie in der Via Lungolago, 100 Meter vom Haus entfernt. Gute Reise!",
+          "draftTranslation": "Hello Lukas! Yes, a late check-in is no problem: on the day you arrive you will receive the code for the key box, so you can arrive at any time. You will find free parking in Via Lungolago, 100 metres from the house. Have a good trip!",
+          "note": "The code is not in the draft: access codes never pass through the AI."
+        },
+        "marco": {
+          "name": "Marco Rinaldi",
+          "property": "Attico Duomo",
+          "time": "07:15",
+          "text": "Il riscaldamento non funziona da ieri sera, vorrei un rimborso.",
+          "translation": "The heating hasn't worked since last night, I'd like a refund."
+        }
+      },
+      "front": {
+        "hint": "The assistant understands what it is about and replies in the guest's language."
+      },
+      "actions": {
+        "translate": "Translate",
+        "original": "Show original",
+        "prepare": "Prepare the draft",
+        "approve": "Approve and send",
+        "edit": "Edit",
+        "reject": "Reject",
+        "another": "Pick another message"
+      },
+      "draft": {
+        "title": "Assistant draft",
+        "situation": "Situation",
+        "confidence": "High confidence",
+        "field": "Reply text",
+        "edited": "Edited by you",
+        "translation": "Translation"
+      },
+      "todo": {
+        "kicker": "To do",
+        "title": "To do — sensitive request",
+        "text": "The assistant does not draft a reply: it flags the message so you decide.",
+        "sensitive": "Sensitive situation",
+        "mode": "Mode: a person decides"
+      },
+      "outcome": {
+        "sent": "Sent by you",
+        "discarded": "Draft discarded: nothing is sent"
+      },
+      "notice": "This draft is written by an AI model. Nothing is sent without your approval."
+    },
     "suppliers": {
       "title": "Work with the hosts in your area",
       "subtitle": "CasaZen connects businesses and professionals with hosts of short- and long-term rentals who look for services for their properties: cleaning, maintenance, laundry and more.",
