@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Building2, Copy, House, Link2, MoreHorizontal, RefreshCw, type LucideIcon } from 'lucide-react';
-import { BrandLogo } from '@/components/shared/brand-logo';
-import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
+import { AlertTriangle, Copy, MoreHorizontal, RefreshCw } from 'lucide-react';
+import { ChannelChip as SharedChannelChip } from '@/components/shared/channel-chip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { NoteLine } from '@/features/dashboard/components/note-line';
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyTabPath } from '@/features/properties/properties-paths';
@@ -17,31 +17,9 @@ import { feedHealth, needsCheck, updatedWhen, type CalendarRow, type FeedRow } f
 
 const THUMB = 'size-9 rounded-xl [&_svg]:size-[18px]';
 
-const CHANNELS: Record<PropertyIcalFeedChannel, { icon: LucideIcon; className: string }> = {
-  Airbnb: { icon: House, className: 'bg-primary-soft text-primary-text ring-primary/30' },
-  BookingCom: { icon: Building2, className: STATUS_TONE_CLASSES.info },
-  Other: { icon: Link2, className: STATUS_TONE_CLASSES.neutral },
-};
-
 function ChannelChip({ channel }: { channel: PropertyIcalFeedChannel }) {
   const { t } = useTranslation();
-  const { icon: Icon, className } = CHANNELS[channel];
-  const name = t(`ical.channels.${channel}`);
-  return (
-    <span data-testid="channels-channel" className="inline-flex">
-      <BrandLogo
-        brand={channel}
-        variant="chip"
-        label={name}
-        fallback={
-          <span className={cn('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', className)}>
-            <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-            {name}
-          </span>
-        }
-      />
-    </span>
-  );
+  return <SharedChannelChip testId="channels-channel" name={t(`ical.channels.${channel}`)} brand={channel} channel={channel} icon={CHANNEL_ICONS[channelOf(channel)]} />;
 }
 
 interface CalendarRowItemProps {

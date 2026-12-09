@@ -25,6 +25,7 @@ import { formatStayDate } from '@/lib/stay-dates';
 import { useMessageHubThreads } from '@/queries/use-message-hub';
 import { useDashboardIcalFeeds, useDashboardOverview, useDashboardToday } from '@/queries/use-dashboard';
 import { useProperties } from '@/queries/use-properties';
+import { usePropertyPhotoMap } from '@/queries/use-property-photo-map';
 import { useCurrentUser } from '@/queries/use-users';
 import type { DashboardList, DashboardToday } from '@/types/dashboard.types';
 import { planResumeHref } from '@/features/onboarding/plan-resume';
@@ -75,6 +76,7 @@ export function DashboardPage() {
 
   const canReadProperties = hasPermission('short-rent', 'property.read');
   const properties = useProperties({ mode: 'short' }, { enabled: canReadProperties });
+  const propertyPhotos = usePropertyPhotoMap(canReadProperties);
   const propertyList = useMemo(() => (Array.isArray(properties.data) ? properties.data : []), [properties.data]);
   // Keep the scope of a deep link even if the property was removed or the caller cannot read its name.
   const propertyId = params.get('propertyId') ?? '';
@@ -181,8 +183,8 @@ export function DashboardPage() {
           <div className={TWO_COLUMNS}>
             {today.data && !today.isError ? (
               (tasksFirst ? ['tasks', 'today'] : ['today', 'tasks']).map(section => section === 'today' ?
-                <TodayCard key="today" rows={todayRows} today={today.data} propertyId={propertyId} /> :
-                <TodoSection key="tasks" rows={todoRows} incomplete={threads.isError || (canReadProperties && feeds.isError)} loading={threads.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} />
+                <TodayCard key="today" rows={todayRows} today={today.data} propertyId={propertyId} propertyPhotos={propertyPhotos} /> :
+                <TodoSection key="tasks" rows={todoRows} incomplete={threads.isError || (canReadProperties && feeds.isError)} loading={threads.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
               )
             ) : today.isError ? (
               <div className="xl:col-span-2">

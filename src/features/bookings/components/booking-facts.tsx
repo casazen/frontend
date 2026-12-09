@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { CreditCard, Network, PenLine, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/shared/brand-logo';
+import { ChannelPill } from '@/components/shared/channel-chip';
 import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { cn } from '@/lib/utils';
 import { BOOKING_AMOUNT_SOURCES, type Booking, type BookingAmountSource } from '@/types';
@@ -41,7 +42,7 @@ export function OtaBadge() {
 
 /**
  * The channel by its logo when it is a portal with one (Airbnb, Booking.com...), or by the logo of the site the guest booked on (the agency's or
- * CasaZen's, from `origin`): the brand is read before the word. Otherwise its icon and its name.
+ * CasaZen's, from `origin`): the brand is read before the word. Otherwise its icon and its name in a pill, as in the messages.
  * The logo is looked up by the code of the channel, never by its name: a portal with no channel of its own is named by the channel manager
  * («Hotels», «Smith»), and that name would find the logo of another portal.
  */
@@ -49,7 +50,7 @@ export function ChannelName({
   name,
   brand,
   origin,
-  icon: Icon,
+  icon,
   testId,
 }: {
   name: string;
@@ -60,18 +61,7 @@ export function ChannelName({
 }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2" data-testid={testId}>
-      <ChannelLogo
-        brand={brand}
-        origin={origin}
-        label={name}
-        className="-my-1"
-        fallback={
-          <>
-            <Icon className="size-4 shrink-0 text-foreground/70" aria-hidden="true" />
-            <span className="break-words">{name}</span>
-          </>
-        }
-      />
+      <ChannelLogo brand={brand} origin={origin} label={name} variant="chip" fallback={<ChannelPill name={name} icon={icon} channel={brand} />} />
     </span>
   );
 }
