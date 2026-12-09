@@ -36218,7 +36218,7 @@
     "report": {
       "open": "Report a problem",
       "title": "Report a problem",
-      "text": "The payment to the supplier stops until CasaZen decides. The supplier can answer the report.",
+      "text": "The payment to the supplier stops until CasaZen decides. The supplier can answer the report. The report is closed within a day: if CasaZen has not decided by then, you get the refund.",
       "deadline": "You can report a problem until {{when}}.",
       "reasonLegend": "What is wrong?",
       "reasonRequired": "Choose a reason.",
