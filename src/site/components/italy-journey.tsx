@@ -13,7 +13,7 @@ const STEPS: readonly { key: string; status: Status }[] = [
   { key: 'activation', status: 'guides' },
   { key: 'cin', status: 'does' },
   { key: 'checkin', status: 'does' },
-  { key: 'alloggiati', status: 'you' },
+  { key: 'alloggiati', status: 'does' },
   { key: 'touristTax', status: 'does' },
   { key: 'reports', status: 'does' },
 ];

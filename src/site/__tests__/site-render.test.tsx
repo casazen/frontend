@@ -156,8 +156,6 @@ describe('public site render (SEO-VETRINA)', () => {
         doc.querySelector('main .cz-prism-band'),
         doc.querySelector('main #ai-al-lavoro'),
         doc.querySelector('main #automazioni'),
-        doc.querySelector('main .cz-italy-band'),
-        doc.querySelector('main #sito-diretto-title'),
         doc.querySelector('main #integrazioni'),
         doc.querySelector('main #prezzi'),
         doc.querySelector('main #guide-comuni-title'),

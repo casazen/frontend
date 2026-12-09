@@ -28,13 +28,11 @@ import { AreaPrism } from './area-prism';
 import { AutonomyCatalogue } from './autonomy-catalogue';
 import { DayDeck } from './day-deck';
 import { HomeSearch } from './home-search';
-import { BrowserFrame, ChannelsCatalogue } from './home-showcase';
-import { ItalyJourney } from './italy-journey';
+import { ChannelsCatalogue } from './home-showcase';
 import { AiGyro } from './pms-ai-pillar';
 import {
   BulletList,
   CardGrid,
-  CheckList,
   Eyebrow,
   Faq,
   FeatureCard,
@@ -90,52 +88,6 @@ function GuideLinks({ title, pages, text }: { title: string; pages: readonly Seo
 }
 
 const TEXT_LINK = 'inline-flex min-h-11 items-center text-terra-700 underline underline-offset-4 hover:text-terra-800';
-
-const SITE_EXAMPLES = [
-  { key: 'host', src: '/site/host-site.webp' },
-  { key: 'supplier', src: '/site/supplier-site.webp' },
-] as const;
-
-function BookingBand() {
-  const { t } = useTranslation();
-  return (
-    <section aria-labelledby="sito-diretto-title" className="relative overflow-hidden bg-ink-700">
-      <CasaZenRing size={460} color="#ff9b6b" className="pointer-events-none absolute -left-32 -top-40 opacity-[0.1]" />
-      <div className="relative mx-auto max-w-6xl px-5 py-14 sm:py-16">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
-          <div>
-            <h2 id="sito-diretto-title" className="text-balance font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              {t('site.home.booking.title')}
-            </h2>
-            <p className="mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed text-ink-100 sm:text-lg">{t('site.home.booking.text')}</p>
-          </div>
-          <div className="lg:pt-2">
-            <CheckList items={range(4).map((n) => t(`site.home.booking.point${n}`))} onDark />
-            <p className="mt-5 text-ink-200">{t('site.home.booking.domain')}</p>
-          </div>
-        </div>
-        <ul
-          aria-label={t('site.home.examples.title')}
-          tabIndex={0}
-          className="cz-snap-row mt-10 grid gap-10 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-2 lg:mt-12 lg:gap-12"
-        >
-          {SITE_EXAMPLES.map((item) => (
-            <li key={item.key} className="min-w-0">
-              <figure>
-                <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
-                <figcaption className="mt-4">
-                  <h3 className="font-display text-xl font-semibold text-white">{t(`site.home.examples.${item.key}.title`)}</h3>
-                  <p className="mt-2 text-base leading-relaxed text-ink-100">{t(`site.home.examples.${item.key}.text`)}</p>
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-8 text-sm text-ink-200">{t('site.home.examples.caption')}</p>
-      </div>
-    </section>
-  );
-}
 
 function FaqBand() {
   const { t, i18n } = useTranslation();
@@ -215,10 +167,6 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
       <DayDeck />
 
       <AutonomyCatalogue />
-
-      <ItalyJourney />
-
-      <BookingBand />
 
       <ChannelsCatalogue lead />
 

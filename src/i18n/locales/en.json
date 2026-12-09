@@ -8437,7 +8437,7 @@
         "beyond_other": "{{count}} are left for next time: then you start again.",
         "ai": "The AI writes the WhatsApp and SMS messages: you read them before sending.",
         "noAi": "The WhatsApp and SMS messages are ready-made CasaZen texts.",
-        "footnote": "Alloggiati Web and ISTAT cannot be sent from CasaZen yet: you do it on the portals, and I tell you when the data is ready.",
+        "footnote": "CasaZen sends Alloggiati Web and ISTAT where sending is switched on for the property; elsewhere I tell you when the data is ready to upload.",
         "reason": {
           "asked_recently": "I asked {{names}} for their details a moment ago: I leave them alone for today.",
           "awaiting_guest_data": "I will close the departure of {{names}} as soon as the guests' details arrive: closing it now would stop their link from working.",
@@ -28360,7 +28360,7 @@
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
-        "description": "CIN checks, guest data for Alloggiati Web, tourist tax, iCal calendar, a direct booking site with Stripe payments, supplier requests and long-term lease contracts."
+        "description": "CIN checks, Alloggiati Web reporting, tourist tax, a channel manager with Airbnb, Booking.com, Vrbo and Expedia, a direct booking site with Stripe payments, supplier requests and long-term lease contracts."
       },
       "suppliers": {
         "title": "For suppliers: work with the hosts in your area | CasaZen",
@@ -28376,7 +28376,7 @@
       },
       "longRent": {
         "title": "Long rentals: contracts, rent and deadlines | CasaZen",
-        "description": "For long-term landlords: 4+4, 3+2 and temporary contracts, rent with Stripe, registration reminders (RLI) and flat-rate tax."
+        "description": "For long-term landlords: 4+4, 3+2 and temporary contracts, rent with Stripe, contract registration (RLI) on your delegation and flat-rate tax."
       },
       "aiPms": {
         "title": "AI PMS: what it is, how it works and what it automates | CasaZen",
@@ -28396,7 +28396,7 @@
         "screen": "Short-term · Dashboard",
         "alt": "The short-term rentals dashboard: today's arrivals with their check-in status and the operational priorities with their deadlines",
         "fact1": "4 AI agents ready to switch on: cleaning at check-out, arrival instructions, review request, document reminders",
-        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control and a file ready to upload",
+        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control, data sent and police receipts kept",
         "fact3": "Your own booking site, with 0% CasaZen commission",
         "more": "Explore short-term rentals"
       },
@@ -28408,7 +28408,7 @@
         "alt": "A 4+4 open-market lease with cedolare secca: the parties, the financial terms, the duration and the registration deadline",
         "fact1": "4+4, 3+2 and transitional leases",
         "fact2": "Rent paid online with Stripe or marked as paid, with e-mail reminders",
-        "fact3": "Registration (RLI) deadlines, cedolare secca or ordinary regime",
+        "fact3": "Contract registration (RLI) on your delegation, cedolare secca or ordinary regime",
         "more": "Explore long-term rentals"
       },
       "agency": {
@@ -28678,25 +28678,25 @@
         "title": "Frequently asked questions",
         "intro": "What CasaZen does and what it does not, plainly.",
         "q1": "Is CasaZen also a channel manager?",
-        "a1": "No. CasaZen aligns the calendars with Airbnb, Booking.com and the other portals through iCal, about every 15 minutes: it imports theirs and gives you one to export. There is no direct API connection, so CasaZen does not update the prices on the portals.",
+        "a1": "Yes. CasaZen has a built-in channel manager: bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals come in on their own, and the prices, availability, minimum stays and closures you set in CasaZen go out to the portals, together with the listing texts and photos. You handle the portals' messages and reviews from CasaZen.",
         "q2": "Does CasaZen send guest data to Alloggiati Web?",
-        "a2": "CasaZen collects the data with the official tables, watches the 6- and 24-hour deadlines and lets you download the file ready to upload to the State Police portal. The upload to the portal is up to you.",
+        "a2": "Yes. When the guests' data is complete, CasaZen sends it to Alloggiati Web for you, with your Alloggiati account and your delegation or through the built-in channel manager, and keeps the police receipts. The 6- and 24-hour deadlines stay under control.",
         "q3": "Is the tourist tax calculated for every comune?",
-        "a3": "It is calculated per night with the comune's rules (seasons, ages, maximum nights) where the rate is available in CasaZen. Where it is not, it says so instead of inventing an amount. The total the guest pays includes it, and you get reports by comune and month.",
+        "a3": "It is calculated per night with the comune's rules (seasons, ages, maximum nights) where the rate is available in CasaZen; where it is not, it says so instead of inventing an amount. If you switch it on, the guest pays it online at check-in, to your account. You get reports by comune and month, record your payments to the comune with their receipts, and at year end you have the data for the declaration.",
         "q4": "How do payments on the booking site work?",
         "a4": "The guest pays with Stripe straight into your account: now, later or at the property. CasaZen takes no commission on bookings; Stripe's fees apply.",
         "q5": "Can I use CasaZen with a single property?",
         "a5": "Yes. With one property or many the process is the same: you set up the property and CasaZen tells you what is missing.",
         "q6": "Does CasaZen handle long-term rentals too?",
-        "a6": "Yes. Contracts 4+4, 3+2 and transitional, with the flat tax (cedolare secca) or the ordinary regime, rents payable online with Stripe or marked as paid, email reminders and contract registration deadlines (RLI).",
+        "a6": "Yes. Contracts 4+4, 3+2 and transitional, with the flat tax (cedolare secca) or the ordinary regime, rents payable online with Stripe or marked as paid, email reminders and contract registration (RLI) filed by CasaZen on your delegation.",
         "q7": "Do the tax estimates replace my accountant?",
-        "a7": "No. The summaries for the flat tax and for your tax return are supporting estimates: to file and pay, talk to your accountant.",
+        "a7": "No. CasaZen issues invoices and receipts and prepares a monthly package for your accountant; the summaries for the flat tax and your tax return are supporting estimates: to file and pay, talk to your accountant.",
         "q8": "How much does it cost and how do I get in?",
         "a8": "Plans start at {{price}} per month, excluding VAT: you will find the prices on this page. For now access is by invitation: write to us and we will tell you how to start.",
         "q9": "Is CasaZen a PMS with artificial intelligence?",
         "a9": "Yes: it is an AI PMS. The AI drafts replies to guests, agents arrange cleaning and arrivals, and listings, campaigns, pricing and compliance get help from the AI, always with the level of control you choose.",
         "q10": "Does the AI do everything on its own?",
-        "a10": "Only what you let it do. The agents you switch on work on their own; replies to guests, campaigns and reviews stay drafts to approve; prices and texts are suggestions you use if they convince you."
+        "a10": "Only what you let it do. The agents you switch on work on their own; replies to guests, campaigns and reviews stay drafts to approve; prices and texts are suggestions you use if they convince you. In the guest chat you can also switch on automatic answers to the most common questions, taken from your house guide."
       },
       "finalCta": {
         "title": "Want to try CasaZen?",
@@ -28717,7 +28717,7 @@
       "channels": {
         "title": "Connects to Booking.com, Airbnb, Vrbo, Expedia and many more channels",
         "more": "…and over {{count}} sales channels, metasearch sites, payment and hospitality tools.",
-        "note": "Connections are enabled channel by channel; today portal calendars are synchronised through iCal. Ask us about the status of the channel you care about.",
+        "note": "Portals connect through the built-in channel manager, channel by channel. Ask us about the status of the channel you care about.",
         "groups": {
           "ota": {
             "title": "Sales channels (OTAs)",
@@ -28770,7 +28770,7 @@
         "showLess": "Show less",
         "seeAll": "See all",
         "catalogTitle": "All channels and tools",
-        "catalogIntro": "The full list of sales channels and partners that can be connected, by category."
+        "catalogIntro": "The full list of sales channels and tools that can be connected, by category."
       },
       "showcase": {
         "title": "CasaZen at work",
@@ -28783,7 +28783,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web under control",
-          "text": "For each stay you see the status of the report to the police, the deadline and what is missing. CasaZen prepares the data; sending it to the portal is up to you.",
+          "text": "For each stay you see the status of the report to the police, the deadline and what is missing. When the data is complete CasaZen sends it and keeps the receipts.",
           "alt": "Alloggiati Web page with the reports to send and an overdue deadline",
           "tab": "Alloggiati Web"
         },
@@ -28829,7 +28829,7 @@
       "status": {
         "does": "CasaZen does it",
         "guides": "CasaZen guides you",
-        "you": "Left to you: uploading it to the portal"
+        "you": "Left to you"
       },
       "steps": {
         "activation": {
@@ -28846,7 +28846,7 @@
         },
         "alloggiati": {
           "title": "Alloggiati Web",
-          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked, a file ready to download."
+          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked; when it is complete CasaZen sends it and keeps the police receipts."
         },
         "touristTax": {
           "title": "Tourist tax",
@@ -28854,7 +28854,7 @@
         },
         "reports": {
           "title": "Reports and estimates",
-          "text": "Reports by comune and month in CSV or PDF; estimates for cedolare secca and the tax return, as support for your accountant."
+          "text": "Reports by comune and month in CSV or PDF, a monthly package for your accountant and estimates for cedolare secca and the tax return."
         }
       },
       "window": {
@@ -28874,7 +28874,7 @@
         },
         "you": {
           "term": "Left to you",
-          "text": "CasaZen does not send Alloggiati Web and ISTAT yet: you send them from the portals, and CasaZen tells you when the data is ready"
+          "text": "What only you can confirm, such as a guest's arrival: CasaZen tells you what is missing and why"
         },
         "caption": "Screen recorded from the app with sample data."
       },
@@ -28889,40 +28889,40 @@
       "complianceTitle": "Compliance",
       "complianceItem1": "CIN format check and a warning when the comune code in it does not match the property's comune.",
       "complianceItem2": "Guided property activation: details, CIN, required documents and safety equipment.",
-      "complianceItem3": "Guest data with the official Alloggiati Web code tables, 6- and 24-hour deadlines and a file ready to upload to the portal.",
+      "complianceItem3": "Guest data with the official Alloggiati Web code tables, 6- and 24-hour deadlines, sending to Alloggiati Web and the police receipts kept.",
       "complianceItem4": "Online guest check-in with a link sent before arrival.",
       "touristTaxTitle": "Tourist tax",
       "touristTaxItem1": "Per-night calculation with seasons, age exemptions and maximum nights, where the comune's rate is available.",
       "touristTaxItem2": "Tax included in the total the guest pays on the booking site.",
-      "touristTaxItem3": "Reports per comune and month as JSON, CSV or PDF, as a basis for paying the comune.",
+      "touristTaxItem3": "Reports per comune and month as JSON, CSV or PDF, payments to the comune with their receipts, and year-end data for the declaration.",
       "bookingTitle": "Direct booking site",
       "bookingItem1": "Three visual styles with your logo and colour, and your own privacy and terms pages.",
       "bookingItem2": "Stripe payments into your account with no CasaZen commission on bookings: now, later or at the property.",
       "bookingItem3": "A CasaZen address or your own domain.",
       "bookingItem4": "Search-engine-ready pages: title, description and structured data for every property.",
       "calendarTitle": "Calendar",
-      "calendarItem1": "Bookings, manual blocks and iCal calendars imported from Airbnb, Booking.com and other portals.",
-      "calendarItem2": "An iCal calendar to export to the portals, synced about every 15 minutes.",
+      "calendarItem1": "Bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals, coming in on their own, plus manual blocks.",
+      "calendarItem2": "Prices, availability, minimum stays and closures sent to the portals; alternatively iCal calendars, synced about every 15 minutes.",
       "suppliersTitle": "Suppliers",
       "suppliersItem1": "Find suppliers by comune and category: cleaning, maintenance, laundry, linen and more.",
       "suppliersItem2": "Requests per stay or per property, with the status and history of each request.",
       "fiscalTitle": "Tax",
-      "fiscalItem1": "Tax regime per property and annual summary for the cedolare secca flat tax.",
-      "fiscalItem2": "Simulations and reports of the portals' withholdings: supporting estimates, not a replacement for your accountant.",
+      "fiscalItem1": "Invoices and receipts for bookings issued by CasaZen, e-invoices for the SDI and, every month, the package for your accountant.",
+      "fiscalItem2": "Tax regime per property, annual cedolare secca summary and reports of the portals' withholdings: supporting estimates, not a replacement for your accountant.",
       "longRentTitle": "Long-term rentals",
       "longRentItem1": "4+4, 3+2 and transitional contracts, with cedolare secca or the ordinary regime.",
       "longRentItem2": "Rent paid online with Stripe or marked as paid, with email reminders.",
-      "longRentItem3": "Reminders of the contract registration (RLI) deadlines.",
+      "longRentItem3": "Contract registration (RLI) with the Revenue Agency filed by CasaZen on your delegation, or deadline reminders if you prefer to do it yourself.",
       "complianceIntro": "What it takes to rent by the rules, checked for you.",
       "touristTaxIntro": "Calculated per night, included in the total, ready for the comune.",
       "bookingIntro": "Your site, your guests, your income.",
-      "calendarIntro": "One calendar, aligned with the portals.",
+      "calendarIntro": "One calendar, connected to the portals.",
       "suppliersIntro": "Cleaning and maintenance one request away.",
       "fiscalIntro": "Clear numbers for your tax return, with the right caution.",
       "longRentIntro": "From the contract to the rent, without missing a deadline.",
       "noteTitle": "Good to know",
-      "note1": "Portal calendars are synchronised through iCal: there is no direct API connection.",
-      "note2": "For Alloggiati Web CasaZen prepares the file to upload: the upload to the portal is up to you.",
+      "note1": "With the built-in channel manager, bookings, prices and availability stay in sync with the portals; alternatively you can use iCal calendars.",
+      "note2": "Alloggiati Web: CasaZen sends the data with your account and your delegation, or through the built-in channel manager.",
       "note3": "The tax summaries are supporting estimates and do not replace your accountant."
     },
     "sandbox": {
@@ -29049,7 +29049,7 @@
           },
           "data": {
             "title": "Your data",
-            "text": "Bookings, calendar with iCal, guests and properties"
+            "text": "Bookings, a calendar synced with the portals, guests and properties"
           }
         },
         "chips": {
@@ -29083,16 +29083,16 @@
         "intro": "The limits, stated plainly: what stays with you and how guest data is handled.",
         "items": {
           "alloggiati": {
-            "lead": "It sends nothing to Alloggiati Web or ISTAT",
-            "text": "For Alloggiati Web it collects the data and prepares the file; uploading it to the portal stays with you."
+            "lead": "It does not send guests' data without your delegation",
+            "text": "Alloggiati Web reports go out with your account and the delegation you give once, or through the built-in channel manager; the police receipts stay in CasaZen."
           },
           "replies": {
             "lead": "It does not reply to guests without your yes",
-            "text": "Only the agents you switched on send messages by themselves, with your templates."
+            "text": "Only the agents you switched on send messages by themselves, with your templates, plus, if you switch them on, the house-guide answers to the most common questions in the guest chat."
           },
           "prices": {
-            "lead": "It does not update prices on the portals",
-            "text": "You apply the suggested price."
+            "lead": "It does not change prices on its own",
+            "text": "You apply the suggested price; when you save prices and availability, CasaZen sends them to the connected portals."
           },
           "accountant": {
             "lead": "It does not replace your accountant",
@@ -29290,7 +29290,7 @@
       "q2": "What does CasaZen's AI do on its own?",
       "a2": "The AI agents you switch on work on their own on the events of each stay: for example they arrange the cleaning after check-out or send the instructions before arrival, with your message templates. Replies to guests, campaigns and replies to reviews stay drafts until you approve them.",
       "q3": "Does the AI reply to guests without me?",
-      "a3": "No: the assistant drafts the reply and puts it in your approval queue, and it goes out only when you approve it. You can, however, switch on agents that send messages with your templates, such as the instructions before arrival.",
+      "a3": "No: the assistant drafts the reply and puts it in your approval queue, and it goes out only when you approve it. You can, however, switch on agents that send messages with your templates, such as the instructions before arrival, and automatic answers from your house guide to the most common questions in the guest chat (times, parking, Wi-Fi).",
       "q4": "Which languages does it work in?",
       "a4": "The assistant writes in Italian, English, French, Spanish and German, listing texts go up to 14 languages and translation lets you read every message in your own language.",
       "q5": "How is guest data handled?",
@@ -29303,8 +29303,8 @@
       "a8": "Yes: in test mode you see what it would do on a real booking, without anything being sent. Then you switch it on, and every run ends up in the log.",
       "q9": "What is the difference between an agent and the message assistant?",
       "a9": "The assistant drafts a reply to every message and waits for your approval. An agent, once switched on, runs the actions you chose on an event of the stay by itself, with your templates.",
-      "q10": "Does an AI PMS also work as a channel manager?",
-      "a10": "No. CasaZen syncs the portals' calendars through iCal, about every 15 minutes. There is no direct API connection, so CasaZen does not update the prices on the portals.",
+      "q10": "Does CasaZen also work as a channel manager?",
+      "a10": "Yes. CasaZen has a built-in channel manager: bookings from Airbnb, Booking.com, Vrbo, Expedia and the other connected portals come in on their own, and the prices, availability, minimum stays and closures you set in CasaZen go out to the portals, together with the listing texts and photos. You handle the portals' messages and reviews from CasaZen.",
       "moreTitle": "Learn more"
     }
   },
