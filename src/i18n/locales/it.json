@@ -23985,7 +23985,8 @@
       "created": "Immobile creato. Ora completiamo la configurazione.",
       "validation": {
         "comuneRequired": "Scegli il comune dall'elenco.",
-        "duplicate": "Esiste già un immobile con questo indirizzo."
+        "duplicate": "Esiste già un immobile con questo indirizzo.",
+        "swissPlaceRequired": "Scegli la località svizzera dall'elenco."
       }
     },
     "qr": {

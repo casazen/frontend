@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch, type Control, type UseFormSetValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
@@ -13,22 +13,45 @@ import { FormFieldError } from '@/components/shared/form-field-error';
 import type { CreatePropertyDto } from '@/types';
 import { DEFAULT_PROPERTY_TIMEZONE } from '../schemas/property.schema';
 import { isDuplicateAddressError } from '../property-errors';
+import { SwissLocalityPicker } from './swiss-locality-picker';
 
 const baseShape = {
   name: z.string().trim().min(3, 'property.validation.name.minLength').max(100, 'property.validation.name.maxLength'),
   address: z.string().trim().min(5, 'property.validation.address.required'),
-  // The comune is the one thing a property cannot do without afterwards: regional rules, CIN check and tourist tax follow it.
-  comuneIstatCode: z.string().regex(/^[0-9]{6}$/, 'property.quick.validation.comuneRequired'),
+  country: z.enum(['IT', 'CH']),
+  comuneIstatCode: z.string(),
+  swissMunicipalityCode: z.string(),
   city: z.string().min(2, 'property.validation.city.required'),
   postalCode: z.string().trim().min(3, 'property.validation.postalCode.required'),
 };
 
-const shortRentSchema = z.object({
-  ...baseShape,
-  maxGuests: z.number({ message: 'property.validation.maxGuests.min' }).int().min(1, 'property.validation.maxGuests.min').max(100),
-  nightlyRate: z.number({ message: 'property.validation.nightlyRate.min' }).min(1, 'property.validation.nightlyRate.min').max(100000),
-});
-const longRentSchema = z.object(baseShape);
+type PlaceValues = { country?: unknown; comuneIstatCode?: unknown; swissMunicipalityCode?: unknown };
+
+// The place is the one thing a property cannot do without afterwards: in Italy the comune (regional rules, CIN check, tourist tax), in Switzerland the
+// municipality, from which the canton and the rules for the guests follow. Checked even while other fields are invalid, so every missing field shows at once.
+function withPlace<T extends z.ZodType<PlaceValues>>(schema: T) {
+  const always = { when: () => true };
+  return schema
+    .refine((v) => v.country !== 'IT' || /^[0-9]{6}$/.test(String(v.comuneIstatCode ?? '')), {
+      ...always,
+      path: ['comuneIstatCode'],
+      message: 'property.quick.validation.comuneRequired',
+    })
+    .refine((v) => v.country !== 'CH' || /^[0-9]{1,4}$/.test(String(v.swissMunicipalityCode ?? '')), {
+      ...always,
+      path: ['swissMunicipalityCode'],
+      message: 'property.quick.validation.swissPlaceRequired',
+    });
+}
+
+const shortRentSchema = withPlace(
+  z.object({
+    ...baseShape,
+    maxGuests: z.number({ message: 'property.validation.maxGuests.min' }).int().min(1, 'property.validation.maxGuests.min').max(100),
+    nightlyRate: z.number({ message: 'property.validation.nightlyRate.min' }).min(1, 'property.validation.nightlyRate.min').max(100000),
+  }),
+);
+const longRentSchema = withPlace(z.object(baseShape));
 
 type QuickValues = z.infer<typeof shortRentSchema>;
 
@@ -54,27 +77,47 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
     setValue,
     setError,
     watch,
+    control,
     formState: { errors },
   } = useForm<QuickValues>({
     resolver: zodResolver(shortStay ? shortRentSchema : longRentSchema) as never,
-    defaultValues: { comuneIstatCode: '', maxGuests: shortStay ? 2 : 0, nightlyRate: shortStay ? undefined : 0 },
+    defaultValues: {
+      country: 'IT',
+      comuneIstatCode: '',
+      swissMunicipalityCode: '',
+      maxGuests: shortStay ? 2 : 0,
+      nightlyRate: shortStay ? undefined : 0,
+    },
   });
   const comuneIstatCode = watch('comuneIstatCode') || null;
+  const swissMunicipalityCode = watch('swissMunicipalityCode') || null;
+  const country = watch('country');
+  const swiss = country === 'CH';
+
+  // A place chosen for one country says nothing of the other: changing country asks for it again.
+  const onCountryChange = () => {
+    setValue('comuneIstatCode', '');
+    setValue('swissMunicipalityCode', '');
+    setValue('city', '');
+  };
 
   const submit = async (values: QuickValues) => {
     try {
+      const swissPlace = values.country === 'CH';
       await onSubmit({
         name: values.name.trim(),
         address: values.address.trim(),
         city: values.city,
-        comuneIstatCode: values.comuneIstatCode,
+        country: values.country,
+        ...(swissPlace ? { swissMunicipalityCode: values.swissMunicipalityCode } : { comuneIstatCode: values.comuneIstatCode }),
         postalCode: values.postalCode.trim(),
         description: '',
         bedrooms: 1,
         bathrooms: 1,
         maxGuests: shortStay ? values.maxGuests : 0,
         nightlyRate: shortStay ? values.nightlyRate : 0,
-        ...(shortStay ? { timezone: DEFAULT_PROPERTY_TIMEZONE } : {}),
+        // A Swiss property takes its time zone from its country on the server.
+        ...(shortStay && !swissPlace ? { timezone: DEFAULT_PROPERTY_TIMEZONE } : {}),
       });
     } catch (error) {
       if (isDuplicateAddressError(error)) {
@@ -96,6 +139,21 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
                 <Input id="name" autoFocus {...register('name')} placeholder={t('property.quick.namePlaceholder')} disabled={disabled} />
                 <FormFieldError error={errors.name} />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="country">{t('property.country')}</Label>
+                <select
+                  id="country"
+                  className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                  {...register('country', { onChange: onCountryChange })}
+                  disabled={disabled}
+                >
+                  <option value="IT">{t('property.country.it')}</option>
+                  <option value="CH">{t('property.country.ch')}</option>
+                </select>
+              </div>
+              {swiss ? (
+                <QuickSwissPlace control={control} setValue={setValue} municipalityCode={swissMunicipalityCode} disabled={!!disabled} error={errors.swissMunicipalityCode ?? errors.city} />
+              ) : (
               <div className="space-y-2" data-testid="property-comune-field">
                 <Label htmlFor="comune">{t('property.form.comune.label')}</Label>
                 <ComunePicker
@@ -112,6 +170,7 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
                 <p id="comune-hint" className="text-xs text-muted-foreground">{t('property.form.comune.hint')}</p>
                 <FormFieldError id="comune-error" error={errors.comuneIstatCode ?? errors.city} />
               </div>
+              )}
             </div>
             <div className="min-w-0 space-y-5">
               <div className="grid gap-4 sm:grid-cols-3">
@@ -165,5 +224,39 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
         </Button>
       </div>
     </form>
+  );
+}
+
+interface QuickSwissPlaceProps {
+  control: Control<QuickValues>;
+  setValue: UseFormSetValue<QuickValues>;
+  municipalityCode: string | null;
+  disabled: boolean;
+  error?: { message?: string };
+}
+
+function QuickSwissPlace({ control, setValue, municipalityCode, disabled, error }: QuickSwissPlaceProps) {
+  const { t } = useTranslation();
+  const [postalCode, city] = useWatch({ control, name: ['postalCode', 'city'] });
+
+  return (
+    <div className="space-y-2" data-testid="property-swiss-place-field">
+      <Label htmlFor="swissPlace">{t('swissPlace.form.label')}</Label>
+      <SwissLocalityPicker
+        id="swissPlace"
+        municipalityCode={municipalityCode}
+        postalCode={postalCode ?? ''}
+        city={city ?? ''}
+        disabled={disabled}
+        describedBy={error ? 'swiss-place-hint swiss-place-error' : 'swiss-place-hint'}
+        onChange={(place) => {
+          setValue('swissMunicipalityCode', place?.municipalityCode ?? '', { shouldValidate: true });
+          setValue('city', place?.name ?? '', { shouldValidate: true });
+          if (place) setValue('postalCode', place.postalCode, { shouldValidate: true });
+        }}
+      />
+      <p id="swiss-place-hint" className="text-xs text-muted-foreground">{t('swissPlace.form.hint')}</p>
+      <FormFieldError id="swiss-place-error" error={error} />
+    </div>
   );
 }

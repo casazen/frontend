@@ -23985,7 +23985,8 @@
       "created": "Property created. Let's finish the setup.",
       "validation": {
         "comuneRequired": "Pick the comune from the list.",
-        "duplicate": "A property with this address already exists."
+        "duplicate": "A property with this address already exists.",
+        "swissPlaceRequired": "Pick the Swiss locality from the list."
       }
     },
     "qr": {

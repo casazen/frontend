@@ -12,6 +12,18 @@ vi.mock('@/components/shared/comune-picker', () => ({
   ),
 }));
 
+vi.mock('../swiss-locality-picker', () => ({
+  SwissLocalityPicker: ({ id, onChange }: { id: string; onChange: (place: Record<string, string> | null) => void }) => (
+    <button
+      type="button"
+      id={id}
+      onClick={() => onChange({ postalCode: '6900', name: 'Lugano', municipalityCode: '5192', municipalityName: 'Lugano', cantonCode: 'TI' })}
+    >
+      pick-swiss-place
+    </button>
+  ),
+}));
+
 function fill(id: string, value: string) {
   fireEvent.change(document.getElementById(id) as HTMLElement, { target: { value } });
 }
@@ -48,6 +60,7 @@ describe('QuickPropertyForm', () => {
       name: 'Casa Duomo',
       address: 'Via Roma 1',
       city: 'Roma',
+      country: 'IT',
       comuneIstatCode: '058091',
       postalCode: '00153',
       description: '',
@@ -86,6 +99,39 @@ describe('QuickPropertyForm', () => {
     fireEvent.click(screen.getByTestId('quick-property-submit'));
 
     expect(await screen.findByText(i18n.t('property.quick.validation.comuneRequired'))).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('inSwitzerland_AsksForTheSwissPlaceInsteadOfTheComune_AndCreatesASwissPropertyWithoutItalianFields', async () => {
+    const { onSubmit } = renderForm('short-rent');
+
+    fill('name', 'Casa Lago');
+    fill('country', 'CH');
+    expect(screen.queryByText('pick-comune')).toBeNull();
+    fireEvent.click(screen.getByText('pick-swiss-place'));
+    fill('address', 'Via Nassa 5');
+    fill('maxGuests', '3');
+    fill('nightlyRate', '150');
+    fireEvent.click(screen.getByTestId('quick-property-submit'));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const dto = onSubmit.mock.calls[0][0];
+    expect(dto).toMatchObject({ country: 'CH', swissMunicipalityCode: '5192', city: 'Lugano', postalCode: '6900', maxGuests: 3, nightlyRate: 150 });
+    expect(dto).not.toHaveProperty('comuneIstatCode');
+    expect(dto).not.toHaveProperty('timezone');
+    expect(dto).not.toHaveProperty('cinCode');
+  });
+
+  it('inSwitzerland_WithoutAPlaceFromTheDirectory_DoesNotSubmitAndSaysSo', async () => {
+    const { onSubmit } = renderForm('long-rent');
+
+    fill('name', 'Bilocale Lugano');
+    fill('country', 'CH');
+    fill('address', 'Via Nassa 5');
+    fill('postalCode', '6900');
+    fireEvent.click(screen.getByTestId('quick-property-submit'));
+
+    expect(await screen.findByText(i18n.t('property.quick.validation.swissPlaceRequired'))).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
