@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useCampaignReport } from '@/queries/campaigns';
-import type { CampaignAudienceSnapshot, CampaignDetail, CampaignTimelineKind } from '@/types/campaign.types';
+import type { AudienceReason, CampaignAudienceSnapshot, CampaignDetail, CampaignTimelineKind } from '@/types/campaign.types';
 
 const UNREACHABLE_GUESTS = '/app/short-rent/crm/guests?email=unreachable';
 
@@ -93,9 +93,9 @@ export function TimelineCard({ campaign }: { campaign: CampaignDetail }) {
   );
 }
 
-const KNOWN_REASONS = ['no_consent', 'pending_confirmation', 'ota_address', 'service_only', 'no_email', 'test_address', 'suppressed', 'capped'] as const;
+const KNOWN_REASONS = ['capped', 'not_confirmed', 'no_basis', 'ota_forward', 'test_address', 'undeliverable', 'suppressed', 'no_email'] as const satisfies readonly AudienceReason[];
 type KnownReason = (typeof KNOWN_REASONS)[number];
-const FIXABLE: ReadonlySet<string> = new Set(['no_consent', 'pending_confirmation', 'no_email']);
+const FIXABLE: ReadonlySet<string> = new Set<KnownReason>(['no_basis', 'not_confirmed', 'no_email']);
 
 function reasonKey(code: string): KnownReason | 'other' {
   return (KNOWN_REASONS as readonly string[]).includes(code) ? (code as KnownReason) : 'other';

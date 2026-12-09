@@ -175,13 +175,13 @@
     "atSend": "Al momento dell'invio: {{matching}} ospiti nel gruppo, {{reachable}} raggiungibili, {{sent}} e-mail inviate.",
     "fixContacts": "Sistema i contatti",
     "reasons": {
-      "no_consent": "Senza consenso marketing: chiedi il consenso agli ospiti diretti",
-      "pending_confirmation": "Devono ancora confermare l'iscrizione",
-      "ota_address": "Indirizzi dei portali (Booking, Airbnb…): non si possono usare per il marketing",
-      "service_only": "Contatti solo di servizio",
+      "no_basis": "Senza consenso marketing o contatti solo di servizio: chiedi il consenso agli ospiti diretti",
+      "not_confirmed": "Devono ancora confermare l'iscrizione",
+      "ota_forward": "Indirizzi dei portali (Booking, Airbnb…): non si possono usare per il marketing",
       "no_email": "Senza indirizzo e-mail",
       "test_address": "Indirizzi di prova (example.com): non ricevono mai e-mail",
-      "suppressed": "Disiscritti o indirizzi non recapitabili",
+      "undeliverable": "Indirizzi non recapitabili (rimbalzi o segnalazioni di spam)",
+      "suppressed": "Disiscritti",
       "capped": "Hanno già ricevuto le e-mail del mese",
       "other": "Esclusi per altri motivi"
     }

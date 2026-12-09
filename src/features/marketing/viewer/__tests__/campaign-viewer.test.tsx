@@ -134,7 +134,7 @@ describe('campaign viewer', () => {
           matching: 21,
           eligible: 7,
           reachable: 0,
-          reasons: { no_consent: 14, test_address: 7 },
+          reasons: { no_basis: 14, test_address: 7 },
           sent: 0,
           failed: 0,
           suppressed: 0,
@@ -145,7 +145,7 @@ describe('campaign viewer', () => {
     view(<CampaignViewerPage />);
     expect(await screen.findByTestId('campaign-pill')).toHaveAttribute('data-outcome', 'sentNone');
     expect(screen.getByTestId('campaign-sent-none')).toBeInTheDocument();
-    expect(screen.getByTestId('campaign-reason-no_consent')).toHaveTextContent('14');
+    expect(screen.getByTestId('campaign-reason-no_basis')).toHaveTextContent('14');
     expect(screen.getByTestId('campaign-reason-test_address')).toHaveTextContent('example.com');
     expect(screen.getByTestId('campaign-fix-contacts')).toHaveAttribute('href', '/app/short-rent/crm/guests?email=unreachable');
     expect(screen.getByTestId('campaign-action-duplicate')).toHaveTextContent('Duplica e riusa');

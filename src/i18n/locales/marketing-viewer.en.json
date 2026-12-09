@@ -175,13 +175,13 @@
     "atSend": "At the time of the send: {{matching}} guests in the group, {{reachable}} reachable, {{sent}} e-mails sent.",
     "fixContacts": "Fix the contacts",
     "reasons": {
-      "no_consent": "No marketing consent: ask your direct guests for it",
-      "pending_confirmation": "Still have to confirm their subscription",
-      "ota_address": "Portal addresses (Booking, Airbnb…): they cannot be used for marketing",
-      "service_only": "Service-only contacts",
+      "no_basis": "No marketing consent or service-only contacts: ask your direct guests for consent",
+      "not_confirmed": "Still have to confirm their subscription",
+      "ota_forward": "Portal addresses (Booking, Airbnb…): they cannot be used for marketing",
       "no_email": "No e-mail address",
       "test_address": "Test addresses (example.com): they never receive e-mails",
-      "suppressed": "Unsubscribed or undeliverable addresses",
+      "undeliverable": "Undeliverable addresses (bounces or spam reports)",
+      "suppressed": "Unsubscribed",
       "capped": "Already received this month's e-mails",
       "other": "Left out for other reasons"
     }
