@@ -40,6 +40,11 @@ type FocusTarget = 'heading' | 'field' | 'another' | 'radio';
 
 const STEPS = ['pick', 'prepare', 'decide'] as const;
 
+function stepState(index: number, done: number): 'done' | 'current' | 'next' {
+  if (index < done) return 'done';
+  return index === done ? 'current' : 'next';
+}
+
 function freshView(key: string): View {
   return { key, face: 'front', outcome: 'none', translated: false, draftTranslated: false, editing: false, text: null, bubbleSwaps: 0, draftSwaps: 0 };
 }
@@ -163,7 +168,7 @@ export function AssistantSandbox({ id = 'prova' }: { id?: string }) {
               <p className="cz-sbx-steps__title">{t('site.sandbox.steps.title')}</p>
               <ol className="cz-sbx-steps__list">
                 {STEPS.map((step, index) => {
-                  const state = index < done ? 'done' : index === done ? 'current' : 'next';
+                  const state = stepState(index, done);
                   return (
                     <li key={step} className="cz-sbx-step" data-state={state} aria-current={state === 'current' ? 'step' : undefined}>
                       <span className="cz-sbx-step__mark" aria-hidden="true">
@@ -220,7 +225,7 @@ interface CardProps {
 
 function SandboxCard({ uid, message, view, selected, reader, refs, actions }: CardProps) {
   const { t } = useTranslation();
-  const at = (key: string) => t(`site.sandbox.messages.${message.key}.${key}`);
+  const m = `site.sandbox.messages.${message.key}`;
   const front = view.face === 'front';
   const foreign = message.lang !== reader;
 
@@ -235,10 +240,10 @@ function SandboxCard({ uid, message, view, selected, reader, refs, actions }: Ca
                 {message.initials}
               </span>
               <div className="cz-sbx-thread__who">
-                <h3 className="cz-sbx-thread__name">{at('name')}</h3>
+                <h3 className="cz-sbx-thread__name">{t(`${m}.name`)}</h3>
                 <p className="cz-sbx-thread__home">
                   <House aria-hidden="true" />
-                  {at('property')}
+                  {t(`${m}.property`)}
                 </p>
               </div>
               <span className="cz-sbx-channel">{t(`site.sandbox.channels.${message.channel}`)}</span>
@@ -246,14 +251,14 @@ function SandboxCard({ uid, message, view, selected, reader, refs, actions }: Ca
 
             <div className="cz-sbx-convo">
               <p className="cz-sbx-by">
-                <span className="cz-sbx-by__name">{at('name')}</span> · {at('time')}
+                <span className="cz-sbx-by__name">{t(`${m}.name`)}</span> · {t(`${m}.time`)}
               </p>
               <div className="cz-sbx-bubble">
                 <Swap count={view.bubbleSwaps}>
                   <p lang={message.lang} hidden={foreign && view.translated}>
-                    {at('text')}
+                    {t(`${m}.text`)}
                   </p>
-                  {foreign ? <Translation lang={reader} text={at('translation')} hidden={!view.translated} /> : null}
+                  {foreign ? <Translation lang={reader} text={t(`${m}.translation`)} hidden={!view.translated} /> : null}
                 </Swap>
               </div>
               {foreign ? <TranslateToggle on={view.translated} onToggle={actions.toggleTranslate} /> : null}
@@ -341,8 +346,8 @@ function AnotherButton({ refs, onClick }: { refs: CardRefs | null; onClick: () =
 
 function DraftSide({ uid, message, view, reader, refs, actions }: SideProps & { uid: string; view: View }) {
   const { t } = useTranslation();
-  const at = (key: string) => t(`site.sandbox.messages.${message.key}.${key}`);
-  const original = at('draft');
+  const m = `site.sandbox.messages.${message.key}`;
+  const original = t(`${m}.draft`);
   const text = view.text ?? original;
   const edited = text !== original;
   const foreign = message.lang !== reader;
@@ -358,7 +363,7 @@ function DraftSide({ uid, message, view, reader, refs, actions }: SideProps & { 
         <p className="cz-sbx-meta">
           <span>
             <span className="cz-sbx-meta__label">{t('site.sandbox.draft.situation')}: </span>
-            <strong>{at('situation')}</strong>
+            <strong>{t(`${m}.situation`)}</strong>
           </span>
           <span className="cz-sbx-chip cz-sbx-chip--ok">
             <CircleCheck aria-hidden="true" />
@@ -390,7 +395,7 @@ function DraftSide({ uid, message, view, reader, refs, actions }: SideProps & { 
               <p lang={message.lang} hidden={foreign && view.draftTranslated}>
                 {text}
               </p>
-              {foreign && !edited ? <Translation lang={reader} text={at('draftTranslation')} hidden={!view.draftTranslated} /> : null}
+              {foreign && !edited ? <Translation lang={reader} text={t(`${m}.draftTranslation`)} hidden={!view.draftTranslated} /> : null}
             </Swap>
           </div>
           {view.outcome === 'sent' ? (
@@ -413,7 +418,7 @@ function DraftSide({ uid, message, view, reader, refs, actions }: SideProps & { 
         ) : null}
         <p className="cz-sbx-note">
           <LockKeyhole aria-hidden="true" />
-          {at('note')}
+          {t(`${m}.note`)}
         </p>
       </div>
 
@@ -442,7 +447,7 @@ function DraftSide({ uid, message, view, reader, refs, actions }: SideProps & { 
 
 function TodoSide({ message, reader, refs, actions }: SideProps) {
   const { t } = useTranslation();
-  const at = (key: string) => t(`site.sandbox.messages.${message.key}.${key}`);
+  const m = `site.sandbox.messages.${message.key}`;
   const foreign = message.lang !== reader;
 
   return (
@@ -450,7 +455,7 @@ function TodoSide({ message, reader, refs, actions }: SideProps) {
       <div className="cz-sbx-task">
         <p className="cz-sbx-task__kicker">
           <ListTodo aria-hidden="true" />
-          {at('property')} · {t(`site.sandbox.channels.${message.channel}`)}
+          {t(`${m}.property`)} · {t(`site.sandbox.channels.${message.channel}`)}
         </p>
         <h3 ref={refs?.heading} tabIndex={-1} className="cz-sbx-side-title cz-sbx-task__title">
           {t('site.sandbox.todo.title')}
@@ -458,12 +463,12 @@ function TodoSide({ message, reader, refs, actions }: SideProps) {
         <p className="cz-sbx-task__text">{t('site.sandbox.todo.text')}</p>
         <blockquote className="cz-sbx-task__quote">
           <p className="cz-sbx-task__by">
-            {at('name')} · {at('time')}
+            {t(`${m}.name`)} · {t(`${m}.time`)}
           </p>
-          <p lang={message.lang}>{at('text')}</p>
+          <p lang={message.lang}>{t(`${m}.text`)}</p>
           {foreign ? (
             <p lang={reader} className="cz-sbx-task__translated">
-              {at('translation')}
+              {t(`${m}.translation`)}
             </p>
           ) : null}
         </blockquote>

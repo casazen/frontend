@@ -268,43 +268,53 @@ export function PillarToc() {
     const targets = TOC.map(({ id }) => document.getElementById(id)).filter((target): target is HTMLElement => target !== null);
     if (targets.length === 0) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const visible = new Set<string>();
     let current: string | null = null;
+    let line = 0;
+    let observer: IntersectionObserver | null = null;
+    let frame = 0;
 
     const mark = (id: string | null) => {
       if (id === current) return;
       current = id;
       for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
-        if (link.getAttribute('href') === `#${id}`) {
-          link.setAttribute('aria-current', 'true');
-          if (scroller.scrollWidth > scroller.clientWidth) {
-            scroller.scrollTo({
-              left: link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2,
-              behavior: reduced ? 'auto' : 'smooth',
-            });
-          }
-        } else {
+        if (link.getAttribute('href') !== `#${id}`) {
           link.removeAttribute('aria-current');
+          continue;
+        }
+        link.setAttribute('aria-current', 'true');
+        if (scroller.scrollWidth > scroller.clientWidth) {
+          scroller.scrollTo({ left: link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
         }
       }
     };
 
-    // The band that decides the current section starts under the header and the bar, and ends a little above the middle.
-    const top = Math.round(parseFloat(getComputedStyle(root).top) || 0) + root.offsetHeight;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        const first = TOC.find(({ id }) => visible.has(id));
-        if (first) mark(first.id);
-        else if (targets[0].getBoundingClientRect().top > top) mark(null);
-      },
-      { rootMargin: `-${top}px 0px -55% 0px` },
-    );
-    for (const target of targets) observer.observe(target);
-    return () => observer.disconnect();
+    // The current section is the last one whose top has passed a line just under the bar. The observer only says when a target
+    // crosses that line, so it works the same whether the ids are on whole sections or on their headings.
+    const update = () => {
+      const passed = targets.filter((target) => target.getBoundingClientRect().top <= line);
+      mark(passed.length > 0 ? passed[passed.length - 1].id : null);
+    };
+
+    const observe = () => {
+      observer?.disconnect();
+      line = Math.round(root.getBoundingClientRect().height + (parseFloat(getComputedStyle(root).top) || 0) + 24);
+      observer = new IntersectionObserver(update, { rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 1)}px 0px` });
+      for (const target of targets) observer.observe(target);
+      update();
+    };
+
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(observe);
+    };
+
+    observe();
+    window.addEventListener('resize', resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
