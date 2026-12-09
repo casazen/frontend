@@ -5440,7 +5440,11 @@
         "touristTax": "Tourist tax",
         "taxNeedsAges": "enter the ages of the minors",
         "taxNotCalculated": "not calculated (no rate for the comune)",
-        "total": "Total"
+        "total": "Total",
+        "touristTaxCanton": "Tourist tax (canton {{canton}})",
+        "swissMunicipalityUnknown": "not calculated (the property's Swiss municipality is not set yet)",
+        "swissNoRule": "not calculated (no rule for canton {{canton}})",
+        "swissLongStay": "not calculated for stays of three months or more"
       }
     },
     "create": {
@@ -8890,7 +8894,17 @@
         "missingHint": "You can still complete the activation. Check with the municipality whether the tourist tax is due and at which rate.",
         "publicPage": "Guide to the tourist tax in {{city}}",
         "reducedRate": "Reduced rate",
-        "categoryRequiredTitle": "In {{city}} the rate depends on the accommodation category: the automatic calculation is not available yet."
+        "categoryRequiredTitle": "In {{city}} the rate depends on the accommodation category: the automatic calculation is not available yet.",
+        "swiss": {
+          "rateTitle": "Tourist tax of canton {{canton}}",
+          "noAgeRule": "No age exemption recorded in CasaZen",
+          "source": "Official source of the canton",
+          "disclaimer": "Rule recorded in CasaZen: before collecting it, check exemptions and updates with the canton or the municipality.",
+          "municipalityUnknown": "The property's Swiss municipality is not known yet, so CasaZen does not know which canton's tourist tax applies.",
+          "noRule": "CasaZen does not have the tourist tax rule of canton {{canton}} yet.",
+          "missingHint": "You can still complete the activation. Check with the canton or the municipality whether the tourist tax is due and how much it is.",
+          "completeProperty": "Complete the property's details"
+        }
       },
       "loadFailed": "Unable to load the activation wizard.",
       "refreshFailed": "Unable to refresh the status of the steps: what is shown may be out of date.",
@@ -24093,7 +24107,10 @@
       "touristTaxHelp": "The tourist tax is set by the municipality and is paid per person per night, under its rules.",
       "touristTaxWhat": "What is the tourist tax?",
       "weekendNights_one": "{{count}} weekend night × {{price}}",
-      "weekendNights_other": "{{count}} weekend nights × {{price}}"
+      "weekendNights_other": "{{count}} weekend nights × {{price}}",
+      "touristTaxCanton": "Tourist tax (canton {{canton}})",
+      "touristTaxCantonEstimated": "Tourist tax, canton {{canton}} (estimate)",
+      "touristTaxSwissHelp": "The tourist tax is set by the canton where the accommodation is located and is paid per person per night, under its rules."
     },
     "mode": {
       "instant": "Instant booking",
@@ -25608,7 +25625,9 @@
     },
     "orgLoadError": "We can't load this site right now",
     "orgLoadErrorDescription": "A temporary problem occurred. Please try again in a moment.",
-    "termsNote": "Also read the operator's <terms>booking terms</terms>."
+    "termsNote": "Also read the operator's <terms>booking terms</terms>.",
+    "tassaSoggiornoCanton": "Tourist tax (canton {{canton}})",
+    "touristTaxSwissLongStay": "Not worked out for stays of three months or more: ask the host"
   },
   "publicCheckout": {
     "extras": {

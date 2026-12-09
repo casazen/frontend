@@ -5440,7 +5440,11 @@
         "touristTax": "Tassa di soggiorno",
         "taxNeedsAges": "indica l'età dei minori",
         "taxNotCalculated": "non calcolata (tariffa del comune non disponibile)",
-        "total": "Totale"
+        "total": "Totale",
+        "touristTaxCanton": "Tassa di soggiorno (cantone {{canton}})",
+        "swissMunicipalityUnknown": "non calcolata (comune svizzero dell'alloggio non ancora indicato)",
+        "swissNoRule": "non calcolata (nessuna regola per il cantone {{canton}})",
+        "swissLongStay": "non calcolata per i soggiorni di tre mesi o più"
       }
     },
     "create": {
@@ -8890,7 +8894,17 @@
         "missingHint": "Puoi completare comunque l'attivazione. Verifica con il comune se l'imposta di soggiorno è dovuta e con quale tariffa.",
         "publicPage": "Guida all'imposta di soggiorno a {{city}}",
         "reducedRate": "Tariffa ridotta",
-        "categoryRequiredTitle": "A {{city}} la tariffa dipende dalla categoria della struttura: il calcolo automatico non è ancora disponibile."
+        "categoryRequiredTitle": "A {{city}} la tariffa dipende dalla categoria della struttura: il calcolo automatico non è ancora disponibile.",
+        "swiss": {
+          "rateTitle": "Tassa di soggiorno del cantone {{canton}}",
+          "noAgeRule": "Nessuna esenzione per età registrata in CasaZen",
+          "source": "Fonte ufficiale del cantone",
+          "disclaimer": "Regola registrata in CasaZen: prima di riscuoterla verifica esenzioni e aggiornamenti con il cantone o il comune.",
+          "municipalityUnknown": "Il comune svizzero dell'immobile non è ancora noto, quindi CasaZen non sa quale cantone applica la tassa di soggiorno.",
+          "noRule": "CasaZen non ha ancora la regola della tassa di soggiorno del cantone {{canton}}.",
+          "missingHint": "Puoi completare comunque l'attivazione. Verifica con il cantone o il comune se la tassa di soggiorno è dovuta e con quale importo.",
+          "completeProperty": "Completa i dati dell'immobile"
+        }
       },
       "loadFailed": "Impossibile caricare il wizard di attivazione.",
       "refreshFailed": "Impossibile aggiornare lo stato dei passaggi: quello mostrato potrebbe non essere aggiornato.",
@@ -24093,7 +24107,10 @@
       "touristTaxHelp": "L'imposta di soggiorno la stabilisce il Comune e si paga per persona e per notte, secondo le sue regole.",
       "touristTaxWhat": "Cos'è l'imposta di soggiorno?",
       "weekendNights_one": "{{count}} notte nel weekend × {{price}}",
-      "weekendNights_other": "{{count}} notti nel weekend × {{price}}"
+      "weekendNights_other": "{{count}} notti nel weekend × {{price}}",
+      "touristTaxCanton": "Imposta di soggiorno (cantone {{canton}})",
+      "touristTaxCantonEstimated": "Imposta di soggiorno, cantone {{canton}} (stimata)",
+      "touristTaxSwissHelp": "L'imposta di soggiorno la stabilisce il cantone in cui si trova l'alloggio e si paga per persona e per notte, secondo le sue regole."
     },
     "mode": {
       "instant": "Prenotazione immediata",
@@ -25608,7 +25625,9 @@
     },
     "orgLoadError": "Non riusciamo a caricare il sito",
     "orgLoadErrorDescription": "Si è verificato un problema temporaneo. Riprova tra un momento.",
-    "termsNote": "Leggi anche i <terms>termini di prenotazione</terms> dell'operatore."
+    "termsNote": "Leggi anche i <terms>termini di prenotazione</terms> dell'operatore.",
+    "tassaSoggiornoCanton": "Tassa di soggiorno (cantone {{canton}})",
+    "touristTaxSwissLongStay": "Non calcolata per i soggiorni di tre mesi o più: chiedila all'host"
   },
   "publicCheckout": {
     "extras": {

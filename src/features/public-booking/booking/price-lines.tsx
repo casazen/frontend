@@ -1,5 +1,6 @@
 import { Fragment, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Info } from 'lucide-react';
 import { formatPrice } from '@/features/public-site/stay/stay-format';
 import { siteLocale } from '@/lib/site-language';
@@ -15,17 +16,25 @@ interface PriceLinesProps {
   idPrefix?: string;
 }
 
+function cantonOf(quote: DirectBookingQuote): string | null {
+  return quote.touristTax.switzerland?.canton ?? null;
+}
+
+function missingTaxReason(quote: DirectBookingQuote, t: TFunction): string {
+  const status = quote.touristTax.status;
+  if (quote.touristTax.switzerland?.gap === 'TicinoLongStay') return t('publicBooking.touristTaxSwissLongStay');
+  const unavailable = status === 'RateUnavailable' || status === 'CategoryRequired' || status === 'NightlyPriceRequired';
+  return unavailable ? t('publicBooking.touristTaxUnavailable') : t('publicBooking.touristTaxAgesRequired');
+}
+
 function MissingTaxNote({ quote }: { quote: DirectBookingQuote }) {
   const { t } = useTranslation();
-  const status = quote.touristTax.status;
-  if (status === 'Calculated') return null;
-  const unavailable = status === 'RateUnavailable' || status === 'CategoryRequired' || status === 'NightlyPriceRequired';
+  if (quote.touristTax.status === 'Calculated') return null;
+  const canton = cantonOf(quote);
   return (
     <div className="pp-line" data-testid="tourist-tax-line">
-      <dt>{t('publicBooking.tassaSoggiorno')}</dt>
-      <dd className="text-right text-[var(--cz-public-muted)]">
-        {unavailable ? t('publicBooking.touristTaxUnavailable') : t('publicBooking.touristTaxAgesRequired')}
-      </dd>
+      <dt>{canton ? t('publicBooking.tassaSoggiornoCanton', { canton }) : t('publicBooking.tassaSoggiorno')}</dt>
+      <dd className="text-right text-[var(--cz-public-muted)]">{missingTaxReason(quote, t)}</dd>
     </div>
   );
 }
@@ -51,6 +60,13 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix, extra
   const locale = siteLocale(i18n.language);
   const money = (cents: number) => formatPrice(cents, quote.currency, locale, t);
   const noteId = `${idPrefix ?? uid}-tax-note`;
+  const swiss = quote.touristTax.switzerland != null;
+  const canton = cantonOf(quote);
+
+  const taxLabel = (): string => {
+    if (canton) return estimatedTax ? t('propertyBooking.lines.touristTaxCantonEstimated', { canton }) : t('propertyBooking.lines.touristTaxCanton', { canton });
+    return estimatedTax ? t('propertyBooking.lines.touristTaxEstimated') : t('propertyBooking.lines.touristTax');
+  };
 
   const label = (line: QuoteLine): string => {
     switch (line.kind) {
@@ -61,7 +77,7 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix, extra
       case 'CleaningFee':
         return t('publicBooking.pulizia');
       case 'TouristTax':
-        return estimatedTax ? t('propertyBooking.lines.touristTaxEstimated') : t('propertyBooking.lines.touristTax');
+        return taxLabel();
       case 'Discount':
         return t('propertyBooking.lines.discount');
       case 'Total':
@@ -116,7 +132,7 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix, extra
       </dl>
       {taxOpen ? (
         <p className="pp-taxnote" id={noteId}>
-          {t('propertyBooking.lines.touristTaxHelp')}
+          {swiss ? t('propertyBooking.lines.touristTaxSwissHelp') : t('propertyBooking.lines.touristTaxHelp')}
           {estimatedTax ? ` ${t('propertyBooking.lines.touristTaxEstimateHelp')}` : ''}
         </p>
       ) : null}

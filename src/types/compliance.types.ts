@@ -1,4 +1,5 @@
 import type { AlloggiatiWebStatus } from '@/types/alloggiati.types';
+import type { SwissTouristTaxGap } from '@/types/checkin-wizard.types';
 import type { ComplianceHandoffTopic } from '@/types/compliance-handoff.types';
 import type { DashboardMissing } from '@/types/dashboard.types';
 import type { TouristTaxRateRule, TouristTaxRateVerification } from '@/types/tourist-tax.types';
@@ -45,6 +46,18 @@ export interface ActivationTouristTax {
   rate: ActivationTouristTaxRate | null;
   publicPageSlug: string | null;
   categoryRequired?: boolean;
+  /** Present for a property in Switzerland, whose tax is the rule of its canton: no Italian comune is ever looked up for it. */
+  switzerland?: SwissActivationTouristTax | null;
+}
+
+export interface SwissActivationTouristTax {
+  canton: string | null;
+  gap: SwissTouristTaxGap;
+  ratePerPersonPerNight: number | null;
+  currency: string;
+  minimumAge: number | null;
+  validFrom: string | null;
+  sourceUrl: string | null;
 }
 
 interface ActivationTouristTaxRate extends TouristTaxRateRule {
