@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Languages, RotateCcw } from 'lucide-react';
 import { ShotCrop, type ShotRect } from './shot-crop';
+import { usePlayOnView } from './use-play-on-view';
 import { useTilt } from './use-tilt';
 
 // The same thread captured with the app in each language: the screen matches the chips around it. Only the approve button differs
@@ -41,6 +42,7 @@ export function AiDeskScene({ core }: { core?: ReactNode }) {
   const { src: shot, approve } = SHOTS[i18n.language === 'en' ? 'en' : 'it'];
   const stage = useTilt<HTMLDivElement>(8);
   const scene = useRef<HTMLDivElement>(null);
+  usePlayOnView(scene);
 
   // The story is CSS keyed on [data-play]: taking the attribute off and putting it back, with a layout read in between so the
   // browser sees the change, starts the keyframes again without a React render.

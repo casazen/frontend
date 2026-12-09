@@ -332,7 +332,8 @@ describe('server HTML', () => {
 
     expect(root.querySelectorAll('figure ol > li')).toHaveLength(4);
     expect([...root.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([...ANCHORS.map((id) => `#${id}`), SUBPROCESSORS]);
-    expect(root.querySelector('[aria-current], [hidden], [data-state], [data-play]')).toBeNull();
+    expect(root.querySelector('[aria-current], [hidden], [data-state]')).toBeNull();
+    expect(root.querySelector('.cz-pillar-board')?.getAttribute('data-play')).toBe('');
     expect([...root.querySelectorAll('.cz-pillar-layer')].map((layer) => layer.getAttribute('style'))).toEqual([
       '--i:0',
       '--i:1',

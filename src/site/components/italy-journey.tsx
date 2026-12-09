@@ -1,9 +1,10 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, Check, Hand, Signpost, type LucideIcon } from 'lucide-react';
 import { SEO_FEATURED_TAX_PAGES } from '@/features/public-seo/seo-paths';
 import { sitePageById } from '../site-pages';
 import { ShotCrop, type ShotRect } from './shot-crop';
+import { usePlayOnView } from './use-play-on-view';
 
 type Status = 'does' | 'guides' | 'you';
 
@@ -55,13 +56,16 @@ const WINDOW: Record<'it' | 'en', { src: string; slabs: readonly Slab[] }> = {
 export function AutopilotAssembly() {
   const { t, i18n } = useTranslation();
   const { src, slabs } = WINDOW[i18n.language === 'en' ? 'en' : 'it'];
+  const stage = useRef<HTMLDivElement>(null);
+  usePlayOnView(stage);
+  usePlayOnView(stage, '.cz-italy-slab, .cz-italy-label');
   return (
     <figure className="cz-italy-figure">
-      <div className="cz-italy-stage">
+      <div ref={stage} className="cz-italy-stage" data-play="">
         <div className="cz-italy-stack">
           {/* The top slab is lifted the most: under the tilt a lifted slab moves up the screen, so the sheets fan out instead of piling up. */}
           {slabs.map(({ part, crop }, index) => (
-            <div key={part} className="cz-italy-slab" data-part={part} style={{ '--lift': slabs.length - 1 - index } as CSSProperties}>
+            <div key={part} className="cz-italy-slab" data-part={part} data-play="" style={{ '--lift': slabs.length - 1 - index } as CSSProperties}>
               <span className="cz-italy-slab__side" aria-hidden="true" />
               <div className="cz-italy-sheet">
                 <ShotCrop src={src} crop={crop} source={SHOT} alt={index === 0 ? t('site.italy.window.alt') : ''} />
@@ -71,7 +75,7 @@ export function AutopilotAssembly() {
         </div>
         <ol className="cz-italy-labels" role="list" aria-label={t('site.italy.window.labelsLabel')}>
           {slabs.map(({ part, crop, lead }) => (
-            <li key={part} className="cz-italy-label" data-part={part} style={{ '--lead': `${((lead / crop.h) * 100).toFixed(2)}%` } as CSSProperties}>
+            <li key={part} className="cz-italy-label" data-part={part} data-play="" style={{ '--lead': `${((lead / crop.h) * 100).toFixed(2)}%` } as CSSProperties}>
               <span className="cz-italy-label__line" aria-hidden="true" />
               <p className="cz-italy-label__body">
                 <strong className="cz-italy-label__term">{t(`site.italy.window.${part}.term`)}</strong>{' '}
