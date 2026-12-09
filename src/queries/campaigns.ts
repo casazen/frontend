@@ -228,3 +228,110 @@ export function useCampaignReport(campaignId: string) {
     enabled: !!campaignId,
   });
 }
+
+export const campaignDetailKey = (id: string) => [CAMPAIGNS_KEY, id, 'detail'] as const;
+export const campaignPreviewKey = (id: string) => [CAMPAIGNS_KEY, id, 'preview'] as const;
+
+// A campaign that is leaving changes by itself: its page is read again until the send is over.
+const MOVING_STATUSES = new Set(['Scheduled', 'Sending', 'PendingApproval']);
+
+export function useCampaignDetail(id: string) {
+  return useQuery({
+    queryKey: campaignDetailKey(id),
+    queryFn: () => campaignsApi.getCampaignDetail(id),
+    enabled: !!id,
+    refetchOnMount: 'always',
+    retry: (count, error) => getHttpStatus(error) !== 404 && count < 2,
+    refetchInterval: (query) => (query.state.data && MOVING_STATUSES.has(query.state.data.status) ? 15000 : false),
+  });
+}
+
+export function useCampaignPreview(id: string, enabled = true) {
+  return useQuery({
+    queryKey: campaignPreviewKey(id),
+    queryFn: () => campaignsApi.getCampaignPreview(id),
+    enabled: !!id && enabled,
+    refetchOnMount: 'always',
+  });
+}
+
+// Every action changes the campaign, its row, the library contents that point to it and, for the approval actions, the queue.
+export function refreshCampaign(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: [CAMPAIGNS_KEY] }),
+    queryClient.invalidateQueries({ queryKey: assetQueryKey }),
+    queryClient.invalidateQueries({ queryKey: ['approval-queue'] }),
+    refreshSegmentList(queryClient),
+  ]);
+}
+
+export type CampaignCommand =
+  | { kind: 'submit' }
+  | { kind: 'approve' }
+  | { kind: 'withdraw' }
+  | { kind: 'returnToDraft' }
+  | { kind: 'unschedule' }
+  | { kind: 'schedule'; scheduledAt: string }
+  | { kind: 'reschedule'; scheduledAt: string }
+  | { kind: 'sendNow' }
+  | { kind: 'delete' }
+  | { kind: 'duplicate' }
+  | { kind: 'test' }
+  | { kind: 'update'; subject: string; body: string };
+
+export type CampaignCommandResult = { kind: 'duplicate'; id: string } | { kind: 'test'; sentTo: string } | { kind: 'done' };
+
+async function runCommand(id: string, command: CampaignCommand): Promise<CampaignCommandResult> {
+  switch (command.kind) {
+    case 'submit':
+      await campaignsApi.submitForApproval({ campaignId: id });
+      break;
+    case 'approve':
+      await campaignsApi.approveCampaign(id);
+      break;
+    case 'withdraw':
+      await campaignsApi.withdrawCampaign(id);
+      break;
+    case 'returnToDraft':
+      await campaignsApi.returnCampaignToDraft(id);
+      break;
+    case 'unschedule':
+      await campaignsApi.unscheduleCampaign(id);
+      break;
+    case 'schedule':
+      await campaignsApi.scheduleCampaign({ campaignId: id, scheduledAt: command.scheduledAt });
+      break;
+    case 'reschedule':
+      await campaignsApi.rescheduleCampaign(id, command.scheduledAt);
+      break;
+    case 'sendNow':
+      await campaignsApi.sendCampaignNow(id);
+      break;
+    case 'delete':
+      await campaignsApi.deleteCampaign(id);
+      break;
+    case 'duplicate':
+      return { kind: 'duplicate', id: (await campaignsApi.duplicateCampaign(id)).id };
+    case 'test':
+      return { kind: 'test', sentTo: (await campaignsApi.sendCampaignTest(id)).sentTo };
+    case 'update':
+      await campaignsApi.updateCampaignText(id, { subject: command.subject, body: command.body });
+      break;
+  }
+  return { kind: 'done' };
+}
+
+export function useCampaignCommand(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (command: CampaignCommand) => runCommand(id, command),
+    onSuccess: (_, command) => {
+      if (command.kind === 'delete') queryClient.removeQueries({ queryKey: [CAMPAIGNS_KEY, id] });
+      void refreshCampaign(queryClient);
+    },
+    // A conflict means the page is older than the campaign (approved elsewhere, sent meanwhile): it is read again.
+    onError: (error) => {
+      if (getHttpStatus(error) === 409) void refreshCampaign(queryClient);
+    },
+  });
+}

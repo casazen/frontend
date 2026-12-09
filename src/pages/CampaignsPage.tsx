@@ -12,6 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { CampaignCard } from '@/features/marketing/campaign-card';
 import { CAMPAIGN_GOALS, type GoalId } from '@/features/marketing/campaign-goals';
 import { CampaignWizard } from '@/features/marketing/campaign-wizard';
+import { CampaignList } from '@/features/marketing/viewer/campaign-list';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
 import { IdeasStrip } from '@/features/marketing/ideas-strip';
 import { PickCard } from '@/features/marketing/pick-card';
@@ -70,6 +72,8 @@ export function CampaignsPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const campaigns = useCampaigns();
+  const { flags } = useFeatureFlags();
+  const viewer = flags.marketingCampaignViewer && flags.marketingContentStudio;
   const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [contentOpen, setContentOpen] = useState(false);
@@ -181,11 +185,15 @@ export function CampaignsPage() {
           <h2 id="campaign-list-title" className="text-lg font-semibold">
             {t('marketingHub.campaigns.listTitle')}
           </h2>
-          <div className="space-y-3" data-testid="campaign-list">
-            {campaigns.data.map((campaign) => (
-              <CampaignCard key={campaign.id} campaign={campaign} />
-            ))}
-          </div>
+          {viewer ? (
+            <CampaignList campaigns={campaigns.data} />
+          ) : (
+            <div className="space-y-3" data-testid="campaign-list">
+              {campaigns.data.map((campaign) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
