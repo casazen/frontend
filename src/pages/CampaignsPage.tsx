@@ -1,190 +1,280 @@
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useState, useMemo } from 'react';
-import { useCampaigns, useCampaignReport } from '@/queries/campaigns';
-import { LoadingScreen } from '@/components/shared/loading-screen';
-import { Alert } from '@/components/ui/alert';
-import { AlertCircle, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
-import type { CampaignStatus } from '@/types/campaign.types';
+import { ArrowRight, Plus, Send, Settings2, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
+import type { GeneratedContent } from '@/api/marketing-studio.api';
+import type { MarketingTemplate } from '@/api/marketing-templates.api';
+import { CampaignAssets } from '@/components/campaigns/CampaignAssets';
+import { CampaignEditor } from '@/components/campaigns/CampaignEditor';
+import { PageHeader } from '@/components/layout/page-header';
+import { ErrorState } from '@/components/shared/error-state';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { CampaignCard } from '@/features/marketing/campaign-card';
+import { CAMPAIGN_GOALS, type GoalId } from '@/features/marketing/campaign-goals';
+import { CampaignWizard } from '@/features/marketing/campaign-wizard';
+import { CampaignList } from '@/features/marketing/viewer/campaign-list';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { CampaignArt, SocialArt } from '@/features/marketing/illustrations';
+import { IdeasStrip } from '@/features/marketing/ideas-strip';
+import { PickCard } from '@/features/marketing/pick-card';
+import { SettingsWizard } from '@/features/marketing/settings-wizard';
+import { META_SOCIAL_PAGE_PATH } from '@/features/marketing/meta/meta-callback';
+import { SocialPostWizard } from '@/features/marketing/social/social-post-wizard';
+import { SeasonalStrip } from '@/features/marketing/templates/seasonal-strip';
+import { TemplateArt } from '@/features/marketing/templates/template-art';
+import { TemplatesDialog } from '@/features/marketing/templates/templates-dialog';
+import { CARD_LIFT } from '@/lib/motion';
+import { cn } from '@/lib/utils';
+import { useCampaigns } from '@/queries/campaigns';
+
+interface WizardRequest {
+  goalId?: GoalId;
+  idea?: GeneratedContent;
+  template?: MarketingTemplate;
+}
+
+const STARTER_GOALS = CAMPAIGN_GOALS.slice(0, 3);
+// With the social page, posts and adverts live there: this library keeps the e-mails.
+const EMAIL_ONLY = ['email'] as const;
+const EMPTY_STEPS = [
+  { id: 'group', icon: UsersRound },
+  { id: 'write', icon: Sparkles },
+  { id: 'approve', icon: ShieldCheck },
+] as const;
+
+interface CreateCardProps {
+  art: ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  cta: string;
+  onClick: () => void;
+  testId: string;
+}
+
+function CreateCard({ art: Art, title, description, cta, onClick, testId }: CreateCardProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      className={cn(
+        'group grid min-w-0 items-center gap-4 rounded-3xl border bg-card p-4 text-left sm:grid-cols-[9rem_minmax(0,1fr)] sm:p-5',
+        CARD_LIFT,
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+      )}
+    >
+      <Art className="h-24 w-full sm:h-auto" />
+      <span className="min-w-0 space-y-1.5">
+        <span className="block break-words text-base font-semibold leading-snug">{title}</span>
+        <span className="block break-words text-sm text-foreground/75">{description}</span>
+        <span className="inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-primary-text">
+          {cta}
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </span>
+      </span>
+    </button>
+  );
+}
 
 export function CampaignsPage() {
   const { t } = useTranslation();
-  const [statusFilter, setStatusFilter] = useState<CampaignStatus | 'all'>('all');
-  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const campaigns = useCampaigns();
+  const { flags } = useFeatureFlags();
+  const viewer = flags.marketingCampaignViewer && flags.marketingContentStudio;
+  const templates = flags.marketingEmailTemplates && flags.marketingContentStudio;
+  const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [wizard, setWizard] = useState<WizardRequest | null>(() => (params.has('new') ? {} : null));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [contentOpen, setContentOpen] = useState(false);
+  const navigate = useNavigate();
+  const createdPost = useRef(false);
+  const socialHub = flags.marketingSocialHub;
+  const closeSocialWizard = () => {
+    setContentOpen(false);
+    if (createdPost.current) navigate(META_SOCIAL_PAGE_PATH);
+  };
+  const libraryRef = useRef<HTMLDivElement>(null);
 
-  const { data: campaigns, isLoading, error } = useCampaigns();
-  const { data: reportData } = useCampaignReport(selectedCampaignId || '');
+  useEffect(() => {
+    if (!params.has('new')) return;
+    const next = new URLSearchParams(params);
+    next.delete('new');
+    setParams(next, { replace: true });
+  }, [params, setParams]);
 
-  const filteredCampaigns = useMemo(() => {
-    if (!campaigns) return [];
-
-    if (statusFilter === 'all') return campaigns;
-
-    return campaigns.filter((c) => c.status === statusFilter);
-  }, [campaigns, statusFilter]);
-
-  const getStatusBadgeClass = (status: CampaignStatus) => {
-    switch (status) {
-      case 'Draft':
-        return 'bg-gray-100 text-gray-800';
-      case 'PendingApproval':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'Approved':
-        return 'bg-green-100 text-green-800';
-      case 'Scheduled':
-        return 'bg-blue-100 text-blue-800';
-      case 'Sending':
-        return 'bg-indigo-100 text-indigo-800';
-      case 'Sent':
-        return 'bg-green-100 text-green-800';
-      case 'Failed':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
+  const showLibrary = () => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    libraryRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   };
 
-  if (isLoading) {
-    return <LoadingScreen message={t('campaigns.loading')} />;
-  }
-
-  if (error) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <Alert variant="danger" title={t('shared.error')} icon={AlertCircle}>
-          {t('campaigns.loadError')}
-        </Alert>
-      </div>
-    );
-  }
-
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">{t('campaigns.title')}</h1>
-          <p className="text-muted-foreground mt-2">
-            {t('campaigns.description')}
-          </p>
+    <div className="min-w-0 space-y-6" data-testid="campaigns-page">
+      <PageHeader
+        icon={Send}
+        title={t('marketingHub.campaigns.title')}
+        description={t('marketingHub.campaigns.description')}
+        primary={{ label: t('marketingHub.campaigns.create'), icon: Plus, onClick: () => setWizard({}), testId: 'campaigns-create' }}
+        secondary={[{ label: t('marketingStudio.settings'), icon: Settings2, onClick: () => setSettingsOpen(true), testId: 'campaigns-settings' }]}
+      />
+
+      <section aria-labelledby="create-title" className="space-y-3">
+        <h2 id="create-title" className="text-lg font-semibold">
+          {t('marketingHub.create.title')}
+        </h2>
+        <div className={cn('grid gap-4 lg:grid-cols-2', templates && '2xl:grid-cols-3')}>
+          <CreateCard
+            art={CampaignArt}
+            title={t('marketingHub.create.email.title')}
+            description={t('marketingHub.create.email.description')}
+            cta={t('marketingHub.create.email.cta')}
+            onClick={() => setWizard({})}
+            testId="campaigns-create-email"
+          />
+          <CreateCard
+            art={SocialArt}
+            title={t('marketingHub.create.social.title')}
+            description={t('marketingHub.create.social.description')}
+            cta={t('marketingHub.create.social.cta')}
+            onClick={() => setContentOpen(true)}
+            testId="campaigns-create-social"
+          />
+          {templates ? (
+            <CreateCard
+              art={TemplateArt}
+              title={t('marketingTemplates.create.title')}
+              description={t('marketingTemplates.create.description')}
+              cta={t('marketingTemplates.create.cta')}
+              onClick={() => setTemplatesOpen(true)}
+              testId="campaigns-create-template"
+            />
+          ) : null}
         </div>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" />
-          {t('campaigns.create')}
-        </Button>
-      </div>
+      </section>
 
-      <div className="mb-6">
-        <label htmlFor="status-filter" className="text-sm font-medium mb-2 block">
-          {t('campaigns.filter.status')}
-        </label>
-        <Select
-          id="status-filter"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as CampaignStatus | 'all')}
-          className="w-full sm:w-64"
-        >
-          <option value="all">{t('campaigns.filter.allStatuses')}</option>
-          <option value="Draft">{t('campaigns.status.draft')}</option>
-          <option value="PendingApproval">{t('campaigns.status.pendingApproval')}</option>
-          <option value="Approved">{t('campaigns.status.approved')}</option>
-          <option value="Scheduled">{t('campaigns.status.scheduled')}</option>
-          <option value="Sending">{t('campaigns.status.sending')}</option>
-          <option value="Sent">{t('campaigns.status.sent')}</option>
-          <option value="Failed">{t('campaigns.status.failed')}</option>
-        </Select>
-      </div>
+      <IdeasStrip onUse={(idea) => setWizard({ idea })} onSeeAll={showLibrary} />
+      {templates ? <SeasonalStrip onUse={(template) => setWizard({ template })} onSeeAll={() => setTemplatesOpen(true)} /> : null}
 
-      {filteredCampaigns.length === 0 ? (
-        <Alert variant="info" title={t('campaigns.emptyTitle')} icon={AlertCircle}>
-          {campaigns && campaigns.length > 0
-            ? t('campaigns.emptyFiltered')
-            : t('campaigns.emptyList')}
-        </Alert>
-      ) : (
-        <div className="space-y-4">
-          {filteredCampaigns.map((campaign) => (
-            <div
-              key={campaign.id}
-              className="border rounded-lg p-4 hover:bg-muted/50 transition-colors"
-            >
-              <div className="flex justify-between items-start">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold">{campaign.subject}</h3>
-                    <span
-                      className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusBadgeClass(
-                        campaign.status
-                      )}`}
-                    >
-                      {t(`campaigns.status.${campaign.status.toLowerCase()}`)}
+      {campaigns.isPending ? (
+        <div className="space-y-3">
+          <Skeleton className="h-52 rounded-2xl" />
+          <Skeleton className="h-52 rounded-2xl" />
+        </div>
+      ) : null}
+
+      {campaigns.isError ? (
+        <ErrorState title={t('campaigns.loadError')} error={campaigns.error} onRetry={() => void campaigns.refetch()} testId="campaigns-error" />
+      ) : null}
+
+      {campaigns.data && campaigns.data.length === 0 ? (
+        <div className="space-y-6" data-testid="campaigns-empty">
+          <section aria-labelledby="campaigns-empty-title" className="rounded-3xl bg-primary-soft/60 p-5 ring-1 ring-inset ring-border sm:p-6">
+            <h2 id="campaigns-empty-title" className="text-balance text-xl font-semibold tracking-tight">
+              {t('marketingHub.campaigns.empty.title')}
+            </h2>
+            <p className="mt-1 max-w-prose text-foreground/80">{t('marketingHub.campaigns.empty.text')}</p>
+            <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+              {EMPTY_STEPS.map((step, index) => (
+                <li key={step.id} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-inset ring-border">
+                  <span aria-hidden="true" className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-text">
+                    <step.icon className="size-5" />
+                    <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-primary text-[0.7rem] font-bold text-primary-foreground">
+                      {index + 1}
                     </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    {t('campaigns.segment')}: {campaign.segmentName}
-                  </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    {t('campaigns.createdAt', {
-                      date: new Date(campaign.createdAt).toLocaleDateString(),
-                    })}
-                  </p>
-                  {campaign.scheduledAt && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {t('campaigns.scheduledAt', {
-                        date: new Date(campaign.scheduledAt).toLocaleString(),
-                      })}
-                    </p>
-                  )}
-                  {campaign.sentAt && (
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {t('campaigns.sentAt', {
-                        date: new Date(campaign.sentAt).toLocaleString(),
-                      })}
-                    </p>
-                  )}
-                  {selectedCampaignId === campaign.id && reportData && (
-                    <div className="mt-3 p-3 bg-muted rounded-md">
-                      <h4 className="font-medium text-sm mb-2">{t('campaigns.report.title')}</h4>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
-                        <div>
-                          <span className="text-muted-foreground">{t('campaigns.report.sent')}: </span>
-                          <span className="font-medium">{reportData.sent}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">{t('campaigns.report.errors')}: </span>
-                          <span className="font-medium text-red-600">{reportData.errors}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">
-                            {t('campaigns.report.unsubscribes')}:{' '}
-                          </span>
-                          <span className="font-medium">{reportData.unsubscribes}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  {(campaign.status === 'Sent' || campaign.status === 'Failed') && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setSelectedCampaignId(
-                          selectedCampaignId === campaign.id ? null : campaign.id
-                        )
-                      }
-                    >
-                      {selectedCampaignId === campaign.id
-                        ? t('campaigns.report.hide')
-                        : t('campaigns.report.view')}
-                    </Button>
-                  )}
-                </div>
-              </div>
+                  </span>
+                  <span className="min-w-0 text-sm font-medium">{t(`marketingHub.campaigns.empty.steps.${step.id}`)}</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+          <section aria-labelledby="starter-goals-title" className="space-y-3">
+            <h2 id="starter-goals-title" className="text-lg font-semibold">
+              {t('marketingHub.campaigns.empty.starters')}
+            </h2>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {STARTER_GOALS.map((goal) => (
+                <PickCard
+                  key={goal.id}
+                  icon={goal.icon}
+                  tone={goal.tone}
+                  title={t(`marketingHub.goals.${goal.id}.title`)}
+                  description={t(`marketingHub.goals.${goal.id}.description`)}
+                  onPick={() => setWizard({ goalId: goal.id })}
+                  testId={`campaign-starter-${goal.id}`}
+                />
+              ))}
             </div>
-          ))}
+          </section>
         </div>
+      ) : null}
+
+      {campaigns.data && campaigns.data.length > 0 ? (
+        <section aria-labelledby="campaign-list-title" className="space-y-3">
+          <h2 id="campaign-list-title" className="text-lg font-semibold">
+            {t('marketingHub.campaigns.listTitle')}
+          </h2>
+          {viewer ? (
+            <CampaignList campaigns={campaigns.data} />
+          ) : (
+            <div className="space-y-3" data-testid="campaign-list">
+              {campaigns.data.map((campaign) => (
+                <CampaignCard key={campaign.id} campaign={campaign} />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
+
+      <div ref={libraryRef} className="scroll-mt-24" data-testid="campaigns-ideas-view">
+        <CampaignAssets onCreate={socialHub ? undefined : () => setContentOpen(true)} kinds={socialHub ? EMAIL_ONLY : undefined} />
+      </div>
+
+      <CampaignWizard
+        open={wizard !== null}
+        onOpenChange={(open) => {
+          if (!open) setWizard(null);
+        }}
+        initialGoalId={wizard?.goalId}
+        initialIdea={wizard?.idea}
+        initialTemplate={wizard?.template}
+      />
+      {templates ? <TemplatesDialog open={templatesOpen} onOpenChange={setTemplatesOpen} onUse={(template) => setWizard({ template })} /> : null}
+
+      <SettingsWizard
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        onWriteCampaign={() => {
+          setSettingsOpen(false);
+          setWizard({});
+        }}
+      />
+
+      {socialHub ? (
+        <SocialPostWizard
+          open={contentOpen}
+          onOpenChange={(open) => !open && closeSocialWizard()}
+          onCreated={() => {
+            createdPost.current = true;
+          }}
+        />
+      ) : (
+        <Dialog open={contentOpen} onOpenChange={setContentOpen}>
+          <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{t('marketingHub.campaigns.content')}</DialogTitle>
+              <DialogDescription>{t('marketingHub.campaigns.contentIntro')}</DialogDescription>
+            </DialogHeader>
+            {contentOpen ? (
+              <CampaignEditor
+                onSaved={() => {
+                  setContentOpen(false);
+                  requestAnimationFrame(showLibrary);
+                }}
+              />
+            ) : null}
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

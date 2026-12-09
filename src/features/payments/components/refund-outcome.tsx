@@ -11,14 +11,18 @@ const STATUS_VARIANT: Record<PaymentRefundStatus, 'success' | 'warning' | 'destr
   Canceled: 'secondary',
 };
 
-/** Stripe status of a refund: only "Confermato" means the money went back. */
 export function RefundStatusBadge({ status }: { status: PaymentRefundStatus }) {
   const { t } = useTranslation();
   return <Badge variant={STATUS_VARIANT[status]}>{t(`payment.refund.status.${status}`)}</Badge>;
 }
 
-/** What Stripe did with one refund, in words: confirmed, waiting for Stripe, or not done. */
-export function RefundOutcomeMessage({ refund, currency = 'EUR' }: { refund: PaymentRefund; currency?: string }) {
+export function RefundOutcomeMessage({
+  refund,
+  currency = 'EUR',
+}: {
+  refund: Pick<PaymentRefund, 'amount' | 'status' | 'failureReason'>;
+  currency?: string;
+}) {
   const { t } = useTranslation();
   const amount = formatCurrency(refund.amount, currency);
 

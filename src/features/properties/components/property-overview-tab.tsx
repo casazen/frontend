@@ -1,18 +1,21 @@
-import { Link } from 'react-router-dom';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, ImagePlus } from 'lucide-react';
-import { PlainSection } from '@/components/shared/calm';
-import { Alert } from '@/components/ui/alert';
+import { Banknote, BrushCleaning, Building2, CalendarClock, CheckCircle2, CircleOff, Clock, ExternalLink, Globe, History, Info, NotebookPen, Pencil, ScrollText, Share2, ShieldCheck, Sparkles } from 'lucide-react';
+import { IconFact, IconFacts, InfoCard } from '@/components/shared/calm';
+import { ManualHint } from '@/components/shared/manual-hint';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
-import { FACT_LINK, Fact, Facts } from '@/features/bookings/components/booking-facts';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { FACT_LINK } from '@/features/bookings/components/booking-facts';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { isValidCin, requiresItalianCin } from '@/lib/cin-format';
+import { cn, formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
 import type { PropertyDetailDto } from '@/types';
 import { PRICING_SECTION_ID } from '../lib/property-sheet';
 import { propertyEditPath, propertyPricingPath, propertyTabPath } from '../properties-paths';
-import { formatPropertyLocation } from '../property-location';
+import { MultiChannelStatus } from './multi-channel-status';
 import { PropertyAmenitiesGrid } from './property-amenities-grid';
 import { PropertyCinBadge } from './property-cin-badge';
-import { PropertyPhotoCarousel } from './property-photo-carousel';
+import { PropertyPhotoMosaic } from './property-photo-mosaic';
 
 interface PropertyOverviewTabProps {
   property: PropertyDetailDto;
@@ -20,99 +23,182 @@ interface PropertyOverviewTabProps {
   canWrite: boolean;
   /** The page of the property on the booking site, when a guest can open it (it is published); nothing otherwise. */
   publicPath: string | null;
-  onEditCin: () => void;
+  /** The cards of the side column that belong to other features (the police and ISTAT send, the welcome QR). */
+  children?: ReactNode;
 }
 
-/**
- * The tab Panoramica (SR-07d): the photos, the data of the property, its prices and what it has. Sections without a box, a
- * title and what it says; the changes are links to the pages that make them (the form, the photos, the suggestions).
- */
-export function PropertyOverviewTab({ property, canWrite, publicPath, onEditCin }: PropertyOverviewTabProps) {
-  const { t } = useTranslation();
-  const spaces = [
-    t('property.table.bedroomsCount', { count: property.bedrooms }),
-    t('property.table.bathroomsCount', { count: property.bathrooms }),
-    t('property.list.guestsCount', { count: property.maxGuests }),
-  ].join(' · ');
-  const suggestions = property.pricingAdapterSummary;
+// A long description is cut after a few lines: the column stays as tall as the one beside it, and the whole text is one click away.
+const LONG_DESCRIPTION = 320;
 
-  const data = (
-    <>
-      <Facts>
-        <Fact label={t('property.drawer.address')}>{formatPropertyLocation(property)}</Fact>
-        <Fact label={t('property.drawer.spaces')}>{spaces}</Fact>
-        <Fact label={t('property.drawer.cin')}>
-          <PropertyCinBadge cinStatus={property.cinStatus} cinCode={property.cinCode} onEdit={canWrite ? onEditCin : undefined} />
-        </Fact>
-        <Fact label={t('property.info.timezone')}>{property.timezone}</Fact>
-        {property.description ? (
-          <Fact label={t('property.detail.description')}>
-            <span className="whitespace-pre-line">{property.description}</span>
-          </Fact>
+export function PropertyOverviewTab({ property, canWrite, publicPath, children }: PropertyOverviewTabProps) {
+  const { t } = useTranslation();
+  // The listing on the channels is told only where the channel manager is connected: its endpoints answer 404 otherwise.
+  const connectorOn = useFeatureFlags().flags.octorateConnector;
+
+  return (
+    <div className="@container min-w-0">
+      <div className="grid min-w-0 gap-4 @4xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @4xl:items-start">
+        <div className="min-w-0 space-y-4">
+          <PropertyPhotoMosaic photoUrls={property.photoUrls} name={property.name} galleryHref={propertyTabPath(property.id, 'photos')} canEdit={canWrite} />
+          <PropertyAbout property={property} canWrite={canWrite} />
+          <PropertyAmenitiesGrid amenities={property.amenities} />
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <PropertyFacts property={property} canWrite={canWrite} publicPath={publicPath} />
+          <PropertyPricing property={property} />
+          {connectorOn ? (
+            <InfoCard icon={Share2} title={t('property.detail.sections.channels')} data-testid="property-channels">
+              <MultiChannelStatus propertyId={property.id} canWrite={canWrite} cinValid={!requiresItalianCin(property.country) || isValidCin(property.cinCode)} />
+            </InfoCard>
+          ) : null}
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PropertyAbout({ property, canWrite }: { property: PropertyDetailDto; canWrite: boolean }) {
+  const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
+  const description = property.description?.trim() ?? '';
+  const rules = property.houseRules?.trim() ?? '';
+  if (!description && !rules && !canWrite) return null;
+  const long = description.length > LONG_DESCRIPTION;
+
+  return (
+    <InfoCard
+      icon={NotebookPen}
+      title={t('property.detail.description')}
+      action={canWrite ? { label: t('property.detail.edit'), href: propertyEditPath(property.id), testId: 'property-edit-description' } : undefined}
+      data-testid="property-about"
+    >
+      {description ? (
+        <div className="space-y-1">
+          <p className={cn('whitespace-pre-line break-words text-sm leading-relaxed text-foreground/85', long && !expanded && 'line-clamp-4')}>{description}</p>
+          {long ? (
+            <Button type="button" variant="ghost" size="sm" className="-ms-2 min-h-11 px-2 text-primary-text" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+              {expanded ? t('property.detail.readLess') : t('property.detail.readMore')}
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <p className="flex items-start gap-2 text-sm text-foreground/70">
+          <Pencil aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          {t('property.detail.noDescription')}
+        </p>
+      )}
+      {rules ? (
+        <div className="flex items-start gap-3 rounded-xl bg-background px-3 py-2.5">
+          <span aria-hidden="true" className="cz-icon-tile rounded-lg bg-info-soft text-info-foreground [--cz-icon-size:1rem] [--cz-icon-tile-size:2rem]">
+            <ScrollText strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{t('property.form.houseRules')}</p>
+            <p className="whitespace-pre-line break-words text-sm text-foreground/80">{rules}</p>
+          </div>
+        </div>
+      ) : null}
+    </InfoCard>
+  );
+}
+
+function PropertyFacts({ property, canWrite, publicPath }: { property: PropertyDetailDto; canWrite: boolean; publicPath: string | null }) {
+  const { t } = useTranslation();
+  return (
+    <InfoCard
+      icon={Building2}
+      title={t('property.detail.sections.data')}
+      action={canWrite ? { label: t('property.detail.edit'), href: propertyEditPath(property.id) } : undefined}
+    >
+      <IconFacts className="space-y-3">
+        {requiresItalianCin(property.country) ? (
+          <IconFact icon={ShieldCheck} label={t('property.drawer.cin')}>
+            <PropertyCinBadge cinStatus={property.cinStatus} cinCode={property.cinCode} />
+          </IconFact>
         ) : null}
+        <IconFact icon={Clock} label={t('property.info.timezone')}>
+          {property.timezone}
+        </IconFact>
         {publicPath ? (
-          <Fact label={t('property.detail.onSite')}>
+          <IconFact icon={Globe} label={t('property.detail.onSite')}>
             <a href={publicPath} target="_blank" rel="noopener noreferrer" className={FACT_LINK} data-testid="host-public-site-link">
               {t('property.detail.viewOnPublicSite')}
               <ExternalLink aria-hidden="true" className="ml-1.5 size-4 shrink-0" />
             </a>
-          </Fact>
+          </IconFact>
         ) : null}
-      </Facts>
-      {/* A note, never an error: the CIN does not change when a comune is renamed or merged (SU-04). */}
+      </IconFacts>
       {property.cinIstatMismatch ? (
-        <Alert variant="info" role="note" data-testid="property-cin-istat-mismatch" className="mt-3">
-          {t('property.cin.istatMismatch')}
-        </Alert>
+        <div className="flex flex-wrap items-center gap-1" role="note" data-testid="property-cin-istat-mismatch">
+          <StatusPill tone="info" icon={Info}>
+            {t('property.cin.istatMismatchShort')}
+          </StatusPill>
+          <ManualHint page="cin-identificazione-ticino" anchor="cin-cosa-e-e-cosa-controlla-casazen" title={t('property.drawer.cin')}>
+            {t('property.cin.istatMismatch')}
+          </ManualHint>
+        </div>
       ) : null}
-    </>
+    </InfoCard>
   );
+}
+
+function PropertyPricing({ property }: { property: PropertyDetailDto }) {
+  const { t } = useTranslation();
+  const suggestions = property.pricingAdapterSummary;
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-3">
-        <PropertyPhotoCarousel photoUrls={property.photoUrls} name={property.name} />
-        {canWrite ? (
-          <Button asChild variant="outline" size="sm">
-            <Link to={propertyTabPath(property.id, 'photos')} replace data-testid="property-manage-photos">
-              <ImagePlus aria-hidden="true" className="size-4" />
-              {t(property.photoUrls.length > 0 ? 'property.photos.manage' : 'property.photos.add')}
-            </Link>
-          </Button>
-        ) : null}
+    <InfoCard
+      id={PRICING_SECTION_ID}
+      className="scroll-mt-6"
+      icon={Banknote}
+      title={t('property.detail.sections.pricing')}
+      action={{ label: t('property.detail.managePricing'), href: propertyPricingPath(property.id), testId: 'property-manage-pricing' }}
+    >
+      <div className="min-w-0 rounded-xl bg-gradient-to-br from-primary-soft to-warning-soft px-4 py-3">
+        <p className="text-sm text-foreground/75">{t('property.info.nightlyRate')}</p>
+        <p className="break-words text-3xl font-bold tabular-nums tracking-tight">{formatCurrency(property.nightlyRate, property.currency)}</p>
       </div>
+      <dl className="grid min-w-0 grid-cols-2 gap-2">
+        <PriceFigure icon={BrushCleaning} label={t('property.info.cleaning')} value={formatCurrency(property.cleaningFee, property.currency)} />
+        <PriceFigure icon={ShieldCheck} label={t('property.info.deposit')} value={formatCurrency(property.damageDeposit, property.currency)} />
+      </dl>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
+        <span className="flex items-center gap-1.5 text-sm">
+          <Sparkles aria-hidden="true" className="size-4 shrink-0 text-warning-foreground" />
+          {t('property.pricing.title')}
+        </span>
+        {suggestions.isEnabled ? (
+          <StatusPill tone="success" icon={CheckCircle2}>
+            {t('property.pricing.on')}
+          </StatusPill>
+        ) : (
+          <StatusPill icon={CircleOff}>{t('property.pricing.off')}</StatusPill>
+        )}
+      </div>
+      {suggestions.isEnabled ? (
+        <IconFacts layout="inline">
+          <IconFact icon={History} label={t('property.pricing.lastAdaptation')}>
+            {suggestions.lastAdaptedAt ? formatDateTime(suggestions.lastAdaptedAt) : '—'}
+          </IconFact>
+          <IconFact icon={CalendarClock} label={t('property.pricing.nextRun')}>
+            {suggestions.nextRunOn ? formatDate(suggestions.nextRunOn) : '—'}
+          </IconFact>
+        </IconFacts>
+      ) : null}
+    </InfoCard>
+  );
+}
 
-      {canWrite ? (
-        <PlainSection title={t('property.detail.sections.data')} actionLabel={t('property.detail.edit')} href={propertyEditPath(property.id)}>
-          {data}
-        </PlainSection>
-      ) : (
-        <PlainSection title={t('property.detail.sections.data')}>{data}</PlainSection>
-      )}
-
-      <PlainSection
-        id={PRICING_SECTION_ID}
-        className="scroll-mt-6"
-        title={t('property.detail.sections.pricing')}
-        actionLabel={t('property.detail.managePricing')}
-        href={propertyPricingPath(property.id)}
-        actionTestId="property-manage-pricing"
-      >
-        <Facts>
-          <Fact label={t('property.info.nightlyRate')}>{formatCurrency(property.nightlyRate, property.currency)}</Fact>
-          <Fact label={t('property.info.cleaning')}>{formatCurrency(property.cleaningFee, property.currency)}</Fact>
-          <Fact label={t('property.info.deposit')}>{formatCurrency(property.damageDeposit, property.currency)}</Fact>
-          <Fact label={t('property.pricing.title')}>{suggestions.isEnabled ? t('property.pricing.on') : t('property.pricing.off')}</Fact>
-          {suggestions.isEnabled ? (
-            <>
-              <Fact label={t('property.pricing.lastAdaptation')}>{suggestions.lastAdaptedAt ? formatDateTime(suggestions.lastAdaptedAt) : '—'}</Fact>
-              <Fact label={t('property.pricing.nextRun')}>{suggestions.nextRunOn ? formatDate(suggestions.nextRunOn) : '—'}</Fact>
-            </>
-          ) : null}
-        </Facts>
-      </PlainSection>
-
-      <PropertyAmenitiesGrid amenities={property.amenities} />
+function PriceFigure({ icon: Icon, label, value }: { icon: typeof Banknote; label: string; value: string }) {
+  return (
+    <div className="min-w-0 rounded-xl border border-border/70 bg-background px-3 py-2">
+      <dt className="flex items-center gap-1.5 text-xs font-medium text-foreground/70">
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        <span className="min-w-0 break-words">{label}</span>
+      </dt>
+      <dd className="mt-0.5 break-words text-base font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

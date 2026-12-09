@@ -4,10 +4,12 @@ import type { TFunction } from 'i18next';
 import { CalendarDays, Euro, UserRound, Wrench } from 'lucide-react';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListCardContent, ListDefinition } from '@/components/shared/list-view/list-types';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import type { ServiceRequest } from '@/types/service-request';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import {
   hostPhaseOf,
   isClosedRequest,
@@ -21,20 +23,15 @@ import {
 import { longRentRequestPath } from './paths';
 
 export interface LongRentRequestsListOptions {
-  /** The tab the list is under: what an empty list says depends on it. */
   tab: RequestTab;
-  /** `property.write` (long-rent): who may ask for a request gets the button in the empty list. */
   canRequest: boolean;
-  /** Opens the window to ask for a request. */
   onRequest: () => void;
 }
 
-/** The line under the name of a request: where it is, and how the landlord described it. */
 function subLine(request: ServiceRequest): string {
   return [request.propertyName, notesSnippet(request.notes)].filter(Boolean).join(' · ');
 }
 
-/** The cell of the day and the hours; an old request has no time, and it is said, never guessed (the supplier's list says the same). */
 function whenCell(request: ServiceRequest, t: TFunction, language: string): ReactNode {
   const when = whenText(request, language, t);
   if (!when.day) return <span className="text-foreground/70">{t('longRentRequests.list.noTime')}</span>;
@@ -46,7 +43,6 @@ function whenCell(request: ServiceRequest, t: TFunction, language: string): Reac
   );
 }
 
-/** The cell of the price as the server worked it out; "da definire" while there is none. */
 function priceCell(request: ServiceRequest, t: TFunction, language: string): ReactNode {
   const price = priceText(request, language);
   return price ? <span className="whitespace-nowrap font-medium">{price}</span> : <span className="text-foreground/70">{t('longRentRequests.list.priceTbd')}</span>;
@@ -87,9 +83,12 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
           render: (request, cell) => {
             const sub = subLine(request);
             return (
-              <span className="block min-w-0">
-                {cell.open(requestTitle(request, t))}
-                {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
+              <span className="flex min-w-0 items-start gap-3">
+                <CategoryMark category={request.category} className="size-9 rounded-lg" />
+                <span className="block min-w-0">
+                  {cell.open(requestTitle(request, t))}
+                  {sub ? <span className="mt-0.5 block break-words text-sm font-normal text-foreground/70">{sub}</span> : null}
+                </span>
               </span>
             );
           },
@@ -106,7 +105,15 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
           label: t('longRentRequests.list.columns.supplier'),
           default: true,
           sort: (request) => request.supplierName ?? null,
-          render: (request) => <span className="break-words">{request.supplierName || '—'}</span>,
+          render: (request) =>
+            request.supplierName ? (
+              <span className="flex min-w-0 items-center gap-2">
+                <Monogram name={request.supplierName} className="size-8 rounded-lg text-xs" />
+                <span className="min-w-0 break-words">{request.supplierName}</span>
+              </span>
+            ) : (
+              <span className="break-words">—</span>
+            ),
         },
         {
           id: 'status',
@@ -134,12 +141,12 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
       },
       primaryAction: (request) => ({ id: 'open', label: t('longRentRequests.list.open'), href: longRentRequestPath(request.id) }),
       rowHref: (request) => longRentRequestPath(request.id),
-      // What waits for the landlord is marked at the start of its row; what is over is quieter.
       rowTone: (request) => (waitsForLandlord(hostPhaseOf(request)) ? 'urgent' : isClosedRequest(request.status) ? 'done' : undefined),
       card: (request): ListCardContent => {
         const when = whenText(request, language, t);
         const price = priceText(request, language);
         return {
+          lead: <CategoryMark category={request.category} className="size-12 rounded-lg" />,
           title: requestTitle(request, t),
           sub: subLine(request) || undefined,
           status: <StatusBadge kind="request" status={request.status} />,
@@ -150,7 +157,6 @@ export function useLongRentRequestsList({ tab, canRequest, onRequest }: LongRent
           ],
         };
       },
-      // With the sidebar open (from `lg`) a table of five columns and a button is not seen whole under 1280 px: cards until then.
       cardsUntil: 'xl',
       csv: false,
       countLabel: (count) => t('longRentRequests.list.count', { count }),

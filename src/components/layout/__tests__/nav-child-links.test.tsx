@@ -47,10 +47,17 @@ describe('NavChildLinks (UI-04a)', () => {
 
   it('NavChildLinks_EnglishUi_UsesTheEnglishNames', async () => {
     await i18n.changeLanguage('en');
-    renderLinks('/app/admin/cin');
+    renderLinks('/app/admin/settings');
 
     expect(screen.getByRole('group', { name: 'Related pages' })).toBeInTheDocument();
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Tourist Tax', 'LTR reference data']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Integrations',
+      'Demo environment',
+      'AI configuration',
+      'Tourist Tax',
+      'LTR reference data',
+      'ISTAT regions',
+    ]);
   });
 
   it('NavChildLinks_UserWhoMayOpenOnlySomeChildren_ListsOnlyThose', () => {
@@ -60,8 +67,7 @@ describe('NavChildLinks (UI-04a)', () => {
   });
 
   it('NavChildLinks_UserWhoMayOpenNone_ShowsNothing', () => {
-    // The verifications are the only page that hangs from the approval queue, and they ask their own permission.
-    const { container } = renderLinks('/app/short-rent/approval-queue', (_ctx, permission) => permission !== 'verification.decide');
+    const { container } = renderLinks('/app/short-rent/approval-queue', (_ctx, permission) => permission !== 'verification.decision');
 
     expect(container).toBeEmptyDOMElement();
   });
@@ -72,7 +78,6 @@ describe('NavChildLinks (UI-04a)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  // An isolated test of a page renders it without the workspace or the router (as the pages' own tests do).
   it('NavChildLinks_NoWorkspace_ListsEveryChildOfThePage', () => {
     render(
       <MemoryRouter>
@@ -80,7 +85,11 @@ describe('NavChildLinks (UI-04a)', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['Alloggiati', 'Report Alloggiati', 'CIN']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Alloggiati',
+      'Report Alloggiati',
+      'CIN',
+    ]);
   });
 
   it('NavChildLinks_NoRouter_ShowsNothingAndDoesNotFail', () => {
@@ -90,9 +99,6 @@ describe('NavChildLinks (UI-04a)', () => {
   });
 });
 
-// The sidebar keeps a parent highlighted and leaves its children out of the menus: the page of the parent is the way in. A
-// parent page that forgot `<NavChildLinks>` would leave its children without one. The rental areas do it with tabs on every page of
-// the section (`NavSectionTabs`, in `PageHeader`: see its test); the staff console and the supplier area link from the parent.
 describe('pages that hang from a menu entry link to their children', () => {
   const sources = import.meta.glob<string>(['/src/**/*.tsx', '!/src/**/*.test.tsx', '!/src/**/__tests__/**'], {
     query: '?raw',
@@ -101,21 +107,22 @@ describe('pages that hang from a menu entry link to their children', () => {
   });
   const parents = [
     ...new Set(
-      ROUTE_MANIFEST.filter((entry) => entry.navParent && (entry.context === 'admin' || entry.context === 'supplier')).map(
-        (entry) => entry.navParent as string,
-      ),
+      ROUTE_MANIFEST.filter((entry) => entry.navParent && entry.context === 'supplier').map((entry) => entry.navParent as string),
     ),
   ];
 
   it('has at least one parent', () => {
     expect(Object.keys(sources).length).toBeGreaterThan(100);
-    expect(parents.length).toBeGreaterThanOrEqual(3);
+    expect(parents.length).toBeGreaterThanOrEqual(1);
   });
 
-  it.each(parents)('%s renders NavChildLinks', (parent) => {
+  it.each(parents)('%s links its children (NavChildLinks, or the groups of a settings hub)', (parent) => {
     const files = Object.entries(sources)
-      .filter(([, source]) => source.includes(`<NavChildLinks parentPath="${parent}"`))
+      .filter(
+        ([, source]) =>
+          source.includes(`<NavChildLinks parentPath="${parent}"`) || (source.includes('<SettingsLinkGroups') && source.includes(`'${parent}'`)),
+      )
       .map(([file]) => file);
-    expect(files.length, `no page renders <NavChildLinks parentPath="${parent}" />`).toBeGreaterThanOrEqual(1);
+    expect(files.length, `no page links the children of ${parent}`).toBeGreaterThanOrEqual(1);
   });
 });

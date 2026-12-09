@@ -15,18 +15,16 @@ import type { CommandContext } from '../types';
  */
 export function openablePage(context: CommandContext, pattern: string): RouteManifestEntry | undefined {
   const entry = getManifestEntry(pattern);
-  if (!entry) return undefined;
+  if (!entry || context.canOpenPath?.(entry.path) === false) return undefined;
   if (!context.areas.some((area) => area.key === entry.context)) return undefined;
   if (!hasEntryPermission(entry, context.hasPermission)) return undefined;
   return isEntryFeatureEnabled(entry, context.flags) ? entry : undefined;
 }
 
-/** The path of a page of the manifest with its `:id` filled in. */
 export function pathWithId(pattern: string, id: string): string {
   return pattern.replace(':id', encodeURIComponent(id));
 }
 
-/** The words after `|` in a translated list of keywords ("oggi|home|panoramica"), trimmed, without the empty ones. */
 export function splitKeywords(text: string): string[] {
   return text
     .split('|')

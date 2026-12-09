@@ -1,6 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { ListState } from '@/components/shared/list-view/list-state';
-import { currentInterventionsSearch, hostActionKind, INTERVENTION_CHIPS, interventionListParams, mayDo, readBookingId } from '../intervention-model';
+import i18n from '@/i18n/config';
+import {
+  currentInterventionsSearch,
+  hostActionKind,
+  INTERVENTION_CHIPS,
+  interventionListParams,
+  mayDo,
+  noteBlocks,
+  paymentModeKey,
+  placeLabel,
+  priceBasisKey,
+  readBookingId,
+  stayLabel,
+  stepCaptions,
+} from '../intervention-model';
 
 const state = (overrides: Partial<ListState> = {}): ListState => ({ q: '', chip: 'all', filters: {}, sort: null, columns: null, layout: 'list', page: 1, ...overrides });
 
@@ -26,7 +40,6 @@ describe('the list of the interventions asks the server (SR-08)', () => {
 
   it('interventionListParams_EveryChip_IsAViewOfTheApi', () => {
     for (const chip of INTERVENTION_CHIPS) expect(interventionListParams(state({ chip })).view).toBe(chip);
-    // An address with a chip that does not exist opens the plain list.
     expect(interventionListParams(state({ chip: 'nope' })).view).toBe('all');
   });
 
@@ -68,5 +81,88 @@ describe('what the host may do (SR-08, decision SR-D30)', () => {
     expect(hostActionKind({ hostAction: { kind: 'respondToQuote' } })).toBe('none');
     expect(hostActionKind({ hostAction: { kind: 'pay' } })).toBe('pay');
     expect(hostActionKind({})).toBe('none');
+  });
+});
+
+describe('the notes of a request are read as a list of things to do', () => {
+  it('noteBlocks_LinesWithABullet_AreOneListInTheOrderTheyWereWritten', () => {
+    expect(noteBlocks('- cambio biancheria\n- pulizia generale\n• pulizia bagno\n* pulizia vetri')).toEqual([
+      { kind: 'list', items: ['cambio biancheria', 'pulizia generale', 'pulizia bagno', 'pulizia vetri'] },
+    ]);
+  });
+
+  it('noteBlocks_FreeText_IsKeptAsWrittenLineByLine', () => {
+    expect(noteBlocks('Citofono guasto.\nChiamare al 333 prima di salire.')).toEqual([{ kind: 'text', text: 'Citofono guasto.\nChiamare al 333 prima di salire.' }]);
+  });
+
+  it('noteBlocks_TextThenBulletsThenText_KeepsEachPartInItsPlace', () => {
+    expect(noteBlocks('Cosa fare:\n- aria alle stanze\n- cambio lenzuola\n\nChiavi nella cassetta')).toEqual([
+      { kind: 'text', text: 'Cosa fare:' },
+      { kind: 'list', items: ['aria alle stanze', 'cambio lenzuola'] },
+      { kind: 'text', text: 'Chiavi nella cassetta' },
+    ]);
+  });
+
+  it('noteBlocks_ADashWithoutASpace_IsPartOfTheText_NotABullet', () => {
+    expect(noteBlocks('-5 gradi in cantina')).toEqual([{ kind: 'text', text: '-5 gradi in cantina' }]);
+  });
+
+  it('noteBlocks_NothingOrOnlyBlankLines_IsNoBlock', () => {
+    expect(noteBlocks(undefined)).toEqual([]);
+    expect(noteBlocks(null)).toEqual([]);
+    expect(noteBlocks('  \r\n \n')).toEqual([]);
+  });
+});
+
+describe('what the cards of the page say', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('it');
+  });
+
+  it('stepCaptions_EachStepTheRequestWentThrough_HasItsDateAndHourInRome', () => {
+    const captions = stepCaptions(
+      {
+        history: [
+          { status: 'Richiesto', at: '2026-11-28T21:17:00Z', actor: 'Host' },
+          { status: 'PresoInCarico', at: '2026-11-29T08:05:00Z', actor: 'Supplier' },
+        ],
+      },
+      'it',
+    );
+
+    expect(captions).toEqual({ Richiesto: '28 nov, 22:17', PresoInCarico: '29 nov, 09:05' });
+  });
+
+  it('stepCaptions_NoHistoryOrADateThatCannotBeRead_GivesNothingToShow', () => {
+    expect(stepCaptions({}, 'it')).toEqual({});
+    expect(stepCaptions({ history: [{ status: 'Richiesto', at: 'not-a-date', actor: 'Host' }] }, 'it')).toEqual({});
+  });
+
+  it('placeLabel_NameAndCity_OrAWordForAPropertyWithoutName', () => {
+    const t = i18n.t.bind(i18n);
+
+    expect(placeLabel({ propertyName: ' Casa Mare ', propertyCity: 'Rimini' }, t)).toBe('Casa Mare · Rimini');
+    expect(placeLabel({ propertyName: null, propertyCity: null }, t)).toBe("Vedi l'immobile");
+  });
+
+  it('stayLabel_TheGuestAndTheDatesOfTheStay', () => {
+    const t = i18n.t.bind(i18n);
+
+    expect(stayLabel({ bookingId: 'b-1', guestName: ' Luca La Malfa ', checkIn: '2026-11-29', checkOut: '2026-12-01' }, 'it', t)).toBe('Luca La Malfa · dal 29 nov al 1 dic');
+  });
+
+  it('paymentModeKey_OnlyOnceTheSupplierHasTakenTheJob', () => {
+    expect(paymentModeKey({ status: 'Richiesto', paymentMode: 'Online' })).toBeUndefined();
+    expect(paymentModeKey({ status: 'Completato', paymentMode: 'Online' })).toBe('longRentRequests.detail.paymentMode.Online');
+    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'Manual' })).toBe('longRentRequests.detail.paymentMode.Manual');
+    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'Other' })).toBeUndefined();
+    expect(paymentModeKey({ status: 'Pagato', paymentMode: 'toString' })).toBeUndefined();
+    expect(paymentModeKey({ status: 'Pagato' })).toBeUndefined();
+  });
+
+  it('priceBasisKey_OnlyABasisTheVersionKnows', () => {
+    expect(priceBasisKey({ price: { amountCents: 100, basis: 'quoted' } })).toBe('longRentRequests.detail.priceBasis.quoted');
+    expect(priceBasisKey({ price: { amountCents: 100, basis: 'toString' } })).toBeNull();
+    expect(priceBasisKey({})).toBeNull();
   });
 });

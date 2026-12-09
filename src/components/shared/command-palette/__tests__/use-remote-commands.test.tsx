@@ -1,31 +1,33 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import type { CommandItem, RemoteCommandSource } from '../types';
+import type { CommandContext, CommandItem, RemoteCommandSource } from '../types';
 import { useRemoteCommands } from '../use-remote-commands';
-import { item } from './test-context';
+import { item, makeContext } from './test-context';
 
 interface Call {
   query: string;
   signal: AbortSignal;
+  context: CommandContext;
   resolve: (items: CommandItem[]) => void;
   reject: (error: Error) => void;
 }
 
-/** A server search that the test answers by hand, call by call. */
 function fakeSource(extra: Partial<RemoteCommandSource> = {}) {
   const calls: Call[] = [];
   const source: RemoteCommandSource = {
-    search: (query, { signal }) =>
+    search: (query, { signal, context }) =>
       new Promise<CommandItem[]>((resolve, reject) => {
-        calls.push({ query, signal, resolve, reject });
+        calls.push({ query, signal, context, resolve, reject });
       }),
     ...extra,
   };
   return { source, calls };
 }
 
+const CONTEXT = makeContext();
+
 function typing(initial: string, source?: RemoteCommandSource) {
-  return renderHook(({ query }) => useRemoteCommands(query, source), { initialProps: { query: initial } });
+  return renderHook(({ query }) => useRemoteCommands(query, source, CONTEXT), { initialProps: { query: initial } });
 }
 
 const flush = async (ms = 0) => {
@@ -67,7 +69,22 @@ describe('useRemoteCommands: the hook of the server search (UI-06, UI-13)', () =
     await flush(250);
 
     expect(calls.map((call) => call.query)).toEqual(['mario']);
+    expect(calls[0].context).toBe(CONTEXT);
     expect(view.result.current.pending).toBe(true);
+  });
+
+  it('UseRemoteCommands_NewContextForTheSameText_DoesNotAskAgain', async () => {
+    const { source, calls } = fakeSource();
+    const view = renderHook(({ context }) => useRemoteCommands('mario', source, context), { initialProps: { context: CONTEXT } });
+    await flush(250);
+    expect(calls).toHaveLength(1);
+
+    const next = makeContext({ flags: { crmMarketing: true } });
+    view.rerender({ context: next });
+    await flush(1_000);
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].signal.aborted).toBe(false);
   });
 
   it('UseRemoteCommands_TooFewCharacters_DoNotAskForAnything', async () => {
@@ -119,7 +136,6 @@ describe('useRemoteCommands: the hook of the server search (UI-06, UI-13)', () =
     expect(first.signal.aborted).toBe(true);
     expect(calls).toHaveLength(2);
 
-    // The old request answers anyway: what it says is not for this text.
     await act(async () => first.resolve([item('guest:old', 'Mario Verdi', { kind: 'guest' })]));
     expect(view.result.current.items).toEqual([]);
     expect(view.result.current.pending).toBe(true);

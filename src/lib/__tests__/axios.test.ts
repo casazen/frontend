@@ -9,7 +9,6 @@ vi.mock('@/config/api.config', () => ({
 type Reply = { status: number; data?: unknown };
 type Responder = (config: InternalAxiosRequestConfig, callIndex: number) => Reply;
 
-/** Real axios instance + interceptors; only the transport is replaced. */
 async function load(respond: Responder = () => ({ status: 200, data: { ok: true } })) {
   const axiosModule = await import('@/lib/axios');
   const errors = await import('@/lib/api-errors');
@@ -129,7 +128,6 @@ describe('request interceptor: explicit public flag (A9-20)', () => {
       publicOrgApi.getOrgProperties('demo'),
       publicOrgApi.getOrgProperty('demo', 'p1'),
       publicBookingApi.createDirectBooking({} as never),
-      publicBookingApi.getPropertyAvailability('p1', '2026-10-01', '2026-10-05'),
       publicBookingApi.lookupGuestBooking({ orgSlug: 'demo', bookingCode: 'K7M4Q-9XP2H', email: 'guest@example.test' }),
       publicBookingApi.sendGuestCheckInLink({ orgSlug: 'demo', bookingCode: 'K7M4Q-9XP2H', email: 'guest@example.test' }),
       publicBookingApi.getCheckoutOutcome('b1', 'tok'),
@@ -155,7 +153,7 @@ describe('request interceptor: explicit public flag (A9-20)', () => {
       fetchSupplierRegistrationOptions(),
     ]);
 
-    expect(ctx.calls).toHaveLength(25);
+    expect(ctx.calls).toHaveLength(24);
     expect(ctx.getAccessToken).not.toHaveBeenCalled();
     ctx.calls.forEach((_, index) => expect(ctx.authorization(index)).toBeFalsy());
   });
@@ -325,6 +323,44 @@ describe('response interceptor: 403 → no-access page (A9-22)', () => {
     await expect(ctx.api.get('/public/orgs/demo', { public: true })).rejects.toBeInstanceOf(AxiosError);
     expect(ctx.onForbidden).not.toHaveBeenCalled();
   });
+
+  it('response403_readSentAsPost_opensNoAccessLikeAGet', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'forbidden' } }));
+
+    await expect(ctx.api.post('/crm/guests/search', {}, { read: true })).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).toHaveBeenCalledTimes(1);
+  });
+
+  it('response403_readSentAsPost_businessCode_isLeftToTheCaller', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'plan_required' } }));
+
+    await expect(ctx.api.post('/guests/search', {}, { read: true })).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).not.toHaveBeenCalled();
+  });
+
+  it('response403_plainPost_stillLeftToTheMutation', async () => {
+    const ctx = await load(() => ({ status: 403, data: { code: 'forbidden' } }));
+
+    await expect(ctx.api.post('/guests', {})).rejects.toBeInstanceOf(AxiosError);
+    expect(ctx.onForbidden).not.toHaveBeenCalled();
+  });
+});
+
+describe('response interceptor: the host reads of the identity verification keep their 403 on their own screen (post-merge review of E22/F02/US01)', () => {
+  it.each([
+    ['theDoorQrOfAProperty', '/properties/p1/door-qr', async () => (await import('@/api/checkin.api')).propertyDoorQrApi.get('p1')],
+    ['theSettingsOfTheIdentityCheck', '/settings/biometrics', async () => (await import('@/api/biometric-settings.api')).biometricSettingsApi.get()],
+    ['theStateOfTheModels', '/admin/biometrics/status', async () => (await import('@/api/biometric-settings.api')).biometricSettingsApi.getModelsStatus()],
+  ])('response403_%s_isLeftToItsScreenAndNeverOpensNoAccess', async (_name, url, read) => {
+    const ctx = await load(() => ({ status: 403 }));
+
+    await expect(read()).rejects.toMatchObject({ response: { status: 403 } });
+
+    expect(ctx.calls).toHaveLength(1);
+    expect(ctx.calls[0].url).toBe(url);
+    expect(ctx.authorization(0)).toBe('Bearer cached-token');
+    expect(ctx.onForbidden).not.toHaveBeenCalled();
+  });
 });
 
 describe('response interceptor: 403 account_inactive → account disabled page (PL-03)', () => {
@@ -337,7 +373,6 @@ describe('response interceptor: 403 account_inactive → account disabled page (
     expect(ctx.onAccountInactive).toHaveBeenCalledTimes(1);
     expect(ctx.onForbidden).not.toHaveBeenCalled();
     expect(ctx.onSessionExpired).not.toHaveBeenCalled();
-    // An inactive account takes precedence over the onboarding gate (PL-02).
     expect(ctx.onOnboardingRequired).not.toHaveBeenCalled();
   });
 
@@ -407,7 +442,6 @@ describe('logging (A1-34, A9-36)', () => {
       await ctx.api.get('/properties');
       await ctx.api.get('/bookings');
 
-      // 401, refresh, replay, then a second call: every path that handles the token ran.
       expect(ctx.refreshAccessToken).toHaveBeenCalledTimes(1);
       expect(ctx.calls).toHaveLength(3);
       for (const spy of spies) expect(spy).not.toHaveBeenCalled();

@@ -30,5 +30,7 @@ export function useHostCalendar(query: HostCalendarQuery | undefined, options: H
     placeholderData: keepPreviousData,
     retry: retryTransientErrors(1),
     refetchOnMount: options.refetchOnMount ?? 'always',
+    refetchInterval: options.refetchOnMount === false ? false : 30_000,
+    refetchIntervalInBackground: false,
   });
 }

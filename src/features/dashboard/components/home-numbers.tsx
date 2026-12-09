@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { StatStrip, StatTile } from '@/components/shared/calm';
+import { formatMoney, type MoneyDigits } from '@/lib/money-format';
 import { addDays, formatStayDate } from '@/lib/stay-dates';
 import type { DashboardArrival, DashboardOverview } from '@/types/dashboard.types';
 import type { HomePeriod } from '../lib/home-period';
+
+const WHOLE: MoneyDigits = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
 
 interface HomeNumbersProps {
   overview: DashboardOverview;
   period: HomePeriod;
 }
 
-/** "Prossimi arrivi": the next three, with when they come. Not a `StatTile`: a number says nothing here, names do. */
 function NextArrivals({ arrivals, today }: { arrivals: DashboardArrival[]; today: string }) {
   const { t, i18n } = useTranslation();
   const when = (date: string) =>
@@ -41,17 +43,11 @@ function NextArrivals({ arrivals, today }: { arrivals: DashboardArrival[]; today
   );
 }
 
-/**
- * The numbers of the Home, each against the period before: occupancy, revenue (only for who may read payments: the server leaves
- * it out for the others), the bookings to come with how many wait for an answer, and who arrives next. On a phone they scroll
- * sideways, one at a time.
- */
 export function HomeNumbers({ overview, period }: HomeNumbersProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { occupancy, revenue, upcoming } = overview;
   const signed = (value: number) => new Intl.NumberFormat(locale, { signDisplay: 'exceptZero', maximumFractionDigits: 1 }).format(value);
-  const money = new Intl.NumberFormat(locale, { style: 'currency', currency: revenue?.currency ?? 'EUR', maximumFractionDigits: 0 });
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 });
   const arrivalsChange = upcoming.count - upcoming.previousCount;
 
@@ -59,7 +55,7 @@ export function HomeNumbers({ overview, period }: HomeNumbersProps) {
     <StatStrip
       label={t('dashboard.numbers.label')}
       data-testid="home-numbers"
-      className="max-sm:[&>ul]:flex max-sm:[&>ul]:snap-x max-sm:[&>ul]:snap-mandatory max-sm:[&>ul]:overflow-x-auto max-sm:[&>ul>li]:w-[78%] max-sm:[&>ul>li]:shrink-0 max-sm:[&>ul>li]:snap-start"
+      className="rounded-xl border bg-card px-4 max-sm:[&>ul]:grid-cols-2 max-sm:[&>ul]:gap-x-4 max-sm:[&>ul>li:last-child]:col-span-full"
     >
       <StatTile
         label={t('dashboard.numbers.occupancy')}
@@ -73,7 +69,7 @@ export function HomeNumbers({ overview, period }: HomeNumbersProps) {
       {revenue ? (
         <StatTile
           label={t(`dashboard.numbers.revenue.${period}`)}
-          value={money.format(revenue.amount)}
+          value={formatMoney(revenue.amount, revenue.currency, locale, t, WHOLE)}
           delta={revenue.deltaPercent == null ? undefined : t('dashboard.numbers.delta.percent', { value: `${signed(revenue.deltaPercent)}%` })}
         />
       ) : null}

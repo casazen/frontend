@@ -11,15 +11,7 @@ import {
   untilStill,
 } from './helpers/ui-checks';
 
-/**
- * UI-07: the pages that adopt the new primitives (a pilot each), with the API of the demo mode mocked. The primitives
- * themselves, one by one, are in `ui-primitives-b.spec.ts`.
- */
-
 const PHONES = [360, 390] as const;
-
-// ---------------------------------------------------------------------------------------------------------------------------
-// DataView: the list of guests
 
 interface GuestSummary {
   id: string;
@@ -48,10 +40,8 @@ const GUESTS: GuestSummary[] = [
 ];
 
 async function mockGuestsList(page: Page, guests: GuestSummary[] = GUESTS) {
-  await page.route('**/api/guests**', async (route) => {
-    const path = new URL(route.request().url()).pathname.replace(/\/$/, '');
-    // `**/api/guests**` also matches the Vite module `/src/api/guests.api.ts`: only the list of the API is answered.
-    if (path !== '/api/guests' || route.request().method() !== 'GET') {
+  await page.route('**/api/guests/search', async (route) => {
+    if (route.request().method() !== 'POST') {
       await route.fallback();
       return;
     }
@@ -77,7 +67,11 @@ test.describe('DataView in the list of guests (pilot)', () => {
 
     const table = page.getByRole('table', { name: 'Ospiti' });
     await expect(table).toBeVisible();
-    await expect(table.getByRole('rowheader')).toHaveText(['Mario Rossi', 'Anna Maria Giuseppina Bianchi Montefeltro Della Rovere', 'Luigi Verdi']);
+    const names = table.getByRole('rowheader');
+    await expect(names).toHaveCount(GUESTS.length);
+    for (const [index, guest] of GUESTS.entries()) {
+      await expect(names.nth(index)).toHaveAccessibleName(`${guest.firstName} ${guest.lastName}`);
+    }
     await expect(table.getByRole('link', { name: 'Dettagli' }).first()).toHaveAttribute('href', '/app/short-rent/guests/g1');
     await expect(page.getByRole('list', { name: 'Ospiti' })).toBeHidden();
     await expectNothingSticksOut(page, '1280 px, guests', 'main');
@@ -93,7 +87,6 @@ test.describe('DataView in the list of guests (pilot)', () => {
       await expect(cards).toBeVisible();
       await expect(cards.getByRole('listitem')).toHaveCount(3);
       await expectInsideTheScreen(page, cards, `${width} px, the cards`);
-      // The email that has no place to break is broken, not pushed out.
       await expectNothingSticksOut(page, `${width} px, guests with wider letters`);
 
       await cards.getByRole('link', { name: /Mario Rossi/ }).click();
@@ -125,36 +118,101 @@ test.describe('DataView in the list of guests (pilot)', () => {
   });
 });
 
-// ---------------------------------------------------------------------------------------------------------------------------
-// Tabs: the booking detail
-
-async function openBooking(page: Page, width: number, search = '') {
+async function openBooking(page: Page, width: number, search = '', source?: 'Direct') {
   await mockAlloggiatiApi(page);
-  await mockBookingDetailApi(page);
+  await mockBookingDetailApi(page, source);
   await page.setViewportSize({ width, height: 800 });
   await page.goto(demoUrl(`/app/short-rent/bookings/${DEMO_BOOKING_ID}${search}`, 'short-stay'), { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Mario Rossi', { timeout: 15_000 });
 }
 
 test.describe('Tabs in the booking detail (pilot)', () => {
+  test('the booking messages history fills the available height and keeps the reply visible', async ({ page }) => {
+    await page.route(`**/api/bookings/${DEMO_BOOKING_ID}/messages`, (route) => route.fulfill({ json: {
+      state: 'Open',
+      unreadCount: 0,
+      needsReply: false,
+      messages: Array.from({ length: 24 }, (_, index) => ({
+        id: `message-${index}`,
+        sender: index % 2 === 0 ? 'Guest' : 'Host',
+        text: `Messaggio di prova ${index + 1}`,
+        createdAt: '2026-07-01T14:00:00Z',
+      })),
+    } }));
+    await openBooking(page, 1600, '?tab=messages', 'Direct');
+    await page.setViewportSize({ width: 1600, height: 1100 });
+
+    const history = page.getByRole('log');
+    const reply = page.getByTestId('booking-messages').getByRole('textbox');
+    await expect(reply).toBeVisible();
+    expect((await history.boundingBox())!.height).toBeGreaterThan(390);
+    expect(await history.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+    const panel = (await page.getByTestId('booking-messages').boundingBox())!;
+    expect(panel.y + panel.height).toBeGreaterThan(1050);
+    const composer = (await reply.boundingBox())!;
+    expect(composer.y + composer.height).toBeLessThan(1100);
+    await expect(page.getByTestId('booking-next-step')).toHaveCount(0);
+    await page.getByTestId('booking-tab-details').click();
+    const guidance = page.getByTestId('booking-guidance-trigger');
+    await expect(guidance).toBeVisible();
+    await expect(page.getByTestId('booking-next-step')).toBeHidden();
+    await guidance.focus();
+    await guidance.press('Enter');
+    await expect(page.getByTestId('booking-next-step')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(guidance).toBeFocused();
+  });
+
+  test('invoice data fills the payment tab on desktop and stacks on mobile', async ({ page }) => {
+    await page.route(`**/api/bookings/${DEMO_BOOKING_ID}/invoice-data`, (route) => route.fulfill({ json: {
+      bookingId: DEMO_BOOKING_ID,
+      recipientKind: 'Guest',
+      name: 'Mario Rossi',
+      fiscalCode: 'RSSMRA80A01H501U',
+      addressStreet: 'Via di prova',
+      countryCode: 'IT',
+    } }));
+    await openBooking(page, 1600, '?tab=payment');
+    await page.getByTestId('booking-invoice-open').click();
+
+    const panel = page.getByTestId('invoice-data-substep');
+    const name = page.getByTestId('invoice-data-name');
+    const fiscalCode = page.getByTestId('invoice-data-fiscalCode');
+    await expect(fiscalCode).toBeVisible();
+    const desktop = (await panel.boundingBox())!;
+    const tab = (await page.getByRole('tabpanel').boundingBox())!;
+    expect(desktop.width).toBeGreaterThan(tab.width * 0.95);
+    const desktopName = (await name.boundingBox())!;
+    const desktopCode = (await fiscalCode.boundingBox())!;
+    expect(desktopCode.x).toBeGreaterThan(desktopName.x + desktopName.width);
+    expect(desktopCode.y).toBeCloseTo(desktopName.y, 0);
+
+    await page.setViewportSize({ width: 390, height: 800 });
+    const mobileName = (await name.boundingBox())!;
+    const mobileCode = (await fiscalCode.boundingBox())!;
+    expect(mobileCode.x).toBeCloseTo(mobileName.x, 0);
+    expect(mobileCode.y).toBeGreaterThan(mobileName.y + mobileName.height);
+    await expectInsideTheScreen(page, panel, '390 px invoice editor');
+    await expectNothingSticksOut(page, '390 px booking payment tab');
+  });
+
   test('the tabs are links with the tab in the address, and the test ids of the Golden Journey are on them', async ({ page }) => {
     await openBooking(page, 1280);
     const tabs = page.getByRole('tablist', { name: 'Sezioni della prenotazione' });
 
-    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Documenti', 'Pagamento', 'Cronologia']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Check-in online', 'Pagamento']);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('aria-selected', 'true');
-    // The other parameters of the address (here the profile of the demo) are kept, in their order.
     await expect(page.getByTestId('booking-tab-guest')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay&tab=guest`);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay`);
 
     await page.getByTestId('booking-tab-guest').click();
     await expect(page).toHaveURL(/tab=guest/);
     await expect(page.getByTestId('booking-tab-guest')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel')).toHaveAccessibleName('Documenti');
+    await expect(page.getByRole('tabpanel')).toHaveAccessibleName('Check-in online');
     await expect(page.getByRole('heading', { name: 'Check-in online' })).toBeVisible();
   });
 
-  test('a link to ?tab=alloggiati opens Documenti at its Alloggiati Web section, as the links of the arrival and the cockpit do', async ({ page }) => {
+  test('a link to ?tab=alloggiati opens Check-in online at its Alloggiati Web section, as the links of the arrival and the cockpit do', async ({ page }) => {
     await openBooking(page, 1280, '?tab=alloggiati');
 
     await expect(page.getByTestId('booking-tab-guest')).toHaveAttribute('aria-selected', 'true');
@@ -186,9 +244,6 @@ test.describe('Tabs in the booking detail (pilot)', () => {
       await menu.selectOption('guest');
       await expect(page).toHaveURL(/tab=guest/);
       await expect(page.getByTestId('booking-alloggiati-section')).toBeVisible({ timeout: 15_000 });
-      // What this checks is the menu of the tabs, not the rest of the page: the content of the tab is the page's own, and with
-      // the wide letters of the runner (Linux) a button of the guest section ("Segna come inviato manualmente") is 14 px past
-      // the edge at 360 px, as it was before the tabs.
       await expectInsideTheScreen(page, menu, `${width} px, the menu of the tabs, once a tab is open`);
     });
   }
@@ -199,9 +254,6 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     await expectNoAxeViolations(page, { include: '[role="tablist"]' });
   });
 });
-
-// ---------------------------------------------------------------------------------------------------------------------------
-// HelpTip: the iCal dialog of the supplier
 
 async function openSupplierCalendar(page: Page, width: number) {
   await mockSupplierConsoleApi(page, { active: true });

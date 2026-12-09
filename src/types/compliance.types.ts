@@ -1,4 +1,6 @@
-import type { AlloggiatiWebStatus } from '@/types/alloggiati.types';
+import type { AlloggiatiWebStatus, GuestNotificationKind } from '@/types/alloggiati.types';
+import type { SwissTouristTaxGap } from '@/types/checkin-wizard.types';
+import type { ComplianceHandoffTopic } from '@/types/compliance-handoff.types';
 import type { DashboardMissing } from '@/types/dashboard.types';
 import type { TouristTaxRateRule, TouristTaxRateVerification } from '@/types/tourist-tax.types';
 
@@ -12,16 +14,13 @@ export interface ComplianceWizardStep {
   status: ComplianceStepStatus;
   blocker: boolean;
   message?: string | null;
-  /** External guidance link of the step (CIN: configured on the backend). */
   linkUrl?: string | null;
-  /** Only on the `tourist-tax` step. */
   touristTax?: ActivationTouristTax | null;
   /**
    * What keeps this step incomplete, with stable codes (e.g. `safety_gas_detector_missing`). On a step that does not block (the
    * documents and the safety sheet since 2026-11-01) they are the points of the reminder still open.
    */
   blockers?: ActivationBlocker[];
-  /** Non-blocking notes of the step with stable codes (SU-04): the step may be complete and still carry them. */
   warnings?: ActivationWarning[];
 }
 
@@ -29,13 +28,12 @@ export interface ComplianceWizardStep {
  * A note that never blocks the activation: stable code and the message localized by the API (it names the comuni
  * involved), e.g. `cin_istat_comune_mismatch` (the comune inside the CIN is not the property's) or `comune_istat_missing`.
  */
-export interface ActivationWarning {
+interface ActivationWarning {
   step: string;
   code: string;
   message: string;
 }
 
-/** One reason why the activation is blocked: stable code, localized message from the API. */
 export interface ActivationBlocker {
   step: string;
   code: string;
@@ -45,15 +43,24 @@ export interface ActivationBlocker {
 /** Tourist tax of the property's comune in the activation wizard: a warning, never a blocker. */
 export interface ActivationTouristTax {
   city: string;
-  /** Rate in force today, or null when CasaZen has no rate for the comune. */
   rate: ActivationTouristTaxRate | null;
-  /** Slug of the public page `/p/tassa-soggiorno/:comune`, only when it exists. */
   publicPageSlug: string | null;
-  /** True when the comune has rates only per accommodation category, unknown for the property (BK-03). */
   categoryRequired?: boolean;
+  /** Present for a property in Switzerland, whose tax is the rule of its canton: no Italian comune is ever looked up for it. */
+  switzerland?: SwissActivationTouristTax | null;
 }
 
-export interface ActivationTouristTaxRate extends TouristTaxRateRule {
+export interface SwissActivationTouristTax {
+  canton: string | null;
+  gap: SwissTouristTaxGap;
+  ratePerPersonPerNight: number | null;
+  currency: string;
+  minimumAge: number | null;
+  validFrom: string | null;
+  sourceUrl: string | null;
+}
+
+interface ActivationTouristTaxRate extends TouristTaxRateRule {
   effectiveFrom: string;
   effectiveTo: string | null;
   sourceUrl: string | null;
@@ -65,22 +72,17 @@ export interface ComplianceActivationResult {
   steps: ComplianceWizardStep[];
 }
 
-/** 200 of `POST .../activation/complete`: the property is active (blocking steps left answer 409). */
 export interface ComplianceActivationCompleteResult {
   complianceStatus: PropertyComplianceStatus;
   incompleteBlockers?: string[] | null;
 }
 
-/** Body of the 409 `property_activation_blocked` of `POST .../activation/complete` (CO-07). */
 export interface ActivationBlockedProblem {
   complianceStatus: PropertyComplianceStatus | null;
-  /** Ids of the blocking steps left. */
   incompleteBlockers: string[];
-  /** Every blocker with its step and stable code. */
   blockers: ActivationBlocker[];
 }
 
-/** The safety checklist is saved on its own endpoint (CO-07), never with the activation. */
 export interface CompletePropertyActivationCommand {
   tosAccepted?: boolean;
   /**
@@ -90,17 +92,14 @@ export interface CompletePropertyActivationCommand {
   remindersAcknowledged?: boolean;
 }
 
-// ─── D.L. 145/2023 art. 13-ter safety checklist (CO-07) ──────────────────────
-
-/** Items in display order; ids of `.claude/context/regulations/sicurezza.md` in the comments. */
 export const SAFETY_ITEM_CODES = [
-  'FireExtinguishers', // SC-02
-  'GasDetector', // SC-04
-  'CoDetector', // SC-05
-  'SystemsCompliance', // SC-06
-  'BdsrDeclaration', // SC-07
-  'SmokeDetector', // SC-F1, recommended
-  'EmergencyInstructions', // SC-F2, recommended
+  'FireExtinguishers',
+  'GasDetector',
+  'CoDetector',
+  'SystemsCompliance',
+  'BdsrDeclaration',
+  'SmokeDetector',
+  'EmergencyInstructions',
 ] as const;
 export type SafetyItemCode = (typeof SAFETY_ITEM_CODES)[number];
 
@@ -110,19 +109,16 @@ export type CombustionAppliance = (typeof COMBUSTION_APPLIANCES)[number];
 export const SAFETY_DETECTOR_TYPES = ['Battery', 'Mains', 'FixedSystem'] as const;
 export type SafetyDetectorType = (typeof SAFETY_DETECTOR_TYPES)[number];
 
-/** Stored answer; `ToReview` only comes from the old checklist and is never sent. */
-export type SafetyItemAnswer = 'Present' | 'Missing' | 'ToReview';
+type SafetyItemAnswer = 'Present' | 'Missing' | 'ToReview';
 export type SafetyItemRequirement = 'Required' | 'Optional' | 'NotApplicable' | 'Undetermined';
-export type SafetyItemStatus = 'Present' | 'Missing' | 'NotAnswered' | 'ToReview' | 'NotApplicable';
+type SafetyItemStatus = 'Present' | 'Missing' | 'NotAnswered' | 'ToReview' | 'NotApplicable';
 export type SafetyNotApplicableReason = 'NoGasNoCombustion' | 'NotEntrepreneurial';
 
 export interface SafetyChecklistFacts {
   entrepreneurial: boolean | null;
   hasGasSupply: boolean | null;
-  /** null = not answered, [] = no combustion appliance. */
   combustionAppliances: CombustionAppliance[] | null;
   floorCount: number | null;
-  /** m² of floor of each floor of the unit, in order; null when not given. */
   floorAreasSqm: number[] | null;
 }
 
@@ -135,16 +131,14 @@ export interface SafetyChecklistItem {
   quantity: number | null;
   location: string | null;
   detectorType: SafetyDetectorType | null;
-  /** yyyy-MM-dd */
   checkedOn: string | null;
-  /** yyyy-MM-dd */
   expiresOn: string | null;
   evidenceDocumentId: string | null;
   evidenceFileName: string | null;
   notes: string | null;
 }
 
-export interface SafetyChecklistIssue {
+interface SafetyChecklistIssue {
   code: string;
   message: string;
 }
@@ -168,7 +162,6 @@ export interface SafetyChecklist {
 
 export interface SaveSafetyChecklistItem {
   code: SafetyItemCode;
-  /** "Not applicable" is never sent: it follows from the facts. */
   answer: 'Present' | 'Missing' | null;
   quantity: number | null;
   location: string | null;
@@ -182,7 +175,6 @@ export interface SaveSafetyChecklistItem {
 export interface SaveSafetyChecklistCommand {
   facts: SafetyChecklistFacts;
   items: SaveSafetyChecklistItem[];
-  /** Final confirmation of these answers by the host (SC-08). */
   confirm: boolean;
 }
 
@@ -198,17 +190,61 @@ export const COMPLIANCE_COCKPIT_ACTIONS = [
   'SendAlloggiati',
   'ResolveAlloggiatiFailure',
   'ConfirmPropertyReady',
+  'VerifyIdentity',
+  'UploadAlloggiatiReceipt',
+  'ActivateOctorateSend',
+  'SendAlloggiatiManually',
+  'UploadIstatProof',
+  'EnterMunicipalityTaxRate',
+  'DeclareTouristTax',
+  'RenewPoliceCredentials',
+  'NotifyTicinoPolice',
+  'NotifyGuestsAuthority',
 ] as const;
 export type ComplianceCockpitAction = (typeof COMPLIANCE_COCKPIT_ACTIONS)[number];
 
+export const COMPLIANCE_LIGHTS = ['Green', 'Yellow', 'Red'] as const;
+export type ComplianceLightName = (typeof COMPLIANCE_LIGHTS)[number];
+
+export const COMPLIANCE_REASON_CODES = [
+  'receipt_archived',
+  'identity_verified',
+  'cin_valid',
+  'awaiting_receipt',
+  'entrusted_to_channel_manager',
+  'external_verification_required',
+  'alloggiati_sending',
+  'selfie_awaited',
+  'period_open',
+  'connection_unverified',
+  'evidence_missing',
+  'deadline_overdue',
+  'receipt_missing',
+  'alloggiati_not_sent',
+  'alloggiati_failed',
+  'alloggiati_incomplete',
+  'over_thirty_nights_not_sent',
+  'short_stay_at_risk',
+  'connection_inactive',
+  'identity_missing',
+  'operator_decision_required',
+  'municipality_rate_missing',
+  'credentials_refused',
+  'cin_missing',
+  'cin_invalid',
+  'activation_incomplete',
+  'guest_data_missing',
+  'checkout_due',
+  'property_ready_not_confirmed',
+  'action_required',
+] as const;
+
 export interface ComplianceSummaryItem {
-  /** Target of the action: equal to `propertyId` or `bookingId`. */
   id: string;
   label: string;
   action: ComplianceCockpitAction;
   /** Set for `ActivateProperty`, null otherwise. */
   propertyId: string | null;
-  /** Set for every action on a booking, null for `ActivateProperty`. */
   bookingId: string | null;
   /**
    * What the item still lacks, with stable codes (SR-03): the blockers of a property to activate (`field` is the step of the
@@ -222,6 +258,16 @@ export interface ComplianceSummaryItem {
    * not send it yet (the page then reads it from the Home's "Da fare", where it can).
    */
   dueAt?: string | null;
+  light?: ComplianceLightName | null;
+  reason?: string | null;
+  /** The month (`yyyy-MM`) of an ISTAT or tourist tax item; null or absent for the others. */
+  period?: string | null;
+  /**
+   * `Alloggiati` or `Istat` when the outcome is held only by the connected area and CasaZen has no proof of it (`HandoffTopic` of the backend, E03/F05):
+   * the one signal that offers «Verifica nel tuo Cassetto Compliance» on the row, with this topic. Null or absent when none applies (a communication that
+   * was never sent, a failure CasaZen knows, a month the host sends by hand): no action is offered. A server that does not send it offers none.
+   */
+  handoffTopic?: ComplianceHandoffTopic | null;
 }
 
 export interface ComplianceSummarySection {
@@ -233,19 +279,29 @@ export interface ComplianceSummaryResult {
   propertiesPending: ComplianceSummarySection;
   guestCheckInsIncomplete: ComplianceSummarySection;
   checkoutsDue: ComplianceSummarySection;
-  /** Alloggiati communications in error or rejected. */
   alloggiatiFailures: ComplianceSummarySection;
   /** Alloggiati communications the host must send on the Questura portal: CasaZen does not transmit (CO-11). */
   alloggiatiManualRequired: ComplianceSummarySection;
-  /** Stays checked out whose property was not declared ready for the next guest (CO-17). */
   turnoversPending: ComplianceSummarySection;
+  identityPending?: ComplianceSummarySection;
+  receiptsToUpload?: ComplianceSummarySection;
+  manualSendsRequired?: ComplianceSummarySection;
+  connectionsToFix?: ComplianceSummarySection;
+  /** The ISTAT (`UploadIstatProof`) and tourist tax (`DeclareTouristTax`) of the closed months, with their `period`, and the rates that are not known (`EnterMunicipalityTaxRate`). */
+  periodItems?: ComplianceSummarySection;
+  ticinoNotifications?: ComplianceSummarySection;
+  /**
+   * The arrival days of the properties in the other cantons with an electronic duty (`Required`) whose guests are not notified to the cantonal authority yet (`NotifyGuestsAuthority`, the day
+   * in `period`, yyyy-MM-dd; the deadline of the canton in `dueAt`, `null` where the sources give none: the screen says «scadenza non nota» and never a date of its own). Empty while
+   * `Features:GuestRegistrationRegimes` is off.
+   */
+  swissNotifications?: ComplianceSummarySection;
 }
 
-/** The 5 steps of the check-out wizard, in order (CO-17, A5-24): `steps[].id` and `currentStep` of the API. */
 export const CHECKOUT_WIZARD_STEPS = ['stay-summary', 'alloggiati', 'cleaning', 'tourist-tax', 'property-ready'] as const;
 export type CheckoutWizardStepId = (typeof CHECKOUT_WIZARD_STEPS)[number];
 
-export interface CheckoutWizardStep {
+interface CheckoutWizardStep {
   id: string;
   label: string;
   status: ComplianceStepStatus;
@@ -253,19 +309,24 @@ export interface CheckoutWizardStep {
   message?: string | null;
 }
 
-/** Step 3: request to a supplier of the property's comune, or skipped. */
 export type CheckoutCleaningChoice = 'Request' | 'Skip';
 
-/** Step 4: how the tourist tax of the stay was collected, as declared by the host. */
 export const TOURIST_TAX_COLLECTIONS = ['CollectedOnline', 'CollectedAtProperty', 'NotCollected', 'NotDue'] as const;
 export type TouristTaxCollection = (typeof TOURIST_TAX_COLLECTIONS)[number];
 
-/** The check-out wizard of a stay: `checkout-wizard/start`, `GET checkout-wizard`, progress and property ready (CO-17). */
+export type SwissStayNotificationState = 'Unknown' | 'ToNotify' | 'Notified' | 'NotRequired' | 'NotOwed';
+
+/** `swissState` is null for an Italian stay, and `Unknown` where CasaZen cannot tell (a canton it does not assist, the regimes off, a duty not answered). */
+export interface CheckoutGuestNotification {
+  kind: GuestNotificationKind;
+  swissState: SwissStayNotificationState | null;
+  arrivalDay: string;
+  dueAt: string | null;
+}
+
 export interface CheckoutWizardState {
   bookingId: string;
-  /** `CheckedIn` while the wizard is open, `CheckedOut` once completed. */
   bookingStatus: string;
-  /** Step the wizard opens on (saved progress; the last one after the check-out). */
   currentStep: string;
   startedAt: string | null;
   completedAt: string | null;
@@ -275,7 +336,6 @@ export interface CheckoutWizardState {
     propertyId: string;
     propertyName: string;
     propertyCity: string;
-    /** Stay dates (midnight UTC, no time zone). */
     checkInDate: string;
     checkOutDate: string;
     nights: number;
@@ -288,7 +348,6 @@ export interface CheckoutWizardState {
   };
   alloggiati: {
     status: AlloggiatiWebStatus;
-    /** Sent with a receipt, or declared sent by the host. */
     sent: boolean;
     deadlineAt: string;
     isOverdue: boolean;
@@ -299,40 +358,44 @@ export interface CheckoutWizardState {
     supplierOrgId: string | null;
     category: string | null;
     notes: string | null;
-    /** Request created with the check-out, tied to the stay. */
     requestId: string | null;
   };
   touristTax: {
-    /** Tax recorded on the booking when CasaZen priced it; null when CasaZen has no amount (never invented). */
     recordedAmount: number | null;
     currency: string;
-    /** Paid online with the booking: "online" is proposed. */
     collectedWithOnlinePayment: boolean;
     collection: TouristTaxCollection | null;
   };
   propertyReady: {
-    /** While the wizard is open the saved answer; after the check-out true only once declared. */
     ready: boolean | null;
     readyAt: string | null;
     notes: string | null;
   };
+  /** Absent on an API that does not send it yet: the step is the Alloggiati one. */
+  guestNotification?: CheckoutGuestNotification;
 }
 
 export interface CheckoutWizardCompleteResult {
-  /** True only when the host declared the property ready. */
   propertyReady: boolean;
   bookingStatus: string;
   serviceRequestId: string | null;
   wizard: CheckoutWizardState;
 }
 
-/** Body of `POST /bookings/:id/checkout-wizard/start` (CO-08). */
+type CheckoutResultElementId = 'departure' | 'channelManager' | 'alloggiati' | 'guestNotification' | 'cleaning' | 'touristTax' | 'propertyReady';
+
+export type CheckoutResultTone = 'done' | 'attention' | 'problem';
+
+export interface CheckoutResultLine {
+  element: CheckoutResultElementId;
+  tone: CheckoutResultTone;
+  text: string;
+}
+
 export interface CheckoutWizardStartCommand {
-  /** The host confirms that the guest arrived: registers the arrival of a confirmed booking first. */
   registerArrival?: boolean;
 }
 
-/** Answers of the wizard, saved with `PUT /bookings/:id/checkout-wizard/progress` as the host moves (CO-17). */
 export interface CheckoutWizardProgressCommand {
   currentStep: CheckoutWizardStepId;
   departureConfirmed: boolean;
@@ -350,7 +413,6 @@ export interface CheckoutWizardCompleteCommand {
   supplierOrgId?: string | null;
   serviceNotes?: string | null;
   serviceCategory?: string | null;
-  /** The host confirms that the guest arrived: registers the arrival with the check-out. */
   registerArrival?: boolean;
   cleaningChoice?: CheckoutCleaningChoice | null;
   touristTaxCollection?: TouristTaxCollection | null;

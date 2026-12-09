@@ -6,7 +6,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, AxiosHeaders } from 'axios';
 import i18n from '@/i18n/config';
 import { bookingsApi } from '@/api/bookings.api';
+import { calendarChangesApi } from '@/api/calendar-changes.api';
+import { calendarDaysApi } from '@/api/calendar-days.api';
 import { manualBlocksApi } from '@/api/manual-blocks.api';
+import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { useProperties } from '@/queries/use-properties';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { freezeClock, withBrowserTimeZone } from '@/test/clock';
@@ -22,10 +26,12 @@ vi.mock('@/components/layout/app-shell', () => ({
 }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getCalendar: vi.fn(), createOtaStay: vi.fn() } }));
 vi.mock('@/api/manual-blocks.api', () => ({ manualBlocksApi: { create: vi.fn(), remove: vi.fn() } }));
+vi.mock('@/api/calendar-days.api', () => ({ calendarDaysApi: { getDays: vi.fn() } }));
+vi.mock('@/api/calendar.api', () => ({ calendarApi: { getHostCalendar: vi.fn(() => new Promise(() => undefined)) } }));
+vi.mock('@/api/calendar-changes.api', () => ({ calendarChangesApi: { apply: vi.fn(), get: vi.fn(), retry: vi.fn(), list: vi.fn(), preview: vi.fn() } }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-// Dates the host closed for maintenance today (PC-09).
 const MAINTENANCE_BLOCK: CalendarItemDto = {
   type: 'ical-block',
   id: 'mb1',
@@ -59,25 +65,29 @@ function problemError(status: number, data: unknown): AxiosError {
   });
 }
 
-function renderPage(permissions: string[] = ['property.write', 'booking.write']) {
+function renderPage(permissions: string[] = ['property.write', 'booking.write'], connector = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const workspace = {
     hasPermission: (context: string, permission: string) => context === 'short-rent' && permissions.includes(permission),
   } as unknown as WorkspaceContextValue;
   render(
     <QueryClientProvider client={queryClient}>
-      <WorkspaceContext.Provider value={workspace}>
-        <MemoryRouter>
-          <CalendarPage />
-        </MemoryRouter>
-      </WorkspaceContext.Provider>
+      <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: connector }, isLoading: false }}>
+        <WorkspaceContext.Provider value={workspace}>
+          <MemoryRouter>
+            <CalendarPage />
+          </MemoryRouter>
+        </WorkspaceContext.Provider>
+      </FeatureFlagsContext.Provider>
     </QueryClientProvider>,
   );
 }
 
-function openForm() {
-  fireEvent.click(screen.getByRole('button', { name: 'Blocca date' }));
-  return screen.getByRole('region', { name: 'Blocca date' });
+// jsdom matches no media query, so the page is the one of a phone: the action is in "⋯".
+async function openForm() {
+  fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Blocca date' }));
+  return screen.getByTestId('manual-block-form');
 }
 
 async function openMaintenanceBlock() {
@@ -98,6 +108,8 @@ describe('CalendarPage manual blocks (PC-09)', () => {
       isLoading: false,
     } as unknown as ReturnType<typeof useProperties>);
     vi.mocked(bookingsApi.getCalendar).mockResolvedValue(calendarResponse([]));
+    vi.mocked(calendarDaysApi.getDays).mockResolvedValue({ today: '2026-09-30', properties: [] });
+    vi.mocked(calendarChangesApi.list).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -105,13 +117,90 @@ describe('CalendarPage manual blocks (PC-09)', () => {
     vi.useRealTimers();
   });
 
-  it('BloccaDate_ValidForm_SendsStayDatesReasonAndNoteAndClosesTheForm', async () => {
+  it('CalendarPage_WithoutTheRightToReadProperties_AsksForNoDaysAndNoChanges', async () => {
+    renderPage(['property.write', 'booking.write'], true);
+    await screen.findByRole('button', { name: 'Giorno' });
+    await waitFor(() => expect(bookingsApi.getCalendar).toHaveBeenCalled());
+
+    expect(calendarDaysApi.getDays).not.toHaveBeenCalled();
+    expect(calendarChangesApi.list).not.toHaveBeenCalled();
+  });
+
+  it('CalendarPage_WithTheRightToReadProperties_AsksForTheDaysAndTheChanges', async () => {
+    renderPage(['property.read', 'property.write', 'booking.write'], true);
+    await screen.findByRole('button', { name: 'Giorno' });
+
+    await waitFor(() => expect(calendarDaysApi.getDays).toHaveBeenCalled());
+    await waitFor(() => expect(calendarChangesApi.list).toHaveBeenCalled());
+  });
+
+  it('CalendarPage_ConnectorOff_AsksForTheDaysButNotForTheChanges', async () => {
+    renderPage(['property.read', 'property.write', 'booking.write'], false);
+    await screen.findByRole('button', { name: 'Giorno' });
+
+    await waitFor(() => expect(calendarDaysApi.getDays).toHaveBeenCalled());
+    expect(calendarChangesApi.list).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('calendar-change-status')).not.toBeInTheDocument();
+  });
+
+  it('TheActionsOnTheDays_OnAWideScreen_AreButtonsNextToTheTitleAndNotInTheMenu', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(width >= 48rem)',
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: () => false,
+    }));
+    try {
+      renderPage();
+
+      expect(await screen.findByRole('button', { name: 'Blocca date' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Cambia più giorni' })).toBeInTheDocument();
+      fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+      expect(await screen.findByRole('menuitem', { name: 'Vista elenco' })).toBeInTheDocument();
+      expect(screen.queryByRole('menuitem', { name: 'Blocca date' })).not.toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('TheActionsOnTheDays_OnAPhone_AreInTheMenuSoTheCalendarStaysInView', async () => {
+    renderPage();
+    await screen.findByRole('button', { name: 'Giorno' });
+
+    expect(screen.queryByRole('button', { name: 'Blocca date' })).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'Blocca date' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Cambia più giorni' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Vista elenco' })).toBeInTheDocument();
+  });
+
+  it('TheDaysPanel_WhileOpen_LeavesItsRoomToTheCalendarOnAWideScreen_AndGivesItBack', async () => {
+    renderPage();
+    await screen.findByRole('button', { name: 'Giorno' });
+    const body = screen.getByTestId('calendar-page-body');
+    expect(body).not.toHaveAttribute('data-panel-open');
+    expect(body.className).not.toContain('xl:pr-');
+
+    // The panel is a sheet fixed to the right edge, 28 rem wide: from 80 rem the page keeps that room (a little more) free of the calendar, so that the next day to click is in view.
+    await openForm();
+    expect(body).toHaveAttribute('data-panel-open', 'true');
+    expect(body.className).toContain('xl:pr-[27.5rem]');
+
+    fireEvent.click(within(screen.getByTestId('manual-block-form')).getByRole('button', { name: 'Annulla' }));
+    await waitFor(() => expect(body).not.toHaveAttribute('data-panel-open'));
+    expect(body.className).not.toContain('xl:pr-');
+  });
+
+  it('BloccaDate_ValidForm_SendsStayDatesReasonAndNoteAndClosesThePanel', async () => {
     vi.mocked(manualBlocksApi.create).mockResolvedValue({ id: 'mb9' } as ManualBlockDto);
     renderPage();
     await screen.findByRole('button', { name: 'Giorno' });
 
-    const form = openForm();
-    // From today (Rome) by default, one night.
+    const form = await openForm();
     expect(within(form).getByLabelText('Dalla notte del')).toHaveValue('2026-09-30');
     expect(within(form).getByLabelText('Di nuovo libero dal')).toHaveValue('2026-10-01');
     fireEvent.change(within(form).getByLabelText('Dalla notte del'), { target: { value: '2026-10-10' } });
@@ -129,8 +218,7 @@ describe('CalendarPage manual blocks (PC-09)', () => {
         note: 'Ferie',
       }),
     );
-    await waitFor(() => expect(screen.queryByRole('region', { name: 'Blocca date' })).not.toBeInTheDocument());
-    // The calendar of the range is asked again with the new block.
+    await waitFor(() => expect(screen.queryByTestId('day-panel')).not.toBeInTheDocument());
     await waitFor(() => expect(bookingsApi.getCalendar).toHaveBeenCalledTimes(2));
   });
 
@@ -138,7 +226,7 @@ describe('CalendarPage manual blocks (PC-09)', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Giorno' });
 
-    const form = openForm();
+    const form = await openForm();
     fireEvent.change(within(form).getByLabelText('Di nuovo libero dal'), { target: { value: '2026-09-30' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Blocca date' }));
 
@@ -155,14 +243,15 @@ describe('CalendarPage manual blocks (PC-09)', () => {
     renderPage();
     await screen.findByRole('button', { name: 'Giorno' });
 
-    const form = openForm();
+    const form = await openForm();
     fireEvent.change(within(form).getByLabelText('Motivo'), { target: { value: 'Maintenance' } });
     fireEvent.click(within(form).getByRole('button', { name: 'Blocca date' }));
 
     expect(await within(form).findByTestId('manual-block-error')).toHaveTextContent(
       'Una prenotazione occupa già una di queste notti: annullala o scegli altre date.',
     );
-    expect(screen.getByRole('region', { name: 'Blocca date' })).toBeInTheDocument();
+    expect(screen.getByTestId('day-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('manual-block-form')).toBeInTheDocument();
   });
 
   it('ManualBlock_Opened_ShowsReasonNoteAndRemovesItAfterConfirmation', async () => {
@@ -172,7 +261,6 @@ describe('CalendarPage manual blocks (PC-09)', () => {
 
     const details = await openMaintenanceBlock();
     expect(within(details).getByText('Nota: Cambio caldaia')).toBeInTheDocument();
-    // Not an OTA reservation: no "Crea soggiorno OTA".
     expect(within(details).queryByRole('button', { name: 'Crea soggiorno OTA' })).not.toBeInTheDocument();
 
     fireEvent.click(within(details).getByRole('button', { name: 'Elimina blocco' }));
@@ -205,6 +293,10 @@ describe('CalendarPage manual blocks (PC-09)', () => {
     const details = await openMaintenanceBlock();
 
     expect(screen.queryByRole('button', { name: 'Blocca date' })).not.toBeInTheDocument();
+    fireEvent.keyDown(screen.getByTestId('page-header-more'), { key: 'Enter' });
+    expect(await screen.findByRole('menuitem', { name: 'Vista elenco' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Blocca date' })).not.toBeInTheDocument();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     expect(within(details).queryByRole('button', { name: 'Elimina blocco' })).not.toBeInTheDocument();
     expect(within(details).getByText("Solo chi può modificare l'immobile può eliminare il blocco.")).toBeInTheDocument();
   });

@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,26 +18,33 @@ import {
 
 interface ManualBlockFormProps {
   propertyId: string;
-  /** First night to close (`YYYY-MM-DD`), e.g. the first day selected on the calendar. */
   initialStart?: string;
-  /** First free day after the block (`YYYY-MM-DD`). */
   initialEnd?: string;
   onCreated: () => void;
   onCancel: () => void;
+  onPendingChange?: (pending: boolean) => void;
 }
 
 type Field = 'startDate' | 'endDate' | 'reason' | 'note';
 type FieldErrors = Partial<Record<Field, string>>;
 
-/**
- * "Blocca date" (PC-09, A2-25): the host closes nights by hand, with a reason (owner stay, maintenance, other) and an
- * optional note seen by the host only. The dates are stay dates: the block closes the nights from the first day to the
- * day before "free from", like a stay from arrival to departure. API errors (a booking or another block on those nights)
- * stay in the form.
- */
-export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreated, onCancel }: ManualBlockFormProps) {
+export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreated, onCancel, onPendingChange }: ManualBlockFormProps) {
   const { t } = useTranslation();
   const createBlock = useCreateManualBlock();
+  const { isPending } = createBlock;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    onPendingChange?.(isPending);
+    return () => {
+      if (isPending) onPendingChange?.(false);
+    };
+  }, [isPending, onPendingChange]);
   const today = todayInRome();
   const firstNight = initialStart && initialStart >= today ? initialStart : today;
   const [startDate, setStartDate] = useState(firstNight);
@@ -45,7 +53,6 @@ export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreate
   const [note, setNote] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
 
-  // A new attempt hides the error of the previous one.
   const edit = (field: Field, update: () => void) => {
     if (createBlock.isError) createBlock.reset();
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }));
@@ -75,10 +82,16 @@ export function ManualBlockForm({ propertyId, initialStart, initialEnd, onCreate
     const result = validate();
     setErrors(result.errors);
     if (!result.data) return;
-    createBlock.mutate({ propertyId, data: result.data }, { onSuccess: () => onCreated() });
+    createBlock.mutateAsync({ propertyId, data: result.data }).then(
+      () => {
+        if (mounted.current) onCreated();
+      },
+      (error: unknown) => {
+        if (!mounted.current) toast.error(getProblemMessage(error, t) ?? t('booking.calendar.manualBlock.createFailed'));
+      },
+    );
   };
 
-  // Error text of a field and the attributes that tie it to its input.
   const fieldState = (field: Field) => {
     const message = errors[field];
     const id = `manual-block-${field}-error`;

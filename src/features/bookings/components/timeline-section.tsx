@@ -11,29 +11,47 @@ import { todayInRome } from '@/lib/stay-dates';
 import { useHostCalendar } from '@/queries/use-host-calendar';
 import type { HostCalendarItem } from '@/types/host-calendar.types';
 import { TIMELINE_KINDS } from '../lib/calendar-kinds';
+import type { DayLayer } from '../lib/day-layer';
+import type { DaySelection } from '../lib/day-selection';
 import { buildTimelineRows, drawerKindOf, timelineDays, timelineQuery } from '../lib/host-timeline';
 import { CalendarLegend } from './calendar-legend';
+import { DayLayerNotice } from './day-layer-notice';
 import { HostTimeline } from './host-timeline';
 
 const BOOKINGS_PATH = '/app/short-rent/bookings';
 
 interface TimelineSectionProps {
-  /** First day shown. */
   start: string;
-  /** How many days. */
   zoom: number;
-  /** One property, or empty for every property of the host. */
   propertyId: string;
-  /** The id of the item the address points to (`?focus=`): it is brought into view and its drawer opens once. */
   focusId: string;
+  photosByProperty?: ReadonlyMap<string, readonly string[]>;
+  dayLayer?: DayLayer;
+  dayLayerFailed?: boolean;
+  onRetryDayLayer?: () => void;
+  selection?: DaySelection | null;
+  onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
+  onClearSelection?: () => void;
 }
 
 /**
- * The Timeline of every property (SR-02): reads `GET /api/calendar` for the days shown, draws the legend and the rows, and opens
- * the drawer of whatever is pressed. A failed read is an error with "Riprova", never an empty calendar; moving the window keeps the
- * last one on screen until the next arrives.
+ * The Timeline of every property (SR-02): reads `GET /api/calendar` for the days shown, draws the legend and the rows (with the price and the rules of each day when the page
+ * has them), and opens the drawer of whatever is pressed. A failed read is an error with "Riprova", never an empty calendar; moving the window keeps the last one on screen
+ * until the next arrives.
  */
-export function TimelineSection({ start, zoom, propertyId, focusId }: TimelineSectionProps) {
+export function TimelineSection({
+  start,
+  zoom,
+  propertyId,
+  focusId,
+  photosByProperty,
+  dayLayer,
+  dayLayerFailed = false,
+  onRetryDayLayer,
+  selection,
+  onPressDay,
+  onClearSelection,
+}: TimelineSectionProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const drawer = useDetailDrawer();
@@ -47,13 +65,11 @@ export function TimelineSection({ start, zoom, propertyId, focusId }: TimelineSe
 
   const handleOpen = useCallback(
     (item: HostCalendarItem, opener: HTMLElement) => {
-      // A page without a drawer (outside the shell) still takes a booking to its own page.
       if (!drawer.open(drawerKindOf(item), item.id, { opener }) && item.type === 'Booking') navigate(`${BOOKINGS_PATH}/${item.id}`);
     },
     [drawer, navigate],
   );
 
-  // `?focus=`: the item is brought into view and its drawer opens, once for this address (closing the drawer does not open it again).
   const focusItem = useMemo(() => (focusId ? data?.items.find((item) => item.id === focusId) : undefined), [data, focusId]);
   useEffect(() => {
     if (!focusItem || isPlaceholderData) return;
@@ -64,7 +80,6 @@ export function TimelineSection({ start, zoom, propertyId, focusId }: TimelineSe
     drawer.open(drawerKindOf(focusItem), focusItem.id, { opener: element });
   }, [focusItem, isPlaceholderData, drawer]);
 
-  // An API error is never shown as an empty calendar. (A refresh that fails while the days are on screen leaves them there.)
   if (isError && !data) {
     return <ErrorState title={t('booking.calendar.loadError')} error={error} onRetry={() => void refetch()} />;
   }
@@ -95,7 +110,6 @@ export function TimelineSection({ start, zoom, propertyId, focusId }: TimelineSe
     );
   }
 
-  // Where the host connects Airbnb or Booking.com: the calendars of the property when there is only one, else the properties.
   const connectHref = data.properties.length === 1 ? propertyTabPath(data.properties[0].id, 'ical') : PROPERTIES_PATH;
 
   return (
@@ -106,8 +120,21 @@ export function TimelineSection({ start, zoom, propertyId, focusId }: TimelineSe
           {t('booking.calendar.timeline.shown', { shown: data.properties.length, total: data.propertiesTotal })}
         </p>
       ) : null}
+      {dayLayerFailed && onRetryDayLayer ? <DayLayerNotice onRetry={onRetryDayLayer} /> : null}
       <div ref={gridRef}>
-        <HostTimeline rows={rows} days={days} today={today} focusId={focusId} busy={isPlaceholderData} onOpen={handleOpen} />
+        <HostTimeline
+          rows={rows}
+          photosByProperty={photosByProperty}
+          days={days}
+          today={today}
+          focusId={focusId}
+          busy={isPlaceholderData}
+          onOpen={handleOpen}
+          dayLayer={dayLayer}
+          selection={selection}
+          onPressDay={onPressDay}
+          onClearSelection={onClearSelection}
+        />
       </div>
       {data.items.length === 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-sm" data-testid="timeline-empty">

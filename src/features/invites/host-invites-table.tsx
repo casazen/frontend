@@ -1,21 +1,20 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
+import { Ban, CheckCircle2, Clock, Hourglass, type LucideIcon } from 'lucide-react';
+import { Monogram } from '@/components/shared/monogram';
+import { StatusPill } from '@/components/shared/status/status-pill';
 import { Button } from '@/components/ui/button';
+import type { StatusTone } from '@/lib/status-dictionary';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { HostInvite, HostInviteState } from '@/types/host-invites';
 
-const STATE_VARIANT: Record<HostInviteState, 'success' | 'secondary' | 'destructive' | 'warning'> = {
-  Pending: 'warning',
-  Used: 'success',
-  Expired: 'secondary',
-  Revoked: 'destructive',
+const STATE_VIEW: Record<HostInviteState, { tone: StatusTone; icon: LucideIcon }> = {
+  Pending: { tone: 'warning', icon: Hourglass },
+  Used: { tone: 'success', icon: CheckCircle2 },
+  Expired: { tone: 'neutral', icon: Clock },
+  Revoked: { tone: 'danger', icon: Ban },
 };
 const DATE_ONLY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
-/**
- * The host invites of one page. A pending or expired invite can be sent again (new link and expiry), a pending one
- * revoked; a used or revoked one has no action. The admin also sees who invited.
- */
 export function HostInvitesTable({
   invites,
   showInviter,
@@ -57,15 +56,24 @@ export function HostInvitesTable({
                 </td>
                 {showInviter && (
                   <td className="py-3 pr-4 text-muted-foreground" data-testid={`host-invite-inviter-${invite.id}`}>
-                    {invite.invitedBy
-                      ? t('hostInvites.list.inviter', { name: invite.invitedBy.name, org: invite.invitedBy.orgName })
-                      : t('hostInvites.list.noInviter')}
+                    {invite.invitedBy ? (
+                      <span className="flex items-center gap-2">
+                        <Monogram name={invite.invitedBy.name} className="size-8 rounded-full text-xs" />
+                        <span className="min-w-0 break-words">{t('hostInvites.list.inviter', { name: invite.invitedBy.name, org: invite.invitedBy.orgName })}</span>
+                      </span>
+                    ) : (
+                      t('hostInvites.list.noInviter')
+                    )}
                   </td>
                 )}
                 <td className="py-3 pr-4">
-                  <Badge variant={STATE_VARIANT[invite.state] ?? 'secondary'} data-testid={`host-invite-state-${invite.id}`}>
+                  <StatusPill
+                    tone={STATE_VIEW[invite.state]?.tone ?? 'neutral'}
+                    icon={STATE_VIEW[invite.state]?.icon ?? Clock}
+                    data-testid={`host-invite-state-${invite.id}`}
+                  >
                     {t(`hostInvites.stateLabel.${invite.state}`)}
-                  </Badge>
+                  </StatusPill>
                   {invite.state === 'Used' && invite.usedAt && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t('hostInvites.list.usedOn', { date: formatRomeDateTime(invite.usedAt, i18n.language, DATE_ONLY) })}

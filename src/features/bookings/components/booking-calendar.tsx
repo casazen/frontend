@@ -1,7 +1,8 @@
-import { useCallback, useMemo } from 'react';
+import { Children, cloneElement, createContext, useCallback, useContext, useMemo, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import {
   Calendar,
   dateFnsLocalizer,
+  type DateCellWrapperProps,
   type EventProps,
   type Messages,
   type NavigateAction,
@@ -16,23 +17,29 @@ import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { getBookingStatusLabel } from '@/lib/i18n-labels';
-import { formatStayDate, stayDateToLocalDate, toStayDate, todayInRome } from '@/lib/stay-dates';
+import { addDays, formatStayDate, stayDateToLocalDate, toStayDate, todayInRome } from '@/lib/stay-dates';
+import { cn } from '@/lib/utils';
 import { calendarKindInfo, calendarKindOf } from '../lib/calendar-kinds';
+import { dayLabel, showsPrice, type DayLayerProperty } from '../lib/day-layer';
+import { isDaySelected, type DaySelection } from '../lib/day-selection';
 import {
   HOST_CALENDAR_VIEWS,
   HOST_CALENDAR_WEEK_STARTS_ON,
   blockSourceLabel,
+  hostCalendarRange,
   isHostCalendarView,
   type HostCalendarEvent,
   type HostCalendarView,
 } from '../lib/host-calendar';
+import { CHANNEL_ICONS, bookingChannelName, channelOf } from '../lib/ota-stay';
 import { useUnreadMessagesOf } from '../lib/unread-messages-context';
 import { CalendarLegend } from './calendar-legend';
+import { ChannelLogo } from './channel-logo';
+import { DayCellContent } from './day-cell-content';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
 
 const CALENDAR_LOCALES: Record<string, Locale> = { it, en: enGB };
 
-// Weeks start on Monday in every language, like the range asked to the API (hostCalendarRange).
 const localizer = dateFnsLocalizer({
   format,
   getDay,
@@ -54,36 +61,119 @@ function CalendarEvent({ event }: EventProps<HostCalendarEvent>) {
   const { t } = useTranslation();
   const { icon: Icon, labelKey } = calendarKindInfo(calendarKindOf(event));
   const unread = useUnreadMessagesOf(event.kind === 'booking' ? event.id : null);
+  const channel = event.kind === 'booking' && event.source ? channelOf(event.source) : null;
+  const ChannelIcon = channel ? CHANNEL_ICONS[channel] : null;
+  const channelName = channel ? bookingChannelName(channel, t) : '';
   return (
     <span className="host-calendar-event__body">
       <Icon className="host-calendar-event__icon" aria-hidden="true" />
       <span className="host-calendar-event__title">{eventTitle(event, t)}</span>
       <span className="sr-only">{t(labelKey)}</span>
+      {channel && ChannelIcon ? (
+        <span className="host-calendar-event__channel" data-testid="calendar-event-channel">
+          <ChannelLogo
+            brand={channel}
+            origin={event.kind === 'booking' ? event.origin : null}
+            variant="chip"
+            label={channelName}
+            className="h-4 w-11 min-w-0 shrink rounded px-0.5"
+            fallback={
+              <>
+                <ChannelIcon className="host-calendar-event__icon" aria-hidden="true" />
+                {channelName}
+              </>
+            }
+          />
+        </span>
+      ) : null}
       <UnreadMessagesBadge count={unread} className="ml-auto" />
     </span>
   );
 }
 
-const CALENDAR_COMPONENTS = { event: CalendarEvent };
+interface DayCellContextValue {
+  propertyId: string;
+  propertyName: string;
+  layer?: DayLayerProperty;
+  today: string;
+  selection: DaySelection | null;
+  tabbableDay: string;
+  onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
+  onClearSelection?: () => void;
+}
+
+const DayCellContext = createContext<DayCellContextValue | null>(null);
+
+function DayCellWrapper({ value, children }: DateCellWrapperProps) {
+  const { t, i18n } = useTranslation();
+  const context = useContext(DayCellContext);
+  const cell = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>;
+  if (!context) return cell;
+
+  const day = toStayDate(value);
+  const info = context.layer?.days.get(day);
+  const selected = isDaySelected(context.selection, context.propertyId, day);
+  const past = day < context.today;
+  const { onPressDay, tabbableDay } = context;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!onPressDay) return;
+    const grid = event.currentTarget.closest<HTMLElement>('.host-calendar');
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key as 'ArrowLeft'];
+    if (step !== undefined) {
+      event.preventDefault();
+      const target = addDays(day, step);
+      if (event.shiftKey) onPressDay(context.propertyId, target, true, day);
+      Array.from(grid?.querySelectorAll<HTMLElement>('[data-day-cell]') ?? [])
+        .find((candidate) => candidate.dataset.dayCell === target)
+        ?.focus();
+    } else if (event.key === 'Escape' && context.selection) {
+      event.preventDefault();
+      context.onClearSelection?.();
+    }
+  };
+
+  return cloneElement(
+    cell,
+    { className: cn(cell.props.className, past && 'host-calendar-past', selected && 'is-selected') },
+    cell.props.children,
+    context.layer && showsPrice(info, day, context.today) ? <DayCellContent key="content" info={info} currency={context.layer.currency} zoom={1} /> : null,
+    onPressDay ? (
+      <button
+        key="button"
+        type="button"
+        className="host-calendar-daybutton"
+        data-day-cell={day}
+        aria-pressed={selected}
+        aria-label={dayLabel({ date: day, propertyName: context.propertyName, today: context.today, language: i18n.language, currency: context.layer?.currency, info }, t)}
+        tabIndex={day === tabbableDay ? 0 : -1}
+        onClick={(event) => {
+          if (event.detail === 0) onPressDay(context.propertyId, day, event.shiftKey);
+        }}
+        onKeyDown={handleKeyDown}
+      />
+    ) : null,
+  );
+}
+
+const CALENDAR_COMPONENTS = { event: CalendarEvent, dateCellWrapper: DayCellWrapper };
 
 interface BookingCalendarProps {
   events: HostCalendarEvent[];
-  /** Day shown (`YYYY-MM-DD`): the month, the week or the day around it. */
   date: string;
   view: HostCalendarView;
   onNavigate: (date: string) => void;
   onView: (view: HostCalendarView) => void;
   onSelectEvent?: (event: HostCalendarEvent) => void;
   onSelectSlot?: (slotInfo: SlotInfo) => void;
-  /** The entries of the range are loading: the grid stays, with a loading overlay. */
   loading?: boolean;
+  property?: { id: string; name: string };
+  dayLayer?: DayLayerProperty;
+  selection?: DaySelection | null;
+  onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
+  onClearSelection?: () => void;
 }
 
-/**
- * The grid of the host calendar: the library draws it (month, week, day) and `host-calendar.css` dresses it with the tokens.
- * The legend sits above it; the arrows, the view and the label of the period are the toolbar of the page (`CalendarToolbar`),
- * so the library's own toolbar is off.
- */
 export function BookingCalendar({
   events,
   date,
@@ -93,10 +183,24 @@ export function BookingCalendar({
   onSelectEvent,
   onSelectSlot,
   loading = false,
+  property,
+  dayLayer,
+  selection = null,
+  onPressDay,
+  onClearSelection,
 }: BookingCalendarProps) {
   const { t, i18n } = useTranslation();
   const culture = i18n.language?.startsWith('en') ? 'en' : 'it';
   const shownDate = useMemo(() => stayDateToLocalDate(date) ?? new Date(), [date]);
+
+  const today = todayInRome();
+  const dayCells = useMemo<DayCellContextValue | null>(() => {
+    if (!property || (!dayLayer && !onPressDay)) return null;
+    const range = hostCalendarRange(view, date);
+    const inRange = (day: string) => day >= range.startDate && day <= range.endDate;
+    const tabbableDay = selection && selection.propertyId === property.id && inRange(selection.to) ? selection.to : inRange(today) ? today : range.startDate;
+    return { propertyId: property.id, propertyName: property.name, layer: dayLayer, today, selection, tabbableDay, onPressDay, onClearSelection };
+  }, [property, dayLayer, today, selection, onPressDay, onClearSelection, view, date]);
 
   const messages = useMemo<Messages<HostCalendarEvent>>(
     () => ({
@@ -118,7 +222,6 @@ export function BookingCalendar({
 
   const handleNavigate = useCallback(
     (newDate: Date, _view: View, action: NavigateAction) => {
-      // "Today" is the calendar date in Rome, whatever the time zone of the browser.
       onNavigate(action === 'TODAY' ? todayInRome() : toStayDate(newDate));
     },
     [onNavigate],
@@ -146,12 +249,14 @@ export function BookingCalendar({
           : event.otaReviewReason
             ? `${eventTitle(event, t)} · ${getBookingStatusLabel(event.status, t)} · ${t('booking.otaReview.badge')}`
             : `${eventTitle(event, t)} · ${getBookingStatusLabel(event.status, t)}`;
-      return `${what} · ${dates}`;
+      const channel = event.kind === 'booking' && event.source ? ` · ${bookingChannelName(channelOf(event.source), t)}` : '';
+      return `${what}${channel} · ${dates}`;
     },
     [t, i18n.language],
   );
 
   return (
+    <DayCellContext.Provider value={dayCells}>
     <div className="flex flex-1 flex-col gap-3">
       <CalendarLegend />
       <div className={`host-calendar host-calendar--${view}`} aria-busy={loading}>
@@ -193,5 +298,6 @@ export function BookingCalendar({
         )}
       </div>
     </div>
+    </DayCellContext.Provider>
   );
 }

@@ -1,6 +1,8 @@
+import { AgentPlaygroundLink } from './agent-playground';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,10 +20,6 @@ const PRESETS: Record<AiProviderName, { model: string; baseUrl: string }> = {
   OpenAiCompatible: { model: '', baseUrl: '' },
 };
 
-/**
- * Platform AI provider. The key is write-only. Stub calls nobody; the others write drafts (SEO and the other AI
- * callers) and are listed among the subprocessors once a key is saved.
- */
 function knownProvider(value: string): AiProviderName {
   return PROVIDERS.includes(value as AiProviderName) ? (value as AiProviderName) : 'Stub';
 }
@@ -60,12 +58,15 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
 
   return (
     <>
-      <p className="text-sm" data-testid="admin-ai-status">
-        {settings.externalActive
-          ? t('admin.ai.statusActive', { provider: settings.provider })
-          : t('admin.ai.statusInactive')}
-        {settings.apiKeyHint ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
-        {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
+      <p role="status" className="flex items-center gap-3 rounded-xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary-text" data-testid="admin-ai-status">
+        {settings.externalActive && settings.provider === 'OpenAI' ? <BrandLogo brand="OpenAI" variant="chip" /> : null}
+        <span className="min-w-0 break-words">
+          {settings.externalActive
+            ? t('admin.ai.statusActive', { provider: settings.provider })
+            : t('admin.ai.statusInactive')}
+          {settings.apiKeyHint ? ` · ${t('admin.ai.keyHint', { hint: settings.apiKeyHint })}` : ''}
+          {` · ${t(settings.source === 'admin' ? 'admin.ai.sourceAdmin' : 'admin.ai.sourceEnvironment')}`}
+        </span>
       </p>
 
               <div className="grid gap-4 md:grid-cols-2">
@@ -73,7 +74,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
                   <Label htmlFor="admin-ai-provider">{t('admin.ai.providerLabel')}</Label>
                   <select
                     id="admin-ai-provider"
-                    className="w-full rounded-md border px-3 py-2 text-sm"
+                    className="min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base md:text-sm"
                     value={provider}
                     onChange={(event) => handleProvider(event.target.value as AiProviderName)}
                     data-testid="admin-ai-provider"
@@ -137,7 +138,7 @@ function AiProviderForm({ settings }: { settings: AiAdminSettings }) {
               </div>
 
               {external && (
-                <p className="text-sm text-muted-foreground" data-testid="admin-ai-transfer-warning">
+                <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning-foreground" data-testid="admin-ai-transfer-warning">
                   {provider === 'DeepSeek' ? t('admin.ai.deepSeekWarning') : t('admin.ai.transferWarning')}
                 </p>
               )}
@@ -171,7 +172,7 @@ export function AdminAiPage() {
 
   return (
     <div className="space-y-6" data-testid="admin-ai-page">
-      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} />
+      <PageHeader title={t('admin.ai.title')} description={t('admin.ai.description')} action={<AgentPlaygroundLink />} />
       <Card>
         <CardHeader>
           <CardTitle>{t('admin.ai.formTitle')}</CardTitle>

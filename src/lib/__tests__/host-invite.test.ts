@@ -92,4 +92,9 @@ describe('host-invite', () => {
     expect(validLandingPath(`/invito-host/${TOKEN}`)).toBeUndefined();
     expect(validLandingPath('/p/tassa-soggiorno/roma')).toBe('/p/tassa-soggiorno/roma');
   });
+
+  it('validLandingPath_DocumentAddressOfAGuest_NeverBecomesPartOfAnAttribution', () => {
+    expect(validLandingPath('/documents/view/3f2b8c0e-5d2a-4f7e-9a41-1c6d8e0b7a52')).toBeUndefined();
+    expect(validLandingPath('/p/tassa-soggiorno/roma')).toBe('/p/tassa-soggiorno/roma');
+  });
 });

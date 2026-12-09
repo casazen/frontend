@@ -1,47 +1,48 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { StatStrip, StatTile } from '@/components/shared/calm';
 import { ListView } from '@/components/shared/list-view/list-view';
+import { Segmented } from '@/components/ui/segmented';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { usePayments } from '@/queries/use-payments';
+import { useProperties } from '@/queries/use-properties';
 import { formatStayDate, startOfMonth, todayInRome } from '@/lib/stay-dates';
 import { formatCurrency } from '@/lib/utils';
 import type { PaymentListItem } from '@/types';
+import { PaymentLedgerPeriod } from './components/payment-ledger-period';
 import { usePaymentsList } from './payments-list';
 import { PAYMENTS_PATH, monthRange, summarizeMonth, type PaymentsMonth } from './lib/payment-list';
 
 const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
-/**
- * The numbers of the month, quiet and in one row: what came in (net of what went back), what is still to come and what went
- * back. Each one leads to the payments it is made of.
- */
-function PaymentsSummary({ month, today }: { month: PaymentsMonth; today: string }) {
+type PaymentsView = 'payments' | 'ledger';
+
+function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; today: string }) {
   const { t, i18n } = useTranslation();
   const monthName = formatStayDate(startOfMonth(today), i18n.language, { month: 'long' });
-  const euros = (cents: number) => formatCurrency(cents / 100);
+  const amounts = (cents: (month: PaymentsMonth) => number) => months.map((month) => formatCurrency(cents(month) / 100, month.currency)).join(' · ');
   const range = monthRange(today);
 
   return (
     <StatStrip label={t('payment.list.summary.label')} data-testid="payments-summary">
       <StatTile
         label={t('payment.list.summary.collected', { month: monthName })}
-        value={euros(month.collectedCents)}
+        value={amounts((month) => month.collectedCents)}
         href={`${PAYMENTS_PATH}?chip=collected&f_date=${range}`}
         data-testid="payments-summary-collected"
       />
       <StatTile
         label={t('payment.list.summary.waiting')}
-        value={euros(month.waitingCents)}
+        value={amounts((month) => month.waitingCents)}
         href={`${PAYMENTS_PATH}?chip=toCollect`}
         data-testid="payments-summary-waiting"
       />
       <StatTile
         label={t('payment.list.summary.refunded', { month: monthName })}
-        value={euros(month.refundedCents)}
+        value={amounts((month) => month.refundedCents)}
         href={`${PAYMENTS_PATH}?chip=refunded&f_date=${range}`}
         data-testid="payments-summary-refunded"
       />
@@ -55,39 +56,67 @@ function PaymentsSummary({ month, today }: { month: PaymentsMonth; today: string
  * cancelled), the filters (property, method, dates), the order and the views all work on the rows in the page, and all of it is in
  * the address (`?chip=toCollect&f_method=BankTransfer`; the page opens on «In arrivo» when there is no `chip`).
  * The page is for who may read the payments (`payment.read`); the others find the reserved page of the shell.
+ *
+ * A switch above them, «Per pagamento» (the list, as it was) and «Per prenotazione e periodo» (E06/F04/US01/T04, FIS-05): the payment ledger of a period, a table with
+ * one line for each thing collected, card, manual or channel, with its commission, its net and its state, a page at a time. The page opens on the list; the ledger asks
+ * nothing until it is chosen, and the choice is in the screen and not in the address.
  */
 export function PaymentsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const viewsScope = useListViewsScope();
+  const [view, setView] = useState<PaymentsView>('payments');
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const list = usePaymentsList({
     canCreateBooking: hasPermission('short-rent', 'booking.write'),
     canRecordPayment: hasPermission('short-rent', 'payment.write'),
+    propertyPhotos,
   });
 
   const payments = usePayments();
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
   const today = todayInRome();
-  const month = useMemo(() => summarizeMonth(rows, today), [rows, today]);
+  const months = useMemo(() => summarizeMonth(rows, today), [rows, today]);
 
   return (
     <AppShell>
       <div className="space-y-6">
         <PageHeader title={t('payment.list.title')} description={t('payment.list.description')} />
 
-        {rows.length > 0 && !payments.isError ? <PaymentsSummary month={month} today={today} /> : null}
-
-        <ListView
-          list={list}
-          rows={rows}
-          isLoading={payments.isLoading}
-          isError={payments.isError && !payments.isLoading}
-          error={payments.error}
-          errorTitle={t('payment.list.loadError')}
-          onRetry={() => void payments.refetch()}
-          viewsScope={viewsScope}
-          testId="payments-list"
+        <Segmented<PaymentsView>
+          label={t('paymentLedger.switch.label')}
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: 'payments', label: t('paymentLedger.switch.byPayment'), testId: 'payments-view-payments' },
+            { value: 'ledger', label: t('paymentLedger.switch.byPeriod'), testId: 'payments-view-ledger' },
+          ]}
+          testId="payments-view-switch"
         />
+
+        {view === 'ledger' ? (
+          <PaymentLedgerPeriod />
+        ) : (
+          <>
+            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} /> : null}
+
+            <ListView
+              list={list}
+              rows={rows}
+              isLoading={payments.isLoading}
+              isError={payments.isError && !payments.isLoading}
+              error={payments.error}
+              errorTitle={t('payment.list.loadError')}
+              onRetry={() => void payments.refetch()}
+              viewsScope={viewsScope}
+              testId="payments-list"
+            />
+          </>
+        )}
       </div>
     </AppShell>
   );

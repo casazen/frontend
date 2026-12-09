@@ -7,6 +7,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { fiscalApi, type FiscalTaxProfile } from '@/api/fiscal.api';
+import { useUiStore } from '@/store/ui-store';
 import { FiscalWizardPage } from '../fiscal-wizard-page';
 
 vi.mock('@/api/fiscal.api', () => ({
@@ -91,7 +92,6 @@ describe('FiscalWizardPage (CO-19)', () => {
     fireEvent.click(screen.getByTestId('fiscal-wizard-save'));
 
     await waitFor(() => expect(fiscalApi.putTaxProfile).toHaveBeenCalledTimes(1));
-    // The saved partita IVA is neither sent nor overwritten.
     expect(vi.mocked(fiscalApi.putTaxProfile).mock.calls[0][0]).toEqual({ fiscalCode: 'VRDLGU75B12F205X' });
     expect(await screen.findByText('dashboard')).toBeInTheDocument();
     expect(toast.success).toHaveBeenCalledWith(i18n.t('fiscal.wizard.saved'));
@@ -155,5 +155,18 @@ describe('FiscalWizardPage (CO-19)', () => {
     expect(screen.queryByTestId('fiscal-wizard-form')).not.toBeInTheDocument();
     fireEvent.click(within(error).getByRole('button', { name: i18n.t('fiscal.retry') }));
     expect(await screen.findByTestId('fiscal-cf-input')).toHaveValue('RSSMRA80A01H501U');
+  });
+
+  it('FiscalWizard_OnScreen_HoldsThePopupAlertsBackUntilThePageIsLeft', async () => {
+    vi.mocked(fiscalApi.getTaxProfile).mockResolvedValueOnce(savedWithoutVat);
+
+    const { unmount } = renderPage();
+    await screen.findByTestId('fiscal-wizard-form');
+
+    expect(useUiStore.getState().openWizards).toBeGreaterThan(0);
+
+    unmount();
+
+    expect(useUiStore.getState().openWizards).toBe(0);
   });
 });

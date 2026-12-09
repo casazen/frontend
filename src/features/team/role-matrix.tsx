@@ -3,9 +3,9 @@ import { Check, Eye, Minus, type LucideIcon } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { cn } from '@/lib/utils';
 import type { OrgCapabilityLevel, OrgRoleInfo } from '@/types/org-team.types';
-import { orgRoleLabel } from '../account/account-roles';
 import { buildRoleMatrix, capabilitiesByLevel } from './roles-matrix-model';
 import { areaName, capabilityLabel } from './team-labels';
+import { RoleName } from './team-names';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation. Each level has an icon and a word:
 // the color alone never says it.
@@ -22,7 +22,6 @@ const LEVEL_MARKS: Record<OrgCapabilityLevel, { icon: LucideIcon; labelKey: stri
 
 const LEVELS: readonly OrgCapabilityLevel[] = ['Yes', 'Read', 'No'];
 
-/** The name of a group of the matrix: the rental areas are named as the area switcher names them; `both` is the suppliers' interventions. */
 function groupName(group: string, t: TFunction): string {
   return group === 'both' ? t('team.roles.groups.both') : areaName(group, t);
 }
@@ -53,23 +52,22 @@ function Legend() {
   );
 }
 
-/** From `md`: one row for each capability, one column for each role. */
 function MatrixTable({ roles }: { roles: readonly OrgRoleInfo[] }) {
   const { t } = useTranslation();
   const groups = buildRoleMatrix(roles);
 
   return (
-    <div className="hidden min-w-0 md:block">
+    <div className="hidden min-w-0 overflow-hidden rounded-xl border bg-card md:block">
       <table className="w-full table-fixed border-collapse text-sm" data-testid="role-matrix-table">
         <caption className="sr-only">{t('team.roles.matrixCaption')}</caption>
-        <thead>
+        <thead className="bg-surface-2">
           <tr>
-            <th scope="col" className="w-[26%] py-2 pr-3 text-left font-semibold">
+            <th scope="col" className="w-[26%] px-3 py-3 text-left font-semibold">
               {t('team.roles.capability')}
             </th>
             {roles.map((info) => (
               <th key={info.role} scope="col" className="break-words px-2 py-2 text-left align-bottom font-semibold">
-                {orgRoleLabel(info.role, t)}
+                <RoleName role={info.role} />
               </th>
             ))}
           </tr>
@@ -77,13 +75,13 @@ function MatrixTable({ roles }: { roles: readonly OrgRoleInfo[] }) {
         {groups.map((group) => (
           <tbody key={group.group}>
             <tr>
-              <th scope="colgroup" colSpan={roles.length + 1} className="pb-1 pt-5 text-left text-xs font-semibold uppercase tracking-wide text-foreground/70">
+              <th scope="colgroup" colSpan={roles.length + 1} className="bg-primary-soft px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-foreground/70">
                 {groupName(group.group, t)}
               </th>
             </tr>
             {group.rows.map((row) => (
               <tr key={row.id} className="border-t border-border" data-testid={`role-matrix-row-${row.id}`}>
-                <th scope="row" className="break-words py-2.5 pr-3 text-left font-normal">
+                <th scope="row" className="break-words px-3 py-2.5 text-left font-normal">
                   {capabilityLabel(row.id, t) ?? row.id}
                 </th>
                 {roles.map((info) => (
@@ -100,7 +98,6 @@ function MatrixTable({ roles }: { roles: readonly OrgRoleInfo[] }) {
   );
 }
 
-/** Under `md`: one block for each role, with what it can manage, only look at, and not do. */
 function MatrixCards({ roles }: { roles: readonly OrgRoleInfo[] }) {
   const { t } = useTranslation();
   const groups = buildRoleMatrix(roles);
@@ -110,8 +107,8 @@ function MatrixCards({ roles }: { roles: readonly OrgRoleInfo[] }) {
       {roles.map((info) => {
         const byLevel = capabilitiesByLevel(groups, info.role);
         return (
-          <li key={info.role} className="min-w-0 space-y-2 border-t border-border pt-4" data-testid={`role-matrix-card-${info.role}`}>
-            <h3 className="break-words font-semibold">{orgRoleLabel(info.role, t)}</h3>
+          <li key={info.role} className="min-w-0 space-y-3 rounded-xl border bg-card p-4" data-testid={`role-matrix-card-${info.role}`}>
+            <h3 className="break-words font-semibold"><RoleName role={info.role} /></h3>
             {LEVELS.filter((level) => byLevel[level].length > 0).map((level) => (
               <p key={level} className="break-words text-sm text-foreground/80">
                 <LevelMark level={level} />
@@ -125,11 +122,6 @@ function MatrixCards({ roles }: { roles: readonly OrgRoleInfo[] }) {
   );
 }
 
-/**
- * «Chi può fare cosa»: the matrix of the roles as the backend gives it (`GET /api/orgs/me/roles`), in words that need no explaining.
- * A table from `md` (a row for each capability, a column for each role) and, on a phone, one block for each role; the legend of the
- * three levels above them. Nothing here is a list of permissions: it is what a role does, in the words of the product.
- */
 export function RoleMatrix({ roles }: { roles: readonly OrgRoleInfo[] }) {
   return (
     <div className="min-w-0 space-y-4" data-testid="role-matrix">

@@ -1,10 +1,32 @@
 import type { Page } from '@playwright/test';
 import { requireE2eCredentials } from './env';
 
+function sessionIsReady(): boolean {
+  if (document.querySelector('[data-testid="app-ready"], [data-testid="onboarding-consents-step"]')) return true;
+  if (/Da dove vuoi iniziare|Come vuoi usare CasaZen/i.test(document.body?.innerText ?? '')) return true;
+  for (const store of [localStorage, sessionStorage]) {
+    for (const key of Object.keys(store)) {
+      if ((store.getItem(key) ?? '').includes('access_token')) return true;
+    }
+  }
+  return false;
+}
+
+async function waitForAuth0OrSession(page: Page): Promise<'auth0' | 'session' | 'neither'> {
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    if (/auth0\.com/i.test(page.url())) return 'auth0';
+    if (await page.evaluate(sessionIsReady).catch(() => false)) return 'session';
+    await page.waitForTimeout(250);
+  }
+  if (/auth0\.com/i.test(page.url())) return 'auth0';
+  if (await page.evaluate(sessionIsReady).catch(() => false)) return 'session';
+  return 'neither';
+}
+
 export async function loginViaAuth0(page: Page): Promise<void> {
   const { email, password } = requireE2eCredentials();
 
-  // Capture browser console for debugging blank page issues
   const consoleLogs: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error' || msg.text().includes('[DEBUG]') || msg.text().includes('Error')) {
@@ -15,11 +37,11 @@ export async function loginViaAuth0(page: Page): Promise<void> {
     consoleLogs.push(`[PAGE_ERROR] ${err.message}`);
   });
 
-  // `/login` has no page of its own: the address sends the browser straight to Auth0.
   await page.goto('/login', { waitUntil: 'domcontentloaded' });
-  try {
-    await page.waitForURL(/auth0\.com/, { timeout: 30_000 });
-  } catch {
+
+  const arrived = await waitForAuth0OrSession(page);
+  if (arrived === 'session') return;
+  if (arrived === 'neither') {
     await page.screenshot({ path: 'test-results/login-debug.png' });
     const bodyText = await page.locator('body').innerText().catch(() => '(body not found)');
     const title = await page.title().catch(() => '(no title)');
@@ -28,8 +50,6 @@ export async function loginViaAuth0(page: Page): Promise<void> {
   }
   await page.waitForLoadState('domcontentloaded');
 
-  // New Universal Login sometimes shows a database-connection picker first.
-  // Avoid "Forgot password" / generic Email links — those divert into reset flows.
   const preIdentifier = page
     .getByRole('button', { name: /continue with (email|password)|accedi con email/i })
     .or(page.locator('button[data-provider="auth0"]'))
@@ -38,7 +58,6 @@ export async function loginViaAuth0(page: Page): Promise<void> {
     await preIdentifier.click();
   }
 
-  // Auth0 Universal Login — username/email field (classic + New UL + identifier-first)
   const usernameSelectors = [
     'input#username',
     'input[name="username"]',
@@ -70,7 +89,6 @@ export async function loginViaAuth0(page: Page): Promise<void> {
   const passwordVisible = await passwordField.isVisible({ timeout: 3_000 }).catch(() => false);
 
   if (!passwordVisible) {
-    // Identifier-first: only the primary Continue action — never Forgot/Reset.
     const continueBtn = page
       .getByRole('button', { name: /^(continue|continua|next|avanti|log in|login|accedi)$/i })
       .or(page.locator('button[data-action-button-primary="true"]'))
@@ -104,6 +122,16 @@ export async function loginViaAuth0(page: Page): Promise<void> {
   await finalSubmit.click();
 
   await page.waitForURL((url) => !url.hostname.includes('auth0.com'), { timeout: 60_000 });
+  try {
+    await page.waitForFunction(sessionIsReady, undefined, { timeout: 60_000 });
+  } catch {
+    await page.screenshot({ path: 'test-results/login-session-debug.png', fullPage: true }).catch(() => undefined);
+    const bodyText = await page.locator('body').innerText().catch(() => '(body not found)');
+    const consoleDump = consoleLogs.length > 0 ? ` Console errors: ${consoleLogs.join(' | ')}` : '';
+    throw new Error(
+      `Auth0 returned without a session. URL: "${page.url()}". Body preview: "${bodyText.slice(0, 300)}".${consoleDump}`,
+    );
+  }
 }
 
 export async function readAccessToken(page: Page): Promise<string | null> {
@@ -251,16 +279,10 @@ export async function readAuth0Roles(page: Page): Promise<string[]> {
   });
 }
 
-/**
- * The page of a signed-in user is up: the workspace is loaded and a screen of the app is on display, which carries
- * `data-testid="app-ready"` (UI-00): the header of the shells, or the area picker of a user with several areas. Or the
- * onboarding wizard is on display, for a user who has not finished it. The title of a page ("Cruscotto") is no signal of
- * readiness: it changes with the language and whenever a page is renamed.
- */
 export async function waitForAppReady(page: Page): Promise<void> {
   await page
     .getByTestId('app-ready')
-    .or(page.getByRole('heading', { name: /Da dove vuoi iniziare/i }))
+    .or(page.getByRole('heading', { name: /Da dove vuoi iniziare|Come vuoi usare CasaZen/i }))
     .or(page.getByTestId('onboarding-consents-step'))
     .first()
     .waitFor({ state: 'visible', timeout: 90_000 });

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { addDays } from '@/lib/stay-dates';
 import {
   addMonths,
+  arrivalProblem,
   buildCalendarIndex,
   calendarMonths,
   dayState,
   defaultFocusDate,
+  maxNightsAt,
   monthGrid,
   moveFocus,
   rangeProblem,
@@ -65,7 +67,6 @@ describe('rangeProblem', () => {
   });
 
   it('rangeProblem_CheckOutDayThatIsTaken_IsFreeToLeaveOn', () => {
-    // The 5th is taken as a night; leaving on the morning of the 5th is a stay of the nights of the 3rd and the 4th.
     expect(rangeProblem(index, '2026-11-03', '2026-11-05')).toBeNull();
   });
 
@@ -74,7 +75,6 @@ describe('rangeProblem', () => {
   });
 
   it('rangeProblem_TakenNightAndTooFewNights_ReportsTheTakenNightFirst', () => {
-    // From the 12th the minimum is 3 nights and the stay has 2: the sentence is about the minimum; with a taken night it is about that.
     const withBusy = buildCalendarIndex(
       days.map((day) => (day.date === '2026-11-13' ? { ...day, available: false } : day)),
       TODAY,
@@ -112,6 +112,188 @@ describe('selectDay', () => {
   });
 });
 
+describe('the rules of the host on the days', () => {
+  const withRules = (rules: Record<string, Partial<CalendarDay>>) =>
+    buildCalendarIndex(
+      days.map((day) => ({ ...day, ...rules[day.date] })),
+      TODAY,
+      addDays(TODAY, 400),
+    );
+
+  describe('closed to arrival', () => {
+    const closed = withRules({ '2026-11-10': { closedToArrival: true } });
+
+    it('arrivalProblem_NightClosedToArrival_IsRefusedWithItsDate', () => {
+      expect(arrivalProblem(closed, '2026-11-10')).toEqual({ kind: 'arrivalClosed', date: '2026-11-10' });
+      expect(arrivalProblem(closed, '2026-11-11')).toBeNull();
+    });
+
+    it('rangeProblem_StayThatArrivesOnAClosedNight_IsRefusedWhateverItsLength', () => {
+      expect(rangeProblem(closed, '2026-11-10', '2026-11-12')).toEqual({ kind: 'arrivalClosed', date: '2026-11-10' });
+      expect(rangeProblem(closed, '2026-11-10', '2026-11-20')).toEqual({ kind: 'arrivalClosed', date: '2026-11-10' });
+    });
+
+    it('rangeProblem_ClosedNightInsideTheStayOrAsTheDayOfDeparture_IsFreeToSleepInAndToLeaveOn', () => {
+      expect(rangeProblem(closed, '2026-11-09', '2026-11-11')).toBeNull();
+      expect(rangeProblem(closed, '2026-11-08', '2026-11-10')).toBeNull();
+    });
+
+    it('selectDay_ClosedNightAsTheArrival_LeavesTheStayAsItWasAndSaysWhy', () => {
+      expect(selectDay(closed, none, '2026-11-10')).toEqual({
+        value: none,
+        problem: { kind: 'arrivalClosed', date: '2026-11-10' },
+      });
+      const stay = { checkIn: '2026-11-02', checkOut: '2026-11-04' };
+      expect(selectDay(closed, stay, '2026-11-10')).toEqual({ value: stay, problem: { kind: 'arrivalClosed', date: '2026-11-10' } });
+    });
+
+    it('selectDay_ClosedNightAfterTheArrival_IsTheDepartureAndIsTaken', () => {
+      expect(selectDay(closed, { checkIn: '2026-11-08', checkOut: '' }, '2026-11-10')).toEqual({
+        value: { checkIn: '2026-11-08', checkOut: '2026-11-10' },
+        problem: null,
+      });
+    });
+
+    it('rangeProblem_ClosedNightThatIsAlsoTaken_ReportsTheTakenNight', () => {
+      const both = withRules({ '2026-11-06': { closedToArrival: true } });
+
+      expect(arrivalProblem(both, '2026-11-06')).toEqual({ kind: 'busyArrival', date: '2026-11-06' });
+    });
+  });
+
+  describe('closed to departure', () => {
+    const closed = withRules({ '2026-11-18': { closedToDeparture: true } });
+
+    it('rangeProblem_DepartureOnADayClosedToDeparture_IsRefusedWithItsDate', () => {
+      expect(rangeProblem(closed, '2026-11-16', '2026-11-18')).toEqual({ kind: 'departureClosed', date: '2026-11-18' });
+      expect(rangeProblem(closed, '2026-11-16', '2026-11-19')).toBeNull();
+    });
+
+    it('rangeProblem_DayClosedToDeparture_IsStillFreeToArriveOnAndToSleepIn', () => {
+      expect(arrivalProblem(closed, '2026-11-18')).toBeNull();
+      expect(rangeProblem(closed, '2026-11-18', '2026-11-20')).toBeNull();
+      expect(rangeProblem(closed, '2026-11-16', '2026-11-19')).toBeNull();
+    });
+
+    it('selectDay_DepartureOnADayClosedToDeparture_KeepsTheArrivalAndSaysWhy', () => {
+      const arrival = { checkIn: '2026-11-16', checkOut: '' };
+
+      expect(selectDay(closed, arrival, '2026-11-18')).toEqual({
+        value: arrival,
+        problem: { kind: 'departureClosed', date: '2026-11-18' },
+      });
+    });
+
+    it('rangeProblem_ClosedDepartureAndTooFewNights_ReportsTheDepartureFirstLikeTheCheckout', () => {
+      const both = withRules({ '2026-11-15': { closedToDeparture: true } });
+
+      expect(rangeProblem(both, '2026-11-13', '2026-11-15')).toEqual({ kind: 'departureClosed', date: '2026-11-15' });
+    });
+
+    it('rangeProblem_TakenNightInsideTheStay_IsReportedBeforeTheClosedDeparture', () => {
+      const both = withRules({ '2026-11-08': { closedToDeparture: true } });
+
+      expect(rangeProblem(both, '2026-11-04', '2026-11-08')).toEqual({ kind: 'busyBetween', date: '2026-11-05' });
+    });
+  });
+
+  describe('the most nights', () => {
+    const limited = withRules({ '2026-11-20': { maxNights: 4 }, '2026-11-21': { maxNights: 1 } });
+
+    it('rangeProblem_StayLongerThanTheMaximumOfItsArrival_IsRefusedWithTheMaximumAndTheLastDayToLeave', () => {
+      expect(rangeProblem(limited, '2026-11-20', '2026-11-25')).toEqual({
+        kind: 'maxNights',
+        maxNights: 4,
+        latestCheckOut: '2026-11-24',
+      });
+    });
+
+    it('rangeProblem_StayOfExactlyTheMaximum_IsAccepted', () => {
+      expect(rangeProblem(limited, '2026-11-20', '2026-11-24')).toBeNull();
+    });
+
+    it('rangeProblem_MaximumOfANightInsideTheStay_IsNotTheOneOfTheStay', () => {
+      expect(rangeProblem(limited, '2026-11-20', '2026-11-23')).toBeNull();
+    });
+
+    it('maxNightsAt_NoMaximumOrNonsense_IsNoMaximum', () => {
+      const odd = withRules({ '2026-11-22': { maxNights: null }, '2026-11-23': { maxNights: 0 } });
+
+      expect(maxNightsAt(limited, '2026-11-20')).toBe(4);
+      expect(maxNightsAt(odd, '2026-11-22')).toBeNull();
+      expect(maxNightsAt(odd, '2026-11-23')).toBeNull();
+      expect(maxNightsAt(odd, '2026-11-24')).toBeNull();
+    });
+
+    it('selectDay_DepartureBeyondTheMaximum_KeepsTheArrivalAndSaysTheMaximum', () => {
+      const arrival = { checkIn: '2026-11-20', checkOut: '' };
+
+      expect(selectDay(limited, arrival, '2026-11-26').problem).toEqual({
+        kind: 'maxNights',
+        maxNights: 4,
+        latestCheckOut: '2026-11-24',
+      });
+    });
+  });
+
+  describe('the advance', () => {
+    const windowed = withRules({
+      '2026-10-27': { minAdvanceDays: 3 },
+      '2026-10-28': { minAdvanceDays: 3 },
+      '2026-11-04': { maxAdvanceDays: 10 },
+      '2026-11-08': { maxAdvanceDays: 10 },
+    });
+
+    it('arrivalProblem_ArrivalCloserThanTheMinimumAdvance_IsRefusedWithTheLimit', () => {
+      expect(arrivalProblem(windowed, '2026-10-27')).toEqual({ kind: 'advance', side: 'shorter', days: 3 });
+    });
+
+    it('arrivalProblem_ArrivalExactlyAtTheMinimumAdvance_IsAccepted', () => {
+      expect(arrivalProblem(windowed, '2026-10-28')).toBeNull();
+    });
+
+    it('arrivalProblem_ArrivalFurtherAheadThanTheMaximumAdvance_IsRefusedWithTheLimit', () => {
+      expect(arrivalProblem(windowed, '2026-11-08')).toEqual({ kind: 'advance', side: 'longer', days: 10 });
+    });
+
+    it('arrivalProblem_ArrivalExactlyAtTheMaximumAdvance_IsAccepted', () => {
+      expect(arrivalProblem(windowed, '2026-11-04')).toBeNull();
+    });
+
+    it('rangeProblem_StayThatBreaksTheAdvanceOfItsArrival_IsRefusedWhateverItsLength', () => {
+      expect(rangeProblem(windowed, '2026-10-27', '2026-10-31')).toEqual({ kind: 'advance', side: 'shorter', days: 3 });
+      expect(rangeProblem(windowed, '2026-11-08', '2026-11-10')).toEqual({ kind: 'advance', side: 'longer', days: 10 });
+    });
+
+    it('selectDay_ArrivalOutsideTheAdvanceWindow_LeavesTheStayAsItWasAndSaysWhy', () => {
+      expect(selectDay(windowed, none, '2026-10-27')).toEqual({
+        value: none,
+        problem: { kind: 'advance', side: 'shorter', days: 3 },
+      });
+    });
+
+    it('rangeProblem_AdvanceOfTheNightsInsideTheStay_IsNotChecked', () => {
+      expect(rangeProblem(windowed, '2026-10-26', '2026-10-30')).toBeNull();
+    });
+  });
+
+  it('rangeProblem_DaysWithNoRuleAtAll_BehaveAsTheyAlwaysDid', () => {
+    const plain = withRules({
+      '2026-11-10': { maxNights: null, closedToArrival: false, closedToDeparture: false, minAdvanceDays: null, maxAdvanceDays: null },
+    });
+
+    expect(rangeProblem(plain, '2026-11-10', '2026-11-30')).toBeNull();
+    expect(rangeProblem(plain, '2026-11-08', '2026-11-10')).toBeNull();
+    expect(rangeProblem(index, '2026-11-10', '2026-11-30')).toBeNull();
+  });
+
+  it('rangeProblem_CalendarThatCouldNotBeRead_ChecksNoRule', () => {
+    const unread = { ...withRules({ '2026-11-10': { closedToArrival: true } }), unverified: true, days: new Map<string, CalendarDay>() };
+
+    expect(rangeProblem(unread, '2026-11-10', '2026-11-12')).toBeNull();
+  });
+});
+
 describe('stayTotalCents', () => {
   it('stayTotalCents_NightsWithTheirPrices_AreAddedUp', () => {
     expect(stayTotalCents(index, '2026-11-09', '2026-11-12')).toBe(15000 + 20000 + 15000);
@@ -142,7 +324,7 @@ describe('the months and the grid', () => {
   it.each([
     ['2026-10-01', 3, 31],
     ['2026-11-01', 6, 30],
-    ['2026-03-01', 6, 31], // summer time starts on the 29th
+    ['2026-03-01', 6, 31],
     ['2028-02-01', 1, 29],
   ])('monthGrid_%s_StartsAfter%sBlanksAndHas%sDays', (month, blanks, length) => {
     const grid = monthGrid(month);

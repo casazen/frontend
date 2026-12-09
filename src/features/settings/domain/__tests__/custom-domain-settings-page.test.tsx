@@ -7,11 +7,19 @@ import { I18nextProvider } from 'react-i18next';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { DomainApi } from '@/api/domain.api';
-import type { OrgDomainConfig } from '@/types/domain.types';
+import type { DomainSurfaces, OrgDomainConfig } from '@/types/domain.types';
 import { CustomDomainSettingsPage } from '../custom-domain-settings-page';
+import { ORG_DOMAIN_QUERY_KEY } from '../use-org-domain';
 
 vi.mock('@/api/domain.api', () => ({
-  DomainApi: { getDomain: vi.fn(), setDomain: vi.fn(), verifyDomain: vi.fn(), resolveHost: vi.fn() },
+  DomainApi: {
+    getDomain: vi.fn(),
+    setDomain: vi.fn(),
+    verifyDomain: vi.fn(),
+    setSurfaces: vi.fn(),
+    requestOwnerLogin: vi.fn(),
+    resolveHost: vi.fn(),
+  },
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/components/layout/app-shell', () => ({
@@ -61,8 +69,7 @@ function config(overrides: Partial<OrgDomainConfig> = {}, status: Partial<NonNul
   return { ...BASE, ...overrides, status: { ...BASE.status!, ...status } } as OrgDomainConfig;
 }
 
-function renderPage() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+function renderPage(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
   return render(
     createElement(
       I18nextProvider,
@@ -114,7 +121,6 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     const panel = await screen.findByTestId('domain-status-panel');
     expect(panel).toHaveAttribute('data-state', 'waitingDns');
     expect(screen.getByTestId('domain-status-badge')).toHaveTextContent(i18n.t('domain.state.waitingDns'));
-    // The reason in the user's language, not the server text.
     expect(screen.getByTestId('domain-state-description')).toHaveTextContent(i18n.t('domain.issues.ownership_txt_missing'));
     expect(panel).not.toHaveTextContent('messaggio del server');
     expect(screen.getByTestId('domain-last-check')).not.toHaveTextContent(i18n.t('domain.neverChecked'));
@@ -126,10 +132,8 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     expect(within(dns).getByTestId('dns-record-cname')).toHaveTextContent('cname.example-target.test');
     expect(within(dns).getByTestId('dns-record-a')).toHaveTextContent('203.0.113.10');
     expect(within(dns).queryByTestId('dns-record-provider-txt')).not.toBeInTheDocument();
-    // The SSL note is translated by the app, not the Italian text of the server.
     expect(dns).toHaveTextContent(i18n.t('domain.dns.sslNote'));
     expect(dns).not.toHaveTextContent('nota server');
-    // A pending domain is not yet "your site": no link to it.
     expect(screen.queryByText(i18n.t('domain.settings.customDomainUrl'), { exact: false })).not.toBeInTheDocument();
   });
 
@@ -273,5 +277,123 @@ describe('CustomDomainSettingsPage (BK-17, A3-25)', () => {
     fireEvent.click(await screen.findByTestId('verify-domain-button'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(i18n.t('domain.settings.verifyFailed')));
+  });
+});
+
+const SURFACES: DomainSurfaces = {
+  guestAreaOnOwnDomain: false,
+  ownerPortalOnOwnDomain: false,
+  useOwnDomainForLinks: false,
+  ownerLoginHostState: 'NotRequested',
+  ownerLoginAutomatic: true,
+  effective: { guestArea: false, ownerPortal: false, ownerLoginReady: false, linksOnOwnDomain: false },
+};
+
+/** A verified domain on its own address, as the backend sends it (the `surfaces` come with the flag `WhiteLabelHost` on, otherwise `null`). */
+function verified(overrides: Partial<OrgDomainConfig> = {}) {
+  return config(
+    { domainVerificationStatus: 'Verified', publicUrls: { ...BASE.publicUrls, customDomainUrl: 'https://www.tuavilla.it' }, ...overrides },
+    { detail: null, verifiedAt: '2026-10-01T09:00:00Z' },
+  );
+}
+
+describe('CustomDomainSettingsPage: what runs on the agency domain (E40/F02/US02)', () => {
+  beforeEach(async () => {
+    entitlement.canUseCustomDomain = true;
+    await i18n.changeLanguage('it');
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it.each([
+    ['null', { surfaces: null }],
+    ['absent', {}],
+  ] as const)('surfaces %s: no surfaces block', async (_name, overrides) => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(verified(overrides));
+    renderPage();
+
+    expect(await screen.findByTestId('domain-status-panel')).toHaveAttribute('data-state', 'verified');
+    expect(screen.queryByTestId('domain-surfaces-panel')).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
+
+  it('surfaces_TheDomainIsNotVerified_NoSurfacesBlock', async () => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(config({ surfaces: SURFACES }));
+    renderPage();
+
+    expect(await screen.findByTestId('domain-status-panel')).toHaveAttribute('data-state', 'waitingDns');
+    expect(screen.queryByTestId('domain-surfaces-panel')).not.toBeInTheDocument();
+  });
+
+  it('surfaces_VerifiedDomain_TheSwitchesShowTheStoredValuesAndASaveShowsTheSavedState', async () => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(
+      verified({ surfaces: { ...SURFACES, guestAreaOnOwnDomain: true, effective: { ...SURFACES.effective, guestArea: true } } }),
+    );
+    vi.mocked(DomainApi.setSurfaces).mockResolvedValue(
+      verified({
+        surfaces: {
+          ...SURFACES,
+          guestAreaOnOwnDomain: true,
+          useOwnDomainForLinks: true,
+          effective: { ...SURFACES.effective, guestArea: true, linksOnOwnDomain: true },
+        },
+      }),
+    );
+    renderPage();
+
+    const panel = await screen.findByTestId('domain-surfaces-panel');
+    const guest = within(panel).getByRole('switch', { name: i18n.t('domain.surfaces.guestArea.label') });
+    const owner = within(panel).getByRole('switch', { name: i18n.t('domain.surfaces.ownerPortal.label') });
+    const links = within(panel).getByRole('switch', { name: i18n.t('domain.surfaces.links.label') });
+    expect(guest).toBeChecked();
+    expect(owner).not.toBeChecked();
+    expect(links).not.toBeChecked();
+
+    fireEvent.click(links);
+
+    await waitFor(() =>
+      expect(DomainApi.setSurfaces).toHaveBeenCalledWith('org-1', {
+        guestAreaOnOwnDomain: true,
+        ownerPortalOnOwnDomain: false,
+        useOwnDomainForLinks: true,
+      }),
+    );
+    expect(DomainApi.setSurfaces).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('domain-surface-links-note')).toHaveTextContent('https://www.tuavilla.it');
+    expect(links).toBeChecked();
+    expect(toast.success).toHaveBeenCalledWith(i18n.t('domain.settings.saved'));
+  });
+
+  it('surfaces_ASaveOfASwitch_LeavesWhatIsTypedInTheModeFormAlone', async () => {
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(verified({ surfaces: SURFACES }));
+    vi.mocked(DomainApi.setSurfaces).mockResolvedValue(verified({ surfaces: { ...SURFACES, guestAreaOnOwnDomain: true } }));
+    renderPage();
+
+    const input = await screen.findByTestId('custom-domain-input');
+    expect(input).toHaveValue('www.tuavilla.it');
+    fireEvent.change(input, { target: { value: 'www.altro.it' } });
+    fireEvent.click(await screen.findByRole('switch', { name: i18n.t('domain.surfaces.guestArea.label') }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('domain.settings.saved')));
+    await waitFor(() => expect(screen.getByRole('switch', { name: i18n.t('domain.surfaces.guestArea.label') })).toBeEnabled());
+    expect(screen.getByTestId('custom-domain-input')).toHaveValue('www.altro.it');
+  });
+
+  it('page_OpensWithTheDomainInTheCache_ReadsItAgainAndStartsFromTheSavedMode', async () => {
+    // The client of the app keeps a query fresh for five minutes and does not read it again on mount: this page does (`fresh`), because the platform checks the domain while nobody looks.
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 5 * 60 * 1000, refetchOnMount: false }, mutations: { retry: false } },
+    });
+    client.setQueryData([ORG_DOMAIN_QUERY_KEY, 'org-1'], config());
+    vi.mocked(DomainApi.getDomain).mockResolvedValue(verified({ surfaces: SURFACES }));
+    renderPage(client);
+
+    expect(screen.getByTestId('host-mode-radio')).toHaveValue('CustomDomain');
+    expect(screen.getByTestId('custom-domain-input')).toHaveValue('www.tuavilla.it');
+    expect(await screen.findByTestId('domain-surfaces-panel')).toBeInTheDocument();
+    expect(DomainApi.getDomain).toHaveBeenCalledTimes(1);
   });
 });

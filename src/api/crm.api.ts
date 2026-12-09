@@ -1,15 +1,25 @@
 import { ApiClient } from './client';
-import type { GuestCrmProfileList, GuestCrmListParams } from '@/types/crm.types';
+import type {
+  CrmProfileDetail,
+  CrmProfileList,
+  CrmProfileListParams,
+  ImportedConfirmationsResult,
+  SendConfirmationResult,
+  SetCrmTagsRequest,
+} from '@/types/crm.types';
 
-/**
- * CRM API (NF-23, ADR-021): guest profiles scoped to the caller's HostScope,
- * for marketing and segmentation.
- */
 export const CrmApi = {
-  /**
-   * Get paginated list of CRM guest profiles, filtered by HostScope (ADR-021-R8):
-   * only profiles with stays at properties the caller reaches.
-   */
-  getGuests: (params?: GuestCrmListParams) =>
-    ApiClient.get<GuestCrmProfileList>('/crm/guests', params),
+  // The search can be an e-mail address or a phone number: the filters go in the body, never in a URL that proxies and access logs keep.
+  getGuests: (params: CrmProfileListParams = {}) =>
+    ApiClient.post<CrmProfileList>('/crm/guests/search', params, { read: true }),
+
+  getGuest: (id: string) => ApiClient.get<CrmProfileDetail>(`/crm/guests/${id}`),
+
+  setTags: (id: string, tags: string[]) => ApiClient.put<void>(`/crm/guests/${id}/tags`, { tags } satisfies SetCrmTagsRequest),
+
+  sendConfirmation: (contactId: string) =>
+    ApiClient.post<SendConfirmationResult>(`/crm/contacts/${contactId}/send-confirmation`),
+
+  sendImportedConfirmations: (propertyId: string | null) =>
+    ApiClient.post<ImportedConfirmationsResult>('/crm/contacts/imported/send-confirmations', { propertyId }),
 };

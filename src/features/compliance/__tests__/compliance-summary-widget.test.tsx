@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ComplianceSummaryWidget } from '../compliance-summary-widget';
 import { fetchComplianceSummary } from '@/api/compliance.api';
 import type { AppContextKey } from '@/config/route-manifest';
+import { expectNoAxeViolations } from '@/test/axe';
 import { freezeClock, NOON_UTC } from '@/test/clock';
 import type { ComplianceSummaryItem, ComplianceSummaryResult } from '@/types/compliance.types';
 
@@ -17,8 +18,6 @@ vi.mock('@/api/compliance.api', () => ({
   completeCheckoutWizard: vi.fn(),
 }));
 
-// The property, the deadline and the state of a row come from these two reads: the tests of the cockpit do without them, but for the
-// list of the properties (the ones in order are behind one line), which a test can hand in.
 const reads = vi.hoisted(() => ({ properties: undefined as unknown }));
 vi.mock('@/queries/use-dashboard', () => ({ useDashboardToday: () => ({ data: undefined }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: reads.properties }) }));
@@ -31,7 +30,7 @@ vi.mock('@/hooks/use-workspace', () => ({
   }),
 }));
 
-const HOST_PERMISSIONS = ['property.read', 'property.write', 'booking.read', 'booking.write'];
+const HOST_PERMISSIONS = ['property.read', 'property.write', 'booking.read', 'booking.write', 'alloggiati.submit'];
 const PROPERTY_ID = 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee';
 const CHECKIN_BOOKING_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
 const CHECKOUT_BOOKING_ID = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
@@ -41,7 +40,6 @@ const TURNOVER_BOOKING_ID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
 
 const empty = { count: 0, items: [] };
 
-/** The cockpit as `GET /api/compliance/summary` returns it (CO-04): action and target, no path. */
 const cockpit: ComplianceSummaryResult = {
   propertiesPending: {
     count: 1,
@@ -81,7 +79,6 @@ const cockpit: ComplianceSummaryResult = {
   },
 };
 
-/** Stands for every page of the app: shows where the router went. */
 function CurrentLocation() {
   const location = useLocation();
   return createElement('output', { 'data-testid': 'current-location' }, `${location.pathname}${location.search}`);
@@ -148,8 +145,7 @@ describe('ComplianceSummaryWidget (CO-11)', () => {
 
     renderWidget();
 
-    // The most pressing thing is the highlighted block, with the button that leads to it; the server lists one of the twelve.
-    expect(await screen.findByTestId('compliance-summary-focus')).toHaveTextContent('Alloggiati Web da inviare: Mario Rossi');
+    expect(await screen.findByTestId('compliance-tier-fine')).toHaveTextContent('Alloggiati Web da inviare: Mario Rossi');
     expect(screen.getByTestId('compliance-summary-more')).toHaveTextContent('e altri 11');
     expect(screen.queryByTestId('compliance-summary-all-clear')).not.toBeInTheDocument();
   });
@@ -166,9 +162,8 @@ describe('ComplianceSummaryWidget (CO-11)', () => {
 
     renderWidget();
 
-    // CO-17: "check-out completato ma property non pronta" is a pending task, never "all clear".
     expect(await screen.findByTestId('compliance-summary-turnovers-link')).toBeInTheDocument();
-    expect(screen.getByTestId('compliance-summary-focus')).toHaveTextContent('Villa Test · Paolo Gialli');
+    expect(screen.getByTestId('compliance-tier-chore')).toHaveTextContent('Paolo Gialli');
     expect(screen.queryByTestId('compliance-summary-all-clear')).not.toBeInTheDocument();
   });
 });
@@ -242,7 +237,6 @@ describe('ComplianceSummaryWidget levels', () => {
     const fine = await screen.findByTestId('compliance-tier-fine');
     const start = screen.getByTestId('compliance-tier-start');
     const chore = screen.getByTestId('compliance-tier-chore');
-    // In the page: the law, then the properties that cannot start, then the upkeep.
     expect(fine.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(start.compareDocumentPosition(chore) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -252,9 +246,8 @@ describe('ComplianceSummaryWidget levels', () => {
     expect(fine).not.toHaveTextContent('Villa Test');
     expect(start).toHaveTextContent('Villa Test');
     expect(chore).toHaveTextContent('Luigi Bianchi');
-    // The block on top is about the law, and says so.
-    expect(screen.getByTestId('compliance-summary-focus')).toHaveTextContent('Rischi una sanzione');
-    expect(screen.getByTestId('compliance-summary-focus')).toHaveTextContent('Alloggiati Web non accettato: Carla Neri');
+    expect(screen.queryByTestId('compliance-summary-focus')).not.toBeInTheDocument();
+    expect(fine).toHaveTextContent('Alloggiati Web non accettato: Carla Neri');
   });
 
   it('widget_ThingsTheLawDates_AreNeverCutBehindSeeAll', async () => {
@@ -262,9 +255,23 @@ describe('ComplianceSummaryWidget levels', () => {
     renderWidget();
 
     const fine = await screen.findByTestId('compliance-tier-fine');
-    // Six to send, one failed, one of the guest data: all there, with no "Vedi tutte" or "Mostra" button.
     expect(fine.querySelectorAll('[data-testid="compliance-summary-row"]')).toHaveLength(8);
     expect(screen.queryByRole('button', { name: /mostra/i })).not.toBeInTheDocument();
+  });
+
+  it('widget_SeveralUrgentRows_OnlyTheFirstHasTheSolidButton', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue({ ...cockpit, alloggiatiManualRequired: { count: 6, items: manyStays(6, 'SendAlloggiati') } });
+    renderWidget();
+
+    const fine = await screen.findByTestId('compliance-tier-fine');
+    const buttons = Array.from(fine.querySelectorAll<HTMLAnchorElement>('[data-testid="compliance-summary-row"] a[data-testid$="-link"]'));
+    expect(buttons.length).toBeGreaterThan(2);
+    expect(buttons[0]).toHaveClass('bg-primary');
+    for (const other of buttons.slice(1)) {
+      expect(other).not.toHaveClass('bg-primary');
+      expect(other).toHaveClass('border-input');
+    }
+    expect(screen.getByTestId('compliance-summary-widget').querySelectorAll('a.bg-primary')).toHaveLength(1);
   });
 
   it('widget_ServerListsLessThanItCounts_SaysSoAndLeadsToTheAlloggiatiPage', async () => {
@@ -286,7 +293,7 @@ describe('ComplianceSummaryWidget levels', () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent('Scaduto da 3 giorni');
     expect(rows[1]).toHaveTextContent('Entro oggi alle 16:30');
-    expect(screen.getByTestId('compliance-summary-focus')).toHaveTextContent('Scaduto da 3 giorni');
+    expect(screen.getAllByText('Scaduto da 3 giorni')).toHaveLength(1);
   });
 
   it('widget_ManyPropertiesToActivate_ShowThreeAndTheRestOnRequest', async () => {
@@ -295,9 +302,7 @@ describe('ComplianceSummaryWidget levels', () => {
 
     const start = await screen.findByTestId('compliance-tier-start');
     expect(start.querySelectorAll('[data-testid="compliance-summary-row"]')).toHaveLength(3);
-    // A calm tone: no deadline and no red on what only keeps a property from starting.
     expect(start).not.toHaveTextContent(/scadut|entro/i);
-    // The explanation of the level: what happens until they are in order.
     expect(start).toHaveTextContent('non si possono prenotare dal tuo sito');
 
     fireEvent.click(screen.getByRole('button', { name: 'Mostra le altre 2' }));
@@ -311,10 +316,8 @@ describe('ComplianceSummaryWidget levels', () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryWith({ propertiesPending: { count: 1, items: manyProperties(1) } }));
     renderWidget();
 
-    const focus = await screen.findByTestId('compliance-summary-focus');
-    expect(focus).toHaveTextContent('Per iniziare a lavorare');
-    expect(focus).toHaveTextContent('Completa l\'attivazione di Casa 1');
-    expect(focus).toHaveAttribute('data-tone', 'neutral');
+    const start = await screen.findByTestId('compliance-tier-start');
+    expect(start).toHaveTextContent('Casa 1');
     expect(screen.queryByTestId('compliance-tier-fine')).not.toBeInTheDocument();
   });
 
@@ -325,7 +328,7 @@ describe('ComplianceSummaryWidget levels', () => {
     );
     renderWidget();
 
-    expect(await screen.findByTestId('compliance-summary-focus')).toHaveAttribute('data-tone', 'danger');
+    expect(await screen.findByTestId('compliance-tier-fine')).toHaveTextContent('Scaduto');
   });
 
   it('widget_PropertiesInOrder_AreBehindOneLineAndNeverCountedAsToDo', async () => {
@@ -347,7 +350,8 @@ describe('ComplianceSummaryWidget levels', () => {
     vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryWith({}));
     renderWidget();
 
-    expect(await screen.findByTestId('compliance-summary-all-clear')).toBeInTheDocument();
+    expect(await screen.findByTestId('compliance-summary-all-clear')).toHaveTextContent('Nessuna scadenza in elenco');
+    expect(screen.queryByTestId('compliance-summary-line')).not.toBeInTheDocument();
     expect(screen.queryByTestId('compliance-tier-fine')).not.toBeInTheDocument();
   });
 });
@@ -363,3 +367,185 @@ function summaryWith(parts: Partial<ComplianceSummaryResult>): ComplianceSummary
     ...parts,
   };
 }
+
+describe('ComplianceSummaryWidget traffic light', () => {
+  const stay = (action: ComplianceSummaryItem['action'], id: string, label: string, light: ComplianceSummaryItem['light'], reason: string): ComplianceSummaryItem => ({
+    id,
+    label,
+    action,
+    propertyId: null,
+    bookingId: id,
+    light,
+    reason,
+  });
+  const month = (action: ComplianceSummaryItem['action'], period: string, light: ComplianceSummaryItem['light'], reason: string): ComplianceSummaryItem => ({
+    id: PROPERTY_ID,
+    label: 'Villa Test',
+    action,
+    propertyId: PROPERTY_ID,
+    bookingId: null,
+    period,
+    light,
+    reason,
+  });
+
+  const RED = stay('UploadAlloggiatiReceipt', 'r1', 'Mario Rossi', 'Red', 'receipt_missing');
+  const YELLOW = stay('UploadAlloggiatiReceipt', 'r2', 'Carla Neri', 'Yellow', 'entrusted_to_channel_manager');
+  const GREEN = stay('UploadAlloggiatiReceipt', 'r3', 'Anna Verdi', 'Green', 'receipt_archived');
+  const mixed = () => summaryWith({ receiptsToUpload: { count: 2, items: [GREEN, YELLOW, RED] } });
+
+  it('widget_EveryRow_ShowsItsLightWithIconAndWordsAndItsReasonRedFirst', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(mixed());
+    renderWidget();
+
+    const rows = (await screen.findByTestId('compliance-tier-fine')).querySelectorAll<HTMLElement>('[data-testid="compliance-summary-row"]');
+    expect(rows).toHaveLength(2);
+    const why = screen.getByTestId('compliance-tier-fine-why');
+    expect(why.tagName).toBe('DETAILS');
+    expect(why).not.toHaveAttribute('open');
+    expect(why).toHaveTextContent('Perché conta');
+    const [red, yellow] = Array.from(rows);
+    expect(within(red).getByTestId('compliance-light')).toHaveAttribute('data-light', 'red');
+    expect(within(red).getByTestId('compliance-light')).toHaveTextContent('Da fare');
+    expect(within(red).getByTestId('compliance-light').querySelector('svg')).toBeInTheDocument();
+    expect(within(red).getByTestId('compliance-reason')).toHaveTextContent('È stato inviato, ma la ricevuta non è archiviata: caricala.');
+    expect(within(red).getByRole('img', { name: 'Da fare: È stato inviato, ma la ricevuta non è archiviata: caricala.' })).toBeInTheDocument();
+    expect(within(yellow).getByTestId('compliance-light')).toHaveAttribute('data-light', 'yellow');
+    expect(within(yellow).getByTestId('compliance-light')).toHaveTextContent('In corso');
+    expect(within(yellow).getByTestId('compliance-reason')).toHaveTextContent('Se ne occupa il tuo channel manager: aspettiamo la ricevuta.');
+    expect(within(yellow).getByTestId('compliance-summary-receipts-link')).toHaveTextContent('Carica la ricevuta');
+  });
+
+  it('widget_SummaryLine_CountsTheRedAndYellowFromTheLightsOfTheApi', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryWith({ receiptsToUpload: { count: 3, items: [RED, YELLOW, stay('UploadAlloggiatiReceipt', 'r4', 'Luigi Bianchi', 'Red', 'receipt_missing'), GREEN] } }),
+    );
+    renderWidget();
+
+    const line = await screen.findByTestId('compliance-summary-line');
+    expect(line).toHaveTextContent('3 cose da fare');
+    expect(line).toHaveTextContent('2 da sistemare');
+    expect(line).toHaveTextContent('1 in corso');
+    expect(line).toHaveAttribute('data-tone', 'danger');
+    expect(screen.getByTestId('compliance-tier-fine').compareDocumentPosition(line) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it('widget_OnlyYellow_TheLineIsCalmAndSaysSo', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryWith({ receiptsToUpload: { count: 1, items: [YELLOW] } }));
+    renderWidget();
+
+    const line = await screen.findByTestId('compliance-summary-line');
+    expect(line).toHaveTextContent('1 cosa da fare');
+    expect(line).toHaveAttribute('data-tone', 'warning');
+  });
+
+  it('widget_EverythingGreen_SaysAllClearAndKeepsTheGreenRowsBehindOneLine', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(summaryWith({ receiptsToUpload: { count: 0, items: [GREEN] } }));
+    renderWidget();
+
+    expect(await screen.findByTestId('compliance-summary-all-clear')).toHaveTextContent('Sei in regola');
+    expect(screen.queryByTestId('compliance-summary-line')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('compliance-tier-fine')).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: '1 adempimento in regola' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('compliance-summary-green-section')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+
+    const section = screen.getByTestId('compliance-summary-green-section');
+    expect(section).toHaveTextContent('Ricevuta di Alloggiati Web: Anna Verdi');
+    expect(within(section).getByTestId('compliance-light')).toHaveAttribute('data-light', 'green');
+    expect(within(section).queryByRole('link', { name: /Carica la ricevuta/ })).not.toBeInTheDocument();
+  });
+
+  it('widget_ItemsWithoutALight_AreToVerifyNeverGreenAndTheLineNeverSaysAllClear', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(cockpit);
+    renderWidget();
+
+    const lights = await screen.findAllByTestId('compliance-light');
+    expect(lights.length).toBeGreaterThanOrEqual(6);
+    for (const light of lights) {
+      expect(light).toHaveAttribute('data-light', 'unknown');
+      expect(light).toHaveTextContent('Da verificare');
+    }
+    expect(screen.queryByText('In regola')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('compliance-summary-all-clear')).not.toBeInTheDocument();
+    expect(screen.getByTestId('compliance-summary-line')).toHaveTextContent('6 cose da fare');
+  });
+
+  it('widget_LightThisVersionDoesNotKnow_IsToVerifyAndItsCodeIsNeverShown', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryWith({
+        receiptsToUpload: { count: 1, items: [{ ...stay('UploadAlloggiatiReceipt', 'r9', 'Mario Rossi', 'Blue' as never, 'a_code_of_a_newer_server') }] },
+      }),
+    );
+    renderWidget();
+
+    const [light] = await screen.findAllByTestId('compliance-light');
+    expect(light).toHaveAttribute('data-light', 'unknown');
+    expect(screen.getByTestId('compliance-reason')).toHaveTextContent('CasaZen non ha ancora un esito: controllalo.');
+    expect(document.body).not.toHaveTextContent('a_code_of_a_newer_server');
+  });
+
+  it('widget_PeriodItem_OpensTheArchiveOnTheKindThePropertyAndTheMonth', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryWith({
+        periodItems: {
+          count: 2,
+          items: [month('UploadIstatProof', '2026-08', 'Red', 'deadline_overdue'), month('DeclareTouristTax', '2026-07', 'Yellow', 'period_open')],
+        },
+      }),
+    );
+    renderWidget();
+
+    const rows = (await screen.findByTestId('compliance-tier-fine')).querySelectorAll('[data-testid="compliance-summary-row"]');
+    expect(rows[0]).toHaveTextContent('Carica la prova ISTAT di agosto 2026: Villa Test');
+    expect(rows[1]).toHaveTextContent('Dichiara e paga l\'imposta di soggiorno di luglio 2026: Villa Test');
+
+    const links = screen.getAllByTestId('compliance-summary-periods-link');
+    fireEvent.click(links[0]);
+
+    expect(await screen.findByTestId('current-location')).toHaveTextContent(
+      `/app/short-rent/alloggiati/reports?kind=IstatProof&property=${PROPERTY_ID}&period=2026-08`,
+    );
+  });
+
+  it('widget_ItemOfAPageTheUserCannotOpen_ShowsTheLightAndNoDeadButton', async () => {
+    permissions.granted = ['booking.read', 'booking.write'];
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryWith({ connectionsToFix: { count: 1, items: [month('ActivateOctorateSend', '2026-08', 'Red', 'connection_inactive')] } }),
+    );
+    renderWidget();
+
+    const row = await screen.findByTestId('compliance-summary-row');
+    expect(within(row).getByTestId('compliance-light')).toHaveAttribute('data-light', 'red');
+    expect(row).toHaveTextContent("L'invio automatico non è attivo: attivalo oppure invia tu.");
+    expect(screen.queryByTestId('compliance-summary-connections-link')).not.toBeInTheDocument();
+    expect(within(row).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('widget_NewSectionsOfTheLight_AreRowsWithTheirOwnButton', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(
+      summaryWith({
+        identityPending: { count: 1, items: [stay('VerifyIdentity', 'i1', 'Anna Verdi', 'Red', 'identity_missing')] },
+        manualSendsRequired: { count: 1, items: [stay('SendAlloggiatiManually', 'm1', 'Mario Rossi', 'Red', 'over_thirty_nights_not_sent')] },
+        connectionsToFix: { count: 1, items: [month('RenewPoliceCredentials', '2026-08', 'Red', 'credentials_refused')] },
+      }),
+    );
+    renderWidget();
+
+    fireEvent.click(await screen.findByTestId('compliance-summary-identity-link'));
+    expect(await screen.findByTestId('current-location')).toHaveTextContent('/app/short-rent/bookings/i1?tab=guest');
+  });
+
+  it('widget_TextsOfTheLights_AreAllInTheLocaleFilesAndHaveNoAccessibilityViolation', async () => {
+    vi.mocked(fetchComplianceSummary).mockResolvedValue(mixed());
+    const { container } = renderWidget();
+    await screen.findByTestId('compliance-tier-fine');
+
+    expect(container.textContent).not.toMatch(/compliance\.(reason|light|item|row|summary|cockpit)\./);
+    expect(container.textContent).not.toContain('dashboard.todo.');
+    await expectNoAxeViolations(container);
+  });
+});

@@ -1,10 +1,13 @@
 import { SEARCH_PATH, sitePageUrl, type SitePage } from './site-pages';
 import type { SiteLegal } from './site-config';
+import type { SiteFaqItem } from './site-faq';
+import { PRICE_CURRENCY, SITE_PLANS } from './site-pricing';
 
 /**
  * The `<head>` tags of a page of the public site, written into the static HTML at build time (SEO-VETRINA): title,
- * description, canonical, `hreflang`, Open Graph, Twitter card and, on the home page, the JSON-LD `Organization` with the
- * company data that is configured (nothing is invented). Pure: no DOM, no React.
+ * description, canonical, `hreflang`, Open Graph, Twitter card and the JSON-LD: on the home page the `Organization` with the
+ * company data that is configured (nothing is invented) and the `WebSite`; on the home and "PMS AI" pages the `SoftwareApplication`
+ * with the public prices; and the `FAQPage` of the questions a page shows. Pure: no DOM, no React.
  *
  * Without a public origin (a preview or local build) there is no canonical, no `og:url` and no `hreflang`: those builds are
  * never indexed (`Disallow: /`), and a relative canonical would point at the preview host.
@@ -13,9 +16,9 @@ export interface SiteHeadInput {
   page: SitePage;
   title: string;
   description: string;
-  /** `https://host` of `VITE_PUBLIC_SITE_URL`, or null when it is not configured. */
   origin: string | null;
   legal: SiteLegal;
+  faq?: readonly SiteFaqItem[];
 }
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -24,12 +27,10 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ESCAPES[char]);
 }
 
-/** JSON for a `<script>` element: `<` is escaped, so no value can close the element. */
 function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-/** The logo of CasaZen (`public/icon-512.png`, the app icon) on the public origin: the image of link previews and the logo of the Organization. */
 const LOGO_PATH = '/icon-512.png';
 
 export function buildOrganizationJsonLd(origin: string | null, legal: SiteLegal): Record<string, unknown> {
@@ -63,7 +64,46 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
   };
 }
 
-export function buildSiteHead({ page, title, description, origin, legal }: SiteHeadInput): string {
+/**
+ * CasaZen as a software product with its flat monthly plans (the per-home price of Agency is left out of the range). The prices exclude
+ * VAT, so the offer says so: a search result must not read €29 as the amount an Italian consumer pays. No rating and no review: there are
+ * none to declare, and none is invented.
+ */
+export function buildSoftwareApplicationJsonLd(origin: string | null, description: string): Record<string, unknown> {
+  const monthly = SITE_PLANS.filter((plan) => plan.id !== 'agency').map((plan) => plan.monthly);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'CasaZen',
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'AI property management system (PMS)',
+    operatingSystem: 'Web',
+    description,
+    ...(origin ? { url: `${origin}/` } : {}),
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: PRICE_CURRENCY,
+      lowPrice: Math.min(...monthly),
+      highPrice: Math.max(...monthly),
+      offerCount: monthly.length,
+      priceSpecification: { '@type': 'UnitPriceSpecification', priceCurrency: PRICE_CURRENCY, valueAddedTaxIncluded: false, unitText: 'MONTH' },
+    },
+  };
+}
+
+export function buildFaqJsonLd(items: readonly SiteFaqItem[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
+export function buildSiteHead({ page, title, description, origin, legal, faq }: SiteHeadInput): string {
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
@@ -84,7 +124,6 @@ export function buildSiteHead({ page, title, description, origin, legal }: SiteH
       `<link rel="alternate" hreflang="it" href="${url}" />`,
       `<link rel="alternate" hreflang="x-default" href="${url}" />`,
       `<meta property="og:url" content="${url}" />`,
-      // The preview of a shared link carries the logo (an absolute address, so only with a public origin).
       `<meta property="og:image" content="${escapeHtml(`${origin}${LOGO_PATH}`)}" />`,
       `<meta name="twitter:image" content="${escapeHtml(`${origin}${LOGO_PATH}`)}" />`,
     );
@@ -94,6 +133,10 @@ export function buildSiteHead({ page, title, description, origin, legal }: SiteH
     tags.push(`<script type="application/ld+json">${jsonForScript(buildOrganizationJsonLd(origin, legal))}</script>`);
     if (origin) tags.push(`<script type="application/ld+json">${jsonForScript(buildWebSiteJsonLd(origin))}</script>`);
   }
+  if (page.id === 'home' || page.id === 'aiPms') {
+    tags.push(`<script type="application/ld+json">${jsonForScript(buildSoftwareApplicationJsonLd(origin, description))}</script>`);
+  }
+  if (faq?.length) tags.push(`<script type="application/ld+json">${jsonForScript(buildFaqJsonLd(faq))}</script>`);
 
   return tags.join('\n    ');
 }

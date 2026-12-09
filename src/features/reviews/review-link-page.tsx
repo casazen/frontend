@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { isAxiosError } from 'axios';
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getHttpStatus, getProblemCode, getProblemMessage } from '@/lib/api-errors';
@@ -14,16 +14,14 @@ import { useReviewLink, useSubmitReview } from '@/queries/use-reviews';
 import type { PublicOrgDto, PublicReview } from '@/types';
 import { ReviewCard } from './components/review-card';
 import { ReviewForm, type ReviewFormValues } from './components/review-form';
+import { LinkProblem } from '@/components/shared/link-problem';
 
 interface PublicBookingContext {
   org: PublicOrgDto;
 }
 
-/** 422 of the lookup and of the submission: the link is not ours, is expired or is for another booking (all the same answer). */
 const LINK_INVALID_CODE = 'review_link_invalid';
-/** 409: the stay can no longer be reviewed (cancelled, or the days to write it are over). */
 const NOT_AVAILABLE_CODE = 'review_not_available';
-/** 409 of the submission: the stay was already reviewed (the other tab, or the same click twice). */
 const ALREADY_SUBMITTED_CODE = 'review_already_submitted';
 
 function errorCodeOf(error: unknown): string | undefined {
@@ -38,8 +36,14 @@ function errorCodeOf(error: unknown): string | undefined {
 export function ReviewLinkPage() {
   const { t, i18n } = useTranslation();
   const { orgSlug = '', bookingId = '' } = useParams<{ orgSlug: string; bookingId: string }>();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get('token') ?? '';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [token] = useState(() => searchParams.get('token') ?? '');
+  useEffect(() => {
+    if (!searchParams.has('token')) return;
+    const rest = new URLSearchParams(searchParams);
+    rest.delete('token');
+    setSearchParams(rest, { replace: true });
+  }, [searchParams, setSearchParams]);
   const { org } = useOutletContext<PublicBookingContext>();
   useSeoMeta({ title: t('siteReviews.link.pageTitle'), noindex: true });
 
@@ -86,7 +90,6 @@ export function ReviewLinkPage() {
   const day = (value: string) => formatStayDate(value.slice(0, 10), i18n.language, { day: 'numeric', month: 'short', year: 'numeric' });
   const stay = `${info.propertyName} · ${day(info.checkInDate)} → ${day(info.checkOutDate)}`;
 
-  // The review the guest just sent, or the one it sent before: read-only, never a second form.
   const written: PublicReview | null = submit.data ?? info.review ?? null;
   if (written) {
     return (
@@ -139,14 +142,4 @@ function errorMessageOf(error: unknown, t: TFunction): string {
   if (code === LINK_INVALID_CODE) return t('siteReviews.link.invalid');
   if (code === NOT_AVAILABLE_CODE) return t('siteReviews.link.notAvailable');
   return getProblemMessage(error, t) ?? t('siteReviews.form.error');
-}
-
-function LinkProblem({ message, action, testId }: { message: string; action: ReactNode; testId: string }) {
-  return (
-    <div className="mx-auto max-w-lg space-y-4 text-center" data-testid={testId}>
-      <AlertCircle className="mx-auto size-10 text-destructive" aria-hidden="true" />
-      <p role="alert">{message}</p>
-      <div className="flex justify-center">{action}</div>
-    </div>
-  );
 }

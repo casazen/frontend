@@ -150,13 +150,13 @@ describe('Select', () => {
       </Select>,
     );
 
-    // Same border, background and focus ring as the Input, so a select next to an input does not look different.
     expect(screen.getByRole('combobox')).toHaveClass(
       'rounded-md',
       'border',
       'border-input',
-      'bg-background',
-      'text-sm',
+      'bg-card',
+      'text-base',
+      'md:text-sm',
       'focus-visible:ring-2',
       'focus-visible:ring-ring',
       'focus-visible:ring-offset-2',

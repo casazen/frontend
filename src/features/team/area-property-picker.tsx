@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Home, Shield, Sun, type LucideIcon } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -9,29 +9,25 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import type { OrgPropertyScope } from '@/types/org-team.types';
 import { areaName } from './team-labels';
 import { RENTAL_AREAS, type PickerProperty, type RentalArea } from './team-properties';
+import { AREA_ICONS } from './team-icons';
 
-const AREA_ICONS: Record<RentalArea, LucideIcon> = { 'short-rent': Sun, 'long-rent': Home };
 
 export interface AreaPropertyPickerProps {
-  /** The role sees every area and every property (the owner and the administrators): there is nothing to choose, and it is said. */
   fullAccess: boolean;
-  /** The role can be limited to some properties («Solo alcuni»): the collaborator only (AM-D16). */
   scopeSupported: boolean;
+  availableAreas?: readonly RentalArea[];
   areas: readonly string[];
   onAreasChange: (areas: string[]) => void;
   scope: OrgPropertyScope;
   onScopeChange: (scope: OrgPropertyScope) => void;
   propertyIds: readonly string[];
   onPropertyIdsChange: (ids: string[]) => void;
-  /** `undefined` while they are read. */
   properties: readonly PickerProperty[] | undefined;
   propertiesFailed: boolean;
   onRetryProperties: () => void;
-  /** Nothing can be changed while the choice is being saved. */
   disabled?: boolean;
 }
 
-/** The property lines of one area: a box and the name with its city, 44 px high for a finger. */
 function PropertyChecks({
   area,
   properties,
@@ -77,15 +73,9 @@ function PropertyChecks({
   );
 }
 
-/**
- * «Dove potrà lavorare»: the areas of a person (Affitti brevi, Affitti lunghi: at least one) and, for the collaborator alone, all the
- * properties of those areas or only some of them. The role decides what is offered: an administrator sees everything, so it only
- * says so; a role that cannot be limited has no «Solo alcuni». The area Amministrazione is not chosen here: the role gives it.
- *
- * It holds nothing of its own: the wizard of the invitation feeds it from its form, the dialog of a member from its state.
- */
 export function AreaPropertyPicker({
   fullAccess,
+  availableAreas = RENTAL_AREAS,
   scopeSupported,
   areas,
   onAreasChange,
@@ -101,14 +91,13 @@ export function AreaPropertyPicker({
   const { t } = useTranslation();
   const scopeName = useId();
 
-  const chosenAreas = fullAccess ? [...RENTAL_AREAS] : areas;
+  const chosenAreas = availableAreas.filter((area) => fullAccess || areas.includes(area));
   const selected = new Set(propertyIds);
   const visible = (properties ?? []).filter((property) => chosenAreas.includes(property.area));
 
   const toggleArea = (area: RentalArea, checked: boolean) => {
     const next = checked ? [...new Set([...areas, area])] : areas.filter((candidate) => candidate !== area);
-    // Keep the areas in the order of the area switcher, whatever the order they were ticked in.
-    onAreasChange(RENTAL_AREAS.filter((candidate) => next.includes(candidate)));
+    onAreasChange(availableAreas.filter((candidate) => next.includes(candidate)));
   };
   const toggleProperty = (id: string, checked: boolean) =>
     onPropertyIdsChange(checked ? [...new Set([...propertyIds, id])] : propertyIds.filter((candidate) => candidate !== id));
@@ -121,7 +110,7 @@ export function AreaPropertyPicker({
         </Alert>
       ) : (
         <ChoiceGroup legend={t('team.picker.areasLegend')} legendVisible minCardWidth={14}>
-          {RENTAL_AREAS.map((area) => (
+          {availableAreas.map((area) => (
             <ChoiceCard
               key={area}
               type="checkbox"
@@ -181,7 +170,7 @@ export function AreaPropertyPicker({
             <p className="text-sm text-foreground/70">{t(chosenAreas.length === 0 ? 'team.picker.noAreaChosen' : 'team.picker.noProperties')}</p>
           ) : (
             <>
-              {RENTAL_AREAS.filter((area) => chosenAreas.includes(area) && visible.some((property) => property.area === area)).map((area) => (
+              {availableAreas.filter((area) => chosenAreas.includes(area) && visible.some((property) => property.area === area)).map((area) => (
                 <PropertyChecks
                   key={area}
                   area={area}

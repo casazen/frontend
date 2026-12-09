@@ -1,13 +1,14 @@
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Ban, RotateCcw, Send, XCircle, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Monogram } from '@/components/shared/monogram';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getProblemMessage } from '@/lib/api-errors';
-import { getSupplierStatusLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useSupplierAudit } from '@/queries/supplier/use-admin';
-import type { AdminSupplier } from '@/types/admin-suppliers';
+import type { AdminSupplier, AdminSupplierAuditEntry } from '@/types/admin-suppliers';
 
 const AUDIT_DATE_TIME: Intl.DateTimeFormatOptions = {
   day: 'numeric',
@@ -17,7 +18,13 @@ const AUDIT_DATE_TIME: Intl.DateTimeFormatOptions = {
   minute: '2-digit',
 };
 
-/** The audit trail of a supplier: who suspended or reactivated it, when and why (SU-12). */
+const ACTION_ICONS: Record<AdminSupplierAuditEntry['action'], LucideIcon> = {
+  Suspended: Ban,
+  Reactivated: RotateCcw,
+  InviteResent: Send,
+  InviteRevoked: XCircle,
+};
+
 export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupplier; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const { data, isLoading, isError, error, refetch } = useSupplierAudit(supplier.orgId);
@@ -49,21 +56,28 @@ export function SupplierAuditDialog({ supplier, onClose }: { supplier: AdminSupp
   } else {
     body = (
       <ol className="space-y-3 border-l pl-4" data-testid="supplier-audit-list">
-        {data.map((entry) => (
-          <li key={entry.id} data-testid={`supplier-audit-${entry.id}`}>
-            <p className="font-medium">{t(`admin.suppliers.audit.action.${entry.action}`)}</p>
-            <p className="text-xs text-muted-foreground">
-              {formatRomeDateTime(entry.occurredAt, i18n.language, AUDIT_DATE_TIME)} ·{' '}
-              {t('admin.suppliers.audit.by', { actor: entry.actorName ?? entry.actorUserId })}
-            </p>
-            {entry.previousStatus && entry.newStatus && (
-              <p className="text-xs text-muted-foreground">
-                {getSupplierStatusLabel(entry.previousStatus, t)} → {getSupplierStatusLabel(entry.newStatus, t)}
+        {data.map((entry) => {
+          const ActionIcon = ACTION_ICONS[entry.action] ?? AlertTriangle;
+          return (
+            <li key={entry.id} className="space-y-1" data-testid={`supplier-audit-${entry.id}`}>
+              <p className="flex items-center gap-2 font-medium">
+                <ActionIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" data-audit-action={entry.action} />
+                {t(`admin.suppliers.audit.action.${entry.action}`)}
               </p>
-            )}
-            {entry.reason && <p className="text-sm">{t('admin.suppliers.audit.reason', { reason: entry.reason })}</p>}
-          </li>
-        ))}
+              <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                {formatRomeDateTime(entry.occurredAt, i18n.language, AUDIT_DATE_TIME)} ·
+                {entry.actorName ? <Monogram name={entry.actorName} className="size-6 rounded-full text-[0.6rem]" /> : null}
+                <span className="min-w-0 break-words">{t('admin.suppliers.audit.by', { actor: entry.actorName ?? entry.actorUserId })}</span>
+              </p>
+              {entry.previousStatus && entry.newStatus && (
+                <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <StatusBadge kind="supplier" status={entry.previousStatus} /> → <StatusBadge kind="supplier" status={entry.newStatus} />
+                </p>
+              )}
+              {entry.reason && <p className="text-sm">{t('admin.suppliers.audit.reason', { reason: entry.reason })}</p>}
+            </li>
+          );
+        })}
       </ol>
     );
   }

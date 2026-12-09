@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, type CalmAction, type CalmTone } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,7 +10,6 @@ import { isRetryableConnectError } from '@/types/connect.types';
 import { resolveSupplierPaymentsState, type SupplierPaymentsAccount } from '@/types/supplier-payments';
 import { requirementGroups, type StripeMark } from './payments-model';
 
-/** What Stripe still asks for, in words and not in its own field names. Nothing when it asks for nothing. */
 function Requirements({ fields }: { fields: readonly string[] }) {
   const { t } = useTranslation();
   const groups = requirementGroups(fields);
@@ -37,7 +37,6 @@ function Requirements({ fields }: { fields: readonly string[] }) {
 
 interface ActionErrorProps {
   error: unknown;
-  /** Said when the server gave nothing better. */
   fallback: string;
   onRetry: () => void;
   retrying: boolean;
@@ -67,9 +66,7 @@ function ActionError({ error, fallback, onRetry, retrying, testId }: ActionError
 
 interface PaymentsFocusProps {
   account: SupplierPaymentsAccount;
-  /** What Stripe sent the supplier back with, if anything: it changes the words, not what the account is. */
   mark: StripeMark | null;
-  /** Stripe is being asked again (the button that asks is busy). */
   checking: boolean;
   onCheckAgain: () => void;
 }
@@ -155,7 +152,20 @@ export function PaymentsFocus({ account, mark, checking, onCheckAgain }: Payment
 
   return (
     <div className="min-w-0 space-y-3">
-      <FocusBlock data-testid="supplier-payments-focus" data-state={state} tone={tone} kicker={kicker} title={title} body={body} primary={primary} />
+      <FocusBlock
+        data-testid="supplier-payments-focus"
+        data-state={state}
+        tone={tone}
+        kicker={kicker}
+        title={title}
+        body={
+          <>
+            <BrandLogo brand="Stripe" variant="chip" className="mb-2" />
+            {body}
+          </>
+        }
+        primary={primary}
+      />
       {onboarding.isError ? (
         <ActionError
           testId="supplier-payments-onboarding-error"

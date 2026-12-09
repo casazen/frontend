@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FocusBlock } from '@/components/shared/calm';
+import { leaseSheetPath } from '@/features/leases/lib/lease-next-step';
 import { formatCurrency } from '@/lib/utils';
 import { leaseOfRow, tenantOfRow } from './long-rent-property-format';
 import type { LongRentPropertyRow } from './long-rent-property-rows';
@@ -7,16 +8,9 @@ import { longRentLeasePath, newLeaseForPropertyPath } from './paths';
 
 interface LongRentPropertyNextStepProps {
   row: LongRentPropertyRow;
-  /** `lease.create`: a lease is made by who may create leases. */
   canCreateLease: boolean;
 }
 
-/**
- * The one highlighted block of the page of a property (LR-07d), read from its leases and nothing else: who lives there, for how
- * much and until when, with the way to the lease; or the lease that is being prepared; or, when the property is free, the lease
- * to make. Nothing for a property whose leases are not known (the person may not read them), and nothing to offer a free property
- * to who may not create a lease.
- */
 export function LongRentPropertyNextStep({ row, canCreateLease }: LongRentPropertyNextStepProps) {
   const { t, i18n } = useTranslation();
   const lease = leaseOfRow(row);
@@ -35,6 +29,7 @@ export function LongRentPropertyNextStep({ row, canCreateLease }: LongRentProper
           body={`${formatCurrency(row.current.monthlyRent)} ${t('longRentProperties.list.perMonth')}`}
           when={tenant.note ?? undefined}
           primary={open}
+          secondary={{ label: t('longRentProperties.detail.openRentSchedule'), href: leaseSheetPath(lease.id, 'pagamenti') }}
         />
       );
     }

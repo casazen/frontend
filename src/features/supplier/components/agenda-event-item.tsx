@@ -1,8 +1,10 @@
+import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { AlertCircle, AlertTriangle, Ban, CalendarClock, CheckCircle2, DoorOpen, Lock, Moon, Plane, Wrench, type LucideIcon } from 'lucide-react';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { cn } from '@/lib/utils';
 import type { ServiceRequestStatus } from '@/types/service-request';
@@ -12,6 +14,7 @@ import { DAY_STATE_LABEL_KEYS, type DayEvent, type DayEventKind, type DayState }
 
 // Each kind of entry has its icon, its color and its name, so that none is told apart by color alone.
 const KINDS: Record<DayEventKind, { icon: LucideIcon; labelKey: string; tone: string }> = {
+  guestOrder: { icon: Wrench, labelKey: 'supplier.eventGuestOrder', tone: 'bg-primary-soft text-primary-text' },
   request: { icon: Wrench, labelKey: 'supplier.eventRequest', tone: 'bg-primary-soft text-primary-text' },
   calendar: { icon: CalendarClock, labelKey: 'supplier.eventFromCalendar', tone: 'bg-muted text-foreground' },
   block: { icon: Lock, labelKey: 'supplier.eventBlock', tone: 'bg-muted text-foreground' },
@@ -20,8 +23,9 @@ const KINDS: Record<DayEventKind, { icon: LucideIcon; labelKey: string; tone: st
 };
 
 const TIME_OFF_REASONS = ['Vacation', 'Holiday', 'Illness', 'Other'];
+const ROW_ICON = 'size-4';
+const STACK_ICON = 'size-3.5 shrink-0';
 
-/** What an entry is called: the service of a request (else its category), the name it was given, or else the name of its kind. */
 function eventTitle(event: DayEvent, t: TFunction): string {
   if (event.kind === 'request') return event.serviceName?.trim() || getServiceCategoryLabel(event.label, t);
   if (event.label) return event.label;
@@ -31,7 +35,6 @@ function eventTitle(event: DayEvent, t: TFunction): string {
   return t(KINDS[event.kind].labelKey);
 }
 
-/** The line under the title: the kind of entry and, for a job, who asks and where ("Nome C." until the job is taken). */
 function eventSubtitle(event: DayEvent, t: TFunction): string {
   const kind = t(KINDS[event.kind].labelKey);
   if (event.kind !== 'request') return kind;
@@ -40,7 +43,6 @@ function eventSubtitle(event: DayEvent, t: TFunction): string {
     .join(' · ');
 }
 
-/** A job whose time is in trouble (the conflicts of the next 30 days): by icon and by words, never by color alone. */
 function ConflictPill({ severity }: { severity: SupplierConflictSeverity }) {
   const { t } = useTranslation();
   const danger = severity === 'danger';
@@ -62,26 +64,21 @@ function ConflictPill({ severity }: { severity: SupplierConflictSeverity }) {
 
 interface AgendaEventItemProps {
   event: DayEvent;
-  /** `row`: the hours, then the entry, then its status, in one line (the day). `stack`: one under the other (a narrow column of the week). */
   layout: 'row' | 'stack';
 }
 
-/**
- * One entry of the agenda: the hours (or "tutto il giorno"), what it is and, for a job, how it stands. A job opens its request.
- * Titles of the calendar are personal data of the owner: the agenda is the owner's own page.
- */
 export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
   const { t } = useTranslation();
   const meta = KINDS[event.kind];
-  const Icon = meta.icon;
+  // The label of a request is its category code; the subtitle still names the kind.
+  const icon = event.kind === 'request' ? categoryIcon(event.label) : meta.icon;
   const time = event.timeRange ?? t('supplier.allDay');
 
-  // The day has room for an icon beside the words; a column of the week has none to spare: its icon goes in the line of the kind.
   const body =
     layout === 'row' ? (
       <>
         <span aria-hidden="true" className={cn('mt-0.5 grid size-7 shrink-0 place-items-center rounded-full', meta.tone)}>
-          <Icon className="size-4" />
+          {createElement(icon, { className: ROW_ICON })}
         </span>
         <span className="min-w-0">
           <span className="block break-words font-medium first-letter:uppercase">{eventTitle(event, t)}</span>
@@ -92,14 +89,15 @@ export function AgendaEventItem({ event, layout }: AgendaEventItemProps) {
       <span className="min-w-0">
         <span className="block break-words text-sm font-medium first-letter:uppercase">{eventTitle(event, t)}</span>
         <span className="mt-0.5 flex items-center gap-1 text-xs text-foreground/70">
-          <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+          {createElement(icon, { 'aria-hidden': true, className: STACK_ICON })}
           <span className="min-w-0 break-words first-letter:uppercase">{eventSubtitle(event, t)}</span>
         </span>
       </span>
     );
-  const content = event.requestId ? (
+  const target = event.guestOrderId ? `/app/supplier/inbox#guest-order-${event.guestOrderId}` : event.requestId ? requestPath(event.requestId) : null;
+  const content = target ? (
     <Link
-      to={requestPath(event.requestId)}
+      to={target}
       className="flex min-h-11 min-w-0 items-start gap-2 rounded-md py-1 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {body}
@@ -149,7 +147,6 @@ const STATES: Record<DayState, { icon: LucideIcon; tone: string }> = {
   timeOff: { icon: Plane, tone: 'text-foreground/70' },
 };
 
-/** How the day stands for the customers, in words with an icon: never by color alone. */
 export function DayStateLabel({ state }: { state: DayState }) {
   const { t } = useTranslation();
   const { icon: Icon, tone } = STATES[state];
@@ -161,7 +158,6 @@ export function DayStateLabel({ state }: { state: DayState }) {
   );
 }
 
-/** A "Disponibile" event of the calendar holds this day until the supplier answers (the banner above asks). */
 export function PendingDayBadge({ date }: { date: string }) {
   const { t } = useTranslation();
   return (

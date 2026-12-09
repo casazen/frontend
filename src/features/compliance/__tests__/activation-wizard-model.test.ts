@@ -2,12 +2,15 @@ import { describe, it, expect } from 'vitest';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { getActivationBlockedProblem } from '@/api/compliance.api';
 import {
+  ACTIVATION_STEP_ORDER,
+  ORIGIN_STEP_PARAM,
   REVIEW_STEP_ID,
   changedPropertyFields,
   initialStepId,
   knownBlockers,
   openReminders,
   propertyFormPayload,
+  stepHref,
   wizardStepIds,
 } from '../activation-wizard-model';
 import type { ComplianceWizardStep } from '@/types/compliance.types';
@@ -55,7 +58,6 @@ function httpError(status: number, data: unknown): AxiosError {
 describe('changedPropertyFields', () => {
   it('changedPropertyFields_FormSubmittedUnchanged_ReturnsNoField', () => {
     const stored = propertyFormPayload(property);
-    // What the form sends for untouched fields: empty strings, reordered amenities, undefined coordinates.
     const submitted = { ...stored, houseRules: '', slug: '', latitude: undefined, amenities: ['Kitchen', 'WiFi'] };
 
     expect(changedPropertyFields(stored, submitted)).toEqual({});
@@ -112,7 +114,6 @@ describe('wizard steps', () => {
   });
 
   it('openReminders_DocumentsAndSafetyAsWarnings_TheyAreTheRemindersAndNoBlocker', () => {
-    // PO decision 2026-11-01 (option A): the documents and the safety sheet do not block.
     const permissive = [
       step('base-data', 'complete'),
       step('cin', 'complete'),
@@ -150,5 +151,36 @@ describe('getActivationBlockedProblem', () => {
     expect(getActivationBlockedProblem(httpError(409, { code: 'activation_tos_required' }))).toBeUndefined();
     expect(getActivationBlockedProblem(httpError(422, { code: 'property_activation_blocked' }))).toBeUndefined();
     expect(getActivationBlockedProblem(new Error('boom'))).toBeUndefined();
+  });
+});
+
+describe('the step «Notifica degli ospiti» of a property in Switzerland', () => {
+  const swiss = step('guest-registration', 'pending', true, [{ step: 'guest-registration', code: 'ticino_structure_id_missing', message: 'm' }]);
+
+  it('ActivationStepOrder_TheSwissStep_IsTheLastOfTheKnownOnesBeforeTheSummary', () => {
+    expect(ACTIVATION_STEP_ORDER.at(-1)).toBe('guest-registration');
+    expect(wizardStepIds([swiss, step('ical', 'warning', false), step('base-data', 'complete')])).toEqual(['base-data', 'ical', 'guest-registration', REVIEW_STEP_ID]);
+  });
+
+  it('InitialStepId_TheSwissStepIsTheFirstBlockerStillOpen_TheWizardOpensOnIt', () => {
+    expect(initialStepId([step('base-data', 'complete'), swiss])).toBe('guest-registration');
+    expect(initialStepId([step('base-data', 'complete'), { ...swiss, status: 'warning', blocker: false }])).toBe(REVIEW_STEP_ID);
+  });
+
+  it('KnownBlockers_TheSwissStepWithItsReasons_ListsThemWithTheStepTheyBelongTo', () => {
+    expect(knownBlockers([swiss])).toEqual([{ step: 'guest-registration', code: 'ticino_structure_id_missing', message: 'm' }]);
+  });
+
+  it('StepHref_AnyStep_KeepsTheAddressItAlwaysHad', () => {
+    expect(stepHref('cin')).toEqual({ search: '?step=cin' });
+    expect(stepHref('tourist-tax', REVIEW_STEP_ID)).toEqual({ search: '?step=tourist-tax' });
+    expect(stepHref('guest-registration')).toEqual({ search: '?step=guest-registration' });
+  });
+
+  it('StepHref_TheSwissStepFromAnotherStep_RemembersWhereTheHostCameFrom', () => {
+    expect(ORIGIN_STEP_PARAM).toBe('from');
+    expect(stepHref('guest-registration', REVIEW_STEP_ID)).toEqual({ search: '?step=guest-registration&from=review' });
+    expect(stepHref('guest-registration', 'base-data')).toEqual({ search: '?step=guest-registration&from=base-data' });
+    expect(stepHref('guest-registration', 'guest-registration')).toEqual({ search: '?step=guest-registration' });
   });
 });

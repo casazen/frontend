@@ -3,16 +3,11 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "size"> {
-  /** `sm` is for toolbars and filters (36 px). */
   size?: "default" | "sm";
-  /** Same as `aria-invalid`; a `Field` with an error sets `aria-invalid` for you. */
   invalid?: boolean;
-  /** Classes of the box around the `<select>`: its width in a toolbar (`w-48`), margins. `className` goes on the `<select>`. */
   wrapperClassName?: string;
 }
 
-// The red state needs more than the border: a global rule makes the `border-*` color utilities do nothing today, so
-// the invalid field also gets a 1 px outline right over its border.
 const INVALID =
   "aria-[invalid=true]:border-destructive aria-[invalid=true]:outline aria-[invalid=true]:outline-1 aria-[invalid=true]:-outline-offset-1 aria-[invalid=true]:outline-destructive";
 
@@ -31,7 +26,7 @@ const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         aria-invalid={invalid || undefined}
         className={cn(
-          "peer block w-full appearance-none rounded-md border border-input bg-background pl-3 pr-9 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+          "peer block w-full appearance-none rounded-md border border-input bg-card pl-3 pr-9 text-base md:text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
           size === "sm" ? "h-9 py-1" : "h-10 py-2",
           INVALID,
           className

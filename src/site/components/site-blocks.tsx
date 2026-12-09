@@ -7,7 +7,6 @@ import { CasaZenRing } from '@/components/brand/casazen-mark';
  * is written out in full (no string built from parts), so that Tailwind finds it when it scans this folder.
  */
 
-/** The accents a tile can take: terracotta and ink of the brand, and the colors of the areas of the app. */
 export type Tint = 'terra' | 'ink' | 'salvia' | 'savoia' | 'ametista';
 
 const TILE: Record<Tint, string> = {
@@ -18,7 +17,6 @@ const TILE: Record<Tint, string> = {
   ametista: 'bg-ametista-100 text-ametista-800',
 };
 
-/** The tinted square that carries the icon of a card. Decoration: the title next to it says what it is. */
 export function IconTile({
   icon: Icon,
   tint = 'terra',
@@ -31,18 +29,16 @@ export function IconTile({
   className?: string;
 }) {
   return (
-    <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-2xl ${large ? 'size-14' : 'size-11'} ${TILE[tint]} ${className}`}>
-      <Icon className={large ? 'size-7' : 'size-5'} strokeWidth={1.9} />
+    <span aria-hidden="true" className={`cz-icon-tile ${large ? '[--cz-icon-tile-size:3.5rem] [--cz-icon-size:1.75rem]' : ''} ${TILE[tint]} ${className}`}>
+      <Icon strokeWidth={1.75} />
     </span>
   );
 }
 
-/** The small colored label above a heading. */
 export function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="inline-flex rounded-full bg-terra-100 px-3.5 py-1 text-sm font-semibold text-terra-800">{children}</p>;
+  return <p className="inline-flex items-center gap-3 text-sm font-semibold tracking-wide text-terra-800 before:h-px before:w-8 before:bg-current">{children}</p>;
 }
 
-/** The band a section sits on: the page alternates paper tones, and one dark band gives it a center of gravity. */
 export type SectionTone = 'plain' | 'cream' | 'terra' | 'salvia' | 'ink';
 
 const SECTION: Record<SectionTone, { band: string; title: string; intro: string }> = {
@@ -58,27 +54,31 @@ interface SectionProps {
   intro?: string;
   children?: ReactNode;
   tone?: SectionTone;
-  /** A large tile above the title, for the sections that are a single call to action. */
   icon?: LucideIcon;
   tint?: Tint;
+  id?: string;
+  align?: 'start' | 'center';
 }
 
-export function Section({ title, intro, children, tone = 'plain', icon, tint = 'terra' }: SectionProps) {
+export function Section({ title, intro, children, tone = 'plain', icon, tint = 'terra', id, align = 'start' }: SectionProps) {
   const style = SECTION[tone];
+  const centered = align === 'center';
   return (
-    <section className={`relative overflow-hidden ${style.band}`}>
+    <section id={id} className={`relative overflow-hidden ${style.band}`}>
       {tone === 'ink' ? (
         <CasaZenRing size={420} color="#ff9b6b" className="pointer-events-none absolute -right-24 -top-28 opacity-[0.12]" />
       ) : null}
-      <div className="relative mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <div className="relative mx-auto max-w-6xl px-5 py-[var(--cz-section-gap)] sm:py-16">
         {icon ? (
           <div className="mb-6">
             <IconTile icon={icon} tint={tint} large />
           </div>
         ) : null}
-        <h2 className={`font-display text-3xl font-semibold tracking-tight sm:text-4xl ${style.title}`}>{title}</h2>
-        {intro && <p className={`mt-4 max-w-3xl text-base leading-relaxed sm:text-lg ${style.intro}`}>{intro}</p>}
-        {children && <div className="mt-10">{children}</div>}
+        <h2 className={`max-w-4xl text-balance font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl ${centered ? 'mx-auto text-center' : ''} ${style.title}`}>{title}</h2>
+        {intro && (
+          <p className={`mt-4 max-w-[var(--cz-reading-width)] text-base leading-relaxed sm:text-lg ${centered ? 'mx-auto text-center' : ''} ${style.intro}`}>{intro}</p>
+        )}
+        {children && <div className="mt-6 sm:mt-9">{children}</div>}
       </div>
     </section>
   );
@@ -89,13 +89,7 @@ interface FeatureCardProps {
   text?: string;
   icon?: LucideIcon;
   tint?: Tint;
-  /** The level of the title: a card right under the `h1` of the page is an `h2`, one under a section an `h3`. */
   heading?: 'h2' | 'h3';
-  /**
-   * There is something under the text (a list, a link: the `children`). The cards of a grid line up part by part, so they all
-   * have the same rows: give `extra` to every card of a grid where one has something under its text, to those that have
-   * nothing too.
-   */
   extra?: boolean;
   children?: ReactNode;
 }
@@ -113,7 +107,7 @@ export function FeatureCard({ title, text, icon, tint = 'terra', heading: Headin
   const hasExtra = extra || (children !== undefined && children !== null && children !== false);
   const rows = 1 + (icon ? 1 : 0) + (text ? 1 : 0) + (hasExtra ? 1 : 0);
   return (
-    <div className={`flex flex-col rounded-3xl border border-ink-700/10 bg-white p-6 shadow-soft sm:grid sm:grid-rows-subgrid sm:gap-y-0 ${FEATURE_ROW_SPANS[rows]}`}>
+    <div className={`flex flex-col rounded-[var(--cz-radius-panel)] border border-ink-700/15 bg-white p-[var(--cz-panel-padding)] sm:grid sm:grid-rows-subgrid sm:gap-y-0 ${FEATURE_ROW_SPANS[rows]}`}>
       {icon ? <IconTile icon={icon} tint={tint} className="mb-5" /> : null}
       <Heading className="text-lg font-semibold text-ink-800">{title}</Heading>
       {text && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">{text}</p>}
@@ -145,62 +139,46 @@ export function BulletList({ items }: { items: string[] }) {
   );
 }
 
-const BUTTON = 'inline-flex items-center justify-center rounded-full px-6 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
+const BUTTON = 'inline-flex items-center justify-center rounded-full border px-6 py-3 text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2';
 
-/** The call to action. `inverse` is the same button on a dark band. */
-export function PrimaryLink({ href, children, inverse = false }: { href: string; children: ReactNode; inverse?: boolean }) {
+export function PrimaryLink({ href, children, inverse = false, onClick }: { href: string; children: ReactNode; inverse?: boolean; onClick?: () => void }) {
   const colors = inverse
-    ? 'bg-terra-400 text-ink-800 hover:bg-terra-300 focus-visible:outline-white'
-    : 'bg-terra-600 text-white hover:bg-terra-800 focus-visible:outline-terra-700';
+    ? 'border-transparent bg-terra-400 text-ink-800 hover:bg-terra-300 focus-visible:outline-white'
+    : 'border-transparent bg-terra-600 text-white hover:bg-terra-800 focus-visible:outline-terra-700';
   return (
-    <a href={href} className={`${BUTTON} ${colors} shadow-sm`}>
+    <a href={href} onClick={onClick} className={`${BUTTON} ${colors} shadow-sm`}>
       {children}
     </a>
   );
 }
 
-export function SecondaryLink({ href, children, inverse = false }: { href: string; children: ReactNode; inverse?: boolean }) {
+export function SecondaryLink({ href, children, inverse = false, onClick }: { href: string; children: ReactNode; inverse?: boolean; onClick?: () => void }) {
   const colors = inverse
-    ? 'border border-white/40 text-white hover:bg-white/10 focus-visible:outline-white'
-    : 'border border-ink-700/25 bg-white/70 text-ink-800 hover:border-ink-700/60 hover:bg-white focus-visible:outline-terra-700';
+    ? 'border-white/40 text-white hover:bg-white/10 focus-visible:outline-white'
+    : 'border-ink-700/25 bg-white/70 text-ink-800 hover:border-ink-700/60 hover:bg-white focus-visible:outline-terra-700';
   return (
-    <a href={href} className={`${BUTTON} ${colors}`}>
+    <a href={href} onClick={onClick} className={`${BUTTON} ${colors}`}>
       {children}
     </a>
   );
 }
 
-/** The top of a page that is not the home page: the title (the `h1`), a line under it and, optionally, the call to action. */
-export function PageHeader({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
+export function PageHeader({ title, intro, children, preview }: { title: string; intro: string; children?: ReactNode; preview?: ReactNode }) {
   return (
     <section className="relative overflow-hidden border-b border-ink-700/10 bg-gradient-to-b from-terra-50 to-cream-50">
       <CasaZenRing size={360} className="pointer-events-none absolute -right-20 -top-24 opacity-[0.09]" />
-      <div className="relative mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink-800 sm:text-5xl">{title}</h1>
-        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-500">{intro}</p>
-        {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
+      <div className={`relative mx-auto max-w-6xl px-5 py-8 sm:py-20 ${preview ? 'grid gap-7 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:items-start lg:gap-12' : ''}`}>
+        <div className="min-w-0">
+          <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink-800 sm:text-5xl">{title}</h1>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-500">{intro}</p>
+          {children && <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">{children}</div>}
+        </div>
+        {preview}
       </div>
     </section>
   );
 }
 
-/** A row of figures under the hero: facts about the product, each with the sentence that says what it counts. */
-export function FactsStrip({ items }: { items: { value: string; label: string }[] }) {
-  return (
-    <section className="border-y border-ink-700/10 bg-white">
-      <dl className="mx-auto grid max-w-6xl gap-x-8 gap-y-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((item) => (
-          <div key={item.value}>
-            <dt className="font-display text-3xl font-semibold tracking-tight text-terra-700 lining-nums sm:text-4xl">{item.value}</dt>
-            <dd className="mt-2 text-sm leading-relaxed text-ink-500">{item.label}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-/** A list of short points with a check mark: the points of a feature, on a light or on the dark band. */
 export function CheckList({ items, onDark = false }: { items: string[]; onDark?: boolean }) {
   return (
     <ul className="space-y-3">
@@ -226,7 +204,6 @@ interface CompareProps {
   after: string[];
 }
 
-/** The usual way against the way with CasaZen, two columns: the plain one first, the dark one that carries the answer. */
 export function Compare({ beforeTitle, before, afterTitle, after }: CompareProps) {
   return (
     <div className="grid gap-5 lg:grid-cols-2">
@@ -251,11 +228,6 @@ export function Compare({ beforeTitle, before, afterTitle, after }: CompareProps
   );
 }
 
-/**
- * Numbered cards, one per step. A step with a title has a text under it; one without is a sentence on its own. Like the
- * `FeatureCard`s, the cards are subgrids of the list from the second column on (`md`): the number, the title and the text of
- * each line up with those of its neighbours.
- */
 export function Steps({ items }: { items: { title?: string; text: string }[] }) {
   const titled = items.some((item) => item.title);
   return (
@@ -263,7 +235,7 @@ export function Steps({ items }: { items: { title?: string; text: string }[] }) 
       {items.map((item, index) => (
         <li
           key={item.text}
-          className={`flex flex-col rounded-3xl border border-ink-700/10 bg-white p-6 shadow-soft md:grid md:grid-rows-subgrid md:gap-y-0 ${titled ? 'md:row-span-3' : 'md:row-span-2'}`}
+          className={`flex flex-col rounded-2xl border border-ink-700/15 bg-white p-5 sm:p-6 md:grid md:grid-rows-subgrid md:gap-y-0 ${titled ? 'md:row-span-3' : 'md:row-span-2'}`}
         >
           <span className="grid size-10 place-items-center rounded-full bg-terra-100 font-display text-lg font-semibold text-terra-800 lining-nums">
             {index + 1}
@@ -278,15 +250,11 @@ export function Steps({ items }: { items: { title?: string; text: string }[] }) 
   );
 }
 
-/**
- * Questions and answers that open on a click: native `<details>`, so they work in the static page without a script and with
- * the keyboard. All closed when the page loads (the same HTML on the server and in the browser).
- */
 export function Faq({ items }: { items: { question: string; answer: string }[] }) {
   return (
     <div className="max-w-3xl divide-y divide-ink-700/10 rounded-3xl border border-ink-700/10 bg-white shadow-soft">
       {items.map((item) => (
-        <details key={item.question} className="group px-6 py-5">
+        <details key={item.question} className="group px-5 py-4 sm:px-6">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-ink-800 marker:content-none [&::-webkit-details-marker]:hidden">
             <span>{item.question}</span>
             <ChevronDown

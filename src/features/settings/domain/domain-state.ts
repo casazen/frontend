@@ -1,4 +1,4 @@
-import type { DomainIssueCode, DomainVerificationStatus } from '@/types/domain.types';
+import type { DomainIssueCode, DomainSurfaces, DomainVerificationStatus } from '@/types/domain.types';
 
 type TranslateFn = (key: string) => string;
 
@@ -37,10 +37,21 @@ export function getDomainState(status: DomainVerificationStatus, detail?: string
   return detail && PLATFORM_CODES.has(detail) ? 'activating' : 'waitingDns';
 }
 
-/**
- * Explanation of an issue code in the user's language, or the message the server sent for a code this version of the
- * app does not know, or `undefined` when there is nothing to explain.
- */
+export type OwnerLoginLine = 'failed' | 'notRequested' | 'pendingAutomatic' | 'pendingManual' | 'ready';
+
+export function ownerLoginState(surfaces: Pick<DomainSurfaces, 'ownerLoginHostState' | 'ownerLoginAutomatic'>): OwnerLoginLine {
+  switch (surfaces.ownerLoginHostState) {
+    case 'Pending':
+      return surfaces.ownerLoginAutomatic ? 'pendingAutomatic' : 'pendingManual';
+    case 'Ready':
+      return 'ready';
+    case 'Failed':
+      return 'failed';
+    default:
+      return 'notRequested';
+  }
+}
+
 export function describeDomainIssue(
   detail: string | null | undefined,
   serverMessage: string | null | undefined,

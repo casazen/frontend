@@ -1,46 +1,57 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { InfoCard } from '@/components/shared/calm';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import type { PropertyDocumentDto, PropertyDocumentType } from '@/types';
-import { formatDateTime } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 import { getPropertyDocumentTypeLabel } from '@/lib/i18n-labels';
 import { latestApeDocument } from '@/lib/ape-documents';
-import { Download, FileText, Loader2, Trash2 } from 'lucide-react';
+import { Download, FileImage, FileText, FolderOpen, Loader2, Trash2, type LucideIcon } from 'lucide-react';
 import { DocumentUploadDialog } from './document-upload-dialog';
 import { ApeIdentificationForm } from './ape-identification-form';
 import { useDeletePropertyDocument, useDownloadPropertyDocument } from '@/queries/use-properties';
 
+const IMAGE_TYPES = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
+const isImageFile = (fileType: string) => IMAGE_TYPES.includes(fileType.replace(/^\./, '').toLowerCase());
+const fileTone = (fileType: string) =>
+  isImageFile(fileType) ? 'bg-info-soft text-info-foreground' : fileType.replace(/^\./, '').toLowerCase() === 'pdf' ? 'bg-danger-soft text-danger-foreground' : 'bg-primary-soft text-primary-text';
+
 interface PropertyDocumentsSectionProps {
   propertyId: string;
   documents: PropertyDocumentDto[];
-  /** Type preselected in the upload dialog (the long-term property page asks for the APE first). */
   defaultUploadType?: PropertyDocumentType;
-  /** A part of a page without a box around it (a title and its content), for a page made of plain sections; default: a card. */
+  country?: string | null;
   plain?: boolean;
+  icon?: LucideIcon;
 }
 
-export function PropertyDocumentsSection({ propertyId, documents, defaultUploadType, plain = false }: PropertyDocumentsSectionProps) {
+export function PropertyDocumentsSection({ propertyId, documents, defaultUploadType, country, plain = false, icon }: PropertyDocumentsSectionProps) {
   const { t } = useTranslation();
   const titleId = useId();
   const deleteMutation = useDeletePropertyDocument();
-  // Private bucket: download through the authenticated API (token), saved from the blob.
   const downloadMutation = useDownloadPropertyDocument();
-  // The APE a contract states: the one whose missing code and class are read by themselves (an older APE only on request).
   const latestApe = latestApeDocument(documents);
 
-  const upload = <DocumentUploadDialog propertyId={propertyId} defaultDocumentType={defaultUploadType} />;
+  const upload = <DocumentUploadDialog propertyId={propertyId} defaultDocumentType={defaultUploadType} country={country} />;
   const content =
     documents.length === 0 ? (
-      <p className="text-sm text-muted-foreground">{t('property.documents.empty')}</p>
+      <div className="flex items-center gap-3 rounded-xl border border-dashed border-border bg-background px-4 py-4 text-sm text-foreground/75">
+        <span aria-hidden="true" className="cz-icon-tile rounded-full bg-primary-soft text-primary-text [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]">
+          <FolderOpen strokeWidth={1.75} />
+        </span>
+        <p className="min-w-0">{t('property.documents.empty')}</p>
+      </div>
     ) : (
-      <ul className="space-y-2">
+      <ul className={icon ? 'divide-y divide-border' : 'space-y-2'}>
         {documents.map((doc) => {
           const downloading = downloadMutation.isPending && downloadMutation.variables?.docId === doc.id;
           return (
-            <li key={doc.id} className="flex items-center justify-between rounded-lg border p-3">
+            <li key={doc.id} className={cn('flex items-center justify-between gap-3', icon ? 'py-2.5 first:pt-0 last:pb-0' : 'rounded-lg border p-3')}>
               <div className="flex items-center gap-3 min-w-0">
-                <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
+                <span aria-hidden="true" className={cn('cz-icon-tile rounded-lg [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.5rem]', fileTone(doc.fileType))}>
+                  {isImageFile(doc.fileType) ? <FileImage strokeWidth={1.75} /> : <FileText strokeWidth={1.75} />}
+                </span>
                 <div className="min-w-0">
                   <p className="font-medium truncate">{doc.fileName}</p>
                   <p className="text-xs text-muted-foreground">
@@ -79,6 +90,14 @@ export function PropertyDocumentsSection({ propertyId, documents, defaultUploadT
       </ul>
     );
 
+  if (icon) {
+    return (
+      <InfoCard icon={icon} title={t('property.documents.title')} aside={upload} data-testid="property-documents-card">
+        {content}
+      </InfoCard>
+    );
+  }
+
   if (plain) {
     return (
       <section aria-labelledby={titleId} className="min-w-0 space-y-3">
@@ -95,7 +114,6 @@ export function PropertyDocumentsSection({ propertyId, documents, defaultUploadT
 
   return (
     <Card>
-      {/* Wraps: with a font wider than the one tested the title and the upload button do not fit a phone in one line (UI-05). */}
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
         <CardTitle>{t('property.documents.title')}</CardTitle>
         {upload}

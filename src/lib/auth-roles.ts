@@ -53,7 +53,6 @@ export interface DerivedContext {
   defaultRoute: string;
 }
 
-/** Parse Auth0 roles from an access-token JWT payload (roles live here, not in the ID token profile). */
 export function parseRolesFromAccessToken(token: string | undefined | null): string[] {
   if (!token) return [];
 
@@ -128,11 +127,12 @@ export function deriveContextsFromRoles(user: UserWithRoles): DerivedContext[] {
         'ota.write',
         'guest.read',
         'guest.write',
-        // Same set as the backend bootstrap (`ContextAccessBootstrap`, AM-03): what the owner holds on top of the ones above. Without
-        // `servicerequest.write` the guided request («Richiedi un intervento») is a reserved page for a person from the token alone.
         'servicerequest.write',
         'guest.manage',
         'alloggiati.submit',
+        'approval.decide',
+        'marketing.manage',
+        'verification.decision',
       ],
       defaultRoute: '/app/short-rent',
     });
@@ -143,7 +143,6 @@ export function deriveContextsFromRoles(user: UserWithRoles): DerivedContext[] {
       contextKey: 'long-rent',
       displayName: i18n.t('shell.longRentSubtitle'),
       roleKey: 'long_term_landlord',
-      // Same set as the backend bootstrap (ContextAccessBootstrap): property.* serves the property core only (A7-06).
       permissions: ['property.read', 'property.write', 'lease.read', 'lease.create', 'lease.sign', 'lease.register'],
       defaultRoute: '/app/long-rent',
     });

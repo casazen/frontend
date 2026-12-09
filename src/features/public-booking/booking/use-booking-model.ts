@@ -5,7 +5,7 @@ import { useDirectBookingQuote } from '@/queries/use-public-booking';
 import { useStayState } from '@/features/public-site/stay/use-stay-state';
 import { usePublicPropertyCalendar } from '@/features/public-site/stay/use-public-calendar';
 import { buildCalendarIndex, minNightsAt, rangeProblem } from '@/features/public-site/stay/stay-calendar-model';
-import { problemOfCode, problemOfRange, type StayProblemKind } from '@/features/public-booking/booking/stay-exits';
+import { limitOfProblem, problemOfCode, problemOfRange, type StayProblemKind } from '@/features/public-booking/booking/stay-exits';
 import type { BookingModel, QuoteView } from '@/features/public-booking/booking/booking-context';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { getProblemCode, getProblemMessage } from '@/lib/api-errors';
@@ -19,7 +19,6 @@ interface BookingModelInput {
   orgSlug: string;
   hostLabel: string;
   contactEmail: string | null;
-  /** The ages the guest gave (the checkout asks them); the quote uses them when every child has one, else the oldest age of a minor. */
   childrenAges?: readonly (number | null)[];
 }
 
@@ -41,16 +40,20 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
   const nights = nightsBetween(stay.checkIn, stay.checkOut);
   const acceptsBookings = property.acceptsBookings !== false;
 
-  // What the calendar already says of the stay, so the server is not asked about dates that cannot be had.
-  const calendarProblem = useMemo<{ problem: StayProblemKind; minNights?: number } | null>(() => {
+  const calendarProblem = useMemo<{ problem: StayProblemKind; minNights?: number; maxNights?: number } | null>(() => {
     if (calendar.status !== 'ready' || nights <= 0) return null;
     const index = buildCalendarIndex(calendar.days, calendar.today, calendar.end);
-    const problem = problemOfRange(rangeProblem(index, stay.checkIn, stay.checkOut));
-    return problem ? { problem, minNights: problem === 'minNights' ? minNightsAt(index, stay.checkIn) : undefined } : null;
+    const found = rangeProblem(index, stay.checkIn, stay.checkOut);
+    const problem = problemOfRange(found);
+    if (!problem) return null;
+    return {
+      problem,
+      minNights: problem === 'minNights' ? minNightsAt(index, stay.checkIn) : undefined,
+      maxNights: found?.kind === 'maxNights' ? found.maxNights : undefined,
+    };
   }, [calendar.status, calendar.days, calendar.today, calendar.end, nights, stay.checkIn, stay.checkOut]);
 
   const overCapacity = problems.includes('overCapacity');
-  // The guest said a pet comes and the home takes none: said at once, with the way out, and the home is not offered for booking.
   const petsNotAllowed = problems.includes('petsNotAllowed');
   // Every child has an age: that is what the quote is asked with, and the tax is exact. Otherwise the oldest age of a minor.
   const knownAges = useMemo(() => {
@@ -66,8 +69,9 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
       numberOfAdults: stay.adults,
       numberOfChildren: stay.children,
       ...(stay.children > 0 ? { childrenAges: knownAges ?? Array.from({ length: stay.children }, () => MINOR_MAX_AGE) } : {}),
+      ...(stay.pets ? { pets: true } : {}),
     };
-  }, [nights, calendarProblem, overCapacity, petsNotAllowed, property.id, stay.checkIn, stay.checkOut, stay.adults, stay.children, knownAges]);
+  }, [nights, calendarProblem, overCapacity, petsNotAllowed, property.id, stay.checkIn, stay.checkOut, stay.adults, stay.children, stay.pets, knownAges]);
   const query = useDirectBookingQuote(payload);
 
   const quote = useMemo<QuoteView>(() => {
@@ -76,10 +80,17 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
     if (nights <= 0) return { status: 'none' };
     if (calendarProblem) return { status: 'problem', ...calendarProblem };
     if (query.isError) {
-      const code = isAxiosError(query.error) ? getProblemCode(query.error.response?.data) : undefined;
-      const problem = problemOfCode(code);
+      const body = isAxiosError(query.error) ? query.error.response?.data : undefined;
+      const problem = problemOfCode(getProblemCode(body));
       if (problem !== 'failed') {
-        return { status: 'problem', problem, minNights: property.minNights ?? undefined, maxGuests: property.maxGuests };
+        const limit = limitOfProblem(body);
+        return {
+          status: 'problem',
+          problem,
+          minNights: (problem === 'minNights' ? limit : undefined) ?? property.minNights ?? undefined,
+          maxNights: problem === 'maxNights' ? limit : undefined,
+          maxGuests: property.maxGuests,
+        };
       }
       return {
         status: 'error',
@@ -88,7 +99,13 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
       };
     }
     if (query.data && !query.isPlaceholderData) {
-      return { status: 'ready', quote: query.data, estimatedTax: stay.children > 0 && !knownAges && query.data.touristTax.ageRulesApply };
+      const agesGuessed = stay.children > 0 && !knownAges;
+      return {
+        status: 'ready',
+        quote: query.data,
+        estimatedTax: agesGuessed && query.data.touristTax.ageRulesApply,
+        estimatedChildren: agesGuessed && query.data.childAgesMatter === true,
+      };
     }
     return { status: 'loading', stale: query.data ?? null };
   }, [overCapacity, petsNotAllowed, nights, calendarProblem, query, property.maxGuests, property.minNights, stay.children, knownAges, t]);
@@ -104,7 +121,6 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
   }, [calendar.status, calendar.days, calendar.today, property.nightlyRate]);
 
   const canBook = quote.status === 'ready' && online && acceptsBookings;
-  // The checkout is given the whole stay of the address, the pet included: what the guest said is not lost on the way to it.
   const checkoutHref = canBook ? linkTo(buildPropertyCheckoutPath(orgSlug, property)) : null;
 
   return {
@@ -123,7 +139,7 @@ export function useBookingModel({ property, orgSlug, hostLabel, contactEmail, ch
     online,
     acceptsBookings,
     fromPriceCents,
-    currency: quote.status === 'ready' ? quote.quote.currency : property.currency || 'EUR',
+    currency: quote.status === 'ready' ? quote.quote.currency : property.currency,
     checkoutHref,
     linkTo,
   };

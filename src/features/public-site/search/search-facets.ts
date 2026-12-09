@@ -1,7 +1,12 @@
+import type { TFunction } from 'i18next';
 import { SITE_TAGS, countTags, isSiteTag, type SiteTag } from '@/features/public-site/cards/site-tags';
 import { maxGuestsOf } from '@/features/public-site/home/home-model';
+import { formatPrice, formatPriceAmount } from '@/features/public-site/stay/stay-format';
+import { currencyCodeOf } from '@/lib/money-format';
 import type { PublicStayCard, PublicStaysFacets } from '@/types/public-stays.types';
 import { AREA_STEP, PRICE_STEP, areaBounds, boundsFromRange, priceBounds, type Bounds } from './filters-model';
+
+export type FacetsCurrencyState = 'pending' | 'one' | 'mixed' | 'none';
 
 /**
  * What the controls of the results need to know about the homes they search (DB-07c): how many guests a home takes, how far the price
@@ -11,39 +16,44 @@ import { AREA_STEP, PRICE_STEP, areaBounds, boundsFromRange, priceBounds, type B
  * care where it comes from.
  */
 export interface SearchFacets {
-  /** Most guests any home takes; `undefined` while that is not known (the picker then has no limit). */
   maxGuests: number | undefined;
-  /** In euros per night; `null` when the homes do not differ. */
   prices: Bounds | null;
-  /** In square metres. */
   areas: Bounds | null;
   tags: { tag: SiteTag; count: number }[];
-  /** What the price sliders and their chips are written in (ISO 4217: `EUR`, or `CHF` for the homes in Switzerland). */
-  currency: string;
+  currency: string | null;
+  currencyState: FacetsCurrencyState;
 }
 
-const DEFAULT_CURRENCY = 'EUR';
+export type FacetsCurrency = Pick<SearchFacets, 'currency' | 'currencyState'>;
 
-/** Nothing is known yet: no limits, no slider, no label. */
-export const NO_FACETS: SearchFacets = { maxGuests: undefined, prices: null, areas: null, tags: [], currency: DEFAULT_CURRENCY };
+export const NO_FACETS: SearchFacets = { maxGuests: undefined, prices: null, areas: null, tags: [], currency: null, currencyState: 'pending' };
 
-/** The facets of a booking site, from every home of it. */
-export function facetsOfCards(cards: readonly PublicStayCard[]): SearchFacets {
-  const currencies = new Set(cards.map((card) => card.price.currency).filter(Boolean));
+function currencyOfCodes(codes: ReadonlySet<string>): FacetsCurrency {
+  if (codes.size === 1) return { currency: [...codes][0], currencyState: 'one' };
+  return { currency: null, currencyState: codes.size === 0 ? 'none' : 'mixed' };
+}
+
+export function facetsOfCards(cards: readonly PublicStayCard[] | undefined): SearchFacets {
+  if (!cards) return NO_FACETS;
+  const codes = new Set<string>();
+  for (const card of cards) {
+    const code = currencyCodeOf(card.price.currency);
+    if (code) codes.add(code);
+  }
   return {
     maxGuests: maxGuestsOf(cards),
     prices: priceBounds(cards),
     areas: areaBounds(cards),
     tags: countTags(cards),
-    // The homes of a site share their currency; if they ever do not, the sliders speak euros.
-    currency: currencies.size === 1 ? [...currencies][0] : DEFAULT_CURRENCY,
+    ...currencyOfCodes(codes),
   };
 }
 
-/** The facets the server worked out for the place asked in the search across all the sites. */
 export function facetsOfServer(facets: PublicStaysFacets | null | undefined): SearchFacets {
-  if (!facets) return NO_FACETS;
+  if (facets === undefined) return NO_FACETS;
+  if (facets === null) return { ...NO_FACETS, currencyState: 'none' };
   const counts = new Map(facets.tags.filter((item) => isSiteTag(item.tag)).map((item) => [item.tag, item.count]));
+  const currency = currencyCodeOf(facets.currency);
   return {
     maxGuests: facets.maxGuests > 0 ? facets.maxGuests : undefined,
     prices: boundsFromRange(
@@ -53,6 +63,12 @@ export function facetsOfServer(facets: PublicStaysFacets | null | undefined): Se
     ),
     areas: boundsFromRange(facets.minAreaSqm, facets.maxAreaSqm, AREA_STEP),
     tags: SITE_TAGS.filter((tag) => counts.has(tag)).map((tag) => ({ tag, count: counts.get(tag) ?? 0 })),
-    currency: facets.currency || DEFAULT_CURRENCY,
+    currency,
+    currencyState: currency ? 'one' : 'none',
   };
+}
+
+export function writeFacetPrice(value: number, facets: FacetsCurrency, locale: string, t: TFunction): string {
+  if (facets.currencyState === 'mixed' || facets.currencyState === 'pending') return formatPriceAmount(value * 100, locale);
+  return formatPrice(value * 100, facets.currency, locale, t);
 }

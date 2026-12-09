@@ -1,6 +1,6 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
@@ -12,11 +12,13 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Breadcrumb } from '@/components/shared/breadcrumb';
+import { useOptionalWizard } from '@/components/shared/wizard/wizard-context';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { WizardSummary } from '@/components/shared/wizard/wizard-summary';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useBooking } from '@/queries/use-bookings';
 import {
   useCheckoutWizard,
@@ -28,9 +30,11 @@ import {
 } from '@/features/compliance/use-compliance';
 import { GuestDataNotice } from '@/features/bookings/components/guest-data-notice';
 import { hasStayStarted } from '@/features/bookings/lib/stay-actions';
+import { isSwissNotification } from '@/features/bookings/lib/swiss-stay-notice';
 import {
   CHECKOUT_WIZARD_STEPS,
   type CheckoutWizardCompleteResult,
+  type CheckoutWizardProgressCommand,
   type CheckoutWizardState,
   type CheckoutWizardStepId,
 } from '@/types/compliance.types';
@@ -47,9 +51,12 @@ import {
   CleaningStep,
   PropertyReadyStep,
   StaySummaryStep,
+  SwissNotificationStep,
   TouristTaxStep,
 } from './components/checkout-wizard-steps';
 import { CheckoutDone } from './components/checkout-wizard-done';
+import { CheckoutGuestDataSubflow } from './components/checkout-guest-data-subflow';
+import { channelManagerLinked } from './lib/checkout-result';
 
 /**
  * Check-out of a stay (CO-08, CO-17, A5-24). The wizard is opened (`checkout-wizard/start`, same rules as
@@ -60,6 +67,10 @@ import { CheckoutDone } from './components/checkout-wizard-done';
  * wizard resumes where it was, on the web or in the app. When the host never registered the arrival of a confirmed
  * booking the page offers "Registra arrivo e procedi" instead of a 409 dead end. When the stay is closed the wizard says
  * "What happens now"; after that the page shows what was declared and lets the host declare the property ready.
+ *
+ * There is no way out of the open wizard but "Save and exit" (E08/F04/US01, NF-45, NF-02): the guests' data that Alloggiati Web needs are completed in a
+ * panel over the wizard, in the Alloggiati step and in the card of the arrival that was never registered, and the panel gives back the same step with its
+ * answers. The pages that are not the wizard (the booking that cannot be loaded, the stay already closed, the check-out not available) keep their way back.
  */
 export function CheckoutWizardPage() {
   const { id } = useParams<{ id: string }>();
@@ -73,6 +84,9 @@ export function CheckoutWizardPage() {
   // Set when the host closes the stay in this visit: the booking becomes "checked out" at once, and the confirmation
   // "What happens now" must stay on screen instead of giving way to the summary of a closed stay.
   const [closedHere, setClosedHere] = useState<CheckoutWizardCompleteResult | null>(null);
+  // The panel that completes the guests' data from the card of the arrival that was never registered (the one of the Alloggiati step is the wizard's own).
+  const [guestDataOpen, setGuestDataOpen] = useState(false);
+  const arrivalGuestData = useAlloggiatiStatus(bookingId, booking?.status === 'Confirmed');
 
   if (bookingLoading) {
     return <LoadingScreen message={t('compliance.checkout.loading')} />;
@@ -122,6 +136,7 @@ export function CheckoutWizardPage() {
   }
 
   const arrivalMissing = booking.status === 'Confirmed' && hasStayStarted(booking);
+  const wizardState = arrivalRegistered || closedHere !== null ? start.data : undefined;
   if (!closedHere && !arrivalRegistered && !arrivalMissing) {
     return (
       <AppShell>
@@ -150,7 +165,7 @@ export function CheckoutWizardPage() {
               <CardDescription>{t('compliance.checkout.arrivalMissingHint', { guest: guestName })}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <GuestDataNotice bookingId={bookingId} />
+              <GuestDataNotice bookingId={bookingId} inline onComplete={() => setGuestDataOpen(true)} busy={registerArrival.isPending} />
               {registerArrival.isError && (
                 <p role="alert" className="text-sm text-destructive">
                   {getProblemMessage(registerArrival.error, t) ?? t('compliance.checkout.startFailed')}
@@ -168,6 +183,14 @@ export function CheckoutWizardPage() {
               </Button>
             </CardContent>
           </Card>
+        )}
+        {arrivalMissing && (
+          <CheckoutGuestDataSubflow
+            bookingId={bookingId}
+            open={guestDataOpen}
+            onOpenChange={setGuestDataOpen}
+            description={isSwissNotification(arrivalGuestData.data?.guestNotification) ? t('compliance.checkout.guestData.descriptionSwiss') : undefined}
+          />
         )}
 
         {arrivalRegistered && start.isLoading && (
@@ -188,17 +211,18 @@ export function CheckoutWizardPage() {
           </div>
         )}
 
-        {(arrivalRegistered || closedHere) && start.data && (
+        {wizardState && (
           <CheckoutWizardForm
             key={bookingId}
             bookingId={bookingId}
             guestName={guestName}
-            state={start.data}
+            state={wizardState}
             onClosed={setClosedHere}
+            channelManager={channelManagerLinked(booking.octorateSync)}
           />
         )}
 
-        {!closedHere && (
+        {!closedHere && !wizardState && (
           <Button variant="ghost" asChild>
             <Link to={`/app/short-rent/bookings/${bookingId}`}>
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -211,8 +235,15 @@ export function CheckoutWizardPage() {
   );
 }
 
-/** The fields of one step: the step components, fed from the form of the wizard. */
-function CheckoutStepPanel({ step, state }: { step: CheckoutWizardStepId; state: CheckoutWizardState }) {
+function CheckoutStepPanel({
+  step,
+  state,
+  onCompleteGuestData,
+}: {
+  step: CheckoutWizardStepId;
+  state: CheckoutWizardState;
+  onCompleteGuestData: () => void;
+}) {
   const form = useFormContext<CheckoutAnswers>();
   const answers = useWatch({ control: form.control }) as CheckoutAnswers;
   const change = useCallback(
@@ -227,8 +258,14 @@ function CheckoutStepPanel({ step, state }: { step: CheckoutWizardStepId; state:
   switch (step) {
     case 'stay-summary':
       return <StaySummaryStep state={state} draft={answers} onChange={change} />;
-    case 'alloggiati':
-      return <AlloggiatiStep state={state} />;
+    case 'alloggiati': {
+      const kind = state.guestNotification?.kind;
+      return isSwissNotification(kind) ? (
+        <SwissNotificationStep state={state} kind={kind} onCompleteGuestData={onCompleteGuestData} />
+      ) : (
+        <AlloggiatiStep state={state} onCompleteGuestData={onCompleteGuestData} />
+      );
+    }
     case 'cleaning':
       return <CleaningStep state={state} draft={answers} onChange={change} />;
     case 'tourist-tax':
@@ -243,7 +280,6 @@ function CheckoutStepPanel({ step, state }: { step: CheckoutWizardStepId; state:
   }
 }
 
-/** What the host answered so far, before the last button: each answer links back to its step. */
 function CheckoutSummary({ answers }: { answers: CheckoutAnswers }) {
   const { t } = useTranslation();
   const cleaning =
@@ -277,81 +313,164 @@ function CheckoutSummary({ answers }: { answers: CheckoutAnswers }) {
   );
 }
 
-/** The 5 steps of an open wizard, starting from the progress saved on the server. */
+interface SaveAndExitProps {
+  bookingId: string;
+  save: (command: CheckoutWizardProgressCommand) => Promise<unknown>;
+  busy: boolean;
+  onExiting: (exiting: boolean) => void;
+}
+
+function SaveAndExit({ bookingId, save, busy, onExiting }: SaveAndExitProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { getValues } = useFormContext<CheckoutAnswers>();
+  const stepId = useOptionalWizard()?.stepId;
+
+  const saveAndExit = async () => {
+    if (busy || !stepId) return;
+    onExiting(true);
+    try {
+      await save(progressCommand(getValues(), stepId as CheckoutWizardStepId));
+    } catch {
+      onExiting(false);
+      return;
+    }
+    navigate(`/app/short-rent/bookings/${bookingId}`);
+  };
+
+  return (
+    <div className="flex justify-end">
+      <Button
+        type="button"
+        variant="ghost"
+        className="min-h-11"
+        disabled={busy}
+        loading={busy}
+        onClick={() => void saveAndExit()}
+        data-testid="checkout-save-exit"
+      >
+        {t('compliance.checkout.saveAndExit')}
+      </Button>
+    </div>
+  );
+}
+
 function CheckoutWizardForm({
   bookingId,
   guestName,
   state,
   onClosed,
+  channelManager,
 }: {
   bookingId: string;
   guestName: string;
   state: CheckoutWizardState;
   onClosed: (result: CheckoutWizardCompleteResult) => void;
+  channelManager: boolean;
 }) {
   const { t } = useTranslation();
   const saveProgress = useSaveCheckoutProgress(bookingId);
   const completeCheckout = useCompleteCheckoutWizard(bookingId);
-  const { mutate: saveProgressNow } = saveProgress;
+  const { mutate: saveProgressNow, mutateAsync: saveProgressAsync } = saveProgress;
+  // The panel that completes the guests' data, over the wizard (opened from the Alloggiati step): it is not a step, so the answers and the step stay as they are.
+  const [guestDataOpen, setGuestDataOpen] = useState(false);
+  // "Save and exit" is on its way: "Continue", the last button, "Back" and the list of steps take no press meanwhile (a second request of the same wizard would race the save).
+  const [exiting, setExiting] = useState(false);
+  // The same, for the changes of step that still get through (a link of the summary, the address): they save no progress while the host is leaving. A ref, because the
+  // function that is called on a change of step must not read the state of an earlier render.
+  const exitingRef = useRef(false);
+  const onExiting = useCallback((value: boolean) => {
+    exitingRef.current = value;
+    setExiting(value);
+  }, []);
 
+  const swiss = isSwissNotification(state.guestNotification?.kind);
+  // The step keeps its id `alloggiati` for a Swiss stay, so that a wizard saved on it resumes there; only its words change.
+  const textsOf = (stepId: CheckoutWizardStepId) => (swiss && stepId === 'alloggiati' ? 'guestNotification' : stepId);
   const steps: WizardStep<CheckoutAnswers>[] = CHECKOUT_WIZARD_STEPS.map((stepId) => ({
     id: stepId,
-    label: t(`compliance.checkout.steps.${stepId}.label`),
-    title: t(`compliance.checkout.steps.${stepId}.title`),
-    purpose: t(`compliance.checkout.steps.${stepId}.hint`),
+    label: t(`compliance.checkout.steps.${textsOf(stepId)}.label`),
+    title: t(`compliance.checkout.steps.${textsOf(stepId)}.title`),
+    purpose: t(`compliance.checkout.steps.${textsOf(stepId)}.hint`),
     schema: checkoutStepSchemas[stepId],
-    render: () => <CheckoutStepPanel step={stepId} state={state} />,
+    nextDisabled: exiting,
+    render: () => <CheckoutStepPanel step={stepId} state={state} onCompleteGuestData={() => setGuestDataOpen(true)} />,
   }));
 
-  /** Lands on a step: the answers so far are saved, and the wizard reopens there, on the web or in the app. */
+  /**
+   * Lands on a step: the answers so far are saved, and the wizard reopens there, on the web or in the app. Not while "Save and exit" is saving the answers on the
+   * step the host leaves from: a second save would race it, and the one that answers last would decide where the wizard reopens.
+   */
   const onStepChange = useCallback(
-    ({ to, values }: { to: string; values: CheckoutAnswers }) => saveProgressNow(progressCommand(values, to as CheckoutWizardStepId)),
+    ({ to, values }: { to: string; values: CheckoutAnswers }) => {
+      if (exitingRef.current) return;
+      saveProgressNow(progressCommand(values, to as CheckoutWizardStepId));
+    },
     [saveProgressNow]
   );
 
   return (
-    <WizardShell<CheckoutAnswers, CheckoutWizardCompleteResult>
-      id={`checkout-${bookingId}`}
-      steps={steps}
-      defaultValues={answersFromState(state)}
-      initialStepId={stepFromState(state)}
-      finishLabel={t('compliance.checkout.complete')}
-      finishFailedMessage={t('compliance.checkout.completeFailed')}
-      onFinish={async (values) => {
-        const result = await completeCheckout.mutateAsync(completeCommand(values));
-        onClosed(result);
-        return result;
-      }}
-      onStepChange={onStepChange}
-      // The server remembers the answers too, and so does the app: a draft of a step behind the one the server is on is older
-      // than what the server knows, and would put old answers over newer ones.
-      draft={{
-        accept: (saved) =>
-          CHECKOUT_WIZARD_STEPS.indexOf(saved.step as CheckoutWizardStepId) >= CHECKOUT_WIZARD_STEPS.indexOf(stepFromState(state)),
-      }}
-      // Reopening the confirmation (a typed address) when nothing was closed here: there is nothing to confirm, start over.
-      renderDone={({ result }) =>
-        result ? <CheckoutDone bookingId={bookingId} guestName={guestName} result={result} /> : <Navigate to={{ search: '' }} replace />
-      }
-      aboveFooter={
-        saveProgress.isError ? (
-          <p role="alert" className="text-sm text-destructive" data-testid="checkout-progress-error">
-            {getProblemMessage(saveProgress.error, t) ?? t('compliance.checkout.progressSaveFailed')}
-          </p>
-        ) : undefined
-      }
-      testIds={{
-        root: 'checkout-wizard-form',
-        back: 'checkout-step-back',
-        next: 'checkout-step-next',
-        finish: 'checkout-complete-button',
-        finishError: 'checkout-complete-error',
-      }}
-    />
+    <>
+      <WizardShell<CheckoutAnswers, CheckoutWizardCompleteResult>
+        id={`checkout-${bookingId}`}
+        steps={steps}
+        defaultValues={answersFromState(state)}
+        initialStepId={stepFromState(state)}
+        finishLabel={t('compliance.checkout.complete')}
+        finishFailedMessage={t('compliance.checkout.completeFailed')}
+        onFinish={async (values) => {
+          const result = await completeCheckout.mutateAsync(completeCommand(values));
+          onClosed(result);
+          return result;
+        }}
+        onStepChange={onStepChange}
+        navigationDisabled={exiting}
+        draft={{
+          accept: (saved) =>
+            CHECKOUT_WIZARD_STEPS.indexOf(saved.step as CheckoutWizardStepId) >= CHECKOUT_WIZARD_STEPS.indexOf(stepFromState(state)),
+        }}
+        renderDone={({ result }) =>
+          result ? (
+            <CheckoutDone bookingId={bookingId} guestName={guestName} result={result} channelManager={channelManager} />
+          ) : (
+            <Navigate to={{ search: '' }} replace />
+          )
+        }
+        aboveFooter={
+          saveProgress.isError ? (
+            <p role="alert" className="text-sm text-destructive" data-testid="checkout-progress-error">
+              {getProblemMessage(saveProgress.error, t) ?? t('compliance.checkout.progressSaveFailed')}
+            </p>
+          ) : undefined
+        }
+        // Where the link back to the booking was: under the bar of the buttons, after the wizard. Not above the bar, between the message of a refused closing and the
+        // bar: on a phone the page scrolls that message in and the toast comes up over the room of the bar, and a button in between pushes the buttons into the toast.
+        belowFooter={
+          <SaveAndExit
+            bookingId={bookingId}
+            save={saveProgressAsync}
+            busy={saveProgress.isPending || completeCheckout.isPending}
+            onExiting={onExiting}
+          />
+        }
+        testIds={{
+          root: 'checkout-wizard-form',
+          back: 'checkout-step-back',
+          next: 'checkout-step-next',
+          finish: 'checkout-complete-button',
+          finishError: 'checkout-complete-error',
+        }}
+      />
+      <CheckoutGuestDataSubflow
+        bookingId={bookingId}
+        open={guestDataOpen}
+        onOpenChange={setGuestDataOpen}
+        description={swiss ? t('compliance.checkout.guestData.descriptionSwiss') : undefined}
+      />
+    </>
   );
 }
 
-/** After the check-out: what the host declared and, while the property is not ready, the declaration "ready". */
 function CheckoutClosed({ bookingId }: { bookingId: string }) {
   const { t, i18n } = useTranslation();
   const wizard = useCheckoutWizard(bookingId);

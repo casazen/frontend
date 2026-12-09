@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Wallet } from 'lucide-react';
+import { PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { getHttpStatus } from '@/lib/api-errors';
+import { cn } from '@/lib/utils';
 import { useSupplierPaymentsAccount } from '@/queries/use-supplier-payments';
 import { InvoiceData } from './invoice-data';
 import { PaymentsFocus } from './payments-focus';
 import { PAYMENTS_TAB, stripeMarkOf } from './payments-model';
 
-/** "Controlliamo con Stripe…": said while the account is read from Stripe, announced once to a screen reader. */
 function CheckingNote() {
   const { t } = useTranslation();
   return (
@@ -34,7 +35,6 @@ function CheckingNote() {
 export function SupplierPaymentsPanel() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  // Read once: the marks leave the address below, and the outcome they stand for stays on the page.
   const [mark] = useState(() => stripeMarkOf(searchParams));
   const marksInAddress = stripeMarkOf(searchParams) !== null;
   const account = useSupplierPaymentsAccount(mark !== null);
@@ -46,7 +46,6 @@ export function SupplierPaymentsPanel() {
       (params) => {
         params.delete('stripe_return');
         params.delete('stripe_refresh');
-        // The marks were what said "payments" to the page: without them the tab has to be in the address.
         params.set('tab', PAYMENTS_TAB);
         return params;
       },
@@ -86,9 +85,10 @@ export function SupplierPaymentsPanel() {
 
   return (
     <div className="space-y-8" data-testid="supplier-payments-page">
-      {account.askingStripe ? <CheckingNote /> : null}
-      <PaymentsFocus account={data} mark={mark} checking={account.askingStripe} onCheckAgain={account.askStripeAgain} />
-      <InvoiceData />
+      <div className={cn(PAGE_COLUMNS, 'gap-8')}>
+        <PaymentsFocus account={data} mark={mark} checking={account.askingStripe} onCheckAgain={account.askStripeAgain} />
+        <InvoiceData />
+      </div>
     </div>
   );
 }

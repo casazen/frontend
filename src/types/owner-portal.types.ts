@@ -1,9 +1,6 @@
 import type { BookingStatus } from './booking.types';
+import type { ReportPeriodInfo, TrendBucket, TrendUnit, WeightedFigures } from './report.types';
 
-/**
- * Property summary for owner portal (ADR-011-R8): basic property info with occupancy and revenue.
- * Guest data is masked per ADR-011-R3.
- */
 export interface OwnerPortalProperty {
   propertyId: string;
   propertyName: string;
@@ -11,14 +8,11 @@ export interface OwnerPortalProperty {
   totalBookings: number;
   totalRevenue: number;
   occupancyRate: number;
+  currency?: string;
   recentBookings: OwnerPortalBookingSummary[];
 }
 
-/**
- * Booking summary with guest data masked (ADR-011-R3): names NULL, emails NULL, phones NULL.
- * Only dates, channel, and amounts visible.
- */
-export interface OwnerPortalBookingSummary {
+interface OwnerPortalBookingSummary {
   bookingId: string;
   checkInDate: string;
   checkOutDate: string;
@@ -27,51 +21,61 @@ export interface OwnerPortalBookingSummary {
   status: BookingStatus;
 }
 
-/**
- * Monthly statement summary for owner portal (ADR-011-R2).
- * Only published statements are visible.
- */
-export interface OwnerPortalStatement {
-  statementId: string;
-  propertyId: string;
-  propertyName: string;
-  month: number;
-  year: number;
-  totalRevenue: number;
-  agencyCommission: number;
-  netAmount: number;
-  publishedAt: string;
+type OwnerPortalGroupBy = 'none' | 'property';
+
+export interface OwnerPortalReportQuery {
+  from: string;
+  to: string;
+  propertyId?: string;
+  groupBy: OwnerPortalGroupBy;
+  compare: boolean;
+  currency?: string;
 }
 
-/**
- * Invoice summary for owner portal (ADR-011-R2).
- * Invoices received by the owner from the agency.
- */
-export interface OwnerPortalInvoice {
-  invoiceId: string;
-  invoiceNumber: string;
-  invoiceDate: string;
-  amount: number;
-  description: string;
-  isPaid: boolean;
+interface OwnerPortalRow {
+  key: string;
+  propertyId: string | null;
+  label: string;
+  figures: WeightedFigures;
+  previousYear: WeightedFigures | null;
+  revenueDeltaPercent: number | null;
+  occupancyDeltaPoints: number | null;
+  adrDeltaPercent: number | null;
+  revParDeltaPercent: number | null;
+  revenueShare: number | null;
 }
 
-/**
- * Withholding tax summary for owner portal (ADR-011-R2).
- * Aggregated withholding information for tax purposes.
- */
-export interface OwnerPortalWithholding {
-  year: number;
-  totalWithheld: number;
-  details: OwnerPortalWithholdingDetail[];
+export interface OwnerPortalOverview {
+  title: string;
+  basis: string;
+  currency: string;
+  currencies?: string[];
+  groupBy: OwnerPortalGroupBy;
+  period: ReportPeriodInfo;
+  comparePeriod: ReportPeriodInfo | null;
+  /** A row for each property of the owner; none unless cut by property. */
+  rows: OwnerPortalRow[];
+  total: OwnerPortalRow;
 }
 
-/**
- * Detailed withholding entry.
- */
-export interface OwnerPortalWithholdingDetail {
-  propertyId: string;
-  propertyName: string;
-  month: number;
-  amountWithheld: number;
+interface OwnerPortalSeries {
+  key: string;
+  propertyId: string | null;
+  label: string;
+  points: WeightedFigures[];
+  /** The same buckets one year earlier, null where there was nothing to compare with; empty unless the trend compared. */
+  previousYear: (WeightedFigures | null)[];
+}
+
+export interface OwnerPortalTrend {
+  title: string;
+  basis: string;
+  currency: string;
+  currencies?: string[];
+  groupBy: OwnerPortalGroupBy;
+  unit: TrendUnit;
+  period: ReportPeriodInfo;
+  comparePeriod: ReportPeriodInfo | null;
+  buckets: TrendBucket[];
+  series: OwnerPortalSeries[];
 }

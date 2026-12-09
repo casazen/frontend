@@ -11,11 +11,15 @@ describe('safeReturnTo', () => {
     'https://evil.example/register',
     '//evil.example/register',
     '/\\evil.example',
+    // Browsers drop tab and newline while they parse a URL, so `/<tab>/evil.example` would be followed as `//evil.example`.
+    '/\t/evil.example',
+    '/\n/evil.example',
+    '/app\tx',
     'javascript:alert(1)',
     'register',
     '/app\u0000',
     '',
-  ])('unsafeOrForeign_%s_IsRejected', (value) => {
+  ])('unsafeOrForeign_%j_IsRejected', (value) => {
     expect(safeReturnTo(value)).toBeNull();
   });
 
@@ -30,5 +34,18 @@ describe('currentReturnTo', () => {
     expect(currentReturnTo({ pathname: '/register', search: '?inviteToken=abc', hash: '#top' })).toBe(
       '/register?inviteToken=abc#top',
     );
+  });
+
+  it('currentReturnTo_CallbackPageOfTheChannelManager_LeavesTheCodeAndTheStateOut', () => {
+    expect(
+      currentReturnTo({ pathname: '/app/short-rent/integrations/octorate', search: '?code=the-code&state=the-state', hash: '' }),
+    ).toBe('/app/short-rent/integrations/octorate');
+    expect(
+      currentReturnTo({
+        pathname: '/app/short-rent/integrations/octorate',
+        search: '?step=why&error=access_denied&state=the-state',
+        hash: '#top',
+      }),
+    ).toBe('/app/short-rent/integrations/octorate?step=why#top');
   });
 });

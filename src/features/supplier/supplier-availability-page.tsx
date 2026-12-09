@@ -1,12 +1,12 @@
+import { CalendarDays } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { PageHeader } from '@/components/layout/page-header';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { NavChildLinks } from '@/components/layout/nav-child-links';
 import { FocusBlock } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
-import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { SkeletonList } from '@/components/ui/skeleton';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -25,12 +25,6 @@ import { agendaParams, agendaRange, eachDay, readAgendaView, type AgendaView } f
 import { pendingFreeEventDates } from './lib/free-events';
 import { buildWorkingDays } from './lib/supplier-agenda';
 
-/**
- * Agenda e disponibilità (SP-07a): the jobs and the commitments of the supplier as a day, a week or a month, the days it closed,
- * and the hours it works in a normal week. The view and the day are in the address (`?vista=giorno|settimana|mese`, `?data=`):
- * a phone starts from the day, a computer from the week. The calendar events marked "Disponibile" that wait for an answer are
- * the one block that asks for something. A day is closed or reopened from its page (a day of the week or of the month opens it).
- */
 export function SupplierAvailabilityPage() {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
@@ -41,7 +35,6 @@ export function SupplierAvailabilityPage() {
   const requestedDate = params.get('data') ?? '';
   const date = isStayDate(requestedDate) ? requestedDate : today;
   const { from, to } = agendaRange(view, date);
-  // The hours are changed in this page (SP-07b): the block that asks for them and the section of the hours open the same editor.
   const [editingHours, setEditingHours] = useState(false);
 
   const agendaQuery = useSupplierAgendaCalendar(from, to);
@@ -54,7 +47,6 @@ export function SupplierAvailabilityPage() {
   const agenda = agendaQuery.data;
   const freeEvents = freeEventsQuery.data?.items;
   const pendingDates = useMemo(() => pendingFreeEventDates(freeEvents ?? []), [freeEvents]);
-  // A failed check shows nothing: the agenda is still right, and the check is read again the next time the page opens.
   const conflictsData = conflictsQuery.data;
   const conflicts = conflictsData && Array.isArray(conflictsData.items) ? conflictsData.items : undefined;
   const conflictMarks = useMemo(() => conflictSeverities(conflicts), [conflicts]);
@@ -67,6 +59,7 @@ export function SupplierAvailabilityPage() {
             closedDays: agenda.closedDays,
             timeOff: agenda.timeOff,
             blocks: agenda.blocks,
+            guestOrders: agenda.guestOrders,
             requests: agenda.requests,
             conflicts: conflictMarks,
           })
@@ -90,18 +83,9 @@ export function SupplierAvailabilityPage() {
 
   // The one thing the page asks for: the answers on the calendar events marked "Disponibile"; if there are none, the hours; if they
   // are set, the jobs whose time does not fit them (without hours every job would be one).
+  // A read that failed is the error state of the app (what failed, the server's reason and the retry), not a warning with a button of its own.
   const notice = freeEventsQuery.isError ? (
-    <Alert
-      variant="warning"
-      data-testid="free-events-error"
-      action={
-        <Button size="sm" variant="outline" onClick={() => void freeEventsQuery.refetch()}>
-          {t('supplier.retry')}
-        </Button>
-      }
-    >
-      {t('supplier.freeEventsLoadError')}
-    </Alert>
+    <ErrorState testId="free-events-error" title={t('supplier.freeEventsLoadError')} error={freeEventsQuery.error} onRetry={() => void freeEventsQuery.refetch()} />
   ) : freeEventsQuery.isLoading ? (
     <p className="text-sm text-foreground/70" role="status" data-testid="free-events-loading">
       {t('supplier.freeEventsLoading')}
@@ -125,7 +109,8 @@ export function SupplierAvailabilityPage() {
 
   return (
     <div className="min-w-0 space-y-6" data-testid="supplier-availability-page">
-      <PageHeader
+      <ServicePageHeader
+        icon={CalendarDays}
         title={t('supplier.agenda.title')}
         description={t('supplier.agenda.description')}
         crumbs="auto"
@@ -134,7 +119,7 @@ export function SupplierAvailabilityPage() {
 
       {notice}
 
-      <div className="space-y-4" data-testid="supplier-agenda">
+      <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-2 sm:p-5" data-testid="supplier-agenda">
         <AgendaToolbar
           view={view}
           date={date}

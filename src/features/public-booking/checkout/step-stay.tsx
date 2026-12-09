@@ -18,16 +18,10 @@ import '@/features/public-booking/checkout/checkout.css';
 interface StepStayProps {
   draft: CheckoutDraft;
   onDraft: (patch: Partial<CheckoutDraft>) => void;
-  /** One slot per child, as many as the stay has. */
   ages: (number | null)[];
   onNext: () => void;
 }
 
-/**
- * Step 1, «Il soggiorno» (DB-05): the dates and the guests of the stay (the same pickers as the property page, the stay in the
- * address), the age of each child when the tourist tax depends on it, how the guest wants to book, and a note for the host. One
- * decision here, one button: «Continua». What is wrong with the stay is said with its way out (`StayProblem`).
- */
 export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
   const { t, i18n } = useTranslation();
   const model = useBooking();
@@ -35,12 +29,13 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
   const locale = siteLocale(i18n.language);
   const [datesOpen, setDatesOpen] = useState(false);
 
-  const ageRulesApply = quote.status === 'ready' && quote.quote.touristTax.ageRulesApply;
-  const askAges = stay.children > 0 && (ageRulesApply || ages.some((age) => age !== null));
+  const taxNeedsAges = quote.status === 'ready' && quote.quote.touristTax.ageRulesApply;
+  const priceNeedsAges = quote.status === 'ready' && quote.quote.childAgesMatter === true;
+  const askAges = stay.children > 0 && (taxNeedsAges || priceNeedsAges || ages.some((age) => age !== null));
+  const agesHint = priceNeedsAges ? t(taxNeedsAges ? 'publicCheckout.stay.agesHintPriceAndTax' : 'publicCheckout.stay.agesHintPrice') : undefined;
   const agesMissing = askAges && ages.some((age) => age === null);
   const value = { checkIn: stay.checkIn, checkOut: stay.checkOut, adults: stay.adults, children: stay.children, pets: stay.pets };
 
-  // Why the button waits, in words: the guest is never left with a button that does nothing and no reason.
   let waiting: string | null = null;
   if (!online) waiting = t('publicCheckout.offline');
   else if (quote.status === 'none') waiting = t('publicCheckout.stay.chooseDates');
@@ -115,7 +110,7 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
         <GuestsPicker value={stay} onChange={setStay} maxGuests={property.maxGuests} petsAllowed={petsAllowed} />
         {askAges ? (
           <div className="mt-3">
-            <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing />
+            <ChildrenAgesFields ages={ages} onChange={(next) => onDraft({ childrenAges: next })} idPrefix="checkout" showMissing hint={agesHint} />
           </div>
         ) : null}
       </section>

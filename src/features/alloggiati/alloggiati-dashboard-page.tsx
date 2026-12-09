@@ -1,3 +1,4 @@
+import { ComplianceQueue } from '@/features/compliance/components/compliance-queue';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -6,6 +7,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { FocusBlock, PlainSection } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { ComplianceRow } from '@/features/compliance/components/compliance-row';
@@ -18,7 +20,6 @@ import { formatRecordDate, isAlloggiatiSent } from './alloggiati-status.utils';
 
 const bookingPath = (row: AlloggiatiSummaryDto) => `/app/short-rent/bookings/${row.bookingId}?tab=alloggiati`;
 
-/** What comes first: a communication that failed, then one to send, then the ones that wait for the arrival day, and last the sent ones. */
 function rank(row: AlloggiatiSummaryDto): number {
   if (row.status === 'Errore' || row.status === 'Rifiutato') return 0;
   if (row.status === 'DaInviareManualmente') return 1;
@@ -30,12 +31,10 @@ function deadlineTime(row: AlloggiatiSummaryDto): number {
   return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
 }
 
-/** Most pressing first: by kind, then what is past its deadline, then the nearest deadline. */
 function byUrgency(a: AlloggiatiSummaryDto, b: AlloggiatiSummaryDto): number {
   return rank(a) - rank(b) || Number(b.isOverdue) - Number(a.isOverdue) || deadlineTime(a) - deadlineTime(b);
 }
 
-/** Until when, from the deadline the backend works out (24 hours from arrival, 6 if the stay is short): it is never worked out here. */
 function deadlineNote(row: AlloggiatiSummaryDto, context: { t: TFunction; locale: string }): RowNote {
   const note = urgencyOf(row.deadlineAt, context);
   return row.isShortStay ? { ...note, text: `${note.text} (${context.t('alloggiati.shortStayTerm')})` } : note;
@@ -100,10 +99,12 @@ export function AlloggiatiDashboardPage() {
 
             {rows.length > 0 ? (
               <PlainSection title={t('alloggiati.list.title')} count={rows.length}>
-                <ul role="list" className="divide-y divide-border border-y border-border">
-                  {rows.map((row) => (
+                <ComplianceQueue rows={rows} textOf={row => [row.guestName, row.propertyName, formatRecordDate(row.checkInDate)].join(' ')} needsAction={row => rank(row) <= 1}>
+                  {row => (
                     <ComplianceRow
                       key={row.bookingId}
+                      media={<Monogram name={row.guestName} className="size-9 rounded-full text-xs" />}
+                      urgent={row.isOverdue && !isAlloggiatiSent(row.status)}
                       testId={`alloggiati-row-${row.bookingId}`}
                       title={row.guestName}
                       to={bookingPath(row)}
@@ -121,12 +122,12 @@ export function AlloggiatiDashboardPage() {
                       }
                       action={<MarkSentManuallyButton bookingId={row.bookingId} status={row.status} checkInDate={row.checkInDate} />}
                     />
-                  ))}
-                </ul>
+                  )}
+                </ComplianceQueue>
               </PlainSection>
             ) : null}
 
-            <p className="flex items-start gap-2 text-sm text-foreground/70" data-testid="alloggiati-manual-banner">
+            <p className="flex items-start gap-3 rounded-xl bg-muted p-4 text-sm text-foreground/80" data-testid="alloggiati-manual-banner">
               <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               <span className="min-w-0 break-words">{t('alloggiati.manualBanner')}</span>
             </p>

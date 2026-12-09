@@ -10,6 +10,7 @@ import { HelpTip } from '@/components/ui/help-tip';
 import { Textarea } from '@/components/ui/textarea';
 import { getProblemMessage } from '@/lib/api-errors';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { usePartnersByServiceCategory } from '@/queries/use-marketplace';
 import { useRequestAssist, useRequestAssistAvailability } from '@/queries/use-service-request-assist';
 import { useServiceCategories } from '@/queries/use-service-categories';
 import type { ServiceRequestAssist, ServiceRequestAssistReason } from '@/types/service-request-assist';
@@ -17,14 +18,11 @@ import { assign, NO_SUPPLIER } from './request-form';
 import { ASSIST_MAX_TEXT, ASSIST_MIN_TEXT, assistOutcome, type AssistOutcome, type RequestValues } from './request-model';
 
 interface RequestAssistCardProps {
-  /** The host took the proposal: the wizard goes on from where the channel says (the proposals or the partners). */
   onUse: (channel: AssistOutcome['channel'], step: AssistOutcome['step']) => void;
 }
 
-/** The reasons a new try may overcome: a platform with no AI, or whose budget of the month is gone, does not. */
 const RETRYABLE: readonly ServiceRequestAssistReason[] = ['ai_unavailable', 'ai_invalid_answer'];
 
-/** A description this short is asked for a little more (where, for when) before the AI reads it. */
 const SHORT_TEXT = 30;
 
 /**
@@ -32,21 +30,21 @@ const SHORT_TEXT = 30;
  * proposes the service, the urgency, a sentence for the supplier and who to ask (CasaZen suppliers whenever one covers the property:
  * the rule is the server's, not the AI's). Nothing is decided without the host: the proposal is read, and «Vedi i fornitori» (or «Vedi i
  * partner») puts it in the answers of the wizard, which go on being the host's to change. The card exists only where an AI is in effect;
- * when the AI is not behind an answer it says why, and the wizard is the one it always was.
+ * when the AI is not behind an answer it says why, and the wizard is the one it always was. A proposal of the external channel is
+ * followed only where the catalog has a partner for its service: with none the card says so and leaves the way on to the host.
  */
 export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
   const { t } = useTranslation();
   const { control, setValue, getValues, register, formState } = useFormContext<RequestValues>();
   const categories = useServiceCategories();
+  const { partnersFor } = usePartnersByServiceCategory();
   const availability = useRequestAssistAvailability();
   const assist = useRequestAssist();
   const propertyId = useWatch({ control, name: 'propertyId' });
   const text = useWatch({ control, name: 'assistText' });
-  // Open again with the words when the host comes back to the step.
   const [open, setOpen] = useState(() => getValues('assistText').trim() !== '');
   const [answer, setAnswer] = useState<ServiceRequestAssist | null>(null);
 
-  // No AI on the platform (or the read failed): the step is the one it always was.
   if (availability.data?.available !== true) return null;
 
   const trimmed = text.trim();
@@ -68,10 +66,11 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
     setAnswer(null);
   };
 
+  const followable = (outcome: AssistOutcome) => outcome.channel !== 'external' || partnersFor(outcome.values.category ?? '').length > 0;
+
   const use = (proposal: ServiceRequestAssist) => {
     const outcome = assistOutcome(proposal, getValues(), categories.data ?? []);
-    if (!outcome) return;
-    // The suppliers and their services depend on the kind of work: another one starts them again.
+    if (!outcome || !followable(outcome)) return;
     if (getValues('category') !== outcome.values.category) assign(setValue, NO_SUPPLIER);
     assign(setValue, outcome.values);
     onUse(outcome.channel, outcome.step);
@@ -101,7 +100,7 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
           </Button>
         ) : answer ? (
           proposal ? (
-            <Proposal answer={answer} onUse={() => use(answer)} onEdit={edit} onSkip={close} />
+            <Proposal answer={answer} canUse={followable(proposal)} onUse={() => use(answer)} onEdit={edit} onSkip={close} />
           ) : (
             <NoProposal reason={answer.reason ?? 'ai_not_understood'} onRetry={ask} onEdit={edit} onSkip={close} retrying={assist.isPending} />
           )
@@ -147,10 +146,6 @@ export function RequestAssistCard({ onUse }: RequestAssistCardProps) {
   );
 }
 
-/**
- * «L'AI ha scelto: Idraulico. Cambia» at the top of the step the proposal of the AI leads to: it says what was chosen for the host, while it
- * is still the service chosen, and «Cambia» goes to the step where the host picks another one.
- */
 export function AssistChoiceLine({ goTo }: { goTo: (stepId: string) => void }) {
   const { t } = useTranslation();
   const { control } = useFormContext<RequestValues>();
@@ -180,13 +175,13 @@ function RetryButton({ onClick }: { onClick: () => void }) {
 
 interface ProposalProps {
   answer: ServiceRequestAssist;
+  canUse: boolean;
   onUse: () => void;
   onEdit: () => void;
   onSkip: () => void;
 }
 
-/** What the AI proposes, said plainly: the service, the urgency, who, why, and the sentence the supplier will read; then the ways on. */
-function Proposal({ answer, onUse, onEdit, onSkip }: ProposalProps) {
+function Proposal({ answer, canUse, onUse, onEdit, onSkip }: ProposalProps) {
   const { t } = useTranslation();
   const casazen = answer.channel === 'casazen';
 
@@ -221,10 +216,18 @@ function Proposal({ answer, onUse, onEdit, onSkip }: ProposalProps) {
 
       <AiContentNotice visible />
 
+      {canUse ? null : (
+        <Alert variant="info" data-testid="request-assist-no-partners">
+          {t('requestWizard.proposals.noPartners')}
+        </Alert>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={onUse} data-testid="request-assist-use">
-          {casazen ? t('requestWizard.assist.result.useCasazen') : t('requestWizard.assist.result.usePartners')}
-        </Button>
+        {canUse ? (
+          <Button type="button" onClick={onUse} data-testid="request-assist-use">
+            {casazen ? t('requestWizard.assist.result.useCasazen') : t('requestWizard.assist.result.usePartners')}
+          </Button>
+        ) : null}
         <Button type="button" variant="outline" onClick={onEdit} data-testid="request-assist-edit">
           {t('requestWizard.assist.result.edit')}
         </Button>
@@ -244,7 +247,6 @@ interface NoProposalProps {
   onSkip: () => void;
 }
 
-/** No proposal: the AI could not tell the job, or could not answer. It says which, and the host goes on by writing again or choosing. */
 function NoProposal({ reason, retrying, onRetry, onEdit, onSkip }: NoProposalProps) {
   const { t } = useTranslation();
   return (

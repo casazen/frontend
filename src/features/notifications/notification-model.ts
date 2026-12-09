@@ -1,38 +1,96 @@
-import { AlertTriangle, BedDouble, Bell, CalendarClock, ClipboardCheck, LogOut, MessageSquare, ShieldAlert, Wrench, type LucideIcon } from 'lucide-react';
+import { AlarmClock, AlertTriangle, BedDouble, Bell, CalendarCheck2, CalendarClock, ClipboardCheck, Coins, FileBadge, FileCheck, FileWarning, Globe, Landmark, LifeBuoy, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Star, UserCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { InAppNotification } from '@/api/notifications.api';
-import type { AppContextKey } from '@/config/route-manifest';
+import type { AppContextKey, PermissionPredicate } from '@/config/route-manifest';
+import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address';
+import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
+import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
+import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
+import { romeDateOf, todayInRome } from '@/lib/stay-dates';
 
 interface NotificationKind {
   icon: LucideIcon;
-  /** Sentence in the language of the user (`notifications.types.*`). */
   textKey: string;
-  /** Where a click goes, given the id of the entity (a booking, or a service request for `service-request-*`). */
-  route: (entityId: string, context: AppContextKey | null) => string;
+  route: (entityId: string, context: AppContextKey | null, hasPermission?: PermissionPredicate, createdAt?: string) => string;
 }
 
 const BOOKINGS = '/app/short-rent/bookings';
 const bookingRoute = (id: string) => `${BOOKINGS}/${encodeURIComponent(id)}`;
 const bookingTab = (tab: string) => (id: string) => `${bookingRoute(id)}?tab=${tab}`;
 
-/** A service request: the supplier opens it in the inbox; the host finds it in «Le tue richieste» of «Le mie app» of the marketplace. */
+const bookingTaxStep = (id: string, _context: AppContextKey | null, hasPermission?: PermissionPredicate) =>
+  hasPermission && !hasPermission('short-rent', 'booking.write') ? bookingRoute(id) : `${bookingRoute(id)}/check-in?step=tax`;
+
 const serviceRequestRoute = (id: string, context: AppContextKey | null) =>
   context === 'supplier' ? `/app/supplier/inbox/${encodeURIComponent(id)}` : '/app/short-rent/marketplace/mine';
 
 const serviceRequest = (textKey: string): NotificationKind => ({ icon: Wrench, textKey, route: serviceRequestRoute });
 
 /**
- * The push types of the backend (`PushTypes`) the bell knows. A type that is not here is shown with a generic sentence and
- * opens nothing: a newer server must not break an older app.
+ * The notification of the guests of an arrival day to the cantonal authority (Ticino: E30/F02/US03/T01, NF-127; the other cantons: E31/F02/US02/T02, NF-131): the entity of the bell entry
+ * is the PROPERTY (`QueuedInAppNotification.From`), never the day, so the click opens the layer of that property over the cockpit, which opens on its first day still to notify
+ * (`ticinoLayerPath`, `swissLayerPath`). The cockpit asks `property.read` and `booking.read` (the day it lists also asks the guests): whoever may not open it goes to the page of the
+ * property, as before the layer.
  */
+const propertyLayerRoute =
+  (layerPath: (propertyId: string) => string) =>
+  (id: string, _context: AppContextKey | null, hasPermission?: PermissionPredicate) =>
+    hasPermission && !(hasPermission('short-rent', 'property.read') && hasPermission('short-rent', 'booking.read'))
+      ? `/app/short-rent/properties/${encodeURIComponent(id)}`
+      : layerPath(id);
+
+const ticinoRoute = propertyLayerRoute(ticinoLayerPath);
+const swissRoute = propertyLayerRoute(swissLayerPath);
+
+const VERIFICATIONS_ROUTE = '/app/short-rent/verifications';
+
+const ASSIST_QUEUE_ROUTE = '/app/admin/onboarding-assist';
+
+const DOMAIN_SETTINGS_ROUTE = '/app/short-rent/settings/domain';
+
+/**
+ * The deadlines of the month-end close (`OwnerCloseDeadlines` of the server): the entity is the ORG, and the server raises each alert in the month its deadline falls in, so the period is
+ * read from the day of the entry: the month before it for the F24 and the owners still open, the December of the year before for the Certificazione Unica. A toast of a live entry has
+ * no date: it is today's.
+ */
+const ownerCloseRoute =
+  (period: 'previousMonth' | 'previousYear', step?: 'tax') =>
+  (_id: string, _context: AppContextKey | null, _hasPermission?: PermissionPredicate, createdAt?: string) => {
+    const day = romeDateOf(createdAt) || todayInRome();
+    const { year, month } = period === 'previousMonth' ? defaultPeriod(day) : { year: Number(day.slice(0, 4)) - 1, month: 12 };
+    return `${closePath(year, month)}${step ? `&step=${step}` : ''}`;
+  };
+
 const KINDS: Record<string, NotificationKind> = {
   'new-booking': { icon: BedDouble, textKey: 'notifications.types.newBooking', route: bookingRoute },
+  'guest-stay-change-requested': { icon: CalendarClock, textKey: 'notifications.types.guestStayChange', route: bookingTab('portal') },
+  'guest-portal-request': { icon: ClipboardCheck, textKey: 'notifications.types.guestPortalRequest', route: () => '/app/short-rent/activities' },
   'guest-message': { icon: MessageSquare, textKey: 'notifications.types.guestMessage', route: bookingTab('messages') },
+  'guest-checkin-completed': { icon: UserCheck, textKey: 'notifications.types.guestCheckinCompleted', route: bookingTab('guest') },
+  'booking-flow-step': { icon: CalendarClock, textKey: 'notifications.types.bookingFlowStep', route: bookingRoute },
   'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: bookingTab('guest') },
+  'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
+  'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
+  'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: () => VERIFICATIONS_ROUTE },
+  'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },
+  'assist-reopened': { icon: LifeBuoy, textKey: 'notifications.types.assistReopened', route: () => ASSIST_QUEUE_ROUTE },
+  'assist-verified': { icon: ShieldCheck, textKey: 'notifications.types.assistVerified', route: () => ONBOARDING_PLAN_PATH },
+  'assist-declared': { icon: LifeBuoy, textKey: 'notifications.types.assistDeclared', route: () => ONBOARDING_PLAN_PATH },
   'alloggiati-deadline': { icon: CalendarClock, textKey: 'notifications.types.alloggiatiDeadline', route: bookingTab('alloggiati') },
   'alloggiati-overdue': { icon: ShieldAlert, textKey: 'notifications.types.alloggiatiOverdue', route: bookingTab('alloggiati') },
   'alloggiati-failed': { icon: AlertTriangle, textKey: 'notifications.types.alloggiatiFailed', route: bookingTab('alloggiati') },
+  // E12/F01/US01/T02: a fiscal document of the booking was issued (`PushTypes.FiscalDocumentIssued`, sent to the hosts of the booking; the entity is the booking, never the document); the booking's
+  // tab Pagamento holds its documents (the card of the booking), as for a document the SDI rejected. The pages that show it read it again as the push arrives (`use-notifications-realtime.ts`).
+  'fiscal-document-issued': { icon: FileCheck, textKey: 'notifications.types.fiscalDocumentIssued', route: bookingTab('payment') },
+  // E17/F01/US02/T03: the SDI rejected an invoice of the booking; the booking's tab Pagamento holds its documents, and the «Da fare» item "Correggi la fattura" opens the correction from the documents page.
+  'fiscal-document-sdi-rejected': { icon: FileWarning, textKey: 'notifications.types.fiscalDocumentSdiRejected', route: bookingTab('payment') },
+  'routine-notify-owner': { icon: Bell, textKey: 'notifications.types.routineOwner', route: bookingRoute },
+  'routine-notify-staff': { icon: Bell, textKey: 'notifications.types.routineStaff', route: bookingRoute },
+  'routine-notify-team': { icon: Bell, textKey: 'notifications.types.routineTeam', route: bookingRoute },
   'checkout-reminder': { icon: LogOut, textKey: 'notifications.types.checkoutReminder', route: bookingRoute },
+  'tourist-tax-paid': { icon: Coins, textKey: 'notifications.types.touristTaxPaid', route: bookingTaxStep },
   'ota-stay-review': { icon: AlertTriangle, textKey: 'notifications.types.otaStayReview', route: bookingRoute },
+  'ota-review-received': { icon: Star, textKey: 'notifications.types.otaReviewReceived', route: bookingRoute },
+  'ota-review-action-failed': { icon: AlertTriangle, textKey: 'notifications.types.otaReviewActionFailed', route: bookingRoute },
   'service-request-created': serviceRequest('notifications.types.serviceRequestCreated'),
   'service-request-auto-accepted': serviceRequest('notifications.types.serviceRequestAutoAccepted'),
   'service-request-taken': serviceRequest('notifications.types.serviceRequestTaken'),
@@ -51,31 +109,45 @@ const KINDS: Record<string, NotificationKind> = {
   'service-request-quote-rejected': serviceRequest('notifications.types.serviceRequestQuoteRejected'),
   'service-request-quote-expired': serviceRequest('notifications.types.serviceRequestQuoteExpired'),
   'service-request-day-before': serviceRequest('notifications.types.serviceRequestDayBefore'),
-  // SP-BKP: the notices of a supplier that has a request as a backup.
   'service-request-backup-invited': serviceRequest('notifications.types.serviceRequestBackupInvited'),
   'service-request-backup-active': serviceRequest('notifications.types.serviceRequestBackupActive'),
   'service-request-backup-won': serviceRequest('notifications.types.serviceRequestBackupWon'),
   'service-request-backup-closed': serviceRequest('notifications.types.serviceRequestBackupClosed'),
   'service-payment-received': serviceRequest('notifications.types.servicePaymentReceived'),
+  'ticino-notification-due': { icon: CalendarClock, textKey: 'notifications.types.ticinoNotificationDue', route: ticinoRoute },
+  'ticino-notification-overdue': { icon: ShieldAlert, textKey: 'notifications.types.ticinoNotificationOverdue', route: ticinoRoute },
+  'ticino-notification-declared': { icon: FileCheck, textKey: 'notifications.types.ticinoNotificationDeclared', route: ticinoRoute },
+  'swiss-notification-due': { icon: CalendarClock, textKey: 'notifications.types.swissNotificationDue', route: swissRoute },
+  'swiss-notification-overdue': { icon: ShieldAlert, textKey: 'notifications.types.swissNotificationOverdue', route: swissRoute },
+  'swiss-notification-declared': { icon: FileCheck, textKey: 'notifications.types.swissNotificationDeclared', route: swissRoute },
+  'domain-verified': { icon: Globe, textKey: 'notifications.types.domainVerified', route: () => DOMAIN_SETTINGS_ROUTE },
+  'owner-login-ready': { icon: ShieldCheck, textKey: 'notifications.types.ownerLoginReady', route: () => DOMAIN_SETTINGS_ROUTE },
+  'owner-login-failed': { icon: AlertTriangle, textKey: 'notifications.types.ownerLoginFailed', route: () => DOMAIN_SETTINGS_ROUTE },
+  'owner-f24-deadline': { icon: Landmark, textKey: 'notifications.types.ownerF24Deadline', route: ownerCloseRoute('previousMonth', 'tax') },
+  'owner-f24-overdue': { icon: AlarmClock, textKey: 'notifications.types.ownerF24Overdue', route: ownerCloseRoute('previousMonth', 'tax') },
+  'owner-cu-deadline': { icon: FileBadge, textKey: 'notifications.types.ownerCuDeadline', route: ownerCloseRoute('previousYear', 'tax') },
+  'owner-cu-overdue': { icon: AlarmClock, textKey: 'notifications.types.ownerCuOverdue', route: ownerCloseRoute('previousYear', 'tax') },
+  'owner-close-reminder': { icon: CalendarCheck2, textKey: 'notifications.types.ownerCloseReminder', route: ownerCloseRoute('previousMonth') },
 };
 
 const GENERIC_KIND = { icon: Bell, textKey: 'notifications.types.generic' } as const;
 
-/** Icon and sentence key of a notification; the generic ones for a type the app does not know. */
 export function notificationKind(type: string): { icon: LucideIcon; textKey: string } {
   return KINDS[type] ?? GENERIC_KIND;
 }
 
-/** Where a click on the notification goes; `null` when it has nowhere to go (unknown type, or no entity). */
-export function notificationRoute(notification: Pick<InAppNotification, 'type' | 'entityId'>, context: AppContextKey | null): string | null {
+export function notificationRoute(
+  notification: Pick<InAppNotification, 'type' | 'entityId'> & Partial<Pick<InAppNotification, 'createdAt'>>,
+  context: AppContextKey | null,
+  hasPermission?: PermissionPredicate,
+): string | null {
   const kind = KINDS[notification.type];
   if (!kind || !notification.entityId) return null;
-  return kind.route(notification.entityId, context);
+  return kind.route(notification.entityId, context, hasPermission, notification.createdAt);
 }
 
 export const KNOWN_NOTIFICATION_TYPES: readonly string[] = Object.keys(KINDS);
 
-/** The number on a badge: 99+ above that. */
 export function badgeText(count: number): string {
   return count > 99 ? '99+' : String(count);
 }

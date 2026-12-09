@@ -5,7 +5,8 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)}
+      data-ui-card=""
+      className={cn("rounded-lg border bg-card text-card-foreground shadow-[var(--panel-shadow,var(--shadow-sm))]", className)}
       {...props}
     />
   )
@@ -27,7 +28,7 @@ const CardTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("text-2xl font-semibold leading-none tracking-tight", className)}
+      className={cn("text-xl font-semibold leading-tight tracking-tight", className)}
       {...props}
     />
   )
@@ -80,13 +81,7 @@ const FROM = {
 } as const;
 
 interface AlignedCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** The sections of the card (an icon, a title, a text, a list, a button...): one row each, the same number in every card of the grid. */
   rows: keyof typeof ROW_SPANS;
-  /**
-   * The width from which the grid has more than one column (`sm`, `md` or `lg`, the one of its `sm:grid-cols-2`). Below it the card
-   * is a plain column, where a section that a card has not, an empty `<div />`, takes no room. Without it the card is a subgrid at
-   * every width, which is right when every card has every section.
-   */
   from?: keyof typeof FROM;
 }
 

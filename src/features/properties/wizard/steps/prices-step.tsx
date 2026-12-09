@@ -5,24 +5,23 @@ import { CalendarDays, Landmark } from 'lucide-react';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Qty } from '@/components/ui/qty';
+import { useProperty } from '@/queries/use-properties';
 import { useComplianceActivation } from '@/features/compliance/use-compliance';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { PropertyWizardValues } from '../property-wizard-model';
 import { AiPriceCard } from './ai-price-card';
+import { StayDiscountsEditor } from './stay-discounts-editor';
+import { StaySupplementsEditor } from './stay-supplements-editor';
 
 interface PricesStepProps {
   form: UseFormReturn<PropertyWizardValues>;
   propertyId: string;
 }
 
-/**
- * The tourist tax, as the service says it for the comune of the property (the `tourist-tax` step of the activation): found, or not
- * yet available. Never an amount of ours and never a blocker: it is not in the price, it is added to the booking.
- */
 function TouristTaxNote({ propertyId, city }: { propertyId: string; city: string }) {
   const { t } = useTranslation();
   const activation = useComplianceActivation(propertyId);
   const info = activation.data?.steps.find((step) => step.id === 'tourist-tax')?.touristTax;
-  // Without an answer (still loading, or it failed) nothing is claimed.
   if (!activation.data) return null;
 
   const comune = info?.city || city;
@@ -43,25 +42,22 @@ function TouristTaxNote({ propertyId, city }: { propertyId: string; city: string
   );
 }
 
-/**
- * Step 5 · «Quanto costa una notte?» (SR-07c): the base rate, the weekend surcharge (empty: none), the cleaning and the minimum stay.
- * No weekly discount and no «similar homes cost…» line of ours: there is no source for either. The one place that speaks of similar homes
- * is the card «Vuoi che calcoli io il prezzo con l'AI?» (WIZ-AI-PRICE), and only with what the server says it compared (at least three
- * homes published in the comune). The prices that apply on a given date are the Calendar's; here is the base they start from.
- */
 export function PricesStep({ form, propertyId }: PricesStepProps) {
   const { t } = useTranslation();
   const { register, formState } = form;
+  const property = useProperty(propertyId);
+  const currency = property.data?.currency ?? 'EUR';
+  const { flags } = useFeatureFlags();
 
   return (
     <>
-      <AiPriceCard form={form} propertyId={propertyId} />
+      <AiPriceCard form={form} propertyId={propertyId} currency={currency} />
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-        <Field label={t('propertyWizard.prices.rate.label')} hint={t('propertyWizard.prices.rate.hint')} error={formState.errors.nightlyRate}>
+        <Field label={t('priceEstimate.rateLabel', { currency })} hint={t('propertyWizard.prices.rate.hint')} error={formState.errors.nightlyRate}>
           <Input inputMode="decimal" autoComplete="off" {...register('nightlyRate')} />
         </Field>
-        <Field label={t('propertyWizard.prices.cleaning.label')} optional hint={t('propertyWizard.prices.cleaning.hint')} error={formState.errors.cleaningFee}>
+        <Field label={t('priceEstimate.cleaningLabel', { currency })} optional hint={t('propertyWizard.prices.cleaning.hint')} error={formState.errors.cleaningFee}>
           <Input inputMode="decimal" autoComplete="off" {...register('cleaningFee')} />
         </Field>
       </div>
@@ -74,7 +70,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
         control={form.control}
         name="minNights"
         render={({ field }) => (
-          <div className="flex min-w-0 items-center justify-between gap-4">
+          <div className="flex min-w-0 max-w-xl items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="font-medium">{t('propertyWizard.prices.minNights.label')}</div>
               <div className="text-sm text-foreground/70">{t('propertyWizard.prices.minNights.hint')}</div>
@@ -83,6 +79,10 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
           </div>
         )}
       />
+
+      <StayDiscountsEditor form={form} />
+
+      {flags.staySupplements ? <StaySupplementsEditor form={form} currency={currency} /> : null}
 
       <TouristTaxNote propertyId={propertyId} city={form.getValues('city')} />
 

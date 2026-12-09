@@ -1,9 +1,5 @@
 import type { RouteManifestEntry } from '@/config/route-manifest';
 
-/**
- * The root pages of an area: every other page of the area starts with their address, so they are highlighted only on
- * their own page.
- */
 const EXACT_MATCH_PATHS = new Set(['/app/short-rent', '/app/long-rent', '/app/admin', '/app/account']);
 
 function matchesPathname(pathname: string, entry: RouteManifestEntry): boolean {
@@ -30,14 +26,15 @@ export function resolveActiveNavEntry(
       best = entry;
     }
   }
-  if (!best?.navParent) return best;
-  const parentPath = best.navParent;
-  return navEntries.find((entry) => entry.path === parentPath && !entry.navParent) ?? best;
+  while (best?.navParent) {
+    const parentPath: string = best.navParent;
+    const parent = navEntries.find(entry => entry.path === parentPath);
+    if (!parent) break;
+    best = parent;
+  }
+  return best;
 }
 
-/**
- * Returns true when `entry` should appear selected for `pathname` (see {@link resolveActiveNavEntry}).
- */
 export function isNavEntryActive(
   pathname: string,
   entry: RouteManifestEntry,

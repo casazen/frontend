@@ -22,7 +22,21 @@ vi.mock('@/queries/use-properties', () => ({
   useCancellationPolicies: () => ({ data: [], isLoading: false, isError: false, error: null }),
 }));
 
-// Rows of the official ISTAT list (ISTAT, 21/02/2026).
+vi.mock('@/queries/use-amenity-catalog', () => ({
+  useAmenityCatalog: () => ({
+    data: {
+      groups: [{ id: 'comfort', label: { it: 'Comfort', en: 'Comfort' } }],
+      amenities: [
+        { name: 'WiFi', icon: 'wifi', group: 'comfort', label: { it: 'Wi-Fi', en: 'Wi-Fi' } },
+        { name: 'Kitchen', icon: 'utensils', group: 'comfort', label: { it: 'Cucina', en: 'Kitchen' } },
+      ],
+    },
+    isLoading: false,
+    isError: false,
+  }),
+  useAmenityLabels: () => (name: string) => ({ WiFi: 'Wi-Fi', Kitchen: 'Cucina' })[name] ?? name,
+}));
+
 const MILANO: Comune = {
   istatCode: '015146',
   cadastralCode: 'F205',

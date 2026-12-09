@@ -10,12 +10,11 @@ import { GuestBookingsPage } from '../guest-bookings-page';
 import type { GuestBookingDetails, GuestSession, PublicOrgDto } from '@/types';
 
 vi.mock('@/api/guest-session.api', () => ({
-  guestSessionApi: { openSession: vi.fn(), getBooking: vi.fn() },
+  guestSessionApi: { openSession: vi.fn(), getBooking: vi.fn(), getAccessCode: vi.fn() },
 }));
 vi.mock('@/api/public-booking.api', () => ({
   publicBookingApi: { sendGuestCheckInLink: vi.fn() },
 }));
-// The cancellation section of the guest area (DB-08b) is covered by its own test; here its preview never arrives.
 vi.mock('@/api/guest-cancellation.api', () => ({
   guestCancellationApi: { getPreview: vi.fn(() => new Promise(() => undefined)), cancel: vi.fn() },
 }));
@@ -103,6 +102,23 @@ describe('GuestBookingsPage', () => {
     window.sessionStorage.clear();
   });
 
+  it('shows the access code on request after check-in using the guest session', async () => {
+    vi.mocked(guestSessionApi.getBooking).mockResolvedValue(booking({
+      checkIn: { status: 'Completed', opensOn: null, linkSentAt: null },
+    }));
+    vi.mocked(guestSessionApi.getAccessCode).mockResolvedValue({ accessCode: '4821' });
+    renderPage();
+
+    fill(CODE, EMAIL);
+    const reveal = await screen.findByRole('button', { name: 'Mostra il codice' });
+    expect(guestSessionApi.getAccessCode).not.toHaveBeenCalled();
+    fireEvent.click(reveal);
+
+    expect(await screen.findByText('4821')).toBeInTheDocument();
+    expect(guestSessionApi.getAccessCode).toHaveBeenCalledWith(session().accessToken, CODE);
+    expect(window.sessionStorage.getItem(STORAGE_KEY)).not.toContain('4821');
+  });
+
   it('GuestBookingsPage_LinkOfTheEmail_PrefillsTheCodeAndShowsNothingBeforeTheEmail', () => {
     renderPage('/book/demo-casazen/my-bookings?code=k7m4q9xp2h');
 
@@ -130,15 +146,12 @@ describe('GuestBookingsPage', () => {
     fill(' k7m4q 9xp2h ', ` ${EMAIL} `);
 
     const result = await screen.findByTestId('guest-booking-result');
-    // The code as the backend expects it, the site of the page, the trimmed email: once, to open the session.
     expect(guestSessionApi.openSession).toHaveBeenCalledWith({
       orgSlug: 'demo-casazen',
       bookingCode: CODE,
       email: EMAIL,
     });
-    // The booking is read with the token of the session, not with code + email.
     expect(guestSessionApi.getBooking).toHaveBeenCalledWith('gs1.token-of-the-session', CODE);
-    // The session is kept in the tab for this site; the email never is.
     const stored = window.sessionStorage.getItem(STORAGE_KEY);
     expect(stored).toContain('gs1.token-of-the-session');
     expect(stored).not.toContain(EMAIL);
@@ -174,7 +187,6 @@ describe('GuestBookingsPage', () => {
     expect(screen.queryByTestId('guest-bookings-error')).not.toBeInTheDocument();
     expect(screen.queryByTestId('guest-booking-result')).not.toBeInTheDocument();
     expect(window.sessionStorage.getItem(STORAGE_KEY)).toBeNull();
-    // The form stays, with what the guest typed, to correct it.
     expect(screen.getByLabelText('Codice prenotazione')).toHaveValue(CODE);
   });
 
@@ -260,6 +272,39 @@ describe('GuestBookingsPage', () => {
     );
   });
 
+  it('flag off: unchanged e-mail form', async () => {
+    vi.mocked(guestSessionApi.getBooking).mockResolvedValue(booking());
+    renderPage();
+
+    expect(screen.getByTestId('guest-bookings-form')).toBeInTheDocument();
+    expect(screen.getByLabelText('Codice prenotazione')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email usata per prenotare')).toHaveAttribute('type', 'email');
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText('Come vuoi verificare la prenotazione?')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Ultime 4 cifre/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Inserisci il codice prenotazione che trovi nell'email di conferma e l'indirizzo email con cui hai prenotato."),
+    ).toBeInTheDocument();
+
+    fill(CODE, EMAIL);
+
+    await screen.findByTestId('guest-booking-result');
+    const body = vi.mocked(guestSessionApi.openSession).mock.calls[0][0];
+    expect(body).toEqual({ orgSlug: 'demo-casazen', bookingCode: CODE, email: EMAIL });
+    expect(Object.keys(body).sort()).toEqual(['bookingCode', 'email', 'orgSlug']);
+  });
+
+  it('flag off: the not-found box keeps its own words', async () => {
+    vi.mocked(guestSessionApi.openSession).mockRejectedValue(problemError(404, { code: 'guest_booking_not_found', detail: 'x' }));
+    renderPage();
+
+    fill(CODE, EMAIL);
+
+    expect(await screen.findByTestId('guest-bookings-not-found')).toHaveTextContent(
+      "Nessuna prenotazione di questo sito corrisponde al codice e all'email inseriti. Controlla il codice nell'email di conferma e usa l'indirizzo email con cui hai prenotato.",
+    );
+  });
+
   it('GuestBookingsPage_SearchAnother_SignsOutAndClearsTheBookingFromTheScreen', async () => {
     vi.mocked(guestSessionApi.getBooking).mockResolvedValue(booking());
     renderPage();
@@ -271,7 +316,6 @@ describe('GuestBookingsPage', () => {
 
     expect(screen.queryByTestId('guest-booking-result')).not.toBeInTheDocument();
     expect(screen.getByTestId('guest-bookings-form')).toBeInTheDocument();
-    // The session is forgotten and the form comes back without the email of the guest.
     expect(window.sessionStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(screen.getByLabelText('Email usata per prenotare')).toHaveValue('');
   });

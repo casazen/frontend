@@ -1,6 +1,3 @@
-// Routine types - mirrors backend contract (E12/F01/US01/T01, ADR-022)
-// Backend enum: Casazen.Core/Entities/Enums/RoutineEventType.cs
-
 export type RoutineEventType =
   | 'BookingNew'
   | 'BookingConfirmed'
@@ -22,7 +19,6 @@ export type RoutineEventType =
   | 'ActivityCompleted'
   | 'WeeklyRecurrence';
 
-// Backend enum: Casazen.Core/Entities/Enums/RoutineActionType.cs
 export type RoutineActionType =
   | 'MessageToGuest'
   | 'NotifyOwner'
@@ -32,49 +28,73 @@ export type RoutineActionType =
   | 'SendAccessCode'
   | 'RequestReview'
   | 'AddTag'
-  | 'Wait';
+  | 'Wait'
+  | 'CreateCleaningRequest';
 
 export interface RoutineEventConfig {
   days?: number;
   hours?: number;
-  dayOfWeek?: number;
 }
+
+export type RoutineActionConfig = Record<string, unknown>;
 
 export interface RoutineAction {
   type: RoutineActionType;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  config?: any;
+  config?: RoutineActionConfig;
+}
+
+export type RoutineConditionField = 'propertyId' | 'channel' | 'stayDuration' | 'guestCount' | 'bookingLeadTime';
+
+export type RoutineConditionOperator = 'equals' | 'notEquals' | 'in' | 'notIn' | 'greaterThan' | 'lessThan' | 'between';
+
+type RoutineConditionValue = string | number | string[] | number[];
+
+export interface RoutineConditionRule {
+  fieldId: RoutineConditionField;
+  operator: RoutineConditionOperator;
+  value: RoutineConditionValue;
+}
+
+interface RoutineConditionGroup {
+  operator: 'AND' | 'OR';
+  rules: RoutineConditionRule[];
+}
+
+export interface RoutineCondition {
+  version: string;
+  groups: RoutineConditionGroup[];
 }
 
 export interface Routine {
+  agentObjective?: string | null;
   id: string;
   orgId: string;
   name: string;
   eventType: RoutineEventType;
-  eventConfig: string; // JSON
-  conditionJson: string; // ADR-014 format
-  actionsJson: string; // JSON array of RoutineAction
+  eventConfig: string;
+  conditionJson: string;
+  actionsJson: string;
   testMode: boolean;
   active: boolean;
 }
 
 export interface CreateRoutineDto {
+  agentObjective?: string | null;
   name: string;
   eventType: RoutineEventType;
   eventConfig?: RoutineEventConfig;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  condition?: any; // Condition builder object (ADR-014)
+  condition?: RoutineCondition | Record<string, never>;
   actions: RoutineAction[];
   testMode?: boolean;
   active?: boolean;
 }
 
 export interface UpdateRoutineDto {
+  agentObjective?: string | null;
   name?: string;
   eventType?: RoutineEventType;
   eventConfig?: RoutineEventConfig;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  condition?: any;
+  condition?: RoutineCondition | Record<string, never>;
   actions?: RoutineAction[];
   testMode?: boolean;
   active?: boolean;
@@ -86,10 +106,32 @@ export interface RoutineExecution {
   routineId: string;
   eventId: string;
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | null;
   outcome: string;
-  resumeAt?: string;
+  resumeAt?: string | null;
   resultJson: string;
+}
+
+export type RoutineActionOutcome = 'done' | 'simulated' | 'blocked' | 'skipped' | 'failed' | 'waiting';
+
+export interface RoutineExecutionActionResult {
+  index: number;
+  type: RoutineActionType;
+  outcome: RoutineActionOutcome;
+  code?: string;
+}
+
+export interface RoutineExecutionResult {
+  actions: RoutineExecutionActionResult[];
+  code?: string;
+}
+
+interface RoutineSimulatedAction {
+  index: number;
+  type: RoutineActionType;
+  config?: RoutineActionConfig;
+  wouldBlock: boolean;
+  code?: string | null;
 }
 
 export interface RoutineSimulationResult {
@@ -97,20 +139,22 @@ export interface RoutineSimulationResult {
   routineName: string;
   conditionsMatched: boolean;
   wouldExecute: boolean;
-  actions: Array<{
-    type: RoutineActionType;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    config?: any;
-    wouldBlock: boolean;
-  }>;
+  actions: RoutineSimulatedAction[];
+  code?: string | null;
+}
+
+export interface RoutineActionCatalogItem {
+  type: RoutineActionType;
+  available: boolean;
+  code: string | null;
 }
 
 export interface RoutineLibraryTemplate {
+  agentObjective: string;
   name: string;
   description: string;
   eventType: RoutineEventType;
   eventConfig?: RoutineEventConfig;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  condition?: any;
+  condition?: RoutineCondition;
   actions: RoutineAction[];
 }

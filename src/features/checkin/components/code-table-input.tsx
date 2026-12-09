@@ -1,8 +1,9 @@
-import { useEffect, useId, useState, type InputHTMLAttributes } from 'react';
+import { useEffect, useState, type InputHTMLAttributes } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import type { AlloggiatiCodeList } from '@/types/public-checkin.types';
+import { citizenshipAdjective } from './citizenship-label';
 import { codeEntryLabel, isListAvailable, type CodeTableSource, type CodeTableValue } from './code-table';
 
 const MIN_QUERY_LENGTH = 2;
@@ -14,6 +15,7 @@ interface CodeTableInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>
   source: CodeTableSource;
   name: string;
   code: string | null;
+  purpose?: 'place' | 'citizenship';
   onValueChange: (value: CodeTableValue) => void;
 }
 
@@ -26,48 +28,82 @@ function useDelayedValue(value: string, delay: number): string {
   return delayed;
 }
 
-/**
- * Text field for a place, citizenship or document type. When the official table is imported it suggests its entries
- * and keeps the code of the chosen one; otherwise (or when the guest types something else) only the name is kept and
- * the code stays to complete (CO-12). A failed search never looks like "no result": the guest is told to type the name.
- */
-export function CodeTableInput({ id, list, source, name, code, onValueChange, ...inputProps }: CodeTableInputProps) {
+export function CodeTableInput({
+  id,
+  list,
+  source,
+  name,
+  code,
+  purpose = 'place',
+  onValueChange,
+  ...inputProps
+}: CodeTableInputProps) {
   const { t } = useTranslation();
-  const datalistId = useId();
   const available = isListAvailable(source, list);
+  const shown = purpose === 'citizenship' ? citizenshipAdjective(name) : name;
   const query = useDelayedValue(name.trim(), SEARCH_DELAY_MS);
   const search = useQuery({
-    queryKey: ['alloggiati-codes', source.scope, list, query],
+    queryKey: ['alloggiati-codes', source.scope, list, purpose, query],
     queryFn: () => source.search(list, query),
-    enabled: available && query.length >= MIN_QUERY_LENGTH,
+    enabled: query.length >= MIN_QUERY_LENGTH,
     staleTime: 5 * 60 * 1000,
   });
-  const entries = search.data ?? [];
+  const entries = Array.isArray(search.data) ? search.data : [];
+  const listId = `${id}-listbox`;
 
-  const handleChange = (value: string) => {
-    const entry = entries.find((candidate) => codeEntryLabel(candidate) === value);
+  const choose = (value: string) => {
+    const entry = entries.find((candidate) =>
+      codeEntryLabel(candidate, purpose) === value
+      || candidate.description === value
+      || codeEntryLabel(candidate) === value);
     if (entry) onValueChange({ name: entry.description, code: entry.code, province: entry.province ?? null });
     else onValueChange({ name: value, code: null });
   };
 
   return (
-    <>
+    <div className="group relative">
       <Input
         id={id}
+        name={id}
         autoComplete="off"
-        value={name}
-        list={available ? datalistId : undefined}
-        onChange={(event) => handleChange(event.target.value)}
+        autoCorrect="off"
+        spellCheck={false}
+        role="combobox"
+        aria-expanded={entries.length > 0 && !code}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        value={shown}
+        onChange={(event) => choose(event.target.value)}
         {...inputProps}
       />
-      {available && (
-        <datalist id={datalistId} data-testid={`${id}-options`}>
-          {entries.map((entry) => (
-            <option key={`${entry.table}-${entry.code}`} value={codeEntryLabel(entry)} />
-          ))}
-        </datalist>
+      {entries.length > 0 && !code && (
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-popover p-1 text-sm shadow-md"
+        >
+          {entries.map((entry) => {
+            const label = codeEntryLabel(entry, purpose);
+            return (
+              <li key={`${entry.table}-${entry.code}`} role="presentation">
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={entry.code === code}
+                  className="w-full rounded-sm px-2 py-1.5 text-left hover:bg-accent"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => {
+                    onValueChange({ name: entry.description, code: entry.code, province: entry.province ?? null });
+                  }}
+                >
+                  {label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {available && code && (
+      {code && (
         <p className="text-xs text-muted-foreground" data-testid={`${id}-code`}>
           {t('checkin.codeSelected', { code })}
         </p>
@@ -77,6 +113,6 @@ export function CodeTableInput({ id, list, source, name, code, onValueChange, ..
           {t('checkin.codeSearchFailed')}
         </p>
       )}
-    </>
+    </div>
   );
 }

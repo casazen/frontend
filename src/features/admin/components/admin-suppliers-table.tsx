@@ -1,9 +1,14 @@
+import { createElement } from 'react';
+import { Monogram } from '@/components/shared/monogram';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getServiceCategoryLabel, getSupplierStatusLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import type { AdminSupplier, AdminSupplierStatus } from '@/types/admin-suppliers';
+
+const BADGE_ICON = 'size-3 shrink-0';
 
 const STATUS_VARIANT: Record<AdminSupplierStatus, 'success' | 'secondary' | 'destructive'> = {
   Active: 'success',
@@ -12,7 +17,6 @@ const STATUS_VARIANT: Record<AdminSupplierStatus, 'success' | 'secondary' | 'des
 };
 const DATE_ONLY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
-/** The suppliers of one page, with the actions on each: suspend or reactivate, and its audit trail (SU-12). */
 export function AdminSuppliersTable({
   suppliers,
   busyOrgId,
@@ -21,7 +25,6 @@ export function AdminSuppliersTable({
   onHistory,
 }: {
   suppliers: AdminSupplier[];
-  /** The supplier an action is running for: its buttons are disabled. */
   busyOrgId?: string | null;
   onSuspend: (supplier: AdminSupplier) => void;
   onReactivate: (supplier: AdminSupplier) => void;
@@ -48,10 +51,15 @@ export function AdminSuppliersTable({
             return (
               <tr key={supplier.orgId} className="border-b align-top last:border-0" data-testid={`admin-supplier-${supplier.orgId}`}>
                 <td className="py-3 pr-4">
-                  <p className="font-medium">{supplier.legalName}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('admin.suppliers.table.registeredOn', { date: formatRomeDateTime(supplier.createdAt, i18n.language, DATE_ONLY) })}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <Monogram name={supplier.legalName} className="size-10 rounded-xl" />
+                    <div className="min-w-0">
+                      <p className="font-medium">{supplier.legalName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t('admin.suppliers.table.registeredOn', { date: formatRomeDateTime(supplier.createdAt, i18n.language, DATE_ONLY) })}
+                      </p>
+                    </div>
+                  </div>
                 </td>
                 <td className="py-3 pr-4 text-muted-foreground">
                   <p>{supplier.email || '—'}</p>
@@ -61,7 +69,8 @@ export function AdminSuppliersTable({
                   {supplier.categories.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {supplier.categories.map((category) => (
-                        <Badge key={category} variant="outline">
+                        <Badge key={category} variant="outline" className="gap-1">
+                          {createElement(categoryIcon(category), { className: BADGE_ICON, 'aria-hidden': true })}
                           {getServiceCategoryLabel(category, t)}
                         </Badge>
                       ))}

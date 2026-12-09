@@ -7,8 +7,9 @@ import { ErrorState } from '@/components/shared/error-state';
 import { Button } from '@/components/ui/button';
 import { Segmented } from '@/components/ui/segmented';
 import { SkeletonCard } from '@/components/ui/skeleton';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { formatRomeDateTime, romeDateOf, romeWallClock } from '@/lib/stay-dates';
-import { useSupplierChecklist, useSupplierToday } from '@/queries/supplier/use-inbox';
+import { useSupplierChecklist, useSupplierInboxCounts, useSupplierToday } from '@/queries/supplier/use-inbox';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { isInquiry } from '../inquiry/inquiry-model';
 import { INBOX_PATH, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, respondByText } from '../requests/request-model';
@@ -19,10 +20,8 @@ import { NEW_SERVICE_PATH } from '../services/lib/service-paths';
 import { AVAILABILITY_PATH, HOME_DAYS, hasNotBegun, todayRows } from './home-model';
 
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-/** The day of a job that has none yet ("da concordare") has nothing to write in the first column. */
 const NO_DAY = '—';
 
-/** `?oggi=` of the address: which kind of row the block shows. Nothing is every kind. */
 const FILTER_PARAM = 'oggi';
 type Kind = 'requests' | 'jobs';
 const KIND_PARAMS: Record<Kind, string> = { requests: 'richieste', jobs: 'lavori' };
@@ -36,12 +35,10 @@ function whenOf(request: SupplierServiceRequest, today: string, locale: string):
   const start = request.scheduledStart;
   const clock = start ? romeWallClock(start) : null;
   if (day !== today || !start || !clock) return { day };
-  // The words follow the language of the app ("10:00", "10:00 AM"); the machine value of the `<time>` is always 24 hours.
   const hhmm = `${String(clock.hour).padStart(2, '0')}:${String(clock.minute).padStart(2, '0')}`;
   return { day, date: formatRomeDateTime(start, locale, TIME), dateTime: `${clock.date}T${hhmm}` };
 }
 
-/** A link of the foot of the block: quiet, as high as a finger. */
 function MoreLink({ to, children }: { to: string; children: string }) {
   return (
     <Link
@@ -54,12 +51,6 @@ function MoreLink({ to, children }: { to: string; children: string }) {
   );
 }
 
-/**
- * "Oggi e prossimi giorni", the one highlighted block of the home: the requests that wait for the answer (each with its "Accetta"), then
- * the jobs of the next days. A row opens the request in the drawer of the shell; "Accetta" is the same action as in the list of the
- * requests, and the server may refuse it (409) when the supplier already has a job in that time: the toast says why. The chips show one
- * kind of row without leaving the page.
- */
 export function TodaySection({ actions }: { actions: RequestActions }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -67,6 +58,7 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
   const [params, setParams] = useSearchParams();
   const query = useSupplierToday(HOME_DAYS);
   const checklist = useSupplierChecklist();
+  const inbox = useSupplierInboxCounts();
 
   if (query.isLoading) return <SkeletonCard lines={5} />;
   if (query.isError || !query.data) {
@@ -74,12 +66,12 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
   }
 
   const today = query.data;
-  const { requests, jobs, moreRequests } = todayRows(today);
+  const { requests, jobs, moreRequests } = todayRows(today, inbox.data?.toAnswer);
   const open = (id: string) => drawer.open(REQUEST_DRAWER_KIND, id);
 
-  if (requests.length === 0 && jobs.length === 0) {
-    // Nothing to do. For a supplier who has not begun (no service, no working hours) that is the moment to say where to begin.
-    if (checklist.isLoading) return <SkeletonCard lines={2} />;
+  if (requests.length === 0 && jobs.length === 0 && moreRequests === 0) {
+    if (inbox.isPending || checklist.isLoading) return <SkeletonCard lines={2} />;
+    if (inbox.isError) return <MoreLink to={INBOX_PATH}>{t('supplier.home.menu.requests')}</MoreLink>;
     if (hasNotBegun(checklist.data)) {
       return (
         <FocusBlock
@@ -117,9 +109,9 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
     <section
       aria-labelledby="supplier-today-title"
       data-testid="supplier-today"
-      className="min-w-0 overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-primary/25"
+      className="min-w-0 overflow-hidden rounded-xl border border-border bg-card"
     >
-      <header className="space-y-3 bg-primary-soft px-4 py-4 sm:px-5">
+      <header className="space-y-3 border-b border-border px-4 py-4 sm:px-5">
         <h2 id="supplier-today-title" className="break-words text-xl font-bold tracking-tight">
           {t('supplier.home.today.title')}
         </h2>
@@ -137,13 +129,13 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
         ) : null}
       </header>
 
-      {rows.length > 0 ? (
+      {rows.length > 0 || moreRequests > 0 ? (
         <>
-          <div className="px-4 sm:px-5">
+          {rows.length > 0 && <div className="px-4 sm:px-5">
             <DayList items={shown.map((row) => row.item)} className="border-y-0" />
-          </div>
+          </div>}
           <div className="flex flex-wrap gap-x-5 gap-y-1 border-t border-border px-4 py-1 sm:px-5">
-            {moreRequests > 0 ? <MoreLink to={`${INBOX_PATH}?chip=da-rispondere`}>{t('supplier.home.today.moreRequests', { count: moreRequests })}</MoreLink> : null}
+            {moreRequests > 0 ? <MoreLink to={`${INBOX_PATH}?chip=da-rispondere`}>{t(requests.length ? 'supplier.home.today.moreRequests' : 'supplier.home.purpose.toAnswer', { count: moreRequests })}</MoreLink> : null}
             <MoreLink to={AVAILABILITY_PATH}>{t('supplier.home.today.openAvailability')}</MoreLink>
           </div>
         </>
@@ -154,7 +146,6 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
           </span>
           <div className="min-w-0 flex-1 basis-52">
             <p className="font-semibold">{t('supplier.home.free.title')}</p>
-            <p className="text-sm text-foreground/70">{t('supplier.home.free.body')}</p>
           </div>
           <Button asChild variant="outline" size="sm" className="h-auto min-h-11 whitespace-normal py-2">
             <Link to={AVAILABILITY_PATH}>{t('supplier.home.today.openAvailability')}</Link>
@@ -168,7 +159,6 @@ export function TodaySection({ actions }: { actions: RequestActions }) {
 interface RowContext {
   t: Translate;
   locale: string;
-  /** Today in Europe/Rome, as the server says it. */
   today: string;
   open: (id: string) => boolean;
 }
@@ -185,7 +175,7 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
   const phase = phaseOf(request);
   const waitsForPrimary = phase === 'backupWaiting' || phase === 'backupAccepted';
   const action: DayListItem['action'] = isInquiry(request)
-    ? // A request on measure of the showcase (SP-10b) is never taken as it is: it is answered on its page, with the conversation and an offer.
+    ?
       { label: t('supplier.inquiry.action.answer'), ariaLabel: t('supplier.inquiry.action.answerAria', { name }), href: requestPath(request.id), testId: `answer-${request.id}` }
     : phase === 'backupAccepted'
       ? undefined
@@ -210,6 +200,7 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
     id: request.id,
     ...whenOf(request, today, locale),
     title: name,
+    icon: categoryIcon(request.category),
     subtitle: [requestWhen(request, locale).time, request.clientName, request.city, price === null || price === undefined ? null : formatMoney(price, locale)]
       .filter(Boolean)
       .join(' · '),
@@ -220,7 +211,6 @@ function requestRow(request: SupplierServiceRequest, { t, locale, today, actions
   };
 }
 
-/** A job of the next days: the property and what is to be done, and where it is (its hours, "in corso", "finito"). */
 function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowContext): DayListItem {
   const name = requestTitle(job, t);
   const phase = phaseOf(job);
@@ -239,6 +229,7 @@ function jobRow(job: SupplierServiceRequest, { t, locale, today, open }: RowCont
     id: job.id,
     ...whenOf(job, today, locale),
     title: job.propertyName || name,
+    icon: categoryIcon(job.category),
     subtitle: [job.propertyName ? name : job.clientName, job.city].filter(Boolean).join(' · '),
     ...note,
     onOpen: () => void open(job.id),

@@ -9,29 +9,21 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { LONG_RENT_PROPERTY_CREATE_PATH } from '@/features/properties/long-rent/paths';
 import { useProperties, useProperty } from '@/queries/use-properties';
 import type { LeaseNeed } from '@/types';
+import { allowsLongRent } from '../lib/long-rent-country';
 import { PropertyRequirements } from './property-requirements';
 
 interface PropertyStepProps {
-  /** The property chosen, or an empty text. */
   value: string;
   onChange: (propertyId: string) => void;
-  /** The format error of the field (a key of the translations). */
   error?: string;
-  /** What the server says is missing in the step, once the draft exists; `undefined` before. */
   needs?: LeaseNeed[];
-  /** The contract is already signed elsewhere: the APE and the cadastral data are a notice, not a stop. */
   imported: boolean;
 }
 
-/**
- * Step ① «Immobile» (LR-06a): the property of the contract, among the ones let for long stays, and what the contract needs from it.
- * A property named in the address that is let for short stays is not in the list: it is read on its own, offered, and told as such
- * (a notice, not a stop: the passage to long stays is the host's choice, LR-D15).
- */
 export function PropertyStep({ value, onChange, error, needs, imported }: PropertyStepProps) {
   const { t } = useTranslation();
   const { data, isLoading, isError, error: loadError, refetch, isFetching } = useProperties({ mode: 'long' });
-  const listed = data ?? [];
+  const listed = (data ?? []).filter(allowsLongRent);
   const inList = listed.some((property) => property.id === value);
   const { data: outside } = useProperty(data !== undefined && value && !inList ? value : '');
   const options = outside && !inList ? [...listed, outside] : listed;

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config'
 import { loadEnv, type Plugin, type PluginOption } from 'vite'
 import react from '@vitejs/plugin-react'
+import { devPublicSite } from './scripts/dev-public-site'
+import { siteLocales } from './scripts/site-locales'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import path from 'path'
 import { assertDemoBuildAllowed } from './src/config/demo-build-guard'
@@ -40,7 +42,8 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
   }
 
   // SE-02: computed before the build starts, so a production build without VITE_PUBLIC_SITE_URL fails right away.
-  const plugins: PluginOption[] = useHttpsDev ? [react(), basicSsl()] : [react()];
+  const plugins: PluginOption[] = useHttpsDev ? [react(), basicSsl(), siteLocales()] : [react(), siteLocales()];
+  if (command === 'serve' && demoMode) plugins.push(devPublicSite());
   // The SSR build only bundles the public site's renderer for the prerender (SEO-VETRINA): robots.txt belongs to dist/.
   if (command === 'build' && !isSsrBuild) {
     plugins.push(
@@ -63,6 +66,9 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
 
   return {
     plugins,
+    // The deployment this bundle is for (`VERCEL_ENV`: production, preview, development), written into the code at build time: the console links the download of the plugin for
+    // WordPress of its own channel with it (`src/config/deploy-env.ts`), so nobody has to set a variable. Empty outside Vercel (a local or CI build).
+    define: { __CASAZEN_DEPLOY_ENV__: JSON.stringify(process.env.VERCEL_ENV ?? '') },
     server: {
       host: true,
       port: 5173,
@@ -98,8 +104,9 @@ export default defineConfig(({ command, mode, isSsrBuild }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
-      // Exclude Playwright E2E tests — they are run separately via `npm run test:e2e`
-      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**', '**/.worktrees/**'],
+      // Exclude Playwright E2E tests — they are run separately via `npm run test:e2e`.
+      // `integrations/**` is the WordPress plugin: its tests (PHPUnit, and the Node tests of its tools) run in its own workflow.
+      exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**', 'integrations/**', '**/.worktrees/**'],
     },
   }
 })

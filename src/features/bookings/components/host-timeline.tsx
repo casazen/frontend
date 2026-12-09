@@ -1,15 +1,20 @@
-import type { CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Briefcase, Building2, CalendarX2, Globe, House, Link2, Pencil, Sparkles, Wrench, type LucideIcon } from 'lucide-react';
+import { Briefcase, CalendarX2, Sparkles, Wrench } from 'lucide-react';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { propertyPath } from '@/features/properties/properties-paths';
+import { brandLogoFor } from '@/lib/brand-logos';
 import { getServiceRequestStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
-import type { HostCalendarItem, HostCalendarItemChannel } from '@/types/host-calendar.types';
+import type { HostCalendarItem } from '@/types/host-calendar.types';
 import { calendarKindInfo } from '../lib/calendar-kinds';
 import { useUnreadMessagesOf } from '../lib/unread-messages-context';
 import { UnreadMessagesBadge } from '@/components/shared/unread-messages-badge';
+import { dayLabel, showsPrice, type DayLayer } from '../lib/day-layer';
+import { isDaySelected, type DaySelection } from '../lib/day-selection';
 import {
   channelLabel,
   isWeekendDay,
@@ -21,19 +26,14 @@ import {
   type TimelineChip,
   type TimelineRow,
 } from '../lib/host-timeline';
+import { CHANNEL_ICONS, channelOf } from '../lib/ota-stay';
+import { siteLogoOf, useAgencyLogo } from '../lib/site-logo';
+import { ChannelLogo } from './channel-logo';
+import { DayCellContent } from './day-cell-content';
 import './host-calendar.css';
 import './host-timeline.css';
 
-/** A share of the area of the days, in percent to three decimals: bars and columns line up without a pixel of drift. */
 const percent = (days: number, total: number) => Math.round((days / total) * 100_000) / 1000;
-
-const CHANNEL_ICONS: Record<HostCalendarItemChannel, LucideIcon> = {
-  Direct: Globe,
-  Manual: Pencil,
-  Airbnb: House,
-  BookingCom: Building2,
-  Other: Link2,
-};
 
 const SERVICE_ICONS = { Cleaning: Sparkles, Maintenance: Wrench, Other: Briefcase } as const;
 
@@ -47,11 +47,6 @@ interface BarProps {
   onOpen: OpenItem;
 }
 
-/**
- * A stay, a portal's reservation or a block as a bar over its nights. Its kind is told by color, shape and icon; where a stay
- * comes from by the icon and the name of the channel; a night taken twice by a red frame and a flag. The label of the button
- * says all of it in words, so a screen reader gets what the eyes get.
- */
 function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
   const { t, i18n } = useTranslation();
   const { item, span, lane, kind, conflict } = bar;
@@ -60,7 +55,12 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
   const title = stayItemTitle(item, t);
   const unread = useUnreadMessagesOf(item.type === 'Booking' ? item.id : null);
   const channel = item.type === 'Booking' ? channelLabel(item.channel, t) : '';
-  const ChannelIcon = item.type === 'Booking' && item.channel ? CHANNEL_ICONS[item.channel] : null;
+  const ChannelIcon = item.type === 'Booking' && item.channel ? CHANNEL_ICONS[channelOf(item.channel)] : null;
+  const portal = item.type === 'Booking' || item.type === 'Ical' ? item.channel : undefined;
+  const origin = item.type === 'Booking' ? item.origin : undefined;
+  const agencyLogo = useAgencyLogo();
+  const hasLogo = brandLogoFor(portal) !== null || siteLogoOf(origin, agencyLogo) !== null;
+  const titleIsPortal = item.type === 'Ical' && hasLogo && !item.feedLabel?.trim();
   const label = [title, propertyName, itemRangeText(item, t, i18n.language), t(info.labelKey), channel, conflict ? t('booking.calendar.timeline.conflict') : '', unread > 0 ? t('booking.messages.unread', { count: unread }) : '']
     .filter(Boolean)
     .join(', ');
@@ -83,12 +83,28 @@ function StayBar({ bar, propertyName, days, focused, onOpen }: BarProps) {
         onClick={(event) => onOpen(item, event.currentTarget)}
       >
         <Icon className={cn('host-timeline-item__icon', conflict && 'host-timeline-item__flag')} aria-hidden="true" />
-        <span className="host-timeline-item__title">{title}</span>
+        <span className="host-timeline-item__title" data-portal-name={titleIsPortal || undefined}>
+          {title}
+        </span>
         <UnreadMessagesBadge count={unread} />
         {channel ? (
-          <span className="host-timeline-item__sub">
-            {ChannelIcon ? <ChannelIcon aria-hidden="true" /> : null}
-            {channel}
+          <span className={cn('host-timeline-item__sub', hasLogo && 'host-timeline-item__sub--logo')}>
+            <ChannelLogo
+              brand={portal}
+              origin={origin}
+              variant="chip"
+              className="h-5 w-12"
+              fallback={
+                <>
+                  {ChannelIcon ? <ChannelIcon aria-hidden="true" /> : null}
+                  {channel}
+                </>
+              }
+            />
+          </span>
+        ) : item.type === 'Ical' && hasLogo ? (
+          <span className="host-timeline-item__logo">
+            <BrandLogo brand={portal} variant="chip" className="h-5 w-12" fallback={titleIsPortal ? <span className="host-timeline-item__title">{title}</span> : null} />
           </span>
         ) : null}
       </button>
@@ -104,7 +120,6 @@ interface ChipProps {
   onOpen: OpenItem;
 }
 
-/** An intervention of a supplier as a mark on the day of the work; the dashed edge is a request nobody has taken yet. */
 function ServiceChip({ chip, propertyName, days, focused, onOpen }: ChipProps) {
   const { t, i18n } = useTranslation();
   const { item, index, slot } = chip;
@@ -136,14 +151,16 @@ function ServiceChip({ chip, propertyName, days, focused, onOpen }: ChipProps) {
 
 interface HostTimelineProps {
   rows: readonly TimelineRow[];
-  /** The days of the window, the first one included, one column each. */
+  photosByProperty?: ReadonlyMap<string, readonly string[]>;
   days: readonly string[];
   today: string;
-  /** The id of the item the address points to (`?focus=`); empty for none. */
   focusId: string;
-  /** The window is moving: what is on screen is still the last one. */
   busy: boolean;
   onOpen: OpenItem;
+  dayLayer?: DayLayer;
+  selection?: DaySelection | null;
+  onPressDay?: (propertyId: string, day: string, shift: boolean, origin?: string) => void;
+  onClearSelection?: () => void;
 }
 
 /**
@@ -153,9 +170,77 @@ interface HostTimelineProps {
  * Its structure is a list of buttons per property, in the order of the days, so that Tab and a screen reader go through it
  * property by property.
  */
-export function HostTimeline({ rows, days, today, focusId, busy, onOpen }: HostTimelineProps) {
+export function HostTimeline({ rows, photosByProperty, days, today, focusId, busy, onOpen, dayLayer, selection = null, onPressDay, onClearSelection }: HostTimelineProps) {
   const { t, i18n } = useTranslation();
   const style = { '--n': days.length } as CSSProperties;
+  const selectable = onPressDay !== undefined;
+  const labels = useMemo(() => {
+    const names = new Map<string, string>();
+    for (const { property } of rows) {
+      const layer = dayLayer?.get(property.id);
+      if (!selectable && !layer) continue;
+      for (const day of days) {
+        names.set(`${property.id}|${day}`, dayLabel({ date: day, propertyName: property.name, today, language: i18n.language, currency: layer?.currency, info: layer?.days.get(day) }, t));
+      }
+    }
+    return names;
+  }, [rows, days, dayLayer, today, i18n.language, t, selectable]);
+  const [active, setActive] = useState<{ propertyId: string; day: string } | null>(null);
+  const firstRow = rows[0]?.property.id;
+  const stillThere = active !== null && rows.some((row) => row.property.id === active.propertyId) && days.includes(active.day);
+  const tabbable = stillThere ? active : firstRow ? { propertyId: firstRow, day: days.includes(today) ? today : (days[0] ?? '') } : null;
+
+  const focusDay = (root: HTMLElement, propertyId: string, day: string) => {
+    const key = `${propertyId}|${day}`;
+    Array.from(root.querySelectorAll<HTMLElement>('[data-cell]'))
+      .find((cell) => cell.dataset.cell === key)
+      ?.focus();
+  };
+
+  const handleCellKeyDown = (event: KeyboardEvent<HTMLElement>, propertyId: string, day: string) => {
+    if (!onPressDay) return;
+    const root = event.currentTarget.closest<HTMLElement>('[data-testid="host-timeline"]');
+    if (!root) return;
+    const index = days.indexOf(day);
+    const rowIndex = rows.findIndex((row) => row.property.id === propertyId);
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        event.preventDefault();
+        const target = days[index + (event.key === 'ArrowLeft' ? -1 : 1)];
+        if (!target) return;
+        if (event.shiftKey) onPressDay(propertyId, target, true, day);
+        focusDay(root, propertyId, target);
+        return;
+      }
+      case 'ArrowUp':
+      case 'ArrowDown': {
+        event.preventDefault();
+        const other = rows[rowIndex + (event.key === 'ArrowUp' ? -1 : 1)];
+        if (other) focusDay(root, other.property.id, day);
+        return;
+      }
+      case 'Home':
+      case 'End': {
+        event.preventDefault();
+        const target = event.key === 'Home' ? days[0] : days[days.length - 1];
+        if (target) focusDay(root, propertyId, target);
+        return;
+      }
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        onPressDay(propertyId, day, event.shiftKey);
+        return;
+      case 'Escape':
+        if (selection) {
+          event.preventDefault();
+          onClearSelection?.();
+        }
+        return;
+      default:
+    }
+  };
 
   return (
     <div className="host-timeline" style={style} data-zoom={days.length} data-testid="host-timeline" aria-busy={busy}>
@@ -179,6 +264,8 @@ export function HostTimeline({ rows, days, today, focusId, busy, onOpen }: HostT
           {rows.map(({ property, bars, lanes, chips, slots }) => {
             const paused = property.status === 'Paused';
             const rowStyle = { '--lanes': lanes, '--slots': slots } as CSSProperties;
+            const rowLayer = dayLayer?.get(property.id);
+            const described = selectable || rowLayer !== undefined;
             return (
               <div
                 key={property.id}
@@ -191,26 +278,75 @@ export function HostTimeline({ rows, days, today, focusId, busy, onOpen }: HostT
                 data-paused={paused || undefined}
               >
                 <div className="host-timeline__label">
-                  <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
-                    {property.name}
-                  </Link>
-                  <span className="host-timeline__city">
-                    {[property.city, paused ? t('booking.calendar.timeline.paused') : ''].filter(Boolean).join(' · ')}
-                  </span>
+                  {photosByProperty ? <PropertyThumb photoUrls={photosByProperty.get(property.id)} className="host-timeline__thumb h-8 w-10 rounded-md [&_svg]:size-4" /> : null}
+                  <div className="host-timeline__label-text">
+                    <Link to={propertyPath(property.id)} className="host-timeline__name" title={property.name}>
+                      {property.name}
+                    </Link>
+                    <span className="host-timeline__city">
+                      {[property.city, paused ? t('booking.calendar.timeline.paused') : ''].filter(Boolean).join(' · ')}
+                    </span>
+                  </div>
                 </div>
                 <div className="host-timeline__track">
-                  <div className="host-timeline__cells" aria-hidden="true">
-                    {days.map((day) => (
-                      <span
-                        key={day}
-                        className={cn(
+                  <div
+                    className="host-timeline__cells"
+                    role={described ? 'grid' : undefined}
+                    aria-label={described ? t('booking.calendar.day.gridLabel', { property: property.name }) : undefined}
+                    aria-hidden={described ? undefined : true}
+                    data-testid="timeline-cells"
+                  >
+                    <div role={described ? 'row' : undefined} className="host-timeline__cells-row">
+                      {days.map((day) => {
+                        const layer = rowLayer;
+                        const info = layer?.days.get(day);
+                        const classes = cn(
                           'host-timeline__cell',
                           isWeekendDay(day) && 'is-weekend',
                           day < today && 'is-past',
                           day === today && 'is-today',
-                        )}
-                      />
-                    ))}
+                          isDaySelected(selection, property.id, day) && 'is-selected',
+                        );
+                        const content = layer && showsPrice(info, day, today) ? <DayCellContent info={info} currency={layer.currency} zoom={days.length} /> : null;
+                        if (!selectable) {
+                          return described ? (
+                            <div
+                              key={day}
+                              role="gridcell"
+                              className={classes}
+                              data-testid="timeline-cell"
+                              data-date={day}
+                              aria-label={labels.get(`${property.id}|${day}`)}
+                            >
+                              {content}
+                            </div>
+                          ) : (
+                            <span key={day} className={classes} data-testid="timeline-cell" data-date={day}>
+                              {content}
+                            </span>
+                          );
+                        }
+                        const isTabbable = tabbable?.propertyId === property.id && tabbable.day === day;
+                        return (
+                          <div
+                            key={day}
+                            role="gridcell"
+                            tabIndex={isTabbable ? 0 : -1}
+                            className={classes}
+                            data-testid="timeline-cell"
+                            data-cell={`${property.id}|${day}`}
+                            data-date={day}
+                            aria-selected={isDaySelected(selection, property.id, day)}
+                            aria-label={labels.get(`${property.id}|${day}`)}
+                            onFocus={() => setActive({ propertyId: property.id, day })}
+                            onClick={(event) => onPressDay(property.id, day, event.shiftKey)}
+                            onKeyDown={(event) => handleCellKeyDown(event, property.id, day)}
+                          >
+                            {content}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                   {bars.length > 0 ? (
                     <ul className="host-timeline__bars">

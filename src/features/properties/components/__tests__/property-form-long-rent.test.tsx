@@ -4,9 +4,23 @@ import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/config';
 import { PropertyForm } from '../property-form';
 
-// The short-stay form lists the cancellation policies of the API.
 vi.mock('@/queries/use-properties', () => ({
   useCancellationPolicies: () => ({ data: [], isLoading: false, isError: false, error: null }),
+}));
+
+vi.mock('@/queries/use-amenity-catalog', () => ({
+  useAmenityCatalog: () => ({
+    data: {
+      groups: [{ id: 'comfort', label: { it: 'Comfort', en: 'Comfort' } }],
+      amenities: [
+        { name: 'WiFi', icon: 'wifi', group: 'comfort', label: { it: 'Wi-Fi', en: 'Wi-Fi' } },
+        { name: 'Kitchen', icon: 'utensils', group: 'comfort', label: { it: 'Cucina', en: 'Kitchen' } },
+      ],
+    },
+    isLoading: false,
+    isError: false,
+  }),
+  useAmenityLabels: () => (name: string) => ({ WiFi: 'Wi-Fi', Kitchen: 'Cucina' })[name] ?? name,
 }));
 
 // The comune picker reads the official ISTAT list: here it is not imported, the form keeps its free-text city (SU-04).
@@ -20,7 +34,6 @@ function fill(label: string, value: string | number) {
   fireEvent.change(screen.getByLabelText(i18n.t(label)), { target: { value } });
 }
 
-// Whole-form interactions: generous timeout for loaded CI machines, as the other form suites.
 describe('PropertyForm long-rent variant (A7-06)', { timeout: 20_000 }, () => {
   beforeEach(() => {
     void i18n.changeLanguage('it');
@@ -57,7 +70,6 @@ describe('PropertyForm long-rent variant (A7-06)', { timeout: 20_000 }, () => {
       nightlyRate: 0,
       maxGuests: 0,
     });
-    // Short-stay fields are not sent: the API keeps what the property has (A2-04).
     for (const field of ['cinCode', 'slug', 'isActive', 'cleaningFee', 'damageDeposit', 'houseRules', 'timezone', 'cancellationPolicyId']) {
       expect(onSubmit.mock.calls[0][0]).not.toHaveProperty(field);
     }

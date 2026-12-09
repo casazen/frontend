@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -20,35 +20,25 @@ interface ConfirmationDialogProps {
   description: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  variant?: "default" | "destructive";
+  variant?: ButtonProps["variant"];
+  cancelVariant?: ButtonProps["variant"];
   onConfirm: () => void | Promise<void>;
   isLoading?: boolean;
-  /**
-   * For what cannot be undone: the word the user has to type before the confirm button works ("ELIMINA"). Capital letters
-   * and the spaces around it do not matter. Without it the dialog asks as it always did.
-   */
   requireText?: string;
-  /** What will happen if the user confirms, one short sentence each, listed above the buttons. */
   consequences?: readonly string[];
-  /** What the confirmation needs to know (a date): fields between the description and the consequences, inside the form. */
   children?: ReactNode;
-  /** Keeps the confirm button off, whatever was typed, while what `children` asks for is not valid (nor does Enter confirm). */
+  contentClassName?: string;
   confirmDisabled?: boolean;
-  /**
-   * Where the focus goes when the dialog has closed. By default it goes back to what had it before; when the confirmation
-   * removes that (a photo of a list), call `event.preventDefault()` and give the focus to something that is still there.
-   */
   onCloseAutoFocus?: (event: Event) => void;
 }
 
-/** What the user typed and what is asked of them are the same word, whatever the capital letters or the spaces around it. */
 function sameWord(typed: string, asked: string): boolean {
   return typed.trim().toLocaleLowerCase() === asked.trim().toLocaleLowerCase();
 }
 
 type ConfirmationFormProps = Pick<
   ConfirmationDialogProps,
-  'title' | 'description' | 'variant' | 'isLoading' | 'requireText' | 'consequences' | 'children' | 'confirmDisabled'
+  'title' | 'description' | 'variant' | 'cancelVariant' | 'isLoading' | 'requireText' | 'consequences' | 'children' | 'confirmDisabled'
 > & {
   confirmLabel: string;
   cancelLabel: string;
@@ -64,6 +54,7 @@ function ConfirmationForm({
   title,
   description,
   variant,
+  cancelVariant = "outline",
   isLoading,
   requireText,
   consequences,
@@ -81,8 +72,6 @@ function ConfirmationForm({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    // The dialog is drawn outside the page's form but sits inside it for React, which hands an event to the parents of a portal:
-    // without this, confirming here would submit the form around the dialog (a wizard that publishes, a page that saves).
     event.stopPropagation();
     if (mayConfirm && !isLoading) onSubmit();
   };
@@ -136,7 +125,7 @@ function ConfirmationForm({
       ) : null}
 
       <DialogFooter>
-        <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
+        <Button type="button" variant={cancelVariant} onClick={onCancel} disabled={isLoading}>
           {cancelLabel}
         </Button>
         <Button type="submit" variant={variant} disabled={isLoading || !mayConfirm}>
@@ -155,29 +144,36 @@ export function ConfirmationDialog({
   confirmLabel,
   cancelLabel,
   variant = "default",
+  cancelVariant,
   onConfirm,
   isLoading = false,
   requireText,
   consequences,
   children,
   confirmDisabled,
+  contentClassName,
   onCloseAutoFocus,
 }: ConfirmationDialogProps) {
   const { t } = useTranslation();
   const resolvedConfirmLabel = confirmLabel ?? t('shared.confirm');
   const resolvedCancelLabel = cancelLabel ?? t('shared.cancel');
   const handleConfirm = async () => {
-    await onConfirm();
+    try {
+      await onConfirm();
+    } catch {
+      return;
+    }
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className={contentClassName} onCloseAutoFocus={onCloseAutoFocus}>
         <ConfirmationForm
           title={title}
           description={description}
           variant={variant}
+          cancelVariant={cancelVariant}
           isLoading={isLoading}
           requireText={requireText}
           consequences={consequences}

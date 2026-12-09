@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { matchRoutes } from 'react-router-dom';
 import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
+import { MARKETING_CONFIRM_PATH, UNSUBSCRIBE_PATH } from '@/lib/marketing-link-paths';
 import { supplierShowcasePath } from '@/features/supplier/lib/showcase-paths';
 import { SIGNUP_PATH } from '@/lib/signup-attribution';
 import { isNotRedesignedMatch, NOT_REDESIGNED_ROUTE_HANDLE } from '@/lib/ui-version';
@@ -35,6 +36,10 @@ describe('routes that keep the current look (NOT_REDESIGNED_ROUTE_HANDLE)', () =
     '/checkin/abc123',
     '/rent/pay/installment-1',
     '/service/pay/payment-1',
+    '/documents/view/document-1',
+    UNSUBSCRIBE_PATH,
+    MARKETING_CONFIRM_PATH,
+    '/benvenuto/TEST-benvenuto-villa-lago',
   ])('Route_%s_KeepsTheCurrentLook', (path) => {
     expect(matchRoutes(appRoutes, path), `${path} matches a route`).not.toBeNull();
     expect(notRedesigned(path)).toBe(true);
@@ -54,7 +59,6 @@ describe('routes that keep the current look (NOT_REDESIGNED_ROUTE_HANDLE)', () =
     '/app/long-rent/leases',
     '/app/admin',
     '/app/supplier/inbox',
-    // Help for the console users (the iCal link of a calendar) and the 404 are CasaZen's own pages.
     '/help/ical',
     '/a/page/that/does/not/exist',
   ])('Route_%s_GetsTheRedesign', (path) => {
@@ -62,7 +66,6 @@ describe('routes that keep the current look (NOT_REDESIGNED_ROUTE_HANDLE)', () =
   });
 
   it('HostSiteRoutes_OrgSite_KeepsTheMarker', () => {
-    // On an org's own host `UiVersionSync` stays off through `getHostSite()`; the marker is also on the route it serves.
     const [orgSite] = buildHostSiteRoutes(appRoutes);
     expect(orgSite.handle).toEqual(NOT_REDESIGNED_ROUTE_HANDLE);
   });

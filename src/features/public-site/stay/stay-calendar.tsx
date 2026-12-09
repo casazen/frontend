@@ -13,7 +13,7 @@ import {
 } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, ChevronLeft, ChevronRight, WifiOff } from 'lucide-react';
+import { AlertCircle, ChevronLeft, ChevronRight, DoorClosed, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useOnlineStatus } from '@/hooks/use-online-status';
@@ -44,6 +44,7 @@ import {
   formatDayMonth,
   formatMonthYear,
   formatPrice,
+  formatPriceShort,
   weekdayInitials,
   weekdayName,
 } from './stay-format';
@@ -51,23 +52,17 @@ import type { StayCalendarData } from './use-public-calendar';
 import './stay-pickers.css';
 
 export interface StayCalendarProps {
-  /** The stay chosen. `checkOut` is empty while only the arrival is. */
   value: StayRange;
   onChange: (next: StayRange) => void;
-  /** The nights: from `usePublicPropertyCalendar`, or from the calendar of a whole site. */
   data: StayCalendarData;
-  /** Months side by side: two from a tablet up, one on a phone. */
   months?: 1 | 2;
-  /** `paged`: arrows between the months. `scroll`: the months one under the other (the sheet of a phone). */
   layout?: 'paged' | 'scroll';
-  /** The price of each night under its number. */
   showPrices?: boolean;
   className?: string;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
-/** How a chosen day takes part in the stay. */
 type StayRole = 'start' | 'end' | 'in' | 'none';
 
 function stayRole(date: string, checkIn: string, checkOut: string): StayRole {
@@ -80,7 +75,8 @@ interface DayCellProps {
   date: string;
   state: DayState;
   priceCents: number | null;
-  currency: string;
+  closedToArrival: boolean;
+  currency: string | null;
   locale: string;
   showPrice: boolean;
   isToday: boolean;
@@ -92,15 +88,11 @@ interface DayCellProps {
   register: (date: string, element: HTMLButtonElement | null) => void;
 }
 
-/**
- * One day (the night that starts on it). A day that is over or not known is not a button; every other day is, taken ones
- * included (a taken night can still be a check-out day, and a click on one as an arrival says why it cannot be). Its name tells
- * everything a color tells: free or taken, the price, whether it is the arrival or the departure.
- */
 const DayCell = memo(function DayCell({
   date,
   state,
   priceCents,
+  closedToArrival,
   currency,
   locale,
   showPrice,
@@ -122,8 +114,9 @@ const DayCell = memo(function DayCell({
   else {
     label += `, ${t('stayPickers.calendar.freeNight')}`;
     if (showPrice && priceCents !== null) {
-      label += `, ${t('stayPickers.calendar.perNight', { price: formatPrice(priceCents, currency, locale) })}`;
+      label += `, ${t('stayPickers.calendar.perNight', { price: formatPrice(priceCents, currency, locale, t) })}`;
     }
+    if (closedToArrival) label += `, ${t('stayPickers.day.closedToArrival')}`;
   }
   if (role === 'start') label += `, ${t('stayPickers.calendar.arrivalChosen')}`;
   if (role === 'end') label += `, ${t('stayPickers.calendar.departureChosen')}`;
@@ -149,6 +142,7 @@ const DayCell = memo(function DayCell({
         ref={(element) => register(date, element)}
         data-date={date}
         data-state={busy ? 'busy' : 'free'}
+        data-closed-arrival={closedToArrival ? 'true' : undefined}
         tabIndex={tabStop ? 0 : -1}
         aria-label={label}
         aria-current={isToday ? 'date' : undefined}
@@ -166,8 +160,9 @@ const DayCell = memo(function DayCell({
       >
         <span className="stay-cal__n">{dayNumber}</span>
         {showPrice && !busy && priceCents !== null ? (
-          <span className="stay-cal__p">{formatPrice(priceCents, currency, locale)}</span>
+          <span className="stay-cal__p">{formatPriceShort(priceCents, currency, locale, t)}</span>
         ) : null}
+        {closedToArrival ? <DoorClosed className="stay-cal__x" aria-hidden="true" /> : null}
       </button>
     </div>
   );
@@ -182,7 +177,7 @@ interface MonthProps {
   showPrices: boolean;
   loading: boolean;
   locale: string;
-  currency: string;
+  currency: string | null;
   titleId: string;
   initials: string[];
   names: string[];
@@ -191,7 +186,6 @@ interface MonthProps {
   register: (date: string, element: HTMLButtonElement | null) => void;
 }
 
-/** A month: its name, the days of the week and the weeks that start on Monday. */
 function CalendarMonth({
   month,
   index,
@@ -239,12 +233,14 @@ function CalendarMonth({
                   </div>
                 );
               }
+              const state = dayState(index, date);
               return (
                 <DayCell
                   key={date}
                   date={date}
-                  state={dayState(index, date)}
+                  state={state}
                   priceCents={index.days.get(date)?.priceCents ?? null}
+                  closedToArrival={state === 'free' && index.days.get(date)?.closedToArrival === true}
                   currency={currency}
                   locale={locale}
                   showPrice={showPrices && !index.unverified}
@@ -265,7 +261,6 @@ function CalendarMonth({
   );
 }
 
-/** The sentence a problem of the stay is told with. */
 function problemSentence(t: TFunction, problem: RangeProblem, locale: string): string {
   switch (problem.kind) {
     case 'past':
@@ -276,20 +271,32 @@ function problemSentence(t: TFunction, problem: RangeProblem, locale: string): s
       return t('stayPickers.problem.busyArrival', { date: formatDayMonth(problem.date, locale) });
     case 'busyBetween':
       return t('stayPickers.problem.busyBetween');
+    case 'arrivalClosed':
+      return t('stayPickers.problem.arrivalClosed', { date: formatDayMonth(problem.date, locale) });
+    case 'departureClosed':
+      return t('stayPickers.problem.departureClosed', { date: formatDayMonth(problem.date, locale) });
     case 'minNights':
       return t('stayPickers.problem.minNights', {
         count: problem.minNights,
         date: formatDayMonth(problem.earliestCheckOut, locale),
       });
+    case 'maxNights':
+      return t('stayPickers.problem.maxNights', {
+        count: problem.maxNights,
+        date: formatDayMonth(problem.latestCheckOut, locale),
+      });
+    case 'advance':
+      return t('stayPickers.problem.advance');
   }
 }
 
 /**
  * The range calendar of the public site (DB-20): one component for the search, the property page and the checkout. It is
  * controlled (`value`, `onChange`) and draws what the data says: the price of each night, the nights that are taken (struck
- * through and named "occupata" for a screen reader, never only a color), and why a stay cannot be had (a taken night inside it,
- * fewer nights than the minimum of that arrival). The arrival is chosen first, then the departure: a click on a day before the
- * arrival, or with a whole stay already chosen, starts again.
+ * through and named "occupata" for a screen reader, never only a color), the nights closed to arrival (a small door and the name
+ * "arrivi chiusi", never only a color), and why a stay cannot be had (a taken night inside it, an arrival or a departure the host
+ * closed, fewer nights than the minimum or more than the maximum of that arrival, an advance the host does not allow). The arrival
+ * is chosen first, then the departure: a click on a day before the arrival, or with a whole stay already chosen, starts again.
  *
  * Keyboard: the arrows move by a day or a week, Home and End to the ends of the week, Page up and Page down by a month; Enter
  * or Space chooses. What changes is said in a `status` area: the stay with its nights and what they cost together, or what is
@@ -318,10 +325,13 @@ export function StayCalendar({
     [data.days, data.today, data.end, unverified],
   );
   const monthList = useMemo(() => calendarMonths(index), [index]);
+  const hasClosedArrival = useMemo(
+    () => data.days.some((day) => day.closedToArrival === true && day.available && day.date >= data.today),
+    [data.days, data.today],
+  );
   const scroll = layout === 'scroll';
   const shown = scroll ? monthList.length : (months ?? (fromTablet ? 2 : 1));
 
-  // The first month in view: the one the person paged to, else the one of the arrival, else the current one.
   const [pageChoice, setPageChoice] = useState<number | null>(null);
   const arrivalMonth = monthList.indexOf(startOfMonth(value.checkIn || index.today));
   const maxPage = Math.max(0, monthList.length - shown);
@@ -333,8 +343,6 @@ export function StayCalendar({
   const [focusChoice, setFocusChoice] = useState<string | null>(null);
   const lastDay = addDays(index.end, -1);
 
-  // The day that takes the tab stop of the grid: where the focus was, else the arrival, else the first free day. If that is
-  // not in a month in view, the first day in view.
   const wanted =
     focusChoice && focusChoice >= index.today && focusChoice <= lastDay ? focusChoice : defaultFocusDate(index, value);
   const firstInView = visibleMonths[0] && visibleMonths[0] > index.today ? visibleMonths[0] : index.today;
@@ -347,7 +355,6 @@ export function StayCalendar({
     else buttons.current.delete(date);
   }, []);
 
-  // After a move by keyboard the target may be in a month that was not drawn: focus it once it is there.
   useLayoutEffect(() => {
     const date = pendingFocus.current;
     const element = date ? buttons.current.get(date) : undefined;
@@ -368,8 +375,6 @@ export function StayCalendar({
     }
   };
 
-  // The stay as the last click left it. The parent writes it in the address and the router renders it a moment later: a second
-  // click that comes before then (a quick hand, a test) must build on the first one, not on the value that was there.
   const latest = useRef<StayRange>(value);
   useEffect(() => {
     latest.current = { checkIn: value.checkIn, checkOut: value.checkOut };
@@ -398,7 +403,6 @@ export function StayCalendar({
     if (bounded !== current) focusDay(bounded);
   };
 
-  // The preview of the stay follows the pointer and the focus: when both leave the grid it goes.
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHover('');
   };
@@ -438,7 +442,7 @@ export function StayCalendar({
             checkIn: formatDayMonth(value.checkIn, locale),
             checkOut: formatDayMonth(value.checkOut, locale),
             count: nights,
-            total: formatPrice(total, data.currency, locale),
+            total: formatPrice(total, data.currency, locale, t),
           });
   } else if (value.checkIn) {
     status = t('stayPickers.calendar.chooseDeparture', {
@@ -537,6 +541,12 @@ export function StayCalendar({
             <i className="stay-cal__key is-busy" />
             <s>{t('stayPickers.calendar.legendBusy')}</s>
           </span>
+          {hasClosedArrival ? (
+            <span>
+              <DoorClosed className="stay-cal__legend-x" />
+              {t('stayPickers.calendar.legendClosedToArrival')}
+            </span>
+          ) : null}
           <span>
             <i className="stay-cal__key is-sel" />
             {t('stayPickers.calendar.legendMine')}

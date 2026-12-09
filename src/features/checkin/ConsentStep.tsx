@@ -1,46 +1,53 @@
 import { useTranslation } from 'react-i18next';
+import { orgDocumentPath } from '@/lib/org-document-paths';
 import { ConsentForm } from './components/ConsentForm';
 
 interface ConsentStepProps {
-  /** Privacy notice version shown to the guest. */
+  privacyRead: boolean;
+  onPrivacyRead: (checked: boolean) => void;
   privacyNoticeVersion?: string;
-  /** Marketing consent version; when absent, no consent is offered. */
+  privacyNoticeOrgSlug?: string;
   marketingConsentVersion?: string;
+  /** The stay is in Switzerland: the guests are registered under the law of the canton, not reported to the Questura through Alloggiati Web. */
+  swissStay?: boolean;
 }
 
-/**
- * Consent step of the check-in flow (NF-05). Appears after mandatory check-in steps.
- * Shows the privacy notice (legal obligation, no checkbox) and the optional marketing consent
- * (email/WhatsApp channels with separate marketing email input). Checkboxes are unchecked by default.
- * Check-in can complete without consent (skip allowed).
- */
-export function ConsentStep({ privacyNoticeVersion, marketingConsentVersion }: ConsentStepProps) {
+export function ConsentStep({ privacyRead, onPrivacyRead, privacyNoticeVersion, privacyNoticeOrgSlug, marketingConsentVersion, swissStay = false }: ConsentStepProps) {
   const { t } = useTranslation();
 
   return (
     <div className="space-y-4">
-      {/* Privacy notice: legal obligation (CO-15, A5-15), no checkbox required */}
       <section
-        className="rounded-md border p-4 space-y-2 text-sm"
+        className="space-y-2 border-t pt-4 text-sm"
         aria-labelledby="checkin-privacy-notice-title"
         data-testid="checkin-privacy-notice"
       >
         <h2 id="checkin-privacy-notice-title" className="font-medium">
-          {t('checkin.privacyNotice.title')}
+          {t(swissStay ? 'checkin.privacyNotice.swiss.title' : 'checkin.privacyNotice.title')}
         </h2>
-        <p>{t('checkin.privacyNotice.legalObligation')}</p>
+        <p data-testid="checkin-privacy-legal-obligation">
+          {t(swissStay ? 'checkin.privacyNotice.swiss.legalObligation' : 'checkin.privacyNotice.legalObligation')}
+        </p>
         <p className="text-muted-foreground">{t('checkin.privacyNotice.body')}</p>
+        {privacyNoticeOrgSlug && (
+          <a href={orgDocumentPath(privacyNoticeOrgSlug, 'privacy')} target="_blank" rel="noopener noreferrer" className="block underline">
+            {t('checkin.privacyOpen')}
+          </a>
+        )}
         {privacyNoticeVersion && (
           <p className="text-xs text-muted-foreground">
             {t('checkin.privacyNotice.version', { version: privacyNoticeVersion })}
           </p>
         )}
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-base" htmlFor="privacy-read">
+          <input id="privacy-read" className="size-5 shrink-0 accent-primary" type="checkbox" checked={privacyRead} onChange={event => onPrivacyRead(event.target.checked)} />
+          {t('checkin.privacyRead')}
+        </label>
       </section>
 
-      {/* Marketing consent: optional, offered only when context has marketingConsentVersion */}
       {marketingConsentVersion && (
         <section
-          className="rounded-md border p-4 space-y-4"
+          className="space-y-4 border-t pt-4"
           aria-labelledby="checkin-marketing-consent-title"
           data-testid="checkin-marketing-consent"
         >

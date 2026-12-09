@@ -17,6 +17,8 @@ import { alloggiatiApi } from '@/api/alloggiati.api';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { getServerFieldErrorsByPath } from '@/lib/server-validation-errors';
 import { useReplaceStayGuests } from '@/queries/use-alloggiati';
+import { useCheckInWizardState } from '@/queries/use-checkin-wizard';
+import type { CheckInWizardGuest } from '@/types/checkin-wizard.types';
 import type {
   AlloggiatiGuestRowDto,
   AlloggiatiGuestSummaryDto,
@@ -26,26 +28,42 @@ import type { AlloggiatiCodeTable, StayGuestType } from '@/types/public-checkin.
 import {
   DOCUMENT_KINDS,
   MAX_STAY_GUESTS,
+  createStayGuestsFormSchema,
+  documentLevelsOf,
   followerTypeOf,
   guestFormPathOf,
-  requiresDocument,
+  requiredStatisticalFields,
   stayGuestDefaults,
-  stayGuestsFormSchema,
-  toStayGuestSubmit,
+  swissRulesOf,
+  type StatisticalGuestField,
   type StayGuestFormValues,
   type StayGuestsFormValues,
+  type SwissStayRules,
 } from '@/features/checkin/schemas/checkin.schema';
-import { StayGuestDocumentFields, StayGuestPersonalFields } from '@/features/checkin/components/stay-guest-fields';
+import { StayGuestDocumentFields, StayGuestPersonalFields, VehiclePlateField } from '@/features/checkin/components/stay-guest-fields';
 import type { CodeTableSource } from '@/features/checkin/components/code-table';
+import { toGuestsSave } from '@/features/checkin/wizard/lib/checkin-wizard-model';
 
 const ALL_TABLES: AlloggiatiCodeTable[] = ['Comuni', 'Stati', 'Documenti', 'TipiAlloggiato'];
 
 /**
  * Form values of a registered guest, as the host sees it (codes found in the tables). The full document number comes from
  * the audited API call made when the form opens; without it the field starts empty with the masked number as a hint.
+ * The residence (and, in Switzerland, the home: street, postal code, town), the document dates, the statistical fields and the tourist tax
+ * exemption are not in the row of the summary: they come from the guest of the check-in wizard of the same position. The server takes
+ * the list as the whole truth, so a field the form did not carry would be erased by a save.
+ * The row carries the document of a single guest or a head only. A member the police file of a Swiss stay notifies (NF-132) has one too: its kind,
+ * its place of issue and its number masked are read from the guest of the wizard, so that the host sees it is on file. The audited call of the full
+ * numbers answers for the single guests and the heads only, so the number of such a member is typed again.
  */
-function stayGuestValuesFromRow(row: AlloggiatiGuestRowDto, documentNumber: string | undefined): StayGuestFormValues {
+function stayGuestValuesFromRow(
+  row: AlloggiatiGuestRowDto,
+  documentNumber: string | undefined,
+  saved: CheckInWizardGuest | undefined,
+): StayGuestFormValues {
   const bornAbroad = row.bornInItaly === false;
+  const documentKindOf = (kind: string | null | undefined) => (kind && (DOCUMENT_KINDS as readonly string[]).includes(kind) ? kind : '');
+  const ofRow = row.requiresDocument;
   return {
     type: row.type,
     firstName: row.firstName,
@@ -60,13 +78,28 @@ function stayGuestValuesFromRow(row: AlloggiatiGuestRowDto, documentNumber: stri
     birthCountryCode: bornAbroad ? row.codes.birthCountry : null,
     citizenshipName: row.citizenship,
     citizenshipCode: row.codes.citizenship,
-    documentType: row.documentType && (DOCUMENT_KINDS as readonly string[]).includes(row.documentType) ? row.documentType : '',
-    documentTypeCode: row.codes.documentType,
-    documentTypeLabel: row.codes.documentTypeDescription ?? '',
+    documentType: documentKindOf(ofRow ? row.documentType : saved?.documentType),
+    documentTypeCode: ofRow ? row.codes.documentType : (saved?.documentTypeCode ?? null),
+    documentTypeLabel: ofRow ? (row.codes.documentTypeDescription ?? '') : (saved?.documentTypeCode ?? ''),
     documentNumber: documentNumber ?? '',
-    documentNumberOnFile: documentNumber ? null : row.documentNumberMasked,
-    documentIssuePlaceName: row.documentIssuePlace,
-    documentIssuePlaceCode: row.codes.documentIssuePlace,
+    documentNumberOnFile: documentNumber ? null : ofRow ? row.documentNumberMasked : (saved?.documentNumberMasked ?? null),
+    documentIssuePlaceName: ofRow ? row.documentIssuePlace : (saved?.documentIssuePlaceName ?? ''),
+    documentIssuePlaceCode: ofRow ? row.codes.documentIssuePlace : (saved?.documentIssuePlaceCode ?? null),
+    documentIssuedOn: saved?.documentIssuedOn?.slice(0, 10) ?? '',
+    documentExpiresOn: saved?.documentExpiresOn?.slice(0, 10) ?? '',
+    residenceInItaly: saved?.residenceInItaly === true ? 'yes' : saved?.residenceInItaly === false ? 'no' : '',
+    residenceComuneName: saved?.residenceComuneName ?? '',
+    residenceComuneCode: saved?.residenceComuneCode ?? null,
+    residenceProvince: saved?.residenceProvince ?? '',
+    residenceCountryName: saved?.residenceCountryName ?? '',
+    residenceCountryCode: saved?.residenceCountryCode ?? null,
+    residenceStreet: saved?.residenceStreet ?? '',
+    residencePostalCode: saved?.residencePostalCode ?? '',
+    residenceCityName: saved?.residenceCityName ?? '',
+    tourismType: saved?.tourismType ?? '',
+    travelWay: saved?.travelWay ?? '',
+    educationLevel: saved?.educationLevel ?? '',
+    taxExemptionCode: saved?.taxExemptionCode ?? '',
   };
 }
 
@@ -77,12 +110,6 @@ interface StayGuestsEditDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/**
- * Host entry of the guests of the stay (CO-12, CO-09): walk-in guests, a guest who cannot use the check-in link,
- * corrections, official codes to complete. Same rules as the guest portal (kinds and order, document only for a single
- * guest or a head of family or group). Opening the form is the explicit request for the full document numbers (audited
- * by the API); a host who may not read them re-enters the number, as the guest does.
- */
 export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }: StayGuestsEditDialogProps) {
   const { t } = useTranslation();
   const withDocuments = summary.guests.some((g) => g.requiresDocument && g.documentNumberMasked);
@@ -90,12 +117,15 @@ export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }:
     queryKey: ['alloggiati', 'document-numbers', bookingId],
     queryFn: () => alloggiatiApi.getDocumentNumbers(bookingId),
     enabled: open && withDocuments,
-    // Identity documents: never kept in the cache after the form closes.
     gcTime: 0,
     staleTime: 0,
     retry: false,
   });
   const numbersForbidden = numbers.isError && getHttpStatus(numbers.error) === 403;
+  const saved = useCheckInWizardState(bookingId, open);
+  const requiredGuestFields = saved.data?.requiredGuestFields;
+  const statisticalFields = useMemo(() => requiredStatisticalFields(requiredGuestFields), [requiredGuestFields]);
+  const swiss = useMemo(() => swissRulesOf(requiredGuestFields, summary.arrivalDate), [requiredGuestFields, summary.arrivalDate]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -104,12 +134,21 @@ export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }:
           <DialogTitle>{t('alloggiati.editGuests.title')}</DialogTitle>
           <DialogDescription>{t('alloggiati.editGuests.description')}</DialogDescription>
         </DialogHeader>
-        {withDocuments && numbers.isLoading ? (
+        {(withDocuments && numbers.isLoading) || saved.isLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="stay-guests-edit-loading">
             <Loader2 className="h-4 w-4 animate-spin" />
             {t('alloggiati.editGuests.loadingDocuments')}
           </div>
-        ) : withDocuments && numbers.isError && !numbersForbidden ? (
+        ) : saved.isError && !saved.data ? (
+          <div className="space-y-2" data-testid="stay-guests-edit-load-error">
+            <p className="text-sm text-destructive">
+              {getProblemMessage(saved.error, t) ?? t('alloggiati.editGuests.guestsLoadFailed')}
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={() => void saved.refetch()}>
+              {t('alloggiati.guestSummary.retry')}
+            </Button>
+          </div>
+        ) : withDocuments && numbers.isError && !numbers.data && !numbersForbidden ? (
           <div className="space-y-2" data-testid="stay-guests-edit-load-error">
             <p className="text-sm text-destructive">
               {getProblemMessage(numbers.error, t) ?? t('alloggiati.editGuests.documentsLoadFailed')}
@@ -123,6 +162,10 @@ export function StayGuestsEditDialog({ bookingId, summary, open, onOpenChange }:
             bookingId={bookingId}
             summary={summary}
             documentNumbers={numbers.data}
+            savedGuests={saved.data?.guests}
+            statisticalFields={statisticalFields}
+            swiss={swiss}
+            vehiclePlate={saved.data?.askVehiclePlate === true ? (saved.data.booking.vehiclePlate ?? '') : undefined}
             onDone={() => onOpenChange(false)}
           />
         )}
@@ -135,25 +178,32 @@ interface StayGuestsEditFormProps {
   bookingId: string;
   summary: AlloggiatiGuestSummaryDto;
   documentNumbers: StayGuestDocumentNumberDto[] | undefined;
+  savedGuests: CheckInWizardGuest[] | undefined;
+  statisticalFields: readonly StatisticalGuestField[];
+  swiss: SwissStayRules;
+  vehiclePlate: string | undefined;
   onDone: () => void;
 }
 
-function StayGuestsEditForm({ bookingId, summary, documentNumbers, onDone }: StayGuestsEditFormProps) {
+function StayGuestsEditForm({ bookingId, summary, documentNumbers, savedGuests, statisticalFields, swiss, vehiclePlate, onDone }: StayGuestsEditFormProps) {
   const { t } = useTranslation();
   const replace = useReplaceStayGuests(bookingId);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const initial = useMemo<StayGuestsFormValues>(() => {
     const byPosition = new Map((documentNumbers ?? []).map((n) => [n.position, n.documentNumber]));
-    const guests = summary.guests.map((row) => stayGuestValuesFromRow(row, byPosition.get(row.position)));
+    const savedByPosition = new Map((savedGuests ?? []).filter((g) => g.saved).map((g) => [g.position, g]));
+    const guests = summary.guests.map((row) => stayGuestValuesFromRow(row, byPosition.get(row.position), savedByPosition.get(row.position)));
     if (guests.length === 0) guests.push(stayGuestDefaults('SingleGuest'));
-    return { guests };
-  }, [summary.guests, documentNumbers]);
+    return vehiclePlate === undefined ? { guests } : { guests, vehiclePlate };
+  }, [summary.guests, documentNumbers, savedGuests, vehiclePlate]);
 
-  const form = useForm<StayGuestsFormValues>({ resolver: zodResolver(stayGuestsFormSchema), defaultValues: initial });
+  const schema = useMemo(() => createStayGuestsFormSchema(statisticalFields, swiss), [statisticalFields, swiss]);
+  const form = useForm<StayGuestsFormValues>({ resolver: zodResolver(schema), defaultValues: initial });
   const { control, getValues, setValue, setError, handleSubmit } = form;
   const { fields, append, remove } = useFieldArray({ control, name: 'guests' });
   const guests = useWatch({ control, name: 'guests' });
+  const documentLevels = documentLevelsOf(guests ?? [], swiss);
 
   const source = useMemo<CodeTableSource>(
     () => ({
@@ -174,7 +224,7 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, onDone }: Sta
   const onSubmit = handleSubmit(async (values) => {
     setSaveError(null);
     try {
-      await replace.mutateAsync(values.guests.map(toStayGuestSubmit));
+      await replace.mutateAsync(toGuestsSave(values, statisticalFields, swiss));
       onDone();
     } catch (error) {
       const serverErrors = getServerFieldErrorsByPath(error, t('checkin.validation.invalidValue'));
@@ -193,20 +243,23 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, onDone }: Sta
   return (
     <FormProvider {...form}>
       <form onSubmit={onSubmit} className="space-y-4" data-testid="stay-guests-edit-form">
-        {fields.map((field, index) => (
-          <div key={field.id} className="space-y-3">
-            <StayGuestPersonalFields
-              index={index}
-              arrivalDate={summary.arrivalDate}
-              source={source}
-              onLeaderTypeChange={index === 0 ? changeLeaderType : undefined}
-              onRemove={index > 0 ? () => remove(index) : undefined}
-            />
-            {guests[index] && requiresDocument(guests[index].type) && (
-              <StayGuestDocumentFields index={index} source={source} />
-            )}
-          </div>
-        ))}
+        {fields.map((field, index) => {
+          const level = documentLevels[index] ?? null;
+          return (
+            <div key={field.id} className="space-y-3">
+              <StayGuestPersonalFields
+                index={index}
+                arrivalDate={summary.arrivalDate}
+                source={source}
+                requiredFields={statisticalFields}
+                swiss={swiss}
+                onLeaderTypeChange={index === 0 ? changeLeaderType : undefined}
+                onRemove={index > 0 ? () => remove(index) : undefined}
+              />
+              {level !== null && <StayGuestDocumentFields index={index} source={source} level={level} />}
+            </div>
+          );
+        })}
         {fields.length < MAX_STAY_GUESTS && (
           <Button
             type="button"
@@ -218,6 +271,7 @@ function StayGuestsEditForm({ bookingId, summary, documentNumbers, onDone }: Sta
             {t('checkin.addGuest')}
           </Button>
         )}
+        {vehiclePlate !== undefined && <VehiclePlateField />}
         {saveError && (
           <p role="alert" className="text-sm text-destructive" data-testid="stay-guests-save-error">
             {saveError}

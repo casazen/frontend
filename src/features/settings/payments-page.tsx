@@ -1,11 +1,12 @@
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
-import { FOCUS_COLUMN } from '@/components/layout/page-columns';
+import { FOCUS_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { FocusBlock } from '@/components/shared/calm';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { getProblemMessage } from '@/lib/api-errors';
 import { cn } from '@/lib/utils';
 import { isRetryableConnectError, type ConnectUiStatus } from '@/types/connect.types';
@@ -46,7 +47,6 @@ function ConnectErrorAlert({ message, retryable, retrying, onRetry, testId }: Co
   );
 }
 
-/** What the status badge says, and how: an icon always goes with the color. */
 const STATUS_VIEW: Record<ConnectUiStatus, { labelKey: string; variant: 'secondary' | 'warning' | 'success'; Icon: LucideIcon }> = {
   disconnected: { labelKey: 'settings.connectStatusDisconnected', variant: 'secondary', Icon: AlertCircle },
   pending: { labelKey: 'settings.connectStatusPending', variant: 'warning', Icon: Clock },
@@ -116,14 +116,9 @@ export function PaymentsFocus({ payments }: { payments: ConnectPayments }) {
 
 interface PaymentsBodyProps {
   payments: ConnectPayments;
-  /**
-   * The button that connects Stripe or finishes the verification. Not when {@link PaymentsFocus} is on the page: the page has one
-   * button for it, in the block that asks for it.
-   */
   showAction: boolean;
 }
 
-/** Where the Stripe account stands: its state in a word, what it means, the account, and the way to go on when the page does not show another. */
 export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
   const { t } = useTranslation();
   const { status, uiStatus, isLoading, isError, error, isFetching, refetch, startOnboarding, openDashboard } = payments;
@@ -148,6 +143,7 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
       {status ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <BrandLogo brand="Stripe" />
             <span className="text-sm text-foreground/70">{t('settings.stripeConnectionStatus')}</span>
             <Badge variant={view.variant} className="gap-1" data-testid="connect-status-badge">
               <view.Icon className="size-3.5 shrink-0" aria-hidden="true" />
@@ -156,8 +152,12 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
           </div>
 
           {uiStatus === 'active' ? <p className="text-sm text-foreground/70">{t('settings.accountActiveMessage')}</p> : null}
+          {uiStatus === 'active' && status.payoutsEnabled === false ? (
+            <p className="text-sm text-foreground/70" data-testid="connect-payouts-pending">
+              {t('settings.accountPayoutsPending')}
+            </p>
+          ) : null}
 
-          {/* The balance, the payouts and the bank details live on Stripe: the way there, once the account is verified (AM-08b-d). */}
           {uiStatus === 'active' && status.connectedAccountId ? (
             <div className="space-y-1.5">
               <Button
@@ -177,7 +177,7 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
           ) : null}
 
           {hasRequirements && needsAction ? (
-            <div className="space-y-0.5 text-sm" data-testid="connect-requirements-alert">
+            <div className="space-y-1 rounded-lg border-s-4 border-warning bg-warning-soft p-4 text-sm" data-testid="connect-requirements-alert">
               <p className="font-medium">{t('settings.verificationIncomplete')}</p>
               <p className="text-foreground/70">{t('settings.verificationIncompleteDescription')}</p>
             </div>
@@ -210,7 +210,6 @@ export function PaymentsBody({ payments, showAction }: PaymentsBodyProps) {
   );
 }
 
-/** Online payments of the org in the short-rent shell: connect the Stripe account that receives what the guests pay. */
 export function ConnectPaymentsPage() {
   const { t } = useTranslation();
   const payments = useConnectPayments();
@@ -220,11 +219,11 @@ export function ConnectPaymentsPage() {
       <div className="space-y-6">
         <PageHeader title={t('settings.connectPaymentsTitle')} description={t('settings.connectDescription')} crumbs="auto" />
 
-        <div className={cn(FOCUS_COLUMN, 'space-y-6')}>
+        <div className={cn(FOCUS_COLUMN, PAGE_COLUMNS)}>
           <PaymentsFocus payments={payments} />
           <PaymentsBody payments={payments} showAction={false} />
 
-          <p className="text-sm text-foreground/70">
+          <p className="min-w-0 text-sm text-foreground/70">
             {t('settings.managePlanIn')}{' '}
             <Link to="/app/short-rent/settings/plan" className="underline">
               {t('settings.planSettings')}

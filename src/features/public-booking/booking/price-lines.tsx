@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { Info } from 'lucide-react';
 import { formatPrice } from '@/features/public-site/stay/stay-format';
 import { siteLocale } from '@/lib/site-language';
@@ -7,31 +8,39 @@ import type { DirectBookingQuote, QuoteLine } from '@/types';
 import '@/features/public-booking/booking/booking.css';
 
 interface PriceLinesProps {
+  extras?: { id: string; name: string; quantity: number; cents: number }[];
   quote: DirectBookingQuote;
   /** The tax was worked out for the oldest age of a minor because the ages are not asked yet: it is called an estimate, and says so. */
   estimatedTax: boolean;
-  /** The quote shown is the one of the previous stay while the new one comes: dimmed, and never offered for booking. */
+  /** The children were priced at 17 years because their ages are not asked yet, and the price of this house depends on them. */
+  estimatedChildren?: boolean;
   stale?: boolean;
   idPrefix?: string;
 }
 
-/** The tax a quote could not work out, as a note under the lines: the words are the ones the checkout always used. */
+function cantonOf(quote: DirectBookingQuote): string | null {
+  return quote.touristTax.switzerland?.canton ?? null;
+}
+
+function missingTaxReason(quote: DirectBookingQuote, t: TFunction): string {
+  const status = quote.touristTax.status;
+  if (quote.touristTax.switzerland?.gap === 'TicinoLongStay') return t('publicBooking.touristTaxSwissLongStay');
+  const unavailable = status === 'RateUnavailable' || status === 'CategoryRequired' || status === 'NightlyPriceRequired';
+  return unavailable ? t('publicBooking.touristTaxUnavailable') : t('publicBooking.touristTaxAgesRequired');
+}
+
 function MissingTaxNote({ quote }: { quote: DirectBookingQuote }) {
   const { t } = useTranslation();
-  const status = quote.touristTax.status;
-  if (status === 'Calculated') return null;
-  const unavailable = status === 'RateUnavailable' || status === 'CategoryRequired' || status === 'NightlyPriceRequired';
+  if (quote.touristTax.status === 'Calculated') return null;
+  const canton = cantonOf(quote);
   return (
     <div className="pp-line" data-testid="tourist-tax-line">
-      <dt>{t('publicBooking.tassaSoggiorno')}</dt>
-      <dd className="text-right text-[var(--cz-public-muted)]">
-        {unavailable ? t('publicBooking.touristTaxUnavailable') : t('publicBooking.touristTaxAgesRequired')}
-      </dd>
+      <dt>{canton ? t('publicBooking.tassaSoggiornoCanton', { canton }) : t('publicBooking.tassaSoggiorno')}</dt>
+      <dd className="text-right text-[var(--cz-public-muted)]">{missingTaxReason(quote, t)}</dd>
     </div>
   );
 }
 
-/** The `lines` of a quote as the server sends them, or those of its older numbers when the backend does not send lines yet. */
 function linesOf(quote: DirectBookingQuote): QuoteLine[] {
   if (quote.lines && quote.lines.length > 0) return quote.lines;
   const cents = (amount: number) => Math.round(amount * 100);
@@ -46,18 +55,20 @@ function linesOf(quote: DirectBookingQuote): QuoteLine[] {
   return lines;
 }
 
-/**
- * The price of a stay in lines (DB-04b), the lines of the quote of the server, in order, ending with the total: the nights (the
- * ordinary ones and, when the home asks more for them, the weekend ones), the cleaning, the tourist tax with its explanation and the
- * total. Nothing is added up here: the total is the one the server sends, and so the one the checkout charges.
- */
-export function PriceLines({ quote, estimatedTax, stale = false, idPrefix }: PriceLinesProps) {
+export function PriceLines({ quote, estimatedTax, estimatedChildren = false, stale = false, idPrefix, extras = [] }: PriceLinesProps) {
   const { t, i18n } = useTranslation();
   const uid = useId();
   const [taxOpen, setTaxOpen] = useState(false);
   const locale = siteLocale(i18n.language);
-  const money = (cents: number) => formatPrice(cents, quote.currency || 'EUR', locale);
+  const money = (cents: number) => formatPrice(cents, quote.currency, locale, t);
   const noteId = `${idPrefix ?? uid}-tax-note`;
+  const swiss = quote.touristTax.switzerland != null;
+  const canton = cantonOf(quote);
+
+  const taxLabel = (): string => {
+    if (canton) return estimatedTax ? t('propertyBooking.lines.touristTaxCantonEstimated', { canton }) : t('propertyBooking.lines.touristTaxCanton', { canton });
+    return estimatedTax ? t('propertyBooking.lines.touristTaxEstimated') : t('propertyBooking.lines.touristTax');
+  };
 
   const label = (line: QuoteLine): string => {
     switch (line.kind) {
@@ -65,11 +76,21 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix }: Pri
         return t('propertyBooking.lines.nights', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) });
       case 'WeekendNights':
         return t('propertyBooking.lines.weekendNights', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) });
+      case 'ChildrenSupplement': {
+        const values = { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0), from: line.fromAge ?? 0, to: line.toAge ?? 17 };
+        const text = line.fromAge === 0 && line.toAge === 17 ? t('propertyBooking.lines.children', values) : t('propertyBooking.lines.childrenBand', values);
+        return estimatedChildren ? `${text} ${t('propertyBooking.lines.estimate')}` : text;
+      }
+      case 'PetSupplement':
+        return (line.quantity ?? 1) > 1
+          ? t('propertyBooking.lines.petsPerNight', { count: line.quantity ?? 1, price: money(line.unitAmountCents ?? 0) })
+          : t('propertyBooking.lines.petsPerStay');
       case 'CleaningFee':
         return t('publicBooking.pulizia');
       case 'TouristTax':
-        return estimatedTax ? t('propertyBooking.lines.touristTaxEstimated') : t('propertyBooking.lines.touristTax');
+        return taxLabel();
       case 'Discount':
+      case 'LengthOfStayDiscount':
         return t('propertyBooking.lines.discount');
       case 'Total':
         return t('publicBooking.totale');
@@ -84,10 +105,18 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix }: Pri
         {lines.map((line, index) => {
           if (line.kind === 'Total') {
             return (
-              <div key={`${line.kind}-${index}`} className="pp-line pp-line--total">
-                <dt>{label(line)}</dt>
-                <dd data-testid="price-breakdown-total">{money(line.amountCents)}</dd>
-              </div>
+              <Fragment key={`${line.kind}-${index}`}>
+                {extras.map((extra) => (
+                  <div className="pp-line" key={extra.id}>
+                    <dt>{extra.name}{extra.quantity > 1 && ` × ${extra.quantity}`}</dt>
+                    <dd>{money(extra.cents)}</dd>
+                  </div>
+                ))}
+                <div className="pp-line pp-line--total">
+                  <dt>{label(line)}</dt>
+                  <dd data-testid="price-breakdown-total">{money(line.amountCents + extras.reduce((sum, extra) => sum + extra.cents, 0))}</dd>
+                </div>
+              </Fragment>
             );
           }
           return (
@@ -115,7 +144,7 @@ export function PriceLines({ quote, estimatedTax, stale = false, idPrefix }: Pri
       </dl>
       {taxOpen ? (
         <p className="pp-taxnote" id={noteId}>
-          {t('propertyBooking.lines.touristTaxHelp')}
+          {swiss ? t('propertyBooking.lines.touristTaxSwissHelp') : t('propertyBooking.lines.touristTaxHelp')}
           {estimatedTax ? ` ${t('propertyBooking.lines.touristTaxEstimateHelp')}` : ''}
         </p>
       ) : null}

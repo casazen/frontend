@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { PageHeader } from '@/components/layout/page-header';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { PlainSection } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
@@ -14,12 +15,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useCalendarSyncStatus, useDisconnectIcalFeed, useSetIcalFeed, useSyncSupplierCalendarNow } from '@/queries/supplier/use-calendar';
 import { getProblemMessage } from '@/lib/api-errors';
-import { Loader2, RefreshCw } from 'lucide-react';
+import { CalendarDays, CalendarSync, Loader2, RefreshCw } from 'lucide-react';
 
-/**
- * The iCal calendar of the supplier (SU-15), a page that hangs from the agenda: what the calendar says the supplier is busy with
- * closes those hours for the customers. One feed, one link (Google, Outlook, Apple and the channels all give an iCal link).
- */
+/** The calendars a supplier most often reads its iCal link from: their logos say «yours works too» faster than a list of names. */
+const ICAL_APPS = ['Apple Calendar', 'Outlook', 'Google Calendar', 'Airbnb', 'Booking.com'] as const;
+
 export function SupplierCalendarSyncPage() {
   const { t } = useTranslation();
   const { data: syncStatus, isLoading, isError, refetch } = useCalendarSyncStatus();
@@ -33,7 +33,7 @@ export function SupplierCalendarSyncPage() {
   const [saving, setSaving] = useState(false);
 
   const header = (
-    <PageHeader title={t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
+    <ServicePageHeader icon={CalendarSync} title={t('supplier.calendarSyncTitle')} description={t('supplier.calendarSyncDescription')} crumbs="auto" />
   );
 
   if (isLoading) {
@@ -64,7 +64,6 @@ export function SupplierCalendarSyncPage() {
   }
 
   const hasIcal = syncStatus?.calendarSyncType === 'ICalFeed' && syncStatus?.icalFeedUrl;
-  // SU-15: the sync runs in a background job; "synced" only once the job has run (never right after saving).
   const syncing = syncStatus?.lastSyncStatus === 'Syncing';
   const synced = syncStatus?.lastSyncStatus === 'Success';
   const hasError = !syncing && !!syncStatus?.calendarSyncError;
@@ -89,7 +88,6 @@ export function SupplierCalendarSyncPage() {
     }
   };
 
-  // Unlinking asks first (the days the calendar closed open again for the customers). A failure is said here; the dialog closes after.
   const handleDisconnect = async () => {
     try {
       await disconnectMutation.mutateAsync();
@@ -148,6 +146,23 @@ export function SupplierCalendarSyncPage() {
       ) : (
         <PlainSection title={t('supplier.icalFeed')}>
           <p className="text-foreground/70">{t('supplier.icalFeedHint')}</p>
+          <ul className="flex flex-wrap items-center gap-2" aria-label={t('supplier.icalFeedApps')} data-testid="ical-feed-apps">
+            {ICAL_APPS.map((app) => (
+              <li key={app}>
+                <BrandLogo
+                  brand={app}
+                  variant="tile"
+                  label={app}
+                  fallback={
+                    <span className="flex h-12 shrink-0 items-center gap-2 rounded-2xl bg-white px-3 text-sm font-medium ring-1 ring-border">
+                      <CalendarDays className="size-4 text-primary" aria-hidden="true" />
+                      {app}
+                    </span>
+                  }
+                />
+              </li>
+            ))}
+          </ul>
           <Button className="mt-2" onClick={openIcalDialog}>
             {t('supplier.pasteIcalUrl')}
           </Button>
@@ -175,7 +190,6 @@ export function SupplierCalendarSyncPage() {
         </Alert>
       )}
 
-      {/* iCal Dialog */}
       <Dialog open={showIcalDialog} onOpenChange={setShowIcalDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -187,7 +201,6 @@ export function SupplierCalendarSyncPage() {
             <div>
               <div className="flex items-center gap-1.5">
                 <Label htmlFor="ical-url">{t('supplier.icalFeedUrlLabel')}</Label>
-                {/* UI-07 pilot of HelpTip: a bubble beside the label, a sheet from the bottom on a phone. The help page is the one inside the supplier console (SU-16). */}
                 <HelpTip
                   label={t('supplier.help.icalTooltipLabel')}
                   learnMoreHref="/app/supplier/help/ical"

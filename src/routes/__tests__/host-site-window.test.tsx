@@ -2,10 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { createHostSiteWindow, toAppPath, toHostPath } from '../host-site-window';
 
-/**
- * BK-16 (A3-08): on an org's own host the browser shows clean addresses while the router keeps its `/book/:orgSlug/…`
- * routes. Everything is checked against a real router and the jsdom history, not against the mapping alone.
- */
 const SLUG = 'villa-rossi';
 
 function setBrowserUrl(url: string) {
@@ -22,10 +18,15 @@ describe('toAppPath / toHostPath', () => {
     ['/search', '/book/villa-rossi/search'],
     ['/booking/0f6c', '/book/villa-rossi/booking/0f6c'],
     ['/requests/0f6c/confirm', '/book/villa-rossi/requests/0f6c/confirm'],
-    // Anything else is the route itself: legal pages, and the `/book/…` links of older shares and Stripe return URLs.
     ['/legale/privacy', '/legale/privacy'],
     ['/book/villa-rossi/booking/0f6c', '/book/villa-rossi/booking/0f6c'],
     ['/unknown', '/unknown'],
+    ['/checkin/abc123', '/checkin/abc123'],
+    ['/checkin/porta/door-token', '/checkin/porta/door-token'],
+    ['/portale-proprietari', '/portale-proprietari'],
+    ['/portale-proprietari/accedi', '/portale-proprietari/accedi'],
+    ['/portale-proprietari/invito', '/portale-proprietari/invito'],
+    ['/portale-proprietari/contabilita/sv-1', '/portale-proprietari/contabilita/sv-1'],
   ])('toAppPath_%s_is%s', (hostPath, expected) => {
     expect(toAppPath(hostPath, SLUG)).toBe(expected);
   });
@@ -38,10 +39,11 @@ describe('toAppPath / toHostPath', () => {
     ['/book/villa-rossi/search', '/search'],
     ['/book/villa-rossi/booking/0f6c', '/booking/0f6c'],
     ['/book/villa-rossi/requests/0f6c/confirm', '/requests/0f6c/confirm'],
-    // A legacy single-segment link and another org's path stay as they are: there is no clean form of them.
     ['/book/villa-rossi/casa-mare', '/book/villa-rossi/casa-mare'],
     ['/book/villa-rossi-2/property/x', '/book/villa-rossi-2/property/x'],
     ['/legale/privacy', '/legale/privacy'],
+    ['/checkin/abc123', '/checkin/abc123'],
+    ['/portale-proprietari/accedi', '/portale-proprietari/accedi'],
   ])('toHostPath_%s_is%s', (appPath, expected) => {
     expect(toHostPath(appPath, SLUG)).toBe(expected);
   });
@@ -69,6 +71,8 @@ describe('createHostSiteWindow with a real router', () => {
       ],
     },
     { path: '/legale/privacy', element: null, id: 'privacy' },
+    { path: '/checkin/:token', element: null, id: 'checkin' },
+    { path: '/portale-proprietari/*', element: null, id: 'owner-portal' },
     { path: '*', element: null, id: 'not-found' },
   ];
 
@@ -137,6 +141,29 @@ describe('createHostSiteWindow with a real router', () => {
     router.dispose();
   });
 
+  it('createBrowserRouter_CheckInAndOwnerPortalAddresses_AreLeftUntouched', async () => {
+    setBrowserUrl('/checkin/abc123?step=identity');
+    const router = startRouter();
+
+    expect(router.state.location.pathname).toBe('/checkin/abc123');
+    expect(router.state.location.search).toBe('?step=identity');
+    expect(router.state.matches.at(-1)?.route.id).toBe('checkin');
+    expect(window.location.pathname).toBe('/checkin/abc123');
+
+    await router.navigate('/portale-proprietari/accedi');
+    expect(window.location.pathname).toBe('/portale-proprietari/accedi');
+    expect(router.state.matches.at(-1)?.route.id).toBe('owner-portal');
+
+    await router.navigate('/portale-proprietari');
+    expect(window.location.pathname).toBe('/portale-proprietari');
+    expect(router.state.matches.at(-1)?.route.id).toBe('owner-portal');
+
+    await router.navigate('/checkin/zzz', { replace: true });
+    expect(window.location.pathname).toBe('/checkin/zzz');
+    expect(router.state.matches.at(-1)?.route.id).toBe('checkin');
+    router.dispose();
+  });
+
   it('createBrowserRouter_BackButton_ReturnsToThePreviousPage', async () => {
     const router = startRouter();
     await router.navigate('/book/villa-rossi/property/casa-mare');
@@ -174,7 +201,6 @@ describe('createHostSiteWindow', () => {
   it('history_PushStateOfAnAbsoluteUrlOfAnotherHost_IsNotRewritten', () => {
     const proxy = createHostSiteWindow(window, SLUG);
 
-    // jsdom refuses cross-origin pushState: the point is that the url is passed through untouched, not rewritten.
     expect(() => proxy.history.pushState(null, '', 'https://other.example.test/book/villa-rossi')).toThrow();
   });
 

@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, Star } from 'lucide-react';
+import { Flag, Loader2, Reply, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PropertyNameWithThumb } from '@/features/properties/components/property-thumb';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useProperties } from '@/queries/use-properties';
 import { useHostReviews } from '@/queries/use-reviews';
 import type { HostReview } from '@/types';
 import { RatingStars } from './components/rating-stars';
@@ -22,13 +25,13 @@ const DAY = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 
 interface HostReviewCardProps {
   review: HostReview;
+  propertyPhotos: ReadonlyMap<string, readonly string[]>;
   canWrite: boolean;
   onReply: (review: HostReview) => void;
   onReport: (review: HostReview) => void;
 }
 
-/** One review in the host's list: the stars and the words, where it stands, the host's own answer, and what the host can still do. */
-function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardProps) {
+function HostReviewCard({ review, propertyPhotos, canWrite, onReply, onReport }: HostReviewCardProps) {
   const { t, i18n } = useTranslation();
   const month = formatStayMonth(review.stayMonth, i18n.language);
   const removed = review.status === 'Removed';
@@ -36,16 +39,19 @@ function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardP
   const canReport = canWrite && !removed && !review.reportedAt;
 
   return (
-    <li className="space-y-3 rounded-lg bg-card p-4 ring-1 ring-inset ring-border" data-testid="host-review" data-status={review.status}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-        <div className="min-w-0">
-          <p className="break-words font-semibold">{review.authorName}</p>
-          <p className="break-words text-sm text-foreground/70">
-            <Link to={`/app/short-rent/properties/${review.propertyId}`} className="underline-offset-4 hover:underline">
-              {review.propertyName}
-            </Link>
-            {month ? ` · ${month}` : ''}
-          </p>
+    <li className="flex h-full min-w-0 flex-col gap-4 rounded-xl border bg-card p-5" data-testid="host-review" data-status={review.status}>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b pb-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <Monogram name={review.authorName} className="size-9 rounded-full text-xs" />
+          <div className="min-w-0">
+            <p className="break-words font-semibold">{review.authorName}</p>
+            <p className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm text-foreground/70">
+              <Link to={`/app/short-rent/properties/${review.propertyId}`} className="inline-flex min-w-0 max-w-full underline-offset-4 hover:underline">
+                <PropertyNameWithThumb name={review.propertyName} photoUrls={propertyPhotos.get(review.propertyId)} />
+              </Link>
+              {month ? <span>· {month}</span> : null}
+            </p>
+          </div>
         </div>
         <p className="flex items-center gap-2">
           <RatingStars value={review.rating} />
@@ -67,7 +73,7 @@ function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardP
       {review.text ? <p className="whitespace-pre-line break-words text-sm leading-relaxed">{review.text}</p> : <p className="text-sm text-foreground/70">{t('hostReviews.noText')}</p>}
 
       {review.hostReply ? (
-        <div className="space-y-1 border-l-4 border-primary/30 pl-3" data-testid="host-review-reply">
+        <div className="space-y-1 rounded-lg border-s-4 border-primary bg-primary-soft p-3 text-primary-text" data-testid="host-review-reply">
           <p className="text-sm font-semibold">
             {t('hostReviews.yourReply')}
             {review.hostRepliedAt ? <span className="font-normal text-foreground/70"> · {formatRomeDateTime(review.hostRepliedAt, i18n.language, DAY)}</span> : null}
@@ -77,15 +83,15 @@ function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardP
       ) : null}
 
       {canReply || canReport ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-auto flex flex-wrap gap-2 border-t pt-3">
           {canReply ? (
             <Button type="button" size="sm" className="min-h-11 md:min-h-0" onClick={() => onReply(review)} data-testid="host-review-reply-open">
-              {t('hostReviews.actions.reply')}
+              <Reply aria-hidden="true" className="size-4" />{t('hostReviews.actions.reply')}
             </Button>
           ) : null}
           {canReport ? (
             <Button type="button" size="sm" variant="outline" className="min-h-11 md:min-h-0" onClick={() => onReport(review)} data-testid="host-review-report-open">
-              {t('hostReviews.actions.report')}
+              <Flag aria-hidden="true" className="size-4" />{t('hostReviews.actions.report')}
             </Button>
           ) : null}
         </div>
@@ -94,16 +100,16 @@ function HostReviewCard({ review, canWrite, onReply, onReport }: HostReviewCardP
   );
 }
 
-/**
- * `/app/short-rent/reviews`: the reviews of the host's properties (DB-12b), newest first, "Carica altre" for the older ones. The host
- * answers each once and reports the ones that break the rules; it can neither hide nor delete one, and the page says so. A person who
- * cannot write bookings only reads. The invitation of a guest starts from the booking, not from here.
- */
 export function HostReviewsPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const canWrite = hasPermission('short-rent', 'booking.write');
   const reviews = useHostReviews();
+  const properties = useProperties({ mode: 'short' });
+  const propertyPhotos = useMemo(
+    () => new Map(Array.isArray(properties.data) ? properties.data.map((property) => [property.id, property.photoUrls] as const) : []),
+    [properties.data],
+  );
   const [replying, setReplying] = useState<HostReview | null>(null);
   const [reporting, setReporting] = useState<HostReview | null>(null);
   const items = reviews.data?.pages.flatMap((page) => page.items) ?? [];
@@ -125,9 +131,9 @@ export function HostReviewsPage() {
           <EmptyState icon={Star} title={t('hostReviews.empty.title')} description={t('hostReviews.empty.description')} />
         ) : (
           <>
-            <ul className="space-y-3" aria-label={t('hostReviews.listLabel')}>
+            <ul className="grid gap-4 xl:grid-cols-2" aria-label={t('hostReviews.listLabel')}>
               {items.map((review) => (
-                <HostReviewCard key={review.id} review={review} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
+                <HostReviewCard key={review.id} review={review} propertyPhotos={propertyPhotos} canWrite={canWrite} onReply={setReplying} onReport={setReporting} />
               ))}
             </ul>
             {reviews.isError ? (

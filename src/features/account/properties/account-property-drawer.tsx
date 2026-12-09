@@ -15,6 +15,7 @@ import { propertyActivationPath } from '@/features/properties/properties-paths';
 import { formatPropertyLocation } from '@/features/properties/property-location';
 import { PERSON_DRAWER_KIND } from '@/features/team/person-drawer';
 import { memberName } from '@/features/team/people-rows';
+import { PersonAvatar } from '@/features/team/person-avatar';
 import type { OrgMember } from '@/types/org-team.types';
 import { ACCOUNT_PEOPLE_PATH } from '../account-home-model';
 import { orgRoleLabel } from '../account-roles';
@@ -22,13 +23,8 @@ import { areaKeyOf, missingLabel, reachesProperty, type AccountPropertyRow } fro
 import { ResponsiblePicker } from './responsible-picker';
 import { useAccountPropertyRights, useAccountPropertyRows, useMemberAccess } from './use-account-property-rows';
 
-/** What the address calls the drawer of a property of the account: `?detail=account-property:<id>`. */
 export const ACCOUNT_PROPERTY_DRAWER_KIND = 'account-property';
 
-/**
- * The property of the drawer, read from the list of the account: the same queries as the page, so there is no second request, and
- * what changes in one changes in both.
- */
 function useRowOfTheList(id: string) {
   const data = useAccountPropertyRows();
   return { ...data, row: data.rows?.find((candidate) => candidate.property.id === id) };
@@ -39,7 +35,6 @@ export function AccountPropertyDrawerTitle({ id }: DetailTitleProps) {
   return <>{row?.property.name ?? ''}</>;
 }
 
-/** The people who can open the property, by name and role, each one leading to what that person sees. */
 function WhoCanOpen({ row, members }: { row: AccountPropertyRow; members: readonly OrgMember[] | undefined }) {
   const { t } = useTranslation();
   const { granted, isPending, isError, retry } = useMemberAccess(members);
@@ -69,9 +64,12 @@ function WhoCanOpen({ row, members }: { row: AccountPropertyRow; members: readon
               to={`${ACCOUNT_PEOPLE_PATH}?detail=${PERSON_DRAWER_KIND}:m-${member.id}`}
               className="flex min-h-11 items-center justify-between gap-3 py-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="min-w-0">
-                <span className="block break-words font-medium">{memberName(member)}</span>
-                <span className="block break-words text-sm text-foreground/70">{orgRoleLabel(member.role, t)}</span>
+              <span className="flex min-w-0 items-center gap-3">
+                <PersonAvatar name={memberName(member)} />
+                <span className="min-w-0">
+                  <span className="block break-words font-medium">{memberName(member)}</span>
+                  <span className="block break-words text-sm text-foreground/70">{orgRoleLabel(member.role, t)}</span>
+                </span>
               </span>
               <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
             </Link>
@@ -94,7 +92,18 @@ function Details({ row, membersKnown, canWrite, onAssign }: { row: AccountProper
         <dd className="break-words">{formatPropertyLocation(row.property)}</dd>
         <dt className="text-foreground/70">{t('accountProperties.list.columns.responsible')}</dt>
         <dd className="break-words">
-          {membersKnown ? <span className="font-medium">{row.responsible ? row.responsible.name : t('accountProperties.list.nobody')}</span> : t('accountProperties.list.unknown')}
+          {membersKnown ? (
+            row.responsible ? (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <PersonAvatar name={row.responsible.name} />
+                {row.responsible.name}
+              </span>
+            ) : (
+              <span className="font-medium">{t('accountProperties.list.nobody')}</span>
+            )
+          ) : (
+            t('accountProperties.list.unknown')
+          )}
           {membersKnown && canWrite ? (
             <div className="mt-2">
               <Button type="button" size="sm" variant="outline" className="max-md:min-h-11" onClick={onAssign} data-testid="account-property-drawer-assign">
@@ -170,11 +179,11 @@ export function AccountPropertyDrawerContent({ id }: DetailContentProps) {
   );
   const moreActions = [
     completing ? openPage(true) : null,
-    canWrite ? (
+    canWrite && row.mode === 'Long' ? (
       <Button key="mode" asChild variant="outline" size="sm" className="max-md:min-h-11">
         <Link to={propertyModePath(area, row.property.id, 'account')} data-testid="account-property-drawer-mode">
           <ArrowRightLeft aria-hidden="true" className="size-4" />
-          {t(row.mode === 'Long' ? 'accountProperties.list.actions.toShort' : 'accountProperties.list.actions.toLong')}
+          {t('accountProperties.list.actions.toShort')}
         </Link>
       </Button>
     ) : null,
@@ -186,7 +195,6 @@ export function AccountPropertyDrawerContent({ id }: DetailContentProps) {
       {row.state?.kind === 'longRentProperty' ? <StatusExplainer kind="longRentProperty" status={row.state.status} actions={mainAction} /> : null}
       {row.state === null && mainAction ? <div className="flex flex-wrap gap-2">{mainAction}</div> : null}
 
-      {/* A change of mode that waits for its day, with "Annulla il passaggio": read when the drawer opens, nothing if there is none. */}
       {canRead ? <ScheduledChangeNotice area={area} propertyId={row.property.id} /> : null}
 
       <Details row={row} membersKnown={membersKnown} canWrite={canWrite} onAssign={() => setAssigning(true)} />
@@ -201,15 +209,11 @@ export function AccountPropertyDrawerContent({ id }: DetailContentProps) {
         </PlainSection>
       ) : null}
 
-      {/* Over the drawer: a dialog of its own, so the person puts somebody in charge without leaving the property. */}
       <ResponsiblePicker rows={assigning ? [row] : null} members={members ?? []} onClose={() => setAssigning(false)} />
     </div>
   );
 }
 
-// Registered when this module is loaded, which the list of the account does (it imports this file): the drawer opens from the list and
-// from a shared address (`?detail=account-property:<id>`) on that page. No `pageHref`: the page of a property depends on its mode,
-// which only the content knows ("Apri la scheda" is its button).
 registerDetail(ACCOUNT_PROPERTY_DRAWER_KIND, {
   title: AccountPropertyDrawerTitle,
   Content: AccountPropertyDrawerContent,

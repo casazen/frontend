@@ -28,7 +28,6 @@ describe('getManifestCrumbs (UI-05)', () => {
   });
 
   it('getManifestCrumbs_PageDeeperThanADetail_SkipsTheRecordItHangsFrom', () => {
-    // `/properties/:id` is one property, not a place with a name: the trail goes through the list.
     expect(crumbs('short-rent', '/app/short-rent/properties/prop-1/edit')).toEqual([
       { label: 'Immobili', to: '/app/short-rent/properties' },
       { label: 'Questa pagina' },
@@ -37,7 +36,7 @@ describe('getManifestCrumbs (UI-05)', () => {
 
   it('getManifestCrumbs_PageThatHangsFromAnEntry_LeadsBackToThatEntry', () => {
     expect(crumbs('short-rent', '/app/short-rent/settings/site-appearance')).toEqual([
-      { label: 'Sito di prenotazione', to: '/app/short-rent/vetrina' },
+      { label: 'Impostazioni', to: '/app/short-rent/settings' },
       { label: 'Questa pagina' },
     ]);
     expect(crumbs('short-rent', '/app/short-rent/alloggiati')).toEqual([
@@ -63,9 +62,20 @@ describe('getManifestCrumbs (UI-05)', () => {
     expect(crumbs(contextKey, pathname)).toEqual([]);
   });
 
+  it('getManifestCrumbs_MenuPageWhoseAddressSitsUnderAnother_HasNoTrail', () => {
+    expect(crumbs('short-rent', '/app/short-rent/bookings/calendar')).toEqual([]);
+    expect(crumbs('admin', '/app/admin/suppliers/invite')).toEqual([]);
+  });
+
+  it('getManifestCrumbs_PageUnderAMenuPage_LeadsBackToThatMenuPageOnly', () => {
+    expect(crumbs('short-rent', '/app/short-rent/bookings/calendar/bulk')).toEqual([
+      { label: 'Calendario', to: '/app/short-rent/bookings/calendar' },
+      { label: 'Questa pagina' },
+    ]);
+  });
+
   it('getManifestCrumbs_AddressTheManifestDoesNotKnow_HasNoTrail', () => {
     expect(crumbs('short-rent', '/app/short-rent/nowhere/at/all')).toEqual([]);
-    // A page of another area is not looked for in this one.
     expect(crumbs('long-rent', '/app/short-rent/bookings/abc')).toEqual([]);
   });
 
@@ -77,12 +87,11 @@ describe('getManifestCrumbs (UI-05)', () => {
   });
 
   it('getManifestCrumbs_PageAboveIsBehindAFlag_NeedsTheFlagOn', () => {
-    // OTA is a tab of Immobili: with its flag off the step of OTA is left out, the one of the section stays.
-    const withoutOta = [{ label: 'Immobili', to: '/app/short-rent/properties' }, { label: 'Questa pagina' }];
+    const withoutOta = [{ label: 'Impostazioni', to: '/app/short-rent/settings' }, { label: 'Questa pagina' }];
     expect(crumbs('short-rent', '/app/short-rent/ota/create')).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: false } })).toEqual(withoutOta);
     expect(crumbs('short-rent', '/app/short-rent/ota/create', { features: { otaPartnerApi: true } })).toEqual([
-      { label: 'Immobili', to: '/app/short-rent/properties' },
+      { label: 'Impostazioni', to: '/app/short-rent/settings' },
       { label: 'OTA', to: '/app/short-rent/ota' },
       { label: 'Questa pagina' },
     ]);

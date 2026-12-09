@@ -2,15 +2,21 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ArrowRight, Loader2, Upload } from 'lucide-react';
+import { FIELD_COLUMNS } from '@/components/layout/page-columns';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ServiceCategoryPicker } from '@/features/service-requests/components/service-category-picker';
+import { isFeatureEnabled } from '@/config/feature-flags';
 import { SupplierComuniField, type SupplierComuniValue } from '@/features/supplier/components/supplier-comuni-field';
+import { SupplierCoverageField } from '@/features/supplier/components/supplier-coverage-field';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getProblemMessage } from '@/lib/api-errors';
 import { keepKnownCategories } from '@/lib/service-categories';
+import { coverageValueOf, type SupplierCoverageValue } from '@/lib/supplier-coverage';
+import { cn } from '@/lib/utils';
 import { useComuneDatasetStatus } from '@/queries/use-comuni';
 import { useServiceCategories } from '@/queries/use-service-categories';
 import { useUpdateSupplierProfile, useUploadSupplierPhotos } from '@/queries/supplier/use-profile';
@@ -21,13 +27,16 @@ const MAX_BIO_LENGTH = 2000;
 
 interface StepProps {
   profile: SupplierProfile;
-  /** Called after the data of the step is saved on the server: the wizard moves on. */
   onSaved: () => void;
 }
 
+/**
+ * The button of a step: as wide as the form while the fields are under each other, its own width once they are two to a row (the forms
+ * of the steps are containers, `FIELD_COLUMNS`), so that it does not run across the whole page.
+ */
 function NextButton({ saving, label }: { saving: boolean; label: string }) {
   return (
-    <Button type="submit" disabled={saving} className="w-full">
+    <Button type="submit" disabled={saving} className="w-full @4xl:w-auto">
       {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
       {label} {!saving && <ArrowRight className="ml-2 h-4 w-4" />}
     </Button>
@@ -57,12 +66,12 @@ export function IdentityStep({ profile, onSaved }: StepProps) {
   };
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6">
+    <form onSubmit={(event) => void handleSubmit(event)} className="@container space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>{t('supplier.activation.identity.title')}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className={cn(FIELD_COLUMNS, 'gap-y-4')}>
           <div>
             <Label htmlFor="legal-name">{t('supplier.activation.identity.legalName')}</Label>
             <Input
@@ -105,7 +114,7 @@ export function IdentityStep({ profile, onSaved }: StepProps) {
   );
 }
 
-/** Step 2: service categories and comuni (picked from the official ISTAT list, SU-04). */
+/** Step 2: service categories and where the supplier works: comuni of the ISTAT list and, with the flag on, whole regions and radii. */
 export function ServicesStep({ profile, onSaved }: StepProps) {
   const { t } = useTranslation();
   const updateProfile = useUpdateSupplierProfile();
@@ -117,6 +126,9 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
   });
   const comuneStatus = useComuneDatasetStatus();
   const comuneListAvailable = comuneStatus.data?.datasetAvailable === true;
+  const { flags } = useFeatureFlags();
+  const coverageOn = isFeatureEnabled(flags, 'supplierCoverageAreas');
+  const [coverage, setCoverage] = useState<SupplierCoverageValue>(() => coverageValueOf(profile.coverage));
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -126,6 +138,7 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
         comuni: comuni.legacy,
         // Only while the official list is imported: the API refuses ISTAT codes otherwise and keeps the stored ones.
         ...(comuneListAvailable ? { comuneIstatCodes: comuni.istatCodes } : {}),
+        ...(coverageOn ? { coverageRegions: coverage.regions, coverageRadiusAreas: coverage.radiusAreas } : {}),
       });
       onSaved();
     } catch (error) {
@@ -135,12 +148,12 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
 
   const saving = updateProfile.isPending;
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6">
+    <form onSubmit={(event) => void handleSubmit(event)} className="@container space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>{t('supplier.activation.services.title')}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className={cn(FIELD_COLUMNS, 'gap-y-4')}>
           <div>
             <Label>{t('supplier.serviceCategories')}</Label>
             <p className="mb-2 text-xs text-muted-foreground">{t('supplier.categoriesHint')}</p>
@@ -158,6 +171,16 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
               />
             </div>
           </div>
+          {coverageOn ? (
+            <div role="group" aria-labelledby="coverage-label">
+              <p id="coverage-label" className="text-sm font-medium">
+                {t('supplier.coverage.title')}
+              </p>
+              <div className="mt-1">
+                <SupplierCoverageField id="coverage" value={coverage} known={profile.coverage} onChange={setCoverage} disabled={saving} />
+              </div>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
       <NextButton saving={saving} label={t('supplier.activation.next')} />
@@ -165,7 +188,6 @@ export function ServicesStep({ profile, onSaved }: StepProps) {
   );
 }
 
-/** Photos of the showcase (optional): the upload endpoint stores them on the profile at once. */
 function PhotosSection({ profile }: { profile: SupplierProfile }) {
   const { t } = useTranslation();
   const uploadPhotos = useUploadSupplierPhotos();
@@ -230,7 +252,6 @@ function PhotosSection({ profile }: { profile: SupplierProfile }) {
   );
 }
 
-/** Step 3: how the supplier presents itself to the hosts: the description (required) and the photos (optional). */
 export function PresentationStep({ profile, onSaved }: StepProps) {
   const { t } = useTranslation();
   const updateProfile = useUpdateSupplierProfile();
@@ -247,12 +268,12 @@ export function PresentationStep({ profile, onSaved }: StepProps) {
   };
 
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="space-y-6">
+    <form onSubmit={(event) => void handleSubmit(event)} className="@container space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>{t('supplier.activation.profile.title')}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className={cn(FIELD_COLUMNS, 'gap-y-6')}>
           <div className="space-y-2">
             <Label htmlFor="bio">{t('supplier.activation.profile.label')}</Label>
             <Textarea

@@ -1,6 +1,7 @@
+import { useEffect, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormContext, useWatch } from 'react-hook-form';
-import { IdCard } from 'lucide-react';
+import { ArrowRight, IdCard } from 'lucide-react';
 import { WizardSummary, type WizardSummaryItem } from '@/components/shared/wizard/wizard-summary';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -15,15 +16,17 @@ import { getProblemMessage } from '@/lib/api-errors';
 import { addDays, formatStayDate, isStayDate, nightsBetween, todayInRome } from '@/lib/stay-dates';
 import { resizeChildrenAges } from '@/lib/tourist-tax';
 import { formatCurrency } from '@/lib/utils';
+import { quoteTouristTaxLabel, quoteTouristTaxText } from '../lib/quote-tourist-tax';
 import { useHostBookingQuote, useStayAvailability } from '@/queries/use-bookings';
 import { useProperties } from '@/queries/use-properties';
-import type { Property } from '@/types';
+import type { HostPaymentArrangement, Property } from '@/types';
 import type { DirectBookingQuote } from '@/types/direct-booking.types';
 import {
   NEW_BOOKING_MAX_GUESTS,
   NEW_BOOKING_STEP,
   PRICE_NOTE_MAX_LENGTH,
   activeLink,
+  agreedTotal,
   portalName,
   toAvailabilityParams,
   toQuotePayload,
@@ -33,7 +36,6 @@ import { StayAvailabilityNotice } from './stay-availability';
 
 const NO_PROPERTIES: readonly Property[] = [];
 
-/** The short-rent properties of the host, and the one the values point at. */
 function useShortProperties(propertyId: string | undefined) {
   const query = useProperties({ mode: 'short' });
   const list = Array.isArray(query.data) ? query.data : NO_PROPERTIES;
@@ -42,7 +44,7 @@ function useShortProperties(propertyId: string | undefined) {
 
 function GuestCountRow({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border bg-card px-4 py-3">
       <div className="min-w-0 flex-1 basis-40">
         <p className="break-words text-sm font-medium">{label}</p>
         <p className="break-words text-sm text-foreground/70">{hint}</p>
@@ -53,16 +55,10 @@ function GuestCountRow({ label, hint, children }: { label: string; hint: string;
 }
 
 interface StayStepProps {
-  /** The step was left with the ages of the minors missing: the empty ones are marked until one is chosen. */
   agesMissing: boolean;
-  /** An age was chosen or the number of minors changed: what was missing is not any more. */
   onAgesChange: () => void;
 }
 
-/**
- * Step 1: the property, the dates and how many people come. The ages of the minors appear only when the tourist tax of the
- * comune depends on them (the quote of the API says so, as it did in the old form).
- */
 export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
   const { t } = useTranslation();
   const {
@@ -73,13 +69,17 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
   } = useFormContext<NewBookingValues>();
   const values = useWatch({ control }) as NewBookingValues;
   const { query: propertiesQuery, list: properties, property } = useShortProperties(values.propertyId);
+  useEffect(() => {
+    if (propertiesQuery.isSuccess && !values.propertyId && properties.length === 1) {
+      setValue('propertyId', properties[0].id, { shouldValidate: true });
+    }
+  }, [properties, propertiesQuery.isSuccess, setValue, values.propertyId]);
 
   const payload = toQuotePayload(values);
   const quote = useHostBookingQuote(payload);
-  const ageRulesApply = payload !== null && quote.data?.touristTax.ageRulesApply === true;
+  const ageRulesApply = payload !== null && (quote.data?.touristTax.ageRulesApply === true || quote.data?.childAgesMatter === true);
   const askAges = ageRulesApply && values.minors > 0;
   const ages = resizeChildrenAges(values.childrenAges ?? [], values.minors);
-  // Whether the dates are free (SR-06a), as soon as they are known; advice only, the API checks again when the booking is created.
   const availabilityParams = toAvailabilityParams(values);
   const availability = useStayAvailability(availabilityParams);
 
@@ -100,8 +100,6 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
       <div className="space-y-2">
         <Field id="propertyId" label={t('booking.create.stay.property')} error={errors.propertyId}>
           {(field) => (
-            // Controlled by the form value: the option of a property chosen from the address (or from a draft) exists only once
-            // the list is loaded, and the select shows it from then on.
             <Select
               {...field}
               {...register('propertyId')}
@@ -122,6 +120,9 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
         {propertiesQuery.isError && (
           <p role="alert" className="text-sm text-destructive" data-testid="booking-properties-error">
             {t('booking.form.propertiesLoadError')}
+            <Button type="button" variant="link" disabled={propertiesQuery.isFetching} onClick={() => void propertiesQuery.refetch()}>
+              {t('shared.errorFallback.tryAgain')}
+            </Button>
           </p>
         )}
         {!propertiesQuery.isLoading && !propertiesQuery.isError && properties.length === 0 && (
@@ -131,7 +132,7 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-xl border bg-muted/30 p-4 sm:grid-cols-2">
         <Field id="checkInDate" label={t('booking.create.stay.checkIn')} error={errors.checkInDate}>
           {(field) => <Input {...field} type="date" min={today} {...register('checkInDate')} />}
         </Field>
@@ -166,7 +167,7 @@ export function StayStep({ agesMissing, onAgesChange }: StayStepProps) {
 
       <fieldset className="min-w-0 space-y-3">
         <legend className="text-sm font-medium">{t('booking.create.stay.guestsTitle')}</legend>
-        <div className="divide-y rounded-md border">
+        <div className="grid gap-3 sm:grid-cols-2">
           <GuestCountRow label={t('booking.create.stay.adults')} hint={t('booking.create.stay.adultsHint')}>
             <Qty
               label={t('booking.create.stay.adults')}
@@ -228,8 +229,8 @@ export function GuestStep() {
   const notes = useWatch({ control, name: 'specialRequests' }) ?? '';
 
   return (
-    <div className="min-w-0 space-y-6">
-      <Field id="guest.name" label={t('booking.create.guest.name')} example={t('booking.create.guest.nameExample')} error={errors.guest?.name}>
+    <div className="grid min-w-0 items-start gap-4 sm:grid-cols-2">
+      <Field className="sm:col-span-2" id="guest.name" label={t('booking.create.guest.name')} example={t('booking.create.guest.nameExample')} error={errors.guest?.name}>
         {(field) => <Input {...field} autoComplete="off" {...register('guest.name')} />}
       </Field>
       <Field
@@ -245,6 +246,7 @@ export function GuestStep() {
         {(field) => <Input {...field} type="tel" inputMode="tel" autoComplete="off" {...register('guest.phone')} />}
       </Field>
       <Field
+        className="sm:col-span-2"
         id="specialRequests"
         label={t('booking.create.guest.notes')}
         hint={t('booking.create.guest.notesHint')}
@@ -254,7 +256,7 @@ export function GuestStep() {
       >
         {(field) => <Textarea {...field} rows={3} maxLength={1000} {...register('specialRequests')} />}
       </Field>
-      <p className="flex items-start gap-2 text-sm text-foreground/70">
+      <p className="flex items-start gap-2 rounded-xl bg-muted/50 p-4 text-sm text-foreground/70 sm:col-span-2">
         <IdCard aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         <span className="min-w-0 break-words">{t('booking.create.guest.checkinNote')}</span>
       </p>
@@ -262,7 +264,6 @@ export function GuestStep() {
   );
 }
 
-/** The price the API will record for the stay: lodging, cleaning and tourist tax, never an amount invented here. */
 function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; quote?: DirectBookingQuote; isLoading: boolean; error: string | null }) {
   const { t } = useTranslation();
 
@@ -289,16 +290,11 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
   }
 
   const money = (value: number) => formatCurrency(value, quote.currency);
-  const tax = quote.touristTax;
-  const taxText =
-    tax.status === 'Calculated'
-      ? money(tax.amount ?? 0)
-      : tax.status === 'ChildAgesRequired'
-        ? t('booking.form.price.taxNeedsAges')
-        : t('booking.form.price.taxNotCalculated');
+  const taxLabel = quoteTouristTaxLabel(quote.touristTax, t);
+  const taxText = quoteTouristTaxText(quote.touristTax, t, money);
 
   return (
-    <dl className="min-w-0 space-y-2 rounded-lg bg-muted p-4 text-sm" data-testid="booking-price-summary">
+    <dl className="min-w-0 space-y-3 rounded-xl border bg-card p-5 text-sm tabular-nums" data-testid="booking-price-summary">
       <div className="flex min-w-0 justify-between gap-3">
         <dt className="min-w-0 break-words text-foreground/70">
           {t('booking.form.price.lodging', { count: quote.nights, perNight: money(quote.nightlyRate) })}
@@ -309,8 +305,20 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
         <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.cleaning')}</dt>
         <dd className="shrink-0">{money(quote.cleaningFee)}</dd>
       </div>
+      {(quote.childrenSupplement ?? 0) > 0 ? (
+        <div className="flex min-w-0 justify-between gap-3">
+          <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.childrenSupplement')}</dt>
+          <dd className="shrink-0">{money(quote.childrenSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
+      {(quote.petSupplement ?? 0) > 0 ? (
+        <div className="flex min-w-0 justify-between gap-3">
+          <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.petSupplement')}</dt>
+          <dd className="shrink-0">{money(quote.petSupplement ?? 0)}</dd>
+        </div>
+      ) : null}
       <div className="flex min-w-0 justify-between gap-3">
-        <dt className="min-w-0 break-words text-foreground/70">{t('booking.form.price.touristTax')}</dt>
+        <dt className="min-w-0 break-words text-foreground/70">{taxLabel}</dt>
         <dd className="min-w-0 text-right" data-testid="booking-price-tax">
           {taxText}
         </dd>
@@ -325,10 +333,6 @@ function PriceBlock({ hasStay, quote, isLoading, error }: { hasStay: boolean; qu
   );
 }
 
-/**
- * The total the host agreed with the guest, when it is not the price above (SR-06a). Empty means the price the API calculated. The
- * tourist tax stays the calculated one and is part of the total; the API refuses a total that does not cover it.
- */
 function AgreedPrice({ quote }: { quote: DirectBookingQuote }) {
   const { t } = useTranslation();
   const {
@@ -385,7 +389,6 @@ function AgreedPrice({ quote }: { quote: DirectBookingQuote }) {
   );
 }
 
-/** A portal's reservation that the host completes: the portal collects, so there is no price to calculate nor to agree (SR-06a). */
 function PortalPayment({ portal }: { portal: string }) {
   const { t } = useTranslation();
   const {
@@ -405,21 +408,61 @@ function PortalPayment({ portal }: { portal: string }) {
   );
 }
 
-/**
- * Step 3: the price the API calculated (and the total the host may agree instead), what was answered (each block with its "Edit"
- * back to the step) and the note on what a booking entered by hand is. For a portal's reservation the portal collects: no price,
- * only the amount it shows, if the host wants to keep it. The button of the wizard creates the booking.
- */
-export function SummaryStep() {
+export function PriceStep() {
+  const { t } = useTranslation();
+  const { control } = useFormContext<NewBookingValues>();
+  const values = useWatch({ control }) as NewBookingValues;
+
+  const payload = toQuotePayload(values);
+  const quote = useHostBookingQuote(payload);
+  const link = activeLink(values);
+  const calculated = payload ? quote.data : undefined;
+
+  if (link) return <PortalPayment portal={portalName(link.channel, t)} />;
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <PriceBlock
+        hasStay={payload !== null}
+        quote={calculated}
+        isLoading={quote.isLoading}
+        error={payload && quote.isError ? (getProblemMessage(quote.error, t) ?? t('booking.form.price.loadError')) : null}
+      />
+      {calculated && <AgreedPrice quote={calculated} />}
+    </div>
+  );
+}
+
+/** How the guest pays, as the summary says it in a few words (the row of the list). The keys are written out so that the i18n test finds a missing translation. */
+const PAYMENT_VALUE_KEYS: Readonly<Record<HostPaymentArrangement, string>> = {
+  paymentLink: 'booking.create.summary.paymentValue.paymentLink',
+  onSite: 'booking.create.summary.paymentValue.onSite',
+  bankTransfer: 'booking.create.summary.paymentValue.bankTransfer',
+};
+
+const PAYMENT_HAPPENS_KEYS: Readonly<Record<HostPaymentArrangement, string>> = {
+  paymentLink: 'booking.create.summary.willHappen.paymentLink',
+  onSite: 'booking.create.summary.willHappen.onSite',
+  bankTransfer: 'booking.create.summary.willHappen.bankTransfer',
+};
+
+interface SummaryStepProps {
+  channelManager: boolean | null;
+  connectorOn: boolean;
+}
+
+export function SummaryStep({ channelManager, connectorOn }: SummaryStepProps) {
   const { t, i18n } = useTranslation();
   const { control } = useFormContext<NewBookingValues>();
   const values = useWatch({ control }) as NewBookingValues;
   const { property } = useShortProperties(values.propertyId);
+  const happensId = useId();
 
   const payload = toQuotePayload(values);
   const quote = useHostBookingQuote(payload);
   const link = activeLink(values);
   const portal = portalName(link?.channel, t);
+  const arrangement = values.paymentArrangement;
 
   const nights = nightsBetween(values.checkInDate, values.checkOutDate);
   const dates =
@@ -439,6 +482,15 @@ export function SummaryStep() {
   const contact = [guest?.email?.trim(), guest?.phone?.trim()].filter(Boolean).join(' · ');
   const notes = values.specialRequests?.trim();
 
+  const agreed = agreedTotal(values);
+  const currency = quote.data?.currency ?? 'EUR';
+  let total: string | null = null;
+  if (agreed !== null) {
+    total = link ? formatCurrency(agreed, currency) : `${formatCurrency(agreed, currency)} · ${t('booking.create.summary.priceAgreed')}`;
+  } else if (!link && payload && quote.data) {
+    total = formatCurrency(quote.data.totalPrice, quote.data.currency);
+  }
+
   const items: WizardSummaryItem[] = [
     { id: 'property', label: t('booking.create.summary.property'), value: property ? `${property.name} · ${property.city}` : null, stepId: NEW_BOOKING_STEP.stay },
     { id: 'dates', label: t('booking.create.summary.dates'), value: dates, stepId: NEW_BOOKING_STEP.stay },
@@ -446,31 +498,46 @@ export function SummaryStep() {
     { id: 'guest', label: t('booking.create.summary.guest'), value: name, stepId: NEW_BOOKING_STEP.guest },
     { id: 'contact', label: t('booking.create.summary.contact'), value: contact, stepId: NEW_BOOKING_STEP.guest },
     ...(notes ? [{ id: 'notes', label: t('booking.create.summary.notes'), value: notes, stepId: NEW_BOOKING_STEP.guest }] : []),
+    { id: 'price', label: t(link ? 'booking.create.summary.portalAmount' : 'booking.create.summary.price'), value: total, stepId: NEW_BOOKING_STEP.price },
+    link
+      ? { id: 'payment', label: t('booking.create.summary.payment'), value: t('booking.create.summary.paymentValue.portal', { portal }) }
+      : {
+          id: 'payment',
+          label: t('booking.create.summary.payment'),
+          value: arrangement !== '' ? t(PAYMENT_VALUE_KEYS[arrangement]) : null,
+          stepId: NEW_BOOKING_STEP.payment,
+        },
   ];
 
-  const calculated = payload ? quote.data : undefined;
+  const mentionsChannelManager = connectorOn && !link;
+  const happens: { id: string; text: string }[] = [
+    {
+      id: 'casazen',
+      text: link ? t('booking.create.summary.willHappen.portalCompleted', { portal }) : t('booking.create.summary.willHappen.casazen'),
+    },
+    ...(mentionsChannelManager && channelManager === true ? [{ id: 'channelManager', text: t('booking.create.summary.willHappen.channelManager') }] : []),
+    ...(mentionsChannelManager && channelManager === null ? [{ id: 'channelManagerMaybe', text: t('booking.create.summary.willHappen.channelManagerMaybe') }] : []),
+    link
+      ? { id: 'payment', text: t('booking.create.summary.willHappen.portal', { portal }) }
+      : { id: 'payment', text: arrangement !== '' ? t(PAYMENT_HAPPENS_KEYS[arrangement]) : t('booking.create.summary.willHappen.paymentMissing') },
+  ];
 
   return (
     <div className="min-w-0 space-y-6">
-      {link ? (
-        <PortalPayment portal={portal} />
-      ) : (
-        <>
-          <PriceBlock
-            hasStay={payload !== null}
-            quote={calculated}
-            isLoading={quote.isLoading}
-            error={payload && quote.isError ? (getProblemMessage(quote.error, t) ?? t('booking.form.price.loadError')) : null}
-          />
-          {calculated && <AgreedPrice quote={calculated} />}
-        </>
-      )}
       <WizardSummary items={items} />
-      {!link && (
-        <Alert variant="info" data-testid="booking-manual-notice">
-          {t('booking.form.manualNotice')}
-        </Alert>
-      )}
+      <section aria-labelledby={happensId} className="space-y-3 rounded-lg bg-muted p-4" data-testid="booking-summary-what-happens">
+        <h3 id={happensId} className="text-base font-semibold">
+          {t('booking.create.summary.willHappen.title')}
+        </h3>
+        <ul className="space-y-2" role="list">
+          {happens.map(({ id, text }) => (
+            <li key={id} className="flex min-w-0 items-start gap-2 text-sm" data-testid={`booking-summary-happens-${id}`}>
+              <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-foreground/70" />
+              <span className="min-w-0 break-words">{text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

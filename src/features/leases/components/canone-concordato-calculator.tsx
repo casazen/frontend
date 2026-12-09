@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -12,16 +12,13 @@ import type { CanoneConcordatoEligibility } from '@/api/canone-concordato.api';
 import type { ConcordatoCharacteristics } from '@/types';
 import { Disclosure } from '../guide/disclosure';
 import { rentPlace } from '../guide/guide-answers';
+import { LabeledField } from '@/components/ui/labeled-field';
 
 interface Props {
   propertyId: string;
-  /** Lease start date (`YYYY-MM-DD` or ISO): the backend derives the term from the dates (A7-12). */
   startDate?: string;
-  /** Lease end date, inclusive. */
   endDate?: string;
-  /** What the lease already says about the unit (the characteristics it was created with): the form starts from them. */
   initial?: ConcordatoCharacteristics | null;
-  /** The monthly rent of the contract: with it the result is a sentence («il canone rientra nei limiti»). */
   rent?: number;
 }
 
@@ -49,22 +46,14 @@ function toDateOnly(value: string | undefined): string {
   return value ? value.slice(0, 10) : '';
 }
 
-/** A measure the lease already knows, as the text of its field; the starting value of the field when it knows none. */
 function startingValue(value: number | undefined, fallback: string): string {
   return value !== undefined && value > 0 ? String(value) : fallback;
 }
 
-/**
- * Canone concordato range (LT-10), asked in LR-GUIDE-1 as «Il canone rientra nei limiti dell'accordo?». The backend computes it from the
- * unit characteristics and the lease dates (the same computation runs again when the lease is created); any change of an input or of the
- * dates discards the range shown (A7-12). The form starts from what the lease already says about the unit, and the result is a sentence
- * about the rent of the contract; the range, the reasons and the warnings are one click away.
- */
 export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, initial, rent }: Props) {
   const { t } = useTranslation();
   const eligibility = useCanoneConcordatoEligibility();
   const zones = useCanoneConcordatoZones(propertyId);
-  // Without a unit described by the lease nothing is pre-filled (A7-24): surface empty, every count at 0, until the landlord describes it.
   const [sqm, setSqm] = useState(() => startingValue(initial?.sqm, ''));
   const [garageSqm, setGarageSqm] = useState(() => startingValue(initial?.garageSqm, '0'));
   const [balconySqm, setBalconySqm] = useState(() => startingValue(initial?.balconySqm, '0'));
@@ -86,7 +75,6 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
   const datesReady = start.length === 10 && end.length === 10;
   const surfaceReady = toNumber(sqm) > 0;
   const zoneOptions = zones.data?.zones ?? [];
-  // A comune with a single zone (Seveso: the whole territory) needs no choice.
   const selectedZone = zoneOptions.length === 1 ? zoneOptions[0].name : zone;
 
   const characteristics = useMemo<ConcordatoCharacteristics>(
@@ -111,7 +99,6 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
       qualifyingDCount, stoveHeating, furnished, airConditioning, selectedZone, foglio],
   );
 
-  // A range belongs to the exact inputs and dates it was computed with (A7-12): it is shown only while they are unchanged.
   const inputKey = useMemo(
     () => JSON.stringify([characteristics, start, end, propertyId]),
     [characteristics, start, end, propertyId],
@@ -147,7 +134,6 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
         },
       });
     } catch {
-      // Shown below from eligibility.error; the previous band no longer applies.
       setComputed(null);
       setFailedKey(key);
       return;
@@ -173,44 +159,44 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
   return (
     <div className="space-y-4 text-sm" data-testid="canone-calculator">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={id('sqm')} label={t('leases.canoneConcordato.sqm')}>
+        <LabeledField id={id('sqm')} label={t('leases.canoneConcordato.sqm')}>
           <Input id={id('sqm')} type="number" min={1} step="0.01" value={sqm} onChange={(e) => setSqm(e.target.value)} required />
-        </Field>
-        <Field id={id('zone')} label={t('leases.canoneConcordato.zone')}>
+        </LabeledField>
+        <LabeledField id={id('zone')} label={t('leases.canoneConcordato.zone')}>
           <ZoneSelect id={id('zone')} zones={zones} value={selectedZone} onChange={setZone} />
-        </Field>
-        <Field id={id('foglio')} label={t('leases.canoneConcordato.foglio')}>
+        </LabeledField>
+        <LabeledField id={id('foglio')} label={t('leases.canoneConcordato.foglio')}>
           <Input id={id('foglio')} value={foglio} onChange={(e) => setFoglio(e.target.value)} />
-        </Field>
+        </LabeledField>
       </div>
 
       <Disclosure summary={t('leaseGuide.rent.more')} testId="canone-more">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field id={id('garage')} label={t('leases.canoneConcordato.garageSqm')}>
+          <LabeledField id={id('garage')} label={t('leases.canoneConcordato.garageSqm')}>
             <Input id={id('garage')} type="number" min={0} step="0.01" value={garageSqm} onChange={(e) => setGarageSqm(e.target.value)} />
-          </Field>
-          <Field id={id('balcony')} label={t('leases.canoneConcordato.balconySqm')}>
+          </LabeledField>
+          <LabeledField id={id('balcony')} label={t('leases.canoneConcordato.balconySqm')}>
             <Input id={id('balcony')} type="number" min={0} step="0.01" value={balconySqm} onChange={(e) => setBalconySqm(e.target.value)} />
-          </Field>
-          <Field id={id('other')} label={t('leases.canoneConcordato.otherAppurtenanceSqm')}>
+          </LabeledField>
+          <LabeledField id={id('other')} label={t('leases.canoneConcordato.otherAppurtenanceSqm')}>
             <Input id={id('other')} type="number" min={0} step="0.01" value={otherSqm} onChange={(e) => setOtherSqm(e.target.value)} />
-          </Field>
-          <Field id={id('green')} label={t('leases.canoneConcordato.privateGreenSqm')}>
+          </LabeledField>
+          <LabeledField id={id('green')} label={t('leases.canoneConcordato.privateGreenSqm')}>
             <Input id={id('green')} type="number" min={0} step="0.01" value={greenSqm} onChange={(e) => setGreenSqm(e.target.value)} />
-          </Field>
-          <Field id={id('typeA')} label={t('leases.canoneConcordato.typeA')}>
+          </LabeledField>
+          <LabeledField id={id('typeA')} label={t('leases.canoneConcordato.typeA')}>
             <Input id={id('typeA')} type="number" min={0} value={typeACount} onChange={(e) => setTypeACount(e.target.value)} required />
-          </Field>
-          <Field id={id('typeB')} label={t('leases.canoneConcordato.typeB')}>
+          </LabeledField>
+          <LabeledField id={id('typeB')} label={t('leases.canoneConcordato.typeB')}>
             <Input id={id('typeB')} type="number" min={0} value={typeBCount} onChange={(e) => setTypeBCount(e.target.value)} required />
-          </Field>
-          <Field id={id('typeC')} label={t('leases.canoneConcordato.typeC')}>
+          </LabeledField>
+          <LabeledField id={id('typeC')} label={t('leases.canoneConcordato.typeC')}>
             <Input id={id('typeC')} type="number" min={0} value={typeCCount} onChange={(e) => setTypeCCount(e.target.value)} required />
-          </Field>
-          <Field id={id('typeD')} label={t('leases.canoneConcordato.typeD')}>
+          </LabeledField>
+          <LabeledField id={id('typeD')} label={t('leases.canoneConcordato.typeD')}>
             <Input id={id('typeD')} type="number" min={0} value={typeDCount} onChange={(e) => setTypeDCount(e.target.value)} required />
-          </Field>
-          <Field id={id('qualifyingD')} label={t('leases.canoneConcordato.qualifyingTypeD')}>
+          </LabeledField>
+          <LabeledField id={id('qualifyingD')} label={t('leases.canoneConcordato.qualifyingTypeD')}>
             <Input
               id={id('qualifyingD')}
               type="number"
@@ -218,7 +204,7 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
               value={qualifyingDCount}
               onChange={(e) => setQualifyingDCount(e.target.value)}
             />
-          </Field>
+          </LabeledField>
           <CheckboxField id={id('furnished')} label={t('leases.canoneConcordato.furnished')} checked={furnished} onChange={setFurnished} />
           <CheckboxField
             id={id('airConditioning')}
@@ -357,7 +343,6 @@ export function CanoneConcordatoCalculator({ propertyId, startDate, endDate, ini
   );
 }
 
-/** The answer to the question the tool is asked with: where the rent of the contract stands against the range, in one sentence. */
 function Answer({ result, rent }: { result: CanoneConcordatoEligibility; rent: number | undefined }) {
   const { t } = useTranslation();
   const min = result.canoneMinMensile;
@@ -381,10 +366,6 @@ function Answer({ result, rent }: { result: CanoneConcordatoEligibility; rent: n
   );
 }
 
-/**
- * Zones of the agreement from the API (A7-24): never free text, so the value always matches the agreement. Loading,
- * error and "no zones" are distinct states; with no agreement data the calculator still answers "data unavailable".
- */
 function ZoneSelect({
   id,
   zones,
@@ -438,15 +419,6 @@ function ZoneSelect({
         </p>
       )}
     </>
-  );
-}
-
-function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-    </div>
   );
 }
 

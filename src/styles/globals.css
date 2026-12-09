@@ -1,7 +1,11 @@
 @import "tailwindcss";
 /* Redesign (UI-01): fonts and tokens. The values below stay the current look; the new ones sit under html[data-ui='v2']. */
+@import "./design-foundations.css";
 @import "./fonts.css";
 @import "./tokens.css";
+@import "./workspace.css";
+/* Motion and touch feedback of every area (press, lift, dialogs on a spring, entrances): see the file. */
+@import "./motion.css";
 /*
  * The animation utilities the shadcn components ask for (`animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-*`): until
  * UI-07 no plugin provided them and they did nothing. Dialog, sheet, menu and tip now move when they open and close.
@@ -48,6 +52,19 @@
    * it. It sits above the bottom bar, so the page makes room for it and the toasts come up above it.
    */
   --mobile-primary-height: 4.5rem;
+}
+
+/* Keep the WhatsApp reply field above the phone navigation while the history scrolls.
+   In a short landscape window the page can scroll as a whole. */
+@media (width < 64rem) and (min-height: 36rem) {
+  div:has(> main > [data-chat-viewport]) {
+    height: 100dvh;
+  }
+
+  main:has(> [data-chat-viewport]) {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .safe-area-top {
@@ -170,5 +187,23 @@ body {
   }
   .prose-sm h3 {
     font-size: 1.1rem;
+  }
+}
+
+@layer components {
+  .workspace-title {
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.375rem);
+    font-weight: 650;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .workspace-description {
+    max-width: var(--cz-reading-width);
+    margin-block-start: 0.5rem;
+    color: var(--color-muted-foreground);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
   }
 }

@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import type { UseFormReturn } from "react-hook-form";
+import { useFormContext, type UseFormReturn } from "react-hook-form";
 import i18n from "@/i18n/config";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { readWizardDraft, writeWizardDraft } from "@/lib/wizard-draft";
 import { useUiStore } from "@/store/ui-store";
+import { stubViewportWidth } from "@/test/viewport";
+import { useOptionalWizard } from "../wizard-context";
 import { WizardShell, type WizardShellProps, type WizardStep } from "../wizard-shell";
 import { WizardSummary } from "../wizard-summary";
 
@@ -29,7 +31,6 @@ const WAIT_FOR_DRAFT_MS = 450;
 
 // Explicit conditions only; a generous ceiling so that a loaded CI machine does not fail a correct test (waitFor default is 1 s).
 configure({ asyncUtilTimeout: 5_000 });
-// The vitest default of 5 s per test is not enough when the unit job runs on a loaded CI runner (5014 ms seen on the fiscal PR).
 vi.setConfig({ testTimeout: 30_000 });
 
 const field = (form: UseFormReturn<Values>, name: keyof Values, label: string) => (
@@ -85,7 +86,6 @@ function LocationProbe() {
   return (
     <div>
       <p data-testid="location">{`${location.pathname}${location.search}`}</p>
-      {/* Moves the address the way a link, the back button or a typed address does. */}
       <button type="button" data-testid="go-bare" onClick={() => navigate(location.pathname)}>
         bare
       </button>
@@ -121,6 +121,16 @@ function renderWizard(
 const location = () => screen.getByTestId("location").textContent;
 const next = () => fireEvent.click(screen.getByTestId("wizard-next"));
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+const pressNextAsSoonAsShown = (label: string) =>
+  new Promise<void>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!screen.queryByLabelText(label)) return;
+      observer.disconnect();
+      next();
+      resolve();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
 const settleDraft = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, WAIT_FOR_DRAFT_MS))));
 
 beforeEach(async () => {
@@ -142,7 +152,6 @@ describe("WizardShell steps and address", () => {
     expect(screen.getByText("Il nome e il codice fiscale.")).toBeInTheDocument();
     expect(location()).toBe("/app/short-rent/properties/new");
     expect(screen.getByTestId("wizard-shell")).toHaveAttribute("data-step", "person");
-    // The compact stepper of the phone says where the person is.
     expect(screen.getAllByText("Passo 1 di 3").length).toBeGreaterThan(0);
   });
 
@@ -172,7 +181,6 @@ describe("WizardShell steps and address", () => {
     await waitFor(() => expect(location()).toBe("/app/short-rent/properties/new?immobile=abc&step=home"));
     const heading = screen.getByRole("heading", { level: 2, name: "La casa" });
     expect(heading).toBeInTheDocument();
-    // The focus goes to the new heading: a screen reader reads where it is (an effect that runs just after the new step is drawn).
     await waitFor(() => expect(heading).toHaveFocus());
   });
 
@@ -213,7 +221,6 @@ describe("WizardShell steps and address", () => {
     renderWizard({ initialStepId: "home" });
 
     expect(screen.getByRole("heading", { level: 2, name: "La casa" })).toBeInTheDocument();
-    // Moving on writes `?step=`; the bare address (the browser's back button) is the step the page opened on, not the first.
     next();
     await screen.findByRole("heading", { level: 2, name: "Controlla e conferma" });
     expect(location()).toBe("/app/short-rent/properties/new?step=review");
@@ -270,6 +277,61 @@ describe("WizardShell steps and address", () => {
     expect(onStepChange).toHaveBeenNthCalledWith(2, { from: "home", to: "person", values: expect.objectContaining({ name: "Anna" }) });
     expect(onStepChange).toHaveBeenCalledTimes(2);
   });
+
+  it("WizardShell_BelowFooter_FollowsTheBarOutsideTheFormWithTheAnswersAndTheStepInReach", () => {
+    const onPress = vi.fn();
+    function Below() {
+      const { getValues } = useFormContext<Values>();
+      const wizard = useOptionalWizard();
+      return (
+        <button type="button" data-testid="below" onClick={() => onPress({ step: wizard?.stepId, name: getValues("name") })}>
+          below
+        </button>
+      );
+    }
+    const { container } = renderWizard({ belowFooter: <Below /> });
+
+    type("Nome", "Anna");
+    const below = screen.getByTestId("below");
+    const bar = screen.getByTestId("wizard-next").closest("div.sticky")!;
+    expect(bar.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(below.closest("form")).toBeNull();
+    expect(container.querySelector("form")!.contains(below)).toBe(false);
+    fireEvent.click(below);
+    expect(onPress).toHaveBeenCalledWith({ step: "person", name: "Anna" });
+  });
+
+  it("WizardShell_BelowFooter_IsNotOnTheConfirmation", async () => {
+    renderWizard({ belowFooter: <p data-testid="below">under the bar</p> });
+
+    type("Nome", "Anna");
+    next();
+    await screen.findByRole("heading", { level: 2, name: "La casa" });
+    next();
+    await screen.findByRole("heading", { level: 2, name: "Controlla e conferma" });
+    expect(screen.getByTestId("below")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("wizard-finish"));
+
+    expect(await screen.findByTestId("done")).toBeInTheDocument();
+    expect(screen.queryByTestId("below")).not.toBeInTheDocument();
+  });
+
+  it("WizardShell_NavigationDisabled_ShutsBackSkipAndTheListOfStepsButNotTheMainButton", async () => {
+    const onStepChange = vi.fn();
+    renderWizard({ navigationDisabled: true, onStepChange }, "/app/short-rent/properties/new?step=home");
+
+    await screen.findByRole("heading", { level: 2, name: "La casa" });
+    expect(screen.getByTestId("wizard-back")).toBeDisabled();
+    expect(screen.getByTestId("wizard-skip")).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Persona/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId("wizard-next")).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId("wizard-back"));
+    fireEvent.click(screen.getByTestId("wizard-skip"));
+
+    expect(screen.getByRole("heading", { level: 2, name: "La casa" })).toBeInTheDocument();
+    expect(onStepChange).not.toHaveBeenCalled();
+  });
 });
 
 describe("WizardShell validation", () => {
@@ -283,11 +345,9 @@ describe("WizardShell validation", () => {
     expect(within(summary).getByText("Campo obbligatorio")).toBeInTheDocument();
     expect(location()).toBe("/app/short-rent/properties/new");
     expect(screen.getByRole("heading", { level: 2, name: "Chi sei" })).toBeInTheDocument();
-    // The field says it too, and the focus is on it.
     const name = screen.getByLabelText("Nome");
     expect(name).toHaveAttribute("aria-invalid", "true");
     await waitFor(() => expect(name).toHaveFocus());
-    // Announced: a polite status with the number of problems.
     expect(screen.getAllByRole("status").some((node) => node.textContent === "C'è 1 campo da controllare")).toBe(true);
   });
 
@@ -340,6 +400,17 @@ describe("WizardShell validation", () => {
     await screen.findByRole("heading", { level: 2, name: "La casa" });
   });
 
+  it("WizardShell_ContinuaPressedAsSoonAsTheNextStepIsShown_ChecksThatStep", async () => {
+    renderWizard({ steps: makeSteps({ person: { schema: undefined } }), defaultValues: { ...DEFAULTS, rooms: "tre" } });
+
+    const pressed = pressNextAsSoonAsShown("Stanze");
+    next();
+    await pressed;
+
+    expect(await screen.findByTestId("wizard-error-summary")).toHaveTextContent("C'è 1 campo da controllare");
+    expect(screen.getByRole("heading", { level: 2, name: "La casa" })).toBeInTheDocument();
+  });
+
   it("WizardShell_BeforeNext_RunsAfterValidationAndAFailureKeepsTheStepWithTheMessage", async () => {
     const beforeNext = vi.fn().mockRejectedValue(new Error("boom"));
     renderWizard({ steps: makeSteps({ person: { beforeNext } }) });
@@ -361,7 +432,6 @@ describe("WizardShell finishing", () => {
 
     fireEvent.click(screen.getByTestId("wizard-finish"));
 
-    // Nobody typed a name: the person step is opened, with its problem.
     await screen.findByRole("heading", { level: 2, name: "Chi sei" });
     expect(await screen.findByTestId("wizard-error-summary")).toBeInTheDocument();
     expect(screen.getByLabelText("Nome")).toHaveAttribute("aria-invalid", "true");
@@ -394,7 +464,6 @@ describe("WizardShell finishing", () => {
     fireEvent.click(screen.getByTestId("wizard-finish"));
 
     const error = await screen.findByTestId("wizard-finish-error");
-    // The button that was busy has lost the focus: it goes to the message (which a phone scrolls in above the buttons).
     await waitFor(() => expect(error).toHaveFocus());
     expect(screen.queryByTestId("done")).not.toBeInTheDocument();
     expect(screen.getByTestId("wizard-finish")).toHaveTextContent("Crea la casa");
@@ -432,7 +501,6 @@ describe("WizardShell finishing", () => {
     fireEvent.click(screen.getByTestId("wizard-finish"));
     await screen.findByTestId("done");
 
-    // The back button, or a link, would return to the form: the wizard puts the confirmation back.
     fireEvent.click(screen.getByTestId("go-review"));
     await waitFor(() => expect(location()).toBe("/app/short-rent/properties/new?step=fatto"));
     expect(screen.getByTestId("done")).toBeInTheDocument();
@@ -491,7 +559,6 @@ describe("WizardShell draft", () => {
     await settleDraft();
     first.unmount();
 
-    // A reload: the address is the bare one, the draft is in the session.
     renderWizard();
 
     expect(screen.getByLabelText("Nome")).toHaveValue("Anna");
@@ -658,7 +725,6 @@ describe("WizardShell on a phone", () => {
 
     const bar = screen.getByTestId("wizard-next").closest("div.sticky");
     expect(bar).not.toBeNull();
-    // Sticky above the bottom bar and its home indicator; an ordinary block from `md`.
     expect(bar?.className).toContain("bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom,0px))]");
     expect(bar?.className).toContain("md:static");
     // Long names wrap instead of pushing the page sideways.
@@ -668,5 +734,58 @@ describe("WizardShell on a phone", () => {
       expect(button.className).toContain("min-w-0");
       expect(button.className).toContain("min-h-11");
     }
+  });
+});
+
+describe("WizardShell on a wide screen", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("WizardShell_From2xl_PutsTheStepsInAColumnBesideTheStepAndANarrowerWindowPutsThemBackWithoutLosingTheForm", async () => {
+    const viewport = stubViewportWidth(1600);
+    renderWizard();
+
+    type("Nome", "Anna");
+    next();
+    const heading = await screen.findByRole("heading", { level: 2, name: "La casa" });
+
+    const steps = screen.getByRole("list", { name: "Passaggi" });
+    expect(steps.closest('[data-orientation="vertical"]')).not.toBeNull();
+    expect(heading.compareDocumentPosition(steps) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(steps.closest("form")).toBeNull();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Passo 2 di 3")).toHaveLength(1);
+    fireEvent.click(within(steps).getByRole("button", { name: /Persona/ }));
+    await screen.findByRole("heading", { level: 2, name: "Chi sei" });
+
+    const input = screen.getByLabelText("Nome");
+    act(() => viewport.resize(1440));
+
+    const above = screen.getByRole("list", { name: "Passaggi" });
+    expect(above.closest('[data-orientation="vertical"]')).toBeNull();
+    expect(above.compareDocumentPosition(screen.getByRole("heading", { level: 2, name: "Chi sei" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByLabelText("Nome")).toBe(input);
+    expect(input).toHaveValue("Anna");
+  });
+});
+
+describe("WizardShell and the popup alerts", () => {
+  it("WizardShell_Mounted_TellsThePopupAlertsAWizardIsOpenUntilTheFlowIsLeft", () => {
+    const before = useUiStore.getState().openWizards;
+    const { unmount } = renderWizard({}, "/app/short-rent/properties/new?step=review");
+
+    expect(useUiStore.getState().openWizards).toBe(before + 1);
+
+    unmount();
+
+    expect(useUiStore.getState().openWizards).toBe(before);
+  });
+
+  it("WizardShell_Confirmation_IsStillAWizardOnScreen", () => {
+    const before = useUiStore.getState().openWizards;
+    renderWizard({}, "/app/short-rent/properties/new?step=fatto");
+
+    expect(useUiStore.getState().openWizards).toBe(before + 1);
   });
 });

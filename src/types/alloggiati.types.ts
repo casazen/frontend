@@ -1,34 +1,91 @@
+import type { ComplianceSenderType, OctorateSyncStatus } from './checkin-wizard.types';
+import type { ComplianceLightName } from './compliance.types';
 import type { DocumentType, Gender } from './guest.types';
 import type { AlloggiatiCodeTable, StayGuestType } from './public-checkin.types';
 
 /**
  * State of an Alloggiati Web communication (CO-11, decision D6, ADR-015).
  * SentReceiptPending: sent successfully, awaiting receipt retrieval.
+ * NotDue: the guests never came (a no-show), so no communication is owed; the API derives it, no report holds it.
+ * EntrustedToChannelManager: every guest of the stay is on the channel manager for good and the channel manager sends them to the police (E20/F01/US01/T02).
+ * It is not «sent» (derived, never stored): the stay is green only with an archived receipt.
+ * ChannelManagerWriteFailed: at least one guest could not be written to the channel manager (derived, never stored): `channelManager.guests` says which and why.
  */
 export type AlloggiatiWebStatus =
   | 'DaInviare'
   | 'DaInviareManualmente'
   | 'InviatoManualmente'
   | 'Inviato'
+  | 'Sending'
+  | 'PartiallyAccepted'
+  | 'ToVerify'
   | 'SentReceiptPending'
   | 'Rifiutato'
-  | 'Errore';
+  | 'Errore'
+  | 'NotDue'
+  | 'EntrustedToChannelManager'
+  | 'ChannelManagerWriteFailed';
+
+type ChannelManagerWriteState = 'NotApplicable' | 'NothingWritten' | 'InProgress' | 'Entrusted' | 'Failed';
+
+export interface AlloggiatiChannelManagerGuestDto {
+  position: number;
+  state: OctorateSyncStatus;
+  sentAsDraft: boolean;
+  errorCode: string | null;
+  /** The fields of the guest to correct for `place_not_recognized` (`birthComune`, `residenceComune`, `documentIssuePlace`, comma separated); null otherwise. */
+  errorFields: string | null;
+  attempts: number;
+  lastAttemptAt: string | null;
+}
+
+interface AlloggiatiReceiptCoverageDto {
+  archived: boolean;
+  source: string | null;
+  archivedAt: string | null;
+}
+
+export interface AlloggiatiChannelManagerDto {
+  sender: ComplianceSenderType;
+  state: ChannelManagerWriteState;
+  guests: AlloggiatiChannelManagerGuestDto[];
+  receiptCoverage: AlloggiatiReceiptCoverageDto;
+  light: ComplianceLightName | null;
+  reason: string | null;
+  actions: string[];
+}
+
+export type OctorateCheckInSendState = 'NotMirrored' | 'NotApplicable' | 'NothingToSend' | 'Sent' | 'PartlyFailed' | 'Failed';
+
+/** What the retry of the write of the guests did (`POST /alloggiati/{bookingId}/retry-octorate-write`): the outcome and, when it did nothing, why. No personal data. */
+export interface AlloggiatiRetryResultDto {
+  state: OctorateCheckInSendState;
+  reason: string | null;
+}
+
+export type GuestNotificationKind = 'Alloggiati' | 'Ticino' | 'SwissCanton';
 
 export interface AlloggiatiStatusDto {
+  directGuests?: { position: number; outcome: string }[];
+  directSubmission?: boolean;
+  directAttempt?: string | null;
+  canDownloadDirectReceipt?: boolean;
   bookingId: string;
   status: AlloggiatiWebStatus;
-  /** Receipt reference, only with `Inviato`. */
   confirmationNumber: string | null;
-  /** Stable error code, only with `Errore` or `Rifiutato`. */
   errorCode: string | null;
-  /** Sent (receipt) or declared sent by the host; null while not sent. */
   reportedAt: string | null;
-  /** Legal deadline (UTC instant): arrival + 24 h, or + 6 h for a stay of at most one night. */
   deadlineAt: string;
   isShortStay: boolean;
   hoursUntilDeadline: number;
   isOverdue: boolean;
+  /** For a Swiss stay, judged on what its cantonal notification asks, not on the Alloggiati record. */
   dataComplete: boolean;
+  /** Absent on an API that does not send it yet: read as `Alloggiati`. */
+  guestNotification?: GuestNotificationKind;
+  channelManager?: AlloggiatiChannelManagerDto | null;
+  /** What the retry of the write did; only in the answer of the retry. */
+  retry?: AlloggiatiRetryResultDto | null;
 }
 
 export interface AlloggiatiSummaryDto {
@@ -65,8 +122,7 @@ export type AlloggiatiRecordField =
   | 'documentNumber'
   | 'documentIssuePlace';
 
-/** Official codes of a guest's line, from the imported tables (null = to complete or not part of the line). */
-export interface AlloggiatiRowCodesDto {
+interface AlloggiatiRowCodesDto {
   type: string | null;
   birthComune: string | null;
   birthCountry: string | null;
@@ -76,13 +132,10 @@ export interface AlloggiatiRowCodesDto {
   documentIssuePlace: string | null;
 }
 
-/** One guest of the stay, as stored in CasaZen; `codes` are official codes found in the imported tables. */
 export interface AlloggiatiGuestRowDto {
-  /** Null for the booker shown before any guest is registered. */
   stayGuestId: string | null;
   position: number;
   type: StayGuestType;
-  /** Under 18 on the arrival date; null without a date of birth. */
   isMinor: boolean | null;
   arrivalDate: string;
   stayDays: number;
@@ -104,19 +157,13 @@ export interface AlloggiatiGuestRowDto {
   documentNumberMasked: string | null;
   documentIssuePlace: string;
   codes: AlloggiatiRowCodesDto;
-  /** Record fields missing or not accepted by the record. */
   missingFields: AlloggiatiRecordField[];
-  /** Record fields whose official code is still to complete: they block only the export. */
   codesToComplete: AlloggiatiRecordField[];
-  /** `member_without_head` or `head_without_members`; null when the guest fits the order of the stay. */
   compositionIssue: 'member_without_head' | 'head_without_members' | 'invalid_type' | null;
-  /** Who entered the data (CO-09): the guest on the portal, the host, or not recorded (booker record, older data). */
   dataSource: StayGuestDataSource;
-  /** When the data was entered; null for the booker shown before any guest is registered. */
   enteredAt: string | null;
 }
 
-/** Author of the data of a guest of the stay (API enum `StayGuestDataSource`). */
 export type StayGuestDataSource = 'NotRecorded' | 'GuestPortal' | 'Host';
 
 /** Full document number of a guest (`GET /alloggiati/{bookingId}/stay-guests/document-numbers`). */
@@ -131,105 +178,14 @@ export interface AlloggiatiGuestSummaryDto {
   status: AlloggiatiWebStatus;
   arrivalDate: string;
   stayDays: number;
-  /** The portal accepts at most 30 days per schedina. */
   stayExceedsMaxDays: boolean;
-  /** Guests declared on the booking; `guests` are the ones registered. */
   declaredGuests: number;
-  /** Every guest has every record field and the order of the guests is valid. */
   dataComplete: boolean;
-  /** Data complete and every official code found: the record can be exported. */
   exportReady: boolean;
-  /** Official tables not imported yet. */
   missingCodeTables: AlloggiatiCodeTable[];
-  /** In record order: a head of family or group before its members. */
   guests: AlloggiatiGuestRowDto[];
 }
 
 export interface MarkAlloggiatiSentManuallyRequest {
-  /** `yyyy-MM-dd`, from the check-in date to today (Europe/Rome). */
   sentOn: string;
-}
-
-export interface CheckInGuestDto {
-  firstName: string;
-  lastName: string;
-  email: string;
-  dateOfBirth?: string | null;
-  placeOfBirth: string;
-  nationality: string;
-  gender?: Gender | null;
-  documentType?: DocumentType | null;
-  documentNumber: string;
-  documentExpiryDate?: string | null;
-  documentIssuingCountry: string;
-  address: string;
-  city: string;
-  postalCode: string;
-  country: string;
-  documentScanUrl?: string | null;
-}
-
-export interface CheckInContextDto {
-  bookingId: string;
-  guestId: string;
-  propertyName: string;
-  checkInDate: string;
-  checkOutDate: string;
-  guest: CheckInGuestDto;
-  dataComplete: boolean;
-}
-
-export interface SubmitGuestCheckInRequest {
-  dateOfBirth: string;
-  placeOfBirth: string;
-  nationality: string;
-  gender: Gender;
-  documentType: DocumentType;
-  documentNumber: string;
-  documentExpiryDate?: string | null;
-  documentIssuingCountry: string;
-  address: string;
-  city: string;
-  postalCode: string;
-  country: string;
-  consentAccepted: boolean;
-}
-
-export interface GuestCheckInDataResponse {
-  dataComplete: boolean;
-}
-
-export interface GuestDocumentUploadResponse {
-  documentScanUrl: string;
-}
-
-export interface AlloggiatiReportDto {
-  reportId: string;
-  bookingId: string;
-  propertyId: string;
-  propertyName: string;
-  guestName: string;
-  checkInDate: string;
-  status: AlloggiatiWebStatus;
-  confirmationNumber: string | null;
-  reportedAt: string | null;
-  deadlineAt: string;
-  hoursUntilDeadline: number;
-  isOverdue: boolean;
-  hasErrors: boolean;
-  errorCount: number;
-}
-
-export interface AlloggiatiReportFilters {
-  propertyId?: string;
-  status?: AlloggiatiWebStatus;
-  fromDate?: string;
-  toDate?: string;
-}
-
-export interface AlloggiatiRowErrorDto {
-  rowNumber: number;
-  guestName: string;
-  tipoErrore: string;
-  errorMessage: string;
 }

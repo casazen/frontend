@@ -1,18 +1,23 @@
-import { Clock } from 'lucide-react';
+import { Clock, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { CasaZenMark } from '@/components/brand/casazen-mark';
+import { Monogram } from '@/components/shared/monogram';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { formatMoney } from '../services/lib/service-money';
 import { phaseOf, requestWhen, respondByText } from './request-model';
 
-/** The cells of the list of the requests (`supplier-requests-list`): each one is the little piece of the row it names. */
-
-/** Who asks, under the name of the job (the name is the link that opens the row, and the list draws it). */
 export function RequestWho({ request }: { request: SupplierServiceRequest }) {
-  const sub = [request.clientName, request.propertyName].filter(Boolean).join(' · ');
-  return sub ? <span className="block break-words text-sm font-normal text-foreground/70">{sub}</span> : null;
+  const client = request.clientName?.trim();
+  const sub = [client, request.propertyName].filter(Boolean).join(' · ');
+  if (!sub) return null;
+  return (
+    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm font-normal text-foreground/70">
+      {client ? <Monogram name={client} className="size-5 rounded-full text-[0.6rem] leading-none" /> : null}
+      <span className="min-w-0 break-words">{sub}</span>
+    </span>
+  );
 }
 
-/** The day and the hours of the job; for a new request, until when to answer. */
 export function WhenCell({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const when = requestWhen(request, i18n.language);
@@ -36,12 +41,27 @@ export function WhereCell({ request }: { request: SupplierServiceRequest }) {
   return (
     <>
       <span className="block break-words">{request.postalCode ? `${request.city} (${request.postalCode})` : request.city}</span>
-      {request.source === 'showcase' ? <span className="block text-sm text-foreground/70">{t('supplier.requests.facts.fromShowcase')}</span> : null}
+      {request.source === 'showcase' ? (
+        <span className="flex items-center gap-1.5 text-sm text-foreground/70">
+          <Store aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="min-w-0 break-words">{t('supplier.requests.facts.fromShowcase')}</span>
+        </span>
+      ) : null}
     </>
   );
 }
 
-/** What the server says the job is worth, as it says it: nothing is worked out here. While a quote waits, it is the total of the quote. */
+export function SourceCell({ request }: { request: SupplierServiceRequest }) {
+  const { t } = useTranslation();
+  const showcase = request.source === 'showcase';
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5" data-source={showcase ? 'showcase' : 'casazen'}>
+      {showcase ? <Store aria-hidden="true" className="size-4 shrink-0 text-foreground/70" /> : <CasaZenMark size={16} />}
+      <span className="min-w-0 break-words">{t(showcase ? 'supplier.requests.facts.fromShowcase' : 'supplier.requests.facts.fromHost')}</span>
+    </span>
+  );
+}
+
 export function PriceCell({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const price = phaseOf(request) === 'quotePending' && request.quote ? request.quote.totalCents : request.price?.amountCents;

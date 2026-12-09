@@ -1,36 +1,33 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone } from 'lucide-react';
 import type { DetailContentProps } from '@/components/shared/detail-drawer/detail-registry';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
-import { TabCount } from '@/components/ui/tab-count';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
+import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { formatStayDate } from '@/lib/stay-dates';
-import { useBookingThread } from '@/queries/use-booking-messages';
 import { useBooking } from '@/queries/use-bookings';
 import { useRefreshDashboard } from '@/queries/use-dashboard';
+import { useProperties } from '@/queries/use-properties';
 import type { Booking } from '@/types';
-import { BookingMessagesSection } from './components/booking-messages-section';
-import { BookingTimelineSection } from './components/booking-timeline-section';
+import { PropertyThumb } from '@/features/properties/components/property-thumb';
+import { ChannelName } from './components/booking-facts';
+import { ChannelOriginBadge } from './components/booking-origin-badge';
 import { CheckInDialog } from './components/check-in-dialog';
 import { bookingHasMessages } from './lib/booking-messages';
 import { bookingNights, stayDateOf } from './lib/booking-price';
+import { bookingSourceName, CHANNEL_ICONS, channelOf } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 import { BOOKING_STATUS_VARIANTS } from './schemas/booking.schema';
 
-/** `?focus=messages` on a page with the drawer open: the drawer scrolls to the conversation and focuses its title. */
-const DRAWER_FOCUS_PARAM = 'focus';
-const DRAWER_FOCUS_MESSAGES = 'messages';
-
 const LINK = 'inline-flex min-h-11 min-w-0 items-center gap-2 break-all text-sm hover:underline';
 
-/** What the booking asks of the host now, as one sentence and one way to do it; nothing when it asks nothing. */
 function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: string; label: string; to?: string; arrival?: true } | null {
   if (!canWrite) return null;
   if (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval') {
@@ -43,50 +40,14 @@ function nextStep(booking: Booking, canWrite: boolean, t: TFunction): { text: st
   return null;
 }
 
-/**
- * The conversation in the drawer: its title with the guest's messages not read yet. Opened with `focus=messages` (the bell, a link
- * that is about a message) it comes into view and takes the focus, so that the host lands on the thread and not on the top.
- */
-function DrawerMessages({ booking, titleId }: { booking: Booking; titleId: string }) {
-  const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const wantsFocus = searchParams.get(DRAWER_FOCUS_PARAM) === DRAWER_FOCUS_MESSAGES;
-  const unread = useBookingThread(booking.id).data?.unreadCount ?? 0;
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (!wantsFocus) return;
-    const element = heading.current;
-    if (!element) return;
-    element.scrollIntoView?.({ block: 'start' });
-    element.focus({ preventScroll: true });
-  }, [wantsFocus, booking.id]);
-
-  return (
-    <section aria-labelledby={titleId} className="space-y-3" data-testid="booking-drawer-messages">
-      <h3 id={titleId} ref={heading} tabIndex={-1} className="flex items-center gap-2 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        {t('booking.messages.title')}
-        <TabCount count={unread} label={t('booking.messages.unread', { count: unread })} tone="warning" />
-      </h3>
-      <BookingMessagesSection booking={booking} />
-    </section>
-  );
-}
-
-/**
- * The booking in the drawer (UI-15): who, where, when, how it stands and, in a block of its own, what to do now; at the end its
- * history (SR-05c). The rest (payments, documents, the guest's data) is on the page of the booking, one press away ("Apri la
- * scheda completa"). Money only in the history, and the server leaves the figures out for whoever may not read payments: that
- * person sees the same drawer as the others, without the amounts.
- */
 export function BookingDrawerContent({ id }: DetailContentProps) {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id);
+  const { data: properties } = useProperties({ mode: 'short' });
   const refresh = useRefreshDashboard();
   const [arrivalOpen, setArrivalOpen] = useState(false);
-  const timelineTitleId = useId();
-  const messagesTitleId = useId();
+  const [params] = useSearchParams();
 
   if (isLoading) return <SkeletonLine lines={5} />;
   if (isError || !booking) return <ErrorState title={t('detailDrawer.booking.loadError')} error={error} onRetry={() => void refetch()} />;
@@ -96,16 +57,26 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
   const step = nextStep(booking, hasPermission('short-rent', 'booking.write'), t);
   const nights = bookingNights(booking);
   const guest = booking.guest;
+  const guestName = `${guest.firstName} ${guest.lastName}`.trim();
+  const photoUrls = Array.isArray(properties) ? properties.find((property) => property.id === booking.propertyId)?.photoUrls : undefined;
   const date = (value: string) => formatStayDate(stayDateOf(value), locale, { weekday: 'short', day: 'numeric', month: 'long' });
 
   return (
     <div className="space-y-5 pb-2" data-testid="booking-drawer">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 break-words text-lg font-semibold">{`${guest.firstName} ${guest.lastName}`.trim()}</p>
-          <Badge variant={BOOKING_STATUS_VARIANTS[booking.status] ?? 'secondary'}>{getBookingStatusLabel(booking.status, t)}</Badge>
+      <div className="flex min-w-0 items-center gap-3">
+        {guestName ? <Monogram name={guestName} className="size-10 rounded-full" /> : null}
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 break-words text-lg font-semibold">{guestName}</p>
+            <Badge variant={BOOKING_STATUS_VARIANTS[booking.status] ?? 'secondary'}>{getBookingStatusLabel(booking.status, t)}</Badge>
+          </div>
+          {booking.propertyName ? (
+            <p className="flex min-w-0 items-center gap-1.5 text-sm text-foreground/70">
+              <PropertyThumb photoUrls={photoUrls} className="h-5 w-7 rounded [&_svg]:size-3" />
+              <span className="min-w-0 break-words">{booking.propertyName}</span>
+            </p>
+          ) : null}
         </div>
-        {booking.propertyName ? <p className="break-words text-sm text-foreground/70">{booking.propertyName}</p> : null}
       </div>
 
       {step ? (
@@ -136,7 +107,16 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         {booking.source ? (
           <>
             <dt className="text-foreground/70">{t('booking.detailPage.source')}</dt>
-            <dd className="font-medium">{getBookingSourceLabel(booking.source, t)}</dd>
+            <dd className="font-medium">
+              <ChannelName
+                name={bookingSourceName(booking, t)}
+                brand={booking.source}
+                origin={booking.origin}
+                icon={CHANNEL_ICONS[channelOf(booking.source)]}
+                testId="booking-drawer-source"
+              />
+              <ChannelOriginBadge booking={booking} className="mt-1 flex w-fit" />
+            </dd>
           </>
         ) : null}
       </dl>
@@ -156,23 +136,15 @@ export function BookingDrawerContent({ id }: DetailContentProps) {
         ) : null}
       </div>
 
-      {/* The conversation with the guest of a booking made through the site (SR-12), the same as the tab Messaggi of the page. */}
-      {showMessages ? <DrawerMessages booking={booking} titleId={messagesTitleId} /> : null}
-
-      {/* What happened to the booking and what it waits for (SR-05c), the same list as the tab Cronologia of the page. */}
-      <section aria-labelledby={timelineTitleId} className="space-y-3" data-testid="booking-drawer-timeline">
-        <h3 id={timelineTitleId} className="text-sm font-semibold">
-          {t('booking.timeline.title')}
-        </h3>
-        <BookingTimelineSection bookingId={booking.id} currency={booking.currency} />
-      </section>
+      {showMessages && params.get('focus') === 'messages' && (
+        <Button asChild variant="outline"><Link to={`/app/short-rent/bookings/${booking.id}?tab=messages`}>{t('booking.messages.title')}</Link></Button>
+      )}
 
       <CheckInDialog
         booking={arrivalOpen ? booking : null}
         open={arrivalOpen}
         onOpenChange={(open) => {
           setArrivalOpen(open);
-          // The Home behind the drawer says whether the arrival is still to register.
           if (!open) refresh();
         }}
       />

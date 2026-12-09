@@ -11,13 +11,11 @@ import { SubprocessorPurpose } from '@/features/legal/subprocessor-purpose';
 import type { LegalDocumentMeta, OnboardingConsentsPayload } from '@/types/onboarding.types';
 
 interface ConsentsStepProps {
-  onBack: () => void;
+  onBack?: () => void;
   onContinue: (consents: OnboardingConsentsPayload) => void;
   isLoading?: boolean;
-  /** The words of the two buttons when the step is not the one of the onboarding (the acceptance of an invitation to an org says what it does). */
   backLabel?: string;
   continueLabel?: string;
-  /** An invited person gives the four consents and nothing else is asked: no box for the marketing. */
   hideMarketing?: boolean;
 }
 
@@ -44,7 +42,6 @@ export function ConsentsStep({ onBack, onContinue, isLoading, backLabel, continu
   }
 
   if (isError || !tos || !privacy || !dpa || !subprocessors) {
-    // A1-39: never a dead end, the documents can be loaded again or the user can go back.
     return (
       <Card data-testid="onboarding-consents-error">
         <CardContent className="space-y-4 py-8 text-center">
@@ -52,9 +49,9 @@ export function ConsentsStep({ onBack, onContinue, isLoading, backLabel, continu
             {t('onboarding.cannotLoadLegalDocs')}
           </p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button type="button" variant="outline" onClick={onBack} disabled={isLoading}>
+            {onBack && <Button type="button" variant="outline" onClick={onBack} disabled={isLoading}>
               {backLabel ?? t('onboarding.back')}
-            </Button>
+            </Button>}
             <Button type="button" data-testid="onboarding-consents-retry" onClick={retry} disabled={isRetrying}>
               {isRetrying ? t('onboarding.loadingLegalDocs') : t('onboarding.retry')}
             </Button>
@@ -64,8 +61,8 @@ export function ConsentsStep({ onBack, onContinue, isLoading, backLabel, continu
     );
   }
 
-  const allRequired =
-    tosAccepted && privacyAccepted && dpaAccepted && subprocessorsAcknowledged;
+  const accepted = [tosAccepted, privacyAccepted, dpaAccepted, subprocessorsAcknowledged].filter(Boolean).length;
+  const allRequired = accepted === 4;
 
   const handleContinue = () => {
     if (!allRequired) return;
@@ -160,10 +157,13 @@ export function ConsentsStep({ onBack, onContinue, isLoading, backLabel, continu
         </CardContent>
       </Card>
 
+      <p role="status" className="text-center text-sm text-muted-foreground">
+        {t('onboarding.consentProgress', { accepted, total: 4 })}
+      </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Button type="button" variant="outline" onClick={onBack} disabled={isLoading}>
+        {onBack && <Button type="button" variant="outline" onClick={onBack} disabled={isLoading}>
           {backLabel ?? t('onboarding.back')}
-        </Button>
+        </Button>}
         <Button
           type="button"
           data-testid="onboarding-consents-continue"
@@ -191,7 +191,6 @@ function ConsentRow({
   onCheckedChange: (value: boolean) => void;
   label: string;
   summary?: string;
-  /** PL-14: the document the checkbox accepts, readable on its public page (new tab, the onboarding stays open). */
   document?: LegalDocumentMeta;
   href?: string;
 }) {

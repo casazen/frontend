@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, ChevronRight } from 'lucide-react';
-import { FocusBlock, PlainSection } from '@/components/shared/calm';
+import { CheckCircle2, ChevronDown, ChevronRight, ListChecks } from 'lucide-react';
+import { PlainSection } from '@/components/shared/calm';
+import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Button } from '@/components/ui/button';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { ComplianceRow, ROW_BUTTON } from '@/features/compliance/components/compliance-row';
-import { focusToneOf, thenOf, type CockpitBadge, type CockpitRow } from '@/features/compliance/lib/cockpit-model';
+import { ComplianceSummaryLine } from '@/features/compliance/components/compliance-summary-line';
+import { ComplianceDrawerButton } from '@/features/compliance/compliance-drawer/compliance-drawer-button';
+import { useComplianceDrawerAvailable } from '@/features/compliance/compliance-drawer/use-compliance-drawer';
+import { type CockpitBadge, type CockpitRow } from '@/features/compliance/lib/cockpit-model';
 import { useCockpit } from '@/features/compliance/use-cockpit';
 import { NoteLine } from '@/features/dashboard/components/note-line';
 
-/** How many rows of the calm levels show before "Mostra le altre": what the law dates is never cut. */
 const CALM_VISIBLE = 3;
 
 /** Where every Alloggiati Web communication is listed, the ones the cockpit does not. */
@@ -22,9 +25,16 @@ function Badge({ badge }: { badge: CockpitBadge }) {
   return badge.kind === 'property' ? <StatusBadge kind="property" status={badge.status} /> : <StatusBadge kind="alloggiati" status={badge.status} />;
 }
 
-function CockpitRowItem({ row }: { row: CockpitRow }) {
+function isUrgent(row: CockpitRow) {
+  return row.tier === 'fine' && row.light !== 'yellow' && row.light !== 'green';
+}
+
+function CockpitRowItem({ row, solid }: { row: CockpitRow; solid: boolean }) {
   const { t } = useTranslation();
-  const urgent = row.tier === 'fine';
+  const urgent = isUrgent(row);
+  const drawer = useComplianceDrawerAvailable() ? row.drawer : undefined;
+  // The button of the row: where it goes, unless the row is only to read.
+  const link = row.quiet ? null : row.to;
   return (
     <ComplianceRow
       icon={row.icon}
@@ -33,50 +43,74 @@ function CockpitRowItem({ row }: { row: CockpitRow }) {
       to={row.quiet ? (row.to ?? undefined) : undefined}
       sub={row.sub}
       detail={row.detail}
+      light={row.light}
+      reason={row.reason}
       badge={row.badge ? <Badge badge={row.badge} /> : undefined}
       note={row.note ? <NoteLine note={row.note} /> : undefined}
       titleTestId={row.to || row.quiet ? undefined : `compliance-summary-${row.testKey}-item`}
       testId="compliance-summary-row"
       action={
-        row.to && !row.quiet ? (
-          // What the law dates has the solid button: it is the one thing the eye should land on; the rest asks less.
-          <Button asChild variant={urgent ? 'default' : 'outline'} size="sm" className={ROW_BUTTON}>
-            <Link to={row.to} aria-label={t('dashboard.row.actionFor', { action: row.cta, name: row.subject })} data-testid={`compliance-summary-${row.testKey}-link`}>
-              {row.cta}
-            </Link>
-          </Button>
+        link || drawer ? (
+          <>
+            {link ? (
+              <Button asChild variant={solid ? 'default' : 'outline'} size="sm" className={ROW_BUTTON}>
+                <Link to={link} aria-label={t('dashboard.row.actionFor', { action: row.cta, name: row.subject })} data-testid={`compliance-summary-${row.testKey}-link`}>
+                  {row.cta}
+                </Link>
+              </Button>
+            ) : null}
+            {drawer ? <ComplianceDrawerButton target={drawer} subject={row.subject} className={ROW_BUTTON} testId={`compliance-summary-${row.testKey}-drawer`} /> : null}
+          </>
         ) : undefined
       }
     />
   );
 }
 
-/** The rows of a section, one under the other with a line between them. */
-function RowList({ rows }: { rows: readonly CockpitRow[] }) {
+function RowList({ rows, solidId }: { rows: readonly CockpitRow[]; solidId: string | undefined }) {
   return (
-    <ul role="list" className="divide-y divide-border border-y border-border">
+    <ul role="list" className="divide-y divide-border rounded-2xl border bg-card">
       {rows.map((row) => (
-        <CockpitRowItem key={row.id} row={row} />
+        <CockpitRowItem key={row.id} row={row} solid={row.id === solidId} />
       ))}
     </ul>
   );
 }
 
-/**
- * What the host still has to do, on the page `/compliance`, in three levels that do not weigh the same (the Home no longer carries
- * it as a list): the one thing to do first in the block on top, then what the law dates (the Alloggiati Web communications and the
- * guest data they need: red, with its deadline in words, never cut, the nearest first), then what keeps a property from starting (the
- * activation, calm: without it the property just does not work), then the upkeep of the stays that are over. The properties in order
- * stay behind one line. Everything comes from `GET api/compliance/summary`.
- */
+function Disclosure({ id, label, open, onToggle, testId, children }: { id: string; label: string; open: boolean; onToggle: () => void; testId: string; children: React.ReactNode }) {
+  return (
+    <div data-testid={testId}>
+      <Button type="button" variant="ghost" size="sm" className="h-auto min-h-11 gap-1.5 px-2 text-foreground/80" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        {open ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
+        {label}
+      </Button>
+      {open ? <div id={id}>{children}</div> : null}
+    </div>
+  );
+}
+
+function SectionWhy({ testId, children }: { testId: string; children: React.ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <details className="group text-sm" data-testid={testId}>
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-sm font-medium text-foreground/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-0 [&::-webkit-details-marker]:hidden">
+        <ChevronRight aria-hidden="true" className="size-4 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+        {t('compliance.cockpit.why')}
+      </summary>
+      <p className="mt-1 max-w-prose text-foreground/70">{children}</p>
+    </details>
+  );
+}
+
 export function ComplianceSummaryWidget() {
   const { t } = useTranslation();
   const { model, summary } = useCockpit({ freshProperties: true });
   const [showAllStart, setShowAllStart] = useState(false);
   const [showAllChore, setShowAllChore] = useState(false);
+  const [showGreen, setShowGreen] = useState(false);
   const [showActive, setShowActive] = useState(false);
 
-  if (!model) {
+  if (!model || summary.isError) {
     return (
       <div data-testid="compliance-summary-widget" className="space-y-6">
         {summary.isError ? (
@@ -91,7 +125,8 @@ export function ComplianceSummaryWidget() {
     );
   }
 
-  const { fine, start, chore, focus } = model;
+  const { fine, start, chore } = model;
+  const solidId = fine.rows.find(isUrgent)?.id;
   const shown = (rows: CockpitRow[], expanded: boolean) => (expanded ? rows : rows.slice(0, CALM_VISIBLE));
   const more = (rows: CockpitRow[], expanded: boolean, toggle: () => void) =>
     rows.length > CALM_VISIBLE
@@ -100,31 +135,22 @@ export function ComplianceSummaryWidget() {
 
   return (
     <div data-testid="compliance-summary-widget" className="space-y-6 md:space-y-8">
-      {focus?.to ? (
-        <FocusBlock
-          tone={focusToneOf(focus)}
-          kicker={t(`compliance.cockpit.kicker.${focus.tier}`)}
-          title={focus.title}
-          body={[focus.sub, focus.detail].filter(Boolean).join(' · ') || undefined}
-          when={focus.note?.text}
-          then={thenOf(model, focus, t)}
-          primary={{ label: focus.cta, href: focus.to, ariaLabel: `${focus.cta}: ${focus.subject}`, testId: 'compliance-summary-focus-cta' }}
-          data-testid="compliance-summary-focus"
-        />
-      ) : model.total === 0 ? (
-        <FocusBlock
-          tone="success"
-          title={t('compliance.cockpit.allClear.title')}
-          body={t('compliance.cockpit.allClear.body')}
-          primary={{ label: t('compliance.cockpit.allClear.cta'), href: '/app/short-rent/properties', testId: 'compliance-summary-all-clear-cta' }}
-          data-testid="compliance-summary-all-clear"
-        />
-      ) : null}
+      {model.total > 0 ? <ComplianceSummaryLine lights={model.lights} /> : null}
+
+      {model.total === 0 && (
+        <div data-testid="compliance-summary-all-clear">
+          <EmptyState
+            icon={model.lights.lightsOn ? CheckCircle2 : ListChecks}
+            title={t(model.lights.lightsOn ? 'compliance.cockpit.allClear.title' : 'complianceNoDeadlines')}
+            description={t(model.lights.lightsOn ? 'compliance.cockpit.allClear.body' : 'compliance.cockpit.allClear.noDeadlinesBody')}
+          />
+        </div>
+      )}
 
       {fine.total > 0 ? (
         <PlainSection title={t('compliance.cockpit.fine.title')} count={fine.total} data-testid="compliance-tier-fine">
-          <p className="text-sm text-foreground/70">{t('compliance.cockpit.fine.intro')}</p>
-          <RowList rows={fine.rows} />
+          <SectionWhy testId="compliance-tier-fine-why">{t('compliance.cockpit.fine.intro')}</SectionWhy>
+          <RowList rows={fine.rows} solidId={solidId} />
           {fine.hidden > 0 ? (
             <p className="text-sm text-foreground/70" data-testid="compliance-summary-more">
               {t('compliance.summary.moreItems', { count: fine.hidden })}{' '}
@@ -143,8 +169,8 @@ export function ComplianceSummaryWidget() {
           data-testid="compliance-tier-start"
           {...more(start.rows, showAllStart, () => setShowAllStart((value) => !value))}
         >
-          <p className="text-sm text-foreground/70">{t('compliance.cockpit.start.intro')}</p>
-          <RowList rows={shown(start.rows, showAllStart)} />
+          <SectionWhy testId="compliance-tier-start-why">{t('compliance.cockpit.start.intro')}</SectionWhy>
+          <RowList rows={shown(start.rows, showAllStart)} solidId={solidId} />
         </PlainSection>
       ) : null}
 
@@ -155,30 +181,36 @@ export function ComplianceSummaryWidget() {
           data-testid="compliance-tier-chore"
           {...more(chore.rows, showAllChore, () => setShowAllChore((value) => !value))}
         >
-          <RowList rows={shown(chore.rows, showAllChore)} />
+          <RowList rows={shown(chore.rows, showAllChore)} solidId={solidId} />
         </PlainSection>
       ) : null}
 
+      {model.green.length > 0 ? (
+        <Disclosure
+          id="compliance-green-rows"
+          testId="compliance-summary-green"
+          label={t('compliance.cockpit.green.toggle', { count: model.green.length })}
+          open={showGreen}
+          onToggle={() => setShowGreen((value) => !value)}
+        >
+          <div data-testid="compliance-summary-green-section">
+            <RowList rows={model.green} solidId={solidId} />
+          </div>
+        </Disclosure>
+      ) : null}
+
       {model.activeProperties.length > 0 ? (
-        <div data-testid="compliance-summary-active">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="h-auto min-h-11 gap-1.5 px-2 text-foreground/80"
-            aria-expanded={showActive}
-            aria-controls="compliance-active-properties"
-            onClick={() => setShowActive((value) => !value)}
-          >
-            {showActive ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
-            {t('compliance.cockpit.active.toggle', { count: model.activeProperties.length })}
-          </Button>
-          {showActive ? (
-            <div id="compliance-active-properties" data-testid="compliance-summary-properties-section">
-              <RowList rows={model.activeProperties} />
-            </div>
-          ) : null}
-        </div>
+        <Disclosure
+          id="compliance-active-properties"
+          testId="compliance-summary-active"
+          label={t('compliance.cockpit.active.toggle', { count: model.activeProperties.length })}
+          open={showActive}
+          onToggle={() => setShowActive((value) => !value)}
+        >
+          <div data-testid="compliance-summary-properties-section">
+            <RowList rows={model.activeProperties} solidId={solidId} />
+          </div>
+        </Disclosure>
       ) : null}
     </div>
   );

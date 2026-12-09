@@ -2,11 +2,11 @@ import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { displayableMediaUrls } from '@/lib/media-url';
+import { coverageLabels } from '@/lib/supplier-coverage';
 import { formatWorkDuration } from '@/lib/work-duration';
-import type { SupplierPicker, SupplierPickerService } from '@/types/service-request';
+import type { SupplierPicker } from '@/types/service-request';
 import { responseLabel, servicePriceLabel } from '../lib/supplier-labels';
 import { VerifiedBadge } from './verified-badge';
 
@@ -15,7 +15,6 @@ import { VerifiedBadge } from './verified-badge';
  * ones, so that what the drawer says is what the page says. Nothing about a commission (D3), nothing that is not measured (D24).
  */
 
-/** Up to three photos of the supplier. */
 export function SupplierPhotos({ supplier }: { supplier: SupplierPicker }) {
   const { t } = useTranslation();
   const urls = displayableMediaUrls(supplier.photoUrls).slice(0, 3);
@@ -36,7 +35,6 @@ export function SupplierPhotos({ supplier }: { supplier: SupplierPicker }) {
   );
 }
 
-/** What can be trusted about the supplier: «Verificato» with what it means, and how fast it answers, only when that is measured. */
 export function SupplierTrust({ supplier }: { supplier: SupplierPicker }) {
   const { t } = useTranslation();
   const response = responseLabel(supplier, t);
@@ -70,14 +68,7 @@ export function SupplierAbout({ supplier }: { supplier: SupplierPicker }) {
   );
 }
 
-interface SupplierServicesProps {
-  supplier: SupplierPicker;
-  /** With it each service has its «Richiedi»: the request starts from that service. */
-  onRequest?: (service: SupplierPickerService) => void;
-}
-
-/** The services of the supplier with «da {prezzo}» and how long they take («Su preventivo» when it gave no price). */
-export function SupplierServices({ supplier, onRequest }: SupplierServicesProps) {
+export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
   const { t, i18n } = useTranslation();
   const services = supplier.services ?? [];
   if (services.length === 0) return null;
@@ -95,19 +86,6 @@ export function SupplierServices({ supplier, onRequest }: SupplierServicesProps)
                   .join(' · ')}
               </p>
             </div>
-            {onRequest ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="min-h-11"
-                aria-label={t('marketplace.supplier.requestService', { service: service.name })}
-                onClick={() => onRequest(service)}
-                data-testid={`marketplace-request-service-${service.id}`}
-              >
-                {t('marketplace.supplier.request')}
-              </Button>
-            ) : null}
           </li>
         ))}
       </ul>
@@ -115,9 +93,9 @@ export function SupplierServices({ supplier, onRequest }: SupplierServicesProps)
   );
 }
 
-/** What the supplier does and where. */
 export function SupplierCoverage({ supplier }: { supplier: SupplierPicker }) {
   const { t } = useTranslation();
+  const areas = [...coverageLabels(supplier.coverage, t), ...supplier.comuni];
 
   return (
     <PlainSection title={t('marketplace.drawer.coverage')}>
@@ -130,10 +108,10 @@ export function SupplierCoverage({ supplier }: { supplier: SupplierPicker }) {
             </Badge>
           ))}
         </dd>
-        {supplier.comuni.length > 0 ? (
+        {areas.length > 0 ? (
           <>
             <dt className="text-foreground/70">{t('marketplace.drawer.areas')}</dt>
-            <dd className="break-words">{supplier.comuni.join(', ')}</dd>
+            <dd className="break-words">{areas.join(', ')}</dd>
           </>
         ) : null}
       </dl>

@@ -15,10 +15,13 @@ vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) => createElement('div', { 'data-testid': 'app-shell' }, children),
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => createElement('h1', null, title),
+  PageHeader: ({ title, action }: { title: string; action?: React.ReactNode }) =>
+    createElement('header', null, createElement('h1', null, title), action),
 }));
+const shownProperty = vi.hoisted(() => ({ currency: 'EUR' as 'EUR' | 'CHF' }));
+
 vi.mock('@/queries/use-properties', () => ({
-  useProperty: () => ({ data: { id: 'prop-test', name: 'Casa Test' } }),
+  useProperty: () => ({ data: { id: 'prop-test', name: 'Casa Test', currency: shownProperty.currency } }),
 }));
 vi.mock('recharts', () => ({
   LineChart: ({ children }: { children?: React.ReactNode }) => createElement('div', { 'data-testid': 'line-chart' }, children),
@@ -30,7 +33,6 @@ vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children?: React.ReactNode }) => createElement('div', null, children),
 }));
 
-// The page reads only a few fields of each hook result: partial objects are cast to the full type.
 type ConfigResult = ReturnType<typeof pricingQueries.usePricingAdapterConfig>;
 type SuggestionsResult = ReturnType<typeof pricingQueries.useSeasonalSuggestions>;
 type SaveResult = ReturnType<typeof pricingQueries.useSavePricingAdapterConfig>;
@@ -116,6 +118,7 @@ function setupAllMocks(overrides: Partial<{
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  shownProperty.currency = 'EUR';
   await i18n.changeLanguage('it');
 });
 
@@ -150,7 +153,29 @@ describe('PricingDashboardPage', () => {
     expect(rows[1]).toHaveTextContent('Alta stagione ×1,30');
     expect(rows[2]).toHaveTextContent('Festività: Ferragosto ×1,50');
     expect(rows[3]).toHaveTextContent('Nessuna regola (prezzo base)');
+    expect(screen.queryByTestId('line-chart')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /3 notti/i }));
     expect(screen.getByTestId('line-chart')).toBeInTheDocument();
+  });
+
+  it('PricingDashboardPage_SwissProperty_ShowsEveryPriceInFrancs', () => {
+    shownProperty.currency = 'CHF';
+    setupAllMocks();
+
+    const { container } = renderPage();
+
+    expect(screen.getByTestId('current-base-price')).toHaveTextContent(/180,00\sCHF/);
+    const table = screen.getByTestId('suggestions-table');
+    expect(within(table).getAllByRole('row')[1]).toHaveTextContent(/234,00\sCHF/);
+    expect(container.textContent).not.toContain('€');
+  });
+
+  it('PricingDashboardPage_ItalianProperty_KeepsTheEuro', () => {
+    setupAllMocks();
+
+    renderPage();
+
+    expect(screen.getByTestId('current-base-price')).toHaveTextContent('180,00 €');
   });
 
   it('PricingDashboardPage_Enabled_StatesThatSuggestionsNeedHostConfirm', () => {
@@ -174,7 +199,8 @@ describe('PricingDashboardPage', () => {
 
     renderPage();
 
-    expect(screen.getByText('Suggerimenti stagionali disattivati')).toBeInTheDocument();
+    expect(screen.getByRole('switch')).not.toBeChecked();
+    expect(screen.queryByTestId('pricing-rules')).not.toBeInTheDocument();
     expect(screen.queryByTestId('suggestions-table')).not.toBeInTheDocument();
     expect(screen.queryByTestId('recalculate-btn')).not.toBeInTheDocument();
   });
@@ -254,7 +280,7 @@ describe('PricingDashboardPage', () => {
     setupAllMocks({ saveMutate });
 
     renderPage();
-    // September moves to the high season, August leaves it; +40% in high season.
+    fireEvent.click(screen.getByTestId('pricing-open-rules'));
     fireEvent.click(screen.getByTestId('high-month-9'));
     fireEvent.click(screen.getByTestId('high-month-8'));
     fireEvent.change(screen.getByTestId('high-season-multiplier'), { target: { value: '1.4' } });
@@ -278,6 +304,7 @@ describe('PricingDashboardPage', () => {
     setupAllMocks({ saveMutate });
 
     renderPage();
+    fireEvent.click(screen.getByTestId('pricing-open-rules'));
     fireEvent.click(screen.getByTestId('low-month-8'));
     fireEvent.click(screen.getByTestId('save-config-btn'));
 
@@ -291,6 +318,7 @@ describe('PricingDashboardPage', () => {
     setupAllMocks({ saveMutate });
 
     renderPage();
+    fireEvent.click(screen.getByTestId('pricing-open-rules'));
     fireEvent.change(screen.getByTestId('holiday-multiplier'), { target: { value: '9' } });
 
     expect(screen.getByText('Inserisci un moltiplicatore tra 0,1 e 5.')).toBeInTheDocument();
@@ -312,6 +340,7 @@ describe('PricingDashboardPage', () => {
 
     renderPage();
 
+    fireEvent.click(screen.getByTestId('pricing-open-rules'));
     expect(screen.getByTestId('next-run')).toHaveTextContent('08/07/2026');
   });
 

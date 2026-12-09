@@ -1,0 +1,208 @@
+{
+  "back": "Campaigns",
+  "off": "The campaign page is not active for your organization.",
+  "notFound": "This campaign no longer exists or is not visible with your permissions.",
+  "loadError": "We cannot load the campaign.",
+  "outcome": {
+    "draft": "Draft",
+    "pending": "Waiting for approval",
+    "approved": "Approved, to schedule",
+    "scheduled": "Scheduled",
+    "sending": "Sending",
+    "sent": "Sent",
+    "sentNone": "Not sent to anyone",
+    "failed": "Not sent"
+  },
+  "row": {
+    "primary": {
+      "draft": "Review and send",
+      "pending": "Review",
+      "approved": "Schedule",
+      "scheduled": "Manage",
+      "sending": "Follow the send",
+      "sent": "See the results",
+      "sentNone": "See why",
+      "failed": "See why"
+    },
+    "next": {
+      "draft": "Created on {{created}}: when it is ready, send it for approval.",
+      "pending": "Waiting for approval: then you can choose when to send it.",
+      "approved": "Approved: choose when to send it.",
+      "scheduled": "It will go out on {{scheduled}}.",
+      "sending": "The send is running.",
+      "sent_one": "Sent on {{sent}} to {{count}} guest.",
+      "sent_other": "Sent on {{sent}} to {{count}} guests.",
+      "sentNone": "On {{sent}} no e-mail went out.",
+      "failed": "It did not go out: {{reason}}"
+    },
+    "reachable_one": "{{count}} reachable",
+    "reachable_other": "{{count}} reachable",
+    "more": "More actions for “{{subject}}”",
+    "oneHome": "One home",
+    "allHomes": "All homes",
+    "noHome": "No specific home"
+  },
+  "filters": {
+    "label": "Show campaigns",
+    "all": "All",
+    "drafts": "Drafts",
+    "waiting": "Waiting",
+    "scheduled": "Scheduled",
+    "sent": "Sent",
+    "empty": "No campaigns in this group."
+  },
+  "errors": {
+    "campaign_no_recipients": "no guest of the group could receive it (consent, address or monthly limit).",
+    "crm_unavailable": "the CRM and marketing add-on was not active at the time of the send.",
+    "campaign_send_failed": "the sending service did not respond after three attempts.",
+    "other": "the send stopped because of an error."
+  },
+  "actions": {
+    "edit": "Edit",
+    "submit": "Send for approval",
+    "approve": "Approve",
+    "withdraw": "Withdraw to draft",
+    "schedule": "Schedule",
+    "sendNow": "Send now",
+    "reschedule": "Change date",
+    "unschedule": "Cancel schedule",
+    "retry": "Retry the send",
+    "duplicate": "Duplicate",
+    "reuse": "Duplicate and reuse",
+    "delete": "Delete",
+    "test": "Send me a test",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "duplicated": "Copy created: it is a new draft.",
+    "testSent": "Test sent to {{email}}.",
+    "deleted": "Campaign deleted.",
+    "submit": "Campaign sent for approval.",
+    "approve": "Campaign approved.",
+    "withdraw": "Campaign withdrawn: it is a draft again.",
+    "returnToDraft": "The campaign is a draft again: after your changes it needs a new approval.",
+    "unschedule": "Schedule cancelled: the campaign stays approved.",
+    "schedule": "Campaign scheduled.",
+    "reschedule": "Date changed.",
+    "sendNow": "The send starts in a few moments.",
+    "update": "Text saved."
+  },
+  "confirm": {
+    "withdraw": {
+      "title": "Withdraw the campaign?",
+      "text": "It leaves the approval queue and becomes a draft again: you can edit it and send it for approval again.",
+      "confirm": "Withdraw"
+    },
+    "unschedule": {
+      "title": "Cancel the schedule?",
+      "text": "The campaign will not go out on the chosen date. It stays approved and you can schedule it again.",
+      "confirm": "Cancel schedule"
+    },
+    "sendNow": {
+      "title": "Send now?",
+      "text": "The e-mail goes out in a few moments to the guests of the group who can receive it today.",
+      "confirm": "Send now"
+    },
+    "delete": {
+      "title": "Delete the campaign?",
+      "text": "The campaign disappears from the list. Its content stays in the library, where you can make another one from it.",
+      "confirm": "Delete"
+    },
+    "editApproved": {
+      "title": "Edit an approved campaign?",
+      "text": "It becomes a draft again: after your changes you will need to send it for approval again.",
+      "confirm": "Back to draft and edit"
+    }
+  },
+  "schedule": {
+    "title": "When to send it",
+    "description": "Choose the day and time: the e-mail goes out by itself at that time.",
+    "tomorrow": "Tomorrow at 10",
+    "saturday": "Saturday at 10",
+    "when": "Date and time",
+    "zone": "Italian time (Europe/Rome).",
+    "future": "Choose a future date and time.",
+    "submit": "Schedule"
+  },
+  "edit": {
+    "title": "Edit the text",
+    "description": "Change the subject and the words: CasaZen adds the design of the e-mail. After this save the campaign is edited in the studio.",
+    "subject": "Subject",
+    "body": "Text",
+    "hint": "Leave an empty line between paragraphs.",
+    "save": "Save"
+  },
+  "preview": {
+    "title": "How the guest sees it",
+    "device": "Device",
+    "desktop": "Computer",
+    "mobile": "Phone",
+    "error": "We cannot show the preview."
+  },
+  "notice": {
+    "failedTitle": "The campaign did not go out",
+    "sentNoneTitle": "No e-mail went out",
+    "sentNone": "No guest of the group could receive it: they need marketing consent and a valid address. Fix the contacts, then duplicate the campaign and try again.",
+    "sentNoneProvider_one": "The sending service did not deliver the e-mail to the only reachable guest.",
+    "sentNoneProvider_other": "The sending service did not deliver the e-mail to any of the {{count}} reachable guests.",
+    "rejected": "It became a draft again because it was rejected on {{date}}.",
+    "expired": "It became a draft again because nobody approved it by {{date}}.",
+    "openQueue": "Open approvals",
+    "pending": "It is waiting in the approval queue.",
+    "pendingUntil": "Waiting for approval: if nobody decides by {{date}}, it becomes a draft again.",
+    "scheduled": "It will go out by itself on {{date}} (Italian time).",
+    "sending": "The send is running: this page updates by itself.",
+    "reachesNobody": "Today no guest of the group can receive this e-mail: fix the contacts or choose another group before sending it."
+  },
+  "timeline": {
+    "title": "Where it stands",
+    "created": "Created",
+    "submitted": "Sent for approval",
+    "rejected": "Rejected",
+    "expired": "Approval expired",
+    "approved": "Approved",
+    "approvedBy": "Approved by {{name}}",
+    "scheduled": "Scheduled for",
+    "sent": "Sent",
+    "failed": "Did not go out",
+    "reason": "Reason: {{reason}}"
+  },
+  "audience": {
+    "title": "Who gets it",
+    "group": "Group",
+    "homes": "Homes",
+    "reachNow": "Today {{reachable}} of the {{matching}} guests of the group receive it.",
+    "reachWhy": "The others gave no consent, have not confirmed it yet or only have an address of the booking portal.",
+    "atSend": "At the time of the send: {{matching}} guests in the group, {{reachable}} reachable, {{sent}} e-mails sent.",
+    "fixContacts": "Fix the contacts",
+    "reasons": {
+      "no_basis": "No marketing consent or service-only contacts: ask your direct guests for consent",
+      "not_confirmed": "Still have to confirm their subscription",
+      "ota_forward": "Portal addresses (Booking, Airbnb…): they cannot be used for marketing",
+      "no_email": "No e-mail address",
+      "test_address": "Test addresses (example.com): they never receive e-mails",
+      "undeliverable": "Undeliverable addresses (bounces or spam reports)",
+      "suppressed": "Unsubscribed",
+      "capped": "Already received this month's e-mails",
+      "other": "Left out for other reasons"
+    }
+  },
+  "results": {
+    "title": "Results",
+    "sent": "Sent",
+    "bounced": "Not delivered",
+    "visits": "Visits",
+    "unsubscribed": "Unsubscribed",
+    "bookings": "Bookings",
+    "revenue": "Revenue",
+    "privacy": "We do not measure opens and clicks of single guests: visits are the total openings of the campaign's link.",
+    "external": "The link leads to an external site: bookings made there do not show here."
+  },
+  "library": {
+    "openCampaign": "Open the campaign",
+    "duplicate": "Duplicate into a new campaign"
+  },
+  "approval": {
+    "layoutHint": "This e-mail has the CasaZen design: its words are changed with “Edit in the studio” from the queue."
+  }
+}

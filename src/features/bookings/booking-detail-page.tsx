@@ -1,22 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { Building2, Pencil, XCircle } from 'lucide-react';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
-import { PlainSection } from '@/components/shared/calm';
+import { InfoCard, PlainSection } from '@/components/shared/calm';
+import { DemoTourContact } from '@/components/shared/demo-tour-contact';
+import { AskArrivalInstructionsButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
-import { AlloggiatiBookingPanel } from '@/features/alloggiati/components/alloggiati-booking-panel';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
+import { BookingComplianceSection } from './booking-compliance-section';
+import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
+import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
+import { BookingHero } from './components/booking-hero';
+import { BookingIdentityStatus } from './components/booking-identity-status';
 import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
 import { BookingPaymentTab } from './components/booking-payment-tab';
@@ -25,16 +32,17 @@ import { BookingTimelineSection } from './components/booking-timeline-section';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { CheckInLinkPanel } from './components/checkin-link-panel';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { ConfirmBookingDialog } from './components/confirm-booking-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { OtaReviewNotice } from './components/ota-review-notice';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH } from './lib/booking-list-query';
 import { bookingHasMessages } from './lib/booking-messages';
+import { bookingCanCancel, bookingCanEdit } from './lib/booking-change';
 import { bookingPanelOf, type BookingPanel } from './lib/booking-tabs';
-import { canRegisterArrival } from './lib/stay-actions';
+import { canRegisterArrival, checkInWizardPath } from './lib/stay-actions';
 
-/** The page while the booking loads: the shape of the page, no spinner in the middle of nothing. */
 function BookingDetailSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" className="min-w-0 space-y-6" data-testid="booking-detail-loading">
@@ -55,17 +63,11 @@ function BookingDetailSkeleton({ label }: { label: string }) {
   );
 }
 
-/**
- * `/app/short-rent/bookings/:id`: one booking (SR-05). The header says whose stay it is, where and when, with its status and the
- * "⋯" menu of the other actions; under it the one highlighted block, "Cosa succede ora", and then the tabs Soggiorno, Messaggi (only for
- * a booking made through the booking site, SR-12, with the number of messages not read yet), Documenti, Pagamento and Cronologia
- * (SR-05c), each made of sections without a box. The tab is in the address (`?tab=`); `alloggiati`, the old fourth tab, opens
- * Documenti at its Alloggiati Web section.
- */
 export function BookingDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
   const tabParam = searchParams.get('tab');
   const requestedTab = bookingPanelOf(tabParam);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -73,11 +75,15 @@ export function BookingDetailPage() {
   const [declineOpen, setDeclineOpen] = useState(false);
   const [arrivalOpen, setArrivalOpen] = useState(false);
   const { hasPermission } = useWorkspace();
-  const { data: booking, isLoading, isError, error, refetch } = useBooking(id!);
-  // Messages with the guest (SR-12): only a booking of the booking site has them; the same thread query feeds the tab and its number.
-  const hasMessages = booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking);
+  const { flags } = useFeatureFlags();
+  const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
+  const hasMessages = booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking, flags.guestPortal);
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
-  const activeTab: BookingPanel = requestedTab === 'messages' && !hasMessages ? 'details' : requestedTab;
+  const hasPortal = flags.guestPortal && hasPermission('short-rent', 'booking.write')
+    && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
+  const hiddenTab = (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
+  const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
+  const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
   const alloggiatiRef = useRef<HTMLDivElement>(null);
@@ -90,8 +96,13 @@ export function BookingDetailPage() {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
   }
 
-  // An API error is never shown as "not found" (only a 404 is).
-  if (isError && getHttpStatus(error) !== 404) {
+  // An API error is never shown as "not found" (only a 404 is), and a 404 is "not found" whatever the cache still holds of the booking: the query keeps the old data
+  // when a read fails, and the page of a booking that is gone must not open on it. A read that fails when the page already shows the booking (the page is read again
+  // whenever it opens) leaves the page as it is: the error screen is for a page that has nothing to show.
+  const status = isError ? getHttpStatus(error) : undefined;
+  const gone = status === 404;
+  const accessLost = status === 401 || status === 403;
+  if (isError && !gone && (!booking || accessLost)) {
     return (
       <AppShell>
         <div className="min-w-0 space-y-6">
@@ -102,7 +113,7 @@ export function BookingDetailPage() {
     );
   }
 
-  if (!booking) {
+  if (gone || !booking) {
     return (
       <AppShell>
         <div className="min-w-0 space-y-6">
@@ -119,18 +130,13 @@ export function BookingDetailPage() {
   }
 
   const canWrite = hasPermission('short-rent', 'booking.write');
-  // One confirmation for every pending booking the host can confirm (PC-07 with BK-06): the ones entered by hand and
-  // left Pending by the old code, and the "pay at the property" requests waiting for the host's answer.
+  const canOpenCheckInWizard = canWrite && hasPermission('short-rent', 'alloggiati.submit')
+    && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
   const canConfirm = canWrite && (pendingManual || (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval'));
-  // The host can also decline the request that waits for the answer (BK-06, the same dialog as the list).
   const canDecline = canWrite && booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
-  // Cancellation with refunds on Stripe (BK-02); the API also checks payment.write when money moves.
-  const canCancel = canWrite && (booking.status === 'Pending' || booking.status === 'Confirmed' || booking.status === 'CheckedIn');
-  // "Modifica" only where the API takes it (SR-05c): the server says so with `canEdit`, the page keeps no rule of its own. A booking
-  // from the booking site or a channel, one that has started and one that is cancelled answer 422 to a change of dates and guests.
-  const canEdit = canWrite && booking.canEdit?.allowed === true;
-  // "Registra arrivo" (CO-08): a confirmed booking from its check-in day to its check-out day (Europe/Rome).
+  const canCancel = canWrite && bookingCanCancel(booking);
+  const canEdit = canWrite && bookingCanEdit(booking);
   const canCheckIn = canWrite && canRegisterArrival(booking);
 
   const language = i18n.language;
@@ -141,10 +147,9 @@ export function BookingDetailPage() {
   };
   const nights = bookingNights(booking);
   const guestName = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
-  // The line under the name: where, when, for how long, how many.
   const summary = [
     booking.propertyName,
-    `${day(booking.checkInDate)} → ${day(booking.checkOutDate)}`,
+    `${day(booking.checkInDate)} – ${day(booking.checkOutDate)}`,
     nights > 0 ? t('booking.list.nights', { count: nights }) : '',
     t('booking.list.guestCount', { count: booking.numberOfGuests }),
   ]
@@ -152,20 +157,23 @@ export function BookingDetailPage() {
     .join(' · ');
 
   const menu: PageHeaderMenuItem[] = [
+    ...(hasPortal ? [{ label: t('guestPortal.host.title'), icon: Settings2, to: `${BOOKINGS_PATH}/${booking.id}?tab=portal` }] : []),
+    { label: t('booking.detailPage.tabs.history'), icon: History, to: `${BOOKINGS_PATH}/${booking.id}?tab=history` },
     ...(canEdit ? [{ label: t('booking.detailPage.editBooking'), icon: Pencil, to: `${BOOKINGS_PATH}/${booking.id}/edit`, testId: 'edit-booking' }] : []),
-    { label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' },
+    ...(hasPermission('short-rent', 'property.read') ? [{ label: t('booking.detailPage.openProperty'), icon: Building2, to: `/app/short-rent/properties/${booking.propertyId}`, testId: 'booking-open-property' }] : []),
+    { label: t('dashboard.today.free.cta'), icon: CalendarDays, to: `${BOOKINGS_PATH}/calendar?${new URLSearchParams({ view: 'timeline', from: stayDateOf(booking.checkInDate), propertyId: booking.propertyId })}` },
     ...(canCancel
       ? [{ separator: true as const }, { label: t('booking.cancel.action'), icon: XCircle, danger: true, onClick: () => setCancelOpen(true), testId: 'open-cancel-booking' }]
       : []),
   ];
 
-  // The test ids are how the Golden Journey (L3) and the tests reach the tabs.
   const tabs: TabItem<BookingPanel>[] = [
-    { value: 'details', label: t('booking.detailPage.tabs.details'), testId: 'booking-tab-details' },
+    { value: 'details', icon: BedDouble, label: t('booking.detailPage.tabs.details'), testId: 'booking-tab-details' },
     ...(hasMessages
       ? [
           {
             value: 'messages' as const,
+            icon: MessageSquare,
             label: t('booking.detailPage.tabs.messages'),
             testId: 'booking-tab-messages',
             count: unreadMessages,
@@ -174,64 +182,109 @@ export function BookingDetailPage() {
           },
         ]
       : []),
-    { value: 'guest', label: t('booking.detailPage.tabs.guest'), testId: 'booking-tab-guest' },
-    { value: 'payment', label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
-    { value: 'history', label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' },
+    { value: 'guest', icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' },
+    { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
+    ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
+    ...(activeTab === 'history' ? [{ value: 'history' as const, icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' }] : []),
   ];
+  const nextStep = (
+    <BookingNextStep
+      booking={booking}
+      canWrite={canWrite}
+      viewingCheckIn={activeTab === 'guest'}
+      useGuestPortal={flags.guestPortal}
+      onConfirm={() => setConfirmOpen(true)}
+      onDecline={() => setDeclineOpen(true)}
+      onArrival={() => setArrivalOpen(true)}
+    />
+  );
 
   return (
     <AppShell>
-      <div className="min-w-0 space-y-6">
-        {/* The trail (Affitti brevi › Prenotazioni › this booking) and, on a phone, the link back to the list as the user left it (UI-05). */}
+      <div
+        className={showMessages ? 'flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0' : 'min-w-0 space-y-6'}
+        data-app-viewport={showMessages ? '' : undefined}
+      >
         <PageHeader
-          crumbs="auto"
+          crumbs={typeof state?.arrivalsSearch === 'string'
+            ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
+            : 'auto'}
           title={guestName}
-          description={summary}
-          action={<StatusBadge kind="booking" status={booking.status} size="lg" data-testid="booking-detail-status" />}
+          media={<Monogram name={guestName} className="size-10 rounded-full" />}
+          status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
+          description={showMessages ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
+          action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}
           secondary={menu}
         />
 
-        <OtaReviewNotice booking={booking} canWrite={canWrite} />
+        {activeTab !== 'details' && !showMessages ? <BookingHero booking={booking} /> : null}
 
-        <BookingNextStep
-          booking={booking}
-          canWrite={canWrite}
-          onConfirm={() => setConfirmOpen(true)}
-          onDecline={() => setDeclineOpen(true)}
-          onArrival={() => setArrivalOpen(true)}
-        />
-
-        {/* UI-07 Tabs: links with the tab in the address (`?tab=`), a menu on a phone. */}
-        <Tabs label={t('booking.detailPage.tabsLabel')} items={tabs} defaultValue="details" value={activeTab} selectTestId="booking-tabs-select">
-          {activeTab === 'details' && <BookingStayTab booking={booking} />}
-
-          {activeTab === 'messages' && (
-            <div className="max-w-xl">
-              <PlainSection title={t('booking.messages.title')}>
-                <BookingMessagesSection booking={booking} />
-              </PlainSection>
+        <Tabs
+          label={t('booking.detailPage.tabsLabel')}
+          items={tabs}
+          defaultValue="details"
+          value={activeTab}
+          selectTestId="booking-tabs-select"
+          className={showMessages ? 'lg:flex lg:min-h-[26rem] lg:flex-1 lg:flex-col' : undefined}
+          panelClassName={showMessages ? 'lg:flex lg:min-h-0 lg:flex-1 lg:flex-col' : undefined}
+        >
+          {activeTab === 'details' && (
+            <div className="space-y-6">
+              <OtaReviewNotice booking={booking} canWrite={canWrite} />
+              <BookingStayTab booking={booking} />
             </div>
           )}
 
+          {showMessages && (
+            <PlainSection title={t('booking.messages.title')} className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+              <BookingMessagesSection booking={booking} expanded />
+            </PlainSection>
+          )}
+
           {activeTab === 'guest' && (
-            <div className="space-y-8">
-              <PlainSection title={t('booking.detailPage.checkInOnline')}>
-                <CheckInLinkPanel bookingId={booking.id} canWrite={canWrite} />
-              </PlainSection>
-              <div ref={alloggiatiRef} className="scroll-mt-6">
-                <PlainSection title={t('booking.detailPage.alloggiatiWeb')}>
-                  <AlloggiatiBookingPanel bookingId={booking.id} checkInDate={booking.checkInDate} />
-                </PlainSection>
+            <div className="@container min-w-0">
+              <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+                <div className="min-w-0 space-y-4">
+                  <InfoCard
+                    icon={Smartphone}
+                    tone="info"
+                    title={t('booking.detailPage.checkInOnline')}
+                    action={canOpenCheckInWizard ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                  >
+                    <CheckInLinkPanel
+                      key={booking.id}
+                      bookingId={booking.id}
+                      canWrite={canWrite}
+                      useGuestPortal={flags.guestPortal}
+                      identity={<BookingIdentityStatus bookingId={booking.id} guestName={guestName} />}
+                      onShowGuestData={() => alloggiatiRef.current?.focus()}
+                    >
+                      <AskArrivalInstructionsButton propertyId={booking.propertyId} />
+                      <DemoTourContact />
+                    </CheckInLinkPanel>
+                  </InfoCard>
+                  <BookingComplianceSection booking={booking} />
+                </div>
+                <div ref={alloggiatiRef} tabIndex={-1} className="min-w-0 scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
+                  <BookingGuestNotificationCard booking={booking} />
+                </div>
               </div>
             </div>
+          )}
+
+          {activeTab === 'portal' && (
+            <BookingGuestPortalPanel key={booking.id} bookingId={booking.id} propertyId={booking.propertyId}
+              canManage={hasPermission('short-rent', 'guestportal.manage')}
+              canConfigure={hasPermission('short-rent', 'guestportal.manage') && hasPermission('short-rent', 'property.read')}
+              onStayChanged={() => { void refetch(); }} />
           )}
 
           {activeTab === 'payment' && <BookingPaymentTab booking={booking} />}
 
           {activeTab === 'history' && (
-            <div className="max-w-xl">
+            <InfoCard icon={History} title={t('booking.detailPage.tabs.history')}>
               <BookingTimelineSection bookingId={booking.id} currency={booking.currency} />
-            </div>
+            </InfoCard>
           )}
         </Tabs>
       </div>

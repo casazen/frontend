@@ -25,7 +25,6 @@ const WRAPPING_BUTTON = 'h-auto min-h-11 w-full whitespace-normal py-2 text-cent
 interface PlanRowProps {
   plan: BillingPlan;
   action: PlanAction;
-  /** Properties the org has now, to say what going down to this plan would mean. */
   properties: number | undefined;
   /** Tells why a plan cannot be bought, unless the page has already said that no plan can. */
   showUnavailableHint: boolean;
@@ -38,7 +37,6 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
   const price = planPrice(plan);
   const over = action === 'current' ? null : propertiesOverAllowance(plan, properties);
 
-  // An amount only when there is one (AM-D28): never a zero that nobody set, never an amount for a plan that cannot be bought.
   const priceText =
     price !== null
       ? t('accountBilling.compare.price', { price: formatPlanPrice(price, plan.currency, i18n.language) })
@@ -50,7 +48,7 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
     <li
       data-testid={`plan-card-${plan.tier}`}
       aria-current={action === 'current' ? 'true' : undefined}
-      className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-start sm:gap-6"
+      className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border bg-card p-4 aria-current:border-primary aria-current:bg-primary-soft"
     >
       <div className="min-w-0 space-y-1.5">
         <h3 className="flex flex-wrap items-center gap-x-2 break-words font-semibold">
@@ -62,8 +60,8 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
             </span>
           ) : null}
         </h3>
-        <p data-testid={`plan-price-${plan.tier}`} className="break-words text-sm">
-          {priceText}
+        <p data-testid={`plan-price-${plan.tier}`} className="break-words text-base font-semibold tabular-nums">
+          {priceText}{plan.billingUnit === 'room' ? t('commercial.roomUnit') : null}
         </p>
         <p className="break-words text-sm text-foreground/70">
           {plan.unitAllowance < 0
@@ -117,13 +115,18 @@ interface PlanCompareProps {
   detailsRef: Ref<HTMLDetailsElement>;
   plansQuery: UseQueryResult<BillingPlan[]>;
   subscription: BillingSubscription;
-  /** The plan the page calls the person's own (see `pickShownTier`). */
   tier: PlanTier;
   usage: PlanUsage;
   portal: PortalHandle;
-  /** The backend says the org already has a subscription: the page reads it again, and the plans lead to the portal. */
   onAlreadySubscribed: () => void;
+  /**
+   * Tells that, with the guided registration, Starter has no module (INC-23): only for an org that registered that way, since the
+   * others are not held back by the modules.
+   */
+  showModulesNote?: boolean;
 }
+
+const LOCKED_MODULES = ['compliance', 'direct-booking', 'channels', 'operations'] as const;
 
 /**
  * "Confronta i piani": the plans of the catalog one under the other, the person's own marked, each with what it costs (only when
@@ -131,7 +134,7 @@ interface PlanCompareProps {
  * the one the plan pages have always had: with a subscription the Stripe portal, without one the checkout (country and VAT number,
  * then Stripe). It opens from the button of the plan block.
  */
-export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage, portal, onAlreadySubscribed }: PlanCompareProps) {
+export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage, portal, onAlreadySubscribed, showModulesNote = false }: PlanCompareProps) {
   const { t } = useTranslation();
   const [checkoutPlan, setCheckoutPlan] = useState<BillingPlan | null>(null);
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
@@ -173,7 +176,7 @@ export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage,
       );
     }
     return (
-      <ul role="list" data-testid="billing-plans-grid" className="divide-y divide-border">
+      <ul role="list" data-testid="billing-plans-grid" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {plans.map((plan) => (
           <PlanRow
             key={plan.tier}
@@ -215,7 +218,12 @@ export function PlanCompare({ detailsRef, plansQuery, subscription, tier, usage,
 
       {renderPlans()}
 
-      <p className="break-words text-sm text-foreground/70">{t('accountBilling.compare.note')}</p>
+      <p className="break-words text-sm text-foreground/70">{t(plans?.some(plan => plan.pricesIncludeVat) ? 'commercial.compareNoteVatIncluded' : 'accountBilling.compare.note')}</p>
+      {showModulesNote ? (
+        <p data-testid="account-billing-modules-note" className="break-words text-sm text-foreground/70">
+          {t('accountBilling.compare.modulesNote', { modules: LOCKED_MODULES.map((code) => t(`commercial.addons.${code}.title`)).join(' · ') })}
+        </p>
+      ) : null}
 
       <CheckoutDialog plan={checkoutPlan} subscription={subscription} onClose={() => setCheckoutPlan(null)} onAlreadySubscribed={handleAlreadySubscribed} />
     </BillingDisclosure>

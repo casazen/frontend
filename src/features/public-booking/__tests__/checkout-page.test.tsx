@@ -6,13 +6,13 @@ import i18n from '@/i18n/config';
 import { publicOrgApi } from '@/api/public-org.api';
 import { publicBookingApi } from '@/api/public-booking.api';
 import { freezeClock } from '@/test/clock';
+import { writeConsentChoice } from '@/lib/cookie-consent';
 import { addDays } from '@/lib/stay-dates';
 import { CheckoutPage } from '../checkout-page';
 import type { CreateDirectBookingPayload, DirectBookingQuote, DirectBookingResponse, PublicCalendarDto, PublicOrgDto, PublicPropertyDetailDto } from '@/types';
 
 vi.mock('@/api/public-org.api', () => ({ publicOrgApi: { getOrgProperty: vi.fn(), getOrgPropertyCalendar: vi.fn() } }));
 vi.mock('@/api/public-booking.api', () => ({ publicBookingApi: { quoteDirectBooking: vi.fn(), createDirectBooking: vi.fn() } }));
-// The Payment Element is Stripe's: the page only has to show it once the booking exists.
 vi.mock('@/features/public-booking/components/stripe-intent-payment', () => ({
   StripeIntentPayment: () => <div data-testid="stripe-element" />,
 }));
@@ -96,7 +96,6 @@ const created: DirectBookingResponse = {
   checkoutToken: 'tok_secret_checkout',
 };
 
-/** Writes the query of the address into the page, so a test can read what the checkout leaves in it. */
 function LocationProbe() {
   return <output data-testid="location-search">{useLocation().search}</output>;
 }
@@ -163,10 +162,52 @@ describe('CheckoutPage', () => {
     renderCheckout();
 
     await screen.findByTestId('checkout-step-stay');
-    // The button waits for the quote of this very stay; the summary then shows the server's total, not 3 x 150 + 40.
     await waitFor(() => expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('502,50'));
     expect(screen.getByTestId('checkout-stay-summary')).toHaveTextContent('3 notti');
     expect(screen.getByTestId('checkout-next')).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('adds selected units to the payment once and leaves approval-only extras out of the charge', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [
+      { id: 'kit', name: 'Kit', description: '', byQuantity: true, unitPrice: 15, requiresApproval: false },
+      { id: 'breakfast', name: 'Colazione', description: '', byQuantity: false, unitPrice: 10, requiresApproval: true },
+    ] });
+    renderCheckout();
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Kit/ }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Quantità' }), { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /Colazione/ }));
+    expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('532,50');
+    fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+    const submit = screen.getByTestId('checkout-submit');
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await screen.findByTestId('checkout-payment');
+    expect(publicBookingApi.createDirectBooking).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0].extras).toEqual([
+      { id: 'kit', expectedUnitPrice: 15, quantity: 2 },
+      { id: 'breakfast', expectedUnitPrice: 10, quantity: 1 },
+    ]);
+  });
+
+  it('refreshes a rejected extra and asks the guest to confirm the new price', async () => {
+    const offer = { id: 'kit', name: 'Kit', description: '', byQuantity: false, unitPrice: 15, requiresApproval: false };
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [offer] });
+    vi.mocked(publicBookingApi.createDirectBooking).mockRejectedValueOnce({
+      isAxiosError: true, response: { status: 409, data: { code: 'guest_host_extra_unavailable' } },
+    });
+    renderCheckout();
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Kit/ }));
+    fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, extraOffers: [{ ...offer, unitPrice: 20 }] });
+    fireEvent.click(screen.getByTestId('checkout-submit'));
+    await screen.findByRole('checkbox', { name: /Kit.*20/ });
+    expect(screen.getByRole('checkbox', { name: /Kit/ })).not.toBeChecked();
+    expect(document.getElementById('data-consent')).not.toBeChecked();
+    expect(publicBookingApi.createDirectBooking).toHaveBeenCalledTimes(1);
   });
 
   it('CheckoutPage_ThreeSteps_NeverPutThePersonalDataInTheAddress', async () => {
@@ -174,7 +215,6 @@ describe('CheckoutPage', () => {
     await goToDetails();
     await fillDetailsAndGoToPayment();
 
-    // The step and the stay are in the address, the guest is not.
     const search = screen.getByTestId('location-search').textContent ?? '';
     expect(search).toContain('step=3');
     expect(search).toContain('checkin=2026-10-16');
@@ -187,7 +227,6 @@ describe('CheckoutPage', () => {
     await goToDetails();
     await fillDetailsAndGoToPayment();
 
-    // The hold of the dates is not promised before the booking exists.
     expect(screen.queryByText(/30 minuti/)).not.toBeInTheDocument();
     fireEvent.click(document.getElementById('data-consent') as HTMLElement);
     await waitFor(() => expect(screen.getByTestId('checkout-submit')).not.toHaveAttribute('aria-disabled'));
@@ -201,9 +240,69 @@ describe('CheckoutPage', () => {
     const payload = vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0] as CreateDirectBookingPayload;
     expect(payload).toMatchObject({ propertyId: PROPERTY_ID, checkInDate: '2026-10-16', checkOutDate: '2026-10-19', numberOfAdults: 2, paymentOption: 'Immediate' });
     expect(payload.consent.dataProcessing).toBe(true);
-    // Now the booking exists: the hold is real, the Payment Element is there, and the guest is not asked for the card twice.
     expect(screen.getByText(/30 minuti/)).toBeInTheDocument();
     expect(screen.getByTestId('stripe-element')).toBeInTheDocument();
+  });
+
+  it('CheckoutPage_LinkOfTheAgency_SendsWhereTheGuestCameFromWithTheBookingAndKeepsItOffTheDevice', async () => {
+    Object.defineProperty(document, 'referrer', { value: 'https://www.agenzia.it/case/villa-mare?token=abc', configurable: true });
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+      renderCheckout('?checkin=2026-10-16&checkout=2026-10-19&guests=2&utm_source=agency-site&utm_medium=link&utm_campaign=estate-2026');
+      await goToDetails();
+      await fillDetailsAndGoToPayment();
+      fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+      await waitFor(() => expect(screen.getByTestId('checkout-submit')).not.toHaveAttribute('aria-disabled'));
+
+      fireEvent.click(screen.getByTestId('checkout-submit'));
+
+      await screen.findByTestId('checkout-payment');
+      const payload = vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0] as CreateDirectBookingPayload;
+      expect(payload.attribution).toEqual({ source: 'agency-site', medium: 'link', campaign: 'estate-2026', referrer: 'www.agenzia.it' });
+      expect(JSON.stringify(payload.attribution).toLowerCase()).not.toMatch(/mario|rossi|example|token|abc/);
+      expect(JSON.stringify({ ...window.localStorage, ...window.sessionStorage })).not.toMatch(/agency-site|estate-2026|agenzia/);
+    } finally {
+      delete (document as { referrer?: string }).referrer;
+    }
+  });
+
+  it('CheckoutPage_VisitWithNoSource_SendsNoAttributionAtAll', async () => {
+    renderCheckout();
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+    fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+    await waitFor(() => expect(screen.getByTestId('checkout-submit')).not.toHaveAttribute('aria-disabled'));
+
+    fireEvent.click(screen.getByTestId('checkout-submit'));
+
+    await screen.findByTestId('checkout-payment');
+    expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0]).not.toHaveProperty('attribution');
+  });
+
+  it.each([
+    [false, undefined],
+    [true, { referrer: 'www.google.com' }],
+  ] as const)('CheckoutPage_VisitFromASearchEngineWithNoLink_SendsTheHostOnlyWithTheConsentToStatistics (consent: %s)', async (consent, attribution) => {
+    Object.defineProperty(document, 'referrer', { value: 'https://www.google.com/search?q=villa+mare', configurable: true });
+    try {
+      window.localStorage.clear();
+      if (consent) writeConsentChoice('accepted');
+      renderCheckout();
+      await goToDetails();
+      await fillDetailsAndGoToPayment();
+      fireEvent.click(document.getElementById('data-consent') as HTMLElement);
+      await waitFor(() => expect(screen.getByTestId('checkout-submit')).not.toHaveAttribute('aria-disabled'));
+
+      fireEvent.click(screen.getByTestId('checkout-submit'));
+
+      await screen.findByTestId('checkout-payment');
+      const payload = vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0] as CreateDirectBookingPayload;
+      expect(payload.attribution).toEqual(attribution);
+    } finally {
+      delete (document as { referrer?: string }).referrer;
+      window.localStorage.clear();
+    }
   });
 
   it('CheckoutPage_WithoutTheConsent_DoesNotMakeTheBooking', async () => {

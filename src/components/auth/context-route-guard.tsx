@@ -1,18 +1,20 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LoadingScreen } from '@/components/shared/loading-screen';
-import { isFeatureEnabled, type FeatureFlagKey } from '@/config/feature-flags';
+import { isFeatureRuleEnabled, type FeatureFlagRule } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
+import { searchWithoutOAuthCallback } from '@/lib/oauth-callback-paths';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { getContextHomeRoute } from '@/routes/context-home';
 import { ReservedPage } from './reserved-page';
 
 interface ContextRouteGuardProps {
   contextKey: AppContextKey;
   requiredPermissions?: string[];
-  /** Route behind a backend feature flag: redirects to the context home while the flag is off. */
-  featureFlag?: FeatureFlagKey;
+  permissionMode?: 'any';
+  featureFlag?: FeatureFlagRule;
   /**
    * The same page in other contexts (plan and billing, PL-16): a user without `contextKey` who works in one of them is
    * sent there, query string included (e.g. `?checkout=success` of an old Stripe return page), instead of to a home.
@@ -24,15 +26,19 @@ interface ContextRouteGuardProps {
    * of the area. Only when there is such a page; otherwise the role is told, as for any page.
    */
   homeWhenDenied?: boolean;
+  /** Only the administrators of the organization may open the page (`adminOnly` of the route manifest): anyone else meets the reserved page. */
+  adminOnly?: boolean;
   children: React.ReactNode;
 }
 
 export function ContextRouteGuard({
   contextKey,
   requiredPermissions = [],
+  permissionMode,
   featureFlag,
   alternatePaths,
   homeWhenDenied = false,
+  adminOnly = false,
   children,
 }: ContextRouteGuardProps) {
   const { t } = useTranslation();
@@ -42,7 +48,6 @@ export function ContextRouteGuard({
   const current = contexts.find((ctx) => ctx.contextKey === contextKey);
 
   if (!isReady || (featureFlag && flagsLoading)) {
-    // Inside the content region of the shell: the spinner fills it, not the viewport.
     return <LoadingScreen message={t('shared.auth.loadingWorkspace')} className="h-auto flex-1" />;
   }
 
@@ -55,19 +60,25 @@ export function ContextRouteGuard({
     return <Navigate to={alternate ? `${alternate}${search}` : contexts[0].defaultRoute} replace />;
   }
 
-  // A page behind a flag that is off does not exist yet, for anyone: back to the home of the area.
-  const featureEnabled = !featureFlag || isFeatureEnabled(flags, featureFlag);
+  const featureEnabled = isFeatureRuleEnabled(flags, featureFlag);
   if (!featureEnabled) {
     return <Navigate to={getDefaultRoute(current.contextKey)} replace />;
   }
 
   // The user is in the area but the role lacks the permission of this page (UI-03): say so, instead of a silent redirect.
-  const hasAllPermissions = requiredPermissions.every((permission) => current.permissions.includes(permission));
-  if (!hasAllPermissions) {
+  // Being an administrator of the organization is not a permission of the area: the workspace reads it from the roles of every area.
+  const hasRequiredPermission = (permission: string) =>
+    permission === ORG_BILLING_ADMIN_PERMISSION ? hasPermission(current.contextKey, permission) : current.permissions.includes(permission);
+  const allowed =
+    (!adminOnly || hasRequiredPermission(ORG_BILLING_ADMIN_PERMISSION)) &&
+    (permissionMode === 'any' ? requiredPermissions.some(hasRequiredPermission) : requiredPermissions.every(hasRequiredPermission));
+  if (!allowed) {
     if (homeWhenDenied) {
       const home = getContextHomeRoute(current.contextKey, hasPermission, flags);
       if (home !== pathname) return <Navigate to={`${home}${search}${hash}`} replace />;
     }
+    const kept = searchWithoutOAuthCallback(pathname, search);
+    if (kept !== search) return <Navigate to={{ pathname, search: kept, hash }} replace />;
     return <ReservedPage contextKey={current.contextKey} homePath={getDefaultRoute(current.contextKey)} />;
   }
 

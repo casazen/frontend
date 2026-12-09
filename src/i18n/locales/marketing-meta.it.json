@@ -1,0 +1,80 @@
+{
+  "card": {
+    "title": "Facebook e Instagram",
+    "intro": "Collega una volta la Pagina Facebook della struttura: CasaZen pubblica sulla Pagina e sull'account Instagram professionale collegato.",
+    "compactIntro": "Pubblichi sulla Pagina collegata, senza accedere ogni volta.",
+    "notConnected": "Nessuna Pagina collegata. Al primo «Pubblica» si apre l'accesso a Facebook: scegli la Pagina e la pubblicazione parte da sola.",
+    "connect": "Collega Facebook",
+    "page": "Pagina {{name}}",
+    "instagram": "Instagram @{{username}}",
+    "noInstagram": "Nessun account Instagram professionale collegato a questa Pagina: si pubblica solo su Facebook.",
+    "connectedBy": "Collegamento valido per tutta l'organizzazione, da qualsiasi dispositivo.",
+    "manage": "Gestisci il collegamento",
+    "ownerOnly": "Solo chi gestisce tutta l'organizzazione può collegare o scollegare la Pagina.",
+    "notConfigured": "La pubblicazione diretta su Facebook e Instagram non è disponibile in questo ambiente.",
+    "expiring": "L'autorizzazione di Facebook sta per scadere: ricollegala per non interrompere le pubblicazioni.",
+    "reconnectTitle": "Ricollega Facebook",
+    "reconnectText": "Facebook ha revocato o invalidato l'autorizzazione. Al prossimo «Pubblica» si apre l'accesso a Facebook, oppure ricollegala ora.",
+    "deauthorized": "L'app CasaZen è stata rimossa dalle impostazioni di Facebook: ricollega la Pagina per pubblicare di nuovo.",
+    "reconnect": "Ricollega ora",
+    "disconnect": "Scollega Meta",
+    "disconnectTitle": "Scollegare la Pagina Facebook?",
+    "disconnectText": "CasaZen cancella l'autorizzazione e gli identificativi della Pagina e dell'account Instagram. I post già pubblicati restano su Facebook e Instagram.",
+    "disconnectScheduled_one": "C'è {{count}} post programmato: non partirà finché non ricolleghi la Pagina.",
+    "disconnectScheduled_other": "Ci sono {{count}} post programmati: non partiranno finché non ricolleghi la Pagina.",
+    "disconnectConfirm": "Scollega",
+    "cancel": "Annulla",
+    "disconnected": "Pagina Facebook scollegata."
+  },
+  "panel": {
+    "firstPublish": "Al primo «Pubblica» si apre l'accesso a Facebook nella stessa scheda. Scegli la Pagina e torni qui: la pubblicazione parte da sola."
+  },
+  "callback": {
+    "title": "Collegamento a Facebook",
+    "working": "Stiamo completando il collegamento…",
+    "pickTitle": "Scegli la Pagina",
+    "pickIntro": "Hai più Pagine. Scegli quella della struttura: la scelta resta salvata e non te la chiederemo più.",
+    "pickInstagram": "Instagram @{{username}}",
+    "pickNoInstagram": "Senza account Instagram collegato",
+    "pickConfirm": "Usa questa Pagina",
+    "refusedTitle": "Collegamento annullato",
+    "refused": "L'accesso a Facebook è stato annullato: nessun post è stato pubblicato.",
+    "expiredTitle": "Collegamento scaduto",
+    "expired": "Il collegamento non è più valido. Torna al contenuto e premi di nuovo «Pubblica».",
+    "back": "Torna al contenuto",
+    "connected": "Pagina Facebook collegata.",
+    "published": "Pagina collegata: la pubblicazione è partita.",
+    "scheduled": "Pagina collegata: il post è programmato.",
+    "failed": "Pagina collegata, ma il post non è partito: {{reason}}"
+  },
+  "errors": {
+    "loginUnavailable": "Non è stato possibile aprire l'accesso a Facebook. Riprova."
+  },
+  "deletion": {
+    "title": "Richiesta di cancellazione dei dati Meta",
+    "intro": "Se hai chiesto da Facebook la cancellazione dei dati che CasaZen ha ricevuto collegando una Pagina, qui puoi seguire la richiesta con il codice di conferma.",
+    "what": "Cancelliamo il codice di accesso della Pagina e gli identificativi della Pagina, dell'account Instagram e dell'utente Meta. I post già pubblicati restano su Facebook e Instagram finché non li cancelli lì.",
+    "codeLabel": "Codice di conferma",
+    "check": "Verifica",
+    "received": "Richiesta ricevuta il {{date}}: la cancellazione è in corso.",
+    "completed": "Cancellazione completata il {{date}}.",
+    "notFound": "Nessuna richiesta con questo codice.",
+    "error": "Non è stato possibile leggere lo stato. Riprova più tardi.",
+    "privacy": "Informativa privacy"
+  },
+  "postErrors": {
+    "reconnect": "Facebook ha revocato l'autorizzazione: ricollega la Pagina.",
+    "rateLimited": "Facebook ha chiesto di rallentare: riproveremo più tardi.",
+    "dailyLimit": "Raggiunto il limite giornaliero di post su Instagram: riprova domani.",
+    "unconfirmed": "Facebook non ha confermato il post: controlla la Pagina prima di riprovare, potrebbe essere già pubblicato.",
+    "media": "Una foto non è stata accettata (formato, dimensioni o proporzioni): scegli un'altra foto.",
+    "instagramMedia": "Instagram non ha accettato una foto: usa una foto della galleria (CasaZen la converte in JPEG) o un JPEG, sotto i 20 MB.",
+    "captionTooLong": "Il testo è troppo lungo per la rete scelta.",
+    "policy": "Meta ha bloccato il post per le sue regole sui contenuti.",
+    "rejected": "Meta ha rifiutato il post.",
+    "temporary": "Meta non ha risposto: riproveremo."
+  },
+  "login": {
+    "accountNote": "Facebook userà l'account con cui sei collegato in questo browser. Per usarne un altro scegli «Non sei tu?» oppure esci da Facebook prima di continuare."
+  }
+}

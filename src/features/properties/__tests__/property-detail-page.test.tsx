@@ -4,16 +4,23 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { PropertyDetailPage } from '../property-detail-page';
+import { PRICING_SECTION_ID } from '../lib/property-sheet';
 import * as propertyQueries from '@/queries/use-properties';
 import type { Property, PropertyDetailDto } from '@/types';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
+import { fetchComplianceSummary } from '@/api/compliance.api';
 import { fetchServiceRequests } from '@/api/service-requests.api';
+import { welcomeApi } from '@/api/welcome.api';
+import { complianceHealthApi } from '@/api/compliance-health.api';
 import i18n from '@/i18n/config';
 import { AxiosError, AxiosHeaders } from 'axios';
 
 vi.mock('@/queries/use-properties');
-// The row of the scheduled change of mode reads its own endpoint (tests: mode-entry-points.test.tsx).
+vi.mock('@/api/compliance.api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/compliance.api')>()),
+  fetchComplianceSummary: vi.fn(),
+}));
 vi.mock('../mode/components/scheduled-change-notice', () => ({ ScheduledChangeNotice: () => null }));
 vi.mock('@/api/service-requests.api', () => ({
   fetchServiceRequests: vi.fn(),
@@ -27,12 +34,24 @@ vi.mock('@/queries/use-cin', () => ({
   }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const workspace = vi.hoisted(() => ({ permissions: [] as string[] }));
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({
-    hasPermission: (context: string, permission: string) =>
-      context === 'short-rent' && ['property.write', 'booking.read', 'booking.write'].includes(permission),
+    hasPermission: (context: string, permission: string) => context === 'short-rent' && workspace.permissions.includes(permission),
   }),
 }));
+vi.mock('@/api/welcome.api', () => ({
+  welcomeApi: {
+    getLink: vi.fn(() => Promise.resolve({ active: false, url: null, createdAt: null })),
+    createLink: vi.fn(),
+    rotateLink: vi.fn(),
+    getPage: vi.fn(),
+    submitConsent: vi.fn(),
+  },
+}));
+vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(() => Promise.resolve('data:image/png;base64,QRCODE')) } }));
+// «Invio a Polizia e ISTAT» (E03/F03/US02/T01) is covered by its own test; here only whether the page mounts it (and so reads its API) is asked.
+vi.mock('@/api/compliance-health.api', () => ({ complianceHealthApi: { getConnectionHealth: vi.fn(() => new Promise(() => undefined)) } }));
 vi.mock('@/components/layout/app-shell', () => ({
   AppShell: ({ children }: { children: React.ReactNode }) =>
     createElement('div', { 'data-testid': 'app-shell' }, children),
@@ -93,7 +112,6 @@ const mockDetail: PropertyDetailDto = {
   },
 };
 
-/** The record of the property (`GET /properties/:id`): what the detail does not carry, the compliance status above all. */
 const mockRecord = { id: PROPERTY_ID, name: 'Test Villa', isActive: true, isPaused: false, complianceStatus: 'Active', slug: null } as unknown as Property;
 
 function problemError(status: number): AxiosError {
@@ -119,30 +137,33 @@ function mockDetailError(status: number) {
   return refetch;
 }
 
-function renderPage(otaPartnerApi = false, search = '') {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+function pageElement(queryClient: QueryClient, otaPartnerApi: boolean, search: string, crmMarketing: boolean) {
+  return createElement(
+    QueryClientProvider,
+    { client: queryClient },
     createElement(
-      QueryClientProvider,
-      { client: queryClient },
+      FeatureFlagsContext.Provider,
+      { value: { flags: { ...DEFAULT_FEATURE_FLAGS, otaPartnerApi, crmMarketing }, isLoading: false } },
       createElement(
-        FeatureFlagsContext.Provider,
-        { value: { flags: { ...DEFAULT_FEATURE_FLAGS, otaPartnerApi }, isLoading: false } },
+        MemoryRouter,
+        { initialEntries: [`/properties/${PROPERTY_ID}${search}`] },
         createElement(
-          MemoryRouter,
-          { initialEntries: [`/properties/${PROPERTY_ID}${search}`] },
-          createElement(
-            Routes,
-            null,
-            createElement(Route, { path: '/properties/:id', element: createElement(PropertyDetailPage) })
-          )
+          Routes,
+          null,
+          createElement(Route, { path: '/properties/:id', element: createElement(PropertyDetailPage) })
         )
       )
     )
   );
 }
 
-/** Opens the menu "⋯" of the header and gives it back. */
+function renderPage(otaPartnerApi = false, search = '', crmMarketing = false) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const view = render(pageElement(queryClient, otaPartnerApi, search, crmMarketing));
+  const again = () => view.rerender(pageElement(queryClient, otaPartnerApi, search, crmMarketing));
+  return { ...view, again };
+}
+
 async function openTheMenu() {
   fireEvent.keyDown(screen.getByRole('button', { name: i18n.t('pageHeader.moreActions') }), { key: 'Enter' });
   return screen.findByRole('menu');
@@ -153,7 +174,19 @@ describe('PropertyDetailPage', () => {
   let activateMutation: { mutate: ReturnType<typeof vi.fn>; isPending: boolean };
 
   beforeEach(() => {
+    workspace.permissions = ['property.write', 'booking.read', 'booking.write'];
+    vi.mocked(welcomeApi.getLink).mockClear();
+    vi.mocked(complianceHealthApi.getConnectionHealth).mockClear();
     vi.mocked(fetchServiceRequests).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 50 });
+    const noSection = { count: 0, items: [] };
+    vi.mocked(fetchComplianceSummary).mockResolvedValue({
+      propertiesPending: noSection,
+      guestCheckInsIncomplete: noSection,
+      checkoutsDue: noSection,
+      alloggiatiFailures: noSection,
+      alloggiatiManualRequired: noSection,
+      turnoversPending: noSection,
+    });
     vi.mocked(propertyQueries.usePropertyDetail).mockReturnValue({
       data: mockDetail,
       isLoading: false,
@@ -191,13 +224,12 @@ describe('PropertyDetailPage', () => {
     } as unknown as ReturnType<typeof propertyQueries.useDownloadPropertyDocument>);
   });
 
-  it('AC8: renders property name and section headings', () => {
+  it('AC8: renders property name and section headings', async () => {
     renderPage();
     expect(screen.getByRole('heading', { name: 'Test Villa' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: i18n.t('property.detail.sections.data') })).toBeInTheDocument();
     expect(screen.getByTestId('property-status')).toHaveTextContent(i18n.t('property.table.active'));
-    // One highlighted block, and for an active property with nothing to fix it says so.
-    expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
+    expect(await screen.findByTestId('property-next-step')).toHaveAttribute('data-next-step', 'allInOrder');
   });
 
   // SU-04: the mismatch between the CIN's ISTAT code and the property's comune is a note, never an error.
@@ -215,11 +247,13 @@ describe('PropertyDetailPage', () => {
 
     const note = screen.getByTestId('property-cin-istat-mismatch');
     expect(note).toHaveAttribute('role', 'note');
-    expect(note).toHaveTextContent(i18n.t('property.cin.istatMismatch'));
+    expect(note).toHaveTextContent(i18n.t('property.cin.istatMismatchShort'));
+    expect(note).not.toHaveTextContent(i18n.t('property.cin.istatMismatch'));
+    fireEvent.click(within(note).getByRole('button', { name: `Cos'è: ${i18n.t('property.drawer.cin')}` }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(i18n.t('property.cin.istatMismatch'));
+    expect(screen.getByRole('link', { name: i18n.t('manual.open') })).toHaveAttribute('href', '/guida/cin-identificazione-ticino.html#cin-cosa-e-e-cosa-controlla-casazen');
   });
 
-  // A2-05: the state and the action read `isPaused`, never `isActive` — pausing is a dedicated, reversible
-  // action that never 404s the owner's own detail page (it used to, via the old IsActive filter).
   it('PropertyDetailPage_PausedProperty_ShowsPausedBadgeAndAnActivateAction', () => {
     vi.mocked(propertyQueries.usePropertyDetail).mockReturnValue({
       data: { ...mockDetail, isPaused: true, pausedAt: '2026-09-20T10:00:00Z' },
@@ -231,7 +265,6 @@ describe('PropertyDetailPage', () => {
 
     expect(screen.getByTestId('property-status')).toHaveTextContent(i18n.t('property.table.paused'));
     expect(screen.getByTestId('property-next-step')).toHaveAttribute('data-next-step', 'reactivate');
-    // The block puts it back on, with the dedicated endpoint.
     fireEvent.click(screen.getByTestId('property-next-reactivate'));
     expect(activateMutation.mutate).toHaveBeenCalledWith(PROPERTY_ID);
     expect(pauseMutation.mutate).not.toHaveBeenCalled();
@@ -258,9 +291,14 @@ describe('PropertyDetailPage', () => {
     );
   });
 
-  it('AC9: CIN badge opens edit dialog on click', () => {
+  it('edits the CIN from Documents while the overview shows its status', () => {
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: /Stato CIN: CIN valido/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Stato CIN/i }));
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('property-tab-documents'));
+    expect(screen.queryByTestId('property-next-step')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('property.detail.editCin') }));
     expect(screen.getByRole('dialog', { name: 'Codice CIN' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Codice CIN' })).toHaveValue('IT058091C27G5FFZDZ');
   });
@@ -269,11 +307,11 @@ describe('PropertyDetailPage', () => {
     renderPage(true);
     fireEvent.click(screen.getByRole('tab', { name: 'Canali OTA' }));
     expect(screen.getByText('Integrazioni OTA')).toBeInTheDocument();
+    expect(screen.getByTestId('property-ota-summary').querySelector('[data-brand-logo="Booking.com"] img')).toHaveAttribute('src', '/integrations/ota/booking-com.svg');
     expect(screen.queryByText(/apikey/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/apisecret/i)).not.toBeInTheDocument();
   });
 
-  // FD-20 / D10: with the OTA partner API off the tab keeps only the iCal calendars.
   it('shows only the iCal calendars, without the OTA card, when the otaPartnerApi flag is off', () => {
     renderPage(false);
     expect(screen.queryByRole('tab', { name: 'Canali OTA' })).not.toBeInTheDocument();
@@ -285,7 +323,6 @@ describe('PropertyDetailPage', () => {
     expect(screen.queryByText('Booking.com')).not.toBeInTheDocument();
   });
 
-  // SU-07 (D2): the property's activity lists every stay's requests, each linked to its stay.
   it('PropertyDetailPage_ServiceRequests_ListedByPropertyWithTheirStay', async () => {
     const request = {
       orgId: 'org-1',
@@ -358,10 +395,125 @@ describe('PropertyDetailPage', () => {
     expect(screen.queryByTestId('property-load-error')).not.toBeInTheDocument();
   });
 
-  // PC-16: the iCal widget of the dashboard links to `?tab=ical`.
   it('PropertyDetailPage_TabInTheUrl_OpensTheIcalCalendars', () => {
     renderPage(false, '?tab=ical');
 
     expect(screen.getByTestId('ical-settings')).toBeInTheDocument();
+  });
+
+  // CRM-03: the QR of the welcome page is for who may write the property, and only where the CRM module is on (its API answers 404 otherwise).
+  it('PropertyDetailPage_CrmModuleOnAndPropertyWrite_ShowsTheWelcomeQrCard', async () => {
+    renderPage(false, '', true);
+
+    expect(await screen.findByTestId('welcome-qr-card')).toBeInTheDocument();
+    expect(welcomeApi.getLink).toHaveBeenCalledWith(PROPERTY_ID);
+  });
+
+  it('PropertyDetailPage_CrmModuleOff_NoWelcomeQrCardAndNoCallToItsApi', () => {
+    renderPage(false, '', false);
+
+    expect(screen.queryByTestId('welcome-qr-card')).not.toBeInTheDocument();
+    expect(welcomeApi.getLink).not.toHaveBeenCalled();
+  });
+
+  it('PropertyDetailPage_CrmModuleOnWithoutPropertyWrite_NoWelcomeQrCardAndNoCallToItsApi', () => {
+    workspace.permissions = ['booking.read'];
+
+    renderPage(false, '', true);
+
+    expect(screen.queryByTestId('welcome-qr-card')).not.toBeInTheDocument();
+    expect(welcomeApi.getLink).not.toHaveBeenCalled();
+  });
+
+  // CHK-12 point 7 (E03/F03/US02/T01): the page says whether the police and ISTAT send works, for who may read the property (what its API asks).
+  it('PropertyDetailPage_PropertyRead_MountsTheConnectionHealthOfThePropertyAndReadsItsApi', () => {
+    workspace.permissions = ['property.read', 'property.write', 'booking.read'];
+    renderPage();
+
+    expect(screen.getByTestId('connection-health-panel')).toBeInTheDocument();
+    expect(complianceHealthApi.getConnectionHealth).toHaveBeenCalledWith(PROPERTY_ID);
+  });
+
+  it('PropertyDetailPage_WithoutPropertyRead_NoConnectionHealthAndNoCallToItsApi', () => {
+    workspace.permissions = ['property.write', 'booking.read'];
+    renderPage();
+
+    expect(screen.queryByTestId('connection-health-panel')).not.toBeInTheDocument();
+    expect(complianceHealthApi.getConnectionHealth).not.toHaveBeenCalled();
+  });
+
+  it('PropertyDetailPage_SectionInTheUrl_ScrollsToTheConnectionHealth', () => {
+    workspace.permissions = ['property.read', 'property.write', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderPage(false, '?section=connection-health');
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById('connection-health'));
+    expect(document.getElementById('connection-health')).toHaveFocus();
+  });
+
+  // The section exists only once the whole page is there: the skeleton shows until the record is read as well as the detail. The detail may come first, and
+  // the scroll must wait for the section instead of running on the skeleton and never again.
+  it('PropertyDetailPage_SectionInTheUrlAndTheRecordStillComing_ScrollsAndFocusesTheSectionWhenTheRecordArrives', () => {
+    workspace.permissions = ['property.read', 'property.write', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: undefined, isLoading: true, isError: false } as unknown as ReturnType<typeof propertyQueries.useProperty>);
+    const { again } = renderPage(false, '?section=connection-health');
+
+    expect(screen.queryByTestId('connection-health-panel')).not.toBeInTheDocument();
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: mockRecord, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.useProperty>);
+    again();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById('connection-health'));
+    expect(document.getElementById('connection-health')).toHaveFocus();
+  });
+
+  it('PropertyDetailPage_PricesInTheUrlAndTheRecordStillComing_ScrollsToThePricesWhenTheRecordArrives', () => {
+    workspace.permissions = ['property.read', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: undefined, isLoading: true, isError: false } as unknown as ReturnType<typeof propertyQueries.useProperty>);
+    const { again } = renderPage(false, '?tab=pricing');
+
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: mockRecord, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.useProperty>);
+    again();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById(PRICING_SECTION_ID));
+  });
+
+  it('PropertyDetailPage_PricesInTheUrlAndAFailedReloadOverCachedData_ScrollsWhenThePageComesBack', () => {
+    workspace.permissions = ['property.read', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({
+      data: mockRecord, isLoading: false, isError: true, error: problemError(503), refetch: vi.fn(),
+    } as unknown as ReturnType<typeof propertyQueries.useProperty>);
+    const { again } = renderPage(false, '?tab=pricing');
+
+    expect(screen.getByTestId('property-load-error')).toBeInTheDocument();
+    expect(scroll).not.toHaveBeenCalled();
+
+    vi.mocked(propertyQueries.useProperty).mockReturnValue({ data: mockRecord, isLoading: false, isError: false } as ReturnType<typeof propertyQueries.useProperty>);
+    again();
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById(PRICING_SECTION_ID));
+  });
+
+  it('PropertyDetailPage_NoSectionInTheUrl_DoesNotScroll', () => {
+    workspace.permissions = ['property.read', 'property.write', 'booking.read'];
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    renderPage();
+
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

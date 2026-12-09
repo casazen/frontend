@@ -7,10 +7,6 @@ import { readSiteLegal } from './site-config';
 import { SITE_PAGES, type SitePageId } from './site-pages';
 import './site.css';
 
-/**
- * Browser start of a page of the public site (SEO-VETRINA): hydrates the static HTML in Italian, as it was rendered, then
- * switches to English when the visitor chose it in the app. The page links work without this script.
- */
 const root = document.getElementById('root');
 const pageId = root?.dataset.sitePage as SitePageId | undefined;
 const year = Number(root?.dataset.siteYear);
@@ -19,11 +15,5 @@ if (root && pageId && SITE_PAGES.some((page) => page.id === pageId) && Number.is
   const i18n = createSiteI18n('it');
   const legal = readSiteLegal(import.meta.env as Record<string, unknown>);
   const showLogin = showLoginEntryPoints(import.meta.env.VITE_PUBLIC_SITE_URL);
-  hydrateRoot(root, <SiteApp page={pageId} i18n={i18n} legal={legal} year={year} showLogin={showLogin} />);
-
-  const locale = readStoredLocale();
-  if (locale !== 'it') {
-    document.documentElement.lang = locale;
-    void i18n.changeLanguage(locale);
-  }
+  hydrateRoot(root, <SiteApp page={pageId} i18n={i18n} legal={legal} year={year} showLogin={showLogin} locale={readStoredLocale()} />);
 }

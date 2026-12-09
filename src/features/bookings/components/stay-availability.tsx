@@ -3,21 +3,20 @@ import { Alert, type AlertProps } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatStayDate } from '@/lib/stay-dates';
 import type { BookingChannel, StayAvailability, StayAvailabilityConflict, StayAvailabilityWindow } from '@/types';
-import { portalName, type LinkedBlock } from '../lib/new-booking-model';
+import { channelManagerBlockedMessage, channelManagerConflict, portalName, type LinkedBlock } from '../lib/new-booking-model';
 
 const RANGE_DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
-/** "10 nov – 13 nov": a stay as the notice says it. */
+const STATES_THE_HOST_MAY_GO_ON_FROM: ReadonlySet<StayAvailability['state']> = new Set(['ok', 'belowMinimum', 'linkableBlock']);
+
 function stayRange(from: string, to: string, language: string): string {
   return `${formatStayDate(from, language, RANGE_DAY)} – ${formatStayDate(to, language, RANGE_DAY)}`;
 }
 
-/** The box of the answer: the state it speaks of is on it for the tests and for whoever reads the page. */
 function Notice({ state, ...props }: AlertProps & { state: StayAvailability['state'] }) {
   return <Alert data-testid="booking-availability" data-state={state} {...props} />;
 }
 
-/** One line of "what takes these dates": the stay of someone, a portal's reservation or a block of the host. */
 function ConflictLine({ conflict, language }: { conflict: StayAvailabilityConflict; language: string }) {
   const { t } = useTranslation();
   const range = stayRange(conflict.from, conflict.to, language);
@@ -35,6 +34,11 @@ function ConflictLine({ conflict, language }: { conflict: StayAvailabilityConfli
   if (conflict.type === 'ical') {
     return <>{t('booking.create.availability.conflict.ical', { portal: portalName(conflict.channel, t), range })}</>;
   }
+  if (conflict.type === 'channelManager') {
+    return title
+      ? <>{t('booking.create.availability.conflict.channelManagerNamed', { channel: title, range })}</>
+      : <>{t('booking.create.availability.conflict.channelManager', { range })}</>;
+  }
   return (
     <>
       {title
@@ -45,25 +49,39 @@ function ConflictLine({ conflict, language }: { conflict: StayAvailabilityConfli
 }
 
 interface StayAvailabilityNoticeProps {
-  /** The answer of the API, once it came. */
   availability: StayAvailability | undefined;
-  /** The request is on its way and there is no answer yet. */
   isLoading: boolean;
-  /** The block the host linked for these dates, if any. */
   link: LinkedBlock | null;
-  /** "Use these dates": the nearest free dates replace the ones asked. */
   onUseWindow: (window: StayAvailabilityWindow) => void;
-  /** "Link": the block of the portal is the one this booking completes. */
   onLink: (block: { blockId: string; channel: BookingChannel | null }) => void;
 }
 
 /**
  * Whether the dates are free (SR-06a), said under the dates as soon as they are known: free, free but under the minimum stay (the
- * host may go on), taken (what takes them and the nearest free dates), or a portal's reservation that only arrived as a block of its
+ * host may go on), taken (what takes them, the channel manager included, and the nearest free dates), or a portal's reservation that only arrived as a block of its
  * calendar (the host completes it instead of creating a second booking). It is advice: nothing is shown while the answer cannot be
- * had, and the API checks again when the booking is created.
+ * had, and the API checks again when the booking is created. When the channel manager could not be asked (`channelManagerChecked === false`) it is said under
+ * the answer, without blocking anything: the dates are CasaZen's own answer and the check on the channel manager is repeated when the booking is created. It is said
+ * only where the host may go on (`STATES_THE_HOST_MAY_GO_ON_FROM`): a taken stay stops the step whatever the channel manager could say, and "you can go on" would
+ * not be true.
  */
-export function StayAvailabilityNotice({ availability, isLoading, link, onUseWindow, onLink }: StayAvailabilityNoticeProps) {
+export function StayAvailabilityNotice(props: StayAvailabilityNoticeProps) {
+  const { t } = useTranslation();
+  const { availability } = props;
+  const state = <AvailabilityState {...props} />;
+
+  if (availability?.channelManagerChecked !== false || !STATES_THE_HOST_MAY_GO_ON_FROM.has(availability.state)) return state;
+  return (
+    <div className="space-y-3">
+      {state}
+      <Alert variant="warning" data-testid="booking-availability-unchecked">
+        {t('booking.create.availability.channelManagerUnchecked')}
+      </Alert>
+    </div>
+  );
+}
+
+function AvailabilityState({ availability, isLoading, link, onUseWindow, onLink }: StayAvailabilityNoticeProps) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
@@ -88,6 +106,8 @@ export function StayAvailabilityNotice({ availability, isLoading, link, onUseWin
 
     case 'occupied': {
       const window = availability.nearestFreeWindow;
+      const channelManager = channelManagerConflict(availability);
+      const channelManagerOnly = channelManager !== undefined && availability.conflicts.every((conflict) => conflict.type === 'channelManager');
       return (
         <Notice
           state="occupied"
@@ -101,18 +121,24 @@ export function StayAvailabilityNotice({ availability, isLoading, link, onUseWin
             ) : undefined
           }
         >
-          <ul className="list-disc space-y-0.5 pl-5">
-            {availability.conflicts.map((conflict) => (
-              <li key={conflict.id}>
-                <ConflictLine conflict={conflict} language={language} />
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1">
-            {window
-              ? t('booking.create.availability.occupied.window', { count: availability.nights, range: stayRange(window.from, window.to, language) })
-              : t('booking.create.availability.occupied.noWindow')}
-          </p>
+          {channelManagerOnly ? (
+            <p data-testid="booking-availability-channel-manager">{channelManagerBlockedMessage(channelManager, t)}</p>
+          ) : (
+            <>
+              <ul className="list-disc space-y-0.5 pl-5">
+                {availability.conflicts.map((conflict, index) => (
+                  <li key={`${conflict.id}-${index}`}>
+                    <ConflictLine conflict={conflict} language={language} />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1">
+                {window
+                  ? t('booking.create.availability.occupied.window', { count: availability.nights, range: stayRange(window.from, window.to, language) })
+                  : t('booking.create.availability.occupied.noWindow')}
+              </p>
+            </>
+          )}
         </Notice>
       );
     }

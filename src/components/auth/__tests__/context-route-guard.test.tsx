@@ -6,6 +6,7 @@ import i18n from '@/i18n/config';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import type { AppContextKey } from '@/config/route-manifest';
+import { OCTORATE_CONNECT_PATH } from '@/features/integrations/octorate/octorate-callback';
 
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: vi.fn(),
@@ -35,7 +36,6 @@ function renderOtaRoute(flags: { otaPartnerApi: boolean; isLoading?: boolean }) 
   );
 }
 
-// FD-20 / D10: /app/short-rent/ota* is not reachable while the otaPartnerApi flag is off.
 describe('ContextRouteGuard feature flag', () => {
   beforeEach(() => {
     vi.mocked(useWorkspace).mockReturnValue({
@@ -102,8 +102,6 @@ function renderBillingRoute(entry: string, alternatePaths?: Partial<Record<AppCo
   );
 }
 
-// PL-16 (A1-36): an old link or Stripe return page of the short-rent plan page, opened by a landlord with only the
-// long-rent context, lands on the same page of the long-rent shell with its query string.
 describe('ContextRouteGuard plan and billing pages of another context', () => {
   beforeEach(() => {
     vi.mocked(useWorkspace).mockReturnValue({
@@ -179,7 +177,6 @@ function renderReservedRoute(options: { permissions: string[]; flagOn?: boolean;
   );
 }
 
-// UI-03: a page the role has no permission for was a silent redirect to the home; now the page says it is reserved.
 describe('ContextRouteGuard reserved page', () => {
   it('ContextRouteGuard_UserInTheAreaWithoutThePermission_ShowsTheReservedPageNotARedirect', () => {
     renderReservedRoute({ permissions: ['booking.read'] });
@@ -212,5 +209,60 @@ describe('ContextRouteGuard reserved page', () => {
     expect(screen.getByText('home')).toBeInTheDocument();
     expect(screen.queryByTestId('reserved-page')).not.toBeInTheDocument();
     expect(screen.getByTestId('location')).toHaveTextContent('/app/short-rent');
+  });
+});
+
+function renderConnectRoute(entry: string, permissions: string[]) {
+  vi.mocked(useWorkspace).mockReturnValue({
+    contexts: [
+      {
+        contextKey: 'short-rent',
+        displayName: 'Affitti brevi',
+        roleKey: 'property_manager',
+        permissions,
+        defaultRoute: '/app/short-rent',
+      },
+    ],
+    activeContext: 'short-rent',
+    isReady: true,
+    setActiveContext: vi.fn(),
+    hasPermission: vi.fn().mockReturnValue(true),
+    getDefaultRoute: vi.fn().mockReturnValue('/app/short-rent'),
+  });
+
+  return render(
+    <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateConnector: true }, isLoading: false }}>
+      <MemoryRouter initialEntries={[entry]}>
+        <Routes>
+          <Route path="/app/short-rent" element={<p>home</p>} />
+          <Route
+            path={OCTORATE_CONNECT_PATH}
+            element={
+              <ContextRouteGuard contextKey="short-rent" requiredPermissions={['ota.write']} featureFlag="octorateConnector">
+                <p>connect wizard</p>
+              </ContextRouteGuard>
+            }
+          />
+        </Routes>
+        <LocationProbe />
+      </MemoryRouter>
+    </FeatureFlagsContext.Provider>,
+  );
+}
+
+describe('ContextRouteGuard callback page of the channel manager', () => {
+  it('ContextRouteGuard_CallbackPageWithoutThePermission_ShowsTheReservedPageWithoutTheCodeAndTheStateInTheAddress', () => {
+    renderConnectRoute(`${OCTORATE_CONNECT_PATH}?code=the-code&state=the-state&step=consent`, ['booking.read']);
+
+    expect(screen.getByRole('heading', { level: 1, name: i18n.t('appShell.reserved.title') })).toBeInTheDocument();
+    expect(screen.queryByText('connect wizard')).not.toBeInTheDocument();
+    expect(screen.getByTestId('location').textContent).toBe(`${OCTORATE_CONNECT_PATH}?step=consent`);
+  });
+
+  it('ContextRouteGuard_CallbackPageWithThePermission_LeavesTheAddressToTheWizard', () => {
+    renderConnectRoute(`${OCTORATE_CONNECT_PATH}?code=the-code&state=the-state`, ['ota.write']);
+
+    expect(screen.getByText('connect wizard')).toBeInTheDocument();
+    expect(screen.getByTestId('location').textContent).toBe(`${OCTORATE_CONNECT_PATH}?code=the-code&state=the-state`);
   });
 });

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -49,11 +50,15 @@ vi.mock('@/features/service-requests/components/service-category-picker', () => 
   ServiceCategoryPicker: () => null,
 }));
 vi.mock('@/components/layout/page-header', () => ({
-  PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+  PageHeader: ({ title, media }: { title: string; media?: ReactNode }) => (
+    <div data-testid="page-header">
+      {media}
+      <h1>{title}</h1>
+    </div>
+  ),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-// A row of the official ISTAT list (ISTAT, 21/02/2026).
 const COMO: Comune = {
   istatCode: '013075',
   cadastralCode: 'C933',
@@ -119,7 +124,6 @@ describe('SupplierProfilePage comuni', () => {
   it('saves the ISTAT codes of the chosen comuni and the text left, once the list is available', async () => {
     renderPage();
     expect(await screen.findByTestId('supplier-comune-chip-013075')).toBeInTheDocument();
-    // Roma was written as text and is not covered by a code: the supplier can drop it.
     fireEvent.click(await screen.findByRole('button', { name: 'Rimuovi Roma' }));
     fireEvent.click(screen.getByRole('button', { name: /Salva i dati/ }));
 
@@ -139,6 +143,17 @@ describe('SupplierProfilePage comuni', () => {
     expect(payload.comuni).toEqual(['Roma', 'Milano']);
     expect(payload).not.toHaveProperty('comuneIstatCodes');
   });
+  it('shows the initials of the supplier in the head, and its first photo once it has one', () => {
+    const { unmount } = renderPage();
+    expect(screen.getByTestId('page-header').querySelector('[data-monogram]')).toHaveTextContent('IR');
+    unmount();
+
+    supplier.profile = profile({ photoUrls: ['https://cdn.example/rossi.jpg'] });
+    renderPage();
+    expect(screen.getByTestId('supplier-profile-photo')).toHaveAttribute('src', 'https://cdn.example/rossi.jpg');
+    expect(screen.getByTestId('page-header').querySelector('[data-monogram]')).toBeNull();
+  });
+
   it('links the preview of the public showcase (SU-13)', () => {
     renderPage();
 

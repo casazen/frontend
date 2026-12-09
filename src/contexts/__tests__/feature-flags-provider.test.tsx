@@ -15,13 +15,16 @@ function Probe() {
   return <p>{isLoading ? 'loading' : `ota=${flags.otaPartnerApi}`}</p>;
 }
 
-function renderProvider() {
+function ErrorProbe() {
+  const { isLoading, isError } = useFeatureFlags();
+  return <p>{isLoading ? 'loading' : `unreadable=${isError === true}`}</p>;
+}
+
+function renderProvider(probe = <Probe />) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <FeatureFlagsProvider>
-        <Probe />
-      </FeatureFlagsProvider>
+      <FeatureFlagsProvider>{probe}</FeatureFlagsProvider>
     </QueryClientProvider>,
   );
 }
@@ -48,6 +51,22 @@ describe('FeatureFlagsProvider', () => {
     await waitFor(() => expect(screen.getByText('ota=false')).toBeInTheDocument());
   });
 
+  it('says that the flags are not known when the first read fails, so a screen can tell «off» from «unreadable»', async () => {
+    vi.mocked(featuresApi.getFeatures).mockRejectedValue(new Error('network'));
+
+    renderProvider(<ErrorProbe />);
+
+    expect(await screen.findByText('unreadable=true')).toBeInTheDocument();
+  });
+
+  it('does not say it when the flags were read', async () => {
+    vi.mocked(featuresApi.getFeatures).mockResolvedValue({ otaPartnerApi: false });
+
+    renderProvider(<ErrorProbe />);
+
+    expect(await screen.findByText('unreadable=false')).toBeInTheDocument();
+  });
+
   it('is off without a provider', () => {
     render(<Probe />);
 
@@ -64,10 +83,22 @@ describe('parseFeatureFlags', () => {
     expect(parseFeatureFlags({ otaPartnerApi: true, somethingElse: true })).toEqual({ ...allOff, otaPartnerApi: true });
     expect(parseFeatureFlags({ eSignProvider: true })).toEqual({ ...allOff, eSignProvider: true });
     expect(parseFeatureFlags({ aiSupplierDiscovery: true })).toEqual({ ...allOff, aiSupplierDiscovery: true });
-    // The key the backend sends for `Features:AgencyTier` (GET /api/public/features).
     expect(parseFeatureFlags({ agencyTier: true })).toEqual({ ...allOff, agencyTier: true });
     expect(parseFeatureFlags({ otaPartnerApi: 'true', aiSupplierDiscovery: 1 })).toEqual(allOff);
     expect(parseFeatureFlags(null)).toEqual(allOff);
     expect(parseFeatureFlags({})).toEqual(allOff);
   });
+
+  it.each(['whiteLabelHost', 'auth0HostSync', 'siteEmbed'] as const)(
+    'knows the flag of the site integration %s (E40, backend Features:*): off by default, on only when the server says true',
+    (key) => {
+      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(false);
+      expect(parseFeatureFlags({ [key]: true })[key]).toBe(true);
+      expect(parseFeatureFlags({ [key]: 'true' })[key]).toBe(false);
+      expect(parseFeatureFlags({ [key]: 1 })[key]).toBe(false);
+      expect(parseFeatureFlags({})[key]).toBe(false);
+      const others = Object.entries(parseFeatureFlags({ [key]: true })).filter(([name, on]) => name !== key && on);
+      expect(others).toEqual([]);
+    },
+  );
 });

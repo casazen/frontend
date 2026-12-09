@@ -16,7 +16,8 @@ import {
  * the two lists below mirror the `[Required]` properties checked there.
  */
 const BACKEND_REQUIRED_FIELDS = ['guests'];
-const BACKEND_REQUIRED_GUEST_FIELDS = ['bornInItaly', 'citizenshipName', 'dateOfBirth', 'firstName', 'gender', 'lastName', 'type'];
+const BACKEND_REQUIRED_GUEST_FIELDS = ['citizenshipName', 'dateOfBirth', 'firstName', 'lastName', 'type'];
+const ALLOGGIATI_REQUIRED_GUEST_FIELDS = ['bornInItaly', 'gender'];
 
 function isFilled(value: unknown): boolean {
   if (typeof value === 'string') return value.trim() !== '';
@@ -55,7 +56,6 @@ describe('public check-in request contract', () => {
           bornInItaly: 'no',
           birthCountryName: 'Francia',
           citizenshipName: 'Italia',
-          // Typed by mistake for a family member: never sent, members have no document in the record.
           documentNumber: 'XX999',
         },
       ],
@@ -67,6 +67,7 @@ describe('public check-in request contract', () => {
     expect(BACKEND_REQUIRED_FIELDS.filter((field) => !isFilled(payload[field]))).toEqual([]);
     for (const guest of payload.guests as Record<string, unknown>[]) {
       expect(BACKEND_REQUIRED_GUEST_FIELDS.filter((field) => !isFilled(guest[field]))).toEqual([]);
+      expect(ALLOGGIATI_REQUIRED_GUEST_FIELDS.filter((field) => !isFilled(guest[field]))).toEqual([]);
     }
   });
 

@@ -1,16 +1,17 @@
 import { useState, type ComponentProps } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, Copy, ExternalLink, PauseCircle, Share2 } from 'lucide-react';
+import { Store, AlertCircle, CheckCircle2, Copy, ExternalLink, PauseCircle, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { FOCUS_COLUMN } from '@/components/layout/page-columns';
-import { PageHeader } from '@/components/layout/page-header';
+import { FOCUS_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { FocusBlock, PlainSection, StatStrip, StatTile, type CalmAction } from '@/components/shared/calm';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { ErrorState } from '@/components/shared/error-state';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Button } from '@/components/ui/button';
 import { getProblemMessage } from '@/lib/api-errors';
+import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { toastUndo } from '@/lib/toast-undo';
 import { cn } from '@/lib/utils';
@@ -39,7 +40,6 @@ import {
 import { ShowcaseWorkPage } from './showcase-work-page';
 import { useShowcasePublish } from './use-showcase-publish';
 
-/** The badge of the state: a word and an icon, never a color alone. */
 const BADGE_TONE = {
   neutral: 'bg-muted text-foreground ring-border',
   success: 'bg-success-soft text-success-foreground ring-success-border',
@@ -63,12 +63,27 @@ function StateBadge({ content }: { content: ShowcaseContent }) {
   );
 }
 
-/**
- * "Il mio sito vetrina", the overview (SP-13c): where the showcase stands (draft, online, changes to publish, paused), the one thing to do
- * now, its address with the ways to share it, what is missing or what a publication would change, the two true numbers and the settings
- * (pause, throw the changes away). **One** highlighted block: what it asks depends on the state. Publishing and pausing can be taken
- * back from the toast that follows; throwing the changes away asks first and says what it does.
- */
+function ShowcaseLogo({ url }: { url: string }) {
+  const [failed, setFailed] = useState<string>();
+  if (failed === url) {
+    return (
+      <span className="cz-icon-tile bg-primary-soft text-primary-text">
+        <Store strokeWidth={1.75} />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt=""
+      decoding="async"
+      onError={() => setFailed(url)}
+      className="size-10 shrink-0 rounded-xl bg-white object-contain p-1 ring-1 ring-border"
+      data-testid="supplier-showcase-logo"
+    />
+  );
+}
+
 export function SupplierShowcaseHubPage() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
@@ -78,11 +93,20 @@ export function SupplierShowcaseHubPage() {
   const discard = useDiscardShowcaseChanges();
   const pause = usePauseShowcase();
   const resume = useResumeShowcase();
-  // "Condividi il link" of the confirmation of the wizard opens the overview with the sheet already up.
   const [shareOpen, setShareOpen] = useState(() => params.get('condividi') === '1');
   const [discardOpen, setDiscardOpen] = useState(false);
 
-  const header = <PageHeader title={t('supplier.showcase.title')} description={t('supplier.showcase.description')} crumbs="auto" />;
+  const logo = content.data?.draft.logo;
+  const logoUrl = logo?.mode === 'image' && isDisplayableMediaUrl(logo.url) ? logo.url : null;
+  const header = (
+    <ServicePageHeader
+      icon={Store}
+      media={logoUrl ? <ShowcaseLogo url={logoUrl} /> : undefined}
+      title={t('supplier.showcase.title')}
+      description={t('supplier.showcase.description')}
+      crumbs="auto"
+    />
+  );
 
   if (content.isError) {
     return (
@@ -94,7 +118,6 @@ export function SupplierShowcaseHubPage() {
   }
   if (content.isLoading || !content.data) return <LoadingScreen message={t('supplier.showcase.loading')} className="h-auto flex-1" />;
 
-  // `?step=` opens the work view: the panels with the live preview beside them.
   const step = editorStepOf(params.get('step'));
   if (step) return <ShowcaseWorkPage content={content.data} step={step} />;
 
@@ -146,7 +169,6 @@ export function SupplierShowcaseHubPage() {
     }
   };
 
-  // The one block that is highlighted: it asks for what the state asks.
   const fixAction: CalmAction = fixable
     ? { label: t('supplier.showcase.focus.fix', { item: t(`supplier.showcase.readiness.${fixable.item.code}`) }), href: fixable.path }
     : { label: t('supplier.showcase.focus.refresh'), onClick: () => void content.refetch() };
@@ -188,7 +210,6 @@ export function SupplierShowcaseHubPage() {
       secondary: { label: t('supplier.showcase.focus.open'), onClick: openPublic },
     };
   } else if (data.version === 0 && data.readiness.canPublish) {
-    // Nothing was ever written and nothing is missing: the guided creation is the way in; the editor stays next to it.
     focus = {
       tone: 'neutral',
       kicker: t('supplier.showcase.focus.now'),
@@ -233,90 +254,92 @@ export function SupplierShowcaseHubPage() {
 
       <FocusBlock {...focus} data-testid="supplier-showcase-focus" />
 
-      {url || data.publicPath ? (
-        <PlainSection title={t('supplier.showcase.address.title')} data-testid="supplier-showcase-address">
-          <p className="break-all text-sm" data-testid="supplier-showcase-url">
-            {url ?? t('supplier.showcase.noPublicUrl')}
-          </p>
-          {data.state === 'Draft' ? <p className="text-sm text-foreground/70">{t('supplier.showcase.address.draftNote')}</p> : null}
-          <div className="flex flex-wrap gap-2 pt-1">
-            {data.publicPath && data.state !== 'Draft' ? (
-              <Button type="button" variant="outline" size="sm" onClick={openPublic}>
-                <ExternalLink className="mr-1 h-4 w-4" aria-hidden="true" />
-                {t('supplier.showcase.open')}
+      <div className={cn(PAGE_COLUMNS, 'empty:hidden')}>
+        {url || data.publicPath ? (
+          <PlainSection title={t('supplier.showcase.address.title')} data-testid="supplier-showcase-address">
+            <p className="break-all text-sm" data-testid="supplier-showcase-url">
+              {url ?? t('supplier.showcase.noPublicUrl')}
+            </p>
+            {data.state === 'Draft' ? <p className="text-sm text-foreground/70">{t('supplier.showcase.address.draftNote')}</p> : null}
+            <div className="flex flex-wrap gap-2 pt-1">
+              {data.publicPath && data.state !== 'Draft' ? (
+                <Button type="button" variant="outline" size="sm" onClick={openPublic}>
+                  <ExternalLink className="mr-1 h-4 w-4" aria-hidden="true" />
+                  {t('supplier.showcase.open')}
+                </Button>
+              ) : null}
+              {url ? (
+                <>
+                  <Button type="button" variant="outline" size="sm" onClick={() => void copyLink()}>
+                    <Copy className="mr-1 h-4 w-4" aria-hidden="true" />
+                    {t('supplier.showcase.copyLink')}
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setShareOpen(true)} data-testid="supplier-showcase-share-open">
+                    <Share2 className="mr-1 h-4 w-4" aria-hidden="true" />
+                    {t('supplier.showcase.share.open')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          </PlainSection>
+        ) : null}
+
+        {toFix.length > 0 || (data.changes.length > 0 && data.state !== 'Draft') ? (
+          <PlainSection title={t('supplier.showcase.before.title')} data-testid="supplier-showcase-missing">
+            {data.state !== 'Draft' && data.changes.length > 0 ? (
+              <p className="text-sm" data-testid="supplier-showcase-changes">
+                {t('supplier.showcase.before.changes', { changes: changesList })}
+              </p>
+            ) : null}
+            {toFix.length > 0 ? (
+              <ul className="space-y-2" aria-label={t('supplier.showcase.before.missing')}>
+                {toFix.map((item) => {
+                  const path = fixPathOf(item);
+                  return (
+                    <li key={item.code} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid={`supplier-showcase-todo-${item.code}`}>
+                      <span className={cn('font-medium', item.required && 'text-warning-foreground')}>
+                        {item.required ? t('supplier.showcase.before.required') : t('supplier.showcase.before.advised')}
+                      </span>
+                      <span className="min-w-0 break-words">{t(`supplier.showcase.readiness.${item.code}`)}</span>
+                      {path ? (
+                        <Link className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" to={path}>
+                          {t('supplier.showcase.before.fix')}
+                        </Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </PlainSection>
+        ) : null}
+
+        {(data.state === 'Online' || data.state === 'ChangesReady') && !data.bookings.open && reasonKey ? (
+          <PlainSection title={t('supplier.showcase.bookings.title')} data-testid="supplier-showcase-bookings">
+            <p className="text-sm">{t(reasonKey)}</p>
+            {data.bookings.blockedBy.includes('payments_account_not_ready') ? (
+              <Button asChild variant="outline" size="sm">
+                <Link to={PAYMENTS_SETTINGS_PATH}>{t('supplier.showcase.bookings.goToPayments')}</Link>
               </Button>
             ) : null}
-            {url ? (
-              <>
-                <Button type="button" variant="outline" size="sm" onClick={() => void copyLink()}>
-                  <Copy className="mr-1 h-4 w-4" aria-hidden="true" />
-                  {t('supplier.showcase.copyLink')}
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={() => setShareOpen(true)} data-testid="supplier-showcase-share-open">
-                  <Share2 className="mr-1 h-4 w-4" aria-hidden="true" />
-                  {t('supplier.showcase.share.open')}
-                </Button>
-              </>
-            ) : null}
-          </div>
-        </PlainSection>
-      ) : null}
+          </PlainSection>
+        ) : null}
 
-      {toFix.length > 0 || (data.changes.length > 0 && data.state !== 'Draft') ? (
-        <PlainSection title={t('supplier.showcase.before.title')} data-testid="supplier-showcase-missing">
-          {data.state !== 'Draft' && data.changes.length > 0 ? (
-            <p className="text-sm" data-testid="supplier-showcase-changes">
-              {t('supplier.showcase.before.changes', { changes: changesList })}
-            </p>
-          ) : null}
-          {toFix.length > 0 ? (
-            <ul className="space-y-2" aria-label={t('supplier.showcase.before.missing')}>
-              {toFix.map((item) => {
-                const path = fixPathOf(item);
-                return (
-                  <li key={item.code} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" data-testid={`supplier-showcase-todo-${item.code}`}>
-                    <span className={cn('font-medium', item.required && 'text-warning-foreground')}>
-                      {item.required ? t('supplier.showcase.before.required') : t('supplier.showcase.before.advised')}
-                    </span>
-                    <span className="min-w-0 break-words">{t(`supplier.showcase.readiness.${item.code}`)}</span>
-                    {path ? (
-                      <Link className="inline-flex min-h-11 items-center font-medium underline underline-offset-4" to={path}>
-                        {t('supplier.showcase.before.fix')}
-                      </Link>
-                    ) : null}
-                  </li>
-                );
-              })}
+        {secondary.length > 0 ? (
+          <PlainSection title={t('supplier.showcase.settings.title')} data-testid="supplier-showcase-settings">
+            <ul className="divide-y">
+              {secondary.map((action) => (
+                <li key={action.testId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                  <p className="min-w-0 flex-1 basis-60 text-sm text-foreground/80">{action.hint}</p>
+                  <Button type="button" variant="outline" size="sm" disabled={busy} onClick={action.onClick} data-testid={action.testId}>
+                    {action.label}
+                  </Button>
+                </li>
+              ))}
             </ul>
-          ) : null}
-        </PlainSection>
-      ) : null}
-
-      {(data.state === 'Online' || data.state === 'ChangesReady') && !data.bookings.open && reasonKey ? (
-        <PlainSection title={t('supplier.showcase.bookings.title')} data-testid="supplier-showcase-bookings">
-          <p className="text-sm">{t(reasonKey)}</p>
-          {data.bookings.blockedBy.includes('payments_account_not_ready') ? (
-            <Button asChild variant="outline" size="sm">
-              <Link to={PAYMENTS_SETTINGS_PATH}>{t('supplier.showcase.bookings.goToPayments')}</Link>
-            </Button>
-          ) : null}
-        </PlainSection>
-      ) : null}
-
-      {secondary.length > 0 ? (
-        <PlainSection title={t('supplier.showcase.settings.title')} data-testid="supplier-showcase-settings">
-          <ul className="divide-y">
-            {secondary.map((action) => (
-              <li key={action.testId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
-                <p className="min-w-0 flex-1 basis-60 text-sm text-foreground/80">{action.hint}</p>
-                <Button type="button" variant="outline" size="sm" disabled={busy} onClick={action.onClick} data-testid={action.testId}>
-                  {action.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </PlainSection>
-      ) : null}
+          </PlainSection>
+        ) : null}
+      </div>
 
       {stats.data ? (
         <StatStrip label={t('supplier.showcase.stats.label')} data-testid="supplier-showcase-stats">

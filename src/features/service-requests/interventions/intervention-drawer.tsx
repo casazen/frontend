@@ -9,6 +9,7 @@ import { SkeletonLine } from '@/components/ui/skeleton';
 import { requestTitle } from '@/features/supplier/requests/request-model';
 import { getHttpStatus } from '@/lib/api-errors';
 import { useIntervention } from '@/queries/use-service-requests';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { InterventionGroup } from './intervention-group';
 import { canDo } from './intervention-model';
 import { InterventionNow } from './intervention-now';
@@ -19,19 +20,12 @@ import { useInterventionActions } from './use-intervention-actions';
 
 const LINK = 'h-auto min-h-11 whitespace-normal py-2';
 
-/** The name of the drawer of an intervention: its service, or its category. Nothing until the request is there (the drawer names itself). */
 export function InterventionDrawerTitle({ id }: DetailTitleProps) {
   const { t } = useTranslation();
   const { data: request } = useIntervention(id);
   return request ? <>{requestTitle(request, t)}</> : null;
 }
 
-/**
- * An intervention in the drawer (UI-15, SR-08): what it is and how it stands, in a block of its own what to do now (the one step the
- * server names, told like the page does), the details, the supplier and, once it took the request, how to reach it, the photos of the
- * work and the history. The rest is on the page of the request, one press away («Apri la scheda completa»). The calendar and the Home
- * open the same drawer with the id of the request.
- */
 export function InterventionDrawerContent({ id }: DetailContentProps) {
   const { t } = useTranslation();
   const permissions = useHostPermissions();
@@ -41,7 +35,6 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
   if (isLoading) return <SkeletonLine lines={5} />;
 
   if (!request) {
-    // Only a 404 is «not found»: an API error is shown as an error, with a way to try again.
     if (isError && getHttpStatus(error) !== 404) {
       return <ErrorState title={t('interventions.drawer.loadError')} error={error} onRetry={() => void refetch()} />;
     }
@@ -60,12 +53,15 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
 
   return (
     <div className="space-y-5 pb-2" data-testid="intervention-drawer">
-      <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
-          <StatusBadge kind="request" status={request.status} />
+      <div className="flex min-w-0 items-start gap-3">
+        <CategoryMark category={request.category} />
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 break-words text-lg font-semibold">{requestTitle(request, t)}</p>
+            <StatusBadge kind="request" status={request.status} />
+          </div>
+          {request.propertyName ? <p className="break-words text-sm text-foreground/70">{[request.propertyName, request.propertyCity].filter(Boolean).join(' · ')}</p> : null}
         </div>
-        {request.propertyName ? <p className="break-words text-sm text-foreground/70">{[request.propertyName, request.propertyCity].filter(Boolean).join(' · ')}</p> : null}
       </div>
 
       <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent} />

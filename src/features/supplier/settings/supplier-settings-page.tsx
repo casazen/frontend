@@ -1,7 +1,13 @@
+import { Settings2 } from 'lucide-react';
+import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { NavChildLinks } from '@/components/layout/nav-child-links';
-import { PageHeader } from '@/components/layout/page-header';
+import { getNavChildren, type AppContextKey } from '@/config/route-manifest';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { groupSettingsEntries } from '@/features/settings/settings-groups';
+import { SettingsLinkGroups } from '@/features/settings/settings-link-groups';
+import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { FOCUS_COLUMN } from '@/components/layout/page-columns';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -9,20 +15,28 @@ import { SupplierPaymentsPanel } from '../payments/supplier-payments-page';
 import { PAYMENTS_TAB, stripeMarkOf } from '../payments/payments-model';
 import { AutoAcceptSection } from './auto-accept-section';
 
+const SETTINGS_PATH = '/app/supplier/settings';
 const ANSWERS_TAB = 'risposte';
 type SettingsTab = typeof ANSWERS_TAB | typeof PAYMENTS_TAB;
 
 /**
- * The settings of the supplier (SP-16c-c): "Risposte" (how the requests are answered: the automatic acceptance of the regular
- * customers) and "Pagamenti" (the account on Stripe, SP-16c-b). The tab is in the address (`?tab=pagamenti`); Stripe sends the supplier
- * back here with `?stripe_return=1` or `?stripe_refresh=1` and no tab, and those marks alone open the payments. The profile is its own
- * page ("Profilo" in "Altro"); the notification switches come when the server reads them (SP-16d). The earnings (SP-16b) hang from this
- * page: the link to them is in its header, and only there while online payments are on (`NavChildLinks` reads the flag).
+ * The settings of the supplier (SP-16c-c), the one place where the supplier area is configured: the pages that hang from it in the route
+ * manifest (the profile of the business, the calendars, the earnings while online payments are on) under their headings, then "Risposte"
+ * (the automatic acceptance of the regular customers) and "Pagamenti" (the account on Stripe, SP-16c-b). The tab is in the address
+ * (`?tab=pagamenti`); Stripe sends the supplier back here with `?stripe_return=1` or `?stripe_refresh=1` and no tab, and those marks alone
+ * open the payments.
  */
 export function SupplierSettingsPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const requested = searchParams.get('tab');
+  const workspace = useContext(WorkspaceContext);
+  const { flags } = useFeatureFlags();
+  const pages = getNavChildren(
+    SETTINGS_PATH,
+    workspace ? (contextKey: AppContextKey, permission: string) => workspace.hasPermission(contextKey, permission) : undefined,
+    flags,
+  );
   const active: SettingsTab =
     requested === ANSWERS_TAB || requested === PAYMENTS_TAB ? requested : stripeMarkOf(searchParams) !== null ? PAYMENTS_TAB : ANSWERS_TAB;
 
@@ -33,12 +47,13 @@ export function SupplierSettingsPage() {
 
   return (
     <div className={cn(FOCUS_COLUMN, 'space-y-6')} data-testid="supplier-settings-page">
-      <PageHeader
+      <ServicePageHeader
+        icon={Settings2}
         title={t('supplier.settings.title')}
         description={t('supplier.settings.description')}
         crumbs="auto"
-        action={<NavChildLinks parentPath="/app/supplier/settings" />}
       />
+      <SettingsLinkGroups groups={groupSettingsEntries(pages, '', t)} />
       <Tabs
         label={t('supplier.settings.tabsLabel')}
         items={items}

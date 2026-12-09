@@ -4,7 +4,14 @@ import { fillHostBookingGuestContact } from './helpers/onboarding';
 import { mockPropertiesApi } from './helpers/properties-api-mock';
 import { NEW_PROPERTY_ID, buildCreatedProperty } from './fixtures/properties.fixtures';
 import { mockCinComplianceApi } from './helpers/cin-mock';
-import { mockAlloggiatiApi, mockCheckInApi, mockBookingDetailApi, DEMO_CHECKIN_TOKEN, DEMO_BOOKING_ID } from './helpers/alloggiati-mock';
+import {
+  mockAlloggiatiApi,
+  mockCheckInApi,
+  mockBookingDetailApi,
+  DEMO_CHECKIN_TOKEN,
+  DEMO_BOOKING_ID,
+  demoSwissPublicCheckInContext,
+} from './helpers/alloggiati-mock';
 
 const TAX_RATE_ID = 'tax-e2e-001';
 const GUEST_ID = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
@@ -140,7 +147,6 @@ function mockGdprApi(page: import('@playwright/test').Page) {
   });
 
   page.route('**/api/bookings**', async (route) => {
-    // `**/api/bookings**` also matches the Vite module `/src/api/bookings.api.ts`: only the API is answered.
     if (!new URL(route.request().url()).pathname.startsWith('/api/')) {
       await route.fallback();
       return;
@@ -210,7 +216,6 @@ test.describe('Italian Compliance Golden Path', () => {
     test('admin CRUD: creates, edits, deletes a tourist tax rate', async ({ page }) => {
       await page.goto(demoUrl('/app/admin/compliance/tax-rates', 'admin'));
 
-      // Create
       await page.getByRole('button', { name: /Nuova aliquota|New rate/i }).click();
       await page.locator('#city').fill('Roma');
       await page.locator('#regionCode').fill('LAZ');
@@ -219,8 +224,6 @@ test.describe('Italian Compliance Golden Path', () => {
       await page.getByRole('button', { name: /^(Crea|Create)$/ }).click();
       await expect(page.getByText(/creata con successo|created successfully/i)).toBeVisible({ timeout: 10_000 });
 
-      // Verify appears
-      // The rate is shown with the Italian number format (3,50).
       await expect(page.getByRole('row', { name: /Roma/ })).toContainText(/3,50/);
     });
 
@@ -309,7 +312,6 @@ test.describe('Italian Compliance Golden Path', () => {
 
     test('booking creation shows tourist tax line item', async ({ page }) => {
       await mockPropertiesApi(page, [buildCreatedProperty()]);
-      // Mock booking create response with tourist tax
       await page.route('**/api/bookings/manual', async (route) => {
         if (route.request().method() !== 'POST') { await route.fallback(); return; }
         await route.fulfill({
@@ -374,20 +376,31 @@ test.describe('Italian Compliance Golden Path', () => {
         });
       });
 
+      await page.route('**/api/connect/status**', async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ connectedAccountId: null, chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: false, requirementsDue: [] }),
+        });
+      });
+
       await page.goto(demoUrl('/app/short-rent/bookings/create', 'short-stay'));
 
-      // Step 1, the stay: the arrival cannot be in the past, so far-future dates (the mocked API quotes the same whatever they are).
       await page.locator('#propertyId').selectOption({ index: 1 });
       await page.getByLabel(/Check-in/i).fill('2099-07-01');
       await page.getByLabel(/Check-out/i).fill('2099-07-05');
       await page.getByTestId('booking-wizard-next').click();
 
-      // Step 2, the guest.
       await fillHostBookingGuestContact(page);
       await page.getByTestId('booking-wizard-next').click();
 
-      // Step 3, the summary: the tourist tax is a line of the price.
       await expect(page.getByTestId('booking-price-tax')).toContainText(/20[,.]00/);
+      await page.getByTestId('booking-wizard-next').click();
+
+      await page.locator('label', { has: page.getByTestId('booking-payment-onSite') }).click();
+      await page.getByTestId('booking-wizard-next').click();
+
+      await expect(page.getByTestId('booking-summary-what-happens')).toBeVisible();
 
       const resp = page.waitForResponse(
         (r) => r.request().method() === 'POST' && /\/api\/bookings\/manual\/?$/.test(new URL(r.url()).pathname),
@@ -413,20 +426,68 @@ test.describe('Italian Compliance Golden Path', () => {
       await expect(page.getByTestId('checkin-page')).toBeVisible({ timeout: 15_000 });
       await expect(page.getByRole('heading', { name: /Check-in ospite|Guest check-in/i })).toBeVisible();
       await expect(page.getByTestId('checkin-progress')).toBeVisible();
+      await page.getByTestId('checkin-enter-manually').click();
 
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
-      // CO-02: the document is asked again (the number on file is never sent back to the guest).
+      await page.getByTestId('checkin-next').click();
       await page.locator('#guest-0-documentType').selectOption('IdentityCard');
       await page.locator('#guest-0-documentNumber').fill('AB1234567');
       await page.locator('#guest-0-documentIssuePlaceName').fill('Roma');
-      await page.getByRole('button', { name: /Avanti|Next/i }).click();
+      await page.getByTestId('checkin-next').click();
 
-      // The last step shows the privacy notice first: moving to it must not submit the form.
       await expect(page.getByTestId('checkin-privacy-notice')).toBeVisible();
       await expect(page.getByTestId('checkin-success')).toHaveCount(0);
+      await page.locator('#privacy-read').check();
       await page.getByTestId('checkin-submit').click();
       await expect(page.getByTestId('checkin-success')).toBeVisible({ timeout: 10_000 });
       expect(authHeader).toBeUndefined();
+    });
+
+    test('public check-in form of a Ticino property asks the home and the plate instead of the Italian residence', async ({ page }) => {
+      await mockCheckInApi(page, demoSwissPublicCheckInContext);
+
+      const sent: { body?: { vehiclePlate?: string; guests?: Array<Record<string, unknown>> } } = {};
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && request.url().includes(`/api/public/checkin/${DEMO_CHECKIN_TOKEN}`)) {
+          sent.body = request.postDataJSON() as typeof sent.body;
+        }
+      });
+
+      await page.goto(`/checkin/${DEMO_CHECKIN_TOKEN}`);
+
+      await expect(page.getByTestId('checkin-page')).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('checkin-document-not-archived')).toBeVisible();
+      await page.getByTestId('checkin-enter-manually').click();
+
+      await expect(page.locator('#guest-0-residenceStreet')).toBeVisible();
+      await expect(page.locator('#guest-0-residenceInItaly')).toHaveCount(0);
+      await expect(page.locator('#guest-0-residenceStreet')).toHaveAttribute('autocomplete', 'street-address');
+      await expect(page.locator('#guest-0-residencePostalCode')).toHaveAttribute('autocomplete', 'postal-code');
+      await expect(page.locator('#guest-0-residenceCityName')).toHaveAttribute('autocomplete', 'address-level2');
+      await page.locator('#guest-0-residenceStreet').fill('Via Nassa 5');
+      await page.locator('#guest-0-residencePostalCode').fill('6900');
+      await page.locator('#guest-0-residenceCityName').fill('Lugano');
+      await page.locator('#guest-0-residenceCountryName').fill('Svizzera');
+      await page.locator('#stay-vehicle-plate-input').fill('ti 123 456');
+      await page.getByTestId('checkin-next').click();
+
+      await page.locator('#guest-0-documentType').selectOption('Passport');
+      await page.locator('#guest-0-documentNumber').fill('X1234567');
+      await expect(page.locator('#guest-0-documentIssuePlaceName')).toHaveCount(0);
+      await page.getByTestId('checkin-next').click();
+
+      await expect(page.getByTestId('checkin-privacy-notice')).toBeVisible();
+      await page.locator('#privacy-read').check();
+      await page.getByTestId('checkin-submit').click();
+      await expect(page.getByTestId('checkin-success')).toBeVisible({ timeout: 10_000 });
+
+      expect(sent.body?.vehiclePlate).toBe('TI123456');
+      expect(sent.body?.guests?.[0]).toMatchObject({
+        residenceStreet: 'Via Nassa 5',
+        residencePostalCode: '6900',
+        residenceCityName: 'Lugano',
+        residenceCountryName: 'Svizzera',
+        documentNumber: 'X1234567',
+      });
     });
 
     test('dashboard shows Alloggiati to send manually with overdue badge', async ({ page }) => {
@@ -450,7 +511,6 @@ test.describe('Italian Compliance Golden Path', () => {
 
       await expect(page.getByTestId('booking-alloggiati-section')).toBeVisible({ timeout: 15_000 });
       await expect(page.getByTestId('alloggiati-status-badge')).toHaveText(/Da inviare manualmente|To send manually/i);
-      // The document number is masked (CO-02): the full one is never in the page until the host reveals it.
       await expect(page.getByTestId('alloggiati-guest-summary')).toContainText('*****45AB');
       await expect(page.getByTestId('alloggiati-guest-summary')).not.toContainText('CA12345AB');
 

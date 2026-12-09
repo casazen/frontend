@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,36 +6,27 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 
-/**
- * From this many characters the composer shows how many are left; for a box with a shorter limit (the 1,000 characters of the messages of a
- * request on measure, SP-08e), from nine tenths of it.
- */
 const COUNTER_FROM = 1800;
 const counterFrom = (maxLength: number) => Math.min(COUNTER_FROM, Math.floor(maxLength * 0.9));
 
 const SHORT_DATE_TIME: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
-/** A message of a conversation as a reader sees it: who wrote it, what, when, and whether it is on its way. */
 export interface ThreadItem {
   id: string;
-  /** Written by the reader: the bubble goes on the right. */
   mine: boolean;
-  /** The name the reader sees ("Tu", the name of the host or of the guest). */
   author: string;
-  /** Plain text, shown as text (line breaks kept, never markup or links). */
   text: string;
-  /** UTC instant; `null` for a message that has not reached the server yet. */
   at: string | null;
   status?: 'sending' | 'failed';
 }
 
-interface MessageThreadProps {
-  items: ThreadItem[];
-  /** Accessible name of the log. */
+interface MessageThreadProps<T extends ThreadItem = ThreadItem> {
+  items: T[];
   label: string;
   emptyText: string;
-  /** Sends a message that failed again (the same one, with the same key). */
   onRetry?: (id: string) => void;
+  renderItem?: (item: T) => ReactNode;
+  className?: string;
 }
 
 /**
@@ -43,7 +34,7 @@ interface MessageThreadProps {
  * and the host's screens show the same thread with the same component. It keeps the newest message in view when the reader was at the
  * bottom, and leaves the scroll alone when the reader scrolled up; it never takes the focus.
  */
-export function MessageThread({ items, label, emptyText, onRetry }: MessageThreadProps) {
+export function MessageThread<T extends ThreadItem = ThreadItem>({ items, label, emptyText, onRetry, renderItem, className }: MessageThreadProps<T>) {
   const { t, i18n } = useTranslation();
   const logRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
@@ -65,13 +56,15 @@ export function MessageThread({ items, label, emptyText, onRetry }: MessageThrea
         const log = event.currentTarget;
         atBottom.current = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
       }}
-      className="max-h-80 min-h-24 space-y-3 overflow-y-auto rounded-md border bg-muted/30 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn('max-h-80 min-h-24 space-y-3 overflow-y-auto rounded-md border bg-muted/30 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
       data-testid="message-thread"
     >
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       ) : (
-        items.map((item) => (
+        items.map((item) => renderItem ? (
+          <Fragment key={item.id}>{renderItem(item)}</Fragment>
+        ) : (
           <div
             key={item.id}
             className={cn('flex flex-col gap-1', item.mine ? 'items-end' : 'items-start')}
@@ -84,8 +77,8 @@ export function MessageThread({ items, label, emptyText, onRetry }: MessageThrea
             </p>
             <div
               className={cn(
-                'max-w-[85%] whitespace-pre-wrap rounded-2xl border px-3 py-2 text-sm [overflow-wrap:anywhere]',
-                item.mine ? 'border-transparent bg-primary text-primary-foreground' : 'bg-card',
+                'max-w-[min(85%,60ch)] whitespace-pre-wrap rounded-2xl border px-3.5 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere]',
+                item.mine ? 'rounded-br-sm border-primary/20 bg-primary-soft text-primary-text' : 'rounded-bl-sm bg-card shadow-sm',
                 item.status === 'sending' && 'opacity-70',
               )}
             >
@@ -109,11 +102,9 @@ export function MessageThread({ items, label, emptyText, onRetry }: MessageThrea
 }
 
 interface MessageComposerProps {
-  /** Accessible name of the text area. */
   label: string;
   placeholder: string;
   maxLength: number;
-  /** Why a message cannot be sent now (offline…): the send button is off and the text typed stays. */
   disabledReason?: string | null;
   onSend: (text: string) => void;
 }

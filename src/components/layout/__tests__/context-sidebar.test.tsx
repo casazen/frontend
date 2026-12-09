@@ -74,6 +74,16 @@ describe('ContextSidebar (UI-04a)', () => {
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
   });
 
+  it('keeps contracts inside the property instead of a sidebar destination', () => {
+    arrange(['long-rent']);
+    renderSidebar('long-rent', '/app/long-rent/properties');
+
+    expect(screen.getByRole('link', { name: 'Immobili' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Contratti' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Altro' }));
+    expect(screen.queryByRole('link', { name: 'Contratti' })).not.toBeInTheDocument();
+  });
+
   it('ContextSidebar_SeveralAreas_HasTheAreaSwitcherInsteadOfTheIconTabs', () => {
     arrange(['short-rent', 'long-rent', 'supplier']);
     renderSidebar('short-rent');
@@ -88,30 +98,32 @@ describe('ContextSidebar (UI-04a)', () => {
     renderSidebar('admin', '/app/admin');
 
     expect(within(screen.getByTestId('area-header')).getByText('Console staff')).toBeInTheDocument();
-    expect(screen.getByText('v1.0.0 · Admin')).toBeInTheDocument();
+    expect(screen.queryByText('v1.0.0 · Admin')).not.toBeInTheDocument();
   });
 
   it('ContextSidebar_OtherAreas_ShowTheVersionLine', () => {
     arrange(['short-rent']);
     renderSidebar('short-rent');
 
-    expect(screen.getByText('v1.0.0 · casazen.io')).toBeInTheDocument();
+    expect(screen.queryByText('v1.0.0 · casazen.io')).not.toBeInTheDocument();
   });
 
-  it('ContextSidebar_ShortRent_ShowsAtMostEightEntriesInGroupsAndMore', () => {
+  it('ContextSidebar_ShortRent_ShowsMessagesInTheMainMenuAndSettingsAtTheFoot', () => {
     arrange(['short-rent']);
     renderSidebar('short-rent');
 
     const nav = screen.getByRole('navigation', { name: 'Menu Affitti brevi' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(8);
-    // The adempimenti are in the main menu, not tucked in "Altro".
+    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    expect(within(nav).getByRole('link', { name: 'Messaggi' })).toHaveAttribute('href', '/app/short-rent/messages');
     expect(within(within(nav).getByRole('group', { name: 'Ogni giorno' })).getByRole('link', { name: /Adempimenti/ })).toBeInTheDocument();
     const groups = within(nav).getAllByRole('group');
     expect(groups).toHaveLength(3);
     expect(groups[0]).toHaveAccessibleName('Ogni giorno');
     expect(groups[1]).toHaveAccessibleName('La tua offerta');
     expect(groups[2]).toHaveAccessibleName('Gestione');
-    expect(within(nav).getByRole('button', { name: 'Altro' })).toBeInTheDocument();
+    expect(within(nav).queryByRole('button', { name: 'Altro' })).not.toBeInTheDocument();
+    const foot = screen.getByRole('navigation', { name: 'Impostazioni e inviti' });
+    expect(within(foot).getAllByRole('link').map((link) => link.textContent)).toEqual(['Impostazioni']);
   });
 
   it('ContextSidebar_UserWithoutAPermission_DoesNotSeeTheEntryThatAsksForIt', () => {
@@ -128,7 +140,6 @@ describe('ContextSidebar (UI-04a)', () => {
     renderSidebar('short-rent');
 
     expect(within(screen.getByRole('link', { name: /Prenotazioni/ })).getByTestId('nav-count')).toHaveTextContent('2');
-    // The hook is given the entries of the menu: it asks for a count only where the menu has an entry that shows it.
     const entries = vi.mocked(useNavCounts).mock.calls[0][0];
     expect(entries.map((entry) => entry.path)).toContain('/app/short-rent/bookings');
     expect(entries.some((entry) => entry.navCount === 'bookingRequests')).toBe(true);
@@ -143,7 +154,6 @@ describe('ContextSidebar (UI-04a)', () => {
     const pill = within(link).getByTestId('nav-count');
     expect(pill).toHaveTextContent('4');
     expect(pill).toHaveAttribute('data-count-kind', 'compliance');
-    // Red, not the accent of the area: what the law dates is not a thing to answer like the others.
     expect(pill).toHaveClass('bg-destructive');
     expect(link).toHaveAccessibleName('Adempimenti, 4 adempimenti con rischio di sanzione');
   });
@@ -179,17 +189,15 @@ describe('ContextSidebar (UI-04a)', () => {
       expect(aside).toHaveClass('w-[4.5rem]');
       expect(aside).not.toHaveClass('w-64');
       expect(screen.getByTestId('sidebar-collapse-toggle')).toHaveAccessibleName('Espandi menu');
-      // Names stay for screen readers; the footer line and the group names go.
       expect(screen.getByRole('link', { name: 'Cruscotto' })).toBeInTheDocument();
       expect(screen.getByText('Cruscotto')).toHaveClass('sr-only');
       expect(screen.queryByText('v1.0.0 · casazen.io')).not.toBeInTheDocument();
       expect(screen.queryByText('Ogni giorno')).not.toBeInTheDocument();
-      // The area switcher keeps working on the icon alone.
       expect(screen.getByRole('button', { name: 'Area attuale: Affitti brevi. Cambia area' })).not.toHaveTextContent('Affitti brevi');
 
       fireEvent.click(screen.getByTestId('sidebar-collapse-toggle'));
       expect(screen.getByRole('complementary')).toHaveAttribute('data-collapsed', 'false');
-      expect(screen.getByText('v1.0.0 · casazen.io')).toBeInTheDocument();
+      expect(screen.queryByText('v1.0.0 · casazen.io')).not.toBeInTheDocument();
     });
 
     it('ContextSidebar_Collapsed_IsRememberedAndTheNextVisitStartsCollapsed', async () => {
@@ -200,7 +208,6 @@ describe('ContextSidebar (UI-04a)', () => {
       expect(JSON.parse(kept).state).toEqual({ sidebarCollapsed: true });
       unmount();
 
-      // A new visit: the memory starts empty and the store reads what the browser kept.
       useUiStore.setState({ sidebarCollapsed: false });
       window.localStorage.setItem(UI_STORE_STORAGE_KEY, kept);
       await act(async () => {
@@ -233,7 +240,6 @@ describe('ContextSidebar (UI-04a)', () => {
     });
   });
 
-  // UI-04b: from `md` to `lg` the sidebar is the rail of icons, with the names as tooltips on hover and on focus.
   describe('rail of a tablet', () => {
     it('ContextSidebar_Tablet_IsTheRailOfIconsEvenIfTheUserNeverReducedIt', () => {
       stubViewportWidth(820);
@@ -247,7 +253,8 @@ describe('ContextSidebar (UI-04a)', () => {
       expect(screen.getByText('Cruscotto')).toHaveClass('sr-only');
       expect(screen.queryByText('Ogni giorno')).not.toBeInTheDocument();
       expect(within(aside).getByRole('link', { name: 'Cruscotto' })).toBeInTheDocument();
-      expect(within(aside).getByRole('button', { name: 'Altro' })).toBeInTheDocument();
+      expect(within(aside).getByRole('link', { name: 'Impostazioni' })).toBeInTheDocument();
+      expect(screen.getByText('Impostazioni')).toHaveClass('sr-only');
     });
 
     it('ContextSidebar_Tablet_HasNoCollapseButtonAndNoFooterLine', () => {
@@ -255,7 +262,6 @@ describe('ContextSidebar (UI-04a)', () => {
       arrange(['short-rent']);
       renderSidebar('short-rent');
 
-      // Nothing to toggle: the width of the window decides. The version line does not fit in 72 px either.
       expect(screen.queryByTestId('sidebar-collapse-toggle')).not.toBeInTheDocument();
       expect(screen.queryByText('v1.0.0 · casazen.io')).not.toBeInTheDocument();
     });

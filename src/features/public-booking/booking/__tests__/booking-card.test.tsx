@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
 import { publicOrgApi } from '@/api/public-org.api';
 import { publicBookingApi } from '@/api/public-booking.api';
 import { freezeClock } from '@/test/clock';
-import { addDays } from '@/lib/stay-dates';
+import { addDays, nightsBetween } from '@/lib/stay-dates';
 import { BookingCard } from '../booking-card';
 import { BookingProvider } from '../booking-provider';
 import type { DirectBookingQuote, PublicCalendarDto, PublicPropertyDetailDto } from '@/types';
@@ -14,11 +15,6 @@ import type { DirectBookingQuote, PublicCalendarDto, PublicPropertyDetailDto } f
 vi.mock('@/api/public-org.api', () => ({ publicOrgApi: { getOrgPropertyCalendar: vi.fn() } }));
 vi.mock('@/api/public-booking.api', () => ({ publicBookingApi: { quoteDirectBooking: vi.fn() } }));
 
-/**
- * The booking card is money: the total it shows is the one the server worked out and the one the checkout will charge. Here the
- * server's total is NOT the sum of the nights, the cleaning and the rate shown elsewhere (it holds a tourist tax and a weekend
- * night), so a card that added things up by itself would show another number.
- */
 const TODAY = '2026-10-05';
 const PROPERTY_ID = '6f1c2b8e-3a4d-4e5f-8a9b-0c1d2e3f4a5b';
 
@@ -78,6 +74,21 @@ const quote: DirectBookingQuote = {
   ],
 };
 
+function refusal(data: unknown): AxiosError {
+  const config = { headers: new AxiosHeaders() } as InternalAxiosRequestConfig;
+  return new AxiosError('Request failed', AxiosError.ERR_BAD_REQUEST, config, {}, {
+    status: 422,
+    data,
+    statusText: '',
+    headers: {},
+    config,
+  });
+}
+
+function calendarWith(rules: Record<string, Partial<PublicCalendarDto['days'][number]>>): PublicCalendarDto {
+  return { ...calendar, days: calendar.days.map((day) => ({ ...day, ...rules[day.date] })) };
+}
+
 function renderCard(search: string, home: PublicPropertyDetailDto = property) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -109,7 +120,6 @@ describe('BookingCard', () => {
     renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
 
     await waitFor(() => expect(screen.getByTestId('booking-price')).toHaveTextContent('519,50'));
-    // Not 3 x 150 + 40 = 490, not the 507 of the lodging: the total is the one of the quote, to the cent.
     expect(screen.getByTestId('booking-price')).not.toHaveTextContent('490');
     expect(screen.getByTestId('price-breakdown-total')).toHaveTextContent('519,50');
     expect(screen.getByTestId('booking-announce')).toHaveTextContent('519,50');
@@ -121,7 +131,6 @@ describe('BookingCard', () => {
   });
 
   it('BookingCard_HouseInSwissFrancs_WritesEveryAmountOfTheServerInFrancsNotInEuros', async () => {
-    // CHF-MONEY: the quote and the calendar say the currency of the house, and the card writes the amounts in it.
     vi.mocked(publicOrgApi.getOrgPropertyCalendar).mockResolvedValue({ ...calendar, currency: 'CHF' });
     vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({ ...quote, currency: 'CHF' });
     renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2', { ...property, currency: 'CHF' });
@@ -156,7 +165,6 @@ describe('BookingCard', () => {
     renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2&pets=1', { ...property, petsPolicy: 'Yes' });
 
     await waitFor(() => expect(screen.getByTestId('booking-price')).toHaveTextContent('519,50'));
-    // What the guest said travels with the stay: the checkout reads it from the address and tells the host.
     expect(screen.getByTestId('booking-cta')).toHaveAttribute('href', expect.stringContaining('pets=1'));
     expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
   });
@@ -167,11 +175,9 @@ describe('BookingCard', () => {
     const problem = await screen.findByTestId('stay-problem');
     expect(problem).toHaveAttribute('data-problem', 'petsNotAllowed');
     expect(problem).toHaveTextContent('Questa casa non ammette animali');
-    // Not booked into a home without them as if the guest had not said it: no quote is asked and the button leads nowhere.
     expect(publicBookingApi.quoteDirectBooking).not.toHaveBeenCalled();
     expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
 
-    // The way out: the guest travels without the pet, and the stay can be booked.
     fireEvent.click(screen.getByTestId('stay-problem-exit'));
     await waitFor(() => expect(screen.getByTestId('booking-price')).toHaveTextContent('519,50'));
     expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
@@ -183,5 +189,156 @@ describe('BookingCard', () => {
 
     await waitFor(() => expect(screen.getByTestId('booking-price')).toHaveTextContent('519,50'));
     expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+  });
+
+  /**
+   * The rules the host set on the nights (E08/F05/US01, NF-36): the calendar of the home carries them, so the card says what is wrong and
+   * where to go as soon as the calendar is in (what the server answered meanwhile is not shown), and when the server refuses all the same
+   * it is said with its own sentence, never as «failed».
+   */
+  describe('the rules of the host on the nights', () => {
+    it('BookingCard_ArrivalOnANightClosedToArrival_SaysSoOffersTheFirstOpenDatesAndNoCheckout', async () => {
+      vi.mocked(publicOrgApi.getOrgPropertyCalendar).mockResolvedValue(calendarWith({ '2026-10-16': { closedToArrival: true } }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'arrivalClosed');
+      expect(problem).toHaveTextContent('Gli arrivi sono chiusi il 16 ottobre.');
+      expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
+
+      expect(screen.getByTestId('stay-problem-exit')).toHaveTextContent('Prime date libere');
+      fireEvent.click(screen.getByTestId('stay-problem-exit'));
+      await waitFor(() =>
+        expect(publicBookingApi.quoteDirectBooking).toHaveBeenCalledWith(
+          expect.objectContaining({ checkInDate: '2026-10-17', checkOutDate: '2026-10-20' }),
+          expect.anything(),
+        ),
+      );
+      expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+    });
+
+    it('BookingCard_DepartureOnADayClosedToDeparture_SaysSoAndOffersTheFirstOpenDates', async () => {
+      vi.mocked(publicOrgApi.getOrgPropertyCalendar).mockResolvedValue(calendarWith({ '2026-10-19': { closedToDeparture: true } }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'departureClosed');
+      expect(problem).toHaveTextContent('Le partenze sono chiuse il 19 ottobre.');
+      expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
+
+      fireEvent.click(screen.getByTestId('stay-problem-exit'));
+      await waitFor(() =>
+        expect(publicBookingApi.quoteDirectBooking).toHaveBeenCalledWith(
+          expect.objectContaining({ checkInDate: '2026-10-17', checkOutDate: '2026-10-20' }),
+          expect.anything(),
+        ),
+      );
+      expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+    });
+
+    it('BookingCard_StayLongerThanTheMaximumOfItsArrival_SaysTheMaximumAndOffersNoCheckout', async () => {
+      vi.mocked(publicOrgApi.getOrgPropertyCalendar).mockResolvedValue(calendarWith({ '2026-10-16': { maxNights: 2 } }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'maxNights');
+      expect(problem).toHaveTextContent('Il soggiorno massimo è di 2 notti.');
+      expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
+    });
+
+    it('BookingCard_ArrivalOutsideTheAdvanceWindow_SaysSoAndTheWayOutLooksFromToday', async () => {
+      const rules = Object.fromEntries(calendar.days.map((day) => [day.date, { maxAdvanceDays: 7 }]));
+      vi.mocked(publicOrgApi.getOrgPropertyCalendar).mockResolvedValue(calendarWith(rules));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'advance');
+      expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
+
+      fireEvent.click(screen.getByTestId('stay-problem-exit'));
+      await waitFor(() =>
+        expect(publicBookingApi.quoteDirectBooking).toHaveBeenCalledWith(
+          expect.objectContaining({ checkInDate: '2026-10-05', checkOutDate: '2026-10-08' }),
+          expect.anything(),
+        ),
+      );
+      expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+    });
+
+    it.each([
+      ['direct_booking_arrival_closed', 'arrivalClosed', 'Gli arrivi sono chiusi il 16 ottobre.'],
+      ['direct_booking_departure_closed', 'departureClosed', 'Le partenze sono chiuse il 19 ottobre.'],
+      ['direct_booking_max_nights_exceeded', 'maxNights', 'Il soggiorno massimo è di 2 notti.'],
+      ['direct_booking_advance_too_short', 'advance', 'Queste date non si possono prenotare con questo anticipo.'],
+      ['direct_booking_advance_too_long', 'advance', 'Queste date non si possono prenotare con questo anticipo.'],
+      ['direct_booking_min_nights_not_met', 'minNights', 'Il soggiorno minimo è di 2 notti.'],
+    ])('BookingCard_QuoteRefusedWith_%s_SaysTheRuleWithAWayOutAndNeverTheGenericFailure', async (code, kind, sentence) => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockRejectedValue(refusal({ code, date: '2026-10-16', limit: 2 }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', kind);
+      expect(problem).toHaveTextContent(sentence);
+      expect(problem).not.toHaveTextContent(i18n.t('propertyBooking.quote.failed'));
+      expect(screen.getByTestId('stay-problem-exit')).toBeInTheDocument();
+      expect(screen.getByTestId('booking-cta')).not.toHaveAttribute('href');
+    });
+
+    it('BookingCard_QuoteRefusedForTheMinimumOfTheArrivalDate_SaysTheNumberOfTheServerAndStretchesTheStayToIt', async () => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockImplementation(async (payload) => {
+        const nights = nightsBetween(payload.checkInDate, payload.checkOutDate);
+        if (nights < 5) throw refusal({ code: 'direct_booking_min_nights_not_met', limit: 5 });
+        return { ...quote, checkInDate: payload.checkInDate, checkOutDate: payload.checkOutDate, nights };
+      });
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      expect(await screen.findByTestId('stay-problem')).toHaveTextContent('Il soggiorno minimo è di 5 notti.');
+
+      expect(screen.getByTestId('stay-problem-exit')).toHaveTextContent('Allunga fino a 5 notti');
+      fireEvent.click(screen.getByTestId('stay-problem-exit'));
+      await waitFor(() =>
+        expect(publicBookingApi.quoteDirectBooking).toHaveBeenCalledWith(
+          expect.objectContaining({ checkInDate: '2026-10-16', checkOutDate: '2026-10-21' }),
+          expect.anything(),
+        ),
+      );
+      await waitFor(() => expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument());
+    });
+
+    it('BookingCard_QuoteRefusedForAMinimumThatIsNotAboveTheStay_OffersNoShorterStayOnlyToClearTheDates', async () => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockRejectedValue(refusal({ code: 'direct_booking_min_nights_not_met' }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2', { ...property, minNights: 2 });
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'minNights');
+      expect(problem).toHaveTextContent('Il soggiorno minimo è di 2 notti.');
+      expect(screen.getByTestId('stay-problem-exit')).toHaveTextContent(i18n.t('propertyBooking.problem.clearDates'));
+      expect(problem).not.toHaveTextContent('Allunga');
+    });
+
+    it('BookingCard_QuoteRefusedForTheMaximumWithoutALimit_DoesNotInventANumber', async () => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockRejectedValue(refusal({ code: 'direct_booking_max_nights_exceeded' }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      const problem = await screen.findByTestId('stay-problem');
+      expect(problem).toHaveAttribute('data-problem', 'maxNights');
+      expect(problem).toHaveTextContent('Il soggiorno supera il massimo consentito per questo arrivo.');
+      expect(problem).not.toHaveTextContent('propertyBooking.problem');
+    });
+
+    it('BookingCard_QuoteRefusedWithACodeOfNoRule_IsStillTheGenericFailure', async () => {
+      vi.mocked(publicBookingApi.quoteDirectBooking).mockRejectedValue(refusal({ code: 'something_else' }));
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      expect(await screen.findByTestId('booking-quote-error')).toHaveTextContent(i18n.t('propertyBooking.quote.failed'));
+      expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+    });
+
+    it('BookingCard_CalendarWithNoRuleAtAll_BehavesAsItAlwaysDid', async () => {
+      renderCard('?checkin=2026-10-16&checkout=2026-10-19&guests=2');
+
+      await waitFor(() => expect(screen.getByTestId('booking-price')).toHaveTextContent('519,50'));
+      expect(screen.queryByTestId('stay-problem')).not.toBeInTheDocument();
+    });
   });
 });

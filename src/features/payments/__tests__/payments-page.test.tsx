@@ -10,6 +10,7 @@ import type { PaymentListItem } from '@/types';
 import { PaymentsPage } from '../payments-page';
 
 vi.mock('@/api/payments.api', () => ({ paymentsApi: { getAll: vi.fn() } }));
+vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: [] }) }));
 vi.mock('sonner', () => ({
   toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn(), dismiss: vi.fn() }),
   Toaster: () => null,
@@ -24,7 +25,6 @@ vi.mock('@/components/layout/page-header', () => ({
 }));
 vi.mock('@/features/bookings/components/bookings-section-tabs', () => ({ BookingsSectionTabs: () => null }));
 
-/** Today in these tests (Europe/Rome): 1 November 2026. */
 const NOW = new Date('2026-11-01T10:00:00Z');
 
 function payment(overrides: Partial<PaymentListItem>): PaymentListItem {
@@ -90,11 +90,10 @@ function renderPage(rows: PaymentListItem[], initial = '/app/short-rent/payments
   );
 }
 
-/** The guests of the rows in the table, in the order of `GUESTS`. */
 async function shownGuests(): Promise<string[]> {
   const table = await screen.findByRole('table', { name: 'Pagamenti' });
   const cells = within(table).getAllByRole('rowheader').map((cell) => cell.textContent ?? '');
-  return GUESTS.filter((guest) => cells.some((text) => text.startsWith(guest)));
+  return GUESTS.filter((guest) => cells.some((text) => text.includes(guest)));
 }
 
 const address = () => screen.getByTestId('search').textContent;
@@ -117,10 +116,8 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
   it('PaymentsPage_Opens_OnInArrivoWithTheStaysThatAreComingOrOn', async () => {
     renderPage(ALL_ROWS);
 
-    // The stay that ends today is still on; the past ones, the cancelled and the refunded are not here.
     expect(await shownGuests()).toEqual(['Anna Futura', 'Bruno Presto', 'Carla Oggi']);
     expect(screen.getByTestId('list-chip-incoming')).toHaveAttribute('aria-pressed', 'true');
-    // The page opens on it without a word in the address.
     expect(address()).toBe('');
   });
 
@@ -159,7 +156,6 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
 
     fireEvent.click(screen.getByTestId('list-chip-toCollect'));
 
-    // «In arrivo» does not have Elena (her stay is over); «Da incassare» does.
     expect(await shownGuests()).toEqual(['Bruno Presto', 'Carla Oggi', 'Elena Scaduta']);
   });
 
@@ -181,10 +177,60 @@ describe('PaymentsPage, the quick filters (SR-04c)', { timeout: 20000 }, () => {
     expect(address()).toBe('?chip=all');
   });
 
+  it('PaymentsPage_ARow_ShowsTheInitialsOfTheGuestAndThePayPalLogoInPlaceOfTheWord', async () => {
+    renderPage([payment({ id: 'pp', guestName: 'Anna Futura', method: 'PayPal' }), payment({ id: 'cc', guestName: 'Bruno Presto', method: 'CreditCard' })]);
+
+    const table = await screen.findByRole('table', { name: 'Pagamenti' });
+    const [paypal, card] = within(table).getAllByRole('row').slice(1);
+    expect(paypal.querySelector('[data-monogram]')).toHaveTextContent('AF');
+    expect(paypal.querySelector('[data-brand-logo="PayPal"] img')).toHaveAttribute('src', '/integrations/payments/paypal.webp');
+    expect(within(paypal).getByText('PayPal')).toHaveClass('sr-only');
+    expect(card.querySelector('[data-brand-logo]')).toBeNull();
+    expect(within(card).getByText('Carta di credito')).toBeVisible();
+  });
+
   it('PaymentsPage_ASearchThatFindsNothing_KeepsTheGenericWords', async () => {
     renderPage(ALL_ROWS, '/app/short-rent/payments?q=zzz');
 
     expect(await screen.findByText('Nessun pagamento con questi filtri')).toBeInTheDocument();
     expect(screen.queryByText('Nessun incasso in arrivo')).not.toBeInTheDocument();
+  });
+});
+
+describe('PaymentsPage, the numbers of the month', { timeout: 20000 }, () => {
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    await i18n.changeLanguage('it');
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
+
+  it('PaymentsPage_FrancsAndEuros_AreSummedApartAndNeverTogether', async () => {
+    renderPage([
+      payment({ id: 'eur', processedAt: '2026-11-01T08:00:00Z' }),
+      payment({ id: 'chf', currency: 'CHF', amount: 250, amountCents: 25000, processedAt: '2026-11-01T08:00:00Z' }),
+    ]);
+
+    const collected = await screen.findByTestId('payments-summary-collected');
+
+    expect(collected).toHaveTextContent('100,00 €');
+    expect(collected).toHaveTextContent('250,00 CHF');
+    expect(collected).not.toHaveTextContent('350,00');
+  });
+
+  it('PaymentsPage_OnlyEuros_ShowsOneAmountInEuro', async () => {
+    renderPage([payment({ id: 'eur', processedAt: '2026-11-01T08:00:00Z' })]);
+
+    const collected = await screen.findByTestId('payments-summary-collected');
+
+    expect(collected).toHaveTextContent('100,00 €');
+    expect(collected).not.toHaveTextContent('CHF');
   });
 });

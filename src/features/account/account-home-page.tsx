@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ChevronRight } from 'lucide-react';
+import { Building2, ChevronRight, CreditCard, MailPlus, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { ActivityList, FocusBlock, PlainSection, StatStrip, StatTile, type CalmAction } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -24,9 +24,10 @@ import {
   buildHomeItems,
   reachableEntry,
   type HomeItem,
+  type HomeItemKind,
   type Reach,
 } from './account-home-model';
-import { activityPhrase } from './activity-phrases';
+import { activityActor, activityPhrase } from './activity-phrases';
 
 /** The words of an item of the home: what it says and, when there is something to add, why or since when. */
 function describeItem(item: HomeItem, t: TFunction): { title: string; body?: string } {
@@ -50,15 +51,10 @@ function describeItem(item: HomeItem, t: TFunction): { title: string; body?: str
   }
 }
 
-/** The log sends UTC instants; one without a zone mark would be read as local time. */
 function asInstant(when: string): string {
   return /(?:Z|[+-]\d{2}:?\d{2})$/i.test(when) ? when : `${when}Z`;
 }
 
-/**
- * Where "Niente di urgente" leads: the people or the properties of the account once those pages exist; until then the first area the
- * person works in, and the profile for who works in none.
- */
 function onwardAction(reach: Reach, getDefaultRoute: (area: AppContextKey) => string, t: TFunction): CalmAction {
   const entry = reachableEntry([ACCOUNT_PEOPLE_PATH, ACCOUNT_PROPERTIES_PATH], reach);
   if (entry) return { label: t('account.home.open', { name: getNavLabel(entry, t) }), href: entry.path };
@@ -69,29 +65,37 @@ function onwardAction(reach: Reach, getDefaultRoute: (area: AppContextKey) => st
   return { label: t('account.home.open', { name: t('nav.profile') }), href: ACCOUNT_PROFILE_PATH };
 }
 
+const ITEM_ICONS: Record<HomeItemKind, LucideIcon> = { billing: CreditCard, invitations: MailPlus, properties: Building2, alloggiati: ShieldCheck };
+
 /** A thing that waits for a look: a link to the page that solves it when there is one, otherwise only the sentence. */
 function AttentionRow({ item, href }: { item: HomeItem; href: string | undefined }) {
   const { t } = useTranslation();
   const { title, body } = describeItem(item, t);
+  const Icon = ITEM_ICONS[item.kind];
   const text = (
-    <span className="min-w-0">
-      <span className="block break-words font-medium">{title}</span>
-      {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+    <span className="flex min-w-0 items-start gap-3">
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-foreground/70">
+        <Icon className="size-[18px]" />
+      </span>
+      <span className="min-w-0">
+        <span className="block break-words font-medium">{title}</span>
+        {body ? <span className="mt-0.5 block break-words text-sm text-foreground/70">{body}</span> : null}
+      </span>
     </span>
   );
 
   return (
-    <li>
+    <li className="rounded-lg border bg-card">
       {href !== undefined ? (
         <Link
           to={href}
-          className="flex min-h-11 items-center justify-between gap-3 py-3 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 items-center justify-between gap-3 rounded-lg p-3 outline-hidden hover:bg-primary-soft hover:underline focus-visible:ring-2 focus-visible:ring-ring"
         >
           {text}
           <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
         </Link>
       ) : (
-        <div className="py-3">{text}</div>
+        <div className="p-3">{text}</div>
       )}
     </li>
   );
@@ -109,7 +113,6 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
     return byUserId;
   }, [members.data]);
 
-  // Names that cannot be read would turn every person into a "former member": better no list than a wrong one.
   if (members.isError) return null;
 
   const logHref = reachableEntry([ACCOUNT_ACTIVITY_PATH], reach)?.path;
@@ -126,7 +129,7 @@ function RecentActivity({ entries, reach }: { entries: OrgActivityEntry[]; reach
           id: entry.id,
           at: asInstant(entry.when),
           text: activityPhrase(entry, { t, memberName }),
-          actor: entry.actorUserId ? (memberName(entry.actorUserId) ?? t('account.activity.formerMember')) : t('account.activity.system'),
+          actor: activityActor(entry, { t, memberName }),
         }))}
       />
     );
@@ -146,7 +149,6 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
   const portal = useOpenBillingPortal();
   const reach: Reach = { contexts, hasPermission };
 
-  // What each item can do: the failed payment opens the billing portal of Stripe; the others lead to a page, if the page is there.
   const resolved: { item: HomeItem; action: CalmAction | null }[] = buildHomeItems(overview).map((item) => {
     const entry = item.kind === 'billing' ? undefined : reachableEntry(item.destinations, reach);
     const action: CalmAction | null =
@@ -158,7 +160,6 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
     return { item, action };
   });
 
-  // "Adesso" is the first thing that has a way out. One that has none yet waits below, as a sentence.
   const now = resolved.find((candidate): candidate is { item: HomeItem; action: CalmAction } => candidate.action !== null);
   const later = resolved.filter((candidate) => candidate !== now);
   const nowText = now ? describeItem(now.item, t) : null;
@@ -183,7 +184,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
 
       {later.length > 0 ? (
         <PlainSection title={t('account.home.attention')} count={later.length}>
-          <ul role="list" className="divide-y divide-border border-y border-border">
+          <ul role="list" className="grid gap-2 sm:grid-cols-2">
             {later.map(({ item, action }) => (
               <AttentionRow key={item.kind} item={item} href={action?.href} />
             ))}
@@ -195,6 +196,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         {overview.seats && people !== null ? (
           <StatTile
             label={t('account.home.numbers.people')}
+            icon={Users}
             value={people}
             delta={overview.seats.unlimited ? t('account.home.numbers.seatsUnlimited') : t('account.home.numbers.seatsOf', { count: overview.seats.max })}
             href={peopleHref}
@@ -203,6 +205,7 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
         {overview.properties ? (
           <StatTile
             label={t('account.home.numbers.properties')}
+            icon={Building2}
             value={overview.properties.total}
             delta={t('account.home.numbers.byMode', { short: overview.properties.short, long: overview.properties.long })}
             href={propertiesHref}
@@ -215,12 +218,6 @@ function HomeBody({ overview }: { overview: OrgOverview }) {
   );
 }
 
-/**
- * Home of the account area (AM-04): what asks for a look now, the few numbers of the account and what the team did lately, from the
- * one overview the backend gives to the owner and the administrators (`GET /api/orgs/me/overview`). A single highlighted block
- * (`FocusBlock`), the rest quiet. Every link is to a page that exists for this person; what the next tasks bring (people, the
- * properties of the account, the log) lights up here by itself when its page enters the route manifest.
- */
 export function AccountHomePage() {
   const { t } = useTranslation();
   const overview = useOrgOverview();

@@ -5,7 +5,10 @@
  * the access is by invitation and shows no link.
  */
 
-/** `mailto:` link to ask for an invitation, or null when the contact address is not configured (no address is invented). */
 export function inviteHref(email: string | null, subject: string): string | null {
   return email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : null;
+}
+
+export function referralHref(subject: string, body: string): string {
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

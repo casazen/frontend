@@ -1,34 +1,58 @@
 import { z, type ZodType } from 'zod';
 import type { FieldValues } from 'react-hook-form';
 import { isOpenBlocker } from '@/features/compliance/activation-wizard-model';
-import { ACCOMMODATION_TYPES } from '@/types';
-import type { AccommodationType, CreatePropertyDto, PartiesPolicy, PetsPolicy, Property, SmokingPolicy, UpdatePropertyDto } from '@/types';
+import {
+  LISTING_DESCRIPTION_MAX,
+  LISTING_TITLE_MAX,
+  emptyTextDrafts,
+  textDraftsFromProfile,
+  type ListingTextDraft,
+} from '@/lib/listing-texts';
+import { PHOTO_CAPTION_MAX, photoMetaDraftsFromServer, type PhotoMetaDraft } from '@/lib/listing-photos';
+import { ACCOMMODATION_TYPES, BED_TYPES, PROPERTY_ROOM_TYPES } from '@/types';
+import type {
+  AccommodationType,
+  ChildrenPolicy,
+  CreatePropertyDto,
+  PartiesPolicy,
+  PetFeeUnit,
+  PetsPolicy,
+  Property,
+  PropertyPhotoMeta,
+  PropertyRoom,
+  SiteProfile,
+  SmokingPolicy,
+  StayDiscountTier,
+  UpdatePropertyDto,
+} from '@/types';
 import type { ComplianceWizardStep } from '@/types/compliance.types';
 import { DEFAULT_PROPERTY_TIMEZONE } from '../schemas/property.schema';
+import {
+  MAX_BEDS_OF_A_KIND,
+  MAX_ROOMS,
+  MAX_TOTAL_BEDS,
+  MIN_TOTAL_BEDS,
+  bedroomCount,
+  roomDraftsFromServer,
+  totalBeds,
+  type RoomDraft,
+} from './rooms-model';
+import { MAX_STAY_DISCOUNTS, stayDiscountDraftsFromServer, stayDiscountProblem, type StayDiscountDraft } from './stay-discounts-model';
+import { MAX_CHILD_BANDS, childBandDraftsFromServer, childBandProblem, childRateBands, type ChildBandDraft } from './stay-supplements-model';
 
-/** The steps of «Aggiungi immobile», in order. The address carries the id (`?step=photos`), so a step can be linked to. */
-export const WIZARD_STEP_IDS = ['base', 'photos', 'amenities', 'rules', 'prices', 'finish'] as const;
-export type WizardStepId = (typeof WIZARD_STEP_IDS)[number];
+import { WIZARD_STEP_IDS, type WizardStepId } from './property-setup-progress';
+export { WIZARD_STEP_IDS, type WizardStepId } from './property-setup-progress';
 
-/** Name of the query parameter that carries the property once it exists on the server (the end of the first step). */
 export const PROPERTY_ID_PARAM = 'propertyId';
 
-/**
- * What the host answers in the wizard. `WizardShell` holds them as the values of its form; the step lives in the address
- * (`?step=`) and the property, once created, in `?propertyId=`.
- */
 export interface PropertyWizardValues {
-  // 1 · Dati base
   accommodationType: AccommodationType | '';
   name: string;
   address: string;
-  /** Piano e interno, optional. */
   unit: string;
-  /** ISTAT code of the comune chosen from the official list. */
   comuneIstatCode: string;
-  /** The comune's name: what is stored as the city of the property. */
   city: string;
-  /** Optional: an Italian postal code, 5 digits. */
+  country: 'IT' | 'CH' | '';
   postalCode: string;
   maxGuests: number;
   bedrooms: number;
@@ -36,43 +60,57 @@ export interface PropertyWizardValues {
   bathrooms: number;
   /** Optional, whole square metres; text because it is typed. */
   areaSqm: string;
-  // 2 · Foto e annuncio (the photos themselves are on the server, not in the form)
-  /** The headline of the listing; blank = the listing uses the name. */
+  rooms: RoomDraft[];
+  photoMeta: PhotoMetaDraft[];
+  amenities: string[];
   listingTitle: string;
   description: string;
-  // 3 · Dotazioni (the ones the host chooses here; PetFriendly and SmokingAllowed follow the house rules)
-  amenities: string[];
-  // 4 · Regole. Times are `HH:mm`; blank = the host did not say.
+  texts: Record<string, ListingTextDraft>;
   checkInFrom: string;
   checkOutBy: string;
   smokingPolicy: SmokingPolicy | '';
   petsPolicy: PetsPolicy | '';
   partiesPolicy: PartiesPolicy | '';
-  /** Quiet hours come as a pair: both or none. */
+  childrenPolicy: ChildrenPolicy | '';
   quietHoursFrom: string;
   quietHoursTo: string;
-  /** Euros a night for each extra guest, as typed; blank = extra guests are not accepted. */
   extraGuestFee: string;
-  /** One of the catalog; blank = none chosen (the refund then follows the default rule of the booking site). */
   cancellationPolicyId: string;
   houseRules: string;
-  // 5 · Prezzi. The amounts are typed, so they are text here and numbers in what is sent.
   nightlyRate: string;
-  /** Percent on the nights that start on a Friday or a Saturday; blank = none. */
   weekendSurcharge: string;
   cleaningFee: string;
-  /** 1 = no minimum. */
   minNights: number;
-  // 6 · «Mostra la casa sul sito» (PublishedOnSite). It never publishes by itself: the activation decides what can be shown.
+  stayDiscounts: StayDiscountDraft[];
+  childBands: ChildBandDraft[];
+  petFee: string;
+  petFeeUnit: PetFeeUnit;
+  skipChannels: string[];
   publishedOnSite: boolean;
 }
 
 type StepSchema = ZodType<unknown, FieldValues>;
 
-/** A civic number, or «snc» (senza numero civico), somewhere in the address. */
 const CIVIC_NUMBER = /\d|\bsnc\b|\bs\.\s?n\.\s?c\.?/i;
 
-/** The limits are the ones of the API and of the form of today (`property.schema.ts`): whole numbers, a studio flat has 0 bedrooms. */
+const roomSchema = z.object({
+  key: z.string(),
+  type: z.enum(PROPERTY_ROOM_TYPES),
+  beds: z
+    .array(z.object({ type: z.enum(BED_TYPES), count: z.number().int().min(1, 'propertyWizard.validation.rooms.bedCount').max(MAX_BEDS_OF_A_KIND, 'propertyWizard.validation.rooms.bedCount') }))
+    .max(BED_TYPES.length, 'propertyWizard.validation.rooms.bedCount'),
+});
+
+const roomsSchema = z
+  .array(roomSchema)
+  .max(MAX_ROOMS, 'propertyWizard.validation.rooms.max')
+  .superRefine((rooms, context) => {
+    if (rooms.length === 0) return;
+    const beds = totalBeds(rooms);
+    if (beds < MIN_TOTAL_BEDS) context.addIssue({ code: 'custom', message: 'propertyWizard.validation.rooms.noBed' });
+    else if (beds > MAX_TOTAL_BEDS) context.addIssue({ code: 'custom', message: 'propertyWizard.validation.rooms.tooManyBeds' });
+  });
+
 export const baseStepSchema: StepSchema = z.object({
   accommodationType: z.enum(ACCOMMODATION_TYPES).or(z.literal('')),
   name: z.string().trim().min(3, 'propertyWizard.validation.name.min').max(100, 'propertyWizard.validation.name.max'),
@@ -84,26 +122,90 @@ export const baseStepSchema: StepSchema = z.object({
     .refine((value) => CIVIC_NUMBER.test(value), 'propertyWizard.validation.address.civic'),
   unit: z.string().max(30, 'propertyWizard.validation.unit.max'),
   // The comune is what the regional rules, the CIN check and the tourist tax follow: it is chosen from the official list.
-  comuneIstatCode: z.string().regex(/^[0-9]{6}$/, 'propertyWizard.validation.comune.required'),
+  comuneIstatCode: z.string(),
   city: z.string().min(2, 'propertyWizard.validation.comune.required'),
-  postalCode: z.string().trim().regex(/^(\d{5})?$/, 'propertyWizard.validation.postalCode.format'),
+  country: z.enum(['IT', 'CH'], { error: 'property.form.chooseCountry' }),
+  postalCode: z.string().trim().regex(/^(\d{4,5})?$/, 'propertyWizard.validation.postalCode.format'),
   maxGuests: z.number({ error: 'propertyWizard.validation.maxGuests' }).int().min(1, 'propertyWizard.validation.maxGuests').max(100, 'propertyWizard.validation.maxGuests'),
   bedrooms: z.number({ error: 'propertyWizard.validation.bedrooms' }).int().min(0, 'propertyWizard.validation.bedrooms').max(100, 'propertyWizard.validation.bedrooms'),
   beds: z.number({ error: 'propertyWizard.validation.beds' }).int().min(1, 'propertyWizard.validation.beds').max(100, 'propertyWizard.validation.beds'),
   bathrooms: z.number({ error: 'propertyWizard.validation.bathrooms' }).int().min(1, 'propertyWizard.validation.bathrooms').max(50, 'propertyWizard.validation.bathrooms'),
   areaSqm: z.string().trim().regex(/^(\d{1,4})?$/, 'propertyWizard.validation.areaSqm').refine((value) => value === '' || Number(value) >= 1, 'propertyWizard.validation.areaSqm'),
+  rooms: roomsSchema,
+}).superRefine((value, context) => {
+  if (value.country === 'IT' && !/^[0-9]{6}$/.test(value.comuneIstatCode))
+    context.addIssue({ code: 'custom', path: ['comuneIstatCode'], message: 'propertyWizard.validation.comune.required' });
+  if (value.postalCode && value.postalCode.length !== (value.country === 'CH' ? 4 : 5))
+    context.addIssue({ code: 'custom', path: ['postalCode'], message: 'propertyWizard.validation.postalCode.format' });
 });
 
 /**
- * The headline and the description of the listing (step 2). The photos are optional, so is the text: blank is a valid answer. The limits are
- * the API's (`LISTING_TITLE_MAX`, `LISTING_DESCRIPTION_MAX`): the description the AI writes has three or four paragraphs.
+ * The photos (step 2). They are optional, so are their captions: blank is a valid answer. A caption in English needs the one in Italian
+ * (the API refuses it otherwise, 422 `property_site_profile_italian_required`), and none is longer than the API allows.
  */
 export const photosStepSchema: StepSchema = z.object({
-  listingTitle: z.string().trim().max(60, 'propertyWizard.validation.listingTitle'),
-  description: z.string().trim().max(2000, 'propertyWizard.validation.description'),
+  photoMeta: z.array(
+    z
+      .object({
+        url: z.string(),
+        altIt: z.string().trim().max(PHOTO_CAPTION_MAX, 'propertyWizard.validation.photos.captionMax'),
+        altEn: z.string().trim().max(PHOTO_CAPTION_MAX, 'propertyWizard.validation.photos.captionMax'),
+        roomId: z.string(),
+      })
+      .superRefine((photo, context) => {
+        if (photo.altEn.trim() !== '' && photo.altIt.trim() === '') {
+          context.addIssue({ code: 'custom', path: ['altIt'], message: 'propertyWizard.validation.photos.italianRequired' });
+        }
+      }),
+  ),
 });
 
-/** An amount in euros as typed (a comma or a point for the cents): the number, or `null` when it is not one. */
+const listingExtraShape = { spaces: z.string().max(1000).optional(), access: z.string().max(1000).optional(), neighborhood: z.string().max(1000).optional(), transport: z.string().max(1000).optional(), rules: z.string().max(1000).optional() };
+
+const listingTitleOf = (message: string) => z.string().trim().min(1, message).max(LISTING_TITLE_MAX, 'propertyWizard.validation.listingTitle');
+const listingTextOf = (message: string) => z.string().trim().min(1, message).max(LISTING_DESCRIPTION_MAX, 'propertyWizard.validation.description');
+
+export const descriptionsStepSchema: StepSchema = z.object({
+  listingTitle: listingTitleOf('propertyWizard.validation.descriptions.itTitle'),
+  description: listingTextOf('propertyWizard.validation.descriptions.itDescription'),
+  texts: z
+    .object({
+      en: z.object({
+        ...listingExtraShape,
+        title: listingTitleOf('propertyWizard.validation.descriptions.enTitle'),
+        description: listingTextOf('propertyWizard.validation.descriptions.enDescription'),
+      }),
+    })
+    .catchall(
+      z.object({
+        ...listingExtraShape,
+        title: z.string().trim().max(LISTING_TITLE_MAX, 'propertyWizard.validation.listingTitle'),
+        description: z.string().trim().max(LISTING_DESCRIPTION_MAX, 'propertyWizard.validation.description'),
+      }),
+    ),
+});
+
+/**
+ * What «Salva e chiudi» checks on the descriptions step: the lengths only. The step asks for the four required texts before «Avanti» (the
+ * channels take no listing without them), but leaving to finish later must not be refused: it saves what is there. It is also the whole
+ * schema of the step where the channel manager is not connected (the flag `octorateConnector` is off): the texts are then optional, as
+ * the title and the description of the photos step always were, and `WizardShell` does not ask for them again at the last button.
+ */
+export const descriptionsLengthsSchema: StepSchema = z.object({
+  listingTitle: z.string().trim().max(LISTING_TITLE_MAX, 'propertyWizard.validation.listingTitle'),
+  description: z.string().trim().max(LISTING_DESCRIPTION_MAX, 'propertyWizard.validation.description'),
+  texts: z.record(
+    z.string(),
+    z.object({
+      ...listingExtraShape,
+      title: z.string().trim().max(LISTING_TITLE_MAX, 'propertyWizard.validation.listingTitle'),
+      description: z.string().trim().max(LISTING_DESCRIPTION_MAX, 'propertyWizard.validation.description'),
+    }),
+  ),
+});
+
+export const SAVE_AND_CLOSE_SCHEMAS: Partial<Record<string, StepSchema>> = { descriptions: descriptionsLengthsSchema };
+
 export function parseAmount(text: string): number | null {
   const value = text.trim();
   return /^\d{1,6}([.,]\d{1,2})?$/.test(value) ? Number(value.replace(',', '.')) : null;
@@ -118,10 +220,6 @@ const amount = (min: number, max: number, message: string) =>
 
 const time = z.string().regex(/^(\d{2}:\d{2})?$/, 'propertyWizard.validation.time');
 
-/**
- * The house rules (step 4). Everything is optional — a rule the host leaves blank is a rule nobody states — but the quiet hours are a
- * pair: the server refuses one without the other (422 `property_quiet_hours_incomplete`), so it is said here, on the field.
- */
 export const rulesStepSchema: StepSchema = z
   .object({
     checkInFrom: time,
@@ -129,6 +227,7 @@ export const rulesStepSchema: StepSchema = z
     smokingPolicy: z.enum(['No', 'OutdoorsOnly', 'Yes']).or(z.literal('')),
     petsPolicy: z.enum(['No', 'OnRequest', 'Yes']).or(z.literal('')),
     partiesPolicy: z.enum(['No', 'OnRequest']).or(z.literal('')),
+    childrenPolicy: z.enum(['No', 'OnRequest', 'Yes']).or(z.literal('')),
     quietHoursFrom: time,
     quietHoursTo: time,
     extraGuestFee: amount(0, 1000, 'propertyWizard.validation.extraGuestFee'),
@@ -145,11 +244,6 @@ export const rulesStepSchema: StepSchema = z
     }
   });
 
-/**
- * The prices (step 5), with the limits of the API: the rate and the cleaning in euros (a rate of 0 is no rate, so one is asked for from
- * 1), the weekend surcharge from 0 to 100 percent, the minimum stay from 1 to 30 nights. Blank is allowed: a property without a rate is
- * saved and stays «Da completare» — the activation says so.
- */
 export const pricesStepSchema: StepSchema = z.object({
   nightlyRate: amount(1, 100000, 'propertyWizard.validation.nightlyRate'),
   weekendSurcharge: amount(0, 100, 'propertyWizard.validation.weekendSurcharge'),
@@ -159,9 +253,28 @@ export const pricesStepSchema: StepSchema = z.object({
     .int()
     .min(1, 'propertyWizard.validation.minNights')
     .max(30, 'propertyWizard.validation.minNights'),
+  stayDiscounts: z
+    .array(z.object({ minNights: z.string(), percentOff: z.string() }))
+    .max(MAX_STAY_DISCOUNTS, 'propertyWizard.validation.stayDiscounts.max')
+    .superRefine((drafts, context) => {
+      drafts.forEach((_draft, index) => {
+        const problem = stayDiscountProblem(drafts, index);
+        if (problem) context.addIssue({ code: 'custom', path: [index, problem.field], message: problem.message });
+      });
+    }),
+  childBands: z
+    .array(z.object({ fromAge: z.string(), toAge: z.string(), amount: z.string() }))
+    .max(MAX_CHILD_BANDS, 'propertyWizard.validation.childBands.max')
+    .superRefine((drafts, context) => {
+      drafts.forEach((_draft, index) => {
+        const problem = childBandProblem(drafts, index);
+        if (problem) context.addIssue({ code: 'custom', path: [index, problem.field], message: problem.message });
+      });
+    }),
+  petFee: amount(0, 1000, 'propertyWizard.validation.petFee'),
+  petFeeUnit: z.enum(['PerStay', 'PerNight']),
 });
 
-/** What a new property starts from (the defaults of the design): the host changes them, nothing is asked twice. */
 export const NEW_PROPERTY_DEFAULTS: PropertyWizardValues = {
   accommodationType: 'Apartment',
   name: '',
@@ -169,20 +282,25 @@ export const NEW_PROPERTY_DEFAULTS: PropertyWizardValues = {
   unit: '',
   comuneIstatCode: '',
   city: '',
+  country: 'IT',
   postalCode: '',
   maxGuests: 4,
   bedrooms: 2,
   beds: 3,
   bathrooms: 1,
   areaSqm: '',
+  rooms: [],
+  photoMeta: [],
+  amenities: [],
   listingTitle: '',
   description: '',
-  amenities: [],
+  texts: emptyTextDrafts(),
   checkInFrom: '15:00',
   checkOutBy: '10:00',
   smokingPolicy: 'No',
   petsPolicy: 'No',
   partiesPolicy: 'No',
+  childrenPolicy: 'Yes',
   quietHoursFrom: '',
   quietHoursTo: '',
   extraGuestFee: '',
@@ -192,83 +310,100 @@ export const NEW_PROPERTY_DEFAULTS: PropertyWizardValues = {
   weekendSurcharge: '',
   cleaningFee: '',
   minNights: 1,
+  stayDiscounts: [],
+  childBands: [],
+  petFee: '',
+  petFeeUnit: 'PerStay',
+  skipChannels: [],
   publishedOnSite: true,
 };
 
-/**
- * The amenities the house rules decide (SR-07a): the step «Regole» turns them on and off from the answers about pets and smoking,
- * so they are not asked here. A property that has them keeps them when this step saves its list.
- */
 export const RULE_AMENITIES: readonly string[] = ['PetFriendly', 'SmokingAllowed'];
 
-/**
- * The 21 amenities the host chooses here, in four groups: the 22 of the form of today less `PetFriendly`, which follows the rules.
- * The groups are the product's own; the values are the exact names of the API's `PropertyAmenity`.
- */
-export const AMENITY_GROUPS: ReadonlyArray<{ id: 'essentials' | 'outdoor' | 'comfort' | 'other'; amenities: readonly string[] }> = [
-  { id: 'essentials', amenities: ['WiFi', 'AirConditioning', 'Heating', 'Kitchen', 'Washer', 'Dryer', 'TV'] },
-  { id: 'outdoor', amenities: ['FreeParking', 'Pool', 'HotTub', 'Balcony', 'Terrace', 'Garden', 'BBQGrill'] },
-  { id: 'comfort', amenities: ['Gym', 'Elevator', 'Fireplace'] },
-  { id: 'other', amenities: ['SmokeDetector', 'FirstAidKit', 'FireExtinguisher', 'CarbonMonoxideDetector'] },
-];
+export interface WizardListingSeed {
+  rooms: readonly PropertyRoom[];
+  stayDiscounts: readonly StayDiscountTier[];
+  siteProfile: SiteProfile | null;
+  photoMeta: readonly PropertyPhotoMeta[];
+}
 
-const CHOOSABLE_AMENITIES = new Set(AMENITY_GROUPS.flatMap((group) => group.amenities));
+export const EMPTY_LISTING_SEED: WizardListingSeed = { rooms: [], stayDiscounts: [], siteProfile: null, photoMeta: [] };
 
-/** The values the wizard opens with: a new property's defaults, or the property as the server has it. */
-export function wizardDefaults(property?: Property): PropertyWizardValues {
-  if (!property) return NEW_PROPERTY_DEFAULTS;
+function childrenPolicyOf(property: Property, siteProfile: SiteProfile | null): ChildrenPolicy | '' {
+  if (property.childrenPolicy) return property.childrenPolicy;
+  if (siteProfile?.childrenWelcome === true) return 'Yes';
+  if (siteProfile?.childrenWelcome === false) return 'No';
+  return NEW_PROPERTY_DEFAULTS.childrenPolicy;
+}
+
+export type AdoptableFields = Pick<PropertyWizardValues, 'listingTitle' | 'description' | 'houseRules' | 'texts'>;
+
+export function adoptableFieldsOf(property: Pick<Property, 'listingTitle' | 'description' | 'houseRules'>, siteProfile: SiteProfile | null): AdoptableFields {
   return {
+    listingTitle: property.listingTitle ?? '',
+    description: property.description ?? '',
+    houseRules: property.houseRules ?? '',
+    texts: textDraftsFromProfile(siteProfile),
+  };
+}
+
+export function wizardDefaults(property?: Property, seed: WizardListingSeed = EMPTY_LISTING_SEED): PropertyWizardValues {
+  if (!property) return NEW_PROPERTY_DEFAULTS;
+  const rooms = roomDraftsFromServer(seed.rooms);
+  return {
+    ...adoptableFieldsOf(property, seed.siteProfile),
     accommodationType: property.accommodationType ?? '',
     name: property.name,
     address: property.address,
     unit: property.unit ?? '',
     comuneIstatCode: property.comuneIstatCode ?? '',
     city: property.city,
+    country: property.country,
     postalCode: property.postalCode ?? '',
-    // 0 = not set for a property that was never let for short stays: the counters start from the smallest valid value.
     maxGuests: Math.max(1, property.maxGuests),
-    bedrooms: property.bedrooms,
-    // A property that never stated its beds starts the counter from its bedrooms (one bed each, at least one): shown, never hidden.
-    beds: property.beds ?? Math.max(1, property.bedrooms),
+    bedrooms: rooms.length > 0 ? bedroomCount(rooms) : property.bedrooms,
+    beds: rooms.length > 0 ? totalBeds(rooms) : (property.beds ?? Math.max(1, property.bedrooms)),
     bathrooms: Math.max(1, property.bathrooms),
     areaSqm: property.areaSqm ? String(property.areaSqm) : '',
-    listingTitle: property.listingTitle ?? '',
-    description: property.description ?? '',
-    amenities: property.amenities.filter((amenity) => CHOOSABLE_AMENITIES.has(amenity)),
+    rooms,
+    photoMeta: photoMetaDraftsFromServer(seed.photoMeta),
+    amenities: property.amenities.filter((amenity) => !RULE_AMENITIES.includes(amenity)),
     checkInFrom: toHourMinute(property.checkInFrom) || NEW_PROPERTY_DEFAULTS.checkInFrom,
     checkOutBy: toHourMinute(property.checkOutBy) || NEW_PROPERTY_DEFAULTS.checkOutBy,
-    // A property that never stated a rule starts from what its amenities already say (an old one may list PetFriendly): shown, never hidden.
     smokingPolicy: property.smokingPolicy ?? (property.amenities.includes('SmokingAllowed') ? 'Yes' : NEW_PROPERTY_DEFAULTS.smokingPolicy),
     petsPolicy: property.petsPolicy ?? (property.amenities.includes('PetFriendly') ? 'Yes' : NEW_PROPERTY_DEFAULTS.petsPolicy),
     partiesPolicy: property.partiesPolicy ?? NEW_PROPERTY_DEFAULTS.partiesPolicy,
+    childrenPolicy: childrenPolicyOf(property, seed.siteProfile),
     quietHoursFrom: toHourMinute(property.quietHoursFrom),
     quietHoursTo: toHourMinute(property.quietHoursTo),
     extraGuestFee: property.extraGuestFeePerNight != null ? String(property.extraGuestFeePerNight) : '',
     cancellationPolicyId: property.cancellationPolicyId ?? '',
-    houseRules: property.houseRules ?? '',
     nightlyRate: property.nightlyRate > 0 ? String(property.nightlyRate) : '',
     weekendSurcharge: (property.weekendSurchargePercent ?? 0) > 0 ? String(property.weekendSurchargePercent) : '',
     cleaningFee: property.cleaningFee > 0 ? String(property.cleaningFee) : '',
     minNights: property.minNights ?? 1,
+    stayDiscounts: stayDiscountDraftsFromServer(seed.stayDiscounts),
+    childBands: childBandDraftsFromServer(property.childRateBands),
+    petFee: property.petFee != null ? String(property.petFee) : '',
+    petFeeUnit: property.petFeeUnit ?? 'PerStay',
+    skipChannels: [],
     publishedOnSite: property.publishedOnSite ?? true,
   };
 }
 
-/** `15:00:00` as the API serves a time, or `15:00`, as `15:00`; blank when the property has none. */
 function toHourMinute(time: string | null | undefined): string {
   return time ? time.slice(0, 5) : '';
 }
 
 const toAreaSqm = (value: string): number | null => (value.trim() === '' ? null : Number(value));
 
-/** The fields of the first step that are the same when the property is created and when it is saved again. */
 function baseFields(values: PropertyWizardValues) {
   return {
     name: values.name.trim(),
     address: values.address.trim(),
-    // Blank = no unit: the API clears it on an update and stores none on a create.
     unit: values.unit.trim() === '' ? null : values.unit.trim(),
     city: values.city,
+    country: values.country === '' ? undefined : values.country,
     comuneIstatCode: values.comuneIstatCode,
     postalCode: values.postalCode.trim(),
     bedrooms: values.bedrooms,
@@ -280,34 +415,23 @@ function baseFields(values: PropertyWizardValues) {
   };
 }
 
-/**
- * The body that creates the property at the end of the first step. The rate is 0 (the prices come at their own step): the API takes
- * it and the property is «Da completare» until it has one. The rental mode is sent by the hook that creates (`useCreateProperty('Short')`).
- */
 export function createPayload(values: PropertyWizardValues): CreatePropertyDto {
   return { ...baseFields(values), description: '', nightlyRate: 0, timezone: DEFAULT_PROPERTY_TIMEZONE };
 }
 
-/** The first step saved again (PATCH: description, rate and everything else of the property are left as they are). */
 export function baseUpdatePayload(values: PropertyWizardValues): UpdatePropertyDto {
   return baseFields(values);
 }
 
-/** The headline and the description, saved by the photos step. A blank headline is cleared: the listing then uses the name. */
-export function photosUpdatePayload(values: PropertyWizardValues): UpdatePropertyDto {
+export function descriptionsUpdatePayload(values: PropertyWizardValues): UpdatePropertyDto {
   const listingTitle = values.listingTitle.trim();
-  return { listingTitle: listingTitle === '' ? null : listingTitle, description: values.description.trim() };
+  return { listingTitle: listingTitle === '' ? null : listingTitle, description: values.description.trim(), ...(values.texts.it?.rules !== undefined ? { houseRules: values.houseRules.trim() } : {}) };
 }
 
-/**
- * The house rules saved by step 4. A blank time or rule is left out (PATCH: the stored value stays), a blank fee is `null` (extra
- * guests are not accepted, and a fee set before is taken off), a blank policy is left out — the wizard cannot un-choose one.
- */
 export function rulesUpdatePayload(values: PropertyWizardValues): UpdatePropertyDto {
   const payload: UpdatePropertyDto = {
     extraGuestFeePerNight: parseAmount(values.extraGuestFee),
     houseRules: values.houseRules.trim(),
-    // The pair is kept whole: both go, or both are cleared.
     quietHoursFrom: values.quietHoursFrom || null,
     quietHoursTo: values.quietHoursTo || null,
   };
@@ -316,14 +440,11 @@ export function rulesUpdatePayload(values: PropertyWizardValues): UpdateProperty
   if (values.smokingPolicy) payload.smokingPolicy = values.smokingPolicy;
   if (values.petsPolicy) payload.petsPolicy = values.petsPolicy;
   if (values.partiesPolicy) payload.partiesPolicy = values.partiesPolicy;
+  if (values.childrenPolicy) payload.childrenPolicy = values.childrenPolicy;
   if (values.cancellationPolicyId) payload.cancellationPolicyId = values.cancellationPolicyId;
   return payload;
 }
 
-/**
- * The prices saved by step 5. A blank rate is left out (the stored one stays); a blank surcharge or cleaning is 0 (the API turns the
- * surcharge off with 0 and leaving it out keeps it); one night as a minimum is no minimum, which the API calls `null`.
- */
 export function pricesUpdatePayload(values: PropertyWizardValues): UpdatePropertyDto {
   const nightlyRate = parseAmount(values.nightlyRate);
   return {
@@ -331,6 +452,9 @@ export function pricesUpdatePayload(values: PropertyWizardValues): UpdatePropert
     weekendSurchargePercent: parseAmount(values.weekendSurcharge) ?? 0,
     cleaningFee: parseAmount(values.cleaningFee) ?? 0,
     minNights: values.minNights > 1 ? values.minNights : null,
+    childRateBands: childRateBands(values.childBands),
+    petFee: parseAmount(values.petFee),
+    petFeeUnit: values.petFeeUnit,
   };
 }
 
@@ -339,25 +463,17 @@ export function visibilityUpdatePayload(showOnSite: boolean): UpdatePropertyDto 
   return { publishedOnSite: showOnSite };
 }
 
-/**
- * The amenities saved by the step: the ones chosen here plus, untouched, the ones the house rules decide that the property already
- * has (the list of the API is replaced as a whole).
- */
 export function amenitiesUpdatePayload(values: PropertyWizardValues, stored: Pick<Property, 'amenities'>): UpdatePropertyDto {
   const kept = stored.amenities.filter((amenity) => RULE_AMENITIES.includes(amenity));
   return { amenities: [...values.amenities, ...kept] };
 }
 
-/** True when the property has what the first step asks for — a name, an address, a city and guests — as the server counts it. */
-function baseFieldsAreSet(property: Pick<Property, 'name' | 'address' | 'city' | 'maxGuests'>): boolean {
-  return property.name.trim() !== '' && property.address.trim() !== '' && property.city.trim() !== '' && property.maxGuests > 0;
+function baseFieldsAreSet(property: Pick<Property, 'name' | 'address' | 'city' | 'maxGuests'> & Partial<Pick<Property, 'country'>>): boolean {
+  return property.name.trim() !== '' && property.address.trim() !== '' && property.city.trim() !== '' && property.maxGuests > 0 &&
+    (property.country === undefined || property.country.length > 0);
 }
 
-/**
- * Where the open `base-data` blocker is fixed: the first step when the name, the address, the city or the guests are missing, the
- * prices when only the rate is. Used by the reopening of the wizard and by the «Correggi» of the last step.
- */
-export function baseDataStepFor(property: Pick<Property, 'name' | 'address' | 'city' | 'maxGuests'>): 'base' | 'prices' {
+export function baseDataStepFor(property: Pick<Property, 'name' | 'address' | 'city' | 'maxGuests'> & Partial<Pick<Property, 'country'>>): 'base' | 'prices' {
   return baseFieldsAreSet(property) ? 'prices' : 'base';
 }
 

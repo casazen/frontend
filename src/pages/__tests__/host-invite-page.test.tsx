@@ -13,10 +13,10 @@ import { HostInvitePage } from '../host-invite-page';
 vi.mock('@/hooks/use-auth', () => ({ useAuth: vi.fn() }));
 vi.mock('@/api/host-invites.api', () => ({ lookupHostInvite: vi.fn(), acceptHostInvite: vi.fn() }));
 
-// A new token per test: the page remembers the tokens it already accepted.
 let TOKEN = '';
 let counter = 0;
 const login = vi.fn();
+const refreshAccessToken = vi.fn(async () => "fresh-token");
 
 function mockAuth(authenticated: boolean, isLoading = false) {
   vi.mocked(useAuth).mockReturnValue({
@@ -24,6 +24,7 @@ function mockAuth(authenticated: boolean, isLoading = false) {
     isAuthenticated: authenticated,
     user: authenticated ? { email: 'nuovo@example.com' } : undefined,
     login,
+    refreshAccessToken,
   } as unknown as ReturnType<typeof useAuth>);
 }
 
@@ -60,8 +61,6 @@ describe('HostInvitePage', () => {
     vi.mocked(lookupHostInvite).mockResolvedValue(VALID);
     vi.mocked(acceptHostInvite).mockResolvedValue(undefined);
   });
-
-  // ─── Anonymous visitor ───
 
   it('HostInvitePage_ValidInviteAnonymous_ShowsInviterAndMaskedEmailNeverTheWholeOne', async () => {
     renderPage();
@@ -104,8 +103,6 @@ describe('HostInvitePage', () => {
     expect(await screen.findByText('Sei stato invitato su CasaZen')).toBeInTheDocument();
     expect(screen.queryByTestId('host-invite-masked-email')).not.toBeInTheDocument();
   });
-
-  // ─── Unusable states ───
 
   it.each([
     ['Expired', 'Invito scaduto'],
@@ -156,8 +153,6 @@ describe('HostInvitePage', () => {
     expect(await screen.findByTestId('host-invite-signup')).toBeInTheDocument();
   });
 
-  // ─── Signed in ───
-
   it('HostInvitePage_SignedInWithValidInvite_AcceptsOnceAndForgetsTheStoredToken', async () => {
     sessionStorage.setItem('cz-host-invite', TOKEN);
     mockAuth(true);
@@ -199,6 +194,24 @@ describe('HostInvitePage', () => {
     );
     expect(screen.queryByRole('button', { name: 'Riprova' })).not.toBeInTheDocument();
     expect(acceptHostInvite).toHaveBeenCalledTimes(1);
+    expect(readPendingHostInvite()).toBeNull();
+  });
+
+  it('keeps a Super Admin invitation and refreshes the session after email verification', async () => {
+    mockAuth(true);
+    vi.mocked(lookupHostInvite).mockResolvedValue({ ...VALID, isAgency: true });
+    vi.mocked(acceptHostInvite)
+      .mockRejectedValueOnce(problem(403, 'host_invite_email_not_verified'))
+      .mockResolvedValue(undefined);
+    renderPage();
+
+    const retry = await screen.findByRole('button', { name: 'Riprova' });
+    expect(readPendingHostInvite()).toBe(TOKEN);
+    fireEvent.click(retry);
+
+    expect(await screen.findByText('Invito accettato')).toBeInTheDocument();
+    expect(refreshAccessToken).toHaveBeenCalledOnce();
+    expect(acceptHostInvite).toHaveBeenCalledTimes(2);
     expect(readPendingHostInvite()).toBeNull();
   });
 

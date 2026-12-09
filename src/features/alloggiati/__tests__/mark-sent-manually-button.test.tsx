@@ -61,6 +61,17 @@ describe('MarkSentManuallyButton (CO-11)', () => {
     expect(screen.getByText('Disponibile dal giorno di arrivo')).toBeInTheDocument();
   });
 
+  it('dialog_BeforeConfirming_SaysTheAlertsStopTheGuestCheckInClosesAndItCannotBeUndone', () => {
+    renderButton('DaInviareManualmente');
+    fireEvent.click(screen.getByTestId('alloggiati-resend-button'));
+
+    const consequences = screen.getByTestId('alloggiati-mark-sent-consequences');
+    expect(consequences).toHaveTextContent('smette di avvisarti su questo soggiorno');
+    expect(consequences).toHaveTextContent("check-in online dell'ospite");
+    expect(consequences).toHaveTextContent('il link non gli viene più mandato');
+    expect(consequences).toHaveTextContent('la dichiarazione non si annulla');
+  });
+
   it('button_ToSendManually_RequiresConfirmationAndSendsTheChosenDate', async () => {
     const sent: AlloggiatiStatusDto = {
       bookingId: BOOKING_ID,
@@ -82,7 +93,7 @@ describe('MarkSentManuallyButton (CO-11)', () => {
     fireEvent.click(button);
 
     const dateInput = screen.getByTestId('alloggiati-sent-on') as HTMLInputElement;
-    expect(dateInput.value).toBe('2026-10-11'); // today in Europe/Rome
+    expect(dateInput.value).toBe('2026-10-11');
     expect(dateInput.min).toBe('2026-10-10');
     expect(dateInput.max).toBe('2026-10-11');
     const submit = screen.getByTestId('alloggiati-mark-sent-confirm');

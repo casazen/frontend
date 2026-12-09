@@ -9,14 +9,9 @@ import type { ComplianceWizardStep } from '@/types/compliance.types';
 
 interface DocumentsSectionProps {
   propertyId: string;
-  /** The `documents` step of the activation: what the region of the property asks for and is still missing. */
   step: ComplianceWizardStep | undefined;
 }
 
-/**
- * The documents the region asks for, as the server lists what is still missing (`documents` step of the activation), with the dialog
- * that already exists to upload one and the ones on file. Uploading reads the activation again (the mutation does it).
- */
 export function DocumentsSection({ propertyId, step }: DocumentsSectionProps) {
   const { t } = useTranslation();
   const detail = usePropertyDetail(propertyId, { fresh: true });
@@ -29,7 +24,7 @@ export function DocumentsSection({ propertyId, step }: DocumentsSectionProps) {
       </h3>
       <p className="text-sm text-foreground/70">{t('compliance.activation.documentsHint')}</p>
       {step ? <StepBlockers step={step} /> : null}
-      <DocumentUploadDialog propertyId={propertyId} />
+      <DocumentUploadDialog propertyId={propertyId} country={detail.data?.country} />
       {detail.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-foreground/70">
           <Loader2 aria-hidden="true" className="size-4 animate-spin" />

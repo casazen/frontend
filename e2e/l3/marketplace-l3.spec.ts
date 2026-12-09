@@ -1,8 +1,10 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
-import { requireE2eCredentials } from '../helpers/env';
+import { isLocalApi, requireE2eCredentials } from '../helpers/env';
 import { readAccessToken } from '../helpers/auth';
 
 const API = process.env.E2E_LOCAL_API_URL ?? process.env.E2E_STAGING_API_URL ?? 'http://localhost:5000/api';
+
+const LOCAL_API = isLocalApi(API);
 
 type Auth = Record<string, string>;
 
@@ -17,10 +19,6 @@ interface Candidate {
   supplierOrgId: string;
 }
 
-/**
- * First property of the E2E user with a non-cancelled stay and an active cleaning supplier in its comune (seed data
- * of the environment), or null.
- */
 async function findCandidate(request: APIRequestContext, auth: Auth): Promise<Candidate | null> {
   const properties = await request.get(`${API}/properties`, { headers: auth });
   expect(properties.status(), 'GET /properties').toBe(200);
@@ -55,7 +53,7 @@ test.describe('L3 marketplace: supplier request for a stay', () => {
   test.beforeEach(async ({ page }) => {
     requireE2eCredentials();
     await page.goto('/app/short-rent/marketplace');
-    await expect(page.getByTestId('marketplace-property-select')).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('marketplace-page')).toBeVisible({ timeout: 60_000 });
     const token = await readAccessToken(page);
     expect(token, 'access token of the E2E user').toBeTruthy();
     auth = { Authorization: `Bearer ${token}` };
@@ -79,10 +77,14 @@ test.describe('L3 marketplace: supplier request for a stay', () => {
     expect(((await refused.json()) as { code?: string }).code).toBe('supplier_not_found');
   });
 
-  test('AC: a request sent from the marketplace for a stay shows in the booking detail and in the app query', async ({
+  test('AC: a request sent from Interventions for a stay shows in the booking detail and in the app query', async ({
     page,
     request,
   }) => {
+    test.skip(
+      !LOCAL_API,
+      'Creates and cancels a real request, and the cancellation e-mails the host: it runs on a local API only (E2E_LOCAL=1).',
+    );
     const candidate = await findCandidate(request, auth);
     test.skip(
       !candidate,
@@ -90,18 +92,14 @@ test.describe('L3 marketplace: supplier request for a stay', () => {
     );
     const { propertyId, stayId, supplierOrgId } = candidate!;
 
-    // The environment is long-lived and the request of a regular host is accepted at once: the job an earlier run left would overlap
-    // this one (409 supplier_commitment_conflict). So each run asks for an hour of its own (12:00 to 19:00, two hours long) and cancels
-    // its request at the end.
     const startTime = `${String(12 + (Date.now() % 8)).padStart(2, '0')}:00`;
 
-    // The suppliers of the category have a page of their own (MKT): the category in the address, the property chosen.
-    await page.goto(`/app/short-rent/marketplace/categories/cleaning?propertyId=${propertyId}`);
+    await page.goto('/app/short-rent/marketplace/categories/cleaning');
     await page.getByTestId(`marketplace-supplier-${supplierOrgId}`).click({ timeout: 30_000 });
-    await page.getByTestId('marketplace-request-service-btn').click();
-    // «Richiedi fornitore» opens the guided request on its details: the property, the kind of work and the supplier are known.
+    await expect(page.getByTestId('marketplace-supplier-detail')).toBeVisible();
+    await expect(page.getByTestId('marketplace-request-service-btn')).toHaveCount(0);
+    await page.goto(`/app/short-rent/interventions/request?propertyId=${propertyId}&type=cleaning&supplierOrgId=${supplierOrgId}`);
     await expect(page.getByTestId('request-wizard')).toHaveAttribute('data-step', 'details', { timeout: 30_000 });
-    // The time and the length are the host's own (a service of the catalog would go with one of its slots instead), and the stay is a link.
     await page.getByTestId('request-service-custom').check({ force: true });
     await page.getByTestId('request-stay').selectOption(stayId);
     await page.getByTestId('request-start-time').fill(startTime);
@@ -121,17 +119,14 @@ test.describe('L3 marketplace: supplier request for a stay', () => {
       expect(body.bookingId).toBe(stayId);
       expect(body.rentalContext).toBe('ShortRent');
 
-      // Web: the booking detail lists the stay's requests.
       await page.goto(`/app/short-rent/bookings/${stayId}`);
       await expect(page.getByTestId(`service-request-${body.id}`)).toBeVisible({ timeout: 30_000 });
 
-      // App: the booking screen asks the same list by stay.
       const appList = await request.get(`${API}/service-requests?bookingId=${stayId}&pageSize=50`, { headers: auth });
       expect(appList.status()).toBe(200);
       const items = ((await appList.json()) as { items: { id: string; bookingId: string }[] }).items;
       expect(items.find((i) => i.id === body.id)?.bookingId).toBe(stayId);
     } finally {
-      // The supplier's agenda goes back as it was, also when an assertion above failed: the next run asks for the same stay.
       const cancelled = await request.post(`${API}/service-requests/${body.id}/cancel`, {
         headers: auth,
         data: { reason: 'E2E cleanup' },

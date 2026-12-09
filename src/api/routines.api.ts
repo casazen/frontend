@@ -3,14 +3,16 @@ import type {
   Routine,
   CreateRoutineDto,
   UpdateRoutineDto,
+  RoutineActionCatalogItem,
   RoutineExecution,
   RoutineSimulationResult,
 } from '@/types';
 
 export const routinesApi = {
-  getAll: () => ApiClient.get<Routine[]>('/routines'),
+  suggestAction: (instruction: string) =>
+    ApiClient.post<{ type: 'CreateCleaningRequest' | 'RequestReview' | null }>('/routines/suggest-action', { instruction }),
 
-  getById: (id: string) => ApiClient.get<Routine>(`/routines/${id}`),
+  getAll: () => ApiClient.get<Routine[]>('/routines'),
 
   create: (dto: CreateRoutineDto) => ApiClient.post<Routine>('/routines', dto),
 
@@ -18,17 +20,15 @@ export const routinesApi = {
 
   delete: (id: string) => ApiClient.delete(`/routines/${id}`),
 
-  /** Toggle active status */
   setActive: (id: string, active: boolean) => ApiClient.put<Routine>(`/routines/${id}/active`, { active }),
 
-  /** Toggle test mode */
   setTestMode: (id: string, testMode: boolean) =>
     ApiClient.put<Routine>(`/routines/${id}/test-mode`, { testMode }),
 
-  /** Get execution log for a routine */
+  getActionCatalog: () => ApiClient.get<RoutineActionCatalogItem[]>('/routines/actions'),
+
   getExecutions: (routineId: string) => ApiClient.get<RoutineExecution[]>(`/routines/${routineId}/executions`),
 
-  /** Test mode simulation (dry run) */
   simulate: (routineId: string, samplePayload: object) =>
     ApiClient.post<RoutineSimulationResult>(`/routines/${routineId}/simulate`, samplePayload),
 };

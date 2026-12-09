@@ -1,19 +1,22 @@
 import { useMemo } from 'react';
-import { Building2, CalendarDays, Check, Clock, DoorClosed, DoorOpen, Globe, House, Pencil, Plug, Send, Users, X, XCircle, type LucideIcon } from 'lucide-react';
+import { Building2, CalendarDays, Check, Clock, DoorClosed, DoorOpen, Send, Users, X, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
 import type { ListMenuEntry, ListRowAction } from '@/components/shared/list-view/list-types';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
-import { getBookingSourceLabel, getBookingStatusLabel } from '@/lib/i18n-labels';
+import { getBookingStatusLabel } from '@/lib/i18n-labels';
 import { addDays, formatRomeDateTime, formatStayDate, todayInRome } from '@/lib/stay-dates';
-import { formatCurrency } from '@/lib/utils';
-import type { BookingChannel, BookingListItem } from '@/types';
+import { cn, formatCurrency } from '@/lib/utils';
+import { BOOKING_ORIGINS, type BookingChannel, type BookingListItem } from '@/types';
+import { ChannelName, OtaBadge } from './components/booking-facts';
+import { ChannelOriginBadge } from './components/booking-origin-badge';
+import { bookingCanCancel } from './lib/booking-change';
 import { bookingNights, stayDateOf } from './lib/booking-price';
 import { BOOKINGS_PATH, CHECK_IN_CHOICES, DEFAULT_BOOKING_CHIP } from './lib/booking-list-query';
-import { bookingChannelText, needsOtaReview } from './lib/ota-stay';
+import { bookingChannelName, bookingChannelText, bookingSourceName, CHANNEL_ICONS, channelOf, needsOtaReview } from './lib/ota-stay';
 import { canOpenCheckOut, canRegisterArrival } from './lib/stay-actions';
 
-/** What the actions of a row do. The page owns them: some open a dialog, some call the API. */
 export interface BookingRowHandlers {
   accept: (booking: BookingListItem) => void;
   arrival: (booking: BookingListItem) => void;
@@ -24,20 +27,31 @@ export interface BookingRowHandlers {
 
 interface BookingsListOptions {
   canWrite: boolean;
-  /** The properties of the host, for the filter. */
   properties: readonly { id: string; name: string }[];
   handlers: BookingRowHandlers;
 }
 
-const CHANNELS: readonly BookingChannel[] = ['Direct', 'Manual', 'Airbnb', 'BookingCom', 'Other'];
-const CHANNEL_ICONS: Record<BookingChannel, LucideIcon> = { Direct: Globe, Manual: Pencil, Airbnb: House, BookingCom: Building2, Other: Plug };
+const CHANNELS: readonly BookingChannel[] = ['Direct', 'Manual', 'Airbnb', 'BookingCom', 'Expedia', 'Vrbo', 'TripAdvisor', 'Agoda', 'Other'];
 
 const guestName = (booking: BookingListItem) => `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim();
 const bookingPath = (booking: BookingListItem) => `${BOOKINGS_PATH}/${booking.id}`;
 const isAwaitingHost = (booking: BookingListItem) => booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval';
-/** A pending booking the host can accept: a request waiting for the answer, or one entered by hand and left pending. */
 const canAccept = (booking: BookingListItem) => isAwaitingHost(booking) || (booking.status === 'Pending' && booking.source === 'Manual');
-const canCancel = (booking: BookingListItem) => booking.status === 'Pending' || booking.status === 'Confirmed' || booking.status === 'CheckedIn';
+
+// The colour of the day of arrival says where the stay is: in the house now, still to come, or behind.
+const dayTone = (booking: BookingListItem) =>
+  booking.status === 'CheckedIn'
+    ? 'bg-success-soft text-success-foreground'
+    : booking.status === 'CheckedOut' || booking.status === 'Cancelled'
+      ? 'bg-muted text-foreground/70'
+      : 'bg-info-soft text-info-foreground';
+
+const PAYMENT_TEXT: Record<BookingListItem['paymentState'], string> = {
+  Paid: 'text-success-foreground',
+  Partial: 'text-warning-foreground',
+  None: 'text-foreground/70',
+  Refunded: 'text-info-foreground',
+};
 
 /**
  * The list of the bookings (SR-04): the unified list in `server` mode, in the words of the host. A server filters it, orders it
@@ -60,12 +74,13 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       const stay = stayDateOf(value);
       return formatStayDate(stay, language, stay.startsWith(thisYear) ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
     };
+    const monthOf = (value: string) => formatStayDate(stayDateOf(value), language, { month: 'short' }).replace('.', '');
+    const dayOf = (value: string) => formatStayDate(stayDateOf(value), language, { day: 'numeric' });
     const range = (booking: BookingListItem) => `${day(booking.checkInDate)} → ${day(booking.checkOutDate)}`;
     const nights = (booking: BookingListItem) => t('booking.list.nights', { count: bookingNights(booking) });
     const respondText = (booking: BookingListItem) =>
       booking.respondBy ? t('booking.list.respondBy', { date: formatRomeDateTime(booking.respondBy, language) }) : t('booking.requests.state.AwaitingHostApproval');
 
-    /** The line under the badge of a request: what the host has to do and by when. */
     const requestLine = (booking: BookingListItem) => {
       if (booking.onSiteRequestState === 'AwaitingHostApproval') {
         return (
@@ -85,18 +100,20 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
     };
 
     const channelCell = (booking: BookingListItem) => {
-      const Icon = CHANNEL_ICONS[booking.channel] ?? Plug;
       const detail = bookingChannelText(booking, t);
       return (
         <div className="flex min-w-0 items-start gap-2" data-testid="booking-source">
-          <Icon className="mt-0.5 size-4 shrink-0 text-foreground/70" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="break-words">{getBookingSourceLabel(booking.source, t)}</span>
+            <span className="inline-flex max-w-full items-center gap-2">
+              <ChannelName name={bookingSourceName(booking, t)} brand={booking.source} origin={booking.origin} icon={CHANNEL_ICONS[channelOf(booking.channel)]} />
+              {booking.otaSource ? <OtaBadge /> : null}
+            </span>
             {detail ? (
               <span className="block break-words text-xs text-foreground/70" data-testid="booking-channel">
                 {detail}
               </span>
             ) : null}
+            <ChannelOriginBadge booking={booking} className="mt-1 flex w-fit" />
           </div>
         </div>
       );
@@ -133,11 +150,15 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           rowHeader: true,
           sort: guestName,
           render: (booking, cell) => (
-            <div className="min-w-0">
-              {cell.open(<span>{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
-              <span className="mt-0.5 block break-words text-sm text-foreground/70">
-                {[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}
-              </span>
+            <div className="flex min-w-0 items-center gap-3">
+              <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full text-xs" />
+              <div className="min-w-0">
+                {cell.open(<span className="font-semibold">{guestName(booking) || t('compliance.checkout.guestFallback')}</span>)}
+                <span className="mt-0.5 flex min-w-0 items-start gap-1.5 text-sm text-foreground/70">
+                  <Building2 aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+                  <span className="min-w-0 break-words">{[booking.propertyName, t('booking.list.guestCount', { count: booking.numberOfGuests })].filter(Boolean).join(' · ')}</span>
+                </span>
+              </div>
             </div>
           ),
           csv: (booking) => [guestName(booking), booking.propertyName].filter(Boolean).join(' · '),
@@ -148,14 +169,20 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           default: true,
           sort: (booking) => stayDateOf(booking.checkInDate),
           render: (booking) => (
-            <div className="min-w-0">
-              <span className="whitespace-nowrap">{range(booking)}</span>
-              <span className="block text-sm text-foreground/70">{nights(booking)}</span>
+            <div className="flex min-w-0 items-center gap-3">
+              <span aria-hidden="true" className={cn('flex w-11 shrink-0 flex-col items-center rounded-lg py-1 leading-none', dayTone(booking))}>
+                <span className="text-[0.625rem] font-semibold uppercase tracking-wide">{monthOf(booking.checkInDate)}</span>
+                <span className="mt-0.5 text-lg font-bold tabular-nums">{dayOf(booking.checkInDate)}</span>
+              </span>
+              <div className="min-w-0">
+                <span className="whitespace-nowrap">{range(booking)}</span>
+                <span className="block text-sm text-foreground/70">{nights(booking)}</span>
+              </div>
             </div>
           ),
           csv: (booking) => `${stayDateOf(booking.checkInDate)} → ${stayDateOf(booking.checkOutDate)}`,
         },
-        { id: 'channel', label: t('booking.list.columns.channel'), default: true, render: channelCell, csv: (booking) => getBookingSourceLabel(booking.source, t) },
+        { id: 'channel', label: t('booking.list.columns.channel'), default: true, render: channelCell, csv: (booking) => bookingSourceName(booking, t) },
         {
           id: 'status',
           label: t('booking.list.columns.status'),
@@ -180,7 +207,14 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           default: true,
           align: 'end',
           sort: (booking) => booking.totalPrice,
-          render: (booking) => <span className="whitespace-nowrap font-medium">{formatCurrency(booking.totalPrice, booking.currency)}</span>,
+          render: (booking) => (
+            <span className="flex flex-col items-end gap-0.5">
+              <span className="whitespace-nowrap font-semibold tabular-nums">{formatCurrency(booking.totalPrice, booking.currency)}</span>
+              {booking.paymentState && booking.status !== 'Cancelled' ? (
+                <span className={cn('whitespace-nowrap text-xs font-medium', PAYMENT_TEXT[booking.paymentState])}>{t(`booking.list.payment.${booking.paymentState}`)}</span>
+              ) : null}
+            </span>
+          ),
           csv: (booking) => booking.totalPrice,
         },
         { id: 'email', label: t('booking.list.columns.email'), render: (booking) => booking.guest?.email || '—', csv: (booking) => booking.guest?.email },
@@ -220,7 +254,13 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
           id: 'channel',
           type: 'multi',
           label: t('booking.list.filters.channel'),
-          options: CHANNELS.map((channel) => ({ value: channel, label: t(`booking.list.channels.${channel}`), icon: CHANNEL_ICONS[channel] })),
+          options: CHANNELS.map((channel) => ({ value: channel, label: bookingChannelName(channel, t), icon: CHANNEL_ICONS[channel] })),
+        },
+        {
+          id: 'origin',
+          type: 'multi',
+          label: t('booking.list.filters.origin'),
+          options: BOOKING_ORIGINS.map((origin) => ({ value: origin, label: t(`booking.origin.${origin}`) })),
         },
         { id: 'arrival', type: 'date', label: t('booking.list.filters.arrival') },
         {
@@ -232,7 +272,6 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         },
       ],
       views: [
-        // A view keeps dates as they are: "the next 7 days" is worked out when the list is defined.
         { id: 'arrivalsWeek', label: t('booking.list.views.arrivalsWeek'), state: { chip: 'upcoming', filters: { arrival: `${addDays(today, 1)}..${addDays(today, 7)}` } } },
         { id: 'documents', label: t('booking.list.views.documents'), state: { chip: 'all', filters: { checkin: 'waiting' } } },
         { id: 'direct', label: t('booking.list.views.direct'), state: { chip: 'all', filters: { channel: 'Direct' } } },
@@ -248,7 +287,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         if (isAwaitingHost(booking)) {
           entries.push({ id: 'decline', label: t('booking.list.actions.decline'), icon: X, onSelect: () => handlers.decline(booking) });
         }
-        if (canCancel(booking)) {
+        if (bookingCanCancel(booking)) {
           if (entries.length > 0) entries.push('separator');
           entries.push({ id: 'cancel', label: t('booking.cancel.action'), icon: XCircle, danger: true, onSelect: () => handlers.cancel(booking) });
         }
@@ -257,6 +296,7 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
       bulk: ['export'],
 
       card: (booking) => ({
+        lead: <Monogram name={guestName(booking) || t('compliance.checkout.guestFallback')} className="size-10 rounded-full" />,
         title: guestName(booking) || t('compliance.checkout.guestFallback'),
         sub: booking.propertyName,
         status: <StatusBadge kind="booking" status={booking.status} />,
@@ -268,18 +308,14 @@ export function useBookingsList({ canWrite, properties, handlers }: BookingsList
         ],
         foot: channelCell(booking),
       }),
-      // The swipe is the main action and nothing else; the menu of the card has it too (a gesture is never the only way).
       swipe: (booking) => {
         const primary = primaryOf(booking);
         return primary ? { left: { id: primary.id, label: primary.label, icon: primary.icon, tone: 'success', href: primary.href, onSelect: primary.onSelect } } : undefined;
       },
 
-      // The name of a booking opens its drawer (UI-15, the one the Home opens too); "Apri la scheda completa" leads to the page, which
-      // is also where a row goes when the drawer cannot open it.
       rowHref: bookingPath,
       detail: { drawerKind: 'booking' },
       rowTone: (booking) => (isAwaitingHost(booking) ? 'urgent' : booking.status === 'CheckedOut' || booking.status === 'Cancelled' ? 'done' : undefined),
-      // With the sidebar open (from `lg`) five columns and the actions do not fit under 1280 px: cards until then.
       cardsUntil: 'xl',
       csv: { fileName: 'prenotazioni' },
 

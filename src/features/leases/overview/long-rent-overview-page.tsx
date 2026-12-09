@@ -20,31 +20,26 @@ import { UpcomingDeadlines } from './upcoming-deadlines';
 
 const LEASE_CREATE_PATH = '/app/long-rent/leases/new';
 
-/** What follows «Adesso», in the order it is read: the leases by group, the rent of the month, the next dates. */
 function OverviewBody({ overview, today }: { overview: LongRentOverview; today: string }) {
   const deadlines = useLongRentDeadlines(overviewWindow(today));
 
   return (
-    <div className="space-y-8">
-      <NowBlock now={overview.now ?? null} today={today} />
+    <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+      <div className="xl:col-span-2"><NowBlock now={overview.now ?? null} today={today} /></div>
       <ContractGroups leases={overview.leases} />
       <RentNumbers rents={overview.rents} rentMonth={overview.rentMonth} currentMonth={monthOfDate(today)} />
+      <div className="xl:col-span-2">
       <UpcomingDeadlines
         deadlines={deadlines.data}
         isError={deadlines.isError}
         onRetry={() => void deadlines.refetch()}
         today={today}
       />
+      </div>
     </div>
   );
 }
 
-/**
- * The home of the long-term area (LR-05): «in five seconds I know what to do». One colored block, «Adesso», with the step of
- * the landlord that cannot wait; then, quiet, the leases by group, the rent of the month and the next dates. Every number and
- * every step comes from the server (`GET /long-rent/overview`, `GET /long-rent/deadlines`), the page works none out. With no
- * lease at all it is the guide of the first steps (`LongRentGuide`) and nothing else.
- */
 export function LongRentOverviewPage() {
   const { t, i18n } = useTranslation();
   const { hasPermission } = useWorkspace();

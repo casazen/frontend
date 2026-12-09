@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { AdminApi } from '@/api/admin.api';
+import { AdminApi, type AdminOtaStatus } from '@/api/admin.api';
 
 const ADMIN_KEY = 'admin';
 
@@ -26,10 +26,26 @@ export function useCinCompliance(
   });
 }
 
+export function useAdminOtaSync(status: AdminOtaStatus, page: number, pageSize: number) {
+  return useQuery({
+    queryKey: [ADMIN_KEY, 'ota-sync', status, page, pageSize],
+    queryFn: () => AdminApi.getOtaSync(status, page, pageSize),
+  });
+}
+
 export function useAdminJobs() {
   return useQuery({
     queryKey: [ADMIN_KEY, 'jobs'],
     queryFn: () => AdminApi.getJobs(),
     refetchInterval: 30_000,
+  });
+}
+
+/** The files sent to the SDI intermediary in a month (Europe/Rome), for each organization: behind `sdiChannelChoice` (the endpoint answers 404 while it is off). */
+export function useSdiUsage(year: number, month: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [ADMIN_KEY, 'sdi-usage', year, month],
+    queryFn: () => AdminApi.getSdiUsage(year, month),
+    enabled,
   });
 }

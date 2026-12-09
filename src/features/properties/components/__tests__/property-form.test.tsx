@@ -1,19 +1,40 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import i18n from '@/i18n/config';
 import * as propertyQueries from '@/queries/use-properties';
 import type { CancellationPolicyOption, Property } from '@/types';
+import { announcePropertyTexts } from '../../lib/property-text-updates';
 import { PropertyForm } from '../property-form';
 
 vi.mock('@/queries/use-properties', () => ({ useCancellationPolicies: vi.fn() }));
+
+vi.mock('@/queries/use-amenity-catalog', () => ({
+  useAmenityCatalog: () => ({
+    data: {
+      groups: [{ id: 'comfort', label: { it: 'Comfort', en: 'Comfort' } }],
+      amenities: [
+        { name: 'WiFi', icon: 'wifi', group: 'comfort', label: { it: 'Wi-Fi', en: 'Wi-Fi' } },
+        { name: 'Kitchen', icon: 'utensils', group: 'comfort', label: { it: 'Cucina', en: 'Kitchen' } },
+      ],
+    },
+    isLoading: false,
+    isError: false,
+  }),
+  useAmenityLabels: () => (name: string) => ({ WiFi: 'Wi-Fi', Kitchen: 'Cucina' })[name] ?? name,
+}));
 
 // The comune picker reads the official ISTAT list: here it is not imported, the form keeps its free-text city (SU-04).
 vi.mock('@/queries/use-comuni', () => ({
   useComuneDatasetStatus: () => ({ data: { datasetAvailable: false }, isPending: false, isError: false, refetch: vi.fn() }),
   useComuneSearch: () => ({ data: undefined, isFetching: false, isError: false, isSuccess: false, refetch: vi.fn() }),
   useComune: () => ({ data: undefined, isError: false }),
+}));
+
+vi.mock('@/queries/swissPlaces', () => ({
+  useSwissLocalitySearch: () => ({ data: undefined, isFetching: false, isError: false, isSuccess: false, refetch: vi.fn() }),
+  useSwissMunicipality: () => ({ data: undefined, isFetching: false, isError: false, isSuccess: false, refetch: vi.fn() }),
 }));
 
 const POLICIES: CancellationPolicyOption[] = [
@@ -68,14 +89,12 @@ const PROPERTY: Property = {
   updatedAt: '2026-09-01T10:00:00Z',
 };
 
-/** Every field the short-stay form shows, as sent to the API: photos are not a form field (A2-04). */
 const ROUND_TRIP = {
   name: 'Monolocale sul porto',
   description: 'Monolocale luminoso con vista sul porto',
   address: 'Via del Porto 3',
   unit: null,
   city: 'Genova',
-  // No comune chosen from the official list yet (SU-04): sent as null, which keeps it empty.
   comuneIstatCode: null,
   postalCode: '16128',
   country: 'IT',
@@ -120,7 +139,6 @@ function renderForm(props: Partial<Parameters<typeof PropertyForm>[0]> = {}) {
   return onSubmit;
 }
 
-/** The two fee labels carry the currency of the house (CHF-MONEY): `Pulizie (€)` for the euro, which is the house of PROPERTY. */
 function field(key: string): HTMLElement {
   return screen.getByLabelText(i18n.t(key, { currency: '€' }));
 }
@@ -133,7 +151,6 @@ function submit() {
   fireEvent.click(screen.getByRole('button', { name: i18n.t('property.form.update') }));
 }
 
-// Whole-form interactions: generous timeout for loaded CI machines, as the other form suites.
 describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
   beforeEach(async () => {
     await i18n.changeLanguage('it');
@@ -152,6 +169,30 @@ describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     expect(onSubmit.mock.calls[0][0]).toEqual(ROUND_TRIP);
+  });
+
+  it('PropertyForm_TextsSavedFromOutside_TheFormTakesThemAndSendsThemOnSave', async () => {
+    const onSubmit = renderForm();
+
+    act(() => announcePropertyTexts('another', { houseRules: 'Regole di un altro immobile' }));
+    act(() => announcePropertyTexts(PROPERTY.id, { houseRules: 'Non è consentito fumare.', description: 'Un monolocale sul porto scritto da Ask.' }));
+    expect(field('property.form.houseRules')).toHaveValue('Non è consentito fumare.');
+    submit();
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ houseRules: 'Non è consentito fumare.', description: 'Un monolocale sul porto scritto da Ask.' });
+  });
+
+  it('PropertyForm_TextsSavedFromOutside_AnUntouchedFormDoesNotTurnIntoUnsavedChanges', () => {
+    const onDirtyChange = vi.fn();
+    renderForm({ onDirtyChange });
+
+    act(() => announcePropertyTexts(PROPERTY.id, { houseRules: 'Non è consentito fumare.' }));
+    expect(field('property.form.houseRules')).toHaveValue('Non è consentito fumare.');
+    expect(onDirtyChange).not.toHaveBeenCalledWith(true);
+
+    change('property.form.cleaningFee', 45.5);
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true);
   });
 
   it('PropertyForm_EditFeesRulesTimezoneAndPolicy_SendsTheNewValues', async () => {
@@ -224,8 +265,6 @@ describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  // A2-05: "active/paused" is not a field of the generic edit form any more — it's the dedicated pause/activate
-  // action (own endpoint), which never overwrites Name/Address/City and never sends its state through here.
   it('PropertyForm_HasNoStandaloneActiveCheckbox', () => {
     renderForm();
 
@@ -242,13 +281,21 @@ describe('PropertyForm (A2-04, A2-27)', { timeout: 20_000 }, () => {
   });
 
   it('PropertyForm_HouseInSwitzerland_AsksTheFeesInFrancsNotInEuros', () => {
-    // CHF-MONEY: the fees of a house in Switzerland are in francs, and the form says so where it asks for them.
     renderForm({ property: { ...PROPERTY, country: 'CH', currency: 'CHF' } });
 
     expect(screen.getByLabelText(i18n.t('property.form.cleaningFee', { currency: 'CHF' }))).toHaveValue(60);
     expect(screen.getByLabelText(i18n.t('property.form.damageDeposit', { currency: 'CHF' }))).toHaveValue(300);
     expect(screen.getByText(i18n.t('property.form.amountsInFrancs'))).toBeInTheDocument();
     expect(screen.queryByText(i18n.t('property.form.amountsInEuro'))).not.toBeInTheDocument();
+    expect(screen.queryByTestId('property-comune-field')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('property-cin-input')).not.toBeInTheDocument();
+    expect(screen.getByTestId('property-swiss-place-field')).toBeInTheDocument();
+  });
+
+  it('PropertyForm_UnknownCountry_RequiresAChoice', () => {
+    renderForm({ property: { ...PROPERTY, country: '' as Property['country'] } });
+    expect(field('property.country')).toHaveValue('');
+    expect(screen.getByRole('option', { name: i18n.t('property.form.chooseCountry') })).toBeDisabled();
   });
 
   it('PropertyForm_PoliciesFailToLoad_ShowsTheErrorAndKeepsTheCurrentPolicy', async () => {

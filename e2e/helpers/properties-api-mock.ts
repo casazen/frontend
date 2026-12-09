@@ -7,9 +7,6 @@ import {
   emptyPropertyList,
 } from '../fixtures/properties.fixtures';
 
-/**
- * Stateful in-memory mock for property list, create, and detail endpoints.
- */
 export async function mockPropertiesApi(page: Page, initial: Property[] = emptyPropertyList): Promise<void> {
   const store = { properties: [...initial] };
   await mockComuniApi(page);
@@ -31,7 +28,6 @@ export async function mockPropertiesApi(page: Page, initial: Property[] = emptyP
       return;
     }
 
-    // The photos step of the wizard reads the gallery of the property it has just created: none yet.
     if (method === 'GET' && /\/properties\/[^/]+\/images\/?$/.test(path)) {
       await route.fulfill({
         status: 200,
@@ -61,7 +57,6 @@ export async function mockPropertiesApi(page: Page, initial: Property[] = emptyP
       return;
     }
 
-    // The wizard of a new property asks how many properties the plan allows (SR-07a): a plan with room, whatever the store holds.
     if (method === 'GET' && path.endsWith('/properties/plan-usage')) {
       await route.fulfill({
         status: 200,
@@ -111,7 +106,6 @@ export async function mockPropertiesApi(page: Page, initial: Property[] = emptyP
       return;
     }
 
-    // PATCH semantics on PUT (A2-04): what the body carries is changed, the rest stays. The API answers 204.
     if (method === 'PUT' && byIdMatch) {
       const index = store.properties.findIndex((p) => p.id === byIdMatch[1]);
       if (index < 0) {
@@ -125,6 +119,8 @@ export async function mockPropertiesApi(page: Page, initial: Property[] = emptyP
 
     await route.fallback();
   });
+
+  await mockListingDataApi(page);
 
   await page.route('**/api/properties/*/detail', async (route) => {
     if (route.request().method() !== 'GET') {
@@ -217,15 +213,10 @@ export async function fillPropertyWizard(page: Page, values: PropertyWizardInput
   await page.getByLabel('Indirizzo', { exact: true }).fill(values.address);
   await page.getByTestId('comune-picker-input').fill(values.comune);
   await page.getByRole('option', { name: new RegExp(`^${values.comune}`) }).first().click();
-  // The region under the field is read from the chosen comune: it is there once the choice has taken effect.
   await expect(page.getByTestId('comune-picker-region')).toBeVisible();
   if (values.postalCode) await page.getByLabel('CAP', { exact: true }).fill(values.postalCode);
 }
 
-/**
- * Goes through the first step of the wizard and presses «Continua»: that is where the property is created. Returns the answer of the
- * creation, so the test can look at its status; the wizard is then on its next step.
- */
 export async function createPropertyWithWizard(page: Page, values: PropertyWizardInput) {
   await fillPropertyWizard(page, values);
   const created = page.waitForResponse(
@@ -235,7 +226,6 @@ export async function createPropertyWithWizard(page: Page, values: PropertyWizar
   return created;
 }
 
-/** iCal calendars of a property (PC-10, PC-12): no feed connected, an export link. */
 export async function mockPropertyIcalApi(page: Page): Promise<void> {
   await page.route('**/api/properties/*/ical/**', async (route) => {
     if (route.request().method() !== 'GET') {
@@ -250,4 +240,75 @@ export async function mockPropertyIcalApi(page: Page): Promise<void> {
         : { exportUrl: 'https://casazen.example/ical/export/e2e-token.ics', blockCount: 0, feeds: [] };
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
+}
+
+const AMENITY_CATALOG = {
+  groups: [
+    { id: 'comfort', label: { it: 'Comfort', en: 'Comfort' } },
+    { id: 'kitchen', label: { it: 'Cucina', en: 'Kitchen' } },
+    { id: 'outdoor', label: { it: 'Esterni e posizione', en: 'Outdoors and location' } },
+  ],
+  amenities: [
+    { name: 'WiFi', icon: 'wifi', group: 'comfort', label: { it: 'Wi-Fi', en: 'Wi-Fi' } },
+    { name: 'Washer', icon: 'shirt', group: 'comfort', label: { it: 'Lavatrice', en: 'Washing machine' } },
+    { name: 'Kitchen', icon: 'utensils', group: 'kitchen', label: { it: 'Cucina', en: 'Kitchen' } },
+    { name: 'Pool', icon: 'waves', group: 'outdoor', label: { it: 'Piscina', en: 'Pool' } },
+  ],
+};
+
+export async function mockListingDataApi(page: Page): Promise<void> {
+  const state = { rooms: [] as unknown[], discounts: [] as unknown[], translations: {} as Record<string, unknown> };
+  const json = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  const propertyOf = (url: string) => new URL(url).pathname.match(/\/properties\/([^/]+)\//)?.[1] ?? '';
+
+  await page.route('**/api/public/amenities', (route) => route.fulfill(json(AMENITY_CATALOG)));
+
+  await page.route('**/api/properties/*/rooms', async (route) => {
+    if (route.request().method() === 'PUT') {
+      const body = route.request().postDataJSON() as { rooms: Array<{ id?: string | null; type: string; beds: unknown[] }> };
+      state.rooms = body.rooms.map((room, position) => ({ id: room.id ?? `room-${position + 1}`, position, type: room.type, beds: room.beds }));
+    }
+    await route.fulfill(json(state.rooms));
+  });
+
+  await page.route('**/api/properties/*/stay-discounts', async (route) => {
+    if (route.request().method() === 'PUT') state.discounts = (route.request().postDataJSON() as { discounts: unknown[] }).discounts;
+    await route.fulfill(json(state.discounts));
+  });
+
+  await page.route('**/api/properties/*/site-profile', async (route) => {
+    if (route.request().method() === 'PUT') state.translations = (route.request().postDataJSON() as { translations: Record<string, unknown> }).translations;
+    const origins = Object.fromEntries(
+      Object.entries(state.translations).flatMap(([language, texts]) => Object.keys(texts as object).map((field) => [`${language}.${field}`, 'UserWritten'])),
+    );
+    await route.fulfill(
+      json({
+        propertyId: propertyOf(route.request().url()),
+        floorLevel: null,
+        renovatedYear: null,
+        energyClass: null,
+        energyIndex: null,
+        areaKind: null,
+        childrenWelcome: null,
+        checkInTo: null,
+        videoUrl: null,
+        tourUrl: null,
+        zone: null,
+        near: null,
+        floorNote: null,
+        outdoorNote: null,
+        checkInMethod: null,
+        rulesNote: null,
+        highlights: [],
+        safetyNotes: [],
+        tags: [],
+        derivedTags: [],
+        translations: state.translations,
+        origins,
+        updatedAt: new Date(0).toISOString(),
+      }),
+    );
+  });
+
+  await page.route('**/api/properties/*/site-profile/photos', (route) => route.fulfill(json([])));
 }

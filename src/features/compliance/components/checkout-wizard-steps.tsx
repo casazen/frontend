@@ -1,10 +1,13 @@
-import { Link } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CheckCircle2, ExternalLink, Loader2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { ChannelName } from '@/features/bookings/components/booking-facts';
+import { BookingSwissNotification } from '@/features/bookings/components/booking-swiss-notification';
+import { CHANNEL_ICONS, channelOf } from '@/features/bookings/lib/ota-stay';
 import { getProblemMessage } from '@/lib/api-errors';
 import { formatCurrency } from '@/lib/utils';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
@@ -14,33 +17,35 @@ import {
   getServiceCategoryLabel,
   getServiceRequestStatusLabel,
 } from '@/lib/i18n-labels';
+import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { useServiceRequests, useSuppliersByProperty } from '@/queries/use-service-requests';
 import { ServiceCategorySelect } from '@/features/service-requests/components/service-category-picker';
-import { guestDataCompletionPath } from '@/features/bookings/lib/stay-actions';
+import type { Booking } from '@/types';
+import type { GuestNotificationKind } from '@/types/alloggiati.types';
 import {
   TOURIST_TAX_COLLECTIONS,
   type CheckoutWizardState,
   type TouristTaxCollection,
 } from '@/types/compliance.types';
 import type { CheckoutAnswers } from '../checkout-wizard-model';
+import { alloggiatiNow } from '../lib/checkout-result';
 
 const selectClass =
-  'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'flex h-11 w-full rounded-lg border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 type DraftChange = (change: Partial<CheckoutAnswers>) => void;
 
-function SummaryRow({ label, value, testId }: { label: string; value: string; testId?: string }) {
+function SummaryRow({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
   return (
-    <div className="flex flex-wrap justify-between gap-2 py-1 text-sm">
+    <div className="grid min-w-0 gap-1 py-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-4">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-medium" data-testid={testId}>
+      <dd className="min-w-0 break-words font-semibold" data-testid={testId}>
         {value}
       </dd>
     </div>
   );
 }
 
-/** Step 1: the stay being closed and the confirmation that the guest left. */
 export function StaySummaryStep({
   state,
   draft,
@@ -55,7 +60,7 @@ export function StaySummaryStep({
 
   return (
     <div className="space-y-4" data-testid="checkout-step-panel-stay-summary">
-      <dl className="divide-y rounded-md border px-4 py-2">
+      <dl className="divide-y rounded-xl border bg-muted/30 px-4 py-2">
         <SummaryRow label={t('compliance.checkout.stay.guest')} value={stay.guestName || t('compliance.checkout.guestFallback')} />
         <SummaryRow label={t('compliance.checkout.stay.property')} value={stay.propertyName} testId="checkout-stay-property" />
         <SummaryRow
@@ -74,7 +79,11 @@ export function StaySummaryStep({
             children: stay.numberOfChildren,
           })}
         />
-        <SummaryRow label={t('compliance.checkout.stay.source')} value={getBookingSourceLabel(stay.source, t)} />
+        <SummaryRow
+          label={t('compliance.checkout.stay.source')}
+          value={<ChannelName name={getBookingSourceLabel(stay.source, t)} brand={stay.source} icon={CHANNEL_ICONS[channelOf(stay.source)]} />}
+          testId="checkout-stay-source"
+        />
       </dl>
       <div className="flex items-start gap-3">
         <Checkbox
@@ -91,10 +100,15 @@ export function StaySummaryStep({
   );
 }
 
-/** Step 2: the Alloggiati Web communication of the stay; never blocking, with the link where the host sends it. */
-export function AlloggiatiStep({ state }: { state: CheckoutWizardState }) {
+/**
+ * Step 2: the Alloggiati Web communication of the stay; never blocking. The data of the guests are completed in a panel over the wizard (a sub-step that
+ * gives back this same step), never on another page. The status is the one the server holds now: it is read again when the step opens and after the
+ * guests were saved, over the one the wizard started with (a failed read leaves the wizard's own).
+ */
+export function AlloggiatiStep({ state, onCompleteGuestData }: { state: CheckoutWizardState; onCompleteGuestData: () => void }) {
   const { t, i18n } = useTranslation();
-  const { alloggiati } = state;
+  const live = useAlloggiatiStatus(state.bookingId, true, { refetchOnMount: 'always' });
+  const alloggiati = alloggiatiNow(state.alloggiati, live.isError ? undefined : live.data);
   const failed = alloggiati.status === 'Errore' || alloggiati.status === 'Rifiutato';
 
   return (
@@ -130,22 +144,51 @@ export function AlloggiatiStep({ state }: { state: CheckoutWizardState }) {
           {!alloggiati.dataComplete && <p>{t('compliance.checkout.alloggiati.dataIncomplete')}</p>}
         </div>
       )}
-      <Link
-        to={guestDataCompletionPath(state.bookingId)}
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-        data-testid="checkout-alloggiati-link"
-      >
-        {t('compliance.checkout.alloggiati.open')}
-        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-      </Link>
+      <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-alloggiati-complete">
+        <Users aria-hidden className="mr-2 h-4 w-4" />
+        {t('compliance.checkout.guestData.open')}
+      </Button>
     </div>
   );
 }
 
-/**
- * Step 3: cleaning request to a supplier active in the property's comune for the category, or "skip". The request is
- * created with the check-out, tied to the stay (SU-07); the requests already sent for the stay are listed.
- */
+export function SwissNotificationStep({
+  state,
+  kind,
+  onCompleteGuestData,
+}: {
+  state: CheckoutWizardState;
+  kind: Exclude<GuestNotificationKind, 'Alloggiati'>;
+  onCompleteGuestData: () => void;
+}) {
+  const { t } = useTranslation();
+  const live = useAlloggiatiStatus(state.bookingId, true, { refetchOnMount: 'always' });
+  const dataComplete = live.isError || !live.data ? state.alloggiati.dataComplete : live.data.dataComplete;
+  const booking = {
+    id: state.bookingId,
+    propertyId: state.stay.propertyId,
+    checkInDate: state.stay.checkInDate,
+    status: state.bookingStatus as Booking['status'],
+  };
+
+  return (
+    <div className="space-y-4" data-testid="checkout-step-panel-guest-notification">
+      <BookingSwissNotification booking={booking} ticino={kind === 'Ticino'} propertyLink={false} />
+      <p className="text-sm text-muted-foreground">{t('compliance.checkout.guestNotification.notBlocking')}</p>
+      {!dataComplete && (
+        <p className="flex items-start gap-2 text-sm text-amber-900" role="status" data-testid="checkout-guest-notification-data-incomplete">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          {t('compliance.checkout.guestNotification.dataIncomplete')}
+        </p>
+      )}
+      <Button type="button" variant="outline" onClick={onCompleteGuestData} data-testid="checkout-guest-notification-complete">
+        <Users aria-hidden className="mr-2 h-4 w-4" />
+        {t('compliance.checkout.guestData.open')}
+      </Button>
+    </div>
+  );
+}
+
 export function CleaningStep({
   state,
   draft,
@@ -172,9 +215,10 @@ export function CleaningStep({
             {t('serviceRequest.listLoading')}
           </p>
         ) : existing.isError ? (
-          <p role="alert" className="text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive" data-testid="checkout-cleaning-existing-error">
             {getProblemMessage(existing.error, t) ?? t('serviceRequest.listLoadError')}
-          </p>
+            <Button type="button" size="sm" variant="outline" onClick={() => void existing.refetch()}>{t('serviceRequest.retry')}</Button>
+          </div>
         ) : (existing.data?.items.length ?? 0) === 0 ? (
           <p className="text-sm text-muted-foreground" data-testid="checkout-cleaning-existing-empty">
             {t('serviceRequest.emptyForStay')}
@@ -192,7 +236,7 @@ export function CleaningStep({
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('compliance.checkout.cleaning.question')}</legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-cleaning"
@@ -202,7 +246,7 @@ export function CleaningStep({
           />
           {t('compliance.checkout.cleaning.request')}
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-cleaning"
@@ -254,7 +298,7 @@ export function CleaningStep({
                 <option value="">{t('serviceRequest.selectSupplier')}</option>
                 {supplierOptions.map((supplier) => (
                   <option key={supplier.orgId} value={supplier.orgId}>
-                    {supplier.legalName}
+                    {supplier.legalName}{supplier.hostOrigin !== undefined && ` · ${t(supplier.hostOrigin ? 'supplier.trusted.privateSupplier' : 'supplier.trusted.marketplace')}`}
                   </option>
                 ))}
               </select>
@@ -276,10 +320,6 @@ export function CleaningStep({
   );
 }
 
-/**
- * Step 4: the tourist tax recorded on the booking (BK-03) and how it was collected. Without an amount CasaZen says so
- * and never invents one; the host declares the collection anyway.
- */
 export function TouristTaxStep({
   state,
   draft,
@@ -335,7 +375,6 @@ export function TouristTaxStep({
   );
 }
 
-/** Step 5: the property is ready for the next guest, or not yet (it stays in the cockpit), with notes. */
 export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers; onChange: DraftChange }) {
   const { t } = useTranslation();
 
@@ -343,7 +382,7 @@ export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers;
     <div className="space-y-4" data-testid="checkout-step-panel-property-ready">
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('compliance.checkout.propertyReady.question')}</legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-property-ready"
@@ -353,7 +392,7 @@ export function PropertyReadyStep({ draft, onChange }: { draft: CheckoutAnswers;
           />
           {t('compliance.checkout.propertyReady.yes')}
         </label>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm has-checked:bg-primary/5 has-checked:ring-1 has-checked:ring-primary">
           <input
             type="radio"
             name="checkout-property-ready"

@@ -6,10 +6,10 @@ import { formatDistance, pickText, usablePoints } from '@/features/public-bookin
 import { useMapLink } from '@/features/site-maps/components/use-map-link';
 import type { LocalKind } from '@/features/site-maps/engine/local';
 import type { LocalPoi } from '@/features/site-maps/components/types-local';
+import { PropertyLocation } from '@/features/public-booking/location/property-location';
 import { PUBLIC_POI_TYPES, type PublicAreaKind, type PublicPropertyDetailDto } from '@/types';
 import '@/features/public-booking/property-page.css';
 
-// The drawing and its data come with the section, not with the page: the map loads after the page does.
 const LocalMap = lazy(() => import('@/features/site-maps/components/local-map').then((m) => ({ default: m.LocalMap })));
 
 const POI_ICONS: Record<string, LucideIcon> = {
@@ -24,7 +24,6 @@ const POI_ICONS: Record<string, LucideIcon> = {
 
 const AREA_KINDS: Record<PublicAreaKind, LocalKind> = { Country: 'country', Coast: 'coast', Historic: 'historic' };
 
-/** The direction of the beach nearest to the house: on a coast map the sea is drawn on that side. */
 function seaBearing(points: readonly LocalPoi[]): number | undefined {
   const beaches = points.filter((poi) => poi.type === 'beach');
   if (beaches.length === 0) return undefined;
@@ -32,9 +31,11 @@ function seaBearing(points: readonly LocalPoi[]): number | undefined {
 }
 
 /**
- * «Zona» (DB-04a): where the house is, in the host's words, a schematic map of the neighbourhood when the host said what kind of place
- * it is, and the places near it with the time to get there. The map is a scheme drawn by us around a circle (the exact address is
- * never on it, and the note says when it arrives); the list says the same things in words, so the map is a help and never the only way.
+ * «Zona» (DB-04a): where the house is, in the host's words, its street map (OpenStreetMap, with the pin of the house when the API gives
+ * the position the host entered, the area around the rounded position otherwise), a schematic map of the neighbourhood when the host
+ * said what kind of place it is, and the places near it with the time to get there. The neighbourhood map is a scheme drawn by us
+ * around a circle (the exact address is never on it, and the note says when it arrives); the list says the same things in words, so
+ * the map is a help and never the only way.
  */
 export function ZoneSection({ property }: { property: PublicPropertyDetailDto }) {
   const { t, i18n } = useTranslation();
@@ -76,6 +77,8 @@ export function ZoneSection({ property }: { property: PublicPropertyDetailDto })
         </h2>
         {lead ? <p className="mt-2 max-w-[60ch] text-[var(--cz-public-muted)]">{lead}</p> : null}
       </div>
+
+      <PropertyLocation property={property} />
 
       {kind ? (
         <Suspense fallback={<div aria-hidden className="aspect-[4/3] animate-pulse rounded-2xl bg-[var(--cz-public-border)] motion-reduce:animate-none" />}>

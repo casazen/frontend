@@ -1,5 +1,7 @@
 import type { i18n as I18n } from 'i18next';
+import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
+import { AiPmsPage } from './components/ai-pms-page';
 import { SiteLayout } from './components/site-layout';
 import { LongRentPage, ShortRentPage } from './components/rent-pages';
 import { AboutPage, FeaturesPage, HomePage, SuppliersPage } from './components/site-pages-content';
@@ -11,14 +13,16 @@ export interface SiteAppProps {
   i18n: I18n;
   legal: SiteLegal;
   year: number;
-  /** The "Accedi" link of the header. Absent: shown, the same as the pages of a preview (`src/config/login-entry.ts`). */
   showLogin?: boolean;
+  locale?: 'it' | 'en';
 }
 
 function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
   switch (page) {
     case 'home':
       return <HomePage legal={legal} />;
+    case 'aiPms':
+      return <AiPmsPage legal={legal} />;
     case 'shortRent':
       return <ShortRentPage legal={legal} />;
     case 'longRent':
@@ -32,8 +36,14 @@ function PageContent({ page, legal }: { page: SitePageId; legal: SiteLegal }) {
   }
 }
 
-/** One page of the public site, the same tree for the build-time render and the browser (SEO-VETRINA). */
-export function SiteApp({ page, i18n, legal, year, showLogin = true }: SiteAppProps) {
+export function SiteApp({ page, i18n, legal, year, showLogin = true, locale }: SiteAppProps) {
+  // The static HTML is Italian: another stored language is applied only once hydration has committed, never during it.
+  useEffect(() => {
+    if (!locale || locale === i18n.language) return;
+    document.documentElement.lang = locale;
+    void i18n.changeLanguage(locale);
+  }, [i18n, locale]);
+
   return (
     <I18nextProvider i18n={i18n}>
       <SiteLayout current={page} legal={legal} year={year} showLogin={showLogin}>

@@ -33,6 +33,8 @@ const FLAGS_OFF: FeatureFlags = {
   concordatoFacile: false,
   supplierRequestBackups: false,
   agencyTier: false,
+  crmMarketing: false,
+  octorateOnboarding: false,
 };
 const FLAGS_ON: FeatureFlags = {
   otaPartnerApi: true,
@@ -44,6 +46,8 @@ const FLAGS_ON: FeatureFlags = {
   concordatoFacile: true,
   supplierRequestBackups: true,
   agencyTier: true,
+  crmMarketing: true,
+  octorateOnboarding: true,
 };
 
 function permissionsOf(context: AppContextKey): string[] {
@@ -60,7 +64,6 @@ interface Scenario {
   flags: FeatureFlags;
 }
 
-/** Everything a role can look like: all the permissions, none, each one taken away, each one alone; with the flags off and on. */
 function scenariosFor(context: AppContextKey): Scenario[] {
   const permissions = permissionsOf(context);
   const scenarios: Scenario[] = [];

@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-/** Longest reason the API accepts (`RejectServiceRequestRequest.Reason`, SU-10). */
 export const REJECT_REASON_MAX_LENGTH = 500;
 
-/**
- * Asks the supplier why it rejects a request (`reject`) or cancels a job it took and has not started (`cancel`, SP-16c-c): the reason is
- * required and shown to the host or the customer. Used by the inbox list, the drawer and the request detail (SU-08).
- */
 export function RejectServiceRequestDialog({
   open,
   isPending,
@@ -53,9 +48,9 @@ export function RejectServiceRequestDialog({
             aria-describedby="reject-reason-hint"
             data-testid={cancelling ? 'cancel-reason' : 'reject-reason'}
           />
-          <p id="reject-reason-hint" className="text-sm text-foreground/70">
-            {t('supplier.requests.reject.hint')}
-          </p>
+          <DialogDescription>
+            <span id="reject-reason-hint">{t('supplier.requests.reject.hint')}</span>
+          </DialogDescription>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={close}>

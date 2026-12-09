@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Monogram } from '@/components/shared/monogram';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import type { ServiceRequestGroup } from '@/types/service-request';
@@ -6,7 +7,6 @@ import { chosenSupplierOf, groupDueAt, groupStageOf, KNOWN_ROLES, memberStateOf,
 
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 
-/** The states that say something went well get the quiet green; the ones that ended without the job stay as plain text. */
 const GOOD_STATES: ReadonlySet<MemberState> = new Set(['tookTheJob', 'accepted']);
 
 /**
@@ -14,7 +14,7 @@ const GOOD_STATES: ReadonlySet<MemberState> = new Set(['tookTheJob', 'accepted']
  * the suppliers contacted, the one the host chose first, each with what it is doing. The host chose one supplier and the others are
  * backups: they take the job only if the chosen one does not, so the page never shows them as requests of their own.
  */
-export function InterventionGroup({ group }: { group: ServiceRequestGroup }) {
+export function InterventionGroup({ group, flat = false }: { group: ServiceRequestGroup; flat?: boolean }) {
   const { t, i18n } = useTranslation();
   const stage = groupStageOf(group);
   const fallback = t('longRentRequests.detail.supplierFallback');
@@ -28,19 +28,23 @@ export function InterventionGroup({ group }: { group: ServiceRequestGroup }) {
       <p className="break-words" data-testid="intervention-group-summary">
         {t(`interventions.group.stage.${stage}`, { supplier: chosen, taker, time })}
       </p>
-      <ul className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-border" data-testid="intervention-group-members">
+      <ul className={cn('divide-y', !flat && 'overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-border')} data-testid="intervention-group-members">
         {group.members.map((member) => {
           const state = memberStateOf(member);
+          const name = member.supplierName?.trim();
           return (
             <li
               key={member.requestId}
-              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3"
+              className={cn('flex flex-wrap items-center justify-between gap-x-4 gap-y-1', flat ? 'py-2.5' : 'px-4 py-3')}
               data-testid={`intervention-group-member-${member.requestId}`}
               data-state={state}
             >
-              <span className="min-w-0 break-words font-medium">
-                {member.supplierName?.trim() || fallback}
-                {KNOWN_ROLES.has(member.role) ? <span className="ml-2 text-sm font-normal text-foreground/70">{t(`interventions.group.role.${member.role}`)}</span> : null}
+              <span className="flex min-w-0 items-center gap-2">
+                {name ? <Monogram name={name} className="size-7 rounded-lg text-[0.65rem]" /> : null}
+                <span className="min-w-0 break-words font-medium">
+                  {name || fallback}
+                  {KNOWN_ROLES.has(member.role) ? <span className="ml-2 text-sm font-normal text-foreground/70">{t(`interventions.group.role.${member.role}`)}</span> : null}
+                </span>
               </span>
               <span className={cn('text-sm', GOOD_STATES.has(state) ? 'font-medium text-success-foreground' : 'text-foreground/70')}>
                 {t(`interventions.group.state.${state}`)}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
@@ -15,12 +15,6 @@ import { emptyFlow, leaseEditPath, registeredSteps, stepKey, visibleSteps } from
 const FIRST_FIELD = 'lw-property';
 const NOTHING_TO_LINK = () => '';
 
-/**
- * The first step of a contract that does not exist yet (LR-06a): the property. The contract is born at the first press of the main
- * button: the draft is created on the server with the origin and the type chosen at the start, and the wizard goes on from the second
- * step on that draft (`/leases/:id/edit`). Until then there is nothing to save, so nothing is: leaving costs nothing. With no property
- * chosen the button is pressable all the same: it puts the focus on the list, and the line under it says what is missing.
- */
 export function NewLeaseStep({
   origin,
   contractType,
@@ -35,6 +29,7 @@ export function NewLeaseStep({
   const create = useCreateLeaseDraft();
   const [propertyId, setPropertyId] = useState(defaultPropertyId ?? '');
   const [pressed, setPressed] = useState(0);
+  const started = useRef(false);
 
   const steps = visibleSteps(emptyFlow(origin), registeredSteps(origin));
   const entries = steps.map((step) => ({
@@ -51,11 +46,13 @@ export function NewLeaseStep({
       focusProperty();
       return;
     }
+    if (started.current) return;
+    started.current = true;
     try {
       const leaseId = await create.mutateAsync({ propertyId, origin, contractType });
       navigate(leaseEditPath(leaseId, 2), { replace: true });
     } catch {
-      // useCreateLeaseDraft.onError says why; the property stays chosen to try again.
+      started.current = false;
     }
   };
 

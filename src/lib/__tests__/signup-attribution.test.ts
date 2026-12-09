@@ -13,6 +13,7 @@ import {
   PENDING_ATTRIBUTION_TTL_MS,
   buildSignupCtaHref,
   captureSignupAttribution,
+  keepDeferredLandingTouch,
   markSignupAttributionReady,
   readPendingSignupAttribution,
   readUtm,
@@ -22,6 +23,7 @@ import {
 
 const ORIGIN = 'https://public-site.example.test';
 const NOW = 1_790_000_000_000;
+const DOCUMENT_ID = '3f2b8c0e-5d2a-4f7e-9a41-1c6d8e0b7a52';
 
 function httpError(status: number): AxiosError {
   return new AxiosError('failed', 'ERR_BAD_RESPONSE', undefined, undefined, { status, data: {} } as AxiosResponse);
@@ -36,7 +38,6 @@ describe('signup attribution (SE-03)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.sessionStorage.clear();
-    // The visitor allowed statistics: without that nothing is kept or sent (`cookie-consent.test.ts` proves it).
     window.localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted');
     vi.mocked(UsersApi.recordSignupAttribution).mockReset();
   });
@@ -77,6 +78,36 @@ describe('signup attribution (SE-03)', () => {
     expect(readPendingSignupAttribution(NOW)).toEqual(attribution);
   });
 
+  it('recordLandingTouch_PageOfAMarketingEmailLink_RecordsNothing', () => {
+    for (const pathname of ['/unsubscribe', '/marketing/confirm', '/benvenuto/TEST-benvenuto-villa-lago']) {
+      recordLandingTouch({ pathname, search: '?utm_source=newsletter', origin: ORIGIN }, 'https://mail.example.test/inbox');
+    }
+
+    expect(window.sessionStorage.getItem(LANDING_TOUCH_STORAGE_KEY)).toBeNull();
+    recordLandingTouch({ pathname: '/p/affitti-brevi', search: '', origin: ORIGIN }, '');
+    expect(JSON.parse(window.sessionStorage.getItem(LANDING_TOUCH_STORAGE_KEY) ?? 'null')).toMatchObject({ landingPath: '/p/affitti-brevi' });
+  });
+
+  it('recordLandingTouch_DocumentPageOfAGuest_RecordsNothingNotEvenInMemoryAndNoAttributionNamesTheDocument', () => {
+    const documentPage = { pathname: `/documents/view/${DOCUMENT_ID}`, search: '?token=the-secret-of-the-link&utm_source=newsletter', origin: ORIGIN };
+    recordLandingTouch(documentPage, 'https://mail.example.test/inbox');
+    expect(window.sessionStorage.getItem(LANDING_TOUCH_STORAGE_KEY)).toBeNull();
+
+    window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+    recordLandingTouch(documentPage, 'https://mail.example.test/inbox');
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, 'accepted');
+    keepDeferredLandingTouch();
+    expect(window.sessionStorage.getItem(LANDING_TOUCH_STORAGE_KEY)).toBeNull();
+
+    const attribution = captureSignupAttribution({ pathname: '/signup', search: '', origin: ORIGIN }, `${ORIGIN}${documentPage.pathname}`, NOW);
+    expect(attribution).toEqual({ landingPath: '/signup' });
+    expect(readPendingSignupAttribution(NOW)).toEqual({ landingPath: '/signup' });
+    expect(window.localStorage.getItem(PENDING_ATTRIBUTION_STORAGE_KEY) ?? '').not.toContain(DOCUMENT_ID);
+
+    recordLandingTouch({ pathname: '/p/affitti-brevi', search: '', origin: ORIGIN }, '');
+    expect(JSON.parse(window.sessionStorage.getItem(LANDING_TOUCH_STORAGE_KEY) ?? 'null')).toMatchObject({ landingPath: '/p/affitti-brevi' });
+  });
+
   it('captureSignupAttribution_WithoutTouch_UsesTheLinkingPageOfThisSite', () => {
     const attribution = captureSignupAttribution(
       { pathname: '/signup', search: '?comune=../../etc', origin: ORIGIN },
@@ -84,7 +115,6 @@ describe('signup attribution (SE-03)', () => {
       NOW,
     );
 
-    // Invalid comune dropped; landing path without query string; own site is not a referrer.
     expect(attribution).toEqual({ landingPath: '/p/tassa-soggiorno/como' });
   });
 

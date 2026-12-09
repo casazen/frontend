@@ -199,8 +199,20 @@ describe('ConfirmationDialog (UI-07: requireText and consequences)', () => {
       fireEvent.click(confirmButton());
 
       await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));
-      // The dialog is on the page outside the form, but inside it for React: its own submit has to stop there.
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the box of the dialog', () => {
+    it('ConfirmationDialog_ContentClassName_IsOnTheBoxOfTheDialogSoATallOneScrollsInsideAndOtherwiseNothingChanges', () => {
+      const { unmount } = render(<Harness contentClassName="sm:max-h-[90dvh] sm:overflow-y-auto" />);
+
+      expect(screen.getByRole('dialog', { name: "Eliminare l'ospite?" })).toHaveClass('sm:max-h-[90dvh]', 'sm:overflow-y-auto');
+      unmount();
+
+      render(<Harness />);
+
+      expect(screen.getByRole('dialog', { name: "Eliminare l'ospite?" })).not.toHaveClass('sm:overflow-y-auto');
     });
   });
 

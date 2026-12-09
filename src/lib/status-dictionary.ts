@@ -3,12 +3,14 @@ import type { AdminSupplierStatus } from "@/types/admin-suppliers";
 import type { BillingSubscriptionStatus } from "@/types/billing.types";
 import type { BookingStatus } from "@/types/booking.types";
 import type { CinStatus } from "@/types/cin.types";
+import type { ChannelPublishStatus } from "@/types/listing.types";
 import type { PropertyComplianceStatus } from "@/types/compliance.types";
 import type { LeaseStage, LeaseStatus } from "@/types/lease.types";
 import type { PaymentStatus } from "@/types/payment.types";
 import type { GuestCheckInSessionStatus } from "@/types/public-checkin.types";
 import type { RentInstallmentStatus } from "@/types/rent.types";
 import type { ServiceRequestStatus } from "@/types/service-request";
+import type { SupplierEarningState } from "@/types/supplier-earnings";
 import type { SupplierServiceStatus } from "@/types/supplier-services";
 
 /**
@@ -31,7 +33,6 @@ import type { SupplierServiceStatus } from "@/types/supplier-services";
 
 export type StatusTone = "neutral" | "info" | "success" | "warning" | "danger";
 
-/** Names of the icons, drawn in `components/shared/status/status-icons.ts`. */
 export type StatusIconName =
   | "alert-circle"
   | "alert-triangle"
@@ -63,30 +64,20 @@ export type StatusPerspective = "host" | "supplier";
 export interface StatusDefinition<Key extends string = string> {
   tone: StatusTone;
   icon: StatusIconName;
-  /** The state this one moves to on the way forward; `need` lists what it takes. */
   next?: Key;
-  /** There is a list of what it takes to reach `next` (`status.<kind>.<key>.need`). */
   need?: true;
-  /** Not a value of the backend enum: the interface works it out (`Paused`, `Overdue`). */
   derived?: true;
-  /** The supplier sees this state with other words (`status.<kind>.<key>.supplier.*`; `explain` is always there). */
   supplier?: { tone?: StatusTone; icon?: StatusIconName; label?: true; need?: true };
 }
 
-/** Types a kind against its enum: all the values are there, and only them. */
 function defineKind<Key extends string>(definitions: Record<Key, StatusDefinition<Key>>): Record<Key, StatusDefinition<Key>> {
   return definitions;
 }
 
-/** Status of a property: the compliance status of the API, plus the pause that the host sets (`isPaused`). */
 export type PropertyStatus = PropertyComplianceStatus | "Paused";
-/** What a property of Affitti lunghi is doing: `Rented` has a registered lease in force, `Free` has none. The interface works it out from the leases (LR-07). */
 export type LongRentPropertyStatus = "Rented" | "Free";
-/** The regime of a property for the tax year, as the interface works it out from what the host has chosen and confirmed (SR-FISC). */
 export type FiscalRegimeStatus = "Confirmed" | "ToConfirm" | "NotChosen";
-/** `OrgMemberStatus` (a member) and `OrgInvitationStatus` (an invitation) of the backend: the list of people shows both. */
 export type MemberStatus = "Active" | "Deactivated" | "Pending" | "Accepted" | "Revoked" | "Expired";
-/** Status of a rent installment: the one of the API, plus `Overdue` (not paid after its due date: the API says it with `isOverdue`). */
 export type RentStatus = RentInstallmentStatus | "Overdue";
 
 export const STATUS_DICTIONARY = {
@@ -103,7 +94,6 @@ export const STATUS_DICTIONARY = {
     Suspended: { tone: "danger", icon: "ban", next: "Active", need: true },
     Paused: { tone: "neutral", icon: "pause", next: "Active", need: true, derived: true },
   }),
-  /** A property of Affitti lunghi: let or free. A lease still being prepared does not make it let, a registered one does. */
   longRentProperty: defineKind<LongRentPropertyStatus>({
     Rented: { tone: "info", icon: "key", derived: true },
     Free: { tone: "neutral", icon: "circle-dashed", next: "Rented", need: true, derived: true },
@@ -167,7 +157,6 @@ export const STATUS_DICTIONARY = {
     Failed: { tone: "danger", icon: "alert-circle", next: "Paid", need: true },
     Cancelled: { tone: "neutral", icon: "ban" },
   }),
-  /** A payment of a booking (SR-04c), as the host reads it: money that came in, that is still to come, or that went back. */
   payment: defineKind<PaymentStatus>({
     Pending: { tone: "warning", icon: "clock" },
     Processing: { tone: "info", icon: "hourglass" },
@@ -190,6 +179,9 @@ export const STATUS_DICTIONARY = {
     Scaduto: { tone: "danger", icon: "alert-circle", next: "Inviato", need: true },
   }),
   alloggiati: defineKind<AlloggiatiWebStatus>({
+    Sending: { tone: "info", icon: "send" },
+    PartiallyAccepted: { tone: "warning", icon: "alert-triangle" },
+    ToVerify: { tone: "warning", icon: "alert-circle" },
     DaInviare: { tone: "neutral", icon: "clock" },
     DaInviareManualmente: { tone: "warning", icon: "alert-triangle", next: "InviatoManualmente", need: true },
     InviatoManualmente: { tone: "success", icon: "shield-check" },
@@ -197,6 +189,9 @@ export const STATUS_DICTIONARY = {
     Inviato: { tone: "success", icon: "shield-check" },
     Rifiutato: { tone: "danger", icon: "alert-circle", next: "InviatoManualmente", need: true },
     Errore: { tone: "danger", icon: "alert-circle", next: "InviatoManualmente", need: true },
+    NotDue: { tone: "neutral", icon: "circle-dashed" },
+    EntrustedToChannelManager: { tone: "warning", icon: "hourglass", next: "Inviato", need: true },
+    ChannelManagerWriteFailed: { tone: "danger", icon: "alert-circle", next: "EntrustedToChannelManager", need: true },
   }),
   /** The CIN of a property, as `GET /properties/cin-compliance` says it. The deadline and the penalties are the page's: they come from the backend. */
   cin: defineKind<CinStatus>({
@@ -204,28 +199,37 @@ export const STATUS_DICTIONARY = {
     missing: { tone: "warning", icon: "alert-triangle" },
     invalid: { tone: "danger", icon: "alert-circle" },
   }),
-  /** The regime of a property for the tax year (SR-FISC): chosen and confirmed, detected but not yet confirmed, or not chosen. Never applied on its own. */
   fiscalRegime: defineKind<FiscalRegimeStatus>({
     Confirmed: { tone: "success", icon: "check-circle", derived: true },
     ToConfirm: { tone: "warning", icon: "hourglass", derived: true },
     NotChosen: { tone: "warning", icon: "circle-dashed", derived: true },
   }),
-  /** A service of the catalog of the supplier (SP-06): a draft is seen only by its supplier, a paused one is off offer but kept. */
+  channel: defineKind<ChannelPublishStatus>({
+    Draft: { tone: "neutral", icon: "pencil" },
+    Sending: { tone: "warning", icon: "send" },
+    Accepted: { tone: "warning", icon: "hourglass" },
+    Published: { tone: "success", icon: "check-circle" },
+    ToFix: { tone: "danger", icon: "alert-circle" },
+    ManagedOnChannel: { tone: "neutral", icon: "circle-dashed" },
+  }),
   serviceListing: defineKind<SupplierServiceStatus>({
     Draft: { tone: "neutral", icon: "pencil" },
     Active: { tone: "success", icon: "check-circle" },
     Paused: { tone: "warning", icon: "pause" },
   }),
+  earning: defineKind<SupplierEarningState>({
+    to_collect: { tone: "info", icon: "hourglass" },
+    paid: { tone: "success", icon: "check-circle" },
+    late: { tone: "danger", icon: "alert-triangle" },
+    in_review: { tone: "warning", icon: "alert-circle" },
+    refunded: { tone: "neutral", icon: "undo" },
+    partially_refunded: { tone: "neutral", icon: "undo" },
+  }),
 } as const;
 
 export type StatusKind = keyof typeof STATUS_DICTIONARY;
-/** The states of a kind. */
 export type StatusOf<K extends StatusKind> = Extract<keyof (typeof STATUS_DICTIONARY)[K], string>;
 
-/**
- * The way forward of the kinds that have one, as the states a flow goes through. A state that is not on the path but is
- * part of it while it lasts (`PartiallySigned` is still "awaiting signature") has its place in `PIPELINE_STEP_OF`.
- */
 export const STATUS_PIPELINES: { [K in StatusKind]?: ReadonlyArray<StatusOf<K>> } = {
   booking: ["Pending", "Confirmed", "CheckedIn", "CheckedOut"],
   property: ["Pending", "Active"],
@@ -236,7 +240,6 @@ export const STATUS_PIPELINES: { [K in StatusKind]?: ReadonlyArray<StatusOf<K>> 
   checkin: ["Inviato", "InCompilazione", "Completo", "AlloggiatiInviato"],
 };
 
-/** Where a state that is not a step of its pipeline sits while it lasts. */
 export const PIPELINE_STEP_OF: { [K in StatusKind]?: { [S in StatusOf<K>]?: StatusOf<K> } } = {
   lease: { PartiallySigned: "AwaitingSignature", SentToProvider: "RegistrationPending" },
   member: { Accepted: "Active" },
@@ -247,7 +250,6 @@ export function isStatusKind(value: string): value is StatusKind {
   return Object.prototype.hasOwnProperty.call(STATUS_DICTIONARY, value);
 }
 
-/** The entry of a state, or `null` when the server sent a value this version of the app does not know. */
 export function getStatusDefinition(kind: StatusKind, status: string): StatusDefinition<string> | null {
   const kindDefinitions = STATUS_DICTIONARY[kind] as unknown as Record<string, StatusDefinition<string>>;
   return Object.prototype.hasOwnProperty.call(kindDefinitions, status) ? kindDefinitions[status] : null;
@@ -255,26 +257,23 @@ export function getStatusDefinition(kind: StatusKind, status: string): StatusDef
 
 export type StatusTextPart = "label" | "explain" | "need";
 
-/** Key of a text of the dictionary in the locale files. The supplier's own texts are under `supplier`. */
 export function statusTextKey(kind: StatusKind, status: string, part: StatusTextPart, perspective: StatusPerspective = "host"): string {
   return perspective === "supplier" ? `status.${kind}.${status}.supplier.${part}` : `status.${kind}.${status}.${part}`;
 }
 
-/** The status of a property to show: suspended first (it needs fixing), then the pause the host set, then the compliance status. */
-export function propertyStatus(property: { complianceStatus?: string | null; isPaused?: boolean }): PropertyStatus {
+export function propertyStatus(property: { complianceStatus?: string | null; isPaused?: boolean; isActive?: boolean }): PropertyStatus {
+  if (property.isActive === false) return "Pending";
   const compliance = property.complianceStatus;
   if (compliance === "Suspended") return "Suspended";
   if (property.isPaused) return "Paused";
   return compliance === "Active" ? "Active" : "Pending";
 }
 
-/** The status of a rent installment to show: not paid after its due date is `Overdue`, whatever the API calls it. */
 export function rentStatus(installment: { status: RentInstallmentStatus; isOverdue?: boolean }): RentStatus {
   const open = installment.status === "Scheduled" || installment.status === "Failed";
   return installment.isOverdue && open ? "Overdue" : installment.status;
 }
 
-/** Index of the step of the pipeline a state is at, or -1 when it is off the path (cancelled, rejected...) or has no pipeline. */
 export function pipelineIndex(kind: StatusKind, status: string): number {
   const pipeline = STATUS_PIPELINES[kind] as ReadonlyArray<string> | undefined;
   if (!pipeline) return -1;

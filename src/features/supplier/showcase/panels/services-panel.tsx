@@ -8,17 +8,12 @@ import { Switch } from '@/components/ui/switch';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useSupplierServices } from '@/queries/use-supplier-services';
 import type { SupplierService } from '@/types/supplier-services';
+import { ServiceThumb } from '../../services/components/service-thumb';
 import { SERVICES_PATH } from '../showcase-model';
 import { planServices, SECTION_KEYS, sectionsOf, serviceOrderOf } from '../showcase-services';
 import { InactiveServices } from './inactive-services';
 import type { PanelProps } from './panel-types';
 
-/**
- * "Servizi e sezioni" (SP-13d): which of the active services the page shows and in what order (an empty order is every active service in
- * the order of the catalog, so a service added later shows up by itself), and which blocks of the home are shown. A draft or a paused
- * service cannot be shown: it is listed apart with the reason and the way to "Servizi e prezzi". Moving is done with buttons; the
- * page says the new place and the focus stays on the button that was pressed.
- */
 export function ServicesPanel({ doc, change }: PanelProps) {
   const { t } = useTranslation();
   const services = useSupplierServices();
@@ -30,7 +25,6 @@ export function ServicesPanel({ doc, change }: PanelProps) {
   const pressed = useRef<{ id: string; action: 'up' | 'down' } | null>(null);
   const orderKey = plan ? plan.shown.map((service) => service.id).join(',') : '';
 
-  // A moved row keeps the focus on the button that moved it (at the end of the list the other one takes it).
   useEffect(() => {
     const wanted = pressed.current;
     pressed.current = null;
@@ -87,10 +81,10 @@ export function ServicesPanel({ doc, change }: PanelProps) {
         <Switch
           id={switchId}
           checked={isShown}
-          // The page cannot show none: an empty order means every service.
           disabled={isShown && onlyOne}
           onCheckedChange={(on) => (on ? show(service) : hide(service))}
         />
+        <ServiceThumb service={service} className="size-10 rounded-lg" />
         <Label htmlFor={switchId} className="min-w-0 flex-1 basis-40 cursor-pointer break-words text-base leading-snug">
           {service.name}
           <span className="block text-sm font-normal text-foreground/70">{getServiceCategoryLabel(service.category, t)}</span>

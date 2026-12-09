@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { toast } from 'sonner';
+import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
 import type {
   AdminSupplier,
@@ -24,6 +25,7 @@ vi.mock('@/services/supplier-api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/services/supplier-api')>()),
   ...api,
 }));
+vi.mock('@/api/client', () => ({ ApiClient: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const ACTIVE: AdminSupplier = {
@@ -78,6 +80,7 @@ function problem(status: number, code: string, detail: string) {
 describe('AdminSuppliersPage (SU-12, A4-29)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    vi.mocked(ApiClient.get).mockResolvedValue([]);
     api.fetchAdminSuppliers.mockResolvedValue(page([ACTIVE, SUSPENDED]));
     api.suspendSupplier.mockResolvedValue({ ...ACTIVE, status: 'Suspended' });
     api.reactivateSupplier.mockResolvedValue({ ...SUSPENDED, status: 'Active' });
@@ -85,7 +88,20 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     await i18n.changeLanguage('it');
   });
 
-  // ─── Suppliers list ───
+  it('requires staff to select a candidate and submits its organization identifier', async () => {
+    vi.mocked(ApiClient.get).mockImplementation(async path => path.includes('identity-reviews') ? [{
+      id: 'invite-1', hostName: 'Host Como', email: 'alias@example.it', supplied: { phone: '3331234567' },
+      candidates: [{ supplierOrgId: 'supplier-4', name: 'Pulizie Como', email: 'ufficio@example.it', matchedBy: ['phone'] }],
+    }] : []);
+    renderPage();
+    const confirm = await screen.findByRole('button', { name: i18n.t('supplier.identity.confirm') });
+    expect(confirm).toBeDisabled();
+    fireEvent.click(screen.getByRole('radio', { name: /Pulizie Como/ }));
+    fireEvent.click(confirm);
+    await waitFor(() => expect(ApiClient.post).toHaveBeenCalledWith('/admin/suppliers/identity-reviews/invite-1/decision', {
+      action: 'existing', supplierOrgId: 'supplier-4',
+    }));
+  });
 
   it('AdminSuppliersPage_Suppliers_ShowsStatusOpenRequestsAndSuspensionNote', async () => {
     renderPage();
@@ -148,7 +164,6 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'r' } });
     fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'ro' } });
     fireEvent.change(screen.getByTestId('admin-suppliers-search'), { target: { value: 'rossi' } });
-    // Not one request per keystroke.
     expect(api.fetchAdminSuppliers.mock.calls.length).toBe(calls);
     await waitFor(() => expect(lastSupplierParams()).toMatchObject({ search: 'rossi', page: 1 }));
     expect(api.fetchAdminSuppliers.mock.calls.length).toBeLessThanOrEqual(calls + 1);
@@ -171,8 +186,6 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     expect(await screen.findByText(/Pagina 2 di 3/)).toBeInTheDocument();
   });
 
-  // ─── Suspend / reactivate ───
-
   it('AdminSuppliersPage_Suspend_RequiresAReasonAndSendsItTrimmed', async () => {
     renderPage();
     fireEvent.click(await screen.findByTestId('admin-supplier-suspend-s-active'));
@@ -189,7 +202,6 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     await waitFor(() => expect(api.suspendSupplier).toHaveBeenCalledWith('s-active', 'Segnalato da due host'));
     await waitFor(() => expect(screen.queryByTestId('suspend-supplier-dialog')).not.toBeInTheDocument());
     expect(toast.success).toHaveBeenCalledWith('Pulizie Rossi Srl è stato sospeso.');
-    // The list is reloaded to show the new status.
     await waitFor(() => expect(api.fetchAdminSuppliers.mock.calls.length).toBeGreaterThan(1));
   });
 
@@ -240,8 +252,6 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     expect(api.reactivateSupplier).not.toHaveBeenCalled();
   });
 
-  // ─── Audit ───
-
   it('AdminSuppliersPage_History_ShowsWhoSuspendedWhenAndWhy', async () => {
     const entries: AdminSupplierAuditEntry[] = [
       {
@@ -277,6 +287,11 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     expect(suspended).toHaveTextContent('Sospeso');
     expect(suspended).toHaveTextContent('da auth0|admin');
     expect(suspended).toHaveTextContent('Motivo: Due segnalazioni');
+    expect(reactivated.querySelector('svg[data-audit-action="Reactivated"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(suspended.querySelector('svg[data-audit-action="Suspended"]')).not.toBeNull();
+    expect(reactivated.querySelector('[data-monogram]')).toHaveTextContent('AA');
+    expect(suspended.querySelector('[data-monogram]')).toBeNull();
+    expect([...reactivated.querySelectorAll('[data-status-kind="supplier"]')].map((badge) => badge.getAttribute('data-status'))).toEqual(['Suspended', 'Active']);
   });
 
   it('AdminSuppliersPage_HistoryFails_ShowsAnErrorAndNotAnEmptyHistory', async () => {
@@ -299,7 +314,7 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     renderPage();
     await screen.findByTestId('admin-supplier-s-active');
 
-    expect(screen.getByTestId('admin-suppliers-invite')).toHaveAttribute('href', '/app/admin/suppliers/invite');
+    expect(screen.queryByTestId('admin-suppliers-invite')).not.toBeInTheDocument();
   });
 
   it('AdminSuppliersPage_English_ShowsTranslatedLabelsWithoutItalianLeftovers', async () => {
@@ -310,6 +325,6 @@ describe('AdminSuppliersPage (SU-12, A4-29)', () => {
     expect(within(suspended).getByTestId('admin-supplier-status-s-suspended')).toHaveTextContent('Suspended');
     expect(within(suspended).getByTestId('admin-supplier-reactivate-s-suspended')).toHaveTextContent('Reactivate');
     expect(screen.getByRole('heading', { name: 'Suppliers' })).toBeInTheDocument();
-    expect(screen.getByTestId('admin-suppliers-invite')).toHaveTextContent('Invite supplier');
+    expect(screen.queryByTestId('admin-suppliers-invite')).not.toBeInTheDocument();
   });
 });

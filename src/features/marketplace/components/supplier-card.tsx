@@ -1,28 +1,34 @@
+import { createElement } from 'react';
+import { Clock3, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
+import { Face } from '@/components/shared/face';
 import { AlignedCard } from '@/components/ui/card';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { CARD_LIFT } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import type { SupplierPicker } from '@/types/service-request';
-import { supplierCardRowCount, supplierFacts, type SupplierCardRows } from '../lib/supplier-labels';
+import { categoryIcon } from '../lib/category-icons';
+import { responseShortLabel, supplierCardRowCount, supplierPriceLabel, type SupplierCardRows } from '../lib/supplier-labels';
 import { RecommendedBadge } from './recommended-badge';
 import { VerifiedBadge } from './verified-badge';
 
 interface SupplierCardProps {
   supplier: SupplierPicker;
-  /** The optional sections some card of the grid has: every card keeps the same rows. */
   rows: SupplierCardRows;
-  /** Opens the supplier in the drawer; `opener` is the card, which gets the focus back when the drawer closes. */
   onOpen: (supplier: SupplierPicker, opener: HTMLElement) => void;
 }
 
-/**
- * A supplier of the list: its name, the «Consigliato» (SP-REL, only on the best-ranked one) and «Verificato» badges, the categories,
- * the "from" price and, only if it is measured, how fast it answers. The whole card opens the supplier in the drawer (with the keyboard too); no commission is shown (D3). The cards
- * of a row line up section by section (`AlignedCard`): a section that this supplier lacks is an empty `<div />`.
- */
+const CHIP_ICON = 'size-3.5 shrink-0';
+
+/** The first photo of the supplier's showcase, or its initials when it has none: a face in a grid of names. */
+export function SupplierFace({ supplier, className }: { supplier: Pick<SupplierPicker, 'legalName' | 'photoUrls'>; className?: string }) {
+  return <Face name={supplier.legalName} photoUrls={supplier.photoUrls} className={className} testId="supplier-photo" />;
+}
+
 export function SupplierCard({ supplier, rows, onOpen }: SupplierCardProps) {
   const { t, i18n } = useTranslation();
-  const facts = supplierFacts(supplier, t, i18n.language);
+  const price = supplierPriceLabel(supplier, t, i18n.language);
+  const response = responseShortLabel(supplier, t);
 
   return (
     <AlignedCard
@@ -37,29 +43,44 @@ export function SupplierCard({ supplier, rows, onOpen }: SupplierCardProps) {
         onOpen(supplier, event.currentTarget);
       }}
       data-testid={`marketplace-supplier-${supplier.orgId}`}
-      className="min-w-0 cursor-pointer py-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn('min-w-0 cursor-pointer py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring', CARD_LIFT)}
     >
-      <div className="flex items-start justify-between gap-x-3">
-        <span className="min-w-0 break-words font-medium">{supplier.legalName}</span>
-        {supplier.recommended || supplier.verified ? (
-          <span className="flex shrink-0 flex-wrap justify-end gap-1">
-            {supplier.recommended ? <RecommendedBadge /> : null}
-            {supplier.verified ? <VerifiedBadge /> : null}
-          </span>
-        ) : null}
+      <div className="flex items-start gap-3">
+        <SupplierFace supplier={supplier} />
+        <div className="min-w-0 flex-1">
+          <span data-testid="supplier-name" className="block min-w-0 break-words text-lg font-semibold leading-snug">{supplier.legalName}</span>
+          {supplier.recommended || supplier.verified ? (
+            <span className="mt-1 flex min-w-0 flex-wrap gap-1">
+              {supplier.recommended ? <RecommendedBadge /> : null}
+              {supplier.verified ? <VerifiedBadge /> : null}
+            </span>
+          ) : null}
+        </div>
       </div>
-      <div className="mt-1 flex flex-wrap content-start gap-1">
+      <ul className="mt-3 flex flex-wrap gap-1.5" data-testid="marketplace-supplier-categories">
         {supplier.categories.map((category) => (
-          <Badge key={category} variant="secondary" className="text-xs">
+          <li key={category} className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground/80">
+            {createElement(categoryIcon(category), { className: CHIP_ICON, 'aria-hidden': true })}
             {getServiceCategoryLabel(category, t)}
-          </Badge>
+          </li>
         ))}
-      </div>
+      </ul>
       {rows.facts ? (
-        facts ? (
-          <p className="mt-1 break-words text-sm text-foreground/80" data-testid="marketplace-supplier-facts">
-            {facts}
-          </p>
+        price || response ? (
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80" data-testid="marketplace-supplier-facts">
+            {price ? (
+              <li className="inline-flex items-center gap-1.5">
+                <Tag aria-hidden="true" className="size-4 shrink-0 text-foreground/60" />
+                {price}
+              </li>
+            ) : null}
+            {response ? (
+              <li className="inline-flex items-center gap-1.5">
+                <Clock3 aria-hidden="true" className="size-4 shrink-0 text-foreground/60" />
+                {response}
+              </li>
+            ) : null}
+          </ul>
         ) : (
           <div />
         )

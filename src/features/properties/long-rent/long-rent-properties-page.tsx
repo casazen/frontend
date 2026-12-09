@@ -24,16 +24,16 @@ export function LongRentPropertiesPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const viewsScope = useListViewsScope();
-  const { rows, isLoading, isError, error, refetch, leasesKnown, leasesFailed, refetchLeases } = useLongRentPropertyRows({ fresh: true });
+  const canReadLease = hasPermission('long-rent', 'lease.read');
+  const { rows, isLoading, isError, error, refetch, leasesKnown, leasesFailed, refetchLeases } = useLongRentPropertyRows({ fresh: true, canReadLeases: canReadLease });
   const canWrite = hasPermission('long-rent', 'property.write');
   const navigate = useNavigate();
-  // "Richiedi intervento" from the row of a property (LR-07b): the window of the request, opened on that property.
   const [requestFor, setRequestFor] = useState<string | null>(null);
 
   const list = useLongRentPropertiesList({
     canWrite,
     canCreateLease: hasPermission('long-rent', 'lease.create'),
-    canReadLease: hasPermission('long-rent', 'lease.read'),
+    canReadLease,
     leasesKnown,
     onRequest: setRequestFor,
   });
@@ -74,7 +74,6 @@ export function LongRentPropertiesPage() {
       />
 
       {requestFor ? (
-        // Mounted when asked, so it starts from nothing every time; once made, the page of the new request is the way on (as from Interventi).
         <ServiceRequestForm
           propertyId={requestFor}
           context="long-rent"

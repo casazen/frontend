@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { questuraCredentialsApi } from '@/api/questura-credentials.api';
+import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { getProblemMessage } from '@/lib/api-errors';
 import type { QuesturaCredentialsStatus, SetQuesturaCredentialsRequest } from '@/types/questura-credentials.types';
 
@@ -19,8 +20,16 @@ export function useQuesturaCredentialsStatus(propertyId: string) {
 export function useSetQuesturaCredentials(propertyId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: SetQuesturaCredentialsRequest) => questuraCredentialsApi.set(propertyId, data),
+    gcTime: 0,
+    mutationFn: async (data: SetQuesturaCredentialsRequest) => {
+      try {
+        return await questuraCredentialsApi.set(propertyId, data);
+      } catch (error) {
+        throw withoutRequest(error);
+      }
+    },
     onSuccess: (status: QuesturaCredentialsStatus) => {
+      void queryClient.invalidateQueries({ queryKey: ['institutional-routes', propertyId] });
       queryClient.setQueryData(questuraCredentialsKey(propertyId), status);
       toast.success(i18n.t('questuraCredentials.saved'));
     },
@@ -35,6 +44,7 @@ export function useRemoveQuesturaCredentials(propertyId: string) {
   return useMutation({
     mutationFn: () => questuraCredentialsApi.remove(propertyId),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['institutional-routes', propertyId] });
       queryClient.setQueryData<QuesturaCredentialsStatus>(questuraCredentialsKey(propertyId), {
         configured: false,
         configuredAt: null,

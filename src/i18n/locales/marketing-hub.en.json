@@ -1,0 +1,1240 @@
+{
+  "layer": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "close": "Close"
+  },
+  "count": {
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests",
+    "reached_one": "guest reached",
+    "reached_other": "guests reached",
+    "zeroHint": "Nobody matches yet. Try removing a rule to widen the group.",
+    "consentHint": "Reachable guests agreed to e-mails and have a confirmed address: the others stay in the group but get nothing.",
+    "reachableOf_one": "{{count}} reachable guest of {{total}}",
+    "reachableOf_other": "{{count}} reachable guests of {{total}}",
+    "consentShort": "The others cannot get them now: no consent or confirmed address, or they already had this month’s e-mails.",
+    "matchingHint_one": "{{count}} guest matches the rules but cannot receive e-mails: they have not agreed, have no confirmed address or already got this month’s e-mails.",
+    "matchingHint_other": "{{count}} guests match the rules: those missing have not agreed to e-mails, have no confirmed address or already got this month’s e-mails.",
+    "cappedHint_one": "{{count}} guest already got all of this month’s e-mails: they can get more from next month.",
+    "cappedHint_other": "{{count}} guests already got all of this month’s e-mails: they can get more from next month."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again in a moment.",
+    "aiUnavailable": "The AI assistant is not active for your account yet: you can write the text yourself.",
+    "aiInvalid": "The AI could not write a suitable text. Try again or write it yourself.",
+    "searchUnavailable": "We cannot search for events right now. Try again later or skip this step.",
+    "cityRequired": "To search for events we need the city of the house: add it on the property page.",
+    "periodInvalid": "The period you chose is not valid: pick a shorter one.",
+    "segmentSave": "We could not save the group. Please try again.",
+    "campaignSave": "We could not save the campaign. Please try again.",
+    "voiceInvalid": "Check the link of your website: it must start with https://. Or paste a text of your own.",
+    "settingsInvalid": "Some values are not valid: check that the links of the houses start with https:// and that the newsletter has a house and a group.",
+    "settingsSave": "We could not save the settings. Please try again.",
+    "fileTooLarge": "The file is too large: the maximum is 2 MB.",
+    "fileUnsupported": "This type of file does not work: use a CSV or an Excel file (.xlsx).",
+    "importEmpty": "There are no guests in the file: the first row must have the column titles and one guest per row below.",
+    "importMapping": "You need at least one column with e-mails or phone numbers, and each column can be used only once.",
+    "importDetails": "Choose the permission of the guests and write where the contacts come from.",
+    "importProperty": "You cannot import guests for this house.",
+    "importBusy": "Another import was running. Please try again in a moment.",
+    "importReadFailed": "I cannot read this file. Check that it is a CSV or an Excel file with the titles in the first row.",
+    "importFailed": "We could not import the file. Please try again."
+  },
+  "stage": {
+    "upcoming": "With a stay coming up",
+    "first": "On their first visit",
+    "returning": "Returning",
+    "loyal": "Loyal",
+    "lost": "To win back"
+  },
+  "language": {
+    "it": "Italian",
+    "en": "English",
+    "de": "German",
+    "fr": "French",
+    "es": "Spanish",
+    "nl": "Dutch"
+  },
+  "filters": {
+    "lastStay": "Last stay",
+    "stays": "Number of stays",
+    "stage": "Type of guest",
+    "properties": "House",
+    "language": "Language",
+    "country": "Country",
+    "tag": "Label",
+    "spend": "Spend"
+  },
+  "rule": {
+    "staysAtLeast_one": "Stayed at least {{count}} time",
+    "staysAtLeast_other": "Stayed at least {{count}} times",
+    "staysExactly_one": "Stayed exactly {{count}} time",
+    "staysExactly_other": "Stayed exactly {{count}} times",
+    "staysLessThan_one": "Stayed fewer than {{count}} time",
+    "staysLessThan_other": "Stayed fewer than {{count}} times",
+    "staysBetween": "Stayed from {{from}} to {{to}} times",
+    "lastInLast_one": "Last stay within the last day",
+    "lastInLast_other": "Last stay within the last {{count}} days",
+    "lastBefore": "Last stay before {{date}}",
+    "lastAfter": "Last stay after {{date}}",
+    "lastBetween": "Last stay between {{from}} and {{to}}",
+    "firstInLast_one": "First stay within the last day",
+    "firstInLast_other": "First stay within the last {{count}} days",
+    "firstBefore": "First stay before {{date}}",
+    "firstAfter": "First stay after {{date}}",
+    "firstBetween": "First stay between {{from}} and {{to}}",
+    "spendMore": "Spent more than {{amount}}",
+    "spendLess": "Spent less than {{amount}}",
+    "spendBetween": "Spent between {{from}} and {{to}}",
+    "stageIn": "Guests: {{list}}",
+    "stageNotIn": "Everyone except guests: {{list}}",
+    "languageIn": "Speak {{list}}",
+    "languageNotIn": "Do not speak {{list}}",
+    "countryIn": "Come from {{list}}",
+    "countryNotIn": "Do not come from {{list}}",
+    "propertyIn": "Stayed at {{list}}",
+    "propertyNotIn": "Never stayed at {{list}}",
+    "unknownProperty": "one of your houses",
+    "tagIn": "Have the label {{list}}",
+    "tagNotIn": "Do not have the label {{list}}",
+    "generic": "{{field}} {{operator}} {{value}}"
+  },
+  "editor": {
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "add": "Add",
+    "removeValue": "Remove {{value}}",
+    "includeLabel": "How to use the choice",
+    "include": "Include",
+    "exclude": "Exclude",
+    "stays": {
+      "title": "Number of stays",
+      "atLeast": "At least",
+      "exactly": "Exactly",
+      "lessThan": "Fewer than",
+      "count": "How many stays",
+      "unit": "stays"
+    },
+    "lastStay": {
+      "title": "Last stay",
+      "inLast": "In the last days",
+      "before": "Before",
+      "after": "After",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "dayCount": "How many days",
+      "dayUnit": "days",
+      "date": "Date"
+    },
+    "spend": {
+      "title": "How much they spent",
+      "moreThan": "More than",
+      "lessThan": "Less than",
+      "amount": "Amount"
+    },
+    "stage": {
+      "title": "What kind of guests"
+    },
+    "language": {
+      "title": "Which language they speak"
+    },
+    "properties": {
+      "title": "Which houses they stayed at"
+    },
+    "country": {
+      "title": "Which country they come from",
+      "placeholder": "For example: Germany"
+    },
+    "tag": {
+      "title": "With which label",
+      "placeholder": "For example: skiers"
+    }
+  },
+  "recipes": {
+    "recent": {
+      "title": "Recent guests",
+      "description": "Who stayed in the last 60 days. Ideal to say thanks and ask for a review."
+    },
+    "first": {
+      "title": "On their first visit",
+      "description": "Who stayed with you only once. Invite them back."
+    },
+    "returning": {
+      "title": "Returning guests",
+      "description": "Who has already come back more than once."
+    },
+    "loyal": {
+      "title": "Loyal guests",
+      "description": "Who comes back often: your best ambassadors."
+    },
+    "lost": {
+      "title": "To win back",
+      "description": "Who has not come back for a long time. A message can bring them back."
+    },
+    "upcoming": {
+      "title": "With a stay coming up",
+      "description": "Who has yet to arrive: perfect for tips and extra services."
+    },
+    "all": {
+      "title": "All guests",
+      "description": "Every guest: the campaign reaches only those who agreed to e-mails and confirmed the address."
+    },
+    "property": {
+      "title": "Who stayed at {{name}}",
+      "description": "Guests who stayed at {{name}}."
+    }
+  },
+  "segmentWizard": {
+    "title": "New group of guests",
+    "steps": {
+      "choose": "Choose",
+      "refine": "Check",
+      "name": "Confirm"
+    },
+    "ready": "Or start from a ready-made group",
+    "choose": {
+      "title": "Who do you want to reach?",
+      "purpose": "Describe it to the AI or pick a ready-made group: you can change it however you like in the next step."
+    },
+    "refine": {
+      "title": "Check who is in it",
+      "purpose": "The number changes as you add or remove rules. Stop when it looks right.",
+      "aiNotice": "The AI proposed these rules: check them and change them as you prefer.",
+      "rules": "The rules of the group",
+      "noRules": "No rules: the group includes every guest we can contact.",
+      "edit": "Edit the rule: {{rule}}",
+      "remove": "Remove the rule: {{rule}}",
+      "add": "Add a rule",
+      "logicLabel": "Who joins the group",
+      "all": "Meets all the rules",
+      "any": "Meets at least one rule"
+    },
+    "name": {
+      "title": "Give the group a name",
+      "purpose": "You will find it by this name when you write a campaign.",
+      "label": "Name of the group",
+      "summary": "Who is in it"
+    },
+    "ai": {
+      "title": "Describe who you want to reach",
+      "label": "Write it in your own words: the AI proposes the rules and you check them.",
+      "placeholder": "For example: guests who came back more than once",
+      "submit": "Propose with AI",
+      "working": "The AI is thinking…",
+      "examples": {
+        "returning": "Guests who came back more than once",
+        "recent": "Who stayed in the last month",
+        "lost": "Who has not come for over a year"
+      }
+    },
+    "scratch": "Start from scratch",
+    "create": "Create the group",
+    "done": {
+      "title": "Group created",
+      "ready": "The group “{{name}}” is ready",
+      "text": "You can now pick it every time you write a campaign.",
+      "close": "Close",
+      "write": "Write a campaign for this group"
+    },
+    "edit": {
+      "title": "Edit group",
+      "steps": {
+        "refine": "Rules",
+        "name": "Name"
+      },
+      "refine": {
+        "title": "Change the rules of the group",
+        "purpose": "Change them by hand or ask the AI: the number of guests updates as you work."
+      },
+      "name": {
+        "title": "Check and save",
+        "purpose": "You can keep the name or change it. The new rules apply right away."
+      },
+      "save": "Save changes",
+      "ai": {
+        "title": "Change with the AI",
+        "label": "Describe what to change",
+        "placeholder": "For example: remove those who have not been back for more than two years",
+        "submit": "Change with the AI",
+        "working": "The AI is changing the group…",
+        "examples": {
+          "dropLost": "Remove those who have not been back for more than 2 years",
+          "italians": "Only Italian guests",
+          "twice": "Only those who came at least twice"
+        }
+      },
+      "impact": {
+        "campaigns_one": "1 campaign not yet sent will use the new rules.",
+        "campaigns_other": "{{count}} campaigns not yet sent will use the new rules.",
+        "newsletter": "The newsletter will use the new rules too.",
+        "sent": "The campaigns already sent do not change."
+      },
+      "done": {
+        "title": "Group updated",
+        "ready": "The group “{{name}}” is updated",
+        "text": "The new rules already apply: here is how many guests are in it now."
+      }
+    }
+  },
+  "goals": {
+    "thanks": {
+      "title": "Thank who stayed with you",
+      "description": "A warm message for those who just stayed, with an invitation to leave a review.",
+      "brief": "Write a warm thank-you message to guests who stayed recently. Invite them to leave a review and to come back soon.",
+      "detailsLabel": "Want to add something? (optional)",
+      "detailsPlaceholder": "For example: a personal greeting or a tip about the area"
+    },
+    "comeback": {
+      "title": "Bring back who has been away",
+      "description": "A friendly invitation to book again, directly with you.",
+      "brief": "Write a friendly message to bring back guests who have not stayed for a while. Recall the good times and invite them to book directly.",
+      "detailsLabel": "Want to add something? (optional)",
+      "detailsPlaceholder": "For example: something new in the house or the area"
+    },
+    "offer": {
+      "title": "Offer a deal or a free period",
+      "description": "To fill free dates with people who already know you.",
+      "brief": "Write an e-mail presenting this offer to guests, without inventing dates, prices or discounts that I did not give you:",
+      "detailsLabel": "What do you want to offer?",
+      "detailsPlaceholder": "For example: 10% off September, minimum 3 nights"
+    },
+    "event": {
+      "title": "An event in your area",
+      "description": "The AI looks for festivals and events near your house and writes the invitation.",
+      "brief": "Write an invitation for guests to come back for this event in the area of the house.",
+      "detailsLabel": "Which event or occasion do you want to tell about?",
+      "detailsPlaceholder": "For example: the village fair on the second weekend of October"
+    },
+    "loyal": {
+      "title": "Reward loyal guests",
+      "description": "A special thank-you to those who come back often.",
+      "brief": "Write a special thank-you message for loyal guests who come back often. Warm and grateful tone.",
+      "detailsLabel": "Want to add something? (optional)",
+      "detailsPlaceholder": "For example: a small gift or a discount just for them"
+    },
+    "custom": {
+      "title": "I choose what to talk about",
+      "description": "Tell me the topic and the AI prepares the text.",
+      "brief": "Write an e-mail for my guests about this topic:",
+      "detailsLabel": "What do you want to talk about?",
+      "detailsPlaceholder": "For example: we renovated the terrace"
+    }
+  },
+  "campaignWizard": {
+    "title": "New e-mail campaign",
+    "steps": {
+      "goal": "Goal",
+      "audience": "Guests",
+      "event": "Event",
+      "message": "Message",
+      "confirm": "Send"
+    },
+    "goal": {
+      "title": "What do you want to achieve?",
+      "purpose": "Pick a ready-made idea: the AI helps you write the message.",
+      "recommended": "Suggested group: {{group}}"
+    },
+    "resume": {
+      "title": "You have a campaign in progress",
+      "text": "You can pick up where you left off: nothing is lost.",
+      "resume": "Resume",
+      "restart": "Start over"
+    },
+    "audience": {
+      "title": "Who are you writing to?",
+      "purpose": "Choose the house and the group of guests who will receive the message.",
+      "property": "For which house?",
+      "group": "Which group of guests?",
+      "recommended": "Suggested",
+      "createForYou": "We create it for you. {{description}}",
+      "createAnother": "Create another group",
+      "noProperties": "You need at least one house to write a campaign.",
+      "noPropertiesAction": "Add a house"
+    },
+    "event": {
+      "title": "Choose an event",
+      "purpose": "The AI looks for events near your house: pick one to tell about.",
+      "period": "Period to search",
+      "days_one": "Next day",
+      "days_other": "Next {{count}} days",
+      "search": "Search events",
+      "searching": "Searching…",
+      "hint": "The search can take up to a minute.",
+      "none": "We found no events in this period. Try a longer period or skip this step.",
+      "skip": "Skip, I write without an event"
+    },
+    "message": {
+      "title": "Write the message",
+      "purpose": "The AI prepares a draft: you read it and change it as you like.",
+      "generate": "Write it with AI",
+      "regenerate": "Rewrite with AI",
+      "working": "The AI is writing…",
+      "manual": "I prefer to write it myself",
+      "subject": "Subject",
+      "body": "Message text",
+      "aiNotice": "Text written by the AI: read it carefully before sending.",
+      "steerLabel": "Want to change it?",
+      "steer": {
+        "shorter": "Shorter",
+        "warmer": "Warmer",
+        "formal": "More formal",
+        "shorterBrief": "Make it shorter: at most 80 words.",
+        "warmerBrief": "Use a warmer, more personal tone.",
+        "formalBrief": "Use a more formal, professional tone."
+      },
+      "eventBrief": "Event to tell about: {{name}} ({{date}})."
+    },
+    "confirm": {
+      "title": "Check and send",
+      "purpose": "Here is the summary. Nothing leaves without your approval.",
+      "goal": "Goal",
+      "property": "House",
+      "group": "Group",
+      "subject": "Subject",
+      "send": "Send for approval",
+      "saveDraft": "Save as draft",
+      "afterTitle": "What happens now",
+      "after": {
+        "approve": "The campaign goes to the “To approve” queue: you check it and approve it (or whoever has the permission).",
+        "limit_one": "Each guest receives at most {{count}} campaign e-mail a month and can unsubscribe with one click.",
+        "limit_other": "Each guest receives at most {{count}} campaign e-mails a month and can unsubscribe with one click."
+      },
+      "pausedTitle": "Marketing e-mails are paused",
+      "paused": "In the settings you chose not to send any: this campaign will not go out until you turn them back on.",
+      "pausedAction": "Change the settings"
+    },
+    "done": {
+      "sentTitle": "Campaign sent for approval",
+      "sentText": "The campaign is waiting for your go-ahead: no e-mail leaves until you approve it.",
+      "draftTitle": "Draft saved",
+      "draftText": "The draft is in the list of campaigns: you can pick it up whenever you like.",
+      "close": "Close",
+      "openQueue": "Go to “To approve”",
+      "nextTitle": "What happens now",
+      "next": {
+        "approve": "You approve the campaign in the “To approve” queue.",
+        "schedule": "You choose when it goes out.",
+        "results": "Here you will see how many e-mails went out, how many were not delivered and how many visits the link to your property brought."
+      }
+    }
+  },
+  "preview": {
+    "label": "E-mail preview",
+    "from": "From: {{name}}",
+    "subjectEmpty": "The subject will appear here",
+    "bodyEmpty": "The text will appear here",
+    "footer": "At the bottom of the e-mail CasaZen adds who sends it, the contacts and the unsubscribe link."
+  },
+  "pipeline": {
+    "draft": "Draft",
+    "approval": "Approval",
+    "approved": "Approved",
+    "scheduled": "Scheduled",
+    "sent": "Sent",
+    "done": "done",
+    "current": "current step",
+    "todo": "to do"
+  },
+  "campaigns": {
+    "title": "Campaigns and posts",
+    "description": "Write e-mails to your guests and prepare posts for social media: the AI writes the text and picks the photos, you check and approve before anything goes out.",
+    "create": "New campaign",
+    "content": "Content for social and ads",
+    "contentIntro": "Prepare texts to copy for Instagram, Facebook, LinkedIn and ads.",
+    "listTitle": "Your campaigns",
+    "pipelineLabel": "Where the campaign stands",
+    "schedule": {
+      "tomorrow": "Tomorrow at 10",
+      "saturday": "Saturday at 10",
+      "nextMonth": "Choose a date from next month: this month no e-mail would go out."
+    },
+    "next": {
+      "Draft": "It is a draft: when you are ready, send it for approval.",
+      "PendingApproval": "Waiting for the go-ahead: you find it in the “To approve” queue.",
+      "Approved": "Approved! Choose when it goes out.",
+      "Scheduled": "It goes out on {{date}}.",
+      "Sending": "It is going out right now.",
+      "Sent": "Sent on {{sent}}. See how it went.",
+      "Failed": "The send did not work for every recipient. Look at the results."
+    },
+    "hideText": "Hide the text",
+    "showResults": "See text and results",
+    "showText": "See the text",
+    "results": {
+      "sent": "Sent",
+      "bounced": "Not delivered",
+      "visits": "Link visits",
+      "unsubscribed": "Unsubscribed",
+      "privacy": "Out of respect for your guests, CasaZen does not record who opens the e-mail and counts clicks only as a total; a booking made from the link in the e-mail is still linked to the campaign.",
+      "visitsHint": "Link visits are an estimate of the visits that reached the property page from the link in the e-mail: one per network every 30 minutes. Link previews and automatic checks we recognise do not count, others may, and so do your own tests."
+    },
+    "empty": {
+      "title": "Take the first step with your guests",
+      "text": "In a few minutes you write a message for those who already stayed with you: the AI helps and nothing leaves without your go-ahead.",
+      "steps": {
+        "group": "Choose who to write to",
+        "write": "The AI writes the message, you correct it",
+        "approve": "You approve and choose when it goes out"
+      },
+      "starters": "Start from an idea"
+    },
+    "figures": {
+      "sent_one": "{{count}} e-mail sent",
+      "sent_other": "{{count}} e-mails sent",
+      "unsubscribed_one": "{{count}} unsubscribed",
+      "unsubscribed_other": "{{count}} unsubscribed"
+    }
+  },
+  "ideas": {
+    "title": "AI ideas for you",
+    "seeAll": "See all {{count}} ideas",
+    "kicker": "Idea",
+    "eventKicker": "Event nearby",
+    "use": "Review and send",
+    "dismiss": "Not now"
+  },
+  "groups": {
+    "title": "Groups of guests",
+    "description": "A group is a list of guests who have something in common, for example those who came back more than once. You pick it when you write a campaign.",
+    "create": "Create a group",
+    "import": "Import guests from a file",
+    "rulesLabel": "Rules of the group",
+    "everyone": "Every guest, no filters: only the reachable ones get the e-mail.",
+    "write": "Write a campaign",
+    "more": "More ready-made groups",
+    "empty": {
+      "title": "Write to the right guests",
+      "text": "A group tells you who to send a message to. Start from a ready-made one: a few clicks are enough.",
+      "steps": {
+        "pick": "Pick a ready-made group",
+        "check": "See how many guests are in it",
+        "write": "Write the campaign with the help of the AI"
+      },
+      "create": "Create your first group",
+      "ready": "Ready-made groups"
+    },
+    "edit": "Edit",
+    "editLabel": "Edit the group “{{name}}”",
+    "deleteLabel": "Delete the group “{{name}}”",
+    "shared": "Also used for homes you don't manage: someone who manages the whole organisation can change it.",
+    "updated": "Group “{{name}}” updated",
+    "deleted": "Group “{{name}}” deleted",
+    "usage": {
+      "label": "Where it is used",
+      "campaigns_one": "Used by 1 campaign",
+      "campaigns_other": "Used by {{count}} campaigns",
+      "contents_one": "In 1 AI e-mail",
+      "contents_other": "In {{count}} AI e-mails",
+      "newsletter": "Newsletter"
+    },
+    "delete": {
+      "title": "Delete the group “{{name}}”?",
+      "text": "The guests stay where they are: only the group goes away. This cannot be undone.",
+      "confirm": "Delete the group",
+      "cancel": "Cancel",
+      "inUseTitle": "The group “{{name}}” is in use",
+      "inUseText": "You cannot delete it while it is used by:",
+      "inUseHint": "You can still change its rules: the campaigns not yet sent will use the new ones.",
+      "editRules": "Edit the rules",
+      "close": "Close",
+      "error": "We could not delete the group. Please try again in a moment."
+    }
+  },
+  "importWizard": {
+    "title": "Import your guests",
+    "steps": {
+      "file": "File",
+      "columns": "Columns",
+      "permission": "Permission",
+      "origin": "Source"
+    },
+    "file": {
+      "title": "Upload the list of your guests",
+      "purpose": "An Excel or CSV file works: the first row has the column titles and below there is one guest per row. The file is read and not kept.",
+      "drop": "Drop the file here",
+      "button": "Choose the file",
+      "hint": "CSV or Excel (.xlsx), up to 2 MB",
+      "reading": "Reading the file…",
+      "ready_one": "I read 1 row of guests",
+      "ready_other": "I read {{count}} rows of guests",
+      "change": "Choose another file",
+      "problems": {
+        "type": "This file does not work: use a CSV or an Excel file (.xlsx).",
+        "size": "The file is too large: the maximum is 2 MB. Remove the columns you do not need and try again."
+      },
+      "example": {
+        "title": "A file like this is perfect",
+        "columns": {
+          "name": "Name",
+          "email": "Email",
+          "lastStay": "Last stay"
+        },
+        "rows": {
+          "1": {
+            "name": "Maria Bianchi",
+            "email": "maria@example.com",
+            "lastStay": "2025-08-12"
+          },
+          "2": {
+            "name": "Hans Weber",
+            "email": "hans@example.com",
+            "lastStay": "2026-02-03"
+          }
+        }
+      }
+    },
+    "columns": {
+      "title": "Check that we understood the file",
+      "purpose": "For each piece of information choose the column of your file. The ones we recognized are already matched.",
+      "sampleTitle": "This is how we will read the first guests",
+      "sampleEmpty": "Choose the column with e-mails or phone numbers to see the preview.",
+      "fieldsTitle": "Match the columns",
+      "needContact": "You need at least one column with e-mails or phone numbers, otherwise we cannot reach the guests.",
+      "none": "Do not import this",
+      "unnamed": "Column {{number}}",
+      "used": "already used",
+      "example": "Example: {{value}}",
+      "found": "Recognized",
+      "phoneNote": "Phone numbers are used only for messages about the stay, not for promotions.",
+      "fields": {
+        "name": {
+          "label": "Full name",
+          "hint": "To greet the guest by name."
+        },
+        "email": {
+          "label": "Email",
+          "hint": "To write to them. This or the phone is required."
+        },
+        "phone": {
+          "label": "Phone",
+          "hint": "This or the e-mail is required."
+        },
+        "language": {
+          "label": "Language",
+          "hint": "To write to them in their language."
+        },
+        "country": {
+          "label": "Country",
+          "hint": "To find them in the groups."
+        },
+        "lastStay": {
+          "label": "Last stay",
+          "hint": "A date, for example 2025-12-31."
+        },
+        "firstStay": {
+          "label": "First stay",
+          "hint": "A date, for example 2023-12-31."
+        },
+        "tags": {
+          "label": "Labels",
+          "hint": "Several labels separated by commas."
+        }
+      }
+    },
+    "permission": {
+      "title": "What permission did these guests give?",
+      "purpose": "It tells us whether you can also send them promotions. We record it on every contact, together with the source you give next.",
+      "legend": "Permission of the guests",
+      "consent": {
+        "title": "They agreed to receive your e-mails",
+        "description": "You collected their consent: a form on your website, a newsletter sign-up, a signed form. Before receiving promotions each of them must confirm the address from the confirmation e-mail."
+      },
+      "softOptIn": {
+        "title": "They already stayed with you",
+        "description": "You can e-mail people who have already been your guests, only about similar offers and with an unsubscribe link in every message. You must have given the privacy notice when they booked, and the file must have the date of the last stay. Before receiving promotions each of them must confirm the address from the confirmation e-mail."
+      },
+      "serviceOnly": {
+        "title": "Only messages about the stay",
+        "description": "They stay in your list but receive no promotions."
+      },
+      "prudent": "If in doubt, choose the last one: it is the safest.",
+      "needDateTitle": "This choice needs the date of the last stay",
+      "needDatePick": "Which column has the date of the last stay?",
+      "needDateNone": "If your file does not have one, choose another option or add the column and upload the file again."
+    },
+    "origin": {
+      "title": "Last two things",
+      "purpose": "Where they stayed and where these contacts come from.",
+      "property": "Which house did they stay in?",
+      "propertyHint": "If the file has guests of several houses, import it once for each house.",
+      "noProperties": "To import guests you need at least one house.",
+      "noPropertiesAction": "Add a house",
+      "source": "Where do these contacts come from?",
+      "sourceHint": "It stays on record as proof. Add the year or the name of the file so you can find it again.",
+      "sourcePlaceholder": "For example: website form, 2025",
+      "ideas": {
+        "consent": {
+          "site": "Website sign-up form",
+          "inPerson": "Consent collected in person",
+          "newsletter": "Newsletter subscribers"
+        },
+        "softOptIn": {
+          "bookings": "My booking archive",
+          "direct": "Direct bookings"
+        },
+        "serviceOnly": {
+          "archive": "Booking archive",
+          "ota": "Export from the booking portal"
+        }
+      },
+      "summaryTitle": "What you are importing",
+      "summaryFile_one": "{{file}} · 1 row",
+      "summaryFile_other": "{{file}} · {{count}} rows",
+      "summaryColumns": "Data read: {{list}}",
+      "summaryPermission": "Permission: {{permission}}",
+      "summaryConfirmation": "They will receive promotions only after confirming the address from the confirmation e-mail.",
+      "noteRelay": "The anonymous addresses of Booking.com and Airbnb and the phone numbers are used only for messages about the stay.",
+      "submit": "Import the guests"
+    },
+    "done": {
+      "title": "Import finished",
+      "textConfirm": "The guests are in your list and you can put them in a group. They will receive promotions only after confirming the address: open a guest's card and, in «Contacts», press «Send the confirmation request».",
+      "textServiceOnly": "The guests are in your list: you will find them in the guest list. You can write to them only about their stay, not with promotions.",
+      "noneText": "No new guests: they were all already in your list, or the rows could not be read.",
+      "imported_one": "guest added",
+      "imported_other": "guests added",
+      "skipped_one": "already there",
+      "skipped_other": "already there",
+      "errors_one": "row not read",
+      "errors_other": "rows not read",
+      "errorsTitle": "Rows we could not read",
+      "row": "Row {{row}}: {{reason}}",
+      "more": "…and {{count}} more",
+      "guests": "See the guests",
+      "group": "Create a group of guests"
+    },
+    "reasons": {
+      "contact": "e-mail or phone missing or not valid",
+      "dates": "stay dates not valid",
+      "profile": "data too long or labels not valid",
+      "other": "data not valid"
+    }
+  },
+  "settingsWizard": {
+    "title": "Your marketing",
+    "steps": {
+      "voice": "Style",
+      "houses": "Houses",
+      "rules": "Rules",
+      "newsletter": "Newsletter",
+      "review": "Summary"
+    },
+    "gate": {
+      "loading": "Preparing your settings",
+      "errorTitle": "I cannot read the settings",
+      "retry": "Try again"
+    },
+    "locked": {
+      "title": "Another account manages the settings",
+      "text": "Marketing is managed by whoever has access to all the houses. Ask that person to change these choices."
+    },
+    "voice": {
+      "title": "How should the AI write in your name?",
+      "purpose": "It is the style used for e-mails, posts and newsletters. Pick a ready-made one, or let the AI learn it from a text of yours or from your website.",
+      "presetsLabel": "Pick a style",
+      "styles": {
+        "warm": {
+          "title": "Warm and friendly",
+          "description": "First-name terms, short welcoming sentences.",
+          "text": "Warm and friendly tone. I use informal address, short welcoming sentences and mention a few details about the area. I sign with the name of the property. I avoid sounding too commercial."
+        },
+        "elegant": {
+          "title": "Elegant and refined",
+          "description": "Formal address, carefully chosen words.",
+          "text": "Elegant and refined tone. I use formal address, well-built sentences and a polished vocabulary, without overdoing it. I highlight details and the quality of the stay. I avoid exclamation marks and abbreviations."
+        },
+        "direct": {
+          "title": "Direct and practical",
+          "description": "Straight to the point: dates, prices, what to do.",
+          "text": "Direct and practical tone. I get straight to the point with short, clear sentences: dates, prices and what to do. I use informal address. No roundabout phrases and no emphasis."
+        },
+        "playful": {
+          "title": "Cheerful and witty",
+          "description": "Lively, with a light joke now and then.",
+          "text": "Cheerful and witty tone. I use informal address and a lively language with the odd light joke, always respectful. Now and then an emoji, never more than one per message."
+        }
+      },
+      "ai": {
+        "title": "Let the AI learn it",
+        "text": "Paste a text of yours or the link of your website: the AI works out the style.",
+        "examples": "A text of yours",
+        "examplesPlaceholder": "For example: an old e-mail or a message you sent to your guests",
+        "website": "Or the link of your website",
+        "websitePlaceholder": "https://www.yourhouse.com",
+        "websiteInvalid": "The link must start with https://",
+        "submit": "Suggest a style",
+        "working": "The AI is reading…",
+        "notice": "The AI suggested this style: check it and change it as you like."
+      },
+      "label": "Your style, in your own words",
+      "hint": "You can add the languages, the signature and the words to use or to avoid.",
+      "emptyHint": "You can also skip it: without a style the texts will be more generic.",
+      "undo": "Go back to the previous text"
+    },
+    "houses": {
+      "title": "What should we know about your houses?",
+      "purpose": "Optional. The website and a few notes help the AI write true things and add the right links.",
+      "none": "You do not have any houses yet: you can add these details once you do.",
+      "hasSite": "Website linked",
+      "hasNotes": "With notes",
+      "empty": "No details",
+      "site": "Website of the house",
+      "sitePlaceholder": "https://www.example.com/my-house",
+      "siteInvalid": "Use an address that starts with https://",
+      "notes": "To remember in the messages",
+      "notesPlaceholder": "For example: check-in from 3 pm, there is a sauna, pets allowed"
+    },
+    "rules": {
+      "title": "How much do you want to write to your guests?",
+      "purpose": "Three rules: how many e-mails at most, when a guest is loyal and when to win them back.",
+      "limit": {
+        "title": "How many campaign e-mails a month, at most, for each guest?",
+        "options": {
+          "0": {
+            "title": "None",
+            "description": "Pause marketing: neither campaigns nor the promotional messages of routines go out."
+          },
+          "1": {
+            "title": "One a month",
+            "description": "The safest choice."
+          },
+          "2": {
+            "title": "Up to two a month",
+            "description": "The standard value."
+          }
+        },
+        "paused": "With “None” neither campaigns nor the promotional messages of routines go out, until you change this choice.",
+        "summary": {
+          "0": "Marketing e-mails paused",
+          "1": "At most 1 e-mail a month per guest",
+          "2": "At most 2 e-mails a month per guest"
+        }
+      },
+      "loyal": {
+        "title": "After how many stays is a guest “loyal”?",
+        "option_one": "{{count}} stay",
+        "option_other": "{{count}} stays",
+        "hint": "It counts for the “Loyal guests” group."
+      },
+      "lost": {
+        "title": "After how many months without a stay should you win them back?",
+        "option_one": "{{count}} month",
+        "option_other": "{{count}} months",
+        "hint": "It counts for the “To win back” group."
+      }
+    },
+    "newsletter": {
+      "title": "Do you want a regular newsletter?",
+      "purpose": "The AI prepares each issue and sends it to you for approval: nothing goes out without your go-ahead.",
+      "off": {
+        "title": "No, not for now",
+        "description": "You only write the campaigns you decide."
+      },
+      "on": {
+        "title": "Yes, prepare it for me",
+        "description": "At regular intervals you find a draft ready to approve."
+      },
+      "property": "Which house is it about?",
+      "group": "Which group of guests?",
+      "noGroups": "The newsletter needs a group of guests: create one, a few clicks are enough.",
+      "createGroup": "Create a group",
+      "cadence": "How often?",
+      "cadenceOptions": {
+        "week": "Every week",
+        "twoWeeks": "Every 2 weeks",
+        "month": "Every month",
+        "twoMonths": "Every 2 months",
+        "threeMonths": "Every 3 months"
+      },
+      "cadenceCustom_one": "Every day",
+      "cadenceCustom_other": "Every {{count}} days",
+      "instructions": "What should every issue contain?",
+      "instructionsHint": "Pick a few ideas below or write your own: the AI will follow them.",
+      "topicsLabel": "Ideas to add",
+      "topics": {
+        "news": {
+          "label": "News about the house",
+          "text": "Tell what is new about the house."
+        },
+        "events": {
+          "label": "Events nearby",
+          "text": "Point out the events taking place in the area."
+        },
+        "season": {
+          "label": "Tips for the season",
+          "text": "Give tips that suit the season."
+        },
+        "offer": {
+          "label": "Offer for returning guests",
+          "text": "Offer something reserved for people who have already been guests."
+        }
+      },
+      "incomplete": "To turn it on, choose the house and the group of guests."
+    },
+    "review": {
+      "title": "Check and save",
+      "purpose": "This is how your marketing will be. You can change everything whenever you like.",
+      "change": "Change",
+      "voiceEmpty": "No style: the texts will be more generic",
+      "housesValue_one": "{{count}} house with a website or notes",
+      "housesValue_other": "{{count}} houses with a website or notes",
+      "housesNone": "No details added",
+      "loyalLine_one": "Loyal after {{count}} stay",
+      "loyalLine_other": "Loyal after {{count}} stays",
+      "lostLine_one": "To win back after {{count}} month",
+      "lostLine_other": "To win back after {{count}} months",
+      "newsletterOff": "Not active",
+      "newsletterTo": "House: {{house}} · Group: {{group}}"
+    },
+    "save": "Save the settings",
+    "done": {
+      "title": "Settings saved",
+      "text": "I use them right away for the texts, the groups and the newsletter. You can change them whenever you like.",
+      "write": "Write a campaign"
+    }
+  },
+  "studio": {
+    "title": "Content studio",
+    "description": "See the content as guests will see it, change it by hand or ask the AI to rewrite it. Every change is a version you can bring back.",
+    "open": "Open in the studio",
+    "openHint": "Real preview, visual editor and AI edits",
+    "wizardNotice": "Here is the AI draft, laid out as your guests will receive it. Edit it by hand, ask the AI to change it or go back to an earlier version: when it is ready, save it and continue.",
+    "wizardUnsaved": "You have unsaved changes: save or discard them in the studio before you continue.",
+    "missing": "This content is no longer there: it may have been dismissed.",
+    "pendingNotice": "Saved changes become the version waiting for approval.",
+    "saved": "Changes saved (version {{number}})",
+    "savedVersion": "Saved · version {{number}}",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard changes",
+    "save": "Save",
+    "reload": "Reload the latest version",
+    "keepEditing": "Keep editing",
+    "closeAnyway": "Close without saving",
+    "unsavedClose": "You have unsaved changes: closing now discards them.",
+    "sections": {
+      "label": "What do you want to do",
+      "edit": "Edit",
+      "ai": "Ask the AI",
+      "history": "Versions",
+      "publish": "Publish"
+    },
+    "edit": {
+      "subject": "E-mail subject",
+      "internalTitle": "Internal title",
+      "internalTitleHint": "Only you see it, in the content list: it is not published.",
+      "preheader": "Preview text",
+      "preheaderHint": "The line the inbox shows next to the subject.",
+      "headline": "Headline",
+      "hook": "Opening line",
+      "body": "Text",
+      "mode": "Writing mode",
+      "textMode": "Plain text",
+      "visualMode": "Visual editor",
+      "visualPlaceholder": "Write here, or type / to insert headings, lists and dividers",
+      "visualHint": "Select text for bold, links and alignment. Only the property's photos are allowed as images: others are removed when sending.",
+      "button": "Button text",
+      "buttonHint": "The button leads to the property page, with the link that counts the clicks.",
+      "closing": "Closing line (call to action)",
+      "hashtags": "Hashtags",
+      "removeHashtag": "Remove #{{tag}}",
+      "hashtagPlaceholder": "Type a hashtag and press Enter",
+      "cover": "Cover photo",
+      "photos": "Post photos",
+      "noPhotos": "The property has no public photos yet: add them in the property page.",
+      "photo": "Photo {{number}}"
+    },
+    "issues": {
+      "captionTooLong": "The text is longer than the network accepts.",
+      "tooManyHashtags": "Too many hashtags for this network.",
+      "photoRequired": "Instagram requires at least one photo.",
+      "tooManyPhotos": "Too many photos for this channel.",
+      "bodyRequired": "The text is missing.",
+      "subjectRequired": "The subject (or internal title) is missing."
+    },
+    "ai": {
+      "intro": "The AI starts from what you see now, unsaved changes included, and changes only what you ask. Each request creates a new version you can undo.",
+      "label": "What do you want to change?",
+      "placeholderEmail": "E.g.: make it shorter and mention that breakfast is included",
+      "placeholderSocial": "E.g.: open with a question and mention the sunset over the lake",
+      "apply": "Rewrite with the AI",
+      "working": "The AI is rewriting…",
+      "done": "Done: version {{number}}. If you don't like it, it's in Versions.",
+      "quick": {
+        "shorter": "Shorter",
+        "shorterAsk": "Make the text shorter and more direct, without losing the important information.",
+        "warmer": "Warmer",
+        "warmerAsk": "Make the tone warmer and more personal, as a host writes to a guest they know.",
+        "formal": "More formal",
+        "formalAsk": "Make the tone more formal and elegant.",
+        "urgency": "More urgency",
+        "urgencyAsk": "Add some honest urgency (dates filling up), without overdoing it and without inventing deadlines.",
+        "offer": "Add an offer",
+        "offerAsk": "Highlight a benefit of booking direct, without inventing discounts or prices.",
+        "english": "In English",
+        "englishAsk": "Translate the whole content into English, keeping tone and structure.",
+        "subjectLine": "Stronger subject",
+        "subjectLineAsk": "Suggest a sharper subject and preview text; leave the rest as it is.",
+        "hook": "Stronger opening",
+        "hookAsk": "Make the opening line sharper, able to stop the scroll of the feed.",
+        "emoji": "A few emoji",
+        "emojiAsk": "Add a few relevant emoji, without overdoing it.",
+        "hashtags": "Better hashtags",
+        "hashtagsAsk": "Suggest more effective hashtags, specific to the place and the audience."
+      }
+    },
+    "history": {
+      "instruction": "“{{text}}”",
+      "intro": "Every save and every AI rewrite is a version. Restoring one creates a new version: nothing is lost.",
+      "version": "Version {{number}}",
+      "current": "In use",
+      "restore": "Restore",
+      "restored": "Version restored (it is now version {{number}})",
+      "saveFirst": "Save or discard your changes before restoring a version.",
+      "source": {
+        "ai": "Written by the AI",
+        "ai-refine": "Rewritten by the AI",
+        "manual": "Edited by hand",
+        "restore": "Restored"
+      }
+    },
+    "preview": {
+      "title": "How the guest will see it",
+      "device": "Device",
+      "desktop": "Computer",
+      "mobile": "Phone",
+      "network": "Network",
+      "emailLabel": "E-mail preview",
+      "frameTitle": "E-mail body as the guest receives it",
+      "noPreheader": "No preview text",
+      "emailNote": "This is the e-mail that is sent, drawn by the same engine as the send; only the unsubscribe link is a placeholder in the preview.",
+      "socialNote": "Approximate preview: each network may cut the text or the photos slightly differently.",
+      "stale": "Preview not updated: {{reason}}",
+      "sender": "Your property"
+    },
+    "social": {
+      "more": "more",
+      "previousPhoto": "Previous photo",
+      "nextPhoto": "Next photo",
+      "photoAlt": "Photo of {{name}}",
+      "photoRequired": "Instagram only publishes posts with at least one photo: pick it in the Edit tab.",
+      "now": "Now",
+      "like": "Like",
+      "comment": "Comment",
+      "share": "Share",
+      "page": "Page",
+      "recommend": "Like",
+      "repost": "Repost",
+      "send": "Send"
+    },
+    "publish": {
+      "unavailableTitle": "Automatic publishing is not active yet",
+      "unavailable": "You can copy the text and publish it yourself on the network.",
+      "copy": "Copy the text",
+      "connectTitle": "Link your social accounts",
+      "connectText": "A secure page opens where you sign in to Instagram, Facebook or LinkedIn: CasaZen never sees your passwords. Then come back and press Refresh.",
+      "connectOwnerOnly": "Social accounts are linked by whoever manages the whole organization.",
+      "connect": "Link accounts",
+      "refresh": "Refresh",
+      "where": "Where to publish",
+      "notLinked": "not linked",
+      "manageAccounts": "Manage linked accounts",
+      "when": "When",
+      "now": "Now",
+      "later": "Schedule",
+      "at": "Date and time (Italian time)",
+      "saveFirst": "Save your changes before publishing: the saved version is what goes out.",
+      "pending": "A publication is already running or scheduled: cancel it to change it.",
+      "approvalNote": "Publishing counts as approval: exactly what you see in the preview goes out.",
+      "schedule": "Schedule publication",
+      "publishNow": "Publish now",
+      "scheduled": "Publication scheduled",
+      "sent": "Publication started",
+      "cancelled": "Publication cancelled",
+      "history": "Publications",
+      "cancel": "Cancel",
+      "open": "Open the post",
+      "status": {
+        "Scheduled": "Scheduled",
+        "Publishing": "Publishing",
+        "Published": "Published",
+        "PartiallyPublished": "Partly published",
+        "Failed": "Not published",
+        "Cancelled": "Cancelled"
+      },
+      "errors": {
+        "generic": "Not published.",
+        "noAnswer": "The network did not answer: check on the network before trying again.",
+        "rejected": "The network refused the post (check text, photos or account).",
+        "disabled": "Publishing was switched off before sending.",
+        "unavailable": "The accounts were not linked or the service was not active.",
+        "provider": "The publishing service did not answer after several attempts."
+      }
+    },
+    "editor": {
+      "blockType": "Block type",
+      "headingPlaceholder": "Heading {{level}}",
+      "blocks": {
+        "text": "Text",
+        "h1": "Title",
+        "h2": "Subtitle",
+        "h3": "Heading",
+        "bulletList": "Bulleted list",
+        "numberedList": "Numbered list",
+        "quote": "Quote",
+        "divider": "Divider",
+        "multiple": "Several blocks"
+      },
+      "descriptions": {
+        "text": "A paragraph of text",
+        "h1": "The largest heading",
+        "h2": "A medium heading",
+        "h3": "A small heading",
+        "bulletList": "A list with bullets",
+        "numberedList": "A list with numbers",
+        "quote": "Highlighted text, like a quote",
+        "divider": "A line between two parts"
+      },
+      "terms": {
+        "text": "text, paragraph",
+        "h1": "title, heading",
+        "h2": "subtitle, heading",
+        "h3": "heading",
+        "bulletList": "list, bullets",
+        "numberedList": "list, numbers, ordered",
+        "quote": "quote, highlight",
+        "divider": "divider, line, separator"
+      },
+      "categories": {
+        "text": "Text",
+        "layout": "Layout"
+      },
+      "marks": {
+        "bold": "Bold",
+        "italic": "Italic",
+        "underline": "Underline",
+        "strike": "Strikethrough"
+      },
+      "align": {
+        "left": "Align left",
+        "center": "Align centre",
+        "right": "Align right"
+      },
+      "link": {
+        "add": "Add link",
+        "edit": "Edit link",
+        "open": "Open link",
+        "remove": "Remove link",
+        "apply": "Apply",
+        "label": "Link address",
+        "placeholder": "https://…",
+        "invalid": "Use an address that starts with https:// or mailto:."
+      },
+      "slash": {
+        "label": "Blocks to insert",
+        "noResults": "No results"
+      }
+    }
+  },
+  "create": {
+    "title": "What do you want to create?",
+    "email": {
+      "title": "An e-mail to your guests",
+      "description": "Choose who to write to: the AI writes the text with the photos of the house and you approve it before it goes out.",
+      "cta": "Write a campaign"
+    },
+    "social": {
+      "title": "A social post or an advert",
+      "description": "Instagram, Facebook, LinkedIn or an advert: the AI writes it and you see it as it will appear.",
+      "cta": "Create a post"
+    }
+  },
+  "library": {
+    "title": "Your content",
+    "intro": "The e-mails, posts and adverts prepared by the AI. Open them to see them as the guest will, correct them and publish them.",
+    "filterLabel": "Show content",
+    "filters": {
+      "all": "All",
+      "email": "E-mail",
+      "social": "Social",
+      "ads": "Adverts"
+    },
+    "status": {
+      "toReview": "To review",
+      "approved": "Approved",
+      "inCampaign": "In a campaign"
+    },
+    "create": "Create a post"
+  },
+  "guestCategories": {
+    "description": "We work them out from the stays and they help you choose who to write to. You can correct the type of trip and the interests.",
+    "facts": {
+      "label": "What we know about this guest",
+      "stage": "Kind of guest",
+      "season": "Favourite season",
+      "spend": "How much they spend",
+      "channel": "Where they book",
+      "lastStay": "Last stay",
+      "stayLength": "Average length",
+      "leadTime": "Books ahead by"
+    },
+    "unknown": "Not recognised",
+    "noData": "No data",
+    "today": "Today",
+    "daysAgo_one": "1 day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "nights_one": "{{value}} night",
+    "nights_other": "{{value}} nights",
+    "days_one": "{{value}} day",
+    "days_other": "{{value}} days",
+    "spendTotal": "{{amount}} in total",
+    "trip": {
+      "single": "On their own",
+      "computed": "Worked out from the stays",
+      "manual": "Chosen by you",
+      "afterSave": "The type worked out from the stays comes back when you save.",
+      "useComputed": "Use the worked-out type"
+    },
+    "interests": {
+      "empty": "No interests yet: add one below.",
+      "remove": "Remove {{name}}",
+      "quick": "Add with one tap",
+      "addLabel": "Another interest",
+      "addPlaceholder": "For example: sailing",
+      "add": "Add",
+      "duplicate": "This interest is already there."
+    },
+    "ai": {
+      "working": "Reading reviews, messages and requests…",
+      "privacy": "We only send the AI how often the texts mention certain topics, never the texts.",
+      "suggested": "Suggested by the AI",
+      "accept": "Add",
+      "acceptLabel": "Add {{name}}",
+      "dismiss": "Dismiss",
+      "dismissLabel": "Dismiss {{name}}",
+      "allHandled": "There are no other interests to suggest.",
+      "noTexts": "This guest has not left any reviews, messages or requests yet: the AI has nothing to read. Add the interests you know yourself.",
+      "noSignals_one": "I read {{count}} text from this guest but it does not mention any recognisable interest (sea, mountains, food and wine, art, sport…).",
+      "noSignals_other": "I read {{count}} texts from this guest but they do not mention any recognisable interest (sea, mountains, food and wine, art, sport…).",
+      "noneJustified": "The clues found are not enough to suggest an interest with confidence.",
+      "alreadyKnown": "The interests this guest's texts point to are already saved or were dismissed by you."
+    },
+    "save": "Save the categories",
+    "saved": "Categories saved",
+    "unsaved": "You have unsaved changes."
+  },
+  "sender": {
+    "incompleteTitle": "The sender's details are missing",
+    "incomplete": "Every promotional e-mail must say who sends it and how to reach them. For now the bottom of the e-mail names «{{name}}» as the sender. Complete in the organization settings:",
+    "missing": {
+      "legalName": "the legal name",
+      "registeredOffice": "the registered office",
+      "contact": "a contact: the contact email"
+    },
+    "openSettings": "Open the settings",
+    "askAdmin": "Ask an administrator of the organization to complete them.",
+    "replyTo": "Replies go to {{address}}: whoever receives the e-mail sees this address.",
+    "noReply": "No address for replies: add a contact email in the organization settings."
+  }
+}

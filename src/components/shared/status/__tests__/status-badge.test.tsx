@@ -54,19 +54,50 @@ describe("StatusBadge content", () => {
     rerender(<StatusBadge kind="request" status="Completato" perspective="supplier" />);
     expect(screen.getByText("In attesa di pagamento")).toBeInTheDocument();
 
-    // A state the supplier sees the same way keeps its name.
     rerender(<StatusBadge kind="request" status="InCorso" perspective="supplier" />);
     expect(screen.getByText("In corso")).toBeInTheDocument();
   });
 
   it("StatusBadge_UnknownValueFromTheServer_ShowsTheValueNotARawKeyNorABlank", () => {
-    // A backend newer than the app: it must not show "status.booking.Teleported.label" nor break.
     render(<StatusBadge kind="booking" status={"Teleported" as never} />);
 
     const badge = screen.getByText("Teleported").closest("span[data-status]") as HTMLElement;
     expect(badge).toHaveAttribute("data-status", "Teleported");
     expect(badge.querySelector("svg")).not.toBeNull();
     expect(badge.className).toContain(STATUS_TONE_CLASSES.neutral);
+  });
+
+  it("StatusBadge_LabelOfThePage_ReplacesTheWordsAndKeepsTheToneAndTheIconOfTheState", () => {
+    const { container } = render(<StatusBadge kind="earning" status="late" label="In ritardo di 3 giorni" />);
+
+    const badge = container.querySelector("span[data-status]") as HTMLElement;
+    expect(badge).toHaveTextContent("In ritardo di 3 giorni");
+    expect(badge).toHaveAttribute("data-status-kind", "earning");
+    expect(badge).toHaveAttribute("data-status", "late");
+    expect(badge.className).toContain(STATUS_TONE_CLASSES.danger);
+    expect(container.querySelectorAll("svg")).toHaveLength(1);
+  });
+
+  it("StatusBadge_EarningStateTheAppDoesNotKnow_IsNeutralWithTheWordsOfThePage", () => {
+    const { container } = render(<StatusBadge kind="earning" status={"held" as never} label="Vedi la richiesta" />);
+
+    const badge = container.querySelector("span[data-status]") as HTMLElement;
+    expect(badge).toHaveTextContent("Vedi la richiesta");
+    expect(badge).toHaveAttribute("data-status", "held");
+    expect(badge.className).toContain(STATUS_TONE_CLASSES.neutral);
+  });
+
+  it("StatusBadge_PhaseOfAPage_TakesItsOwnWordsToneAndIconAndKeepsThePhaseAsItsStatus", () => {
+    const { container } = render(
+      <StatusBadge kind="request" status="Richiesto" perspective="supplier" label="In attesa del cliente" tone="info" icon="hourglass" data-status="QuotePending" />,
+    );
+
+    const badge = container.querySelector("span[data-status]") as HTMLElement;
+    expect(badge).toHaveTextContent("In attesa del cliente");
+    expect(badge).toHaveAttribute("data-status-kind", "request");
+    expect(badge).toHaveAttribute("data-status", "QuotePending");
+    expect(badge.className).toContain(STATUS_TONE_CLASSES.info);
+    expect(badge.className).not.toContain(STATUS_TONE_CLASSES.warning);
   });
 
   it("StatusBadge_EveryStateOfEveryKind_RendersItsNameAndIconInBothLanguages", async () => {
@@ -77,7 +108,6 @@ describe("StatusBadge content", () => {
           const { container, unmount } = render(<StatusBadge kind={kind} status={status as never} />);
           const text = container.textContent ?? "";
           expect(text.trim().length, `${kind}.${status}`).toBeGreaterThan(0);
-          // A key that was not found would show itself.
           expect(text, `${kind}.${status}`).not.toMatch(/^status\./);
           expect(container.querySelector("svg"), `${kind}.${status}`).not.toBeNull();
           unmount();

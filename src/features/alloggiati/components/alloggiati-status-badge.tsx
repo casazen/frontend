@@ -6,29 +6,37 @@ import { ALLOGGIATI_ATTENTION_CLASS } from '../alloggiati-status.utils';
 export interface AlloggiatiStatusBadgeProps {
   status: AlloggiatiWebStatus;
   isOverdue?: boolean;
+  receiptArchived?: boolean;
 }
+
+/** Long labels wrap inside the pill instead of pushing the page sideways. */
+const WRAPPING = 'h-auto max-w-full whitespace-normal py-1 text-left';
 
 const STATUS_STYLES: Record<AlloggiatiWebStatus, { variant: BadgeProps['variant']; className?: string }> = {
   DaInviare: { variant: 'secondary' },
-  // CasaZen does not transmit: the host must send it. Orange, never green (A5-01).
   DaInviareManualmente: { variant: 'warning', className: ALLOGGIATI_ATTENTION_CLASS },
-  // Declared by the host, no receipt held by CasaZen: neutral, distinct from the receipt's green.
   InviatoManualmente: { variant: 'outline' },
-  // Sent successfully, awaiting receipt retrieval (ADR-015).
+  Sending: { variant: 'secondary' },
+  PartiallyAccepted: { variant: 'warning' },
+  ToVerify: { variant: 'warning' },
   SentReceiptPending: { variant: 'secondary' },
   Inviato: { variant: 'success' },
   Rifiutato: { variant: 'destructive' },
   Errore: { variant: 'destructive' },
+  NotDue: { variant: 'outline' },
+  EntrustedToChannelManager: { variant: 'warning', className: WRAPPING },
+  // A guest could not be written to the channel manager: the host corrects or retries.
+  ChannelManagerWriteFailed: { variant: 'destructive', className: WRAPPING },
 };
 
-export function AlloggiatiStatusBadge({ status, isOverdue = false }: AlloggiatiStatusBadgeProps) {
+export function AlloggiatiStatusBadge({ status, isOverdue = false, receiptArchived = false }: AlloggiatiStatusBadgeProps) {
   const { t } = useTranslation();
-  const style = STATUS_STYLES[status] ?? STATUS_STYLES.DaInviare;
+  const style = receiptArchived ? { variant: 'success' as const, className: WRAPPING } : (STATUS_STYLES[status] ?? STATUS_STYLES.DaInviare);
 
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       <Badge variant={style.variant} className={style.className} data-testid="alloggiati-status-badge">
-        {t(`alloggiati.statusLabel.${status}`)}
+        {receiptArchived ? t('alloggiati.channelManager.receiptArchivedLabel') : t(`alloggiati.statusLabel.${status}`)}
       </Badge>
       {isOverdue && (
         <Badge variant="destructive" data-testid="alloggiati-overdue-badge">

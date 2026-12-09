@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detailsSchema, isValidPhone, type DetailsFormValues } from '../details-schema';
+import { detailsSchema, hasInternationalPrefix, isValidPhone, type DetailsFormValues } from '../details-schema';
 
 const valid: DetailsFormValues = {
   firstName: 'Mario',
@@ -8,10 +8,10 @@ const valid: DetailsFormValues = {
   phone: '+39 333 123 4567',
   country: 'DE',
   arrival: '',
-  offers: false,
+  offersEmail: false,
+  offersWhatsApp: false,
 };
 
-/** Messages (i18n keys) of the issues on `field`. */
 function messagesFor(values: Partial<DetailsFormValues>, field: keyof DetailsFormValues): string[] {
   const result = detailsSchema.safeParse({ ...valid, ...values });
   if (result.success) return [];
@@ -58,6 +58,56 @@ describe('detailsSchema', () => {
     expect(messagesFor({ country: '' }, 'country')).toEqual(['publicBooking.validation.countryRequired']);
     expect(messagesFor({ country: 'Italia' }, 'country')).toEqual(['publicBooking.validation.countryRequired']);
     expect(messagesFor({ country: 'IT' }, 'country')).toEqual([]);
+  });
+
+  it('safeParse_WhatsAppBoxWithoutAPhone_IsRefusedOnTheBoxWithItsOwnMessage', () => {
+    for (const phone of ['', '   ']) {
+      expect(messagesFor({ offersWhatsApp: true, phone }, 'offersWhatsApp')).toEqual(['publicBooking.validation.whatsAppNeedsPhone']);
+    }
+  });
+
+  it('safeParse_WhatsAppBoxWithAPhone_OrUntickedOrEmailOnly_IsAccepted', () => {
+    expect(detailsSchema.safeParse({ ...valid, offersWhatsApp: true, phone: '+39 333 123 4567' }).success).toBe(true);
+    expect(detailsSchema.safeParse({ ...valid, phone: '' }).success).toBe(true);
+    expect(detailsSchema.safeParse({ ...valid, offersEmail: true, phone: '' }).success).toBe(true);
+  });
+
+  it('safeParse_WhatsAppBoxWithANumberThatDoesNotSayItsCountry_IsRefusedOnTheBoxWithItsOwnMessage', () => {
+    for (const phone of ['333 123 4567', '3331234567', '06 1234 5678']) {
+      expect(messagesFor({ offersWhatsApp: true, phone }, 'offersWhatsApp'), phone).toEqual(['publicBooking.validation.whatsAppNeedsPrefix']);
+    }
+  });
+
+  it('safeParse_WhatsAppBoxWithANumberThatSaysItsCountry_IsAccepted', () => {
+    for (const phone of ['+39 333 123 4567', '+44 20 7946 0000', '0039 333 123 4567', '00 44 20 7946 0000']) {
+      expect(messagesFor({ offersWhatsApp: true, phone }, 'offersWhatsApp'), phone).toEqual([]);
+    }
+  });
+
+  it('safeParse_NumberWithoutPrefixAndNoWhatsAppBox_IsAccepted', () => {
+    expect(detailsSchema.safeParse({ ...valid, phone: '333 123 4567' }).success).toBe(true);
+    expect(detailsSchema.safeParse({ ...valid, phone: '333 123 4567', offersEmail: true }).success).toBe(true);
+  });
+
+  it('safeParse_WhatsAppBoxWithANumberThatIsNotANumber_TellsItOnThePhoneFieldOnly', () => {
+    expect(messagesFor({ offersWhatsApp: true, phone: 'call me' }, 'phone')).toEqual(['publicBooking.validation.phoneInvalid']);
+    expect(messagesFor({ offersWhatsApp: true, phone: 'call me' }, 'offersWhatsApp')).toEqual([]);
+  });
+});
+
+describe('hasInternationalPrefix', () => {
+  it('hasInternationalPrefix_PlusOrDoubleZero_IsTrue', () => {
+    expect(hasInternationalPrefix('+393331234567')).toBe(true);
+    expect(hasInternationalPrefix('0039 333 1234567')).toBe(true);
+    expect(hasInternationalPrefix('00 39 333 1234567')).toBe(true);
+    expect(hasInternationalPrefix('(+39) 333 1234567')).toBe(true);
+  });
+
+  it('hasInternationalPrefix_NationalNumber_IsFalse', () => {
+    expect(hasInternationalPrefix('3331234567')).toBe(false);
+    expect(hasInternationalPrefix('06 1234 5678')).toBe(false);
+    expect(hasInternationalPrefix('39+3331234567')).toBe(false);
+    expect(hasInternationalPrefix('')).toBe(false);
   });
 });
 

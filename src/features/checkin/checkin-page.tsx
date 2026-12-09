@@ -1,282 +1,246 @@
-import { useEffect, useMemo, useState } from 'react';
-import { FormProvider, useFieldArray, useForm, useWatch, type FieldPath } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useParams } from 'react-router-dom';
+import { ScanLine } from 'lucide-react';
+import { IDENTITY_STEP_PARAM } from './lib/door-model';
+import { isGuestPortalToken } from '@/lib/guest-portal-path';
+import { FormProvider } from 'react-hook-form';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
 import { formatDate } from '@/lib/utils';
-import { useCheckInContext, useSubmitGuestCheckIn } from '@/queries/use-checkin';
-import { publicCheckinApi } from '@/api/checkin.api';
-import {
-  MAX_STAY_GUESTS,
-  followerTypeOf,
-  guestFormPathOf,
-  initialStayGuests,
-  publicCheckInFormSchema,
-  requiresDocument,
-  stayGuestDefaults,
-  toPublicCheckInSubmitRequest,
-  type PublicCheckInFormValues,
-  type StayGuestFormValues,
-} from './schemas/checkin.schema';
-import { StayGuestDocumentFields, StayGuestPersonalFields } from './components/stay-guest-fields';
-import type { CodeTableSource } from './components/code-table';
-import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
-import { getServerFieldErrorsByPath } from '@/lib/server-validation-errors';
-import { CheckCircle2, ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
-import type { StayGuestType } from '@/types/public-checkin.types';
-import { ConsentStep } from './ConsentStep';
-
-type FormPath = FieldPath<PublicCheckInFormValues>;
-
-const COMPLETE_STATUSES = new Set(['Completo', 'AlloggiatiInviato']);
-const TOTAL_STEPS = 3;
-
-/** Fields of each guest checked before leaving the first step (personal data). */
-const PERSONAL_FIELDS = [
-  'type',
-  'firstName',
-  'lastName',
-  'gender',
-  'dateOfBirth',
-  'bornInItaly',
-  'birthComuneName',
-  'birthProvince',
-  'birthCountryName',
-  'citizenshipName',
-] as const satisfies readonly (keyof StayGuestFormValues)[];
-
-/** Fields of a single guest or head checked before leaving the second step (document). */
-const DOCUMENT_FIELDS = [
-  'documentType',
-  'documentNumber',
-  'documentIssuePlaceName',
-] as const satisfies readonly (keyof StayGuestFormValues)[];
-
-function personalPaths(guests: readonly StayGuestFormValues[]): FormPath[] {
-  return guests.flatMap((_, index) => PERSONAL_FIELDS.map((field) => `guests.${index}.${field}` as FormPath));
-}
-
-function documentPaths(guests: readonly StayGuestFormValues[]): FormPath[] {
-  return guests.flatMap((guest, index) =>
-    requiresDocument(guest.type) ? DOCUMENT_FIELDS.map((field) => `guests.${index}.${field}` as FormPath) : [],
-  );
-}
-
-/** Server error path → the form path that shows it, or null when the form has no such field. */
-function toFormPath(path: string, guestCount: number): FormPath | null {
-  if (path === 'marketingConsentEmail') return 'marketingConsentEmail';
-  if (path === 'marketingConsentWhatsApp') return 'marketingConsentWhatsApp';
-  if (path === 'marketingEmail') return 'marketingEmail';
-  return guestFormPathOf(path, guestCount);
-}
-
-function emptyForm(): PublicCheckInFormValues {
-  return {
-    guests: [stayGuestDefaults('SingleGuest')],
-    marketingConsentEmail: false,
-    marketingConsentWhatsApp: false,
-    marketingEmail: '',
-  };
-}
+import { asksSwissDocument, documentLevelsOf, type DocumentLevel } from './schemas/checkin.schema';
+import { StayGuestDocumentFields } from './components/stay-guest-fields';
+import { DocumentReadStep } from './components/document-read-step';
+import { GuestPageFrame } from './components/guest-page-frame';
+import { GuestInvoiceForm } from './guest-invoice-form';
+import { CheckInConsentsStep } from './components/checkin-consents-step';
+import { CheckInGuestsStep } from './components/checkin-guests-step';
+import { CheckInReceipt } from './components/checkin-receipt';
+import { CheckInStepActions } from './components/checkin-step-actions';
+import { CheckInUnavailable } from './components/checkin-unavailable';
+import { GuestLanguageBar } from './components/guest-language-bar';
+import { STEP_CONSENTS, STEP_IDENTITY, STEP_LABEL, STEP_SCAN, STEP_TAX } from './lib/checkin-steps';
+import { withoutPaymentReturn } from './lib/tourist-tax-model';
+import { IdentityStep } from './identity-step';
+import { TouristTaxStep } from './tourist-tax-step';
+import { useGuestCheckInFlow } from './use-guest-checkin-flow';
 
 export function CheckInPage() {
-  const { t } = useTranslation();
   const { token = '' } = useParams<{ token: string }>();
-  const { data: context, isLoading, isError, refetch } = useCheckInContext(token);
-  const submitCheckIn = useSubmitGuestCheckIn(token);
-  const [step, setStep] = useState(1);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  if (isGuestPortalToken(token)) {
+    const next = withoutPaymentReturn(params) ?? new URLSearchParams(params);
+    next.set('page', 'checkin');
+    return <Navigate replace to={`/s/${token.slice(5)}?${next}`} />;
+  }
+  return <GuestCheckInFlow key={token} token={token} />;
+}
 
-  const form = useForm<PublicCheckInFormValues>({
-    resolver: zodResolver(publicCheckInFormSchema),
-    defaultValues: emptyForm(),
-  });
-  const { control, handleSubmit, setValue, setError, getValues, trigger, reset } = form;
-  const { fields, append, remove } = useFieldArray({ control, name: 'guests' });
+export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }: {
+  token: string;
+  embedded?: boolean;
+  onCompleted?: () => void;
+  next?: { href: string; label: string };
+}) {
+  const { t } = useTranslation();
+  const {
+    context, isLoading, isFetching, refetch, invalidLink, completed, submitted, completedAccessCode, receiptHeading, searchParams,
+    locale, chooseLanguage, languageNotSaved, languageNotLoaded,
+    steps, current, stepIndex, totalSteps, stepHeading, goToStep, goNext, resumed, step, showDetails,
+    taxRead, taxView, taxPaying, setTaxPaying, setTaxCannotPay, taxBlocksNext,
+    identity,
+    form, formElement, onSubmit, focusRequest, problemCount, guests, fields, remove, statisticalFields, swiss, codeSource, changeLeaderType, addGuest, askVehiclePlate,
+    aiReviewOffered, aiReviewConsent, setAiReviewConsent, pendingSide,
+    readingDocument, setReadingDocument, scanMessage, documentsRead, review, proceedWithReading, readDocument, enterDetailsManually, returnToCamera,
+    activeRulesVersion, rulesAccepted, setAcceptedRulesVersion, privacyRead, setPrivacyRead, submitError, submitCheckIn, consentsGiven,
+  } = useGuestCheckInFlow({ token, embedded, onCompleted, t });
 
-  useEffect(() => {
-    if (!context || context.completed) return;
-    reset({
-      guests: initialStayGuests(context.guests, context.declaredGuests),
-      marketingConsentEmail: false,
-      marketingConsentWhatsApp: false,
-      marketingEmail: '',
-    });
-  }, [context, reset]);
-
-  const codeSource = useMemo<CodeTableSource>(
-    () => ({
-      scope: `checkin-${token}`,
-      availableTables: context?.availableCodeTables ?? [],
-      search: (list, query) => publicCheckinApi.searchCodes(token, list, query),
-    }),
-    [context?.availableCodeTables, token],
+  const switcher = !embedded && (
+    <GuestLanguageBar
+      locale={locale}
+      chooseLanguage={chooseLanguage}
+      context={context}
+      languageNotSaved={languageNotSaved}
+      languageNotLoaded={languageNotLoaded}
+    />
   );
 
-  const guests = useWatch({ control, name: 'guests' });
-
-  const changeLeaderType = (type: StayGuestType) => {
-    const follower = followerTypeOf(type);
-    getValues('guests').forEach((_, index) => {
-      if (index > 0) setValue(`guests.${index}.type`, follower, { shouldDirty: true });
-    });
-  };
-
-  const addGuest = () => append(stayGuestDefaults(followerTypeOf(getValues('guests.0.type'))));
-
-  const stepPaths = (currentStep: number): FormPath[] => {
-    const current = getValues('guests');
-    if (currentStep === 1) return personalPaths(current);
-    if (currentStep === 2) return documentPaths(current);
-    return ['marketingConsentEmail', 'marketingConsentWhatsApp', 'marketingEmail'];
-  };
-
-  const goNext = async () => {
-    if (await trigger(stepPaths(step))) setStep((s) => Math.min(TOTAL_STEPS, s + 1));
-  };
-
-  const onSubmit = handleSubmit(async (values) => {
-    setSubmitError(null);
-    try {
-      await submitCheckIn.mutateAsync(toPublicCheckInSubmitRequest(values));
-      setSubmitted(true);
-    } catch (error) {
-      // Already submitted (e.g. from another tab): reload the context, which now shows the completed state.
-      if (getHttpStatus(error) === 409) {
-        await refetch();
-        return;
-      }
-
-      const current = getValues('guests');
-      const serverErrors = getServerFieldErrorsByPath(error, t('checkin.validation.invalidValue'));
-      const invalid = Object.entries(serverErrors)
-        .map(([path, message]) => ({ path: toFormPath(path, current.length), message }))
-        .filter((entry): entry is { path: FormPath; message: string } => entry.path !== null);
-      invalid.forEach(({ path, message }) => setError(path, { type: 'server', message }));
-
-      const firstInvalidStep = [1, 2, 3].find((candidate) => {
-        const paths = stepPaths(candidate);
-        return invalid.some(({ path }) => paths.includes(path));
-      });
-      if (firstInvalidStep) {
-        setStep(firstInvalidStep);
-        setSubmitError(t('checkin.fixHighlightedFields'));
-      } else {
-        setSubmitError(getProblemMessage(error, t) ?? t('toast.checkInDataSaveFailed'));
-      }
-    }
-  });
-
-  if (isLoading) return <LoadingScreen message={t('checkin.loading')} />;
-
-  if (isError || !context) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle>{t('checkin.invalidLink')}</CardTitle>
-            <CardDescription>{t('checkin.invalidLinkDescription')}</CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
+      <GuestPageFrame embedded={embedded} switcher={switcher}>
+        <CheckInWaitOverlay message={t('checkin.loading')} />
+      </GuestPageFrame>
     );
   }
 
-  if (submitted || context.completed || COMPLETE_STATUSES.has(context.status)) {
+  if (invalidLink || !context) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-muted/30" data-testid="checkin-success">
-        <Card className="max-w-md w-full text-center">
-          <CardContent className="pt-10 pb-8 space-y-4">
-            <CheckCircle2 className="h-16 w-16 text-green-600 mx-auto" />
-            <h1 className="text-2xl font-bold">
-              {submitted ? t('checkin.successTitle') : t('checkin.alreadyCompletedTitle')}
-            </h1>
-            <p className="text-muted-foreground">
-              {submitted ? t('checkin.successDescription') : t('checkin.alreadyCompletedDescription')}
-            </p>
-            {context.propertyName && <p className="text-sm font-medium">{context.propertyName}</p>}
-          </CardContent>
-        </Card>
-      </div>
+      <GuestPageFrame embedded={embedded} switcher={switcher} testId={invalidLink ? 'checkin-invalid-link' : 'checkin-load-problem'}>
+        {isFetching && <CheckInWaitOverlay message={t('checkin.loading')} />}
+        <CheckInUnavailable invalidLink={invalidLink} isFetching={isFetching} refetch={refetch} />
+      </GuestPageFrame>
+    );
+  }
+
+  if (searchParams.get('invoice') === '1') {
+    return <GuestPageFrame embedded={embedded} switcher={switcher}><GuestInvoiceForm token={token} context={context} /></GuestPageFrame>;
+  }
+
+  if (completed) {
+    return (
+      <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-success">
+        <CheckInReceipt accessCode={completedAccessCode} submitted={submitted} receiptHeading={receiptHeading} context={context} next={next} taxView={taxView} taxRead={taxRead} token={token} />
+      </GuestPageFrame>
     );
   }
 
   const declaredGuests = context.declaredGuests ?? 1;
+  const documentLevels = documentLevelsOf(guests ?? [], swiss);
   const leaders = fields
-    .map((field, index) => ({ field, index }))
-    .filter(({ index }) => guests[index] && requiresDocument(guests[index].type));
+    .map((field, index) => ({ field, index, level: documentLevels[index] ?? null }))
+    .filter((entry): entry is typeof entry & { level: DocumentLevel } => entry.level !== null);
+  const swissDocuments = asksSwissDocument(swiss);
 
   return (
-    <div className="min-h-screen bg-muted/30 py-8 px-4" data-testid="checkin-page">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-bold">{t('checkin.guestCheckIn')}</h1>
-          <p className="text-muted-foreground">{context.propertyName}</p>
-          {context.checkInDate && context.checkOutDate && (
-            <p className="text-sm text-muted-foreground">
-              {formatDate(context.checkInDate)} – {formatDate(context.checkOutDate)}
+    <GuestPageFrame embedded={embedded} switcher={switcher} testId="checkin-page">
+      {readingDocument && <CheckInWaitOverlay message={t('checkin.identity.document.sending')} />}
+      {submitCheckIn.isPending && !submitCheckIn.isPaused && <CheckInWaitOverlay message={t('checkin.saving')} />}
+      <Card className="@container mx-auto w-full max-w-4xl wrap-anywhere rounded-[20px]">
+        <header className="space-y-3 rounded-t-[20px] border-b bg-muted/30 px-4 py-4 sm:px-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h1 className="text-xl font-bold">{t('checkin.guestCheckIn')}</h1>
+            <p className="min-w-0 break-words text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{context.propertyName}</span>
+              {context.checkInDate && context.checkOutDate && (
+                <span className="block @xl:inline @xl:ms-3">{formatDate(context.checkInDate)} – {formatDate(context.checkOutDate)}</span>
+              )}
             </p>
-          )}
-        </div>
-        <div className="flex justify-center gap-2" data-testid="checkin-progress">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className={`h-2 w-16 rounded-full ${n <= step ? 'bg-primary' : 'bg-muted'}`} />
-          ))}
-        </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              {step === 1 && t('checkin.stepGuests')}
-              {step === 2 && t('checkin.stepDocument')}
-              {step === 3 && t('checkin.stepConsents')}
-            </CardTitle>
-            <CardDescription>{t('checkin.stepOf', { step, total: TOTAL_STEPS })}</CardDescription>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-border" role="progressbar"
+            aria-label={t('checkin.guestCheckIn')} aria-valuemin={0} aria-valuemax={totalSteps} aria-valuenow={stepIndex + 1}
+            aria-valuetext={t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}
+            data-testid="checkin-progress">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${(stepIndex + 1) * 100 / totalSteps}%` }} />
+          </div>
+          <ol className="hidden gap-4 @2xl:flex" aria-label={t('checkin.guestCheckIn')}>
+            {steps.map((id, i) => <li key={id} aria-current={id === current ? 'step' : undefined}
+              className="min-w-0 flex-1 text-sm text-muted-foreground aria-[current=step]:font-semibold aria-[current=step]:text-foreground">
+              {i + 1}. {t(STEP_LABEL[id])}
+            </li>)}
+          </ol>
+        </header>
+        <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-6">
+          <CardHeader className="gap-1 space-y-0 p-0 pb-4">
+            <CardDescription>{t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}</CardDescription>
+            <h2 ref={stepHeading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight">{t(current === STEP_SCAN && showDetails ? 'checkin.reviewGuestData' : STEP_LABEL[current])}</h2>
+            {current !== STEP_SCAN && stepIndex + 1 < totalSteps && (
+              <CardDescription className="@2xl:hidden">{t('checkin.reopen.nextStep', { name: t(STEP_LABEL[steps[stepIndex + 1]]) })}</CardDescription>
+            )}
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-w-0 p-0">
             <FormProvider {...form}>
-              <form onSubmit={onSubmit} className="space-y-4" data-testid="guest-data-form">
-                {step === 1 && (
-                  <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">{t('checkin.guestsIntro')}</p>
-                    {fields.length !== declaredGuests && (
-                      <p className="text-sm text-orange-700" data-testid="checkin-guest-count-mismatch">
-                        {t('checkin.guestCountMismatch', { count: declaredGuests })}
-                      </p>
+              <form ref={formElement} onSubmit={onSubmit} autoComplete="off" className="space-y-4 [&_select]:min-h-11 [&_select]:text-base [&_input:not([type=checkbox]):not([type=radio]):not([type=hidden])]:min-h-11" data-testid="guest-data-form">
+                {!(current === STEP_SCAN && showDetails) && (
+                  <p key={focusRequest} role="status" className="sr-only" data-testid="checkin-announcement">
+                    {focusRequest > 0 && problemCount > 0 ? t('checkin.errors.summary', { count: problemCount }) : null}
+                  </p>
+                )}
+                {current === STEP_SCAN && !showDetails && (
+                  <DocumentReadStep
+                    keepsPhotoForIdentity={context.identityVerification?.biometricOffered === true}
+                    notArchived={context.documentNotArchived === true || swissDocuments}
+                    reading={readingDocument}
+                    message={scanMessage}
+                    readCount={documentsRead}
+                    review={null}
+                    onConfirm={() => undefined}
+                    onReject={enterDetailsManually}
+                    onPhoto={(file, _fingerprint, canTryBack, captureSide) => readDocument(file, canTryBack, captureSide)}
+                    pendingSide={pendingSide}
+                    aiReview={aiReviewOffered ? { consent: aiReviewConsent, onConsentChange: setAiReviewConsent } : undefined}
+                    onManual={enterDetailsManually}
+                    onContinue={enterDetailsManually}
+                  />
+                )}
+                {current === STEP_SCAN && showDetails && (
+                  <div className="space-y-5 [&_fieldset]:min-w-0 [&_input]:scroll-mt-6 [&_[aria-invalid=true]]:border-destructive [&_input:read-only]:bg-muted/50">
+                    {problemCount > 0 && (
+                      <div className="rounded-xl border border-destructive/40 p-3">
+                        <p role="status" className="text-sm font-medium" data-testid="checkin-announcement">{t('checkin.errors.summary', { count: problemCount })}</p>
+                        <Button type="button" variant="link" className="h-auto min-h-11 whitespace-normal px-0 text-start"
+                          onClick={() => formElement.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()}>
+                          {t('checkin.goToField')}
+                        </Button>
+                      </div>
                     )}
-                    {fields.map((field, index) => (
-                      <StayGuestPersonalFields
-                        key={field.id}
-                        index={index}
-                        arrivalDate={context.checkInDate}
-                        source={codeSource}
-                        onLeaderTypeChange={index === 0 ? changeLeaderType : undefined}
-                        onRemove={index > 0 ? () => remove(index) : undefined}
-                      />
+                    {scanMessage && <p role="status" data-testid="checkin-document-message" className="rounded-xl bg-muted/60 p-3 text-sm">{scanMessage}</p>}
+                    {review && (
+                      <div className="grid gap-3 rounded-xl border p-3 sm:grid-cols-2" data-testid="checkin-inline-name-review">
+                        <p className="sm:col-span-2">{t('checkin.scanConfirm', {
+                          read: [review.result.guest?.firstName, review.result.guest?.lastName].join(' '),
+                          name: [context.guests?.[review.result.guestPosition!]?.firstName, context.guests?.[review.result.guestPosition!]?.lastName].join(' '),
+                        })}</p>
+                        <Button type="button" className="h-auto min-h-11 max-w-full whitespace-normal py-2" onClick={async () => {
+                          setReadingDocument(true);
+                          try { await proceedWithReading(review.result); }
+                          finally { setReadingDocument(false); }
+                        }} disabled={readingDocument}>{t('checkin.scanConfirmButton')}</Button>
+                        <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-2"
+                          onClick={enterDetailsManually} disabled={readingDocument} data-testid="checkin-scan-reject">
+                          {t('checkin.scanRejectButton')}
+                        </Button>
+                      </div>
+                    )}
+                    <CheckInGuestsStep
+                      resumed={resumed}
+                      step={step}
+                      fields={fields}
+                      declaredGuests={declaredGuests}
+                      context={context}
+                      codeSource={codeSource}
+                      statisticalFields={statisticalFields}
+                      swiss={swiss}
+                      changeLeaderType={changeLeaderType}
+                      remove={remove}
+                      addGuest={addGuest}
+                      askVehiclePlate={askVehiclePlate}
+                  />
+                    <p className="text-sm text-muted-foreground">
+                      {swissDocuments ? t('checkin.swiss.documentIntro') : t('checkin.documentIntro')}
+                    </p>
+                    {leaders.map(({ field, index, level }) => (
+                      <StayGuestDocumentFields key={field.id} index={index} source={codeSource} level={level} />
                     ))}
-                    {fields.length < MAX_STAY_GUESTS && (
-                      <Button type="button" variant="outline" onClick={addGuest} data-testid="checkin-add-guest">
-                        <UserPlus className="mr-2 h-4 w-4" />
-                        {t('checkin.addGuest')}
-                      </Button>
-                    )}
+                    <Button type="button" variant="ghost" className="h-auto min-h-11 w-full whitespace-normal sm:w-auto"
+                      disabled={readingDocument} onClick={() => returnToCamera()}>
+                      <ScanLine aria-hidden="true" />{t('checkin.scanTakeAnother')}
+                    </Button>
                   </div>
                 )}
-                {step === 2 && (
-                  <div className="space-y-4">
-                    <p className="text-sm text-muted-foreground">{t('checkin.documentIntro')}</p>
-                    {leaders.map(({ field, index }) => (
-                      <StayGuestDocumentFields key={field.id} index={index} source={codeSource} />
-                    ))}
-                  </div>
+                {current === STEP_TAX && (
+                  <TouristTaxStep
+                    token={token}
+                    view={taxView}
+                    refetch={taxRead.refetch}
+                    fetching={taxRead.isFetching}
+                    onPayingChange={setTaxPaying}
+                    onCannotPayChange={setTaxCannotPay}
+                  />
                 )}
-                {step === 3 && (
-                  <ConsentStep
-                    privacyNoticeVersion={context.privacyNoticeVersion}
-                    marketingConsentVersion={context.marketingConsentVersion}
+                {current === STEP_IDENTITY && <IdentityStep identity={identity} token={token} reuseScannedDocument
+                  onMissingDocument={searchParams.get('step') === IDENTITY_STEP_PARAM ? undefined : () => {
+                    goToStep(STEP_SCAN);
+                    returnToCamera(identity.problem === 'document_required' && identity.progress?.documentSideNeeded === 'back'
+                      && identity.progress.documentSidesTaken.includes('front'));
+                  }} />}
+                {current === STEP_CONSENTS && (
+                  <CheckInConsentsStep
+                    context={context}
+                    activeRulesVersion={activeRulesVersion}
+                    rulesAccepted={rulesAccepted}
+                    setAcceptedRulesVersion={setAcceptedRulesVersion}
+                    privacyRead={privacyRead}
+                    setPrivacyRead={setPrivacyRead}
                   />
                 )}
                 {submitError && (
@@ -284,27 +248,31 @@ export function CheckInPage() {
                     {submitError}
                   </p>
                 )}
-                <div className="flex justify-between pt-4">
-                  <Button type="button" variant="outline" onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}>
-                    <ChevronLeft className="mr-1 h-4 w-4" />{t('checkin.back')}
-                  </Button>
-                  {step < TOTAL_STEPS ? (
-                    // Own key: the same DOM button must not turn from "button" to "submit" during the click that moves
-                    // to the last step, or the browser submits the form and the privacy notice is never shown.
-                    <Button key="checkin-next" type="button" onClick={goNext}>
-                      {t('checkin.next')}<ChevronRight className="ml-1 h-4 w-4" />
-                    </Button>
-                  ) : (
-                    <Button key="checkin-submit" type="submit" disabled={submitCheckIn.isPending} data-testid="checkin-submit">
-                      {submitCheckIn.isPending ? t('checkin.saving') : t('checkin.submit')}
-                    </Button>
-                  )}
-                </div>
+                {(current !== STEP_SCAN || showDetails) && (
+                  <CheckInStepActions
+                    steps={steps}
+                    stepIndex={stepIndex}
+                    current={current}
+                    identity={identity}
+                    taxPaying={taxPaying}
+                    taxBlocksNext={taxBlocksNext}
+                    goToStep={goToStep}
+                    goNext={goNext}
+                    submitCheckIn={submitCheckIn}
+                    consentsGiven={consentsGiven}
+                    detailsPending={current === STEP_SCAN && (review !== null || readingDocument)}
+                  />
+                )}
+                {current === STEP_CONSENTS && !consentsGiven && (
+                  <p id="checkin-submit-hint" className="text-right text-xs text-foreground/70" data-testid="checkin-submit-hint">
+                    {t('checkin.submitHint')}
+                  </p>
+                )}
               </form>
             </FormProvider>
           </CardContent>
-        </Card>
-      </div>
-    </div>
+        </div>
+      </Card>
+    </GuestPageFrame>
   );
 }

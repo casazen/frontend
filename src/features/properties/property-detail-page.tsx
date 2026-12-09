@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Building2, Pause, Pencil, Plus, Power, Trash2, Wrench } from 'lucide-react';
+import { Activity, Building2, Cable, FileText, Images, Pause, Pencil, Plus, Power, Trash2, Wrench } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
@@ -11,6 +11,8 @@ import { ErrorState } from '@/components/shared/error-state';
 import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
+import { ConnectionHealthPanel } from '@/features/compliance/components/connection-health-panel';
+import { CONNECTION_HEALTH_SECTION } from '@/features/compliance/lib/connection-health-model';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
@@ -29,17 +31,19 @@ import { IcalSettings } from './components/ical-settings';
 import { PropertyActivityTab } from './components/property-activity-tab';
 import { PropertyCinDialog } from './components/property-cin-dialog';
 import { PropertyDocumentsTab } from './components/property-documents-tab';
+import { PropertyHero } from './components/property-hero';
 import { PropertyNextStep } from './components/property-next-step';
 import { PropertyOtaSummary } from './components/property-ota-summary';
 import { PropertyOverviewTab } from './components/property-overview-tab';
 import { PropertyPhotoManager } from './components/property-photo-manager';
+import { WelcomeQrCard } from './components/welcome-qr-card';
 import { PRICING_SECTION_ID, propertyPanelOf, type PropertyPanel } from './lib/property-sheet';
 import { longRentPropertyPath } from './long-rent/paths';
 import { ScheduledChangeNotice } from './mode/components/scheduled-change-notice';
 import { useModeChangeMenuItems } from './mode/use-mode-entry';
 import { PROPERTIES_PATH, propertyEditPath, propertyNewBookingPath, propertyServiceRequestPath } from './properties-paths';
+import { formatPropertyLocation } from './property-location';
 
-/** The page while the property loads: the shape of the page, no spinner in the middle of nothing. */
 function PropertyDetailSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy="true" className="min-w-0 space-y-6" data-testid="property-detail-loading">
@@ -49,7 +53,8 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
           <Skeleton className="h-8 w-2/3 max-w-sm motion-reduce:animate-none" />
           <Skeleton className="h-4 w-1/2 max-w-xs motion-reduce:animate-none" />
         </div>
-        <Skeleton className="h-36 w-full rounded-xl motion-reduce:animate-none" />
+        <Skeleton className="h-28 w-full rounded-2xl motion-reduce:animate-none" />
+        <Skeleton className="h-11 w-full max-w-2xl rounded-xl motion-reduce:animate-none" />
         <div className="space-y-2">
           <Skeleton className="h-4 w-full motion-reduce:animate-none" />
           <Skeleton className="h-4 w-11/12 motion-reduce:animate-none" />
@@ -62,9 +67,9 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
 
 /**
  * `/app/short-rent/properties/:id`: one property (SR-07d, a restyling: the same data, the same endpoints, the same permissions).
- * The header says which property it is and where, with its state and the "⋯" menu of the other actions; under it the one
- * highlighted block, "Cosa fare ora", and then the tabs Panoramica, Foto, Prenotazioni e interventi, Calendari and Documenti
- * e adempimenti, each made of sections without a box. The tab is in the address (`?tab=`): the six values of the old page
+ * The header says which property it is and where, with its state and the "⋯" menu of the other actions; under it the strip
+ * with the cover and the numbers of the property, then the tabs Panoramica, Foto, Prenotazioni e interventi, Calendari and
+ * Documenti e adempimenti, across the whole width. Panoramica opens with the one highlighted block, "Cosa fare ora". The tab is in the address (`?tab=`): the six values of the old page
  * still open the right place (`pricing` is a section of Panoramica, `cin` one of Documenti e adempimenti).
  */
 export function PropertyDetailPage() {
@@ -73,40 +78,47 @@ export function PropertyDetailPage() {
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
   const panel = propertyPanelOf(tabParam);
+  // `?section=connection-health` (the button «Attiva l'invio» of the cockpit and of the To do for who may not open its wizard, and the way back from the wizard): the panel that tells the police and ISTAT send.
+  const scrollToHealth = searchParams.get('section') === CONNECTION_HEALTH_SECTION && panel === 'info';
   const [cinDialogOpen, setCinDialogOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   // Read again whenever the page opens: the activation, the CIN or the pause change on other pages, where these are not watched.
   const detail = usePropertyDetail(id, { fresh: true });
-  // The record of the property, for what the detail does not carry: the compliance status (activation) and the slug of its page.
   const record = useProperty(id, { fresh: true });
   const { org } = useCurrentUser();
   const updateCin = useUpdatePropertyCin();
   const pauseProperty = usePauseProperty();
   const activateProperty = useActivateProperty();
   const deleteProperty = useDeleteProperty();
-  // OTA partner API in freeze (D10): the calendars tab keeps only the iCal calendars while the flag is off.
-  const otaEnabled = useFeatureFlags().flags.otaPartnerApi;
+  const { otaPartnerApi: otaEnabled, crmMarketing: crmEnabled } = useFeatureFlags().flags;
   const { hasPermission } = useWorkspace();
-  // "Cambia modalità" in the menu "⋯" (PM-03): none for who may not write the property.
   const modeChangeItems = useModeChangeMenuItems('short-rent', id);
 
   const property = detail.data;
-  // `?tab=pricing` (the old tab of the seasonal suggestions) is a section of the overview: scroll to it once the page is there.
-  const scrollToPricing = tabParam === 'pricing' && property !== undefined;
+  const failed = detail.isError ? detail : record.isError ? record : null;
+  const loadFailed = Boolean(failed && getHttpStatus(failed.error) !== 404);
+  // The sections exist only while the page itself shows: not on the skeleton, which waits for the record as well as the detail, and not
+  // on the error a failed reload shows over data still in the cache. A scroll asked for before then would find nothing and never run again.
+  const pageShown = !detail.isLoading && !record.isLoading && !loadFailed && property !== undefined && record.data !== undefined;
+  const scrollToPricing = tabParam === 'pricing' && pageShown;
   useEffect(() => {
     if (scrollToPricing) document.getElementById(PRICING_SECTION_ID)?.scrollIntoView?.({ block: 'start' });
   }, [scrollToPricing]);
+  const scrollToConnectionHealth = scrollToHealth && pageShown;
+  useEffect(() => {
+    if (!scrollToConnectionHealth) return;
+    const section = document.getElementById(CONNECTION_HEALTH_SECTION);
+    section?.scrollIntoView?.({ block: 'start' });
+    section?.focus?.({ preventScroll: true });
+  }, [scrollToConnectionHealth]);
 
-  // The property is gone: leave at once. Its queries were removed with it, and reading them again would say "not found".
   if (deleteProperty.isSuccess) return <Navigate to={PROPERTIES_PATH} replace />;
 
   if (detail.isLoading || record.isLoading) {
     return <PropertyDetailSkeleton label={t('property.detail.loading')} />;
   }
 
-  // An API error is never shown as "not found" (only a 404 is, A2-36).
-  const failed = detail.isError ? detail : record.isError ? record : null;
-  if (failed && getHttpStatus(failed.error) !== 404) {
+  if (failed && loadFailed) {
     return (
       <AppShell>
         <div className="min-w-0 space-y-6">
@@ -117,7 +129,6 @@ export function PropertyDetailPage() {
     );
   }
 
-  // A long-term property lives in the long-rent section only.
   if (property?.rentalMode === 'Long') return <Navigate to={longRentPropertyPath(property.id)} replace />;
 
   if (!property || !record.data) {
@@ -136,28 +147,17 @@ export function PropertyDetailPage() {
     );
   }
 
-  // The state is one: suspended first, then the pause the host set, then the compliance status (the same as the list and the drawer).
   const status = propertyStatus({ complianceStatus: record.data.complianceStatus, isPaused: property.isPaused });
   const canWrite = hasPermission('short-rent', 'property.write');
   const canReadBookings = hasPermission('short-rent', 'booking.read');
   const canCreateBooking = hasPermission('short-rent', 'booking.write');
   const busy = pauseProperty.isPending || activateProperty.isPending || deleteProperty.isPending;
-  // The page of the property on the booking site, when a guest can open it: a paused or unfinished property is not published.
   const publicPath =
     org?.slug && isPropertyPublishable({ isActive: record.data.isActive, isPaused: property.isPaused, complianceStatus: record.data.complianceStatus ?? undefined })
       ? buildPropertyBookingPath(org.slug, record.data)
       : null;
 
-  // The line under the name: what it has and where.
-  const summary = [
-    t('property.table.bedroomsCount', { count: property.bedrooms }),
-    t('property.list.guestsCount', { count: property.maxGuests }),
-    property.city,
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
-  // Pausing and activating are dedicated actions (A2-05): reversible (the pause offers "Annulla"), never the generic update.
   const menu: PageHeaderMenuItem[] = [
     ...(canWrite ? [{ label: t('property.list.actions.edit'), icon: Pencil, to: propertyEditPath(property.id), testId: 'property-edit' }] : []),
     ...(canCreateBooking
@@ -181,16 +181,14 @@ export function PropertyDetailPage() {
       : []),
   ];
 
-  // The test ids are how the tests reach the tabs.
   const tabs: TabItem<PropertyPanel>[] = [
-    { value: 'info', label: t('property.detail.tabs.info'), testId: 'property-tab-info' },
-    { value: 'photos', label: t('property.detail.tabs.photos'), testId: 'property-tab-photos' },
-    { value: 'activity', label: t('property.detail.tabs.activity'), testId: 'property-tab-activity' },
-    { value: 'ical', label: otaEnabled ? t('property.detail.tabs.ota') : t('property.detail.tabs.ical'), testId: 'property-tab-ical' },
-    { value: 'documents', label: t('property.detail.tabs.documents'), testId: 'property-tab-documents' },
+    { value: 'info', icon: Building2, label: t('property.detail.tabs.info'), testId: 'property-tab-info' },
+    { value: 'photos', icon: Images, label: t('property.detail.tabs.photos'), testId: 'property-tab-photos' },
+    { value: 'activity', icon: Activity, label: t('property.detail.tabs.activity'), testId: 'property-tab-activity' },
+    { value: 'ical', icon: Cable, label: otaEnabled ? t('property.detail.tabs.ota') : t('property.detail.tabs.ical'), testId: 'property-tab-ical' },
+    { value: 'documents', icon: FileText, label: t('property.detail.tabs.documents'), testId: 'property-tab-documents' },
   ];
 
-  // The backend decides whether it can go (409 with upcoming bookings or active leases): the toast of the mutation says why.
   const confirmDelete = async () => {
     try {
       await deleteProperty.mutateAsync(property.id);
@@ -202,31 +200,34 @@ export function PropertyDetailPage() {
   return (
     <AppShell>
       <div className="min-w-0 space-y-6" data-testid="property-detail-page">
-        {/* The trail (Affitti brevi › Immobili › this property) and, on a phone, the link back to the list (UI-05). */}
         <PageHeader
           crumbs="auto"
           title={property.name}
-          description={summary}
-          action={<StatusBadge kind="property" status={status} size="lg" data-testid="property-status" />}
+          status={<StatusBadge kind="property" status={status} data-testid="property-status" />}
+          description={formatPropertyLocation(property)}
           secondary={menu}
         />
 
         <ScheduledChangeNotice area="short-rent" propertyId={property.id} />
 
-        <PropertyNextStep
-          property={property}
-          status={status}
-          canWrite={canWrite}
-          canReadBookings={canReadBookings}
-          onEditCin={() => setCinDialogOpen(true)}
-          onReactivate={() => activateProperty.mutate(property.id)}
-          reactivating={activateProperty.isPending}
-        />
+        <PropertyHero property={property} />
 
-        {/* UI-07 Tabs: links with the tab in the address (`?tab=`), a menu on a phone. */}
         <Tabs label={t('property.detail.tabsLabel')} items={tabs} defaultValue="info" value={panel} selectTestId="property-tabs-select">
           {panel === 'info' && (
-            <PropertyOverviewTab property={property} canWrite={canWrite} publicPath={publicPath} onEditCin={() => setCinDialogOpen(true)} />
+            <div className="space-y-6">
+              <PropertyNextStep
+                property={property}
+                status={status}
+                canWrite={canWrite}
+                canReadBookings={canReadBookings}
+                onReactivate={() => activateProperty.mutate(property.id)}
+                reactivating={activateProperty.isPending}
+              />
+              <PropertyOverviewTab property={property} canWrite={canWrite} publicPath={publicPath}>
+                <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />
+                {crmEnabled && canWrite ? <WelcomeQrCard propertyId={property.id} propertyName={property.name} /> : null}
+              </PropertyOverviewTab>
+            </div>
           )}
           {panel === 'photos' && <PropertyPhotoManager propertyId={property.id} propertyName={property.name} canEdit={canWrite} />}
           {panel === 'activity' && (

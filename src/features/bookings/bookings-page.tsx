@@ -14,12 +14,14 @@ import { useSendCheckInLink } from '@/queries/use-checkin';
 import { useProperties } from '@/queries/use-properties';
 import type { BookingListItem, Property } from '@/types';
 import { useBookingsList, type BookingRowHandlers } from './bookings-list';
+import { BookingsOverview } from './components/bookings-overview';
 import { CancelBookingDialog } from './components/cancel-booking-dialog';
 import { CheckInDialog } from './components/check-in-dialog';
 import { DeclineBookingDialog } from './components/decline-booking-dialog';
 import { BOOKINGS_PAGE_SIZE, BOOKINGS_PATH, bookingFilterParams, bookingListParams, currentBookingsSearch } from './lib/booking-list-query';
 
 const NO_PROPERTIES: readonly Property[] = [];
+const CALENDAR_PATH = `${BOOKINGS_PATH}/calendar`;
 
 /**
  * The bookings of the host (SR-04): the unified list in `server` mode, with the chips, the filters, the views, the order and the
@@ -53,18 +55,14 @@ function BookingsListPage() {
   );
 
   const list = useBookingsList({ canWrite, properties: Array.isArray(properties.data) ? properties.data : NO_PROPERTIES, handlers });
-  const { state } = useListState(list);
-  // The property of an old address (`?propertyId=`) is a choice of the filter: the first request waits until the filter knows it.
+  const { state, setChip } = useListState(list);
   const ready = !properties.isLoading;
   const rows = useBookingList(bookingListParams(state), { enabled: ready });
   const counts = useBookingCounts(bookingFilterParams(state), { enabled: ready });
 
-  // The list cannot tell "no booking at all" from "none in this chip" (it starts from "In arrivo", not from its first chip), and
-  // its toolbar goes away with it: the page says it from the counters, which count every chip.
   const narrowed = state.q.trim() !== '' || Object.keys(state.filters).length > 0;
   const nothingAtAll = !narrowed && counts.data?.all === 0 && !counts.isPlaceholderData;
   const { icon: emptyIcon, ...empty } = list.empty;
-  // A list narrowed to a property offers a booking for that property (the form takes `?propertyId=`).
   const createPath = state.filters.property
     ? `${BOOKINGS_PATH}/create?propertyId=${encodeURIComponent(state.filters.property)}`
     : `${BOOKINGS_PATH}/create`;
@@ -74,32 +72,35 @@ function BookingsListPage() {
       <div className="space-y-6">
         <PageHeader
           title={t('booking.list.title')}
-          description={t('booking.list.description')}
           primary={canWrite ? { label: t('booking.list.newBooking'), icon: Plus, to: createPath, testId: 'new-booking' } : undefined}
+          secondary={[{ label: t('booking.list.calendarView'), icon: CalendarDays, to: CALENDAR_PATH, testId: 'bookings-calendar-view' }]}
           mobilePrimary="fab"
         />
 
         {nothingAtAll ? (
-          <div className="rounded-lg border bg-card text-card-foreground shadow-sm" data-testid="bookings-empty">
+          <div data-testid="bookings-empty">
             <EmptyState icon={emptyIcon ?? CalendarDays} {...empty} />
           </div>
         ) : (
-          <ListView
-            list={list}
-            mode="server"
-            rows={rows.data?.items ?? []}
-            totalCount={rows.data?.totalCount}
-            pageSize={BOOKINGS_PAGE_SIZE}
-            chipCounts={{ toConfirm: counts.data?.toConfirm }}
-            isLoading={!ready || rows.isLoading}
-            isRefreshing={rows.isPlaceholderData}
-            isError={rows.isError && !rows.isLoading}
-            error={rows.error}
-            errorTitle={t('booking.list.loadError')}
-            onRetry={() => void rows.refetch()}
-            viewsScope={viewsScope}
-            testId="bookings-list"
-          />
+          <>
+            <BookingsOverview counts={counts.data} chip={state.chip} onChip={setChip} />
+            <ListView
+              list={list}
+              mode="server"
+              rows={rows.data?.items ?? []}
+              totalCount={rows.data?.totalCount}
+              pageSize={BOOKINGS_PAGE_SIZE}
+              chipCounts={{ toConfirm: counts.data?.toConfirm }}
+              isLoading={!ready || rows.isLoading}
+              isRefreshing={rows.isPlaceholderData}
+              isError={rows.isError && !rows.isLoading}
+              error={rows.error}
+              errorTitle={t('booking.list.loadError')}
+              onRetry={() => void rows.refetch()}
+              viewsScope={viewsScope}
+              testId="bookings-list"
+            />
+          </>
         )}
       </div>
 
@@ -128,10 +129,6 @@ function BookingsListPage() {
   );
 }
 
-/**
- * `/app/short-rent/bookings`. An address of the list as it was before (`?status=Confirmed`, `?propertyId=…`, which the page of a
- * property still links to) becomes the address of this one (`?chip=upcoming`, `?f_property=…`) and the list opens on it.
- */
 export function BookingsPage() {
   const [address] = useSearchParams();
   const current = currentBookingsSearch(address);

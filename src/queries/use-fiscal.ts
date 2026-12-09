@@ -7,10 +7,10 @@ import {
   type FiscalTaxProfileUpdate,
   type StrFiscalRegime,
 } from '@/api/fiscal.api';
+import { MARKETING_SENDER_KEY } from '@/queries/marketing-sender';
 
 const KEY = 'fiscal';
 
-/** `enabled: false` for a page that only borrows a hint from it, when the person may not read the tax data (`payment.read`). */
 export function useFiscalRegime(taxYear: number, enabled = true) {
   return useQuery({
     queryKey: [KEY, 'regime', taxYear],
@@ -43,7 +43,12 @@ export function useUpdateFiscalTaxProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: FiscalTaxProfileUpdate) => fiscalApi.putTaxProfile(body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: [KEY] }),
+    onSuccess: () => {
+      // The partita IVA is printed in the footer of every promotional e-mail.
+      void qc.invalidateQueries({ queryKey: MARKETING_SENDER_KEY });
+      void qc.invalidateQueries({ queryKey: ['marketing-email-preview'] });
+      return qc.invalidateQueries({ queryKey: [KEY] });
+    },
   });
 }
 
@@ -68,7 +73,6 @@ export function useTouristTaxReport(period: FiscalReportPeriod) {
   });
 }
 
-/** Downloads a report as CSV or PDF (the caller saves the blob and shows the error). */
 export function useDownloadFiscalReport() {
   return useMutation({
     mutationFn: (args: {

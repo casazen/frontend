@@ -1,9 +1,13 @@
-/**
- * Approval queue types (NF-06).
- * Items requiring human decision before execution.
- */
+export const APPROVAL_ITEM_TYPES = ['MessageDraft', 'Campaign', 'Routine', 'AiText', 'ReviewReply'] as const;
 
-/** Approval queue item from backend. */
+export type KnownApprovalItemType = (typeof APPROVAL_ITEM_TYPES)[number];
+
+type ApprovalOriginAction = 'SendGuestMessage' | 'ApproveCampaign' | 'SendReviewReply' | 'None';
+
+type ApprovalOriginActionStatus = 'NotRequired' | 'Pending' | 'Executed' | 'Failed';
+
+export type ApprovalOriginActionResult = 'Sent' | 'Created' | 'WaitingAuthorization' | 'ManualVerify' | 'Scheduled' | 'Approved';
+
 export interface ApprovalQueueItem {
   id: string;
   itemType: string;
@@ -16,9 +20,29 @@ export interface ApprovalQueueItem {
   approvedAt: string | null;
   createdAt: string;
   expiresAt: string;
+  propertyId: string | null;
+  originAction: ApprovalOriginAction | null;
+  originActionStatus: ApprovalOriginActionStatus;
+  /** The stable code of the last failure of the action (`Failed`); `null` otherwise. */
+  originActionError: string | null;
+  originActionExecutedAt: string | null;
+  originActionResult: ApprovalOriginActionResult | null;
+  confidenceScore: number | null;
+  situationCode: string | null;
+  threadKey: string | null;
+  editedContentText: string | null;
+  editedAt: string | null;
+  rejectionReason: string | null;
+  studioAssetId?: string | null;
 }
 
-/** Request to reject an approval item. */
+export type ApprovalEditBodyFormat = 'text' | 'html';
+
+export interface EditApprovalRequest {
+  text: string;
+  bodyFormat?: ApprovalEditBodyFormat;
+}
+
 export interface RejectApprovalRequest {
   reason?: string;
 }

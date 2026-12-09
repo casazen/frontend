@@ -9,6 +9,7 @@ import i18n from '@/i18n/config';
 import {
   fiscalApi,
   type AnnualIncomeReport,
+  type AnnualIncomeTotals,
   type FiscalReportRules,
   type TouristTaxReport,
   type WithholdingReport,
@@ -45,6 +46,18 @@ const rules: FiscalReportRules = {
 
 const yearPeriod = { from: '2026-01-01', to: '2026-12-31' };
 
+const euroTotals: AnnualIncomeTotals = {
+  currency: 'EUR',
+  grossIncome: 1600,
+  withholding: 105,
+  net: 1495,
+  touristTax: 100,
+  rentalIncome: 1500,
+  taxableIncome: 1000,
+  estimatedTax: 210,
+  linesWithoutEstimate: 1,
+};
+
 const annualReport: AnnualIncomeReport = {
   taxYear: 2026,
   packLabel: 'Pacchetto dati per il commercialista',
@@ -53,6 +66,7 @@ const annualReport: AnnualIncomeReport = {
     {
       propertyId: 'p-1',
       name: 'Casa Uno',
+      currency: 'EUR',
       regime: 'CedolareSecca21',
       grossIncome: 1100,
       withholding: 0,
@@ -69,6 +83,7 @@ const annualReport: AnnualIncomeReport = {
     {
       propertyId: 'p-2',
       name: 'Casa Due',
+      currency: 'EUR',
       regime: 'IrpefOrdinaria',
       grossIncome: 500,
       withholding: 105,
@@ -83,16 +98,8 @@ const annualReport: AnnualIncomeReport = {
       taxpayerIndex: 0,
     },
   ],
-  totals: {
-    grossIncome: 1600,
-    withholding: 105,
-    net: 1495,
-    touristTax: 100,
-    rentalIncome: 1500,
-    taxableIncome: 1000,
-    estimatedTax: 210,
-    linesWithoutEstimate: 1,
-  },
+  totals: euroTotals,
+  totalsByCurrency: [euroTotals],
   period: yearPeriod,
   orgName: 'Host',
   generatedOn: '2026-09-25',
@@ -165,7 +172,6 @@ function renderPage() {
 describe('FiscalReportsPage (CO-19)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
-    // Fixed clock: the default tax year is the current year in Europe/Rome.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-09-25T10:00:00Z'));
     await i18n.changeLanguage('it');
@@ -187,7 +193,8 @@ describe('FiscalReportsPage (CO-19)', () => {
     expect(row).toHaveTextContent('210,00');
     expect(row).toHaveTextContent(i18n.t('fiscal.reports.notAvailable'));
     expect(screen.getByTestId('fiscal-annual-row-p-2')).toHaveTextContent(i18n.t('fiscal.reports.estimateNote.irpef'));
-    expect(screen.getByTestId('fiscal-annual-total')).toHaveTextContent('1600,00');
+    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1600,00');
+    expect(screen.queryByTestId('fiscal-annual-currencies')).not.toBeInTheDocument();
     expect(fiscalApi.getAnnual).toHaveBeenCalledWith(2026, yearPeriod);
 
     const byOta = await screen.findByTestId('fiscal-withholding-by-ota');
@@ -202,6 +209,40 @@ describe('FiscalReportsPage (CO-19)', () => {
     expect(screen.getByTestId('fiscal-tourist-tax-without-amount')).toHaveTextContent(
       i18n.t('fiscal.reports.touristTax.withoutAmount', { count: 1 }),
     );
+  });
+
+  it('FiscalReports_PropertyInSwitzerland_ShowsItsFrancsAndATotalPerCurrency', async () => {
+    const francs: AnnualIncomeTotals = { ...euroTotals, currency: 'CHF', grossIncome: 615, touristTax: 15, withholding: 0, taxableIncome: 0, estimatedTax: 0 };
+    vi.mocked(fiscalApi.getAnnual).mockResolvedValue({
+      ...annualReport,
+      properties: [
+        ...annualReport.properties,
+        {
+          ...annualReport.properties[1],
+          propertyId: 'p-ch',
+          name: 'Casa Lugano',
+          currency: 'CHF',
+          regime: null,
+          grossIncome: 615,
+          touristTax: 15,
+          withholding: 0,
+          taxNote: 'property_outside_italy',
+          taxpayerIndex: null,
+        },
+      ],
+      totalsByCurrency: [euroTotals, francs],
+    });
+    renderPage();
+
+    const swiss = await screen.findByTestId('fiscal-annual-row-p-ch');
+    expect(swiss).toHaveTextContent(/615,00\s*CHF/);
+    expect(swiss).toHaveTextContent(i18n.t('fiscal.reports.estimateNote.outsideItaly'));
+    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('Totale EUR');
+    expect(screen.getByTestId('fiscal-annual-total-EUR')).toHaveTextContent('1600,00');
+    expect(screen.getByTestId('fiscal-annual-total-CHF')).toHaveTextContent('Totale CHF');
+    expect(screen.getByTestId('fiscal-annual-total-CHF')).toHaveTextContent(/615,00\s*CHF/);
+    expect(screen.getByTestId('fiscal-annual-total-CHF')).not.toHaveTextContent('€');
+    expect(screen.getByTestId('fiscal-annual-currencies')).toHaveTextContent(i18n.t('fiscal.reports.notes.currencies'));
   });
 
   it('FiscalReports_QuarterSelected_RequestsThatPeriod', async () => {

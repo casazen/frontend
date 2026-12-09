@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { ChevronDown, Lock, Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { BrandLogo } from '@/components/shared/brand-logo';
 import { FocusBlock, PlainSection, type CalmAction } from '@/components/shared/calm';
+import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
-import { STATUS_ICONS } from '@/components/shared/status/status-icons';
-import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
 import { Timeline, type TimelineEvent, type TimelineTone } from '@/components/shared/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
@@ -43,35 +44,27 @@ const URGENCY_KEYS: Record<ServiceRequestUrgency, string> = {
   Emergency: 'serviceRequest.urgencyEmergency',
 };
 
-/**
- * The state of a request in the words of the supplier. A time proposed, or a quote sent, and not answered yet is a phase, not a status of
- * the API: the request is still new, and the supplier waits for the customer. So is the request a supplier has as a backup (SP-BKP): it
- * says «Riserva» until the job is the supplier's.
- */
 export function RequestStateBadge({ request, size }: { request: SupplierServiceRequest; size?: 'default' | 'lg' }) {
   const { t } = useTranslation();
   const phase = phaseOf(request);
   const status = PHASE_STATUS[phase];
   if (!status) return <StatusBadge kind="request" status={request.status} perspective="supplier" size={size} />;
 
-  const Icon = STATUS_ICONS.hourglass;
+  // A phase is not a state of the API, so the dictionary has no words for it: the badge is the shared one, with the words, the tone and the
+  // icon of the phase (waiting, and warning for the backup that became the supplier's turn), and the phase as its `data-status`.
   return (
-    <span
-      data-status-kind="request"
+    <StatusBadge
+      kind="request"
+      status={request.status}
+      perspective="supplier"
+      size={size}
+      label={t(`supplier.requests.phase.${phase}`)}
+      tone={phase === 'backupActive' ? 'warning' : 'info'}
+      icon="hourglass"
       data-status={status}
-      className={cn(
-        'inline-flex max-w-full items-center gap-1 rounded-full font-semibold ring-1 ring-inset',
-        size === 'lg' ? 'px-3 py-1 text-sm' : 'px-2.5 py-0.5 text-xs',
-        phase === 'backupActive' ? STATUS_TONE_CLASSES.warning : STATUS_TONE_CLASSES.info,
-      )}
-    >
-      <Icon aria-hidden="true" className={cn('shrink-0', size === 'lg' ? 'size-4' : 'size-3.5')} />
-      <span className="min-w-0 break-words">{t(`supplier.requests.phase.${phase}`)}</span>
-    </span>
+    />
   );
 }
-
-/* ----------------------------------------------------------------------------------------------------- Adesso */
 
 /** A button of the quiet row under the block: at least 44 px high, and a long label wraps instead of pushing the page sideways. */
 const QUIET_BUTTON = 'h-auto min-h-11 whitespace-normal py-2 text-center leading-tight';
@@ -97,13 +90,11 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   const { flags } = useFeatureFlags();
   const phase = phaseOf(request);
   const plan = actionsOf(request, { onlinePayments: isFeatureEnabled(flags, 'supplierOnlinePayments') });
-  // A job the server accepted by itself (SP-04d) says so, and says how to get out of it.
   const base = phase === 'scheduled' && request.autoAccepted ? 'supplier.requests.now.scheduledAuto' : `supplier.requests.now.${phase}`;
   const online = phase === 'completed' && request.paymentMode === 'Online';
   const quoteFirst = plan.primary === 'quote';
   const toConfirm = phase === 'completed' && Boolean(request.payment?.needsAmountConfirmation || request.price?.needsCustomerConfirmation);
   const reason = reasonText(phase === 'rejected' ? request.rejectionReason : request.cancellationReason, t);
-  // SP-BKP: until when the window of the group lasts, for the sentences of a backup, and what the supplier the host chose is told.
   const until = groupDueText(request, i18n.language) ?? '';
   const primaryHintKey = phase === 'toAnswer' && request.backup?.role === 'primary' ? `supplier.requests.backup.primaryHint.${request.backup.state}` : null;
   const primaryHint = primaryHintKey && i18n.exists(primaryHintKey) ? t(primaryHintKey, { time: until }) : null;
@@ -161,12 +152,13 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
 
   const lines = (
     <>
-      <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-[auto_1fr]">
-        <dt className="text-sm font-semibold text-foreground/70">{t('supplier.requests.now.label.you')}</dt>
-        <dd className="min-w-0 break-words">{t(online ? `${base}.youOnline` : quoteFirst ? `${base}.youQuote` : `${base}.you`, { time: until })}</dd>
-        <dt className="text-sm font-semibold text-foreground/70">{t('supplier.requests.now.label.client')}</dt>
-        <dd className="min-w-0 break-words">{t(`${base}.client`)}</dd>
-      </dl>
+      <p className="min-w-0 break-words">{t(online ? `${base}.youOnline` : quoteFirst ? `${base}.youQuote` : `${base}.you`, { time: until })}</p>
+      <details className="mt-1">
+        <summary className="w-fit cursor-pointer rounded py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring">
+          {t('supplier.requests.now.label.client')}
+        </summary>
+        <p className="pb-2 text-sm text-muted-foreground">{t(`${base}.client`)}</p>
+      </details>
       {primaryHint ? (
         <p className="mt-2 break-words text-foreground/80" data-testid="supplier-request-backup-hint">
           {primaryHint}
@@ -174,7 +166,6 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
       ) : null}
       {reason ? <p className="mt-2 break-words text-foreground/80">{t('supplier.requests.now.reason', { reason })}</p> : null}
       {toConfirm ? <p className="mt-2 break-words font-medium">{t('supplier.requests.now.amountToConfirm')}</p> : null}
-      {/* The customer paid inside CasaZen and CasaZen holds the money (SP-15c): what marking the work as done starts, without a date or a number. */}
       {(phase === 'scheduled' || phase === 'inProgress') && request.paymentMode === 'Online' && request.payment?.status === 'Held' ? (
         <p className="mt-2 break-words text-foreground/80" data-testid="supplier-request-hold-note">
           {t('supplier.requests.now.holdWindow')}
@@ -183,7 +174,6 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
     </>
   );
 
-  // The quote that waits is shown where the supplier waits for the answer: what the customer reads, to the cent.
   const waitingQuote = phase === 'quotePending' && request.quote ? <QuoteSummary quote={request.quote} showcase={request.source === 'showcase'} /> : null;
   const more =
     plan.more.length > 0 ? (
@@ -246,7 +236,14 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   );
 }
 
-/* ----------------------------------------------------------------------------------------------------- In breve */
+function NameWithFace({ name }: { name: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <Monogram name={name} className="size-6 rounded-full text-[0.6rem] leading-none" />
+      <span className="min-w-0 break-words">{name}</span>
+    </span>
+  );
+}
 
 function Fact({ label, value, note, testId }: { label: string; value: ReactNode; note?: ReactNode; testId: string }) {
   return (
@@ -258,13 +255,14 @@ function Fact({ label, value, note, testId }: { label: string; value: ReactNode;
   );
 }
 
-/** When, where, who and how much: four short facts, in two columns in a narrow place (the drawer). The street address is for after the take (decision D9). */
-export function RequestFacts({ request, compact = false }: { request: SupplierServiceRequest; compact?: boolean }) {
+const SIDE_BOX = 'rounded-xl bg-card ring-1 ring-inset ring-border';
+const SERVICE_ICON = 'size-4 shrink-0 text-foreground/60';
+
+export function RequestFacts({ request, compact = false, withDetails = false }: { request: SupplierServiceRequest; compact?: boolean; withDetails?: boolean }) {
   const { t, i18n } = useTranslation();
   const phase = phaseOf(request);
   const when = requestWhen(request, i18n.language, true);
   const over = phase === 'rejected' || phase === 'cancelled';
-  // While a quote waits, the figure of the job is the quote's total: the price of the request is still the one it had (or "da concordare").
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const price = quote ? quote.totalCents : (request.price?.amountCents ?? null);
   const net = request.payment?.netCents ?? null;
@@ -272,7 +270,7 @@ export function RequestFacts({ request, compact = false }: { request: SupplierSe
   const showcase = request.source === 'showcase';
 
   return (
-    <dl className={cn('grid grid-cols-1 gap-x-6 gap-y-4 border-y py-4 sm:grid-cols-2', !compact && 'lg:grid-cols-4')} data-testid="supplier-request-facts">
+    <dl className={cn('grid grid-cols-1 gap-x-4 gap-y-4 p-4 sm:grid-cols-2', SIDE_BOX, !compact && 'lg:grid-cols-4')} data-testid="supplier-request-facts">
       <Fact
         testId="supplier-request-when"
         label={t('supplier.requests.facts.when')}
@@ -291,13 +289,13 @@ export function RequestFacts({ request, compact = false }: { request: SupplierSe
         testId="supplier-request-where"
         label={t('supplier.requests.facts.where')}
         value={place}
-        note={request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake'))}
+        note={withDetails ? undefined : (request.address ?? (request.contactDisclosed || over ? undefined : t('supplier.requests.facts.addressAfterTake')))}
       />
       <Fact
         testId="supplier-request-client"
         label={t('supplier.requests.facts.client')}
-        value={request.clientName || t('supplier.requests.facts.clientUnknown')}
-        note={t(showcase ? 'supplier.requests.facts.fromShowcase' : 'supplier.requests.facts.fromHost')}
+        value={request.clientName?.trim() ? <NameWithFace name={request.clientName} /> : t('supplier.requests.facts.clientUnknown')}
+        note={showcase ? t('supplier.requests.facts.fromShowcase') : undefined}
       />
       <Fact
         testId="supplier-request-price"
@@ -309,9 +307,6 @@ export function RequestFacts({ request, compact = false }: { request: SupplierSe
   );
 }
 
-/* ------------------------------------------------------------------------------------------------ Dettagli e storia */
-
-/** A part of the page that opens on request: the title and a line under it, the content below. Native `details`: keyboard and screen reader for free. */
 function MoreGroup({ title, sub, open, testId, children }: { title: string; sub?: string; open?: boolean; testId: string; children: ReactNode }) {
   return (
     <details open={open} className="group" data-testid={testId}>
@@ -327,7 +322,6 @@ function MoreGroup({ title, sub, open, testId, children }: { title: string; sub?
   );
 }
 
-/** A label and its value. `tall` is for a value that is a link of a finger's height: the label is centred on it. */
 function Row({ label, children, testId, tall = false }: { label: string; children: ReactNode; testId?: string; tall?: boolean }) {
   return (
     <div className={cn('grid gap-x-4 gap-y-0.5 sm:grid-cols-[11rem_1fr]', tall && 'sm:items-center')}>
@@ -360,9 +354,13 @@ function JobGroup({ request, open }: { request: SupplierServiceRequest; open: bo
   return (
     <MoreGroup testId="supplier-request-job" title={t('supplier.requests.job.title')} sub={t('supplier.requests.job.sub')} open={open}>
       <dl className="space-y-2">
-        <Row label={t('supplier.requests.job.service')}>{requestTitle(request, t)}</Row>
+        <Row label={t('supplier.requests.job.service')} testId="supplier-request-service">
+          <span className="flex min-w-0 items-center gap-2">
+            {createElement(categoryIcon(request.category), { 'aria-hidden': true, className: SERVICE_ICON })}
+            <span className="min-w-0 break-words">{requestTitle(request, t)}</span>
+          </span>
+        </Row>
         {request.propertyName ? <Row label={t('supplier.requests.job.property')}>{request.propertyName}</Row> : null}
-        <Row label={t('supplier.requests.job.urgency')}>{t(URGENCY_KEYS[request.urgency] ?? URGENCY_KEYS.Normal)}</Row>
         {request.stay ? (
           <Row label={t('supplier.requests.job.stay')} testId="supplier-request-stay">
             {t('supplier.requests.job.stayDates', { from: formatStayDate(request.stay.checkIn, i18n.language), to: formatStayDate(request.stay.checkOut, i18n.language) })}
@@ -383,14 +381,17 @@ function ContactGroup({ request, open }: { request: SupplierServiceRequest; open
   const { t } = useTranslation();
   const contact = request.hostContact;
   const phase = phaseOf(request);
-  // A request that was refused or cancelled before the take never gave its contact: it is not "after you accept" any more.
   const closed = !request.contactDisclosed && (phase === 'rejected' || phase === 'cancelled');
   let content: ReactNode;
   if (request.contactDisclosed) {
     content = (
       <dl className="space-y-2">
         {request.address ? <Row label={t('supplier.requests.contact.address')} testId="supplier-request-address">{request.address}</Row> : null}
-        {contact?.name ? <Row label={t('supplier.requests.contact.name')} testId="supplier-request-host-name">{contact.name}</Row> : null}
+        {contact?.name ? (
+          <Row label={t('supplier.requests.contact.name')} testId="supplier-request-host-name">
+            <NameWithFace name={contact.name} />
+          </Row>
+        ) : null}
         {contact?.phone ? (
           <Row label={t('supplier.requests.contact.phone')} tall>
             <a href={`tel:${contact.phone.replace(/\s+/g, '')}`} className="inline-flex min-h-11 items-center gap-1 underline" data-testid="supplier-request-host-phone">
@@ -430,18 +431,15 @@ function ContactGroup({ request, open }: { request: SupplierServiceRequest; open
   );
 }
 
-/**
- * What the server says about the payment of a completed job, as it says it: what the price is made of, gross, commission and net, the
- * state, how it is paid. Nothing is worked out here, and no date of payout is promised: the commission and the net come from the
- * payment record, so before there is one the panel names no percentage.
- */
 function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
   const { t, i18n } = useTranslation();
   const payment = request.payment;
   if (!payment) return null;
   const money = (cents: number | null | undefined) => (cents === null || cents === undefined ? null : formatMoney(cents, i18n.language));
   const status = payment.status ? (PAYMENT_STATUSES.has(payment.status) ? payment.status : 'unknown') : null;
-  const commission = money(payment.commissionCents);
+  const plan = payment.hostDocuments;
+  const gross = money(plan?.grossCents ?? payment.amountCents);
+  const commission = plan && plan.commissionCents === 0 ? null : money(plan?.commissionCents ?? payment.commissionCents);
   const priceLines = request.price?.lines ?? [];
   const agreed = money(request.price?.quotedAmountCents);
   const how = payment.paidVia === 'Offline' ? 'paidOutside' : request.paymentMode === 'Manual' ? 'outside' : request.paymentMode === 'Online' ? 'inside' : null;
@@ -470,16 +468,29 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
         {agreed && request.price?.finalAmountCents !== null && request.price?.finalAmountCents !== undefined ? (
           <Row label={t('supplier.requests.payment.agreed')}>{agreed}</Row>
         ) : null}
-        {money(payment.amountCents) ? <Row label={t('supplier.requests.payment.amount')} testId="supplier-request-payment-amount">{money(payment.amountCents)}</Row> : null}
+        {gross && <Row label={t(plan ? 'supplier.requests.payment.hostSale' : 'supplier.requests.payment.amount')} testId="supplier-request-payment-amount">{gross}</Row>}
+        {plan && plan.refundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleRefund')}>{money(plan.refundedCents)}</Row>}
         {commission ? (
-          <Row label={t('supplier.requests.payment.commission')} testId="supplier-request-payment-commission">
+          <Row label={t(plan ? 'supplier.requests.payment.hostSaleCommission' : 'supplier.requests.payment.commission')} testId="supplier-request-payment-commission">
             {payment.commissionPercent ? `${commission} (${payment.commissionPercent} %)` : commission}
           </Row>
         ) : null}
+        {plan && plan.commissionRefundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleFeeRefund')}>{money(plan.commissionRefundedCents)}</Row>}
         {money(payment.netCents) ? <Row label={t('supplier.requests.payment.net')} testId="supplier-request-payment-net">{money(payment.netCents)}</Row> : null}
         {status ? <Row label={t('supplier.requests.payment.state')} testId="supplier-request-payment-state">{t(`supplier.requests.payment.status.${status}`)}</Row> : null}
         {payment.paidAt ? <Row label={t('supplier.requests.payment.paidAt')}>{formatRomeDateTime(payment.paidAt, i18n.language, { day: 'numeric', month: 'long', year: 'numeric' })}</Row> : null}
-        {how ? <Row label={t('supplier.requests.payment.how')} testId="supplier-request-payment-how">{t(`supplier.requests.payment.${how}`)}</Row> : null}
+        {how ? (
+          <Row label={t('supplier.requests.payment.how')} testId="supplier-request-payment-how">
+            {how === 'inside' ? (
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="min-w-0 break-words">{t('supplier.requests.payment.inside')}</span>
+                <BrandLogo brand="Stripe" variant="chip" />
+              </span>
+            ) : (
+              t(`supplier.requests.payment.${how}`)
+            )}
+          </Row>
+        ) : null}
         {payment.sentCount && payment.lastSentAt ? (
           <Row label={t('supplier.requests.payment.reminders')} testId="supplier-request-payment-reminders">
             {t('supplier.requests.payment.remindersValue', {
@@ -515,7 +526,6 @@ const HISTORY_KEYS: Record<ServiceRequestStatus, string> = {
   Annullato: 'supplier.requests.history.Annullato',
 };
 
-/** What a step says beyond its status when it is about a quote (SP-04b): an event this version does not know is shown by its status. */
 const EVENT_KEYS: Record<string, string> = {
   quote_sent: 'supplier.requests.history.quoteSent',
   quote_rejected: 'supplier.requests.history.quoteRejected',
@@ -524,12 +534,9 @@ const EVENT_KEYS: Record<string, string> = {
   quote_expired: 'supplier.requests.history.quoteExpired',
 };
 
-/** What happened to the request, in the words of the supplier: "Hai accettato la richiesta", with who did it and the reason of a refusal. */
 function historyEvents(history: readonly ServiceRequestHistoryEntry[], t: (key: string, options?: Record<string, unknown>) => string): TimelineEvent[] {
   return history.map((entry, index) => {
-    // The customer approved the quote: the step is the take of the request, which the server writes under the supplier who sent it.
     const byClient = entry.actor === 'Host' || entry.actor === 'Customer' || entry.event === 'quote_accepted';
-    // The step the server wrote by itself: the supplier turned on the automatic acceptance of its regular hosts (SP-04d).
     const automatic = entry.status === 'PresoInCarico' && entry.actor === 'System';
     const eventKey = entry.event && Object.prototype.hasOwnProperty.call(EVENT_KEYS, entry.event) ? EVENT_KEYS[entry.event] : undefined;
     const key =
@@ -544,7 +551,6 @@ function historyEvents(history: readonly ServiceRequestHistoryEntry[], t: (key: 
     return {
       id: `${entry.status}-${index}`,
       at: entry.at,
-      // A status this version does not know (the server is newer) is shown as it came, never as a key.
       title: key ? t(key) : entry.status,
       description: automatic ? t('supplier.requests.history.PresoInCaricoAutoNote') : (reasonText(entry.reason, t) ?? undefined),
       actor: byClient ? t('supplier.requests.actor.client') : entry.actor === 'System' ? t('supplier.requests.actor.system') : (entry.actorName ?? t('supplier.requests.actor.you')),
@@ -553,21 +559,16 @@ function historyEvents(history: readonly ServiceRequestHistoryEntry[], t: (key: 
   });
 }
 
-/** The history of the request, the latest step first. */
 export function RequestHistory({ request, limit }: { request: SupplierServiceRequestDetail; limit?: number }) {
   const { t } = useTranslation();
   return <Timeline testId="supplier-request-history" label={t('supplier.requests.history.label')} events={historyEvents(request.history ?? [], t)} limit={limit} />;
 }
 
-/**
- * The rest, one click away: the job (service, urgency, notes), the address and the contact (after the take), the payment when there is
- * one, and the history. A request that waits for the answer opens the job, one that is taken opens the contact.
- */
 export function RequestDetails({ request }: { request: SupplierServiceRequestDetail }) {
   const { t } = useTranslation();
   const phase = phaseOf(request);
   return (
-    <div className="divide-y overflow-hidden rounded-xl bg-card ring-1 ring-inset ring-border" data-testid="supplier-request-details">
+    <div className={cn('divide-y overflow-hidden', SIDE_BOX)} data-testid="supplier-request-details">
       <JobGroup request={request} open={phase === 'toAnswer' || isBackup(request)} />
       <ContactGroup request={request} open={phase === 'scheduled' || phase === 'inProgress'} />
       <PaymentGroup request={request} />

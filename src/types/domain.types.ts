@@ -2,10 +2,6 @@ export type PublicHostMode = 'CasazenPath' | 'CasazenSubdomain' | 'CustomDomain'
 
 export type DomainVerificationStatus = 'Pending' | 'Verified' | 'Failed';
 
-/**
- * Stable codes of why a custom domain is not (or no longer) verified (backend `DomainIssues`, BK-17). The page explains
- * each one in the user's language (`domain.issues.<code>`); an unknown code falls back to the server message.
- */
 export type DomainIssueCode =
   | 'ownership_txt_missing'
   | 'dns_not_pointing'
@@ -22,24 +18,18 @@ export interface DnsInstructions {
   cnameTarget: string;
   txtHost: string;
   txtValue: string;
-  /** Server text in Italian: the page uses its own translated note. */
   sslNote: string;
-  /** IPv4 addresses of the A record, the alternative to the CNAME for the root of a domain (no `www`). */
   aRecordValues?: string[];
-  /** The service provider's own TXT record, only when it asks for one before confirming the domain. */
   vercelTxtHost?: string | null;
   vercelTxtValue?: string | null;
 }
 
-/** Honest state of the custom domain: why it waits, when it was last checked, whether the platform can activate it. */
-export interface DomainStatusInfo {
+interface DomainStatusInfo {
   detail?: string | null;
   message?: string | null;
   checkedAt?: string | null;
   verifiedAt?: string | null;
-  /** False while the platform has no token/project to activate domains: nothing the host does can activate one. */
   activationAvailable: boolean;
-  /** The periodic check still runs for this domain. */
   autoCheckActive: boolean;
 }
 
@@ -47,6 +37,28 @@ export interface PublicUrls {
   pathUrl: string;
   subdomainUrl?: string | null;
   customDomainUrl?: string | null;
+}
+
+type OwnerLoginHostState = 'NotRequested' | 'Pending' | 'Ready' | 'Failed';
+
+interface DomainSurfacesEffective {
+  guestArea: boolean;
+  ownerPortal: boolean;
+  ownerLoginReady: boolean;
+  linksOnOwnDomain: boolean;
+}
+
+export interface DomainSurfaces {
+  guestAreaOnOwnDomain: boolean;
+  ownerPortalOnOwnDomain: boolean;
+  useOwnDomainForLinks: boolean;
+  ownerLoginHostState: OwnerLoginHostState;
+  ownerLoginAutomatic: boolean;
+  effective: DomainSurfacesEffective;
+}
+
+export interface OrgDomainTracking {
+  gtmContainerId: string | null;
 }
 
 export interface OrgDomainConfig {
@@ -59,6 +71,8 @@ export interface OrgDomainConfig {
   dnsInstructions?: DnsInstructions | null;
   publicUrls: PublicUrls;
   status?: DomainStatusInfo;
+  surfaces?: DomainSurfaces | null;
+  tracking?: OrgDomainTracking | null;
 }
 
 export interface SetOrgDomainRequest {
@@ -66,6 +80,10 @@ export interface SetOrgDomainRequest {
   customDomain?: string;
   subdomain?: string;
 }
+
+export type SetDomainSurfacesRequest = Pick<DomainSurfaces, 'guestAreaOnOwnDomain' | 'ownerPortalOnOwnDomain' | 'useOwnDomainForLinks'>;
+
+export type SetOrgTrackingRequest = OrgDomainTracking;
 
 export interface OrgDomainVerifyResult {
   domainVerificationStatus: DomainVerificationStatus;
@@ -82,6 +100,10 @@ export interface ResolveHostResponse {
   slug: string;
   publicHostMode: PublicHostMode;
   planTier: string;
+  embedEnabled?: boolean;
+  tracking?: OrgDomainTracking | null;
+  surfaces?: { guestArea?: boolean; ownerPortal?: boolean } | null;
+  ownerLoginReady?: boolean;
   branding: {
     logoUrl?: string | null;
     primaryColor?: string | null;

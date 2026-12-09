@@ -24,7 +24,6 @@ vi.mock('sonner', () => sonner);
 
 const PATH = '/app/supplier/showcase';
 
-/** A showcase that was never published and is ready to be: the server's answer, with the fields the page reads. */
 function content(patch: Partial<ShowcaseContent> = {}): ShowcaseContent {
   return {
     schemaVersion: 1,
@@ -57,7 +56,6 @@ function renderPage(answer: ShowcaseContent) {
   return renderRouted({ at: PATH, routes: [{ path: PATH, element: <SupplierShowcaseHubPage /> }] });
 }
 
-/** What the toast of an action that can be undone offers: the word "Annulla" and what it does. */
 function undoOf(toastFn: ReturnType<typeof vi.fn>): { message: string; run: () => void } {
   const [message, options] = toastFn.mock.calls.at(-1) as [string, { action: { label: string; onClick: () => void } }];
   expect(options.action.label).toBe('Annulla');
@@ -90,6 +88,28 @@ describe('SupplierShowcaseHubPage: "Il mio sito vetrina" (SP-13c)', () => {
     expect(api.undoPublish).not.toHaveBeenCalled();
     undo.run();
     await waitFor(() => expect(api.undoPublish).toHaveBeenCalledTimes(1));
+  });
+
+  it('shows the logo of the showcase in the head, and the shop icon if it does not load', async () => {
+    renderPage(content({ draft: { logo: { mode: 'image', url: 'https://cdn.example/logo.png' } } }));
+
+    const logo = await screen.findByTestId('supplier-showcase-logo');
+    expect(logo).toHaveAttribute('src', 'https://cdn.example/logo.png');
+    expect(logo).toHaveAttribute('alt', '');
+    fireEvent.error(logo);
+    expect(screen.queryByTestId('supplier-showcase-logo')).not.toBeInTheDocument();
+    expect(screen.getByTestId('page-header-media').querySelector('svg.lucide-store')).not.toBeNull();
+  });
+
+  it.each([
+    ['initials chosen', { mode: 'text', url: 'https://cdn.example/logo.png' }],
+    ['an address that cannot be shown', { mode: 'image', url: '/uploads/logo.png' }],
+  ])('keeps the shop icon in the head with %s', async (_, logo) => {
+    renderPage(content({ draft: { logo } }));
+
+    await screen.findByTestId('supplier-showcase-focus');
+    expect(screen.queryByTestId('supplier-showcase-logo')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('page-header-media')).not.toBeInTheDocument();
   });
 
   it('says what is missing and leads to the page where it is fixed, instead of offering to publish', async () => {

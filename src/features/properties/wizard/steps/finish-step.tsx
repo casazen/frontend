@@ -3,28 +3,30 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { openReminders } from '@/features/compliance/activation-wizard-model';
 import { IcalSettings } from '@/features/properties/components/ical-settings';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useProperty } from '@/queries/use-properties';
 import type { ActivationBlocker, ComplianceActivationResult } from '@/types/compliance.types';
 import { ActivationSection } from '../finish/activation-section';
+import { requiresItalianCin } from '@/lib/cin-format';
+import { GUEST_REGISTRATION_STEP_ID } from '@/types/guest-registration.types';
 import { CinSection } from '../finish/cin-section';
 import { DocumentsSection } from '../finish/documents-section';
 import { finishStage } from '../finish/finish-model';
 import { MissingSection } from '../finish/missing-section';
 import { SummarySection } from '../finish/summary-section';
+import { SwissSection } from '../finish/swiss-section';
 import type { PropertyWizardValues } from '../property-wizard-model';
 
 interface FinishStepProps {
   form: UseFormReturn<PropertyWizardValues>;
   propertyId: string;
-  /** The activation as the server answers it now (read again after every save); the wizard keeps it, the button of the footer needs it too. */
+  prepareStructure?: boolean;
   activation: ComplianceActivationResult | undefined;
   activationFailed: boolean;
   onRetryActivation: () => void;
-  /** Blockers of the last refused attempt to activate (409), if any. */
   refused: readonly ActivationBlocker[] | null;
   tosAccepted: boolean;
   onTosChange: (accepted: boolean) => void;
-  /** The host acknowledged the reminders still open (the documents, the safety sheet). */
   remindersAccepted: boolean;
   onRemindersChange: (accepted: boolean) => void;
 }
@@ -38,6 +40,7 @@ interface FinishStepProps {
 export function FinishStep({
   form,
   propertyId,
+  prepareStructure = false,
   activation,
   activationFailed,
   onRetryActivation,
@@ -51,10 +54,11 @@ export function FinishStep({
   const property = useProperty(propertyId, { fresh: true });
   const steps = activation?.steps;
   const stage = finishStage(activation);
+  const connectorOn = useFeatureFlags().flags.octorateConnector && !prepareStructure;
 
   return (
     <>
-      <details id="property-wizard-section-calendars" className="group min-w-0" data-testid="property-wizard-calendars">
+      {!prepareStructure && <details id="property-wizard-section-calendars" className="group min-w-0" data-testid="property-wizard-calendars">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
             <span className="block text-base font-semibold">{t('propertyWizard.last.calendars.title')}</span>
@@ -65,19 +69,19 @@ export function FinishStep({
         <div className="pt-3">
           <IcalSettings propertyId={propertyId} />
         </div>
-      </details>
+      </details>}
 
-      <CinSection
+      {property.data && !requiresItalianCin(property.data.country) ? <SwissSection propertyId={propertyId} step={steps?.find((step) => step.id === GUEST_REGISTRATION_STEP_ID)} /> : <CinSection
         propertyId={propertyId}
         storedCin={property.data?.cinCode ?? null}
         guidanceUrl={steps?.find((step) => step.id === 'cin')?.linkUrl}
-      />
+      />}
 
       <DocumentsSection propertyId={propertyId} step={steps?.find((step) => step.id === 'documents')} />
 
       <MissingSection steps={steps} failed={activationFailed} onRetry={onRetryActivation} property={property.data} refused={refused} />
 
-      <SummarySection property={property.data} steps={steps} />
+      <SummarySection property={property.data} steps={steps} showChannels={connectorOn} leftOutChannels={form.watch('skipChannels')} />
 
       <ActivationSection
         form={form}

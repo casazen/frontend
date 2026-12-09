@@ -2,25 +2,24 @@ import { useMemo } from 'react';
 import { Coins } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { defineList } from '@/components/shared/list-view/define-list';
-import { STATUS_ICONS } from '@/components/shared/status/status-icons';
-import { STATUS_TONE_CLASSES } from '@/components/shared/status/status-view';
+import { Monogram } from '@/components/shared/monogram';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
-import { cn } from '@/lib/utils';
+import { getStatusDefinition, type StatusOf } from '@/lib/status-dictionary';
 import type { SupplierEarning } from '@/types/supplier-earnings';
+import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { requestPath } from '../requests/request-model';
 import { formatMoney } from '../services/lib/service-money';
-import { daysLate, EARNINGS_PERIODS, stateView } from './earnings-model';
+import { daysLate, EARNINGS_PERIODS } from './earnings-model';
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-/** What an amount that does not exist says: a dash, never a 0 (the server leaves it empty where there is none). */
 const NO_VALUE = '—';
 const money = (cents: number | null | undefined, locale: string) => (cents === null || cents === undefined ? NO_VALUE : formatMoney(cents, locale));
 
 const jobTitle = (earning: SupplierEarning, t: Translate) => earning.serviceName?.trim() || getServiceCategoryLabel(earning.category, t);
 
-/** The customer and the day, under the name of the job: "Casa Rossi · 12 ott 2026". A removed customer is not named. */
 function jobSubline(earning: SupplierEarning, locale: string, t: Translate): string {
   const client = earning.clientAnonymized ? t('supplier.earnings.clientRemoved') : (earning.clientLabel?.trim() ?? '');
   const instant = earning.paidAt ?? earning.completedAt;
@@ -28,7 +27,6 @@ function jobSubline(earning: SupplierEarning, locale: string, t: Translate): str
   return [client, day].filter(Boolean).join(' · ');
 }
 
-/** The commission as the server made it: minus the amount and the percentage; "Nessuna" where none is charged (a job paid outside CasaZen). */
 function commissionCell(earning: SupplierEarning, locale: string, t: Translate) {
   const cents = earning.commissionCents;
   if (cents === null || cents === undefined) return NO_VALUE;
@@ -44,29 +42,18 @@ function commissionCell(earning: SupplierEarning, locale: string, t: Translate) 
   );
 }
 
-/** The state of a payment: an icon and a word, never the colour alone. A state the app does not know gets a generic word. */
+/**
+ * The state of a payment: the shared badge, an icon and a word, never the colour alone. The tone and the icon are the dictionary's (`earning`); the words
+ * are the page's (`supplier.earnings.state.*`), because a late payment says for how many days, and a state the app does not know (the open set of the
+ * server) gets a generic word, neutral, with the raw state as its `data-status`.
+ */
 function stateBadge(earning: SupplierEarning, t: Translate) {
-  const view = stateView(earning.state);
-  const Icon = STATUS_ICONS[view.icon];
+  const key = getStatusDefinition('earning', earning.state) ? earning.state : 'unknown';
   const days = daysLate(earning);
-  const label = view.key === 'late' && days > 0 ? t('supplier.earnings.state.lateDays', { count: days }) : t(`supplier.earnings.state.${view.key}`);
-  return (
-    <span
-      data-status-kind="earning"
-      data-status={earning.state}
-      className={cn('inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset', STATUS_TONE_CLASSES[view.tone])}
-    >
-      <Icon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="min-w-0 break-words">{label}</span>
-    </span>
-  );
+  const label = key === 'late' && days > 0 ? t('supplier.earnings.state.lateDays', { count: days }) : t(`supplier.earnings.state.${key}`);
+  return <StatusBadge kind="earning" status={earning.state as StatusOf<'earning'>} label={label} />;
 }
 
-/**
- * The list of the earnings of the supplier (UI-14, `server` mode): the server picks the jobs of a tab, of a period and of a customer and
- * pages them. Five columns: the job, gross, commission, net and the state of the payment; every amount is the server's, in cents, and
- * what does not exist yet is a dash. A row opens the request. The file for the accountant is the button of the page (the server makes it).
- */
 export function useSupplierEarningsList() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -85,12 +72,21 @@ export function useSupplierEarningsList() {
             always: true,
             rowHeader: true,
             priority: 1,
-            render: (earning, cell) => (
-              <>
-                {cell.open(jobTitle(earning, t))}
-                <span className="mt-1 block break-words text-sm font-normal text-foreground/70">{jobSubline(earning, locale, t)}</span>
-              </>
-            ),
+            render: (earning, cell) => {
+              const client = earning.clientAnonymized ? '' : (earning.clientLabel?.trim() ?? '');
+              return (
+                <div className="flex min-w-0 items-center gap-3">
+                  <CategoryMark category={earning.category} />
+                  <div className="min-w-0">
+                    {cell.open(jobTitle(earning, t))}
+                    <span className="mt-1 flex min-w-0 items-center gap-1.5 text-sm font-normal text-foreground/70">
+                      {client ? <Monogram name={client} className="size-5 rounded-full text-[0.6rem] leading-none" /> : null}
+                      <span className="min-w-0 break-words">{jobSubline(earning, locale, t)}</span>
+                    </span>
+                  </div>
+                </div>
+              );
+            },
           },
           {
             id: 'gross',
@@ -142,7 +138,6 @@ export function useSupplierEarningsList() {
         rowHref: (earning) => requestPath(earning.requestId),
         rowTone: (earning) => (earning.state === 'late' ? 'urgent' : undefined),
         csv: false,
-        // Five columns and the amounts do not fit under 1280 px with the sidebar open: cards until then.
         cardsUntil: 'xl',
         empty: {
           icon: Coins,
