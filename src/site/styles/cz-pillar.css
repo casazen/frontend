@@ -940,5 +940,6 @@ html:has(.cz-pillar-toc) {
     border-color: Highlight;
     background: Highlight;
     color: HighlightText;
+    forced-color-adjust: none;
   }
 }

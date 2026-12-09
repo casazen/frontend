@@ -29063,7 +29063,7 @@
         }
       },
       "front": {
-        "hint": "L'assistente capisce di cosa si tratta e risponde nella lingua dell'ospite."
+        "hint": "L'assistente legge il messaggio e capisce di cosa si tratta."
       },
       "actions": {
         "translate": "Traduci",

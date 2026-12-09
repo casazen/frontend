@@ -29063,7 +29063,7 @@
         }
       },
       "front": {
-        "hint": "The assistant understands what it is about and replies in the guest's language."
+        "hint": "The assistant reads the message and understands what it is about."
       },
       "actions": {
         "translate": "Translate",
