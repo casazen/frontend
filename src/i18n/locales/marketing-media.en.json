@@ -2,7 +2,10 @@
   "scope": {
     "allTitle": "All homes",
     "allDescription": "One content for your {{count}} homes together: photos of each one and a link to your site's page.",
-    "allSummary": "All homes ({{count}})"
+    "allSummary": "All homes ({{count}})",
+    "noHomeTitle": "No specific home",
+    "noHomeDescription": "For an event or your brand: no photos or details of your homes, you choose the images.",
+    "noHomeSummary": "No specific home (event or brand)"
   },
   "events": {
     "modeLabel": "Where to look for events",
@@ -20,8 +23,10 @@
       "homes": "Photos of the homes",
       "library": "My images",
       "create": "Create a graphic",
-      "place": "Photos of the place"
-    }
+      "place": "Photos of the place",
+      "brand": "Brand image"
+    },
+    "noBrandImage": "Your profile has no cover image: pick one of your images, create one or add a photo of the place."
   },
   "library": {
     "hint": "JPEG or PNG images up to 10 MB. Before storing them we remove hidden data such as the location.",

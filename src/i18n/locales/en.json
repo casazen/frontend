@@ -28361,10 +28361,46 @@
       "inviteError": "Use the full host invitation link you received for this site.",
       "openInvite": "Open your invitation"
     },
+    "heroDesk": {
+      "subtitle": "CasaZen is the AI PMS for short and long-term rentals: it drafts guest replies, organises cleaning, proposes prices and moves compliance forward. You choose what to leave to the AI and approve when needed.",
+      "label": "Example: a guest writes in German, CasaZen translates the message and drafts the reply, you approve it",
+      "alt": "A conversation with a guest and the reply drafted by the assistant",
+      "steps": {
+        "guest": "The guest writes in German.",
+        "translated": "You read it translated.",
+        "draft": "The assistant drafts the reply in their language.",
+        "approved": "You approve and send it."
+      },
+      "translated": {
+        "label": "Translated for you",
+        "quote": "“We'll arrive around 10 pm, is a late check-in possible? And is there parking nearby?”"
+      },
+      "sent": {
+        "title": "Sent by you",
+        "detail": "in German"
+      },
+      "replay": "Replay the example",
+      "caption": "Screens recorded from the app with sample data.",
+      "proof": {
+        "label": "CasaZen at a glance",
+        "commission": {
+          "lead": "0%",
+          "rest": "CasaZen commission on your own site"
+        },
+        "tasks": {
+          "lead": "12 AI tasks",
+          "rest": "with 3 levels of autonomy"
+        },
+        "rules": {
+          "lead": "CIN, Alloggiati Web and tourist tax",
+          "rest": "following Italian rules"
+        }
+      }
+    },
     "meta": {
       "home": {
-        "title": "CasaZen | Rental management for short- and long-term lets in Italy",
-        "description": "CIN, Alloggiati Web, tourist tax, iCal calendars, a direct booking site with no CasaZen commission and local suppliers: one app for short- and long-term rentals in Italy."
+        "title": "CasaZen | AI PMS for short and long-term rentals",
+        "description": "The property management system with artificial intelligence for short and long-term rentals: replies to guests in their language, AI agents for cleaning and arrivals, listings, pricing, online check-in and compliance prepared for you by the AI. Zero commission on direct bookings."
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
@@ -28385,6 +28421,61 @@
       "longRent": {
         "title": "Long rentals: contracts, rent and deadlines | CasaZen",
         "description": "For long-term landlords: 4+4, 3+2 and temporary contracts, rent with Stripe, registration reminders (RLI) and flat-rate tax."
+      },
+      "aiPms": {
+        "title": "AI PMS: what it is, how it works and what it automates | CasaZen",
+        "description": "What an AI PMS is and what it automates: guest replies, cleaning, prices, listings and compliance, with the autonomy you choose. What it does not do, and plans from €29 a month."
+      }
+    },
+    "areas": {
+      "title": "What do you manage?",
+      "intro": "One login, four areas. Pick yours and see the part of CasaZen you will use.",
+      "live": "Now showing: {{area}}",
+      "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
+      "demoNote": "Demo with sample data, no account needed.",
+      "short": {
+        "title": "Short-term rentals",
+        "pill": "Short-term",
+        "line": "holiday homes, B&Bs, apartments",
+        "screen": "Short-term · Dashboard",
+        "alt": "The short-term rentals dashboard: today's arrivals with their check-in status and the operational priorities with their deadlines",
+        "fact1": "4 AI agents ready to switch on: cleaning at check-out, arrival instructions, review request, document reminders",
+        "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control and a file ready to upload",
+        "fact3": "Your own booking site, with 0% CasaZen commission",
+        "more": "Explore short-term rentals"
+      },
+      "long": {
+        "title": "Long-term rentals",
+        "pill": "Long-term",
+        "line": "4+4, 3+2 and transitional leases",
+        "screen": "Long-term · Lease",
+        "alt": "A 4+4 open-market lease with cedolare secca: the parties, the financial terms, the duration and the registration deadline",
+        "fact1": "4+4, 3+2 and transitional leases",
+        "fact2": "Rent paid online with Stripe or marked as paid, with e-mail reminders",
+        "fact3": "Registration (RLI) deadlines, cedolare secca or ordinary regime",
+        "more": "Explore long-term rentals"
+      },
+      "agency": {
+        "title": "Agency or property manager",
+        "pill": "Agency",
+        "line": "owners' homes, mandates and statements",
+        "screen": "Agency · Mandate",
+        "alt": "An owner's mandate prefilled by the AI, to be checked before saving: commission, base, VAT and the cleaning and linen fees",
+        "fact1": "Banded price per property: the more properties, the lower the price",
+        "fact2": "The AI reads the signed mandate and prefills commission, base, VAT and the cleaning and linen fee",
+        "fact3": "Local suppliers, with the status and history of every request",
+        "more": "See Agency prices"
+      },
+      "supplier": {
+        "title": "Supplier",
+        "pill": "Supplier",
+        "line": "cleaning, maintenance, laundry",
+        "screen": "Supplier area · Requests",
+        "alt": "The requests received by a cleaning company, with the reply deadline and the status of each job",
+        "fact1": "Requests from hosts in your area, followed to the end",
+        "fact2": "A public showcase page for your services",
+        "fact3": "Cleaning, maintenance, plumbing, laundry, linen, check-in and more",
+        "more": "For suppliers"
       }
     },
     "nav": {
@@ -28400,10 +28491,80 @@
       "switchLanguageLabel": "Switch to Italian",
       "search": "Find a home",
       "shortRent": "Short rentals",
-      "longRent": "Long rentals"
+      "longRent": "Long rentals",
+      "ai": "AI PMS",
+      "pricing": "Pricing"
+    },
+    "dayDeck": {
+      "title": "A day with CasaZen AI",
+      "intro": "Eight moments of an ordinary day. The times are an example: automations start from stay events.",
+      "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
+      "pause": "Pause",
+      "play": "Play",
+      "position": "Step {{current}} of {{total}}",
+      "openFull": "Open the full screen",
+      "screen": "Screen: {{alt}}",
+      "steps": {
+        "arrivals": {
+          "time": "7:30 am",
+          "title": "Today's arrivals, under control",
+          "text": "Press \"Handle with AI\": guests who have not completed their details get the check-in link, past departures are closed and the WhatsApp reminders are ready to send.",
+          "alt": "The \"Handle with AI\" window with the plan: what CasaZen does, what it waits for and what is left to you",
+          "ring": "Press \"Avvia\" (Start) here"
+        },
+        "messages": {
+          "time": "9:00 am",
+          "title": "Last night's messages, with the reply ready",
+          "text": "The assistant read the messages that came in while you slept and drafted the replies in each guest's language. You read them and approve them one after the other.",
+          "alt": "A conversation with a guest and the reply drafted by the assistant",
+          "ring": "Approve and send here"
+        },
+        "cleaning": {
+          "time": "11:00 am",
+          "title": "The cleaning arranges itself",
+          "text": "A guest has checked out: the \"Cleaning at check-out\" routine has already created the cleaning for the next arrival, the way you decided.",
+          "alt": "The \"AI routines\" page with the active routines: cleaning at check-out, arrival instructions and review request",
+          "ring": "Switch it on or off here"
+        },
+        "request": {
+          "time": "1:00 pm",
+          "title": "A fault, described in words",
+          "text": "Describe it as you would on the phone: the AI suggests the service and the urgency and tells you how many suppliers are available in your area.",
+          "alt": "A service request with the AI suggestion: plumbing, high urgency and a note for the supplier",
+          "ring": "Choose the suppliers here"
+        },
+        "price": {
+          "time": "3:00 pm",
+          "title": "The right price, with the reasons",
+          "text": "For the new home, ask the AI for a price: it compares similar homes in your town and explains how it got there.",
+          "alt": "The \"Suggested price\" card with the nightly rate, the range for similar homes and the reasons",
+          "ring": "Use the values or keep yours here"
+        },
+        "listing": {
+          "time": "4:30 pm",
+          "title": "The new listing, written from photos",
+          "text": "Upload the photos and review title and description, in up to 14 languages.",
+          "alt": "The \"Review the texts\" window with title, description and spaces written by the AI from the photos of the home",
+          "ring": "Review the texts here"
+        },
+        "marketing": {
+          "time": "6:30 pm",
+          "title": "The campaign is already an idea",
+          "text": "The AI suggests an e-mail for guests who have stayed with you, with text and photos of the home: you review it and send it.",
+          "alt": "The \"Campaigns and posts\" page with an e-mail idea written by the AI, to review before sending",
+          "ring": "Review and send it here"
+        },
+        "night": {
+          "time": "11:00 pm",
+          "title": "And if you need something, just ask",
+          "text": "\"March invoices\", \"Rossi's booking\", \"prepare the arrival instructions\": type the way you talk and CasaZen takes you there or prepares the draft.",
+          "alt": "The \"Ask CasaZen\" window with the question \"Which of today's arrivals have an incomplete check-in?\" and the arrivals found",
+          "ring": "The arrivals it found"
+        }
+      }
     },
     "footer": {
-      "tagline": "The management app for short- and long-term rentals, by the rules.",
+      "tagline": "The AI PMS for short and long-term rentals.",
       "productTitle": "Product",
       "resourcesTitle": "Resources",
       "legalTitle": "Legal",
@@ -28417,63 +28578,128 @@
       "rights": "© {{year}} CasaZen",
       "search": "Find a home"
     },
+    "autonomy": {
+      "title": "What you can leave to the AI",
+      "intro": "Twelve tasks, each with its own level of autonomy. Filter to see what it suggests, what it prepares for your yes and what it does on its own once you switch it on.",
+      "legend": "How much autonomy do you give the AI?",
+      "all": "All",
+      "live": "{{total}} tasks",
+      "option": "{{label}}, {{total}} tasks",
+      "unit": "tasks",
+      "details": "How it works",
+      "fullScreen": "See the full screen",
+      "caption": "Screens recorded from the app with sample data. Most of them show the app in Italian.",
+      "note": "Each automation has its own level and you can change it whenever you like.",
+      "more": "The twelve tasks with the app's screens, on the AI PMS page",
+      "start": "Start slowly: suggestions first, then drafts to approve, then agents that work on their own.",
+      "modes": {
+        "suggest": {
+          "badge": "Suggests",
+          "title": "It suggests",
+          "text": "The AI proposes texts, prices and choices: you use them, change them or drop them.",
+          "example1": "Nightly rate and surcharges",
+          "example2": "Listing title and description",
+          "example3": "Service and supplier for a job"
+        },
+        "approve": {
+          "badge": "You approve",
+          "title": "It prepares, you approve",
+          "text": "The AI prepares the work and puts it in your approval queue: it goes out only with your yes.",
+          "example1": "Replies to guests and reviews",
+          "example2": "E-mail campaigns and posts",
+          "example3": "The \"Handle with AI\" plan"
+        },
+        "auto": {
+          "badge": "Automatic",
+          "title": "It works on its own",
+          "text": "The agents you switch on act by themselves on the events of each stay, with your rules and your message templates.",
+          "example1": "Cleaning arranged after every check-out",
+          "example2": "Instructions before arrival",
+          "example3": "Document reminders and review requests"
+        }
+      },
+      "tasks": {
+        "messages": {
+          "title": "Replies to guests",
+          "line": "A draft in the guest's language, sent only with your yes",
+          "text": "The assistant reads every message, understands what it is about and drafts the reply in the guest's language, in your tone and with the facts of the home. Sensitive requests become a to-do; the rest you approve and send with one tap.",
+          "alt": "A reply in German drafted by the assistant, with the buttons to approve and send, edit or reject it"
+        },
+        "agents": {
+          "title": "AI Agents",
+          "line": "Cleaning at check-out, arrival instructions, reviews and documents, with a log",
+          "text": "Cleaning at check-out, instructions before arrival, review request, document reminder: the agent reads each stay and chooses which actions to run. You try it on a booking, then switch it on and it works on its own, with a log of what it does.",
+          "alt": "The AI routines page with the active routines: cleaning at check-out and arrival instructions"
+        },
+        "autopilot": {
+          "title": "Handle with AI",
+          "line": "Today's compliance plan, started when you press Start",
+          "text": "One click on the day's compliance: CasaZen makes the plan, sends guests the link to complete their details, closes past departures and writes your WhatsApp and SMS reminders. Nothing starts until you press Start.",
+          "alt": "The \"Handle with AI\" window with today's compliance plan: what CasaZen does, what it waits for and what is left to you"
+        },
+        "ask": {
+          "title": "Ask CasaZen",
+          "line": "Find data and pages by asking in plain words",
+          "text": "Type the way you talk: \"Rossi's booking\", \"March invoices\", \"prepare the arrival instructions\". CasaZen finds what you are after or drafts the house guide, the rules or the listing, which you save.",
+          "alt": "The \"Ask CasaZen\" window with the question \"Which of today's arrivals have an incomplete check-in?\" and the arrivals found"
+        },
+        "listing": {
+          "title": "Listings from your photos",
+          "line": "Title and description from your photos, in up to 14 languages",
+          "text": "Upload the photos: the AI writes the title, description, spaces, neighbourhood and house rules, in up to 14 languages. You review the texts and apply them to the listing.",
+          "alt": "The window to review the texts, with the title and description written by the AI from the photos of the home"
+        },
+        "price": {
+          "title": "AI pricing",
+          "line": "Nightly price, cleaning fee and minimum stay, with the reason",
+          "text": "From the facts of the home and the prices of similar homes in your town, CasaZen suggests the nightly rate, cleaning fee, minimum stay and weekend surcharge, and tells you why.",
+          "alt": "The \"Suggested price\" card with the nightly rate, the range for similar homes and the reasons"
+        },
+        "checkin": {
+          "title": "Check-in that fills itself in",
+          "line": "ID read with the guest's consent; doubtful cases go to a person",
+          "text": "The guest takes a photo of the ID and CasaZen reads it; with their consent the AI fills in the missing fields. The face is matched with the ID and doubtful cases go to a person.",
+          "alt": "The guest's online check-in on a phone, at the step with the guests' details"
+        },
+        "translation": {
+          "title": "Translated messages",
+          "line": "Every message in your language",
+          "text": "Read guest messages in your language and reply in theirs: the translation goes into the reply only when you choose it.",
+          "alt": "A guest message in German with the button to translate it"
+        },
+        "suppliers": {
+          "title": "Service requests in your own words",
+          "line": "Describe the problem: service and local suppliers",
+          "text": "Describe the problem as you would on the phone: the AI picks the service, the urgency, the note for the supplier and who to ask in your area.",
+          "alt": "A service request with the AI suggestion: plumbing, high urgency and a note for the supplier"
+        },
+        "marketing": {
+          "title": "Campaigns and social posts",
+          "line": "E-mails, newsletters and posts from one sentence",
+          "text": "E-mails, newsletters and posts in your voice, guest groups described in a sentence, local events found on the web. Nothing goes out without your approval.",
+          "alt": "An e-mail idea written by the AI in campaigns and posts, to review before sending"
+        },
+        "reviews": {
+          "title": "Replies to reviews",
+          "line": "Review replies ready to check",
+          "text": "For every new review the assistant drafts a reply that fits the guest's tone: you review and publish it.",
+          "alt": "A 4-out-of-5 review with the reply drafted by the assistant and the buttons to approve and publish, edit or reject it"
+        },
+        "mandates": {
+          "title": "Owner mandates",
+          "line": "The signed mandate becomes prefilled fields",
+          "text": "For agencies: the AI reads the signed management mandate and pre-fills commission, calculation base, VAT and cleaning and linen fees. You check and confirm.",
+          "alt": "The step to check the mandate, with the AI notice and the prefilled fields: start date and commission"
+        }
+      },
+      "trust": {
+        "privacy": "Personal data that is not needed is removed before the AI is asked, and access codes never go through it.",
+        "test": "Test mode and simulation: see what an agent would do on a real booking before you switch it on.",
+        "log": "Run log: for every stay you know what the agent did and what it chose not to do.",
+        "notice": "Texts written by the AI are marked and stay drafts until you approve them."
+      }
+    },
     "home": {
-      "hero": {
-        "eyebrow": "For hosts, property managers and landlords",
-        "title1": "Rentals by the rules.",
-        "title2": "Direct bookings.",
-        "title3": "Zero CasaZen commission.",
-        "subtitle": "The management app built for Italian rules: compliance (CIN, guests, tourist tax), calendar, booking site and suppliers in one place, for short- and long-term rentals.",
-        "ctaHow": "See how it works"
-      },
-      "facts": {
-        "item1Value": "0%",
-        "item1Label": "CasaZen commission on bookings from your own site (Stripe's fees still apply)",
-        "item2Value": "6 and 24 hours",
-        "item2Label": "the Alloggiati Web deadlines, watched for you",
-        "item3Value": "15 minutes",
-        "item3Label": "about, to align the iCal calendars of the portals",
-        "item4Value": "4+4 · 3+2",
-        "item4Label": "the long-term contracts you can manage, transitional ones included"
-      },
-      "contrast": {
-        "title": "Fewer spreadsheets, fewer missed deadlines",
-        "intro": "The rules change from one comune to the next and the data ends up everywhere. CasaZen keeps it together, with dates and official sources.",
-        "beforeTitle": "How it is usually done",
-        "before1": "The CIN, guest data and deadlines in spreadsheets and scattered reminders.",
-        "before2": "Tourist tax worked out by hand, comune by comune.",
-        "before3": "Portal calendars checked one by one.",
-        "before4": "Cleaning and maintenance asked for by chat and phone calls.",
-        "afterTitle": "With CasaZen",
-        "after1": "The CIN checked, guest data collected online and the Alloggiati Web deadlines always in view.",
-        "after2": "Tourist tax calculated per night with the comune's rules, where the rate is available.",
-        "after3": "One calendar, aligned with the portals through iCal.",
-        "after4": "Requests to local suppliers, with status and history."
-      },
-      "how": {
-        "title": "How it works",
-        "intro": "From setting up the property to the first booking, one step at a time.",
-        "step1Title": "Set up your property",
-        "step1Text": "A guided flow checks the details, the CIN, the documents and the safety equipment before it goes live.",
-        "step2Title": "Receive bookings",
-        "step2Text": "They come from your direct booking site and the portal calendars stay aligned through iCal. The guest pays into your Stripe account.",
-        "step3Title": "Stay compliant",
-        "step3Text": "Guests check in online, CasaZen prepares the Alloggiati Web file and summarises the tourist tax by comune and month."
-      },
-      "compliance": {
-        "title": "Italian compliance under control",
-        "intro": "The rules change from one comune to the next. CasaZen tells you what is missing and when it is due.",
-        "cinTitle": "CIN",
-        "cinText": "Checks the official format of the national identification code (CIN) and warns you when it is missing or invalid. Public pages show the CIN only when it is valid.",
-        "alloggiatiTitle": "Guest reporting",
-        "alloggiatiText": "Collect guest data with the official Alloggiati Web code tables, keep track of the 6- and 24-hour deadlines and download the file ready to upload to the Polizia di Stato portal.",
-        "checkinTitle": "Online check-in",
-        "checkinText": "A few days before arrival guests receive a link and enter their own details, for everyone in the stay.",
-        "touristTaxTitle": "Tourist tax",
-        "touristTaxText": "Per-night calculation with the comune's rules (seasons, ages, maximum nights) where the rate is available, included in the booking total, plus reports per comune and month as CSV or PDF.",
-        "wizardTitle": "Guided activation",
-        "wizardText": "A step-by-step flow checks details, CIN, documents and safety equipment before a property goes live."
-      },
       "booking": {
         "title": "Your direct booking site, with no CasaZen commission",
         "text": "A site with your properties, your logo and your colours. Guests pay online with Stripe straight into your account: CasaZen takes no commission on bookings (Stripe's fees still apply).",
@@ -28482,33 +28708,6 @@
         "point2": "Guests pay now, later or at the property",
         "point3": "Your own privacy and terms pages",
         "point4": "Search-engine-ready pages, with structured data for every property"
-      },
-      "operations": {
-        "title": "The everyday work",
-        "agentsTitle": "AI Agents",
-        "agentsText": "The optional AI Agents module can arrange cleaning after check-out or send arrival instructions. Choose a ready-made agent or set your own objective and allowed actions.",
-        "calendarTitle": "Calendar and iCal",
-        "calendarText": "Bookings, blocks and iCal calendar sync with Airbnb, Booking.com and other portals, refreshed about every 15 minutes.",
-        "suppliersTitle": "Local suppliers",
-        "suppliersText": "Request cleaning, maintenance, laundry or linen from suppliers registered in your comune and follow each request to the end.",
-        "fiscalTitle": "Tax estimates",
-        "fiscalText": "Summaries for the cedolare secca flat tax and your tax return: supporting estimates to check with your accountant.",
-        "longRentTitle": "Long-term rentals too",
-        "longRentText": "4+4, 3+2 and transitional contracts, deadline reminders and rent paid online.",
-        "intro": "Calendar, suppliers, accounts and long-term rentals in one place."
-      },
-      "audience": {
-        "title": "Who CasaZen is for",
-        "intro": "With one property or many, the rules are the same: CasaZen follows them for you.",
-        "hostTitle": "Hosts with a few properties",
-        "hostText": "Put compliance and calendar in order once: CasaZen tells you when something is missing and when it is due.",
-        "managerTitle": "Property managers",
-        "managerText": "More properties under control: compliance, calendars and supplier requests in one place, property by property.",
-        "landlordTitle": "Long-term landlords",
-        "landlordText": "Contracts 4+4, 3+2 and transitional, rents payable online and deadline reminders, registration included.",
-        "supplierTitle": "Businesses and professionals",
-        "supplierText": "Cleaning, maintenance, laundry: receive requests from hosts in your area and manage them from a single page.",
-        "supplierCta": "For suppliers"
       },
       "guides": {
         "title": "Free guides per comune",
@@ -28522,7 +28721,7 @@
       "faq": {
         "title": "Frequently asked questions",
         "intro": "What CasaZen does and what it does not, plainly.",
-        "q1": "Is CasaZen a channel manager?",
+        "q1": "Is CasaZen also a channel manager?",
         "a1": "No. CasaZen aligns the calendars with Airbnb, Booking.com and the other portals through iCal, about every 15 minutes: it imports theirs and gives you one to export. There is no direct API connection, so CasaZen does not update the prices on the portals.",
         "q2": "Does CasaZen send guest data to Alloggiati Web?",
         "a2": "CasaZen collects the data with the official tables, watches the 6- and 24-hour deadlines and lets you download the file ready to upload to the State Police portal. The upload to the portal is up to you.",
@@ -28536,8 +28735,12 @@
         "a6": "Yes. Contracts 4+4, 3+2 and transitional, with the flat tax (cedolare secca) or the ordinary regime, rents payable online with Stripe or marked as paid, email reminders and contract registration deadlines (RLI).",
         "q7": "Do the tax estimates replace my accountant?",
         "a7": "No. The summaries for the flat tax and for your tax return are supporting estimates: to file and pay, talk to your accountant.",
-        "q8": "How much does it cost and how do I join?",
-        "a8": "CasaZen is just getting started and for now you join by invitation only, with no published prices. Write to us and we will explain how it works."
+        "q8": "How much does it cost and how do I get in?",
+        "a8": "Plans start at {{price}} per month, excluding VAT: you will find the prices on this page. For now access is by invitation: write to us and we will tell you how to start.",
+        "q9": "Is CasaZen a PMS with artificial intelligence?",
+        "a9": "Yes: it is an AI PMS. The AI drafts replies to guests, agents arrange cleaning and arrivals, and listings, campaigns, pricing and compliance get help from the AI, always with the level of control you choose.",
+        "q10": "Does the AI do everything on its own?",
+        "a10": "Only what you let it do. The agents you switch on work on their own; replies to guests, campaigns and reviews stay drafts to approve; prices and texts are suggestions you use if they convince you."
       },
       "finalCta": {
         "title": "Want to try CasaZen?",
@@ -28613,20 +28816,6 @@
         "catalogTitle": "All channels and tools",
         "catalogIntro": "The full list of sales channels and partners that can be connected, by category."
       },
-      "rents": {
-        "title": "Short or long rentals: two paths, one system",
-        "intro": "CasaZen has a dedicated path for each way of renting, with its own rules and tools.",
-        "short": {
-          "title": "Short rentals",
-          "text": "CIN, Alloggiati Web, tourist tax, calendar and a direct booking site of your own.",
-          "cta": "Explore short rentals"
-        },
-        "long": {
-          "title": "Long rentals",
-          "text": "4+4, 3+2 and temporary contracts, rent with Stripe and registration deadlines always under control.",
-          "cta": "Explore long rentals"
-        }
-      },
       "showcase": {
         "title": "CasaZen at work",
         "intro": "A few screens and a short video of the steps that matter most, to see how you really work with it.",
@@ -28678,6 +28867,66 @@
         "caption": "Example sites with invented names and data."
       }
     },
+    "italy": {
+      "title": "Italian rules, step by step",
+      "intro": "From activation to the monthly report: what CasaZen does, where it guides you and what is left to you.",
+      "status": {
+        "does": "CasaZen does it",
+        "guides": "CasaZen guides you",
+        "you": "Left to you: uploading it to the portal"
+      },
+      "steps": {
+        "activation": {
+          "title": "Guided activation",
+          "text": "Details, CIN, documents and safety equipment checked before publishing."
+        },
+        "cin": {
+          "title": "CIN",
+          "text": "Format checked, with a warning if it is missing, invalid or the comune does not match; public pages show it only when it is valid."
+        },
+        "checkin": {
+          "title": "Online check-in",
+          "text": "The link goes out before arrival; the AI reads the ID only with the guest's consent, and doubtful cases go to a person."
+        },
+        "alloggiati": {
+          "title": "Alloggiati Web",
+          "text": "Data collected with the official tables, 6- and 24-hour deadlines tracked, a file ready to download."
+        },
+        "touristTax": {
+          "title": "Tourist tax",
+          "text": "Per night with the comune's rules (seasons, ages, maximum nights) where the rate is available, included in the total."
+        },
+        "reports": {
+          "title": "Reports and estimates",
+          "text": "Reports by comune and month in CSV or PDF; estimates for cedolare secca and the tax return, as support for your accountant."
+        }
+      },
+      "window": {
+        "alt": "The “Handle with AI” window with the plan: what CasaZen does, what it waits for and what is left to you",
+        "labelsLabel": "The parts of the “Handle with AI” window",
+        "plan": {
+          "term": "Today's plan",
+          "text": "prepared by the AI"
+        },
+        "do": {
+          "term": "I do",
+          "text": "after your “Start”: asks guests for their details and closes past departures"
+        },
+        "wait": {
+          "term": "I wait",
+          "text": "stops while data is missing and tells you why"
+        },
+        "you": {
+          "term": "Left to you",
+          "text": "CasaZen does not send Alloggiati Web and ISTAT yet: you send them from the portals, and CasaZen tells you when the data is ready"
+        },
+        "caption": "Screen recorded from the app with sample data."
+      },
+      "links": {
+        "shortRent": "Compliant short-term rentals",
+        "tax": "Tourist tax in {{comune}}"
+      }
+    },
     "features": {
       "title": "CasaZen features",
       "intro": "Everything you need to manage short- and long-term rentals under Italian rules: what CasaZen does today, explained plainly.",
@@ -28720,6 +28969,77 @@
       "note2": "For Alloggiati Web CasaZen prepares the file to upload: the upload to the portal is up to you.",
       "note3": "The tax summaries are supporting estimates and do not replace your accountant."
     },
+    "sandbox": {
+      "title": "Try the assistant",
+      "intro": "Pick a guest message and see what CasaZen prepares. This is a simulation with example texts prepared in advance: in the app the assistant writes the draft with your home's data.",
+      "label": "Simulation with example texts",
+      "inbox": "Guest messages",
+      "steps": {
+        "title": "How it works",
+        "pick": "The guest writes, in any language",
+        "prepare": "The assistant drafts a reply or flags the message",
+        "decide": "You decide: nothing is sent without you"
+      },
+      "languages": {
+        "de": "German",
+        "it": "Italian"
+      },
+      "channels": {
+        "airbnb": "Airbnb",
+        "booking": "Booking.com"
+      },
+      "messages": {
+        "lukas": {
+          "name": "Lukas Weber",
+          "property": "Casa sul Lago",
+          "time": "08:42",
+          "text": "Hallo! Wir kommen gegen 22 Uhr an, ist ein später Check-in möglich? Und gibt es einen Parkplatz in der Nähe?",
+          "translation": "Hello! We'll arrive around 10 pm, is a late check-in possible? And is there parking nearby?",
+          "situation": "Check-in time",
+          "draft": "Hallo Lukas! Ja, ein später Check-in ist kein Problem: Sie erhalten am Anreisetag den Code für das Schlüsselkästchen, so können Sie jederzeit ankommen. Kostenlose Parkplätze finden Sie in der Via Lungolago, 100 Meter vom Haus entfernt. Gute Reise!",
+          "draftTranslation": "Hello Lukas! Yes, a late check-in is no problem: on the day you arrive you will receive the code for the key box, so you can arrive at any time. You will find free parking in Via Lungolago, 100 metres from the house. Have a good trip!",
+          "note": "The code is not in the draft: access codes never pass through the AI."
+        },
+        "marco": {
+          "name": "Marco Rinaldi",
+          "property": "Attico Duomo",
+          "time": "07:15",
+          "text": "Il riscaldamento non funziona da ieri sera, vorrei un rimborso.",
+          "translation": "The heating hasn't worked since last night, I'd like a refund."
+        }
+      },
+      "front": {
+        "hint": "The assistant reads the message and understands what it is about."
+      },
+      "actions": {
+        "translate": "Translate",
+        "original": "Show original",
+        "prepare": "Prepare the draft",
+        "approve": "Approve and send",
+        "edit": "Edit",
+        "reject": "Reject",
+        "another": "Pick another message"
+      },
+      "draft": {
+        "title": "Assistant draft",
+        "situation": "Situation",
+        "confidence": "High confidence",
+        "field": "Reply text",
+        "edited": "Edited by you",
+        "translation": "Translation"
+      },
+      "todo": {
+        "title": "To do — sensitive request",
+        "text": "The assistant does not draft a reply: it flags the message so you decide.",
+        "sensitive": "Sensitive situation",
+        "mode": "Mode: a person decides"
+      },
+      "outcome": {
+        "sent": "Sent by you",
+        "discarded": "Draft discarded: nothing is sent"
+      },
+      "notice": "This draft is written by an AI model. Nothing is sent without your approval."
+    },
     "suppliers": {
       "title": "Work with the hosts in your area",
       "subtitle": "CasaZen connects businesses and professionals with hosts of short- and long-term rentals who look for services for their properties: cleaning, maintenance, laundry and more.",
@@ -28755,6 +29075,91 @@
       "q4": "Can I have a page to show my clients?",
       "a4": "Yes: a public page with your categories, the comuni where you work, a description and photos, which you can share."
     },
+    "pillar": {
+      "hero": {
+        "label": "How an AI PMS is built: four layers",
+        "layers": {
+          "you": {
+            "title": "You decide",
+            "text": "Approve, edit or reject; agents act only if you switch them on"
+          },
+          "ai": {
+            "title": "The AI",
+            "text": "Message assistant, agents, “Handle with AI” and “Ask CasaZen”"
+          },
+          "rules": {
+            "title": "Italian rules",
+            "text": "CIN, Alloggiati Web with the 6- and 24-hour deadlines, the comune's tourist tax"
+          },
+          "data": {
+            "title": "Your data",
+            "text": "Bookings, calendar with iCal, guests and properties"
+          }
+        },
+        "chips": {
+          "cin": "CIN",
+          "alloggiati": "Alloggiati Web · 6 and 24 h",
+          "tax": "Tourist tax"
+        },
+        "caption": "Illustrated layers; the screens are from the app, with sample data."
+      },
+      "summary": {
+        "label": "In short",
+        "lead": "An",
+        "term": "AI PMS",
+        "definition": "is a property management system that uses artificial intelligence to do part of the work: drafting guest replies, organising cleaning, proposing prices and texts, moving compliance forward. In CasaZen every task has a level of autonomy you choose.",
+        "updated": "Updated on 9 December 2026"
+      },
+      "toc": {
+        "label": "Page contents",
+        "items": {
+          "what": "What it is",
+          "try": "Try it",
+          "tasks": "The 12 tasks",
+          "differences": "Differences",
+          "limits": "What it does not do",
+          "pricing": "Pricing",
+          "questions": "Questions"
+        }
+      },
+      "limits": {
+        "title": "What CasaZen AI does not do",
+        "intro": "The limits, stated plainly: what stays with you and how guest data is handled.",
+        "items": {
+          "alloggiati": {
+            "lead": "It sends nothing to Alloggiati Web or ISTAT",
+            "text": "For Alloggiati Web it collects the data and prepares the file; uploading it to the portal stays with you."
+          },
+          "replies": {
+            "lead": "It does not reply to guests without your yes",
+            "text": "Only the agents you switched on send messages by themselves, with your templates."
+          },
+          "prices": {
+            "lead": "It does not update prices on the portals",
+            "text": "You apply the suggested price."
+          },
+          "accountant": {
+            "lead": "It does not replace your accountant",
+            "text": "Tax estimates are support only."
+          },
+          "codes": {
+            "lead": "It never sees access codes or the Wi-Fi password",
+            "text": "Codes and passwords never go through the AI."
+          }
+        },
+        "data": {
+          "title": "Guest data and control",
+          "items": {
+            "privacy": "Personal data that is not needed is removed before the AI is asked, and access codes never go through it.",
+            "document": "At check-in the AI reads the ID document only with the guest's consent.",
+            "notice": "Texts written by the AI are marked and stay drafts until you approve them.",
+            "test": "Test mode and simulation: see what an agent would do on a real booking before you switch it on.",
+            "log": "Run log: for every stay you know what the agent did and what it chose not to do."
+          },
+          "subprocessors": "Sub-processors"
+        }
+      }
+    },
     "about": {
       "title": "About us",
       "intro": "CasaZen is the software for short- and long-term rental hosts and property managers in Italy. We built it around Italian rules: CIN, guest reporting, tourist tax and regional rules, starting with Lombardy.",
@@ -28772,6 +29177,38 @@
       "principle2Text": "Direct bookings are paid with Stripe into your account: CasaZen takes no commission on bookings.",
       "principle3Title": "Estimates, not promises",
       "principle3Text": "Where a number is an estimate, as in the tax summaries, we say so. And where CasaZen has no rate, it does not invent one."
+    },
+    "reach": {
+      "nav": {
+        "label": "Main menu",
+        "home": "CasaZen, home page",
+        "solutions": "Solutions",
+        "shortRent": "Short rentals",
+        "longRent": "Long rentals",
+        "suppliers": "For suppliers",
+        "ai": "AI PMS",
+        "features": "Features",
+        "pricing": "Pricing",
+        "guides": "Guides",
+        "search": "Find a home",
+        "login": "Log in",
+        "switchLanguage": "Italiano",
+        "switchLanguageLabel": "Switch to Italian",
+        "menu": "Menu",
+        "closeMenu": "Close menu"
+      },
+      "cta": {
+        "demo": "Try the demo",
+        "demoHint": "Sample data, no account needed.",
+        "invite": "Request an invite",
+        "inviteHint": "Opens an e-mail for you to check and send. We will get back to you.",
+        "inviteOnly": "Invite-only access",
+        "subject": "Invitation request for CasaZen"
+      },
+      "bar": {
+        "label": "Quick actions",
+        "text": "Invite only · 0% CasaZen commission"
+      }
     },
     "invite": {
       "notice": "CasaZen is just getting started: for now access is by invitation only.",
@@ -28814,6 +29251,105 @@
           "text": "Clear numbers, with the right caution."
         }
       }
+    },
+    "ai": {
+      "hero": {
+        "eyebrow": "AI PMS for short and long-term rentals",
+        "title1": "Automate your rentals.",
+        "title2": "Let the AI handle the rest.",
+        "ctaWatch": "See the AI at work",
+        "ctaPrices": "See pricing"
+      }
+    },
+    "pricing": {
+      "title": "Simple pricing, zero commission on bookings",
+      "intro": "Pick the plan for the number of homes you manage and add the modules you need. The AI module is included in Scale.",
+      "from": "from",
+      "perMonth": "/ month",
+      "perUnitMonth": "/ home per month",
+      "popular": "Recommended",
+      "aiIncluded": "AI included",
+      "band": "{{from}}–{{to}} homes",
+      "modulesTitle": "Add-on modules",
+      "modulesText": "Direct bookings, compliance checks and deadlines, service requests and suppliers are included in the Pro and Scale plans; AI (agents and message assistant) is included in Scale. The other modules (AI on Pro, guest identification, tax documents, e-invoices to SDI, pricing and revenue, CRM and marketing) you add from the Pro plan up, when you need them, and you see their price before you pay.",
+      "noteVat": "Prices in euros per month, excluding VAT.",
+      "noteAgency": "Agency: price per home per month in bands; up to 9 homes you pay a minimum of {{minimum}} a month; from {{quote}} homes up, on quote.",
+      "agencyMinimum": "Up to 9 homes: {{minimum}} a month",
+      "noteCommission": "No CasaZen commission on the bookings of your site: only Stripe fees apply.",
+      "plans": {
+        "starter": {
+          "name": "Starter",
+          "text": "For those starting with a few homes.",
+          "point1": "Up to 3 homes",
+          "point2": "2 people",
+          "point3": "Calendar, bookings and guests in one place"
+        },
+        "pro": {
+          "name": "Pro",
+          "text": "For growing hosts and property managers.",
+          "point1": "Up to 50 homes",
+          "point2": "10 people",
+          "point3": "Add-on modules when you need them, AI too"
+        },
+        "scale": {
+          "name": "Scale",
+          "text": "For those who manage many homes and want to automate everything.",
+          "point1": "Unlimited homes",
+          "point2": "Unlimited people",
+          "point3": "AI module included: agents and message assistant"
+        },
+        "agency": {
+          "name": "Agency",
+          "text": "For agencies and property managers: pay per home.",
+          "point1": "Unlimited people; from {{quote}} homes on quote",
+          "point2": "Owners, statements and transfers",
+          "point3": "The price per home goes down with volume"
+        }
+      }
+    },
+    "aiPms": {
+      "eyebrow": "AI PMS",
+      "title": "AI PMS for short and long-term rentals",
+      "intro": "CasaZen is the property management system with artificial intelligence for hosts, property managers and agencies in Italy: homes, bookings, calendars, booking site and suppliers in one place, with an AI that replies to guests, arranges cleaning, writes listings and campaigns, suggests prices and keeps compliance moving.",
+      "whatTitle": "What is an AI PMS",
+      "what1": "A PMS (property management system) is where you keep homes, bookings, guests, calendars and payments. An AI PMS goes one step further: it does not just store the data, it uses it to work for you.",
+      "what2": "In CasaZen the AI reads messages and drafts replies, chooses which actions to run at every arrival and departure, writes texts and campaigns and suggests prices. All inside the same system, with the data CasaZen already has: no copy and paste from one tool to another.",
+      "what3": "And you stay in charge: for each automation you choose whether the AI suggests, prepares and waits for your yes, or works on its own.",
+      "compareTitle": "A traditional PMS and CasaZen AI",
+      "compareIntro": "The same everyday jobs, before and after.",
+      "beforeTitle": "Traditional PMS",
+      "before1": "You answer every message by hand, at night too and in languages you don't speak.",
+      "before2": "You have to remember to arrange the cleaning after every departure.",
+      "before3": "You write listings and newsletters from a blank page.",
+      "before4": "You look for data and pages through menus and filters.",
+      "afterTitle": "CasaZen AI",
+      "after1": "The reply is ready in the guest's language: you approve it.",
+      "after2": "The agent arranges the cleaning at every check-out.",
+      "after3": "The AI writes from your photos and in your voice: you polish.",
+      "after4": "Ask CasaZen in plain words and get there straight away.",
+      "faqTitle": "Questions about the AI PMS",
+      "faqIntro": "What CasaZen's AI does, what it doesn't and what it costs.",
+      "q1": "What is an AI PMS?",
+      "a1": "It is a rental management system (property management system) that uses artificial intelligence to do part of the work: drafting replies to guests, arranging cleaning, writing listings and campaigns, suggesting prices. CasaZen is an AI PMS for short and long-term rentals in Italy.",
+      "q2": "What does CasaZen's AI do on its own?",
+      "a2": "The AI agents you switch on work on their own on the events of each stay: for example they arrange the cleaning after check-out or send the instructions before arrival, with your message templates. Replies to guests, campaigns and replies to reviews stay drafts until you approve them.",
+      "q3": "Does the AI reply to guests without me?",
+      "a3": "No: the assistant drafts the reply and puts it in your approval queue, and it goes out only when you approve it. You can, however, switch on agents that send messages with your templates, such as the instructions before arrival.",
+      "q4": "Which languages does it work in?",
+      "a4": "The assistant writes in Italian, English, French, Spanish and German, listing texts go up to 14 languages and translation lets you read every message in your own language.",
+      "q5": "How is guest data handled?",
+      "a5": "Before the AI is asked, CasaZen removes the personal data that is not needed, and access codes and Wi-Fi never go through the AI. At check-in the ID is read with the AI only if the guest consents. The service providers are listed on the sub-processors page.",
+      "q6": "How much does it cost?",
+      "a6": "Plans start at {{price}} per month, excluding VAT. The AI module is included in the Scale plan and can be added to the Pro and Agency plans. You will find all the prices on this page.",
+      "q7": "Is the AI module included in the price?",
+      "a7": "It is included in the Scale plan. On the Pro and Agency plans you add it as a module, and you see its price in the app before you pay.",
+      "q8": "Can I try an agent before switching it on?",
+      "a8": "Yes: in test mode you see what it would do on a real booking, without anything being sent. Then you switch it on, and every run ends up in the log.",
+      "q9": "What is the difference between an agent and the message assistant?",
+      "a9": "The assistant drafts a reply to every message and waits for your approval. An agent, once switched on, runs the actions you chose on an event of the stay by itself, with your templates.",
+      "q10": "Does an AI PMS also work as a channel manager?",
+      "a10": "No. CasaZen syncs the portals' calendars through iCal, about every 15 minutes. There is no direct API connection, so CasaZen does not update the prices on the portals.",
+      "moreTitle": "Learn more"
     }
   },
   "siteAppearance": {
@@ -36263,7 +36799,7 @@
     "report": {
       "open": "Report a problem",
       "title": "Report a problem",
-      "text": "The payment to the supplier stops until CasaZen decides. The supplier can answer the report.",
+      "text": "The payment to the supplier stops until CasaZen decides. The supplier can answer the report. The report is closed within a day: if CasaZen has not decided by then, you get the refund.",
       "deadline": "You can report a problem until {{when}}.",
       "reasonLegend": "What is wrong?",
       "reasonRequired": "Choose a reason.",

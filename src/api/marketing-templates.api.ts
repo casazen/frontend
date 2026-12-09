@@ -1,5 +1,5 @@
 import { ApiClient } from './client';
-import type { LocalEvent, RenderedEmail } from './marketing-studio.api';
+import type { LocalEvent, RenderedEmail, SubjectKind } from './marketing-studio.api';
 
 export const TEMPLATE_LANGUAGES = ['it', 'en'] as const;
 export type TemplateLanguage = (typeof TEMPLATE_LANGUAGES)[number];
@@ -68,6 +68,7 @@ export interface TemplateApplyRequest {
   template: string;
   language: TemplateLanguage;
   propertyId?: string | null;
+  subjectKind?: SubjectKind | null;
   segmentId?: string;
   variables?: Partial<Record<TemplateInput, string>>;
   sourceEvent?: LocalEvent;

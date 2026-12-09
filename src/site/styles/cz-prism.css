@@ -1,0 +1,721 @@
+/*
+ * «Cosa gestisci?» (components/area-prism.tsx). Four real screens are the faces of one prism: the radio the visitor checks turns
+ * the prism to the face of that area. The faces meet edge to edge round a square, so at rest the front one is flat and readable
+ * and in the turn the two visible faces read as the corner of a solid object. The resting style is the final state: reduced
+ * motion only drops the transitions, and the server HTML already shows the first face.
+ */
+.cz-prism-band {
+  position: relative;
+  overflow-x: clip;
+  background: var(--cream-100);
+}
+
+.cz-prism-band [data-area='short'] {
+  --cz-prism-tint-100: var(--terra-100);
+  --cz-prism-tint-600: var(--terra-600);
+  --cz-prism-tint-800: var(--terra-800);
+}
+
+.cz-prism-band [data-area='long'] {
+  --cz-prism-tint-100: var(--savoia-100);
+  --cz-prism-tint-600: var(--savoia-600);
+  --cz-prism-tint-800: var(--savoia-800);
+}
+
+.cz-prism-band [data-area='agency'] {
+  --cz-prism-tint-100: var(--ametista-100);
+  --cz-prism-tint-600: var(--ametista-600);
+  --cz-prism-tint-800: var(--ametista-800);
+}
+
+.cz-prism-band [data-area='supplier'] {
+  --cz-prism-tint-100: var(--salvia-100);
+  --cz-prism-tint-600: var(--salvia-600);
+  --cz-prism-tint-800: var(--salvia-800);
+}
+
+.cz-prism-card {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 3rem 1.25rem 3.5rem;
+}
+
+.cz-prism-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A floated legend lays out like a block (margins, full width) and still names the group. */
+.cz-prism-legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.cz-prism-title {
+  margin: 0;
+  color: var(--ink-800);
+  font-family: var(--cz-font-display);
+  font-size: var(--cz-band-h2);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.cz-prism-intro {
+  clear: both;
+  max-width: 34rem;
+  margin: 0;
+  padding-top: 0.875rem;
+  color: var(--ink-600);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.cz-prism-options {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .cz-prism-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cz-prism-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.125rem 0.75rem 0.75rem;
+  border: 2px solid transparent;
+  border-radius: 1.25rem;
+  background: var(--cream-50);
+  box-shadow: inset 0 0 0 1px rgb(23 44 46 / 0.08);
+  color: var(--ink-800);
+  cursor: pointer;
+}
+
+.cz-prism-option:hover {
+  box-shadow: inset 0 0 0 1px rgb(23 44 46 / 0.2);
+}
+
+.cz-prism-option:has(:checked) {
+  border-color: var(--cz-prism-tint-600);
+  background: #fff;
+  box-shadow: 0 18px 36px -24px rgb(23 44 46 / 0.45);
+}
+
+.cz-prism-option:has(:focus-visible) {
+  outline: 2px solid var(--terra-700);
+  outline-offset: 3px;
+}
+
+.cz-prism-radio {
+  grid-row: 1;
+  grid-column: 3;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid var(--ink-300);
+  border-radius: 50%;
+  appearance: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cz-prism-radio:checked {
+  border-color: var(--cz-prism-tint-600);
+  background: radial-gradient(circle, var(--cz-prism-tint-600) 0 40%, #fff 46%);
+}
+
+.cz-prism-radio:focus-visible {
+  outline: none;
+}
+
+.cz-prism-option__icon {
+  display: grid;
+  grid-row: 1;
+  grid-column: 1;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  background: var(--cz-prism-tint-100);
+  color: var(--cz-prism-tint-800);
+}
+
+.cz-prism-option__icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cz-prism-option:has(:checked) .cz-prism-option__icon {
+  background: var(--cz-prism-tint-600);
+  color: #fff;
+}
+
+.cz-prism-option__text {
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.cz-prism-option__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cz-prism-option__pill {
+  display: none;
+}
+
+.cz-prism-option__line {
+  color: var(--ink-600);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* On a phone the four choices are a 2×2 grid of pills above the prism: short names, 44 px targets, the radio dot left out. */
+@media (max-width: 39.99rem) {
+  .cz-prism-card {
+    padding-block: 2.5rem 3rem;
+  }
+
+  .cz-prism-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .cz-prism-option {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.375rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(23 44 46 / 0.16);
+  }
+
+  .cz-prism-option:has(:checked) {
+    background: var(--cz-prism-tint-100);
+    box-shadow: none;
+  }
+
+  .cz-prism-radio {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    opacity: 0;
+  }
+
+  .cz-prism-option__icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+  }
+
+  .cz-prism-option__icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .cz-prism-option__title,
+  .cz-prism-option__line {
+    display: none;
+  }
+
+  .cz-prism-option__pill {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+}
+
+.cz-prism-view {
+  min-width: 0;
+  margin-top: 2rem;
+  container-type: inline-size;
+}
+
+.cz-prism-figure {
+  margin: 0;
+}
+
+/*
+ * The faces meet round a square as wide as a face, so the prism stands half its width behind the stage: the front face lands
+ * on the stage plane at its layout size, crisp, and the others turn in from the sides. The prism and the pointer tilt are two
+ * layers so that the tilt follows the pointer at once while the turn keeps its own, slower timing.
+ */
+.cz-prism-stage {
+  --w: min(40rem, 86vw, 100cqi);
+  --spine: 12px;
+  --bar: 2rem;
+  --ratio: 0.625;
+  --cz-tilt-x: 0deg;
+  --cz-tilt-y: 0deg;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding-bottom: 2rem;
+  perspective: 1800px;
+}
+
+/* A soft light in the colour of the area behind the prism: the same accent as the checked card and the face's label. */
+.cz-prism-stage::before {
+  position: absolute;
+  inset: -14% -8% -2%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--cz-prism-tint-600) 20%, transparent) 55%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.cz-prism-tilt {
+  transform: rotateX(var(--cz-tilt-x)) rotateY(var(--cz-tilt-y));
+  transform-style: preserve-3d;
+}
+
+.cz-prism {
+  --turn: 0;
+  position: relative;
+  width: var(--w);
+  height: calc(var(--bar) + (var(--w) - 2 * var(--spine)) * var(--ratio) + var(--spine));
+  transform: translateZ(calc(var(--w) / -2)) rotateX(3deg) rotateY(calc(var(--turn) * -90deg));
+  transform-style: preserve-3d;
+}
+
+.cz-prism__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--spine) var(--spine);
+  border-radius: 0.875rem;
+  background: var(--ink-800);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  backface-visibility: hidden;
+  transform: rotateY(calc(var(--face) * 90deg)) translateZ(calc(var(--w) / 2));
+}
+
+/* The spine: a lit edge on each side of a face, so that the corner between two faces reads as a solid edge in the turn. */
+.cz-prism__face::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 4px calc(100% - 4px), rgb(255 255 255 / 0.1));
+  content: '';
+  pointer-events: none;
+}
+
+.cz-prism__face--1 {
+  --face: 0;
+}
+
+.cz-prism__face--2 {
+  --face: 1;
+}
+
+.cz-prism__face--3 {
+  --face: 2;
+}
+
+.cz-prism__face--4 {
+  --face: 3;
+}
+
+.cz-prism__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--bar);
+  padding-inline: 0.25rem;
+}
+
+.cz-prism__dots {
+  flex: none;
+  width: 2.25rem;
+  height: 0.5rem;
+  background:
+    radial-gradient(circle at 0.25rem 50%, rgb(255 255 255 / 0.22) 0.25rem, transparent 0.27rem),
+    radial-gradient(circle at 1.125rem 50%, rgb(255 255 255 / 0.22) 0.25rem, transparent 0.27rem),
+    radial-gradient(circle at 2rem 50%, rgb(255 255 255 / 0.22) 0.25rem, transparent 0.27rem);
+}
+
+.cz-prism__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  margin-inline: auto 2.25rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--ink-100);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cz-prism__label::before {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--cz-prism-tint-600);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  content: '';
+}
+
+.cz-prism__screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background: #f8f6f5;
+}
+
+.cz-prism-floor {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 50%;
+  width: calc(var(--w) * 1.04);
+  height: 2.5rem;
+  background: radial-gradient(closest-side, rgb(23 44 46 / 0.32), rgb(23 44 46 / 0));
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.cz-prism-caption {
+  margin-top: 0.25rem;
+  color: var(--ink-500);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.cz-prism-answer {
+  margin-top: 1.5rem;
+}
+
+.cz-prism-live {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--ink-800);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.cz-prism-live::before {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--cz-prism-tint-600);
+  box-shadow: 0 0 0 4px var(--cz-prism-tint-100);
+  content: '';
+}
+
+.cz-prism-facts {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0.875rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cz-prism-facts li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  color: var(--ink-700);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.cz-prism-check {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--cz-prism-tint-100);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cz-prism-tint-600) 22%, transparent);
+  color: var(--cz-prism-tint-800);
+}
+
+.cz-prism-check svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.cz-prism-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.cz-prism-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  color: var(--terra-700);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.cz-prism-more:hover {
+  color: var(--terra-800);
+}
+
+.cz-prism-more:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--terra-700);
+  outline-offset: 2px;
+}
+
+.cz-prism-more svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cz-prism-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-600);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 39.99rem) {
+  .cz-prism-view {
+    margin-top: 1.5rem;
+  }
+
+  .cz-prism-stage {
+    --spine: 6px;
+    --bar: 1.625rem;
+    --ratio: 0.75;
+    padding-bottom: 1.5rem;
+  }
+
+  .cz-prism__face {
+    border-radius: 0.625rem;
+  }
+
+  .cz-prism__dots {
+    display: none;
+  }
+
+  .cz-prism__label {
+    margin-inline: auto;
+    font-size: 0.6875rem;
+  }
+
+  /* ShotCrop writes the wide crop inline; on a phone the face shows the tighter crop its wrapper holds in --n-*. */
+  .cz-prism__screen > .cz-crop {
+    --cx: var(--n-cx) !important;
+    --cy: var(--n-cy) !important;
+    --cw: var(--n-cw) !important;
+    --ch: var(--n-ch) !important;
+    aspect-ratio: 4 / 3 !important;
+  }
+
+  .cz-prism__screen[data-narrow-fade='right'] > .cz-crop {
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
+  }
+}
+
+@media (min-width: 64rem) {
+  .cz-prism-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 3rem;
+    align-items: center;
+  }
+
+  /* The answer to the choice (area, facts, next steps) runs under both columns, so the two columns above stay balanced. */
+  .cz-prism-view {
+    display: contents;
+  }
+
+  .cz-prism-figure {
+    container-type: inline-size;
+  }
+
+  .cz-prism-answer {
+    grid-column: 1 / -1;
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(23 44 46 / 0.1);
+  }
+
+  .cz-prism-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 1.25rem;
+  }
+
+  .cz-prism-note {
+    flex-basis: auto;
+  }
+}
+
+/*
+ * From 80rem there is room for a white card pulled 4rem over the hero (site-pages-content.tsx): only the card overlaps it, the
+ * band's colour starts below. The card is 75rem wide with 2.75rem of padding, so its content starts on the same edge as the
+ * 72rem container of the other bands.
+ */
+@media (min-width: 80rem) {
+  .cz-prism-band {
+    padding-bottom: 5rem;
+    background: linear-gradient(to bottom, transparent 4rem, var(--cream-100) 4rem);
+  }
+
+  .cz-prism-card {
+    max-width: 75rem;
+    padding: 3rem 2.75rem;
+    border-radius: 2rem;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(23 44 46 / 0.06),
+      0 48px 96px -56px rgb(23 44 46 / 0.5),
+      0 16px 32px -24px rgb(23 44 46 / 0.2);
+  }
+}
+
+/*
+ * Without JavaScript the checked radio still turns the prism and shows its panel, through :has(); the live line, whose text
+ * names the area of the server HTML, steps aside. The panels carry the `hidden` attribute, which Tailwind's base layer hides
+ * with !important: only an !important rule of that same layer, more specific, can show one again.
+ */
+@media (scripting: none) {
+  .cz-prism-band:has([value='short']:checked) .cz-prism {
+    --turn: 0 !important;
+  }
+
+  .cz-prism-band:has([value='long']:checked) .cz-prism {
+    --turn: 1 !important;
+  }
+
+  .cz-prism-band:has([value='agency']:checked) .cz-prism {
+    --turn: 2 !important;
+  }
+
+  .cz-prism-band:has([value='supplier']:checked) .cz-prism {
+    --turn: 3 !important;
+  }
+
+  .cz-prism-band:has([value='short']:checked) :is(.cz-prism-panel, .cz-prism-live):not([data-area='short']),
+  .cz-prism-band:has([value='long']:checked) :is(.cz-prism-panel, .cz-prism-live):not([data-area='long']),
+  .cz-prism-band:has([value='agency']:checked) :is(.cz-prism-panel, .cz-prism-live):not([data-area='agency']),
+  .cz-prism-band:has([value='supplier']:checked) :is(.cz-prism-panel, .cz-prism-live):not([data-area='supplier']) {
+    display: none;
+  }
+}
+
+@layer base {
+  @media (scripting: none) {
+    .cz-prism-band:has([value='short']:checked) .cz-prism-panel[data-area='short'],
+    .cz-prism-band:has([value='long']:checked) .cz-prism-panel[data-area='long'],
+    .cz-prism-band:has([value='agency']:checked) .cz-prism-panel[data-area='agency'],
+    .cz-prism-band:has([value='supplier']:checked) .cz-prism-panel[data-area='supplier'] {
+      display: block !important;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cz-prism {
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-prism-tilt {
+    transition: transform 240ms ease-out;
+  }
+
+  .cz-prism-option,
+  .cz-prism-option__icon {
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease,
+      box-shadow 200ms ease,
+      color 200ms ease;
+  }
+
+  .cz-prism-band[data-turned] .cz-prism-floor {
+    animation: cz-prism-squeeze 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .cz-prism-band[data-turned] .cz-prism-facts li {
+    animation: cz-prism-fact 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .cz-prism-band[data-turned] .cz-prism-facts li:nth-child(2) {
+    animation-delay: 120ms;
+  }
+
+  .cz-prism-band[data-turned] .cz-prism-facts li:nth-child(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes cz-prism-squeeze {
+    45% {
+      opacity: 0.6;
+      transform: scaleX(0.8);
+    }
+  }
+
+  @keyframes cz-prism-fact {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .cz-prism-option:has(:checked) {
+    border-color: Highlight;
+  }
+
+  .cz-prism-radio {
+    border-color: CanvasText;
+  }
+
+  .cz-prism-radio:checked {
+    border-color: Highlight;
+    background: Highlight;
+    forced-color-adjust: none;
+    box-shadow: inset 0 0 0 3px Canvas;
+  }
+
+  .cz-prism__face {
+    border: 1px solid CanvasText;
+  }
+
+  .cz-prism__label::before,
+  .cz-prism-live::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

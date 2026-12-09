@@ -73,5 +73,8 @@
     "policy": "Meta blocked the post under its content rules.",
     "rejected": "Meta refused the post.",
     "temporary": "Meta did not answer: we will try again."
+  },
+  "login": {
+    "accountNote": "Facebook will use the account you are signed in with in this browser. To use another one, choose “Not you?” or log out of Facebook before you continue."
   }
 }

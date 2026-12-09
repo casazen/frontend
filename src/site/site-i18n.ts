@@ -1,7 +1,6 @@
 import i18next, { type i18n as I18n } from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { site as itSite } from '@/i18n/locales/it.json';
-import { site as enSite } from '@/i18n/locales/en.json';
+import { enSite, itSite } from 'virtual:site-locales';
 
 export type SiteLocale = 'it' | 'en';
 

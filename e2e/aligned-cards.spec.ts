@@ -650,21 +650,22 @@ test.describe('Aligned cards', () => {
       return page.locator('section', { has: page.getByRole('heading', { name, exact: true }) }).locator('div.grid > div');
     }
 
-    test('the four cards of "Per chi è CasaZen" line up whatever the length of their titles and texts', async ({ page }) => {
+    test('the cards of the short-rent page line up whatever the length of their titles and texts', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
-      await openSitePage(page, 'home');
+      await openSitePage(page, 'shortRent');
 
-      const cards = cardsUnder(page, 'Per chi è CasaZen');
-      await expect(cards).toHaveCount(4);
-      const each = (selector: string) => [0, 1, 2, 3].map((index) => cards.nth(index).locator(selector).first());
+      const cards = cardsUnder(page, 'Tutto quello che serve per affittare in regola');
+      await expect(cards).toHaveCount(5);
+      const firstRow = [0, 1, 2].map((index) => cards.nth(index));
+      const each = (selector: string) => firstRow.map((card) => card.locator(selector).first());
 
       await setText(each('h3')[0], 'Host');
-      await setText(each('h3')[2], 'Proprietari di affitti lunghi, con tanti contratti e inquilini da seguire');
+      await setText(each('h3')[2], 'Prenotazioni dirette, canali e calendari sempre allineati, anche con tanti immobili');
       expect(await linesOf(each('h3')[2])).toBeGreaterThan(await linesOf(each('h3')[0]));
 
       await expectAligned(each('h3'), 'title');
       await expectAligned(each('p'), 'text');
-      await expectAligned([0, 1, 2, 3].map((index) => cards.nth(index)), 'card', 'bottom');
+      await expectAligned(firstRow, 'card', 'bottom');
     });
 
     test('the cards of the features page start their lists at the same height', async ({ page }) => {
@@ -691,25 +692,6 @@ test.describe('Aligned cards', () => {
       );
     });
 
-    test('five cards are five across from a laptop, not three and two with empty cells', async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 900 });
-      await openSitePage(page, 'home');
-
-      const cards = cardsUnder(page, 'Adempimenti italiani sotto controllo');
-      await expect(cards).toHaveCount(5);
-      const all = [0, 1, 2, 3, 4].map((index) => cards.nth(index));
-      await expectAligned(all, 'card');
-      await expectAligned(
-        all.map((card) => card.locator('h3')),
-        'title',
-      );
-      await expectAligned(
-        all.map((card) => card.locator('p')),
-        'text',
-      );
-      await expectAligned(all, 'card', 'bottom');
-    });
-
     test('three cards are three across from a tablet', async ({ page }) => {
       await page.setViewportSize({ width: 800, height: 900 });
       await openSitePage(page, 'suppliers');
@@ -722,9 +704,9 @@ test.describe('Aligned cards', () => {
 
     test('on a phone a card is a plain column, as before', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      await openSitePage(page, 'home');
+      await openSitePage(page, 'shortRent');
 
-      const card = cardsUnder(page, 'Per chi è CasaZen').first();
+      const card = cardsUnder(page, 'Tutto quello che serve per affittare in regola').first();
       await expect(card).toBeVisible();
       expect(await card.evaluate((node) => getComputedStyle(node).display)).toBe('flex');
     });

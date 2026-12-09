@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link2, RefreshCw, Unlink } from 'lucide-react';
 import { toast } from 'sonner';
-import { marketingSocialApi, socialStatusQueryKey, type SocialStatus } from '@/api/marketing-social.api';
+import { marketingSocialApi, socialStatusQueryKey } from '@/api/marketing-social.api';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,19 +12,13 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { cn } from '@/lib/utils';
 import { ChannelLogo } from '../channel-logos';
 import { marketingErrorText } from '../marketing-error';
+import { FacebookAccountNote } from '../meta/facebook-account-note';
 import { announceMetaChange, META_SOCIAL_PAGE_PATH } from '../meta/meta-callback';
-import { useSocialConnect, useSocialStatus } from './use-social-connection';
+import { useSocialConnect, useSocialStatus, warningOf } from './use-social-connection';
 
 export interface SocialAccountsCardProps {
   variant?: 'full' | 'compact';
   className?: string;
-}
-
-function warningOf(status: SocialStatus): string | null {
-  if (status.lastError === 'meta_deauthorized') return 'marketingMeta.card.deauthorized';
-  if (status.reconnectRequired) return 'marketingMeta.card.reconnectText';
-  if (status.lastError === 'meta_token_expiring') return 'marketingMeta.card.expiring';
-  return null;
 }
 
 export function SocialAccountsCard({ variant = 'full', className }: SocialAccountsCardProps) {
@@ -51,6 +45,8 @@ export function SocialAccountsCard({ variant = 'full', className }: SocialAccoun
   // Without the social page the compact card keeps the disconnect itself: «Scollega Meta» is always reachable.
   const compact = variant === 'compact' && flags.marketingSocialHub;
   const connected = data.connected || data.reconnectRequired;
+  // The compact card sits in the publish panel, which shows the note itself.
+  const opensFacebook = variant === 'full' && meta && data.canManage && (Boolean(warning) || !connected);
 
   return (
     <section
@@ -133,6 +129,7 @@ export function SocialAccountsCard({ variant = 'full', className }: SocialAccoun
       ) : (
         <p className="text-sm text-foreground/70">{t('marketingMeta.card.ownerOnly')}</p>
       )}
+      {opensFacebook ? <FacebookAccountNote /> : null}
       {connected && !compact ? <p className="text-xs text-foreground/65">{t('marketingMeta.card.connectedBy')}</p> : null}
       {connect.isError ? <Alert variant="danger">{marketingErrorText(connect.error, t)}</Alert> : null}
 

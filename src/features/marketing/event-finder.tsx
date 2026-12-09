@@ -17,7 +17,7 @@ import { addDays, isStayDate, nightsBetween, todayInRome } from '@/lib/stay-date
 import { cn } from '@/lib/utils';
 import { eventDateText } from './event-date';
 import type { ManualEvent } from './manual-event';
-import { isAllHomes } from './places/property-scope';
+import { isHome } from './places/property-scope';
 import { marketingErrorText } from './marketing-error';
 
 const EVENT_SEARCH_DEFAULT_DAYS = 60;
@@ -162,7 +162,7 @@ function ManualEventForm({ onUse, onCancel }: { onUse: (event: ManualEvent) => v
 type PlaceMode = 'home' | 'comune';
 
 interface EventFinderProps {
-  // A home's id, or «all» for a content of all the homes, which searches by comune.
+  // A home's id, or the choice of all the homes or of no home, which searches by comune.
   propertyId: string;
   selected: LocalEvent | null;
   manual: ManualEvent | null;
@@ -179,7 +179,7 @@ export function EventFinder({ propertyId, selected, manual, onSelect, onManual, 
   const [to, setTo] = useState(() => addDays(todayInRome(), EVENT_SEARCH_DEFAULT_DAYS));
   const [manualOpen, setManualOpen] = useState(false);
   const { flags } = useFeatureFlags();
-  const home = propertyId !== '' && !isAllHomes(propertyId);
+  const home = isHome(propertyId);
   const byComuneAllowed = flags.marketingAllHomes;
   const [chosenMode, setMode] = useState<PlaceMode>('home');
   const mode: PlaceMode = !byComuneAllowed ? 'home' : home ? chosenMode : 'comune';

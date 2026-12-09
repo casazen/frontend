@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
+import { alloggiatiApi } from '@/api/alloggiati.api';
 import { guestRegistrationApi } from '@/api/guest-registration.api';
 import { propertiesApi } from '@/api/properties.api';
 import { swissComplianceApi } from '@/api/swissCompliance.api';
@@ -14,12 +15,14 @@ import { declaredSwissDay } from '@/features/compliance/swiss/__tests__/swiss-fi
 import { zurichCard } from '@/features/properties/components/__tests__/guest-registration-fixtures';
 import { expectNoAxeViolations } from '@/test/axe';
 import type { Booking, Property } from '@/types';
+import type { AlloggiatiStatusDto, GuestNotificationKind } from '@/types/alloggiati.types';
 import type { TicinoNotificationDay } from '@/types/swissCompliance.types';
 import { BookingGuestNotificationCard } from '../booking-guest-notification-card';
 
 vi.mock('@/api/properties.api', () => ({ propertiesApi: { getById: vi.fn() } }));
 vi.mock('@/api/swissCompliance.api', () => ({ swissComplianceApi: { getTicinoDay: vi.fn(), getSwissDay: vi.fn() } }));
 vi.mock('@/api/guest-registration.api', () => ({ guestRegistrationApi: { get: vi.fn() } }));
+vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/features/alloggiati/components/alloggiati-booking-panel', () => ({
   AlloggiatiBookingPanel: () => <div data-testid="alloggiati-panel-stub" />,
 }));
@@ -91,9 +94,14 @@ function renderCard(booking = stay(), regimes = true) {
 
 const t = (key: string) => i18n.t(key);
 
+const stayStatus = (guestNotification: GuestNotificationKind) => ({ bookingId: stay().id, status: 'NotDue', guestNotification }) as AlloggiatiStatusDto;
+
+const recordWithoutCountry = () => ({ id: PROPERTY_ID, name: 'Casa' }) as Property;
+
 beforeEach(async () => {
   vi.clearAllMocks();
   denied.clear();
+  vi.mocked(alloggiatiApi.getStatus).mockResolvedValue(stayStatus('Alloggiati'));
   await i18n.changeLanguage('it');
 });
 
@@ -123,6 +131,29 @@ describe('BookingGuestNotificationCard', () => {
     expect(screen.queryByTestId('alloggiati-panel-stub')).not.toBeInTheDocument();
     expect(card).not.toHaveTextContent(/Alloggiati|Questura/i);
     await expectNoAxeViolations(container);
+  });
+
+  it('BookingGuestNotificationCard_RecordWithoutCountryOfATicinoStay_ShowsThePoliceNotificationAndNoAlloggiati', async () => {
+    vi.mocked(propertiesApi.getById).mockResolvedValue(recordWithoutCountry());
+    vi.mocked(alloggiatiApi.getStatus).mockResolvedValue(stayStatus('Ticino'));
+    vi.mocked(swissComplianceApi.getTicinoDay).mockResolvedValue(ticinoDay());
+
+    renderCard();
+
+    expect(await screen.findByTestId('booking-swiss-notification')).toHaveAttribute('data-regime', 'ticino');
+    expect(screen.queryByTestId('alloggiati-panel-stub')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: t('booking.detailPage.alloggiatiWeb') })).not.toBeInTheDocument();
+  });
+
+  it('BookingGuestNotificationCard_WithoutPropertyReadOfAnotherCantonStay_ShowsTheCantonNotification', async () => {
+    denied.add('property.read');
+    vi.mocked(alloggiatiApi.getStatus).mockResolvedValue(stayStatus('SwissCanton'));
+
+    renderCard();
+
+    expect(await screen.findByTestId('booking-swiss-notification')).toHaveAttribute('data-regime', 'canton');
+    expect(propertiesApi.getById).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('alloggiati-panel-stub')).not.toBeInTheDocument();
   });
 
   it('BookingGuestNotificationCard_TicinoDayDeclared_IsNotified', async () => {

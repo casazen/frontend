@@ -16,6 +16,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const ALL_HOMES_ON = { ...DEFAULT_FEATURE_FLAGS, marketingAllHomes: true };
 let canEdit: boolean | undefined;
 let segments: Array<Record<string, unknown>>;
+let homes: Array<Record<string, unknown>>;
 
 function view(flags = ALL_HOMES_ON) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -34,15 +35,14 @@ beforeEach(async () => {
   vi.resetAllMocks();
   canEdit = undefined;
   segments = [];
+  homes = [
+    { id: 'house', name: 'Villa Sofia', photoUrls: ['https://img.example/villa.jpg'] },
+    { id: 'sea', name: 'Casa del Mare', photoUrls: ['https://img.example/mare.jpg'] },
+  ];
   useCampaignDraftStore.getState().forget();
   await i18n.changeLanguage('it');
   vi.mocked(ApiClient.get).mockImplementation(async (path: string) => {
-    if (path === '/properties') {
-      return [
-        { id: 'house', name: 'Villa Sofia', photoUrls: ['https://img.example/villa.jpg'] },
-        { id: 'sea', name: 'Casa del Mare', photoUrls: ['https://img.example/mare.jpg'] },
-      ];
-    }
+    if (path === '/properties') return homes;
     if (path === '/campaigns/segments') return segments;
     if (path === '/campaigns/studio/settings') {
       return {
@@ -97,6 +97,30 @@ describe('campaign wizard for all the homes', () => {
     );
   }, 20_000);
 
+  it('offers «Nessuna casa» first even with one home and writes the e-mail about the brand', async () => {
+    homes = [homes[0]];
+    view();
+
+    fireEvent.click(await screen.findByTestId('campaign-goal-thanks'));
+    const none = await screen.findByTestId('campaign-property-brand');
+    expect(screen.getAllByRole('radio', { name: /Nessuna casa|Villa Sofia/ })[0]).toBe(none);
+    expect(screen.queryByTestId('campaign-property-all')).toBeNull();
+    fireEvent.click(none);
+
+    const next = await screen.findByTestId('campaign-wizard-next');
+    await waitFor(() => expect(next).toBeEnabled());
+    fireEvent.click(next);
+    fireEvent.click(await screen.findByTestId('campaign-generate'));
+
+    await waitFor(() =>
+      expect(ApiClient.post).toHaveBeenCalledWith(
+        '/campaigns/studio/generate',
+        expect.objectContaining({ propertyId: null, subjectKind: 'brand', channel: 'email' }),
+        expect.anything(),
+      ),
+    );
+  }, 20_000);
+
   it('hides the option while the flag is off', async () => {
     view(DEFAULT_FEATURE_FLAGS);
 
@@ -113,5 +137,6 @@ describe('campaign wizard for all the homes', () => {
     expect(await screen.findByTestId('campaign-property-house')).toBeVisible();
     await waitFor(() => expect(ApiClient.get).toHaveBeenCalledWith('/campaigns/studio/settings'));
     expect(screen.queryByTestId('campaign-property-all')).toBeNull();
+    expect(screen.queryByTestId('campaign-property-brand')).toBeNull();
   });
 });

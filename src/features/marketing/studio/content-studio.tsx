@@ -53,6 +53,7 @@ import { SenderNotice } from './sender-notice';
 import { SocialPostPreview } from './social-post-preview';
 import { SocialPublishPanel } from './social-publish-panel';
 import { MediaPicker } from '../media/media-picker';
+import { NO_HOME } from '../places/property-scope';
 import { ChangeTemplateButton } from '../templates/change-template-button';
 
 const EmailVisualEditor = lazy(() => import('./email-visual-editor'));
@@ -156,8 +157,8 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
   const email = isEmailChannel(channel);
   const social = isSocialChannel(channel);
   const media = useQuery({
-    queryKey: ['marketing-studio-media', asset?.propertyId ?? 'all'],
-    queryFn: () => contentStudioApi.media(asset?.propertyId ?? null),
+    queryKey: ['marketing-studio-media', asset?.propertyId ?? asset?.subjectKind ?? 'all'],
+    queryFn: () => contentStudioApi.media(asset?.propertyId ?? null, asset?.subjectKind),
     enabled: asset !== undefined && (Boolean(asset.propertyId) || flags.marketingAllHomes),
     staleTime: 5 * 60 * 1000,
   });
@@ -405,6 +406,7 @@ export function ContentStudio({ assetId, propertyName, onSaved, onDirtyChange, c
                 selected={photos}
                 onToggle={togglePhoto}
                 propertyId={asset.propertyId ?? null}
+                noHome={asset.subjectKind === NO_HOME}
               />
             </fieldset>
           </div>

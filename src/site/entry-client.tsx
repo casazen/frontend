@@ -15,11 +15,5 @@ if (root && pageId && SITE_PAGES.some((page) => page.id === pageId) && Number.is
   const i18n = createSiteI18n('it');
   const legal = readSiteLegal(import.meta.env as Record<string, unknown>);
   const showLogin = showLoginEntryPoints(import.meta.env.VITE_PUBLIC_SITE_URL);
-  hydrateRoot(root, <SiteApp page={pageId} i18n={i18n} legal={legal} year={year} showLogin={showLogin} />);
-
-  const locale = readStoredLocale();
-  if (locale !== 'it') {
-    document.documentElement.lang = locale;
-    void i18n.changeLanguage(locale);
-  }
+  hydrateRoot(root, <SiteApp page={pageId} i18n={i18n} legal={legal} year={year} showLogin={showLogin} locale={readStoredLocale()} />);
 }

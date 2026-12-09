@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
@@ -124,6 +124,34 @@ describe('social post wizard', () => {
         returnPath: '/app/short-rent/crm/social?studio=a1',
       }),
     );
+  });
+
+  it('offers «Nessuna casa» first even with one home and writes about the brand, without photos of the home', async () => {
+    created = { ...generated('instagram'), propertyId: null, subjectKind: 'brand' };
+    view({ marketingAllHomes: true, marketingContentStudio: true });
+
+    const place = await screen.findByRole('group', { name: 'Di quale casa parli?' });
+    await waitFor(() => expect(within(place).getAllByRole('radio')).toHaveLength(2));
+    const [first, home] = within(place).getAllByRole('radio');
+    expect(first).toBe(screen.getByTestId('social-wizard-place-brand'));
+    expect(home).toBeChecked();
+    fireEvent.click(first);
+    expect(first).toBeChecked();
+
+    await writeThePost('instagram');
+    expect(ApiClient.post).toHaveBeenCalledWith(
+      '/campaigns/studio/generate',
+      expect.objectContaining({ propertyId: null, subjectKind: 'brand', channel: 'instagram' }),
+      expect.anything(),
+    );
+    await waitFor(() => expect(ApiClient.get).toHaveBeenCalledWith('/campaigns/studio/media', { subjectKind: 'brand' }));
+  });
+
+  it('offers no «Nessuna casa» while the flag is off', async () => {
+    view({ marketingContentStudio: true });
+
+    expect(await screen.findByTestId('social-wizard-place-p1')).toBeVisible();
+    expect(screen.queryByTestId('social-wizard-place-brand')).toBeNull();
   });
 
   it('offers an advert as words to copy: approved on copy, labelled lines, never the internal title', async () => {

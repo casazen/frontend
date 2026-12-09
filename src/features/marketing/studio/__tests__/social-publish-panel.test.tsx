@@ -223,6 +223,7 @@ describe('social publish panel with Meta', () => {
     view();
 
     expect(await screen.findByTestId('social-first-publish')).toBeVisible();
+    expect(screen.getByTestId('facebook-account-note')).toHaveTextContent('Per usarne un altro scegli «Non sei tu?» oppure esci da Facebook');
     expect(screen.queryByTestId('publish-platform-linkedin')).not.toBeInTheDocument();
     expect(screen.getByTestId('publish-platform-instagram')).toBeChecked();
     fireEvent.click(screen.getByTestId('social-publish'));
@@ -254,6 +255,7 @@ describe('social publish panel with Meta', () => {
 
     expect(await screen.findByTestId('social-accounts-card-compact')).toBeVisible();
     expect(screen.queryByTestId('social-first-publish')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('facebook-account-note')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('social-publish'));
 
     expect(await screen.findByText('In pubblicazione')).toBeVisible();
@@ -266,6 +268,7 @@ describe('social publish panel with Meta', () => {
 
     expect(await screen.findByTestId('social-reconnect-banner')).toHaveTextContent('Facebook ha revocato o invalidato');
     expect(screen.getByTestId('social-first-publish')).toBeVisible();
+    expect(screen.getAllByTestId('facebook-account-note')).toHaveLength(1);
     expect(screen.getByTestId('social-publish')).toBeEnabled();
   });
 

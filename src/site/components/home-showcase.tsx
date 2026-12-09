@@ -33,7 +33,7 @@ const VISIBLE_LOGOS = 12;
 function LogoTile({ entry, size = 'md' }: { entry: IntegrationEntry & { logo: string }; size?: 'md' | 'lg' }) {
   return (
     <li
-      className={`flex items-center justify-center rounded-2xl border p-4 shadow-soft ${size === 'lg' ? 'h-24' : 'h-20'} ${
+      className={`flex items-center justify-center rounded-2xl border p-3 shadow-soft sm:p-4 ${size === 'lg' ? 'h-24' : 'h-16 sm:h-20'} ${
         entry.onDark ? 'border-ink-700 bg-ink-700' : 'border-ink-700/10 bg-white'
       }`}
     >
@@ -56,7 +56,7 @@ function CategoryPanel({ group, active }: { group: IntegrationGroup; active: boo
     <div role="tabpanel" tabIndex={0} id={`channels-${group.id}`} aria-labelledby={`channels-tab-${group.id}`} hidden={!active}>
       <p className="mb-5 max-w-3xl text-ink-500">{t(`site.home.channels.groups.${group.id}.intro`)}</p>
       {first.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4 lg:grid-cols-6">
           {first.map((entry) => (
             <LogoTile key={entry.name} entry={entry} />
           ))}
@@ -114,13 +114,22 @@ export function ChannelsStrip() {
   );
 }
 
-export function ChannelsCatalogue() {
+/**
+ * The catalogue of channels and tools. On the home (`lead`) it is the only channels band: the claim is its heading and the iCal
+ * caveat sits right under it, above the logos, so the two are never read apart.
+ */
+export function ChannelsCatalogue({ lead = false }: { lead?: boolean }) {
   const { t } = useTranslation();
   const [active, setActive] = useState<IntegrationGroupId>('ota');
   return (
-    <Section title={t('site.home.channels.catalogTitle')} intro={t('site.home.channels.catalogIntro')} tone="cream">
-      <div id="integrazioni" className="scroll-mt-24">
-        <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="mb-6 flex flex-wrap gap-2">
+    <Section
+      title={t(lead ? 'site.home.channels.title' : 'site.home.channels.catalogTitle')}
+      intro={t(lead ? 'site.home.channels.note' : 'site.home.channels.catalogIntro')}
+      tone={lead ? 'plain' : 'cream'}
+      align={lead ? 'center' : 'start'}
+    >
+      <div id="integrazioni">
+        <div role="tablist" onKeyDown={navigateTabs} aria-label={t('site.home.channels.tabs')} className="cz-snap-row mb-6 flex flex-wrap gap-2">
           {INTEGRATION_GROUPS.map((group) => (
             <button
               key={group.id}
@@ -131,7 +140,7 @@ export function ChannelsCatalogue() {
               aria-selected={active === group.id}
               aria-controls={`channels-${group.id}`}
               onClick={() => setActive(group.id)}
-              className={`min-h-11 rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
                 active === group.id
                   ? 'border-ink-800 bg-ink-800 text-white'
                   : 'border-ink-700/15 bg-white text-ink-700 hover:border-terra-500 hover:text-terra-800'
@@ -145,8 +154,8 @@ export function ChannelsCatalogue() {
           <CategoryPanel key={group.id} group={group} active={active === group.id} />
         ))}
       </div>
-      <p className="mt-8 max-w-3xl text-sm text-ink-500">{t('site.home.channels.note')}</p>
-      <p className="mt-2 max-w-3xl text-xs text-ink-500">{t('site.home.channels.trademarks')}</p>
+      {lead ? null : <p className="mt-8 max-w-3xl text-sm text-ink-500">{t('site.home.channels.note')}</p>}
+      <p className={`${lead ? 'mt-8' : 'mt-2'} max-w-3xl text-xs text-ink-500`}>{t('site.home.channels.trademarks')}</p>
     </Section>
   );
 }
@@ -248,30 +257,6 @@ export function ProductShowcase({ only }: { only?: readonly ExplorerKey[] } = {}
         )}
       </div>
       <p className="mt-6 text-sm text-ink-500">{t('site.home.showcase.caption')}</p>
-    </Section>
-  );
-}
-
-export function SiteExamples() {
-  const { t } = useTranslation();
-  const items = [
-    { key: 'host', src: '/site/host-site.webp' },
-    { key: 'supplier', src: '/site/supplier-site.webp' },
-  ] as const;
-  return (
-    <Section title={t('site.home.examples.title')} intro={t('site.home.examples.intro')} tone="cream">
-      <div className="grid gap-10 lg:grid-cols-2">
-        {items.map((item) => (
-          <figure key={item.key}>
-            <BrowserFrame src={item.src} alt={t(`site.home.examples.${item.key}.alt`)} />
-            <figcaption className="mt-4">
-              <h3 className="font-display text-xl font-semibold text-ink-800">{t(`site.home.examples.${item.key}.title`)}</h3>
-              <p className="mt-2 text-base leading-relaxed text-ink-500">{t(`site.home.examples.${item.key}.text`)}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <p className="mt-6 text-sm text-ink-500">{t('site.home.examples.caption')}</p>
     </Section>
   );
 }
