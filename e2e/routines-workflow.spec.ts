@@ -40,7 +40,7 @@ async function mockRoutines(page: Page) {
   await page.route('**/api/bookings/search?**', route => route.fulfill({ json: { items: [booking], page: 1, pageSize: 25, totalCount: 1 } }));
   await page.route('**/api/routines/*/simulate', async route => {
     simulated.push(route.request().postDataJSON());
-    await route.fulfill({ json: { routineId: routines.at(-1)!.id, routineName: routines.at(-1)!.name, conditionsMatched: true, wouldExecute: true, actions: [{ index: 0, type: 'RequestReview', wouldBlock: false }] } });
+    await route.fulfill({ json: { routineId: routines.at(-1)!.id, routineName: routines.at(-1)!.name, conditionsMatched: true, wouldExecute: true, actions: [{ index: 0, type: 'RequestReview', wouldBlock: false }], testMode: true, active: false } });
   });
   return { saved, simulated };
 }
@@ -80,7 +80,9 @@ test('opens the library directly, saves a configured template paused and simulat
   await page.getByRole('menuitem', { name: 'Prova su una prenotazione' }).click();
   await page.getByLabel('Scegli una prenotazione').selectOption(booking.id);
   await page.getByRole('button', { name: 'Simula con questi dati' }).click();
-  await expect(page.getByText('Prevista nella simulazione')).toBeVisible();
+  await expect(page.getByTestId('simulation-action-0')).toContainText('Solo simulata (modalità test)');
+  await expect(page.getByTestId('simulation-test-mode')).toBeVisible();
+  await expect(page.getByTestId('simulation-inactive')).toBeVisible();
   expect(simulated).toEqual([{ bookingId: booking.id }]);
   expect(saved).toHaveLength(1);
 });
