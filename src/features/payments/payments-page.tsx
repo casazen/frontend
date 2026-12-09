@@ -20,29 +20,29 @@ const NO_PAYMENTS: readonly PaymentListItem[] = [];
 
 type PaymentsView = 'payments' | 'ledger';
 
-function PaymentsSummary({ month, today }: { month: PaymentsMonth; today: string }) {
+function PaymentsSummary({ months, today }: { months: readonly PaymentsMonth[]; today: string }) {
   const { t, i18n } = useTranslation();
   const monthName = formatStayDate(startOfMonth(today), i18n.language, { month: 'long' });
-  const euros = (cents: number) => formatCurrency(cents / 100);
+  const amounts = (cents: (month: PaymentsMonth) => number) => months.map((month) => formatCurrency(cents(month) / 100, month.currency)).join(' · ');
   const range = monthRange(today);
 
   return (
     <StatStrip label={t('payment.list.summary.label')} data-testid="payments-summary">
       <StatTile
         label={t('payment.list.summary.collected', { month: monthName })}
-        value={euros(month.collectedCents)}
+        value={amounts((month) => month.collectedCents)}
         href={`${PAYMENTS_PATH}?chip=collected&f_date=${range}`}
         data-testid="payments-summary-collected"
       />
       <StatTile
         label={t('payment.list.summary.waiting')}
-        value={euros(month.waitingCents)}
+        value={amounts((month) => month.waitingCents)}
         href={`${PAYMENTS_PATH}?chip=toCollect`}
         data-testid="payments-summary-waiting"
       />
       <StatTile
         label={t('payment.list.summary.refunded', { month: monthName })}
-        value={euros(month.refundedCents)}
+        value={amounts((month) => month.refundedCents)}
         href={`${PAYMENTS_PATH}?chip=refunded&f_date=${range}`}
         data-testid="payments-summary-refunded"
       />
@@ -80,7 +80,7 @@ export function PaymentsPage() {
   const payments = usePayments();
   const rows = Array.isArray(payments.data) ? payments.data : NO_PAYMENTS;
   const today = todayInRome();
-  const month = useMemo(() => summarizeMonth(rows, today), [rows, today]);
+  const months = useMemo(() => summarizeMonth(rows, today), [rows, today]);
 
   return (
     <AppShell>
@@ -102,7 +102,7 @@ export function PaymentsPage() {
           <PaymentLedgerPeriod />
         ) : (
           <>
-            {rows.length > 0 && !payments.isError ? <PaymentsSummary month={month} today={today} /> : null}
+            {rows.length > 0 && !payments.isError ? <PaymentsSummary months={months} today={today} /> : null}
 
             <ListView
               list={list}
