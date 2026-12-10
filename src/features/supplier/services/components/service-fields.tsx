@@ -92,6 +92,10 @@ export function BasicsFields() {
         <Input {...register('name')} maxLength={SERVICE_LIMITS.nameMaxLength} autoComplete="off" data-testid="service-name" />
       </Field>
       <CategoryField />
+      <Controller control={control} name="guestPortalApproved" render={({ field }) => (
+        <SwitchRow checked={field.value === true} onCheckedChange={field.onChange}
+          label={t('supplier.trusted.approveExposure')} hint={t('supplier.trusted.approveExposureHint')} testId="service-guest-portal" />
+      )} />
       <Field label={t(`${T}.summary.label`)} hint={t(`${T}.summary.hint`)} example={t(`${T}.summary.example`)} counter={`${summary.length}/${SERVICE_LIMITS.summaryMaxLength}`} error={errors.summary}>
         <Input {...register('summary')} maxLength={SERVICE_LIMITS.summaryMaxLength} autoComplete="off" data-testid="service-summary" />
       </Field>

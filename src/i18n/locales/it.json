@@ -1,4 +1,21 @@
 {
+  "checkInFollowUp": {
+    "edit": "Completa i dati manualmente",
+    "next": "Seconda email prevista il {{date}} se serve ancora un’azione dell’ospite.",
+    "manuallyCompleted": "Completato dall’agenzia.",
+    "released": "Codice sbloccato dall’agenzia.",
+    "missing": "Completa i dati mancanti nel check-in guidato.",
+    "review": "Completa la revisione nella sezione Verifiche.",
+    "noEmail": "Aggiungi un indirizzo email per l’ospite.",
+    "title": "Codice del lucchetto",
+    "confirm": "Confermo di aver verificato l’identità dell’ospite.",
+    "release": "Sblocca il codice e invialo via email",
+    "success": "Sblocco confermato. Il codice è disponibile nel portale abilitato e l’invio via email è in elaborazione.",
+    "error": "Impossibile sbloccare il codice. Controlla i dati degli ospiti, la verifica dell’identità, l’indirizzo email e le condizioni di accesso.",
+    "chat": "Chat CasaZen",
+    "call": "Chiama",
+    "reminder": "Promemoria inviato il {{date}}"
+  },
   "preparationChoice": {
     "openStructures": "Verifica le strutture corrispondenti",
     "openRooms": "Scegli la camera Octorate",
@@ -8243,7 +8260,9 @@
     "title": "Cerca"
   },
   "common": {
+    "edit": "Modifica",
     "cancel": "Annulla",
+    "edit": "Modifica",
     "planLimitMessage": "Hai raggiunto il limite del tuo piano",
     "planUpgradeCta": "Passa a un piano superiore",
     "save": "Salva",
@@ -17996,7 +18015,7 @@
     "interventions": "Interventi",
     "supplierClients": "Clienti",
     "supplierEarnings": "Incassi",
-    "supplierSettings": "Impostazioni",
+    "supplierSettings": "Risposte e pagamenti",
     "users": "Utenti",
     "jobs": "Processi",
     "suppliers": "Fornitori",
@@ -23908,12 +23927,12 @@
           "Chi gestisce gli immobili può cercare servizi nel marketplace e inviare una richiesta con informazioni e date corrette. Controlla lo stato della richiesta prima di considerare il servizio confermato.",
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
-          "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune.",
+          "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
           "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
           "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
-          "Per scrivere su WhatsApp usa «Scrivi su WhatsApp»: chi gestisce gli immobili lo trova nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi e nei contatti di un fornitore del marketplace; il fornitore lo trova nei contatti del cliente di una richiesta e nella scheda di un cliente. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
+          "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
         ]
       },
@@ -27591,7 +27610,7 @@
       "noPartners": "Per questo tipo di lavoro non c'è ancora nessun servizio esterno: prova un altro servizio.",
       "orPartner": "Preferisci un servizio esterno?",
       "partnersIntro": "Intanto, questi servizi esterni si occupano di questo lavoro:",
-      "ranking": "Li mettiamo in ordine di affidabilità e disponibilità: il primo è il più consigliato.",
+      "ranking": "Vedi prima chi serve direttamente il comune, poi chi lo copre entro il proprio raggio e chi serve tutta la regione. A parità di vicinanza contano affidabilità e disponibilità.",
       "seePartners": "Vedi i partner esterni"
     },
     "retry": "Riprova",
@@ -28327,6 +28346,7 @@
         "backups": "La ricevono anche alcuni fornitori di riserva della zona: se il fornitore scelto non accetta in tempo, il lavoro va alla prima riserva che ha accettato.",
         "autoAccept": "È un tuo fornitore di fiducia per questo immobile, ha attivato l’accettazione automatica e a quell’ora è libero: la pulizia risulta subito accettata, senza aspettare la sua risposta.",
         "mustAcceptWhy": {
+          "hostOff": "Hai disattivato l’accettazione automatica per questo fornitore.",
           "notTrusted": "Si accetta da sola solo con i tuoi fornitori di fiducia assegnati a questo immobile; i fornitori del marketplace devono sempre rispondere.",
           "off": "Il fornitore non ha attivato l’accettazione automatica nelle sue impostazioni.",
           "tosPending": "Il fornitore deve prima accettare i nuovi termini di servizio.",
@@ -33624,7 +33644,11 @@
       "privateSupplier": "Fornitore di fiducia",
       "privateDirectory": "Fornitori di fiducia",
       "marketplace": "Marketplace CasaZen",
-      "hostTerms": "Per i tuoi fornitori scegli la commissione che il fornitore dovrà accettare.",
+      "hostTerms": "Configura la commissione e scegli quali servizi esporre nel portale ospiti della casa.",
+      "availableServices": "Servizi disponibili",
+      "approveExposure": "Autorizzo l’esposizione nei portali ospiti",
+      "approveExposureHint": "Gli host di cui sei fornitore di fiducia possono esporre questo servizio e impostare la propria commissione.",
+      "showService": "Esponi nel portale",
       "marketplaceTerms": "Per questi servizi la commissione è fissata da CasaZen e spetta a CasaZen.",
       "configured": "Servizi configurati per la casa",
       "noneConfigured": "Nessun servizio configurato.",
@@ -33640,6 +33664,13 @@
       "loadingProperties": "Caricamento delle proprietà…",
       "propertiesError": "Impossibile caricare le proprietà da assegnare.",
       "browseMarketplace": "Cerca fornitori nel marketplace CasaZen",
+      "editSettings": "Modifica impostazioni fornitore",
+      "autoAccept": "Accettazione automatica",
+      "autoAcceptHint": "Le nuove richieste idonee vengono accettate in automatico se il fornitore ha attivato la funzione ed è disponibile. Se la disattivi qui, il fornitore deve confermare ogni nuova richiesta.",
+      "autoAcceptOn": "Accettazione automatica consentita",
+      "autoAcceptOff": "Conferma del fornitore richiesta",
+      "settingsSaved": "Impostazioni fornitore salvate",
+      "settingsError": "Impossibile salvare le impostazioni del fornitore",
       "supplierLabel": "Fornitore {{id}}",
       "marketSuppliers": "Fornitori CasaZen",
       "marketRecommended": "Consigliati",
@@ -33657,6 +33688,8 @@
       "marketActive": "Attivo",
       "marketDisable": "Disattiva",
       "marketEnable": "Attiva",
+      "directoryLoading": "Caricamento dei fornitori di fiducia…",
+      "directoryLoadError": "Impossibile caricare i fornitori di fiducia.",
       "marketLoading": "Caricamento del marketplace…",
       "marketLoadError": "Impossibile caricare il marketplace.",
       "marketEmpty": "Nessun fornitore disponibile al momento."
@@ -37216,8 +37249,6 @@
     "newTab": "(si apre WhatsApp in una nuova scheda)",
     "guestStay": "Ciao {{name}}, ti scrivo per il tuo soggiorno a {{property}} dal {{from}} al {{to}}.",
     "guestStayNoProperty": "Ciao {{name}}, ti scrivo per il tuo soggiorno dal {{from}} al {{to}}.",
-    "greeting": "Ciao {{name}},",
-    "supplierRequest": "Ciao, ti scrivo per la richiesta «{{title}}» che mi hai inviato su CasaZen.",
-    "marketplace": "Ciao, ti ho trovato su CasaZen e vorrei qualche informazione sui tuoi servizi."
+    "greeting": "Ciao {{name}},"
   }
 }

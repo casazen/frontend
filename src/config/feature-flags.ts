@@ -43,6 +43,7 @@ export type FeatureFlagKey =
   | 'portalChatCheckInLink'
   | 'guestContactInfo'
   | 'touristTaxOnlinePayment'
+  | 'checkInFollowUp'
   | 'checkInIdentityVerification'
   | 'checkInIdentitySelfHosted'
   | 'checkInIdentityAutoApproval'
@@ -293,6 +294,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * While it is off nothing changes: the settings page, the queue and the QR page are the ones they always were, nothing asks the server, and the backend answers 404 to every call of the identification.
    */
   checkInIdentityVerification: false,
+  checkInFollowUp: false,
   /**
    * The self-hosted identity verification (backend `CheckInIdentitySelfHosted`, E70-E74, NF-188..NF-199, decision D3), off until the product owner turns it on in the test environment, and only together with
    * `checkInIdentityVerification` (alone it does nothing). The guest page does not read it: it follows `selfHosted` of the identity state the check-in link carries (the opening of the step, the choice between

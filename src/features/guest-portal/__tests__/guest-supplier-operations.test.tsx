@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { ApiClient } from '@/api/client';
 import i18n from '@/i18n/config';
@@ -10,7 +10,7 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   const endpoint = '/properties/casa-1/guest-supplier-orders';
   const get = vi.spyOn(ApiClient, 'get').mockImplementation(async (url) => {
     if (url.endsWith('/catalog')) {
-      return [{ id: 'tour', name: 'Tour in barca', supplier: 'Lago', hostOrigin: false, commissionBasisPoints: 1250 }];
+      return [{ id: 'transfer', name: 'Transfer', supplier: 'Mario', orgId: 'mario', hostOrigin: true, commissionBasisPoints: 400 }];
     }
     if (url.endsWith('/marketplace')) {
       return {
@@ -30,10 +30,13 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   try {
     render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
-    await screen.findByRole('heading', { name: 'Transfer · Mario' });
-    expect(screen.getByRole('spinbutton', { name: 'Commissione host (%)' })).toHaveValue(4);
+    const visibility = await screen.findByRole('checkbox', { name: 'Esponi nel portale' });
+    expect(screen.getByRole('spinbutton')).toHaveValue(4);
+    fireEvent.click(visibility);
+    fireEvent.click(screen.getByRole('button', { name: 'Salva servizio' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { commissionBasisPoints: 400, enabled: false }));
     fireEvent.click(screen.getByRole('button', { name: 'Marketplace CasaZen' }));
-    expect(screen.queryByText('Transfer · Mario')).not.toBeInTheDocument();
+    expect(screen.queryByText('Transfer')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'tour' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cerca' }));
     await screen.findByText('Commissione CasaZen: 12.5%');
@@ -41,6 +44,37 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Attiva' }));
     await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/tour', { commissionBasisPoints: 1250, enabled: true }));
+  } finally {
+    get.mockRestore();
+    put.mockRestore();
+    client.clear();
+  }
+});
+
+it('lets the host expose an authorized service at the configured commission', async () => {
+  await i18n.changeLanguage('it');
+  const endpoint = '/properties/casa-1/guest-supplier-orders';
+  const get = vi.spyOn(ApiClient, 'get').mockImplementation(async (url) => url.endsWith('/catalog') ? [
+    { id: 'transfer', name: 'Transfer', orgId: 'mario', supplier: 'Mario', hostOrigin: true, commissionBasisPoints: 0 },
+    { id: 'tour', name: 'Tour', orgId: 'mario', supplier: 'Mario', hostOrigin: true, commissionBasisPoints: 0 },
+    { id: 'dinner', name: 'Cena', orgId: 'anna', supplier: 'Anna', hostOrigin: true, commissionBasisPoints: 0 },
+  ] : { offers: [], orders: [] });
+  const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({});
+  const client = new QueryClient();
+  try {
+    render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
+    const mario = await screen.findByRole('article', { name: 'Mario' });
+    expect(within(mario).getByText('Tour')).toBeVisible();
+    expect(get).toHaveBeenCalledWith(endpoint + '/catalog', { origin: 'host' }, expect.anything());
+    const transfer = within(mario).getByText('Transfer').closest('li')!;
+    fireEvent.change(within(transfer).getByRole('spinbutton'), { target: { value: '7.25' } });
+    fireEvent.click(within(transfer).getByRole('button', { name: 'Salva servizio' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { commissionBasisPoints: 725, enabled: true }));
+    expect(screen.getByRole('article', { name: 'Anna' })).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'cena' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cerca' }));
+    expect(screen.getByRole('article', { name: 'Anna' })).toBeVisible();
+    expect(screen.queryByRole('article', { name: 'Mario' })).not.toBeInTheDocument();
   } finally {
     get.mockRestore();
     put.mockRestore();

@@ -6877,14 +6877,14 @@ Attenzione: CasaZen non è un servizio di pronto intervento. Se c'è un pericolo
 Funzionalità: Servizi per la casa; Cosa fa: Mostra le categorie di lavoro (Pulizie, Idraulico, Elettricista…) con quanti fornitori ci sono nella tua zona; Dove si trova: Marketplace › Scopri › «Servizi per la casa»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un fornitore nel Marketplace
 Funzionalità: Cerca; Cosa fa: Cerca per nome del fornitore, servizio o categoria; Dove si trova: Marketplace › casella «Cerca nel Marketplace»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Cercare un fornitore per nome o servizio
 Funzionalità: Filtri e ordine; Cosa fa: Ordina i fornitori e mostra solo quelli «Verificato»; Dove si trova: Marketplace › pagina di una categoria o «Cerca»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un fornitore nel Marketplace
-Funzionalità: Scheda del fornitore; Cosa fa: Foto, servizi con prezzi, zone, contatti (anche «Scrivi su WhatsApp») e vetrina del fornitore; Dove si trova: Marketplace › tocca un fornitore; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Aprire la scheda di un fornitore
+Funzionalità: Scheda del fornitore; Cosa fa: Foto, servizi con prezzi, zone, contatti («Scrivi su WhatsApp» solo per i tuoi fornitori di fiducia) e vetrina del fornitore; Dove si trova: Marketplace › tocca un fornitore; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Aprire la scheda di un fornitore
 Funzionalità: Attivi; Cosa fa: Mostra le integrazioni attive e i fornitori CasaZen a cui hai già chiesto un lavoro; Dove si trova: Marketplace › «Attivi»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Ritrovare i fornitori già usati
 Funzionalità: Richiedi un intervento; Cosa fa: Guida in sei passi che manda la richiesta a un fornitore; Dove si trova: Immobili › Interventi › «Richiedi un intervento»; Chi può usarla: gestore, amministratore (serve il permesso di richiedere interventi); Disponibilità: Disponibile; Come si usa: Richiedere un intervento
 Funzionalità: Descrivi a parole; Cosa fa: L'AI propone servizio, urgenza e chi chiamare da poche righe di testo; Dove si trova: Richiedi un intervento › passo «Chi»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Descrivere il lavoro a parole
 Funzionalità: Invio anche alle riserve; Cosa fa: La richiesta va anche ad altri fornitori, che subentrano se il primo non risponde; Dove si trova: Richiedi un intervento › «Riepilogo»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Inviare le richieste anche ai fornitori di riserva
 Funzionalità: Elenco Interventi; Cosa fa: Tutte le richieste fatte, con stato, prezzo e azione da fare; Dove si trova: Immobili › Interventi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
 Funzionalità: Pagina dell'intervento; Cosa fa: «Prossimo passo», dettagli, foto del lavoro, fornitore e cronologia; Dove si trova: Interventi › apri una riga; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Seguire un intervento
-Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero del fornitore, con un messaggio già pronto sulla richiesta; Dove si trova: Pagina dell'intervento › scheda «Fornitore»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un fornitore su WhatsApp
+Funzionalità: Scrivi su WhatsApp; Cosa fa: Apre la chat WhatsApp con il numero di un tuo fornitore di fiducia, con un messaggio già pronto sulla richiesta (non per i fornitori del Marketplace); Dove si trova: Pagina dell'intervento › scheda «Fornitore»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Scrivere a un fornitore su WhatsApp
 Funzionalità: Sollecita; Cosa fa: Ricorda al fornitore di rispondere; Dove si trova: Pagina dell'intervento › «Sollecita»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Sollecitare un fornitore
 Funzionalità: Nuovo orario proposto; Cosa fa: Accetti o rifiuti l'orario che il fornitore propone al posto del tuo; Dove si trova: Pagina dell'intervento › «Accetta l'orario»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Rispondere a un nuovo orario proposto
 Funzionalità: Conferma dell'importo; Cosa fa: Confermi un importo finale molto sopra il preventivo prima di pagare; Dove si trova: Pagina dell'intervento › «Conferma l'importo»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Confermare l'importo finale
@@ -6908,12 +6908,12 @@ Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Att
 
 #### Come si trovano i fornitori: la zona
 
-I fornitori si cercano per comune. Il Marketplace mostra quelli che lavorano nei comuni dei tuoi immobili. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi Immobili). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e, più sotto, i partner esterni.
+Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi Immobili). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e, più sotto, i partner esterni.
 
 #### Che cosa vedi di un fornitore
 
 Su ogni scheda trovi il nome, le categorie, il prezzo «da…» (oppure «Su preventivo») e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:
-- «Consigliato»: lo ha solo il fornitore messo meglio nell'ordine (affidabilità e disponibilità), e solo se è davvero davanti agli altri.
+- «Consigliato»: lo ha solo il fornitore messo meglio nell'ordine (vicinanza, poi affidabilità e disponibilità), e solo se è davvero davanti agli altri.
 - «Verificato»: il profilo del fornitore è attivo e ha una partita IVA indicata. Compare da solo e non misura la qualità del lavoro (Cos'è «Verificato» e come lo ottengo?).
 Aprendo il fornitore vedi anche la presentazione («Chi è»), i servizi con prezzo e durata, le categorie e le zone («Dove e cosa fa») e i contatti (telefono ed e-mail). Se il fornitore ha pubblicato una vetrina, c'è il pulsante «Vedi la vetrina» (vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura). Non vedi nessun importo di commissione: il prezzo è quello del servizio.
 
@@ -7040,7 +7040,7 @@ La richiesta parte solo quando premi «Invia la richiesta» all'ultimo passo. Fi
 2. Passo «Immobile» («Per quale immobile?»): scegli la casa. Se ne hai una sola è già scelta. Senza immobili compare «Prima serve un immobile» con «Aggiungi un immobile».
 3. Passo «Chi» («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno» per i partner. Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i partner esterni.
 4. Passo «Servizio» («Di che servizio hai bisogno?»): scegli il tipo di lavoro. Ogni tessera dice quanti fornitori ci sono.
-5. Passo «Proposte» («Chi se ne occupa?»): scegli il fornitore. Sono in ordine di affidabilità e disponibilità, il primo è il più consigliato. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
+5. Passo «Proposte» («Chi se ne occupa?»): scegli il fornitore. Vedi prima chi serve direttamente il comune, poi chi lo raggiunge entro il proprio raggio, dal centro più vicino, infine chi serve tutta la regione. A parità di vicinanza conta il punteggio del fornitore. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
 6. Passo «Dettagli» («Quando e come?»):
    - scegli il servizio del fornitore, oppure «Altro lavoro» se non è nell'elenco;
    - scegli il giorno (non può essere già passato);
@@ -7079,18 +7079,19 @@ L'AI non decide e non invia nulla: propone, e la richiesta parte solo quando pre
 1. Apri Affitti brevi › Immobili › Interventi.
 2. Scegli un filtro rapido («In attesa», «In corso», «Da pagare», «Conclusi»), oppure cerca per tipo, immobile o fornitore. Puoi filtrare per «Tipo», «Immobile», «Fornitore» e «Giorno del lavoro».
 3. Premi una riga: si apre un riquadro con «Apri la scheda» per la pagina completa. Nell'elenco vedi anche il soggiorno collegato, quando e a che prezzo («Da definire» se non è ancora noto). Nella tabella ogni riga ha l'icona del tipo di lavoro e le iniziali del fornitore; sugli schermi più stretti l'elenco diventa a schede, con la foto di copertina dell'immobile (o l'icona del lavoro, se l'immobile non ha foto).
-4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
+4. Nella pagina leggi in ordine: lo stato, il percorso con la data di ogni passo già fatto, il riquadro «Prossimo passo» e le schede «Quando e dove» (giorno, orario, immobile e soggiorno), «Fornitore» (con telefono, e-mail e, per i tuoi fornitori di fiducia, «Scrivi su WhatsApp»), «Prezzo», «Il lavoro» (le note, in elenco se le hai scritte a punti), le «Foto del lavoro» (se il fornitore le ha caricate) e la «Cronologia». L'urgenza compare nella scheda «Quando e dove» solo se è alta.
 5. Dal menu «⋯» puoi aprire l'immobile («Apri l'immobile»), il soggiorno («Apri il soggiorno»), chiamare il fornitore o annullare.
 Ti avvisiamo noi quando il fornitore risponde o cambia qualcosa: non serve ricaricare la pagina.
 
 #### Scrivere a un fornitore su WhatsApp
 
-1. Apri la pagina dell'intervento.
+WhatsApp si usa solo con i tuoi fornitori di fiducia, quelli che hai invitato tu. Con i fornitori del Marketplace CasaZen si comunica solo dentro CasaZen: per loro il pulsante non c'è.
+1. Apri la pagina dell'intervento affidato a un tuo fornitore di fiducia.
 2. Nella scheda «Fornitore» premi «Scrivi su WhatsApp». Si apre, in una nuova scheda, la chat con il numero del fornitore su WhatsApp (sul telefono l'app WhatsApp o WhatsApp Business, sul computer WhatsApp Web o l'app desktop).
 3. Il messaggio è già scritto: dice quale richiesta, per quale casa e per quale giorno. Modificalo se vuoi e invialo da WhatsApp.
 4. Torna alla scheda di CasaZen per continuare. Ogni volta che premi di nuovo il pulsante si riapre la stessa chat, con i messaggi precedenti.
-Lo stesso pulsante c'è nel riquadro che si apre premendo una riga di Interventi, nel menu «⋯» di ogni riga dell'elenco e, prima di chiedere un lavoro, nei «Contatti» della scheda di un fornitore del Marketplace (con un messaggio che dice che l'hai trovato su CasaZen).
-Attenzione: la conversazione resta solo in WhatsApp: CasaZen non la vede e non la salva, e quello che concordi in chat (orario, prezzo) non cambia la richiesta. Per spostare l'orario o confermare un importo usa i pulsanti della pagina dell'intervento. Il pulsante compare solo se il fornitore ha indicato un numero di telefono; un numero senza prefisso internazionale è considerato italiano.
+Per i fornitori di fiducia lo stesso pulsante c'è nel riquadro che si apre premendo una riga di Interventi, nel menu «⋯» della riga e nei «Contatti» della scheda del fornitore.
+Attenzione: la conversazione resta solo in WhatsApp: CasaZen non la vede e non la salva, e quello che concordi in chat (orario, prezzo) non cambia la richiesta. Per spostare l'orario o confermare un importo usa i pulsanti della pagina dell'intervento. Il pulsante compare solo per un fornitore di fiducia che ha indicato un numero di telefono; un numero senza prefisso internazionale è considerato italiano.
 
 #### Sollecitare un fornitore
 
@@ -7323,7 +7324,7 @@ Se CasaZen aggiorna i Termini di Servizio, compare un avviso «Accetta la nuova 
 Le richieste arrivano da due strade:
 - da un gestore CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un cliente della tua vetrina («Dal tuo sito»), dove è attiva la prenotazione online (vedi La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura).
-Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail); accanto al telefono, «Scrivi su WhatsApp» apre in una nuova scheda la chat con il cliente, con un messaggio già pronto sulla richiesta. La chat resta in WhatsApp: per orari e importi usa i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+Prima di accettare vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. Dopo che accetti vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Con i clienti si comunica dentro CasaZen: orari e importi si concordano con i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 #### Il tempo per rispondere
 
@@ -7390,7 +7391,7 @@ Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, inc
 
 #### Dove sono i dati del cliente
 
-Telefono ed e-mail del cliente (con «Scrivi su WhatsApp» accanto al telefono) li vedi solo dopo che accetti («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
+Telefono ed e-mail del cliente li vedi solo dopo che accetti («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
 
 ### Come fare
 
@@ -7435,13 +7436,13 @@ Se dopo qualche giorno non arriva nulla, controlla «Perché i gestori non mi tr
 Ti serve: la ragione sociale (o il tuo nome), un numero di telefono, il comune e le categorie in cui lavori e due righe su di te; facoltative le prime foto e la partita IVA (serve per il «Verificato»). Ci vogliono pochi minuti e i progressi si salvano.
 1. Apri Attivazione (si apre da solo dopo la registrazione). Vedi «Passo 1 di 5». I progressi si salvano: puoi interrompere e riprendere.
 2. «Dati dell'attività» («Chi sei?»): ragione sociale, telefono (con il prefisso se non italiano) e, se vuoi, la partita IVA.
-3. «Servizi e comuni»: scegli almeno una categoria di servizio e almeno un comune in cui lavori, cercandolo nell'elenco ufficiale.
+3. «Servizi e comuni»: scegli almeno una categoria di servizio e la tua zona di lavoro. Puoi scegliere uno o più comuni dall’elenco ufficiale. Quando le zone estese sono attive, puoi anche scegliere una regione intera o indicare un comune e un raggio in chilometri. Chi offre un servizio in tutta la Toscana compare anche a Firenze.
 4. «Vetrina e foto»: aggiungi le prime foto (puoi farlo anche dopo).
 5. «Presentazione»: scrivi chi sei e cosa fai. Lo leggono i gestori quando ti scelgono.
 6. «Termini e attivazione»: leggi i Termini di Servizio, spunta «Accetto i Termini di Servizio di CasaZen…» e premi «Attiva profilo».
 7. Compare «Profilo fornitore attivato: da ora gli host possono trovarti».
 Non hai ancora finito: per ricevere richieste vere imposta gli orari di lavoro (Impostare gli orari di lavoro) e crea il primo servizio con il prezzo (Creare un servizio). Senza, il gestore non trova nessun orario libero da scegliere.
-Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, almeno un comune, la descrizione, i Termini; con «Vai al passo…» ci torni.
+Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, una zona di lavoro, la descrizione, i Termini; con «Vai al passo…» ci torni.
 
 #### Leggere la Dashboard
 
@@ -7622,7 +7623,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 
 #### Perché i gestori non mi trovano?
 
-Controlla che il profilo sia Attivo, di aver scelto almeno un comune e una categoria, di avere orari di lavoro e almeno un servizio pubblicato. Senza orari non ci sono slot liberi.
+Controlla che il profilo sia Attivo, di aver scelto una zona di lavoro e una categoria, di avere orari di lavoro e almeno un servizio pubblicato. Senza orari non ci sono slot liberi.
 
 #### Posso rifiutare una richiesta?
 

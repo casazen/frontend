@@ -129,16 +129,10 @@ describe('BottomNav (UI-04b)', () => {
       expect(container).toBeEmptyDOMElement();
     });
 
-    it('BottomNav_NoDestinationButPagesBehindAltro_ShowsTheBarWithAltroAlone', () => {
-      // A role with few permissions has none of the four destinations but still has pages (the organization of the owner who
-      // holds no lease or property permission): the header has no menu button since UI-05, so the bar is the way to them.
+    it('BottomNav_OnlyProfileSettingsAvailable_ShowsNoBar', () => {
       arrange(['long-rent'], (_ctx, permission) => permission === ORG_BILLING_ADMIN_PERMISSION);
-      renderBar('long-rent', '/app/long-rent/settings/organization');
-
-      expect(within(bar()).queryAllByRole('link')).toHaveLength(0);
-      expect(more()).toBeInTheDocument();
-      expect(more()).toHaveAttribute('aria-current', 'page');
-      expect(useUiStore.getState().bottomBarVisible).toBe(true);
+      const { container } = renderBar('long-rent', '/app/long-rent/settings/organization');
+      expect(container).toBeEmptyDOMElement();
     });
 
     it('BottomNav_NoDestinationButSeveralAreas_ShowsTheBarWithAltroForTheAreaSwitcher', () => {

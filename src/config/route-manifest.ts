@@ -536,9 +536,9 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: [],
     orgBillingAdmin: true,
     adminOnly: true,
-    navKey: 'nav.settings',
-    navPlacement: 'footer',
-    navOrder: 40,
+    navKey: 'nav.organization',
+    navParent: '/app/short-rent/profile',
+    navOrder: 2,
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/settings/settings-index')).SettingsIndex }),
   },
@@ -1292,9 +1292,9 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/long-rent/settings',
     context: 'long-rent',
     requiredPermissions: [],
-    navKey: 'nav.settings',
-    navPlacement: 'footer',
-    navOrder: 40,
+    navKey: 'nav.organization',
+    navParent: '/app/long-rent/profile',
+    navOrder: 2,
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/settings/settings-index')).SettingsIndex }),
   },
@@ -1998,9 +1998,6 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/supplier/profile',
     context: 'supplier',
     requiredPermissions: [],
-    navParent: '/app/supplier/settings',
-    navOrder: 1,
-    settingsGroup: 'business',
     navKey: 'nav.profile',
     icon: 'User',
     component: async () => ({ default: (await import('@/features/supplier/supplier-profile-page')).SupplierProfilePage }),
@@ -2014,9 +2011,8 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'supplier',
     requiredPermissions: [],
     navKey: 'nav.supplierSettings',
-    navGroup: 'management',
-    navPlacement: 'primary',
-    navOrder: 7,
+    navParent: '/app/supplier/profile',
+    navOrder: 2,
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/supplier/settings/supplier-settings-page')).SupplierSettingsPage }),
   },
@@ -2213,7 +2209,10 @@ function resolveNavEntries(
   for (const entry of available) {
     if (isSettingsHubPath(entry.path) && !available.some(child => child.navParent === entry.path)) continue;
     if (entry.navPlacement !== undefined) menu.push(entry);
-    else if (entry.navParent === profilePath) continue;
+    else if (entry.navParent === profilePath) {
+      // Area configuration is reached from Profile and remains searchable by its area-specific name.
+      if (entry.path === `/app/${contextKey}/settings`) hanging.push(entry);
+    }
     else if (entry.navParent !== undefined && availablePaths.has(entry.navParent)) hanging.push(entry);
     else menu.push({ ...entry, navPlacement: 'secondary' });
   }

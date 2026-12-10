@@ -40,9 +40,10 @@ describe('route manifest: Notifiche, the second tab of the profile (E05/F03/US02
 
   it('RouteManifest_Notifications_IsTheSecondTabOfTheProfileForEveryUser', () => {
     for (const hasPermission of [allowAll, nothing]) {
-      expect(paths(getNavChildren(PROFILE, hasPermission))).toEqual([NOTIFICATION_PREFERENCES_PATH]);
-      expect(paths(getNavSection(PROFILE, hasPermission))).toEqual([PROFILE, NOTIFICATION_PREFERENCES_PATH]);
-      expect(paths(getNavSection(NOTIFICATION_PREFERENCES_PATH, hasPermission))).toEqual([PROFILE, NOTIFICATION_PREFERENCES_PATH]);
+      const children = hasPermission === allowAll ? [NOTIFICATION_PREFERENCES_PATH, '/app/short-rent/settings'] : [NOTIFICATION_PREFERENCES_PATH];
+      expect(paths(getNavChildren(PROFILE, hasPermission))).toEqual(children);
+      expect(paths(getNavSection(PROFILE, hasPermission))).toEqual([PROFILE, ...children]);
+      expect(paths(getNavSection(NOTIFICATION_PREFERENCES_PATH, hasPermission))).toEqual([PROFILE, ...children]);
     }
   });
 
@@ -59,7 +60,7 @@ describe('route manifest: Notifiche, the second tab of the profile (E05/F03/US02
       NOTIFICATION_PREFERENCES_PATH,
     ]);
     for (const context of ['long-rent', 'supplier', 'admin', 'account'] as const) {
-      expect(getNavChildren(profilePathForContext(context), allowAll)).toEqual([]);
+      expect(paths(getNavChildren(profilePathForContext(context), allowAll))).not.toContain(NOTIFICATION_PREFERENCES_PATH);
     }
   });
 

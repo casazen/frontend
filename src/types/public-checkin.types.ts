@@ -265,6 +265,8 @@ export const CHECK_IN_LINK_EMAIL_ERRORS = [
 ] as const;
 
 export interface CheckInSessionStatusDto {
+  manualReleaseAt?: string | null;
+  reminderSentAt?: string | null;
   sessionId?: string | null;
   status?: GuestCheckInSessionStatus | null;
   issuedAt?: string | null;

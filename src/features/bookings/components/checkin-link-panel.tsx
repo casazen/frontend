@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus } from '@/lib/api-errors';
+import { addDays, formatStayDate, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { cn, copyTextToClipboard, formatDateTime } from '@/lib/utils';
 import { getCheckInSessionStatusLabel } from '@/lib/i18n-labels';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
@@ -43,6 +44,7 @@ type CopiedLink = 'delivery' | 'issued' | null;
 
 interface CheckInLinkPanelProps {
   bookingId: string;
+  arrivalDay?: string;
   canWrite: boolean;
   children?: ReactNode;
   useGuestPortal?: boolean;
@@ -140,8 +142,8 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal = false, identity, onShowGuestData }: CheckInLinkPanelProps) {
-  const { t } = useTranslation();
+export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, onShowGuestData }: CheckInLinkPanelProps) {
+  const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
   const submitted = session?.status === 'Completo' || session?.status === 'AlloggiatiInviato';
@@ -179,7 +181,7 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
   const busy = resend.isPending || create.isPending;
   const swiss = guestData.isSuccess && isSwissNotification(guestData.data.guestNotification);
   // Until the status says which notification the stay owes, the line names none: a Swiss stay must never read "Alloggiati Web", not even for a moment.
-  const completedKey = !guestData.isSuccess
+  const completedKey = session.manualReleaseAt ? 'checkInFollowUp.manuallyCompleted' : !guestData.isSuccess
     ? 'checkin.link.submitted'
     : guestData.data.dataComplete === false
       ? 'dashboard.today.note.submittedIncomplete'
@@ -264,8 +266,16 @@ export function CheckInLinkPanel({ bookingId, canWrite, children, useGuestPortal
           </Button>
         </div>
       ) : null}
-      {!useGuestPortal && showEmailState && <EmailState session={session} />}
+      {session.reminderSentAt && session.sentAt && session.emailStatus === 'Sent' ? (
+        <p className="text-sm text-muted-foreground">{t('checkInFollowUp.reminder', { date: formatDateTime(session.sentAt) })}</p>
+      ) : (!useGuestPortal || session.reminderSentAt) && showEmailState && <EmailState session={session} />}
       {status === 'Scaduto' && <p className="text-sm text-muted-foreground">{t('checkin.link.expired')}</p>}
+      {flags.checkInFollowUp && arrivalDay && !completed && session.emailStatus === 'Sent' &&
+        romeDateOf(session.reminderSentAt) === addDays(arrivalDay, -2) && todayInRome() < addDays(arrivalDay, -1) && (
+          <p className="text-sm text-muted-foreground">
+            {t('checkInFollowUp.next', { date: formatStayDate(addDays(arrivalDay, -1), i18n.language) })}
+          </p>
+        )}
       {!completed && !session.canIssueLink && (
         <p className="text-sm text-muted-foreground" data-testid="checkin-link-not-eligible">
           {t('checkin.link.notEligible')}

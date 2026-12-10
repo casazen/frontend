@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -12,6 +12,9 @@ import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
 import { StatusBadge } from '@/components/shared/status/status-badge';
+import { WhatsAppButton } from '@/components/shared/whatsapp-button';
+import { Button } from '@/components/ui/button';
+import { messagesOfBookingPath } from '@/lib/message-hub-routes';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -23,6 +26,7 @@ import { BookingComplianceSection } from './booking-compliance-section';
 import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
 import { BookingHero } from './components/booking-hero';
+import { ManualCheckInRelease } from './components/manual-checkin-release';
 import { BookingIdentityStatus } from './components/booking-identity-status';
 import { BookingMessagesSection } from './components/booking-messages-section';
 import { BookingNextStep } from './components/booking-next-step';
@@ -253,6 +257,7 @@ export function BookingDetailPage() {
                   >
                     <CheckInLinkPanel
                       key={booking.id}
+                      arrivalDay={stayDateOf(booking.checkInDate)}
                       bookingId={booking.id}
                       canWrite={canWrite}
                       useGuestPortal={flags.guestPortal}
@@ -262,7 +267,22 @@ export function BookingDetailPage() {
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
+                    {flags.checkInFollowUp && <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={messagesOfBookingPath(booking.id)}><MessageSquare aria-hidden="true" />{t('checkInFollowUp.chat')}</Link>
+                      </Button>
+                      {booking.guest?.phone && (
+                        <Button asChild size="sm" variant="outline">
+                          <a href={`tel:${booking.guest.phone}`}>{t('checkInFollowUp.call')}</a>
+                        </Button>
+                      )}
+                      <WhatsAppButton phone={booking.guest?.phone} size="sm" />
+                    </div>}
                   </InfoCard>
+                  {canOpenCheckInWizard && flags.checkInFollowUp && flags.checkInIdentityVerification && hasPermission('short-rent', 'verification.decision') &&
+                    (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (
+                      <ManualCheckInRelease key={booking.id} bookingId={booking.id} />
+                    )}
                   <BookingComplianceSection booking={booking} />
                 </div>
                 <div ref={alloggiatiRef} tabIndex={-1} className="min-w-0 scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">

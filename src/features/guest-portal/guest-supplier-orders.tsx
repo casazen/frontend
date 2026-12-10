@@ -23,7 +23,11 @@ interface Offer {
   currency?: string;
 }
 
-interface Catalog { environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
+interface PublishedService extends Pick<Offer, 'id' | 'serviceName' | 'supplierName' | 'summary' | 'currency'> {
+  totalCents: number | null;
+}
+
+interface Catalog { publishedServices?: PublishedService[]; environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
 
 export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
   path: string; language: string; checkIn?: string; checkOut?: string;
@@ -73,12 +77,20 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
   const earliestDate = checkIn && checkIn.slice(0, 10) > today ? checkIn.slice(0, 10) : today;
   const offers = sandbox ? query.data.offers.filter(offer => offer.priceCents === null
     || offer.priceCents + Math.round(offer.priceCents * offer.commissionBasisPoints / 10000) >= 50) : query.data.offers;
+  const orderable = new Set(offers.map(offer => offer.id));
+  const published = query.data.publishedServices?.filter(service => !orderable.has(service.id)) ?? [];
   return (
     <div className="stay-supplier-orders">
-      <p className="stay-note">{sandbox ? checkoutText(language)('sandboxMode') : text.simulation}</p>
+      {query.data.environment !== 'catalog' && <p className="stay-note">{sandbox ? checkoutText(language)('sandboxMode') : text.simulation}</p>}
       <h2>{text.catalog}</h2>
-      {offers.length === 0 && <p>{text.emptyCatalog}</p>}
+      {offers.length === 0 && published.length === 0 && <p>{text.emptyCatalog}</p>}
       {Object.keys(submittedOrders).length > 0 && <p role="status" className="stay-card stay-content">{text.sent} <a href="#guest-service-orders">{text.orders}</a></p>}
+      {published.map(service => <article key={service.id} className="stay-card stay-content">
+        <h3>{service.serviceName}</h3>
+        {service.totalCents != null && <p>{orderMoney(service.totalCents, language, service.currency)}</p>}
+        <p>{text.seller.replace('{seller}', () => service.supplierName)}</p>
+        {service.summary && <p>{service.summary}</p>}
+      </article>)}
       {offers.map((offer) => <OfferForm key={`${offer.id}:${submittedOrders[offer.id] ?? ''}`} offer={offer} language={language} sandbox={sandbox} earliestDate={earliestDate} latestDate={checkOut?.slice(0, 10)}
         busy={change.isPending} submit={(body) => change.mutate({ suffix: '', body })} />)}
       {query.data.orders.length > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}

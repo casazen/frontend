@@ -18,6 +18,7 @@ type MessageHubThreadState = 'Open' | 'Closed' | 'Archived';
 type MessageHubOrigin = 'Guest' | 'Person' | 'Assistant' | 'Automation';
 
 export interface MessageHubThread {
+  bookingOrigin?: string | null;
   threadKey: string;
   source: MessageHubSource;
   channel: MessageHubChannel;

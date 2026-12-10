@@ -61,7 +61,7 @@ Le richieste arrivano da due strade:
 - da un **gestore** CasaZen, che ti sceglie tra i fornitori della sua zona. Nell'elenco vedi «Host di CasaZen» come provenienza;
 - da un **cliente della tua vetrina** («Dal tuo sito»), dove è attiva la prenotazione online (vedi [[vetrina-fornitore]]).
 
-**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail); accanto al telefono, «Scrivi su WhatsApp» apre in una nuova scheda la chat con il cliente, con un messaggio già pronto sulla richiesta. La chat resta in WhatsApp: per orari e importi usa i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
+**Prima di accettare** vedi: tipo di lavoro, urgenza, giorno e orario, il comune («Indirizzo dopo che accetti») e il prezzo. **Dopo che accetti** vedi l'indirizzo completo e i contatti del cliente (nome, telefono, e-mail). Con i clienti si comunica dentro CasaZen: orari e importi si concordano con i pulsanti della richiesta. Se la richiesta è chiusa, i dati del cliente non sono più disponibili.
 
 ### Il tempo per rispondere
 Ogni richiesta ha un tempo limite, scritto nella richiesta («Rispondi entro le 14:30»). Per impostazione predefinita un gestore aspetta **due ore**; se ha chiesto anche ad altri fornitori di riserva, il fornitore scelto ha **un'ora**. Dove l'annullamento automatico è attivo ([[per-iniziare#cosa-significa-su-attivazione]]: lo accende CasaZen), passato il tempo CasaZen annulla la richiesta e avvisa te e il gestore («Nessuno ha risposto in tempo»); dove non è attivo, la richiesta resta aperta finché non rispondi o il gestore non la annulla. In ogni caso il gestore sta aspettando: rispondi appena puoi. La risposta più rapida migliora il tuo «Tempo di risposta» (lo vedi in Dashboard e i gestori lo vedono sulla tua scheda come «Risponde in genere entro…»).
@@ -124,7 +124,7 @@ Dove i pagamenti online sono attivi, in **Incassi** leggi la regola che vale per
 Se il cliente, il gestore o CasaZen segnalano un problema (lavoro non fatto, incompleto, non come descritto, qualità non attesa, altro motivo) vedi una **segnalazione** nella richiesta. Il pagamento resta **trattenuto da CasaZen**. Hai **6 ore** per rispondere, **una volta sola**, in testo semplice, scrivendo i fatti (cosa hai fatto, quando, cosa è successo). Se non rispondi la segnalazione passa comunque al team CasaZen, che decide; puoi rispondere anche dopo, finché CasaZen non ha deciso. La segnalazione si chiude **entro un giorno** dall'apertura: se a quel punto CasaZen non ha deciso, è risolta **a favore del cliente**, che riceve il rimborso. Esiti: «Risolta a tuo favore» (il pagamento non viene rimborsato), «Risolta a favore del cliente» (con rimborso totale o parziale) o «Ritirata dal cliente». Un esito a favore del cliente può pesare sulla tua posizione di fornitore. Se nessuno segna il lavoro come completato e l'orario previsto è passato, CasaZen può aprire la segnalazione da solo.
 
 ### Dove sono i dati del cliente
-Telefono ed e-mail del cliente (con «Scrivi su WhatsApp» accanto al telefono) li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
+Telefono ed e-mail del cliente li vedi solo **dopo che accetti** («Il contatto compare dopo che hai preso un lavoro di questo cliente»). I tuoi dati: il telefono e l'e-mail del tuo profilo li vedono i gestori che aprono la tua scheda nel Marketplace (sezione «Contatti»); l'indirizzo e i contatti del cliente, invece, li vedi tu solo dopo che accetti.
 
 ## Come fare
 
@@ -171,7 +171,7 @@ Se dopo qualche giorno non arriva nulla, controlla «Perché i gestori non mi tr
 **Ti serve:** la ragione sociale (o il tuo nome), un numero di telefono, il comune e le categorie in cui lavori e due righe su di te; facoltative le prime foto e la partita IVA (serve per il «Verificato»). Ci vogliono pochi minuti e i progressi si salvano.
 1. Apri **Attivazione** (si apre da solo dopo la registrazione). Vedi «Passo 1 di 5». I progressi si salvano: puoi interrompere e riprendere.
 2. **«Dati dell'attività»** («Chi sei?»): ragione sociale, telefono (con il prefisso se non italiano) e, se vuoi, la partita IVA.
-3. **«Servizi e comuni»**: scegli almeno una **categoria di servizio** e almeno un **comune** in cui lavori, cercandolo nell'elenco ufficiale.
+3. **«Servizi e comuni»**: scegli almeno una **categoria di servizio** e la tua **zona di lavoro**. Puoi scegliere uno o più comuni dall’elenco ufficiale. Quando le zone estese sono attive, puoi anche scegliere una regione intera o indicare un comune e un raggio in chilometri. Chi offre un servizio in tutta la Toscana compare anche a Firenze.
 4. **«Vetrina e foto»**: aggiungi le prime foto (puoi farlo anche dopo).
 5. **«Presentazione»**: scrivi chi sei e cosa fai. Lo leggono i gestori quando ti scelgono.
 6. **«Termini e attivazione»**: leggi i Termini di Servizio, spunta «Accetto i Termini di Servizio di CasaZen…» e premi «Attiva profilo».
@@ -179,7 +179,7 @@ Se dopo qualche giorno non arriva nulla, controlla «Perché i gestori non mi tr
 
 > **Non hai ancora finito:** per ricevere richieste vere imposta gli orari di lavoro ([[area-fornitore#impostare-gli-orari-di-lavoro]]) e crea il primo servizio con il prezzo ([[area-fornitore#creare-un-servizio]]). Senza, il gestore non trova nessun orario libero da scegliere.
 
-Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, almeno un comune, la descrizione, i Termini; con «Vai al passo…» ci torni.
+Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, una zona di lavoro, la descrizione, i Termini; con «Vai al passo…» ci torni.
 
 ### Leggere la Dashboard
 1. Apri **Dashboard**: in alto il saluto, poi il riquadro «Per cominciare» finché non hai fatto i primi passi (orari, primo servizio, profilo, vetrina, prima richiesta), con «Configura il tuo profilo» e «Passo X di 5».
@@ -348,7 +348,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 ## Domande frequenti
 
 ### Perché i gestori non mi trovano?
-Controlla che il profilo sia **Attivo**, di aver scelto almeno un **comune** e una **categoria**, di avere **orari di lavoro** e almeno un servizio **pubblicato**. Senza orari non ci sono slot liberi.
+Controlla che il profilo sia **Attivo**, di aver scelto una **zona di lavoro** e una **categoria**, di avere **orari di lavoro** e almeno un servizio **pubblicato**. Senza orari non ci sono slot liberi.
 
 ### Posso rifiutare una richiesta?
 Sì, con «Rifiuta» e il motivo. Il cliente lo legge e può scegliere un altro fornitore.

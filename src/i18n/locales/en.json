@@ -1,4 +1,21 @@
 {
+  "checkInFollowUp": {
+    "edit": "Complete guest details manually",
+    "next": "Second email planned for {{date}} if guest action is still needed.",
+    "manuallyCompleted": "Completed by the agency.",
+    "released": "Code released by the agency.",
+    "missing": "Complete the missing details in guided check-in.",
+    "review": "Complete the review in Verifications.",
+    "noEmail": "Add an email address for the guest.",
+    "title": "Key safe code",
+    "confirm": "I confirm that I have verified the guest’s identity.",
+    "release": "Release code and email guest",
+    "success": "Release confirmed. The code is available in the enabled guest portal and email delivery is being processed.",
+    "error": "Cannot release the code. Check guest details, identity review, email address and access requirements.",
+    "chat": "CasaZen chat",
+    "call": "Call",
+    "reminder": "Reminder sent on {{date}}"
+  },
   "preparationChoice": {
     "openStructures": "Review matching properties",
     "openRooms": "Choose an Octorate room",
@@ -8243,7 +8260,9 @@
     "title": "Search"
   },
   "common": {
+    "edit": "Edit",
     "cancel": "Cancel",
+    "edit": "Edit",
     "planLimitMessage": "You have reached your plan limit",
     "planUpgradeCta": "Upgrade to a higher plan",
     "save": "Save",
@@ -17996,7 +18015,7 @@
     "interventions": "Jobs",
     "supplierClients": "Clients",
     "supplierEarnings": "Earnings",
-    "supplierSettings": "Settings",
+    "supplierSettings": "Responses and payments",
     "users": "Users",
     "jobs": "Processes",
     "suppliers": "Suppliers",
@@ -23908,12 +23927,12 @@
           "Property operators can find services in the marketplace and send requests with the correct dates and details. Check request status before treating a service as confirmed.",
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
-          "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune.",
+          "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune. In the marketplace and guest portal setup, suppliers serving the municipality directly appear first, followed by radius matches with the nearest centre, then whole-region matches. The supplier ranking breaks ties.",
           "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
-          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
+          "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
           "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
@@ -27591,7 +27610,7 @@
       "noPartners": "There is no external service yet for this kind of work: try another service.",
       "orPartner": "Would you rather use an external service?",
       "partnersIntro": "Meanwhile, these external services take care of this kind of work:",
-      "ranking": "They are in order of reliability and availability: the first is the most recommended.",
+      "ranking": "Suppliers serving the municipality directly appear first, followed by those within their stated radius, then those covering the whole region. Reliability and availability break ties.",
       "seePartners": "See the external partners"
     },
     "retry": "Try again",
@@ -28327,6 +28346,7 @@
         "backups": "Some backup suppliers in the area receive it too: if the chosen supplier does not accept in time, the job goes to the first backup that accepted.",
         "autoAccept": "It is one of your trusted suppliers for this property, it turned automatic acceptance on and it is free at that time: the cleaning is accepted at once, without waiting for its answer.",
         "mustAcceptWhy": {
+          "hostOff": "You turned off automatic acceptance for this supplier.",
           "notTrusted": "It is accepted by itself only with your trusted suppliers assigned to this property; marketplace suppliers always have to answer.",
           "off": "The supplier has not turned automatic acceptance on in its settings.",
           "tosPending": "The supplier first has to accept the new terms of service.",
@@ -33624,7 +33644,11 @@
       "privateSupplier": "Trusted supplier",
       "privateDirectory": "Trusted suppliers",
       "marketplace": "CasaZen marketplace",
-      "hostTerms": "Set the commission your trusted supplier will be asked to accept.",
+      "hostTerms": "Set your commission and choose which services to show in the property’s guest portal.",
+      "availableServices": "Available services",
+      "approveExposure": "Allow this service in guest portals",
+      "approveExposureHint": "Hosts who have added you as a trusted supplier can offer this service and set their own commission.",
+      "showService": "Show in guest portal",
       "marketplaceTerms": "CasaZen sets and receives the commission for these services.",
       "configured": "Services configured for this property",
       "noneConfigured": "No services configured.",
@@ -33640,6 +33664,13 @@
       "loadingProperties": "Loading properties…",
       "propertiesError": "Could not load the properties to assign.",
       "browseMarketplace": "Find suppliers in the CasaZen marketplace",
+      "editSettings": "Edit supplier settings",
+      "autoAccept": "Automatic acceptance",
+      "autoAcceptHint": "Eligible new requests are accepted automatically if the supplier has enabled the feature and is available. If you turn it off here, the supplier must confirm each new request.",
+      "autoAcceptOn": "Automatic acceptance allowed",
+      "autoAcceptOff": "Supplier confirmation required",
+      "settingsSaved": "Supplier settings saved",
+      "settingsError": "Could not save supplier settings",
       "supplierLabel": "Supplier {{id}}",
       "marketSuppliers": "CasaZen suppliers",
       "marketRecommended": "Recommended",
@@ -33657,6 +33688,8 @@
       "marketActive": "Active",
       "marketDisable": "Turn off",
       "marketEnable": "Turn on",
+      "directoryLoading": "Loading trusted suppliers…",
+      "directoryLoadError": "Could not load trusted suppliers.",
       "marketLoading": "Loading the marketplace…",
       "marketLoadError": "Could not load the marketplace.",
       "marketEmpty": "No suppliers available at the moment."
@@ -37216,8 +37249,6 @@
     "newTab": "(opens WhatsApp in a new tab)",
     "guestStay": "Hi {{name}}, I'm writing about your stay at {{property}} from {{from}} to {{to}}.",
     "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
-    "greeting": "Hi {{name}},",
-    "supplierRequest": "Hi, I'm writing about the request “{{title}}” you sent me on CasaZen.",
-    "marketplace": "Hi, I found you on CasaZen and would like some information about your services."
+    "greeting": "Hi {{name}},"
   }
 }

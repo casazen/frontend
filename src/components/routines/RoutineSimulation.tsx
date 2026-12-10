@@ -25,6 +25,7 @@ function formatPropertyTime(instant: string, timeZone: string, locale: string): 
 
 const MUST_ACCEPT_WHY: Record<string, string> = {
   auto_accept_not_trusted: 'routines.flow.cleaning.mustAcceptWhy.notTrusted',
+  auto_accept_host_off: 'routines.flow.cleaning.mustAcceptWhy.hostOff',
   auto_accept_off: 'routines.flow.cleaning.mustAcceptWhy.off',
   auto_accept_tos_pending: 'routines.flow.cleaning.mustAcceptWhy.tosPending',
   auto_accept_start_passed: 'routines.flow.cleaning.mustAcceptWhy.startPassed',
