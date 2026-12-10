@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useBookingCheckInSession } from '@/queries/use-checkin';
+import { formatStayDate } from '@/lib/stay-dates';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { PlainSection } from '@/components/shared/calm';
 import type { HomeRow } from '../lib/home-model';
 import { HomeRowItem } from './home-row';
@@ -8,6 +11,8 @@ const VISIBLE = 4;
 
 interface TodoSectionProps {
   rows: HomeRow[];
+  followUp?: boolean;
+  onlyCheckIn?: boolean;
   incomplete?: boolean;
   loading?: boolean;
   showAll: boolean;
@@ -15,17 +20,33 @@ interface TodoSectionProps {
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
 }
 
-export function TodoSection({ rows, incomplete, loading, showAll, onToggleAll, propertyPhotos }: TodoSectionProps) {
+function ReminderStatus({ bookingId }: { bookingId: string }) {
   const { t } = useTranslation();
-  const shown = showAll ? rows : rows.slice(0, VISIBLE);
+  const { data } = useBookingCheckInSession(bookingId);
+  if (!data?.reminderSentAt || data.emailStatus !== 'Sent' || !data.sentAt) return null;
+  return <p className="text-sm text-muted-foreground">{t('checkInFollowUp.sent')}</p>;
+}
+
+export function TodoSection({ rows, onlyCheckIn, followUp, incomplete, loading, showAll, onToggleAll, propertyPhotos }: TodoSectionProps) {
+  const { t, i18n } = useTranslation();
+  const shown = onlyCheckIn ? rows.filter(row => row.checkInArrival) : showAll ? rows : rows.slice(0, VISIBLE);
   const action: { actionLabel: string; onAction: () => void } | { actionLabel?: undefined } =
-    rows.length > VISIBLE ? { actionLabel: showAll ? t('dashboard.todo.showLess') : t('dashboard.todo.seeAll', { count: rows.length }), onAction: onToggleAll } : {};
+    onlyCheckIn || rows.length > VISIBLE ? { actionLabel: showAll && !onlyCheckIn ? t('dashboard.todo.showLess') : t('dashboard.todo.seeAll', { count: rows.length }), onAction: onToggleAll } : {};
 
   return (
-    <PlainSection className="rounded-xl border border-border bg-card p-4 sm:p-5" title={t('dashboardPendingHeading')} count={rows.length} data-testid="home-todo" {...action}>
-      {rows.length > 0 ? (
-        <ul role="list" className="divide-y divide-border border-y border-border">
-          {shown.map((row) => (
+    <PlainSection className={followUp ? "py-1" : "rounded-xl border border-border bg-card p-4 sm:p-5"} title={t(followUp ? 'checkInFollowUp.todo' : 'dashboardPendingHeading')} count={followUp ? undefined : rows.length} data-testid="home-todo" {...action}>
+      {shown.length > 0 ? (
+        <ul role="list" className={followUp ? "space-y-4" : "divide-y divide-border border-y border-border"}>
+          {shown.map((row) => followUp && row.checkInArrival ? (
+            <li key={row.id} className="flex items-start gap-4 py-3"><span aria-hidden="true" className="mt-1 size-10 shrink-0 rounded-full border-[11px] border-amber-50 bg-amber-500"/>
+              <div className="space-y-1"><h3 className="font-semibold">{t('checkInFollowUp.incomplete')}</h3>
+                <p className="text-sm text-muted-foreground">{t('checkInFollowUp.arrival', { name: row.subject, date: formatStayDate(row.checkInArrival, i18n.language, {day:'numeric',month:'long'}) })}</p>
+                {row.sub && <p className="text-sm text-muted-foreground">{row.sub}</p>}
+                {row.bookingId && <ReminderStatus bookingId={row.bookingId} />}
+                <Link className="inline-flex items-center gap-2 py-1 font-medium text-primary" to={row.to}>{t('checkInFollowUp.open')}<ArrowRight size={16}/></Link>
+              </div>
+            </li>
+          ) : (
             <HomeRowItem key={row.id} row={row} noteFirst propertyPhotos={propertyPhotos} />
           ))}
         </ul>

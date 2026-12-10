@@ -183,8 +183,8 @@ export function DashboardPage() {
           <div className={TWO_COLUMNS}>
             {today.data && !today.isError ? (
               (tasksFirst ? ['tasks', 'today'] : ['today', 'tasks']).map(section => section === 'today' ?
-                <TodayCard key="today" rows={todayRows} today={today.data} propertyId={propertyId} propertyPhotos={propertyPhotos} /> :
-                <TodoSection key="tasks" rows={todoRows} incomplete={threads.isError || (canReadProperties && feeds.isError)} loading={threads.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
+                <TodayCard onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined} key="today" rows={todayRows} today={today.data} propertyId={propertyId} propertyPhotos={propertyPhotos} /> :
+                <TodoSection onlyCheckIn={flags.checkInFollowUp && params.get('todo') === 'checkin'} followUp={flags.checkInFollowUp} key="tasks" rows={todoRows} incomplete={threads.isError || (canReadProperties && feeds.isError)} loading={threads.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
               )
             ) : today.isError ? (
               <div className="xl:col-span-2">
