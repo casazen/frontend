@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
+import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, Phone, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
@@ -25,6 +25,7 @@ import { useBookingThread } from '@/queries/use-booking-messages';
 import { BookingComplianceSection } from './booking-compliance-section';
 import { BookingGuestNotificationCard } from './components/booking-guest-notification-card';
 import { BookingGuestPortalPanel } from './components/booking-guest-portal-panel';
+import { FollowUpStatus } from './components/follow-up-status';
 import { BookingHero } from './components/booking-hero';
 import { ManualCheckInRelease } from './components/manual-checkin-release';
 import { BookingIdentityStatus } from './components/booking-identity-status';
@@ -151,6 +152,7 @@ export function BookingDetailPage() {
   };
   const nights = bookingNights(booking);
   const guestName = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
+  const followUpTab = flags.checkInFollowUp && activeTab === 'guest';
   const summary = [
     booking.propertyName,
     `${day(booking.checkInDate)} – ${day(booking.checkOutDate)}`,
@@ -214,14 +216,14 @@ export function BookingDetailPage() {
             ? [{ label: t('dashboard.today.arrivalsLabel'), to: `/app/short-rent?${new URLSearchParams(state.arrivalsSearch)}` }, { label: guestName }]
             : 'auto'}
           title={guestName}
-          media={<Monogram name={guestName} className="size-10 rounded-full" />}
+          media={!followUpTab && <Monogram name={guestName} className="size-10 rounded-full" />}
           status={<StatusBadge kind="booking" status={booking.status} data-testid="booking-detail-status" />}
-          description={showMessages ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
+          description={showMessages || followUpTab ? summary : activeTab === 'details' ? undefined : booking.propertyName || undefined}
           action={activeTab === 'details' ? <div className="flex min-w-0 flex-wrap items-center gap-2">{nextStep}</div> : undefined}
           secondary={menu}
         />
 
-        {activeTab !== 'details' && !showMessages ? <BookingHero booking={booking} /> : null}
+        {activeTab !== 'details' && !showMessages && !followUpTab ? <BookingHero booking={booking} /> : null}
 
         <Tabs
           label={t('booking.detailPage.tabsLabel')}
@@ -247,6 +249,28 @@ export function BookingDetailPage() {
 
           {activeTab === 'guest' && (
             <div className="@container min-w-0">
+              {followUpTab && <div className="space-y-6">
+                <h2 className="text-xl font-semibold">{t('booking.detailPage.checkInOnline')}</h2>
+                <FollowUpStatus bookingId={booking.id} arrival={stayDateOf(booking.checkInDate)} canReadWizard={canOpenCheckInWizard}>
+                    <div className="flex flex-wrap items-center gap-3 border-t pt-5"><strong className="mr-5">{t('checkInFollowUp.contact')}</strong>
+                      {booking.guest?.phone && (
+                        <Button asChild size="sm" variant="outline">
+                          <a href={`tel:${booking.guest.phone}`}><Phone aria-hidden="true" />{t('checkInFollowUp.call')}</a>
+                        </Button>
+                      )}
+                      <Button asChild size="sm" variant="outline">
+                        <Link to={messagesOfBookingPath(booking.id)}><MessageSquare aria-hidden="true" />{t('checkInFollowUp.chat')}</Link>
+                      </Button>
+                      <WhatsAppButton phone={booking.guest?.phone} size="sm" />
+                    </div>
+                </FollowUpStatus>
+                  {canOpenCheckInWizard && flags.checkInFollowUp && flags.checkInIdentityVerification && hasPermission('short-rent', 'verification.decision') &&
+                    (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (
+                      <ManualCheckInRelease key={booking.id} bookingId={booking.id} />
+                    )}
+              </div>}
+              <details open={!followUpTab} className="mt-5" key={String(followUpTab)}>
+                <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
               <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
                 <div className="min-w-0 space-y-4">
                   <InfoCard
@@ -267,28 +291,14 @@ export function BookingDetailPage() {
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
-                    {flags.checkInFollowUp && <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3">
-                      <Button asChild size="sm" variant="outline">
-                        <Link to={messagesOfBookingPath(booking.id)}><MessageSquare aria-hidden="true" />{t('checkInFollowUp.chat')}</Link>
-                      </Button>
-                      {booking.guest?.phone && (
-                        <Button asChild size="sm" variant="outline">
-                          <a href={`tel:${booking.guest.phone}`}>{t('checkInFollowUp.call')}</a>
-                        </Button>
-                      )}
-                      <WhatsAppButton phone={booking.guest?.phone} size="sm" />
-                    </div>}
                   </InfoCard>
-                  {canOpenCheckInWizard && flags.checkInFollowUp && flags.checkInIdentityVerification && hasPermission('short-rent', 'verification.decision') &&
-                    (booking.status === 'Confirmed' || booking.status === 'CheckedIn') && (
-                      <ManualCheckInRelease key={booking.id} bookingId={booking.id} />
-                    )}
                   <BookingComplianceSection booking={booking} />
                 </div>
                 <div ref={alloggiatiRef} tabIndex={-1} className="min-w-0 scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
                   <BookingGuestNotificationCard booking={booking} />
                 </div>
               </div>
+              </details>
             </div>
           )}
 

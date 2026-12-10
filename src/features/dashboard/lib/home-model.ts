@@ -41,6 +41,7 @@ export interface HomeRow {
   note?: RowNote;
   to: string;
   bookingId?: string;
+  checkInArrival?: string;
   unread?: number;
   channel?: MessageHubChannel;
   action?: RowAction;
@@ -289,6 +290,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       return {
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
         title: t(`dashboard.todo.${action}.title`, { label: item.label }),
+        checkInArrival: action === 'CompleteGuestCheckIn' && item.dueAt ? romeDateOf(item.dueAt) : undefined,
         subject: item.label,
         property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,
         sub: sub || undefined,

@@ -16,6 +16,7 @@ const KINDS: readonly TodayKind[] = ['arrivals', 'departures', 'cleaning', 'jobs
 
 interface TodayCardProps {
   rows: HomeRow[];
+  onFindIncomplete?: () => void;
   today: DashboardToday;
   propertyId: string;
   propertyPhotos?: ReadonlyMap<string, readonly string[]>;
@@ -26,7 +27,7 @@ function omitted({ arrivals, departures, services }: DashboardToday, kind: Today
   return lists.some(list => list.count > list.items.length);
 }
 
-export function TodayCard({ rows, today, propertyId, propertyPhotos }: TodayCardProps) {
+export function TodayCard({ rows, onFindIncomplete, today, propertyId, propertyPhotos }: TodayCardProps) {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const kind = KINDS.find(value => value === params.get('today')) ?? 'all';
@@ -54,7 +55,7 @@ export function TodayCard({ rows, today, propertyId, propertyPhotos }: TodayCard
       <header className="space-y-4 rounded-t-xl border-b border-border px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 id="home-today-title" className="flex items-center gap-2 text-xl font-bold tracking-tight"><CalendarDays aria-hidden="true" className="size-6 text-primary-text" />{t('dashboard.today.title')}</h2>
-          <time dateTime={today.today} className="sr-only">
+          <time dateTime={today.today} className={onFindIncomplete ? "text-sm text-muted-foreground" : "sr-only"}>
             {formatStayDate(today.today, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
           </time>
         </div>
@@ -97,7 +98,7 @@ export function TodayCard({ rows, today, propertyId, propertyPhotos }: TodayCard
         <Button asChild variant="link" size="sm" className="h-auto min-h-11 whitespace-normal px-0 text-primary-text">
           <Link to={calendarPath}><CalendarDays aria-hidden="true" className="size-4" />{t('dashboard.today.free.cta')}</Link>
         </Button>
-        <AskArrivalsButton />
+        {onFindIncomplete ? <Button variant="ghost" size="sm" onClick={onFindIncomplete}><Sparkles size={16}/>{t('checkInFollowUp.find')}</Button> : <AskArrivalsButton />}
       </footer>
     </section>
   );
