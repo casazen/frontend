@@ -1,3 +1,4 @@
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -41,6 +42,7 @@ interface TrustedCatalogItem {
   photoUrl?: string | null;
   currency?: string;
   priceFromCents?: number | null;
+  fixedGuestPrice?: boolean;
   orgId: string;
   id: string;
   name: string;
@@ -267,7 +269,7 @@ function TrustedServiceSettings({ item, offer, busy, save }: {
     {offer && <small>{t('supplier.trusted.hostRate')} · {offer.commissionBasisPoints / 100}%</small>}
     <Dialog open={open} onOpenChange={value => { setOpen(value); if (value) setRate(String((offer?.commissionBasisPoints ?? 0) / 100)); }}>
       <DialogTrigger asChild><Button variant="ghost">{t(offer?.enabled ? 'serviceCatalog.manage' : 'serviceCatalog.configure')}</Button></DialogTrigger>
-      <DialogContent><DialogTitle>{item.name}</DialogTitle><DialogDescription>{item.supplier}</DialogDescription>
+      <DialogContent className="max-h-[90dvh] overflow-auto"><ServiceCover photo={item.photoUrl} name={item.name} category={item.category} className="max-h-40 rounded-lg" /><DialogTitle>{item.name}</DialogTitle><DialogDescription>{item.supplier}</DialogDescription>
         <form className="grid gap-3" onSubmit={event => {
           event.preventDefault();
           save(item.id, rateBps, new FormData(event.currentTarget).has('enabled'));
@@ -275,7 +277,7 @@ function TrustedServiceSettings({ item, offer, busy, save }: {
         }}>
           <label>{t('supplier.trusted.hostRate')}<Input type="number" min={0} max={50} step={0.01} required value={rate} onChange={e => setRate(e.target.value)} /></label>
           <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} />{t('supplier.trusted.showService')}</label>
-          {item.priceFromCents != null && <p>{t('serviceCatalog.guestPrice')} · {orderMoney(item.priceFromCents + Math.round(item.priceFromCents * rateBps / 10000), i18n.language, item.currency)}</p>}
+          {item.fixedGuestPrice && item.priceFromCents != null && <p>{t('serviceCatalog.guestPrice')} · {orderMoney(item.priceFromCents + Math.round(item.priceFromCents * rateBps / 10000), i18n.language, item.currency)}</p>}
           <Button disabled={busy}>{t('supplier.trusted.save')}</Button>
         </form>
       </DialogContent>

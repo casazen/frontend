@@ -15,6 +15,7 @@ export interface CatalogCard {
   priceLabel?: string;
   status?: string;
   active?: boolean;
+  testId?: string;
 }
 export function ServiceCatalog({ items, renderAction, language, search = true, searchLabel, empty, testId }: {
   items: CatalogCard[];
@@ -69,7 +70,9 @@ export function ServiceCatalog({ items, renderAction, language, search = true, s
       {(query || category || activeFilters > 0) && <button type="button" className="min-h-11 underline" onClick={reset}>{t('serviceCatalog.reset')}</button>}</div>
     {rows.length === 0 && <p>{empty && items.length === 0 ? empty : t('serviceCatalog.none')}</p>}
     <ul data-testid={testId} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] items-stretch gap-4">
-      {rows.map(item => <li key={item.id} className="flex min-w-0"><article data-testid={testId ? `marketplace-service-${item.id}` : undefined} aria-label={item.name} className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
+      {rows.map(item => {
+        const action = renderAction?.(item.id);
+        return <li key={item.id} className="flex min-w-0"><article data-testid={item.testId} aria-label={item.name} className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-sm">
         <div className="relative"><ServiceCover name={item.name} photo={item.photo} category={item.category} />
           {item.status && <span className={'absolute bottom-2 left-2 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm '+(item.active?'bg-success-soft text-success-foreground':'bg-card text-card-foreground')}>{item.status}</span>}</div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">{item.category && <small className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{item.category}</small>}
@@ -77,8 +80,9 @@ export function ServiceCatalog({ items, renderAction, language, search = true, s
           {item.seller && <p className="text-sm text-muted-foreground"><Store aria-hidden="true" className="mr-1 inline size-4" />{item.seller}</p>}
           {item.summary && <p className="break-words text-sm">{item.summary}</p>}
           {item.priceLabel && <strong className="mt-auto pt-2">{item.priceLabel}</strong>}</div>
-        {renderAction && <div className="border-t px-4 py-2">{renderAction(item.id)}</div>}
-      </article></li>)}
+        {action && <div className="border-t px-4 py-2">{action}</div>}
+      </article></li>;
+      })}
     </ul>
   </section>;
 }

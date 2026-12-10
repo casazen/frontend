@@ -78,7 +78,7 @@ export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
   return (
     <PlainSection title={t('marketplace.drawer.services')}>
       <ServiceCatalog testId="marketplace-supplier-services" items={services.map(service => ({
-        id: service.id, name: service.name, category: getServiceCategoryLabel(service.category, t),
+        id: service.id, testId: `marketplace-service-${service.id}`, name: service.name, category: getServiceCategoryLabel(service.category, t),
         seller: supplier.legalName, photo: service.photoUrl, summary: service.summary,
         price: service.priceFromCents == null ? null : service.priceFromCents / 100,
         priceLabel: [servicePriceLabel(service, t, i18n.language), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),

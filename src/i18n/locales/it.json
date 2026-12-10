@@ -1,5 +1,7 @@
 {
   "serviceCatalog": {
+    "public": "Pubblico",
+    "private": "Privato",
     "search": "Cerca un servizio o un fornitore…",
     "filters": "Filtri",
     "sort": "Ordina per rilevanza",

@@ -132,7 +132,11 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
             { icon: Tag, text: priceOf(service), label: t(`${T}.table.price`) },
             { icon: Clock, text: formatDuration(service.durationMinutes, t), label: t(`${T}.table.duration`) },
           ],
-          foot: missing ? <p className="break-words text-sm text-foreground/70">{missing}</p> : undefined,
+          foot: <div className="space-y-1 text-sm text-foreground/70">
+            {service.summary && <p>{service.summary}</p>}
+            {service.publiclyListed != null && <p>{t(service.publiclyListed ? 'serviceCatalog.public' : 'serviceCatalog.private')}</p>}
+            {missing && <p>{missing}</p>}
+          </div>,
         };
       },
       rowHref: (service) => servicePath(service.id),

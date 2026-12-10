@@ -1,3 +1,6 @@
+import serviceCatalogEs from './locales/service-catalog.es.json';
+import serviceCatalogFr from './locales/service-catalog.fr.json';
+import serviceCatalogDe from './locales/service-catalog.de.json';
 import ross1000It from './locales/ross1000.it.json';
 import ross1000En from './locales/ross1000.en.json';
 import marketingIt from './locales/marketing.it.json';
@@ -33,6 +36,9 @@ import priceEstimateIt from './locales/price-estimate.it.json';
 import priceEstimateEn from './locales/price-estimate.en.json';
 
 export const APP_RESOURCES = {
+  es: { translation: { serviceCatalog: serviceCatalogEs } },
+  fr: { translation: { serviceCatalog: serviceCatalogFr } },
+  de: { translation: { serviceCatalog: serviceCatalogDe } },
   it: { translation: {
     ...onboardingAccessIt,
     ask: askMessages.it,

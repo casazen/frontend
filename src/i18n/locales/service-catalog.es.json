@@ -1,0 +1,18 @@
+{
+  "search": "Buscar un servicio o proveedor…",
+  "filters": "Filtros",
+  "sort": "Ordenar por relevancia",
+  "low": "Precio ascendente",
+  "high": "Precio descendente",
+  "az": "Nombre A–Z",
+  "seller": "Proveedor",
+  "any": "Todos",
+  "visibility": "Visibilidad",
+  "max": "Precio máximo",
+  "all": "Todas las categorías",
+  "results_one": "{{count}} servicio",
+  "results_other": "{{count}} servicios",
+  "reset": "Borrar filtros",
+  "none": "No se encontraron servicios",
+  "details": "Detalles"
+}

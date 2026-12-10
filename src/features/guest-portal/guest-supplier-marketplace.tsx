@@ -1,6 +1,6 @@
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Check, Store } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +61,11 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
   const servicesId = useId();
   const [supplier, setSupplier] = useState<SupplierCardData | null>(null);
   const [term, setTerm] = useState('');
-  const [formKey, setFormKey] = useState(0);
+  const [input, setInput] = useState('');
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTerm(input.trim().length >= 2 ? input.trim() : ''), 250);
+    return () => window.clearTimeout(timer);
+  }, [input]);
   const query = useQuery({
     queryKey: ['guest-supplier-marketplace-view', endpoint, supplier?.orgId ?? null, term],
     queryFn: ({ signal }) => ApiClient.get<MarketplaceView>(`${endpoint}/marketplace`, marketplaceParams(supplier, term), { signal }),
@@ -73,18 +77,17 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
   function show(next: SupplierCardData | null) {
     setSupplier(next);
     setTerm('');
-    setFormKey((key) => key + 1);
+    setInput('');
   }
 
   return (
     <div className="grid gap-4">
-      <form key={formKey} className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+      <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
         event.preventDefault();
-        setSupplier(null);
         setTerm(String(new FormData(event.currentTarget).get('search')).trim());
       }}>
         <label>{t('supplier.trusted.findServices')}
-          <Input name="search" required minLength={2} maxLength={100} className="min-h-11" />
+          <Input name="search" type="search" value={input} onChange={e => setInput(e.target.value)} minLength={2} maxLength={100} className="min-h-11" />
         </label>
         <Button className="min-h-11 self-end" variant="outline">{t('supplier.trusted.marketSearch')}</Button>
       </form>

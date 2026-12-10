@@ -1,3 +1,5 @@
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { ServiceCatalog, type CatalogCard } from '@/components/shared/service-catalog/service-catalog';
 import { useTranslation } from 'react-i18next';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -101,6 +103,14 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
       {Object.keys(submittedOrders).length > 0 && <p role="status" className="stay-card stay-content">{text.sent} <a href="#guest-service-orders">{text.orders}</a></p>}
       {(items.length > 0 || query.isSuccess || (extraAction && !query.isPending)) && <ServiceCatalog items={items} language={language} empty={text.emptyCatalog} renderAction={id => {
         const offer = offers.find(row => row.id === id);
+        const entry = published.find(row => row.id === id);
+        if (entry) return <Dialog><DialogTrigger className="min-h-11 font-medium">{t('serviceCatalog.details')}</DialogTrigger>
+          <DialogContent className="max-h-[90dvh] overflow-auto">
+            <ServiceCover name={entry.serviceName} category={entry.category} photo={entry.photoUrl} className="max-h-44 rounded-lg" />
+            <DialogTitle>{entry.serviceName}</DialogTitle><DialogDescription>{text.seller.replace('{seller}', () => entry.supplierName)}</DialogDescription>
+            {entry.summary && <p>{entry.summary}</p>}
+            {entry.totalCents != null && <strong>{orderMoney(entry.totalCents, language, entry.currency)}</strong>}
+          </DialogContent></Dialog>;
         return offer ? <OfferForm key={submittedOrders[id] ?? id} offer={offer} language={language} sandbox={sandbox} earliestDate={earliestDate} latestDate={checkOut?.slice(0, 10)}
           busy={change.isPending} submit={body => change.mutate({ suffix: '', body })} /> : extraAction?.(id);
       }} />}

@@ -11,7 +11,7 @@ const subjects = [
   [/kayak|tour|outdoor|excursion|escursion|esperienz|sport|bike|rental/, 'kayak'],
 ] as const;
 
-export function defaultServiceCover(name: string, category?: string) {
+function defaultServiceCover(name: string, category?: string) {
   const subject = [name, category ?? ''].map(text => text.toLowerCase())
     .map(text => subjects.find(([pattern]) => pattern.test(text))?.[1]).find(Boolean);
   return `/service-covers/${subject ?? 'bedroom'}.jpg`;
