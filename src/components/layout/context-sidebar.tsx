@@ -1,4 +1,5 @@
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { getArea } from '@/config/areas';
@@ -57,6 +58,9 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
+  const { pathname, search } = useLocation();
+  const checkInLayout = flags.checkInFollowUp && (pathname === '/app/short-rent' ||
+    (pathname.startsWith('/app/short-rent/bookings/') && new URLSearchParams(search).get('tab') === 'guest'));
   const isTablet = useMediaQuery(TABLET_QUERY);
   const reducedByUser = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
@@ -76,13 +80,14 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
       aria-label={t('shell.mainNavigation')}
       data-collapsed={collapsed}
       className={cn(
-        'workspace-rail sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r bg-card transition-[width] duration-200 motion-reduce:transition-none md:flex',
-        collapsed ? 'w-[4.5rem]' : 'w-64',
+        checkInLayout ? 'bg-card text-foreground' : 'workspace-rail',
+        'sticky top-0 hidden h-dvh shrink-0 flex-col self-start border-r bg-card transition-[width] duration-200 motion-reduce:transition-none md:flex',
+        collapsed ? 'w-[4.5rem]' : checkInLayout ? 'w-[17.5rem]' : 'w-64',
       )}
     >
       {/* The brand, as tall as the header of the shell so that the two lines meet; the mark alone when reduced. */}
       <div className={cn('flex h-[var(--header-height)] shrink-0 items-center border-b', collapsed ? 'justify-center' : 'px-5')}>
-        <CasaZenLogo tone="dark" collapsed={collapsed} size={collapsed ? 32 : 34} />
+        <CasaZenLogo tone={checkInLayout ? 'light' : 'dark'} collapsed={collapsed} size={collapsed ? 32 : 34} />
       </div>
       <div className="border-b p-3">
         <AreaSwitcher contextKey={contextKey} organizationName={organizationName} collapsed={collapsed} />
