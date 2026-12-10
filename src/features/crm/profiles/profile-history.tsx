@@ -22,7 +22,7 @@ export function ProfileHistory({ stays, truncated, propertyPhotos }: ProfileHist
   const dates = (stay: CrmProfileStay) =>
     t('crm.detail.history.range', { from: formatDay(stay.checkInDate, language) ?? '', to: formatDay(stay.checkOutDate, language) ?? '' });
   const nights = (stay: CrmProfileStay) => t('crm.detail.history.nights', { count: stay.nights });
-  const channel = (stay: CrmProfileStay) => <CrmChannelName channel={stay.channel} portal={stay.channelLabel} />;
+  const channel = (stay: CrmProfileStay) => <CrmChannelName channel={stay.channel} portal={stay.channelLabel} directOrigins={stay.origin ? [stay.origin] : undefined} />;
   const property = (stay: CrmProfileStay) => <PropertyNameWithThumb name={stay.propertyName} photoUrls={propertyPhotos?.get(stay.propertyId)} />;
 
   const columns: DataColumn<CrmProfileStay>[] = [

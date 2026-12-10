@@ -117,7 +117,7 @@ function Conversation({ threadKey, thread, title, listPath, bookingDetails, hist
           {bookingDetails}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <ChannelBadge channel={thread.channel} />
+          <ChannelBadge channel={thread.channel} origin={thread.booking?.origin} />
           {thread.businessNumber && <span className="inline-flex items-center gap-1 text-muted-foreground">{t('messages.whatsApp.line')} <bdi className="font-medium tabular-nums text-foreground">{thread.businessNumber}</bdi></span>}
           {thread.kind === 'Request' && thread.source !== 'WhatsApp' ? (
             <Badge variant="secondary" data-testid="thread-request-label">

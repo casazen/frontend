@@ -104,7 +104,7 @@ function ProfileFigures({ profile, propertyPhotos }: { profile: CrmProfileDetail
             label={t('crm.detail.channels.title')}
             rows={totals.byChannel.map((entry) => ({
               key: entry.channel,
-              name: <CrmChannelName channel={entry.channel} />,
+              name: <CrmChannelName channel={entry.channel} directOrigins={entry.directOrigins} />,
               detail: `${t('crm.detail.staysCount', { count: entry.stays })} · ${formatMoney(entry.spend, language)}`,
             }))}
           />
