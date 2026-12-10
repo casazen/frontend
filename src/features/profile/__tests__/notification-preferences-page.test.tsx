@@ -432,6 +432,7 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
       expect(tabs.map((tab) => [tab.textContent, tab.getAttribute('href')])).toEqual([
         ['Profilo', '/app/short-rent/profile'],
         ['Notifiche', '/app/short-rent/profile/notifications'],
+        ['Organizzazione', '/app/short-rent/settings'],
       ]);
       expect(tabs[1]).toHaveAttribute('aria-current', 'page');
       expect(screen.getByRole('heading', { level: 1, name: 'Notifiche' })).toBeInTheDocument();
