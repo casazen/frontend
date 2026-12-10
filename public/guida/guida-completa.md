@@ -8877,6 +8877,7 @@ Il passaggio Guida della casa non si può confermare se la guida è vuota: aggiu
 #### La guida della casa
 
 I campi della guida sono raggruppati così: Arrivo e parcheggio (come arrivare, orari di check-in, parcheggio), Durante il soggiorno (la casa, numeri utili, consigli sulla zona, Wi-Fi), Partenza (istruzioni, orari di check-out) e Informazioni riservate (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con «Compila la guida con l'AI» una bozza si prepara dai dati dell'alloggio: controllala e premi «Salva guida» per renderla visibile agli ospiti.
+Con le sezioni personalizzate attive, scegli Aggiungi sezione e inserisci un titolo, per esempio «Raccolta differenziata». In ogni sezione puoi scrivere istruzioni e aggiungere più immagini JPG, PNG o WebP e video MP4. Usa le frecce per ordinare le sezioni personalizzate. Premi Salva guida per mostrare la guida agli ospiti. I file nelle sezioni Istruzioni di accesso e Wi-Fi seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
 Nota: CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede in Guida della casa › Codice di ingresso › Mostra il codice di accesso è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
 
 #### Chat e risposte automatiche
@@ -9950,7 +9951,10 @@ La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto bre
 
 #### Impostazioni dell'account (Amministrazione)
 
-Amministrazione › Impostazioni raccoglie i dati che valgono in tutte le aree. In alto «Vai a una sezione» ti porta a:
+Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
+Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento Impostazioni dell’agenzia riapre il catalogo.
+In Portali istituzionali scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.
+In Immobili e unità o Canali e calendari apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - Organizzazione: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - Incassi online: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi Incassi e pagamenti;
 - Dati di fatturazione: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;

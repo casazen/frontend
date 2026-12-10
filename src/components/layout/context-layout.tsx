@@ -12,7 +12,7 @@ export function ContextLayout() {
   const { t } = useTranslation();
   const { context } = useParams();
   const location = useLocation();
-  const { isReady } = useWorkspace();
+  const { isReady, contexts, hasPermission } = useWorkspace();
   const contextFromPath = location.pathname.split('/')[2] as AppContextKey | undefined;
   const contextKey = (context ?? contextFromPath) as AppContextKey | undefined;
 
@@ -24,10 +24,12 @@ export function ContextLayout() {
     return <LoadingScreen message={t('shared.auth.loadingWorkspace')} />;
   }
 
+  const agencyNavigation = new URLSearchParams(location.search).get('from') === 'agency-settings'
+    && contexts.some(item => item.contextKey === 'account') && hasPermission('account', 'org.settings.manage');
   return (
     <>
       <AgencyLogoProvider>
-        <AppShellLayout contextKey={contextKey}>
+        <AppShellLayout contextKey={contextKey} navigationContext={agencyNavigation ? 'account' : contextKey}>
           <Outlet />
         </AppShellLayout>
       </AgencyLogoProvider>

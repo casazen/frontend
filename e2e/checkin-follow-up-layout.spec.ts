@@ -1,0 +1,31 @@
+import { expect, test } from './test';
+import { bookingId, guestName, mockArrivalJourney, property } from './helpers/arrival-journey';
+import { demoUrl } from './helpers/demo-profile';
+import { todayInRome } from '../src/lib/stay-dates';
+
+test('opens the full-width check-in cards from the dashboard and keeps reporting details collapsed', async ({ page }) => {
+  await page.setViewportSize({ width: 1560, height: 990 });
+  await mockArrivalJourney(page);
+  await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true, checkInIdentityVerification: true } }));
+  const empty = { count: 0, items: [] };
+  const today = todayInRome();
+  await page.route('**/api/dashboard/today**', route => route.fulfill({ json: {
+    today, arrivals: empty, departures: empty, approvals: empty, services: empty,
+    todo: { count: 1, items: [{ action: 'CompleteGuestCheckIn', label: guestName, dueAt: today + 'T09:00:00Z',
+      bookingId, propertyId: property.id, propertyName: property.name, missing: [], priority: 1, serviceRequestId: null }] },
+  } }));
+  await page.route('**/api/bookings/*/checkin-wizard', route => route.fulfill({ json: {
+    guests: [], booking: { declaredGuests: 2 }, issues: [{ code: 'guest_field_required', field: 'guests', blocking: true }],
+  } }));
+  await page.goto(demoUrl('/app/short-rent', 'short-stay'));
+  await expect(page.getByRole('heading', { name: 'Check-in incompleto' })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('dashboard.png') });
+  await page.getByRole('link', { name: 'Apri prenotazione' }).click();
+  await expect(page.getByRole('link', { name: 'Chat CasaZen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Codice del lucchetto' })).toBeVisible();
+  await expect(page.getByTestId('booking-alloggiati-card')).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Completa i dati manualmente' })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('booking.png') });
+  await page.getByText('Dettagli del check-in e adempimenti', { exact: true }).click();
+  await expect(page.getByTestId('booking-alloggiati-card')).toBeVisible();
+});

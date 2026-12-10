@@ -36,6 +36,7 @@ const PALETTE_REMOTE_SOURCE = combineRemoteSources(serverSearchSource, manualSou
 
 interface AppShellLayoutProps {
   contextKey: AppContextKey;
+  navigationContext?: AppContextKey;
   children: React.ReactNode;
 }
 
@@ -48,7 +49,7 @@ interface AppShellLayoutProps {
  * minimum height is dynamic (`dvh`) so that the browser bars of a phone do not leave a gap. On desktop, a direct child
  * of `main` with `data-app-viewport` can use the remaining height under the header and scroll its own panes.
  */
-export function AppShellLayout({ contextKey, children }: AppShellLayoutProps) {
+export function AppShellLayout({ contextKey, navigationContext = contextKey, children }: AppShellLayoutProps) {
   const mainRef = useRef<HTMLElement>(null);
   const { org, user } = useCurrentUser();
   const organizationName = org?.name ?? null;
@@ -69,11 +70,11 @@ export function AppShellLayout({ contextKey, children }: AppShellLayoutProps) {
   return (
     <AppShellContext.Provider value={shell}>
       <AskProvider area={contextKey} userId={user?.id ?? null} orgId={org?.id ?? null} orgName={organizationName}>
-        <CommandPaletteProvider contextKey={contextKey} userId={user?.id ?? null} remoteSource={PALETTE_REMOTE_SOURCE}>
+        <CommandPaletteProvider contextKey={navigationContext} userId={user?.id ?? null} remoteSource={PALETTE_REMOTE_SOURCE}>
           <SkipLink targetId={MAIN_CONTENT_ID} />
           <div className="flex min-h-dvh" data-testid="app-shell" data-context={contextKey} data-density={compact ? 'compact' : undefined}>
-            <ContextSidebar contextKey={contextKey} organizationName={organizationName} />
-            <MoreSheet contextKey={contextKey} organizationName={organizationName} />
+            <ContextSidebar contextKey={navigationContext} organizationName={organizationName} />
+            <MoreSheet contextKey={navigationContext} organizationName={organizationName} />
             <div className="flex min-w-0 flex-1 flex-col lg:has-[>main>[data-app-viewport]]:h-dvh">
               <DemoBanner />
               <Header
@@ -103,13 +104,13 @@ export function AppShellLayout({ contextKey, children }: AppShellLayoutProps) {
                 <ComplianceDrawerReturn />
                 {children}
               </main>
-              <BottomNav contextKey={contextKey} />
+              <BottomNav contextKey={navigationContext} />
             </div>
           </div>
           <RouteFocus mainRef={mainRef} />
           <DetailDrawerHost />
           <AlertPopup />
-          {contextKey === 'short-rent' ? <FirstRunWizard /> : null}
+          {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
         </CommandPaletteProvider>
       </AskProvider>
     </AppShellContext.Provider>

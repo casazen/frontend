@@ -7,7 +7,7 @@ import { useProperties } from '@/queries/use-properties';
 
 import type { propertySettingsOptions } from './property-settings-options';
 
-export function PropertySettingsLinks({ options, searching }: { options: ReturnType<typeof propertySettingsOptions>; searching: boolean }) {
+export function PropertySettingsLinks({ options, searching, fromAgency = false }: { options: ReturnType<typeof propertySettingsOptions>; searching: boolean; fromAgency?: boolean }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState('');
@@ -38,7 +38,7 @@ export function PropertySettingsLinks({ options, searching }: { options: ReturnT
                 </select>
               </label>}
           {id && !properties.isError && <ul className="grid gap-x-5 sm:grid-cols-2">
-            {options.map(option => <li key={option.to(id)}><Link className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 text-sm font-medium hover:bg-muted" to={option.to(id)}>
+            {options.map(option => <li key={option.to(id)}><Link className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 text-sm font-medium hover:bg-muted" to={fromAgency ? option.to(id) + '&from=agency-settings&agencyOption=' + option.key : option.to(id)}>
               {option.label}<ChevronRight aria-hidden="true" className="size-4" />
             </Link></li>)}
           </ul>}
