@@ -314,7 +314,7 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(first.closest('label')).toHaveTextContent('Fornitore di fiducia');
     expect(screen.getByTestId('request-supplier-b1b2c3d4-0000-4000-8000-000000000002').closest('label')).toHaveTextContent('Marketplace CasaZen');
     expect(screen.getByTestId('request-supplier-b1b2c3d4-0000-4000-8000-000000000002').closest('label')).not.toContainElement(badge);
-    expect(screen.getByText(/in ordine di affidabilità e disponibilità/)).toBeInTheDocument();
+    expect(screen.getByText(/prima chi serve direttamente il comune.*a parità di vicinanza contano affidabilità e disponibilità/i)).toBeInTheDocument();
   });
 
   it('RequestInterventionPage_NoSupplierForTheService_SaysSoAndProposesThePartnersOfThatService', async () => {
