@@ -12,7 +12,7 @@ export function FollowUpStatus({ bookingId, arrival, canReadWizard, children }: 
   const { t, i18n } = useTranslation();
   const { data: session } = useBookingCheckInSession(bookingId);
   const { data: wizard } = useCheckInWizardState(bookingId, canReadWizard);
-  const issue = wizard?.issues.find(i => i.blocking || i.code === 'guest_field_required' || i.code === 'guests_count_mismatch');
+  const issue = wizard?.issues?.find(i => i.blocking || i.code === 'guest_field_required' || i.code === 'guests_count_mismatch');
   const complete = !!session?.completedAt || session?.status === 'Completo' || session?.status === 'AlloggiatiInviato';
   const sent = session?.reminderSentAt && session.emailStatus === 'Sent' && session.sentAt;
   const next = addDays(arrival, -1);

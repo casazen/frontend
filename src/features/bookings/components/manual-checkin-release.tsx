@@ -14,7 +14,7 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const wizard = useCheckInWizardState(bookingId);
-  const issue = wizard.data?.issues.find(item => item.blocking || item.code === 'guest_field_required' || item.code === 'guests_count_mismatch');
+  const issue = wizard.data?.issues?.find(item => item.blocking || item.code === 'guest_field_required' || item.code === 'guests_count_mismatch');
   const session = useBookingCheckInSession(bookingId);
   const [verified, setVerified] = useState(false);
   const release = useMutation({
@@ -43,7 +43,7 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
             <input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} />
             {t('checkInFollowUp.confirm')}
           </label>
-          <Button disabled={!verified || !wizard.isSuccess || !!issue || release.isPending} loading={release.isPending} onClick={() => release.mutate()}>
+          <Button disabled={!verified || !Array.isArray(wizard.data?.issues) || !!issue || release.isPending} loading={release.isPending} onClick={() => release.mutate()}>
             {t('checkInFollowUp.release')}
           </Button></>}
           <p className="text-sm text-muted-foreground">{t('checkInFollowUp.after')}</p>
