@@ -369,26 +369,26 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
 
   describe('foot of the sidebar', () => {
     function renderFooter(path: string) {
-      const nav = getContextNav('short-rent', allowAll, {});
+      const nav = getContextNav('admin', allowAll, {});
       return render(
         <MemoryRouter initialEntries={[path]}>
-          <FooterNavLinks entries={nav.footer} matchEntries={getNavMatchEntries('short-rent', allowAll, {})} />
+          <FooterNavLinks entries={nav.footer} matchEntries={getNavMatchEntries('admin', allowAll, {})} />
         </MemoryRouter>,
       );
     }
 
-    it('FooterNavLinks_ShortRent_PinsTheSettingsAndTheInvitations', () => {
-      renderFooter('/app/short-rent');
+    it('FooterNavLinks_Admin_PinsSettings', () => {
+      renderFooter('/app/admin');
 
       expect(within(screen.getByTestId('nav-footer')).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Impostazioni',
       ]);
-      expect(link('Impostazioni')).toHaveAttribute('href', '/app/short-rent/settings');
+      expect(link('Impostazioni')).toHaveAttribute('href', '/app/admin/settings');
       expect(link('Impostazioni')).not.toHaveAttribute('aria-current');
     });
 
     it('FooterNavLinks_PageOfTheSettings_MarksImpostazioni', () => {
-      renderFooter('/app/short-rent/settings/organization');
+      renderFooter('/app/admin/ai');
 
       expect(link('Impostazioni')).toHaveAttribute('aria-current', 'page');
     });
@@ -471,12 +471,11 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
 
       expect(screen.getByRole('group', { name: 'La tua offerta' })).toBeInTheDocument();
       expect(screen.getByRole('group', { name: 'Gestione' })).toBeInTheDocument();
-      expect(screen.getByRole('group', { name: 'Impostazioni e inviti' })).toBeInTheDocument();
-      expect(screen.getByText('Impostazioni e inviti')).toBeVisible();
+      expect(screen.queryByRole('group', { name: 'Impostazioni e inviti' })).not.toBeInTheDocument();
       expect(screen.queryByRole('group', { name: 'Altro' })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'Cruscotto' })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'Prenotazioni' })).not.toBeInTheDocument();
-      for (const name of ['Sito di prenotazione', 'Marketplace', 'Incassi', 'Impostazioni']) {
+      for (const name of ['Sito di prenotazione', 'Marketplace', 'Incassi']) {
         expect(link(name)).toBeVisible();
       }
       for (const name of ['Ospiti', 'Profilo', 'Stripe Connect', 'Da fare', 'Coda di approvazione']) {
@@ -515,7 +514,7 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
     });
 
     it('GroupedNavLinks_Sheet_MarksTheOpenPage', () => {
-      renderNav('/app/short-rent/settings/site-appearance', { variant: 'sheet' });
+      renderNav('/app/admin/ai', { contextKey: 'admin', variant: 'sheet' });
 
       expect(link('Impostazioni')).toHaveAttribute('aria-current', 'page');
     });

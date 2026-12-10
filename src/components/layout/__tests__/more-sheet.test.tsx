@@ -107,7 +107,6 @@ describe('MoreSheet (UI-04b)', () => {
         'nav-group-everyday',
         'nav-group-offer',
         'nav-group-management',
-        'nav-group-footer',
       ]);
       expect(groups[0]).toHaveAccessibleName('Ogni giorno');
       expect(tiles(groups[0])).toEqual(['Messaggi', 'Adempimenti']);
@@ -115,8 +114,7 @@ describe('MoreSheet (UI-04b)', () => {
       expect(tiles(groups[1])).toEqual(['Sito di prenotazione', 'Marketplace']);
       expect(groups[2]).toHaveAccessibleName('Gestione');
       expect(tiles(groups[2])).toEqual(['Incassi']);
-      expect(groups[3]).toHaveAccessibleName('Impostazioni e inviti');
-      expect(tiles(groups[3])).toEqual(['Impostazioni']);
+      expect(within(sheet()).queryByRole('link', { name: 'Impostazioni' })).not.toBeInTheDocument();
       for (const name of ['Cruscotto', 'Calendario', 'Prenotazioni', 'Immobili']) {
         expect(within(sheet()).queryByRole('link', { name })).not.toBeInTheDocument();
       }
@@ -145,7 +143,7 @@ describe('MoreSheet (UI-04b)', () => {
       open();
 
       expect(within(sheet()).getByRole('link', { name: 'Incassi' })).toHaveAttribute('href', '/app/short-rent/payments');
-      expect(within(sheet()).getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/short-rent/settings');
+      expect(within(sheet()).queryByRole('link', { name: 'Impostazioni' })).not.toBeInTheDocument();
     });
 
     it('MoreSheet_AreaWithJustAltro_HasNoGroupHeadings', () => {
@@ -193,7 +191,7 @@ describe('MoreSheet (UI-04b)', () => {
       expect(heading).toHaveTextContent('Portale fornitori');
       expect(heading).toHaveTextContent('Casa Rossi Srl');
       expect(within(sheet()).queryByTestId('area-switcher')).not.toBeInTheDocument();
-      expect(tiles(sheet())).toEqual(['Vetrina', 'Clienti', 'Impostazioni', 'Guida iCal']);
+      expect(tiles(sheet())).toEqual(['Vetrina', 'Clienti', 'Guida iCal']);
     });
 
     it('MoreSheet_SeveralAreas_HasTheAreaSwitcher', () => {
