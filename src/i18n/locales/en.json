@@ -1,4 +1,21 @@
 {
+  "checkInFollowUp": {
+    "edit": "Complete guest details manually",
+    "next": "Second email planned for {{date}} if guest action is still needed.",
+    "manuallyCompleted": "Completed by the agency.",
+    "released": "Code released by the agency.",
+    "missing": "Complete the missing details in guided check-in.",
+    "review": "Complete the review in Verifications.",
+    "noEmail": "Add an email address for the guest.",
+    "title": "Key safe code",
+    "confirm": "I confirm that I have verified the guest’s identity.",
+    "release": "Release code and email guest",
+    "success": "Release confirmed. The code is available in the enabled guest portal and email delivery is being processed.",
+    "error": "Cannot release the code. Check guest details, identity review, email address and access requirements.",
+    "chat": "CasaZen chat",
+    "call": "Call",
+    "reminder": "Reminder sent on {{date}}"
+  },
   "preparationChoice": {
     "openStructures": "Review matching properties",
     "openRooms": "Choose an Octorate room",

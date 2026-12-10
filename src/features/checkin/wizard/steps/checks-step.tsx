@@ -14,7 +14,7 @@ function guestLabel(state: CheckInWizardState, position: number | null, t: Trans
   return name || t('checkin.guestHeading', { index: (position ?? 0) + 1 });
 }
 
-function issueSentence(issue: CheckInIssue, state: CheckInWizardState, t: TranslateFn): string {
+export function issueSentence(issue: CheckInIssue, state: CheckInWizardState, t: TranslateFn): string {
   if (issue.field === 'guests') return t('checkin.wizard.checks.issue.noGuests');
   const registered = state.guests.filter((guest) => guest.saved).length;
   const key = ISSUE_TEXT_KEYS[issue.code] ?? 'checkin.wizard.checks.issue.unknown';
