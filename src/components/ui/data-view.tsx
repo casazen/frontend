@@ -48,7 +48,7 @@ export interface DataViewProps<Row> {
   onRetry?: () => void;
   empty?: React.ComponentProps<typeof EmptyState>;
 
-  cardsUntil?: 'md' | 'lg' | 'xl';
+  cardsUntil?: 'md' | 'lg' | 'xl' | 'always';
   footer?: React.ReactNode;
   className?: string;
   testId?: string;
@@ -70,6 +70,7 @@ const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="
 
 /** The two representations are in the page together and a media query shows one: written out so that the classes can be found. */
 const SHOWN_FROM = {
+  always: { table: 'hidden', cards: '' },
   md: { table: 'hidden md:block', cards: 'md:hidden' },
   lg: { table: 'hidden lg:block', cards: 'lg:hidden' },
   xl: { table: 'hidden xl:block', cards: 'xl:hidden' },
@@ -381,7 +382,7 @@ export function DataView<Row>({
             {t('dataView.selectAll')}
           </label>
         ) : null}
-        <ul role="list" aria-label={label} className={cn('divide-y', !bare && 'overflow-hidden rounded-lg border bg-card')}>
+        <ul role="list" aria-label={label} className={cn(cardsUntil === 'always' ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-4 [&>li]:rounded-2xl [&>li]:border [&>li]:bg-card [&>li]:shadow-sm' : 'divide-y', !bare && cardsUntil !== 'always' && 'overflow-hidden rounded-lg border bg-card')}>
           {shownRows.map((row) => {
             const key = rowKey(row);
             const isChosen = chosen.has(key);

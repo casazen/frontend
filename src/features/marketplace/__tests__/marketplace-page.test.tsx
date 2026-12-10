@@ -34,6 +34,10 @@ vi.mock('@/queries/use-marketplace', () => ({
   useMarketplaceCatalog: (propertyId?: string) => hooks.catalog(propertyId),
   useMarketplaceEntry: (kind?: string, code?: string, propertyId?: string) => hooks.entry(kind, code, propertyId),
 }));
+vi.mock('@/queries/use-billing', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/queries/use-billing')>()),
+  useOrgAddons: () => ({ data: [], isPending: false, isError: false, refetch: vi.fn() }),
+}));
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({
     contexts: [{ contextKey: 'short-rent' }],

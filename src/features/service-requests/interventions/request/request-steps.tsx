@@ -1,3 +1,4 @@
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isAxiosError } from 'axios';
@@ -132,6 +133,7 @@ function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
             value={service.id}
             checked={serviceId === service.id}
             onChange={() => (serviceId === service.id ? undefined : applyService(service))}
+            media={<ServiceCover name={service.name} category={service.category} photo={service.photoUrl} />}
             title={service.name}
             description={serviceDescription(service, t, i18n.language)}
             data-testid={`request-service-${service.id}`}

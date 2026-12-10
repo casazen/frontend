@@ -6,6 +6,7 @@ import { todayInRome } from '../src/lib/stay-dates';
 test('opens the full-width check-in cards from the dashboard and keeps reporting details collapsed', async ({ page }) => {
   await page.setViewportSize({ width: 1560, height: 990 });
   await mockArrivalJourney(page);
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: { showCheckInFollowUp: true, status: 'InCompilazione' } }));
   await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true, checkInIdentityVerification: true } }));
   const empty = { count: 0, items: [] };
   const today = todayInRome();
@@ -29,4 +30,15 @@ test('opens the full-width check-in cards from the dashboard and keeps reporting
   await page.screenshot({ path: test.info().outputPath('booking.png') });
   await page.getByText('Dettagli del check-in e adempimenti', { exact: true }).click();
   await expect(page.getByTestId('booking-alloggiati-card')).toBeVisible();
+});
+
+test('shows the classic check-in while the first reminder is queued', async ({ page }) => {
+  await mockArrivalJourney(page);
+  await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true } }));
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {
+    status: 'InCompilazione', emailStatus: 'Queued', showCheckInFollowUp: false,
+  } }));
+  await page.goto(demoUrl('/app/short-rent/bookings/' + bookingId + '?tab=guest', 'short-stay'));
+  await expect(page.getByTestId('booking-alloggiati-card')).toBeVisible();
+  await expect(page.getByText('Contatto manuale', { exact: true })).toHaveCount(0);
 });

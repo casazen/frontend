@@ -20,6 +20,7 @@ export interface ServiceListQuery {
   cat?: string | null;
   price?: string | null;
   sort?: string | null;
+  term?: string | null;
 }
 
 export interface ServiceListView {
@@ -44,7 +45,9 @@ export function viewOfServices(services: readonly PublicSupplierService[], query
   const price = PRICE_KINDS.find((kind) => kind === query.price && kinds.includes(kind)) ?? null;
   const sort = SERVICE_SORTS.find((candidate) => candidate === query.sort) ?? 'recommended';
 
-  let list = services.filter((service) => (!cat || service.category === cat) && (!price || priceKindOf(service) === price));
+  const term = query.term?.trim().toLocaleLowerCase();
+  let list = services.filter((service) => (!cat || service.category === cat) && (!price || priceKindOf(service) === price)
+    && (!term || [service.name, service.summary, service.category].join(' ').toLocaleLowerCase().includes(term)));
   const key = sort === 'price' ? byPrice : sort === 'duration' ? byDuration : sort === 'slot' ? bySlot : null;
   if (key) list = [...list].sort((a, b) => key(a) - key(b));
   return { list, categories, kinds, cat, price, sort };

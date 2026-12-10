@@ -1,6 +1,5 @@
-import { ImageOff } from 'lucide-react';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { useTranslation } from 'react-i18next';
-import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 
 export interface ServicePreviewCardProps {
@@ -24,7 +23,7 @@ export interface ServicePreviewCardProps {
  */
 export function ServicePreviewCard({ name, summary, categoryLabel, priceLabel, durationLabel, includesVat, supplementCount, photoUrl, className }: ServicePreviewCardProps) {
   const { t } = useTranslation();
-  const showPhoto = isDisplayableMediaUrl(photoUrl);
+
 
   return (
     <article
@@ -32,16 +31,7 @@ export function ServicePreviewCard({ name, summary, categoryLabel, priceLabel, d
       className={cn('min-w-0 overflow-hidden rounded-xl bg-card text-card-foreground shadow-sm ring-1 ring-inset ring-border', className)}
       data-testid="service-preview-card"
     >
-      <div className="aspect-[4/3] bg-muted">
-        {showPhoto ? (
-          <img src={photoUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1 p-4 text-center text-foreground/70">
-            <ImageOff aria-hidden="true" className="size-8" />
-            <p className="text-xs">{t('supplier.services.preview.noPhoto')}</p>
-          </div>
-        )}
-      </div>
+      <ServiceCover name={name} category={categoryLabel} photo={photoUrl} />
       <div className="space-y-1.5 p-4">
         {categoryLabel ? <p className="text-xs font-medium uppercase tracking-wide text-foreground/70">{categoryLabel}</p> : null}
         <h3 className={cn('break-words text-base font-semibold leading-snug', name.trim() === '' && 'font-normal text-foreground/70')} data-testid="service-preview-name">

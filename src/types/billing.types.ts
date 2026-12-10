@@ -84,3 +84,25 @@ export interface AddonUsage {
   ai: AiCreditUsage | null;
   sdi: SdiSendsUsage | null;
 }
+
+export type OrgAddonState = 'active' | 'available' | 'unavailable';
+
+export type OrgAddonReason = 'no_subscription' | 'plan_too_low' | 'not_self_service' | 'not_offered' | 'requires_other';
+
+export interface OrgAddon {
+  code: string;
+  context: 'short-rent' | 'long-rent' | 'all';
+  state: OrgAddonState;
+  reason: OrgAddonReason | null;
+  includedInPlan: boolean;
+  priceMonthly: number | null;
+  pricePerPropertyMonthly: number | null;
+  currency: string;
+  requires: string[];
+  includedMonthlySends: number | null;
+}
+
+export interface OrgAddonPurchase {
+  code: string;
+  enabledAddons: string[];
+}

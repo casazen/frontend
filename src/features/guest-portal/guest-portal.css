@@ -110,7 +110,7 @@
   margin-block: .5rem;
   font-size: 1.875rem;
 }
-.stay-next a, .stay-main:not([data-checkin]) button, .stay-main:not([data-checkin]) input[type="time"], .stay-header select {
+.stay-next a, .stay-main:not([data-checkin]) button:not(.service-catalog-toolbar *, .service-catalog-chips *, .service-catalog-reset), .stay-main:not([data-checkin]) input[type="time"], .stay-header select {
   min-height: 44px;
   border: 1px solid var(--stone-500);
   border-radius: var(--cz-radius-control);
@@ -118,7 +118,7 @@
   background: #fff;
   color: var(--stay-text);
 }
-.stay-next a, .stay-main:not([data-checkin]) button {
+.stay-next a, .stay-main:not([data-checkin]) button:not(.service-catalog-toolbar *, .service-catalog-chips *, .service-catalog-reset) {
   display: grid;
   place-items: center;
   font-weight: 600;
@@ -177,7 +177,7 @@
 }
 /* A button of the portal answers the finger, as the buttons of the app do. */
 @media (prefers-reduced-motion: no-preference) {
-  .stay-main:not([data-checkin]) button, .stay-next a {
+  .stay-main:not([data-checkin]) button:not(.service-catalog-toolbar *, .service-catalog-chips *, .service-catalog-reset), .stay-next a {
     transition: scale 120ms cubic-bezier(0.2, 0, 0, 1), background-color 120ms;
   }
   .stay-main:not([data-checkin]) button:active:not(:disabled), .stay-next a:active {
@@ -377,7 +377,7 @@
 
 .stay-supplier-orders { display: grid; gap: 0.85rem; }
 .stay-supplier-orders h3 { display: flex; align-items: center; gap: 0.4rem; }
-.stay-supplier-orders label { display: grid; gap: 0.35rem; margin-block: 0.6rem; }
+.stay-supplier-orders label:not(.service-catalog-toolbar *) { display: grid; gap: 0.35rem; margin-block: 0.6rem; }
 .stay-supplier-orders dl div { display: flex; justify-content: space-between; gap: 0.75rem; }
 .stay-supplier-input { max-width: 100%; width: 100%; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 0.4rem; padding: 0.45rem; font: inherit; }
 

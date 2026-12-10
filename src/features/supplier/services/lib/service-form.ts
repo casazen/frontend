@@ -38,7 +38,7 @@ export interface ServiceFormValues {
   fixedUnit: FixedPriceUnit;
   amount: string;
   pricesIncludeVat: boolean;
-  guestPortalApproved: boolean | null;
+  publiclyListed: boolean | null;
   supplements: SupplementFormValue[];
   durationMinutes: number | null;
   minNoticeHours: number | null;
@@ -57,7 +57,7 @@ export function emptyServiceForm(): ServiceFormValues {
     fixedUnit: 'PerJob',
     amount: '',
     pricesIncludeVat: false,
-    guestPortalApproved: false,
+    publiclyListed: false,
     supplements: [],
     durationMinutes: 120,
     minNoticeHours: null,
@@ -145,7 +145,7 @@ export function toServiceBody(values: ServiceFormValues): SaveSupplierServiceBod
     priceFromCents: price.priceFromCents,
     priceUnit: price.priceUnit,
     pricesIncludeVat: values.pricesIncludeVat,
-    guestPortalApproved: values.guestPortalApproved,
+    publiclyListed: values.publiclyListed,
     requiresQuote: price.requiresQuote,
     durationMinutes: values.durationMinutes,
     minNoticeHours: values.minNoticeHours,
@@ -165,7 +165,7 @@ export function bodyFromService(service: SupplierService, photoUrls: readonly st
     priceFromCents: service.priceFromCents,
     priceUnit: service.priceUnit,
     pricesIncludeVat: service.pricesIncludeVat,
-    guestPortalApproved: service.guestPortalApproved ?? null,
+    publiclyListed: service.publiclyListed ?? null,
     requiresQuote: service.requiresQuote,
     durationMinutes: service.durationMinutes,
     minNoticeHours: service.minNoticeHours,
@@ -191,7 +191,7 @@ export function serviceToForm(service: SupplierService, decimalSeparator: ',' | 
     fixedUnit,
     amount: priceMode === 'quote' ? '' : centsToInput(service.priceFromCents, decimalSeparator),
     pricesIncludeVat: service.pricesIncludeVat,
-    guestPortalApproved: service.guestPortalApproved ?? null,
+    publiclyListed: service.publiclyListed ?? null,
     supplements: service.supplements.map((supplement) => ({
       code: supplement.code,
       label: supplement.label,
@@ -256,7 +256,7 @@ const supplementSchema = z
   });
 
 export const serviceStepSchema = z.object({
-  guestPortalApproved: z.boolean().nullable(),
+  publiclyListed: z.boolean().nullable(),
   name: z
     .string()
     .trim()
@@ -294,7 +294,7 @@ export const bookingStepSchema = z.object({
 });
 
 const STEPS = [
-  { schema: serviceStepSchema, fields: ['name', 'category', 'guestPortalApproved', 'summary', 'description', 'included', 'excluded'] },
+  { schema: serviceStepSchema, fields: ['name', 'category', 'publiclyListed', 'summary', 'description', 'included', 'excluded'] },
   { schema: priceStepSchema, fields: ['priceMode', 'fixedUnit', 'amount', 'pricesIncludeVat', 'supplements'] },
   { schema: bookingStepSchema, fields: ['durationMinutes', 'minNoticeHours', 'weekdays'] },
 ] as const satisfies readonly { schema: z.ZodType; fields: readonly (keyof ServiceFormValues)[] }[];

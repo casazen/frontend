@@ -8,6 +8,7 @@ import {
   getMarketplaceActive,
   getMarketplaceHealth,
   requestFunctionChange,
+  requestLicensedFunctionForAll,
   updateActivationSettings,
 } from '../marketplace.api';
 
@@ -157,5 +158,23 @@ describe('the change of an activation', () => {
 
     clientGet.mockResolvedValue({ activationId: 'act-1', effects: ['One.', 42] } as never);
     await expect(getDeactivationPreview('act-1', 'it')).rejects.toBeInstanceOf(UnexpectedApiResponseError);
+  });
+});
+
+describe('requestLicensedFunctionForAll', () => {
+  const ANSWER = { code: 'chat', name: 'Chat con gli ospiti', requested: [{ id: 'prop-1', name: 'Casa Rosa' }], alreadyActive: [], notLinked: [], notDone: [] };
+
+  it('requestLicensedFunctionForAll_PostsOnceForTheWholeOrganizationWithTheLanguage_AndReturnsWhatTheServerSaid', async () => {
+    clientPost.mockResolvedValue(ANSWER);
+
+    await expect(requestLicensedFunctionForAll('chat', 'en')).resolves.toEqual(ANSWER);
+
+    expect(clientPost).toHaveBeenCalledWith('/marketplace/functions/chat/request-all?lang=en', {});
+  });
+
+  it('requestLicensedFunctionForAll_AnswerWithoutTheLists_IsALoadError_NeverARecordedRequest', async () => {
+    clientPost.mockResolvedValue({ code: 'chat', requested: [] });
+
+    await expect(requestLicensedFunctionForAll('chat', 'it')).rejects.toBeInstanceOf(UnexpectedApiResponseError);
   });
 });

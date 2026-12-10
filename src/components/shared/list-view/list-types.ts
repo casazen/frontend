@@ -148,6 +148,7 @@ export interface ListSwipeAction {
 }
 
 export interface ListCardContent {
+  cover?: ReactNode;
   lead?: ReactNode;
   title: ReactNode;
   sub?: ReactNode;
@@ -245,7 +246,7 @@ export interface ListDefinition<Row> {
   board?: ListBoard<Row>;
 
   rowTone?: (row: Row) => 'urgent' | 'done' | undefined;
-  cardsUntil?: 'md' | 'lg' | 'xl';
+  cardsUntil?: 'md' | 'lg' | 'xl' | 'always';
   csv?: false | { fileName?: string; separator?: ';' | ',' };
 
   empty: ListEmpty;
