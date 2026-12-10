@@ -30,8 +30,11 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   try {
     render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
-    fireEvent.click(await screen.findByRole('button', { name: 'Nascondi dal portale' }));
-    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { enabled: false }));
+    const visibility = await screen.findByRole('checkbox', { name: 'Esponi nel portale' });
+    expect(screen.getByRole('spinbutton')).toHaveValue(4);
+    fireEvent.click(visibility);
+    fireEvent.click(screen.getByRole('button', { name: 'Salva servizio' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { commissionBasisPoints: 400, enabled: false }));
     fireEvent.click(screen.getByRole('button', { name: 'Marketplace CasaZen' }));
     expect(screen.queryByText('Transfer')).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'tour' } });
@@ -48,7 +51,7 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   }
 });
 
-it('shows each trusted supplier’s services immediately and exposes one without commission terms', async () => {
+it('lets the host expose an authorized service at the configured commission', async () => {
   await i18n.changeLanguage('it');
   const endpoint = '/properties/casa-1/guest-supplier-orders';
   const get = vi.spyOn(ApiClient, 'get').mockImplementation(async (url) => url.endsWith('/catalog') ? [
@@ -62,11 +65,11 @@ it('shows each trusted supplier’s services immediately and exposes one without
     render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
     const mario = await screen.findByRole('article', { name: 'Mario' });
     expect(within(mario).getByText('Tour')).toBeVisible();
-    expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
     expect(get).toHaveBeenCalledWith(endpoint + '/catalog', { origin: 'host' }, expect.anything());
     const transfer = within(mario).getByText('Transfer').closest('li')!;
-    fireEvent.click(within(transfer).getByRole('button', { name: 'Esponi nel portale' }));
-    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { enabled: true }));
+    fireEvent.change(within(transfer).getByRole('spinbutton'), { target: { value: '7.25' } });
+    fireEvent.click(within(transfer).getByRole('button', { name: 'Salva servizio' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { commissionBasisPoints: 725, enabled: true }));
     expect(screen.getByRole('article', { name: 'Anna' })).toBeVisible();
     fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'cena' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cerca' }));

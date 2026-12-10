@@ -194,7 +194,7 @@ function ActionForm({ amountLabel, textLabel, button, busy, maxCents, send }: {
 
 function ConfigureOffer({ endpoint, offers, busy, save }: {
   endpoint: string; offers: OfferTerms[]; busy: boolean;
-  save: (id: string, commissionBasisPoints: number | undefined, enabled: boolean) => void;
+  save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 }) {
   const { t } = useTranslation();
   const [origin, setOrigin] = useState<'host' | 'marketplace'>('host');
@@ -213,7 +213,7 @@ function ConfigureOffer({ endpoint, offers, busy, save }: {
 
 function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
   endpoint: string; offers: OfferTerms[]; busy: boolean;
-  save: (id: string, commissionBasisPoints: number | undefined, enabled: boolean) => void;
+  save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 }) {
   const { t } = useTranslation();
   const suppliersId = useId();
@@ -251,18 +251,28 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
     {catalog.isPending && <p role="status">{t('supplier.trusted.directoryLoading')}</p>}
     {catalog.isError && <p role="alert">{t('supplier.trusted.directoryLoadError')}</p>}
     {suppliers.length > 0 && <section aria-labelledby={suppliersId} className="grid gap-3">
-      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.privateDirectory')}</h3>
+      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.availableServices')}</h3>
       {suppliers.map((services) => <article key={services[0].orgId} aria-label={services[0].supplier} className="grid gap-3 rounded-lg border p-3">
         <h4 className="font-semibold">{services[0].supplier}</h4>
         <ul className="grid gap-2">
           {services.map((item) => {
-            const exposed = configuredByService.get(item.id)?.enabled ?? false;
-            return <li key={item.id} className="flex flex-wrap items-center justify-between gap-2">
-              <span>{item.name}</span>
-              <Button type="button" variant="outline" disabled={busy}
-                onClick={() => save(item.id, undefined, !exposed)}>
-                {t(exposed ? 'supplier.trusted.hideService' : 'supplier.trusted.showService')}
-              </Button>
+            const offer = configuredByService.get(item.id);
+            return <li key={item.id}>
+              <form key={offer?.version ?? 'new'} className="grid gap-2 rounded border p-3" onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                save(item.id, Math.round(Number(data.get('commission')) * 100), data.has('enabled'));
+              }}>
+                <h5 className="font-medium">{item.name}</h5>
+                <label>{t('supplier.trusted.hostRate')}
+                  <Input name="commission" type="number" required min={0} max={50} step={0.01} defaultValue={(offer?.commissionBasisPoints ?? 0) / 100} />
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} />
+                  {t('supplier.trusted.showService')}
+                </label>
+                <Button className="justify-self-start" disabled={busy}>{t('supplier.trusted.save')}</Button>
+              </form>
             </li>;
           })}
         </ul>

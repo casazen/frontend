@@ -74,6 +74,7 @@ describe('SupplierServiceWizardPage (SP-06)', () => {
 
       await fillFirstStep();
       expect(screen.getByRole('heading', { level: 2, name: 'Cosa offri?' })).toBeInTheDocument();
+      fireEvent.click(within(screen.getByTestId('service-guest-portal')).getByRole('switch'));
       type('service-summary', 'La casa pronta per il prossimo ospite.');
       fireEvent.change(screen.getByTestId('service-included'), { target: { value: 'Pulizia completa\nCambio biancheria' } });
       next();
@@ -87,6 +88,7 @@ describe('SupplierServiceWizardPage (SP-06)', () => {
         priceFromCents: null,
         priceUnit: 'PerJob',
         pricesIncludeVat: false,
+        guestPortalApproved: true,
         requiresQuote: false,
         durationMinutes: 120,
         minNoticeHours: null,
@@ -115,6 +117,7 @@ describe('SupplierServiceWizardPage (SP-06)', () => {
         expect.objectContaining({
           version: 1,
           priceFromCents: 4550,
+          guestPortalApproved: true,
           priceUnit: 'PerSet',
           requiresQuote: false,
           pricesIncludeVat: true,

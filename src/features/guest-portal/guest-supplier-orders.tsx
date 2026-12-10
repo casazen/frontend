@@ -23,7 +23,9 @@ interface Offer {
   currency?: string;
 }
 
-type PublishedService = Pick<Offer, 'id' | 'serviceName' | 'supplierName' | 'summary'>;
+interface PublishedService extends Pick<Offer, 'id' | 'serviceName' | 'supplierName' | 'summary' | 'currency'> {
+  totalCents: number | null;
+}
 
 interface Catalog { publishedServices?: PublishedService[]; environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
 
@@ -85,6 +87,7 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
       {Object.keys(submittedOrders).length > 0 && <p role="status" className="stay-card stay-content">{text.sent} <a href="#guest-service-orders">{text.orders}</a></p>}
       {published.map(service => <article key={service.id} className="stay-card stay-content">
         <h3>{service.serviceName}</h3>
+        {service.totalCents != null && <p>{orderMoney(service.totalCents, language, service.currency)}</p>}
         <p>{text.seller.replace('{seller}', () => service.supplierName)}</p>
         {service.summary && <p>{service.summary}</p>}
       </article>)}
