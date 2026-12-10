@@ -132,7 +132,7 @@ export function SupplierContacts({ supplier }: { supplier: SupplierPicker }) {
             {supplier.phone}
           </a>
         </div>
-        <WhatsAppButton phone={supplier.phone} message={t('whatsAppLink.marketplace')} size="sm" testId="marketplace-supplier-whatsapp" />
+        {supplier.hostOrigin === true ? <WhatsAppButton phone={supplier.phone} size="sm" testId="marketplace-supplier-whatsapp" /> : null}
         <div className="flex items-center gap-2">
           <Mail aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <a href={`mailto:${supplier.email}`} className="min-w-0 break-all hover:underline">

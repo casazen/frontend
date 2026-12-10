@@ -8237,6 +8237,7 @@
   },
   "common": {
     "cancel": "Cancel",
+    "edit": "Edit",
     "planLimitMessage": "You have reached your plan limit",
     "planUpgradeCta": "Upgrade to a higher plan",
     "save": "Save",
@@ -23891,7 +23892,7 @@
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
           "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
-          "To write on WhatsApp, use Message on WhatsApp: property operators find it in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list and in the contacts of a marketplace supplier; suppliers find it in the customer contacts of a request and in a customer's page. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
+          "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
           "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
         ]
       },
@@ -37204,8 +37205,6 @@
     "newTab": "(opens WhatsApp in a new tab)",
     "guestStay": "Hi {{name}}, I'm writing about your stay at {{property}} from {{from}} to {{to}}.",
     "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
-    "greeting": "Hi {{name}},",
-    "supplierRequest": "Hi, I'm writing about the request “{{title}}” you sent me on CasaZen.",
-    "marketplace": "Hi, I found you on CasaZen and would like some information about your services."
+    "greeting": "Hi {{name}},"
   }
 }

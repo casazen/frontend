@@ -236,7 +236,13 @@ export function whatsAppMessage(request: ServiceRequest, language: string, t: TF
   return day ? t('interventions.whatsApp.messageWithDay', { title, place, day }) : t('interventions.whatsApp.message', { title, place });
 }
 
+// A marketplace supplier is reached only inside CasaZen; WhatsApp is for the suppliers the host brought itself, and only when the API says so.
+export function whatsAppPhoneOf(request: Pick<ServiceRequest, 'supplierContact'>): string | null {
+  const contact = request.supplierContact;
+  return contact?.hostOrigin === true ? contact.phone?.trim() || null : null;
+}
+
 export function supplierWhatsAppHref(request: ServiceRequest, language: string, t: TFunction): string | null {
-  const phone = request.supplierContact?.phone?.trim();
+  const phone = whatsAppPhoneOf(request);
   return phone ? whatsAppHref(phone, whatsAppMessage(request, language, t)) : null;
 }

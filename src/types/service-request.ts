@@ -134,6 +134,7 @@ interface ServiceRequestStay {
 interface ServiceRequestSupplierContact {
   phone?: string | null;
   email?: string | null;
+  hostOrigin?: boolean | null;
 }
 
 export type HostActionKind = 'none' | 'remind' | 'acceptProposal' | 'confirmFinalAmount' | 'pay' | 'markPaid' | 'requestAgain';

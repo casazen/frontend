@@ -115,10 +115,12 @@ describe('useInterventionsList (SR-08)', () => {
   });
 
   it('useInterventionsList_Menu_CancelsOnlyWhatTheServerSaysCanBeCancelledAndOnlyForWhoMayManage', () => {
-    const cancellable = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567' } });
+    const cancellable = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567', hostOrigin: true } });
+    const marketplace = request({ availableActions: ['remind', 'cancel'], supplierContact: { phone: '+39 02 1234567', hostOrigin: false } });
     const over = request({ status: 'Pagato', availableActions: ['requestAgain'] });
 
     expect(idsOf(listFor(MANAGER).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp', 'cancel']);
+    expect(idsOf(listFor(MANAGER).menu?.(marketplace) ?? [])).toEqual(['page', 'call', 'cancel']);
     expect(idsOf(listFor(MANAGER).menu?.(over) ?? [])).toEqual(['page']);
     expect(idsOf(listFor(COLLABORATOR).menu?.(cancellable) ?? [])).toEqual(['page', 'call', 'whatsapp']);
   });
