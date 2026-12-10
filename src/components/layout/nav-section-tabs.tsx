@@ -9,6 +9,9 @@ import { RouteTabs, type RouteTabItem } from '@/components/ui/route-tabs';
 import { getNavSection, isSettingsHubPath, type AppContextKey, type RouteManifestEntry } from '@/config/route-manifest';
 import { WorkspaceContext } from '@/contexts/workspace-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { usePendingVerifications } from '@/queries/verification';
+import { usePendingApprovals } from '@/queries/approvalQueue';
+import { useActivities } from '@/queries/internalActivities';
 import { useNavCounts, type NavCounts } from '@/hooks/use-nav-counts';
 import { getNavCountLabel, getNavLabel, getNavTabLabel } from '@/lib/nav-labels';
 
@@ -68,7 +71,10 @@ function SectionTabs({ className }: NavSectionTabsProps) {
     );
   }
 
-  return hasQueryClient && pathname !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
+  if (hasQueryClient && workspace && head.path === '/app/short-rent') {
+    return <DashboardSectionTabs section={section} className={className} />;
+  }
+  return hasQueryClient && head.path !== '/app/short-rent' && pages.some((page) => page.navCount) ? (
     <CountedSectionTabs section={section} className={className} />
   ) : (
     <SectionTabStrip section={section} counts={{}} className={className} />
@@ -77,6 +83,19 @@ function SectionTabs({ className }: NavSectionTabsProps) {
 
 function CountedSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
   const counts = useNavCounts(section.slice(1));
+  return <SectionTabStrip section={section} counts={counts} className={className} />;
+}
+
+function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
+  const has = (key: keyof NavCounts) => section.some(page => page.navCount === key);
+  const activities = useActivities({ enabled: has('activities') });
+  const approvals = usePendingApprovals(has('approvals'), true);
+  const verifications = usePendingVerifications(has('verifications'), true);
+  const counts = {
+    activities: Array.isArray(activities.data) ? activities.data.length : undefined,
+    approvals: Array.isArray(approvals.data) ? approvals.data.length : undefined,
+    verifications: Array.isArray(verifications.data) ? verifications.data.length : undefined,
+  };
   return <SectionTabStrip section={section} counts={counts} className={className} />;
 }
 
@@ -90,7 +109,7 @@ function SectionTabStrip({ section, counts, className }: { section: RouteManifes
       label: getNavTabLabel(page, t),
       href: page.path,
       testId: `nav-section-tab-${page.path.slice(`/app/${page.context}/`.length).replace(/\//g, '-')}`,
-      ...(count > 0 && page.navCount ? { count, countLabel: getNavCountLabel(page.navCount, count, t) } : {}),
+      ...(page.navCount && (count > 0 || (head.path === '/app/short-rent' && counts[page.navCount] !== undefined)) ? { count, showZero: head.path === '/app/short-rent', countLabel: head.path === '/app/short-rent' ? undefined : getNavCountLabel(page.navCount, count, t) } : {}),
     };
   });
 

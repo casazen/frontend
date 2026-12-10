@@ -352,6 +352,8 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(counted).toEqual([
       // The risk of a sanction (the Alloggiati Web communications and the guest data they need), from the summary of the cockpit.
       ['/app/short-rent/compliance', 'compliance'],
+      ['/app/short-rent/verifications', 'verifications'],
+      ['/app/short-rent/approval-queue', 'approvals'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
       ['/app/short-rent/payments', 'paymentsToCollect'],
@@ -524,7 +526,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
-      if (entry.navCount) expect(entry.path).toBe('/app/short-rent/activities');
+      if (entry.navCount) expect(['/app/short-rent/activities', '/app/short-rent/verifications', '/app/short-rent/approval-queue']).toContain(entry.path);
     }
   });
 

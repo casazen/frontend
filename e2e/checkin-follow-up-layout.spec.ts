@@ -19,6 +19,7 @@ test('opens the full-width check-in cards from the dashboard and keeps reporting
     guests: [], booking: { declaredGuests: 2 }, issues: [{ code: 'guest_field_required', field: 'guests', blocking: true }],
   } }));
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
+  await page.getByTestId('home-todo').locator('summary').filter({ hasText: 'Arrivi' }).click();
   await expect(page.getByRole('heading', { name: 'Check-in incompleto' })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
   await page.getByRole('link', { name: 'Apri prenotazione' }).click();

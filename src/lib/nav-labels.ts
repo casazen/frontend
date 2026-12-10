@@ -45,6 +45,8 @@ const NAV_COUNT_LABELS: Record<NavCountKey, { labelKey: string }> = {
   supplierRequests: { labelKey: 'nav.count.supplierRequests' },
   compliance: { labelKey: 'nav.count.compliance' },
   activities: { labelKey: 'nav.count.activities' },
+  approvals: { labelKey: 'nav.toApprove' },
+  verifications: { labelKey: 'nav.verifications' },
   messages: { labelKey: 'nav.count.messages' },
   paymentsToCollect: { labelKey: 'nav.count.paymentsToCollect' },
 };

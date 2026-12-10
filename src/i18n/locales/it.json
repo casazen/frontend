@@ -1,4 +1,5 @@
 {
+  "taskGroups": {"arrivals": "Arrivi", "payments": "Pagamenti", "compliance": "Adempimenti", "departures": "Partenze", "other": "Altre attività"},
   "serviceCatalog": {
     "public": "Pubblico",
     "private": "Privato",

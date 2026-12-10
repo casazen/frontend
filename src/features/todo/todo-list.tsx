@@ -14,6 +14,9 @@ import { useProperties } from '@/queries/use-properties';
 import { TodoActivityCard, todoActionRoute } from './activity-card';
 import { TODO_LIST_LIMIT, countUrgent, isTruncatedList, typeTitle, urgentCountOf } from './lib/todo-model';
 
+import { TaskGroups } from './task-groups';
+import { taskGroupIndex } from './lib/task-categories';
+
 const ALL = 'all';
 const ACCOUNT = 'account';
 
@@ -55,7 +58,7 @@ export function TodoListPage() {
       (property === ALL || (property === ACCOUNT ? !item.propertyId : item.propertyId === property)),
   );
   const filtered = type !== ALL || property !== ALL;
-  const firstWithAction = visible.find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
+  const firstWithAction = [...visible].sort((a, b) => taskGroupIndex(a.activityType) - taskGroupIndex(b.activityType)).find((item) => todoActionRoute(item, hasPermission) !== null)?.id;
   const urgent = filtered ? countUrgent(visible) : urgentCountOf(items, urgentActivities.data?.count);
   const truncated = isTruncatedList(items.length);
   let summary: string;
@@ -135,8 +138,8 @@ export function TodoListPage() {
 
 
         {visible.length > 0 ? (
-          <ul className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">
-            {visible.map((activity) => (
+          <div className="space-y-3" aria-label={t('activity.todo.listLabel')} data-testid="todo-list">
+            <TaskGroups items={visible} typeOf={activity => activity.activityType} expanded={filtered || undefined} summary={activity => typeTitle(activity.activityType, { t, exists: key => i18n.exists(key) })} renderItem={activity => (
               <TodoActivityCard
                 key={activity.id}
                 activity={activity}
@@ -145,8 +148,8 @@ export function TodoListPage() {
                 hasPermission={hasPermission}
                 primary={activity.id === firstWithAction}
               />
-            ))}
-          </ul>
+            )} />
+          </div>
         ) : (
           <div className="flex flex-wrap items-center gap-3 py-2" data-testid="todo-no-match">
             <p className="text-sm text-foreground/70">{t('activity.todo.filter.noMatch')}</p>
