@@ -38,6 +38,16 @@ describe('guest supplier sandbox checkout', () => {
     vi.mocked(ApiClient.get).mockResolvedValue(response);
   });
 
+  it('shows a published service when orders are unavailable', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue({ environment: 'catalog', offers: [], orders: [],
+      publishedServices: [{ id: 'linen', serviceName: 'Fresh linen', supplierName: 'Laundry', summary: 'Linen and towels' }] });
+    show();
+    expect(await screen.findByRole('heading', { name: 'Fresh linen' })).toBeVisible();
+    expect(screen.getByText(/Laundry/)).toBeVisible();
+    expect(screen.getByText('Linen and towels')).toBeVisible();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
   it('confirms the displayed amount, retries a declined card and trusts server reconciliation', async () => {
     vi.mocked(ApiClient.post).mockResolvedValueOnce(checkout).mockResolvedValueOnce({ ...order, state: 'Authorized' });
     show();
