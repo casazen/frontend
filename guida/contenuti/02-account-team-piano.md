@@ -145,7 +145,7 @@ Apri Amministrazione › Impostazioni per cercare una configurazione per nome o 
 
 In **Portali istituzionali** scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.
 
-In **Configurazione per immobile** scegli la struttura per aprire regole, dotazioni, prezzi, documenti o calendari iCal. Puoi anche raggiungere direttamente queste sezioni della pagina:
+In **Immobili e unità** o **Canali e calendari** apri la voce relativa a regole, dotazioni, prezzi, documenti o calendari iCal e scegli la struttura. Nel dettaglio ISTAT la regione e il servizio dipendono dalla struttura. Il salvataggio delle credenziali, la capienza dell’immobile e l’attivazione degli invii hanno controlli distinti. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - **Organizzazione**: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - **Incassi online**: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi [[incassi]];
 - **Dati di fatturazione**: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;

@@ -7,7 +7,6 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { propertySettingsOptions } from '@/features/settings/property-settings-options';
-import { PropertySettingsLinks } from '@/features/settings/property-settings-links';
 import { groupSettingsEntries } from '@/features/settings/settings-groups';
 import { SettingsLinkGroups } from '@/features/settings/settings-link-groups';
 import { PORTAL_SECTIONS } from './portal-sections';
@@ -15,18 +14,28 @@ import type { JumpSection } from './settings-jump-nav';
 
 const configurationPages: { path: string; group: SettingsGroup; label?: string }[] = [
   { path: '/app/short-rent/vetrina', group: 'website' },
-  { path: '/app/long-rent/properties', group: 'workspace', label: 'accountSettings.longRentProperties' },
+  { path: '/app/long-rent/properties', group: 'business', label: 'accountSettings.longRentProperties' },
   { path: '/app/account/people', group: 'workspace' },
   { path: '/app/account/people/roles', group: 'workspace', label: 'team.roles.title' },
   { path: '/app/account/people/invite', group: 'workspace', label: 'team.invite.cta' },
-  { path: '/app/account/properties', group: 'workspace' },
+  { path: '/app/account/properties', group: 'business' },
   { path: '/app/account/owners', group: 'workspace' },
   { path: '/app/account/channel-commissions', group: 'money' },
   { path: '/app/account/owner-settlement', group: 'money' },
   { path: '/app/account/settlement-companies', group: 'money' },
 ];
 
-const sectionGroups = { company: 'workspace', payments: 'money', billing: 'money', privacy: 'compliance' } as const;
+const directoryOrder: SettingsGroup[] = ['workspace', 'operations', 'reference', 'business', 'channels', 'access', 'website', 'communication', 'money'];
+const topicOf: Record<string, SettingsGroup> = {
+  'nav.trustedSuppliers': 'operations',
+  'guestPortal.host.title': 'access',
+  'nav.identification': 'access',
+  'nav.policeSender': 'reference',
+  'nav.taxProfile': 'money',
+  'nav.billingSetup': 'money',
+};
+
+const sectionGroups = { company: 'workspace', payments: 'money', billing: 'money', privacy: 'workspace' } as const;
 
 export function AgencySettingsDirectory({ sections }: { sections: readonly JumpSection[] }) {
   const { t } = useTranslation();
@@ -53,7 +62,7 @@ export function AgencySettingsDirectory({ sections }: { sections: readonly JumpS
       // These editors already appear in the account sections. The two rental areas also share plan and invitation pages.
       if (['nav.organization', 'nav.billing', 'nav.stripeConnect'].includes(entry.navKey ?? '')) continue;
       const key = entry.path.startsWith(root + '/') ? entry.path.slice(root.length) : entry.path;
-      if (!entries.has(key)) entries.set(key, entry);
+      if (!entries.has(key)) entries.set(key, { ...entry, settingsGroup: topicOf[entry.navKey ?? ''] ?? entry.settingsGroup });
       for (const child of children(entry.path)) {
         if (child.path.startsWith(root + '/')) entries.set(child.path, { ...child, settingsGroup: child.settingsGroup ?? entry.settingsGroup });
       }
@@ -61,18 +70,25 @@ export function AgencySettingsDirectory({ sections }: { sections: readonly JumpS
   }
   const shortProperties = contexts.some(({ contextKey }) => contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   if (shortProperties) {
+    const canEdit = hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create');
+    for (const option of propertySettingsOptions(t, '', canEdit)) {
+      entries.set('property-' + option.key, { ...hub, path: hub.path + '?option=' + option.key, navKey: undefined, navLabel: option.label,
+        settingsGroup: option.key === 'ical' ? 'channels' : 'business', icon: option.key === 'ical' ? 'Calendar' : 'Building2' });
+    }
     for (const [section, label] of Object.entries(PORTAL_SECTIONS)) {
       entries.set('portal-' + section, { ...hub, path: hub.path + '?portal=' + section, navKey: label, settingsGroup: 'reference', icon: 'Landmark' });
     }
   }
   const labels = {
     reference: t('accountSettings.portals.title'),
-    channels: t('nav.settingsGroups.channels'),
+    channels: t('accountSettings.groups.channels'),
+    business: t('accountSettings.groups.properties'),
+    access: t('accountSettings.groups.guests'),
     workspace: t('accountSettings.groups.agency'),
     money: t('accountSettings.groups.money'),
     website: t('nav.settingsGroups.website'),
     operations: t('accountSettings.groups.operations'),
-    communication: t('nav.settingsGroups.communication'),
+    communication: t('accountSettings.groups.communication'),
     compliance: t('accountSettings.groups.compliance'),
   };
   const descriptions = new Map<string, string>();
@@ -82,16 +98,15 @@ export function AgencySettingsDirectory({ sections }: { sections: readonly JumpS
     if (hint) descriptions.set(entry.path, hint);
   }
   const groups = groupSettingsEntries([...entries.values()], query, t, labels, descriptions);
-  const options = shortProperties ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')) : [];
+  groups.sort((a, b) => directoryOrder.indexOf(a.group) - directoryOrder.indexOf(b.group));
 
   return (
     <div className="space-y-5">
       <label className="relative block">
         <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input type="search" className="min-h-11 ps-10" aria-label={t('workspaceView.search')} placeholder={t('workspaceView.search')} value={query} onChange={event => setQuery(event.target.value)} />
+        <Input type="search" className="min-h-11 ps-10" aria-label={t('accountSettings.search')} placeholder={t('accountSettings.search')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
-      {options.length > 0 && <PropertySettingsLinks options={options} searching={Boolean(query.trim())} />}
-      {!options.length && !groups.length && <p role="status">{t('workspaceView.noMatches')}</p>}
+      {!groups.length && <p role="status">{t('workspaceView.noMatches')}</p>}
       <SettingsLinkGroups groups={groups} labels={labels} descriptions={descriptions} />
     </div>
   );

@@ -10,9 +10,9 @@ import { getProblemCode } from '@/lib/api-errors';
 import { directRoutesKey, directRoutesPath, type DirectService, type DirectRoutes } from '@/queries/use-direct-routes';
 import type { ExpectedPropertySenders } from '@/types';
 
-export function DirectPortalActivation({ propertyId, service, routes, canWrite, expectedSenders, review, onCancel, onRefresh }: {
+export function DirectPortalActivation({ propertyId, service, routes, canWrite, expectedSenders, review, onCancel, onRefresh, settingsSwitch }: {
   propertyId: string; service: DirectService; routes: DirectRoutes; canWrite: boolean; expectedSenders?: ExpectedPropertySenders;
-  review?: ReactNode; onCancel?: () => void; onRefresh?: () => void;
+  settingsSwitch?: boolean; review?: ReactNode; onCancel?: () => void; onRefresh?: () => void;
 }) {
   const { t } = useTranslation();
   const cache = useQueryClient();
@@ -37,6 +37,10 @@ export function DirectPortalActivation({ propertyId, service, routes, canWrite, 
   });
   const date = routes.effectiveFrom[service];
   if (date) return <div className="space-y-2">
+    {settingsSwitch && <span className="inline-flex items-center gap-2 text-sm font-semibold">
+      <span aria-hidden="true" className="flex h-6 w-10 items-center justify-end rounded-full bg-primary px-1"><span className="size-4 rounded-full bg-primary-foreground" /></span>
+      {t('accountSettings.portals.active')}
+    </span>}
     <p className="font-medium" role="status">{t('institutionalPortals.directSince', { date })}</p>
     {needsConsent && canWrite && routes.alloggiatiAvailable && (
       <Button variant="outline" disabled={verify.isPending} onClick={() => verify.mutate()}>{t('institutionalPortals.verifyAccount')}</Button>
@@ -48,7 +52,10 @@ export function DirectPortalActivation({ propertyId, service, routes, canWrite, 
   const code = isAxiosError(mutation.error) ? getProblemCode(mutation.error.response?.data) : undefined;
   return (
     <div className="space-y-3 border-t pt-3">
-      {!review && !confirming ? <Button variant="outline" onClick={() => setConfirming(true)}>{t('institutionalPortals.chooseDirect')}</Button> : (
+      {!review && !confirming ? <Button variant={settingsSwitch ? 'ghost' : 'outline'} onClick={() => setConfirming(true)}>
+        {settingsSwitch && <span aria-hidden="true" className="flex h-6 w-10 items-center rounded-full bg-muted-foreground px-1"><span className="size-4 rounded-full bg-background" /></span>}
+        {t(settingsSwitch ? 'accountSettings.portals.enable' : 'institutionalPortals.chooseDirect')}
+      </Button> : (
         <fieldset className="space-y-3" disabled={mutation.isPending}>
           <legend className="font-semibold">{t('institutionalPortals.cutoverTitle')}</legend>
           {review ?? <p className="text-sm">{t('institutionalPortals.cutoverHint')}</p>}

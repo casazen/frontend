@@ -6,11 +6,11 @@ export function propertySettingsOptions(t: TFunction, query: string, canEdit: bo
   const title = t('workspaceView.propertySettings');
   return [
     ...(canEdit ? [
-      { label: t('propertyWizard.steps.rules.label'), to: (id: string) => propertyWizardPath(id, 'rules') },
-      { label: t('property.form.amenities.title'), to: (id: string) => propertyWizardPath(id, 'amenities') },
-      { label: t('propertyWizard.steps.prices.label'), to: (id: string) => propertyWizardPath(id, 'prices') },
+      { key: 'rules', label: t('propertyWizard.steps.rules.label'), to: (id: string) => propertyWizardPath(id, 'rules') },
+      { key: 'amenities', label: t('property.form.amenities.title'), to: (id: string) => propertyWizardPath(id, 'amenities') },
+      { key: 'prices', label: t('propertyWizard.steps.prices.label'), to: (id: string) => propertyWizardPath(id, 'prices') },
     ] : []),
-    { label: t('property.detail.tabs.documents'), to: (id: string) => propertyTabPath(id, 'documents') },
-    { label: t('property.detail.tabs.ical'), to: (id: string) => propertyTabPath(id, 'ical') },
+    { key: 'documents', label: t('property.detail.tabs.documents'), to: (id: string) => propertyTabPath(id, 'documents') },
+    { key: 'ical', label: t('property.detail.tabs.ical'), to: (id: string) => propertyTabPath(id, 'ical') },
   ].filter(option => matchesSearch(title + ' ' + option.label, query.trim()));
 }

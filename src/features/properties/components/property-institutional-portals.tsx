@@ -12,6 +12,7 @@ import { senderWizardPath } from '@/features/compliance/lib/connection-health-mo
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import type { PropertyDetailDto } from '@/types';
+import { useIstatCoverage } from '@/queries/use-istat-regions';
 import { useDirectRoutes } from '@/queries/use-direct-routes';
 import { DirectPortalActivation } from './direct-portal-activation';
 import { ComoStayTourReport } from '@/features/reports/tourist-tax/como-staytour-report';
@@ -22,6 +23,7 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
   const routes = useDirectRoutes(property.id);
+  const coverage = useIstatCoverage(property.id, section === 'istat' && flags.octorateOnboarding);
   const direct = routes.isSuccess ? routes.data : undefined;
   const migrated = Boolean(direct?.effectiveFrom.alloggiati || direct?.effectiveFrom.istat);
   const senderPath = canWrite ? senderWizardPath(property.id, hasPermission) : null;
@@ -58,22 +60,28 @@ export function PropertyInstitutionalPortals({ property, canWrite, section }: { 
       {(!section || section === 'istat') && istatConfigured && (
         <InfoCard
           icon={ChartColumn}
-          title={t('connectionHealth.topic.Istat')}
+          title={t(section === 'istat' ? 'accountSettings.portals.transmission' : 'connectionHealth.topic.Istat')}
           hint={
-            <ManualHint page="alloggiati-istat" anchor="comunicare-l-istat-della-tua-regione" title={t('connectionHealth.topic.Istat')}>
+            <ManualHint page="alloggiati-istat" anchor="comunicare-l-istat-della-tua-regione" title={t(section === 'istat' ? 'accountSettings.portals.transmission' : 'connectionHealth.topic.Istat')}>
               {t('istatCredentials.description')} {t('istatCredentials.hints.structureCode')}
             </ManualHint>
           }
           data-testid="institutional-portal-istat"
         >
-          {property.regionCode === 'LOM' && (
+          {section === 'istat' && direct && <DirectPortalActivation propertyId={property.id} service="istat" routes={direct} canWrite={canWrite} settingsSwitch />}
+          {section === 'istat' && <dl className="grid gap-3 text-sm">
+            {[[t('accountSettings.portals.service'), coverage.data?.system || (property.regionCode === 'LOM' ? 'ROSS1000' : null)], [t('accountSettings.portals.region'), coverage.data?.regionName || property.regionCode]].map(([label, value]) => <div key={label} className="grid items-center gap-1 sm:grid-cols-[minmax(9rem,1fr)_2fr] sm:gap-x-4">
+              <dt className="font-medium">{label}</dt><dd className="rounded-md border bg-muted/40 px-3 py-2">{value || '—'}</dd>
+            </div>)}
+          </dl>}
+          {!section && property.regionCode === 'LOM' && (
             <p className="flex flex-wrap items-center gap-2 text-sm font-medium" data-testid="institutional-portal-ross1000">
               <BrandLogo brand="Ross1000" variant="chip" />
               {t('institutionalPortals.ross1000')}
             </p>
           )}
-          <IstatCredentialsCard propertyId={property.id} canEdit={canWrite} embedded />
-          {direct && <DirectPortalActivation propertyId={property.id} service="istat" routes={direct} canWrite={canWrite} />}
+          <IstatCredentialsCard propertyId={property.id} canEdit={canWrite} embedded rows={section === 'istat'} />
+          {!section && direct && <DirectPortalActivation propertyId={property.id} service="istat" routes={direct} canWrite={canWrite} />}
           {!migrated && <ComplianceDrawerButton target={{ topic: 'Istat', propertyId: property.id }} subject="ISTAT" />}
         </InfoCard>
       )}

@@ -1042,7 +1042,14 @@
       "title": "Portali istituzionali",
       "general": "Configurazione generale",
       "italy": "Questi portali riguardano gli immobili in Italia. Apri i documenti per gli adempimenti di questa struttura.",
-      "istatUnavailable": "Il collegamento ISTAT non è disponibile per questa struttura."
+      "istatUnavailable": "Il collegamento ISTAT non è disponibile per questa struttura.",
+      "capacity": "Capienza dell’immobile",
+      "saveCapacity": "Salva capienza",
+      "transmission": "Trasmissione ISTAT",
+      "service": "Servizio regionale",
+      "region": "Regione",
+      "active": "Invio diretto ISTAT attivo",
+      "enable": "Abilita invio diretto ISTAT"
     },
     "descriptions": {
       "company": "Nome, contatti e indirizzo pubblico.",
@@ -1063,15 +1070,44 @@
       "site-appearance": "Logo, colori e aspetto del sito.",
       "domain": "Indirizzo del sito e configurazione DNS.",
       "embed": "Widget e collegamento al sito esistente.",
-      "flow": "Richieste, conferme e flusso di prenotazione."
+      "flow": "Richieste, conferme e flusso di prenotazione.",
+      "properties": "Strutture, unità e accessi del team.",
+      "rules": "Orari e regole del soggiorno.",
+      "amenities": "Servizi disponibili nell’alloggio.",
+      "prices": "Prezzi e costi aggiuntivi della struttura.",
+      "documents": "Documenti e identificativi dell’immobile.",
+      "ical": "Sincronizzazione dei calendari esterni.",
+      "whatsapp": "Numero e collegamento di WhatsApp.",
+      "marketing": "Consensi e preferenze delle campagne.",
+      "ai": "Funzioni di intelligenza artificiale dell’agenzia.",
+      "assistant": "Preferenze dell’assistente per i messaggi.",
+      "ota": "Portali di prenotazione e relativi collegamenti.",
+      "octorate": "Stato e configurazione del channel manager.",
+      "trusted-suppliers": "Fornitori disponibili per gli interventi.",
+      "automations": "Routine per le attività ricorrenti.",
+      "identification": "Modalità di verifica degli ospiti.",
+      "site-documents": "Condizioni e documenti del sito pubblico.",
+      "plan": "Abbonamento e funzioni incluse.",
+      "owners": "Proprietari e immobili in gestione.",
+      "settlement-companies": "Società utilizzate per le liquidazioni.",
+      "invitations": "Inviti ad altri host.",
+      "wizard": "Regime e dati fiscali dell’agenzia.",
+      "setup": "IVA, numerazione e regole di fatturazione.",
+      "sender": "Chi trasmette le comunicazioni per la struttura.",
+      "integration": "Verifica dei collegamenti e delle configurazioni.",
+      "vetrina": "Immobili pubblicati e prenotazione diretta."
     },
     "longRentProperties": "Immobili in affitto lungo",
     "title": "Impostazioni dell’agenzia",
     "groups": {
       "agency": "Agenzia e accessi",
-      "money": "Pagamenti e fatturazione",
+      "money": "Pagamenti e contabilità",
       "operations": "Prenotazioni e operazioni",
-      "compliance": "Fisco e privacy"
+      "compliance": "Fisco e privacy",
+      "properties": "Immobili e unità",
+      "guests": "Ospiti",
+      "channels": "Canali e calendari",
+      "communication": "Comunicazione"
     },
     "billing": {
       "action": "Apri Fatturazione e piano",
@@ -1099,7 +1135,8 @@
       "hint": "Il file contiene dati personali: conservalo con cura.",
       "support": "Per chiudere l'account o far cancellare i dati scrivi a",
       "title": "Privacy e dati"
-    }
+    },
+    "search": "Cerca un’impostazione"
   },
   "activation": {
     "title": "Attiva il tuo sito di prenotazione",
@@ -23901,7 +23938,7 @@
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
-          "Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.",
+          "Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
       },

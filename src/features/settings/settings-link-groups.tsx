@@ -11,9 +11,9 @@ export function SettingsLinkGroups({ groups, labels, descriptions }: { groups: r
   return (
     <div className={labels ? 'grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'grid items-start gap-6 lg:grid-cols-2'}>
       {groups.map(({ group, links }) => (
-        <section key={group} className={labels && 'min-w-0 overflow-hidden rounded-2xl border bg-card'} aria-labelledby={`settings-${group}`}>
-          <h2 id={`settings-${group}`} className={labels ? 'bg-muted/70 px-4 py-3 text-base font-semibold' : 'mb-3 text-base font-semibold'}>{labels?.[group] ?? settingsGroupLabel(group, t)}</h2>
-          <ul className={labels ? 'divide-y border-t px-2' : 'divide-y rounded-2xl border bg-card p-2'}>
+        <section key={group} className={labels && 'min-w-0 rounded-2xl border bg-card p-2 shadow-sm'} aria-labelledby={`settings-${group}`}>
+          <h2 id={`settings-${group}`} className={labels ? 'rounded-lg bg-primary/[0.08] px-3 py-2 text-base font-semibold text-foreground' : 'mb-3 text-base font-semibold'}>{labels?.[group] ?? settingsGroupLabel(group, t)}</h2>
+          <ul className={labels ? 'divide-y px-1' : 'divide-y rounded-2xl border bg-card p-2'}>
             {links.map((entry) => (
               <li key={entry.path}>
                 <Link to={entry.path} className="flex min-h-14 items-center gap-3 rounded-lg px-3 font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
@@ -26,7 +26,7 @@ export function SettingsLinkGroups({ groups, labels, descriptions }: { groups: r
                     {getNavLabel(entry, t)}
                     {descriptions?.get(entry.path) && <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{descriptions.get(entry.path)}</span>}
                   </span>
-                  <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
+                  {!labels && <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />}
                 </Link>
               </li>
             ))}

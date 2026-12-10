@@ -1042,7 +1042,14 @@
       "title": "Institutional portals",
       "general": "General configuration",
       "italy": "These portals apply to properties in Italy. Open documents for the requirements that apply to this property.",
-      "istatUnavailable": "The ISTAT connection is unavailable for this property."
+      "istatUnavailable": "The ISTAT connection is unavailable for this property.",
+      "capacity": "Property capacity",
+      "saveCapacity": "Save capacity",
+      "transmission": "ISTAT reporting",
+      "service": "Regional service",
+      "region": "Region",
+      "active": "Direct ISTAT reporting enabled",
+      "enable": "Enable direct ISTAT reporting"
     },
     "descriptions": {
       "company": "Name, contact details and public address.",
@@ -1063,15 +1070,44 @@
       "site-appearance": "Logo, colors and site appearance.",
       "domain": "Website address and DNS setup.",
       "embed": "Widgets and connections to an existing site.",
-      "flow": "Booking requests and confirmations."
+      "flow": "Booking requests and confirmations.",
+      "properties": "Properties, units and team access.",
+      "rules": "Arrival times and stay rules.",
+      "amenities": "Amenities provided at the property.",
+      "prices": "Property rates and additional charges.",
+      "documents": "Property documents and identification.",
+      "ical": "Synchronize external calendars.",
+      "whatsapp": "WhatsApp number and connection.",
+      "marketing": "Consent and campaign preferences.",
+      "ai": "AI features for the agency.",
+      "assistant": "Preferences for the messaging assistant.",
+      "ota": "Booking channels and their connections.",
+      "octorate": "Channel manager connection and status.",
+      "trusted-suppliers": "Suppliers available for service requests.",
+      "automations": "Routines for recurring tasks.",
+      "identification": "Guest identity verification methods.",
+      "site-documents": "Terms and documents for the public website.",
+      "plan": "Subscription and included features.",
+      "owners": "Owners and managed properties.",
+      "settlement-companies": "Companies used for owner settlements.",
+      "invitations": "Invite other hosts.",
+      "wizard": "Agency tax status and details.",
+      "setup": "VAT, invoice numbering and billing rules.",
+      "sender": "The sender of reports for each property.",
+      "integration": "Review connections and their setup.",
+      "vetrina": "Published properties and direct bookings."
     },
     "longRentProperties": "Long-term rental properties",
     "title": "Agency settings",
     "groups": {
       "agency": "Agency and access",
-      "money": "Payments and billing",
+      "money": "Payments and accounting",
       "operations": "Bookings and operations",
-      "compliance": "Tax and privacy"
+      "compliance": "Tax and privacy",
+      "properties": "Properties and units",
+      "guests": "Guests",
+      "channels": "Channels and calendars",
+      "communication": "Communications"
     },
     "billing": {
       "action": "Open Billing and plan",
@@ -1099,7 +1135,8 @@
       "hint": "The file holds personal data: keep it safe.",
       "support": "To close the account or have data erased, write to",
       "title": "Privacy and data"
-    }
+    },
+    "search": "Search settings"
   },
   "activation": {
     "title": "Activate your booking site",
@@ -23901,7 +23938,7 @@
           "In Administration, review organisation members and invite collaborators if authorised. Assign the role and property scope needed for their work.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
-          "Open Administration › Settings to search for a setting by name or topic. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions.",
+          "Open Administration › Settings to search for a setting by name or topic. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately."
         ]
       },

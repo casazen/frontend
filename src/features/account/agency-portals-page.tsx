@@ -9,6 +9,7 @@ import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
 
+import { PropertyCapacityForm } from './property-capacity-form';
 import { PORTAL_SECTIONS } from './portal-sections';
 
 type Section = keyof typeof PORTAL_SECTIONS;
@@ -29,9 +30,13 @@ export function AgencyPortalsPage() {
   const failure = properties.isError ? properties : detail.isError ? detail : undefined;
   return (
     <div className="space-y-5">
-      <PageHeader title={t('accountSettings.portals.title')} crumbs="auto" />
-      <Button asChild variant="outline"><Link to="/app/account/settings">{t('accountSettings.title')}</Link></Button>
-      <label className="grid max-w-md gap-1 text-sm font-medium">
+      <PageHeader title={t('accountSettings.portals.title')} crumbs={[
+        { label: t('areas.account.name'), to: '/app/account' },
+        { label: t('nav.accountSettings'), to: '/app/account/settings' },
+        { label: t('accountSettings.portals.title') },
+      ]} />
+      <Button asChild variant="outline" className="md:hidden"><Link to="/app/account/settings">{t('accountSettings.title')}</Link></Button>
+      <label className="flex max-w-lg flex-wrap items-center gap-3 text-sm font-medium">
         {t('workspaceView.property')}
         <select className="min-h-11 rounded-lg border bg-background px-3" value={current?.id ?? ''} onChange={event => setParams({ portal: section, property: event.target.value })}>
           {!current && <option value="">{t('workspaceView.chooseProperty')}</option>}
@@ -45,7 +50,7 @@ export function AgencyPortalsPage() {
         <nav aria-label={t('accountSettings.portals.title')} className="grid gap-1 rounded-2xl border bg-card p-2">
           {Object.entries(PORTAL_SECTIONS).map(([key, label]) => <Link key={key} to={{ search: new URLSearchParams({ property: property.id, portal: key }).toString() }}
             aria-current={key === section ? 'page' : undefined}
-            className={cn('flex min-h-11 items-center rounded-lg border-s-2 border-transparent px-3 text-sm hover:bg-muted', key === section && 'border-s-primary bg-muted font-semibold')}>
+            className={cn('flex min-h-11 items-center rounded-lg border-s-2 border-transparent px-3 text-sm hover:bg-muted', key === section && 'border-s-[#fa9064] bg-muted font-semibold')}>
             {t(label)}
           </Link>)}
         </nav>
@@ -56,7 +61,10 @@ export function AgencyPortalsPage() {
             <p>{[property.address, property.postalCode, property.city].filter(Boolean).join(', ')}</p>
             {property.cinCode && <p>{t('property.detail.cinTitle')} · {property.cinCode}</p>}
             {canWrite && <Button asChild variant="outline"><Link to={propertyEditPath(property.id)}>{t('common.edit')}</Link></Button>}
-          </section> : property.country === 'IT' ? <PropertyInstitutionalPortals property={property} canWrite={canWrite} section={section} /> :
+          </section> : property.country === 'IT' ? <>
+            <PropertyInstitutionalPortals property={property} canWrite={canWrite} section={section} />
+            {section === 'istat' && <PropertyCapacityForm property={property} canWrite={canWrite} />}
+          </> :
             <section className="space-y-3 rounded-2xl border bg-card p-5"><p>{t('accountSettings.portals.italy')}</p>
               <Button asChild variant="outline"><Link to={propertyTabPath(property.id, 'documents')}>{t('property.detail.tabs.documents')}</Link></Button>
             </section>}
