@@ -8237,6 +8237,7 @@
   },
   "common": {
     "cancel": "Cancel",
+    "edit": "Edit",
     "planLimitMessage": "You have reached your plan limit",
     "planUpgradeCta": "Upgrade to a higher plan",
     "save": "Save",
