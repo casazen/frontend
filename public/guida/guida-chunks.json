@@ -11328,6 +11328,22 @@
    "testo": "Marketplace dei servizi, interventi e fornitori fidati (Fornitori e marketplace; si trova in: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati; per: Gestore, Amministratore) — domanda frequente\n\nDomanda: Posso usare il mio idraulico di sempre?\nRisposta: Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mail. Quando accetta lo trovi tra le proposte."
   },
   {
+   "id": "marketplace#servizi-nel-portale-ospiti",
+   "tipo": "concetto",
+   "pagina": "marketplace",
+   "titolo_pagina": "Marketplace dei servizi, interventi e fornitori fidati",
+   "sezione": "Fornitori e marketplace",
+   "chi": [
+    "gestore",
+    "amministratore"
+   ],
+   "dove": "Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati",
+   "titolo": "Servizi nel portale ospiti: Marketplace dei servizi, interventi e fornitori fidati",
+   "url": "/guida/marketplace.html#servizi-nel-portale-ospiti",
+   "stato": "disponibile",
+   "testo": "Marketplace dei servizi, interventi e fornitori fidati (Fornitori e marketplace; si trova in: Affitti brevi › Marketplace; Affitti brevi › Immobili › Interventi; Affitti brevi › Impostazioni › Fornitori fidati; per: Gestore, Amministratore) — servizi nel portale ospiti\n\nIn Portale ospiti → Fornitori di fiducia, cerca per nome del servizio o del fornitore. Puoi filtrare per categoria, prezzo massimo e visibilità. Apri Configura, imposta la commissione e seleziona Esponi nel portale. La scheda nel soggiorno mostra il prezzo finale. Le schede usano la prima foto del servizio e una copertina predefinita quando manca."
+  },
+  {
    "id": "area-fornitore",
    "tipo": "pagina",
    "pagina": "area-fornitore",

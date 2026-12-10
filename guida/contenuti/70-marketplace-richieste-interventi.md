@@ -404,3 +404,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - [[canali-octorate]]: gli altri gruppi del Marketplace (canali, strumenti, funzioni).
 - [[affitti-lunghi]]: gli interventi negli affitti lunghi.
 - [[dominio-incorpora]]: Google Tag Manager sul tuo dominio.
+
+## Servizi nel portale ospiti
+
+In **Portale ospiti → Fornitori di fiducia**, cerca per nome del servizio o del fornitore. Puoi filtrare per categoria, prezzo massimo e visibilità. Apri **Configura**, imposta la commissione e seleziona **Esponi nel portale**. La scheda nel soggiorno mostra il prezzo finale. Le schede usano la prima foto del servizio e una copertina predefinita quando manca.

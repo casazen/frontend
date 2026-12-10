@@ -13,6 +13,7 @@ export function ListCardBody({ content, title }: { content: ListCardContent; tit
   const { lead, sub, status, meta, foot } = content;
   return (
     <div className="min-w-0">
+      {content.cover}
       <div className="flex items-start gap-3">
         {lead ? <div className="shrink-0">{lead}</div> : null}
         <div className="min-w-0 flex-1">

@@ -88,7 +88,7 @@ describe('SupplierServiceWizardPage (SP-06)', () => {
         priceFromCents: null,
         priceUnit: 'PerJob',
         pricesIncludeVat: false,
-        guestPortalApproved: true,
+        publiclyListed: true,
         requiresQuote: false,
         durationMinutes: 120,
         minNoticeHours: null,
@@ -117,7 +117,7 @@ describe('SupplierServiceWizardPage (SP-06)', () => {
         expect.objectContaining({
           version: 1,
           priceFromCents: 4550,
-          guestPortalApproved: true,
+          publiclyListed: true,
           priceUnit: 'PerSet',
           requiresQuote: false,
           pricesIncludeVat: true,

@@ -355,10 +355,9 @@ function GuestPortalPage({ token }: { token: string }) {
                 void queryClient.invalidateQueries({ queryKey });
               }} /> : <p className="stay-card">{text(overview?.checkInCompleted ? 'done' : 'checkInWait')}</p>
             ) : services ? (
-              <>
-                <GuestHostExtras path={path} language={language} />
-                {overview?.features?.supplierServices && <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} />}
-              </>
+              <GuestHostExtras path={path} language={language}>
+                {overview?.features?.supplierServices ? (extras, extraAction) => <GuestSupplierOrders path={path} language={language} checkIn={stay.checkIn} checkOut={stay.checkOut} extras={extras} extraAction={extraAction} /> : undefined}
+              </GuestHostExtras>
             ) : extras ? (
               <GuestHostExtras path={path} language={language} />
             ) : guide ? (

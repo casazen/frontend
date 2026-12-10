@@ -1,3 +1,4 @@
+import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { Mail, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WhatsAppButton } from '@/components/shared/whatsapp-button';
@@ -76,20 +77,12 @@ export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
 
   return (
     <PlainSection title={t('marketplace.drawer.services')}>
-      <ul className="divide-y" data-testid="marketplace-supplier-services">
-        {services.map((service) => (
-          <li key={service.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2" data-testid={`marketplace-service-${service.id}`}>
-            <div className="min-w-0 space-y-0.5">
-              <p className="break-words font-medium">{service.name}</p>
-              <p className="break-words text-sm text-foreground/70">
-                {[servicePriceLabel(service, t, i18n.language), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ServiceCatalog testId="marketplace-supplier-services" items={services.map(service => ({
+        id: service.id, name: service.name, category: getServiceCategoryLabel(service.category, t),
+        seller: supplier.legalName, photo: service.photoUrl, summary: service.summary,
+        price: service.priceFromCents == null ? null : service.priceFromCents / 100,
+        priceLabel: [servicePriceLabel(service, t, i18n.language), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),
+      }))} />
     </PlainSection>
   );
 }

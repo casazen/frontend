@@ -1,3 +1,4 @@
+import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -41,7 +42,7 @@ export function HostExtrasEditor({ propertyId, bookingId, suggestions }: {
   bookingId?: string;
   suggestions?: ReadonlyArray<{ name: string; price: number }>;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const language = i18n.language?.startsWith('it') ? 'it' : 'en';
   const l = labels[language];
   const catalogPath = `/properties/${propertyId}/guest-host-extras`;
@@ -77,9 +78,11 @@ export function HostExtrasEditor({ propertyId, bookingId, suggestions }: {
       <h2 className="font-medium">{l[0]}</h2>
       {catalog.isPending && <p role="status">{l[24]}</p>}
       {(catalog.isError || orders.isError || save.isError || update.isError || translate.isError) && <p role="alert">{l[25]}</p>}
+      {!!catalog.data?.length && <ServiceCatalog items={catalog.data.map(extra => ({
+        id: extra.id, name: extra.name, summary: extra.description, category: l[0],
+        price: extra.price, priceLabel: extra.price.toLocaleString(language), status: extra.published ? l[26] : l[27], active: extra.published,
+      }))} renderAction={id => <Button variant="ghost" onClick={() => setDraft(catalog.data.find(extra => extra.id === id))}>{t('serviceCatalog.manage')}</Button>} />}
       <div className="flex flex-wrap gap-2">
-        {catalog.data?.map((extra) => <Button variant="outline" type="button" key={extra.id}
-          onClick={() => setDraft(extra)}>{extra.name} · {extra.published ? l[26] : l[27]}</Button>)}
         <Button type="button" onClick={() => setDraft(initial)}>{l[1]}</Button>
         {suggestions?.map((item) => (
           <Button variant="outline" type="button" key={item.name}

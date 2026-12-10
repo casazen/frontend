@@ -1,4 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
+import { getServiceCategoryLabel } from '@/lib/i18n-labels';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useEffect, useRef, useState } from 'react';
 import { SupplierOrderFiles } from './guest-supplier-files';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
 import { MarketplaceBrowser } from './guest-supplier-marketplace';
@@ -33,6 +36,11 @@ interface OrderList {
 }
 
 interface TrustedCatalogItem {
+  category?: string;
+  summary?: string | null;
+  photoUrl?: string | null;
+  currency?: string;
+  priceFromCents?: number | null;
   orgId: string;
   id: string;
   name: string;
@@ -215,74 +223,64 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
   endpoint: string; offers: OfferTerms[]; busy: boolean;
   save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 }) {
-  const { t } = useTranslation();
-  const suppliersId = useId();
-  const [search, setSearch] = useState('');
-  const [term, setTerm] = useState('');
+  const { t, i18n } = useTranslation();
   const catalog = useQuery({
     queryKey: ['guest-supplier-catalog', endpoint, 'host'],
     queryFn: ({ signal }) => ApiClient.get<TrustedCatalogItem[]>(`${endpoint}/catalog`, { origin: 'host' }, { signal }),
     retry: false,
     refetchOnWindowFocus: 'always',
   });
-  const configured = offers.filter((offer) => offer.hostOrigin);
-  const configuredByService = new Map(configured.map((offer) => [offer.serviceId, offer]));
-  const normalizedTerm = term.toLocaleLowerCase();
-  const groups = new Map<string, TrustedCatalogItem[]>();
-  for (const item of catalog.data ?? []) {
-    if (!item.hostOrigin || ![item.name, item.supplier].some((value) => value.toLocaleLowerCase().includes(normalizedTerm))) continue;
-    const services = groups.get(item.orgId);
-    if (services) services.push(item);
-    else groups.set(item.orgId, [item]);
-  }
-  const suppliers = [...groups.values()].sort(([a], [b]) => a.supplier.localeCompare(b.supplier));
-
+  const configured = new Map(offers.filter(offer => offer.hostOrigin).map(offer => [offer.serviceId, offer]));
+  const items = (catalog.data ?? []).filter(item => item.hostOrigin);
   return <>
-    <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
-      event.preventDefault();
-      setTerm(search.trim());
-    }}>
-      <label>{t('supplier.trusted.findServices')}
-        <Input name="search" value={search} onChange={(event) => setSearch(event.target.value)}
-          minLength={2} maxLength={100} className="min-h-11" />
-      </label>
-      <Button className="min-h-11 self-end" variant="outline">{t('supplier.trusted.marketSearch')}</Button>
-    </form>
     {catalog.isPending && <p role="status">{t('supplier.trusted.directoryLoading')}</p>}
     {catalog.isError && <p role="alert">{t('supplier.trusted.directoryLoadError')}</p>}
-    {suppliers.length > 0 && <section aria-labelledby={suppliersId} className="grid gap-3">
-      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.availableServices')}</h3>
-      {suppliers.map((services) => <article key={services[0].orgId} aria-label={services[0].supplier} className="grid gap-3 rounded-lg border p-3">
-        <h4 className="font-semibold">{services[0].supplier}</h4>
-        <ul className="grid gap-2">
-          {services.map((item) => {
-            const offer = configuredByService.get(item.id);
-            return <li key={item.id}>
-              <form key={offer?.version ?? 'new'} className="grid gap-2 rounded border p-3" onSubmit={(event) => {
-                event.preventDefault();
-                const data = new FormData(event.currentTarget);
-                save(item.id, Math.round(Number(data.get('commission')) * 100), data.has('enabled'));
-              }}>
-                <h5 className="font-medium">{item.name}</h5>
-                <label>{t('supplier.trusted.hostRate')}
-                  <Input name="commission" type="number" required min={0} max={50} step={0.01} defaultValue={(offer?.commissionBasisPoints ?? 0) / 100} />
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} />
-                  {t('supplier.trusted.showService')}
-                </label>
-                <Button className="justify-self-start" disabled={busy}>{t('supplier.trusted.save')}</Button>
-              </form>
-            </li>;
-          })}
-        </ul>
-      </article>)}
+    {catalog.isSuccess && <section className="grid gap-3">
+      <h3 className="font-semibold">{t('supplier.trusted.availableServices')}</h3>
+      <ServiceCatalog searchLabel={t('supplier.trusted.findServices')} empty={t('supplier.trusted.marketEmpty')}
+        items={items.map(item => {
+          const enabled = configured.get(item.id)?.enabled ?? false;
+          return { id: item.id, name: item.name, seller: item.supplier, summary: item.summary, photo: item.photoUrl,
+            category: item.category && getServiceCategoryLabel(item.category, t),
+            price: item.priceFromCents == null ? null : item.priceFromCents / 100,
+            priceLabel: item.priceFromCents == null ? undefined : t('supplier.trusted.marketPriceFrom', { price: orderMoney(item.priceFromCents, i18n.language, item.currency) }),
+            status: t(enabled ? 'serviceCatalog.visible' : 'serviceCatalog.hidden'), active: enabled };
+        })}
+        renderAction={id => {
+          const item = items.find(row => row.id === id)!;
+          return <TrustedServiceSettings key={configured.get(id)?.version ?? 'new'} item={item} offer={configured.get(id)} busy={busy} save={save} />;
+        }} />
     </section>}
-    {catalog.isSuccess && suppliers.length === 0 && <p role="status">
-      {t(term ? 'supplier.trusted.noMatches' : 'supplier.trusted.marketEmpty')}
-    </p>}
     <InviteTrustedSupplier endpoint={endpoint} />
   </>;
+}
+
+function TrustedServiceSettings({ item, offer, busy, save }: {
+  item: TrustedCatalogItem; offer?: OfferTerms; busy: boolean;
+  save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [rate, setRate] = useState(String((offer?.commissionBasisPoints ?? 0) / 100));
+  const [open, setOpen] = useState(false);
+  const rateBps = Math.round(Number(rate) * 100);
+  return <div className="flex flex-wrap items-center justify-between gap-2">
+    {offer && <small>{t('supplier.trusted.hostRate')} · {offer.commissionBasisPoints / 100}%</small>}
+    <Dialog open={open} onOpenChange={value => { setOpen(value); if (value) setRate(String((offer?.commissionBasisPoints ?? 0) / 100)); }}>
+      <DialogTrigger asChild><Button variant="ghost">{t(offer?.enabled ? 'serviceCatalog.manage' : 'serviceCatalog.configure')}</Button></DialogTrigger>
+      <DialogContent><DialogTitle>{item.name}</DialogTitle><DialogDescription>{item.supplier}</DialogDescription>
+        <form className="grid gap-3" onSubmit={event => {
+          event.preventDefault();
+          save(item.id, rateBps, new FormData(event.currentTarget).has('enabled'));
+          setOpen(false);
+        }}>
+          <label>{t('supplier.trusted.hostRate')}<Input type="number" min={0} max={50} step={0.01} required value={rate} onChange={e => setRate(e.target.value)} /></label>
+          <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} />{t('supplier.trusted.showService')}</label>
+          {item.priceFromCents != null && <p>{t('serviceCatalog.guestPrice')} · {orderMoney(item.priceFromCents + Math.round(item.priceFromCents * rateBps / 10000), i18n.language, item.currency)}</p>}
+          <Button disabled={busy}>{t('supplier.trusted.save')}</Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  </div>;
 }
 
 function InviteTrustedSupplier({ endpoint }: { endpoint: string }) {

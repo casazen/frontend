@@ -1,3 +1,5 @@
+import { ServiceCatalog, type CatalogCard } from '@/components/shared/service-catalog/service-catalog';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiClient } from '@/api/client';
@@ -13,7 +15,9 @@ interface Payment {
   stripeAccountId: string;
 }
 
-export function GuestHostExtras({ path, language }: { path: string; language: Language }) {
+export function GuestHostExtras({ path, language, children }: {
+  path: string; language: Language; children?: (items: CatalogCard[], action: (id: string) => ReactNode) => ReactNode;
+}) {
   const labels = extraLabels[language];
   const content = useGuestHostExtras(path, language, true, true);
   const queryClient = useQueryClient();
@@ -50,29 +54,29 @@ export function GuestHostExtras({ path, language }: { path: string; language: La
   const returnUrl = new URL(window.location.pathname, window.location.origin);
   returnUrl.search = new URLSearchParams({ lang: language, page: 'extras' }).toString();
 
-  return (
-    <div className="stay-stack" data-testid="guest-host-extras">
-      {content.isPending && <p role="status">{labels[1]}</p>}
-      {(content.isError || reserve.isError || pay.isError || cancel.isError || confirmAuthorization.isError) && <p role="alert">{labels[8]}</p>}
-      {content.isSuccess && content.data.offers.length === 0 && <p>{labels[2]}</p>}
-      {Boolean(content.data?.offers.length) && <div className="grid gap-3 sm:grid-cols-2">
-        {content.data?.offers.map((offer) => {
-          const quantity = quantities[offer.id] ?? 1;
-          return (
-            <article className="stay-card stay-content" key={offer.id}>
-              <h2>{offer.name}</h2>
-              <p className="whitespace-pre-wrap">{offer.description}</p>
-              <p><strong>{formatExtraPrice(language, offer.unitPrice * quantity, offer.currency)}</strong></p>
+  const offers = content.data?.offers ?? [];
+  const items = offers.map(offer => ({
+    id: 'extra-' + offer.id, name: offer.name, summary: offer.description, category: labels[0],
+    price: offer.unitPrice, priceLabel: formatExtraPrice(language, offer.unitPrice * (quantities[offer.id] ?? 1), offer.currency),
+  }));
+  function action(id: string) {
+    const offer = offers.find(item => 'extra-' + item.id === id);
+    if (!offer) return null;
+    const quantity = quantities[offer.id] ?? 1;
+    return <div className="grid gap-2">
               {offer.byQuantity && <label>{labels[5]} <input type="number" min="1" max="100" value={quantity}
                 onChange={(event) => setQuantities((current) => ({ ...current, [offer.id]: event.target.valueAsNumber || 1 }))} /></label>}
               <button type="button" disabled={reserve.isPending || !Number.isInteger(quantity) || quantity < 1 || quantity > 100}
                 onClick={() => reserve.mutate({ id: offer.id, quantity })}>
                 {offer.requiresApproval ? labels[3] : labels[4]}
               </button>
-            </article>
-          );
-        })}
-      </div>}
+    </div>;
+  }
+  return (
+    <div className="stay-stack" data-testid="guest-host-extras">
+      {content.isPending && <p role="status">{labels[1]}</p>}
+      {(content.isError || reserve.isError || pay.isError || cancel.isError || confirmAuthorization.isError) && <p role="alert">{labels[8]}</p>}
+      {children ? children(items, action) : content.isSuccess && <ServiceCatalog language={language} items={items} renderAction={action} empty={labels[2]} />}
       {content.data?.orders.length ? <h2 className="stay-stack-title">{labels[9]}</h2> : null}
       {content.data?.orders.map((order) => (
         <article className="stay-card stay-content" key={order.id}>

@@ -30,6 +30,7 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   try {
     render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Gestisci' }));
     const visibility = await screen.findByRole('checkbox', { name: 'Esponi nel portale' });
     expect(screen.getByRole('spinbutton')).toHaveValue(4);
     fireEvent.click(visibility);
@@ -63,18 +64,17 @@ it('lets the host expose an authorized service at the configured commission', as
   const client = new QueryClient();
   try {
     render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
-    const mario = await screen.findByRole('article', { name: 'Mario' });
-    expect(within(mario).getByText('Tour')).toBeVisible();
+    const transfer = await screen.findByRole('article', { name: 'Transfer' });
+    expect(within(transfer).getByText('Mario')).toBeVisible();
     expect(get).toHaveBeenCalledWith(endpoint + '/catalog', { origin: 'host' }, expect.anything());
-    const transfer = within(mario).getByText('Transfer').closest('li')!;
-    fireEvent.change(within(transfer).getByRole('spinbutton'), { target: { value: '7.25' } });
-    fireEvent.click(within(transfer).getByRole('button', { name: 'Salva servizio' }));
+    fireEvent.click(within(transfer).getByRole('button', { name: 'Configura' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByRole('spinbutton'), { target: { value: '7.25' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Salva servizio' }));
     await waitFor(() => expect(put).toHaveBeenCalledWith(endpoint + '/offers/transfer', { commissionBasisPoints: 725, enabled: true }));
-    expect(screen.getByRole('article', { name: 'Anna' })).toBeVisible();
     fireEvent.change(screen.getByLabelText('Cerca altri servizi o fornitori'), { target: { value: 'cena' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Cerca' }));
-    expect(screen.getByRole('article', { name: 'Anna' })).toBeVisible();
-    expect(screen.queryByRole('article', { name: 'Mario' })).not.toBeInTheDocument();
+    expect(screen.getByRole('article', { name: 'Cena' })).toBeVisible();
+    expect(screen.queryByRole('article', { name: 'Transfer' })).not.toBeInTheDocument();
   } finally {
     get.mockRestore();
     put.mockRestore();
