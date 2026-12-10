@@ -176,7 +176,8 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['account', ['/app/account', '/app/account/people', '/app/account/properties']],
       ['owners', ['/app/account/owners', '/app/account/owner-close']],
     ]);
-    expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing']);
+    expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing', '/app/account/settings']);
+    expect(paths(getFooterNavEntries('account', without('org.settings.manage')))).not.toContain('/app/account/settings');
     expect(paths(getSecondaryNavEntries('account', allowAll, { agencyTier: true }))).toEqual([]);
   });
 
@@ -478,7 +479,6 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
     '/app/long-rent/profile': ['/app/long-rent/settings'],
-    '/app/account/profile': ['/app/account/settings'],
     '/app/supplier/profile': ['/app/supplier/settings'],
     '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings'],
   };
