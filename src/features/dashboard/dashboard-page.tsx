@@ -208,7 +208,7 @@ export function DashboardPage() {
         ) : null}
 
         {canReadBookings && !noActiveProperty && (
-          <Accordion type="single" collapsible key={analytics ? 'analytics' : 'daily'} defaultValue={analytics ? 'performance' : undefined}
+          <Accordion type="single" collapsible key={analytics || flags.checkInFollowUp ? 'expanded' : 'daily'} defaultValue={analytics || flags.checkInFollowUp ? 'performance' : undefined}
             className="rounded-2xl border bg-card px-5 md:px-6" data-testid="home-performance">
             <AccordionItem value="performance">
               <AccordionTrigger>
