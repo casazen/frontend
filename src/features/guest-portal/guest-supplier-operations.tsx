@@ -96,7 +96,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
   return (
     <section className="grid gap-4 rounded-lg border bg-card p-4">
       <h2 className="font-semibold">Servizi e ordini ospiti</h2>
-      <p>Ambiente di test per gli ordini ospiti.</p>
+      {scope.role !== 'host' && <p>Ambiente di test per gli ordini ospiti.</p>}
       {scope.role === 'host' && <>
         <ConfigureOffer endpoint={endpoint} offers={query.data.offers}
           busy={change.isPending} save={(id, commissionBasisPoints, enabled) =>
