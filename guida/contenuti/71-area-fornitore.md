@@ -171,7 +171,7 @@ Se dopo qualche giorno non arriva nulla, controlla «Perché i gestori non mi tr
 **Ti serve:** la ragione sociale (o il tuo nome), un numero di telefono, il comune e le categorie in cui lavori e due righe su di te; facoltative le prime foto e la partita IVA (serve per il «Verificato»). Ci vogliono pochi minuti e i progressi si salvano.
 1. Apri **Attivazione** (si apre da solo dopo la registrazione). Vedi «Passo 1 di 5». I progressi si salvano: puoi interrompere e riprendere.
 2. **«Dati dell'attività»** («Chi sei?»): ragione sociale, telefono (con il prefisso se non italiano) e, se vuoi, la partita IVA.
-3. **«Servizi e comuni»**: scegli almeno una **categoria di servizio** e almeno un **comune** in cui lavori, cercandolo nell'elenco ufficiale.
+3. **«Servizi e comuni»**: scegli almeno una **categoria di servizio** e la tua **zona di lavoro**. Puoi scegliere uno o più comuni dall’elenco ufficiale. Quando le zone estese sono attive, puoi anche scegliere una regione intera o indicare un comune e un raggio in chilometri. Chi offre un servizio in tutta la Toscana compare anche a Firenze.
 4. **«Vetrina e foto»**: aggiungi le prime foto (puoi farlo anche dopo).
 5. **«Presentazione»**: scrivi chi sei e cosa fai. Lo leggono i gestori quando ti scelgono.
 6. **«Termini e attivazione»**: leggi i Termini di Servizio, spunta «Accetto i Termini di Servizio di CasaZen…» e premi «Attiva profilo».
@@ -179,7 +179,7 @@ Se dopo qualche giorno non arriva nulla, controlla «Perché i gestori non mi tr
 
 > **Non hai ancora finito:** per ricevere richieste vere imposta gli orari di lavoro ([[area-fornitore#impostare-gli-orari-di-lavoro]]) e crea il primo servizio con il prezzo ([[area-fornitore#creare-un-servizio]]). Senza, il gestore non trova nessun orario libero da scegliere.
 
-Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, almeno un comune, la descrizione, i Termini; con «Vai al passo…» ci torni.
+Se manca qualcosa, nel riepilogo «Prima di attivare» leggi cosa: la ragione sociale, un telefono valido, almeno una categoria, una zona di lavoro, la descrizione, i Termini; con «Vai al passo…» ci torni.
 
 ### Leggere la Dashboard
 1. Apri **Dashboard**: in alto il saluto, poi il riquadro «Per cominciare» finché non hai fatto i primi passi (orari, primo servizio, profilo, vetrina, prima richiesta), con «Configura il tuo profilo» e «Passo X di 5».
@@ -348,7 +348,7 @@ L'e-mail dell'account non si cambia da qui: per cambiarla scrivi all'assistenza 
 ## Domande frequenti
 
 ### Perché i gestori non mi trovano?
-Controlla che il profilo sia **Attivo**, di aver scelto almeno un **comune** e una **categoria**, di avere **orari di lavoro** e almeno un servizio **pubblicato**. Senza orari non ci sono slot liberi.
+Controlla che il profilo sia **Attivo**, di aver scelto una **zona di lavoro** e una **categoria**, di avere **orari di lavoro** e almeno un servizio **pubblicato**. Senza orari non ci sono slot liberi.
 
 ### Posso rifiutare una richiesta?
 Sì, con «Rifiuta» e il motivo. Il cliente lo legge e può scegliere un altro fornitore.

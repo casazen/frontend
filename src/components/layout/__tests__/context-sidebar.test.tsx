@@ -122,8 +122,7 @@ describe('ContextSidebar (UI-04a)', () => {
     expect(groups[1]).toHaveAccessibleName('La tua offerta');
     expect(groups[2]).toHaveAccessibleName('Gestione');
     expect(within(nav).queryByRole('button', { name: 'Altro' })).not.toBeInTheDocument();
-    const foot = screen.getByRole('navigation', { name: 'Impostazioni e inviti' });
-    expect(within(foot).getAllByRole('link').map((link) => link.textContent)).toEqual(['Impostazioni']);
+    expect(screen.queryByRole('link', { name: 'Impostazioni' })).not.toBeInTheDocument();
   });
 
   it('ContextSidebar_UserWithoutAPermission_DoesNotSeeTheEntryThatAsksForIt', () => {
@@ -253,8 +252,7 @@ describe('ContextSidebar (UI-04a)', () => {
       expect(screen.getByText('Cruscotto')).toHaveClass('sr-only');
       expect(screen.queryByText('Ogni giorno')).not.toBeInTheDocument();
       expect(within(aside).getByRole('link', { name: 'Cruscotto' })).toBeInTheDocument();
-      expect(within(aside).getByRole('link', { name: 'Impostazioni' })).toBeInTheDocument();
-      expect(screen.getByText('Impostazioni')).toHaveClass('sr-only');
+      expect(within(aside).queryByRole('link', { name: 'Impostazioni' })).not.toBeInTheDocument();
     });
 
     it('ContextSidebar_Tablet_HasNoCollapseButtonAndNoFooterLine', () => {

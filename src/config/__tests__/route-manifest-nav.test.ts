@@ -105,9 +105,8 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getSecondaryNavEntries('short-rent', allowAll))).toEqual([]);
     expect(paths(getSecondaryNavEntries('short-rent', allowAll, flags))).toEqual([]);
     expect(paths(getFooterNavEntries('short-rent', allowAll, flags))).toEqual([
-      '/app/short-rent/settings',
     ]);
-    expect(entryOf('/app/short-rent/settings').navKey).toBe('nav.settings');
+    expect(entryOf('/app/short-rent/settings').navParent).toBe('/app/short-rent/profile');
     expect(entryOf('/app/short-rent/settings/organization').navKey).toBe('nav.organization');
     expect(entryOf('/app/short-rent/onboarding').navPlacement).toBeUndefined();
   });
@@ -122,7 +121,6 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/long-rent/payments',
     ]);
     expect(paths(getFooterNavEntries('long-rent', allowAll))).toEqual([
-      '/app/long-rent/settings',
     ]);
 
     expect(paths(getPrimaryNavEntries('supplier', allowAll))).toEqual([
@@ -132,7 +130,6 @@ describe('route-manifest main menu (UI-04a)', () => {
       '/app/supplier/services',
       '/app/supplier/showcase',
       '/app/supplier/clients',
-      '/app/supplier/settings',
     ]);
     expect(paths(getSecondaryNavEntries('supplier', allowAll))).toEqual([
       '/app/supplier/help/ical',
@@ -179,7 +176,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['account', ['/app/account', '/app/account/people', '/app/account/properties']],
       ['owners', ['/app/account/owners', '/app/account/owner-close']],
     ]);
-    expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing', '/app/account/settings']);
+    expect(paths(getFooterNavEntries('account', allowAll))).toEqual(['/app/account/billing']);
     expect(paths(getSecondaryNavEntries('account', allowAll, { agencyTier: true }))).toEqual([]);
   });
 
@@ -400,7 +397,7 @@ describe('route-manifest bottom bar (UI-04a, drawn by UI-04b)', () => {
       '/app/short-rent/payments',
     ]);
     expect(paths(nav.more)).toEqual([]);
-    expect(paths(nav.footer)).toEqual(['/app/short-rent/settings']);
+    expect(paths(nav.footer)).toEqual([]);
   });
 });
 
@@ -479,8 +476,11 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/short-rent/fiscal',
       '/app/short-rent/fiscal/documents',
     ],
-    '/app/short-rent/profile': ['/app/short-rent/profile/notifications'],
-    '/app/supplier/settings': ['/app/supplier/profile', '/app/supplier/calendar', '/app/supplier/earnings'],
+    '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
+    '/app/long-rent/profile': ['/app/long-rent/settings'],
+    '/app/account/profile': ['/app/account/settings'],
+    '/app/supplier/profile': ['/app/supplier/settings'],
+    '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings'],
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
@@ -511,17 +511,15 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
   it('reaches a menu or the profile within the same area, without a navigation cycle', () => {
     for (const entry of hanging) {
-      const parent = entryOf(entry.navParent!);
-      expect(parent.context, entry.path).toBe(entry.context);
-      if (parent.path === profilePathForContext(parent.context)) {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeUndefined();
-        expect(parent.requiredPermissions, `${entry.path} hangs from ${parent.path}`).toEqual([]);
-      } else if (parent.navParent) {
-        expect(entryOf(parent.navParent).navPlacement).toBeDefined();
-        expect(parent.navParent).not.toBe(entry.path);
-      } else {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeDefined();
+      const seen = new Set([entry.path]);
+      let ancestor = entry;
+      while (ancestor.navParent) {
+        ancestor = entryOf(ancestor.navParent);
+        expect(ancestor.context, entry.path).toBe(entry.context);
+        expect(seen.has(ancestor.path), entry.path).toBe(false);
+        seen.add(ancestor.path);
       }
+      expect(ancestor.navPlacement !== undefined || ancestor.path === profilePathForContext(entry.context)).toBe(true);
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
@@ -707,7 +705,7 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
         }
         const inMenu = visible.includes(entry.path);
         const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
-        const hangsFromProfile = entry.navParent !== undefined && entry.navParent === profilePathForContext(contextKey);
+        const hangsFromProfile = entry.navParent !== undefined && (entry.navParent === profilePathForContext(contextKey) || entryOf(entry.navParent).navParent === profilePathForContext(contextKey));
         expect(inMenu || hangsFromVisible || hangsFromProfile, `${entry.path} for ${contextKey} user with ${label}`).toBe(true);
       }
     }
@@ -748,7 +746,8 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
       const inMenu = visible.includes(page);
       const hangsFromVisible = entry.navParent !== undefined && visible.includes(entry.navParent);
       const byOrgBadge = REACHED_BY_THE_ORG_BADGE.includes(page);
-      const byUserMenu = REACHED_BY_THE_USER_MENU.includes(page);
+      const profile = profilePathForContext(entry.context);
+      const byUserMenu = REACHED_BY_THE_USER_MENU.includes(page) || page === profile || entry.navParent === profile || (entry.navParent && entryOf(entry.navParent).navParent === profile);
       expect(inMenu || hangsFromVisible || byOrgBadge || byUserMenu, page).toBe(true);
     }
   });
@@ -763,8 +762,8 @@ describe('route-manifest: no page is left without a way in (UI-04a)', () => {
       expect(entry.navPlacement, page).toBeUndefined();
       expect(entry.navParent, page).toBe(`/app/${entry.context}/settings`);
     }
-    expect(paths(getFooterNavEntries('long-rent', allowAll))).toContain('/app/long-rent/settings');
-    expect(paths(getFooterNavEntries('short-rent', allowAll))).toContain('/app/short-rent/settings');
+    expect(paths(getNavChildren('/app/long-rent/profile', allowAll))).toContain('/app/long-rent/settings');
+    expect(paths(getNavChildren('/app/short-rent/profile', allowAll))).toContain('/app/short-rent/settings');
   });
 
   it('keeps Profilo one click from the menu of the user and in no menu of the rental areas', () => {
@@ -1068,7 +1067,6 @@ describe('route-manifest nav helpers', () => {
     expect(paths(phoneMenu.sections.flatMap((section) => section.entries))).toEqual([
       '/app/supplier/showcase',
       '/app/supplier/clients',
-      '/app/supplier/settings',
     ]);
   });
 
@@ -1098,7 +1096,7 @@ describe('route-manifest nav helpers', () => {
   });
 
   it('puts the profile and the iCal calendar of the supplier in its settings', () => {
-    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/profile', '/app/supplier/calendar']);
+    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/calendar']);
     expect(paths(getNavChildren('/app/supplier/availability', allowAll))).toEqual([]);
     expect(paths(getVisibleNavEntries('supplier', allowAll))).not.toContain('/app/supplier/calendar');
   });
@@ -1108,7 +1106,6 @@ describe('route-manifest nav helpers', () => {
     expect(paths(visible)).toEqual([
       '/app/long-rent/properties',
       '/app/long-rent/payments',
-      '/app/long-rent/settings',
     ]);
     const nothing = getVisibleNavEntries('long-rent', (_ctx, permission) => !permission);
     expect(paths(nothing)).toEqual([]);
@@ -1132,7 +1129,7 @@ describe('route-manifest nav helpers', () => {
     for (const entry of settingsPages) {
       expect(entry.orgBillingAdmin, entry.path).toBe(true);
       expect(entry.adminOnly, entry.path).toBe(true);
-      if (entry.navParent) expect(entry.settingsGroup, entry.path).toBeDefined();
+      if (entry.navParent === '/app/short-rent/settings') expect(entry.settingsGroup, entry.path).toBeDefined();
     }
     expect(paths(getFooterNavEntries('short-rent', notBillingAdmin))).toEqual([]);
     for (const context of CONTEXTS) {

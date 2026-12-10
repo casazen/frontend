@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { SupplierOrderFiles } from './guest-supplier-files';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
-import { MarketplaceBrowser } from './guest-supplier-marketplace';
+import { ArrowLeft } from 'lucide-react';
+import { MarketplaceBrowser, SupplierCard } from './guest-supplier-marketplace';
 import { SupplierInviteIdentityFields } from '@/features/supplier/supplier-invite-identity-fields';
 import { readSupplierInviteIdentity } from '@/features/supplier/read-supplier-invite-identity';
 import { useTranslation } from 'react-i18next';
@@ -32,12 +33,16 @@ interface OrderList {
   orders: GuestSupplierOrder[];
 }
 
-interface CatalogMatch {
+interface CatalogItem {
   id: string;
   name: string;
   supplier: string;
   hostOrigin: boolean;
   commissionBasisPoints: number;
+}
+
+interface TrustedCatalogItem extends CatalogItem {
+  orgId: string;
 }
 
 type Scope = { role: 'host'; propertyId: string } | { role: 'supplier' } | { role: 'admin' };
@@ -76,6 +81,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
     onSuccess: () => {
       void query.refetch();
       void queryClient.invalidateQueries({ queryKey: ['guest-supplier-marketplace-view', endpoint] });
+      void queryClient.invalidateQueries({ queryKey: ['guest-supplier-catalog', endpoint] });
     },
   });
   if (query.isPending) return <p role="status">Caricamento ordini ospiti…</p>;
@@ -196,18 +202,8 @@ function ConfigureOffer({ endpoint, offers, busy, save }: {
   save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const [term, setTerm] = useState('');
   const [origin, setOrigin] = useState<'host' | 'marketplace'>('host');
-  const found = useQuery({
-    queryKey: ['guest-supplier-catalog', endpoint, term, origin],
-    queryFn: ({ signal }) => ApiClient.get<CatalogMatch[]>(`${endpoint}/catalog`, { search: term, origin }, { signal }),
-    enabled: origin === 'host' && term.length >= 2,
-    retry: false,
-  });
-
   const hostOrigin = origin === 'host';
-  const configured = offers.filter((offer) => offer.hostOrigin === hostOrigin);
-  const available = found.data?.filter((item) => item.hostOrigin === hostOrigin && !offers.some((offer) => offer.serviceId === item.id));
 
   return <section className="grid gap-4">
     <div role="group" aria-label={t('supplier.trusted.source')} className="flex flex-wrap gap-2">
@@ -216,30 +212,94 @@ function ConfigureOffer({ endpoint, offers, busy, save }: {
     </div>
     <p>{hostOrigin ? t('supplier.trusted.hostTerms') : t('supplier.trusted.marketplaceTerms')}</p>
     {!hostOrigin && <MarketplaceBrowser endpoint={endpoint} busy={busy} save={save} />}
-    {hostOrigin && <>
-      <InviteTrustedSupplier endpoint={endpoint} />
-      <h3 className="font-semibold">{t('supplier.trusted.configured')}</h3>
-      {configured.length === 0 && <p>{t('supplier.trusted.noneConfigured')}</p>}
-      {configured.map((offer) => <ServiceOfferForm key={offer.id + ':' + offer.version}
-        item={{ id: offer.serviceId, name: offer.serviceName, supplier: offer.supplierName, hostOrigin, commissionBasisPoints: offer.commissionBasisPoints }}
-        offer={offer} busy={busy} save={save} />)}
-      <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
-        event.preventDefault();
-        setTerm(String(new FormData(event.currentTarget).get('search')).trim());
-      }}>
-        <label>{t('supplier.trusted.findServices')}<Input name="search" required minLength={2} maxLength={100} /></label>
-        <Button className="self-end" variant="outline">Cerca</Button>
-      </form>
-      {found.isFetching && <p role="status">Ricerca in corso…</p>}
-      {found.isError && <p role="alert">Ricerca non riuscita.</p>}
-      {available?.length === 0 && <p role="status">{t('supplier.trusted.noMatches')}</p>}
-      {available?.map((item) => <ServiceOfferForm key={item.id} item={item} busy={busy} save={save} />)}
-    </>}
+    {hostOrigin && <TrustedSupplierBrowser key={endpoint} endpoint={endpoint} offers={offers} busy={busy} save={save} />}
   </section>;
 }
 
+function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
+  endpoint: string; offers: OfferTerms[]; busy: boolean;
+  save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const suppliersId = useId();
+  const [supplierId, setSupplierId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [term, setTerm] = useState('');
+  const catalog = useQuery({
+    queryKey: ['guest-supplier-catalog', endpoint, 'host'],
+    queryFn: ({ signal }) => ApiClient.get<TrustedCatalogItem[]>(`${endpoint}/catalog`, { origin: 'host' }, { signal }),
+    retry: false,
+    refetchOnWindowFocus: 'always',
+  });
+  const configured = offers.filter((offer) => offer.hostOrigin);
+  const configuredByService = new Map(configured.map((offer) => [offer.serviceId, offer]));
+  const normalizedTerm = term.toLocaleLowerCase();
+  const groups = new Map<string, TrustedCatalogItem[]>();
+  for (const item of catalog.data ?? []) {
+    if (!item.hostOrigin || ![item.name, item.supplier].some((value) => value.toLocaleLowerCase().includes(normalizedTerm))) continue;
+    const services = groups.get(item.orgId);
+    if (services) services.push(item);
+    else groups.set(item.orgId, [item]);
+  }
+  const suppliers = [...groups.values()].sort(([a], [b]) => a.supplier.localeCompare(b.supplier));
+  const selected = supplierId ? groups.get(supplierId) : undefined;
+
+  return <>
+    <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
+      event.preventDefault();
+      setSupplierId(null);
+      setTerm(search.trim());
+    }}>
+      <label>{t('supplier.trusted.findServices')}
+        <Input name="search" value={search} onChange={(event) => setSearch(event.target.value)}
+          minLength={2} maxLength={100} className="min-h-11" />
+      </label>
+      <Button className="min-h-11 self-end" variant="outline">{t('supplier.trusted.marketSearch')}</Button>
+    </form>
+    {selected && <>
+      <Button type="button" variant="ghost" className="min-h-11 justify-self-start px-2" onClick={() => {
+        setSupplierId(null);
+        setSearch('');
+        setTerm('');
+      }}>
+        <ArrowLeft aria-hidden="true" className="size-4" />
+        {t('supplier.trusted.marketBack')}
+      </Button>
+      <h3 className="text-lg font-semibold">{selected[0].supplier}</h3>
+      {selected.map((item) => {
+        const offer = configuredByService.get(item.id);
+        return <ServiceOfferForm key={item.id + ':' + offer?.version}
+          item={offer ? { ...item, commissionBasisPoints: offer.commissionBasisPoints } : item} offer={offer} busy={busy} save={save} />;
+      })}
+    </>}
+    {catalog.isPending && <p role="status">{t('supplier.trusted.directoryLoading')}</p>}
+    {catalog.isError && <p role="alert">{t('supplier.trusted.directoryLoadError')}</p>}
+    {!selected && suppliers.length > 0 && <section aria-labelledby={suppliersId} className="grid gap-3">
+      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.privateDirectory')}</h3>
+      <ul role="list" className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+        {suppliers.map((services) => {
+          const { orgId, supplier: name } = services[0];
+          return <SupplierCard key={orgId} supplier={{ orgId, name, logoUrl: null, photoUrl: null, servicesCount: services.length }}
+            onOpen={(supplier) => setSupplierId(supplier.orgId)} />;
+        })}
+      </ul>
+    </section>}
+    {catalog.isSuccess && suppliers.length === 0 && <p role="status">
+      {t(term ? 'supplier.trusted.noMatches' : 'supplier.trusted.marketEmpty')}
+    </p>}
+    {!selected && <>
+      <h3 className="font-semibold">{t('supplier.trusted.configured')}</h3>
+      {configured.length === 0 && <p>{t('supplier.trusted.noneConfigured')}</p>}
+      {configured.map((offer) => <ServiceOfferForm key={offer.id + ':' + offer.version}
+        item={{ id: offer.serviceId, name: offer.serviceName, supplier: offer.supplierName, hostOrigin: true, commissionBasisPoints: offer.commissionBasisPoints }}
+        offer={offer} busy={busy} save={save} />)}
+      <InviteTrustedSupplier endpoint={endpoint} />
+    </>}
+  </>;
+}
+
 function ServiceOfferForm({ item, offer, busy, save }: {
-  item: CatalogMatch; offer?: OfferTerms; busy: boolean;
+  item: CatalogItem; offer?: OfferTerms; busy: boolean;
   save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 }) {
   const { t } = useTranslation();

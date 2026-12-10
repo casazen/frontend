@@ -55,11 +55,11 @@ Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri»
 - **«Partner»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
 ### Come si trovano i fornitori: la zona
-I fornitori si cercano **per comune**. Il Marketplace mostra quelli che lavorano nei comuni dei tuoi immobili. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e, più sotto, i partner esterni.
+Il Marketplace mostra i fornitori che coprono almeno uno dei tuoi immobili. Se un fornitore serve tutta la Toscana, compare per un immobile a Firenze. Se serve un raggio di 20 km da Milano, compare a Limbiate. Il raggio si misura in linea d’aria dal centro del comune scelto alla posizione dell’immobile o, se manca, al centro del suo comune. La stessa regola vale quando cerchi servizi da aggiungere al portale ospiti. Se a un immobile manca il comune, CasaZen lo dice («Aggiungi il comune per vedere i fornitori della tua zona»): lo scegli dall'elenco ufficiale nella scheda dell'immobile (vedi [[immobili]]). Se nel tuo territorio non c'è ancora nessun fornitore per una categoria, vedi «Ancora nessun fornitore» e, più sotto, i partner esterni.
 
 ### Che cosa vedi di un fornitore
 Su ogni scheda trovi il nome, le categorie, il prezzo «da…» (oppure «Su preventivo») e, solo quando è misurato, «Risponde in genere entro…». I segni di fiducia sono:
-- **«Consigliato»**: lo ha solo il fornitore messo meglio nell'ordine (affidabilità e disponibilità), e solo se è davvero davanti agli altri.
+- **«Consigliato»**: lo ha solo il fornitore messo meglio nell'ordine (vicinanza, poi affidabilità e disponibilità), e solo se è davvero davanti agli altri.
 - **«Verificato»**: il profilo del fornitore è attivo e ha una partita IVA indicata. Compare da solo e non misura la qualità del lavoro ([[area-fornitore#cos-e-verificato-e-come-lo-ottengo]]).
 
 Aprendo il fornitore vedi anche la presentazione («Chi è»), i servizi con prezzo e durata, le categorie e le zone («Dove e cosa fa») e i contatti (telefono ed e-mail). Se il fornitore ha pubblicato una vetrina, c'è il pulsante «Vedi la vetrina» (vedi [[vetrina-fornitore]]). **Non vedi nessun importo di commissione**: il prezzo è quello del servizio.
@@ -181,7 +181,7 @@ La richiesta parte **solo** quando premi «Invia la richiesta» all'ultimo passo
 2. Passo **«Immobile»** («Per quale immobile?»): scegli la casa. Se ne hai una sola è già scelta. Senza immobili compare «Prima serve un immobile» con «Aggiungi un immobile».
 3. Passo **«Chi»** («Chi vuoi coinvolgere?»): lascia «Un fornitore per questo immobile» (è il consigliato) oppure scegli «Un servizio esterno» per i partner. Se l'immobile non ha il comune, o nella zona non c'è nessun fornitore, CasaZen lo spiega e ti propone i partner esterni.
 4. Passo **«Servizio»** («Di che servizio hai bisogno?»): scegli il tipo di lavoro. Ogni tessera dice quanti fornitori ci sono.
-5. Passo **«Proposte»** («Chi se ne occupa?»): scegli il fornitore. Sono in ordine di affidabilità e disponibilità, il primo è il più consigliato. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
+5. Passo **«Proposte»** («Chi se ne occupa?»): scegli il fornitore. Vedi prima chi serve direttamente il comune, poi chi lo raggiunge entro il proprio raggio, dal centro più vicino, infine chi serve tutta la regione. A parità di vicinanza conta il punteggio del fornitore. Vedi prezzo, tempo di risposta e alcuni servizi, e i segni «Consigliato» e «Verificato». Se hai invitato fornitori di fiducia, sono qui con l'etichetta «Fornitore di fiducia».
 6. Passo **«Dettagli»** («Quando e come?»):
    - scegli il **servizio** del fornitore, oppure «Altro lavoro» se non è nell'elenco;
    - scegli il **giorno** (non può essere già passato);

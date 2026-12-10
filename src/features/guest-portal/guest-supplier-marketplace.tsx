@@ -12,13 +12,12 @@ import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { orderMoney } from './guest-supplier-order-model';
 
-interface MarketplaceSupplier {
+export interface SupplierCardData {
   orgId: string;
   name: string;
   logoUrl: string | null;
   photoUrl: string | null;
   servicesCount: number;
-  rankingScore: number | null;
 }
 
 interface MarketplaceService {
@@ -41,13 +40,13 @@ interface MarketplaceService {
 }
 
 interface MarketplaceView {
-  suppliers: MarketplaceSupplier[];
+  suppliers: SupplierCardData[];
   services: MarketplaceService[];
 }
 
 type SaveOffer = (id: string, commissionBasisPoints: number, enabled: boolean) => void;
 
-function marketplaceParams(supplier: MarketplaceSupplier | null, term: string): Record<string, string> {
+function marketplaceParams(supplier: SupplierCardData | null, term: string): Record<string, string> {
   const params: Record<string, string> = {};
   if (supplier) params.supplierOrgId = supplier.orgId;
   if (term) params.search = term;
@@ -58,7 +57,7 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
   const { t } = useTranslation();
   const suppliersId = useId();
   const servicesId = useId();
-  const [supplier, setSupplier] = useState<MarketplaceSupplier | null>(null);
+  const [supplier, setSupplier] = useState<SupplierCardData | null>(null);
   const [term, setTerm] = useState('');
   const [formKey, setFormKey] = useState(0);
   const query = useQuery({
@@ -69,7 +68,7 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
   const data = query.data;
   const filtered = supplier !== null || term !== '';
 
-  function show(next: MarketplaceSupplier | null) {
+  function show(next: SupplierCardData | null) {
     setSupplier(next);
     setTerm('');
     setFormKey((key) => key + 1);
@@ -140,7 +139,7 @@ function LogoBadge({ url, className }: { url: string | null; className?: string 
   );
 }
 
-function SupplierCard({ supplier, onOpen }: { supplier: MarketplaceSupplier; onOpen: (supplier: MarketplaceSupplier) => void }) {
+export function SupplierCard({ supplier, onOpen }: { supplier: SupplierCardData; onOpen: (supplier: SupplierCardData) => void }) {
   const { t } = useTranslation();
   const titleId = useId();
 
