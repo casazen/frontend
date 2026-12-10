@@ -149,4 +149,12 @@ describe('SubscriptionAddonsGroup', () => {
     await waitFor(() => expect(api.getOrgAddons).toHaveBeenCalled());
     await waitFor(() => expect(container.querySelector('[data-testid="marketplace-group-subscriptionAddons"]')).toBeNull());
   });
+
+  it('shows a retry instead of breaking the page when the add-ons cannot be read', async () => {
+    api.getOrgAddons.mockRejectedValue(new Error('unexpected response'));
+    renderGroup();
+
+    expect(await screen.findByTestId('marketplace-group-subscriptionAddons')).toBeInTheDocument();
+    expect(screen.queryByTestId('marketplace-addon-revenue')).toBeNull();
+  });
 });
