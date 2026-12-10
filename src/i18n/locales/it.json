@@ -16971,6 +16971,7 @@
       "activate": "Attiva",
       "activateAria": "Attiva {{name}}",
       "cost": "Costo: {{text}} ({{invoicedBy}})",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
       "costUnknown": "Costo non specificato",
       "details": "Dettagli",
       "detailsAria": "Dettagli di {{name}}",
@@ -16989,6 +16990,7 @@
     "detail": {
       "audience": "Per chi è",
       "cost": "Costo e chi fattura",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
       "costUnknown": "Costo non specificato",
       "dataShared": "Quali dati si condividono",
       "deactivation": "Come si disattiva",
@@ -17249,27 +17251,18 @@
     },
     "licensed": {
       "ask": {
-        "after": "Quando hai fatto la richiesta, premi «Ho fatto la richiesta»: la funzione risulta «Richiesta» finché non compare nella tua licenza.",
-        "alreadyOn": "La licenza mostra già questa funzione come attiva: non serve chiederla.",
-        "alreadyRequested": "Hai già registrato questa richiesta. Puoi rileggere il testo o andare avanti.",
+        "after": "Quando hai fatto la richiesta, premi «Ho fatto la richiesta»: segniamo la funzione come «Richiesta» su tutti gli immobili collegati che non ce l'hanno ancora, finché non compare nella tua licenza.",
         "copied": "Testo copiato",
         "copy": "Copia il testo",
         "copyFailed": "Non riesco a copiare il testo: selezionalo e copialo a mano.",
-        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu. Ti prepariamo il testo.",
+        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu, una volta sola per tutti i tuoi immobili collegati. Ti prepariamo il testo.",
         "finish": "Ho fatto la richiesta",
-        "loading": "Preparo il testo della richiesta…",
         "textLabel": "Testo della richiesta al channel manager",
-        "toFix": "Questa funzione non risulta più nella licenza: puoi chiederla di nuovo con lo stesso testo.",
-        "unknownFunction": "Questa funzione non è tra quelle della licenza."
+        "text": "Buongiorno, vorrei attivare la funzione «{{name}}» sulla licenza di tutte le mie strutture collegate. Potete aggiungerla? Grazie."
       },
       "backToMarketplace": "Torna al Marketplace",
-      "chooseFirst": {
-        "action": "Scegli l'immobile",
-        "text": "Prima scegli l'immobile per cui chiedere la funzione."
-      },
       "description": "Ti spieghiamo la funzione e prepariamo la richiesta per il tuo channel manager.",
       "errors": {
-        "noProperty": "Scegli un immobile.",
         "requestFailed": "Non siamo riusciti a registrare la richiesta. Riprova tra poco."
       },
       "exit": {
@@ -17277,67 +17270,43 @@
         "saved": "Abbiamo salvato a che punto sei: riprendi quando vuoi dal Marketplace."
       },
       "function": {
-        "alreadyActive": "La tua licenza mostra già questa funzione come attiva per questo immobile.",
+        "alreadyActive": "La tua licenza mostra già questa funzione come attiva.",
         "audience": "Per chi è",
         "cost": "Quanto costa",
-        "costUnknown": "Non specificato",
-        "license": "La tua licenza",
+        "costUnknown": "Non specificato: dipende dalla tua licenza e lo fattura il channel manager.",
         "loading": "Carico la scheda…",
-        "loadingLicense": "Leggo la tua licenza…",
-        "noRoomLicense": "Senza una licenza per camera non pubblichiamo prezzi e disponibilità.",
-        "notRead": "non ancora letto",
-        "plan": "Piano",
-        "readAt": "Letta il {{time}}",
-        "rooms": "Camere comprese",
-        "whatItDoes": "Cosa fa"
+        "whatItDoes": "Cosa fa",
+        "scopeTitle": "Per quali immobili",
+        "scope": "La chiedi una volta sola e vale per tutti gli immobili collegati al tuo channel manager: non devi sceglierne uno."
       },
       "notFound": {
         "text": "Questo indirizzo non porta a una funzione del tuo channel manager.",
         "title": "Funzione non trovata"
       },
-      "problem": {
-        "generic": "Non riesco a leggere la tua licenza. Riprova tra poco.",
-        "notConnected": "Il tuo channel manager non è ancora collegato a CasaZen.",
-        "notConnectedLink": "Collega il channel manager",
-        "notLinked": "Questo immobile non è ancora collegato al tuo channel manager: la licenza è di ogni immobile.",
-        "notLinkedLink": "Collega gli immobili",
-        "retry": "Riprova"
-      },
-      "property": {
-        "legend": "Immobile per cui chiedere la funzione",
-        "loadError": "Non riesco a caricare i tuoi immobili.",
-        "loading": "Carico i tuoi immobili…",
-        "none": "Non hai ancora immobili in Affitti brevi: la licenza è di ogni immobile."
-      },
       "requested": {
-        "checkFailed": "Non riesco a leggere la licenza ora. Riprova tra poco.",
-        "checkNow": "Controlla ora",
         "done": "Fatto",
         "later": "Più tardi",
         "lead": "Abbiamo registrato la tua richiesta. La funzione resta «Richiesta» finché non compare nella tua licenza.",
         "nextStep": "Prossimo passo: controlla la richiesta tra gli attivi.",
-        "notYet": "Il modulo non compare ancora nella licenza: continuiamo a controllare.",
-        "nowActive": "Il modulo compare nella licenza: la funzione è attiva.",
-        "over": "La richiesta di {{name}} è finita. Trovi lo stato della funzione tra gli attivi.",
         "seeActive": "Vai agli attivi",
-        "statusLabel": "Stato",
         "title": {
-          "active": "La funzione è attiva",
-          "none": "Nessuna richiesta registrata",
-          "over": "La richiesta è finita",
           "requested": "Richiesta registrata",
-          "toFix": "La funzione non risulta più nella licenza"
+          "alreadyActive": "La funzione è già attiva",
+          "nothingToAsk": "Nessuna richiesta registrata"
         },
         "whatNext": {
-          "checkNow": "Se vuoi saperlo subito, premi «Controlla ora».",
+          "seeActive": "Trovi lo stato della funzione tra gli attivi.",
           "daily": "Controlliamo la tua licenza ogni giorno e portiamo la scheda su «Attivo» quando il modulo compare."
-        }
-      },
-      "status": {
-        "active": "Attiva",
-        "notActive": "Non attiva",
-        "requested": "Richiesta",
-        "toFix": "Da correggere"
+        },
+        "groups": {
+          "requested": "Richiesta registrata per",
+          "alreadyActive": "Già attiva su",
+          "notDone": "Da richiedere di nuovo",
+          "notLinked": "Non collegati al channel manager"
+        },
+        "notDone": "Il channel manager ha smesso di rispondere: ripeti la richiesta tra poco per questi immobili.",
+        "notLinked": "Questi immobili non sono collegati al tuo channel manager, quindi la funzione non può essere richiesta per loro. Collega gli immobili e riprova.",
+        "nothingToAsk": "Non ci sono immobili collegati al tuo channel manager per cui chiedere questa funzione."
       },
       "steps": {
         "ask": {
@@ -17347,13 +17316,8 @@
         },
         "function": {
           "label": "Funzione",
-          "purpose": "Cosa fa, per chi è e cosa dice la tua licenza.",
+          "purpose": "Cosa fa, per chi è e quanto costa.",
           "title": "Cos'è «{{name}}»"
-        },
-        "property": {
-          "label": "Immobile",
-          "purpose": "Una funzione fa parte della licenza di un immobile.",
-          "title": "Per quale immobile?"
         }
       },
       "thisFunction": "questa funzione",
@@ -23843,6 +23807,7 @@
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e Octorate sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata da Octorate e le prenotazioni di Octorate sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
+          "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
@@ -23920,6 +23885,7 @@
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Impostazioni, in fondo al menu di Affitti brevi, è l’unico posto dove si configura l’area e la vedono solo il titolare e gli amministratori dell’organizzazione. Raccoglie area di lavoro (organizzazione, inviti, fornitori fidati), sito di prenotazione, pagamenti e piano, fisco e adempimenti (profilo fiscale, fatturazione, invio a Polizia e ISTAT, identificazione e accesso), canali e integrazioni (canali e calendari, OTA, channel manager), operatività (flusso delle prenotazioni, routine AI, portale ospiti) e comunicazione (WhatsApp, AI, marketing). Chi ha un altro ruolo non vede Impostazioni e, se apre l’indirizzo di una di queste pagine, legge che è riservata.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]

@@ -235,6 +235,20 @@ export interface MarketplaceFunctionList {
   functions: MarketplaceFunction[];
 }
 
+export interface MarketplacePropertyRef {
+  id: string;
+  name: string;
+}
+
+export interface MarketplaceFunctionBulkRequest {
+  code: string;
+  name: string;
+  requested: MarketplacePropertyRef[];
+  alreadyActive: MarketplacePropertyRef[];
+  notLinked: MarketplacePropertyRef[];
+  notDone: MarketplacePropertyRef[];
+}
+
 /** The fields of the property that the brief of a partner carries, and no others: `cinCode` only when the CIN is valid. */
 export interface MarketplacePartnerPropertyData {
   name: string;

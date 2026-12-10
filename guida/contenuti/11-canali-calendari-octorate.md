@@ -32,7 +32,7 @@ Con iCal le prenotazioni dei portali arrivano come **date occupate, senza nome d
 | Collega i tuoi canali (Octorate) | Procedura guidata che collega il channel manager e abbina gli annunci agli immobili | Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile» | gestore, amministratore (permesso sui canali) | Su attivazione | Collegare Octorate a CasaZen |
 | Abbinamento degli annunci | Dice a quale immobile CasaZen corrisponde ogni annuncio | Dentro «Collega i tuoi canali» | gestore, amministratore | Su attivazione | Abbinare gli annunci ai tuoi immobili |
 | Attiva un canale o uno strumento | Collega un portale o uno strumento al tuo channel manager, immobile per immobile | Marketplace › scheda › «Attiva» | gestore, amministratore (permesso sui canali) | Su attivazione | Attivare un canale o uno strumento dal Marketplace |
-| Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del channel manager | Marketplace › scheda › «Richiedi» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del channel manager |
+| Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati | Marketplace › scheda › «Richiedi» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del channel manager |
 | Attiva un partner | Ti accompagna sul sito di un'azienda esterna e registra l'attivazione | Marketplace › scheda del partner | gestore, amministratore (permesso sui canali) | Disponibile | Attivare il servizio di un partner |
 | OTA Sync | Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate | Pagina OTA nel menu Immobili | gestore, amministratore | Su attivazione | Usare la pagina OTA |
 
@@ -82,7 +82,8 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate per
 
 **Abbinamento: un annuncio, un immobile.** In CasaZen un immobile è una sola unità. Per ogni annuncio di Octorate dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
 
-**Il Marketplace dei collegamenti.** Il Marketplace ha tre tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in [[marketplace]]):
+**Il Marketplace dei collegamenti.** Il Marketplace ha quattro tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in [[marketplace]]):
+- **Add-on dell'abbonamento**: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi [[canali-octorate#aggiungere-un-add-on-di-casazen]]).
 - **Attiva**: un canale o uno strumento che CasaZen collega al tuo channel manager per te.
 - **Richiedi**: una funzione che fa parte della licenza del channel manager; CasaZen non può accenderla, ti prepara il testo della richiesta.
 - **Partner**: un servizio di un'azienda esterna: l'attivazione si fa sul suo sito, CasaZen ti accompagna e registra che l'hai fatta.
@@ -187,12 +188,21 @@ Su attivazione. Serve che il channel manager sia collegato e che gli immobili si
 
 ### Richiedere una funzione del channel manager
 Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenza del channel manager e le chiedi tu.
-1. Dal Marketplace apri la scheda della funzione e premi «Richiedi». Il primo passo, «Cos'è …», dice cosa fa, per chi è, quanto costa e cosa dice la tua licenza (per esempio le camere comprese).
-2. Scegli l'immobile: la licenza è di ogni immobile.
+1. Dal Marketplace apri la scheda della funzione e premi «Richiedi». Il primo passo, «Cos'è …», dice cosa fa, per chi è e quanto costa (se il prezzo non è noto lo dice, e ricorda che lo fattura il channel manager).
+2. Non devi scegliere un immobile: la richiesta vale per tutti gli immobili collegati al tuo channel manager.
 3. Nel passo «Richiesta» CasaZen prepara il testo da mandare al channel manager. Premi «Copia il testo» e invialo tu.
-4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» finché non compare nella tua licenza. CasaZen controlla la licenza ogni giorno; con «Controlla ora» lo fai subito. Quando compare, la funzione diventa «Attiva».
+4. Poi premi «Ho fatto la richiesta». La funzione risulta «Richiesta» sugli immobili collegati che non ce l'hanno ancora, finché non compare nella licenza. Il risultato elenca gli immobili per cui è stata registrata, quelli dove è già attiva, quelli non collegati al channel manager (con il link per collegarli) e quelli rimasti da richiedere se il channel manager ha smesso di rispondere. CasaZen controlla la licenza ogni giorno: quando il modulo compare, la funzione diventa «Attiva».
 
-Se la licenza mostra già la funzione attiva, non serve chiederla. Se una funzione non risulta più nella licenza, passa a «Da correggere» e puoi chiederla di nuovo con lo stesso testo.
+Se la licenza mostra già la funzione attiva su un immobile, quell'immobile non viene toccato. Se una funzione non risulta più nella licenza, passa a «Da correggere» e puoi chiederla di nuovo con lo stesso testo.
+
+### Aggiungere un add-on di CasaZen
+Gli add-on di CasaZen (per esempio ricavi, CRM, fatturazione elettronica) non sono per immobile: si aggiungono a tutta l'organizzazione. Serve un abbonamento attivo, il piano Pro o superiore e il permesso di gestire la fatturazione.
+1. Apri il Marketplace e, in «Add-on dell'abbonamento», trova la scheda dell'add-on: mostra lo stato («Attivo» o «Non attivo»), il costo mensile (quota fissa e quota per immobile) e, se non si può acquistare, il motivo.
+2. Premi «Aggiungi all'abbonamento». Prima di confermare vedi il riepilogo del costo, calcolato sul numero dei tuoi immobili.
+3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.
+4. Al termine l'add-on risulta «Attivo» e le sue funzioni sono subito disponibili. La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.
+
+Per togliere un add-on usa il portale di fatturazione. Con il piano Agency gli add-on si gestiscono dalla fatturazione o con l'assistenza.
 
 ### Attivare il servizio di un partner
 Un partner è un'azienda esterna, non un fornitore CasaZen. Serve il permesso di gestire i canali.

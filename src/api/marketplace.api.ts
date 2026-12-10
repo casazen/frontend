@@ -13,6 +13,7 @@ import type {
   MarketplaceDeactivationPreview,
   MarketplaceEntryDetail,
   MarketplaceFunction,
+  MarketplaceFunctionBulkRequest,
   MarketplaceFunctionList,
   MarketplaceGroupId,
   MarketplaceHealthItem,
@@ -220,6 +221,14 @@ export async function requestLicensedFunction(moduleCode: string, propertyId: st
   const data = await ApiClient.post<unknown>(`${FUNCTIONS_PATH}/${encodeURIComponent(moduleCode)}/request?lang=${language}`, { propertyId });
   if (!isRecord(data) || typeof data.code !== 'string' || typeof data.status !== 'string') throw new UnexpectedApiResponseError(path);
   return data as unknown as MarketplaceFunction;
+}
+
+export async function requestLicensedFunctionForAll(moduleCode: string, language: MarketplaceLanguage): Promise<MarketplaceFunctionBulkRequest> {
+  const path = `${FUNCTIONS_PATH}/{moduleCode}/request-all`;
+  const data = await ApiClient.post<unknown>(`${FUNCTIONS_PATH}/${encodeURIComponent(moduleCode)}/request-all?lang=${language}`, {});
+  const lists = ['requested', 'alreadyActive', 'notLinked', 'notDone'] as const;
+  if (!isRecord(data) || typeof data.code !== 'string' || lists.some((key) => !Array.isArray(data[key]))) throw new UnexpectedApiResponseError(path);
+  return data as unknown as MarketplaceFunctionBulkRequest;
 }
 
 export async function getPartnerBrief(code: string, propertyId: string | undefined, language: MarketplaceLanguage): Promise<MarketplacePartnerBrief> {

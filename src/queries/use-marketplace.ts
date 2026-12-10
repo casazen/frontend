@@ -18,7 +18,7 @@ import {
   importActivation,
   refreshLicensedFunctions,
   requestFunctionChange,
-  requestLicensedFunction,
+  requestLicensedFunctionForAll,
   saveActivationMapping,
   startActivation,
   updateActivationSettings,
@@ -32,7 +32,7 @@ import type {
   MarketplaceCatalogEntry,
   MarketplaceCatalogResponse,
   MarketplaceConnectionKind,
-  MarketplaceFunction,
+  MarketplaceFunctionBulkRequest,
   MarketplaceFunctionList,
   MarketplaceLanguage,
   MarketplaceRoomChoice,
@@ -316,16 +316,14 @@ function rememberFunctions(queryClient: QueryClient, list: MarketplaceFunctionLi
   refreshMarketplace(queryClient);
 }
 
-export function useRequestLicensedFunction() {
+export function useRequestLicensedFunctionForAll() {
   const queryClient = useQueryClient();
   const language = useMarketplaceLanguage();
 
-  return useMutation({
-    mutationFn: ({ moduleCode, propertyId }: { moduleCode: string; propertyId: string }) => requestLicensedFunction(moduleCode, propertyId, language),
-    onSuccess: (entry: MarketplaceFunction, { propertyId }) => {
-      queryClient.setQueryData<MarketplaceFunctionList>(licensedFunctionsKey(propertyId, language), (list) =>
-        list ? { ...list, functions: list.functions.map((candidate) => (candidate.code === entry.code ? entry : candidate)) } : list,
-      );
+  return useMutation<MarketplaceFunctionBulkRequest, Error, string>({
+    mutationFn: (moduleCode) => requestLicensedFunctionForAll(moduleCode, language),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [WIZARD_KEY, 'functions'] });
       refreshMarketplace(queryClient);
     },
   });
