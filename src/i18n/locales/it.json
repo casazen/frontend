@@ -1,4 +1,21 @@
 {
+  "checkInFollowUp": {
+    "edit": "Completa i dati manualmente",
+    "next": "Seconda email prevista il {{date}} se serve ancora un’azione dell’ospite.",
+    "manuallyCompleted": "Completato dall’agenzia.",
+    "released": "Codice sbloccato dall’agenzia.",
+    "missing": "Completa i dati mancanti nel check-in guidato.",
+    "review": "Completa la revisione nella sezione Verifiche.",
+    "noEmail": "Aggiungi un indirizzo email per l’ospite.",
+    "title": "Codice del lucchetto",
+    "confirm": "Confermo di aver verificato l’identità dell’ospite.",
+    "release": "Sblocca il codice e invialo via email",
+    "success": "Sblocco confermato. Il codice è disponibile nel portale abilitato e l’invio via email è in elaborazione.",
+    "error": "Impossibile sbloccare il codice. Controlla i dati degli ospiti, la verifica dell’identità, l’indirizzo email e le condizioni di accesso.",
+    "chat": "Chat CasaZen",
+    "call": "Chiama",
+    "reminder": "Promemoria inviato il {{date}}"
+  },
   "preparationChoice": {
     "openStructures": "Verifica le strutture corrispondenti",
     "openRooms": "Scegli la camera Octorate",

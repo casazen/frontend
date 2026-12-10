@@ -189,6 +189,9 @@ function calendarConflictPath(item: DashboardTodoItem): string {
 }
 
 function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): string {
+  if (item.action === 'CompleteGuestCheckIn' && item.bookingId && hasPermission('short-rent', 'booking.read')) {
+    return `${bookingPath(item.bookingId)}?tab=guest`;
+  }
   if (item.action === 'ResolveCalendarConflict') return calendarConflictPath(item);
   if (isCockpitAction(item.action)) {
     const route = complianceActionRoute({ action: item.action, propertyId: item.propertyId, bookingId: item.bookingId }, hasPermission);
