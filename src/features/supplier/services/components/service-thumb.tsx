@@ -4,10 +4,8 @@ import { displayableMediaUrls } from '@/lib/media-url';
 import { cn } from '@/lib/utils';
 import type { SupplierService } from '@/types/supplier-services';
 
-
-
 interface ServiceThumbProps {
-  service: Pick<SupplierService, 'photoUrls' | 'category' | 'name'>;
+  service: Pick<SupplierService, 'photoUrls' | 'category'> & { name?: string };
   className?: string;
 }
 
@@ -24,7 +22,7 @@ export function ServiceThumb({ service, className }: ServiceThumbProps) {
       {shown ? (
         <img src={shown} alt="" loading="lazy" className="size-full object-cover" onError={() => setFailed(shown)} />
       ) : (
-        <ServiceCover name={service.name} category={service.category} className="size-full" />
+        <ServiceCover name={service.name ?? ''} category={service.category} className="size-full" />
       )}
     </div>
   );
