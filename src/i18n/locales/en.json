@@ -33635,6 +33635,8 @@
       "marketActive": "Active",
       "marketDisable": "Turn off",
       "marketEnable": "Turn on",
+      "directoryLoading": "Loading trusted suppliers…",
+      "directoryLoadError": "Could not load trusted suppliers.",
       "marketLoading": "Loading the marketplace…",
       "marketLoadError": "Could not load the marketplace.",
       "marketEmpty": "No suppliers available at the moment."
