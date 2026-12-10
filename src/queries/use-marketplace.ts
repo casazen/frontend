@@ -9,14 +9,12 @@ import {
   getActivationMapping,
   getActivationPlan,
   getDeactivationPreview,
-  getLicensedFunctions,
   getMarketplaceActive,
   getMarketplaceCatalog,
   getMarketplaceEntry,
   getMarketplaceHealth,
   getPartnerBrief,
   importActivation,
-  refreshLicensedFunctions,
   requestFunctionChange,
   requestLicensedFunctionForAll,
   saveActivationMapping,
@@ -33,7 +31,6 @@ import type {
   MarketplaceCatalogResponse,
   MarketplaceConnectionKind,
   MarketplaceFunctionBulkRequest,
-  MarketplaceFunctionList,
   MarketplaceLanguage,
   MarketplaceRoomChoice,
   StartMarketplaceActivationRequest,
@@ -288,34 +285,6 @@ export function useActivate() {
   });
 }
 
-const licensedFunctionsKey = (propertyId: string, language: MarketplaceLanguage) => [WIZARD_KEY, 'functions', propertyId, language] as const;
-
-export function useLicensedFunctions(propertyId: string | null | undefined, options: { enabled?: boolean } = {}) {
-  const language = useMarketplaceLanguage();
-
-  return useQuery({
-    queryKey: licensedFunctionsKey(propertyId ?? '', language),
-    queryFn: () => getLicensedFunctions(propertyId ?? '', language),
-    enabled: !!propertyId && (options.enabled ?? true),
-    staleTime: 0,
-    refetchOnMount: 'always',
-    refetchOnWindowFocus: false,
-  });
-}
-
-export function fetchLicensedFunctions(queryClient: QueryClient, propertyId: string, language: MarketplaceLanguage): Promise<MarketplaceFunctionList> {
-  return queryClient.fetchQuery({
-    queryKey: licensedFunctionsKey(propertyId, language),
-    queryFn: () => getLicensedFunctions(propertyId, language),
-    staleTime: 0,
-  });
-}
-
-function rememberFunctions(queryClient: QueryClient, list: MarketplaceFunctionList, language: MarketplaceLanguage): void {
-  queryClient.setQueryData(licensedFunctionsKey(list.propertyId, language), list);
-  refreshMarketplace(queryClient);
-}
-
 export function useRequestLicensedFunctionForAll() {
   const queryClient = useQueryClient();
   const language = useMarketplaceLanguage();
@@ -323,19 +292,8 @@ export function useRequestLicensedFunctionForAll() {
   return useMutation<MarketplaceFunctionBulkRequest, Error, string>({
     mutationFn: (moduleCode) => requestLicensedFunctionForAll(moduleCode, language),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: [WIZARD_KEY, 'functions'] });
       refreshMarketplace(queryClient);
     },
-  });
-}
-
-export function useRefreshLicensedFunctions() {
-  const queryClient = useQueryClient();
-  const language = useMarketplaceLanguage();
-
-  return useMutation({
-    mutationFn: (propertyId: string) => refreshLicensedFunctions(propertyId, language),
-    onSuccess: (list) => rememberFunctions(queryClient, list, language),
   });
 }
 

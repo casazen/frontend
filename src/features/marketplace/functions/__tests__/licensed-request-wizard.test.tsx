@@ -19,7 +19,6 @@ vi.mock('@/queries/use-users', async (importOriginal) => ({
 vi.mock('@/api/marketplace.api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api/marketplace.api')>()),
   getMarketplaceEntry: vi.fn(),
-  getLicensedFunctions: vi.fn(),
   requestLicensedFunctionForAll: vi.fn(),
 }));
 

@@ -210,31 +210,6 @@ export interface MarketplaceRoomChoice {
   productId: string;
 }
 
-export type MarketplaceFunctionStatus = 'NotActive' | 'Requested' | 'Active' | 'ToFix';
-
-export interface MarketplaceFunction {
-  code: string;
-  name: string;
-  status: MarketplaceFunctionStatus;
-  activationId: string | null;
-  isDeclared: boolean;
-  requestedAt: string | null;
-  verifiedAt: string | null;
-  lastSyncedAt: string | null;
-  lastErrorCode: string | null;
-  changeRequestedAt: string | null;
-  requestGuidance: string | null;
-}
-
-export interface MarketplaceFunctionList {
-  propertyId: string;
-  tier: string | null;
-  roomsLimit: number | null;
-  noRoomLicense: boolean;
-  licenseReadAt: string | null;
-  functions: MarketplaceFunction[];
-}
-
 export interface MarketplacePropertyRef {
   id: string;
   name: string;
