@@ -49,8 +49,8 @@ export function ServiceCatalog({ items, renderAction, language, search = true, s
   const selectStyle = 'min-h-11 max-w-full rounded-lg border bg-background px-3 text-sm';
   const activeFilters = [seller, status, max].filter(Boolean).length;
   function reset() { setTerm(''); setCategory(''); setSeller(''); setStatus(''); setMax(''); setSort(''); }
-  return <section className="grid min-w-0 gap-3">
-    <div className="flex flex-wrap gap-2">
+  return <section className="service-catalog grid min-w-0 gap-3">
+    <div className="service-catalog-toolbar flex flex-wrap gap-2">
       {search && <label className="flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-2 rounded-lg border bg-background px-3 focus-within:ring-2 focus-within:ring-ring">
         <Search className="size-4 shrink-0" aria-hidden="true" /><input type="search" aria-label={searchLabel ?? t('serviceCatalog.search')} placeholder={searchLabel ?? t('serviceCatalog.search')}
           className="min-w-0 flex-1 bg-transparent py-2" value={term} onChange={e => setTerm(e.target.value)} /></label>}

@@ -106,7 +106,7 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await supplierOrder.getByRole('button', { name: 'Invia preventivo' }).click();
     await expect(supplierOrder).toContainText('Da confermare');
 
-    const guestOrder = guest.getByRole('article').filter({ hasText: offer.serviceName });
+    const guestOrder = guest.getByRole('article', { name: new RegExp('^' + offer.serviceName + ' · ') });
     await expect(guestOrder).toContainText('55', refresh);
     await guestOrder.getByRole('button', { name: 'Authorize simulated payment' }).click();
     await expect(guestOrder).toContainText('Amount authorized');

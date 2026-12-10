@@ -116,7 +116,7 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
       }} />}
       {(query.data?.orders.length ?? 0) > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}
       {query.data?.orders.map((order) => (
-        <article className="stay-card stay-content" key={order.id}>
+        <article aria-label={order.serviceName + " · " + orderStatus(order.state, language)} className="stay-card stay-content" key={order.id}>
           <h3>{order.serviceName}</h3>
           <p>{text.seller.replace('{seller}', () => order.supplierName)} · {orderStatus(order.state, language)}</p>
           <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })
