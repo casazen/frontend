@@ -61,7 +61,7 @@ export function isSettingsHubPath(path: string): boolean {
  * `activities` is the number of the urgent items of the "To do" list (`GET api/me/activities/count`, ADR-026-R12), in red too.
  * `messages` is the number of the guests' messages the host has not read, in all the conversations (`GET api/messages/unread?includeOta=true`).
  */
-export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages';
+export type NavCountKey = 'bookingRequests' | 'supplierRequests' | 'compliance' | 'activities' | 'messages' | 'approvals' | 'verifications';
 
 export const MAX_PRIMARY_NAV_ENTRIES = 11;
 
@@ -430,6 +430,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     context: 'short-rent',
     requiredPermissions: ['verification.decision'],
     navKey: 'nav.verifications',
+    navCount: 'verifications',
     navParent: '/app/short-rent',
     navOrder: 3,
     icon: 'ShieldCheck',
@@ -445,6 +446,7 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     requiredPermissions: ['approval.decide','marketing.manage'],
     permissionMode: 'any',
     navKey: 'nav.approvalQueue',
+    navCount: 'approvals',
     navTabKey: 'nav.toApprove',
     navParent: '/app/short-rent',
     navOrder: 2,

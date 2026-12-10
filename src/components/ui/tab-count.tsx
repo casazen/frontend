@@ -6,6 +6,7 @@ export type TabTone = StatusTone;
 
 interface TabCountProps {
   count?: number;
+  showZero?: boolean;
   label?: string;
   tone?: TabTone;
 }
@@ -15,8 +16,8 @@ interface TabCountProps {
  * (`warning` for what needs an answer, `danger` for what failed); the number is still the text, and `label` says what it
  * counts, so the meaning is never the color alone.
  */
-export function TabCount({ count, label, tone }: TabCountProps) {
-  if (!count || count <= 0) return null;
+export function TabCount({ count, label, tone, showZero }: TabCountProps) {
+  if (count === undefined || count < 0 || (count === 0 && !showZero)) return null;
   return (
     <span
       data-tone={tone}

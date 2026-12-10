@@ -389,9 +389,9 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
       data-testid="todo-activity"
       data-urgency={text.urgency}
       data-action={activity.action}
-      className="space-y-3 rounded-lg bg-card p-4 ring-1 ring-inset ring-border"
+      className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_auto]"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="col-start-1 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex min-w-0 items-start gap-3">
           <span aria-hidden="true" className="cz-icon-tile bg-primary-soft text-primary-text [--cz-icon-size:1.125rem] [--cz-icon-tile-size:2.25rem]" data-testid="todo-icon">
             <Icon strokeWidth={1.75} />
@@ -416,7 +416,7 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
 
       {text.deadline ? (
         <p
-          className={cn('flex items-center gap-1.5 text-sm', text.deadline.overdue ? 'font-medium text-danger-foreground' : 'text-foreground/70')}
+          className={cn('col-start-1 flex items-center gap-1.5 text-sm', text.deadline.overdue ? 'font-medium text-danger-foreground' : 'text-foreground/70')}
           data-testid="todo-deadline"
           data-overdue={text.deadline.overdue || undefined}
         >
@@ -426,13 +426,13 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
       ) : null}
 
       {text.why ? (
-        <p className="break-words text-sm" data-testid="todo-why">
+        <p className="col-start-1 break-words text-sm" data-testid="todo-why">
           {text.why}
         </p>
       ) : null}
 
       {route ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="sm:col-start-2 sm:row-start-1 sm:row-span-3 sm:self-center">
           <Button asChild size="sm" variant={primary ? 'default' : 'outline'} className="min-h-11 md:min-h-0">
             <Link to={route} aria-label={t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
               {t('activity.todo.actions.doNow')}

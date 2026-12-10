@@ -16,8 +16,9 @@ import { CHECKIN_SESSION_KEY } from '@/queries/use-checkin';
 
 export const VERIFICATION_KEY = 'verification';
 
-export function usePendingVerifications() {
+export function usePendingVerifications(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [VERIFICATION_KEY, 'pending'],
     queryFn: () => verificationApi.getPending(),
     staleTime: 0,

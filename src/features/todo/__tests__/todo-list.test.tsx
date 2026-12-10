@@ -123,14 +123,14 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     cleanup();
   });
 
-  it('TodoListPage_Answer_IsRenderedInTheOrderTheServerSent_NeverSortedAgain', () => {
+  it('TodoListPage_ShowsArrivalsFirstAndKeepsServerOrderWithinEachGroup', () => {
     renderPage();
 
-    expect(urgencies()).toEqual(['Low', 'High', 'Medium', 'High']);
+    expect(urgencies()).toEqual(['Medium', 'Low', 'High', 'High']);
     expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual([
+      'Check-in da completare',
       'Ricevuta da recuperare',
       'Alloggiati Web in scadenza',
-      'Check-in da completare',
       'Riconnetti il gestionale dei canali',
     ]);
   });
@@ -138,7 +138,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_Card_SaysWhatOnWhichObjectByWhenAndWhy', () => {
     renderPage();
 
-    const [receipt, alloggiati, checkIn, channels] = cards();
+    const [checkIn, receipt, alloggiati, channels] = cards();
     expect(within(receipt).getByTestId('todo-object')).toHaveTextContent('Prenotazione · Villa Monti');
     expect(within(alloggiati).getByTestId('todo-object')).toHaveTextContent('Prenotazione · Casa Mare');
     expect(within(channels).getByTestId('todo-object')).toHaveTextContent('Il tuo account');
@@ -156,8 +156,8 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
 
     expect(cards().map((card) => within(card).queryByTestId('todo-urgency')?.textContent ?? null)).toEqual([
       null,
-      'Urgente',
       null,
+      'Urgente',
       'Urgente',
     ]);
   });
@@ -192,7 +192,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
   it('TodoListPage_DoNow_OpensThePageWhereTheItemIsDone', () => {
     renderPage();
 
-    const [, alloggiati, checkIn] = cards();
+    const [checkIn, , alloggiati] = cards();
     expect(within(alloggiati).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/alloggiati');
     expect(within(checkIn).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/bookings/b-3/check-in');
   });
@@ -242,8 +242,8 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
 
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'p-1' } });
     expect(cards().map((card) => within(card).getByTestId('todo-title').textContent)).toEqual([
-      'Alloggiati Web in scadenza',
       'Check-in da completare',
+      'Alloggiati Web in scadenza',
     ]);
 
     fireEvent.change(screen.getByTestId('todo-filter-property'), { target: { value: 'account' } });
@@ -355,8 +355,8 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('To-do list');
     expect(cards().map((card) => within(card).queryByTestId('todo-urgency')?.textContent ?? null)).toEqual([
       null,
-      'Urgent',
       null,
+      'Urgent',
       'Urgent',
     ]);
     expect(within(cards()[1]).getByRole('link', { name: /^Do it now/ })).toBeInTheDocument();

@@ -30,6 +30,7 @@ export type RowAction =
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
 export interface HomeRow {
+  taskType?: string;
   id: string;
   kind?: TodayKind;
   done?: boolean;
@@ -288,6 +289,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       const respond = action === 'RespondToRequest' && options.canWrite && item.bookingId;
       const linkLabel = action === 'RespondToRequest' ? t('dashboard.todo.open') : cta;
       return {
+        taskType: action,
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
         title: t(`dashboard.todo.${action}.title`, { label: item.label }),
         checkInArrival: action === 'CompleteGuestCheckIn' && item.dueAt ? romeDateOf(item.dueAt) : undefined,

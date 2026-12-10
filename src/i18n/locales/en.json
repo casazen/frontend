@@ -1,4 +1,5 @@
 {
+  "taskGroups": {"arrivals": "Arrivals", "payments": "Payments", "compliance": "Compliance", "departures": "Departures", "other": "Other tasks"},
   "checkInFollowUp": {
     "sent": "Reminder sent",
     "find": "Find incomplete check-ins",
