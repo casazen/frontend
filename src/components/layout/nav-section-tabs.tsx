@@ -1,3 +1,4 @@
+import { AgencySettingsLayoutContext } from '@/contexts/agency-settings-layout-context';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useContext } from 'react';
 import { ArrowLeft } from 'lucide-react';
@@ -43,6 +44,7 @@ export function NavSectionTabs({ className }: NavSectionTabsProps) {
 
 function SectionTabs({ className }: NavSectionTabsProps) {
   const { pathname } = useLocation();
+  const agencyLayout = useContext(AgencySettingsLayoutContext);
   const { t } = useTranslation();
   const workspace = useContext(WorkspaceContext);
   const { flags } = useFeatureFlags();
@@ -58,7 +60,7 @@ function SectionTabs({ className }: NavSectionTabsProps) {
   const [head, ...pages] = section;
   if (!head || !TAB_AREAS.includes(head.context)) return null;
   if (isSettingsHubPath(head.path)) {
-    if (pathname.replace(/\/$/, '') === head.path) return null;
+    if (agencyLayout || pathname.replace(/\/$/, '') === head.path) return null;
     return (
       <Link to={head.path} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary-text hover:underline">
         <ArrowLeft aria-hidden="true" className="size-4" />{t('nav.settings')}

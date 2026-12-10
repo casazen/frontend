@@ -2160,7 +2160,7 @@ export function getDefaultRoute(contextKey: AppContextKey): string {
 
 type PathAccess = (path: string) => boolean;
 
-function isEntryAvailable(
+export function isEntryAvailable(
   entry: RouteManifestEntry,
   hasPermission?: PermissionPredicate,
   features?: Partial<FeatureFlags>,
