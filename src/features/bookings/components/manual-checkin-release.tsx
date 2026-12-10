@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { Link } from 'react-router-dom';
-import { issueSentence } from '@/features/checkin/wizard/steps/checks-step';
+import { issueSentence } from '@/features/checkin/wizard/lib/issue-sentence';
 import { useCheckInWizardState } from '@/queries/use-checkin-wizard';
 import { checkInWizardPath } from '../lib/stay-actions';
 import { KeyRound } from 'lucide-react';
