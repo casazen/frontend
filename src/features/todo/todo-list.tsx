@@ -14,7 +14,8 @@ import { useProperties } from '@/queries/use-properties';
 import { TodoActivityCard, todoActionRoute } from './activity-card';
 import { TODO_LIST_LIMIT, countUrgent, isTruncatedList, typeTitle, urgentCountOf } from './lib/todo-model';
 
-import { TaskGroups, taskGroupIndex } from './task-groups';
+import { TaskGroups } from './task-groups';
+import { taskGroupIndex } from './lib/task-categories';
 
 const ALL = 'all';
 const ACCOUNT = 'account';

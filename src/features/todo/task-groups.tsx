@@ -1,60 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  LogIn,
-  CreditCard,
-  ClipboardCheck,
-  LogOut,
-  ListChecks,
-  ChevronDown,
-} from 'lucide-react';
-
-const groups = [
-  {
-    key: 'arrivals',
-    icon: LogIn,
-    types: [
-      'CompleteGuestCheckIn',
-      'CheckInPending',
-      'CheckInLinkToSend',
-      'IdentityVerification',
-    ],
-  },
-  {
-    key: 'payments',
-    icon: CreditCard,
-    types: [
-      'ReviewFailedPayment',
-      'ConfirmFinalAmount',
-      'PayServiceRequest',
-      'TouristTaxRefundDue',
-    ],
-  },
-  {
-    key: 'compliance',
-    icon: ClipboardCheck,
-    types: [
-      'ResolveAlloggiatiFailure',
-      'SendAlloggiati',
-      'AlloggiatiDeadline',
-      'IstatDeadline',
-      'ReceiptToRetrieve',
-      'MunicipalityTaxRateMissing',
-      'TouristTaxDeadline',
-      'FiscalDocument',
-      'CleaningVatToState',
-      'SelfBillingRejected',
-      'SelfBillingDraftsToReview',
-    ],
-  },
-  { key: 'departures', icon: LogOut, types: ['CheckOut', 'CheckOutPending'] },
-  { key: 'other', icon: ListChecks, types: [] },
-];
-
-export function taskGroupIndex(type: string) {
-  const index = groups.findIndex((group) => group.types.includes(type));
-  return index < 0 ? groups.length - 1 : index;
-}
+import { ChevronDown } from 'lucide-react';
+import { groups, taskGroupIndex } from './lib/task-categories';
 
 export function TaskGroups<T>({
   items,
