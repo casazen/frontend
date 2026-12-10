@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { orderMoney } from './guest-supplier-order-model';
 
-export interface SupplierCardData {
+interface SupplierCardData {
   orgId: string;
   name: string;
   logoUrl: string | null;
@@ -139,7 +139,7 @@ function LogoBadge({ url, className }: { url: string | null; className?: string 
   );
 }
 
-export function SupplierCard({ supplier, onOpen }: { supplier: SupplierCardData; onOpen: (supplier: SupplierCardData) => void }) {
+function SupplierCard({ supplier, onOpen }: { supplier: SupplierCardData; onOpen: (supplier: SupplierCardData) => void }) {
   const { t } = useTranslation();
   const titleId = useId();
 

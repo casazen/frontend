@@ -8236,6 +8236,7 @@
     "title": "Search"
   },
   "common": {
+    "edit": "Edit",
     "cancel": "Cancel",
     "edit": "Edit",
     "planLimitMessage": "You have reached your plan limit",
@@ -33604,7 +33605,11 @@
       "privateSupplier": "Trusted supplier",
       "privateDirectory": "Trusted suppliers",
       "marketplace": "CasaZen marketplace",
-      "hostTerms": "Set the commission your trusted supplier will be asked to accept.",
+      "hostTerms": "Set your commission and choose which services to show in the property’s guest portal.",
+      "availableServices": "Available services",
+      "approveExposure": "Allow this service in guest portals",
+      "approveExposureHint": "Hosts who have added you as a trusted supplier can offer this service and set their own commission.",
+      "showService": "Show in guest portal",
       "marketplaceTerms": "CasaZen sets and receives the commission for these services.",
       "configured": "Services configured for this property",
       "noneConfigured": "No services configured.",

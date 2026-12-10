@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { SupplierOrderFiles } from './guest-supplier-files';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
-import { ArrowLeft } from 'lucide-react';
-import { MarketplaceBrowser, SupplierCard } from './guest-supplier-marketplace';
+import { MarketplaceBrowser } from './guest-supplier-marketplace';
 import { SupplierInviteIdentityFields } from '@/features/supplier/supplier-invite-identity-fields';
 import { readSupplierInviteIdentity } from '@/features/supplier/read-supplier-invite-identity';
 import { useTranslation } from 'react-i18next';
@@ -33,16 +32,12 @@ interface OrderList {
   orders: GuestSupplierOrder[];
 }
 
-interface CatalogItem {
+interface TrustedCatalogItem {
+  orgId: string;
   id: string;
   name: string;
   supplier: string;
   hostOrigin: boolean;
-  commissionBasisPoints: number;
-}
-
-interface TrustedCatalogItem extends CatalogItem {
-  orgId: string;
 }
 
 type Scope = { role: 'host'; propertyId: string } | { role: 'supplier' } | { role: 'admin' };
@@ -222,7 +217,6 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
 }) {
   const { t } = useTranslation();
   const suppliersId = useId();
-  const [supplierId, setSupplierId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [term, setTerm] = useState('');
   const catalog = useQuery({
@@ -242,12 +236,10 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
     else groups.set(item.orgId, [item]);
   }
   const suppliers = [...groups.values()].sort(([a], [b]) => a.supplier.localeCompare(b.supplier));
-  const selected = supplierId ? groups.get(supplierId) : undefined;
 
   return <>
     <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
       event.preventDefault();
-      setSupplierId(null);
       setTerm(search.trim());
     }}>
       <label>{t('supplier.trusted.findServices')}
@@ -256,67 +248,41 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
       </label>
       <Button className="min-h-11 self-end" variant="outline">{t('supplier.trusted.marketSearch')}</Button>
     </form>
-    {selected && <>
-      <Button type="button" variant="ghost" className="min-h-11 justify-self-start px-2" onClick={() => {
-        setSupplierId(null);
-        setSearch('');
-        setTerm('');
-      }}>
-        <ArrowLeft aria-hidden="true" className="size-4" />
-        {t('supplier.trusted.marketBack')}
-      </Button>
-      <h3 className="text-lg font-semibold">{selected[0].supplier}</h3>
-      {selected.map((item) => {
-        const offer = configuredByService.get(item.id);
-        return <ServiceOfferForm key={item.id + ':' + offer?.version}
-          item={offer ? { ...item, commissionBasisPoints: offer.commissionBasisPoints } : item} offer={offer} busy={busy} save={save} />;
-      })}
-    </>}
     {catalog.isPending && <p role="status">{t('supplier.trusted.directoryLoading')}</p>}
     {catalog.isError && <p role="alert">{t('supplier.trusted.directoryLoadError')}</p>}
-    {!selected && suppliers.length > 0 && <section aria-labelledby={suppliersId} className="grid gap-3">
-      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.privateDirectory')}</h3>
-      <ul role="list" className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
-        {suppliers.map((services) => {
-          const { orgId, supplier: name } = services[0];
-          return <SupplierCard key={orgId} supplier={{ orgId, name, logoUrl: null, photoUrl: null, servicesCount: services.length }}
-            onOpen={(supplier) => setSupplierId(supplier.orgId)} />;
-        })}
-      </ul>
+    {suppliers.length > 0 && <section aria-labelledby={suppliersId} className="grid gap-3">
+      <h3 id={suppliersId} className="font-semibold">{t('supplier.trusted.availableServices')}</h3>
+      {suppliers.map((services) => <article key={services[0].orgId} aria-label={services[0].supplier} className="grid gap-3 rounded-lg border p-3">
+        <h4 className="font-semibold">{services[0].supplier}</h4>
+        <ul className="grid gap-2">
+          {services.map((item) => {
+            const offer = configuredByService.get(item.id);
+            return <li key={item.id}>
+              <form key={offer?.version ?? 'new'} className="grid gap-2 rounded border p-3" onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                save(item.id, Math.round(Number(data.get('commission')) * 100), data.has('enabled'));
+              }}>
+                <h5 className="font-medium">{item.name}</h5>
+                <label>{t('supplier.trusted.hostRate')}
+                  <Input name="commission" type="number" required min={0} max={50} step={0.01} defaultValue={(offer?.commissionBasisPoints ?? 0) / 100} />
+                </label>
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} />
+                  {t('supplier.trusted.showService')}
+                </label>
+                <Button className="justify-self-start" disabled={busy}>{t('supplier.trusted.save')}</Button>
+              </form>
+            </li>;
+          })}
+        </ul>
+      </article>)}
     </section>}
     {catalog.isSuccess && suppliers.length === 0 && <p role="status">
       {t(term ? 'supplier.trusted.noMatches' : 'supplier.trusted.marketEmpty')}
     </p>}
-    {!selected && <>
-      <h3 className="font-semibold">{t('supplier.trusted.configured')}</h3>
-      {configured.length === 0 && <p>{t('supplier.trusted.noneConfigured')}</p>}
-      {configured.map((offer) => <ServiceOfferForm key={offer.id + ':' + offer.version}
-        item={{ id: offer.serviceId, name: offer.serviceName, supplier: offer.supplierName, hostOrigin: true, commissionBasisPoints: offer.commissionBasisPoints }}
-        offer={offer} busy={busy} save={save} />)}
-      <InviteTrustedSupplier endpoint={endpoint} />
-    </>}
+    <InviteTrustedSupplier endpoint={endpoint} />
   </>;
-}
-
-function ServiceOfferForm({ item, offer, busy, save }: {
-  item: CatalogItem; offer?: OfferTerms; busy: boolean;
-  save: (id: string, commissionBasisPoints: number, enabled: boolean) => void;
-}) {
-  const { t } = useTranslation();
-  return <form className="grid gap-2 rounded border p-3" onSubmit={(event) => {
-    event.preventDefault();
-    const fields = new FormData(event.currentTarget);
-    const rate = item.hostOrigin ? Math.round(Number(fields.get('commission')) * 100) : item.commissionBasisPoints;
-    save(item.id, rate, fields.has('enabled'));
-  }}>
-    <h4 className="font-semibold">{item.name} · {item.supplier}</h4>
-    {offer && <p>{offer.accepted ? t('supplier.trusted.accepted') : t('supplier.trusted.pending')}</p>}
-    {item.hostOrigin ? <label>{t('supplier.trusted.hostRate')}
-      <Input name="commission" type="number" required step={0.01} min={0} max={50} defaultValue={item.commissionBasisPoints / 100} />
-    </label> : <p>{t('supplier.trusted.platformRate', { rate: item.commissionBasisPoints / 100 })}</p>}
-    <label className="flex items-center gap-2"><input type="checkbox" name="enabled" defaultChecked={offer?.enabled ?? true} /> {t('supplier.trusted.exposed')}</label>
-    <Button className="justify-self-start" disabled={busy}>{t('supplier.trusted.save')}</Button>
-  </form>;
 }
 
 function InviteTrustedSupplier({ endpoint }: { endpoint: string }) {
