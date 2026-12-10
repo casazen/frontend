@@ -45,7 +45,7 @@ describe('guest supplier sandbox checkout', () => {
     expect(await screen.findByRole('heading', { name: 'Fresh linen' })).toBeVisible();
     expect(screen.getByText(/Laundry/)).toBeVisible();
     expect(screen.getByText('Linen and towels')).toBeVisible();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /order|pay|request a quote/i })).not.toBeInTheDocument();
   });
 
   it('confirms the displayed amount, retries a declined card and trusts server reconciliation', async () => {

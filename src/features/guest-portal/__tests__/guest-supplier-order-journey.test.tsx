@@ -43,8 +43,8 @@ it('carries a guest request through the supplier quote and completion using the 
     return render(<QueryClientProvider client={new QueryClient()}><GuestSupplierOperations scope={{ role: 'supplier' }} /></QueryClientProvider>);
   }
   let view = showGuest();
-  const offerSummary = await screen.findByText(/Giro in barca/);
-  const kayak = screen.getByText(/Kayak/);
+  const offerSummary = (await screen.findByRole('article', { name: 'Giro in barca' })).querySelector('summary')!;
+  const kayak = screen.getByRole('article', { name: 'Kayak' }).querySelector('summary')!;
   fireEvent.click(kayak);
   const otherNote = within(kayak.parentElement!).getByLabelText('Notes for the supplier');
   fireEvent.change(otherNote, { target: { value: 'Two paddles' } });
@@ -77,6 +77,5 @@ it('carries a guest request through the supplier quote and completion using the 
   view.unmount();
 
   showGuest();
-  const finalOrder = await screen.findByRole('article');
-  expect(within(finalOrder).getByText(/Service completed/)).toBeVisible();
+  expect(await screen.findByText(/Service completed/)).toBeVisible();
 });

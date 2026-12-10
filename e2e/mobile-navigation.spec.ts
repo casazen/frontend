@@ -38,13 +38,9 @@ async function settled(locator: Locator) {
 }
 
 async function waitingRequests(page: Page, count: number) {
-  await page.route('**/api/bookings/approval-requests**', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(Array.from({ length: count }, (_unused, index) => ({ id: `request-${index + 1}` }))),
-    }),
-  );
+  await page.route('**/api/bookings/counts**', route => route.fulfill({
+    json: { all: count, toConfirm: count, upcoming: 0, inProgress: 0, completed: 0, cancelled: 0 },
+  }));
 }
 
 async function dragDown(page: Page, grip: Locator, distance: number, { release = true } = {}) {

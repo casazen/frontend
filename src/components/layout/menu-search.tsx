@@ -5,16 +5,19 @@ import { ChevronRight, Search, X } from 'lucide-react';
 import { matchesSearch } from '@/components/shared/list-view/list-data';
 import { Input } from '@/components/ui/input';
 import type { RouteManifestEntry } from '@/config/route-manifest';
+import type { NavCounts } from '@/hooks/use-nav-counts';
 import { getNavLabel, getNavTabLabel } from '@/lib/nav-labels';
 import { NavIcon } from './nav-icon';
+import { NavCountPill } from './nav-count-pill';
 
 interface MenuSearchProps {
   entries: RouteManifestEntry[];
+  counts: NavCounts;
   onNavigate?: () => void;
   children: ReactNode;
 }
 
-export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
+export function MenuSearch({ entries, counts, children, onNavigate }: MenuSearchProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const input = useRef<HTMLInputElement>(null);
@@ -70,6 +73,7 @@ export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
                     <span className="block font-medium">{label}</span>
                     {section && <span className="block text-xs text-muted-foreground">{section}</span>}
                   </span>
+                  {entry.navCount && <NavCountPill entry={entry} count={counts[entry.navCount] ?? 0} />}
                   <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                 </Link>
               </li>

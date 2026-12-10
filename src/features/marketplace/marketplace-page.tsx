@@ -1,14 +1,16 @@
-import { Cable, Globe2, Handshake, House, SlidersHorizontal } from 'lucide-react';
+import { Cable, Globe2, Handshake, House, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { useOrgAddons } from '@/queries/use-billing';
 import { useMarketplaceCatalog } from '@/queries/use-marketplace';
 import { useMarketplaceSuppliers } from '@/queries/use-service-requests';
 import { useServiceCategories } from '@/queries/use-service-categories';
 import type { MarketplaceCardStatus, MarketplaceCatalogEntry, MarketplaceGroupId } from '@/types';
+import { SubscriptionAddonsGroup } from './addons/subscription-addons-group';
 import { CategoryTile } from './components/category-tile';
 import { MarketplaceEntryCard } from './components/marketplace-entry-card';
 import { MarketplaceEntryDrawer } from './components/marketplace-entry-drawer';
@@ -31,6 +33,7 @@ const BUILT_IN_STATUS: Record<'active' | 'pending' | 'inactive', MarketplaceCard
 };
 
 const DISCOVERY_GROUPS = [
+  { id: 'subscriptionAddons', icon: PackagePlus },
   { id: 'salesChannels', icon: Globe2 },
   { id: 'connectedTools', icon: Cable },
   { id: 'channelManagerFunctions', icon: SlidersHorizontal },
@@ -41,8 +44,9 @@ const DISCOVERY_GROUPS = [
 type CatalogQuery = ReturnType<typeof useMarketplaceCatalog>;
 
 /**
- * Scopri (MKT-01, spec #466 and the design of the marketplace «like the App Store»): the first page of the marketplace, in five groups
- * one under the other: Sales channels, Connected tools and Channel manager functions (the first three wait for the channel manager),
+ * Scopri (MKT-01, spec #466 and the design of the marketplace «like the App Store»): the first page of the marketplace, in groups one under the other:
+ * the add-ons of the subscription (the organization's, bought here and added to what it already pays), Sales channels, Connected tools and
+ * Channel manager functions (these three wait for the channel manager),
  * Home services (the categories of the services, each leading to its suppliers, as the page always had them) and Partners. Every card
  * but the categories comes from the catalog of the server, plus CasaZen's own integrations (the calendars and the card payments),
  * which the page has always shown. The search is at the top (Enter leads to the page of the search). Nothing that does not exist is
@@ -51,6 +55,8 @@ type CatalogQuery = ReturnType<typeof useMarketplaceCatalog>;
 export function MarketplacePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const addons = useOrgAddons();
+  const groups = DISCOVERY_GROUPS.filter(({ id }) => id !== 'subscriptionAddons' || (addons.data?.length ?? 0) > 0);
 
   return (
     <MarketplaceFrame
@@ -65,7 +71,7 @@ export function MarketplacePage() {
     >
       <div className="grid min-w-0 gap-5 2xl:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label={t('marketplace.title')} className="flex flex-wrap content-start gap-1.5 self-start 2xl:sticky 2xl:top-[calc(var(--header-height)+1rem)] 2xl:flex-col">
-          {DISCOVERY_GROUPS.map(({ id, icon: Icon }) => (
+          {groups.map(({ id, icon: Icon }) => (
             <a key={id} href={`#catalog-${id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-3 text-sm font-medium hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-ring 2xl:rounded-lg">
               <Icon aria-hidden="true" className="size-4 shrink-0 text-primary-text" />
               {t(`marketplace.groups.${id}.title`)}
@@ -73,6 +79,7 @@ export function MarketplacePage() {
           ))}
         </nav>
         <div className="min-w-0 space-y-8">
+          <SubscriptionAddonsGroup />
           <ChannelManagerGroups />
           <HomeServicesGroup />
           <PartnersGroup />

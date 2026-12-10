@@ -282,6 +282,9 @@ export function applyNotificationsChange(queryClient: QueryClient, change: Notif
   } else if (!change.entityId) {
     void queryClient.invalidateQueries({ queryKey: [BOOKING_THREAD_QUERY] });
   }
+  if (change.type === 'new-booking') {
+    void queryClient.invalidateQueries({ queryKey: [BOOKINGS_KEY, 'counts'] });
+  }
   if (change.type === GUEST_CHECKIN_COMPLETED) refreshCheckInData(queryClient);
   else if (change.type === CHECKIN_LINK_FAILED) refreshCheckInLinkDelivery(queryClient);
   else if (change.type === BOOKING_FLOW_STEP) refreshBookingFlowStep(queryClient);

@@ -150,8 +150,10 @@ function LiveNotificationBell({ userId, getAccessToken }: { userId: string; getA
               <span
                 data-testid="notification-badge"
                 aria-hidden="true"
-                className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-background"
-              ><span className="sr-only">{badgeText(unread)}</span></span>
+                className="pointer-events-none absolute -top-0.5 right-0 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-primary-foreground tabular-nums ring-2 ring-background"
+              >
+                {badgeText(unread)}
+              </span>
             ) : null}
           </button>
         </PopoverTrigger>

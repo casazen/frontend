@@ -1,4 +1,29 @@
 {
+  "serviceCatalog": {
+    "public": "Pubblico",
+    "private": "Privato",
+    "search": "Cerca un servizio o un fornitore…",
+    "filters": "Filtri",
+    "sort": "Ordina per rilevanza",
+    "low": "Prezzo crescente",
+    "high": "Prezzo decrescente",
+    "az": "Nome A–Z",
+    "seller": "Fornitore",
+    "any": "Tutti",
+    "visibility": "Visibilità",
+    "max": "Prezzo massimo",
+    "all": "Tutte le categorie",
+    "results_one": "{{count}} servizio",
+    "results_other": "{{count}} servizi",
+    "reset": "Azzera filtri",
+    "none": "Nessun servizio trovato",
+    "visible": "Nel portale",
+    "hidden": "Da esporre",
+    "configure": "Configura",
+    "manage": "Gestisci",
+    "guestPrice": "Prezzo per l’ospite",
+    "details": "Dettagli"
+  },
   "checkInFollowUp": {
     "sent": "Promemoria inviato",
     "find": "Trova i check-in incompleti",
@@ -3310,7 +3335,14 @@
       "ownerSettlementLogoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB.",
       "serviceRequestSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: non può ricevere richieste per l'immobile.",
       "supplierCurrencyInvalid": "Per ora si può lavorare solo in euro (EUR) o in franchi svizzeri (CHF).",
-      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro."
+      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro.",
+      "addonUnknown": "Questo add-on non fa parte dell'offerta della tua organizzazione.",
+      "addonAlreadyActive": "Questo add-on è già attivo.",
+      "addonNoSubscription": "Per aggiungere un add-on serve un abbonamento attivo: attivalo dalla pagina di fatturazione.",
+      "addonPlanTooLow": "Gli add-on richiedono il piano Pro o superiore.",
+      "addonNotSelfService": "Gli add-on del piano Agency si gestiscono dal portale di fatturazione o con l'assistenza.",
+      "addonNotOffered": "Questo add-on non è ancora acquistabile.",
+      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on."
     }
   },
   "appShell": {
@@ -17134,6 +17166,7 @@
       "activate": "Attiva",
       "activateAria": "Attiva {{name}}",
       "cost": "Costo: {{text}} ({{invoicedBy}})",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
       "costUnknown": "Costo non specificato",
       "details": "Dettagli",
       "detailsAria": "Dettagli di {{name}}",
@@ -17152,6 +17185,7 @@
     "detail": {
       "audience": "Per chi è",
       "cost": "Costo e chi fattura",
+      "costLicensed": "Costo non specificato: dipende dalla tua licenza e lo fattura il channel manager",
       "costUnknown": "Costo non specificato",
       "dataShared": "Quali dati si condividono",
       "deactivation": "Come si disattiva",
@@ -17199,7 +17233,11 @@
         "title": "Canali di vendita"
       },
       "showLess": "Mostra solo i principali",
-      "showMore": "Visualizza altri canali ({{count}})"
+      "showMore": "Visualizza altri canali ({{count}})",
+      "subscriptionAddons": {
+        "title": "Add-on dell'abbonamento",
+        "description": "Funzioni di CasaZen che aggiungi a tutta l'organizzazione, non a un singolo immobile. Il costo si somma al tuo abbonamento."
+      }
     },
     "activation": {
       "access": {
@@ -17408,27 +17446,18 @@
     },
     "licensed": {
       "ask": {
-        "after": "Quando hai fatto la richiesta, premi «Ho fatto la richiesta»: la funzione risulta «Richiesta» finché non compare nella tua licenza.",
-        "alreadyOn": "La licenza mostra già questa funzione come attiva: non serve chiederla.",
-        "alreadyRequested": "Hai già registrato questa richiesta. Puoi rileggere il testo o andare avanti.",
+        "after": "Quando hai fatto la richiesta, premi «Ho fatto la richiesta»: segniamo la funzione come «Richiesta» su tutti gli immobili collegati che non ce l'hanno ancora, finché non compare nella tua licenza.",
         "copied": "Testo copiato",
         "copy": "Copia il testo",
         "copyFailed": "Non riesco a copiare il testo: selezionalo e copialo a mano.",
-        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu. Ti prepariamo il testo.",
+        "explain": "CasaZen non può attivare questa funzione: fa parte della licenza del tuo channel manager e la chiedi tu, una volta sola per tutti i tuoi immobili collegati. Ti prepariamo il testo.",
         "finish": "Ho fatto la richiesta",
-        "loading": "Preparo il testo della richiesta…",
         "textLabel": "Testo della richiesta al channel manager",
-        "toFix": "Questa funzione non risulta più nella licenza: puoi chiederla di nuovo con lo stesso testo.",
-        "unknownFunction": "Questa funzione non è tra quelle della licenza."
+        "text": "Buongiorno, vorrei attivare la funzione «{{name}}» sulla licenza di tutte le mie strutture collegate. Potete aggiungerla? Grazie."
       },
       "backToMarketplace": "Torna al Marketplace",
-      "chooseFirst": {
-        "action": "Scegli l'immobile",
-        "text": "Prima scegli l'immobile per cui chiedere la funzione."
-      },
       "description": "Ti spieghiamo la funzione e prepariamo la richiesta per il tuo channel manager.",
       "errors": {
-        "noProperty": "Scegli un immobile.",
         "requestFailed": "Non siamo riusciti a registrare la richiesta. Riprova tra poco."
       },
       "exit": {
@@ -17436,67 +17465,43 @@
         "saved": "Abbiamo salvato a che punto sei: riprendi quando vuoi dal Marketplace."
       },
       "function": {
-        "alreadyActive": "La tua licenza mostra già questa funzione come attiva per questo immobile.",
+        "alreadyActive": "La tua licenza mostra già questa funzione come attiva.",
         "audience": "Per chi è",
         "cost": "Quanto costa",
-        "costUnknown": "Non specificato",
-        "license": "La tua licenza",
+        "costUnknown": "Non specificato: dipende dalla tua licenza e lo fattura il channel manager.",
         "loading": "Carico la scheda…",
-        "loadingLicense": "Leggo la tua licenza…",
-        "noRoomLicense": "Senza una licenza per camera non pubblichiamo prezzi e disponibilità.",
-        "notRead": "non ancora letto",
-        "plan": "Piano",
-        "readAt": "Letta il {{time}}",
-        "rooms": "Camere comprese",
-        "whatItDoes": "Cosa fa"
+        "whatItDoes": "Cosa fa",
+        "scopeTitle": "Per quali immobili",
+        "scope": "La chiedi una volta sola e vale per tutti gli immobili collegati al tuo channel manager: non devi sceglierne uno."
       },
       "notFound": {
         "text": "Questo indirizzo non porta a una funzione del tuo channel manager.",
         "title": "Funzione non trovata"
       },
-      "problem": {
-        "generic": "Non riesco a leggere la tua licenza. Riprova tra poco.",
-        "notConnected": "Il tuo channel manager non è ancora collegato a CasaZen.",
-        "notConnectedLink": "Collega il channel manager",
-        "notLinked": "Questo immobile non è ancora collegato al tuo channel manager: la licenza è di ogni immobile.",
-        "notLinkedLink": "Collega gli immobili",
-        "retry": "Riprova"
-      },
-      "property": {
-        "legend": "Immobile per cui chiedere la funzione",
-        "loadError": "Non riesco a caricare i tuoi immobili.",
-        "loading": "Carico i tuoi immobili…",
-        "none": "Non hai ancora immobili in Affitti brevi: la licenza è di ogni immobile."
-      },
       "requested": {
-        "checkFailed": "Non riesco a leggere la licenza ora. Riprova tra poco.",
-        "checkNow": "Controlla ora",
         "done": "Fatto",
         "later": "Più tardi",
         "lead": "Abbiamo registrato la tua richiesta. La funzione resta «Richiesta» finché non compare nella tua licenza.",
         "nextStep": "Prossimo passo: controlla la richiesta tra gli attivi.",
-        "notYet": "Il modulo non compare ancora nella licenza: continuiamo a controllare.",
-        "nowActive": "Il modulo compare nella licenza: la funzione è attiva.",
-        "over": "La richiesta di {{name}} è finita. Trovi lo stato della funzione tra gli attivi.",
         "seeActive": "Vai agli attivi",
-        "statusLabel": "Stato",
         "title": {
-          "active": "La funzione è attiva",
-          "none": "Nessuna richiesta registrata",
-          "over": "La richiesta è finita",
           "requested": "Richiesta registrata",
-          "toFix": "La funzione non risulta più nella licenza"
+          "alreadyActive": "La funzione è già attiva",
+          "nothingToAsk": "Nessuna richiesta registrata"
         },
         "whatNext": {
-          "checkNow": "Se vuoi saperlo subito, premi «Controlla ora».",
+          "seeActive": "Trovi lo stato della funzione tra gli attivi.",
           "daily": "Controlliamo la tua licenza ogni giorno e portiamo la scheda su «Attivo» quando il modulo compare."
-        }
-      },
-      "status": {
-        "active": "Attiva",
-        "notActive": "Non attiva",
-        "requested": "Richiesta",
-        "toFix": "Da correggere"
+        },
+        "groups": {
+          "requested": "Richiesta registrata per",
+          "alreadyActive": "Già attiva su",
+          "notDone": "Da richiedere di nuovo",
+          "notLinked": "Non collegati al channel manager"
+        },
+        "notDone": "Il channel manager ha smesso di rispondere: ripeti la richiesta tra poco per questi immobili.",
+        "notLinked": "Questi immobili non sono collegati al tuo channel manager, quindi la funzione non può essere richiesta per loro. Collega gli immobili e riprova.",
+        "nothingToAsk": "Non ci sono immobili collegati al tuo channel manager per cui chiedere questa funzione."
       },
       "steps": {
         "ask": {
@@ -17506,13 +17511,8 @@
         },
         "function": {
           "label": "Funzione",
-          "purpose": "Cosa fa, per chi è e cosa dice la tua licenza.",
+          "purpose": "Cosa fa, per chi è e quanto costa.",
           "title": "Cos'è «{{name}}»"
-        },
-        "property": {
-          "label": "Immobile",
-          "purpose": "Una funzione fa parte della licenza di un immobile.",
-          "title": "Per quale immobile?"
         }
       },
       "thisFunction": "questa funzione",
@@ -17728,7 +17728,52 @@
     "goToProperties": "Vai alle proprietà",
     "propertiesTitle": "Le tue proprietà",
     "propertiesDescription": "Richiedi servizi dalla scheda proprietà o dal dettaglio prenotazione.",
-    "recommended": "Consigliato"
+    "recommended": "Consigliato",
+    "addons": {
+      "loading": "Carico gli add-on…",
+      "scope": "Per tutta l'organizzazione",
+      "price": {
+        "month": "{{amount}} al mese",
+        "perProperty": "+ {{amount}} al mese per ogni immobile",
+        "tax": "IVA esclusa",
+        "included": "Incluso nel tuo piano, senza costi in più"
+      },
+      "action": {
+        "add": "Aggiungi all'abbonamento",
+        "addAria": "Aggiungi {{name}} all'abbonamento",
+        "turnOn": "Attiva",
+        "turnOnAria": "Attiva {{name}}",
+        "goToPlan": "Vai al piano",
+        "goToPlanAria": "Vai al piano per {{name}}"
+      },
+      "adminOnly": "Solo chi gestisce la fatturazione dell'organizzazione può aggiungerlo.",
+      "reason": {
+        "noSubscription": "Per aggiungerlo serve un abbonamento attivo.",
+        "planTooLow": "Disponibile dal piano Pro.",
+        "notSelfService": "Con il piano Agency si gestisce dalla fatturazione o con l'assistenza.",
+        "notOffered": "Non ancora acquistabile.",
+        "requiresOther": "Richiede prima «{{names}}»."
+      },
+      "dialog": {
+        "title": "Aggiungi «{{name}}» all'abbonamento",
+        "titleIncluded": "Attiva «{{name}}»",
+        "costTitle": "Cosa cambia nel tuo abbonamento",
+        "base": "Canone mensile",
+        "perProperty_other": "{{amount}} × {{count}} immobili",
+        "perProperty_one": "{{amount}} × {{count}} immobile",
+        "total": "Totale in più ogni mese",
+        "included": "È incluso nel piano che già paghi: si attiva subito e il costo dell'abbonamento non cambia.",
+        "billing": "Il costo si somma al tuo abbonamento. Nella prossima fattura paghi solo la quota dei giorni che restano di questo periodo; dal periodo dopo, {{total}} al mese insieme al piano.",
+        "perPropertyNote": "La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.",
+        "scopeNote": "Vale per tutta l'organizzazione: non scegli un immobile.",
+        "confirm": "Aggiungi all'abbonamento",
+        "confirmIncluded": "Attiva",
+        "cancel": "Annulla",
+        "working": "Aggiungo l'add-on…",
+        "done": "«{{name}}» è attivo.",
+        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco."
+      }
+    }
   },
   "messageThread": {
     "send": "Invia",
@@ -18219,6 +18264,8 @@
     "sectionLabel": "Sezioni di {{section}}",
     "count": {
       "bookingRequests_one": "{{count}} richiesta da approvare",
+      "paymentsToCollect_one": "{{count}} incasso in sospeso",
+      "paymentsToCollect_other": "{{count}} incassi in sospeso",
       "bookingRequests_other": "{{count}} richieste da approvare",
       "supplierRequests_one": "{{count}} richiesta da accettare",
       "supplierRequests_other": "{{count}} richieste da accettare",
@@ -23918,6 +23965,7 @@
           "Nella scelta del piano o nel riepilogo puoi usare «Metti in pausa». Le scelte salvate restano in questa scheda per 24 ore. Dopo una ricarica riprendi dal passaggio salvato e confermi di nuovo i documenti.",
           "Se è attivo «Inizia con CasaZen», l’amministratore può aprire il piano dalla Home Affitti brevi. Per gli immobili italiani, scegli chi invia i dati degli ospiti e controlla il riepilogo prima di confermare. Il piano mostra il prossimo compito. Puoi uscire e ritrovarlo dalla Home.",
           "Scegli l’area di lavoro: Affitti brevi, Affitti lunghi, Amministrazione o Fornitori. Le aree e le azioni disponibili dipendono dal tuo ruolo e dagli immobili assegnati.",
+          "Nel menu Affitti brevi, Prenotazioni conta le richieste da confermare, Messaggi i messaggi da leggere e Incassi i pagamenti da incassare. La campanella mostra quante notifiche devi ancora leggere.",
           "Verifica area e organizzazione in alto. Su telefono apri Altro per cambiare area. Su computer usa il selettore della barra laterale. Scegli Cerca per trovare pagine, ospiti, prenotazioni (anche dal codice), documenti fiscali (dal numero), immobili e argomenti del manuale a cui hai accesso.",
           "Chiedi a CasaZen ti dice dove si fa una cosa, con il percorso nel menu e il pulsante per arrivarci, e apre le pagine accessibili per nome. Spiega anche cosa fa CasaZen in aree come calendari iCal, Alloggiati, imposta di soggiorno, incassi online, contratti, interventi, CIN, foto e prezzi. Quando la funzione è attiva propone di preparare alcuni testi (sezioni della guida della casa, risposte automatiche della chat, regole della casa, titolo e descrizione dell’annuncio) e alcuni extra per gli ospiti: li salva solo se premi «Approva e salva» (gli extra restano non pubblicati finché non li pubblichi tu); con «Non va bene» puoi chiedergli di riprovare o farlo tu. In Affitti brevi puoi chiedere quali arrivi di oggi hanno il check-in incompleto. Per leggere il manuale usa la ricerca della Guida. In demo i dati sono di esempio.",
           "Per avviare il lavoro operativo: prepara gli immobili, verifica disponibilità e tariffe, inserisci le prenotazioni, completa i dati degli ospiti e controlla gli adempimenti in scadenza."
@@ -23957,6 +24005,7 @@
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e Octorate sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata da Octorate e le prenotazioni di Octorate sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
+          "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",
           "iCal trasferisce occupazioni del calendario: non garantisce il trasferimento di prezzi, pagamenti, messaggi o anagrafiche complete. Verifica i dati del soggiorno e completa quelli mancanti.",
@@ -24010,6 +24059,7 @@
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome.",
+          "In Portale ospiti apri Fornitori di fiducia, cerca per servizio o fornitore e usa i filtri. Apri Configura sulla scheda, scegli la commissione e salva per esporre il servizio nella casa. Le schede mostrano la foto del servizio o una copertina predefinita.",
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano."
         ]
       },
@@ -24035,6 +24085,7 @@
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
+          "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
@@ -33776,8 +33827,8 @@
       "marketplace": "Marketplace CasaZen",
       "hostTerms": "Configura la commissione e scegli quali servizi esporre nel portale ospiti della casa.",
       "availableServices": "Servizi disponibili",
-      "approveExposure": "Autorizzo l’esposizione nei portali ospiti",
-      "approveExposureHint": "Gli host di cui sei fornitore di fiducia possono esporre questo servizio e impostare la propria commissione.",
+      "approveExposure": "Esponi pubblicamente il servizio",
+      "approveExposureHint": "Il servizio pubblicato sarà disponibile sul Marketplace CasaZen. Per chi ti ha invitato o inserito resti un fornitore di fiducia.",
       "showService": "Esponi nel portale",
       "marketplaceTerms": "Per questi servizi la commissione è fissata da CasaZen e spetta a CasaZen.",
       "configured": "Servizi configurati per la casa",

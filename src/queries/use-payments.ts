@@ -8,6 +8,15 @@ export const PAYMENTS_KEY = 'payments';
 
 const FISCAL_DOCUMENTS_ROOT = ['fiscal', 'documents'] as const;
 
+export function usePaymentsToCollectCount(enabled: boolean) {
+  return useQuery({
+    queryKey: [PAYMENTS_KEY, 'to-collect-count'],
+    queryFn: paymentsApi.countToCollect,
+    enabled,
+    refetchOnMount: true,
+  });
+}
+
 export function usePayments(params?: Record<string, unknown>) {
   return useQuery({
     queryKey: [PAYMENTS_KEY, params],

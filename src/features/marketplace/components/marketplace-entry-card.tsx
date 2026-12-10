@@ -57,7 +57,7 @@ export function MarketplaceEntryCard({ entry, builtIn, testId = `marketplace-ent
   const invoicerKey = `marketplace.card.invoicedBy.${entry.cost.invoicedBy}`;
   const cost = entry.cost.text
     ? t('marketplace.card.cost', { text: entry.cost.text, invoicedBy: t(i18n.exists(invoicerKey) ? invoicerKey : 'marketplace.card.invoicedBy.Unknown') })
-    : t('marketplace.card.costUnknown');
+    : t(entry.kind === 'LicensedFunction' ? 'marketplace.card.costLicensed' : 'marketplace.card.costUnknown');
 
   const openDetails = (event: MouseEvent<HTMLButtonElement>) => {
     rememberOpener(event.currentTarget);

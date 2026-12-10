@@ -20,6 +20,7 @@ import { Tabs, type TabItem } from '@/components/ui/tabs';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useBooking } from '@/queries/use-bookings';
 import { useBookingThread } from '@/queries/use-booking-messages';
 import { BookingComplianceSection } from './booking-compliance-section';
@@ -88,6 +89,7 @@ export function BookingDetailPage() {
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
   const hiddenTab = (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
   const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
+  const session = useBookingCheckInSession(flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -152,7 +154,7 @@ export function BookingDetailPage() {
   };
   const nights = bookingNights(booking);
   const guestName = `${booking.guest?.firstName ?? ''} ${booking.guest?.lastName ?? ''}`.trim() || t('compliance.checkout.guestFallback');
-  const followUpTab = flags.checkInFollowUp && activeTab === 'guest';
+  const followUpTab = flags.checkInFollowUp && activeTab === 'guest' && session.data?.showCheckInFollowUp === true;
   const summary = [
     booking.propertyName,
     `${day(booking.checkInDate)} – ${day(booking.checkOutDate)}`,

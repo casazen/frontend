@@ -1,4 +1,29 @@
 {
+  "serviceCatalog": {
+    "public": "Public",
+    "private": "Private",
+    "search": "Search services or suppliers…",
+    "filters": "Filters",
+    "sort": "Sort by relevance",
+    "low": "Lowest price",
+    "high": "Highest price",
+    "az": "Name A–Z",
+    "seller": "Supplier",
+    "any": "All",
+    "visibility": "Visibility",
+    "max": "Maximum price",
+    "all": "All categories",
+    "results_one": "{{count}} service",
+    "results_other": "{{count}} services",
+    "reset": "Reset filters",
+    "none": "No matching services",
+    "visible": "In the portal",
+    "hidden": "Not displayed",
+    "configure": "Configure",
+    "manage": "Manage",
+    "guestPrice": "Guest price",
+    "details": "Details"
+  },
   "checkInFollowUp": {
     "sent": "Reminder sent",
     "find": "Find incomplete check-ins",
@@ -3310,7 +3335,14 @@
       "ownerSettlementLogoInvalid": "The logo must be a PNG or JPEG image of at most 1 MB.",
       "serviceRequestSupplierCurrencyMismatch": "This supplier works in a different currency from the property and nothing is converted: they cannot receive requests for the property.",
       "supplierCurrencyInvalid": "For now you can work only in euro (EUR) or Swiss francs (CHF).",
-      "supplierCurrencyLocked": "You cannot change currency while you have requests or orders that are not over: nothing is converted, so the currency changes only between jobs."
+      "supplierCurrencyLocked": "You cannot change currency while you have requests or orders that are not over: nothing is converted, so the currency changes only between jobs.",
+      "addonUnknown": "This add-on is not part of your organization's offer.",
+      "addonAlreadyActive": "This add-on is already active.",
+      "addonNoSubscription": "An active subscription is needed to add an add-on: activate it from the billing page.",
+      "addonPlanTooLow": "Add-ons need the Pro plan or higher.",
+      "addonNotSelfService": "Agency plan add-ons are managed from the billing portal or with support.",
+      "addonNotOffered": "This add-on cannot be purchased yet.",
+      "addonRequiresOther": "To add this add-on you first need another add-on."
     }
   },
   "appShell": {
@@ -17134,6 +17166,7 @@
       "activate": "Activate",
       "activateAria": "Activate {{name}}",
       "cost": "Cost: {{text}} ({{invoicedBy}})",
+      "costLicensed": "Cost not specified: it depends on your license and is invoiced by the channel manager",
       "costUnknown": "Cost not specified",
       "details": "Details",
       "detailsAria": "Details of {{name}}",
@@ -17152,6 +17185,7 @@
     "detail": {
       "audience": "Who it is for",
       "cost": "Cost and who invoices",
+      "costLicensed": "Cost not specified: it depends on your license and is invoiced by the channel manager",
       "costUnknown": "Cost not specified",
       "dataShared": "What data is shared",
       "deactivation": "How to deactivate",
@@ -17199,7 +17233,11 @@
         "title": "Sales channels"
       },
       "showLess": "Show only the main ones",
-      "showMore": "Show other channels ({{count}})"
+      "showMore": "Show other channels ({{count}})",
+      "subscriptionAddons": {
+        "title": "Subscription add-ons",
+        "description": "CasaZen features you add to the whole organization, not to a single property. The cost is added to your subscription."
+      }
     },
     "activation": {
       "access": {
@@ -17408,27 +17446,18 @@
     },
     "licensed": {
       "ask": {
-        "after": "When you have made the request, press “I made the request”: the function stays “Requested” until it shows up in your license.",
-        "alreadyOn": "Your license already shows this function as active: there is no need to ask for it.",
-        "alreadyRequested": "You have already recorded this request. You can read the text again or go on.",
+        "after": "When you have made the request, press “I made the request”: we mark the function as “Requested” on every linked property that does not have it yet, until it shows up in your license.",
         "copied": "Text copied",
         "copy": "Copy the text",
         "copyFailed": "We could not copy the text: select it and copy it by hand.",
-        "explain": "CasaZen cannot switch this function on: it is part of your channel manager's license and you ask for it. We prepare the text for you.",
+        "explain": "CasaZen cannot switch this function on: it is part of your channel manager's license and you ask for it, once for all your linked properties. We prepare the text for you.",
         "finish": "I made the request",
-        "loading": "Preparing the text of the request…",
         "textLabel": "Text of the request to the channel manager",
-        "toFix": "This function is no longer in your license: you can ask for it again with the same text.",
-        "unknownFunction": "This function is not one of the license."
+        "text": "Hello, I would like to activate the function “{{name}}” on the license of all my linked properties. Could you add it? Thank you."
       },
       "backToMarketplace": "Back to the Marketplace",
-      "chooseFirst": {
-        "action": "Choose the property",
-        "text": "First choose the property to ask the function for."
-      },
       "description": "We explain the function and prepare the request for your channel manager.",
       "errors": {
-        "noProperty": "Choose a property.",
         "requestFailed": "We could not record the request. Try again in a moment."
       },
       "exit": {
@@ -17436,67 +17465,43 @@
         "saved": "We saved where you are: pick up whenever you like from the Marketplace."
       },
       "function": {
-        "alreadyActive": "Your license already shows this function as active for this property.",
+        "alreadyActive": "Your license already shows this function as active.",
         "audience": "Who it is for",
         "cost": "What it costs",
-        "costUnknown": "Not specified",
-        "license": "Your license",
+        "costUnknown": "Not specified: it depends on your license and is invoiced by the channel manager.",
         "loading": "Loading the card…",
-        "loadingLicense": "Reading your license…",
-        "noRoomLicense": "Without a license per room we do not publish prices or availability.",
-        "notRead": "not read yet",
-        "plan": "Plan",
-        "readAt": "Read on {{time}}",
-        "rooms": "Rooms included",
-        "whatItDoes": "What it does"
+        "whatItDoes": "What it does",
+        "scopeTitle": "For which properties",
+        "scope": "You ask for it once and it covers all the properties linked to your channel manager: you do not have to pick one."
       },
       "notFound": {
         "text": "This address does not lead to a function of your channel manager.",
         "title": "Function not found"
       },
-      "problem": {
-        "generic": "We could not read your license. Try again in a moment.",
-        "notConnected": "Your channel manager is not connected to CasaZen yet.",
-        "notConnectedLink": "Connect the channel manager",
-        "notLinked": "This property is not linked to your channel manager yet: the license belongs to each property.",
-        "notLinkedLink": "Link your properties",
-        "retry": "Try again"
-      },
-      "property": {
-        "legend": "Property to ask the function for",
-        "loadError": "We could not load your properties.",
-        "loading": "Loading your properties…",
-        "none": "You have no short-term properties yet: the license belongs to each property."
-      },
       "requested": {
-        "checkFailed": "We could not read the license right now. Try again in a moment.",
-        "checkNow": "Check now",
         "done": "Done",
         "later": "Later",
         "lead": "We recorded your request. The function stays “Requested” until it shows up in your license.",
         "nextStep": "Next step: check the request among the active ones.",
-        "notYet": "The module does not show up in the license yet: we keep checking.",
-        "nowActive": "The module shows up in the license: the function is active.",
-        "over": "The request for {{name}} is over. You can find the status of the function among the active ones.",
         "seeActive": "Go to the active ones",
-        "statusLabel": "Status",
         "title": {
-          "active": "The function is active",
-          "none": "No request recorded",
-          "over": "The request is over",
           "requested": "Request recorded",
-          "toFix": "The function is no longer in the license"
+          "alreadyActive": "The function is already active",
+          "nothingToAsk": "No request recorded"
         },
         "whatNext": {
-          "checkNow": "If you want to know right away, press “Check now”.",
+          "seeActive": "You can find the status of the function among the active ones.",
           "daily": "We check your license every day and switch the card to “Active” when the module shows up."
-        }
-      },
-      "status": {
-        "active": "Active",
-        "notActive": "Not active",
-        "requested": "Requested",
-        "toFix": "To fix"
+        },
+        "groups": {
+          "requested": "Requested for",
+          "alreadyActive": "Already active on",
+          "notDone": "To ask again",
+          "notLinked": "Not linked to the channel manager"
+        },
+        "notDone": "The channel manager stopped answering: repeat the request in a moment for these properties.",
+        "notLinked": "These properties are not linked to your channel manager, so the function cannot be requested for them. Link the properties and try again.",
+        "nothingToAsk": "There are no properties linked to your channel manager to ask this function for."
       },
       "steps": {
         "ask": {
@@ -17506,13 +17511,8 @@
         },
         "function": {
           "label": "Function",
-          "purpose": "What it does, who it is for and what your license says.",
+          "purpose": "What it does, who it is for and what it costs.",
           "title": "What “{{name}}” is"
-        },
-        "property": {
-          "label": "Property",
-          "purpose": "A function is part of the license of a property.",
-          "title": "For which property?"
         }
       },
       "thisFunction": "this function",
@@ -17728,7 +17728,52 @@
     "goToProperties": "Go to properties",
     "propertiesTitle": "Your properties",
     "propertiesDescription": "Request services from a property or booking detail page.",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "addons": {
+      "loading": "Loading add-ons…",
+      "scope": "For the whole organization",
+      "price": {
+        "month": "{{amount}} per month",
+        "perProperty": "+ {{amount}} per month for each property",
+        "tax": "VAT excluded",
+        "included": "Included in your plan, at no extra cost"
+      },
+      "action": {
+        "add": "Add to subscription",
+        "addAria": "Add {{name}} to the subscription",
+        "turnOn": "Turn on",
+        "turnOnAria": "Turn on {{name}}",
+        "goToPlan": "Go to the plan",
+        "goToPlanAria": "Go to the plan for {{name}}"
+      },
+      "adminOnly": "Only whoever manages the organization's billing can add it.",
+      "reason": {
+        "noSubscription": "An active subscription is needed to add it.",
+        "planTooLow": "Available from the Pro plan.",
+        "notSelfService": "With the Agency plan it is managed from billing or with support.",
+        "notOffered": "Not purchasable yet.",
+        "requiresOther": "Needs «{{names}}» first."
+      },
+      "dialog": {
+        "title": "Add «{{name}}» to the subscription",
+        "titleIncluded": "Turn on «{{name}}»",
+        "costTitle": "What changes in your subscription",
+        "base": "Monthly fee",
+        "perProperty_other": "{{amount}} × {{count}} properties",
+        "perProperty_one": "{{amount}} × {{count}} property",
+        "total": "Extra every month",
+        "included": "It is included in the plan you already pay: it turns on at once and the cost of your subscription does not change.",
+        "billing": "The cost is added to your subscription. On the next invoice you only pay for the days left in this period; from the next period, {{total}} a month together with the plan.",
+        "perPropertyNote": "The per-property fee follows the number of your properties and updates by itself every day.",
+        "scopeNote": "It applies to the whole organization: you do not choose a property.",
+        "confirm": "Add to subscription",
+        "confirmIncluded": "Turn on",
+        "cancel": "Cancel",
+        "working": "Adding the add-on…",
+        "done": "«{{name}}» is on.",
+        "failed": "I could not add the add-on: the subscription was not changed. Try again in a moment."
+      }
+    }
   },
   "messageThread": {
     "send": "Send",
@@ -18219,6 +18264,8 @@
     "sectionLabel": "Sections of {{section}}",
     "count": {
       "bookingRequests_one": "{{count}} request to approve",
+      "paymentsToCollect_one": "{{count}} pending payment",
+      "paymentsToCollect_other": "{{count}} pending payments",
       "bookingRequests_other": "{{count}} requests to approve",
       "supplierRequests_one": "{{count}} request to accept",
       "supplierRequests_other": "{{count}} requests to accept",
@@ -23918,6 +23965,7 @@
           "Use “Pause setup” while choosing your plan or reviewing your choices. Saved choices remain in this tab for 24 hours. Reloading restores the saved step and you confirm the documents again.",
           "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
           "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
+          "The Short-term rentals menu shows bookings awaiting confirmation, unread messages and payments to collect beside their respective entries. The bell shows how many notifications you still have to read.",
           "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find the pages, guests, bookings (also by their code), fiscal documents (by their number), properties and manual topics you can access.",
           "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. It also explains what CasaZen does in areas such as iCal calendars, Alloggiati, tourist tax, online payments, contracts, jobs, CIN, photos and prices. When the feature is on, it offers to prepare some texts (house guide sections, automatic chat replies, house rules, listing title and description) and some guest extras: it saves them only when you press “Approve and save” (extras stay unpublished until you publish them); with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
           "To start operations: prepare properties, check availability and rates, enter bookings, complete guest details and review upcoming reporting tasks."
@@ -23957,6 +24005,7 @@
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
           "The link is complete when the page shows “Link complete”: CasaZen and Octorate are in sync, meaning accommodation and room are linked, availability is accepted by Octorate and Octorate bookings are imported into CasaZen; upcoming direct bookings already in CasaZen are sent to Octorate when the property is linked, with nothing for you to do. Until every step is done the page shows “Link in progress”. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
           "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through Octorate and shows the status of each connection.",
+          "In the Marketplace, “Channel manager functions” are modules of your channel manager’s license: CasaZen does not switch them on. Press “Request” on the card, copy the text and send it to the channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
           "iCal exchanges calendar occupancy; it does not guarantee prices, payments, messages or complete guest details. Review each stay and fill in missing information.",
@@ -24010,6 +24059,7 @@
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
+          "In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian."
         ]
       },
@@ -24035,6 +24085,7 @@
           "In Administration, review organisation members and invite collaborators if authorised. Assign the role and property scope needed for their work.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
+          "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately."
         ]
@@ -33776,8 +33827,8 @@
       "marketplace": "CasaZen marketplace",
       "hostTerms": "Set your commission and choose which services to show in the property’s guest portal.",
       "availableServices": "Available services",
-      "approveExposure": "Allow this service in guest portals",
-      "approveExposureHint": "Hosts who have added you as a trusted supplier can offer this service and set their own commission.",
+      "approveExposure": "List this service publicly",
+      "approveExposureHint": "The published service will be available on the CasaZen Marketplace. You remain a trusted supplier for the host or agency that invited or added you.",
       "showService": "Show in guest portal",
       "marketplaceTerms": "CasaZen sets and receives the commission for these services.",
       "configured": "Services configured for this property",

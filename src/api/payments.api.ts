@@ -12,6 +12,8 @@ import type {
 } from '@/types';
 
 export const paymentsApi = {
+  countToCollect: () => ApiClient.get<number>('/payments/to-collect-count'),
+
   getAll: (params?: Record<string, unknown>) =>
     ApiClient.get<PaymentListItem[]>('/payments', params),
 

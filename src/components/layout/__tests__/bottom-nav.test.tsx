@@ -304,7 +304,7 @@ describe('BottomNav (UI-04b)', () => {
       renderBar('short-rent');
 
       const tab = within(bar()).getByRole('button', { name: /^Altro/ });
-      expect(within(tab).getByTestId('more-compliance-mark')).toBeInTheDocument();
+      expect(within(tab).getByTestId('nav-count')).toHaveTextContent('3');
       expect(tab).toHaveAccessibleName('Altro, 3 adempimenti con rischio di sanzione');
     });
 
@@ -312,7 +312,7 @@ describe('BottomNav (UI-04b)', () => {
       vi.mocked(useNavCounts).mockReturnValue({ compliance: 0 });
       renderBar('short-rent');
 
-      expect(screen.queryByTestId('more-compliance-mark')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('nav-count')).not.toBeInTheDocument();
       expect(more()).toBeInTheDocument();
     });
 
@@ -321,7 +321,7 @@ describe('BottomNav (UI-04b)', () => {
       renderBar('short-rent');
 
       const tab = within(bar()).getByRole('button', { name: /^Altro/ });
-      expect(within(tab).queryByTestId('more-compliance-mark')).not.toBeInTheDocument();
+      expect(within(tab).queryByTestId('nav-count')).not.toBeInTheDocument();
       expect(tab).toHaveAccessibleName('Altro');
     });
   });

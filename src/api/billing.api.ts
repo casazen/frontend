@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/client';
+import { UnexpectedApiResponseError } from '@/lib/api-errors';
 import type {
   AddonUsage,
   BillingPlan,
@@ -7,6 +8,8 @@ import type {
   BillingSubscription,
   CheckoutSessionRequest,
   CheckoutSessionResponse,
+  OrgAddon,
+  OrgAddonPurchase,
   PortalSessionResponse,
 } from '@/types';
 
@@ -23,6 +26,14 @@ export const BillingApi = {
 
   updateProfile: (request: BillingProfileRequest): Promise<BillingProfile> =>
     ApiClient.put<BillingProfile>('/billing/profile', request),
+
+  getOrgAddons: async (): Promise<OrgAddon[]> => {
+    const data = await ApiClient.get<unknown>('/billing/addons');
+    if (!Array.isArray(data)) throw new UnexpectedApiResponseError('/billing/addons');
+    return data as OrgAddon[];
+  },
+
+  buyOrgAddon: (code: string): Promise<OrgAddonPurchase> => ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`),
 
   getAddonUsage: (): Promise<AddonUsage> => ApiClient.get<AddonUsage>('/billing/addon-usage'),
 
