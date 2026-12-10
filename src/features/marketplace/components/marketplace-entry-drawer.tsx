@@ -76,7 +76,7 @@ function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
       </DetailSection>
 
       <DetailSection id="cost" title={t('marketplace.detail.cost')}>
-        <Prose>{detail.cost.text || t('marketplace.detail.costUnknown')}</Prose>
+        <Prose>{detail.cost.text || t(detail.kind === 'LicensedFunction' ? 'marketplace.detail.costLicensed' : 'marketplace.detail.costUnknown')}</Prose>
         {detail.cost.invoicedBy !== 'Unknown' ? <Prose>{sentence(invoicer)}</Prose> : null}
       </DetailSection>
 

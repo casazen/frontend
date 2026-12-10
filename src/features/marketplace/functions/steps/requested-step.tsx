@@ -3,99 +3,89 @@ import { useTranslation } from 'react-i18next';
 import { CalendarClock, ListChecks } from 'lucide-react';
 import { WizardDone } from '@/components/shared/wizard/wizard-done';
 import { Alert } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { getProblemMessage } from '@/lib/api-errors';
-import { useLicensedFunctions, useRefreshLicensedFunctions } from '@/queries/use-marketplace';
+import type { MarketplaceFunctionBulkRequest, MarketplacePropertyRef } from '@/types';
 import { WIZARD_LINK_CLASS } from '../../components/wizard-frame';
-import { MARKETPLACE_MINE_PATH, marketplaceHref } from '../../lib/marketplace-paths';
-import { functionOf, requestPhase, type LicensedContext, type RequestPhase } from '../licensed-request-model';
+import { MARKETPLACE_MINE_PATH } from '../../lib/marketplace-paths';
+import { usePropertyConnectionJourney } from '../../lib/use-property-connection-journey';
+import { requestOutcome, type LicensedContext, type RequestOutcome } from '../licensed-request-model';
 
-const TITLE_TEXT: Readonly<Record<RequestPhase, string>> = {
+const TITLE_TEXT: Readonly<Record<RequestOutcome, string>> = {
   requested: 'marketplace.licensed.requested.title.requested',
-  active: 'marketplace.licensed.requested.title.active',
-  toFix: 'marketplace.licensed.requested.title.toFix',
-  notRequested: 'marketplace.licensed.requested.title.none',
-};
-
-const STATUS_TEXT: Readonly<Record<RequestPhase, string>> = {
-  requested: 'marketplace.licensed.status.requested',
-  active: 'marketplace.licensed.status.active',
-  toFix: 'marketplace.licensed.status.toFix',
-  notRequested: 'marketplace.licensed.status.notActive',
+  alreadyActive: 'marketplace.licensed.requested.title.alreadyActive',
+  nothingToAsk: 'marketplace.licensed.requested.title.nothingToAsk',
 };
 
 interface RequestedStepProps {
   context: LicensedContext;
-  propertyId: string;
+  result: MarketplaceFunctionBulkRequest | undefined;
   exitPath: string;
 }
 
-export function RequestedStep({ context, propertyId, exitPath }: RequestedStepProps) {
+function PropertyList({ title, properties, testId }: { title: string; properties: readonly MarketplacePropertyRef[]; testId: string }) {
+  if (properties.length === 0) return null;
+  return (
+    <section className="min-w-0 space-y-1" data-testid={testId}>
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <ul className="list-disc space-y-0.5 pl-5 text-sm">
+        {properties.map((property) => (
+          <li key={property.id} className="break-words">
+            {property.name}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function RequestedStep({ context, result, exitPath }: RequestedStepProps) {
   const { t } = useTranslation();
-  const list = useLicensedFunctions(propertyId || undefined);
-  const refresh = useRefreshLicensedFunctions();
-  const mine = functionOf(list.data, context.moduleCode);
-  const phase = requestPhase(mine);
-  const name = mine?.name ?? context.entry?.name ?? t('marketplace.licensed.thisFunction');
-  const checked = refresh.isSuccess && !refresh.isPending;
-  const refused = refresh.isError ? (getProblemMessage(refresh.error, t) ?? t('marketplace.licensed.requested.checkFailed')) : null;
-  const over = propertyId === '';
+  const journey = usePropertyConnectionJourney();
+  const outcome = requestOutcome(result);
+  const name = result?.name ?? context.entry?.name ?? t('marketplace.licensed.thisFunction');
+  const firstNotLinked = result?.notLinked[0];
 
   return (
     <div data-testid="licensed-requested">
       <WizardDone
-        title={over ? t('marketplace.licensed.requested.title.over') : t(TITLE_TEXT[phase])}
+        title={t(TITLE_TEXT[outcome])}
         description={name}
-        lead={over ? t('marketplace.licensed.requested.over', { name }) : phase === 'requested' ? t('marketplace.licensed.requested.lead') : undefined}
-        whatNext={[
-          { text: t('marketplace.licensed.requested.whatNext.daily'), icon: CalendarClock },
-          { text: t('marketplace.licensed.requested.whatNext.checkNow'), icon: ListChecks },
-        ]}
+        lead={outcome === 'requested' ? t('marketplace.licensed.requested.lead') : undefined}
+        whatNext={[{ text: t('marketplace.licensed.requested.whatNext.daily'), icon: CalendarClock }, { text: t('marketplace.licensed.requested.whatNext.seeActive'), icon: ListChecks }]}
         primary={{ label: t('marketplace.licensed.requested.done'), to: exitPath }}
         secondary={{ label: t('marketplace.licensed.requested.later'), to: exitPath }}
       >
-        <div className="min-w-0 space-y-4 rounded-lg border p-4" data-testid="licensed-requested-status">
-          {over ? null : (
-            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium">{t('marketplace.licensed.requested.statusLabel')}</span>
-              <Badge variant={phase === 'active' ? 'success' : phase === 'toFix' ? 'destructive' : 'warning'} data-testid="licensed-requested-badge" data-phase={phase}>
-                {t(STATUS_TEXT[phase])}
-              </Badge>
-            </div>
-          )}
-
-          {propertyId ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-auto min-h-11 whitespace-normal py-2"
-              loading={refresh.isPending}
-              onClick={() => refresh.mutate(propertyId)}
-              data-testid="licensed-check-now"
-            >
-              {t('marketplace.licensed.requested.checkNow')}
-            </Button>
+        <div className="min-w-0 space-y-4 rounded-lg border p-4" data-testid="licensed-requested-status" data-outcome={outcome}>
+          <PropertyList title={t('marketplace.licensed.requested.groups.requested')} properties={result?.requested ?? []} testId="licensed-group-requested" />
+          <PropertyList title={t('marketplace.licensed.requested.groups.alreadyActive')} properties={result?.alreadyActive ?? []} testId="licensed-group-active" />
+          {result && result.notDone.length > 0 ? (
+            <>
+              <PropertyList title={t('marketplace.licensed.requested.groups.notDone')} properties={result.notDone} testId="licensed-group-not-done" />
+              <Alert variant="warning" data-testid="licensed-not-done-note">
+                {t('marketplace.licensed.requested.notDone')}
+              </Alert>
+            </>
           ) : null}
-          {checked && phase === 'active' ? (
-            <Alert variant="success" data-testid="licensed-check-active">
-              {t('marketplace.licensed.requested.nowActive')}
-            </Alert>
+          {result && result.notLinked.length > 0 ? (
+            <>
+              <PropertyList title={t('marketplace.licensed.requested.groups.notLinked')} properties={result.notLinked} testId="licensed-group-not-linked" />
+              <Alert variant="warning" data-testid="licensed-not-linked-note">
+                <p>{t('marketplace.licensed.requested.notLinked')}</p>
+                {firstNotLinked ? (
+                  <Link to={journey(firstNotLinked.id)} className={WIZARD_LINK_CLASS} data-testid="licensed-channels-link">
+                    {t('activationJourney.openPreparation')}
+                  </Link>
+                ) : null}
+              </Alert>
+            </>
           ) : null}
-          {checked && phase !== 'active' ? (
-            <p className="text-sm text-muted-foreground" role="status" data-testid="licensed-check-not-yet">
-              {t('marketplace.licensed.requested.notYet')}
+          {outcome === 'nothingToAsk' && result?.notLinked.length === 0 && result.notDone.length === 0 ? (
+            <p className="text-sm" data-testid="licensed-nothing-to-ask">
+              {t('marketplace.licensed.requested.nothingToAsk')}
             </p>
           ) : null}
-          {refused ? (
-            <Alert variant="danger" data-testid="licensed-check-error">
-              {refused}
-            </Alert>
-          ) : null}
-
           <p className="text-sm" data-testid="licensed-next-step">
             {t('marketplace.licensed.requested.nextStep')}{' '}
-            <Link to={marketplaceHref(MARKETPLACE_MINE_PATH, propertyId || undefined)} className={WIZARD_LINK_CLASS} data-testid="licensed-see-active">
+            <Link to={MARKETPLACE_MINE_PATH} className={WIZARD_LINK_CLASS} data-testid="licensed-see-active">
               {t('marketplace.licensed.requested.seeActive')}
             </Link>
           </p>

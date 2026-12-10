@@ -8,6 +8,7 @@ import type { MarketplaceGroupId } from '@/types';
 import { usePropertyConnectionJourney } from '../lib/use-property-connection-journey';
 
 const GROUP_TEST_ID: Record<MarketplaceGroupId, string> = {
+  subscriptionAddons: 'marketplace-group-subscriptionAddons',
   salesChannels: 'marketplace-group-salesChannels',
   connectedTools: 'marketplace-group-connectedTools',
   channelManagerFunctions: 'marketplace-group-channelManagerFunctions',

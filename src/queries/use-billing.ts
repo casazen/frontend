@@ -101,3 +101,22 @@ export function useBuyAiCreditTopUp(returnPath?: string) {
     },
   });
 }
+
+export const ORG_ADDONS_QUERY_KEY = ['billing', 'addons'] as const;
+
+export function useOrgAddons(enabled = true) {
+  return useQuery({ queryKey: ORG_ADDONS_QUERY_KEY, queryFn: BillingApi.getOrgAddons, enabled });
+}
+
+export function useBuyOrgAddon() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (code: string) => BillingApi.buyOrgAddon(code),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
+      void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ENTITLEMENT_QUERY_KEY });
+    },
+  });
+}
