@@ -20,11 +20,13 @@ import {
   type CommandHit,
 } from './search';
 import type { CommandItem, CommandKind, RemoteCommandSource } from './types';
+import { useAgencySettingsCommands } from '@/features/account/use-agency-settings-commands';
 import { useCommandContext } from './use-command-context';
 import { useRemoteCommands } from './use-remote-commands';
 
 // The keys are written out (`*Key:` properties) so that the i18n test finds a missing translation.
 const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
+  setting: { labelKey: 'accountSettings.title' },
   recent: { labelKey: 'commandPalette.groups.recent' },
   page: { labelKey: 'commandPalette.groups.page' },
   action: { labelKey: 'commandPalette.groups.action' },
@@ -39,6 +41,7 @@ const GROUP_LABELS: Record<CommandGroup['id'], { labelKey: string }> = {
 };
 
 const KIND_LABELS: Record<CommandKind, { labelKey: string }> = {
+  setting: { labelKey: 'nav.accountSettings' },
   page: { labelKey: 'commandPalette.kinds.page' },
   action: { labelKey: 'commandPalette.kinds.action' },
   property: { labelKey: 'commandPalette.kinds.property' },
@@ -139,7 +142,8 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
 
   const context = useCommandContext(contextKey);
   const registered = useRegisteredCommandSources();
-  const items = useMemo(() => buildCommandItems(context, registered), [context, registered]);
+  const settings = useAgencySettingsCommands();
+  const items = useMemo(() => [...buildCommandItems(context, registered), ...settings], [context, registered, settings]);
   const prepared = useMemo(() => prepareCommands(items), [items]);
   const remote = useRemoteCommands(query, remoteSource, context);
   const recentIds = useMemo(() => (userId ? readRecents({ userId, area: contextKey }) : []), [userId, contextKey]);

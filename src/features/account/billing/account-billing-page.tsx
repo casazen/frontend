@@ -29,7 +29,7 @@ import { useAccountSubscription } from './use-account-subscription';
 
 function AccountBillingBody() {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { planTier, user: commercialProfile, isLoading: profileLoading } = useCurrentUser();
   const entitlementQuery = useEntitlement();
   const plansQuery = useBillingPlans();
@@ -155,7 +155,7 @@ function AccountBillingBody() {
               onAlreadySubscribed={() => void subscriptionQuery.refetch()}
               showModulesNote={!!signup}
             />
-            <BillingDataSection subscription={subscription} />
+            <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
             <SubscriptionStates status={subscription.status} />
             {commercialProfile?.commercialSignup && <div className="space-y-3 py-5"><h2 className="font-semibold">{t('commercial.rentalAreas')}</h2>{commercialProfile.commercialSignup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}<p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p><Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button></div>}
           </div>

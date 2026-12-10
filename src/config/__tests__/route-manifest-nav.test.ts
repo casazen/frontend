@@ -356,6 +356,7 @@ describe('route-manifest main menu (UI-04a)', () => {
       ['/app/short-rent/approval-queue', 'approvals'],
       ['/app/short-rent/activities', 'activities'],
       ['/app/short-rent/bookings', 'bookingRequests'],
+      ['/app/short-rent/payments', 'paymentsToCollect'],
       ['/app/short-rent/messages', 'messages'],
       ['/app/supplier/inbox', 'supplierRequests'],
     ]);

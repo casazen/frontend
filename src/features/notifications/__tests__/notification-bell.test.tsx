@@ -89,7 +89,8 @@ describe('NotificationBell (UI-12)', () => {
   it('NotificationBell_UnreadNotifications_ShowsTheCountInTheBadgeAndInTheName', async () => {
     renderBell();
     expect(await screen.findByRole('button', { name: 'Notifiche, 3 da leggere' })).toBeInTheDocument();
-    expect(screen.getByTestId('notification-badge')).toHaveTextContent('3');
+    expect(screen.getByTestId('notification-badge')).toBe(screen.getByText('3', { exact: true }));
+    expect(screen.getByTestId('notification-badge')).not.toHaveClass('sr-only');
   });
 
   it('NotificationBell_NothingUnread_HasNoBadge', async () => {

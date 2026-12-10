@@ -200,6 +200,8 @@ export async function installDefaultDemoApiMocks(page: import('@playwright/test'
     });
   });
 
+  await page.route('**/api/payments/to-collect-count', route => route.fulfill({ json: 0 }));
+
   await page.route('**/api/payments**', async (route) => {
     if (route.request().method() !== 'GET') {
       await route.fallback();
