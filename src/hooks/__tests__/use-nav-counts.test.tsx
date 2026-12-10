@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { paymentsApi } from '@/api/payments.api';
 import { bookingsApi } from '@/api/bookings.api';
 import { fetchComplianceSummary } from '@/api/compliance.api';
 import { internalActivitiesApi } from '@/api/internal-activities.api';
@@ -10,7 +11,8 @@ import { fetchSupplierInboxCounts } from '@/services/supplier-api';
 import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest';
 import { useNavCounts } from '../use-nav-counts';
 
-vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getApprovalRequests: vi.fn() } }));
+vi.mock('@/api/payments.api', () => ({ paymentsApi: { countToCollect: vi.fn() } }));
+vi.mock('@/api/bookings.api', () => ({ bookingsApi: { counts: vi.fn() } }));
 vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));
 vi.mock('@/api/internal-activities.api', () => ({ internalActivitiesApi: { getUrgentCount: vi.fn() } }));
 vi.mock('@/api/message-hub.api', () => ({ messageHubApi: { unread: vi.fn() } }));
@@ -18,6 +20,7 @@ vi.mock('@/services/supplier-api', () => ({ fetchSupplierInboxCounts: vi.fn() })
 
 const entry = (path: string) => ROUTE_MANIFEST.find((candidate) => candidate.path === path) as RouteManifestEntry;
 const bookings = entry('/app/short-rent/bookings');
+const payments = entry('/app/short-rent/payments');
 const inbox = entry('/app/supplier/inbox');
 const dashboard = entry('/app/short-rent');
 const compliance = entry('/app/short-rent/compliance');
@@ -52,21 +55,30 @@ describe('useNavCounts (UI-04a)', () => {
   it('NavCounts_MenuWithoutCounters_AsksNothing', () => {
     const { result } = render([dashboard]);
 
+    expect(paymentsApi.countToCollect).not.toHaveBeenCalled();
     expect(result.current).toEqual({});
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
     expect(fetchSupplierInboxCounts).not.toHaveBeenCalled();
   });
 
   it('NavCounts_BookingsEntry_CountsTheRequestsWaitingForTheHost', async () => {
-    vi.mocked(bookingsApi.getApprovalRequests).mockResolvedValue([{ id: 'a' }, { id: 'b' }] as never);
+    vi.mocked(bookingsApi.counts).mockResolvedValue({ all: 14, toConfirm: 2, upcoming: 12, inProgress: 0, completed: 0, cancelled: 0 });
     const { result } = render([dashboard, bookings]);
 
     await waitFor(() => expect(result.current).toEqual({ bookingRequests: 2 }));
     expect(fetchSupplierInboxCounts).not.toHaveBeenCalled();
   });
 
+  it('uses the scoped number of payments still to collect', async () => {
+    vi.mocked(paymentsApi.countToCollect).mockResolvedValue(5);
+    const { result } = render([payments]);
+
+    await waitFor(() => expect(result.current).toEqual({ paymentsToCollect: 5 }));
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
+  });
+
   it('NavCounts_NoRequest_IsAZeroTheEntryDoesNotShow', async () => {
-    vi.mocked(bookingsApi.getApprovalRequests).mockResolvedValue([]);
+    vi.mocked(bookingsApi.counts).mockResolvedValue({ all: 12, toConfirm: 0, upcoming: 12, inProgress: 0, completed: 0, cancelled: 0 });
     const { result } = render([bookings]);
 
     await waitFor(() => expect(result.current).toEqual({ bookingRequests: 0 }));
@@ -78,24 +90,24 @@ describe('useNavCounts (UI-04a)', () => {
 
     await waitFor(() => expect(result.current).toEqual({ supplierRequests: 3 }));
     expect(fetchSupplierInboxCounts).toHaveBeenCalledTimes(1);
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
   });
 
   it('NavCounts_RequestsFail_LeaveTheEntryWithoutACounterAndSayNothing', async () => {
-    vi.mocked(bookingsApi.getApprovalRequests).mockRejectedValue(new Error('boom'));
+    vi.mocked(bookingsApi.counts).mockRejectedValue(new Error('boom'));
     const { result, client } = render([bookings]);
 
-    await waitFor(() => expect(client.getQueryState(['bookings', 'approval-requests'])?.status).toBe('error'));
+    await waitFor(() => expect(client.getQueryState(['bookings', 'counts', {}])?.status).toBe('error'));
     expect(result.current).toEqual({});
   });
 
   it('NavCounts_AnswerOfAnotherShape_IsNotACount', async () => {
     // A server or a proxy that answers with a page instead of the API (the dev server does for unknown addresses).
-    vi.mocked(bookingsApi.getApprovalRequests).mockResolvedValue('<!doctype html><html></html>' as never);
+    vi.mocked(bookingsApi.counts).mockResolvedValue('<!doctype html><html></html>' as never);
     vi.mocked(fetchSupplierInboxCounts).mockResolvedValue('<!doctype html><html></html>' as never);
     const { result, client } = render([bookings, inbox]);
 
-    await waitFor(() => expect(client.getQueryState(['bookings', 'approval-requests'])?.status).toBe('success'));
+    await waitFor(() => expect(client.getQueryState(['bookings', 'counts', {}])?.status).toBe('success'));
     await waitFor(() => expect(client.getQueryState(['supplier', 'inbox', 'counts'])?.status).toBe('success'));
     expect(result.current).toEqual({});
   });
@@ -105,7 +117,7 @@ describe('useNavCounts (UI-04a)', () => {
     const { result } = render([dashboard, compliance]);
 
     await waitFor(() => expect(result.current).toEqual({ compliance: 6 }));
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
   });
 
   it('NavCounts_MenuWithoutTheAdempimenti_DoesNotAskForTheSummary', () => {
@@ -136,7 +148,7 @@ describe('useNavCounts (UI-04a)', () => {
 
     await waitFor(() => expect(result.current).toEqual({ activities: 3 }));
     expect(internalActivitiesApi.getUrgentCount).toHaveBeenCalledTimes(1);
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
   });
 
   it('NavCounts_MenuWithoutTheToDoEntry_DoesNotAskForTheCount', () => {
@@ -179,7 +191,7 @@ describe('useNavCounts (UI-04a)', () => {
 
     await waitFor(() => expect(result.current).toEqual({ messages: 5 }));
     expect(messageHubApi.unread).toHaveBeenCalledTimes(1);
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
   });
 
   it('NavCounts_MenuWithoutTheMessagesTab_DoesNotAskForThem', () => {
@@ -206,14 +218,14 @@ describe('useNavCounts (UI-04a)', () => {
 
   it('NavCounts_PageAlreadyLoadedTheNumbers_ReadsTheSameCacheEntry', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-    client.setQueryData(['bookings', 'approval-requests'], [{ id: 'a' }]);
+    client.setQueryData(['bookings', 'counts', {}], { toConfirm: 1 });
     client.setQueryData(['supplier', 'inbox', 'counts'], { toAnswer: 5, awaitingCustomer: 4 });
     client.setQueryData(['compliance', 'summary'], summary);
 
     const { result } = render([bookings, inbox, compliance], client);
 
     expect(result.current).toEqual({ bookingRequests: 1, supplierRequests: 5, compliance: 6 });
-    expect(bookingsApi.getApprovalRequests).not.toHaveBeenCalled();
+    expect(bookingsApi.counts).not.toHaveBeenCalled();
     expect(fetchSupplierInboxCounts).not.toHaveBeenCalled();
     expect(fetchComplianceSummary).not.toHaveBeenCalled();
   });

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { getArea } from '@/config/areas';
-import { getContextNav, getNavMatchEntries, getVisibleNavEntries, type AppContextKey } from '@/config/route-manifest';
+import { getContextNav, getNavMatchEntries, type AppContextKey } from '@/config/route-manifest';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { FROM_TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
 import { useNavCounts } from '@/hooks/use-nav-counts';
@@ -46,7 +46,7 @@ export function MoreSheet({ contextKey, organizationName = null }: MoreSheetProp
   const canOpenPath = useCommercialRouteAccess();
   const nav = getContextNav(contextKey, permissionCheck, flags, { withoutBottom: true, canOpenPath });
   const matchEntries = getNavMatchEntries(contextKey, permissionCheck, flags, canOpenPath);
-  const counts = useNavCounts(getVisibleNavEntries(contextKey, permissionCheck, flags, canOpenPath));
+  const counts = useNavCounts(matchEntries);
 
   useEffect(() => {
     if (open && isWide) setOpen(false);
@@ -100,7 +100,7 @@ export function MoreSheet({ contextKey, organizationName = null }: MoreSheetProp
             <AreaSwitcher contextKey={contextKey} organizationName={organizationName} />
           </div>
           <nav aria-label={t('nav.menuLabel', { area: t(getArea(contextKey).nameKey) })}>
-            <MenuSearch key={contextKey} entries={matchEntries} onNavigate={() => setOpen(false)}>
+            <MenuSearch key={contextKey} entries={matchEntries} counts={counts} onNavigate={() => setOpen(false)}>
               <GroupedNavLinks
                 nav={nav}
                 matchEntries={matchEntries}

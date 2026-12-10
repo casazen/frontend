@@ -573,6 +573,7 @@ Le decisioni restano nel registro delle verifiche. Vedi anche Ospiti e check-in 
 
 #### Notifiche
 
+- Nel menu Affitti brevi, il numero accanto a Prenotazioni indica le richieste da confermare, quello accanto a Messaggi i messaggi da leggere e quello accanto a Incassi i pagamenti da incassare. I numeri scompaiono quando il conteggio arriva a zero.
 - Campanella. È l'icona «Notifiche» in alto a destra: il numero ti dice quante non hai ancora letto. Aprila: le notifiche sono divise per giorno, quelle nuove hanno il segno «Da leggere». Toccandone una si apre la pagina collegata e la notifica risulta letta. «Segna tutte come lette» le azzera; «Mostra altre» carica le più vecchie. Se non c'è niente: «Nessuna notifica. Quando un ospite scrive o c'è qualcosa da fare, lo trovi qui.»
 - Aggiornamenti in tempo reale. La campanella e le pagine collegate (per esempio Da fare) si aggiornano da sole, senza ricaricare. Se la connessione in tempo reale si interrompe, il numero continua ad aggiornarsi a intervalli.
 - Messaggio a comparsa. Quando arriva una notifica e la campanella è chiusa, compare per circa 8 secondi un messaggio in un angolo con il testo e «Apri».

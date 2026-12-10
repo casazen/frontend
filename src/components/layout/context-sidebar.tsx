@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { getArea } from '@/config/areas';
-import { getContextNav, getNavMatchEntries, getVisibleNavEntries, type AppContextKey } from '@/config/route-manifest';
+import { getContextNav, getNavMatchEntries, type AppContextKey } from '@/config/route-manifest';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { TABLET_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -71,7 +71,7 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const canOpenPath = useCommercialRouteAccess();
   const nav = getContextNav(contextKey, permissionCheck, flags, { canOpenPath });
   const matchEntries = getNavMatchEntries(contextKey, permissionCheck, flags, canOpenPath);
-  const counts = useNavCounts(getVisibleNavEntries(contextKey, permissionCheck, flags, canOpenPath));
+  const counts = useNavCounts(matchEntries);
 
 
   return (
@@ -99,7 +99,7 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
         {collapsed ? (
           <GroupedNavLinks nav={nav} matchEntries={matchEntries} collapsed counts={counts} />
         ) : (
-          <MenuSearch key={contextKey} entries={matchEntries}>
+          <MenuSearch key={contextKey} entries={matchEntries} counts={counts}>
             <GroupedNavLinks nav={nav} matchEntries={matchEntries} counts={counts} />
           </MenuSearch>
         )}

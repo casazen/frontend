@@ -123,32 +123,19 @@ test.describe('Area navigation (UI-04a)', () => {
     });
 
     test('requests waiting for the host show as a counter on Prenotazioni', async ({ page }) => {
-      const request = (n: number) => ({
-        id: `request-${n}`,
-        propertyId: 'property-1',
-        propertyName: 'Casa del Lago',
-        checkInDate: '2026-10-20',
-        checkOutDate: '2026-10-23',
-        nights: 3,
-        numberOfGuests: 2,
-        numberOfAdults: 2,
-        numberOfChildren: 0,
-        totalPrice: 300,
-        currency: 'EUR',
-        specialRequests: '',
-        guest: { firstName: 'Anna', lastName: 'Bianchi', email: 'anna@example.com', phone: '+39 333 0000000' },
-        emailConfirmedAt: '2026-10-08T10:00:00Z',
-        respondBy: '2026-10-09T10:00:00Z',
-      });
-      await page.route('**/api/bookings/approval-requests**', (route) =>
-        route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([request(1), request(2)]) }),
-      );
+      await page.route('**/api/bookings/counts**', route => route.fulfill({
+        json: { all: 14, toConfirm: 2, upcoming: 12, inProgress: 0, completed: 0, cancelled: 0 },
+      }));
+      await page.route('**/api/payments/to-collect-count', route => route.fulfill({ json: 4 }));
       await page.goto(demoUrl('/app/short-rent', 'short-stay'), { waitUntil: 'domcontentloaded' });
 
       const bookings = page.getByRole('navigation', { name: 'Menu Affitti brevi' }).getByRole('link', { name: /Prenotazioni/ });
       await expect(bookings.getByTestId('nav-count')).toHaveText(/2/);
       await expect(bookings).toHaveAccessibleName(/^Prenotazioni\s*,\s*2 richieste da approvare$/);
-      await expect(page.getByRole('navigation', { name: 'Menu Affitti brevi' }).getByTestId('nav-count')).toHaveCount(1);
+      const menu = page.getByRole('navigation', { name: 'Menu Affitti brevi' });
+      await expect(menu.getByRole('link', { name: /^Incassi\s*,\s*4 incassi in sospeso$/ }).getByText('4', { exact: true })).toBeVisible();
+      await menu.getByRole('searchbox').fill('Incassi');
+      await expect(menu.getByRole('link', { name: /^Incassi\s*,\s*4 incassi in sospeso$/ }).getByText('4', { exact: true })).toBeVisible();
     });
 
     test('no waiting request, no counter', async ({ page }) => {
