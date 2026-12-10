@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
+import type { TrustedSupplier } from '@/api/trusted-suppliers.api';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ErrorState } from '@/components/shared/error-state';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -19,8 +21,68 @@ import {
   useTrustedSuppliers,
   useInviteSupplier,
   useRemoveSupplier,
+  useUpdateSupplierAutoAccept,
 } from '@/queries/trustedSuppliers';
 import { useProperties } from '@/queries/use-properties';
+
+function SupplierSettingsDialog({ supplier }: { supplier: TrustedSupplier }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [enabled, setEnabled] = useState(supplier.autoAcceptEnabled);
+  const update = useUpdateSupplierAutoAccept();
+  const fieldId = `auto-accept-${supplier.id}`;
+
+  return (
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (update.isPending) return;
+      if (nextOpen) setEnabled(supplier.autoAcceptEnabled);
+      setOpen(nextOpen);
+    }}>
+      <DialogTrigger asChild>
+        <Button variant="outline" size="sm" data-testid={`edit-supplier-${supplier.id}`}>
+          {t('common.edit')}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('supplier.trusted.editSettings')}</DialogTitle>
+          <DialogDescription>
+            {supplier.supplierName || t('supplier.trusted.supplierLabel', { id: supplier.supplierOrgId })}
+          </DialogDescription>
+        </DialogHeader>
+        <form className="space-y-4" onSubmit={(event) => {
+          event.preventDefault();
+          if (update.isPending || enabled === supplier.autoAcceptEnabled) return;
+          update.mutate({ id: supplier.id, enabled }, { onSuccess: () => setOpen(false) });
+        }}>
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <Label htmlFor={fieldId}>{t('supplier.trusted.autoAccept')}</Label>
+              <p id={`${fieldId}-hint`} className="text-sm text-muted-foreground">
+                {t('supplier.trusted.autoAcceptHint')}
+              </p>
+            </div>
+            <Switch
+              id={fieldId}
+              aria-describedby={`${fieldId}-hint`}
+              checked={enabled}
+              onCheckedChange={setEnabled}
+              disabled={update.isPending}
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={update.isPending}>
+              {t('common.cancel')}
+            </Button>
+            <Button type="submit" disabled={update.isPending || enabled === supplier.autoAcceptEnabled}>
+              {update.isPending ? t('common.saving') : t('common.save')}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 export function TrustedSuppliersPage() {
   const { t } = useTranslation();
@@ -181,21 +243,27 @@ export function TrustedSuppliersPage() {
                       {supplier.assignedPropertyIds.length === 0 ? t('supplier.trusted.allProperties') : t('supplier.trusted.propertiesCount', { count: supplier.assignedPropertyIds.length })}
                     </CardDescription>
                   </div>
-                  <Button
-                    variant="danger-outline"
-                    size="sm"
-                    onClick={event => {
-                      removalOpener.current = event.currentTarget;
-                      setRemoving(supplier);
-                    }}
-                    disabled={removeSupplier.isPending}
-                    data-testid={`remove-supplier-${supplier.id}`}
-                  >
-                    {t('supplier.trusted.remove')}
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <SupplierSettingsDialog supplier={supplier} />
+                    <Button
+                      variant="danger-outline"
+                      size="sm"
+                      onClick={event => {
+                        removalOpener.current = event.currentTarget;
+                        setRemoving(supplier);
+                      }}
+                      disabled={removeSupplier.isPending}
+                      data-testid={`remove-supplier-${supplier.id}`}
+                    >
+                      {t('supplier.trusted.remove')}
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  {t(supplier.autoAcceptEnabled ? 'supplier.trusted.autoAcceptOn' : 'supplier.trusted.autoAcceptOff')}
+                </p>
                 {supplier.assignedPropertyIds.length > 0 && (
                   <div className="space-y-2">
                     <Label>{t('supplier.trusted.assignedProperties')}</Label>
