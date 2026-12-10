@@ -1,6 +1,8 @@
 import { ChevronDown, Clock, DoorOpen, House, KeyRound, LogIn, LogOut, MapPin, Phone, SquareParking, Wifi, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { apiConfig } from '@/config/api.config';
+import './guide-prose.css';
+import { GuideRichContent } from './guide-rich-content';
 import { guideSteps } from './guide-steps';
 import type { guideFields, HouseGuide } from './house-guide-fields';
 
@@ -28,15 +30,16 @@ export function HouseGuideSections({ guide, mediaPath, labels, stepLabel }: Hous
 
   const sections = [
     ...GUEST_ORDER.map((id) => ({
-      id, label: title(id), value: guide?.[id]?.trim(), Icon: icons[id], open: OPEN_FIRST.has(id), steps: STEP_FIELDS.has(id),
+      id, label: title(id), value: guide?.[id], Icon: icons[id], open: OPEN_FIRST.has(id), steps: STEP_FIELDS.has(id),
     })),
     ...(guide?.content?.sections ?? []).map(({ id, title, text }) => ({
-      id, label: title, value: text?.trim(), Icon: House, open: false, steps: false,
+      id, label: title, value: text, Icon: House, open: false, steps: false,
     })),
   ];
   return sections.map(({ id, label, value, Icon, open, steps: showSteps }) => {
     const media = guide?.content?.media.filter((item) => item.section === id) ?? [];
-    if (!value && media.length === 0) return null;
+    const blocks = guide?.content?.layout?.[id];
+    if (!value?.trim() && media.length === 0 && !blocks?.some(block => block.runs.some(run => run.src))) return null;
     const steps = showSteps && value ? guideSteps(value) : [];
     return (
       <details key={id} open={open} className="group border-t" data-guide-field={id}>
@@ -45,7 +48,8 @@ export function HouseGuideSections({ guide, mediaPath, labels, stepLabel }: Hous
           <span>{label}</span>
           <ChevronDown aria-hidden="true" className="ms-auto size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        {steps.length > 0 ? (
+        {blocks ? <GuideRichContent text={value ?? ''} blocks={blocks} media={media} label={label}
+          fileUrl={fileId => `${apiConfig.baseURL.replace(/\/$/, '')}${mediaPath}/${encodeURIComponent(fileId)}`} /> : steps.length > 0 ? (
           <ol className="grid max-w-prose gap-3 pb-4 ps-8" data-testid={`guide-steps-${id}`}>
             {steps.map((step, index) => (
               <li key={index} className="rounded-xl border bg-card p-4">
@@ -57,7 +61,7 @@ export function HouseGuideSections({ guide, mediaPath, labels, stepLabel }: Hous
         ) : value && (
           <p className="max-w-prose whitespace-pre-wrap break-words pb-4 ps-8">{value}</p>
         )}
-        {media.map((file) => {
+        {!blocks && media.map((file) => {
           const url = `${apiConfig.baseURL.replace(/\/$/, '')}${mediaPath}/${encodeURIComponent(file.id)}`;
           return (
             <figure key={file.id} className="mb-4 max-w-prose">

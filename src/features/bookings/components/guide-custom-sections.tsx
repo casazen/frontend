@@ -2,8 +2,8 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { GuideMediaInput, type GuideContentDraft } from './guide-media-input';
+import { GuideRichEditor } from './guide-rich-editor';
+import type { GuideContentDraft } from './guide-editor-media';
 
 export function GuideCustomSections(draft: GuideContentDraft & { disabled: boolean }) {
   const { t } = useTranslation();
@@ -27,12 +27,8 @@ export function GuideCustomSections(draft: GuideContentDraft & { disabled: boole
               ...content, sections: content.sections.map((s) => s.id === section.id ? { ...s, title: event.target.value } : s),
             })} />
           </label>
-          <label className="grid gap-1 text-sm font-medium">{t('guestPortal.guide.sectionText')}
-            <Textarea required={!content.media.some((m) => m.section === section.id)} maxLength={2000} value={section.text ?? ''} onChange={(event) => update({
-              ...content, sections: content.sections.map((s) => s.id === section.id ? { ...s, text: event.target.value } : s),
-            })} />
-          </label>
-          <GuideMediaInput {...draft} section={section.id} title={section.title} />
+          <GuideRichEditor {...draft} section={section.id} id={`guide-section-${section.id}`} title={t('guestPortal.guide.sectionText')}
+            text={section.text ?? ''} maxLength={2000} />
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" disabled={index === 0} aria-label={t('guestPortal.guide.moveUp', { title: section.title })} onClick={() => move(index, -1)}>
               <ArrowUp className="size-4" aria-hidden="true" />
@@ -41,6 +37,7 @@ export function GuideCustomSections(draft: GuideContentDraft & { disabled: boole
               <ArrowDown className="size-4" aria-hidden="true" />
             </Button>
             <Button type="button" variant="ghost" className="justify-self-start" onClick={() => update({
+              layout: Object.fromEntries(Object.entries(content.layout ?? {}).filter(([id]) => id !== section.id)),
               sections: content.sections.filter((s) => s.id !== section.id),
               media: content.media.filter((m) => m.section !== section.id),
             })}>{t('guestPortal.guide.removeSection')}</Button>

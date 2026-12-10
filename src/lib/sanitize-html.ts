@@ -75,3 +75,12 @@ export function sanitizeHtml(html: string | null | undefined): string {
   container.appendChild(fragment);
   return container.innerHTML.trim();
 }
+
+export function sanitizeGuideClipboard(html: string): string {
+  return getPurifier().sanitize(html, {
+    ALLOWED_TAGS: ['p', 'div', 'span', 'br', 'h2', 'h3', 'h4', 'blockquote', 'ul', 'ol', 'li', 'a',
+      'strong', 'b', 'em', 'i', 'u', 's', 'del', 'strike', 'img', 'video', 'source'],
+    ALLOWED_ATTR: ['href', 'src', 'data-guide-file', 'data-guide-block', 'data-pm-slice', 'style'],
+    ALLOW_DATA_ATTR: false,
+  });
+}

@@ -8,7 +8,8 @@ import { autoReplyTopics, guideFields, type GuideAutoReplies, type HouseGuide } 
 
 import { isAxiosError } from 'axios';
 import { GuideCustomSections } from './guide-custom-sections';
-import { GuideMediaInput, type GuideContentDraft } from './guide-media-input';
+import { GuideRichEditor } from './guide-rich-editor';
+import type { GuideContentDraft, PendingGuideFile } from './guide-editor-media';
 
 const orgSettingsPath = '/guest-portal/auto-reply-settings';
 
@@ -36,6 +37,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const focusGroup = guideGroups.find(({ fields }) => fields.some((field) => field === focusField))?.label ?? 'arrivalGroup';
+  const [openedGroups, setOpenedGroups] = useState<ReadonlySet<string>>(() => new Set([focusGroup]));
   const fieldId = (field: string) => `guide-field-${propertyId}-${field}`;
   const endpoint = `/properties/${propertyId}/guest-house-guide`;
   const query = useQuery({
@@ -55,7 +57,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     onSuccess: async () => { await orgSettings.refetch(); },
   });
   const [draft, setDraft] = useState<HouseGuide>({});
-  const [pendingFiles, setPendingFiles] = useState(new Map<string, File>());
+  const [pendingFiles, setPendingFiles] = useState(new Map<string, PendingGuideFile>());
   const [generated, setGenerated] = useState<{ property?: HouseGuide; ai?: HouseGuide }>({});
   const generation = useRef(0);
   const source = `/properties/${propertyId}/guest-portal-setup/suggestions/guide`;
@@ -73,7 +75,10 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
       if (draft.content) {
         const body = new FormData();
         body.append('document', JSON.stringify(snapshot));
-        pendingFiles.forEach((file, id) => body.append(id, file));
+        for (const [id, source] of pendingFiles) {
+          const file = source instanceof File ? source : new File([await ApiClient.getBlob(`${endpoint}/media/${source.id}`)], source.name, { type: source.contentType });
+          body.append(id, file);
+        }
         return ApiClient.put<HouseGuide>(`${endpoint}/content`, body, {
           headers: { 'Content-Type': 'multipart/form-data' }, timeout: 180_000,
         });
@@ -150,17 +155,22 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     endpoint,
     content: guide.content ?? { sections: [], media: [] },
     pending: pendingFiles,
-    update: (content, added) => {
+    update: (content, added, fields) => {
       save.reset();
       const files = new Map([...pendingFiles, ...(added ?? [])]);
       const ids = new Set(content.media.map((m) => m.id));
       for (const id of files.keys()) if (!ids.has(id)) files.delete(id);
       setPendingFiles(files);
-      setDraft((current) => ({ ...current, editVersion: current.editVersion ?? guide.editVersion, content }));
+      setDraft((current) => ({ ...current, ...fields, editVersion: current.editVersion ?? guide.editVersion, content }));
     },
   };
 
   function renderField(field: typeof guideFields[number]) {
+    if (section !== 'chat' && guide.editVersion) {
+      return <GuideRichEditor key={field + guide.editVersion} {...contentDraft} section={field} id={fieldId(field)}
+        title={t(`guestPortal.guide.${field}`)} text={guide[field] ?? ''} disabled={save.isPending}
+        maxLength={chatGuideFields.some(brief => brief === field) ? 1000 : 2000} />;
+    }
     return (
       <div key={field} className="grid min-w-0 content-start gap-2">
         <label className="grid min-w-0 gap-2 text-sm font-medium">
@@ -173,7 +183,6 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
               setDraft((current) => ({ ...current, [field]: event.target.value }));
             }} />
         </label>
-        {section !== 'chat' && guide.editVersion && <GuideMediaInput {...contentDraft} section={field} title={t(`guestPortal.guide.${field}`)} />}
       </div>
     );
   }
@@ -238,7 +247,10 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
           {section === 'chat' ? (
             <div className="grid gap-4 sm:grid-cols-2">{chatGuideFields.map(renderField)}</div>
           ) : guideGroups.map(({ label, fields }) => (
-            <details key={label} open={label === focusGroup} className="group min-w-0 rounded-xl border px-4 sm:px-5">
+            <details key={label} open={label === focusGroup} className="group min-w-0 rounded-xl border px-4 sm:px-5"
+              onToggle={event => {
+                if (event.currentTarget.open && !openedGroups.has(label)) setOpenedGroups(previous => new Set([...previous, label]));
+              }}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2">
                   {label === 'privateGroup' && <LockKeyhole aria-hidden="true" className="size-4" />}
@@ -248,11 +260,11 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
               </summary>
               <fieldset disabled={save.isPending} className="grid gap-4 border-t py-4 sm:grid-cols-2">
                 <legend className="sr-only">{t(`guestPortal.guide.${label}`)}</legend>
-                {fields.map(renderField)}
+                {(!guide.editVersion || focusGroup === label || openedGroups.has(label)) && fields.map(renderField)}
               </fieldset>
             </details>
           ))}
-          {guide.editVersion && section !== 'chat' && <GuideCustomSections {...contentDraft} disabled={save.isPending} />}
+          {guide.editVersion && section !== 'chat' && <GuideCustomSections key={guide.editVersion} {...contentDraft} disabled={save.isPending} />}
           {section !== 'guide' && <fieldset className="grid gap-3 rounded-xl border px-5 pb-5" disabled={save.isPending}>
             <legend className="px-2 font-semibold">{t('guestPortal.guide.autoReplyTitle')}</legend>
             <p className="text-sm text-muted-foreground">{t('guestPortal.guide.autoReplyHelp')}</p>
