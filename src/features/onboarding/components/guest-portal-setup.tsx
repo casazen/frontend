@@ -249,9 +249,9 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
             </ul>
           )}
           {(step === 'guide' || step === 'chat') && (
-            <GuestHouseGuideEditor key={step} propertyId={propertyId} section={step} suggestion={guideDraft}
+            <GuestHouseGuideEditor key={`${propertyId}-${step}`} propertyId={propertyId} section={step} suggestion={guideDraft}
               focusField={step === initialStep ? focusField : undefined}
-              onSaved={() => void query.refetch()} />
+              onSaved={() => { setGuideDraft(undefined); void query.refetch(); }} />
           )}
           {step === 'extras' && <HostExtrasEditor propertyId={propertyId} suggestions={generate.data?.extras} />}
           {step === 'suppliers' && flags.guestPortalSupplierServices && <GuestSupplierOperations scope={{ role: 'host', propertyId }} />}

@@ -35,6 +35,11 @@ export class ApiClient {
     return unwrap<T>(response.data as ApiResponse<T> | T);
   }
 
+  static async getBlob(url: string, options?: ApiRequestOptions): Promise<Blob> {
+    const response = await axios.get<Blob>(url, { ...options, responseType: 'blob' });
+    return response.data;
+  }
+
   static async getPaginated<T>(
     url: string,
     params?: QueryParams,

@@ -393,7 +393,7 @@ function GuestPortalPage({ token }: { token: string }) {
                   </p>
                 ) : null}
                 {!stay.address && phase !== 'after' && <p>{text('addressLocked')}</p>}
-                <HouseGuideSections guide={stay.guide} labels={guideLabels} stepLabel={guideStepLabel} />
+                <HouseGuideSections guide={stay.guide} mediaPath={`${path}/guide/media`} labels={guideLabels} stepLabel={guideStepLabel} />
                 {stay.houseRules && <><h2>{text('rules')}</h2><p className="stay-rules">{stay.houseRules}</p></>}
               </div>
             ) : chat ? (
