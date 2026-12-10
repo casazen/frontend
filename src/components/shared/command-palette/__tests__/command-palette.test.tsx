@@ -45,6 +45,21 @@ describe('CommandPalette (UI-06)', () => {
     vi.restoreAllMocks();
   });
 
+  it('opens agency settings by field name from another accessible area', async () => {
+    const shell = renderShell({ areas: ['short-rent', 'account'], hasPermission: () => true });
+    ctrlK();
+    type('posti letto');
+    fireEvent.click(within(screen.getByRole('group', { name: i18n.t('accountSettings.title') })).getByRole('option', { name: /ISTAT/i }));
+    expect(shell.location()).toBe('/app/account/settings?portal=istat');
+  });
+
+  it('omits the agency settings index without agency settings permission', () => {
+    renderShell({ areas: ['short-rent', 'account'], hasPermission: (_area, permission) => permission !== 'org.settings.manage' });
+    ctrlK();
+    type('posti letto');
+    expect(screen.queryByRole('group', { name: i18n.t('accountSettings.title') })).not.toBeInTheDocument();
+  });
+
   describe('opening and closing', () => {
     it('Palette_CtrlK_OpensWithTheFocusInTheBox', async () => {
       renderShell();

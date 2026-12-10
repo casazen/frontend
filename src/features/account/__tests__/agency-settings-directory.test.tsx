@@ -44,6 +44,20 @@ describe('AgencySettingsDirectory', () => {
   });
 
   it.each([
+    ['PEC', '/app/account/billing?section=billing&from=agency-settings'],
+    ['posti letto', '/app/account/settings?portal=istat'],
+    ['wordpress', '/app/short-rent/settings/embed?from=agency-settings'],
+    ['iCal', '/app/account/settings?option=ical'],
+    ['galleria', '/app/account/settings?option=photos'],
+  ])('finds the configuration for %s and links to its editor', async (query, destination) => {
+    await i18n.changeLanguage('it');
+    access.permission.mockReturnValue(true);
+    open(['account', 'short-rent'], true);
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: query } });
+    expect(screen.getAllByRole('link').map(link => link.getAttribute('href'))).toContain(destination);
+  });
+
+  it.each([
     ['workspace', '/app/account/people/roles'], ['operations', '/app/short-rent/bookings/flow'],
     ['reference', '/app/account/settings?portal=istat'], ['business', '/app/account/settings?option=rules'],
     ['channels', '/app/account/settings?option=ical'], ['access', '/app/short-rent/settings/guest-portal'],

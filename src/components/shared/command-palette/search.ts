@@ -12,6 +12,7 @@ export const MAX_RESULTS_PER_GROUP = 5;
 
 const KIND_ORDER: readonly CommandKind[] = [
   'page',
+  'setting',
   'action',
   'property',
   'booking',
@@ -228,7 +229,7 @@ export function searchCommands(
   const groups = new Map<CommandKind, CommandHit[]>();
   for (const { command, score } of scored) {
     const hits = groups.get(command.item.kind) ?? [];
-    if (hits.length >= limitPerGroup) continue;
+    if (command.item.kind !== 'setting' && hits.length >= limitPerGroup) continue;
     hits.push({
       item: command.item,
       score,

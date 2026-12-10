@@ -6,6 +6,9 @@ export function propertySettingsOptions(t: TFunction, query: string, canEdit: bo
   const title = t('workspaceView.propertySettings');
   return [
     ...(canEdit ? [
+      { key: 'base', label: t('propertyWizard.steps.base.label'), to: (id: string) => propertyWizardPath(id, 'base') },
+      { key: 'photos', label: t('propertyWizard.steps.photos.label'), to: (id: string) => propertyWizardPath(id, 'photos') },
+      { key: 'descriptions', label: t('propertyWizard.steps.descriptions.label'), to: (id: string) => propertyWizardPath(id, 'descriptions') },
       { key: 'rules', label: t('propertyWizard.steps.rules.label'), to: (id: string) => propertyWizardPath(id, 'rules') },
       { key: 'amenities', label: t('property.form.amenities.title'), to: (id: string) => propertyWizardPath(id, 'amenities') },
       { key: 'prices', label: t('propertyWizard.steps.prices.label'), to: (id: string) => propertyWizardPath(id, 'prices') },

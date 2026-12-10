@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toBillingProfileRequest } from '@/features/billing/billing-profile.schema';
 import { BillingProfileForm } from '@/features/billing/components/billing-profile-form';
@@ -12,9 +12,18 @@ import { BillingDisclosure } from './billing-disclosure';
  * page has always had (same endpoint, same checks); the data of the Italian e-invoice that the backend keeps (SDI code, PEC, tax
  * code) are shown as they are, with no form yet.
  */
-export function BillingDataSection({ subscription }: { subscription: BillingSubscription }) {
+export function BillingDataSection({ subscription, reveal = false }: { subscription: BillingSubscription; reveal?: boolean }) {
   const { t, i18n } = useTranslation();
   const updateProfile = useUpdateBillingProfile();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const element = detailsRef.current;
+    if (reveal && element) {
+      element.open = true;
+      element.querySelector('summary')?.focus({ preventScroll: true });
+      element.scrollIntoView?.({ block: 'start' });
+    }
+  }, [reveal]);
 
   const countryName = useMemo(
     () => getCountryOptions(i18n.language).find((option) => option.code === subscription.billingCountry)?.name,
@@ -30,7 +39,7 @@ export function BillingDataSection({ subscription }: { subscription: BillingSubs
   const filled = eInvoice.filter((row) => !!row.value);
 
   return (
-    <BillingDisclosure testId="account-billing-data" title={t('accountBilling.data.title')} summary={summary}>
+    <BillingDisclosure detailsRef={detailsRef} testId="account-billing-data" title={t('accountBilling.data.title')} summary={summary}>
       <p className="text-sm text-foreground/70">{t('billing.profile.description')}</p>
       <BillingProfileForm
         key={`${subscription.billingCountry ?? ''}|${subscription.vatId ?? ''}`}

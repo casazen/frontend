@@ -141,7 +141,7 @@ La pagina **Amministrazione › Immobili** mostra tutti gli immobili, in affitto
 - **Elimina l'immobile**: per confermare scrivi ELIMINA. Non si può ripristinare da qui. Non compare più negli elenchi, nel calendario e sul sito; libera un posto nel piano; documenti e dati fiscali restano archiviati per obbligo di conservazione. Non puoi eliminarlo se ha prenotazioni in corso o future o un contratto attivo: prima vanno spostate, annullate o concluse.
 
 ### Impostazioni dell'account (Amministrazione)
-Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
+Apri **Amministrazione › Impostazioni** o la ricerca globale **Ctrl+K** (**⌘K** su Mac). Cerca una voce, un campo o una sigla come **PEC**, **iCal** o **posti letto**. Seleziona il risultato per aprire la configurazione. Nella ricerca delle impostazioni premi Invio per aprire il primo risultato. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
 
 Ogni titolo di categoria apre una pagina con le sue configurazioni. Nel dettaglio usa l’indice laterale su desktop o il selettore su mobile per cambiare voce. Il collegamento **Impostazioni dell’agenzia** riapre il catalogo.
 

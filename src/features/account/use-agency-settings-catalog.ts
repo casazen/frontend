@@ -1,3 +1,7 @@
+import { useMemo } from 'react';
+import type { TFunction } from 'i18next';
+import type { WorkspaceContextValue } from '@/contexts/workspace-context';
+import type { FeatureFlags } from '@/config/feature-flags';
 import { useTranslation } from 'react-i18next';
 import { getManifestEntry, getNavChildren, isEntryAvailable, type RouteManifestEntry, type SettingsGroup } from '@/config/route-manifest';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
@@ -34,12 +38,16 @@ const topicOf: Record<string, SettingsGroup> = {
 
 const sectionGroups: Record<string, SettingsGroup> = { company: 'workspace', payments: 'money', billing: 'money', privacy: 'workspace' } as const;
 
-export function useAgencySettingsCatalog(query = '') {
+export function useAgencySettingsCatalog() {
   const { t } = useTranslation();
   const { contexts, hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canOpen = useCommercialRouteAccess();
-  const reach = { contexts, hasPermission };
+  return useMemo(() => buildCatalog(t, { contexts, hasPermission }, flags, canOpen), [t, contexts, hasPermission, flags, canOpen]);
+}
+
+function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts' | 'hasPermission'>, flags: FeatureFlags, canOpen: (path: string) => boolean) {
+  const { contexts, hasPermission } = reach;
   const showPayments = canOpen('/app/short-rent/settings/payments') && reachableEntry(['/app/short-rent/settings/payments'], reach);
   const sections = [
     { id: 'company', label: t('nav.organization') },
@@ -101,7 +109,9 @@ export function useAgencySettingsCatalog(query = '') {
     const hint = t('accountSettings.descriptions.' + id, { defaultValue: '' });
     if (hint) descriptions.set(entry.path, hint);
   }
-  const groups = groupSettingsEntries([...entries.values()], query, t, labels, descriptions);
+  const groups = reachableEntry([hub.path], reach) && canOpen(hub.path)
+    ? groupSettingsEntries([...entries.values()], '', t, labels, descriptions)
+    : [];
   groups.sort((a, b) => directoryOrder.indexOf(a.group) - directoryOrder.indexOf(b.group));
 
   return { groups, labels, descriptions };
