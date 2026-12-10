@@ -7,7 +7,7 @@ import { propertiesApi } from '@/api/properties.api';
 import { TrustedSuppliersPage } from '../TrustedSuppliersPage';
 
 vi.mock('@/api/trusted-suppliers.api', () => ({
-  trustedSuppliersApi: { getAll: vi.fn(), invite: vi.fn(), updateVisibility: vi.fn(), remove: vi.fn() },
+  trustedSuppliersApi: { getAll: vi.fn(), invite: vi.fn(), updateAutoAccept: vi.fn(), remove: vi.fn() },
 }));
 vi.mock('@/api/properties.api', () => ({ propertiesApi: { getAll: vi.fn() } }));
 
@@ -32,6 +32,7 @@ describe('TrustedSuppliersPage invite (bug #977)', () => {
         id: 'ts-1',
         supplierOrgId: 'org-1',
         assignedPropertyIds: [COMO.id],
+        autoAcceptEnabled: true,
         priority: 0,
         visibleInMarketplace: false,
         createdAt: '2026-11-19T10:00:00Z',
@@ -53,6 +54,28 @@ describe('TrustedSuppliersPage invite (bug #977)', () => {
     await waitFor(() =>
       expect(trustedSuppliersApi.invite).toHaveBeenCalledWith({ email: 'fornitore@example.com', vatNumber: 'IT12345678901', propertyIds: [LUGANO.id] }),
     );
+  });
+
+  it('saves automatic acceptance for the selected supplier and displays the saved setting', async () => {
+    const suppliers = await trustedSuppliersApi.getAll();
+    vi.mocked(trustedSuppliersApi.updateAutoAccept).mockImplementation(async (id, enabled) => {
+      vi.mocked(trustedSuppliersApi.getAll).mockResolvedValue(
+        suppliers.map(supplier => supplier.id === id ? { ...supplier, autoAcceptEnabled: enabled } : supplier),
+      );
+    });
+
+    renderPage();
+    fireEvent.click(await screen.findByTestId('edit-supplier-ts-1'));
+    const toggle = screen.getByRole('switch', { name: i18n.t('supplier.trusted.autoAccept') });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('common.save'), exact: true }));
+
+    expect(await screen.findByText(i18n.t('supplier.trusted.autoAcceptOff'))).toBeVisible();
+    expect(trustedSuppliersApi.updateAutoAccept).toHaveBeenCalledWith('ts-1', false);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('edit-supplier-ts-1'));
+    expect(screen.getByRole('switch')).not.toBeChecked();
   });
 
   it('confirms removal of the chosen supplier in the dialog', async () => {

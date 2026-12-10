@@ -39,7 +39,7 @@ test.describe('Area navigation (UI-04a)', () => {
 
       await expect(menu.getByRole('button', { name: 'Altro' })).toHaveCount(0);
       const foot = page.getByRole('navigation', { name: 'Impostazioni e inviti' });
-      await expect(foot.getByRole('link')).toHaveText(['Impostazioni']);
+      await expect(foot).toHaveCount(0);
       const inNoMenu = [
         'Ospiti',
         'Ospiti e marketing',
@@ -204,13 +204,13 @@ test.describe('Area navigation (UI-04a)', () => {
       await page.route('**/api/orgs/me/site-documents', (route) =>
         route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
       );
-      await page.goto(demoUrl('/app/short-rent/vetrina', 'short-stay'), { waitUntil: 'domcontentloaded' });
+      await page.goto(demoUrl('/app/short-rent/profile', 'short-stay'), { waitUntil: 'domcontentloaded' });
 
-      const settings = page.getByRole('navigation', { name: 'Impostazioni e inviti' }).getByRole('link', { name: 'Impostazioni' });
+      const settings = page.getByRole('main').getByRole('link', { name: 'Organizzazione', exact: true });
       await settings.click();
       await page.getByRole('link', { name: 'Documenti sito' }).click();
       await expect(page).toHaveURL(/\/app\/short-rent\/settings\/site-documents$/);
-      await expect(settings).toHaveAttribute('aria-current', 'page');
+      await expect(page.getByRole('main').getByRole('link', { name: 'Impostazioni', exact: true })).toHaveAttribute('href', '/app/short-rent/settings');
     });
 
     test('the guests and reviews are tabs of Prenotazioni (the CRM is behind its flag), the payments figures tabs of Incassi', async ({ page }) => {
@@ -241,7 +241,7 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(page).toHaveURL(/\/app\/supplier\/calendar$/);
       await expect(
         page.getByRole('navigation', { name: 'Menu Portale fornitori' }).getByRole('link', { name: 'Impostazioni' }),
-      ).toHaveAttribute('aria-current', 'page');
+      ).toHaveCount(0);
     });
 
     test('plan and billing are one click from the org badge, no longer in the menu', async ({ page }) => {
@@ -290,7 +290,7 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(menu.getByRole('group')).toHaveCount(3);
       await expect(menu.getByRole('group', { name: 'Every day' })).toBeVisible();
       await expect(menu.getByRole('link', { name: 'Booking site' })).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'Settings and invitations' }).getByRole('link', { name: 'Settings' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Settings and invitations' }).getByRole('link', { name: 'Settings' })).toHaveCount(0);
       await expect(page.getByTestId('area-header')).toContainText('Short-term rentals');
     });
   });
@@ -312,9 +312,8 @@ test.describe('Area navigation (UI-04a)', () => {
       const sheet = page.getByRole('dialog');
       await expect(sheet.getByRole('group', { name: 'La tua offerta' })).toBeVisible();
       await expect(sheet.getByRole('group', { name: 'Gestione' })).toBeVisible();
-      await expect(sheet.getByRole('group', { name: 'Impostazioni e inviti' })).toBeVisible();
+      await expect(sheet.getByRole('group', { name: 'Impostazioni e inviti' })).toHaveCount(0);
       await expect(sheet.getByRole('link', { name: 'Cruscotto' })).toHaveCount(0);
-      await expect(sheet.getByRole('group', { name: 'Impostazioni e inviti' }).getByRole('link')).toHaveText(['Impostazioni']);
       await sheet.getByRole('link', { name: 'Adempimenti' }).click();
 
       await expect(page).toHaveURL(/\/app\/short-rent\/compliance/);

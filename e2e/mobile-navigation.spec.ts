@@ -83,7 +83,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
 
       await expect(sheet(page).getByRole('group', { name: 'La tua offerta' })).toBeVisible();
       await expect(sheet(page).getByRole('group', { name: 'Gestione' })).toBeVisible();
-      await expect(sheet(page).getByRole('group', { name: 'Impostazioni e inviti' })).toBeVisible();
+      await expect(sheet(page).getByRole('group', { name: 'Impostazioni e inviti' })).toHaveCount(0);
       await expect(sheet(page).getByTestId('area-header')).toContainText('Affitti brevi');
       await expect(sheet(page).getByRole('link', { name: 'Cruscotto' })).toHaveCount(0);
 
@@ -191,7 +191,7 @@ test.describe('Mobile navigation (UI-04b)', () => {
       expect(box.height).toBeLessThanOrEqual(480 * 0.85 + 1);
       expect(Math.round(box.y + box.height)).toBe(480);
 
-      const last = sheet(page).getByRole('link', { name: 'Impostazioni' });
+      const last = sheet(page).getByRole('link').last();
       await last.scrollIntoViewIfNeeded();
       await expect(last).toBeInViewport();
       expect(await sticksOut(sheet(page).locator('div.overflow-y-auto'))).toBe(false);
@@ -398,15 +398,15 @@ test.describe('Mobile navigation (UI-04b)', () => {
     });
 
     test('the settings pinned at the foot are on the rail too, with their names and their pages', async ({ page }) => {
-      await page.goto(demoUrl('/app/short-rent', 'short-stay'), { waitUntil: 'domcontentloaded' });
+      await page.goto(demoUrl('/app/admin/settings', 'admin'), { waitUntil: 'domcontentloaded' });
       const foot = page.getByRole('navigation', { name: 'Impostazioni e inviti' });
 
       const settings = foot.getByRole('link', { name: 'Impostazioni', exact: true });
       await settings.focus();
       await expect(tooltip(page)).toHaveText('Impostazioni');
-      await expect(settings).toHaveAttribute('href', '/app/short-rent/settings');
+      await expect(settings).toHaveAttribute('href', '/app/admin/settings');
       await settings.click();
-      await expect(page.getByRole('main').getByRole('link', { name: 'Consiglia CasaZen' })).toHaveAttribute('href', '/app/short-rent/settings/invitations');
+      await expect(page.getByRole('main').getByRole('link', { name: 'Configurazione AI' })).toHaveAttribute('href', '/app/admin/ai');
     });
 
     test('with several areas the switcher is the icon of the area, with its name, and it works', async ({ page }) => {
@@ -469,13 +469,8 @@ test.describe('Mobile navigation (UI-04b)', () => {
       await expect(sidebar(page)).toHaveAttribute('data-collapsed', 'true');
 
       await page.keyboard.press('Shift+Tab');
-      await expect(sidebar(page).getByRole('link', { name: 'Impostazioni' })).toBeFocused();
-      await expect(tooltip(page)).toHaveText('Impostazioni');
-      await page.keyboard.press('Shift+Tab');
       await expect(sidebar(page).getByRole('link', { name: 'Incassi' })).toBeFocused();
       await expect(tooltip(page)).toHaveText('Incassi');
-      await page.keyboard.press('Tab');
-      await expect(sidebar(page).getByRole('link', { name: 'Impostazioni' })).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(sidebar(page).getByTestId('sidebar-collapse-toggle')).toBeFocused();
       await expect(tooltip(page)).toHaveText('Espandi menu');

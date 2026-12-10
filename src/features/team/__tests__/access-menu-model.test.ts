@@ -21,10 +21,11 @@ describe('buildAreaMenus', () => {
   const admin = role('Admin', { account: ['org.members.manage', 'org.settings.manage', 'org.billing.manage'] });
   const accountant = role('Accountant', { account: ['org.billing.read'] });
 
-  it('buildAreaMenus_AdministratorOfTheAccount_FindsPeopleBillingAndSettings', () => {
+  it('buildAreaMenus_AdministratorOfTheAccount_FindsPeopleAndBilling', () => {
     const paths = pathsOf(buildAreaMenus(admin, []), 'account');
 
-    expect(paths).toEqual(expect.arrayContaining(['/app/account/people', '/app/account/billing', '/app/account/settings']));
+    expect(paths).toEqual(expect.arrayContaining(['/app/account/people', '/app/account/billing']));
+    expect(paths).not.toContain('/app/account/settings');
   });
 
   it('buildAreaMenus_AccountantOfTheAccount_DoesNotFindPeopleBillingOrSettings', () => {
