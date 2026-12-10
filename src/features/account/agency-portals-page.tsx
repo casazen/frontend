@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { PropertyInstitutionalPortals } from '@/features/properties/components/property-institutional-portals';
 import { propertyEditPath, propertyTabPath } from '@/features/properties/properties-paths';
-import { useProperties, useProperty } from '@/queries/use-properties';
+import { useProperties, usePropertyDetail } from '@/queries/use-properties';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { cn } from '@/lib/utils';
@@ -21,7 +21,7 @@ export function AgencyPortalsPage() {
   const properties = useProperties({ mode: 'short' });
   const rows = properties.data ?? [];
   const current = rows.find(row => row.id === params.get('property')) ?? (rows.length === 1 ? rows[0] : undefined);
-  const detail = useProperty(current?.id ?? '');
+  const detail = usePropertyDetail(current?.id ?? '');
   const selected = params.get('portal');
   const section = Object.keys(PORTAL_SECTIONS).find(key => key === selected) as Section | undefined ?? 'general';
   const property = current && detail.data;
