@@ -133,9 +133,9 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(bookings.getByTestId('nav-count')).toHaveText(/2/);
       await expect(bookings).toHaveAccessibleName(/^Prenotazioni\s*,\s*2 richieste da approvare$/);
       const menu = page.getByRole('navigation', { name: 'Menu Affitti brevi' });
-      await expect(menu.getByRole('link', { name: 'Incassi, 4 incassi in sospeso' }).getByText('4', { exact: true })).toBeVisible();
+      await expect(menu.getByRole('link', { name: /^Incassi\s*,\s*4 incassi in sospeso$/ }).getByText('4', { exact: true })).toBeVisible();
       await menu.getByRole('searchbox').fill('Incassi');
-      await expect(menu.getByRole('link', { name: 'Incassi, 4 incassi in sospeso' }).getByText('4', { exact: true })).toBeVisible();
+      await expect(menu.getByRole('link', { name: /^Incassi\s*,\s*4 incassi in sospeso$/ }).getByText('4', { exact: true })).toBeVisible();
     });
 
     test('no waiting request, no counter', async ({ page }) => {
