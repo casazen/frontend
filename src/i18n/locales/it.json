@@ -33635,6 +33635,8 @@
       "marketActive": "Attivo",
       "marketDisable": "Disattiva",
       "marketEnable": "Attiva",
+      "directoryLoading": "Caricamento dei fornitori di fiducia…",
+      "directoryLoadError": "Impossibile caricare i fornitori di fiducia.",
       "marketLoading": "Caricamento del marketplace…",
       "marketLoadError": "Impossibile caricare il marketplace.",
       "marketEmpty": "Nessun fornitore disponibile al momento."
