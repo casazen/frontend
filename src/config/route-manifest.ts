@@ -2209,7 +2209,10 @@ function resolveNavEntries(
   for (const entry of available) {
     if (isSettingsHubPath(entry.path) && !available.some(child => child.navParent === entry.path)) continue;
     if (entry.navPlacement !== undefined) menu.push(entry);
-    else if (entry.navParent === profilePath) continue;
+    else if (entry.navParent === profilePath) {
+      // Area configuration is reached from Profile and remains searchable by its area-specific name.
+      if (entry.path === `/app/${contextKey}/settings`) hanging.push(entry);
+    }
     else if (entry.navParent !== undefined && availablePaths.has(entry.navParent)) hanging.push(entry);
     else menu.push({ ...entry, navPlacement: 'secondary' });
   }

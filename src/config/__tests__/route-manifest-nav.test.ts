@@ -511,18 +511,15 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
 
   it('reaches a menu or the profile within the same area, without a navigation cycle', () => {
     for (const entry of hanging) {
-      const parent = entryOf(entry.navParent!);
-      expect(parent.context, entry.path).toBe(entry.context);
-      if (parent.path === profilePathForContext(parent.context)) {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeUndefined();
-        expect(parent.requiredPermissions, `${entry.path} hangs from ${parent.path}`).toEqual([]);
-      } else if (parent.navParent) {
-        const grandparent = entryOf(parent.navParent);
-        expect(grandparent.navPlacement || grandparent.path === profilePathForContext(entry.context)).toBeTruthy();
-        expect(parent.navParent).not.toBe(entry.path);
-      } else {
-        expect(parent.navPlacement, `${entry.path} hangs from ${parent.path}`).toBeDefined();
+      const seen = new Set([entry.path]);
+      let ancestor = entry;
+      while (ancestor.navParent) {
+        ancestor = entryOf(ancestor.navParent);
+        expect(ancestor.context, entry.path).toBe(entry.context);
+        expect(seen.has(ancestor.path), entry.path).toBe(false);
+        seen.add(ancestor.path);
       }
+      expect(ancestor.navPlacement !== undefined || ancestor.path === profilePathForContext(entry.context)).toBe(true);
       expect(entry.navPlacement, entry.path).toBeUndefined();
       expect(entry.navGroup, entry.path).toBeUndefined();
       expect(entry.navBottom, entry.path).toBeUndefined();
