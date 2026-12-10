@@ -1,4 +1,7 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { AREAS } from '@/config/areas';
 import { PageHeader } from '@/components/layout/page-header';
 import { PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { FocusBlock, PlainSection } from '@/components/shared/calm';
@@ -53,6 +56,16 @@ export function AccountSettingsPage() {
       <PageHeader title={t('nav.accountSettings')} description={t('accountSettings.description')} crumbs="auto" />
 
       <SettingsJumpNav sections={jumpSections} />
+      <div className="flex flex-wrap gap-2">
+        {(['short-rent', 'long-rent'] as const).map((area) => {
+          const settings = reachableEntry([`/app/${area}/settings`], reach);
+          return settings && (
+            <Button key={area} asChild variant="outline">
+              <Link to={settings.path}>{t(AREAS[area].nameKey)}</Link>
+            </Button>
+          );
+        })}
+      </div>
 
       {focus === 'organization' ? (
         <FocusBlock
