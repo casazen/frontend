@@ -36,10 +36,10 @@ import priceEstimateIt from './locales/price-estimate.it.json';
 import priceEstimateEn from './locales/price-estimate.en.json';
 
 export const APP_RESOURCES = {
-  es: { translation: { serviceCatalog: serviceCatalogEs } },
-  fr: { translation: { serviceCatalog: serviceCatalogFr } },
-  de: { translation: { serviceCatalog: serviceCatalogDe } },
-  it: { translation: {
+  es: { catalog: serviceCatalogEs },
+  fr: { catalog: serviceCatalogFr },
+  de: { catalog: serviceCatalogDe },
+  it: { catalog: it.serviceCatalog, translation: {
     ...onboardingAccessIt,
     ask: askMessages.it,
     ...it,
@@ -66,7 +66,7 @@ export const APP_RESOURCES = {
     ross1000: ross1000It,
     ownerMandate: { ...it.ownerMandate, wizard: ownerMandateWizardMessages.it },
   } },
-  en: { translation: {
+  en: { catalog: en.serviceCatalog, translation: {
     ...onboardingAccessEn,
     ask: askMessages.en,
     ...en,

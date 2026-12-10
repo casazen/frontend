@@ -56,7 +56,7 @@ test('a distant service may request a quote and requires consent to the quoted c
     return route.fulfill({ json: { environment: 'stripe-sandbox', offers: [offer], orders: quoted ? [order] : [] } });
   });
   await page.goto('/s/' + token + '?page=supplier-orders&lang=en', { waitUntil: 'domcontentloaded' });
-  await page.getByText(/Lake tour.*On request/i).click();
+  await page.getByRole('article', { name: 'Lake tour', exact: true }).locator('summary').click();
   const form = page.locator('details[open] form');
   await form.locator('[name="date"]').fill(day(12));
   await form.locator('[name="time"]').fill('16:00');

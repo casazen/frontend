@@ -97,7 +97,7 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await details.getByLabel('Time in Italy').fill('12:00');
     await details.getByLabel('Notes for the supplier').fill('Two guests');
     await details.getByRole('button', { name: 'Request a quote' }).click();
-    await expect(guest.getByRole('status')).toContainText('Request sent');
+    await expect(guest.getByRole('status').filter({ hasText: 'Request sent' })).toBeVisible();
     await expect(guest.getByText(/Awaiting quote/)).toBeVisible();
 
     const supplierOrder = supplier.getByRole('article').filter({ hasText: offer.serviceName });

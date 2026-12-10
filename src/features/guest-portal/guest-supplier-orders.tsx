@@ -104,7 +104,7 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras 
       {(items.length > 0 || query.isSuccess || (extraAction && !query.isPending)) && <ServiceCatalog items={items} language={language} empty={text.emptyCatalog} renderAction={id => {
         const offer = offers.find(row => row.id === id);
         const entry = published.find(row => row.id === id);
-        if (entry) return <Dialog><DialogTrigger className="min-h-11 font-medium">{t('serviceCatalog.details')}</DialogTrigger>
+        if (entry) return <Dialog><DialogTrigger className="min-h-11 font-medium">{t('details', { ns: 'catalog' })}</DialogTrigger>
           <DialogContent className="max-h-[90dvh] overflow-auto">
             <ServiceCover name={entry.serviceName} category={entry.category} photo={entry.photoUrl} className="max-h-44 rounded-lg" />
             <DialogTitle>{entry.serviceName}</DialogTitle><DialogDescription>{text.seller.replace('{seller}', () => entry.supplierName)}</DialogDescription>

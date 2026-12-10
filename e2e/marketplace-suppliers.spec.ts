@@ -305,7 +305,7 @@ test.describe('Marketplace suppliers (#340)', () => {
 
     await page.getByTestId(`marketplace-supplier-${SUPPLIER_ORG_ID}`).click();
     await expect(page.getByTestId('marketplace-supplier-detail')).toBeVisible();
-    await expect(page.getByRole('dialog').getByText('Pulizie Express Srl')).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('heading', { name: /Pulizie Express Srl/ })).toBeVisible();
 
     await expect(page.getByTestId('marketplace-request-service-btn')).toHaveCount(0);
     await page.getByTestId('marketplace-open-page').click();
