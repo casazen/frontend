@@ -185,8 +185,14 @@ interface FooterNavLinksProps {
   onNavigate?: () => void;
 }
 
+function useMenuLocation(entries: RouteManifestEntry[]) {
+  const { pathname, search } = useLocation();
+  const settings = '/app/account/settings';
+  return new URLSearchParams(search).get('from') === 'agency-settings' && entries.some(entry => entry.path === settings) ? settings : pathname;
+}
+
 export function FooterNavLinks({ entries, matchEntries, collapsed = false, counts = {}, onNavigate }: FooterNavLinksProps) {
-  const { pathname } = useLocation();
+  const pathname = useMenuLocation(matchEntries);
   if (entries.length === 0) return null;
   const activePath = resolveActiveNavEntry(pathname, matchEntries)?.path;
 
@@ -216,7 +222,7 @@ export function GroupedNavLinks({
   onNavigate,
 }: GroupedNavLinksProps) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const pathname = useMenuLocation(matchEntries);
   const baseId = useId();
   const key = useAppShell()?.viewKey;
   const view = useUiStore(state => (key && state.workspaceViews[key]) || DEFAULT_WORKSPACE_VIEW);
