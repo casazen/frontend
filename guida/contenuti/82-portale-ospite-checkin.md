@@ -94,6 +94,9 @@ Il passaggio **Guida della casa** non si può confermare se la guida è vuota: a
 ### La guida della casa
 I campi della guida sono raggruppati così: **Arrivo e parcheggio** (come arrivare, orari di check-in, parcheggio), **Durante il soggiorno** (la casa, numeri utili, consigli sulla zona, Wi-Fi), **Partenza** (istruzioni, orari di check-out) e **Informazioni riservate** (istruzioni di accesso e Wi-Fi: visibili solo dopo il check-in). Le regole della casa si scrivono nella scheda dell'immobile. Con **«Compila la guida con l'AI»** una bozza si prepara dai dati dell'alloggio: controllala e premi **«Salva guida»** per renderla visibile agli ospiti.
 
+Con le sezioni personalizzate attive, scegli **Aggiungi sezione** e inserisci un titolo, per esempio «Raccolta differenziata». In ogni sezione puoi scrivere istruzioni e aggiungere più immagini JPG, PNG o WebP e video MP4. Usa le frecce per ordinare le sezioni personalizzate. Premi **Salva guida** per mostrare la guida agli ospiti. I file nelle sezioni **Istruzioni di accesso** e **Wi-Fi** seguono la visibilità delle rispettive istruzioni. Le sezioni personalizzate si vedono anche dal link di benvenuto della casa.
+
+
 > **Nota:** CasaZen non apre le serrature e non crea né revoca codici d'accesso. Il codice che l'ospite vede in **Guida della casa › Codice di ingresso › Mostra il codice di accesso** è quello che hai scritto tu nell'immobile, e compare solo dopo il check-in e solo se la verifica dell'identità (su attivazione) è riuscita. Senza verifica dell'identità non compare nessun codice: scrivi le istruzioni di accesso nelle «Informazioni riservate» della guida (l'ospite le legge dopo il check-in) oppure mandale tu con un messaggio.
 
 ### Chat e risposte automatiche

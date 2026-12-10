@@ -184,3 +184,36 @@ it('opens the group of the field a link points to and moves the focus there once
   expect(access.closest('details')).toHaveAttribute('open');
   expect(screen.getByLabelText('guestPortal.guide.arrival').closest('details')).not.toHaveAttribute('open');
 });
+
+it('publishes a custom section with an uploaded video only on save and keeps the draft after a failure', async () => {
+  vi.mocked(ApiClient.get).mockResolvedValue({ editVersion: 'v1', arrival: 'Existing directions' });
+  vi.mocked(ApiClient.put).mockRejectedValueOnce(new Error('offline')).mockImplementation(async (_url, data) => {
+    const form = data as FormData;
+    const snapshot = JSON.parse(String(form.get('document'))) as HouseGuide;
+    return { ...snapshot, editVersion: 'v2' };
+  });
+  renderEditor();
+
+  fireEvent.click(await screen.findByRole('button', { name: 'guestPortal.guide.addSection' }));
+  fireEvent.change(screen.getByLabelText('guestPortal.guide.sectionTitle'), { target: { value: 'Piastre' } });
+  const file = new File(['video'], 'Piastre.mp4', { type: 'video/mp4' });
+  fireEvent.change(screen.getByLabelText(/attachFiles.*Piastre/), { target: { files: [file] } });
+  expect(screen.getByText('Piastre.mp4')).toBeVisible();
+  expect(ApiClient.put).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'guestPortal.guide.save' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('guestPortal.guide.saveContentError');
+  expect(screen.getByText('Piastre.mp4')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'guestPortal.guide.save' }));
+  expect(await screen.findByText('guestPortal.guide.saved')).toBeVisible();
+  const [url, data] = vi.mocked(ApiClient.put).mock.calls[1];
+  expect(url).toBe(`/properties/${propertyId}/guest-house-guide/content`);
+  const body = data as FormData;
+  const saved = JSON.parse(String(body.get('document'))) as HouseGuide;
+  const section = saved.content!.sections[0];
+  const media = saved.content!.media[0];
+  expect(section.title).toBe('Piastre');
+  expect(media.section).toBe(section.id);
+  expect(body.get(media.id)).toEqual(file);
+  expect(saved.arrival).toBe('Existing directions');
+});

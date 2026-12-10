@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, BookOpen, LockKeyhole, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ApiClient } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { autoReplyTopics, guideFields, type GuideAutoReplies, type HouseGuide } from '@/features/guest-portal/house-guide-fields';
+
+import { isAxiosError } from 'axios';
+import { GuideCustomSections } from './guide-custom-sections';
+import { GuideMediaInput, type GuideContentDraft } from './guide-media-input';
 
 const orgSettingsPath = '/guest-portal/auto-reply-settings';
 
@@ -30,6 +34,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
   onSaved?: () => void;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const focusGroup = guideGroups.find(({ fields }) => fields.some((field) => field === focusField))?.label ?? 'arrivalGroup';
   const fieldId = (field: string) => `guide-field-${propertyId}-${field}`;
   const endpoint = `/properties/${propertyId}/guest-house-guide`;
@@ -50,6 +55,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     onSuccess: async () => { await orgSettings.refetch(); },
   });
   const [draft, setDraft] = useState<HouseGuide>({});
+  const [pendingFiles, setPendingFiles] = useState(new Map<string, File>());
   const [generated, setGenerated] = useState<{ property?: HouseGuide; ai?: HouseGuide }>({});
   const generation = useRef(0);
   const source = `/properties/${propertyId}/guest-portal-setup/suggestions/guide`;
@@ -63,8 +69,30 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
   const guide = { ...existing, ...suggestedFields };
   const draftReady = Boolean(generated.ai || generated.property);
   const save = useMutation({
-    mutationFn: (snapshot: HouseGuide) => ApiClient.put(endpoint, snapshot),
-    onSuccess: onSaved,
+    mutationFn: async (snapshot: HouseGuide) => {
+      if (draft.content) {
+        const body = new FormData();
+        body.append('document', JSON.stringify(snapshot));
+        pendingFiles.forEach((file, id) => body.append(id, file));
+        return ApiClient.put<HouseGuide>(`${endpoint}/content`, body, {
+          headers: { 'Content-Type': 'multipart/form-data' }, timeout: 180_000,
+        });
+      }
+      await ApiClient.put(endpoint, snapshot);
+      return undefined;
+    },
+    onSuccess: async (saved) => {
+      if (saved) queryClient.setQueryData(['guest-house-guide', propertyId], saved);
+      else if (query.data?.editVersion) await query.refetch();
+      if (saved || query.data?.editVersion) {
+        setDraft({});
+        setGenerated({});
+        setPendingFiles(new Map());
+      }
+      void queryClient.invalidateQueries({ queryKey: ['guest-portal-details'] });
+      void queryClient.invalidateQueries({ queryKey: ['public-house-guide'] });
+      onSaved?.();
+    },
   });
   const generate = useMutation({
     mutationFn: async (run: number) => {
@@ -118,18 +146,35 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
     generate.mutate(++generation.current);
   }
 
+  const contentDraft: GuideContentDraft = {
+    endpoint,
+    content: guide.content ?? { sections: [], media: [] },
+    pending: pendingFiles,
+    update: (content, added) => {
+      save.reset();
+      const files = new Map([...pendingFiles, ...(added ?? [])]);
+      const ids = new Set(content.media.map((m) => m.id));
+      for (const id of files.keys()) if (!ids.has(id)) files.delete(id);
+      setPendingFiles(files);
+      setDraft((current) => ({ ...current, editVersion: current.editVersion ?? guide.editVersion, content }));
+    },
+  };
+
   function renderField(field: typeof guideFields[number]) {
     return (
-      <label key={field} className="grid min-w-0 gap-2 text-sm font-medium">
-        {t(`guestPortal.guide.${field}`)}
-        <textarea id={fieldId(field)} className="min-h-24 rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
-          disabled={save.isPending}
-          maxLength={chatGuideFields.some((brief) => brief === field) ? 1000 : 2000} value={guide[field] ?? ''}
-          onChange={(event) => {
-            save.reset();
-            setDraft((current) => ({ ...current, [field]: event.target.value }));
-          }} />
-      </label>
+      <div key={field} className="grid min-w-0 content-start gap-2">
+        <label className="grid min-w-0 gap-2 text-sm font-medium">
+          {t(`guestPortal.guide.${field}`)}
+          <textarea id={fieldId(field)} className="min-h-24 rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
+            disabled={save.isPending}
+            maxLength={chatGuideFields.some((brief) => brief === field) ? 1000 : 2000} value={guide[field] ?? ''}
+            onChange={(event) => {
+              save.reset();
+              setDraft((current) => ({ ...current, [field]: event.target.value }));
+            }} />
+        </label>
+        {section !== 'chat' && guide.editVersion && <GuideMediaInput {...contentDraft} section={field} title={t(`guestPortal.guide.${field}`)} />}
+      </div>
     );
   }
 
@@ -189,6 +234,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
             </section>
           )}
           <p className="text-sm text-muted-foreground">{t('guestPortal.guide.visibility')}</p>
+          {guide.editVersion && section !== 'chat' && <p className="text-sm text-muted-foreground">{t('guestPortal.guide.fileFormats')}</p>}
           {section === 'chat' ? (
             <div className="grid gap-4 sm:grid-cols-2">{chatGuideFields.map(renderField)}</div>
           ) : guideGroups.map(({ label, fields }) => (
@@ -200,12 +246,13 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
                 </span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
               </summary>
-              <fieldset className="grid gap-4 border-t py-4 sm:grid-cols-2">
+              <fieldset disabled={save.isPending} className="grid gap-4 border-t py-4 sm:grid-cols-2">
                 <legend className="sr-only">{t(`guestPortal.guide.${label}`)}</legend>
                 {fields.map(renderField)}
               </fieldset>
             </details>
           ))}
+          {guide.editVersion && section !== 'chat' && <GuideCustomSections {...contentDraft} disabled={save.isPending} />}
           {section !== 'guide' && <fieldset className="grid gap-3 rounded-xl border px-5 pb-5" disabled={save.isPending}>
             <legend className="px-2 font-semibold">{t('guestPortal.guide.autoReplyTitle')}</legend>
             <p className="text-sm text-muted-foreground">{t('guestPortal.guide.autoReplyHelp')}</p>
@@ -234,7 +281,8 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
           </fieldset>}
           <Button type="submit" className="min-h-11 justify-self-start" disabled={save.isPending || waitingForDraft}>{t('guestPortal.guide.save')}</Button>
           {save.isSuccess && <p role="status">{t('guestPortal.guide.saved')}</p>}
-          {save.isError && <p role="alert">{t('guestPortal.host.changeError')}</p>}
+          {save.isError && <p role="alert">{isAxiosError(save.error) && save.error.response?.status === 409
+            ? t('guestPortal.guide.conflict') : draft.content ? t('guestPortal.guide.saveContentError') : t('guestPortal.host.changeError')}</p>}
         </>
       )}
     </form>
