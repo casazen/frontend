@@ -290,7 +290,7 @@ test.describe('Area navigation (UI-04a)', () => {
       await expect(menu.getByRole('group')).toHaveCount(3);
       await expect(menu.getByRole('group', { name: 'Every day' })).toBeVisible();
       await expect(menu.getByRole('link', { name: 'Booking site' })).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'Settings and invitations' }).getByRole('link', { name: 'Settings' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Settings and invitations' }).getByRole('link', { name: 'Settings' })).toHaveCount(0);
       await expect(page.getByTestId('area-header')).toContainText('Short-term rentals');
     });
   });
