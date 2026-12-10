@@ -4,7 +4,7 @@
  * the camelCase words the page builds its texts from (`marketplace.groups.<id>.title`).
  */
 
-export type MarketplaceGroupId = 'salesChannels' | 'connectedTools' | 'channelManagerFunctions' | 'homeServices' | 'partners';
+export type MarketplaceGroupId = 'subscriptionAddons' | 'salesChannels' | 'connectedTools' | 'channelManagerFunctions' | 'homeServices' | 'partners';
 
 export type MarketplaceCardStatus = 'Active' | 'NotActive' | 'Pending' | 'ToFix';
 

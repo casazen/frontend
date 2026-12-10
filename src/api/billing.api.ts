@@ -7,6 +7,8 @@ import type {
   BillingSubscription,
   CheckoutSessionRequest,
   CheckoutSessionResponse,
+  OrgAddon,
+  OrgAddonPurchase,
   PortalSessionResponse,
 } from '@/types';
 
@@ -23,6 +25,10 @@ export const BillingApi = {
 
   updateProfile: (request: BillingProfileRequest): Promise<BillingProfile> =>
     ApiClient.put<BillingProfile>('/billing/profile', request),
+
+  getOrgAddons: (): Promise<OrgAddon[]> => ApiClient.get<OrgAddon[]>('/billing/addons'),
+
+  buyOrgAddon: (code: string): Promise<OrgAddonPurchase> => ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`),
 
   getAddonUsage: (): Promise<AddonUsage> => ApiClient.get<AddonUsage>('/billing/addon-usage'),
 

@@ -3157,7 +3157,14 @@
       "ownerSettlementLogoInvalid": "Il logo deve essere un’immagine PNG o JPEG di al massimo 1 MB.",
       "serviceRequestSupplierCurrencyMismatch": "Questo fornitore lavora in una valuta diversa da quella dell'immobile e nulla viene convertito: non può ricevere richieste per l'immobile.",
       "supplierCurrencyInvalid": "Per ora si può lavorare solo in euro (EUR) o in franchi svizzeri (CHF).",
-      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro."
+      "supplierCurrencyLocked": "Non puoi cambiare valuta finché hai richieste o ordini non conclusi: nulla viene convertito, quindi la valuta cambia solo tra un lavoro e l'altro.",
+      "addonUnknown": "Questo add-on non fa parte dell'offerta della tua organizzazione.",
+      "addonAlreadyActive": "Questo add-on è già attivo.",
+      "addonNoSubscription": "Per aggiungere un add-on serve un abbonamento attivo: attivalo dalla pagina di fatturazione.",
+      "addonPlanTooLow": "Gli add-on richiedono il piano Pro o superiore.",
+      "addonNotSelfService": "Gli add-on del piano Agency si gestiscono dal portale di fatturazione o con l'assistenza.",
+      "addonNotOffered": "Questo add-on non è ancora acquistabile.",
+      "addonRequiresOther": "Per aggiungere questo add-on serve prima un altro add-on."
     }
   },
   "appShell": {
@@ -17029,7 +17036,11 @@
         "title": "Canali di vendita"
       },
       "showLess": "Mostra solo i principali",
-      "showMore": "Visualizza altri canali ({{count}})"
+      "showMore": "Visualizza altri canali ({{count}})",
+      "subscriptionAddons": {
+        "title": "Add-on dell'abbonamento",
+        "description": "Funzioni di CasaZen che aggiungi a tutta l'organizzazione, non a un singolo immobile. Il costo si somma al tuo abbonamento."
+      }
     },
     "activation": {
       "access": {
@@ -17558,7 +17569,52 @@
     "goToProperties": "Vai alle proprietà",
     "propertiesTitle": "Le tue proprietà",
     "propertiesDescription": "Richiedi servizi dalla scheda proprietà o dal dettaglio prenotazione.",
-    "recommended": "Consigliato"
+    "recommended": "Consigliato",
+    "addons": {
+      "loading": "Carico gli add-on…",
+      "scope": "Per tutta l'organizzazione",
+      "price": {
+        "month": "{{amount}} al mese",
+        "perProperty": "+ {{amount}} al mese per ogni immobile",
+        "tax": "IVA esclusa",
+        "included": "Incluso nel tuo piano, senza costi in più"
+      },
+      "action": {
+        "add": "Aggiungi all'abbonamento",
+        "addAria": "Aggiungi {{name}} all'abbonamento",
+        "turnOn": "Attiva",
+        "turnOnAria": "Attiva {{name}}",
+        "goToPlan": "Vai al piano",
+        "goToPlanAria": "Vai al piano per {{name}}"
+      },
+      "adminOnly": "Solo chi gestisce la fatturazione dell'organizzazione può aggiungerlo.",
+      "reason": {
+        "noSubscription": "Per aggiungerlo serve un abbonamento attivo.",
+        "planTooLow": "Disponibile dal piano Pro.",
+        "notSelfService": "Con il piano Agency si gestisce dalla fatturazione o con l'assistenza.",
+        "notOffered": "Non ancora acquistabile.",
+        "requiresOther": "Richiede prima «{{names}}»."
+      },
+      "dialog": {
+        "title": "Aggiungi «{{name}}» all'abbonamento",
+        "titleIncluded": "Attiva «{{name}}»",
+        "costTitle": "Cosa cambia nel tuo abbonamento",
+        "base": "Canone mensile",
+        "perProperty_other": "{{amount}} × {{count}} immobili",
+        "perProperty_one": "{{amount}} × {{count}} immobile",
+        "total": "Totale in più ogni mese",
+        "included": "È incluso nel piano che già paghi: si attiva subito e il costo dell'abbonamento non cambia.",
+        "billing": "Il costo si somma al tuo abbonamento. Nella prossima fattura paghi solo la quota dei giorni che restano di questo periodo; dal periodo dopo, {{total}} al mese insieme al piano.",
+        "perPropertyNote": "La quota per immobile segue il numero dei tuoi immobili e si aggiorna da sola ogni giorno.",
+        "scopeNote": "Vale per tutta l'organizzazione: non scegli un immobile.",
+        "confirm": "Aggiungi all'abbonamento",
+        "confirmIncluded": "Attiva",
+        "cancel": "Annulla",
+        "working": "Aggiungo l'add-on…",
+        "done": "«{{name}}» è attivo.",
+        "failed": "Non sono riuscito ad aggiungere l'add-on: l'abbonamento non è stato cambiato. Riprova tra poco."
+      }
+    }
   },
   "messageThread": {
     "send": "Invia",
