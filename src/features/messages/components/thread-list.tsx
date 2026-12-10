@@ -76,7 +76,7 @@ function ThreadRow({ thread, selected, search, now, showNeedsReply, compact, can
           <UnreadMessagesBadge count={thread.unreadCount} />
         </div>
         <div className={cn('col-span-2 col-start-2 mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground', !compact && 'xl:col-span-1 xl:col-start-3 xl:row-start-1 xl:mt-0')}>
-          <ChannelBadge channel={thread.channel} />
+          <ChannelBadge channel={thread.channel} origin={thread.bookingOrigin} />
           {thread.businessNumber && <span className="whitespace-nowrap tabular-nums"><span className="sr-only">{t('messages.whatsApp.sender')} </span><bdi>{thread.businessNumber}</bdi></span>}
           {thread.supplierName ? (
             <Badge variant="secondary" className="max-w-full gap-1" data-testid="thread-supplier-label">

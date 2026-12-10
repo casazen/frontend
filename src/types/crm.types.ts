@@ -12,6 +12,7 @@ export type CrmLegalBasis = 'None' | 'ServiceOnly' | 'SoftOptIn' | 'Consent';
 export type CrmProfileSort = 'lastStay' | 'spend' | 'stays' | 'name';
 
 export interface CrmProfileListItem {
+  directOrigins?: string[] | null;
   id: string;
   displayName: string;
   country: string;
@@ -67,6 +68,7 @@ export type CrmGroupKind = 'Single' | 'Couple' | 'Family' | 'Group';
 type CrmBookingStatus = 'Pending' | 'Confirmed' | 'CheckedIn' | 'CheckedOut' | 'Cancelled';
 
 export interface CrmProfileStay {
+  origin?: string | null;
   bookingId: string;
   propertyId: string;
   propertyName: string;
@@ -84,6 +86,7 @@ export interface CrmProfileStay {
 }
 
 interface CrmChannelTotal {
+  directOrigins?: string[] | null;
   channel: string;
   stays: number;
   spend: number;

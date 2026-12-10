@@ -239,7 +239,7 @@ export default function GuestList() {
     { key: 'guest', header: t('crm.list.columns.guest'), rowHeader: true, cell: (profile) => <GuestCell profile={profile} /> },
     { key: 'stays', header: t('crm.list.columns.stays'), cell: (profile) => <StaysCell profile={profile} /> },
     { key: 'lastStay', header: t('crm.list.columns.lastStay'), cell: (profile) => <LastStayCell profile={profile} /> },
-    { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <CrmChannelChips channels={profile.channels} label={t('crm.list.channels')} /> },
+    { key: 'channels', header: t('crm.list.columns.channels'), cell: (profile) => <CrmChannelChips channels={profile.channels} directOrigins={profile.directOrigins} label={t('crm.list.channels')} /> },
     { key: 'email', header: t('crm.list.columns.email'), cell: (profile) => <EmailCell profile={profile} /> },
   ];
 
@@ -267,7 +267,7 @@ export default function GuestList() {
           ],
           foot: (
             <div className="space-y-2">
-              <CrmChannelChips channels={profile.channels} label={t('crm.list.channels')} />
+              <CrmChannelChips channels={profile.channels} directOrigins={profile.directOrigins} label={t('crm.list.channels')} />
               <TagChips tags={profile.tags} />
               {profile.hasMergeProposal ? <MergeMark /> : null}
             </div>
