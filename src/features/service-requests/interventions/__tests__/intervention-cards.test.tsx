@@ -128,8 +128,8 @@ describe('the cards of an intervention (the page of the host)', () => {
     expect(within(supplier).getByTestId('intervention-supplier-email')).toHaveAttribute('href', 'mailto:info@quokka.test');
   });
 
-  it('InterventionCards_SupplierPhone_OpensItsWhatsAppChatWithTheRequestWritten', () => {
-    renderCards({ supplierContact: { phone: '+41 91 123 45 67' } });
+  it('InterventionCards_HabitualSupplierPhone_OpensItsWhatsAppChatWithTheRequestWritten', () => {
+    renderCards({ supplierContact: { phone: '+41 91 123 45 67', hostOrigin: true } });
 
     const link = within(card('Fornitore')).getByRole('link', { name: /Scrivi su WhatsApp/ });
     const href = new URL(link.getAttribute('href') ?? '');
@@ -139,8 +139,21 @@ describe('the cards of an intervention (the page of the host)', () => {
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('InterventionCards_SupplierPhoneWhatsAppCannotOpen_HasNoWhatsAppLink', () => {
-    renderCards({ supplierContact: { phone: 'chiamare in ufficio' } });
+  it('InterventionCards_MarketplaceSupplier_IsReachedOnlyInsideCasaZen', () => {
+    renderCards({ supplierContact: { phone: '+41 91 123 45 67', hostOrigin: false } });
+
+    expect(within(card('Fornitore')).getByTestId('intervention-supplier-phone')).toBeInTheDocument();
+    expect(screen.queryByTestId('intervention-supplier-whatsapp')).not.toBeInTheDocument();
+  });
+
+  it('InterventionCards_SupplierOriginNotGiven_HasNoWhatsAppLink', () => {
+    renderCards({ supplierContact: { phone: '+41 91 123 45 67' } });
+
+    expect(screen.queryByTestId('intervention-supplier-whatsapp')).not.toBeInTheDocument();
+  });
+
+  it('InterventionCards_HabitualSupplierPhoneWhatsAppCannotOpen_HasNoWhatsAppLink', () => {
+    renderCards({ supplierContact: { phone: 'chiamare in ufficio', hostOrigin: true } });
 
     expect(screen.queryByTestId('intervention-supplier-whatsapp')).not.toBeInTheDocument();
   });

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import type { ServiceRequest, ServiceRequestGroup } from '@/types/service-request';
 import { priceText, whenText } from '../long-rent/long-rent-request-model';
 import { InterventionGroup } from './intervention-group';
-import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
+import { noteBlocks, paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage, whatsAppPhoneOf } from './intervention-model';
 import { InterventionHistory, InterventionPhotos } from './intervention-parts';
 
 const SECTION = 'border-t border-border pt-3';
@@ -99,7 +99,7 @@ function SupplierCard({ request }: { request: ServiceRequest }) {
           ) : null}
         </IconFacts>
       ) : null}
-      <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
+      <WhatsAppButton phone={whatsAppPhoneOf(request)} message={whatsAppMessage(request, i18n.language, t)} className="w-full sm:w-auto" testId="intervention-supplier-whatsapp" />
     </InfoCard>
   );
 }

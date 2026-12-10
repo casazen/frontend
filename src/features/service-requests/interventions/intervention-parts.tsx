@@ -15,7 +15,7 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useWorkPhoto } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestWorkPhoto } from '@/types/service-request';
 import { historyEvents, priceText, whenText } from '../long-rent/long-rent-request-model';
-import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage } from './intervention-model';
+import { paymentModeKey, phoneHref, placeLabel, priceBasisKey, stayLabel, whatsAppMessage, whatsAppPhoneOf } from './intervention-model';
 
 const URGENCY_KEYS = {
   Normal: 'serviceRequest.urgencyNormal',
@@ -103,7 +103,7 @@ export function InterventionSupplier({ request }: { request: ServiceRequest }) {
               <Phone aria-hidden="true" className="mr-1.5 size-4 shrink-0" />
               {phone}
             </a>
-            <WhatsAppButton phone={phone} message={whatsAppMessage(request, i18n.language, t)} size="sm" testId="intervention-supplier-whatsapp" />
+            <WhatsAppButton phone={whatsAppPhoneOf(request)} message={whatsAppMessage(request, i18n.language, t)} size="sm" testId="intervention-supplier-whatsapp" />
           </span>
         </Fact>
       ) : null}
