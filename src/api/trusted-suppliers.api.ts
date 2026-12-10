@@ -5,6 +5,7 @@ export interface TrustedSupplier {
   supplierOrgId: string;
   supplierName?: string | null;
   hostOrigin?: boolean;
+  autoAcceptEnabled: boolean;
   assignedPropertyIds: string[];
   priority: number;
   visibleInMarketplace: boolean;
@@ -23,6 +24,9 @@ export const trustedSuppliersApi = {
   getAll: () => ApiClient.get<TrustedSupplier[]>('/trusted-suppliers'),
 
   invite: (data: InviteSupplierDto) => ApiClient.post<void>('/trusted-suppliers/invite', data),
+
+  updateAutoAccept: (id: string, enabled: boolean) =>
+    ApiClient.put<void>(`/trusted-suppliers/${id}/auto-accept`, { enabled }),
 
   remove: (id: string) => ApiClient.delete<void>(`/trusted-suppliers/${id}`),
 };
