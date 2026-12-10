@@ -3,6 +3,10 @@
 > Verificato il 2026-11-27 su `develop@498fb224`. Letto da tutti gli agenti (Claude Code tramite `CLAUDE.md`, Cursor, Codex).
 > **Questo repository è PUBBLICO** (`casazen/frontend`): niente segreti, niente documenti riservati (business plan, listino, pareri legali o fiscali, dati personali o di clienti). Le variabili `VITE_*` finiscono nel bundle del browser: mai segreti.
 
+## Nuove funzionalità
+
+Per ogni nuova funzionalità CasaZen, usa la skill [casazen-mockup](.agents/skills/casazen-mockup/SKILL.md). Mostra il mockup sulle schermate reali e attendi l’approvazione prima di iniziare lo sviluppo. Se il flusso è già approvato nella conversazione, procedi con le modifiche concordate.
+
 ## Il progetto in breve
 
 Webapp React per immobili, prenotazioni, ospiti, adempimenti, affitti lunghi e richieste ai fornitori; contiene anche il sito pubblico/vetrina (prerender), le pagine di prenotazione diretta, il portale ospite e il plugin WordPress (`integrations/wordpress/casazen/`). Backend: `casazen/backend` (API .NET, pubblico); app mobile: `casazen/mobile` (privato). Stack: React 19, TypeScript 5.9, Vite 8, React Router 7, TanStack Query 5, Zustand 5, Tailwind 4, Radix UI, Auth0, i18next, Vitest, Playwright (versioni esatte in `package.json`).
