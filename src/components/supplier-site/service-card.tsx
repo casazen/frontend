@@ -6,7 +6,7 @@ import { formatDuration, priceUnitLabel } from '@/features/supplier/services/lib
 import { useSiteMoney } from '@/components/supplier-site/site-context';
 import { isDisplayableMediaUrl } from '@/lib/media-url';
 import { formatSlotLabel } from '@/lib/supplier-site/format';
-import { SiteMedia } from './site-media';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 
 interface ServiceCardProps {
   service: PublicSupplierService;
@@ -30,7 +30,7 @@ export function ServiceCard({ service, showSlot, href, level = 3 }: ServiceCardP
 
   return (
     <article className="vz-svc" data-testid={`supplier-site-service-${service.slug}`}>
-      <SiteMedia url={photo} alt="" category={service.category} className="vz-svc__media" />
+      <div className="vz-svc__media vz-media"><ServiceCover name={service.name} category={service.category} photo={photo} /></div>
       <div className="vz-svc__body">
         <Heading className="vz-svc__title">
           <Link className="vz-stretch" to={href}>

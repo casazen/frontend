@@ -1,4 +1,29 @@
 {
+  "serviceCatalog": {
+    "public": "Public",
+    "private": "Private",
+    "search": "Search services or suppliers…",
+    "filters": "Filters",
+    "sort": "Sort by relevance",
+    "low": "Lowest price",
+    "high": "Highest price",
+    "az": "Name A–Z",
+    "seller": "Supplier",
+    "any": "All",
+    "visibility": "Visibility",
+    "max": "Maximum price",
+    "all": "All categories",
+    "results_one": "{{count}} service",
+    "results_other": "{{count}} services",
+    "reset": "Reset filters",
+    "none": "No matching services",
+    "visible": "In the portal",
+    "hidden": "Not displayed",
+    "configure": "Configure",
+    "manage": "Manage",
+    "guestPrice": "Guest price",
+    "details": "Details"
+  },
   "checkInFollowUp": {
     "sent": "Reminder sent",
     "find": "Find incomplete check-ins",
@@ -23960,6 +23985,7 @@
           "For supported direct bookings, open the conversation from the booking to message the guest. It remains writable through the seventh day after check-out, then becomes read-only.",
           "The conversation is not a real-time chat and does not send automatic replies. Do not send card information, bank account numbers or identity documents in message text.",
           "When WhatsApp Business is enabled, set up your organization’s lines under Messages → Manage numbers. Open a chat and use Links to connect it to the customer, supplier or booking. The Suppliers button in Messages shows only the chats linked to a supplier, with its name; the search also finds the supplier's name. Photos, videos and audio received on WhatsApp show in the chat; documents download with their own name.",
+          "In Guest portal, open Trusted suppliers, search by service or supplier and use the filters. Open Configure on a card, choose the commission and save to display the service for this property. Cards show the service photo or a default cover.",
           "To write to a guest on WhatsApp, when you have their number, choose Message on WhatsApp in the guest card of the stay, in the guest's details or in the stay details beside a conversation in Messages. The chat with their number opens in a new tab with a message about the stay already written, in the language you use CasaZen in: you edit it and send it yourself from WhatsApp or WhatsApp Business, then come back to CasaZen. The conversation stays in WhatsApp only and does not appear in Messages. A number without an international prefix is taken as Italian."
         ]
       },
@@ -33726,8 +33752,8 @@
       "marketplace": "CasaZen marketplace",
       "hostTerms": "Set your commission and choose which services to show in the property’s guest portal.",
       "availableServices": "Available services",
-      "approveExposure": "Allow this service in guest portals",
-      "approveExposureHint": "Hosts who have added you as a trusted supplier can offer this service and set their own commission.",
+      "approveExposure": "List this service publicly",
+      "approveExposureHint": "The published service will be available on the CasaZen Marketplace. You remain a trusted supplier for the host or agency that invited or added you.",
       "showService": "Show in guest portal",
       "marketplaceTerms": "CasaZen sets and receives the commission for these services.",
       "configured": "Services configured for this property",

@@ -1,5 +1,10 @@
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
+import { ServiceCatalog, type CatalogCard } from '@/components/shared/service-catalog/service-catalog';
+import { useTranslation } from 'react-i18next';
+import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { GuestSupplierCasePanel } from './guest-supplier-case-panel';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type ReactNode, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { withoutPaymentReturn } from '@/features/checkin/lib/tourist-tax-model';
@@ -18,6 +23,7 @@ interface Offer {
   supplierName: string;
   category: string;
   summary: string | null;
+  photoUrl?: string | null;
   priceCents: number | null;
   commissionBasisPoints: number;
   currency?: string;
@@ -25,13 +31,17 @@ interface Offer {
 
 interface PublishedService extends Pick<Offer, 'id' | 'serviceName' | 'supplierName' | 'summary' | 'currency'> {
   totalCents: number | null;
+  category?: string;
+  photoUrl?: string | null;
 }
 
 interface Catalog { publishedServices?: PublishedService[]; environment: string; offers: Offer[]; orders: GuestSupplierOrder[] }
 
-export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
+export function GuestSupplierOrders({ path, language, checkIn, checkOut, extras = [], extraAction }: {
+  extras?: CatalogCard[]; extraAction?: (id: string) => ReactNode;
   path: string; language: string; checkIn?: string; checkOut?: string;
 }) {
+  const { t } = useTranslation(undefined, { lng: language });
   const endpoint = `${path}/supplier-orders`;
   const text = supplierOrderText(language);
   const [submittedOrders, setSubmittedOrders] = useState<Record<string, string>>({});
@@ -68,34 +78,45 @@ export function GuestSupplierOrders({ path, language, checkIn, checkOut }: {
       void query.refetch();
     },
   });
-  if (query.isPending) return <p role="status">{text.loading}</p>;
-  if (query.isError) return <p role="alert">{getHttpStatus(query.error) === 404
-    ? text.unavailable : text.failed}</p>;
-
-  const sandbox = query.data.environment === 'stripe-sandbox';
+  const sandbox = query.data?.environment === 'stripe-sandbox';
   const today = romeDateOf(new Date(now).toISOString());
   const earliestDate = checkIn && checkIn.slice(0, 10) > today ? checkIn.slice(0, 10) : today;
-  const offers = sandbox ? query.data.offers.filter(offer => offer.priceCents === null
-    || offer.priceCents + Math.round(offer.priceCents * offer.commissionBasisPoints / 10000) >= 50) : query.data.offers;
+  const available = query.data?.offers ?? [];
+  const offers = sandbox ? available.filter(offer => offer.priceCents === null
+    || offer.priceCents + Math.round(offer.priceCents * offer.commissionBasisPoints / 10000) >= 50) : available;
   const orderable = new Set(offers.map(offer => offer.id));
-  const published = query.data.publishedServices?.filter(service => !orderable.has(service.id)) ?? [];
+  const published = query.data?.publishedServices?.filter(service => !orderable.has(service.id)) ?? [];
+  const items: CatalogCard[] = [...extras, ...[...published, ...offers].map(service => {
+    const cents = 'totalCents' in service ? service.totalCents : service.priceCents == null ? null :
+      service.priceCents + Math.round(service.priceCents * service.commissionBasisPoints / 10000);
+    return { id: service.id, name: service.serviceName, seller: service.supplierName, summary: service.summary,
+      category: service.category && getServiceCategoryLabel(service.category, t), photo: service.photoUrl,
+      price: cents == null ? null : cents / 100,
+      priceLabel: cents != null ? orderMoney(cents, language, service.currency) : 'priceCents' in service ? text.quote : undefined };
+  })];
   return (
     <div className="stay-supplier-orders">
-      {query.data.environment !== 'catalog' && <p className="stay-note">{sandbox ? checkoutText(language)('sandboxMode') : text.simulation}</p>}
+      {query.isPending && <p role="status">{text.loading}</p>}
+      {query.isError && !(getHttpStatus(query.error) === 404 && extraAction) && <p role="alert">{getHttpStatus(query.error) === 404 ? text.unavailable : text.failed}</p>}
+      {query.data && query.data.environment !== 'catalog' && <p className="stay-note">{sandbox ? checkoutText(language)('sandboxMode') : text.simulation}</p>}
       <h2>{text.catalog}</h2>
-      {offers.length === 0 && published.length === 0 && <p>{text.emptyCatalog}</p>}
       {Object.keys(submittedOrders).length > 0 && <p role="status" className="stay-card stay-content">{text.sent} <a href="#guest-service-orders">{text.orders}</a></p>}
-      {published.map(service => <article key={service.id} className="stay-card stay-content">
-        <h3>{service.serviceName}</h3>
-        {service.totalCents != null && <p>{orderMoney(service.totalCents, language, service.currency)}</p>}
-        <p>{text.seller.replace('{seller}', () => service.supplierName)}</p>
-        {service.summary && <p>{service.summary}</p>}
-      </article>)}
-      {offers.map((offer) => <OfferForm key={`${offer.id}:${submittedOrders[offer.id] ?? ''}`} offer={offer} language={language} sandbox={sandbox} earliestDate={earliestDate} latestDate={checkOut?.slice(0, 10)}
-        busy={change.isPending} submit={(body) => change.mutate({ suffix: '', body })} />)}
-      {query.data.orders.length > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}
-      {query.data.orders.map((order) => (
-        <article className="stay-card stay-content" key={order.id}>
+      {(items.length > 0 || query.isSuccess || (extraAction && !query.isPending)) && <ServiceCatalog items={items} language={language} empty={text.emptyCatalog} renderAction={id => {
+        const offer = offers.find(row => row.id === id);
+        const entry = published.find(row => row.id === id);
+        if (entry) return <Dialog><DialogTrigger className="min-h-11 font-medium">{t('details', { ns: 'catalog' })}</DialogTrigger>
+          <DialogContent className="max-h-[90dvh] overflow-auto">
+            <ServiceCover name={entry.serviceName} category={entry.category} photo={entry.photoUrl} className="max-h-44 rounded-lg" />
+            <DialogTitle>{entry.serviceName}</DialogTitle><DialogDescription>{text.seller.replace('{seller}', () => entry.supplierName)}</DialogDescription>
+            {entry.summary && <p>{entry.summary}</p>}
+            {entry.totalCents != null && <strong>{orderMoney(entry.totalCents, language, entry.currency)}</strong>}
+          </DialogContent></Dialog>;
+        return offer ? <OfferForm key={submittedOrders[id] ?? id} offer={offer} language={language} sandbox={sandbox} earliestDate={earliestDate} latestDate={checkOut?.slice(0, 10)}
+          busy={change.isPending} submit={body => change.mutate({ suffix: '', body })} /> : extraAction?.(id);
+      }} />}
+      {(query.data?.orders.length ?? 0) > 0 && <h2 id="guest-service-orders" tabIndex={-1}>{text.orders}</h2>}
+      {query.data?.orders.map((order) => (
+        <article aria-label={order.serviceName + " · " + orderStatus(order.state, language)} className="stay-card stay-content" key={order.id}>
           <h3>{order.serviceName}</h3>
           <p>{text.seller.replace('{seller}', () => order.supplierName)} · {orderStatus(order.state, language)}</p>
           <p>{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' })

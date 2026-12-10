@@ -1,3 +1,4 @@
+import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -49,9 +50,15 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
       title: t(`${T}.title`),
       rowKey: (service) => service.id,
       rowLabel: (service) => service.name,
+      search: { label: t('serviceCatalog.search'), placeholder: t('serviceCatalog.search'),
+        text: row => [row.name, row.summary, getServiceCategoryLabel(row.category, t)].join(' ') },
+      filters: [{ type: 'select', id: 'category', label: t('serviceCatalog.all'),
+        options: rows => [...new Set(rows.map(row => row.category))].map(value => ({ value, label: getServiceCategoryLabel(value, t) })),
+        test: (row, value) => row.category === value }],
       columns: [
         {
           id: 'service',
+          sort: row => row.name,
           label: t(`${T}.table.service`),
           always: true,
           rowHeader: true,
@@ -71,6 +78,7 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
         },
         {
           id: 'price',
+          sort: row => row.priceFromCents,
           label: t(`${T}.table.price`),
           always: true,
           align: 'end',
@@ -116,7 +124,7 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
       card: (service): ListCardContent => {
         const missing = missingText(service, t);
         return {
-          lead: <ServiceThumb service={service} className="size-14" />,
+          cover: <ServiceCover name={service.name} category={service.category} photo={service.photoUrls[0]} className="mb-3 rounded-lg" />,
           title: <span className="inline-flex min-h-11 items-center">{service.name}</span>,
           sub: getServiceCategoryLabel(service.category, t),
           status: <StatusBadge kind="serviceListing" status={service.status} />,
@@ -124,11 +132,15 @@ export function useServicesList({ atLimit, busy, onPublish, onPause, onDelete }:
             { icon: Tag, text: priceOf(service), label: t(`${T}.table.price`) },
             { icon: Clock, text: formatDuration(service.durationMinutes, t), label: t(`${T}.table.duration`) },
           ],
-          foot: missing ? <p className="break-words text-sm text-foreground/70">{missing}</p> : undefined,
+          foot: <div className="space-y-1 text-sm text-foreground/70">
+            {service.summary && <p>{service.summary}</p>}
+            {service.publiclyListed != null && <p>{t(service.publiclyListed ? 'serviceCatalog.public' : 'serviceCatalog.private')}</p>}
+            {missing && <p>{missing}</p>}
+          </div>,
         };
       },
       rowHref: (service) => servicePath(service.id),
-      cardsUntil: 'xl',
+      cardsUntil: 'always',
       csv: false,
       empty: {
         icon: Tag,

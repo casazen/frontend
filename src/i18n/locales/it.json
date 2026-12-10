@@ -1,4 +1,29 @@
 {
+  "serviceCatalog": {
+    "public": "Pubblico",
+    "private": "Privato",
+    "search": "Cerca un servizio o un fornitore…",
+    "filters": "Filtri",
+    "sort": "Ordina per rilevanza",
+    "low": "Prezzo crescente",
+    "high": "Prezzo decrescente",
+    "az": "Nome A–Z",
+    "seller": "Fornitore",
+    "any": "Tutti",
+    "visibility": "Visibilità",
+    "max": "Prezzo massimo",
+    "all": "Tutte le categorie",
+    "results_one": "{{count}} servizio",
+    "results_other": "{{count}} servizi",
+    "reset": "Azzera filtri",
+    "none": "Nessun servizio trovato",
+    "visible": "Nel portale",
+    "hidden": "Da esporre",
+    "configure": "Configura",
+    "manage": "Gestisci",
+    "guestPrice": "Prezzo per l’ospite",
+    "details": "Dettagli"
+  },
   "checkInFollowUp": {
     "sent": "Promemoria inviato",
     "find": "Trova i check-in incompleti",
@@ -23960,6 +23985,7 @@
           "Per le prenotazioni dirette compatibili, apri la conversazione dal dettaglio e invia il messaggio all’ospite. La conversazione resta scrivibile fino al settimo giorno dopo il check-out; dopo diventa di sola lettura.",
           "La conversazione non è una chat in tempo reale e non invia risposte automatiche. Non inviare dati di carte, IBAN o documenti nel testo.",
           "Quando WhatsApp Business è attivo, configura i numeri dell’organizzazione da Messaggi → Gestisci numeri. Apri una chat e usa Collegamenti per associarla al cliente, al fornitore o alla prenotazione. Il pulsante Fornitori in Messaggi mostra solo le chat collegate a un fornitore, con il suo nome; la ricerca trova anche il nome del fornitore. Foto, video e audio ricevuti su WhatsApp si vedono nella chat; i documenti si scaricano con il loro nome.",
+          "In Portale ospiti apri Fornitori di fiducia, cerca per servizio o fornitore e usa i filtri. Apri Configura sulla scheda, scegli la commissione e salva per esporre il servizio nella casa. Le schede mostrano la foto del servizio o una copertina predefinita.",
           "Per scrivere a un ospite su WhatsApp, quando hai il suo numero, scegli «Scrivi su WhatsApp» nella scheda dell'ospite del soggiorno, nel dettaglio dell'ospite o nei dettagli del soggiorno accanto a una conversazione in Messaggi. Si apre in una nuova scheda la chat con il suo numero e un messaggio già pronto sul soggiorno, scritto nella lingua in cui usi CasaZen: lo modifichi e lo invii tu da WhatsApp o WhatsApp Business, poi torni a CasaZen. La conversazione resta solo in WhatsApp e non compare in Messaggi. Un numero senza prefisso internazionale è considerato italiano."
         ]
       },
@@ -33726,8 +33752,8 @@
       "marketplace": "Marketplace CasaZen",
       "hostTerms": "Configura la commissione e scegli quali servizi esporre nel portale ospiti della casa.",
       "availableServices": "Servizi disponibili",
-      "approveExposure": "Autorizzo l’esposizione nei portali ospiti",
-      "approveExposureHint": "Gli host di cui sei fornitore di fiducia possono esporre questo servizio e impostare la propria commissione.",
+      "approveExposure": "Esponi pubblicamente il servizio",
+      "approveExposureHint": "Il servizio pubblicato sarà disponibile sul Marketplace CasaZen. Per chi ti ha invitato o inserito resti un fornitore di fiducia.",
       "showService": "Esponi nel portale",
       "marketplaceTerms": "Per questi servizi la commissione è fissata da CasaZen e spetta a CasaZen.",
       "configured": "Servizi configurati per la casa",

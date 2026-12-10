@@ -375,6 +375,8 @@ export interface CreateLongRentServiceRequestDto {
 }
 
 export interface SupplierPickerService {
+  photoUrl?: string | null;
+  summary?: string | null;
   id: string;
   name: string;
   category: string;

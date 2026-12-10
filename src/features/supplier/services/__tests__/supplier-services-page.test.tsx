@@ -82,7 +82,7 @@ describe('SupplierServicesPage (SP-06, SP-SERV)', () => {
     expect(NO_BREAK(paused.textContent)).toContain('1 h 30 min');
     expect(paused).toHaveTextContent('Lavanderia');
     expect(paused.querySelector('[data-status="Paused"]')).toHaveTextContent('In pausa');
-    expect(paused.querySelector('img')).toBeNull();
+    expect(paused.querySelector('img')?.getAttribute('src')).toMatch(/^\/service-covers\//);
 
     const draft = rowOf(table, 'd');
     expect(draft.querySelector('[data-status="Draft"]')).toHaveTextContent('Bozza');
