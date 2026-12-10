@@ -6,14 +6,14 @@ import { NavIcon } from '@/components/layout/nav-icon';
 import { getNavLabel } from '@/lib/nav-labels';
 import { settingsGroupLabel, type SettingsLinkGroup } from './settings-groups';
 
-export function SettingsLinkGroups({ groups, labels }: { groups: readonly SettingsLinkGroup[]; labels?: Partial<Record<SettingsGroup, string>> }) {
+export function SettingsLinkGroups({ groups, labels, descriptions }: { groups: readonly SettingsLinkGroup[]; labels?: Partial<Record<SettingsGroup, string>>; descriptions?: ReadonlyMap<string, string> }) {
   const { t } = useTranslation();
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className={labels ? 'grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3' : 'grid items-start gap-6 lg:grid-cols-2'}>
       {groups.map(({ group, links }) => (
-        <section key={group} className={labels && 'rounded-2xl border bg-card p-4'} aria-labelledby={`settings-${group}`}>
-          <h2 id={`settings-${group}`} className="mb-3 text-base font-semibold">{labels?.[group] ?? settingsGroupLabel(group, t)}</h2>
-          <ul className={labels ? 'divide-y border-t' : 'divide-y rounded-2xl border bg-card p-2'}>
+        <section key={group} className={labels && 'min-w-0 overflow-hidden rounded-2xl border bg-card'} aria-labelledby={`settings-${group}`}>
+          <h2 id={`settings-${group}`} className={labels ? 'bg-muted/70 px-4 py-3 text-base font-semibold' : 'mb-3 text-base font-semibold'}>{labels?.[group] ?? settingsGroupLabel(group, t)}</h2>
+          <ul className={labels ? 'divide-y border-t px-2' : 'divide-y rounded-2xl border bg-card p-2'}>
             {links.map((entry) => (
               <li key={entry.path}>
                 <Link to={entry.path} className="flex min-h-14 items-center gap-3 rounded-lg px-3 font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
@@ -22,7 +22,10 @@ export function SettingsLinkGroups({ groups, labels }: { groups: readonly Settin
                   ) : (
                     <NavIcon name={entry.icon} className="size-5 text-muted-foreground" />
                   )}
-                  {getNavLabel(entry, t)}
+                  <span className="min-w-0">
+                    {getNavLabel(entry, t)}
+                    {descriptions?.get(entry.path) && <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{descriptions.get(entry.path)}</span>}
+                  </span>
                   <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                 </Link>
               </li>

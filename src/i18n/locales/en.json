@@ -1038,12 +1038,39 @@
     "unavailable": "Some columns cannot be read right now (the person in charge, access or the state of long-term properties): they show a dash."
   },
   "accountSettings": {
+    "portals": {
+      "title": "Institutional portals",
+      "general": "General configuration",
+      "italy": "These portals apply to properties in Italy. Open documents for the requirements that apply to this property.",
+      "istatUnavailable": "The ISTAT connection is unavailable for this property."
+    },
+    "descriptions": {
+      "company": "Name, contact details and public address.",
+      "payments": "Connect your Stripe account.",
+      "billing": "VAT number and invoice delivery details.",
+      "privacy": "Export the organization’s data.",
+      "general": "Property, address and identification code.",
+      "alloggiati": "Credentials and sender for police reports.",
+      "istat": "Regional credentials and tourism reporting.",
+      "tax": "Reports for the municipality and property.",
+      "roles": "Permissions granted by each role.",
+      "people": "Access for people working at the agency.",
+      "invite": "Invite someone to join the team.",
+      "channels": "Connections to booking channels and calendars.",
+      "owner-settlement": "Settlement rules for each property.",
+      "channel-commissions": "Commission rules for each channel.",
+      "guest-portal": "Guest content and access.",
+      "site-appearance": "Logo, colors and site appearance.",
+      "domain": "Website address and DNS setup.",
+      "embed": "Widgets and connections to an existing site.",
+      "flow": "Booking requests and confirmations."
+    },
     "longRentProperties": "Long-term rental properties",
     "title": "Agency settings",
     "groups": {
       "agency": "Agency and access",
       "money": "Payments and billing",
-      "operations": "Bookings and channels",
+      "operations": "Bookings and operations",
       "compliance": "Tax and privacy"
     },
     "billing": {

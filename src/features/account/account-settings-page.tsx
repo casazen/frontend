@@ -1,3 +1,5 @@
+import { useSearchParams } from 'react-router-dom';
+import { AgencyPortalsPage } from './agency-portals-page';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/layout/page-header';
 import { PAGE_COLUMNS } from '@/components/layout/page-columns';
@@ -22,6 +24,14 @@ const SITE_APPEARANCE_PATH = '/app/short-rent/settings/site-appearance';
 const BILLING_PATH = '/app/account/billing';
 
 export function AccountSettingsPage() {
+  const [params] = useSearchParams();
+  const { contexts, hasPermission } = useWorkspace();
+  const canOpen = useCommercialRouteAccess();
+  if (params.has('portal') && contexts.some(c => c.contextKey === 'short-rent') && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties')) return <AgencyPortalsPage />;
+  return <AccountSettingsOverview />;
+}
+
+function AccountSettingsOverview() {
   const { t } = useTranslation();
   const { contexts, hasPermission } = useWorkspace();
   const canOpen = useCommercialRouteAccess();

@@ -34,7 +34,7 @@ describe('AgencySettingsDirectory', () => {
   it('collects permitted rental and agency settings once and filters the directory by name', () => {
     access.permission.mockReturnValue(true);
     open(['account', 'short-rent', 'long-rent'], true);
-    expect(paths()).toEqual(expect.arrayContaining(['/app/account/people/roles', '/app/short-rent/channels', '/app/short-rent/settings/embed', '/app/account/settings?section=company']));
+    expect(paths()).toEqual(expect.arrayContaining(['/app/account/people/roles', '/app/account/settings?portal=istat', '/app/short-rent/channels', '/app/short-rent/settings/embed', '/app/account/settings?section=company']));
     expect(paths().filter(path => path?.endsWith('/settings/plan'))).toHaveLength(1);
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: i18n.t('nav.embed') } });
     expect(paths()).toEqual(['/app/short-rent/settings/embed']);
@@ -48,6 +48,7 @@ describe('AgencySettingsDirectory', () => {
     view.unmount();
     open(['account', 'long-rent'], true);
     expect(paths()).toContain('/app/long-rent/settings/plan');
+    expect(paths()).not.toContain('/app/account/settings?portal=istat');
     expect(paths().some(path => path?.includes('/short-rent/'))).toBe(false);
   });
 });

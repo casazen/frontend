@@ -1038,12 +1038,39 @@
     "unavailable": "Alcune colonne non si leggono ora (responsabile, accesso o stato degli affitti lunghi): le trovi con un trattino."
   },
   "accountSettings": {
+    "portals": {
+      "title": "Portali istituzionali",
+      "general": "Configurazione generale",
+      "italy": "Questi portali riguardano gli immobili in Italia. Apri i documenti per gli adempimenti di questa struttura.",
+      "istatUnavailable": "Il collegamento ISTAT non è disponibile per questa struttura."
+    },
+    "descriptions": {
+      "company": "Nome, contatti e indirizzo pubblico.",
+      "payments": "Collegamento del conto Stripe.",
+      "billing": "Partita IVA e recapiti per le fatture.",
+      "privacy": "Esportazione dei dati dell’organizzazione.",
+      "general": "Struttura, indirizzo e codice identificativo.",
+      "alloggiati": "Credenziali e mittente delle schedine.",
+      "istat": "Credenziali regionali e trasmissione dei flussi.",
+      "tax": "Rendicontazione per comune e struttura.",
+      "roles": "Permessi associati a ciascun ruolo.",
+      "people": "Accessi delle persone che lavorano in agenzia.",
+      "invite": "Ingresso di un collaboratore nel team.",
+      "channels": "Connessioni ai portali e calendari esterni.",
+      "owner-settlement": "Regole di liquidazione per immobile.",
+      "channel-commissions": "Commissioni applicate dai portali.",
+      "guest-portal": "Contenuti e accesso degli ospiti.",
+      "site-appearance": "Logo, colori e aspetto del sito.",
+      "domain": "Indirizzo del sito e configurazione DNS.",
+      "embed": "Widget e collegamento al sito esistente.",
+      "flow": "Richieste, conferme e flusso di prenotazione."
+    },
     "longRentProperties": "Immobili in affitto lungo",
     "title": "Impostazioni dell’agenzia",
     "groups": {
       "agency": "Agenzia e accessi",
       "money": "Pagamenti e fatturazione",
-      "operations": "Prenotazioni e canali",
+      "operations": "Prenotazioni e operazioni",
       "compliance": "Fisco e privacy"
     },
     "billing": {

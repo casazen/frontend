@@ -9941,7 +9941,8 @@ La pagina Amministrazione › Immobili mostra tutti gli immobili, in affitto bre
 #### Impostazioni dell'account (Amministrazione)
 
 Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
-In Impostazioni per immobile scegli la struttura per aprire regole, dotazioni, prezzi, documenti o calendari iCal. Puoi anche raggiungere direttamente queste sezioni della pagina:
+In Portali istituzionali scegli l’immobile e apri Configurazione generale, Alloggiati Web, ISTAT o Tassa di soggiorno. La disponibilità degli invii dipende dalla struttura e dalla regione.
+In Configurazione per immobile scegli la struttura per aprire regole, dotazioni, prezzi, documenti o calendari iCal. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - Organizzazione: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - Incassi online: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi Incassi e pagamenti;
 - Dati di fatturazione: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;

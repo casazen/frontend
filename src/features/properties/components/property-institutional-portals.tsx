@@ -17,7 +17,7 @@ import { DirectPortalActivation } from './direct-portal-activation';
 import { ComoStayTourReport } from '@/features/reports/tourist-tax/como-staytour-report';
 import { QuesturaCredentialsCard } from './questura-credentials-card';
 
-export function PropertyInstitutionalPortals({ property, canWrite }: { property: PropertyDetailDto; canWrite: boolean }) {
+export function PropertyInstitutionalPortals({ property, canWrite, section }: { property: PropertyDetailDto; canWrite: boolean; section?: 'alloggiati' | 'istat' | 'tax' }) {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
@@ -30,6 +30,8 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
     ? property.comuneIstatCode === '013075'
     : property.city?.trim().toLowerCase() === 'como';
 
+  const istatConfigured = flags.octorateOnboarding || direct?.istatSupported || direct?.effectiveFrom.istat;
+  const hasRossPanel = property.comuneIstatCode?.startsWith('013');
   return (
     <>
       {routes.isError && (
@@ -37,7 +39,7 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
           {t('institutionalPortals.routeError')} <Button variant="ghost" onClick={() => void routes.refetch()}>{t('questuraCredentials.retry')}</Button>
         </p>
       )}
-      <InfoCard
+      {(!section || section === 'alloggiati') && <InfoCard
         icon={ShieldCheck}
         title={t('connectionHealth.topic.Alloggiati')}
         hint={
@@ -51,8 +53,9 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
         <QuesturaCredentialsCard propertyId={property.id} canEdit={canWrite} embedded />
         {direct && <DirectPortalActivation propertyId={property.id} service="alloggiati" routes={direct} canWrite={canWrite} />}
         {!migrated && <ComplianceDrawerButton target={{ topic: 'Alloggiati', propertyId: property.id }} subject="Alloggiati Web" />}
-      </InfoCard>
-      {(flags.octorateOnboarding || direct?.istatSupported || direct?.effectiveFrom.istat) && (
+      </InfoCard>}
+      {section === 'istat' && !istatConfigured && !hasRossPanel && !routes.isError && <p role="status">{t(routes.isPending ? 'guestPortal.host.loading' : 'accountSettings.portals.istatUnavailable')}</p>}
+      {(!section || section === 'istat') && istatConfigured && (
         <InfoCard
           icon={ChartColumn}
           title={t('connectionHealth.topic.Istat')}
@@ -74,10 +77,10 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
           {!migrated && <ComplianceDrawerButton target={{ topic: 'Istat', propertyId: property.id }} subject="ISTAT" />}
         </InfoCard>
       )}
-      {property.comuneIstatCode?.startsWith('013') && (
+      {(!section || section === 'istat') && hasRossPanel && (
         <Ross1000Panel propertyId={property.id} canWrite={canWrite} canSend={Boolean(direct?.istatAvailable && direct?.effectiveFrom.istat)} />
       )}
-      <InfoCard
+      {(!section || section === 'tax') && <InfoCard
         icon={Landmark}
         title={t('institutionalPortals.tax')}
         hint={
@@ -102,7 +105,7 @@ export function PropertyInstitutionalPortals({ property, canWrite }: { property:
           )}
         </div>
         {isComo && canReadReport && <ComoStayTourReport propertyId={property.id} propertyName={property.name} />}
-      </InfoCard>
+      </InfoCard>}
     </>
   );
 }
