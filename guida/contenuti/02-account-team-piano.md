@@ -141,7 +141,9 @@ La pagina **Amministrazione › Immobili** mostra tutti gli immobili, in affitto
 - **Elimina l'immobile**: per confermare scrivi ELIMINA. Non si può ripristinare da qui. Non compare più negli elenchi, nel calendario e sul sito; libera un posto nel piano; documenti e dati fiscali restano archiviati per obbligo di conservazione. Non puoi eliminarlo se ha prenotazioni in corso o future o un contratto attivo: prima vanno spostate, annullate o concluse.
 
 ### Impostazioni dell'account (Amministrazione)
-**Amministrazione › Impostazioni** raccoglie i dati che valgono in tutte le aree. In alto «Vai a una sezione» ti porta a:
+Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.
+
+In **Impostazioni per immobile** scegli la struttura per aprire regole, dotazioni, prezzi, documenti o calendari iCal. Puoi anche raggiungere direttamente queste sezioni della pagina:
 - **Organizzazione**: gli stessi campi di «Impostazioni › Organizzazione» (vedi «Modificare i dati dell'organizzazione»);
 - **Incassi online**: compare se puoi aprire la pagina dei pagamenti e serve a collegare il tuo account Stripe per ricevere i pagamenti degli ospiti. I fondi vanno direttamente sul tuo conto Stripe: CasaZen non trattiene i tuoi incassi. Per i dettagli vedi [[incassi]];
 - **Dati di fatturazione**: rimando a «Fatturazione e piano» per Partita IVA, codice destinatario (SDI) e PEC;

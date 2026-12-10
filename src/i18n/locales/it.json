@@ -1038,6 +1038,14 @@
     "unavailable": "Alcune colonne non si leggono ora (responsabile, accesso o stato degli affitti lunghi): le trovi con un trattino."
   },
   "accountSettings": {
+    "longRentProperties": "Immobili in affitto lungo",
+    "title": "Impostazioni dell’agenzia",
+    "groups": {
+      "agency": "Agenzia e accessi",
+      "money": "Pagamenti e fatturazione",
+      "operations": "Prenotazioni e canali",
+      "compliance": "Fisco e privacy"
+    },
     "billing": {
       "action": "Apri Fatturazione e piano",
       "body": "Partita IVA, codice destinatario (SDI) e PEC per le fatture si gestiscono in Fatturazione e piano.",
@@ -23866,7 +23874,7 @@
           "Nell’area Amministrazione consulta le persone dell’organizzazione e, se autorizzato, invita nuovi collaboratori. Assegna il ruolo e l’ambito sugli immobili necessari al loro lavoro.",
           "Un invito in attesa deve essere accettato dal destinatario prima che l’accesso sia operativo. Controlla lo stato dell’invito e l’indirizzo utilizzato.",
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
-          "Impostazioni, in fondo al menu di Affitti brevi, è l’unico posto dove si configura l’area e la vedono solo il titolare e gli amministratori dell’organizzazione. Raccoglie area di lavoro (organizzazione, inviti, fornitori fidati), sito di prenotazione, pagamenti e piano, fisco e adempimenti (profilo fiscale, fatturazione, invio a Polizia e ISTAT, identificazione e accesso), canali e integrazioni (canali e calendari, OTA, channel manager), operatività (flusso delle prenotazioni, routine AI, portale ospiti) e comunicazione (WhatsApp, AI, marketing). Chi ha un altro ruolo non vede Impostazioni e, se apre l’indirizzo di una di queste pagine, legge che è riservata.",
+          "Apri Amministrazione › Impostazioni per cercare una configurazione per nome o per argomento. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
         ]
       },
