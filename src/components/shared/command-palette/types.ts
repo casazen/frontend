@@ -8,6 +8,7 @@ import type { AppLocale } from '@/i18n/config';
 
 export type CommandKind =
   | 'page'
+  | 'setting'
   | 'action'
   | 'property'
   | 'booking'

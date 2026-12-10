@@ -20,6 +20,7 @@ export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+  const settingsEntry = searching && entries.find(entry => entry.path === '/app/account/settings');
   const clear = () => {
     setQuery('');
     input.current?.focus();
@@ -74,6 +75,12 @@ export function MenuSearch({ entries, children, onNavigate }: MenuSearchProps) {
               </li>
             ))}
           </ul>
+          {settingsEntry && <Link to={{ pathname: settingsEntry.path, search: new URLSearchParams({ q: query.trim() }).toString() }}
+            className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium hover:bg-muted"
+            onClick={() => { setQuery(''); onNavigate?.(); }}>
+            <Search aria-hidden="true" className="size-4 shrink-0" />
+            {t('accountSettings.searchFromMenu', { query: query.trim() })}
+          </Link>}
         </>
       ) : children}
     </>
