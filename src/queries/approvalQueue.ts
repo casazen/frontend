@@ -101,7 +101,7 @@ export const APPROVAL_QUEUE_STALE_MS = 30_000;
  * The items carry the text of the drafts of messages to guests: the reading is dropped as soon as no page shows it (`gcTime: 0`, the app keeps unobserved data for ten
  * minutes otherwise); it is read again at every visit anyway.
  */
-export function usePendingApprovals(enabled = true) {
+export function usePendingApprovals(enabled = true, badge = false) {
   useRefetchOnNotificationsChange();
   return useQuery({
     enabled,
@@ -109,7 +109,8 @@ export function usePendingApprovals(enabled = true) {
     queryFn: () => approvalQueueApi.getPending(),
     gcTime: 0,
     staleTime: APPROVAL_QUEUE_STALE_MS,
-    refetchOnMount: 'always',
+    refetchOnMount: badge ? false : 'always',
+    retryOnMount: !badge,
     refetchInterval: APPROVAL_QUEUE_POLL_MS,
     refetchOnWindowFocus: true,
   });

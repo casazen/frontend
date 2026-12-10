@@ -16,14 +16,15 @@ import { CHECKIN_SESSION_KEY } from '@/queries/use-checkin';
 
 export const VERIFICATION_KEY = 'verification';
 
-export function usePendingVerifications(enabled = true) {
+export function usePendingVerifications(enabled = true, badge = false) {
   return useQuery({
     enabled,
     queryKey: [VERIFICATION_KEY, 'pending'],
     queryFn: () => verificationApi.getPending(),
     staleTime: 0,
     gcTime: 0,
-    refetchOnMount: 'always',
+    refetchOnMount: badge ? false : 'always',
+    retryOnMount: !badge,
     retry: retryTransientErrors(1),
   });
 }

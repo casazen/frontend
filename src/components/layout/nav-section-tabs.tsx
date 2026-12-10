@@ -89,8 +89,8 @@ function CountedSectionTabs({ section, className }: { section: RouteManifestEntr
 function DashboardSectionTabs({ section, className }: { section: RouteManifestEntry[]; className?: string }) {
   const has = (key: keyof NavCounts) => section.some(page => page.navCount === key);
   const activities = useActivities({ enabled: has('activities') });
-  const approvals = usePendingApprovals(has('approvals'));
-  const verifications = usePendingVerifications(has('verifications'));
+  const approvals = usePendingApprovals(has('approvals'), true);
+  const verifications = usePendingVerifications(has('verifications'), true);
   const counts = {
     activities: Array.isArray(activities.data) ? activities.data.length : undefined,
     approvals: Array.isArray(approvals.data) ? approvals.data.length : undefined,
