@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ellipsis } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { getNavBarLabel, getNavCountLabel, getNavLabel } from '@/lib/nav-labels';
+import { getNavBarLabel, getNavLabel } from '@/lib/nav-labels';
 import { useMobileNav } from '@/hooks/use-mobile-nav';
 import { useNavCounts } from '@/hooks/use-nav-counts';
 import { useUiStore } from '@/store/ui-store';
-import type { AppContextKey, NavCountKey } from '@/config/route-manifest';
+import type { AppContextKey } from '@/config/route-manifest';
 import { NavCountPill } from './nav-count-pill';
 import { NavIcon } from './nav-icon';
 
@@ -15,7 +15,7 @@ interface BottomNavProps {
   contextKey: AppContextKey;
 }
 
-const COMPLIANCE_COUNT: NavCountKey = 'compliance';
+const BAR_COUNT_CLASS = 'absolute -right-0.5 -top-1 h-[1.125rem] min-w-[1.125rem] px-1 text-[10px] ring-2 ring-background';
 
 const ITEM_CLASS =
   'relative flex min-h-11 min-w-0 flex-1 flex-col-reverse items-center justify-center gap-0.5 px-0 text-[11px] font-semibold leading-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-[340px]:text-[10px]';
@@ -53,7 +53,7 @@ export function BottomNav({ contextKey }: BottomNavProps) {
   const { bottomEntries, moreEntries, hasMore, hasBar, activeTab, sidebarOpen, setSidebarOpen } = useMobileNav(contextKey);
   const setBottomBarVisible = useUiStore((state) => state.setBottomBarVisible);
   const counts = useNavCounts([...bottomEntries, ...moreEntries]);
-  const moreFines = moreEntries.some((entry) => entry.navCount === COMPLIANCE_COUNT) ? (counts[COMPLIANCE_COUNT] ?? 0) : 0;
+  const compliance = moreEntries.find((entry) => entry.navCount === 'compliance');
 
   useEffect(() => {
     if (!hasBar) return undefined;
@@ -92,7 +92,7 @@ export function BottomNav({ contextKey }: BottomNavProps) {
                 <NavCountPill
                   entry={entry}
                   count={entry.navCount ? (counts[entry.navCount] ?? 0) : 0}
-                  className="absolute -right-0.5 -top-1 h-[1.125rem] min-w-[1.125rem] px-1 text-[10px] ring-2 ring-background"
+                  className={BAR_COUNT_CLASS}
                 />
               </BarIcon>
             </Link>
@@ -112,15 +112,8 @@ export function BottomNav({ contextKey }: BottomNavProps) {
             <span>{t('nav.more')}</span>
             <BarIcon active={moreIsActive}>
               <Ellipsis className="h-6 w-6 shrink-0" aria-hidden="true" />
-              {moreFines > 0 ? (
-                <>
-                  <span
-                    aria-hidden="true"
-                    data-testid="more-compliance-mark"
-                    className="absolute right-2 top-0.5 size-2.5 rounded-full bg-destructive ring-2 ring-background"
-                  />
-                  <span className="sr-only">{`, ${getNavCountLabel(COMPLIANCE_COUNT, moreFines, t)}`}</span>
-                </>
+              {compliance ? (
+                <NavCountPill entry={compliance} count={counts.compliance ?? 0} className={BAR_COUNT_CLASS} />
               ) : null}
             </BarIcon>
           </button>
