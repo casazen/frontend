@@ -31,11 +31,11 @@ export function AgencyPortalsPage() {
   return (
     <div className="space-y-5">
       <PageHeader title={t('accountSettings.portals.title')} crumbs={[
-        { label: t('areas.account.name'), to: '/app/account' },
         { label: t('nav.accountSettings'), to: '/app/account/settings' },
-        { label: t('accountSettings.portals.title') },
+        { label: t('accountSettings.portals.title'), to: '/app/account/settings?category=reference' },
+        { label: t(PORTAL_SECTIONS[section]) },
       ]} />
-      <Button asChild variant="outline" className="md:hidden"><Link to="/app/account/settings">{t('accountSettings.title')}</Link></Button>
+      <Button asChild variant="outline" className="md:hidden"><Link to="/app/account/settings?category=reference">{t('accountSettings.portals.title')}</Link></Button>
       <label className="flex max-w-lg flex-wrap items-center gap-3 text-sm font-medium">
         {t('workspaceView.property')}
         <select className="min-h-11 rounded-lg border bg-background px-3" value={current?.id ?? ''} onChange={event => setParams({ portal: section, property: event.target.value })}>
