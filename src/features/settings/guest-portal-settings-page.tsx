@@ -11,7 +11,7 @@ export function GuestPortalSettingsPage() {
     <AppShell>
       <div className="workspace-page space-y-5">
         <PageHeader title={t('guestPortal.setup.title')} crumbs="auto" />
-        <div className="max-w-4xl">
+        <div className="max-w-4xl has-[[data-setup-step=guide]]:max-w-none">
           <PropertySetupSelection
             initialPropertyId={params.get('propertyId') ?? undefined}
             initialStep={params.get('step') ?? undefined}

@@ -175,7 +175,8 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
       <div key={field} className="grid min-w-0 content-start gap-2">
         <label className="grid min-w-0 gap-2 text-sm font-medium">
           {t(`guestPortal.guide.${field}`)}
-          <textarea id={fieldId(field)} className="min-h-24 rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
+          <textarea id={fieldId(field)} rows={section === 'chat' ? undefined : 8}
+            className="min-h-24 w-full rounded-lg border bg-background p-3 text-sm font-normal leading-relaxed"
             disabled={save.isPending}
             maxLength={chatGuideFields.some((brief) => brief === field) ? 1000 : 2000} value={guide[field] ?? ''}
             onChange={(event) => {
@@ -197,7 +198,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 rounded-xl border bg-card p-5 sm:p-7">
+    <form onSubmit={submit} className="grid min-w-0 gap-6 rounded-xl border bg-card p-3 sm:p-7">
       {section !== 'chat' && (
         <header className="flex items-start gap-4">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-muted"><BookOpen className="size-5" aria-hidden="true" /></span>
@@ -247,7 +248,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
           {section === 'chat' ? (
             <div className="grid gap-4 sm:grid-cols-2">{chatGuideFields.map(renderField)}</div>
           ) : guideGroups.map(({ label, fields }) => (
-            <details key={label} open={label === focusGroup} className="group min-w-0 rounded-xl border px-4 sm:px-5"
+            <details key={label} open={label === focusGroup} className="group min-w-0 rounded-xl border px-3 sm:px-5"
               onToggle={event => {
                 if (event.currentTarget.open && !openedGroups.has(label)) setOpenedGroups(previous => new Set([...previous, label]));
               }}>
@@ -258,7 +259,7 @@ export function GuestHouseGuideEditor({ propertyId, suggestion, section, withAi 
                 </span>
                 <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
               </summary>
-              <fieldset disabled={save.isPending} className="grid gap-4 border-t py-4 sm:grid-cols-2">
+              <fieldset disabled={save.isPending} className="grid min-w-0 grid-cols-1 gap-5 border-t py-4">
                 <legend className="sr-only">{t(`guestPortal.guide.${label}`)}</legend>
                 {(!guide.editVersion || focusGroup === label || openedGroups.has(label)) && fields.map(renderField)}
               </fieldset>
