@@ -37,6 +37,31 @@ describe('owner settlement simulation', () => {
     s.stays[0].stay = NaN;
     expect(simulate(s).errors).toContain('invalid');
   });
+  it('allocates additional items once per guest and night and preserves the owner balance', () => {
+    const s = demoScenario('IT', 'A', 'Wifi');
+    Object.assign(s.rules[0], {
+      pm: 0,
+      ota: 0,
+      cleaning: 'owner',
+      items: [
+        {
+          id: 'I1',
+          name: 'Service',
+          amount: 5,
+          vat: 22,
+          perNight: true,
+          perGuest: true,
+          owner: false,
+          inFee: false,
+          inWithholding: false,
+        },
+      ],
+    });
+    s.stays[0].guests = 2;
+    const r = simulate(s);
+    expect(r.errors).toEqual([]);
+    expect([r.gross, r.extras, r.net, r.lines[0].items[0].taxable]).toEqual([620, 40, 580, 32.79]);
+  });
   it('writes separate dossier pages and quotes spreadsheet formula text', async () => {
     const sheet: Sheet = { title: 'Rendiconto', context: 'DEMO · 2026-10 · EUR', rows: [['=2+2', '10,00']] };
     const blob = await asPdf([sheet, sheet], 'DEMO');

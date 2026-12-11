@@ -13,6 +13,17 @@ export interface DocumentOptions {
   split: boolean;
   cedolare: boolean;
 }
+export interface BookingItem {
+  id: string;
+  name: string;
+  amount: number;
+  vat: number;
+  perNight: boolean;
+  perGuest: boolean;
+  owner: boolean;
+  inFee: boolean;
+  inWithholding: boolean;
+}
 export interface Rule {
   id: string;
   channels: SettlementChannel[];
@@ -32,6 +43,9 @@ export interface Rule {
   basis: ChargeBasis;
   stayVat: number;
   documents: DocumentOptions;
+  portalBearer: 'owner' | 'manager';
+  withholdAfterFee: boolean;
+  items: BookingItem[];
 }
 export interface SampleStay {
   id: string;
@@ -44,6 +58,7 @@ export interface SampleStay {
   extras: number;
   touristTax: number;
   supplierInvoice: string;
+  guests: number;
 }
 export interface Scenario {
   id: string;
@@ -94,6 +109,9 @@ export function emptyRule(id: string): Rule {
     monthly: false,
     basis: 'residual',
     stayVat: 0,
+    portalBearer: 'manager',
+    withholdAfterFee: false,
+    items: [],
     documents: { cleaning: 'manager', extras: 'manager', touristTax: 'manager', commissions: 'manager', split: true, cedolare: false },
   };
 }
@@ -109,6 +127,7 @@ export function sampleStay(id: string, month: string): SampleStay {
     extras: 0,
     touristTax: 0,
     supplierInvoice: '',
+    guests: 1,
   };
 }
 export function demoScenario(country: 'IT' | 'CH', name: string, fixedName: string): Scenario {
@@ -197,6 +216,7 @@ export interface BookingLine {
   fee: number;
   feeTaxable: number;
   taxBase: number;
+  items: { item: BookingItem; total: number; taxable: number }[];
 }
 export interface ChargeLine {
   rule: Rule;
@@ -241,6 +261,7 @@ export function simulate(s: Scenario): Result {
   for (const rule of s.rules) {
     if (
       !ratesValid([rule.pm, rule.pmVat, rule.ota, rule.otaVat, rule.stayVat, rule.otaGross ?? 0]) ||
+      rule.items.some((item) => !item.name.trim() || !amountsValid([item.amount]) || !ratesValid([item.vat])) ||
       !rule.channels.length ||
       !isStayDate(rule.start) ||
       (rule.end && (!isStayDate(rule.end) || rule.end < rule.start))
@@ -254,6 +275,9 @@ export function simulate(s: Scenario): Result {
       ![stay.booked, stay.arrival, stay.departure].every(isStayDate) ||
       stay.booked > stay.arrival ||
       nightsBetween(stay.arrival, stay.departure) < 1 ||
+      !Number.isInteger(stay.guests) ||
+      stay.guests < 1 ||
+      stay.guests > 1000 ||
       !amountsValid([stay.stay, stay.cleaning, stay.extras, stay.touristTax])
     ) {
       errors.add('invalid');
@@ -272,15 +296,22 @@ export function simulate(s: Scenario): Result {
     const ota = round(otaBase * factor);
     const cleanNet = round(stay.cleaning - (rule.monthly ? 0 : stay.cleaning * factor));
     const retainedCleaning = rule.cleaning === 'owner' ? 0 : cleanNet;
-    const retainedExtras = s.extrasOwner ? 0 : stay.extras;
-    const gross = round(stay.stay + stay.cleaning + stay.extras);
+    const items = rule.items.map((item) => {
+      const nights = item.perNight ? nightsBetween(stay.arrival, stay.departure) : 1;
+      const total = round(item.amount * nights * (item.perGuest ? stay.guests : 1));
+      return { item, total, taxable: round(total / (1 + item.vat / 100)) };
+    });
+    const sumItems = (include: (item: BookingItem) => boolean) => items.reduce((sum, v) => sum + (include(v.item) ? v.total : 0), 0);
+    const retainedExtras = (s.extrasOwner ? 0 : stay.extras) + sumItems((item) => !item.owner);
+    const ownerOta = !rule.monthly && (rule.deduct || rule.portalBearer === 'owner') ? ota : 0;
+    const gross = round(stay.stay + stay.cleaning + stay.extras + sumItems(() => true));
     let base = stay.stay + (rule.withCleaning ? stay.cleaning : 0);
     let fee = 0,
       feeTaxable = 0;
     if (rule.monthly) {
       if (rule.basis === 'residual') base -= otaBase * factor;
       if (rule.basis === 'sequential') base -= (otaBase * factor) / (1 + rule.otaVat / 100);
-      base = Math.max(0, base / (1 + rule.stayVat / 100));
+      base = Math.max(0, (base + sumItems((item) => item.inFee)) / (1 + rule.stayVat / 100));
       const pool = pools.get(rule.id) ?? { rule, base: 0, portalBase: 0 };
       pool.base += base;
       pool.portalBase += otaBase;
@@ -289,17 +320,26 @@ export function simulate(s: Scenario): Result {
       if (rule.deduct) base *= 1 - factor;
       // The separately allocated cleaning item is outside the management fee base.
       if (rule.withCleaning && rule.excludeItem) base -= rule.deduct ? cleanNet : stay.cleaning;
-      base = round(Math.max(0, base / (1 + rule.stayVat / 100)));
+      base = round(Math.max(0, (base + sumItems((item) => item.inFee)) / (1 + rule.stayVat / 100)));
       fee = round(((base * rule.pm) / 100) * (1 + rule.pmVat / 100));
       feeTaxable = round(fee / (1 + rule.pmVat / 100));
     }
-    const lineTaxBase = round(stay.stay + (rule.cleaning === 'owner' ? stay.cleaning : 0) + (s.extrasOwner ? stay.extras : 0));
+    const lineTaxBase = Math.max(
+      0,
+      round(
+        stay.stay +
+          (rule.cleaning === 'owner' ? stay.cleaning : 0) +
+          (s.extrasOwner ? stay.extras : 0) +
+          sumItems((item) => item.owner && item.inWithholding) -
+          (rule.withholdAfterFee && !rule.monthly ? fee + ownerOta : 0),
+      ),
+    );
     taxBase += lineTaxBase;
-    r.lines.push({ stay, rule, gross, ota: rule.monthly ? 0 : ota, retainedCleaning, retainedExtras, base, fee, feeTaxable, taxBase: lineTaxBase });
+    r.lines.push({ stay, rule, gross, ota: ownerOta, items, retainedCleaning, retainedExtras, base, fee, feeTaxable, taxBase: lineTaxBase });
     r.gross += gross;
     r.tax += stay.touristTax;
     r.pm += fee;
-    r.ota += rule.monthly ? 0 : ota;
+    r.ota += ownerOta;
     r.cleaning += retainedCleaning;
     r.extras += retainedExtras;
   }

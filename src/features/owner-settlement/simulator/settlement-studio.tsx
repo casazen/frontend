@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Building2, ChevronDown, CircleCheck, FileText, FolderOpen, Layers3, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { CasaZenMark } from '@/components/brand/casazen-mark';
 import { saveBlobAs } from '@/lib/file-download';
 import { asCsv, asPdf, documentKinds, sheets, type DocumentKind } from './documents';
 import { channels, demoTemplates, emptyRule, sampleStay, simulate, type Rule, type SampleStay, type Scenario } from './model';
@@ -115,7 +116,7 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
     <section className="ss-app" aria-label={l('title')}>
       <header className="ss-bar">
         <div className="ss-brand">
-          <Layers3 size={20} />
+          <CasaZenMark size={24} />
           <b>casazen</b>
         </div>
         <span className="ss-divider" />
@@ -228,6 +229,12 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                                     (v) => t('ownerSettlement.dateReference.' + v),
                                   )}
                                 </div>
+                                {rule.monthly && (
+                                  <div className="ss-detail">
+                                    <b>{t('ownerSettlement.percentCharges.title')}</b>
+                                    <span>{l('stayPmZero')}</span>
+                                  </div>
+                                )}
                                 <div className="ss-grid">
                                   <Numeric label={l('pmRate')} value={rule.pm} max={100} step="0.0001" onChange={(pm) => edit({ pm })} />
                                   <Numeric label={l('pmVat')} value={rule.pmVat} max={100} onChange={(pmVat) => edit({ pmVat })} />
@@ -258,6 +265,10 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                                       (v) => edit({ cleaning: v as Rule['cleaning'] }),
                                       (v) => l(v === 'net' ? 'managerNet' : v),
                                     )}
+                                    {!rule.monthly &&
+                                      choice('bearer', rule.portalBearer, ['manager', 'owner'], (v) =>
+                                        edit({ portalBearer: v as Rule['portalBearer'] }),
+                                      )}
                                     <Numeric label={l('stayVat')} value={rule.stayVat} max={100} onChange={(stayVat) => edit({ stayVat })} />
                                     {rule.monthly &&
                                       choice('basis', rule.basis, ['gross', 'residual', 'sequential'], (v) => edit({ basis: v as Rule['basis'] }))}
@@ -268,9 +279,70 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                                       <>
                                         {check('deduct', rule.deduct, (deduct) => edit({ deduct }))}
                                         {check('excludeItem', rule.excludeItem, (excludeItem) => edit({ excludeItem }))}
+                                        {check('withholdAfterFee', rule.withholdAfterFee, (withholdAfterFee) => edit({ withholdAfterFee }))}
                                       </>
                                     )}
                                   </div>
+                                </details>
+                                <details>
+                                  <summary>{t('ownerSettlement.revenueItems.title')}</summary>
+                                  <p className="ss-muted">{l('itemsHint')}</p>
+                                  {rule.items.map((item) => {
+                                    const patch = (change: Partial<typeof item>) =>
+                                      edit({ items: rule.items.map((other) => (other.id === item.id ? { ...other, ...change } : other)) });
+                                    return (
+                                      <div key={item.id} className="ss-rule ss-rulebody">
+                                        <div className="ss-grid">
+                                          <Field label={l('description')}>
+                                            <input maxLength={70} value={item.name} onChange={(e) => patch({ name: e.target.value })} />
+                                          </Field>
+                                          <Numeric label={l('itemGross')} value={item.amount} onChange={(amount) => patch({ amount })} />
+                                          <Numeric label={l('vat')} value={item.vat} max={100} onChange={(vat) => patch({ vat })} />
+                                          {choice('party', item.owner ? 'owner' : 'manager', ['owner', 'manager'], (v) =>
+                                            patch({ owner: v === 'owner' }),
+                                          )}
+                                        </div>
+                                        <div className="ss-checks">
+                                          {check('perNight', item.perNight, (perNight) => patch({ perNight }))}
+                                          {check('perGuest', item.perGuest, (perGuest) => patch({ perGuest }))}
+                                          {check('inFee', item.inFee, (inFee) => patch({ inFee }))}
+                                          {check('inWithholding', item.inWithholding, (inWithholding) => patch({ inWithholding }))}
+                                        </div>
+                                        <button
+                                          type="button"
+                                          className="ss-text"
+                                          onClick={() => edit({ items: rule.items.filter((other) => other.id !== item.id) })}
+                                        >
+                                          {l('remove')}
+                                        </button>
+                                      </div>
+                                    );
+                                  })}
+                                  <button
+                                    type="button"
+                                    className="ss-secondary"
+                                    onClick={() =>
+                                      edit({
+                                        items: [
+                                          ...rule.items,
+                                          {
+                                            id: newId('I'),
+                                            name: l('newItem'),
+                                            amount: 0,
+                                            vat: 0,
+                                            perNight: false,
+                                            perGuest: false,
+                                            owner: true,
+                                            inFee: false,
+                                            inWithholding: true,
+                                          },
+                                        ],
+                                      })
+                                    }
+                                  >
+                                    <Plus size={14} />
+                                    {l('addItem')}
+                                  </button>
                                 </details>
                                 <details>
                                   <summary>{l('routing')}</summary>
@@ -380,6 +452,7 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                             onChange={(v) => edit({ [k]: v })}
                           />
                         ))}
+                        <Numeric label={l('guests')} max={1000} step="1" value={stay.guests} onChange={(guests) => edit({ guests })} />
                         <Field label={l('supplierInvoice')}>
                           <input maxLength={60} value={stay.supplierInvoice} onChange={(e) => edit({ supplierInvoice: e.target.value })} />
                         </Field>

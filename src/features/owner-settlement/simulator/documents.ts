@@ -47,14 +47,18 @@ export function sheets(s: Scenario, r: Result, locale: string, t: TFunction): Re
       { key: 'cleanGross', party: targets.cleaning, amount: l.stay.cleaning },
       { key: 'extraGross', party: targets.extras, amount: l.stay.extras },
       { key: 'touristTax', party: targets.touristTax, amount: l.stay.touristTax },
+      ...l.items.map((v) => ({ key: 'newItem', name: v.item.name, party: v.item.owner ? 'owner' : 'manager', amount: v.total })),
     ];
-    if (targets.split) for (const v of routed) receipt.push([tag + label(v.key) + ' · ' + label(v.party), amount(v.amount)]);
+    if (targets.split)
+      for (const v of routed) receipt.push([tag + ('name' in v ? String(v.name) : label(v.key)) + ' · ' + label(v.party), amount(v.amount)]);
     else
       for (const party of ['owner', 'manager', 'omitted']) {
         const total = routed.filter((v) => v.party === party).reduce((sum, v) => sum + v.amount, 0);
         if (total) receipt.push([tag + label(party), amount(total)]);
       }
     receipt.push([tag + label('commissionMemo') + ' · ' + label(targets.commissions), amount(l.ota)]);
+    for (const v of l.items)
+      receipt.push([tag + v.item.name + ' · ' + label('taxable') + ' / ' + label('vat'), amount(v.taxable) + ' / ' + amount(v.total - v.taxable)]);
     if (l.stay.supplierInvoice) receipt.push([label('supplierInvoice'), l.stay.supplierInvoice]);
   }
   for (const c of r.charges) receipt.push([c.rule.id + ' · ' + label('commissionMemo') + ' · ' + label(c.rule.documents.commissions), amount(c.ota)]);
@@ -69,6 +73,21 @@ export function sheets(s: Scenario, r: Result, locale: string, t: TFunction): Re
       [label('otaGross'), rule.otaGross === null ? label('automatic') : percent(rule.otaGross)],
       [label('basis'), label(rule.monthly ? rule.basis : rule.withCleaning ? 'stayClean' : 'stayOnly')],
       [label('cleanGross'), label(rule.cleaning === 'net' ? 'managerNet' : rule.cleaning)],
+      [label('mode'), label(rule.monthly ? 'monthly' : 'perStay')],
+      [label('bearer'), label(rule.portalBearer)],
+      [label('withholdAfterFee'), label(rule.withholdAfterFee ? 'yes' : 'no')],
+      ...rule.items.map((v): [string, string] => [
+        v.name,
+        [
+          amount(v.amount),
+          percent(v.vat),
+          label(v.owner ? 'owner' : 'manager'),
+          label(v.perNight ? 'perNight' : 'perStay'),
+          ...(v.perGuest ? [label('perGuest')] : []),
+          ...(v.inFee ? [label('inFee')] : []),
+          ...(v.inWithholding ? [label('inWithholding')] : []),
+        ].join(' · '),
+      ]),
       [label('excludeItem'), label(rule.excludeItem ? 'yes' : 'no')],
       [label('deduct'), label(rule.deduct ? 'yes' : 'no')],
       [label('stayVat'), percent(rule.stayVat)],
@@ -105,7 +124,11 @@ export function sheets(s: Scenario, r: Result, locale: string, t: TFunction): Re
 }
 
 export function asCsv(doc: Sheet): Blob {
-  const cell = (s: string) => '"' + (/^[=+@\t\r]/.test(s) || /^-\D/.test(s) ? "'" : '') + s.replaceAll('"', '""') + '"';
+  const cell = (value: string) => {
+    const formula = /^[\s]*[=+@-]/.test(value) || /^[\t\r\n]/.test(value);
+    const negativeAmount = /^-[\d.,\s]+(?:€|CHF|EUR)?$/.test(value);
+    return '"' + (formula && !negativeAmount ? "'" : '') + value.replaceAll('"', '""') + '"';
+  };
   return new Blob(['\uFEFF', [[doc.title, doc.context], ...doc.rows].map((row) => row.map(cell).join(';')).join('\r\n')], {
     type: 'text/csv;charset=utf-8',
   });
@@ -116,24 +139,20 @@ export async function asPdf(sheets: Sheet[], demo: string): Promise<Blob> {
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const ink = rgb(0.12, 0.23, 0.24);
-  const clean = (s: string) =>
-    [...s.replace(/[\u00a0\u202f]/g, ' ')]
-      .map((c) => {
-        try {
-          regular.encodeText(c);
-          return c;
-        } catch {
-          return '?';
-        }
-      })
-      .join('');
+  const clean = (value: string) => value.normalize('NFC').replace(/[\u00a0\u202f]/g, ' ');
   const wrap = (s: string, width: number) => {
     const lines: string[] = [];
     let line = '';
     for (const c of clean(s)) {
-      if (regular.widthOfTextAtSize(line + c, 10) > width) {
+      if (c === '\n') {
         lines.push(line);
         line = '';
+        continue;
+      }
+      if (regular.widthOfTextAtSize(line + c, 10) > width) {
+        const space = line.lastIndexOf(' ');
+        lines.push(space > 0 ? line.slice(0, space) : line);
+        line = space > 0 ? line.slice(space + 1) : '';
       }
       line += c;
     }
