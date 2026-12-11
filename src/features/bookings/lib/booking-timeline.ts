@@ -1,5 +1,5 @@
 import type { i18n as I18nInstance, TFunction } from 'i18next';
-import { CalendarPlus, CheckCircle2, Hourglass, IdCard, Inbox, LogIn, LogOut, Send, ShieldCheck, Undo2, Wallet, XCircle, type LucideIcon } from 'lucide-react';
+import { CalendarPlus, CheckCircle2, ClipboardList, Hourglass, IdCard, Inbox, LogIn, LogOut, Send, ShieldCheck, Undo2, Wallet, XCircle, type LucideIcon } from 'lucide-react';
 import type { TimelineEvent, TimelineTone } from '@/components/shared/timeline/timeline';
 import { getAlloggiatiStatusLabel, getBookingSourceLabel, getPaymentMethodLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
@@ -19,6 +19,7 @@ const ICONS: Record<BookingTimelineKind, LucideIcon> = {
   GuestDocumentsReceived: IdCard,
   Arrived: LogIn,
   Alloggiati: ShieldCheck,
+  CheckoutWizardStarted: ClipboardList,
   CheckedOut: LogOut,
   Cancelled: XCircle,
   Refund: Undo2,
@@ -76,6 +77,8 @@ function descriptionOf({ kind, state, data }: BookingTimelineEvent, t: TFunction
     }
     case 'CheckInLinkSent':
       return data.linkState ? t(`booking.timeline.linkState.${data.linkState}`) : undefined;
+    case 'CheckoutWizardStarted':
+      return t('booking.timeline.guidedCheckoutHelp');
     case 'Alloggiati': {
       if (!data.alloggiatiStatus) return undefined;
       const status = getAlloggiatiStatusLabel(data.alloggiatiStatus, t);

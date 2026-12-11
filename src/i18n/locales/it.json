@@ -6413,6 +6413,7 @@
         "Alloggiati": "Alloggiati Web",
         "ApprovalPending": "Aspetta la tua risposta",
         "Arrived": "Arrivo registrato",
+        "CheckoutWizardStarted": "Check-out guidato avviato",
         "Cancelled": "Prenotazione annullata",
         "CheckedOut": "Partenza registrata",
         "CheckInLinkSent": "Link del check-in inviato",
@@ -6427,6 +6428,7 @@
         "RequestReceived": "Richiesta ricevuta"
       },
       "label": "Cronologia della prenotazione",
+      "guidedCheckoutHelp": "Se la partenza è automatica, CasaZen la registra anche con il check-out guidato aperto.",
       "linkState": {
         "Completed": "Check-in online completato",
         "Expired": "Il link è scaduto",
@@ -24014,7 +24016,7 @@
         "steps": [
           "In Soggiorno scegli «Richiedi le pulizie». Controlla immobile e giorno della partenza, scegli fornitore e orario, quindi verifica il riepilogo. Dopo una ricarica riconferma la disponibilità e reinserisci eventuali note. Dalla conferma apri la richiesta per seguirne lo stato o torna alla prenotazione.",
           "Apri Prenotazioni per consultare l’elenco o il calendario. Controlla immobile, date, numero di persone, stato e importi prima di creare o modificare un soggiorno.",
-          "Apri una prenotazione e scegli la scheda «Cronologia», accanto a «Pagamento», per vedere gli eventi registrati durante il soggiorno.",
+          "Apri una prenotazione e scegli la scheda «Cronologia», accanto a «Pagamento», per vedere quando è stato avviato il check-out guidato e quando è stata registrata la partenza. Con la partenza automatica attiva, CasaZen chiude anche i soggiorni con un check-out guidato ancora aperto.",
           "Dal Cruscotto, in Oggi, scegli un immobile o tutti quelli assegnati. Negli arrivi seleziona Vedi check-in per aprire Documenti della prenotazione. Confronta immobile, date e stato. Se i dati sono incompleti, apri la scheda sorgente prima di intervenire. La data degli arrivi segue il fuso di Roma.",
           "Usa i blocchi manuali del calendario per chiudere periodi non disponibili. Un blocco di calendario non contiene necessariamente una prenotazione completa o i dati degli ospiti.",
           "Nel dettaglio della prenotazione verifica i dati prima di registrare l’arrivo. Il link di check-in permette all’ospite di compilare le informazioni richieste; la compilazione non equivale all’invio ad Alloggiati.",

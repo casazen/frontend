@@ -594,7 +594,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
   // UI-07 (Tabs): the tabs are links with the tab in the address, so that the other parameters stay and the address can be shared.
   it('BookingDetailPage_Tabs_AreLinksThatKeepTheRestOfTheAddressAndTheTestIds', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
-    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({ bookingId: BOOKING_ID, events: [] });
+    const startedAt = '2026-10-04T08:13:00.000Z';
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({
+      bookingId: BOOKING_ID,
+      events: [{ kind: 'CheckoutWizardStarted', at: startedAt, state: 'Done', data: {} }],
+    });
 
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
 
@@ -613,6 +617,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     fireEvent.click(historyTab);
     expect(await screen.findByRole('tabpanel', { name: i18n.t('booking.detailPage.tabs.history') })).toBeVisible();
     expect(bookingsApi.getTimeline).toHaveBeenCalledWith(BOOKING_ID);
+    const timeline = await screen.findByRole('list', { name: i18n.t('booking.timeline.label') }, WAIT);
+    const event = within(timeline).getByRole('listitem');
+    expect(event).toHaveTextContent(i18n.t('booking.timeline.kind.CheckoutWizardStarted'));
+    expect(event).toHaveTextContent(i18n.t('booking.timeline.guidedCheckoutHelp'));
+    expect(within(event).getByRole('time')).toHaveAttribute('datetime', startedAt);
   });
 
   it('BookingDetailPage_PaymentTab_PricePerNightIsLodgingOnlyWithoutTaxAndCleaning', async () => {
