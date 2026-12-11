@@ -344,7 +344,7 @@ Cosa succede dopo: i pagamenti scelti entrano nel file e non si possono mettere 
 Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il file mostra i pagamenti che contiene («Mostra i pagamenti del file»); uno annullato dopo la creazione è segnato «Annullato dopo la creazione del file».
 
 ### Simulare una rendicontazione
-1. In Rendicontazione immobili premi **Apri il simulatore dimostrativo**.
+1. In Rendicontazione immobili apri la scheda **Simulatore**. Puoi passare a **Regole dell’immobile** e tornare alla prova conservando i dati inseriti finché resti sulla pagina.
 2. Scegli il modello italiano o svizzero e imposta aliquote, pulizie, canali e date.
 3. In **Simulazione** inserisci i soggiorni e scegli il mese di partenza.
 4. In **Documenti** verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile.

@@ -21607,6 +21607,10 @@
     }
   },
   "settlementStudio": {
+    "amountDetails": "Dettaglio importi",
+    "propertyTab": "Regole dell’immobile",
+    "studioTab": "Simulatore",
+    "ruleSettings": "Regole per canale",
     "stayPmZero": "PM per prenotazione 0%",
     "bearer": "Commissione portale a carico di (senza scorporo)",
     "withholdAfterFee": "Escludi commissioni dalla base della ritenuta",
@@ -24318,7 +24322,7 @@
         "title": "Rendicontazione proprietari: regole, società e numerazione",
         "keywords": "rendicontazione proprietari percentuale property manager commissioni canale ricavi per prenotazione addebiti percentuale ricavi fissi società numerazione distinta di pagamento fattura ritenuta arrotondamento",
         "steps": [
-          "Nel simulatore dimostrativo scegli un modello, modifica regole e prenotazioni di prova e scarica il fascicolo PDF o le singole schede PDF e CSV. Gli importi restano nella simulazione.",
+          "Apri la scheda «Simulatore», scegli un modello e modifica le regole e le prenotazioni di prova. In «Documenti» scarica il fascicolo PDF o le singole schede PDF e CSV. Puoi tornare a «Regole dell’immobile» e riprendere la simulazione finché la pagina rimane aperta.",
           "Questa parte è su attivazione ed è per il titolare e gli amministratori di un’organizzazione con piano Agency. Apri Amministrazione › Chiusura mensile › Rendicontazione immobili e scegli l’immobile.",
           "In «Percentuale Property Manager» aggiungi una riga per ogni periodo e gruppo di canali: canali, «Valido dal / al», «Data di riferimento», «Percentuale PM (%)», «Calcola percentuale su», «Detrai commissioni canale», «Scorpora IVA» con l’IVA del soggiorno, «Commissioni a carico di», «Imposta su commissioni» e dove vanno pulizie e commissioni. Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento e per ora non cambiano il calcolo.",
           "In «Ricavi per prenotazione» indica le voci aggiunte a ogni soggiorno; in «Addebiti mensili automatici in percentuale - Proprietario» le percentuali addebitate ogni mese, nell’ordine dell’elenco (frecce su e giù); in «Commissioni canale per immobile» la commissione di ogni canale per periodo.",
