@@ -72,6 +72,7 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
     retry: false,
   });
   const data = query.data;
+  const services = data?.services.filter(service => !service.priceOnQuote && (service.priceFromCents ?? 0) > 0) ?? [];
   const filtered = supplier !== null || term !== '';
 
   function show(next: SupplierCardData | null) {
@@ -115,24 +116,23 @@ export function MarketplaceBrowser({ endpoint, busy, save }: { endpoint: string;
           </ul>
         </section>
       )}
-      {data && data.services.length > 0 && (
+      {data && services.length > 0 && (
         <section aria-labelledby={servicesId} className="grid gap-3">
           {!supplier && (
             <h3 id={servicesId} className="font-semibold">
               {t(term ? 'supplier.trusted.marketServices' : 'supplier.trusted.marketRecommended')}
             </h3>
           )}
-          <ServiceCatalog key={supplier?.orgId ?? term} search={false} items={data.services.map(service => ({
+          <ServiceCatalog key={supplier?.orgId ?? term} search={false} items={services.map(service => ({
             id: service.id, name: service.name, category: getServiceCategoryLabel(service.category, t),
             seller: service.supplierName, summary: service.description, photo: service.photoUrl, active: service.enabled,
             status: t(service.enabled ? 'serviceCatalog.visible' : 'serviceCatalog.hidden'),
             price: service.priceFromCents == null ? null : service.priceFromCents / 100,
-            priceLabel: service.priceOnQuote ? t('supplier.trusted.marketPriceOnQuote') : service.priceFromCents == null ? undefined :
-              t('supplier.trusted.marketPriceFrom', { price: orderMoney(service.priceFromCents, i18n.language, service.currency) }),
-          }))} renderAction={id => <ServiceActions service={data.services.find(item => item.id === id)!} busy={busy} save={save} />} />
+            priceLabel: service.priceFromCents == null ? undefined : orderMoney(service.priceFromCents, i18n.language, service.currency),
+          }))} renderAction={id => <ServiceActions service={services.find(item => item.id === id)!} busy={busy} save={save} />} />
         </section>
       )}
-      {data && data.services.length === 0 && (supplier || data.suppliers.length === 0) && (
+      {data && services.length === 0 && (supplier || data.suppliers.length === 0) && (
         <p role="status">{t(filtered ? 'supplier.trusted.noMatches' : 'supplier.trusted.marketEmpty')}</p>
       )}
     </div>

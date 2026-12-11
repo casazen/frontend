@@ -8872,8 +8872,8 @@ L'ospite apre il portale e preme «Fai il check-in» (oppure il link del check-i
 In Impostazioni › Portale ospiti scegli la casa e completi i passaggi (ognuno si salva con «Salva il passaggio»). I passaggi fatti hanno un segno di spunta e, finiti tutti, compare «Configurazione del portale completata».
 Passaggio: Marchio; Cosa fai: Controlli il nome, il logo e il colore che gli ospiti vedranno (si cambiano in Sito di prenotazione)
 Passaggio: Guida della casa; Cosa fai: Scrivi le informazioni per il soggiorno. Puoi premere «Genera suggerimenti» o «Cerca consigli sulla zona» e usarli con «Usa nella bozza della guida»
-Passaggio: Extra dell'host; Cosa fai: Controlli gli extra e i listini che offri; confermi con «Ho verificato gli extra e i prezzi.»
-Passaggio: Fornitori; Cosa fai: Scegli se offrire agli ospiti i servizi dei fornitori regionali di CasaZen (Sì/No) (Marketplace dei servizi, interventi e fornitori fidati): è una funzione a parte, su attivazione e spenta di partenza
+Passaggio: Extra dell'host; Cosa fai: Con «Nuovo extra» o «Gestisci» apri la finestra guidata per dettagli, prezzo, disponibilità e pubblicazione. Salva l’extra e confermi con «Ho verificato gli extra e i prezzi.»
+Passaggio: Fornitori; Cosa fai: Scegli se offrire agli ospiti i servizi dei fornitori regionali di CasaZen (Sì/No) (Marketplace dei servizi, interventi e fornitori fidati). Sono disponibili i servizi a prezzo fisso per intervento, IVA inclusa, nella valuta della casa. In «Fornitori di fiducia», «Aggiungi un nuovo fornitore» apre l’invito guidato con email e identificativi facoltativi. È una funzione a parte, su attivazione e spenta di partenza
 Passaggio: Chat; Cosa fai: Imposti le risposte automatiche dalle informazioni della guida; confermi con «Ho verificato le impostazioni della chat.»
 Passaggio: Recensioni; Cosa fai: Scegli se far lasciare una recensione dal portale (Sì/No)
 Passaggio: Regole OTA; Cosa fai: Controlli le condizioni dei canali per i servizi a pagamento; puoi nascondere i servizi a pagamento ai soggiorni Airbnb. Il rispetto delle condizioni resta tua responsabilità
