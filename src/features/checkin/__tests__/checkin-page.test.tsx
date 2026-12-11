@@ -597,6 +597,13 @@ describe('CheckInPage', () => {
     expect(screen.queryByText('Link non valido')).not.toBeInTheDocument();
   });
 
+  it('shows the document correction request in the guest check-in', async () => {
+    vi.mocked(publicCheckinApi.getContext).mockResolvedValue({ ...openContext, documentCorrectionNeeded: true });
+    renderPage();
+
+    expect(await screen.findByTestId('guest-document-correction')).toHaveTextContent('Correggi il numero del documento');
+  });
+
   it('prefill_maskedDocumentNumber_isShownAsHintAndNeverPrefilled', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
     vi.mocked(publicCheckinApi.getContext).mockResolvedValue({
       ...openContext,

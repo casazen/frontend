@@ -56,7 +56,7 @@ export function VerificationMetricsCard() {
           </div>
         )}
         {data && !isError && (
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 xl:grid-cols-2">
             <Figure label={t('verification.metrics.ok')} value={String(data.ok)} testId="verification-metric-ok" />
             <Figure label={t('verification.metrics.review')} value={String(data.review)} testId="verification-metric-review" />
             <Figure label={t('verification.metrics.notOk')} value={String(data.notOk)} testId="verification-metric-not-ok" />

@@ -93,6 +93,12 @@ const URGENCY_KEYS: Record<ActivityUrgency, { labelKey: string }> = {
 
 const REASON_PREFIX = 'activity.todo.reason.';
 
+export function identityAwaitsGuest(activity: { action: string; reason?: string | null }): boolean {
+  return activity.action === 'VerifyIdentity'
+    && (activity.reason === 'selfie_awaited' || activity.reason === 'identity_missing');
+}
+
+/** The type of the To do that a routine makes: its reason is the host's own text, not a code of the server. */
 const ROUTINE_TASK_TYPE = 'RoutineTask';
 
 export interface TodoText {
@@ -215,7 +221,7 @@ function describeWhy(activity: TodoActivity, ctx: TodoTextContext): string | nul
 export function describeTodo(activity: TodoActivity, ctx: TodoTextContext): TodoText {
   const urgency = urgencyOf(activity.urgency);
   return {
-    title: ctx.t(typeKeysOf(activity.activityType, ctx.exists).titleKey),
+    title: ctx.t(identityAwaitsGuest(activity) ? 'activity.todo.identityAwaitingGuest' : typeKeysOf(activity.activityType, ctx.exists).titleKey),
     object: describeObject(activity, ctx),
     why: describeWhy(activity, ctx),
     deadline: describeDeadline(activity.dueAt, ctx),

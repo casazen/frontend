@@ -41,7 +41,7 @@ import { CLEANING_VAT_PARAM, CLEANING_VAT_PERMISSION } from '@/features/owner-ac
 import { PropertyThumb } from '@/features/properties/components/property-thumb';
 import { messageThreadPath } from '@/lib/message-hub-routes';
 import { cn } from '@/lib/utils';
-import { describeTodo } from './lib/todo-model';
+import { describeTodo, identityAwaitsGuest } from './lib/todo-model';
 
 export type TodoRouteTarget = 'entity' | 'property' | 'thread';
 
@@ -291,7 +291,7 @@ const ACTION_ICONS: Record<TodoAction, LucideIcon> = {
 
 const NO_ID = '00000000-0000-0000-0000-000000000000';
 
-type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType'>>;
+type TodoRouteSubject = Pick<TodoActivity, 'action' | 'entityType' | 'entityId' | 'propertyId'> & Partial<Pick<TodoActivity, 'activityType' | 'reason'>>;
 
 function usable(id: string | null | undefined): id is string {
   return Boolean(id) && id !== NO_ID;
@@ -347,6 +347,10 @@ function buildRoute(route: TodoRoute, activity: TodoRouteSubject, hasPermission?
  * its read-only fallback. The button is then left out, and never sends the person to a page that answers "no access".
  */
 export function todoActionRoute(activity: TodoRouteSubject, hasPermission?: PermissionPredicate): string | null {
+  if (identityAwaitsGuest(activity)) {
+    const route = ACTION_ROUTE_MAP.VerifyIdentity.fallback as TodoRoute;
+    return buildRoute(route, activity, hasPermission);
+  }
   const ofItsType: TodoActionTarget | undefined =
     activity.activityType !== undefined && Object.hasOwn(ROUTE_MAP_BY_TYPE, activity.activityType)
       ? ROUTE_MAP_BY_TYPE[activity.activityType as keyof typeof ROUTE_MAP_BY_TYPE]

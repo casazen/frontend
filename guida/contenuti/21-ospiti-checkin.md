@@ -58,7 +58,7 @@ Per ogni prenotazione confermata CasaZen prepara un **link personale**, con scad
 
 **Immobili in Svizzera.** Il check-in chiede solo i dati della registrazione degli ospiti richiesta dal cantone: niente sesso, luogo di nascita, residenza italiana né luogo e date di rilascio del documento, che servono solo ad Alloggiati Web. Per ogni ospite chiede nome, cognome, data di nascita, cittadinanza e, facoltativo, l'indirizzo di casa (via, CAP, località, stato); del documento d'identità chiede solo tipo e numero, all'ospite singolo, al capofamiglia o al capogruppo (in Ticino a ogni adulto, con la targa dell'auto facoltativa: [[cin-identificazione-ticino]]). L'informativa parla dell'obbligo di registrare gli ospiti e, dove previsto, di notificarli alla polizia cantonale, non della Questura.
 
-Alla fine l'ospite vede «Check-in completato!». Se riapre il link dopo l'invio, i dati non vengono più mostrati, per proteggere la sua privacy: per correggerli ti contatta.
+Alla fine l'ospite vede «Check-in completato!». Dopo l’invio, il link usato per compilare mostra l’esito. Se prima della comunicazione ad Alloggiati Web occorre correggere il numero del documento, CasaZen manda all’ospite un nuovo link via email e mostra cosa correggere nel check-in. Se la verifica dell’identità è ancora in carico all’ospite, il sollecito lo invita a riprenderla. Nella coda Verifiche compaiono le decisioni in carico a un operatore.
 
 **Il check-in all'ingresso (su attivazione).** Se l'immobile ha un codice QR sulla porta, l'ospite che arriva lo inquadra, scrive il codice della prenotazione (o il cognome) e la data di arrivo, e prosegue fino alla verifica dell'identità. Non serve nessun accesso.
 
