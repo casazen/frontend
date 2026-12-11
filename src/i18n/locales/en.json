@@ -21607,6 +21607,11 @@
     }
   },
   "settlementStudio": {
+    "studioSection": "Simulator section",
+    "amountDetails": "Amount details",
+    "propertyTab": "Property rules",
+    "studioTab": "Simulator",
+    "ruleSettings": "Channel rules",
     "stayPmZero": "Per-stay management fee 0%",
     "bearer": "Portal fee bearer (without deduction)",
     "withholdAfterFee": "Exclude commissions from withholding basis",
@@ -24318,7 +24323,7 @@
         "title": "Owner settlement: rules, companies and numbering",
         "keywords": "owner settlement property manager percent channel commissions revenue per booking percent charges fixed revenue companies numbering payment slip invoice withholding rounding",
         "steps": [
-          "In the demo simulator, select a template, edit sample rules and bookings, and download the PDF dossier or individual PDF and CSV worksheets. Amounts stay in the simulation.",
+          "Open the Simulator tab, choose a template and edit its sample rules and bookings. Under Documents, download the PDF dossier or individual PDF and CSV worksheets. You can return to Property rules and resume the simulation while the page stays open.",
           "This part is available on activation, for the owner and the administrators of an organization on the Agency plan. Open Administration › Month-end close › Property settlement and choose the property.",
           "In «Property Manager percent» add a row for each period and group of channels: channels, «Valid from / to», «Reference date», «PM percent (%)», «Work out the percent on», «Deduct channel commissions», «Take out VAT» with the VAT of the stay, «Commissions borne by», «Tax on commissions» and where cleaning and commissions go. Cedolare secca, «Show commissions separately in the receipt», «Extras in» and «Tourist tax in» are recorded for reference and for now do not change the calculation.",
           "In «Revenue per booking» enter the items added to each stay; in «Automatic monthly percent charges - Owner» the percents charged every month, in the order of the list (up and down arrows); in «Channel commissions per property» the commission of each channel by period.",

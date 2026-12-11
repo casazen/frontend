@@ -65,10 +65,10 @@ const SETTINGS: PropertySettlementSettings = {
 
 const problem = (status: number, body: Record<string, unknown>) => Object.assign(new Error('refused'), { isAxiosError: true, response: { status, data: body } });
 
-function renderPage() {
+function renderPage(view = '') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
   return render(
-    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [`/app/account/owner-settlement?property=${PROPERTY}`] }, createElement(PropertySettlementPage))),
+    createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [`/app/account/owner-settlement?property=${PROPERTY}${view}`] }, createElement(PropertySettlementPage))),
   );
 }
 
@@ -101,6 +101,29 @@ describe('the settlement of a property', () => {
     fireEvent.click(field('settlement-hide-past'));
 
     expect(field('settlement-commission-0-percent')).toHaveValue('14');
+  });
+
+  it('preserves the selected property, unsaved rule and simulated amounts across workspace tabs', async () => {
+    renderPage('&view=simulator');
+    const model = await screen.findByLabelText(text('settlementStudio.model'));
+    fireEvent.change(model, { target: { value: '1' } });
+    const propertyTab = screen.getByRole('tab', { name: text('settlementStudio.propertyTab') });
+    const studioTab = screen.getByRole('tab', { name: text('settlementStudio.studioTab') });
+
+    fireEvent.click(propertyTab);
+    await screen.findByTestId('settlement-form');
+    type('settlement-rule-0-percent', '25');
+    expect(field('settlement-property')).toHaveValue(PROPERTY);
+    expect(model).not.toBeVisible();
+
+    fireEvent.click(studioTab);
+    expect(studioTab).toHaveAttribute('aria-selected', 'true');
+    expect(model).toBeVisible();
+    expect(model).toHaveValue('1');
+    expect(field('settlement-rule-0-percent')).not.toBeVisible();
+    fireEvent.click(propertyTab);
+    expect(field('settlement-rule-0-percent')).toHaveValue('25');
+    expect(settlementApi.save).not.toHaveBeenCalled();
   });
 
   it('PropertySettlement_ANewRuleWithoutThePercent_IsShownAsAnError_AndNothingIsSent', async () => {

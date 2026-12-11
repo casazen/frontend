@@ -10436,7 +10436,7 @@
    "titolo": "Simulare una rendicontazione",
    "url": "/guida/chiusura-mensile.html#simulare-una-rendicontazione",
    "stato": "su-attivazione",
-   "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — come fare: Simulare una rendicontazione\n\n1. In Rendicontazione immobili premi Apri il simulatore dimostrativo.\n2. Scegli il modello italiano o svizzero e imposta aliquote, pulizie, canali e date.\n3. In Simulazione inserisci i soggiorni e scegli il mese di partenza.\n4. In Documenti verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile."
+   "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — come fare: Simulare una rendicontazione\n\n1. In Rendicontazione immobili apri la scheda Simulatore. Puoi passare a Regole dell’immobile e tornare alla prova conservando i dati inseriti finché resti sulla pagina.\n2. Scegli il modello italiano o svizzero e imposta aliquote, pulizie, canali e date.\n3. In Simulazione inserisci i soggiorni e scegli il mese di partenza.\n4. In Documenti verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile."
   },
   {
    "id": "chiusura-mensile#impostare-la-rendicontazione-di-un-immobile",
