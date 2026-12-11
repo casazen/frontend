@@ -1928,7 +1928,7 @@ I prezzi e le restrizioni per notte (soggiorno minimo, arrivi e partenze chiusi)
 
 #### La cronologia di una prenotazione
 
-Dal menu della scheda apri «Cronologia»: l'elenco di quello che è successo (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
+Nella prenotazione apri la scheda «Cronologia», accanto a «Pagamento». Qui trovi gli eventi registrati (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
 
 ### Come fare
 
@@ -1975,6 +1975,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 - Messaggi: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi Messaggi, assistente e recensioni.
 - Check-in online: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi Ospiti e check-in online.
 - Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento (Aprire un documento dalla prenotazione). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi Incassi e pagamenti.
+- Cronologia mostra gli eventi della prenotazione in ordine di data.
 - Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 #### Registrare l'arrivo di un ospite
