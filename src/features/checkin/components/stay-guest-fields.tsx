@@ -460,12 +460,14 @@ export function StayGuestPersonalFields({
 }
 
 interface StayGuestDocumentFieldsProps {
+  reuseDocument?: boolean;
+  invalidStoredNumber?: boolean;
   index: number;
   source: CodeTableSource;
   level?: DocumentLevel;
 }
 
-export function StayGuestDocumentFields({ index, source, level = 'full' }: StayGuestDocumentFieldsProps) {
+export function StayGuestDocumentFields({ index, source, level = 'full', reuseDocument, invalidStoredNumber }: StayGuestDocumentFieldsProps) {
   const { t } = useTranslation();
   const { register, setValue, id, errorOf, a11y, setCoded } = useGuestField(index);
   const guest = useWatch<StayGuestsFormShape, `guests.${number}`>({ name: `guests.${index}` });
@@ -509,8 +511,11 @@ export function StayGuestDocumentFields({ index, source, level = 'full' }: StayG
           />
           {maskedDocumentNumber && (
             <p className="text-xs text-muted-foreground" data-testid={`stay-guest-${index}-document-on-file`}>
-              {t('checkin.documentNumberOnFile', { masked: maskedDocumentNumber })}
+              {t(reuseDocument ? 'checkin.wizard.documents.onFile' : 'checkin.documentNumberOnFile', { masked: maskedDocumentNumber })}
             </p>
+          )}
+          {invalidStoredNumber && (
+            <p className="text-sm text-destructive">{t('checkin.wizard.documents.invalidOnFile')}</p>
           )}
           <FormFieldError id={`${id('documentNumber')}-error`} error={errorOf('documentNumber')} />
         </div>

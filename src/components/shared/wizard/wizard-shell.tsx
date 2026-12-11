@@ -49,6 +49,7 @@ export interface WizardStep<TValues extends FieldValues> {
   label: string;
   title: string;
   purpose?: string;
+  headingAction?: React.ReactNode;
   optional?: boolean;
   schema?: ZodType<unknown, FieldValues>;
   nextLabel?: string;
@@ -512,9 +513,12 @@ function WizardShellBody<TValues extends FieldValues, TResult = void>({
         ) : wide ? null : <Stepper className="rounded-t-2xl border-b bg-muted/45 px-3 py-3 sm:px-6 sm:py-4" steps={stepperSteps} current={stepIndex} onStepSelect={selectStep} />}
 
         <div className="min-w-0 space-y-2 px-3 pb-5 pt-6 sm:px-6 sm:pt-8">
-          <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
-            {step.title}
-          </h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words text-2xl font-semibold leading-tight tracking-tight outline-none sm:text-3xl">
+              {step.title}
+            </h2>
+            {step.headingAction}
+          </div>
           {step.purpose && <p className="max-w-prose break-words text-base leading-relaxed text-muted-foreground">{step.purpose}</p>}
         </div>
 

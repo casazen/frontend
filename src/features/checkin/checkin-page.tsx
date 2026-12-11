@@ -4,6 +4,7 @@ import { isGuestPortalToken } from '@/lib/guest-portal-path';
 import { FormProvider } from 'react-hook-form';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { CheckInWaitOverlay } from './components/checkin-wait-overlay';
@@ -130,6 +131,17 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
           </ol>
         </header>
         <div className="min-w-0 px-4 py-5 sm:px-7 sm:py-6">
+          {context.documentCorrectionNeeded && (
+            <Alert variant="warning" className="mb-4" title={t('checkin.guestActions.documentTitle')} data-testid="guest-document-correction">
+              {t('checkin.guestActions.documentText')}
+            </Alert>
+          )}
+          {identity.progress?.biometricOffered && !identity.progress.operatorRequested &&
+            ['selfie', 'presence', 'retry'].includes(identity.progress.stage) && current !== STEP_IDENTITY && (
+              <Alert variant="info" className="mb-4" title={t('checkin.guestActions.identityTitle')} data-testid="guest-identity-reminder">
+                {t('checkin.guestActions.identityText')}
+              </Alert>
+            )}
           <CardHeader className="gap-1 space-y-0 p-0 pb-4">
             <CardDescription>{t('checkin.stepOf', { step: stepIndex + 1, total: totalSteps })}</CardDescription>
             <h2 ref={stepHeading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold tracking-tight">{t(current === STEP_SCAN && showDetails ? 'checkin.reviewGuestData' : STEP_LABEL[current])}</h2>

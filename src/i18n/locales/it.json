@@ -1059,6 +1059,7 @@
         "long": "Affitto lungo",
         "short": "Affitto breve",
         "todo": "Da completare",
+      "identityAwaitingGuest": "Identità in attesa dell’ospite",
         "todoHint": "Non possono ancora ricevere prenotazioni"
       },
       "columns": {
@@ -1376,6 +1377,8 @@
         "close": "Segna come fatto",
         "closeFor": "Segna come fatto: {{title}}",
         "doNow": "Fallo ora",
+        "openBooking": "Apri prenotazione",
+        "openBookingFor": "Apri prenotazione per {{title}}",
         "doNowFor": "Fallo ora: {{title}}"
       },
       "close": {
@@ -7024,6 +7027,7 @@
     "updated": "Aggiornato {{when}}"
   },
   "checkin": {
+    "guestActions": {"documentTitle": "Correggi il numero del documento", "documentText": "Nel passaggio Documento, inserisci il numero che leggi sul documento originale.", "identityTitle": "Completa la verifica dell’identità", "identityText": "Nel passaggio Verifica dell’identità, segui le istruzioni sullo schermo."},
     "access": {
       "code_disclosure": "Questo codice è fornito dall'agenzia e può essere lo stesso per più soggiorni. CasaZen non crea né revoca i codici d'accesso.",
       "code_title": "Codice di accesso",
@@ -7950,6 +7954,7 @@
           "document_expired": "Il documento di {{guest}} scade prima dell'arrivo. Registra quello che l'ospite ha mostrato.",
           "guest_code_missing": "Per {{guest}} manca il codice ufficiale di «{{field}}»: serve solo per il file Alloggiati.",
           "guest_field_missing": "Per {{guest}} manca un dato: {{field}}.",
+          "document_number_invalid": "Il numero di documento salvato per {{guest}} ha un formato non accettato da Alloggiati Web.",
           "guest_field_required": "La tua regione chiede, per {{guest}}, anche: {{field}}.",
           "guests_count_mismatch": "La prenotazione indica {{declared}} ospiti e ne hai registrati {{registered}}: controlla che ci siano tutti.",
           "noGuests": "Non c'è ancora nessun ospite registrato.",
@@ -7965,6 +7970,8 @@
       "description": "{{property}} · {{dates}}",
       "documents": {
         "checkText": "La lettura non è del tutto sicura: verifica ogni campo con il documento in mano.",
+        "onFile": "Numero già registrato ({{masked}}). Lascia il campo vuoto per conservarlo.",
+        "invalidOnFile": "Il numero salvato ha un formato non accettato da Alloggiati Web. Inserisci il numero riportato sul documento.",
         "checkTitle": "Controlla questi dati",
         "conflict": "{{field}}: hai scritto «{{typed}}», la foto mostra «{{read}}».",
         "conflictTitle": "La foto mostra dati diversi da quelli che hai scritto",
@@ -24085,6 +24092,8 @@
           "In Impostazioni › Portale ospiti scegli la casa e apri Guida della casa. Con Aggiungi sezione puoi creare, ad esempio, una guida alla raccolta differenziata. Formatta le istruzioni e incolla immagini, video o link nel punto desiderato, anche nelle sezioni predefinite. Premi Salva guida.",
           "Dopo il check-in, l’ospite può aprire la Guida della casa e premere Mostra il codice di accesso nella sezione Codice di ingresso, quando il codice è disponibile.",
           "Nel check-in di un gruppo o di una famiglia si compila l’anagrafica di tutti, minori compresi. Per la schedina Alloggiati Web si registrano gli estremi del documento del capogruppo, del capofamiglia e di ogni ospite singolo. La verifica dei documenti di tutti gli ospiti all’arrivo è un passaggio separato.",
+          "In Check-in degli ospiti, la sezione Documenti mostra il numero già registrato in forma mascherata. Lascia vuoto il campo per conservarlo. In Controlli trovi i dati da correggere per proseguire.",
+          "Da fare apre la scheda Ospite quando si attende il selfie. Apri Verifiche per le identità che richiedono una decisione da parte di un operatore.",
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
@@ -36026,6 +36035,7 @@
       "description": "Ospiti la cui identità aspetta la verifica di una persona",
       "emptyFiltered": "Nessuna verifica corrisponde ai filtri scelti",
       "emptyQueue": "Nessuna verifica in attesa",
+      "emptyExplanation": "Qui compaiono le verifiche che richiedono una decisione. Se resta un passaggio da fare al check-in, il sollecito arriva all’ospite.",
       "emptyTitle": "Nessun elemento",
       "loadError": "Impossibile caricare la coda di verifica",
       "loading": "Caricamento coda di verifica...",

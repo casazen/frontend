@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { checkInWizardApi } from '@/api/checkin-wizard.api';
 import { withoutRequest } from '@/features/marketplace/activation/use-sequential-run';
 import { BOOKINGS_KEY } from '@/queries/use-bookings';
-import { retryTransientErrors } from '@/lib/query-client';
+import { INTERNAL_ACTIVITIES_KEY, retryTransientErrors } from '@/lib/query-client';
 import type {
   CheckInConfirmation,
   CheckInWizardState,
@@ -43,6 +43,7 @@ function useRefreshAfterGuestsChange(bookingId: string) {
     void queryClient.invalidateQueries({ queryKey: [TOURIST_TAX_KEY, bookingId] });
     void queryClient.invalidateQueries({ queryKey: ['alloggiati'] });
     void queryClient.invalidateQueries({ queryKey: ['compliance'] });
+    void queryClient.invalidateQueries({ queryKey: [INTERNAL_ACTIVITIES_KEY] });
     void queryClient.invalidateQueries({ queryKey: [BOOKINGS_KEY, bookingId] });
   };
 }

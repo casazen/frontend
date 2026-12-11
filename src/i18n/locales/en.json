@@ -1059,6 +1059,7 @@
         "long": "Long-term rental",
         "short": "Short-term rental",
         "todo": "To complete",
+      "identityAwaitingGuest": "Waiting for guest identity check",
         "todoHint": "They cannot receive bookings yet"
       },
       "columns": {
@@ -1376,6 +1377,8 @@
         "close": "Mark as done",
         "closeFor": "Mark as done: {{title}}",
         "doNow": "Do it now",
+        "openBooking": "Open booking",
+        "openBookingFor": "Open booking for {{title}}",
         "doNowFor": "Do it now: {{title}}"
       },
       "close": {
@@ -7024,6 +7027,7 @@
     "updated": "Updated {{when}}"
   },
   "checkin": {
+    "guestActions": {"documentTitle": "Correct the document number", "documentText": "In the Document step, enter the number shown on the original document.", "identityTitle": "Complete your identity check", "identityText": "In the Identity check step, follow the instructions on screen."},
     "access": {
       "code_disclosure": "This code is provided by the agency and may be the same for multiple stays. CasaZen does not create or revoke access codes.",
       "code_title": "Access code",
@@ -7950,6 +7954,7 @@
           "document_expired": "The document of {{guest}} expires before the arrival. Record what the guest showed.",
           "guest_code_missing": "The official code of “{{field}}” is missing for {{guest}}: it is needed only for the Alloggiati file.",
           "guest_field_missing": "A detail is missing for {{guest}}: {{field}}.",
+          "document_number_invalid": "Alloggiati Web cannot accept the format of the document number saved for {{guest}}.",
           "guest_field_required": "Your region also asks, for {{guest}}: {{field}}.",
           "guests_count_mismatch": "The booking states {{declared}} guests and you recorded {{registered}}: check that everyone is there.",
           "noGuests": "No guest is recorded yet.",
@@ -7965,6 +7970,8 @@
       "description": "{{property}} · {{dates}}",
       "documents": {
         "checkText": "The reading is not entirely certain: check each field against the document.",
+        "onFile": "Number on file ({{masked}}). Leave the field blank to keep it.",
+        "invalidOnFile": "Alloggiati Web cannot accept the format of the saved number. Enter the number shown on the document.",
         "checkTitle": "Check these data",
         "conflict": "{{field}}: you wrote “{{typed}}”, the photo shows “{{read}}”.",
         "conflictTitle": "The photo shows different data from what you wrote",
@@ -24085,6 +24092,8 @@
           "In Settings › Guest portal, choose the property and open House guide. Select Add section to create instructions, for example for recycling. Format the instructions and paste images, videos or their links at the cursor, including in built-in sections. Select Save guide.",
           "After check-in, the guest can open the House guide and select Show access code in the Entry code section when the code is available.",
           "For a group or family check-in, enter personal details for everyone, including minors. The Alloggiati Web report includes document details for the group leader, head of family and each individual guest. Checking every guest’s ID at arrival is a separate step.",
+          "In Guest check-in, Documents shows the masked number on file. Leave the field blank to keep it. Review Checks for anything you need to correct before continuing.",
+          "To do opens the Guest tab while a selfie is pending. Open Verifications for identity checks that need an operator decision.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
@@ -36026,6 +36035,7 @@
       "description": "Guests whose identity waits for a person to verify it",
       "emptyFiltered": "No verifications match the selected filters",
       "emptyQueue": "No verifications pending",
+      "emptyExplanation": "This queue shows checks that need a decision. Guests receive a reminder when they still have a check-in step to complete.",
       "emptyTitle": "No items",
       "loadError": "Failed to load verification queue",
       "loading": "Loading verification queue...",

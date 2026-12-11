@@ -5,7 +5,7 @@ import { VerificationItem } from '@/components/verification/VerificationItem';
 import { VerificationMetricsCard } from '@/components/verification/VerificationMetricsCard';
 import { arrivalTiming, QUEUE_REASONS, queueReasonOf } from '@/components/verification/verification-model';
 import { LoadingScreen } from '@/components/shared/loading-screen';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, ShieldCheck } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useState, useMemo } from 'react';
@@ -96,10 +96,12 @@ export function VerificationQueuePage() {
           </div>
 
           {filteredVerifications.length === 0 ? (
-            <Alert variant="info" title={t('verification.queue.emptyTitle')} icon={AlertCircle}>
-              {verifications && verifications.length > 0
-                ? t('verification.queue.emptyFiltered')
-                : t('verification.queue.emptyQueue')}
+            <Alert
+              variant={verifications?.length ? 'info' : 'success'}
+              title={t(verifications?.length ? 'verification.queue.emptyTitle' : 'verification.queue.emptyQueue')}
+              icon={verifications?.length ? AlertCircle : ShieldCheck}
+            >
+              {verifications?.length ? t('verification.queue.emptyFiltered') : t('verification.queue.emptyExplanation')}
             </Alert>
           ) : (
             <div className="space-y-4" data-testid="verification-list">

@@ -1,5 +1,6 @@
 {
   "checkin": {
+    "guestActions": {"documentTitle": "Dokumentnummer korrigieren", "documentText": "Geben Sie im Schritt Dokument die Nummer des Originaldokuments ein.", "identityTitle": "Identitätsprüfung abschließen", "identityText": "Folgen Sie im Schritt Identitätsprüfung den Anweisungen auf dem Bildschirm."},
     "documentType": {
       "Passport": "Reisepass",
       "IdentityCard": "Personalausweis",

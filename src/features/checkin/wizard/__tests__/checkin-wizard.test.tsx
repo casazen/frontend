@@ -410,6 +410,11 @@ describe('CheckInWizardPage', () => {
     });
 
     it('saveAndExit_ChangedButTheDocumentIsMissing_StaysAndSaysWhy', { timeout: FORM_TEST_TIMEOUT_MS }, async () => {
+      const state = wizardState();
+      vi.mocked(checkInWizardApi.getState).mockResolvedValue({
+        ...state,
+        guests: state.guests.map((guest) => ({ ...guest, documentNumberMasked: null })),
+      });
       renderWizard();
       await screen.findByTestId('stay-guest-0');
 

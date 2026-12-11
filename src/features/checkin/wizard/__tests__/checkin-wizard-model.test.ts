@@ -196,6 +196,7 @@ describe('the rules of the steps', () => {
     const values = wizardValuesFromState(state());
 
     expect(guestsStepSchema([]).safeParse(values).success).toBe(true);
+    values.guests[0].documentNumberOnFile = null;
     expect(documentsReadyToSave(values)).toBe(false);
   });
 
@@ -214,9 +215,17 @@ describe('the rules of the steps', () => {
     expect(documentsStepSchema(() => true).safeParse(values).success).toBe(true);
   });
 
-  it('documentsStepSchema_SomethingChanged_AsksForTheNumberOnTheDocumentField', () => {
+  it('lets the host save other changes with the number on file', () => {
     freezeClock(NOON_UTC);
     const values = wizardValuesFromState(state());
+
+    expect(documentsStepSchema(() => false).safeParse(values).success).toBe(true);
+  });
+
+  it('asks for a number when the guest has no usable number on file', () => {
+    freezeClock(NOON_UTC);
+    const values = wizardValuesFromState(state());
+    values.guests[0].documentNumberOnFile = null;
     const result = documentsStepSchema(() => false).safeParse(values);
 
     expect(result.success).toBe(false);

@@ -130,6 +130,14 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
     expect(todoActionRoute(itemFor('ApproveAiDraft'), readOnly)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=messages`);
   });
 
+  it.each(['selfie_awaited', 'identity_missing'])('opens the guest tab while the verification is waiting on the guest (%s)', (reason) => {
+    const operator = permissions(['property.read', 'booking.read', 'verification.decision']);
+    const item = { ...itemFor('VerifyIdentity'), reason };
+
+    expect(todoActionRoute(item, operator)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+    expect(todoActionRoute({ ...item, reason: 'operator_decision_required' }, operator)).toBe('/app/short-rent/verifications');
+  });
+
   it('todoActionRoute_NoPageThePersonCanOpen_ReturnsNull', () => {
     expect(todoActionRoute(itemFor('VerifyIdentity'), permissions(['property.read']))).toBeNull();
     expect(todoActionRoute(itemFor('ReviewBooking'), permissions([]))).toBeNull();

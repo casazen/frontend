@@ -39,6 +39,7 @@ export interface CheckInWizardValues {
 
 export const FOCUS_PARAM = 'focus';
 
+/** The form values of a guest the server has, as the host edits them. The API returns only a masked number when it can be reused. */
 export function guestValuesFromWizard(guest: CheckInWizardGuest): StayGuestFormValues {
   const bornInItaly = guest.bornInItaly;
   const documentType = guest.documentType ?? '';
@@ -140,7 +141,7 @@ export function guestsStepSchema(statisticalFields: readonly StatisticalGuestFie
 }
 
 function documentsSchemaOf(swiss: SwissStayRules) {
-  return createStayGuestListSchema([], 'document', swiss);
+  return createStayGuestListSchema([], 'document', swiss, true);
 }
 
 export function documentsReadyToSave(values: CheckInWizardValues, swiss: SwissStayRules = NO_SWISS_RULES): boolean {
@@ -240,6 +241,7 @@ export const ISSUE_FIELD_LABEL_KEYS: Readonly<Record<string, string>> = {
 
 export const ISSUE_TEXT_KEYS: Readonly<Record<string, string>> = {
   guest_field_missing: 'checkin.wizard.checks.issue.guest_field_missing',
+  document_number_invalid: 'checkin.wizard.checks.issue.document_number_invalid',
   guest_code_missing: 'checkin.wizard.checks.issue.guest_code_missing',
   octorate_field_missing: 'checkin.wizard.checks.issue.octorate_field_missing',
   guest_field_required: 'checkin.wizard.checks.issue.guest_field_required',

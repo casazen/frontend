@@ -1,5 +1,6 @@
 {
   "checkin": {
+    "guestActions": {"documentTitle": "Corrigez le numéro du document", "documentText": "À l’étape Document, saisissez le numéro figurant sur le document original.", "identityTitle": "Terminez la vérification d’identité", "identityText": "À l’étape Vérification d’identité, suivez les instructions à l’écran."},
     "documentType": {
       "Passport": "Passeport",
       "IdentityCard": "Carte d'identité",

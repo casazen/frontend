@@ -104,11 +104,9 @@ function SaveAndExit({ onSaveAndExit, busy, problem }: SaveAndExitProps) {
 function StepHelp({ step, swiss = false }: { step: CheckInWizardStepId; swiss?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className="flex justify-end">
       <HelpTip title={t(`checkin.wizard.steps.${step}.title`)}>
         {t(swiss ? `checkin.wizard.steps.${step}.helpSwiss` : `checkin.wizard.steps.${step}.help`)}
       </HelpTip>
-    </div>
   );
 }
 
@@ -198,7 +196,8 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
   const swiss = useMemo(() => swissRulesOfState(state), [state]);
   const [initialValues] = useState(() => wizardValuesFromState(state));
   // What the server holds, as the text of the request that saved it: a step saves only when the host changed something since.
-  const [savedSignature, setSavedSignature] = useState(() => guestsSignature(initialValues, statisticalFields, swiss));
+  const [savedSignature, setSavedSignature] = useState(() =>
+    state.guests.some((guest) => guest.saved) ? guestsSignature(initialValues, statisticalFields, swiss) : null);
   const [fieldProblems, setFieldProblems] = useState<GuestFieldProblem[]>([]);
   const [exitProblem, setExitProblem] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
@@ -206,6 +205,8 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
   const blocking = latest.issues.filter((issue) => issue.blocking).length;
   const warnings = latest.issues.length - blocking;
   const isUnchanged = (values: CheckInWizardValues) => guestsSignature(values, statisticalFields, swiss) === savedSignature;
+  const hasChanges = (values: CheckInWizardValues) => guestsSignature(values, statisticalFields, swiss)
+    !== (savedSignature ?? guestsSignature(initialValues, statisticalFields, swiss));
 
   const saveGuests = async (stepId: 'guests' | 'documents', values: CheckInWizardValues): Promise<void> => {
     if (isUnchanged(values)) return;
@@ -232,7 +233,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
 
   const saveAndExit = async (values: CheckInWizardValues): Promise<void> => {
     setExitProblem(null);
-    if (!isUnchanged(values)) {
+    if (hasChanges(values)) {
       const complete = guestsStepSchema(statisticalFields, swiss).safeParse(values).success && documentsReadyToSave(values, swiss);
       if (!complete) {
         setExitProblem(t('checkin.wizard.exitIncomplete'));
@@ -255,6 +256,7 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
     label: t(`checkin.wizard.steps.${id}.label`),
     title: t(`checkin.wizard.steps.${id}.title`),
     purpose: t(`checkin.wizard.steps.${id}.purpose`),
+    headingAction: <StepHelp step={id} swiss={id === 'guests' ? isSwissNotification(latest.guestNotification) : id === 'tax' && !!latest.tax?.switzerland} />,
   });
 
   const steps: WizardStep<CheckInWizardValues>[] = [
@@ -263,57 +265,32 @@ function CheckInWizardForm({ bookingId, state, returnPath }: CheckInWizardFormPr
       ...stepText('guests'),
       schema: guestsStepSchema(statisticalFields, swiss),
       beforeNext: (values) => saveGuests('guests', values),
-      render: ({ form }) => (
-        <>
-          <StepHelp step="guests" swiss={isSwissNotification(latest.guestNotification)} />
-          <GuestsStep bookingId={bookingId} form={form} />
-        </>
-      ),
+      render: ({ form }) => <GuestsStep bookingId={bookingId} form={form} />,
     },
     {
       id: 'documents',
       ...stepText('documents'),
       schema: documentsStepSchema(isUnchanged, swiss),
       beforeNext: (values) => saveGuests('documents', values),
-      render: ({ form }) => (
-        <>
-          <StepHelp step="documents" />
-          <DocumentsStep bookingId={bookingId} form={form} state={latest} source={source} />
-        </>
-      ),
+      render: ({ form }) => <DocumentsStep bookingId={bookingId} form={form} state={latest} source={source} />,
     },
     {
       id: 'checks',
       ...stepText('checks'),
       nextDisabled: blocking > 0,
       nextLabel: blocking === 0 && warnings > 0 ? t('checkin.wizard.checks.continueAnyway') : undefined,
-      render: () => (
-        <>
-          <StepHelp step="checks" />
-          <ChecksStep state={latest} />
-        </>
-      ),
+      render: () => <ChecksStep state={latest} />,
     },
     {
       id: 'tax',
       ...stepText('tax'),
-      render: ({ form }) => (
-        <>
-          <StepHelp step="tax" swiss={!!latest.tax?.switzerland} />
-          <TaxStep bookingId={bookingId} form={form} state={latest} />
-        </>
-      ),
+      render: ({ form }) => <TaxStep bookingId={bookingId} form={form} state={latest} />,
     },
     {
       id: 'send',
       ...stepText('send'),
       nextDisabled: blocking > 0,
-      render: ({ form }) => (
-        <>
-          <StepHelp step="send" />
-          <SendStep bookingId={bookingId} form={form} state={latest} />
-        </>
-      ),
+      render: ({ form }) => <SendStep bookingId={bookingId} form={form} state={latest} />,
     },
   ];
 

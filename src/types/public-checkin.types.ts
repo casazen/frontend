@@ -73,6 +73,7 @@ export interface PublicCheckInContextDto {
   completed: boolean;
   status: GuestCheckInSessionStatus;
   sessionId?: string;
+  documentCorrectionNeeded?: boolean;
   propertyName?: string;
   checkInDate?: string;
   checkOutDate?: string;
