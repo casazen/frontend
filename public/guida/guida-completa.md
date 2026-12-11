@@ -6813,7 +6813,7 @@ No. Prepara l'F24 e i dati: lo versi tu o il tuo commercialista e registri il gi
 
 #### Come si scarica la distinta di pagamento?
 
-Con la gestione distinte attiva, l’agenzia scarica la distinta dal pagamento confermato. Nel portale proprietari, apri Contabilità e scegli Scarica distinta nel rendiconto pubblicato. Ogni pagamento numerato riporta data, valuta e netto. La copia del proprietario identifica i soggiorni con il codice prenotazione. Le fatture dell’agenzia sono disponibili nella stessa pagina.
+Con la gestione distinte attiva, l’agenzia scarica la distinta dal pagamento confermato. Nel portale proprietari, apri Contabilità e scegli Scarica distinta nel rendiconto pubblicato. Ogni pagamento numerato riporta data, valuta e netto. La copia del proprietario identifica i soggiorni con il codice prenotazione. Le fatture dell’agenzia sono disponibili nella stessa pagina. I filtri Rendiconti e distinte e Fatture permettono di scegliere cosa vedere. Con Anteprima puoi leggere le pagine del PDF prima di scaricarlo. In Amministrazione → Chiusura mensile → Fatture ai proprietari, scegli Distinte di pagamento per cercare una distinta per proprietario e mese del pagamento.
 
 #### Il proprietario vede il rendiconto subito?
 

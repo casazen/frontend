@@ -8,13 +8,13 @@ import { useDownloadPayoutSlip } from '@/queries/use-owner-settlement';
 import type { OwnerPayout } from '@/types';
 import { messageOf } from '../owner-accounting-model';
 
-export function PayoutSlip({ payout }: { payout: OwnerPayout }) {
+export function PayoutSlip({ payout, showNumber = true }: { payout: OwnerPayout; showNumber?: boolean }) {
   const { flags } = useFeatureFlags();
   if (!isFeatureEnabled(flags, 'ownerSettlementRules')) return null;
-  return <SlipDownload payout={payout} />;
+  return <SlipDownload payout={payout} showNumber={showNumber} />;
 }
 
-function SlipDownload({ payout }: { payout: OwnerPayout }) {
+function SlipDownload({ payout, showNumber }: { payout: OwnerPayout; showNumber: boolean }) {
   const { t, i18n } = useTranslation();
   const download = useDownloadPayoutSlip();
   const number = typeof payout.slipNumber === 'number' ? payout.slipNumber : null;
@@ -30,7 +30,7 @@ function SlipDownload({ payout }: { payout: OwnerPayout }) {
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2" data-testid="payout-slip">
-      {number !== null ? (
+      {showNumber && number !== null ? (
         <span className="text-sm font-medium" data-testid="payout-slip-number">
           {t('ownerSettlement.slip.number', { number })}
         </span>

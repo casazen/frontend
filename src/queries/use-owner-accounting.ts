@@ -106,11 +106,12 @@ export function useVersionDetail(versionId: string | undefined) {
   });
 }
 
-export function useOwnerPayouts(ownerId: string | undefined, enabled = true) {
+// The agency register passes null for all owners. An unresolved owner on a statement must never request that list.
+export function useOwnerPayouts(ownerId: string | null | undefined, enabled = true) {
   return useQuery({
-    queryKey: ownerAccountingKeys.payouts(ownerId),
-    queryFn: () => ownerAccountingApi.listPayouts(ownerId),
-    enabled: enabled && Boolean(ownerId),
+    queryKey: ownerAccountingKeys.payouts(ownerId ?? undefined),
+    queryFn: () => ownerAccountingApi.listPayouts(ownerId ?? undefined),
+    enabled: enabled && (ownerId === null || Boolean(ownerId)),
     refetchOnMount: 'always' as const,
   });
 }
