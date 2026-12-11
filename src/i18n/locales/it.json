@@ -24140,7 +24140,8 @@
           "In Chiusura mensile › Società e numerazione trovi l’organizzazione e puoi aggiungere altre società con i loro dati, il logo (PNG o JPEG fino a 1 MB), il formato del numero delle fatture e, per ogni anno, la prossima distinta e la prossima fattura, per continuare la numerazione del programma usato prima. Un numero già usato non si può riutilizzare.",
           "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
-          "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta."
+          "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
+          "Nel portale proprietari, apri Contabilità per scaricare la distinta di ogni pagamento confermato e numerato dal rendiconto pubblicato."
         ]
       },
       "team": {

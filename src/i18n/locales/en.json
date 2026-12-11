@@ -24140,7 +24140,8 @@
           "In Month-end close › Companies and numbering you find the organization and can add other companies with their data, the logo (PNG or JPEG up to 1 MB), the format of the invoice number and, for each year, the next slip and the next invoice, to go on with the numbering of the software used before. A number already used cannot be used again.",
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
-          "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip."
+          "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",
+          "In the owner portal, open Accounting to download each confirmed, numbered payout slip from its published statement."
         ]
       },
       "team": {

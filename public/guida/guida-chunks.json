@@ -10618,6 +10618,21 @@
    "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — domanda frequente\n\nDomanda: CasaZen versa la ritenuta?\nRisposta: No. Prepara l'F24 e i dati: lo versi tu o il tuo commercialista e registri il giorno."
   },
   {
+   "id": "chiusura-mensile#come-si-scarica-la-distinta-di-pagamento",
+   "tipo": "faq",
+   "pagina": "chiusura-mensile",
+   "titolo_pagina": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari",
+   "sezione": "Agenzie e proprietari",
+   "chi": [
+    "amministratore"
+   ],
+   "dove": "Amministrazione › Chiusura mensile",
+   "titolo": "Come si scarica la distinta di pagamento?",
+   "url": "/guida/chiusura-mensile.html#come-si-scarica-la-distinta-di-pagamento",
+   "stato": "su-attivazione",
+   "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — domanda frequente\n\nDomanda: Come si scarica la distinta di pagamento?\nRisposta: Con la gestione distinte attiva, l’agenzia scarica la distinta dal pagamento confermato. Nel portale proprietari, apri Contabilità e scegli Scarica distinta nel rendiconto pubblicato. Ogni pagamento numerato riporta data, valuta e netto. La copia del proprietario identifica i soggiorni con il codice prenotazione. Le fatture dell’agenzia sono disponibili nella stessa pagina."
+  },
+  {
    "id": "chiusura-mensile#il-proprietario-vede-il-rendiconto-subito",
    "tipo": "faq",
    "pagina": "chiusura-mensile",
