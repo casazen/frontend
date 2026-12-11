@@ -83,8 +83,8 @@ In **Impostazioni › Portale ospiti** scegli la casa e completi i passaggi (ogn
 |---|---|
 | **Marchio** | Controlli il nome, il logo e il colore che gli ospiti vedranno (si cambiano in [[sito-prenotazione]]) |
 | **Guida della casa** | Scrivi le informazioni per il soggiorno. Puoi premere «Genera suggerimenti» o «Cerca consigli sulla zona» e usarli con «Usa nella bozza della guida» |
-| **Extra dell'host** | Controlli gli extra e i listini che offri; confermi con «Ho verificato gli extra e i prezzi.» |
-| **Fornitori** | Scegli se offrire agli ospiti i servizi dei fornitori regionali di CasaZen (Sì/No) ([[marketplace]]): è una funzione a parte, su attivazione e spenta di partenza |
+| **Extra dell'host** | Con «Nuovo extra» o «Gestisci» apri la finestra guidata per dettagli, prezzo, disponibilità e pubblicazione. Salva l’extra e confermi con «Ho verificato gli extra e i prezzi.» |
+| **Fornitori** | Scegli se offrire agli ospiti i servizi dei fornitori regionali di CasaZen (Sì/No) ([[marketplace]]). Sono disponibili i servizi a prezzo fisso per intervento, IVA inclusa, nella valuta della casa. In «Fornitori di fiducia», «Aggiungi un nuovo fornitore» apre l’invito guidato con email e identificativi facoltativi. È una funzione a parte, su attivazione e spenta di partenza |
 | **Chat** | Imposti le risposte automatiche dalle informazioni della guida; confermi con «Ho verificato le impostazioni della chat.» |
 | **Recensioni** | Scegli se far lasciare una recensione dal portale (Sì/No) |
 | **Regole OTA** | Controlli le condizioni dei canali per i servizi a pagamento; puoi nascondere i servizi a pagamento ai soggiorni Airbnb. Il rispetto delle condizioni resta tua responsabilità |

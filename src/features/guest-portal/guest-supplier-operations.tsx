@@ -1,3 +1,5 @@
+import { Plus, Store } from 'lucide-react';
+import { PortalSetupDialog } from './portal-setup-dialog';
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import { ServiceCatalog } from '@/components/shared/service-catalog/service-catalog';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
@@ -233,7 +235,7 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
     refetchOnWindowFocus: 'always',
   });
   const configured = new Map(offers.filter(offer => offer.hostOrigin).map(offer => [offer.serviceId, offer]));
-  const items = (catalog.data ?? []).filter(item => item.hostOrigin);
+  const items = (catalog.data ?? []).filter(item => item.hostOrigin && item.fixedGuestPrice && (item.priceFromCents ?? 0) > 0);
   return <>
     {catalog.isPending && <p role="status">{t('supplier.trusted.directoryLoading')}</p>}
     {catalog.isError && <p role="alert">{t('supplier.trusted.directoryLoadError')}</p>}
@@ -245,7 +247,7 @@ function TrustedSupplierBrowser({ endpoint, offers, busy, save }: {
           return { id: item.id, name: item.name, seller: item.supplier, summary: item.summary, photo: item.photoUrl,
             category: item.category && getServiceCategoryLabel(item.category, t),
             price: item.priceFromCents == null ? null : item.priceFromCents / 100,
-            priceLabel: item.priceFromCents == null ? undefined : t('supplier.trusted.marketPriceFrom', { price: orderMoney(item.priceFromCents, i18n.language, item.currency) }),
+            priceLabel: item.priceFromCents == null ? undefined : orderMoney(item.priceFromCents, i18n.language, item.currency),
             status: t(enabled ? 'serviceCatalog.visible' : 'serviceCatalog.hidden'), active: enabled };
         })}
         renderAction={id => {
@@ -286,24 +288,42 @@ function TrustedServiceSettings({ item, offer, busy, save }: {
 }
 
 function InviteTrustedSupplier({ endpoint }: { endpoint: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
   const invite = useMutation({
-    mutationFn: (form: HTMLFormElement) => ApiClient.post<void>(`${endpoint}/invite`, { email: email.trim(), ...readSupplierInviteIdentity(form) }),
-    onSuccess: (_, form) => { setEmail(''); form.reset(); },
+    mutationFn: (body: { email: string } & ReturnType<typeof readSupplierInviteIdentity>) =>
+      ApiClient.post<void>(`${endpoint}/invite`, body),
+    onSuccess: () => setOpen(false),
   });
 
   return <div className="grid gap-2">
-    <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(event) => {
-      event.preventDefault();
-      invite.mutate(event.currentTarget);
-    }}>
-      <label>Email del fornitore di fiducia<Input type="email" required maxLength={255} value={email}
-        onChange={(event) => setEmail(event.target.value)} /></label>
-      <div className="sm:col-span-2"><SupplierInviteIdentityFields /></div>
-      <Button className="justify-self-start" variant="outline" disabled={invite.isPending}>Invita fornitore</Button>
-    </form>
-    {invite.isSuccess && <p role="status">Richiesta registrata. Dopo la verifica il fornitore riceverà il link per accettare.</p>}
-    {invite.isError && <p role="alert">Impossibile creare l’invito.</p>}
+    <Button className="justify-self-start" variant="outline" type="button" onClick={() => {
+      invite.reset();
+      setEmail('');
+      setOpen(true);
+    }}><Plus className="size-4" aria-hidden="true" />{t('portalSetupDialog.addSupplier')}</Button>
+    {open && <PortalSetupDialog title={t('portalSetupDialog.addSupplier')}
+      cover={<span className="grid size-14 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Store aria-hidden="true" /></span>}
+      description={t('supplier.trusted.privateDirectory')}
+      steps={[t('portalSetupDialog.contact'), t('supplier.identity.fields')]}
+      busy={invite.isPending} error={invite.isError ? t('supplier.trusted.inviteError') : undefined}
+      finishLabel={t('supplier.trusted.inviteSend')} onClose={() => setOpen(false)}
+      onFinish={form => invite.mutate({ email: email.trim(), ...readSupplierInviteIdentity(form) })}>
+      {step => <>
+        <div hidden={step !== 0}>
+          <label className="grid gap-1">{t('supplier.trusted.inviteEmail')}
+            <Input type="email" autoComplete="email" required maxLength={255} value={email}
+              placeholder={t('supplier.trusted.inviteEmailPlaceholder')} onChange={event => setEmail(event.target.value)} />
+          </label>
+        </div>
+        <div hidden={step !== 1} className="space-y-4">
+          <p className="break-words rounded-lg bg-muted px-3 py-2 text-sm">{t('supplier.trusted.inviteEmail')} · {email}</p>
+          <SupplierInviteIdentityFields />
+        </div>
+      </>}
+    </PortalSetupDialog>}
+    {invite.isSuccess && <p role="status">{t('portalSetupDialog.inviteRecorded')}</p>}
   </div>;
 }
 

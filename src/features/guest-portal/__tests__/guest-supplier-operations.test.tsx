@@ -10,13 +10,13 @@ it('keeps private offers visible and shows the fixed CasaZen commission before a
   const endpoint = '/properties/casa-1/guest-supplier-orders';
   const get = vi.spyOn(ApiClient, 'get').mockImplementation(async (url) => {
     if (url.endsWith('/catalog')) {
-      return [{ id: 'transfer', name: 'Transfer', supplier: 'Mario', orgId: 'mario', hostOrigin: true, commissionBasisPoints: 400 }];
+      return [{ id: 'transfer', name: 'Transfer', supplier: 'Mario', orgId: 'mario', priceFromCents: 5000, fixedGuestPrice: true, hostOrigin: true, commissionBasisPoints: 400 }];
     }
     if (url.endsWith('/marketplace')) {
       return {
         suppliers: [],
         services: [{ id: 'tour', name: 'Tour in barca', category: 'tour', supplierOrgId: 'lago', supplierName: 'Lago', supplierLogoUrl: null,
-          description: null, photoUrl: null, priceFromCents: null, priceOnQuote: true, durationMinutes: null, purchaseCount: 0, rankingScore: null,
+          description: null, photoUrl: null, priceFromCents: 6500, priceOnQuote: false, durationMinutes: null, purchaseCount: 0, rankingScore: null,
           commissionBasisPoints: 1250, configured: true, enabled: false }],
       };
     }
@@ -56,9 +56,9 @@ it('lets the host expose an authorized service at the configured commission', as
   await i18n.changeLanguage('it');
   const endpoint = '/properties/casa-1/guest-supplier-orders';
   const get = vi.spyOn(ApiClient, 'get').mockImplementation(async (url) => url.endsWith('/catalog') ? [
-    { id: 'transfer', name: 'Transfer', orgId: 'mario', supplier: 'Mario', hostOrigin: true, commissionBasisPoints: 0 },
-    { id: 'tour', name: 'Tour', orgId: 'mario', supplier: 'Mario', hostOrigin: true, commissionBasisPoints: 0 },
-    { id: 'dinner', name: 'Cena', orgId: 'anna', supplier: 'Anna', hostOrigin: true, commissionBasisPoints: 0 },
+    { id: 'transfer', name: 'Transfer', orgId: 'mario', supplier: 'Mario', priceFromCents: 5000, fixedGuestPrice: true, hostOrigin: true, commissionBasisPoints: 0 },
+    { id: 'tour', name: 'Tour', orgId: 'mario', supplier: 'Mario', priceFromCents: 5000, fixedGuestPrice: true, hostOrigin: true, commissionBasisPoints: 0 },
+    { id: 'dinner', name: 'Cena', orgId: 'anna', supplier: 'Anna', priceFromCents: 5000, fixedGuestPrice: true, hostOrigin: true, commissionBasisPoints: 0 },
   ] : { offers: [], orders: [] });
   const put = vi.spyOn(ApiClient, 'put').mockResolvedValue({});
   const client = new QueryClient();
@@ -109,6 +109,34 @@ it('lets staff request a partial refund on a marketplace order and keeps the pen
     }));
     expect(await screen.findByText(/Rimborso in elaborazione/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Risolvi controversia' })).not.toBeInTheDocument();
+  } finally {
+    get.mockRestore();
+    post.mockRestore();
+    client.clear();
+  }
+});
+
+it('opens the invitation in a dialog and submits optional identifiers only on the last step', async () => {
+  await i18n.changeLanguage('it');
+  const get = vi.spyOn(ApiClient, 'get').mockImplementation(async url => url.endsWith('/catalog') ? [] : { offers: [], orders: [] });
+  const post = vi.spyOn(ApiClient, 'post').mockResolvedValue({});
+  const client = new QueryClient();
+  try {
+    render(<QueryClientProvider client={client}><GuestSupplierOperations scope={{ role: 'host', propertyId: 'casa-1' }} /></QueryClientProvider>);
+    const open = await screen.findByRole('button', { name: 'Aggiungi un nuovo fornitore' });
+    expect(screen.queryByLabelText('Email fornitore')).not.toBeInTheDocument();
+    fireEvent.click(open);
+    const dialog = within(screen.getByRole('dialog'));
+    fireEvent.change(dialog.getByLabelText('Email fornitore'), { target: { value: 'sample@example.test' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Continua' }));
+    fireEvent.change(dialog.getByLabelText('Partita IVA'), { target: { value: ' TEST123 ' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Indietro' }));
+    expect(dialog.getByLabelText('Email fornitore')).toHaveValue('sample@example.test');
+    fireEvent.click(dialog.getByRole('button', { name: 'Continua' }));
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: 'Invia invito' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(post).toHaveBeenCalledWith('/properties/casa-1/guest-supplier-orders/invite', { email: 'sample@example.test', vatNumber: 'TEST123' });
   } finally {
     get.mockRestore();
     post.mockRestore();

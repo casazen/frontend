@@ -253,7 +253,7 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
               focusField={step === initialStep ? focusField : undefined}
               onSaved={() => { setGuideDraft(undefined); void query.refetch(); }} />
           )}
-          {step === 'extras' && <HostExtrasEditor propertyId={propertyId} suggestions={generate.data?.extras} />}
+          {step === 'extras' && <HostExtrasEditor key={propertyId} propertyId={propertyId} suggestions={generate.data?.extras} />}
           {step === 'suppliers' && flags.guestPortalSupplierServices && <GuestSupplierOperations scope={{ role: 'host', propertyId }} />}
           {step === 'suppliers' && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && (
             <Button type="button" variant="link" asChild className="min-h-11 justify-self-start px-0">
