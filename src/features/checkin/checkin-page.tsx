@@ -137,7 +137,7 @@ export function GuestCheckInFlow({ token, embedded = false, onCompleted, next }:
             </Alert>
           )}
           {identity.progress?.biometricOffered && !identity.progress.operatorRequested &&
-            ['selfie', 'presence', 'retry'].includes(identity.progress.stage) && current !== STEP_IDENTITY && (
+            ['consent', 'document', 'selfie', 'presence', 'retry'].includes(identity.progress.stage) && current !== STEP_IDENTITY && (
               <Alert variant="info" className="mb-4" title={t('checkin.guestActions.identityTitle')} data-testid="guest-identity-reminder">
                 {t('checkin.guestActions.identityText')}
               </Alert>
