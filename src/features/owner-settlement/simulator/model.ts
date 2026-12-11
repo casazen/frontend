@@ -4,6 +4,15 @@ import { SETTLEMENT_CHANNELS, type SettlementChannel, type SettlementDateReferen
 export type Currency = 'EUR' | 'CHF';
 export type Cleaning = 'net' | 'owner' | 'supplier';
 export type ChargeBasis = 'gross' | 'residual' | 'sequential';
+export type DocumentParty = 'owner' | 'manager' | 'omitted';
+export interface DocumentOptions {
+  cleaning: DocumentParty;
+  extras: DocumentParty;
+  touristTax: DocumentParty;
+  commissions: DocumentParty;
+  split: boolean;
+  cedolare: boolean;
+}
 export interface Rule {
   id: string;
   channels: SettlementChannel[];
@@ -22,6 +31,7 @@ export interface Rule {
   monthly: boolean;
   basis: ChargeBasis;
   stayVat: number;
+  documents: DocumentOptions;
 }
 export interface SampleStay {
   id: string;
@@ -84,6 +94,7 @@ export function emptyRule(id: string): Rule {
     monthly: false,
     basis: 'residual',
     stayVat: 0,
+    documents: { cleaning: 'manager', extras: 'manager', touristTax: 'manager', commissions: 'manager', split: true, cedolare: false },
   };
 }
 export function sampleStay(id: string, month: string): SampleStay {
@@ -120,6 +131,60 @@ export function demoScenario(country: 'IT' | 'CH', name: string, fixedName: stri
     rules: [standard],
     stays: [sampleStay('S01', '2026-10')],
   };
+}
+export function demoTemplates(label: (key: string) => string): Scenario[] {
+  const it = demoScenario('IT', label('italianHome'), label('fixedService'));
+  const ch = demoScenario('CH', label('swissHome'), label('fixedService'));
+  const direct: SettlementChannel[] = ['Pms', 'BookingEngine'];
+  const portals = channels.filter((ch) => !direct.includes(ch));
+  const split = (scenario: Scenario, directRate: number): Scenario => {
+    const rule = scenario.rules[0];
+    return {
+      ...scenario,
+      rules: [
+        { ...rule, channels: portals },
+        { ...rule, id: 'R02', channels: direct, ota: directRate, otaVat: 0, withCleaning: false },
+      ],
+    };
+  };
+  const italian = split(it, 0);
+  const swiss = split(ch, 8);
+  const owner: Scenario = {
+    ...italian,
+    id: 'IT-O',
+    name: label('ownerHome'),
+    rules: italian.rules.map((rule) => ({ ...rule, cleaning: 'owner', documents: { ...rule.documents, cleaning: 'owner' } })),
+  };
+  const supplier: Scenario = {
+    ...italian,
+    id: 'IT-F',
+    name: label('supplierHome'),
+    rules: italian.rules.map((rule) => ({ ...rule, cleaning: 'supplier', withCleaning: false, documents: { ...rule.documents, cleaning: 'owner' } })),
+    stays: [{ ...it.stays[0], supplierInvoice: 'DEMO-01' }],
+  };
+  const medium: Scenario = {
+    ...italian,
+    id: 'IT-M',
+    name: label('mediumHome'),
+    rules: [
+      { ...it.rules[0], end: '2026-09-30' },
+      { ...it.rules[0], id: 'R02', channels: ['Pms'], start: '2026-10-01', end: '2026-12-31', pm: 0, ota: 0 },
+      { ...it.rules[0], id: 'R03', start: '2027-01-01' },
+    ],
+    stays: [{ ...it.stays[0], channel: 'Pms', arrival: '2026-09-04', booked: '2026-09-01', cleaning: 0 }],
+  };
+  const directHome: Scenario = {
+    ...swiss,
+    id: 'CH-D',
+    name: label('directHome'),
+    rules: [
+      swiss.rules[0],
+      { ...swiss.rules[1], ota: swiss.rules[0].ota, otaVat: swiss.rules[0].otaVat, end: '2026-09-30' },
+      { ...swiss.rules[1], id: 'R03', start: '2026-10-01' },
+    ],
+    stays: [{ ...ch.stays[0], channel: 'BookingEngine' }],
+  };
+  return [italian, owner, supplier, medium, swiss, directHome];
 }
 export interface BookingLine {
   stay: SampleStay;

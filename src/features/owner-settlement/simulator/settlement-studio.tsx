@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Building2, ChevronDown, CircleCheck, FileText, FolderOpen, Layers3, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { saveBlobAs } from '@/lib/file-download';
 import { asCsv, asPdf, documentKinds, sheets, type DocumentKind } from './documents';
-import { channels, demoScenario, emptyRule, sampleStay, simulate, type Rule, type SampleStay, type Scenario } from './model';
+import { channels, demoTemplates, emptyRule, sampleStay, simulate, type Rule, type SampleStay, type Scenario } from './model';
 import './studio.css';
 
 type Tab = 'configuration' | 'simulation' | 'documents';
@@ -46,9 +46,7 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
   const { t, i18n } = useTranslation();
   const l = (k: string) => t('settlementStudio.' + k);
   const c = (k: string) => t('ownerSettlement.channels.' + k);
-  const [profiles, setProfiles] = useState<Scenario[]>(
-    () => examples ?? [demoScenario('IT', l('italianHome'), l('fixedService')), demoScenario('CH', l('swissHome'), l('fixedService'))],
-  );
+  const [profiles, setProfiles] = useState<Scenario[]>(() => examples ?? demoTemplates(l));
   const [index, setIndex] = useState(0);
   const [tab, setTab] = useState<Tab>('configuration');
   const [section, setSection] = useState<'rules' | 'allocations'>('rules');
@@ -272,6 +270,22 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                                         {check('excludeItem', rule.excludeItem, (excludeItem) => edit({ excludeItem }))}
                                       </>
                                     )}
+                                  </div>
+                                </details>
+                                <details>
+                                  <summary>{l('routing')}</summary>
+                                  <div className="ss-grid">
+                                    {(['cleaning', 'extras', 'touristTax', 'commissions'] as const).map((key) => (
+                                      <div key={key}>
+                                        {choice('target.' + key, rule.documents[key], ['owner', 'manager', 'omitted'], (value) =>
+                                          edit({ documents: { ...rule.documents, [key]: value } }),
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <div className="ss-checks">
+                                    {check('splitReceipt', rule.documents.split, (split) => edit({ documents: { ...rule.documents, split } }))}
+                                    {check('cedolare', rule.documents.cedolare, (cedolare) => edit({ documents: { ...rule.documents, cedolare } }))}
                                   </div>
                                 </details>
                                 <div className="ss-row">

@@ -21597,6 +21597,21 @@
     }
   },
   "settlementStudio": {
+    "ownerHome": "Pulizie del proprietario",
+    "supplierHome": "Pulizie fatturate al gestore",
+    "mediumHome": "Affitto medio via PMS",
+    "directHome": "Canale diretto con cambio tariffa",
+    "routing": "Destinazione nei documenti",
+    "omitted": "Fuori documento",
+    "splitReceipt": "Dividi le voci nella ricevuta",
+    "cedolare": "Cedolare secca dichiarata (annotazione)",
+    "commissionMemo": "Commissione a memoria, esclusa dal totale ospite",
+    "target": {
+      "cleaning": "Pulizie in",
+      "extras": "Altri extra in",
+      "touristTax": "Tassa soggiorno in",
+      "commissions": "Commissioni in"
+    },
     "title": "Rendicontazione proprietari",
     "administration": "Amministrazione",
     "accounting": "Contabilità",

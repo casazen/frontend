@@ -21597,6 +21597,21 @@
     }
   },
   "settlementStudio": {
+    "ownerHome": "Owner cleaning",
+    "supplierHome": "Invoiced supplier cleaning",
+    "mediumHome": "Medium-term PMS stay",
+    "directHome": "Direct channel rate change",
+    "routing": "Document routing",
+    "omitted": "Outside document",
+    "splitReceipt": "Itemize receipt components",
+    "cedolare": "Declared flat-rate tax (annotation)",
+    "commissionMemo": "Commission for reference, outside guest total",
+    "target": {
+      "cleaning": "Cleaning document",
+      "extras": "Extras document",
+      "touristTax": "Tourist tax document",
+      "commissions": "Commission document"
+    },
     "title": "Owner settlements",
     "administration": "Administration",
     "accounting": "Accounting",

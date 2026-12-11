@@ -41,14 +41,23 @@ export function sheets(s: Scenario, r: Result, locale: string, t: TFunction): Re
   const receipt: [string, string][] = [];
   for (const l of r.lines) {
     const tag = l.stay.id + ' · ';
-    receipt.push(
-      [tag + label('stay'), amount(l.stay.stay)],
-      [tag + label('cleanGross') + ' · ' + label(l.rule.cleaning === 'net' ? 'managerNet' : l.rule.cleaning), amount(l.stay.cleaning)],
-      [tag + label('extraGross') + ' · ' + label(s.extrasOwner ? 'owner' : 'manager'), amount(l.stay.extras)],
-      [tag + label('touristTax'), amount(l.stay.touristTax)],
-    );
+    const targets = l.rule.documents;
+    const routed = [
+      { key: 'stay', party: 'owner', amount: l.stay.stay },
+      { key: 'cleanGross', party: targets.cleaning, amount: l.stay.cleaning },
+      { key: 'extraGross', party: targets.extras, amount: l.stay.extras },
+      { key: 'touristTax', party: targets.touristTax, amount: l.stay.touristTax },
+    ];
+    if (targets.split) for (const v of routed) receipt.push([tag + label(v.key) + ' · ' + label(v.party), amount(v.amount)]);
+    else
+      for (const party of ['owner', 'manager', 'omitted']) {
+        const total = routed.filter((v) => v.party === party).reduce((sum, v) => sum + v.amount, 0);
+        if (total) receipt.push([tag + label(party), amount(total)]);
+      }
+    receipt.push([tag + label('commissionMemo') + ' · ' + label(targets.commissions), amount(l.ota)]);
     if (l.stay.supplierInvoice) receipt.push([label('supplierInvoice'), l.stay.supplierInvoice]);
   }
+  for (const c of r.charges) receipt.push([c.rule.id + ' · ' + label('commissionMemo') + ' · ' + label(c.rule.documents.commissions), amount(c.ota)]);
   receipt.push([label('guestTotal'), amount(r.gross + r.tax)]);
   const rules: [string, string][] = [];
   for (const rule of s.rules) {
@@ -63,6 +72,12 @@ export function sheets(s: Scenario, r: Result, locale: string, t: TFunction): Re
       [label('excludeItem'), label(rule.excludeItem ? 'yes' : 'no')],
       [label('deduct'), label(rule.deduct ? 'yes' : 'no')],
       [label('stayVat'), percent(rule.stayVat)],
+      ...(['cleaning', 'extras', 'touristTax', 'commissions'] as const).map((key): [string, string] => [
+        label('target.' + key),
+        label(rule.documents[key]),
+      ]),
+      [label('splitReceipt'), label(rule.documents.split ? 'yes' : 'no')],
+      [label('cedolare'), label(rule.documents.cedolare ? 'yes' : 'no')],
     );
   }
   rules.push(
