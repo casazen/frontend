@@ -25,6 +25,7 @@ export interface Payment {
   method: PaymentMethod;
   stripePaymentIntentId?: string;
   stripeChargeId?: string;
+  lastReminderQueuedAt?: string | null;
   refundedAmount?: number;
   description?: string;
   otaWithholdingTax?: number;
@@ -127,4 +128,25 @@ export interface RevenueAnalytics {
   totalBookings: number;
   averageBookingValue: number;
   data: RevenueData[];
+}
+
+export interface PaymentRecoveryOptions {
+  currency: string;
+  reminder: 'link' | 'offline' | null;
+  recipient: string | null;
+  card: { brand: string; last4: string; reference: string } | null;
+  cardCheckFailed: boolean;
+  lastReminderQueuedAt: string | null;
+}
+
+export type RecoveryAction = 'reminder' | 'charge';
+export type RecoveryOutcome = 'queued' | 'collected' | 'processing' | 'guestRequired' | 'canceled';
+
+export interface PaymentRecoveryRequest {
+  amount: number;
+  currency: string;
+  requestId: string;
+  lastReminderQueuedAt: string | null;
+  cardReference?: string;
+  recipient?: string;
 }

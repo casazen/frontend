@@ -23712,6 +23712,41 @@
     "withoutArea": "{{page}} · CasaZen"
   },
   "payment": {
+    "recovery": {
+      "title": "Payment recovery",
+      "toCollect": "Amount to collect",
+      "booking": "Booking",
+      "viewBooking": "View booking",
+      "created": "Payment created",
+      "lastReminder": "Last reminder queued",
+      "stripe": "Stripe details",
+      "linkDescription": "Booking payment link",
+      "loading": "Checking available actions…",
+      "loadError": "Could not check the available actions.",
+      "retry": "Try again",
+      "reminderTitle": "Payment reminder",
+      "remind": "Send reminder",
+      "linkHint": "Email the guest a link to pay.",
+      "offlineHint": "Remind the guest to pay as agreed.",
+      "unavailableReminder": "A reminder is unavailable for this payment.",
+      "missingEmail": "Add an email address to the guest’s profile.",
+      "cardTitle": "Guarantee card",
+      "charge": "Charge card",
+      "noCard": "No eligible card for this payment.",
+      "cardCheckFailed": "The card could not be verified right now.",
+      "confirmCharge": "Charge {{amount}} to the saved card {{card}} for this booking?",
+      "confirmLink": "Email {{email}} a reminder with a link to pay {{amount}}.",
+      "confirmOffline": "Email {{email}} a reminder to pay {{amount}} using the agreed method.",
+      "chargeAmount": "Charge {{amount}}",
+      "actionError": "The operation could not be confirmed. Refresh the payment and check its status.",
+      "outcomes": {
+        "queued": "Reminder queued for delivery.",
+        "collected": "Payment confirmed by Stripe.",
+        "processing": "Charge processing. The status will update when Stripe confirms.",
+        "guestRequired": "The guest needs to complete the payment. Send a reminder with the payment link.",
+        "canceled": "Stripe canceled the payment."
+      }
+    },
     "status": {
       "Pending": "Pending",
       "Processing": "Processing",
@@ -24253,6 +24288,7 @@
         "keywords": "stripe refunds revenue conversation whatsapp",
         "steps": [
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
+          "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",
           "Available methods depend on your organisation and booking site configuration. A booking or payment request alone does not prove payment was received.",
           "In the Payment tab of the booking, when issuing is on, you find the Fiscal documents: for each one what it contains and who it is made out to; its name opens the page of the document, with the booking and the related documents. Select “All fiscal documents” to see only documents for this booking. Next to them is the Invoice data: who the documents are made out to and where the data comes from (your channel manager, the guest at check-in, edited by you). Check or correct the data with the button of the section; people who do not manage payments can read it but not change it. The guest can ask for an invoice at check-in and write their data: if they leave it empty, add it yourself.",

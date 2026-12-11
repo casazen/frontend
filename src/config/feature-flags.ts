@@ -56,6 +56,7 @@ export type FeatureFlagKey =
   | 'ownerCloseDeadlineAlerts'
   | 'askActions'
   | 'staySupplements'
+  | 'paymentRecovery'
   | 'ownerSettlementRules'
   | 'checkInSoftOptIn';
 
@@ -369,6 +370,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * the server and the backend answers 404 to every one of those endpoints.
    */
   ownerSettlementRules: false,
+  paymentRecovery: false,
   /**
    * The soft opt-in of the stay (backend `CheckInSoftOptIn`), off until the product owner turns it on: on, the check-in shows the guest who
    * booked the soft opt-in notice with an unticked box to object (when the context carries `softOptInNoticeVersion`) and an e-mail consent box
