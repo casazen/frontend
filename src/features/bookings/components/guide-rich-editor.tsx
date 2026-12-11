@@ -50,7 +50,7 @@ export function GuideRichEditor(props: Props) {
       state: EditorState.create({ doc: documentFor(initial), plugins: [history(), keys, keymap(baseKeymap)] }),
       editable: () => !latest.current.disabled,
       attributes: () => ({ id: latest.current.id, role: 'textbox', 'aria-label': latest.current.title, 'aria-multiline': 'true',
-        class: 'guide-prose min-h-24 px-3 py-2 text-sm outline-none' }),
+        class: 'guide-prose min-h-40 px-3 py-3 text-sm outline-none sm:min-h-48' }),
       transformPastedHTML: sanitizeGuideClipboard,
       nodeViews: { media: node => previewMedia(node, initial.endpoint, sources.get(node.attrs.file), latest.current.title) },
       handleDOMEvents: {

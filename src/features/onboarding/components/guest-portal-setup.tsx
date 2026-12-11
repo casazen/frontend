@@ -71,7 +71,7 @@ export function GuestPortalSetupEntry() {
         <DialogTrigger asChild>
           <Button type="button" className="min-h-11">{t('guestPortal.setup.open')}</Button>
         </DialogTrigger>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-2xl sm:has-[[data-setup-step=guide]]:max-w-[calc(100%-3rem)]">
           <header className="space-y-1">
             <DialogTitle>{t('guestPortal.setup.title')}</DialogTitle>
             <DialogDescription>{t('guestPortal.setup.subtitle')}</DialogDescription>
@@ -186,7 +186,7 @@ function PropertySetup({ propertyId, initialStep, focusField }: { propertyId: st
       </ol>
       {complete && <p role="status" className="rounded-md border bg-muted p-3 font-medium">{t('guestPortal.setup.complete')}</p>}
       {step && (
-        <section className="grid gap-3" aria-labelledby="guest-portal-step">
+        <section data-setup-step={step} className="grid min-w-0 gap-3" aria-labelledby="guest-portal-step">
           <h3 id="guest-portal-step" className="text-lg font-semibold">{t(`guestPortal.setup.${step}`)}</h3>
           <p className="text-sm text-muted-foreground">{t(`guestPortal.setup.${step}Note`)}</p>
           {step === 'brand' && (
