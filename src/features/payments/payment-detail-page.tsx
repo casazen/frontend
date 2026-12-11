@@ -1,211 +1,134 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CalendarDays, ChevronDown, Clock, Coins, Undo2 } from 'lucide-react';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BrandLogo } from '@/components/shared/brand-logo';
-import { ErrorState } from '@/components/shared/error-state';
-import { getHttpStatus } from '@/lib/api-errors';
+import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { usePayment } from '@/queries/use-payments';
-import { formatDate, formatCurrency } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { PAYMENT_STATUS_VARIANTS } from './schemas/payment.schema';
 import { getPaymentStatusLabel, getPaymentMethodLabel } from '@/lib/i18n-labels';
-import { CalendarDays, Clock3, ReceiptText, Undo2 } from 'lucide-react';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { RefundDialog } from './components/refund-dialog';
 import { PaymentRefundsCard } from './components/payment-refunds-card';
+import { BrandLogo } from '@/components/shared/brand-logo';
+import { ErrorState } from '@/components/shared/error-state';
+import { getHttpStatus } from '@/lib/api-errors';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PaymentMethodName } from './components/payment-method-name';
+import { PaymentRecovery } from './components/payment-recovery';
 
 export function PaymentDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
-  const { data: payment, isLoading, isError, error, refetch } = usePayment(id!);
+  const { id = '' } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const { data: payment, isLoading, isError, error, refetch } = usePayment(id);
+  const { flags } = useFeatureFlags();
   const { hasPermission } = useWorkspace();
   const [refundOpen, setRefundOpen] = useState(false);
 
-  if (isLoading) {
-    return <LoadingScreen message={t('payment.detail.loading')} className="h-auto flex-1" />;
-  }
+  if (isLoading) return <LoadingScreen message={t('payment.detail.loading')} className="h-auto flex-1" />;
+  if (isError && getHttpStatus(error) !== 404) return (
+    <AppShell><ErrorState title={t('payment.list.loadError')} error={error} onRetry={() => void refetch()} /></AppShell>
+  );
+  if (!payment || getHttpStatus(error) === 404) return (
+    <AppShell><div className="py-12 text-center">
+      <h2 className="mb-2 text-2xl font-bold">{t('payment.detail.notFound')}</h2>
+      <p className="text-muted-foreground">{t('payment.detail.notFoundDescription')}</p>
+    </div></AppShell>
+  );
 
-  if (isError && getHttpStatus(error) !== 404) {
-    return (
-      <AppShell>
-        <ErrorState title={t('payment.list.loadError')} error={error} onRetry={() => void refetch()} />
-      </AppShell>
-    );
-  }
-
-  if (!payment || getHttpStatus(error) === 404) {
-    return (
-      <AppShell>
-        <div className="text-center py-12">
-          <h2 className="text-2xl font-bold mb-2">{t('payment.detail.notFound')}</h2>
-          <p className="text-muted-foreground">{t('payment.detail.notFoundDescription')}</p>
-        </div>
-      </AppShell>
-    );
-  }
-
-  const statusLabel = getPaymentStatusLabel(payment.status, t);
-  const statusVariant = PAYMENT_STATUS_VARIANTS[payment.status] || PAYMENT_STATUS_VARIANTS.Pending;
-  const methodLabel = getPaymentMethodLabel(payment.method, t);
-  const isStripePayment = Boolean(payment.stripePaymentIntentId);
-  const canRefund =
-    isStripePayment &&
-    (payment.status === 'Completed' || payment.status === 'PartiallyRefunded') &&
-    hasPermission('short-rent', 'payment.write');
+  const open = payment.status === 'Pending' || payment.status === 'Failed';
+  const collected = ['Completed', 'PartiallyRefunded', 'Refunded'].includes(payment.status);
+  const canWrite = hasPermission('short-rent', 'payment.write');
+  const canRefund = canWrite && payment.stripePaymentIntentId && ['Completed', 'PartiallyRefunded'].includes(payment.status);
+  const money = (amount: number) => formatCurrency(amount, payment.currency || 'EUR', i18n.language);
+  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const title = t('payment.detail.title') + payment.id.slice(0, 8);
+  const history = [
+    { label: t('payment.recovery.created'), at: payment.createdAt },
+    ...(payment.lastReminderQueuedAt ? [{ label: t('payment.recovery.lastReminder'), at: payment.lastReminderQueuedAt }] : []),
+  ];
+  if (!history.some(event => Math.abs(Date.parse(event.at) - Date.parse(payment.updatedAt)) < 1000))
+    history.push({ label: t('payment.detail.lastUpdated'), at: payment.updatedAt });
+  history.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <PageHeader
-          title={`${t('payment.detail.title')}${payment.id.slice(0, 8)}`}
-          description={t('payment.detail.description')}
-          crumbs="auto"
-          action={
-            <div className="flex flex-wrap gap-2">
-              {canRefund && (
-                <Button variant="outline" onClick={() => setRefundOpen(true)}>
-                  <Undo2 className="mr-2 h-4 w-4" />
-                  {t('payment.refund.action')}
-                </Button>
-              )}
-              {payment.bookingId && hasPermission('short-rent', 'booking.read') ? (
-                <Button asChild variant="outline">
-                  <Link to={`/app/short-rent/bookings/${payment.bookingId}`}>
-                    <CalendarDays aria-hidden="true" className="size-4" />
-                    {t('marketplace.viewBooking')}
-                  </Link>
-                </Button>
-              ) : null}
-            </div>
-          }
-        />
-
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="md:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2"><ReceiptText aria-hidden="true" className="size-5 text-primary" />{t('payment.detail.paymentInformation')}</CardTitle>
-                  <Badge variant={statusVariant} className="text-base px-3 py-1">
-                    {statusLabel}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
-                  <div className="text-sm text-muted-foreground mb-1">{t('payment.detail.amount')}</div>
-                  <div className="break-words text-4xl font-semibold tracking-tight tabular-nums">
-                    {formatCurrency(payment.amount, payment.currency)}
-                  </div>
-                </div>
-
-                {payment.withholdingTaxApplied && (
-                  <div data-testid="fiscal-payment-withholding" className="text-sm text-muted-foreground">
-                    {t('fiscal.reports.totals', {
-                      gross: payment.amount,
-                      net: payment.netAmountAfterWithholding ?? payment.amount,
-                    })}
-                    {payment.otaWithholdingTax != null && (
-                      <span> — {payment.otaWithholdingTax}</span>
-                    )}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-4 pt-3 border-t">
-                  <div>
-                    <div className="text-sm text-muted-foreground">{t('payment.detail.paymentMethod')}</div>
-                    <div className="font-medium" data-testid="payment-detail-method">
-                      <PaymentMethodName method={payment.method} name={methodLabel} />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-sm text-muted-foreground">{t('payment.detail.date')}</div>
-                    <div className="font-medium">{formatDate(payment.createdAt, 'PPp')}</div>
-                  </div>
-                </div>
-
-                {payment.description && (
-                  <div className="pt-3 border-t">
-                    <div className="text-sm text-muted-foreground mb-1">{t('payment.detail.description')}</div>
-                    <p className="text-sm">{payment.description}</p>
-                  </div>
-                )}
-
-                {payment.refundedAmount && payment.refundedAmount > 0 && (
-                  <div className="pt-3 border-t">
-                    <div className="text-sm text-muted-foreground mb-1">{t('payment.detail.refundedAmount')}</div>
-                    <div className="text-lg font-medium text-destructive">
-                      -{formatCurrency(payment.refundedAmount, payment.currency)}
-                    </div>
-                    <div className="text-sm text-muted-foreground mt-1">
-                      {t('payment.detail.net')} {formatCurrency(payment.amount - payment.refundedAmount, payment.currency)}
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {(payment.stripePaymentIntentId || payment.stripeChargeId) && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex flex-wrap items-center gap-2">
-                    <BrandLogo brand="Stripe" variant="chip" />
-                    {t('payment.detail.stripeInformation')}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {payment.stripePaymentIntentId && (
-                    <div>
-                      <div className="text-sm text-muted-foreground">{t('payment.detail.paymentIntentId')}</div>
-                      <div className="break-all font-mono text-sm">{payment.stripePaymentIntentId}</div>
-                    </div>
-                  )}
-                  {payment.stripeChargeId && (
-                    <div>
-                      <div className="text-sm text-muted-foreground">{t('payment.detail.chargeId')}</div>
-                      <div className="break-all font-mono text-sm">{payment.stripeChargeId}</div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
+      <div className="space-y-5">
+        <PageHeader title={title} crumbs="auto" action={
+          <div className="flex flex-wrap gap-2">
+            {canRefund && <Button variant="outline" onClick={() => setRefundOpen(true)}>
+              <Undo2 aria-hidden="true" className="size-4" />{t('payment.refund.action')}
+            </Button>}
+            {payment.bookingId && hasPermission('short-rent', 'booking.read') && <Button asChild variant="outline" className="min-h-11">
+              <Link to={`/app/short-rent/bookings/${payment.bookingId}`}>
+                <CalendarDays aria-hidden="true" className="size-4" />{t('payment.recovery.viewBooking')}
+              </Link>
+            </Button>}
           </div>
-
-          <div className="space-y-6">
-            {isStripePayment && <PaymentRefundsCard paymentId={payment.id} currency={payment.currency} />}
-
-            <Card>
-              <CardHeader>
-                <CardTitle>{t('payment.detail.bookingDetails')}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div>
-                  <div className="text-sm text-muted-foreground">{t('payment.detail.bookingId')}</div>
-                  <div className="break-all font-medium">{payment.bookingId}</div>
-                </div>
-              </CardContent>
+        } />
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-4">
+            <Card className="p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-lg font-semibold">
+                  <Coins aria-hidden="true" className="size-5 text-primary" />
+                  {t(open ? 'payment.recovery.toCollect' : 'payment.detail.amount')}
+                </h2>
+                <Badge variant={PAYMENT_STATUS_VARIANTS[payment.status]} className="gap-2">
+                  <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+                  {getPaymentStatusLabel(payment.status, t)}
+                </Badge>
+              </div>
+              <p className="mt-4 rounded-xl border border-primary/15 bg-primary/5 px-5 py-5 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+                {money(payment.amount)}
+              </p>
+              {open && canWrite && flags.paymentRecovery && payment.bookingId && <PaymentRecovery key={payment.id} payment={payment} />}
+              {payment.withholdingTaxApplied && <p data-testid="fiscal-payment-withholding" className="mt-4 text-sm">
+                {t('fiscal.reports.totals', { gross: payment.amount, net: payment.netAmountAfterWithholding ?? payment.amount })}
+                {payment.otaWithholdingTax != null && ` · ${money(payment.otaWithholdingTax)}`}
+              </p>}
+              {(payment.refundedAmount ?? 0) > 0 && <div className="mt-4 border-t pt-4 text-sm">
+                <p>{t('payment.detail.refundedAmount')} · {money(payment.refundedAmount!)}</p>
+                <p>{t('payment.detail.net')} {money(payment.amount - payment.refundedAmount!)}</p>
+              </div>}
             </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2"><Clock3 aria-hidden="true" className="size-5 text-primary" />{t('payment.detail.timeline')}</CardTitle>
-              </CardHeader>
-              <CardContent className="ml-6 space-y-4 border-l-2 border-primary/25 pl-4 text-sm">
-                <div>
-                  <div className="text-muted-foreground">{t('payment.detail.created')}</div>
-                  <div>{formatDate(payment.createdAt, 'PPp')}</div>
-                </div>
-                <div>
-                  <div className="text-muted-foreground">{t('payment.detail.lastUpdated')}</div>
-                  <div>{formatDate(payment.updatedAt, 'PPp')}</div>
-                </div>
-              </CardContent>
+            {(payment.stripePaymentIntentId || payment.stripeChargeId) && <details className="group rounded-lg border bg-card text-card-foreground shadow-sm">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 font-semibold focus-visible:outline-ring sm:px-6">
+                <span className="flex flex-wrap items-center gap-2"><BrandLogo brand="Stripe" variant="chip" />{t('payment.recovery.stripe')}</span><ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+              </summary>
+              <dl className="space-y-3 border-t px-5 py-4 text-sm sm:px-6">
+                {payment.stripePaymentIntentId && <div><dt className="text-muted-foreground">{t('payment.detail.paymentIntentId')}</dt><dd className="break-all font-mono">{payment.stripePaymentIntentId}</dd></div>}
+                {payment.stripeChargeId && <div><dt className="text-muted-foreground">{t('payment.detail.chargeId')}</dt><dd className="break-all font-mono">{payment.stripeChargeId}</dd></div>}
+              </dl>
+            </details>}
+            {collected && payment.stripePaymentIntentId && <PaymentRefundsCard paymentId={payment.id} currency={payment.currency} />}
+          </div>
+          <div className="min-w-0 space-y-4">
+            <Card className="p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 text-lg font-semibold"><CalendarDays aria-hidden="true" className="size-5" />{t('payment.recovery.booking')}</h2>
+              <dl className="mt-4 divide-y text-sm">
+                <div className="pb-3"><dt className="text-muted-foreground">{t('payment.detail.bookingId')}</dt>
+                  <dd className="mt-1 break-all">{payment.bookingId}</dd></div>
+                <div className="py-3"><dt className="text-muted-foreground">{t('payment.detail.paymentMethod')}</dt>
+                  <dd className="mt-1" data-testid="payment-detail-method"><PaymentMethodName method={payment.method} name={getPaymentMethodLabel(payment.method, t)} /></dd></div>
+                {payment.description && <div className="pt-3"><dt className="text-muted-foreground">{t('payment.detail.description')}</dt>
+                  <dd className="mt-1 break-words">{payment.description === 'Payment link of a host booking' ? t('payment.recovery.linkDescription') : payment.description}</dd></div>}
+              </dl>
+            </Card>
+            <Card className="p-5 sm:p-6">
+              <h2 className="flex items-center gap-2 text-lg font-semibold"><Clock aria-hidden="true" className="size-5" />{t('payment.detail.timeline')}</h2>
+              <ol className="mt-4 space-y-3 border-l pl-4 text-sm">
+                {history.map(event => <li key={event.label} className="relative">
+                  <span aria-hidden="true" className="absolute -left-[1.22rem] top-1.5 size-1.5 rounded-full bg-primary" />
+                  <p className="font-medium">{event.label}</p>
+                  <time className="text-muted-foreground" dateTime={event.at}>{date.format(new Date(event.at))}</time>
+                </li>)}
+              </ol>
             </Card>
           </div>
         </div>

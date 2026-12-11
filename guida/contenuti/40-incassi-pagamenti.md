@@ -19,12 +19,19 @@ Per far pagare online gli ospiti serve collegare **Stripe** in **Impostazioni �
 
 > **Attenzione:** se annulli tu una prenotazione pagata con carta, CasaZen rimborsa sempre **tutto** ciò che l'ospite ha pagato con carta, e l'annullamento e il rimborso non si possono annullare né ritirare. Quando annulli tu non esiste un rimborso parziale: vedi [[incassi#annullare-una-prenotazione-e-rimborsare-chi-ha-pagato]].
 
+## Recuperare un pagamento aperto
+
+Apri il pagamento in **Affitti brevi › Incassi**. Con **Invia sollecito** controlla l’importo e l’indirizzo dell’ospite, poi conferma. Per i pagamenti online compatibili l’email contiene il link al saldo. La cronologia indica quando il sollecito viene messo in coda.
+
+Se la prenotazione ha una carta in garanzia utilizzabile, scegli **Incassa da carta**. Controlla l’importo e le ultime quattro cifre, poi conferma l’addebito. Se il pagamento è in elaborazione, attendi l’esito. Se la banca richiede l’autenticazione, invita l’ospite a completare il pagamento tramite il link disponibile.
+
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
 | Elenco dei pagamenti | Mostra incassi, pagamenti da incassare e rimborsi, con i numeri del mese | Incassi | gestore, amministratore | Disponibile | Controllare cosa hai incassato e cosa aspetti |
 | Registro per prenotazione e periodo | Una riga per ogni incasso, con commissione, netto, giorno di accredito e documento fiscale | Incassi › «Per prenotazione e periodo» | gestore, amministratore | Disponibile | Vedere gli incassi di un periodo con commissioni e accrediti |
 | Dettaglio di un pagamento | Importo, metodo, stato, rimborsi e cronologia | Incassi › apri un pagamento | gestore, amministratore | Disponibile | Trovare un pagamento |
+| Recupero crediti | Invia un sollecito o incassa da una carta in garanzia utilizzabile | Incassi › apri un pagamento da incassare | gestore con permesso di incasso | Se attivato | Recuperare un pagamento aperto |
 | Registra incasso | Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico) | Incassi › menu della riga › «Registra incasso», oppure dalla prenotazione | gestore, amministratore | Disponibile | Registrare un incasso ricevuto fuori da CasaZen |
 | Link di pagamento | Manda all'ospite un link per pagare il saldo con la carta | Scheda della prenotazione › «Link di pagamento» | gestore, amministratore | Disponibile | Inviare il link di pagamento a un ospite |
 | Collegamento a Stripe | Collega il conto che riceve i pagamenti online degli ospiti | Impostazioni › Stripe Connect («Incassi online») | amministratore | Disponibile | Collegare Stripe per ricevere i pagamenti online |
