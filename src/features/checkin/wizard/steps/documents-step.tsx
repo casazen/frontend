@@ -226,7 +226,15 @@ export function DocumentsStep({ bookingId, form, state, source }: DocumentsStepP
       {leaders.map(({ index, level }) => (
         <div key={index} className="space-y-3">
           {state.capabilities.documentReading && <DocumentPhotoReader bookingId={bookingId} form={form} index={index} />}
-          <StayGuestDocumentFields index={index} source={source} level={level} reuseDocument invalidStoredNumber={state.issues.some((issue) => issue.position === index && issue.code === 'document_number_invalid')} />
+          <StayGuestDocumentFields
+            index={index}
+            source={source}
+            level={level}
+            reuseDocument
+            invalidStoredNumberMessage={state.issues.some((issue) => issue.position === index && issue.code === 'document_number_invalid')
+              ? t('checkin.wizard.documents.invalidOnFile')
+              : undefined}
+          />
         </div>
       ))}
     </div>
