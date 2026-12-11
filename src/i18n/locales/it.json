@@ -21607,6 +21607,7 @@
     }
   },
   "settlementStudio": {
+    "studioSection": "Sezione del simulatore",
     "amountDetails": "Dettaglio importi",
     "propertyTab": "Regole dell’immobile",
     "studioTab": "Simulatore",

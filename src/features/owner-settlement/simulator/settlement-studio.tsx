@@ -13,7 +13,12 @@ import { saveBlobAs } from '@/lib/file-download';
 import { asCsv, asPdf, documentKinds, sheets, type DocumentKind } from './documents';
 import { channels, demoTemplates, emptyRule, sampleStay, simulate, type Rule, type SampleStay, type Scenario } from './model';
 
-type Tab = 'configuration' | 'simulation' | 'documents';
+const sections = [
+  { value: 'configuration', icon: SlidersHorizontal },
+  { value: 'simulation', icon: Layers3 },
+  { value: 'documents', icon: FolderOpen },
+] as const;
+type Tab = (typeof sections)[number]['value'];
 function Numeric({
   value,
   onChange,
@@ -141,19 +146,19 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
             ))}
           </Select>
         </Field>
+        <Select aria-label={l('studioSection')} wrapperClassName="sm:hidden" value={tab} onChange={(e) => setTab(e.target.value as Tab)}>
+          {sections.map(({ value }) => (
+            <option key={value} value={value}>
+              {l(value)}
+            </option>
+          ))}
+        </Select>
         <Segmented<Tab>
-          label={l('studioTab')}
+          className="hidden sm:inline-flex"
+          label={l('studioSection')}
           value={tab}
           onValueChange={setTab}
-          options={[
-            {
-              value: 'configuration',
-              label: l('configuration'),
-              icon: SlidersHorizontal,
-            },
-            { value: 'simulation', label: l('simulation'), icon: Layers3 },
-            { value: 'documents', label: l('documents'), icon: FolderOpen },
-          ]}
+          options={sections.map(({ value, icon }) => ({ value, icon, label: l(value) }))}
         />
       </div>
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(15rem,0.45fr)]">
@@ -170,6 +175,7 @@ export function SettlementStudio({ examples }: { examples?: Scenario[] }) {
                 <Badge variant="outline">{l('workspace')}</Badge>
               </div>
               <Segmented
+                className="flex-wrap"
                 label={l('configuration')}
                 value={section}
                 onValueChange={setSection}

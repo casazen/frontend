@@ -21607,6 +21607,7 @@
     }
   },
   "settlementStudio": {
+    "studioSection": "Simulator section",
     "amountDetails": "Amount details",
     "propertyTab": "Property rules",
     "studioTab": "Simulator",
