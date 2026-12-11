@@ -6456,6 +6456,7 @@
         "Alloggiati": "Alloggiati Web",
         "ApprovalPending": "Waiting for your answer",
         "Arrived": "Arrival registered",
+        "CheckoutWizardStarted": "Guided check-out started",
         "Cancelled": "Booking cancelled",
         "CheckedOut": "Departure registered",
         "CheckInLinkSent": "Check-in link sent",
@@ -6470,6 +6471,7 @@
         "RequestReceived": "Request received"
       },
       "label": "Booking history",
+      "guidedCheckoutHelp": "If automatic departure is enabled, CasaZen registers departure even while guided check-out is open.",
       "linkState": {
         "Completed": "Online check-in completed",
         "Expired": "The link has expired",
@@ -24234,6 +24236,7 @@
         "steps": [
           "In Stay, choose “Request housekeeping”. Check the property and departure date, choose a supplier and time, then review the request. After reloading, confirm availability again and re-enter any notes. From the confirmation, track the request or return to the booking.",
           "Open Bookings to use the list or calendar. Check the property, dates, party size, status and amounts before creating or editing a stay.",
+          "Open a booking and choose the History tab next to Payment to see when guided check-out started and when departure was registered. If automatic departure is enabled, CasaZen also closes stays with an unfinished guided check-out.",
           "From the Dashboard, under Today, choose one property or all assigned properties. In arrivals, select the check-in link to open Documents for the booking. Check the property, dates and status. If data is partial, open the source record before acting. Arrival dates use Rome time.",
           "Use manual calendar blocks to close unavailable dates. A calendar block does not necessarily include a full booking or guest details.",
           "Check booking details before recording arrival. The check-in link lets guests complete required information; completing it does not submit an Alloggiati report.",

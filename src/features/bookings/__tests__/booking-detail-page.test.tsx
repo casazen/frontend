@@ -20,7 +20,7 @@ import { BookingDetailPage } from '../booking-detail-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({
-  bookingsApi: { getById: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn() },
+  bookingsApi: { getById: vi.fn(), getTimeline: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn() },
 }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/api/compliance.api', async (importOriginal) => ({
@@ -594,6 +594,11 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
   // UI-07 (Tabs): the tabs are links with the tab in the address, so that the other parameters stay and the address can be shared.
   it('BookingDetailPage_Tabs_AreLinksThatKeepTheRestOfTheAddressAndTheTestIds', async () => {
     vi.mocked(bookingsApi.getById).mockResolvedValue(booking());
+    const startedAt = '2026-10-04T08:13:00.000Z';
+    vi.mocked(bookingsApi.getTimeline).mockResolvedValue({
+      bookingId: BOOKING_ID,
+      events: [{ kind: 'CheckoutWizardStarted', at: startedAt, state: 'Done', data: {} }],
+    });
 
     renderPage(`/app/short-rent/bookings/${BOOKING_ID}?from=calendar`);
 
@@ -606,6 +611,17 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     );
     // The fourth tab of the old page is gone: its links (`?tab=alloggiati`) open Documenti.
     expect(screen.queryByTestId('booking-tab-alloggiati')).not.toBeInTheDocument();
+
+    const historyTab = screen.getByRole('tab', { name: i18n.t('booking.detailPage.tabs.history') });
+    expect(historyTab).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?from=calendar&tab=history`);
+    fireEvent.click(historyTab);
+    expect(await screen.findByRole('tabpanel', { name: i18n.t('booking.detailPage.tabs.history') })).toBeVisible();
+    expect(bookingsApi.getTimeline).toHaveBeenCalledWith(BOOKING_ID);
+    const timeline = await screen.findByRole('list', { name: i18n.t('booking.timeline.label') }, WAIT);
+    const event = within(timeline).getByRole('listitem');
+    expect(event).toHaveTextContent(i18n.t('booking.timeline.kind.CheckoutWizardStarted'));
+    expect(event).toHaveTextContent(i18n.t('booking.timeline.guidedCheckoutHelp'));
+    expect(within(event).getByRole('time')).toHaveAttribute('datetime', startedAt);
   });
 
   it('BookingDetailPage_PaymentTab_PricePerNightIsLodgingOnlyWithoutTaxAndCleaning', async () => {

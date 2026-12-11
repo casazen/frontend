@@ -200,10 +200,11 @@ test.describe('Tabs in the booking detail (pilot)', () => {
     await openBooking(page, 1280);
     const tabs = page.getByRole('tablist', { name: 'Sezioni della prenotazione' });
 
-    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Check-in online', 'Pagamento']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Soggiorno', 'Check-in online', 'Pagamento', 'Cronologia']);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByTestId('booking-tab-guest')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay&tab=guest`);
     await expect(page.getByTestId('booking-tab-details')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay`);
+    await expect(page.getByTestId('booking-tab-history')).toHaveAttribute('href', `/app/short-rent/bookings/${DEMO_BOOKING_ID}?demoProfile=short-stay&tab=history`);
 
     await page.getByTestId('booking-tab-guest').click();
     await expect(page).toHaveURL(/tab=guest/);

@@ -1908,7 +1908,7 @@ Restano a te: rispondere alle richieste «Da confermare»; la comunicazione ad A
 
 La partenza dell'ospite si può registrare in due modi. Non sono la stessa cosa.
 - Partenza registrata da CasaZen. Con le impostazioni iniziali, all'orario di check-out la prenotazione passa a «Check-out effettuato» da sola. CasaZen non ti chiede nulla: non registra come hai riscosso l'imposta di soggiorno (nella chiusura resta «riscossione non indicata»), non chiede le pulizie a un fornitore e dichiara la casa pronta solo come hai scelto nel «Flusso» («Al check-out» o «Quando la pulizia è fatta»).
-- Check-out guidato. Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi CIN, identificazione degli ospiti e notifiche in Svizzera) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Finché il check-out guidato è aperto, CasaZen non chiude da sola quel soggiorno.
+- Check-out guidato. Lo fai tu, dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Ti accompagna in cinque passi (Soggiorno, Alloggiati, Pulizie, Imposta, Proprietà; per un immobile in Svizzera il secondo passo è «Notifica ospiti», vedi CIN, identificazione degli ospiti e notifiche in Svizzera) e si chiude con «Chiudi soggiorno». È qui che confermi che l'ospite è partito, chiedi le pulizie a un fornitore, indichi come è stata riscossa l'imposta di soggiorno e dichiari la casa pronta. Se la partenza automatica è attiva, CasaZen chiude il soggiorno al primo controllo utile dopo l’orario di check-out anche con la procedura aperta. I dati già salvati restano disponibili.
 Il check-out guidato non è obbligatorio e non è bloccato da Alloggiati o dalla casa non pronta. Se lo salti non perdi nulla del soggiorno, ma queste cose restano da fare a mano: dichiarare la casa pronta (finché non lo fai resta in Adempimenti › Da chiudere), dire come hai riscosso l'imposta di soggiorno e chiedere le pulizie. I passi del check-out guidato e la pagina dell'imposta sono in Chiudere un soggiorno con il check-out.
 
 #### Il calendario: cosa vedi
@@ -1928,7 +1928,7 @@ I prezzi e le restrizioni per notte (soggiorno minimo, arrivi e partenze chiusi)
 
 #### La cronologia di una prenotazione
 
-Dal menu della scheda apri «Cronologia»: l'elenco di quello che è successo (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
+Nella prenotazione apri la scheda «Cronologia», accanto a «Pagamento». Qui trovi gli eventi registrati (richiesta ricevuta, prenotazione confermata, pagamento ricevuto, link inviato, documenti ricevuti, arrivo, avvio del check-out guidato, partenza, rimborsi). Se la prenotazione è annullata trovi il motivo: l'ospite ha annullato, hai rifiutato la richiesta, la richiesta è scaduta, l'ospite non ha confermato l'email in tempo, il pagamento non è arrivato in tempo, le date non erano più libere quando l'ospite ha pagato.
 
 ### Come fare
 
@@ -1975,6 +1975,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 - Messaggi: la conversazione con l'ospite (solo per le prenotazioni del tuo sito, confermate; si chiude 7 giorni dopo la partenza). Vedi Messaggi, assistente e recensioni.
 - Check-in online: a sinistra lo stato del link e i dati e documenti dell'ospite, a destra Alloggiati Web. Vedi Ospiti e check-in online.
 - Pagamento: nel «Riepilogo pagamento» il prezzo diviso in soggiorno, pulizia e tassa di soggiorno, con il totale; accanto lo «Stato del pagamento» con una barra di quanto è incassato, l'«Importo incassato», «Resta da incassare» e il pulsante «Registra incasso». Sotto, su attivazione, i «Documenti fiscali» della prenotazione: per ognuno il totale, cosa contiene (per esempio «Soggiorno · Imposta di soggiorno») e a chi è intestato; il nome apre la pagina del documento (Aprire un documento dalla prenotazione). Accanto ci sono i «Dati di fatturazione», poi l'elenco degli incassi. Vedi Incassi e pagamenti.
+- Cronologia mostra gli eventi della prenotazione in ordine di data.
 - Dal menu della scheda: «Portale ospiti» (su attivazione), «Cronologia», «Modifica prenotazione», «Apri l'immobile», «Apri il calendario», «Annulla prenotazione».
 
 #### Registrare l'arrivo di un ospite
@@ -2087,7 +2088,7 @@ I passaggi che lasci in automatico non finiscono più nella tua lista «Da fare�
 - Pagamento online: l'ospite ha 30 minuti per completare; poi la prenotazione scade e le date tornano libere.
 - Nuova prenotazione manuale: l'arrivo non può essere già passato; la partenza è dopo l'arrivo; massimo 366 notti; gli ospiti non possono superare la capienza dell'immobile. Sotto il soggiorno minimo dell'immobile puoi procedere: la prenotazione la inserisci tu.
 - Link per il check-in online: parte 3 giorni prima dell'arrivo (da 0 a 7, lo scegli in «Flusso») e vale 7 giorni. Un nuovo link sostituisce quello di prima, che smette di funzionare.
-- Registrazione automatica di arrivo e partenza: CasaZen controlla ogni ora e agisce solo sui soggiorni degli ultimi 3 giorni, per non chiudere in un colpo soggiorni vecchi. Non chiude un soggiorno per cui hai aperto il check-out guidato o che hai segnato «non arrivato».
+- Registrazione automatica di arrivo e partenza: CasaZen controlla ogni ora gli arrivi e le partenze degli ultimi 3 giorni. Se la partenza automatica è attiva e il check-out guidato è ancora aperto, CasaZen registra la partenza anche dopo questi tre giorni, purché l’arrivo sia registrato. I soggiorni segnati «non arrivato» sono esclusi.
 - Registra arrivo: possibile dal giorno di check-in al giorno di partenza (ora italiana).
 - «L'ospite non è arrivato»: si segna solo dal giorno di arrivo, solo finché la prenotazione è «Confermata» (cioè prima che l'arrivo sia registrato) e solo se la comunicazione ad Alloggiati Web non risulta già inviata.
 - Check-out guidato: dal giorno di arrivo, su una prenotazione «Confermata» o «Check-in effettuato». Non è obbligatorio.

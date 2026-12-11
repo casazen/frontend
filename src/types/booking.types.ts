@@ -427,6 +427,7 @@ export type BookingTimelineKind =
   | 'GuestDocumentsReceived'
   | 'Arrived'
   | 'Alloggiati'
+  | 'CheckoutWizardStarted'
   | 'CheckedOut'
   | 'Cancelled'
   | 'Refund';

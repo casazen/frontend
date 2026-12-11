@@ -192,8 +192,8 @@ export function BookingDetailPage() {
       : []),
     { value: 'guest', icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' },
     { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
+    { value: 'history', icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' },
     ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
-    ...(activeTab === 'history' ? [{ value: 'history' as const, icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' }] : []),
   ];
   const nextStep = (
     <BookingNextStep
