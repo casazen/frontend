@@ -1,7 +1,9 @@
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
+import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Select } from '@/components/ui/select';
 import { SkeletonCard } from '@/components/ui/skeleton';
@@ -10,6 +12,8 @@ import { OwnerAccountingError } from '@/features/owner-accounting/components/own
 import { FixedRevenueSection } from './components/fixed-revenue-section';
 import { PropertySettlementEditor } from './components/property-settlement-editor';
 import { SETTLEMENT_COMPANIES_PATH } from './settlement-model';
+
+const SettlementStudio = lazy(async () => ({ default: (await import('./simulator/settlement-studio')).SettlementStudio }));
 
 export function PropertySettlementPage() {
   const { t } = useTranslation();
@@ -27,6 +31,7 @@ export function PropertySettlementPage() {
 
 function PropertySettlementBody() {
   const { t } = useTranslation();
+  const [studio, setStudio] = useState(false);
   const properties = useProperties();
   const [params, setParams] = useSearchParams();
   const list = Array.isArray(properties.data) ? properties.data : [];
@@ -53,6 +58,10 @@ function PropertySettlementBody() {
           {t('ownerSettlement.companiesLink')}
         </Link>
       </p>
+      <Button type="button" variant="outline" aria-expanded={studio} onClick={() => setStudio(value => !value)}>
+        {t(studio ? 'settlementStudio.close' : 'settlementStudio.open')}
+      </Button>
+      {studio && <Suspense fallback={<SkeletonCard lines={4} label={t('ownerSettlement.loading')} />}><SettlementStudio /></Suspense>}
       {properties.isPending ? (
         <SkeletonCard lines={2} label={t('ownerSettlement.loading')} />
       ) : properties.isError ? (
