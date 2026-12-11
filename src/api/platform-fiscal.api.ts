@@ -1,0 +1,88 @@
+import { ApiClient } from './client';
+
+const STAFF = '/admin/platform-fiscal';
+const CUSTOMER = '/billing/invoices';
+
+export type PlatformScope = 'staff' | 'customer';
+
+export interface PlatformBill {
+  id: string;
+  kind: string;
+  party: string;
+  origin: string | null;
+  number: string | null;
+  issueDate: string | null;
+  createdAt: string;
+  currency: string | null;
+  net: number;
+  vat: number;
+  total: number;
+  commissionAmount: number | null;
+  status: string;
+  problem: string | null;
+  assigned: boolean;
+  automated: boolean;
+}
+
+interface Attempt {
+  id: string;
+  revision: number;
+  status: string;
+  transmissionId: string | null;
+  errorCode: string | null;
+  createdAt: string;
+  submittedAt: string | null;
+  outcomeAt: string | null;
+}
+
+interface Movement {
+  source: string;
+  reference: string;
+  date: string;
+  commissionCents: number;
+  currency: string;
+}
+
+interface Detail {
+  invoice: PlatformBill;
+  attempts: Attempt[];
+  movements: Movement[];
+  assignedToMe: boolean;
+}
+
+export const platformFiscalApi = {
+  list(scope: PlatformScope, page: number, kind: string, status: string) {
+    return ApiClient.get<{ items: PlatformBill[]; total: number }>(scope === 'staff' ? STAFF : CUSTOMER, {
+      page,
+      ...(kind && { kind }),
+      ...(status && { status }),
+    });
+  },
+  detail: (id: string) => ApiClient.get<Detail>(STAFF + '/' + encodeURIComponent(id)),
+  action: (
+    id: string,
+    operation: 'claim' | 'retry' | 'correct',
+    recipientCode?: string,
+    vatNumber?: string,
+    fiscalCode?: string,
+  ) =>
+    ApiClient.post<void>(STAFF + '/' + encodeURIComponent(id) + '/actions/' + operation, {
+      recipientCode,
+      vatNumber,
+      fiscalCode,
+    }),
+  closeMonth: (month: string) =>
+    ApiClient.post<{ created: number }>(STAFF + '/months/' + encodeURIComponent(month) + '/close'),
+  manual: (id: string, reference: string) =>
+    ApiClient.post<void>('/admin/platform-invoices/' + encodeURIComponent(id) + '/sdi-manual-issued', {
+      reference,
+    }),
+  xml: (scope: PlatformScope, id: string, revision?: number) =>
+    ApiClient.getBlob(
+      (scope === 'staff' ? STAFF : CUSTOMER) +
+        '/' +
+        encodeURIComponent(id) +
+        '/xml' +
+        (revision ? '?revision=' + revision : ''),
+    ),
+};
