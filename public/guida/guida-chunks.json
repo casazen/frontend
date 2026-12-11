@@ -10408,6 +10408,21 @@
    "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — come fare: Scaricare il file e segnarlo come pagato\n\n1. Nell'elenco «File per la banca» trova il file (stato «File creato, non ancora scaricato») e premi «Scarica il file per la banca (ISO 20022)».\n2. Carica il file nella tua banca ed esegui i bonifici. Dopo il download lo stato diventa «File scaricato, non ancora segnato come pagato». Finché il file è «File creato, non ancora scaricato» vedi anche «Confermato scaricato» e «Confermato pagato» non si può ancora premere.\n3. Quando la banca ha eseguito i bonifici premi «Confermato pagato» e conferma «Segnare il file come pagato?».\n4. Lo stato diventa «Segnato come pagato dall'amministratore».\nNon si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il file mostra i pagamenti che contiene («Mostra i pagamenti del file»); uno annullato dopo la creazione è segnato «Annullato dopo la creazione del file»."
   },
   {
+   "id": "chiusura-mensile#simulare-una-rendicontazione",
+   "tipo": "howto",
+   "pagina": "chiusura-mensile",
+   "titolo_pagina": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari",
+   "sezione": "Agenzie e proprietari",
+   "chi": [
+    "amministratore"
+   ],
+   "dove": "Amministrazione › Chiusura mensile",
+   "titolo": "Simulare una rendicontazione",
+   "url": "/guida/chiusura-mensile.html#simulare-una-rendicontazione",
+   "stato": "su-attivazione",
+   "testo": "Chiusura mensile, rendiconti, fatture, ritenute e bonifici ai proprietari (Agenzie e proprietari; si trova in: Amministrazione › Chiusura mensile; per: Amministratore) — come fare: Simulare una rendicontazione\n\n1. In Rendicontazione immobili premi Apri il simulatore dimostrativo.\n2. Scegli il modello italiano o svizzero e imposta aliquote, pulizie, canali e date.\n3. In Simulazione inserisci i soggiorni e scegli il mese di partenza.\n4. In Documenti verifica il saldo e scarica le schede PDF o CSV o il fascicolo completo. Le modifiche valgono per la sessione di prova. Per emettere un documento o registrare un pagamento usa la chiusura mensile."
+  },
+  {
    "id": "chiusura-mensile#impostare-la-rendicontazione-di-un-immobile",
    "tipo": "howto",
    "pagina": "chiusura-mensile",
