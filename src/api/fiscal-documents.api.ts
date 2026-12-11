@@ -279,7 +279,7 @@ function bookingDocumentOf(value: unknown): BookingFiscalDocument | null {
 
 function paramsOf(criteria: FiscalDocumentCriteria): Record<string, string> {
   const params: Record<string, string> = {};
-  for (const key of ['from', 'to', 'kind', 'source', 'status'] as const) {
+  for (const key of ['bookingId', 'from', 'to', 'kind', 'source', 'status'] as const) {
     const value = criteria[key];
     if (value) params[key] = value;
   }
@@ -323,8 +323,8 @@ export function downloadXml(document: Pick<FiscalDocumentEntry, 'id'>): Promise<
  * list longer than a file holds.
  */
 export function exportList(format: FiscalDocumentExportFormat, criteria: FiscalDocumentCriteria): Promise<FiscalDocumentFile> {
-  const { from, to, kind, source } = criteria;
-  return readFile(`${PATH}/export`, { ...paramsOf({ from, to, kind, source }), format }, EXPORT_TIMEOUT_MS);
+  const { bookingId, from, to, kind, source } = criteria;
+  return readFile(`${PATH}/export`, { ...paramsOf({ bookingId, from, to, kind, source }), format }, EXPORT_TIMEOUT_MS);
 }
 
 /**

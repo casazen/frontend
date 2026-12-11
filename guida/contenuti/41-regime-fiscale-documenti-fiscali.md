@@ -179,6 +179,8 @@ Se non vedi «Imposta la fatturazione», la funzione non è attiva per te o ti m
 Cosa succede dopo: il documento ha il suo numero e **non si modifica più**. Non si annulla: per correggerlo emetti una nota di credito. Il numero definitivo lo assegna CasaZen all'emissione, in ordine e senza buchi.
 
 ### Aprire un documento dalla prenotazione
+
+Nella scheda **Pagamento**, scegli **Tutti i documenti fiscali** per aprire l’elenco dei documenti della prenotazione. Anche le esportazioni CSV ed Excel e la selezione delle bozze si riferiscono a quella prenotazione.
 **Ti serve:** il permesso di vedere i pagamenti e la funzione attiva.
 1. Apri la prenotazione e scegli la scheda «Pagamento».
 2. In «Documenti fiscali» leggi, per ogni documento, il totale, cosa contiene e a chi è intestato.
