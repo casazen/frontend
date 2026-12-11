@@ -76,6 +76,13 @@ afterEach(() => {
 });
 
 describe('the amounts of a statement are in the currency of the data (NF-115)', () => {
+  it('lists numbered payment slips with their own currency on the published statement', async () => {
+    api.listStatements.mockResolvedValue([{ ...CHF_STATEMENT, payoutSlips: [{ payoutId: 'p1', number: 31, netAmount: 241.38, currency: 'CHF', paidOn: '2026-11-18' }] }]);
+    renderPortal('/portale-proprietari/contabilita');
+    expect(await screen.findByRole('button', { name: /scarica la distinta n. 31/i })).toBeVisible();
+    expect(screen.getByText(/241,38.*CHF/)).toBeVisible();
+  });
+
   it.each([
     ['it', /^1234,50\s*CHF$/, /^987,65\s*€$/],
     ['en', /^CHF\s*1,234\.50$/, /^€987\.65$/],

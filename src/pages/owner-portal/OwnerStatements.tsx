@@ -96,6 +96,29 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
           </Link>
         </Button>
       </div>
+      {statement.payoutSlips?.map((slip) => {
+        const slipKey = `payout:${slip.payoutId}`;
+        return (
+          <div key={slip.payoutId} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+            <div>
+              <p className="font-medium">{t('ownerSettlement.slip.number', { number: slip.number })}</p>
+              <p className="text-sm text-muted-foreground">
+                {formatStayDate(slip.paidOn, language, DATE)} · {formatMoney(slip.netAmount, slip.currency, language)}
+              </p>
+            </div>
+            <PdfButton
+              label={t('ownerSettlement.slip.download')}
+              ariaLabel={t('ownerSettlement.slip.downloadNumber', { number: slip.number })}
+              disabled={busyKey !== null}
+              loading={busyKey === slipKey}
+              onClick={() => void download(slipKey,
+                () => ownerPortalApi.downloadPayoutSlip(statement.statementId, slip.payoutId, language.startsWith('en') ? 'en' : 'it'),
+                t('ownerSettlement.slip.fileName', { number: slip.number }))}
+              testId="owner-payout-slip"
+            />
+          </div>
+        );
+      })}
       {statement.hasPdf ? null : (
         <p className="text-sm text-muted-foreground" data-testid="owner-statement-no-pdf">
           {t('ownerPortal.accounting.pdf.notAvailable')}

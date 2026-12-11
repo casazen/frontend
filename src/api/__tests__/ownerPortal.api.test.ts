@@ -170,6 +170,8 @@ describe('ownerPortalApi: the files (a blob from the authenticated API, a multip
 
     expect(axios.get).toHaveBeenNthCalledWith(1, '/owner-portal/statements/s%2F1/pdf', { responseType: 'blob' });
     expect(axios.get).toHaveBeenNthCalledWith(2, '/owner-portal/invoices/i%201/pdf?lang=en', { responseType: 'blob' });
+    await expect(ownerPortalApi.downloadPayoutSlip('s/1', 'p/2', 'en')).resolves.toBe(blob);
+    expect(axios.get).toHaveBeenNthCalledWith(3, '/owner-portal/statements/s%2F1/payouts/p%2F2/pdf?lang=en', { responseType: 'blob' });
   });
 
   it('downloadDocument_AProblemBodyThatArrivesAsABlob_IsParsedSoThatItsCodeCanBeRead', async () => {

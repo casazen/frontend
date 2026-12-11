@@ -248,6 +248,9 @@ export const ownerPortalApi = {
   },
 
   /** The PDF of one invoice, made from the document as it was issued, in the language of the person (Italian unless it is English). */
+  downloadPayoutSlip: (statementId: string, payoutId: string, language: 'it' | 'en') =>
+    getFile(`${BASE}/statements/${encodeURIComponent(statementId)}/payouts/${encodeURIComponent(payoutId)}/pdf?lang=${language}`),
+
   downloadInvoicePdf: (invoiceId: string, language: 'it' | 'en') => getFile(`${BASE}/invoices/${encodeURIComponent(invoiceId)}/pdf?lang=${language}`),
 
   listIssuedDocuments: async (period?: string) => {

@@ -37,6 +37,7 @@ export interface OwnerPortalStatement {
   superseded: boolean;
   supersededByStatementId?: string | null;
   hasPdf: boolean;
+  payoutSlips?: ReadonlyArray<{ payoutId: string; number: number; paidOn: string; currency: string; netAmount: number }>;
   totals: OwnerPortalStatementTotals;
 }
 
