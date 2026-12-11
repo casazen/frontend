@@ -1,0 +1,255 @@
+import { isStayDate, nightsBetween } from '@/lib/stay-dates';
+import { SETTLEMENT_CHANNELS, type SettlementChannel, type SettlementDateReference } from '@/types/owner-settlement.types';
+
+export type Currency = 'EUR' | 'CHF';
+export type Cleaning = 'net' | 'owner' | 'supplier';
+export type ChargeBasis = 'gross' | 'residual' | 'sequential';
+export interface Rule {
+  id: string;
+  channels: SettlementChannel[];
+  start: string;
+  end: string;
+  reference: SettlementDateReference;
+  pm: number;
+  pmVat: number;
+  ota: number;
+  otaVat: number;
+  otaGross: number | null;
+  withCleaning: boolean;
+  excludeItem: boolean;
+  deduct: boolean;
+  cleaning: Cleaning;
+  monthly: boolean;
+  basis: ChargeBasis;
+  stayVat: number;
+}
+export interface SampleStay {
+  id: string;
+  channel: SettlementChannel;
+  booked: string;
+  arrival: string;
+  departure: string;
+  stay: number;
+  cleaning: number;
+  extras: number;
+  touristTax: number;
+  supplierInvoice: string;
+}
+export interface Scenario {
+  id: string;
+  name: string;
+  country: 'IT' | 'CH';
+  currency: Currency;
+  month: string;
+  rules: Rule[];
+  stays: SampleStay[];
+  fixed: number;
+  fixedVat: number;
+  fixedName: string;
+  fixedStart: string;
+  fixedEnd: string;
+  extrasOwner: boolean;
+  withholding: number;
+  note?: string;
+}
+export const channels = SETTLEMENT_CHANNELS;
+const centFormat = new Intl.NumberFormat('en-US', {
+  useGrouping: false,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  roundingMode: 'halfEven',
+} as Intl.NumberFormatOptions);
+const round = (n: number) => Number(centFormat.format(Number(n.toPrecision(14))));
+const validNumber = (n: number, max: number) => Number.isFinite(n) && n >= 0 && n <= max;
+const amountsValid = (ns: number[]) => ns.every((n) => validNumber(n, 1000000));
+const ratesValid = (ns: number[]) => ns.every((n) => validNumber(n, 100));
+const inRange = (day: string, from: string, to: string) => day >= from && (!to || day <= to);
+
+export function emptyRule(id: string): Rule {
+  return {
+    id,
+    channels: [...channels],
+    start: '2026-01-01',
+    end: '',
+    reference: 'Departure',
+    pm: 20,
+    pmVat: 22,
+    ota: 15,
+    otaVat: 22,
+    otaGross: null,
+    excludeItem: true,
+    withCleaning: true,
+    deduct: true,
+    cleaning: 'net',
+    monthly: false,
+    basis: 'residual',
+    stayVat: 0,
+  };
+}
+export function sampleStay(id: string, month: string): SampleStay {
+  return {
+    id,
+    channel: 'BookingCom',
+    booked: month + '-01',
+    arrival: month + '-04',
+    departure: month + '-08',
+    stay: 500,
+    cleaning: 80,
+    extras: 0,
+    touristTax: 0,
+    supplierInvoice: '',
+  };
+}
+export function demoScenario(country: 'IT' | 'CH', name: string, fixedName: string): Scenario {
+  const ch = country === 'CH';
+  const base = emptyRule('R01');
+  const standard: Rule = ch ? { ...base, monthly: true, pm: 20, pmVat: 8.1, ota: 16, otaVat: 8.1, withCleaning: false } : base;
+  return {
+    id: country,
+    name,
+    country,
+    currency: ch ? 'CHF' : 'EUR',
+    month: '2026-10',
+    fixed: 0,
+    fixedVat: 0,
+    fixedName,
+    fixedStart: '2026-01-01',
+    fixedEnd: '',
+    extrasOwner: true,
+    withholding: 0,
+    rules: [standard],
+    stays: [sampleStay('S01', '2026-10')],
+  };
+}
+export interface BookingLine {
+  stay: SampleStay;
+  rule: Rule;
+  gross: number;
+  ota: number;
+  retainedCleaning: number;
+  retainedExtras: number;
+  base: number;
+  fee: number;
+  feeTaxable: number;
+  taxBase: number;
+}
+export interface ChargeLine {
+  rule: Rule;
+  base: number;
+  ota: number;
+  otaTaxable: number;
+  pm: number;
+  pmTaxable: number;
+}
+export interface Result {
+  errors: string[];
+  lines: BookingLine[];
+  charges: ChargeLine[];
+  gross: number;
+  ota: number;
+  pm: number;
+  cleaning: number;
+  extras: number;
+  fixed: number;
+  tax: number;
+  withheld: number;
+  net: number;
+}
+function active(rule: Rule, stay: SampleStay) {
+  const day = { Booking: stay.booked, Arrival: stay.arrival, Departure: stay.departure }[rule.reference];
+  return rule.channels.includes(stay.channel) && inRange(day, rule.start, rule.end);
+}
+function portalRate(rule: Rule) {
+  return (rule.otaGross ?? rule.ota * (1 + rule.otaVat / 100)) / 100;
+}
+export function simulate(s: Scenario): Result {
+  const errors = new Set<string>();
+  const r: Result = { errors: [], lines: [], charges: [], gross: 0, ota: 0, pm: 0, cleaning: 0, extras: 0, fixed: 0, tax: 0, withheld: 0, net: 0 };
+  if (
+    !isStayDate(s.month + '-01') ||
+    !ratesValid([s.fixedVat, s.withholding]) ||
+    !amountsValid([s.fixed]) ||
+    !isStayDate(s.fixedStart) ||
+    (s.fixedEnd && (!isStayDate(s.fixedEnd) || s.fixedEnd < s.fixedStart))
+  )
+    errors.add('invalid');
+  for (const rule of s.rules) {
+    if (
+      !ratesValid([rule.pm, rule.pmVat, rule.ota, rule.otaVat, rule.stayVat, rule.otaGross ?? 0]) ||
+      !rule.channels.length ||
+      !isStayDate(rule.start) ||
+      (rule.end && (!isStayDate(rule.end) || rule.end < rule.start))
+    )
+      errors.add('invalid');
+  }
+  const pools = new Map<string, { rule: Rule; base: number; portalBase: number }>();
+  let taxBase = 0;
+  for (const stay of s.stays) {
+    if (
+      ![stay.booked, stay.arrival, stay.departure].every(isStayDate) ||
+      stay.booked > stay.arrival ||
+      nightsBetween(stay.arrival, stay.departure) < 1 ||
+      !amountsValid([stay.stay, stay.cleaning, stay.extras, stay.touristTax])
+    ) {
+      errors.add('invalid');
+      continue;
+    }
+    if (!stay.departure.startsWith(s.month + '-')) continue;
+    const matches = s.rules.filter((rule) => active(rule, stay));
+    if (matches.length !== 1) {
+      errors.add(matches.length ? 'overlap' : 'uncovered');
+      continue;
+    }
+    const rule = matches[0];
+    const factor = portalRate(rule);
+    if (rule.cleaning === 'supplier' && stay.cleaning > 0 && !stay.supplierInvoice.trim()) errors.add('invoice');
+    const otaBase = rule.monthly ? stay.stay : stay.stay + stay.cleaning;
+    const ota = round(otaBase * factor);
+    const cleanNet = round(stay.cleaning - (rule.monthly ? 0 : stay.cleaning * factor));
+    const retainedCleaning = rule.cleaning === 'owner' ? 0 : cleanNet;
+    const retainedExtras = s.extrasOwner ? 0 : stay.extras;
+    const gross = round(stay.stay + stay.cleaning + stay.extras);
+    let base = stay.stay + (rule.withCleaning ? stay.cleaning : 0);
+    let fee = 0,
+      feeTaxable = 0;
+    if (rule.monthly) {
+      if (rule.basis === 'residual') base -= otaBase * factor;
+      if (rule.basis === 'sequential') base -= (otaBase * factor) / (1 + rule.otaVat / 100);
+      base = Math.max(0, base / (1 + rule.stayVat / 100));
+      const pool = pools.get(rule.id) ?? { rule, base: 0, portalBase: 0 };
+      pool.base += base;
+      pool.portalBase += otaBase;
+      pools.set(rule.id, pool);
+    } else {
+      if (rule.deduct) base *= 1 - factor;
+      // The separately allocated cleaning item is outside the management fee base.
+      if (rule.withCleaning && rule.excludeItem) base -= rule.deduct ? cleanNet : stay.cleaning;
+      base = round(Math.max(0, base / (1 + rule.stayVat / 100)));
+      fee = round(((base * rule.pm) / 100) * (1 + rule.pmVat / 100));
+      feeTaxable = round(fee / (1 + rule.pmVat / 100));
+    }
+    const lineTaxBase = round(stay.stay + (rule.cleaning === 'owner' ? stay.cleaning : 0) + (s.extrasOwner ? stay.extras : 0));
+    taxBase += lineTaxBase;
+    r.lines.push({ stay, rule, gross, ota: rule.monthly ? 0 : ota, retainedCleaning, retainedExtras, base, fee, feeTaxable, taxBase: lineTaxBase });
+    r.gross += gross;
+    r.tax += stay.touristTax;
+    r.pm += fee;
+    r.ota += rule.monthly ? 0 : ota;
+    r.cleaning += retainedCleaning;
+    r.extras += retainedExtras;
+  }
+  for (const { rule, base, portalBase } of pools.values()) {
+    const ota = round(portalBase * portalRate(rule));
+    const pmTaxable = round((base * rule.pm) / 100);
+    const pm = round(pmTaxable + round((pmTaxable * rule.pmVat) / 100));
+    r.charges.push({ rule, base: round(base), ota, otaTaxable: round(ota / (1 + rule.otaVat / 100)), pm, pmTaxable });
+    r.ota += ota;
+    r.pm += pm;
+  }
+  if (s.fixedStart.slice(0, 7) <= s.month && (!s.fixedEnd || s.fixedEnd.slice(0, 7) >= s.month)) r.fixed = round(s.fixed * (1 + s.fixedVat / 100));
+  if (!r.lines.length && !r.fixed) errors.add('empty');
+  r.withheld = round((taxBase * s.withholding) / 100);
+  r.net = round(r.gross - r.ota - r.cleaning - r.extras - r.pm - r.fixed - r.withheld);
+  r.errors = [...errors];
+  return r;
+}
