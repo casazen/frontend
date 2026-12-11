@@ -21,12 +21,13 @@ const answer = (data: unknown, status = 200, headers: Record<string, string> = {
 
 const FISCAL_CODE = 'RSSMRA80A01H501U';
 const VAT_NUMBER = 'IT01234567890';
+const BOOKING_ID = 'b0000000-0000-4000-8000-000000000001';
 const DOCUMENT_ID = 'd0000000-0000-4000-8000-000000000001';
 
 /** A document as the API sends it: with the whole recipient (fiscal code, VAT number, address, PEC) and the lines. */
 const wire = (overrides: Record<string, unknown> = {}) => ({
   id: DOCUMENT_ID,
-  bookingId: 'b0000000-0000-4000-8000-000000000001',
+  bookingId: BOOKING_ID,
   source: 'CasaZen',
   kind: 'Invoice',
   status: 'Issued',
@@ -79,9 +80,9 @@ describe('listDocuments', () => {
   it('ListDocuments_FiltersAndAPage_AsksForThemAndLeavesOutWhatIsEmpty', async () => {
     vi.mocked(axios.get).mockResolvedValueOnce(answer(page([wire()])));
 
-    await listDocuments({ from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: '', status: undefined }, 2, 20);
+    await listDocuments({ bookingId: BOOKING_ID, from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: '', status: undefined }, 2, 20);
 
-    expect(axios.get).toHaveBeenCalledWith('/fiscal/documents', expect.objectContaining({ params: { from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', page: 2, pageSize: 20 } }));
+    expect(axios.get).toHaveBeenCalledWith('/fiscal/documents', expect.objectContaining({ params: { bookingId: BOOKING_ID, from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', page: 2, pageSize: 20 } }));
   });
 
   it('ListDocuments_ADocument_KeepsTheNumberTheDayAndTheAmountAsTheServerSentThem', async () => {
@@ -231,11 +232,11 @@ describe('the files', () => {
   it('ExportList_TheFiltersOfTheList_AreSentButTheStatusIsNot', async () => {
     vi.mocked(axios.get).mockResolvedValueOnce(answer(new Blob(['x']), 200));
 
-    await exportList('xlsx', { from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: 'CasaZen', status: 'Issued' });
+    await exportList('xlsx', { bookingId: BOOKING_ID, from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: 'CasaZen', status: 'Issued' });
 
     expect(axios.get).toHaveBeenCalledWith(
       '/fiscal/documents/export',
-      expect.objectContaining({ params: { from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: 'CasaZen', format: 'xlsx' }, responseType: 'blob' }),
+      expect.objectContaining({ params: { bookingId: BOOKING_ID, from: '2026-11-01', to: '2026-11-30', kind: 'Invoice', source: 'CasaZen', format: 'xlsx' }, responseType: 'blob' }),
     );
   });
 

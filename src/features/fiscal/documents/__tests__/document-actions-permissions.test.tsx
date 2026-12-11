@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { toast } from 'sonner';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -214,6 +214,33 @@ describe('the e-mail of an issued document to its guest (permission rule: only w
 });
 
 describe('the card of the booking (permission and flag rule)', () => {
+  it('opens the document list and selects drafts within the current booking', async () => {
+    env.permissions = new Set(WRITE);
+    const documents = [document(), draft(), document({ id: 'outside', bookingId: 'other-booking', number: 'B/20' })];
+    vi.mocked(api.listDocuments).mockImplementation(async ({ bookingId, kind }) =>
+      page(documents.filter((item) => (!bookingId || item.bookingId === bookingId) && (!kind || item.kind === kind))),
+    );
+    vi.mocked(api.listDraftsForBatch).mockResolvedValue({ drafts: [draft()], more: false });
+    renderInProviders(
+      <Routes>
+        <Route path="/" element={<BookingFiscalDocumentCard bookingId={BOOKING_ID} />} />
+        <Route path="/app/short-rent/fiscal/documents" element={<FiscalDocumentsPage />} />
+      </Routes>,
+    );
+
+    fireEvent.click(await screen.findByRole('link', { name: i18n.t('fiscalDocuments.bookingCard.open') }));
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByTestId('fiscal-document-row')).toHaveLength(2);
+    expect(table).not.toHaveTextContent('B/20');
+    fireEvent.change(screen.getByTestId('fiscal-documents-kind'), { target: { value: 'Receipt' } });
+    await waitFor(() => expect(api.listDocuments).toHaveBeenLastCalledWith({ bookingId: BOOKING_ID, kind: 'Receipt' }, 1, 20));
+    fireEvent.click(screen.getByTestId('fiscal-documents-reset'));
+    await screen.findByRole('table');
+    fireEvent.click(screen.getByTestId('fiscal-documents-select-period'));
+    await waitFor(() => expect(api.listDraftsForBatch).toHaveBeenCalledWith({ bookingId: BOOKING_ID }, expect.any(Function), expect.any(Number)));
+    expect(vi.mocked(api.listDocuments).mock.calls.every(([criteria]) => criteria.bookingId === BOOKING_ID)).toBe(true);
+  });
+
   it('BookingFiscalDocumentCard_ForWhoMayOnlyRead_ShowsTheDocumentsAndNoButtonThatCreatesOrIssues', async () => {
     renderInProviders(createElement(BookingFiscalDocumentCard, { bookingId: BOOKING_ID }));
 
