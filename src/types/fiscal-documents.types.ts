@@ -52,6 +52,7 @@ export interface FiscalDocumentPage {
 }
 
 export interface FiscalDocumentCriteria {
+  bookingId?: string;
   from?: string;
   to?: string;
   kind?: string;

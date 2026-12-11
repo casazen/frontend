@@ -4475,7 +4475,7 @@ Cosa succede dopo: il documento ha il suo numero e non si modifica più. Non si 
 
 #### Aprire un documento dalla prenotazione
 
-Ti serve: il permesso di vedere i pagamenti e la funzione attiva.
+Nella scheda Pagamento, scegli Tutti i documenti fiscali per aprire l’elenco dei documenti della prenotazione. Anche le esportazioni CSV ed Excel e la selezione delle bozze si riferiscono a quella prenotazione. Ti serve: il permesso di vedere i pagamenti e la funzione attiva.
 1. Apri la prenotazione e scegli la scheda «Pagamento».
 2. In «Documenti fiscali» leggi, per ogni documento, il totale, cosa contiene e a chi è intestato.
 3. Premi il nome del documento (per esempio «Ricevuta 2026/9»): si apre la sua pagina.

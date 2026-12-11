@@ -99,14 +99,21 @@ function ExportActions({ blocked, pending, format, onExport }: ExportActionsProp
  *
  * It is for who may read payments (`payment.read`, the permission of the API for the list and the files; the route asks `property.read` as well, which the setting that tells who
  * issues needs): without it nothing is asked, and a refusal of the server (403) is told in words in the page and does not send the person to the no-access page. A read that
- * failed is a failed read, with a retry, and is never an empty list; a 404 is «not found» whatever the query still holds. The filters and the page are in the screen and nowhere else:
- * not in the address, not in the browser's storage. The list is read again whenever it opens, and while a document waits for the answer of the SDI.
+ * failed is a failed read, with a retry, and is never an empty list; a 404 is «not found» whatever the query still holds. The address can scope the list to a booking.
+ * The list is read again whenever it opens, and while a document waits for the answer of the SDI.
  *
  * A click on a row opens the detail of the document (E12/F02/US01/T01). Who may write payments, with the issuance of CasaZen on (`payment.write` and the flag `fiscalDocumentIssuance`), also has the
  * actions of the state of each document, a box on every draft and the bulk issue: «Seleziona tutte le bozze del periodo» ticks the drafts of the filters, «Emetti selezionate» asks for a confirmation
  * and then says what came of every document, never that all went well when one did not. Without either of the two nothing that changes a document is drawn.
  */
 export function FiscalDocumentsPage() {
+  const [params] = useSearchParams();
+  const bookingId = params.get('bookingId') || undefined;
+  // A different booking starts with its own page, open document and draft selection.
+  return <FiscalDocumentsList key={bookingId ?? ''} bookingId={bookingId} />;
+}
+
+function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -148,7 +155,7 @@ export function FiscalDocumentsPage() {
   const [report, setReport] = useState<BatchReport | null>(null);
   const problem = periodProblemOf(filters);
   const enabled = canRead && problem === null;
-  const criteria = useMemo(() => criteriaOf(filters), [filters]);
+  const criteria = useMemo(() => ({ ...criteriaOf(filters), bookingId }), [filters, bookingId]);
   const documents = useFiscalDocuments(criteria, page, DOCUMENTS_PAGE_SIZE, { enabled });
   const context = useFiscalDocumentsContext(canSeeSetting);
   const exporter = useExportFiscalDocuments();
@@ -256,10 +263,10 @@ export function FiscalDocumentsPage() {
     : {
         icon: FileText,
         title: t('fiscalDocuments.list.empty.title'),
-        description: t(`fiscalDocuments.list.empty.mode.${issuerMode}`),
+        description: t(bookingId ? 'fiscalDocuments.bookingCard.empty' : `fiscalDocuments.list.empty.mode.${issuerMode}`),
         // Whoever may not change the invoicing setup has no button to it: the wizard «Fatturazione» is for who writes it, and the button never leads where the guard says no.
         // The page is open while either flag of the documents is on, the wizard only while the issuance is: with the issuance off its address leads to the home of the area, so no button.
-        action: canChangeIssuer && isFeatureEnabled(flags, 'fiscalDocumentIssuance') ? { label: t('fiscalDocuments.list.empty.action'), href: BILLING_SETUP_PATH } : undefined,
+        action: !bookingId && canChangeIssuer && isFeatureEnabled(flags, 'fiscalDocumentIssuance') ? { label: t('fiscalDocuments.list.empty.action'), href: BILLING_SETUP_PATH } : undefined,
       };
 
   return (
@@ -267,7 +274,7 @@ export function FiscalDocumentsPage() {
       <div className="space-y-6" data-testid="fiscal-documents-page">
         <PageHeader
           title={t('fiscalDocuments.list.title')}
-          description={t('fiscalDocuments.list.description')}
+          description={t(bookingId ? 'fiscalDocuments.list.bookingDescription' : 'fiscalDocuments.list.description')}
           crumbs="auto"
           action={
             refused ? undefined : (
