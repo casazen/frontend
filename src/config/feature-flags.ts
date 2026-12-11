@@ -35,6 +35,7 @@ export type FeatureFlagKey =
   | 'octorateDocumentImport'
   | 'ownerInvoicing'
   | 'accountantPackage'
+  | 'platformFiscalAutomation'
   | 'sdiSubmission'
   | 'sdiChannelChoice'
   | 'taxReportingExports'
@@ -247,6 +248,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * is still the one the list always showed. The self-billed invoices (TD17) do not depend on it, except for the correction of one the SDI rejected («Correggi e rimanda») and the closing of its replacement draft («Chiudi come non più dovuta»): they are behind `fiscalDocumentIssuance`.
    */
   sdiSubmission: false,
+  platformFiscalAutomation: false,
   /**
    * The channel of each organization's electronic invoices to the SDI (backend `SdiChannelChoice`, decision of the product owner of 2026-12-04), off until the product owner turns it on in the test environment.
    * CasaZen pays its intermediary for every file it sends, so it sends only for an organization that chose its channel (the cost is in the subscription); every other organization uploads the XML to its own

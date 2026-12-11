@@ -325,7 +325,9 @@ Sì, ma solo se ha il ruolo Collaboratore. Gli altri ruoli vedono tutti gli immo
 Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 ### Dove scarico le fatture dell'abbonamento?
-Dal portale di fatturazione di Stripe: «Apri il portale di pagamento sicuro» in **Amministrazione › Fatturazione**.
+In **Account › Fatturazione e piano**, i titolari e gli amministratori trovano le fatture emesse da CasaZen per la propria organizzazione. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona **Apri il portale di pagamento sicuro**.
+
+L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Lo staff segue entrambi i percorsi in **Amministrazione › Fatture CasaZen**. Da **Scarti SdI** prende in carico il documento, verifica il codice di scarto e corregge il recapito prima del nuovo invio. Nello storico restano le versioni dell’XML e gli esiti. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
 ### Ho più immobili di quelli del piano. Cosa succede?
 Restano tutti, ma non puoi aggiungerne altri finché non rientri nel limite o cambi piano.

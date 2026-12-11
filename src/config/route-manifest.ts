@@ -1911,6 +1911,17 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
   // «Consumi SDI» (decision of the product owner of 2026-12-04): the electronic invoices CasaZen sent to the SDI intermediary for each organization in a month, to reconcile its bill with the subscriptions
   // of the organizations that chose CasaZen's channel. The platform administrator's only (the endpoint is AdminOnly), behind `sdiChannelChoice`.
   {
+    path: '/app/admin/platform-invoices',
+    context: 'admin',
+    requiredPermissions: ['admin.jobs.read'],
+    featureFlag: 'platformFiscalAutomation',
+    navKey: 'nav.platformInvoices',
+    navParent: '/app/admin/jobs',
+    navOrder: 7,
+    icon: 'FileText',
+    component: async () => ({ default: (await import('@/features/platform-fiscal/platform-fiscal-page')).PlatformFiscalPage }),
+  },
+  {
     path: '/app/admin/sdi-usage',
     context: 'admin',
     requiredPermissions: ['admin.jobs.read'],

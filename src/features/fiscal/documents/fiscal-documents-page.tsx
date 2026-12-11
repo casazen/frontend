@@ -2,7 +2,7 @@ import { isStayDate } from '@/lib/stay-dates';
 import { useMemo, useState } from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AppShell } from '@/components/layout/app-shell';
 import { PageHeader } from '@/components/layout/page-header';
 import { ListPagination } from '@/components/shared/list-view/list-pagination';
@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
 import { BILLING_SETUP_PATH } from '@/features/fiscal/billing-wizard/billing-wizard-ids';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { getNavChildren, getVisibleNavEntries } from '@/config/route-manifest';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus } from '@/lib/api-errors';
 import {
@@ -111,6 +113,25 @@ export function FiscalDocumentsPage() {
   const bookingId = params.get('bookingId') || undefined;
   // A different booking starts with its own page, open document and draft selection.
   return <FiscalDocumentsList key={bookingId ?? ''} bookingId={bookingId} />;
+}
+
+function OtherRegisters() {
+  const { t } = useTranslation();
+  const { contexts, hasPermission } = useWorkspace();
+  const { flags } = useFeatureFlags();
+  const canOpen = useCommercialRouteAccess();
+  const account = contexts.some(c => c.contextKey === 'account') || contexts.some(c => c.contextKey === 'short-rent' || c.contextKey === 'long-rent');
+  const entries = [
+    ...(account ? getNavChildren('/app/account/owner-close', hasPermission, flags, canOpen)
+      .filter(e => e.path === '/app/account/owner-invoices' || e.path === '/app/account/self-billing') : []),
+    ...(contexts.some(c => c.contextKey === 'supplier') ? getVisibleNavEntries('supplier', hasPermission, flags, canOpen).filter(e => e.path === '/app/supplier/inbox') : []),
+    ...(account ? getVisibleNavEntries('account', hasPermission, flags, canOpen).filter(e => e.path === '/app/account/billing') : []),
+  ];
+  if (!entries.length) return null;
+  return <nav aria-label={t('platformFiscal.otherRegisters')} className="flex flex-wrap items-center gap-2">
+    <span className="text-sm font-medium">{t('platformFiscal.otherRegisters')}</span>
+    {entries.map(e => <Button key={e.path} variant="outline" size="sm" asChild><Link to={e.path}>{t(e.navKey!)}</Link></Button>)}
+  </nav>;
 }
 
 function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
@@ -295,6 +316,7 @@ function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
           </p>
         ) : (
           <>
+            {!bookingId && flags.platformFiscalAutomation && <OtherRegisters />}
             <DocumentFilterBar filters={filters} problem={problem} onChange={change} onReset={reset} />
 
             <p className="text-sm text-foreground/70" data-testid="fiscal-documents-export-hint">
