@@ -3,6 +3,10 @@ import { buildRevenueAnalytics } from '@/lib/revenue-analytics';
 import type {
   Payment,
   PaymentListItem,
+  PaymentRecoveryOptions,
+  PaymentRecoveryRequest,
+  RecoveryAction,
+  RecoveryOutcome,
   PaymentRefund,
   PaymentRefundsResponse,
   RecordPaymentInput,
@@ -18,6 +22,11 @@ export const paymentsApi = {
     ApiClient.get<PaymentListItem[]>('/payments', params),
 
   getById: (id: string) => ApiClient.get<Payment>(`/payments/${id}`),
+
+  recoveryOptions: (id: string) => ApiClient.get<PaymentRecoveryOptions>(`/payments/${id}/recovery`),
+
+  recover: (id: string, action: RecoveryAction, data: PaymentRecoveryRequest) =>
+    ApiClient.post<{ outcome: RecoveryOutcome }>(`/payments/${id}/recovery/${action}`, data),
 
   /**
    * Records a payment received outside CasaZen (SR-06b). The key travels as `Idempotency-Key`, not in the body: the same key again

@@ -23712,6 +23712,41 @@
     "withoutArea": "{{page}} · CasaZen"
   },
   "payment": {
+    "recovery": {
+      "title": "Recupero crediti",
+      "toCollect": "Importo da incassare",
+      "booking": "Prenotazione",
+      "viewBooking": "Vedi prenotazione",
+      "created": "Pagamento creato",
+      "lastReminder": "Ultimo sollecito messo in coda",
+      "stripe": "Dettagli tecnici Stripe",
+      "linkDescription": "Link di pagamento della prenotazione",
+      "loading": "Verifica delle azioni disponibili…",
+      "loadError": "Impossibile verificare le azioni disponibili.",
+      "retry": "Riprova",
+      "reminderTitle": "Sollecito di pagamento",
+      "remind": "Invia sollecito",
+      "linkHint": "Invia all’ospite il link per pagare.",
+      "offlineHint": "Ricorda all’ospite il pagamento concordato.",
+      "unavailableReminder": "Il sollecito non è disponibile per questo pagamento.",
+      "missingEmail": "Aggiungi un indirizzo email alla scheda dell’ospite.",
+      "cardTitle": "Carta a garanzia",
+      "charge": "Incassa da carta",
+      "noCard": "Nessuna carta utilizzabile per questo pagamento.",
+      "cardCheckFailed": "Verifica della carta temporaneamente non disponibile.",
+      "confirmCharge": "Confermi l’addebito di {{amount}} sulla carta {{card}} salvata per questa prenotazione?",
+      "confirmLink": "Invierai a {{email}} un promemoria con il link per pagare {{amount}}.",
+      "confirmOffline": "Invierai a {{email}} un promemoria per saldare {{amount}} con la modalità concordata.",
+      "chargeAmount": "Addebita {{amount}}",
+      "actionError": "Impossibile confermare l’operazione. Aggiorna il pagamento e verifica lo stato.",
+      "outcomes": {
+        "queued": "Sollecito messo in coda per l’invio.",
+        "collected": "Incasso confermato da Stripe.",
+        "processing": "Addebito in elaborazione. Lo stato si aggiornerà alla conferma di Stripe.",
+        "guestRequired": "La carta richiede l’intervento dell’ospite. Usa il sollecito per inviare il link di pagamento.",
+        "canceled": "Stripe ha annullato il pagamento."
+      }
+    },
     "status": {
       "Pending": "In attesa",
       "Processing": "In elaborazione",
@@ -24253,6 +24288,7 @@
         "keywords": "stripe rimborsi incassi messaggi whatsapp",
         "steps": [
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
+          "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",
           "Le modalità disponibili dipendono dalla configurazione dell’organizzazione e del sito di prenotazione. Non considerare un pagamento ricevuto solo perché esiste una prenotazione o è stata inviata una richiesta.",
           "Nella scheda Pagamento della prenotazione trovi, quando l’emissione è attiva, i Documenti fiscali: per ognuno cosa contiene e a chi è intestato; il nome apre la pagina del documento, con la prenotazione e i documenti collegati. Seleziona «Tutti i documenti fiscali» per vedere solo quelli di questa prenotazione. Accanto ci sono i Dati di fatturazione: a chi vanno intestati i documenti e da dove arrivano i dati (dal tuo channel manager, dall’ospite al check-in, modificati da te). Controlli o correggi i dati dal pulsante della sezione; chi non gestisce i pagamenti li legge senza poterli cambiare. L’ospite può chiedere la fattura nel check-in e scrivere i suoi dati: se li lasci vuoti, aggiungili tu.",

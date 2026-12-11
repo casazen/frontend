@@ -3928,11 +3928,17 @@ In Affitti brevi › Incassi trovi tutti i pagamenti delle tue prenotazioni: que
 Per far pagare online gli ospiti serve collegare Stripe in Impostazioni › Stripe Connect (la pagina si chiama «Incassi online»). Finché lo stato non è «Attivo», il tuo sito non prende prenotazioni, nemmeno con «Paga in struttura»: l'ospite legge «Le prenotazioni online sono in pausa» e può solo scriverti. Cosa serve e come si fa: Collegare Stripe per ricevere i pagamenti online.
 Attenzione: se annulli tu una prenotazione pagata con carta, CasaZen rimborsa sempre tutto ciò che l'ospite ha pagato con carta, e l'annullamento e il rimborso non si possono annullare né ritirare. Quando annulli tu non esiste un rimborso parziale: vedi Annullare una prenotazione e rimborsare chi ha pagato.
 
+### Recuperare un pagamento aperto
+
+Apri il pagamento in Affitti brevi › Incassi. Con Invia sollecito controlla l’importo e l’indirizzo dell’ospite, poi conferma. Per i pagamenti online compatibili l’email contiene il link al saldo. La cronologia indica quando il sollecito viene messo in coda.
+Se la prenotazione ha una carta in garanzia utilizzabile, scegli Incassa da carta. Controlla l’importo e le ultime quattro cifre, poi conferma l’addebito. Se il pagamento è in elaborazione, attendi l’esito. Se la banca richiede l’autenticazione, invita l’ospite a completare il pagamento tramite il link disponibile.
+
 ### Funzionalità
 
 Funzionalità: Elenco dei pagamenti; Cosa fa: Mostra incassi, pagamenti da incassare e rimborsi, con i numeri del mese; Dove si trova: Incassi; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Controllare cosa hai incassato e cosa aspetti
 Funzionalità: Registro per prenotazione e periodo; Cosa fa: Una riga per ogni incasso, con commissione, netto, giorno di accredito e documento fiscale; Dove si trova: Incassi › «Per prenotazione e periodo»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Vedere gli incassi di un periodo con commissioni e accrediti
 Funzionalità: Dettaglio di un pagamento; Cosa fa: Importo, metodo, stato, rimborsi e cronologia; Dove si trova: Incassi › apri un pagamento; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Trovare un pagamento
+Funzionalità: Recupero crediti; Cosa fa: Invia un sollecito o incassa da una carta in garanzia utilizzabile; Dove si trova: Incassi › apri un pagamento da incassare; Chi può usarla: gestore con permesso di incasso; Disponibilità: Se attivato; Come si usa: Recuperare un pagamento aperto
 Funzionalità: Registra incasso; Cosa fa: Segna un pagamento ricevuto fuori da CasaZen (contanti o bonifico); Dove si trova: Incassi › menu della riga › «Registra incasso», oppure dalla prenotazione; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Registrare un incasso ricevuto fuori da CasaZen
 Funzionalità: Link di pagamento; Cosa fa: Manda all'ospite un link per pagare il saldo con la carta; Dove si trova: Scheda della prenotazione › «Link di pagamento»; Chi può usarla: gestore, amministratore; Disponibilità: Disponibile; Come si usa: Inviare il link di pagamento a un ospite
 Funzionalità: Collegamento a Stripe; Cosa fa: Collega il conto che riceve i pagamenti online degli ospiti; Dove si trova: Impostazioni › Stripe Connect («Incassi online»); Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Collegare Stripe per ricevere i pagamenti online
