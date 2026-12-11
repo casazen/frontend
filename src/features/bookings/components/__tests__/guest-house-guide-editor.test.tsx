@@ -197,13 +197,13 @@ it('publishes a custom section with an uploaded video only on save and keeps the
   fireEvent.click(await screen.findByRole('button', { name: 'guestPortal.guide.addSection' }));
   fireEvent.change(screen.getByLabelText('guestPortal.guide.sectionTitle'), { target: { value: 'Piastre' } });
   const file = new File(['video'], 'Piastre.mp4', { type: 'video/mp4' });
-  fireEvent.change(screen.getByLabelText(/attachFiles.*Piastre/), { target: { files: [file] } });
-  expect(screen.getByText('Piastre.mp4')).toBeVisible();
+  fireEvent.paste(screen.getByRole('textbox', { name: 'guestPortal.guide.sectionText' }), { clipboardData: { files: [file] } });
+  expect(screen.getByLabelText('Piastre.mp4')).toBeVisible();
   expect(ApiClient.put).not.toHaveBeenCalled();
 
   fireEvent.click(screen.getByRole('button', { name: 'guestPortal.guide.save' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('guestPortal.guide.saveContentError');
-  expect(screen.getByText('Piastre.mp4')).toBeVisible();
+  expect(screen.getByLabelText('Piastre.mp4')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'guestPortal.guide.save' }));
   expect(await screen.findByText('guestPortal.guide.saved')).toBeVisible();
   const [url, data] = vi.mocked(ApiClient.put).mock.calls[1];
@@ -216,4 +216,24 @@ it('publishes a custom section with an uploaded video only on save and keeps the
   expect(media.section).toBe(section.id);
   expect(body.get(media.id)).toEqual(file);
   expect(saved.arrival).toBe('Existing directions');
+});
+
+it('saves a pasted media link in a predefined field with the formatting of the surrounding text', async () => {
+  vi.mocked(ApiClient.get).mockResolvedValue({ editVersion: 'v1' });
+  vi.mocked(ApiClient.put).mockImplementation(async (_url, data) => JSON.parse(String((data as FormData).get('document'))));
+  renderEditor();
+  const input = await screen.findByRole('textbox', { name: 'guestPortal.guide.arrival' });
+  const url = 'https://media.example.org/door.webp?version=2';
+  fireEvent.paste(input, { clipboardData: { files: [], getData: (type: string) =>
+    type === 'text/html' ? `<p><strong>First</strong><img src="${url}"><i>Then</i></p>` : '' } });
+  expect(input.querySelector('img')).toHaveAttribute('src', url);
+  expect(input.querySelector('strong')).toHaveTextContent('First');
+  expect(input.querySelector('em')).toHaveTextContent('Then');
+  fireEvent.click(screen.getByRole('button', { name: 'guestPortal.guide.save' }));
+  await waitFor(() => expect(ApiClient.put).toHaveBeenCalled());
+  const body = vi.mocked(ApiClient.put).mock.calls[0][1] as FormData;
+  const saved = JSON.parse(String(body.get('document'))) as HouseGuide;
+  expect(saved.arrival).toBe('FirstThen');
+  expect(saved.content?.layout?.arrival[0].runs).toEqual([{ size: 5, style: 1 }, { src: url, kind: 'image' }, { size: 4, style: 2 }]);
+  expect([...body.keys()]).toEqual(['document']);
 });

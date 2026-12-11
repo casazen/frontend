@@ -24,6 +24,21 @@ export interface GuideMedia {
 }
 
 export interface GuideContent {
+  layout?: Record<string, GuideBlock[]> | null;
   sections: GuideSection[];
   media: GuideMedia[];
+}
+
+export type GuideBlockType = 'paragraph' | 'heading2' | 'heading3' | 'heading4' | 'quote' | 'bullet' | 'number';
+export interface GuideRun {
+  size?: number;
+  style?: number;
+  href?: string | null;
+  file?: string | null;
+  src?: string | null;
+  kind?: 'image' | 'video' | null;
+}
+export interface GuideBlock {
+  type: GuideBlockType;
+  runs: GuideRun[];
 }
