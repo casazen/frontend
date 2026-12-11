@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ExternalLink, FileText, Landmark, MessageSquare } from 'lucide-react';
+import { ArrowRight, Banknote, ExternalLink, Files, FileText, Landmark, MessageSquare, ReceiptText } from 'lucide-react';
 import { ownerPortalApi } from '@/api/ownerPortal.api';
 import { EmptyState } from '@/components/shared/empty-state';
+import { OwnerPdfPreview } from '@/features/owner-documents/pdf-preview';
+import { Segmented } from '@/components/ui/segmented';
 import { Button } from '@/components/ui/button';
 import { currentData, safeDownloadName, safeExternalUrl } from '@/features/owner-portal/owner-portal-model';
 import { currencyCode, formatMoney, invoiceKindOf, periodLabel, sortedInvoices, sortedStatements } from '@/features/owner-portal/owner-statement-model';
@@ -41,23 +44,26 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
   const language = i18n.language;
   const period = periodLabel(statement.year, statement.month, language);
   const key = `statement:${statement.statementId}`;
+  const languageCode = language.toLowerCase().startsWith('en') ? 'en' : 'it';
   const month = String(statement.month).padStart(2, '0');
 
   return (
-    <li className="min-w-0 space-y-4 rounded-md border bg-card p-4" data-testid="owner-statement" data-status={statement.superseded ? 'Superseded' : 'Published'}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="break-words text-base font-semibold">{t('ownerPortal.accounting.statementTitle', { period })}</h3>
-          <p className="break-words text-sm text-muted-foreground">
-            {t('ownerPortal.accounting.version', { number: statement.version })} ·{' '}
-            {t('ownerPortal.accounting.publishedOn', { date: formatStayDate(romeDateOf(statement.publishedAt), language, DATE) })}
-          </p>
-          {showAgency && statement.agencyName ? <p className="break-words text-sm text-muted-foreground">{statement.agencyName}</p> : null}
+    <li className="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5" data-testid="owner-statement" data-status={statement.superseded ? 'Superseded' : 'Published'}>
+      <div className={latest ? 'flex flex-wrap items-start justify-between gap-4 rounded-xl bg-[var(--resident-tint)] p-4' : 'flex flex-wrap items-start justify-between gap-4'}>
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="cz-icon-tile shrink-0 bg-card text-[var(--resident-ink)]"><Landmark aria-hidden="true" /></span>
+          <div className="min-w-0">
+            <h3 className="break-words text-base font-semibold">{t('ownerPortal.accounting.statementTitle', { period })}</h3>
+            <p className="break-words text-sm text-muted-foreground">
+              {t('ownerPortal.accounting.version', { number: statement.version })} ·{' '}
+              {t('ownerPortal.accounting.publishedOn', { date: formatStayDate(romeDateOf(statement.publishedAt), language, DATE) })}
+            </p>
+            {showAgency && statement.agencyName ? <p className="break-words text-sm text-muted-foreground">{statement.agencyName}</p> : null}
+          </div>
         </div>
-        {statement.superseded ? <StatusPill tone="neutral">{t('ownerPortal.accounting.status.superseded')}</StatusPill> : null}
+        <div className="min-w-0 sm:text-right"><StatementNet net={statement.totals.net} currency={statement.currency} /></div>
       </div>
-
-      <StatementNet net={statement.totals.net} currency={statement.currency} />
+      {statement.superseded ? <StatusPill tone="neutral">{t('ownerPortal.accounting.status.superseded')}</StatusPill> : null}
       <details className="text-sm">
         <summary className="min-h-11 w-fit cursor-pointer rounded py-3 font-medium text-muted-foreground focus-visible:ring-2">
           {t('ownerPortal.accounting.detail.summaryTitle')}
@@ -98,24 +104,31 @@ function StatementCard({ statement, downloads, latest = false, showAgency }: { s
       </div>
       {statement.payoutSlips?.map((slip) => {
         const slipKey = `payout:${slip.payoutId}`;
+        const slipTitle = t('ownerSettlement.slip.number', { number: slip.number });
+        const fileName = t('ownerSettlement.slip.fileName', { number: slip.number });
+        const read = () => ownerPortalApi.downloadPayoutSlip(statement.statementId, slip.payoutId, languageCode);
         return (
           <div key={slip.payoutId} className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-            <div>
-              <p className="font-medium">{t('ownerSettlement.slip.number', { number: slip.number })}</p>
-              <p className="text-sm text-muted-foreground">
-                {formatStayDate(slip.paidOn, language, DATE)} · {formatMoney(slip.netAmount, slip.currency, language)}
-              </p>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="cz-icon-tile shrink-0 bg-muted"><Banknote aria-hidden="true" /></span>
+              <div>
+                <p className="font-medium">{slipTitle}</p>
+                <p className="text-sm text-muted-foreground">
+                  {formatStayDate(slip.paidOn, language, DATE)} · {formatMoney(slip.netAmount, slip.currency, language)}
+                </p>
+              </div>
             </div>
-            <PdfButton
-              label={t('ownerSettlement.slip.download')}
-              ariaLabel={t('ownerSettlement.slip.downloadNumber', { number: slip.number })}
-              disabled={busyKey !== null}
-              loading={busyKey === slipKey}
-              onClick={() => void download(slipKey,
-                () => ownerPortalApi.downloadPayoutSlip(statement.statementId, slip.payoutId, language.startsWith('en') ? 'en' : 'it'),
-                t('ownerSettlement.slip.fileName', { number: slip.number }))}
-              testId="owner-payout-slip"
-            />
+            <div className="flex flex-wrap gap-2">
+              <OwnerPdfPreview title={slipTitle} fileName={fileName} read={read} />
+              <PdfButton
+                label={t('ownerSettlement.slip.download')}
+                ariaLabel={t('ownerSettlement.slip.downloadNumber', { number: slip.number })}
+                disabled={busyKey !== null}
+                loading={busyKey === slipKey}
+                onClick={() => void download(slipKey, read, fileName)}
+                testId="owner-payout-slip"
+              />
+            </div>
           </div>
         );
       })}
@@ -147,12 +160,14 @@ function PmInvoiceCard({ invoice, statements, downloads, showAgency }: { invoice
         : null;
   const key = `invoice:${invoice.invoiceId}`;
   const file = t('ownerPortal.accounting.pdf.invoiceFile');
+  const fileName = safeDownloadName(`${file}-${invoice.number.replace(/[^A-Za-z0-9_-]+/g, '-')}`, 'application/pdf', file);
+  const read = () => ownerPortalApi.downloadInvoicePdf(invoice.invoiceId, language.toLowerCase().startsWith('en') ? 'en' : 'it');
 
   return (
-    <li className="min-w-0 space-y-3 rounded-md border bg-card p-4" data-testid="owner-pm-invoice">
+    <li className="min-w-0 space-y-3 rounded-2xl border bg-card p-4 sm:p-5" data-testid="owner-pm-invoice">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="break-words text-base font-semibold">{title}</h3>
+          <h3 className="flex items-start gap-2 break-words text-base font-semibold"><ReceiptText className="mt-0.5 size-5 shrink-0 text-primary-text" aria-hidden="true" /><span className="min-w-0">{title}</span></h3>
           {period ? <p className="break-words text-sm text-muted-foreground">{t('ownerPortal.accounting.pmInvoices.of', { period })}</p> : null}
           {showAgency && invoice.agencyName ? <p className="break-words text-sm text-muted-foreground">{invoice.agencyName}</p> : null}
         </div>
@@ -168,18 +183,13 @@ function PmInvoiceCard({ invoice, statements, downloads, showAgency }: { invoice
       {currencyCode(invoice.currency) ? null : <MoneyNote testId="owner-pm-invoice-currency-missing">{t('ownerPortal.accounting.pmInvoices.currencyMissing')}</MoneyNote>}
 
       <div className="flex flex-wrap gap-2">
+        <OwnerPdfPreview title={title} fileName={fileName} read={read} />
         <PdfButton
           label={t('ownerPortal.accounting.pdf.download')}
           ariaLabel={t('ownerPortal.accounting.pdf.downloadInvoiceAria', { title })}
           disabled={busyKey !== null}
           loading={busyKey === key}
-          onClick={() =>
-            void download(
-              key,
-              () => ownerPortalApi.downloadInvoicePdf(invoice.invoiceId, language.toLowerCase().startsWith('en') ? 'en' : 'it'),
-              safeDownloadName(`${file}-${invoice.number.replace(/[^A-Za-z0-9_-]+/g, '-')}`, 'application/pdf', file),
-            )
-          }
+          onClick={() => void download(key, read, fileName)}
           testId="owner-pm-invoice-pdf"
         />
         {statement ? (
@@ -268,6 +278,7 @@ function LinkedInvoicesSection({ statements }: { statements: readonly OwnerPorta
  */
 export function OwnerStatements() {
   const { t } = useTranslation();
+  const [view, setView] = useState<'all' | 'statements' | 'invoices'>('all');
   const statements = useOwnerStatements();
   const invoices = useOwnerInvoices();
   const downloads = useOwnerDownload();
@@ -280,7 +291,13 @@ export function OwnerStatements() {
     <div className="space-y-8">
       <PortalPageHeading icon={Landmark} title={t('ownerPortal.accounting.title')} description={t('ownerPortal.accounting.description')} />
 
-      <section aria-labelledby="owner-statements-title" className="space-y-3">
+      <Segmented label={t('ownerDocumentDesk.type')} value={view} onValueChange={setView} className="flex-wrap [&>button]:min-h-11" options={[
+        { value: 'all', label: t('ownerDocumentDesk.all'), icon: Files },
+        { value: 'statements', label: t('ownerDocumentDesk.statementsAndSlips'), icon: Banknote },
+        { value: 'invoices', label: t('ownerDocumentDesk.invoices'), icon: ReceiptText },
+      ]} />
+
+      {view !== 'invoices' && <section aria-labelledby="owner-statements-title" className="space-y-3">
         <SectionHeading id="owner-statements-title" title={t('ownerPortal.accounting.statementsTitle')} agency={statementAgency} />
         {statements.isLoading ? (
           <PortalLoading label={t('ownerPortal.accounting.loading')} />
@@ -297,9 +314,9 @@ export function OwnerStatements() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
-      <section aria-labelledby="owner-pm-invoices-title" className="space-y-3">
+      {view !== 'statements' && <section aria-labelledby="owner-pm-invoices-title" className="space-y-3">
         <SectionHeading id="owner-pm-invoices-title" title={t('ownerPortal.accounting.pmInvoices.title')} agency={invoiceAgency} />
         {invoices.isLoading ? (
           <PortalLoading label={t('ownerPortal.accounting.loading')} />
@@ -316,9 +333,9 @@ export function OwnerStatements() {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
-      <LinkedInvoicesSection statements={statementList} />
+      {view !== 'statements' && <LinkedInvoicesSection statements={statementList} />}
 
       <OwnerWithholdingSection />
 

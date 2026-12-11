@@ -22184,6 +22184,29 @@
       }
     }
   },
+  "ownerDocumentDesk": {
+    "agencyTitle": "Distinte e fatture ai proprietari",
+    "agencyDescription": "Consulta i documenti dell’agenzia per proprietario e periodo.",
+    "type": "Tipo di documento",
+    "invoices": "Fatture",
+    "slips": "Distinte di pagamento",
+    "statementsAndSlips": "Rendiconti e distinte",
+    "all": "Tutti",
+    "paymentMonth": "Mese di pagamento",
+    "netPaid": "Netto al proprietario",
+    "slipsError": "Impossibile caricare le distinte",
+    "noSlips": "Nessuna distinta di pagamento",
+    "noSlipsHint": "Qui trovi i pagamenti confermati e numerati che corrispondono ai filtri scelti.",
+    "preview": "Anteprima",
+    "previewOf": "Anteprima di {{title}}",
+    "previewPdf": "Anteprima PDF",
+    "previewUnavailable": "L’anteprima non è disponibile. Puoi scaricare il PDF per leggerlo.",
+    "page": "Pagina {{page}} di {{total}}",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "retry": "Riprova",
+    "loading": "Caricamento del documento…"
+  },
   "ownerInvoice": {
     "currencyMissing": "Per qualche fattura il server non ha indicato la valuta: gli importi sono scritti senza simbolo.",
     "detail": {
@@ -24328,7 +24351,7 @@
           "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
-          "Nell’area personale del proprietario, apri Contabilità e scarica dal rendiconto pubblicato la distinta di ciascun pagamento confermato e numerato."
+          "Nell’area personale del proprietario, apri Contabilità. Scegli Rendiconti e distinte o Fatture, quindi Anteprima per leggere il PDF o il pulsante di download per salvarlo. In Amministrazione, apri Fatture ai proprietari e scegli Distinte di pagamento per filtrare per proprietario e mese di pagamento."
         ]
       },
       "team": {

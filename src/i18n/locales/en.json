@@ -22184,6 +22184,29 @@
       }
     }
   },
+  "ownerDocumentDesk": {
+    "agencyTitle": "Owner payout slips and invoices",
+    "agencyDescription": "Find agency documents by owner and period.",
+    "type": "Document type",
+    "invoices": "Invoices",
+    "slips": "Payout slips",
+    "statementsAndSlips": "Statements and slips",
+    "all": "All",
+    "paymentMonth": "Payment month",
+    "netPaid": "Net to owner",
+    "slipsError": "Could not load payout slips",
+    "noSlips": "No payout slips",
+    "noSlipsHint": "Confirmed, numbered payouts matching your filters appear here.",
+    "preview": "Preview",
+    "previewOf": "Preview {{title}}",
+    "previewPdf": "PDF preview",
+    "previewUnavailable": "The preview is unavailable. Download the PDF to read it.",
+    "page": "Page {{page}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "retry": "Try again",
+    "loading": "Loading document…"
+  },
   "ownerInvoice": {
     "currencyMissing": "For some invoice the server did not give the currency: the amounts are written without a symbol.",
     "detail": {
@@ -24328,7 +24351,7 @@
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",
-          "In the owner portal, open Accounting to download each confirmed, numbered payout slip from its published statement."
+          "In the owner portal, open Accounting. Choose Statements and slips or Invoices, then Preview to read the PDF or use the download button to save it. In Administration, open Owner invoices and choose Payout slips to filter by owner and payment month."
         ]
       },
       "team": {
