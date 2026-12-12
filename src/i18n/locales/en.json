@@ -17215,6 +17215,8 @@
       },
       "manage": "Manage",
       "activate": "Set up",
+      "externalStatus": "In CasaZen you can check the status of your connection to {{name}} through the channel manager.",
+      "externalActions": "With permission, you can disconnect the service and update login details where supported. Use {{name}} for its specific features.",
       "items": {
         "calendars": {
           "title": "Airbnb and Booking.com calendars",
@@ -17224,7 +17226,7 @@
         },
         "payments": {
           "title": "Card payments",
-          "summary": "Get paid by your guests by card, through Stripe.",
+          "summary": "Connect Stripe to accept card payments. In CasaZen you can check your verification status and open the Stripe dashboard.",
           "detail": "Card payments are on."
         }
       }
@@ -17297,7 +17299,7 @@
       },
       "connectChannels": "Connect your channels",
       "connectedTools": {
-        "description": "Tools that connect to your channel manager to do more, such as invoicing.",
+        "description": "Tools you can set up and manage directly in CasaZen.",
         "title": "Connected tools"
       },
       "empty": "There is nothing to show here for now.",
@@ -24290,6 +24292,7 @@
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
           "The link is complete when the page shows “Link complete”: CasaZen and Octorate are in sync, meaning accommodation and room are linked, availability is accepted by Octorate and Octorate bookings are imported into CasaZen; upcoming direct bookings already in CasaZen are sent to Octorate when the property is linked, with nothing for you to do. Until every step is done the page shows “Link in progress”. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
           "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through Octorate and shows the status of each connection.",
+          "In “Connected tools” you can connect Stripe and check whether card payments are enabled.",
           "In the Marketplace, “Channel manager functions” are modules of your channel manager’s license: CasaZen does not switch them on. Press “Request” on the card, copy the text and send it to the channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",

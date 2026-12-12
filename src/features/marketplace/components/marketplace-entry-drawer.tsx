@@ -49,7 +49,14 @@ function EntryDetail({ detail }: { detail: MarketplaceEntryDetail }) {
       </div>
 
       <DetailSection id="what" title={t('marketplace.detail.whatItDoes')}>
-        <Prose>{detail.whatItDoes || notSpecified}</Prose>
+        {detail.kind === 'Tool' ? (
+          <Prose>
+            {t('marketplace.integrations.externalStatus', { name: detail.name })}{' '}
+            {t('marketplace.integrations.externalActions', { name: detail.name })}
+          </Prose>
+        ) : (
+          <Prose>{detail.whatItDoes || notSpecified}</Prose>
+        )}
       </DetailSection>
 
       <DetailSection id="audience" title={t('marketplace.detail.audience')}>

@@ -91,8 +91,9 @@ const PORTAL: MarketplaceCatalogEntry = {
   benefit: 'Sell on the test portal.',
   cost: { text: '2% per booking', invoicedBy: 'ChannelManager' },
 };
-const INVOICER: MarketplaceCatalogEntry = { ...BASE, kind: 'Tool', code: 'TOOL1', name: 'TEST Invoicer', benefit: 'Issues the invoices.', status: 'Active' };
-const BROKEN: MarketplaceCatalogEntry = { ...BASE, kind: 'Tool', code: 'TOOL2', name: 'TEST Broken', benefit: 'Needs some care.', status: 'ToFix' };
+const ACTIVE: MarketplaceCatalogEntry = { ...BASE, kind: 'Channel', code: 'PORTAL2', name: 'TEST Active', benefit: 'Sell rooms.', status: 'Active' };
+const BROKEN: MarketplaceCatalogEntry = { ...BASE, kind: 'Channel', code: 'PORTAL3', name: 'TEST Broken', benefit: 'Needs some care.', status: 'ToFix' };
+const TOOL: MarketplaceCatalogEntry = { ...BASE, kind: 'Tool', code: 'TOOL1', name: 'TEST Invoicer', benefit: 'Issues invoices.' };
 const CHAT: MarketplaceCatalogEntry = { ...BASE, kind: 'LicensedFunction', code: 'chat', name: 'TEST Chat', benefit: 'Talk to the guests.', status: 'Pending' };
 const PRICING: MarketplaceCatalogEntry = { ...BASE, kind: 'LicensedFunction', code: 'rms', name: 'TEST Pricing', benefit: 'Sets the prices.' };
 const LOCKED: MarketplaceCatalogEntry = {
@@ -132,8 +133,8 @@ function catalog(options: { enabled?: boolean; connected?: boolean; partners?: M
   return {
     octorate: { enabled: options.enabled ?? true, connected: options.connected ?? true },
     groups: [
-      { id: 'salesChannels', unchangedFlow: false, entries: [PORTAL] },
-      { id: 'connectedTools', unchangedFlow: false, entries: [INVOICER, BROKEN] },
+      { id: 'salesChannels', unchangedFlow: false, entries: [PORTAL, ACTIVE, BROKEN] },
+      { id: 'connectedTools', unchangedFlow: false, entries: [TOOL, { ...TOOL, code: 'TOOL2', status: 'Pending' }] },
       { id: 'channelManagerFunctions', unchangedFlow: false, entries: [CHAT, PRICING, LOCKED] },
       { id: 'homeServices', unchangedFlow: true, entries: [] },
       { id: 'partners', unchangedFlow: false, entries: options.partners ?? [CLEANERS, CHECKIN] },
@@ -199,6 +200,15 @@ describe('MarketplacePage · Scopri', () => {
     expect(api.getProperties).not.toHaveBeenCalled();
   });
 
+  it('shows only native tools even when Octorate returns connected tools', async () => {
+    renderAt(<MarketplacePage />);
+
+    const tools = within(await screen.findByTestId('marketplace-group-connectedTools'));
+    expect(tools.getByTestId('marketplace-integration-payments')).toBeInTheDocument();
+    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL1')).not.toBeInTheDocument();
+    expect(tools.queryByTestId('marketplace-entry-Tool-TOOL2')).not.toBeInTheDocument();
+  });
+
   it('MarketplacePage_Scopri_LegacyPropertyLink_ShowsTheAccountCatalogWithoutPropertyOrInterventionControls', async () => {
     api.getProperties.mockResolvedValue([]);
     renderAt(<MarketplacePage />, '/app/short-rent/marketplace?propertyId=old-property');
@@ -227,7 +237,7 @@ describe('MarketplacePage · Scopri', () => {
   it('MarketplacePage_Scopri_UnknownCost_SaysItIsNotSpecifiedAndShowsNoPrice', async () => {
     renderAt(<MarketplacePage />);
 
-    const cost = await screen.findByTestId('marketplace-entry-Tool-TOOL1-cost');
+    const cost = await screen.findByTestId('marketplace-entry-Channel-PORTAL2-cost');
     expect(cost).toHaveTextContent('Costo non specificato');
     expect(cost.textContent).not.toMatch(/\d/);
   });
@@ -235,9 +245,9 @@ describe('MarketplacePage · Scopri', () => {
   it('MarketplacePage_Scopri_NoLogo_ShowsTheInitialsOfTheName', async () => {
     renderAt(<MarketplacePage />);
 
-    const tool = await screen.findByTestId('marketplace-entry-Tool-TOOL1');
-    expect(within(tool).queryByRole('img')).not.toBeInTheDocument();
-    expect(tool).toHaveTextContent('TI');
+    const channel = await screen.findByTestId('marketplace-entry-Channel-PORTAL2');
+    expect(within(channel).queryByRole('img')).not.toBeInTheDocument();
+    expect(channel).toHaveTextContent('TA');
   });
 
   it('MarketplacePage_Scopri_LogoThatIsNotAnHttpsAddress_IsNotDrawn', async () => {
@@ -286,14 +296,14 @@ describe('MarketplacePage · Scopri', () => {
     expect(activate.params.has('propertyId')).toBe(false);
     expect(activate.params.get('returnTo')).toBe('/app/short-rent/marketplace');
 
-    expect(screen.getByTestId('marketplace-entry-Tool-TOOL1-status')).toHaveTextContent('Attivo');
-    expect(screen.getByTestId('marketplace-entry-Tool-TOOL1-action')).toHaveTextContent('Gestisci');
-    expect(target('marketplace-entry-Tool-TOOL1-action').path).toBe('/app/short-rent/marketplace/mine');
-    expect(target('marketplace-entry-Tool-TOOL1-action').params.has('propertyId')).toBe(false);
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-status')).toHaveTextContent('Attivo');
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL2-action')).toHaveTextContent('Gestisci');
+    expect(target('marketplace-entry-Channel-PORTAL2-action').path).toBe('/app/short-rent/marketplace/mine');
+    expect(target('marketplace-entry-Channel-PORTAL2-action').params.has('propertyId')).toBe(false);
 
-    expect(screen.getByTestId('marketplace-entry-Tool-TOOL2-status')).toHaveTextContent('Da correggere');
-    expect(screen.getByTestId('marketplace-entry-Tool-TOOL2-action')).toHaveTextContent('Correggi');
-    expect(target('marketplace-entry-Tool-TOOL2-action').path).toBe('/app/short-rent/marketplace/activate/tool/TOOL2');
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL3-status')).toHaveTextContent('Da correggere');
+    expect(screen.getByTestId('marketplace-entry-Channel-PORTAL3-action')).toHaveTextContent('Correggi');
+    expect(target('marketplace-entry-Channel-PORTAL3-action').path).toBe('/app/short-rent/marketplace/activate/channel/PORTAL3');
 
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-status')).toHaveTextContent('In attesa');
     expect(screen.getByTestId('marketplace-entry-LicensedFunction-chat-action')).toHaveTextContent('Gestisci');
@@ -430,6 +440,8 @@ describe('MarketplacePage · Scopri', () => {
 
     await screen.findByTestId('marketplace-integration-calendars');
     expect(screen.queryByTestId('marketplace-integration-payments')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('marketplace-group-connectedTools')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Strumenti collegati' })).not.toBeInTheDocument();
     expect(api.getConnectStatus).not.toHaveBeenCalled();
   });
 
@@ -447,12 +459,14 @@ describe('MarketplacePage · Scopri', () => {
   it.each([
     ['not connected', { connected: false }],
     ['not available', { enabled: false }],
-  ])('MarketplacePage_Scopri_ChannelManager_%s_TheFirstThreeGroupsLinkToPropertyPreparation', async (_name, state) => {
+  ])('MarketplacePage_Scopri_ChannelManager_%s_DependentGroupsLinkToPropertyPreparation', async (_name, state) => {
     hooks.catalog.mockReturnValue(catalogAnswer(catalog(state)));
     renderAt(<MarketplacePage />);
 
     await screen.findByTestId('marketplace-partners-section');
-    for (const id of ['salesChannels', 'connectedTools', 'channelManagerFunctions']) {
+    expect(screen.queryByTestId('marketplace-octorate-off-connectedTools')).not.toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-integration-payments')).toBeInTheDocument();
+    for (const id of ['salesChannels', 'channelManagerFunctions']) {
       const note = await screen.findByTestId(`marketplace-octorate-off-${id}`);
       expect(note).toHaveTextContent('Per vedere queste schede devi prima collegare il tuo channel manager a CasaZen.');
       const target = new URL(within(note).getByRole('link', { name: 'Apri il collegamento Octorate' }).getAttribute('href')!, location.origin);
@@ -485,7 +499,7 @@ describe('MarketplacePage · Scopri', () => {
     renderAt(<MarketplacePage />);
 
     await screen.findByTestId('marketplace-partners-section');
-    expect(await screen.findAllByText('Non riesco a caricare questa parte del Marketplace.')).toHaveLength(4);
+    expect(await screen.findAllByText('Non riesco a caricare questa parte del Marketplace.')).toHaveLength(3);
     expect(screen.queryByTestId('marketplace-partners-empty')).not.toBeInTheDocument();
     expect(await screen.findByTestId('marketplace-integration-calendars')).toBeInTheDocument();
 
