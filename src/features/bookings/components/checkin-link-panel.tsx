@@ -268,7 +268,8 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
       ) : null}
       {session.reminderSentAt && session.sentAt && session.emailStatus === 'Sent' ? (
         <p className="text-sm text-muted-foreground">{t('checkInFollowUp.reminder', { date: formatDateTime(session.sentAt) })}</p>
-      ) : (!useGuestPortal || session.reminderSentAt) && showEmailState && <EmailState session={session} />}
+      ) : (!useGuestPortal || session.reminderSentAt || (session.showCheckInFollowUp && session.emailStatus === 'Failed'))
+        && showEmailState && <EmailState session={session} />}
       {status === 'Scaduto' && <p className="text-sm text-muted-foreground">{t('checkin.link.expired')}</p>}
       {flags.checkInFollowUp && arrivalDay && !completed && session.emailStatus === 'Sent' &&
         romeDateOf(session.reminderSentAt) === addDays(arrivalDay, -2) && todayInRome() < addDays(arrivalDay, -1) && (
@@ -315,7 +316,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               data-testid="checkin-resend-button"
             >
               {resend.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-              {status ? t('checkin.resendLink') : t('checkin.link.sendByEmail')}
+              {session.showCheckInFollowUp ? t('checkInFollowUp.sendReminder') : t(status ? 'checkin.resendLink' : 'checkin.link.sendByEmail')}
             </Button>
             <Button
               variant="outline"
@@ -336,6 +337,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
       {useGuestPortal && canWrite && (session.canIssueLink || completed) && (
         <GuestPortalLinkPanel bookingId={bookingId} checkIn={{
           ready: completed || (hasLink && status !== 'Scaduto'),
+          reminder: session.showCheckInFollowUp && !completed,
           prepare: session.canIssueLink ? () => create.mutateAsync() : undefined,
         }} />
       )}
