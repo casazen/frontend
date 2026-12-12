@@ -30,6 +30,7 @@ export type RowAction =
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
 export interface HomeRow {
+  arrivalFollowUp?: boolean;
   taskType?: string;
   id: string;
   kind?: TodayKind;
@@ -192,7 +193,7 @@ function calendarConflictPath(item: DashboardTodoItem): string {
 
 function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): string {
   if (item.action === 'CompleteGuestCheckIn' && item.bookingId && hasPermission('short-rent', 'booking.read')) {
-    return `${bookingPath(item.bookingId)}?tab=guest`;
+    return `${bookingPath(item.bookingId)}?tab=guest${arrivalFollowUp(item) ? '&focus=arrival' : ''}`;
   }
   if (item.action === 'ResolveCalendarConflict') return calendarConflictPath(item);
   if (isCockpitAction(item.action)) {
@@ -201,6 +202,10 @@ function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): 
   }
   if (item.bookingId) return item.action === 'ReviewFailedPayment' ? `${bookingPath(item.bookingId)}?tab=payment` : bookingPath(item.bookingId);
   return item.propertyId && item.action === 'ActivateProperty' ? `/app/short-rent/properties/${item.propertyId}` : SERVICES_PATH;
+}
+
+function arrivalFollowUp(item: DashboardTodoItem): boolean {
+  return (item.missing ?? []).some(m => m.code === 'guest_identity_pending_at_arrival' || m.code === 'guest_check_in_pending_at_arrival');
 }
 
 function missingText(item: DashboardTodoItem, t: TFunction): string | undefined {
@@ -281,6 +286,7 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
     .map((item, position): HomeRow => {
       const action = item.action as TodoAction;
       const to = todoPath(item, options.hasPermission);
+      const needsArrivalFollowUp = arrivalFollowUp(item);
       const approval = action === 'RespondToRequest' && item.bookingId ? approvals.get(item.bookingId) : undefined;
       const cinMissing = action === 'ActivateProperty' && (item.missing ?? []).some((m) => m.code.startsWith('activation_cin'));
       const conflict = action === 'ResolveCalendarConflict';
@@ -294,7 +300,9 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       return {
         taskType: action,
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
-        title: t(`dashboard.todo.${action}.title`, { label: item.label }),
+        title: needsArrivalFollowUp ? t(item.missing?.some(m => m.code === 'guest_identity_pending_at_arrival')
+          ? 'checkInFollowUp.identityPending' : 'checkInFollowUp.incomplete') : t(`dashboard.todo.${action}.title`, { label: item.label }),
+        arrivalFollowUp: needsArrivalFollowUp,
         checkInArrival: action === 'CompleteGuestCheckIn' && item.dueAt ? romeDateOf(item.dueAt) : undefined,
         subject: item.label,
         property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,

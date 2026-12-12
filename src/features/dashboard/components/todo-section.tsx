@@ -39,11 +39,11 @@ export function TodoSection({ rows, onlyCheckIn, followUp, incomplete, loading, 
       {shown.length > 0 ? (
         <TaskGroups items={shown} typeOf={row => row.taskType ?? 'other'} compact expanded={showAll || onlyCheckIn} summary={row => [row.subject, row.sub ?? row.note?.text].filter(Boolean).join(' · ')} renderItem={row => followUp && row.checkInArrival ? (
             <li key={row.id} className="flex items-start gap-4 py-3"><span aria-hidden="true" className="mt-1 size-10 shrink-0 rounded-full border-[11px] border-amber-50 bg-amber-500"/>
-              <div className="space-y-1"><h3 className="font-semibold">{t('checkInFollowUp.incomplete')}</h3>
+              <div className="space-y-1"><h3 className="font-semibold">{row.arrivalFollowUp ? row.title : t('checkInFollowUp.incomplete')}</h3>
                 <p className="text-sm text-muted-foreground">{t('checkInFollowUp.arrival', { name: row.subject, date: formatStayDate(row.checkInArrival, i18n.language, {day:'numeric',month:'long'}) })}</p>
                 {row.sub && <p className="text-sm text-muted-foreground">{row.sub}</p>}
                 {row.bookingId && <ReminderStatus bookingId={row.bookingId} />}
-                <Link className="inline-flex items-center gap-2 py-1 font-medium text-primary" to={row.to}>{t('checkInFollowUp.open')}<ArrowRight size={16}/></Link>
+                <Link className="inline-flex items-center gap-2 py-1 font-medium text-primary" to={row.to}>{t(row.arrivalFollowUp ? 'checkInFollowUp.manageAccess' : 'checkInFollowUp.open')}<ArrowRight size={16}/></Link>
               </div>
             </li>
           ) : (

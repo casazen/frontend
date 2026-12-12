@@ -93,10 +93,16 @@ export function BookingDetailPage() {
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
   const alloggiatiRef = useRef<HTMLDivElement>(null);
+  const arrivalRef = useRef<HTMLDivElement>(null);
   const scrollToAlloggiati = tabParam === 'alloggiati' && booking !== undefined;
+  const focusArrival = activeTab === 'guest' && searchParams.get('focus') === 'arrival';
+  const arrivalActionsReady = focusArrival && booking !== undefined && session.data?.showCheckInFollowUp === true;
   useEffect(() => {
     if (scrollToAlloggiati) alloggiatiRef.current?.scrollIntoView?.({ block: 'start' });
   }, [scrollToAlloggiati]);
+  useEffect(() => {
+    if (arrivalActionsReady) arrivalRef.current?.focus();
+  }, [arrivalActionsReady]);
 
   if (isLoading) {
     return <BookingDetailSkeleton label={t('booking.detailPage.loading')} />;
@@ -252,13 +258,14 @@ export function BookingDetailPage() {
 
           {activeTab === 'guest' && (
             <div className="@container min-w-0">
-              <div className="grid min-w-0 items-start gap-4 pt-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+              <div ref={arrivalRef} tabIndex={focusArrival ? -1 : undefined} data-testid="booking-arrival-actions"
+                className="grid min-w-0 items-start gap-4 pt-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
                 <div className="min-w-0 space-y-4">
                   <InfoCard
                     icon={Smartphone}
                     tone="info"
-                    title={t('booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                    title={t(focusArrival ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
+                    action={canOpenCheckInWizard && !focusArrival ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
@@ -266,6 +273,7 @@ export function BookingDetailPage() {
                       bookingId={booking.id}
                       canWrite={canWrite}
                       useGuestPortal={flags.guestPortal}
+                      arrivalActions={focusArrival}
                       identity={<BookingIdentityStatus bookingId={booking.id} guestName={guestName} />}
                       onShowGuestData={() => alloggiatiRef.current?.focus()}
                     >

@@ -49,6 +49,7 @@ interface CheckInLinkPanelProps {
   children?: ReactNode;
   useGuestPortal?: boolean;
   identity?: ReactNode;
+  arrivalActions?: boolean;
   onShowGuestData?: () => void;
 }
 
@@ -142,7 +143,7 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, onShowGuestData }: CheckInLinkPanelProps) {
+export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, arrivalActions, onShowGuestData }: CheckInLinkPanelProps) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
@@ -217,7 +218,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
 
   return (
     <div className="space-y-3" data-testid="checkin-link-panel">
-      <div className="flex flex-wrap items-center gap-2">
+      {!arrivalActions && <div className="flex flex-wrap items-center gap-2">
         {status ? (
           <Badge variant={STATUS_VARIANT[status] ?? 'secondary'} data-testid="checkin-session-badge">
             {getCheckInSessionStatusLabel(status, t)}
@@ -233,9 +234,9 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
             {t('checkin.link.expiresAt', { date: formatDateTime(session.expiresAt) })}
           </span>
         )}
-      </div>
+      </div>}
 
-      {completed && (
+      {completed && !arrivalActions && (
         <div className="space-y-1">
           <p className="text-sm text-foreground/75">
             {t(completedKey)}
