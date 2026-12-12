@@ -40,6 +40,7 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
         : reason === 'no_code' ? 'checkInFollowUp.noPropertyCode'
           : 'checkInFollowUp.error';
   const unlocked = session.data?.manualReleaseAt || release.isSuccess;
+  const arrivalCodeAvailable = session.data?.arrivalCodeAvailable === true;
 
   async function copy(code: string) {
     try {
@@ -55,9 +56,9 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
       <LockKeyhole aria-hidden="true" className="size-10 shrink-0 rounded-lg bg-primary/10 p-2.5 text-primary" />
       <div className="min-w-0 space-y-3">
         <h3 className="font-semibold">{t('checkInFollowUp.title')}</h3>
-        {unlocked ? (
+        {(unlocked || arrivalCodeAvailable) && (
           <div className="space-y-3">
-            <p role="status" className="text-sm">{t('checkInFollowUp.released')}</p>
+            <p role="status" className="text-sm">{t(arrivalCodeAvailable ? 'checkInFollowUp.arrivalCodeAvailable' : 'checkInFollowUp.released')}</p>
             {code ? (
               <>
                 <p className="break-all font-mono text-lg font-semibold tracking-wider">{code}</p>
@@ -75,7 +76,9 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
             )}
             {lookup.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.codeUnavailable')}</p>}
           </div>
-        ) : (
+        )}
+        {!unlocked && session.data?.identityAction === 'operator' && <p className="text-sm">{t('checkInFollowUp.review')}</p>}
+        {!unlocked && session.data?.identityAction !== 'operator' && (
           <div className="space-y-3">
             {wizard.isPending && <p role="status" className="text-sm text-muted-foreground">{t('checkin.sessionLoading')}</p>}
             {wizard.isError && <p role="alert" className="text-sm text-destructive">{t('checkInFollowUp.error')}</p>}
@@ -92,13 +95,13 @@ export function ManualCheckInRelease({ bookingId }: { bookingId: string }) {
                 </label>
                 <Button size="sm" disabled={!verified || !Array.isArray(wizard.data.issues) || release.isPending}
                   loading={release.isPending} onClick={() => release.mutate()}>
-                  {t('checkInFollowUp.release')}
+                  {t(arrivalCodeAvailable ? 'checkInFollowUp.confirmIdentity' : 'checkInFollowUp.release')}
                 </Button>
               </>
             )}
-            <p className="text-sm text-muted-foreground">{t('checkInFollowUp.after')}</p>
+            {!arrivalCodeAvailable && <p className="text-sm text-muted-foreground">{t('checkInFollowUp.after')}</p>}
             {release.isError && <p role="alert" className="text-sm text-destructive">{t(errorKey)}</p>}
-            </div>
+          </div>
         )}
       </div>
     </section>

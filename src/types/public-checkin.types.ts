@@ -268,6 +268,8 @@ export const CHECK_IN_LINK_EMAIL_ERRORS = [
 export interface CheckInSessionStatusDto {
   manualReleaseAt?: string | null;
   showCheckInFollowUp?: boolean;
+  identityAction?: 'guest' | 'operator' | null;
+  arrivalCodeAvailable?: boolean;
   reminderSentAt?: string | null;
   sessionId?: string | null;
   status?: GuestCheckInSessionStatus | null;
