@@ -17215,6 +17215,8 @@
       },
       "manage": "Gestisci",
       "activate": "Attiva",
+      "externalStatus": "Da CasaZen puoi controllare lo stato del collegamento con {{name}} tramite il channel manager.",
+      "externalActions": "Con i permessi necessari puoi scollegare il servizio e, se previsto, aggiornare i dati di accesso. Per le funzioni specifiche usa {{name}}.",
       "items": {
         "calendars": {
           "title": "Calendari Airbnb e Booking.com",
@@ -17224,7 +17226,7 @@
         },
         "payments": {
           "title": "Pagamenti con carta",
-          "summary": "Incassa dai tuoi ospiti con carta, tramite Stripe.",
+          "summary": "Collega Stripe per incassare con carta. Da CasaZen puoi controllare lo stato della verifica e aprire la dashboard Stripe.",
           "detail": "Incassi con carta attivi."
         }
       }
@@ -17297,7 +17299,7 @@
       },
       "connectChannels": "Collega i tuoi canali",
       "connectedTools": {
-        "description": "Strumenti che si collegano al tuo channel manager per fare di più, come la fatturazione.",
+        "description": "Strumenti che puoi attivare e gestire direttamente in CasaZen.",
         "title": "Strumenti collegati"
       },
       "empty": "Per ora non c'è niente da mostrare qui.",
@@ -24290,6 +24292,7 @@
           "In Affitti brevi → Immobili → Attivazione seleziona l’immobile. Collega la sua struttura Octorate o segui la preparazione gestita dallo staff. CasaZen verifica via API le strutture che crea su Octorate. Se l’associazione attende la licenza, la scheda mostra i dati verificati e le camere rilevate. Se serve un nuovo consenso, il super admin lo avvia da CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia.",
           "Il collegamento è completo quando la scheda mostra «Collegamento completato»: CasaZen e Octorate sono sincronizzati, cioè struttura e camera sono collegate, la disponibilità è accettata da Octorate e le prenotazioni di Octorate sono importate in CasaZen; le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento, senza azioni da parte tua. Finché i passi non sono completati la scheda mostra «Collegamento in corso». Messaggi e invio di Alloggiati e ISTAT restano scelte tue e non bloccano il collegamento.",
           "A collegamento completato configuri i canali OTA: nella sezione «Canali OTA» della scheda scegli Booking.com, Airbnb o un altro canale disponibile e premi «Collega». CasaZen usa Octorate per configurare il canale e mostra lo stato di ogni collegamento.",
+          "In «Strumenti collegati» puoi collegare Stripe e verificare se gli incassi con carta sono attivi.",
           "Nel Marketplace, «Funzioni del channel manager» sono moduli della licenza del tuo channel manager: CasaZen non li accende. Dalla scheda premi «Richiedi», copia il testo e invialo al channel manager: la richiesta vale per tutti gli immobili collegati, senza scegliere un immobile. La funzione resta «Richiesta» finché non compare nella licenza; quelle già attive risultano «Attive» dopo il controllo giornaliero.",
           "Collega il calendario esterno all’immobile usando il suo link iCal di esportazione. Per più portali aggiungi un collegamento per ciascun calendario.",
           "Controlla l’esito dell’ultima sincronizzazione e usa la sincronizzazione manuale quando necessario. La sincronizzazione è periodica: una variazione non è necessariamente visibile subito su entrambi i portali.",

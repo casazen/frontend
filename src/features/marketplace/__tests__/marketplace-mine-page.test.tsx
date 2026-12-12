@@ -349,7 +349,8 @@ describe('MarketplaceMinePage · Attivi', () => {
     expect(within(groups[0] as HTMLElement).getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1')).toHaveTextContent('Il canale non ha accettato la richiesta.');
     expect(groups[1]).toHaveAttribute('data-testid', 'marketplace-health-property-prop-2');
     expect(within(groups[1] as HTMLElement).queryAllByRole('listitem')).toHaveLength(0);
-    expect(screen.getByTestId('marketplace-health-property-prop-2-calm')).toHaveTextContent('2 integrazioni attive, nessun problema segnalato.');
+    expect(screen.queryByText('TEST Tool')).not.toBeInTheDocument();
+    expect(screen.getByTestId('marketplace-health-property-prop-2-calm')).toHaveTextContent('1 integrazione attiva, nessun problema segnalato.');
     expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('Ultimo controllo: 12 novembre 2026');
     expect(screen.getByTestId('marketplace-health-property-prop-2-checked')).toHaveTextContent('15:05');
     expect(screen.getByTestId('marketplace-health-problem-Channel-PORTAL1-prop-1-sync')).toHaveTextContent('15:05');

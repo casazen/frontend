@@ -31,7 +31,7 @@ Con iCal le prenotazioni dei portali arrivano come **date occupate, senza nome d
 | Rigenera link | Crea un nuovo link di esportazione e spegne il vecchio | Scheda immobile › Calendari iCal | gestore, amministratore (permesso di modifica) | Disponibile | Rigenerare il link di esportazione |
 | Collega i tuoi canali (Octorate) | Procedura guidata che collega il channel manager e abbina gli annunci agli immobili | Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile» | gestore, amministratore (permesso sui canali) | Su attivazione | Collegare Octorate a CasaZen |
 | Abbinamento degli annunci | Dice a quale immobile CasaZen corrisponde ogni annuncio | Dentro «Collega i tuoi canali» | gestore, amministratore | Su attivazione | Abbinare gli annunci ai tuoi immobili |
-| Attiva un canale o uno strumento | Collega un portale o uno strumento al tuo channel manager, immobile per immobile | Marketplace › scheda › «Attiva» | gestore, amministratore (permesso sui canali) | Su attivazione | Attivare un canale o uno strumento dal Marketplace |
+| Attiva un canale | Collega un portale al tuo channel manager, immobile per immobile | Marketplace › scheda › «Attiva» | gestore, amministratore (permesso sui canali) | Su attivazione | Attivare un canale dal Marketplace |
 | Richiedi una funzione | Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati | Marketplace › scheda › «Richiedi» | gestore, amministratore (permesso sui canali) | Su attivazione | Richiedere una funzione del channel manager |
 | Attiva un partner | Ti accompagna sul sito di un'azienda esterna e registra l'attivazione | Marketplace › scheda del partner | gestore, amministratore (permesso sui canali) | Disponibile | Attivare il servizio di un partner |
 | OTA Sync | Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate | Pagina OTA nel menu Immobili | gestore, amministratore | Su attivazione | Usare la pagina OTA |
@@ -84,7 +84,7 @@ Prenotazioni e date che registri tu in CasaZen vengono comunicate a Octorate per
 
 **Il Marketplace dei collegamenti.** Il Marketplace ha quattro tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in [[marketplace]]):
 - **Add-on dell'abbonamento**: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi [[canali-octorate#aggiungere-un-add-on-di-casazen]]).
-- **Attiva**: un canale o uno strumento che CasaZen collega al tuo channel manager per te.
+- **Attiva**: un canale che CasaZen collega al tuo channel manager per te.
 - **Richiedi**: una funzione che fa parte della licenza del channel manager; CasaZen non può accenderla, ti prepara il testo della richiesta.
 - **Partner**: un servizio di un'azienda esterna: l'attivazione si fa sul suo sito, CasaZen ti accompagna e registra che l'hai fatta.
 
@@ -163,7 +163,7 @@ Apri **Affitti brevi › Immobili › Attivazione** e seleziona l’appartamento
 2. **Collega la struttura Octorate.** Se lo staff gestisce l’associazione, segui la preparazione dell’appartamento. CasaZen verifica automaticamente via API le strutture che crea su Octorate. Per ogni ID controlla l’accesso, la licenza e la camera. Se gestisci un tuo account Octorate, autorizza CasaZen, controlla gli annunci trovati e conferma l’abbinamento con l’immobile. Se ci sono più camere, scegli quella corrispondente.
 3. **Controlla lo stato dell’appartamento.** Quando l’associazione attende la licenza, la scheda mostra l’ultima verifica di accesso e, se disponibili, il piano, la scadenza, il limite di camere e il numero di camere trovate. Lo staff verifica con Octorate che la licenza consenta di proseguire. Se Octorate rifiuta l’accesso, lo staff controlla il passaggio interrotto. Se serve un nuovo consenso per l’agenzia, il super admin sceglie **Autorizza l’accesso alle strutture** nella console CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente Octorate quale profilo usare. Dopo il consenso CasaZen riprende la verifica. Nel frattempo puoi proseguire con un appartamento già collegato.
 4. **Aspetta «Collegamento completato».** La struttura è collegata quando CasaZen e Octorate sono sincronizzati. Nei «Passi del collegamento» CasaZen collega struttura e camera, invia la disponibilità (per le strutture preparate da CasaZen) e importa le prenotazioni di Octorate. Le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento. Non devi fare nulla: finché i passi non sono completati la scheda mostra «Collegamento in corso».
-5. **Configura i canali OTA.** A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite Octorate. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi [[canali-octorate#attivare-un-canale-o-uno-strumento-dal-marketplace]].
+5. **Configura i canali OTA.** A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite Octorate. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi [[canali-octorate#attivare-un-canale-dal-marketplace]].
 
 ### Abbinare gli annunci ai tuoi immobili
 1. Nel passo «Abbinamento» ogni annuncio ha una proposta di CasaZen («Proponiamo») o dice «Non abbiamo trovato un immobile uguale in CasaZen».
@@ -175,7 +175,7 @@ Apri **Affitti brevi › Immobili › Attivazione** e seleziona l’appartamento
 
 Cosa succede: «Importa come nuovo immobile» crea la casa solo in CasaZen, inattiva e da controllare; sui canali non crea nulla. «Non è un mio immobile» lo esclude e non te lo propone più (puoi ripensarci). «Lo faccio dopo» lascia l'annuncio da confermare: finché non lo confermi, CasaZen non scrive su quell'immobile.
 
-### Attivare un canale o uno strumento dal Marketplace
+### Attivare un canale dal Marketplace
 Su attivazione. Serve che il channel manager sia collegato e che gli immobili siano già abbinati.
 1. Dal Marketplace apri la scheda del canale (per esempio un portale) e premi «Attiva». Si apre «Attiva …» con «Salva ed esci» a ogni passo.
 2. **Immobili.** Scegli gli immobili da collegare. Quelli non ancora collegati al channel manager sono elencati come «Non ancora collegati», con il link «Collega gli immobili».
