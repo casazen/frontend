@@ -3,11 +3,18 @@ import { bookingId, guestName, mockArrivalJourney, property } from './helpers/ar
 import { demoUrl } from './helpers/demo-profile';
 import { todayInRome } from '../src/lib/stay-dates';
 
-test('opens the full-width check-in cards from the dashboard and keeps reporting details collapsed', async ({ page }) => {
+test('opens the reminder and agency check-in actions after a failed email and keeps reporting details collapsed', async ({ page }) => {
   await page.setViewportSize({ width: 1560, height: 990 });
   await mockArrivalJourney(page);
-  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: { showCheckInFollowUp: true, status: 'InCompilazione' } }));
-  await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true, checkInIdentityVerification: true } }));
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {
+    showCheckInFollowUp: true, status: 'InCompilazione', canIssueLink: true, emailStatus: 'Failed', emailError: 'rejected',
+  } }));
+  await page.route('**/api/public/features', route => route.fulfill({ json: {
+    checkInFollowUp: true, checkInIdentityVerification: true, guestPortal: true,
+  } }));
+  await page.route('**/api/bookings/*/guest-portal', route => route.fulfill({ json: {
+    url: 'https://guest.example.test/arrival', eligible: true,
+  } }));
   const empty = { count: 0, items: [] };
   const today = todayInRome();
   await page.route('**/api/dashboard/today**', route => route.fulfill({ json: {
@@ -24,7 +31,8 @@ test('opens the full-width check-in cards from the dashboard and keeps reporting
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
   await page.getByRole('link', { name: 'Apri prenotazione' }).click();
   await expect(page.getByRole('link', { name: 'Chat CasaZen' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Codice del lucchetto' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sollecita via email' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Completa il check-in dall’agenzia' })).toBeVisible();
   await expect(page.getByTestId('booking-alloggiati-card')).toBeHidden();
   await expect(page.getByRole('link', { name: 'Completa i dati manualmente' })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('booking.png') });
@@ -32,7 +40,7 @@ test('opens the full-width check-in cards from the dashboard and keeps reporting
   await expect(page.getByTestId('booking-alloggiati-card')).toBeVisible();
 });
 
-test('shows the classic check-in while the first reminder is queued', async ({ page }) => {
+test('shows the classic check-in outside the follow-up window', async ({ page }) => {
   await mockArrivalJourney(page);
   await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true } }));
   await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {

@@ -293,9 +293,12 @@ export function BookingDetailPage() {
                 </div>
                 <div className="min-w-0 space-y-4">
                   {canReleaseCheckIn && <ManualCheckInRelease key={booking.id} bookingId={booking.id} />}
-                  <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
-                    <BookingGuestNotificationCard booking={booking} />
-                  </div>
+                  <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
+                    <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
+                    <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
+                      <BookingGuestNotificationCard booking={booking} />
+                    </div>
+                  </details>
                 </div>
               </div>
             </div>
