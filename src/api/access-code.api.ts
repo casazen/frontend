@@ -13,4 +13,7 @@ export const accessCodeApi = {
 
   setCode: (propertyId: string, request: SetAccessCodeRequest) =>
     ApiClient.post<void>(`/properties/${propertyId}/access-code`, request),
+
+  getForBooking: (bookingId: string) =>
+    ApiClient.get<{ code: string }>(`/bookings/${encodeURIComponent(bookingId)}/access-code`),
 };

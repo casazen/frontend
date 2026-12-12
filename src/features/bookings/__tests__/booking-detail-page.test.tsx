@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,6 +8,11 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import type { InternalAxiosRequestConfig } from 'axios';
 import i18n from '@/i18n/config';
 import { bookingsApi } from '@/api/bookings.api';
+import { ApiClient } from '@/api/client';
+import { accessCodeApi } from '@/api/access-code.api';
+import { checkInWizardApi } from '@/api/checkin-wizard.api';
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
+import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import * as serviceRequestsApi from '@/api/service-requests.api';
 import { fetchServiceCategories } from '@/api/service-categories.api';
 import { alloggiatiApi } from '@/api/alloggiati.api';
@@ -20,7 +25,7 @@ import { BookingDetailPage } from '../booking-detail-page';
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({
-  bookingsApi: { getById: vi.fn(), getTimeline: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn() },
+  bookingsApi: { getById: vi.fn(), getTimeline: vi.fn(), approveRequest: vi.fn(), getCancellationQuote: vi.fn(), checkIn: vi.fn(), getCheckInSession: vi.fn(), confirmManualCheckIn: vi.fn() },
 }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/api/compliance.api', async (importOriginal) => ({
@@ -138,16 +143,20 @@ const stayDay = (days: number) => `${addDays(todayInRome(), days)}T00:00:00Z`;
 function renderPage(
   url = `/app/short-rent/bookings/${BOOKING_ID}`,
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }),
+  flags: Partial<FeatureFlags> = {},
 ) {
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
-        createElement(MemoryRouter, { initialEntries: [url] },
-          createElement(Routes, null,
-            createElement(Route, { path: '/app/short-rent/bookings/:id', element: createElement(BookingDetailPage) }),
-          )))),
+        createElement(FeatureFlagsContext.Provider, { value: { flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false } },
+          createElement(MemoryRouter, { initialEntries: [url] },
+            createElement(Routes, null,
+              createElement(Route, { path: '/app/short-rent/bookings/:id', element: createElement(BookingDetailPage) }),
+            ))))),
   );
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 beforeEach(async () => {
   vi.clearAllMocks();
@@ -577,6 +586,49 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     const identity = await screen.findByTestId('booking-identity-status', undefined, WAIT);
     expect(within(screen.getByTestId('checkin-link-panel')).getByTestId('booking-identity-status')).toBe(identity);
     expect(identity).toHaveTextContent(i18n.t('checkin.link.identity.linkClosed'));
+  });
+
+  it('lets the agency remind the guest and view the code after confirming identity when email delivery failed', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({ checkInDate: stayDay(0), checkOutDate: stayDay(2) }));
+    vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({
+      status: 'InCompilazione', showCheckInFollowUp: true, canIssueLink: true, emailStatus: 'Failed', emailError: 'rejected',
+    });
+    const get = ApiClient.get.bind(ApiClient);
+    vi.spyOn(ApiClient, 'get').mockImplementation((path, ...args) =>
+      path === `/bookings/${BOOKING_ID}/guest-portal`
+        ? Promise.resolve({ url: 'https://guest.example.test/arrival', eligible: true }) as ReturnType<typeof ApiClient.get>
+        : get(path, ...args));
+    const remind = vi.spyOn(ApiClient, 'post').mockResolvedValue(undefined);
+    vi.spyOn(checkInWizardApi, 'getState').mockResolvedValue({ issues: [] } as Awaited<ReturnType<typeof checkInWizardApi.getState>>);
+    const getCode = vi.spyOn(accessCodeApi, 'getForBooking').mockResolvedValue({ code: '2468' });
+    vi.mocked(bookingsApi.confirmManualCheckIn).mockImplementation(async () => {
+      vi.mocked(bookingsApi.getCheckInSession).mockResolvedValue({
+        status: 'Completo', manualReleaseAt: stayDay(0), showCheckInFollowUp: true, canIssueLink: false,
+      });
+    });
+
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`, undefined, {
+      guestPortal: true, checkInFollowUp: true, checkInIdentityVerification: true,
+    });
+
+    const reminder = await screen.findByRole('button', { name: 'Sollecita via email' });
+    expect(screen.getByTestId('checkin-link-email')).toHaveTextContent('rifiutato');
+    fireEvent.click(reminder);
+    await screen.findByText('Sollecito messo in coda per l’invio.');
+    expect(remind).toHaveBeenCalledWith(`/bookings/${BOOKING_ID}/guest-portal/resend`);
+
+    const unlock = await screen.findByRole('button', { name: 'Conferma e sblocca il codice' });
+    expect(unlock).toBeDisabled();
+    expect(getCode).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Confermo di aver verificato l’identità dell’ospite.' }));
+    fireEvent.click(unlock);
+    const show = await screen.findByRole('button', { name: 'Mostra il codice' });
+    expect(bookingsApi.confirmManualCheckIn).toHaveBeenCalledWith(BOOKING_ID);
+    expect(getCode).not.toHaveBeenCalled();
+    fireEvent.click(show);
+    expect(await screen.findByText('2468')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Nascondi il codice' }));
+    expect(screen.queryByText('2468')).not.toBeInTheDocument();
   });
 
   it('BookingDetailPage_AlloggiatiTabInTheUrl_OpensTheDocumentsTab', async () => {
