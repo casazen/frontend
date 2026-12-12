@@ -121,6 +121,8 @@ Un nuovo link **sostituisce** quello di prima, che smette di funzionare. Sotto i
 
 Per un arrivo imminente con check-in incompleto, «Sollecita via email» rimanda il link all’ospite. Se l’indirizzo è stato rifiutato, usa «Copia link» per inoltrarlo nella chat della prenotazione. Se la funzione è attiva e hai i permessi, il riquadro «Completa il check-in dall’agenzia» compare anche quando un sollecito non è stato consegnato. Completa i dati mancanti e verifica l’identità dell’ospite, poi scegli «Conferma e sblocca il codice». Con «Mostra il codice» lo consulti nella prenotazione.
 
+Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in **Da fare › Arrivi**. Apri «Check-in online» per contattare l’ospite. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di arrivo nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta fino al completamento della procedura.
+
 ### Capire a che punto è il check-in online
 1. Apri la prenotazione › «Check-in online».
 2. Leggi il cartellino dello stato (vedi la tabella sopra) e la scadenza del link. Quando l'ospite ha inviato il modulo, «Vai ai dati degli ospiti» ti porta alla scheda «Alloggiati Web».

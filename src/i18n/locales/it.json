@@ -1496,6 +1496,10 @@
           "title": "Check-in da completare",
           "why": "Il check-in di questo soggiorno non è ancora completo."
         },
+        "CheckInArrivalFollowUp": {
+          "title": "Check-in da completare dopo l’arrivo",
+          "why": "Contatta l’ospite per completare il check-in e, se serve, la verifica dell’identità."
+        },
         "CheckOutPending": {
           "title": "Check-out da completare",
           "why": "Il soggiorno è finito: registra la partenza."
@@ -10562,6 +10566,8 @@
       "missing": {
         "calendarConflict": "Due soggiorni o blocchi sulle stesse notti",
         "guestData": "Mancano dati degli ospiti",
+        "guestIdentity": "L’ospite deve ancora verificare l’identità",
+        "checkInUnsubmitted": "L’ospite deve ancora completare il check-in",
         "guestFields_one": "Mancano dati di {{count}} ospite",
         "guestFields_other": "Mancano dati di {{count}} ospiti"
       },
@@ -24314,6 +24320,7 @@
           "Apri Ospiti o il dettaglio della prenotazione per controllare i dati dei partecipanti. Per i soggiorni importati dai portali può essere necessario completare manualmente i dati mancanti.",
           "Se è attiva la verifica dell’identità, nel dettaglio della prenotazione la scheda Check-in online mostra «Identità dell’ospite» con lo stesso stato della pagina Adempimenti: In regola, In corso o Da fare. Quando serve una decisione, chi può decidere trova «Confronta le foto» se sono state conservate le foto per la revisione, altrimenti «Apri le verifiche». In «Confronta le foto» vedi la foto del documento accanto ai selfie e scegli «Accetta», «Rifiuta» (con il motivo) o «Richiedi una nuova foto»: dopo la scelta le foto vengono cancellate, e comunque entro 48 ore. Se l’ospite ha inviato il modulo senza verificare l’identità, «Richiedi una nuova foto» gli manda un nuovo link per il documento e il selfie.",
           "Per un arrivo imminente con check-in incompleto, apri Check-in online nella prenotazione e scegli «Sollecita via email» oppure copia il link per contattare l’ospite. Se la funzione è attiva e hai i permessi, completa i dati e verifica l’identità dell’ospite. Nel riquadro «Completa il check-in dall’agenzia» puoi confermare la verifica, sbloccare il codice e mostrarlo nella prenotazione.",
+          "Dall’orario di check-in, una prenotazione con identificazione o check-in ancora in sospeso compare in Da fare, nel gruppo Arrivi. Apri Check-in online per contattare l’ospite. L’invio del codice di ingresso, dove attivo, lascia aperta questa attività fino al completamento della procedura.",
           "Invia il link di check-in solo al destinatario corretto. Evita di inserire documenti, dati di carte o altri dati sensibili nei messaggi liberi.",
           "Le azioni di esportazione o anonimizzazione dei dati si trovano nella scheda ospite quando autorizzate. Leggi la conferma prima di procedere: l’anonimizzazione modifica i dati personali e non è un semplice archivio.",
           "Se un ospite non compare, verifica organizzazione, immobile e permessi. Non usare un secondo account per aggirare le limitazioni di accesso.",

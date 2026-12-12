@@ -2274,6 +2274,7 @@ Ti serve: il permesso di modificare «Prenotazioni e calendario»; una prenotazi
 4. Per ricordarlo a chi non ha compilato premi «Invia sollecito».
 Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il link vedi se l'email è «inviata», «in coda» o «non inviata» e perché (indirizzo mancante, rifiutato dal servizio email…). Il link si può mandare solo quando il check-in è aperto: altrimenti la scheda dice che per ora non si può emettere un nuovo link.
 Per un arrivo imminente con check-in incompleto, «Sollecita via email» rimanda il link all’ospite. Se l’indirizzo è stato rifiutato, usa «Copia link» per inoltrarlo nella chat della prenotazione. Se la funzione è attiva e hai i permessi, il riquadro «Completa il check-in dall’agenzia» compare anche quando un sollecito non è stato consegnato. Completa i dati mancanti e verifica l’identità dell’ospite, poi scegli «Conferma e sblocca il codice». Con «Mostra il codice» lo consulti nella prenotazione.
+Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in Da fare › Arrivi. Apri «Check-in online» per contattare l’ospite. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di arrivo nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta fino al completamento della procedura.
 
 #### Capire a che punto è il check-in online
 
