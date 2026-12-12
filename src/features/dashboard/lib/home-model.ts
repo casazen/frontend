@@ -204,9 +204,12 @@ function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): 
 }
 
 function missingText(item: DashboardTodoItem, t: TFunction): string | undefined {
-  const missing = (item.missing ?? []).find((m) => m.code === 'guest_field_missing' || m.code === 'guest_data_incomplete' || m.code === 'calendar_conflict');
+  const missing = (item.missing ?? []).find((m) => m.code === 'guest_field_missing' || m.code === 'guest_data_incomplete'
+    || m.code === 'guest_identity_pending_at_arrival' || m.code === 'guest_check_in_pending_at_arrival' || m.code === 'calendar_conflict');
   if (!missing) return undefined;
   if (missing.code === 'calendar_conflict') return t('dashboard.todo.missing.calendarConflict');
+  if (missing.code === 'guest_identity_pending_at_arrival') return t('dashboard.todo.missing.guestIdentity');
+  if (missing.code === 'guest_check_in_pending_at_arrival') return t('dashboard.todo.missing.checkInUnsubmitted');
   return missing.code === 'guest_field_missing' ? t('dashboard.todo.missing.guestFields', { count: missing.count ?? 1 }) : t('dashboard.todo.missing.guestData');
 }
 

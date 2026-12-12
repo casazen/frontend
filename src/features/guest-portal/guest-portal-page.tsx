@@ -10,6 +10,7 @@ import { useGuestTouristTax } from '@/queries/use-checkin';
 import { GuestCheckInFlow } from '@/features/checkin/checkin-page';
 import { guestTaxAvailability, guestTaxOutlook } from '@/features/checkin/lib/tourist-tax-model';
 import { getHttpStatus } from '@/lib/api-errors';
+import { todayInRome, romeDateOf } from '@/lib/stay-dates';
 import { useSeoMeta } from '@/lib/seo-meta';
 import { HostSiteNotFoundPage } from '@/features/public-site/host/host-site-pages';
 import { readableTextOn } from '@/lib/public-site-colors';
@@ -197,6 +198,7 @@ function GuestPortalPage({ token }: { token: string }) {
   const [completedHere, setCompletedHere] = useState(false);
   const path = `/public/guest-portal/${token}`;
   const queryClient = useQueryClient();
+  const { flags } = useFeatureFlags();
   const query = useQuery({
     queryKey: ['guest-portal', token],
     queryFn: ({ signal }) => ApiClient.get<StayOverview>(path, undefined, { public: true, signal }),
@@ -214,10 +216,14 @@ function GuestPortalPage({ token }: { token: string }) {
     enabled: query.isSuccess,
     gcTime: 0,
     retry: false,
+    refetchInterval: (stayRequest) => {
+      if (!flags.scheduledArrivalAccess || stayRequest.state.data?.accessCodeAvailable !== false || !overview?.stay) return false;
+      const today = todayInRome();
+      return romeDateOf(overview.stay.checkIn) <= today && today < romeDateOf(overview.stay.checkOut) ? 60_000 : false;
+    },
   });
   const stay = overview && stayQuery.data ? { ...overview.stay, ...stayQuery.data } : null;
   const failed = query.isError ? query.error : stayQuery.error;
-  const { flags } = useFeatureFlags();
   const accessCode = useMutation({
     mutationFn: () => ApiClient.post<{ code: string }>(`${path}/access-code`, undefined, { public: true }),
     gcTime: 0,
@@ -457,6 +463,7 @@ function GuestPortalPage({ token }: { token: string }) {
                     <h2>{text(nextStep)}</h2>
                     {!overview?.checkInCompleted && <p>{text(stay.checkInAvailable ? 'checkInHelp' : 'checkInWait')}</p>}
                     {nextStep === 'guide' && <><p>{text('guideNote')}</p><Link to={href('guide')}>{text('openGuide')}</Link></>}
+                    {stay.accessCodeAvailable && nextStep !== 'guide' && <Link to={href('guide')}>{text('accessCode')}</Link>}
                     {nextStep === 'payTax' && <Link to={checkIn}>{text('payNow')}</Link>}
                     {!overview?.checkInCompleted && stay.checkInAvailable && <Link to={checkIn}>{text('open')}</Link>}
                   </section>

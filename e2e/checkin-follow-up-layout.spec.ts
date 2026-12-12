@@ -20,7 +20,8 @@ test('opens the reminder and agency check-in actions after a failed email and ke
   await page.route('**/api/dashboard/today**', route => route.fulfill({ json: {
     today, arrivals: empty, departures: empty, approvals: empty, services: empty,
     todo: { count: 1, items: [{ action: 'CompleteGuestCheckIn', label: guestName, dueAt: today + 'T09:00:00Z',
-      bookingId, propertyId: property.id, propertyName: property.name, missing: [], priority: 1, serviceRequestId: null }] },
+      bookingId, propertyId: property.id, propertyName: property.name,
+      missing: [{ code: 'guest_identity_pending_at_arrival', field: 'identity' }], priority: 1, serviceRequestId: null }] },
   } }));
   await page.route('**/api/bookings/*/checkin-wizard', route => route.fulfill({ json: {
     guests: [], booking: { declaredGuests: 2 }, issues: [{ code: 'guest_field_required', field: 'guests', blocking: true }],
@@ -28,6 +29,7 @@ test('opens the reminder and agency check-in actions after a failed email and ke
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
   await page.getByTestId('home-todo').locator('summary').filter({ hasText: 'Arrivi' }).click();
   await expect(page.getByRole('heading', { name: 'Check-in incompleto' })).toBeVisible();
+  await expect(page.getByTestId('home-todo').getByText('L’ospite deve ancora verificare l’identità', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
   await page.getByRole('link', { name: 'Apri prenotazione' }).click();
   await expect(page.getByRole('link', { name: 'Chat CasaZen' })).toBeVisible();

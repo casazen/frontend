@@ -1496,6 +1496,10 @@
           "title": "Check-in to complete",
           "why": "The check-in of this stay is not complete yet."
         },
+        "CheckInArrivalFollowUp": {
+          "title": "Check-in to complete after arrival",
+          "why": "Contact the guest to finish check-in and any outstanding identity verification."
+        },
         "CheckOutPending": {
           "title": "Check-out to complete",
           "why": "The stay is over: record the departure."
@@ -10562,6 +10566,8 @@
       "missing": {
         "calendarConflict": "Two stays or blocks on the same nights",
         "guestData": "Guest data are missing",
+        "guestIdentity": "The guest still needs to verify their identity",
+        "checkInUnsubmitted": "The guest still needs to complete check-in",
         "guestFields_one": "Data of {{count}} guest are missing",
         "guestFields_other": "Data of {{count}} guests are missing"
       },
@@ -24311,6 +24317,7 @@
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
           "If arrival is near and check-in is incomplete, open Online check-in in the booking and select Send an email reminder, or copy the link to contact the guest. If the feature is enabled and you have permission, complete the guest details and verify their identity. Under Complete check-in as the agency, confirm the verification, unlock the code and view it in the booking.",
+          "Once check-in time arrives, a booking with check-in or identity verification pending appears under Arrivals in To do. Open Online check-in to contact the guest. Sending the access code, where enabled, leaves this item open until the process is complete.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",
