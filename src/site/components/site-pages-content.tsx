@@ -1,17 +1,11 @@
 import {
-  Calculator,
   ChevronDown,
   CalendarClock,
-  CalendarDays,
-  Globe,
-  Handshake,
   Inbox,
   Info,
-  KeyRound,
   Landmark,
   ListChecks,
   Mail,
-  ShieldCheck,
   Store,
   Wallet,
   type LucideIcon,
@@ -23,15 +17,16 @@ import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { PricingSection } from './ai-sections';
+import { MODULES, MODULE_IDS, type ModuleId } from '../site-modules';
 import { AreaPrism } from './area-prism';
 import { HomeSearch } from './home-search';
 import { HomeHero } from './home-hero';
+import { ModuleText } from './product-modules';
 import {
   BulletList,
   CardGrid,
   Faq,
   FeatureCard,
-  FeatureDetails,
   IconTile,
   PageHeader,
   PrimaryLink,
@@ -110,9 +105,6 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
       <HomeHero />
       <PricingSection legal={legal} />
       <AreaPrism />
-      <div id="automazioni" className="cz-ai-link">
-        <a id="ai-al-lavoro" href={sitePageById('aiPms').path} className={TEXT_LINK}>{t('site.overview.ai')}</a>
-      </div>
       <FaqBand />
       {legal.email && (
         <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">
@@ -133,67 +125,15 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
   );
 }
 
-const FEATURE_GROUPS: { title: string; intro: string; items: string[]; icon: LucideIcon; tint: Tint }[] = [
-  {
-    title: 'site.features.complianceTitle',
-    intro: 'site.features.complianceIntro',
-    icon: ShieldCheck,
-    tint: 'terra',
-    items: [
-      'site.features.complianceItem1',
-      'site.features.complianceItem2',
-      'site.features.complianceItem3',
-      'site.features.complianceItem4',
-    ],
-  },
-  {
-    title: 'site.features.touristTaxTitle',
-    intro: 'site.features.touristTaxIntro',
-    icon: Landmark,
-    tint: 'ametista',
-    items: ['site.features.touristTaxItem1', 'site.features.touristTaxItem2', 'site.features.touristTaxItem3'],
-  },
-  {
-    title: 'site.features.bookingTitle',
-    intro: 'site.features.bookingIntro',
-    icon: Globe,
-    tint: 'ink',
-    items: [
-      'site.features.bookingItem1',
-      'site.features.bookingItem2',
-      'site.features.bookingItem3',
-      'site.features.bookingItem4',
-    ],
-  },
-  {
-    title: 'site.features.calendarTitle',
-    intro: 'site.features.calendarIntro',
-    icon: CalendarDays,
-    tint: 'savoia',
-    items: ['site.features.calendarItem1', 'site.features.calendarItem2'],
-  },
-  {
-    title: 'site.features.suppliersTitle',
-    intro: 'site.features.suppliersIntro',
-    icon: Handshake,
-    tint: 'salvia',
-    items: ['site.features.suppliersItem1', 'site.features.suppliersItem2'],
-  },
-  {
-    title: 'site.features.fiscalTitle',
-    intro: 'site.features.fiscalIntro',
-    icon: Calculator,
-    tint: 'terra',
-    items: ['site.features.fiscalItem1', 'site.features.fiscalItem2'],
-  },
-  {
-    title: 'site.features.longRentTitle',
-    intro: 'site.features.longRentIntro',
-    icon: KeyRound,
-    tint: 'savoia',
-    items: ['site.features.longRentItem1', 'site.features.longRentItem2', 'site.features.longRentItem3'],
-  },
-];
+const FEATURE_DETAILS: Partial<Record<ModuleId, string[]>> = {
+  channels: ['calendarItem1', 'calendarItem2'],
+  compliance: ['complianceItem1', 'complianceItem2', 'complianceItem3', 'touristTaxItem1', 'touristTaxItem2', 'touristTaxItem3'],
+  checkin: ['complianceItem4'],
+  booking: ['bookingItem1', 'bookingItem2', 'bookingItem3', 'bookingItem4'],
+  operations: ['suppliersItem1', 'suppliersItem2'],
+  fiscal: ['fiscalItem1', 'fiscalItem2'],
+  rentals: ['longRentItem1', 'longRentItem2', 'longRentItem3'],
+};
 
 export function FeaturesPage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
@@ -205,19 +145,29 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
       </PageHeader>
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-16">
         <CardGrid>
-          {FEATURE_GROUPS.map((group) => (
-            <FeatureCard
-              key={group.title}
-              title={t(group.title)}
-              text={t(group.intro)}
-              icon={group.icon}
-              tint={group.tint}
-              heading="h2"
-              extra
-            >
-              <FeatureDetails label={t('site.overview.details')} items={group.items.map((key) => t(key))} />
-            </FeatureCard>
-          ))}
+          {MODULE_IDS.map(id => {
+            const items = FEATURE_DETAILS[id];
+            return (
+              <FeatureCard
+                key={id}
+                id={id}
+                title={t(`site.modules.${id}.name`)}
+                icon={MODULES[id].icon}
+                tint={MODULES[id].tint}
+                heading="h2"
+              >
+                <div className="cz-module-body">
+                  <ModuleText id={id} />
+                  {items && (
+                    <details className="cz-resources">
+                      <summary>{t('site.overview.details')}<ChevronDown aria-hidden="true" /></summary>
+                      <BulletList items={items.map(key => t(`site.features.${key}`))} />
+                    </details>
+                  )}
+                </div>
+              </FeatureCard>
+            );
+          })}
         </CardGrid>
         <div className="mt-10 rounded-3xl border border-terra-200 bg-terra-50 p-6 sm:p-8">
           <div className="flex items-center gap-3">

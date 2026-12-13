@@ -85,6 +85,7 @@ export function Section({ title, intro, children, tone = 'plain', icon, tint = '
 }
 
 interface FeatureCardProps {
+  id?: string;
   title: string;
   text?: string;
   icon?: LucideIcon;
@@ -115,11 +116,11 @@ export function FeatureDetails({ label, items }: { label: string; items: string[
   );
 }
 
-export function FeatureCard({ title, text, icon, tint = 'terra', heading: Heading = 'h3', extra = false, children }: FeatureCardProps) {
+export function FeatureCard({ id, title, text, icon, tint = 'terra', heading: Heading = 'h3', extra = false, children }: FeatureCardProps) {
   const hasExtra = extra || (children !== undefined && children !== null && children !== false);
   const rows = 1 + (icon ? 1 : 0) + (text ? 1 : 0) + (hasExtra ? 1 : 0);
   return (
-    <div className={`flex flex-col rounded-[var(--cz-radius-panel)] border border-ink-700/15 bg-white p-[var(--cz-panel-padding)] sm:grid sm:grid-rows-subgrid sm:gap-y-0 ${FEATURE_ROW_SPANS[rows]}`}>
+    <div id={id} className={`flex flex-col rounded-[var(--cz-radius-panel)] target:ring-2 target:ring-terra-500 border border-ink-700/15 bg-white p-[var(--cz-panel-padding)] sm:grid sm:grid-rows-subgrid sm:gap-y-0 ${FEATURE_ROW_SPANS[rows]}`}>
       {icon ? <IconTile icon={icon} tint={tint} className="mb-5" /> : null}
       <Heading className="text-lg font-semibold text-ink-800">{title}</Heading>
       {text && <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">{text}</p>}

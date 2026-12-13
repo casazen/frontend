@@ -6,7 +6,7 @@ import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES } from '@/features/public-s
 import { createSiteI18n } from '../site-i18n';
 import { SiteApp } from '../site-app';
 import { SITE_PAGES, type SitePageId } from '../site-pages';
-import { AGENCY_BANDS, formatEuro, SITE_PLANS } from '../site-pricing';
+import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, formatEuro, SITE_PLANS } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 
 const LEGAL: SiteLegal = {
@@ -121,25 +121,50 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render(page, LEGAL, 'en')).toContain('€9.90');
   });
 
-  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
     for (const lng of ['it', 'en'] as const) {
       expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
     }
   });
 
-  it.each(['it', 'en'] as const)('render_home_%s_showsTheStartingPriceAndLinksTheDemoBeforeThePlanComparison', (lng) => {
+  it.each(['it', 'en'] as const)('render_home_%s_showsTheStartingPriceAndLinksTheModulesBeforeThePlanComparison', (lng) => {
     const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
     const hero = doc.querySelector('[data-cz-hero]')!;
     expect(hero.textContent).toContain(formatEuro(SITE_PLANS[0].monthly, lng));
     expect(hero.textContent).toContain(lng === 'it' ? 'Fino a 3 immobili' : 'Up to 3 properties');
     expect(hero.textContent).toContain(lng === 'it' ? '+ IVA' : '+ VAT');
     expect(hero.querySelector('a[href="#prezzi"]')).not.toBeNull();
-    expect(hero.querySelector('a[href="/affitti-brevi#demo"]')).not.toBeNull();
-    expect(hero.querySelector('img[fetchpriority="high"]')?.getAttribute('src')).toBe('/site/villa.webp');
+    expect(hero.querySelector('a[href="#moduli"]')).not.toBeNull();
+    expect(hero.querySelector('img[fetchpriority="high"]')?.getAttribute('src')).toBe('/site/ai-core.webp');
     expect(doc.querySelector('main a[href="/pms-ai"]')).not.toBeNull();
-    expect(doc.querySelector('header a[href="/pms-ai"]')?.textContent).toBe(lng === 'it' ? 'PMS AI' : 'AI PMS');
+    expect(doc.querySelector('header a[href="/pms-ai"]')?.textContent).toBe(lng === 'it' ? 'AI e automazioni' : 'AI and automation');
     expect(doc.querySelector('header a[href="/#prezzi"]')).not.toBeNull();
     expect(doc.querySelector('footer a[href="/pms-ai"]')).not.toBeNull();
+  });
+
+  it.each(['it', 'en'] as const)('render_home_%s_connectsTheAiMapAndAllModulesToTheirDetails', lng => {
+    const parse = (page: SitePageId) => new DOMParser().parseFromString(render(page, LEGAL, lng), 'text/html');
+    const home = parse('home');
+    const features = parse('features');
+    const modules = Array.from(home.querySelectorAll<HTMLAnchorElement>('#moduli li a'));
+    const destinations = new Set(modules.map(link => link.hash));
+    expect(destinations.size).toBe(16);
+    for (const link of modules) {
+      expect(link.pathname).toBe('/funzionalita');
+      const detail = features.querySelector(link.hash);
+      expect(detail?.querySelector('h2')?.textContent).toBe(link.querySelector('strong')?.textContent);
+      expect(detail?.querySelector('.cz-module-plan')?.textContent?.trim()).toBeTruthy();
+    }
+    const plans = { ai: 'scale', pms: 'starter', channels: 'agency', booking: 'pro' };
+    for (const [module, plan] of Object.entries(plans)) {
+      const amount = plan === 'agency' ? AGENCY_MINIMUM_MONTHLY : SITE_PLANS.find(p => p.id === plan)!.monthly;
+      expect(features.querySelector(`#${module} .cz-module-plan`)?.textContent).toContain(formatEuro(amount, lng));
+    }
+    expect(home.querySelectorAll('dialog .cz-automation li')).toHaveLength(3);
+    const map = Array.from(home.querySelectorAll<HTMLAnchorElement>('.cz-module-map a'), link => link.hash);
+    expect(map).toEqual(['#ai', '#pms', '#channels', '#booking', '#inbox', '#checkin', '#revenue']);
+    expect(map.every(id => destinations.has(id))).toBe(true);
+    expect(home.querySelector('.cz-overview-price')?.textContent).toMatch(/AI.*Scale.*Pro.*Agency/);
   });
 
   it('render_aiPms_answersWhatAnAiPmsIsWithThePriceOfTheCheapestPlan', () => {
@@ -157,6 +182,7 @@ describe('public site render (SEO-VETRINA)', () => {
       const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
       const bands = [
         doc.querySelector('main [data-cz-hero]'),
+        doc.querySelector('main #moduli'),
         doc.querySelector('main #integrazioni'),
         doc.querySelector('main #prezzi'),
         doc.querySelector('main .cz-prism-band'),
@@ -259,7 +285,7 @@ describe('public site render (SEO-VETRINA)', () => {
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
-    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'all in one place.' : 'AI PMS for short and long-term rentals');
+    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'powered by AI.' : 'AI PMS for short and long-term rentals');
   });
 
   it.each(SITE_PAGES.map((page) => page.id))('hydrate_%s_matchesTheStaticHtml', async (page) => {

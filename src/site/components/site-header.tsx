@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Globe, House, Menu, Sparkles, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Globe, House, Menu, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LOCALE_STORAGE_KEY } from '@/i18n/locale-storage';
@@ -23,7 +23,6 @@ const SOLUTIONS: readonly { id: SitePageId; key: string; icon: LucideIcon }[] = 
   { id: 'shortRent', key: 'shortRent', icon: Sun },
   { id: 'longRent', key: 'longRent', icon: House },
   { id: 'suppliers', key: 'suppliers', icon: Wrench },
-  { id: 'aiPms', key: 'ai', icon: Sparkles },
 ];
 
 const PRICING_HREF = '/#prezzi';
@@ -169,6 +168,11 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
             <li>
               <a href={sitePageById('features').path} aria-current={current === 'features' ? 'page' : undefined} className="cz-reach-link">
                 {t('site.reach.nav.features')}
+              </a>
+            </li>
+            <li>
+              <a href={sitePageById('aiPms').path} aria-current={current === 'aiPms' ? 'page' : undefined} className="cz-reach-link">
+                {t('site.reach.nav.ai')}
               </a>
             </li>
             <li>

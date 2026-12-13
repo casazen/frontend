@@ -24,8 +24,8 @@ const MAILTO = {
 const IN_NAV = { hidden: true } as const;
 
 const TEXTS = {
-  it: { ai: 'PMS AI', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
-  en: { ai: 'AI PMS', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
+  it: { ai: 'AI e automazioni', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
+  en: { ai: 'AI and automation', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
 } as const;
 
 interface PageProps {

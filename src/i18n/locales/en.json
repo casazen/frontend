@@ -29539,13 +29539,14 @@
       "openInvite": "Open your invitation"
     },
     "overview": {
-      "title": "Your rentals,",
-      "accent": "all in one place.",
-      "intro": "Manage bookings, guests and contracts for short and long-term rentals in one place with CasaZen.",
-      "booking": "New booking",
-      "stay": "12 – 16 July · 2 guests",
-      "checkin": "Check-in complete",
-      "channels": "Sync your calendars with",
+      "nodes": {
+        "inbox": "Messages",
+        "revenue": "Revenue"
+      },
+      "title": "One rental PMS,",
+      "accent": "powered by AI.",
+      "intro": "CasaZen helps hosts and property managers run short and long-term rentals in Italy. AI drafts replies to guests and agents schedule cleaning at checkout.",
+      "channels": "Connect your booking sites with the Channel Manager",
       "monthly": "{{price}} a month",
       "vat": "+ VAT",
       "limit": "Up to {{properties}} properties",
@@ -29554,7 +29555,124 @@
       "day": "A day with AI",
       "ai": "Explore AI Agents",
       "translation": "Replying to guests in other languages",
-      "details": "Details"
+      "details": "Details",
+      "explore": "Explore modules",
+      "directory": "CasaZen modules",
+      "compare": "Compare all features",
+      "close": "Close",
+      "tiers": "AI included in Scale, optional on Pro and Agency."
+    },
+    "modules": {
+      "ai": {
+        "name": "AI and automation",
+        "line": "Automate messages, arrivals and cleaning.",
+        "detail": "Choose tasks for your AI agents and test them on a stay before turning them on.",
+        "plan": "AI is included in Scale ({{scale}} a month + VAT). Optional on Pro and Agency with a monthly credit.",
+        "journey": {
+          "arrival": {
+            "when": "Before arrival",
+            "action": "The agent sends check-in instructions."
+          },
+          "stay": {
+            "when": "During the stay",
+            "action": "AI drafts a reply in the guest’s language. You review it and send it."
+          },
+          "departure": {
+            "when": "At checkout",
+            "action": "The agent schedules cleaning and asks for a review."
+          }
+        }
+      },
+      "pms": {
+        "name": "PMS",
+        "line": "One calendar for properties, guests and reservations.",
+        "detail": "See arrivals, departures and open tasks for each property in the PMS calendar. Open a booking to view guest contacts, documents and stay details.",
+        "plan": "Included from Starter ({{starter}} a month + VAT) with iCal calendar sync."
+      },
+      "channels": {
+        "name": "Channel Manager",
+        "line": "Sync prices and availability across channels.",
+        "detail": "An Airbnb booking appears in your calendar and updates availability on the other connected channels. Send rates, closures, minimum stays, descriptions and photos to supported channels from CasaZen.",
+        "plan": "Included in Agency (from {{agency}} a month + VAT). Pro and Scale pay a monthly fee plus a charge per property."
+      },
+      "booking": {
+        "name": "Booking Engine",
+        "line": "Take direct bookings on your website.",
+        "detail": "Publish a site with your brand and domain or embed the booking engine in your existing website. Guests select dates, check prices and confirm their stay.",
+        "plan": "Included in Pro ({{pro}} a month + VAT) and Scale. No CasaZen commission on direct bookings."
+      },
+      "inbox": {
+        "name": "Messaging and reviews",
+        "line": "AI drafts replies in your guest’s language.",
+        "detail": "Manage conversations and reviews from connected channels. Review suggested replies before sending them. You can also enable automatic answers to common questions in guest chat using your house guide.",
+        "plan": "The AI assistant is included in Scale and optional on Pro and Agency."
+      },
+      "checkin": {
+        "name": "Online check-in",
+        "line": "Collect information and verify IDs before arrival.",
+        "detail": "Send guests a check-in link. With their consent, AI reads their ID and fills in missing details. Uncertain cases go to a person for review.",
+        "plan": "Guest identification is an add-on."
+      },
+      "guest": {
+        "name": "Guest portal",
+        "line": "Share your house guide and arrival instructions.",
+        "detail": "Guests can open the property guide on their phone, check stay details and chat with you. Share instructions and entry codes according to your access rules.",
+        "plan": "Automatic replies require the AI assistant."
+      },
+      "payment": {
+        "name": "Payments",
+        "line": "Get paid directly into your Stripe account.",
+        "detail": "Choose when to collect direct booking payments. Guests can pay now, later or at the property. For long-term rentals, collect rent online and track payments received.",
+        "plan": "Stripe fees apply to online payments."
+      },
+      "revenue": {
+        "name": "Revenue Management",
+        "line": "Review AI pricing suggestions and track revenue.",
+        "detail": "Compare rates and set seasonal rules. AI suggests nightly rates, cleaning fees and minimum stays, explaining its recommendations. You choose which changes to apply.",
+        "plan": "Pricing and revenue is an add-on."
+      },
+      "crm": {
+        "name": "CRM and marketing",
+        "line": "Organise contacts and draft campaigns with AI.",
+        "detail": "Pick your audience, describe your offer and review an AI draft for an email, newsletter or social post. You decide what to send and when.",
+        "plan": "CRM and marketing is an add-on."
+      },
+      "operations": {
+        "name": "Cleaning and maintenance",
+        "line": "Coordinate providers and jobs for each stay.",
+        "detail": "An AI agent can schedule cleaning at checkout. For repairs, describe the issue and review suggested local providers. Track each job through completion.",
+        "plan": "Operations and providers are included in Pro and Scale. Agents require the AI module."
+      },
+      "compliance": {
+        "name": "Italian compliance",
+        "line": "Handle CIN, Alloggiati Web and tourist tax.",
+        "detail": "Check your CIN, deadlines and police receipts. With the necessary credentials and authorisation, CasaZen sends guest data to Alloggiati Web. It calculates tourist tax where local rules are available.",
+        "plan": "Checks and deadlines are included in Pro and Scale."
+      },
+      "fiscal": {
+        "name": "Invoicing and taxes",
+        "line": "Issue invoices and receipts and prepare tax records.",
+        "detail": "Manage booking documents and prepare monthly files for your accountant. You can also enable electronic invoice submission through Italy’s SDI system.",
+        "plan": "Tax documents and SDI submission are add-ons."
+      },
+      "owners": {
+        "name": "Owners and statements",
+        "line": "Manage agreements, fees and payouts.",
+        "detail": "AI can read agreements and fill in fees for you to review. Prepare monthly statements for each property and share documents with each owner in their private portal.",
+        "plan": "Agency includes owner management, statements and payouts."
+      },
+      "rentals": {
+        "name": "Long-term rentals",
+        "line": "Track leases, rent and tenant deadlines.",
+        "detail": "Manage 4+4, 3+2 and temporary leases. Track monthly rent and send email reminders. With your authorisation, CasaZen can register leases through RLI.",
+        "plan": "Long-term rental management covers leases, tenants and rent."
+      },
+      "supplier": {
+        "name": "Provider portal",
+        "line": "Receive requests and update work status.",
+        "detail": "Offer cleaning, maintenance and other services to local hosts. Publish your services, set your availability and follow requests from quote to completion.",
+        "plan": "A dedicated area for service companies and professionals."
+      }
     },
     "heroDesk": {
       "subtitle": "CasaZen is the AI PMS for short and long-term rentals: it drafts guest replies, organises cleaning, proposes prices and moves compliance forward. You choose what to leave to the AI and approve when needed.",
@@ -30123,8 +30241,8 @@
       }
     },
     "features": {
-      "title": "CasaZen features",
-      "intro": "Explore the tools for managing your short and long-term rentals, from calendars to compliance.",
+      "title": "CasaZen modules",
+      "intro": "From the PMS to the Channel Manager, see what you can automate and what your plan includes.",
       "complianceTitle": "Compliance",
       "complianceItem1": "CIN format check and a warning when the comune code in it does not match the property's comune.",
       "complianceItem2": "Guided property activation: details, CIN, required documents and safety equipment.",
@@ -30381,8 +30499,8 @@
         "shortRent": "Short rentals",
         "longRent": "Long rentals",
         "suppliers": "For suppliers",
-        "ai": "AI PMS",
-        "features": "Features",
+        "ai": "AI and automation",
+        "features": "Modules",
         "pricing": "Pricing",
         "guides": "Guides",
         "search": "Find a home",
@@ -30475,16 +30593,16 @@
       "from": "{{from}}+ properties",
       "quote": "Custom quote",
       "modulesTitle": "Which modules cost extra?",
-      "modulesText": "AI is an optional add-on for Pro and included in Scale. From Pro onwards, you can also add guest identification, tax documents, e-invoicing via SDI, pricing and revenue management, CRM and marketing. You see the price of each module before paying.",
+      "modulesText": "AI agents and the messaging assistant are included in Scale and optional on Pro and Agency. The Channel Manager is included in Agency. Pro and Scale pay a monthly fee plus a charge per property. From Pro, you can add guest identification, tax documents, SDI submission, pricing and revenue, CRM and marketing. See the price before paying.",
       "plans": {
         "starter": {
           "name": "Starter",
-          "feature": "Calendar and bookings",
+          "feature": "Calendar, reservations and iCal",
           "extra": "Guest management"
         },
         "pro": {
           "name": "Pro",
-          "feature": "Everything in Starter and direct bookings",
+          "feature": "Starter + Booking Engine",
           "extra": "Compliance, service requests and suppliers"
         },
         "scale": {
@@ -30494,7 +30612,7 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Owner management, statements and payouts. Unlimited users."
+          "feature": "Includes Channel Manager, owner management, statements, payouts and unlimited users."
         }
       }
     },

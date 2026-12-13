@@ -29539,13 +29539,14 @@
       "openInvite": "Apri il tuo invito"
     },
     "overview": {
-      "title": "I tuoi affitti,",
-      "accent": "in un solo posto.",
-      "intro": "CasaZen riunisce prenotazioni, ospiti e contratti in un unico gestionale per affitti brevi e lunghi.",
-      "booking": "Nuova prenotazione",
-      "stay": "12 – 16 luglio · 2 ospiti",
-      "checkin": "Check-in completato",
-      "channels": "Sincronizza i tuoi calendari con",
+      "nodes": {
+        "inbox": "Messaggi",
+        "revenue": "Revenue"
+      },
+      "title": "Il PMS per affitti",
+      "accent": "con l’AI al centro.",
+      "intro": "CasaZen è il gestionale per host e property manager di affitti brevi e lunghi in Italia. L’AI prepara le risposte agli ospiti e gli agenti organizzano le pulizie al check-out.",
+      "channels": "Collega i tuoi portali con il Channel Manager",
       "monthly": "{{price}} al mese",
       "vat": "+ IVA",
       "limit": "Fino a {{properties}} immobili",
@@ -29554,7 +29555,124 @@
       "day": "Una giornata con l’AI",
       "ai": "Scopri gli AI Agents",
       "translation": "Risposte agli ospiti in altre lingue",
-      "details": "Dettagli"
+      "details": "Dettagli",
+      "explore": "Esplora i moduli",
+      "directory": "I moduli di CasaZen",
+      "compare": "Confronta tutte le funzionalità",
+      "close": "Chiudi",
+      "tiers": "AI inclusa in Scale, opzionale su Pro e Agency."
+    },
+    "modules": {
+      "ai": {
+        "name": "AI e automazioni",
+        "line": "Automatizza messaggi, arrivi e pulizie.",
+        "detail": "Scegli quali attività affidare agli agenti AI e provale su un soggiorno prima di attivarle.",
+        "plan": "AI inclusa nel piano Scale ({{scale}} al mese + IVA). Opzionale su Pro e Agency con credito mensile.",
+        "journey": {
+          "arrival": {
+            "when": "Prima dell’arrivo",
+            "action": "L’agente invia le istruzioni per il check-in."
+          },
+          "stay": {
+            "when": "Durante il soggiorno",
+            "action": "L’AI prepara la risposta nella lingua dell’ospite. Tu la approvi e la invii."
+          },
+          "departure": {
+            "when": "Al check-out",
+            "action": "L’agente programma le pulizie e chiede una recensione."
+          }
+        }
+      },
+      "pms": {
+        "name": "PMS",
+        "line": "Un unico calendario per immobili, ospiti e prenotazioni.",
+        "detail": "Dal calendario del PMS controlli arrivi, partenze e attività da completare per ogni alloggio. Apri una prenotazione per vedere i contatti degli ospiti, i documenti e i dati del soggiorno.",
+        "plan": "Incluso da Starter ({{starter}} al mese + IVA) con sincronizzazione dei calendari via iCal."
+      },
+      "channels": {
+        "name": "Channel Manager",
+        "line": "Sincronizza prezzi e disponibilità sui portali.",
+        "detail": "Una prenotazione su Airbnb entra nel calendario e aggiorna le disponibilità sugli altri canali collegati. Da CasaZen invii tariffe, chiusure, soggiorni minimi, testi e foto ai portali supportati.",
+        "plan": "Incluso in Agency (da {{agency}} al mese + IVA). Su Pro e Scale paghi un canone più una quota per immobile."
+      },
+      "booking": {
+        "name": "Booking Engine",
+        "line": "Ricevi prenotazioni dirette dal tuo sito.",
+        "detail": "Pubblica il sito con il tuo marchio e dominio oppure integra il motore di prenotazione nel sito che hai già. Gli ospiti scelgono le date, verificano il prezzo e confermano il soggiorno.",
+        "plan": "Incluso in Pro ({{pro}} al mese + IVA) e in Scale. Nessuna commissione CasaZen sulle prenotazioni dirette."
+      },
+      "inbox": {
+        "name": "Messaggi e recensioni",
+        "line": "L’AI prepara risposte nella lingua dell’ospite.",
+        "detail": "Riunisci conversazioni e recensioni dei portali collegati. Controlla e approva le risposte suggerite. Nella chat degli ospiti puoi anche abilitare risposte automatiche alle domande frequenti usando la guida della casa.",
+        "plan": "Assistente AI incluso in Scale e opzionale su Pro e Agency."
+      },
+      "checkin": {
+        "name": "Check-in online",
+        "line": "Raccogli i dati e verifica i documenti prima dell’arrivo.",
+        "detail": "Invia un link all’ospite per il check-in. Con il suo consenso, l’AI legge il documento e completa i dati mancanti. I casi dubbi passano a una persona per la verifica.",
+        "plan": "L’identificazione degli ospiti è un modulo aggiuntivo."
+      },
+      "guest": {
+        "name": "Portale ospiti",
+        "line": "Condividi guida della casa e istruzioni di accesso.",
+        "detail": "L’ospite apre dal telefono la guida dell’alloggio, consulta le informazioni sul soggiorno e ti scrive in chat. Puoi rendere disponibili le istruzioni e i codici di ingresso secondo le regole impostate.",
+        "plan": "Le risposte automatiche richiedono l’assistente AI."
+      },
+      "payment": {
+        "name": "Pagamenti",
+        "line": "Incassa online sul tuo conto Stripe.",
+        "detail": "Scegli quando incassare le prenotazioni dirette. Gli ospiti possono pagare subito, in seguito o in struttura. Per gli affitti lunghi puoi ricevere i canoni online e registrare i pagamenti ricevuti.",
+        "plan": "Si applicano le tariffe di Stripe per i pagamenti online."
+      },
+      "revenue": {
+        "name": "Revenue Management",
+        "line": "Valuta le tariffe suggerite dall’AI e monitora i ricavi.",
+        "detail": "Confronta le tariffe e imposta regole stagionali. L’AI propone il prezzo per notte, le spese di pulizia e il soggiorno minimo, spiegandone i motivi. Scegli tu quali suggerimenti applicare.",
+        "plan": "Il modulo Prezzi e ricavi si paga a parte."
+      },
+      "crm": {
+        "name": "CRM e marketing",
+        "line": "Organizza i contatti e prepara campagne con l’AI.",
+        "detail": "Seleziona i destinatari, descrivi l’offerta e controlla la bozza preparata dall’AI per email, newsletter o post. Decidi tu cosa inviare e quando.",
+        "plan": "Il modulo CRM e marketing si paga a parte."
+      },
+      "operations": {
+        "name": "Pulizie e manutenzione",
+        "line": "Coordina interventi e fornitori per ogni soggiorno.",
+        "detail": "Programma le pulizie al check-out con un agente AI. Per una riparazione, descrivi il problema e valuta i fornitori suggeriti. Controlla lo stato di ogni richiesta fino alla chiusura.",
+        "plan": "Interventi e fornitori inclusi in Pro e Scale. Gli agenti richiedono il modulo AI."
+      },
+      "compliance": {
+        "name": "Adempimenti",
+        "line": "Gestisci CIN, Alloggiati Web e imposta di soggiorno.",
+        "detail": "Controlla il CIN, le scadenze e le ricevute della Questura. Con le credenziali e la delega richieste, CasaZen invia i dati ad Alloggiati Web. Calcola la tassa di soggiorno dove sono disponibili le regole del comune.",
+        "plan": "Controlli e scadenze inclusi in Pro e Scale."
+      },
+      "fiscal": {
+        "name": "Fatturazione e fisco",
+        "line": "Emetti fatture e ricevute e prepara i dati contabili.",
+        "detail": "Gestisci i documenti fiscali delle prenotazioni e prepara il pacchetto mensile per il commercialista. Puoi attivare anche l’invio delle fatture elettroniche al Sistema di Interscambio.",
+        "plan": "Documenti fiscali e invio allo SDI sono moduli aggiuntivi."
+      },
+      "owners": {
+        "name": "Proprietari e rendiconti",
+        "line": "Gestisci mandati, compensi e bonifici.",
+        "detail": "L’AI può leggere il mandato e precompilare le commissioni da verificare. Prepara il rendiconto mensile per immobile e metti a disposizione di ogni proprietario i suoi documenti nel portale dedicato.",
+        "plan": "Il piano Agency include gestione dei proprietari, rendiconti e bonifici."
+      },
+      "rentals": {
+        "name": "Affitti lunghi",
+        "line": "Segui contratti, canoni e scadenze degli inquilini.",
+        "detail": "Gestisci contratti 4+4, 3+2 e transitori. Controlla i canoni e invia promemoria via email. Con la tua delega, CasaZen può registrare il contratto tramite RLI.",
+        "plan": "Contratti, inquilini e canoni fanno parte della gestione degli affitti lunghi."
+      },
+      "supplier": {
+        "name": "Portale fornitori",
+        "line": "Ricevi richieste e aggiorna lo stato dei lavori.",
+        "detail": "Offri pulizie, manutenzioni o altri servizi agli host della tua zona. Pubblica i servizi, imposta la disponibilità e segui le richieste dal preventivo alla chiusura del lavoro.",
+        "plan": "Area dedicata alle imprese di servizi e ai professionisti."
+      }
     },
     "heroDesk": {
       "subtitle": "CasaZen è il PMS AI per affitti brevi e lunghi: prepara le risposte agli ospiti, organizza le pulizie, propone i prezzi e porta avanti gli adempimenti. Tu scegli cosa lasciare all'AI e approvi quando serve.",
@@ -30123,8 +30241,8 @@
       }
     },
     "features": {
-      "title": "Funzionalità di CasaZen",
-      "intro": "Dal calendario agli adempimenti, scegli cosa approfondire per i tuoi affitti brevi e lunghi.",
+      "title": "I moduli di CasaZen",
+      "intro": "Dal PMS al Channel Manager, scopri cosa puoi automatizzare e quali servizi sono inclusi nel tuo piano.",
       "complianceTitle": "Conformità",
       "complianceItem1": "Controllo del formato del CIN e avviso se il codice del comune non corrisponde a quello dell'alloggio.",
       "complianceItem2": "Attivazione guidata dell'alloggio: dati, CIN, documenti richiesti e dotazioni di sicurezza.",
@@ -30381,8 +30499,8 @@
         "shortRent": "Affitti brevi",
         "longRent": "Affitti lunghi",
         "suppliers": "Per i fornitori",
-        "ai": "PMS AI",
-        "features": "Funzionalità",
+        "ai": "AI e automazioni",
+        "features": "Moduli",
         "pricing": "Prezzi",
         "guides": "Guide",
         "search": "Cerca casa",
@@ -30475,16 +30593,16 @@
       "from": "Da {{from}} immobili",
       "quote": "Su preventivo",
       "modulesTitle": "Quali moduli si pagano a parte?",
-      "modulesText": "Con Pro puoi aggiungere l’AI, già inclusa in Scale. Da Pro in su puoi attivare anche l’identificazione degli ospiti, i documenti fiscali, l’invio di fatture allo SDI, la gestione di prezzi e ricavi, il CRM e il marketing. Vedi il costo di ogni modulo prima di pagare.",
+      "modulesText": "Gli agenti AI e l’assistente messaggi sono inclusi in Scale e opzionali su Pro e Agency. Il Channel Manager è incluso in Agency. Su Pro e Scale ha un canone e una quota per immobile. Da Pro puoi aggiungere identificazione degli ospiti, documenti fiscali, invio allo SDI, prezzi e ricavi, CRM e marketing. Vedi il costo prima di pagare.",
       "plans": {
         "starter": {
           "name": "Starter",
-          "feature": "Calendario e prenotazioni",
+          "feature": "Calendario, prenotazioni e iCal",
           "extra": "Gestione degli ospiti"
         },
         "pro": {
           "name": "Pro",
-          "feature": "Starter + prenotazioni dirette",
+          "feature": "Starter + Booking Engine",
           "extra": "Adempimenti, interventi e fornitori"
         },
         "scale": {
@@ -30494,7 +30612,7 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Gestione proprietari, rendiconti e bonifici. Utenti illimitati."
+          "feature": "Channel Manager incluso. Proprietari, rendiconti, bonifici e utenti illimitati."
         }
       }
     },

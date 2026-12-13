@@ -65,6 +65,7 @@
 
 .cz-reach-logo {
   display: inline-flex;
+  min-width: 2.75rem;
   flex: none;
   align-items: center;
   min-height: 2.75rem;
@@ -352,11 +353,6 @@
   line-height: 1.45;
 }
 
-.cz-reach-drop__icon--ai {
-  background-color: var(--ametista-100);
-  color: var(--ametista-800);
-}
-
 @supports selector(:popover-open) {
   @media (max-width: 63.99rem) {
     .cz-reach-nav[popover] {
@@ -471,7 +467,7 @@
   }
 
   .cz-reach-logo {
-    margin-right: clamp(1.25rem, 5vw, 5rem);
+    margin-right: clamp(1rem, 3.5vw, 4rem);
   }
 
   .cz-reach-nav,
@@ -501,7 +497,7 @@
   .cz-reach-links {
     display: flex;
     align-items: center;
-    gap: clamp(0.125rem, 1vw, 1rem);
+    gap: clamp(0.125rem, .7vw, .75rem);
   }
 
   .cz-reach-link {
@@ -624,8 +620,10 @@
   }
 }
 
-@media (min-width: 64rem) and (max-width: 72rem) {
-  .cz-reach-logo { margin-right: 1vw; }
+@media (min-width: 64rem) and (max-width: 76rem) {
+  .cz-reach-logo { margin-right: 0; }
+  .cz-reach-link { padding-inline: .5rem; font-size: .9rem; }
+  .cz-reach-row { gap: .5rem; }
   .cz-reach-links, .cz-reach-actions { gap: 0; }
 }
 
