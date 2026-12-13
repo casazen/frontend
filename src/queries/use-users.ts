@@ -93,13 +93,6 @@ export function useUpdateUserRoles() {
   });
 }
 
-export function usePlans() {
-  return useQuery({
-    queryKey: ['plans'],
-    queryFn: () => OrgsApi.getPlans(),
-  });
-}
-
 export function useCompleteOnboarding() {
   const queryClient = useQueryClient();
 

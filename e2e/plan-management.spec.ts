@@ -102,7 +102,7 @@ test.describe('Plan management (#202 extension)', () => {
 
     await page.goto(demoUrl(ADMIN_USERS_URL, 'admin'));
     await page.getByRole('link', { name: workspace.name }).click();
-    await expect(page.getByRole('searchbox')).toHaveValue(workspace.id);
+    await expect(page.getByTestId('admin-workspaces').getByRole('searchbox')).toHaveValue(workspace.id);
     await page.getByRole('button', { name: 'Gestisci', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Pro', { exact: true })).toBeVisible();
