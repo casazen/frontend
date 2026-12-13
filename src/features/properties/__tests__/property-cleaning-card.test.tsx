@@ -11,6 +11,7 @@ import { fetchServiceRequests, fetchSuppliersByProperty } from '@/api/service-re
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import type { Property, PropertyCleaningSetup, PropertyDetailDto, Routine } from '@/types';
 import { PropertyActivityTab } from '../components/property-activity-tab';
 import { PropertyCleaningCard } from '../components/property-cleaning-card';
@@ -88,6 +89,7 @@ function routine(overrides: Partial<Routine>): Routine {
 }
 
 function renderCard(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -412,6 +414,7 @@ describe('the card in the tab «Prenotazioni e interventi» (flag and permission
 
   function renderTab({ routines, canWrite }: { routines: boolean; canWrite: boolean }) {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['me'], buildDemoProfile('short-stay'));
     return render(
       <QueryClientProvider client={client}>
         <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, routines }, isLoading: false }}>

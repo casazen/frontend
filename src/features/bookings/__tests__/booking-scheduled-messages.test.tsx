@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { scheduledMessagesApi } from '@/api/scheduled-messages.api';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
@@ -89,6 +90,7 @@ interface RenderOptions {
 
 function renderSection({ flags = {}, canWrite = true, tab = false }: RenderOptions = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const value = { flags: { ...DEFAULT_FEATURE_FLAGS, scheduledMessages: true, ...flags }, isLoading: false };
   const content = tab ? createElement(BookingStayTab, { booking: BOOKING }) : createElement(BookingScheduledMessages, { booking: BOOKING, canWrite });
   const view = render(

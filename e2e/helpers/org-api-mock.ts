@@ -3,7 +3,7 @@ import type { PlanTier, RentalType, UserRole } from '../../src/types';
 
 const hostSubscription = {
   workspaceSubscriptionActive: true,
-  commercialEnabledAddons: ['channels', 'direct-booking', 'compliance', 'identification', 'ai-agents', 'messages-ai', 'operations', 'fiscal', 'revenue', 'crm'],
+  commercialEnabledAddons: ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'revenue', 'crm'],
 };
 
 export const DEMO_ORG = {

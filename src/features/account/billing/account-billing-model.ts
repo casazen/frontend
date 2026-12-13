@@ -56,8 +56,7 @@ export function pickPlanPrimary(status: BillingSubscriptionStatus, pricesPending
 export type PlanAction = 'current' | 'portal' | 'unavailable' | 'checkout';
 
 export function pickPlanAction(plan: BillingPlan, shownTier: PlanTier, status: BillingSubscriptionStatus): PlanAction {
-  if (plan.tier === shownTier) return 'current';
-  if (isLiveSubscription(status)) return 'portal';
+  if (isLiveSubscription(status)) return plan.tier === shownTier ? 'current' : 'portal';
   return plan.purchasable ? 'checkout' : 'unavailable';
 }
 

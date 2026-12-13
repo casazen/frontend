@@ -131,7 +131,10 @@ describe('AppShellLayout (UI-03)', () => {
     const box = within(palette).getByRole('combobox');
     await waitFor(() => expect(box).toHaveFocus());
     fireEvent.change(box, { target: { value: 'prenotazioni' } });
-    expect(within(palette).getAllByRole('option')[0]).toHaveTextContent('Prenotazioni');
+    expect(within(palette).queryByRole('option', { name: /Prenotazioni/i })).not.toBeInTheDocument();
+    const signOut = i18n.t('shared.userMenu.logout');
+    fireEvent.change(box, { target: { value: signOut } });
+    expect(within(palette).getAllByRole('option')[0]).toHaveTextContent(signOut);
   });
 
   it('AppShellLayout_CtrlK_OpensThePaletteFromAnywhereInTheShell', async () => {

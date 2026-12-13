@@ -28,7 +28,7 @@ function commercialProfile(addons: string[]) {
 
 function renderIndex({ siteEmbed, addons }: { siteEmbed: boolean; addons?: string[] }) {
   const client = new QueryClient();
-  if (addons) client.setQueryData(['me'], commercialProfile(addons));
+  client.setQueryData(['me'], addons ? commercialProfile(addons) : buildDemoProfile('short-stay'));
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>

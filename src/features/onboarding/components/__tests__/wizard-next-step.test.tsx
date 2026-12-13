@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { onboardingApi } from '@/api/onboarding.api';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
@@ -23,8 +24,10 @@ vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => workspace }));
 
 const flags = vi.hoisted(() => ({ octorateOnboarding: true }));
 
-function renderSuggestion(currentPart: OnboardingPartKey = 'listings') {
+function renderSuggestion(currentPart: OnboardingPartKey = 'listings', addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   const view = render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: flags.octorateOnboarding }, isLoading: false }}>
@@ -78,6 +81,12 @@ describe('WizardNextStep, the next step at the end of a wizard (UX-10, AC-NF10-2
       expect(within(card).getByRole('link', { name: i18n.t('onboardingPlan.nextStep.continue') })).toHaveAttribute('href', '/app/short-rent/onboarding/parts/pricesRules');
       expect(within(card).getByRole('button', { name: i18n.t('onboardingPlan.nextStep.later') })).toBeEnabled();
       expect(screen.getAllByTestId('wizard-next-step')).toHaveLength(1);
+    });
+
+    it('continues to compliance when the workspace has no revenue add-on', async () => {
+      renderSuggestion('listings', ['channels', 'compliance']);
+      const link = await screen.findByTestId('wizard-next-step-continue');
+      expect(link).toHaveAttribute('href', '/app/short-rent/onboarding/parts/compliance');
     });
 
     it('Suggestion_NeverIsTheStepTheHostHasJustBeenThrough_EvenWhenItIsNotDoneYet', async () => {

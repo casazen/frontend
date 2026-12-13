@@ -17,9 +17,14 @@ vi.mock('@/hooks/use-workspace', () => ({
 
 function open(areas: AppContextKey[], embed: boolean, path?: string) {
   access.areas = areas;
+  const client = new QueryClient();
+  client.setQueryData(['me'], {
+    workspaceSubscriptionActive: true,
+    commercialEnabledAddons: ['channels', 'direct-booking', 'compliance', 'operations', 'fiscal', 'ai'],
+  });
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, siteEmbed: embed, guestPortal: true }, isLoading: false }}>
           <MemoryRouter initialEntries={[path ?? '/app/account/settings']}>
             {path ? <AgencySettingsDetail><span data-testid="editor" /></AgencySettingsDetail> : <AgencySettingsDirectory />}

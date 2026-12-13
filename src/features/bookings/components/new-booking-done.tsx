@@ -129,6 +129,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const { t, i18n } = useTranslation();
   const { booking, channelManager } = result;
   const { hasPermission } = useWorkspace();
+  const channels = useCommercialModule('channels');
   const connectorOn = useFeatureFlags().flags.octorateConnector;
   const properties = useProperties({ mode: 'short' });
   const propertyName =
@@ -148,7 +149,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const [watch, setWatch] = useState(() => ({ since: Date.now(), retried: false }));
   const watchOver = now - watch.since >= MIRROR_WATCH_MS;
   const retrying = watch.retried && now - watch.since < RETRY_GRACE_MS;
-  const mirrorOn = connectorOn && channelManager !== false && hasPermission('short-rent', 'booking.read');
+  const mirrorOn = channels && connectorOn && channelManager !== false && hasPermission('short-rent', 'booking.read');
   const detail = useBookingMirror(booking.id, {
     enabled: mirrorOn,
     keepWatching: (latest) => shouldWatchMirror({ sync: latest?.octorateSync ?? booking.octorateSync, expected: channelManager, watchOver, retrying }),
