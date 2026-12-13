@@ -24,7 +24,7 @@ const NAV: { id: SitePageId; key: string }[] = [
   { id: 'about', key: 'site.nav.about' },
 ];
 
-const INVITE_BAR_PAGES: ReadonlySet<SitePageId> = new Set(['home', 'aiPms', 'shortRent', 'longRent']);
+const INVITE_BAR_PAGES: ReadonlySet<SitePageId> = new Set(['aiPms', 'shortRent', 'longRent']);
 
 const PRICING_HREF = '/#prezzi';
 

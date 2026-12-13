@@ -103,6 +103,18 @@ const FEATURE_ROW_SPANS: Record<number, string> = {
   4: 'sm:row-span-4',
 };
 
+export function FeatureDetails({ label, items }: { label: string; items: string[] }) {
+  return (
+    <details className="group mt-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-terra-700 [&::-webkit-details-marker]:hidden">
+        {label}
+        <ChevronDown aria-hidden="true" size={16} className="group-open:rotate-180" />
+      </summary>
+      <BulletList items={items} />
+    </details>
+  );
+}
+
 export function FeatureCard({ title, text, icon, tint = 'terra', heading: Heading = 'h3', extra = false, children }: FeatureCardProps) {
   const hasExtra = extra || (children !== undefined && children !== null && children !== false);
   const rows = 1 + (icon ? 1 : 0) + (text ? 1 : 0) + (hasExtra ? 1 : 0);
@@ -169,7 +181,7 @@ export function PageHeader({ title, intro, children, preview }: { title: string;
       <CasaZenRing size={360} className="pointer-events-none absolute -right-20 -top-24 opacity-[0.09]" />
       <div className={`relative mx-auto max-w-6xl px-5 py-8 sm:py-20 ${preview ? 'grid gap-7 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:items-start lg:gap-12' : ''}`}>
         <div className="min-w-0">
-          <h1 className="max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink-800 sm:text-5xl">{title}</h1>
+          <h1 className="max-w-3xl text-4xl font-bold tracking-[-0.05em] text-ink-800 sm:text-5xl">{title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-500">{intro}</p>
           {children && <div className="mt-5 flex flex-wrap gap-3 sm:mt-8">{children}</div>}
         </div>

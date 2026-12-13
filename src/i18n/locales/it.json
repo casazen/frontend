@@ -29538,6 +29538,24 @@
       "inviteError": "Usa il link completo dell’invito host ricevuto per questo sito.",
       "openInvite": "Apri il tuo invito"
     },
+    "overview": {
+      "title": "I tuoi affitti,",
+      "accent": "in un solo posto.",
+      "intro": "CasaZen riunisce prenotazioni, ospiti e contratti in un unico gestionale per affitti brevi e lunghi.",
+      "booking": "Nuova prenotazione",
+      "stay": "12 – 16 luglio · 2 ospiti",
+      "checkin": "Check-in completato",
+      "channels": "Sincronizza i tuoi calendari con",
+      "monthly": "{{price}} al mese",
+      "vat": "+ IVA",
+      "limit": "Fino a {{properties}} immobili",
+      "from": "Da",
+      "resources": "Risorse",
+      "day": "Una giornata con l’AI",
+      "ai": "Scopri gli AI Agents",
+      "translation": "Risposte agli ospiti in altre lingue",
+      "details": "Dettagli"
+    },
     "heroDesk": {
       "subtitle": "CasaZen è il PMS AI per affitti brevi e lunghi: prepara le risposte agli ospiti, organizza le pulizie, propone i prezzi e porta avanti gli adempimenti. Tu scegli cosa lasciare all'AI e approvi quando serve.",
       "label": "Esempio: un ospite scrive in tedesco, CasaZen traduce il messaggio e prepara la bozza, tu la approvi",
@@ -29606,7 +29624,7 @@
     },
     "areas": {
       "title": "Cosa gestisci?",
-      "intro": "Un solo accesso, quattro aree. Scegli la tua e guarda la parte di CasaZen che userai.",
+      "intro": "Scegli un’attività per vedere come funziona.",
       "live": "Stai guardando: {{area}}",
       "caption": "Schermate registrate dall'app con dati di esempio.",
       "demoNote": "Demo con dati di esempio, senza account.",
@@ -30106,7 +30124,7 @@
     },
     "features": {
       "title": "Funzionalità di CasaZen",
-      "intro": "Tutto quello che serve per gestire alloggi in affitto breve e lungo, nel rispetto delle regole italiane: ciò che CasaZen fa oggi, spiegato senza giri di parole.",
+      "intro": "Dal calendario agli adempimenti, scegli cosa approfondire per i tuoi affitti brevi e lunghi.",
       "complianceTitle": "Conformità",
       "complianceItem1": "Controllo del formato del CIN e avviso se il codice del comune non corrisponde a quello dell'alloggio.",
       "complianceItem2": "Attivazione guidata dell'alloggio: dati, CIN, documenti richiesti e dotazioni di sicurezza.",
@@ -30439,48 +30457,44 @@
       }
     },
     "pricing": {
-      "title": "Prezzi semplici, zero commissioni sulle prenotazioni",
-      "intro": "Scegli il piano in base agli immobili che gestisci e aggiungi i moduli che ti servono. Il modulo AI è incluso in Scale.",
-      "from": "da",
+      "title": "Piani e prezzi",
+      "intro": "Prezzi mensili, IVA esclusa. Nessuna commissione CasaZen sulle prenotazioni dirette. Restano le tariffe di Stripe.",
       "perMonth": "/ mese",
-      "perUnitMonth": "/ immobile al mese",
       "popular": "Consigliato",
-      "aiIncluded": "AI inclusa",
+      "capacity": "Fino a {{properties}} immobili e {{seats}} utenti",
+      "unlimited": "Immobili e utenti illimitati",
+      "inviteLabel": "Richiedi un invito per {{name}}",
+      "inviteSubject": "Richiesta di invito a CasaZen per il piano {{name}}",
+      "agencyMinimum": "Minimo {{minimum}} al mese",
+      "agencyRates": "Tariffe per immobile",
+      "agencyNote": "La tariffa mensile della tua fascia si applica a tutti gli immobili.",
+      "upTo": "Fino a {{to}} immobili",
+      "total": "{{minimum}} in totale",
       "band": "{{from}}–{{to}} immobili",
-      "modulesTitle": "Moduli aggiuntivi",
-      "modulesText": "Prenotazioni dirette, controlli e scadenze degli adempimenti, interventi e fornitori sono inclusi nei piani Pro e Scale; l'AI (agenti e assistente messaggi) è inclusa in Scale. Gli altri moduli (l'AI sul Pro, identificazione degli ospiti, documenti fiscali, invio delle fatture allo SDI, prezzi e ricavi, CRM e marketing) li aggiungi dal piano Pro in su, quando ti servono, e ne vedi il prezzo prima di pagare.",
-      "noteVat": "Prezzi in euro al mese, IVA esclusa.",
-      "noteAgency": "Agency: prezzo per immobile al mese a fasce; fino a 9 immobili paghi un minimo di {{minimum}} al mese; da {{quote}} immobili in su, su preventivo.",
-      "agencyMinimum": "Fino a 9 immobili: {{minimum}} al mese",
-      "noteCommission": "Nessuna commissione CasaZen sulle prenotazioni del tuo sito: restano solo quelle di Stripe.",
+      "perUnit": "{{price}} per immobile",
+      "from": "Da {{from}} immobili",
+      "quote": "Su preventivo",
+      "modulesTitle": "Quali moduli si pagano a parte?",
+      "modulesText": "Con Pro puoi aggiungere l’AI, già inclusa in Scale. Da Pro in su puoi attivare anche l’identificazione degli ospiti, i documenti fiscali, l’invio di fatture allo SDI, la gestione di prezzi e ricavi, il CRM e il marketing. Vedi il costo di ogni modulo prima di pagare.",
       "plans": {
         "starter": {
           "name": "Starter",
-          "text": "Per chi inizia con pochi alloggi.",
-          "point1": "Fino a 3 immobili",
-          "point2": "2 persone",
-          "point3": "Calendario, prenotazioni e ospiti in un unico posto"
+          "feature": "Calendario e prenotazioni",
+          "extra": "Gestione degli ospiti"
         },
         "pro": {
           "name": "Pro",
-          "text": "Per host e property manager in crescita.",
-          "point1": "Fino a 50 immobili",
-          "point2": "10 persone",
-          "point3": "Moduli aggiuntivi quando ti servono, anche l'AI"
+          "feature": "Starter + prenotazioni dirette",
+          "extra": "Adempimenti, interventi e fornitori"
         },
         "scale": {
           "name": "Scale",
-          "text": "Per chi gestisce tanti alloggi e vuole automatizzare tutto.",
-          "point1": "Immobili illimitati",
-          "point2": "Persone illimitate",
-          "point3": "Modulo AI incluso: agenti e assistente messaggi"
+          "feature": "Tutte le funzioni di Pro",
+          "extra": "AI Agents e assistente messaggi"
         },
         "agency": {
           "name": "Agency",
-          "text": "Per agenzie e property manager: paghi per immobile.",
-          "point1": "Persone illimitate; da {{quote}} immobili su preventivo",
-          "point2": "Proprietari, rendiconti e bonifici",
-          "point3": "Il prezzo per immobile scende con i volumi"
+          "feature": "Gestione proprietari, rendiconti e bonifici. Utenti illimitati."
         }
       }
     },

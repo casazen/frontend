@@ -29538,6 +29538,24 @@
       "inviteError": "Use the full host invitation link you received for this site.",
       "openInvite": "Open your invitation"
     },
+    "overview": {
+      "title": "Your rentals,",
+      "accent": "all in one place.",
+      "intro": "Manage bookings, guests and contracts for short and long-term rentals in one place with CasaZen.",
+      "booking": "New booking",
+      "stay": "12 – 16 July · 2 guests",
+      "checkin": "Check-in complete",
+      "channels": "Sync your calendars with",
+      "monthly": "{{price}} a month",
+      "vat": "+ VAT",
+      "limit": "Up to {{properties}} properties",
+      "from": "From",
+      "resources": "Resources",
+      "day": "A day with AI",
+      "ai": "Explore AI Agents",
+      "translation": "Replying to guests in other languages",
+      "details": "Details"
+    },
     "heroDesk": {
       "subtitle": "CasaZen is the AI PMS for short and long-term rentals: it drafts guest replies, organises cleaning, proposes prices and moves compliance forward. You choose what to leave to the AI and approve when needed.",
       "label": "Example: a guest writes in German, CasaZen translates the message and drafts the reply, you approve it",
@@ -29606,7 +29624,7 @@
     },
     "areas": {
       "title": "What do you manage?",
-      "intro": "One login, four areas. Pick yours and see the part of CasaZen you will use.",
+      "intro": "Choose an activity to see how it works.",
       "live": "Now showing: {{area}}",
       "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
       "demoNote": "Demo with sample data, no account needed.",
@@ -30106,7 +30124,7 @@
     },
     "features": {
       "title": "CasaZen features",
-      "intro": "Everything you need to manage short- and long-term rentals under Italian rules: what CasaZen does today, explained plainly.",
+      "intro": "Explore the tools for managing your short and long-term rentals, from calendars to compliance.",
       "complianceTitle": "Compliance",
       "complianceItem1": "CIN format check and a warning when the comune code in it does not match the property's comune.",
       "complianceItem2": "Guided property activation: details, CIN, required documents and safety equipment.",
@@ -30439,48 +30457,44 @@
       }
     },
     "pricing": {
-      "title": "Simple pricing, zero commission on bookings",
-      "intro": "Pick the plan for the number of homes you manage and add the modules you need. The AI module is included in Scale.",
-      "from": "from",
+      "title": "Plans and pricing",
+      "intro": "Monthly prices exclude VAT. CasaZen takes no commission on direct bookings. Stripe fees still apply.",
       "perMonth": "/ month",
-      "perUnitMonth": "/ home per month",
       "popular": "Recommended",
-      "aiIncluded": "AI included",
-      "band": "{{from}}–{{to}} homes",
-      "modulesTitle": "Add-on modules",
-      "modulesText": "Direct bookings, compliance checks and deadlines, service requests and suppliers are included in the Pro and Scale plans; AI (agents and message assistant) is included in Scale. The other modules (AI on Pro, guest identification, tax documents, e-invoices to SDI, pricing and revenue, CRM and marketing) you add from the Pro plan up, when you need them, and you see their price before you pay.",
-      "noteVat": "Prices in euros per month, excluding VAT.",
-      "noteAgency": "Agency: price per home per month in bands; up to 9 homes you pay a minimum of {{minimum}} a month; from {{quote}} homes up, on quote.",
-      "agencyMinimum": "Up to 9 homes: {{minimum}} a month",
-      "noteCommission": "No CasaZen commission on the bookings of your site: only Stripe fees apply.",
+      "capacity": "Up to {{properties}} properties and {{seats}} users",
+      "unlimited": "Unlimited properties and users",
+      "inviteLabel": "Ask for an invitation to {{name}}",
+      "inviteSubject": "Invitation request for the CasaZen {{name}} plan",
+      "agencyMinimum": "{{minimum}} monthly minimum",
+      "agencyRates": "Rates per property",
+      "agencyNote": "The monthly rate for your tier applies to all your properties.",
+      "upTo": "Up to {{to}} properties",
+      "total": "{{minimum}} total",
+      "band": "{{from}}–{{to}} properties",
+      "perUnit": "{{price}} per property",
+      "from": "{{from}}+ properties",
+      "quote": "Custom quote",
+      "modulesTitle": "Which modules cost extra?",
+      "modulesText": "AI is an optional add-on for Pro and included in Scale. From Pro onwards, you can also add guest identification, tax documents, e-invoicing via SDI, pricing and revenue management, CRM and marketing. You see the price of each module before paying.",
       "plans": {
         "starter": {
           "name": "Starter",
-          "text": "For those starting with a few homes.",
-          "point1": "Up to 3 homes",
-          "point2": "2 people",
-          "point3": "Calendar, bookings and guests in one place"
+          "feature": "Calendar and bookings",
+          "extra": "Guest management"
         },
         "pro": {
           "name": "Pro",
-          "text": "For growing hosts and property managers.",
-          "point1": "Up to 50 homes",
-          "point2": "10 people",
-          "point3": "Add-on modules when you need them, AI too"
+          "feature": "Everything in Starter and direct bookings",
+          "extra": "Compliance, service requests and suppliers"
         },
         "scale": {
           "name": "Scale",
-          "text": "For those who manage many homes and want to automate everything.",
-          "point1": "Unlimited homes",
-          "point2": "Unlimited people",
-          "point3": "AI module included: agents and message assistant"
+          "feature": "Everything in Pro",
+          "extra": "AI Agents and messaging assistant"
         },
         "agency": {
           "name": "Agency",
-          "text": "For agencies and property managers: pay per home.",
-          "point1": "Unlimited people; from {{quote}} homes on quote",
-          "point2": "Owners, statements and transfers",
-          "point3": "The price per home goes down with volume"
+          "feature": "Owner management, statements and payouts. Unlimited users."
         }
       }
     },

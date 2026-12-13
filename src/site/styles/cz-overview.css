@@ -1,0 +1,337 @@
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../assets/fonts/public/fraunces-latin-wght-italic.woff2') format('woff2');
+}
+
+.cz-overview {
+  background: radial-gradient(ellipse 52% 85% at 79% 57%, #ffebd4, transparent), #fffbf6;
+  overflow: clip;
+  color: #153638;
+}
+
+.cz-overview-inner {
+  width: min(90%, 75rem);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  padding-block: clamp(5.5rem, 8vw, 7rem);
+}
+
+.cz-overview h1 {
+  font-size: min(5.95vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.058em;
+  line-height: 1.07;
+  word-spacing: 0.045em;
+}
+
+.cz-overview em {
+  display: block;
+  font-family: var(--cz-font-display);
+  font-weight: 510;
+  color: #d15423;
+  letter-spacing: -0.052em;
+  font-size: 0.96em;
+}
+
+.cz-overview-copy > p {
+  margin-top: 1.55rem;
+  color: #475e5f;
+  max-width: 24em;
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.55;
+}
+
+.cz-overview-actions {
+  display: flex;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+.cz-overview-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border-radius: 6rem;
+  border: 1px solid #b5c1bd;
+  padding-inline: 1.6rem;
+  min-height: 3.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: #fff;
+  transition: background-color 180ms ease;
+}
+
+.cz-overview-actions svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.cz-overview-actions a:hover {
+  background: #edf4f3;
+}
+
+.cz-overview-actions a:first-child {
+  background: #c94d1a;
+  border-color: transparent;
+  color: #fff;
+}
+
+.cz-overview-actions a:first-child:hover {
+  background: var(--terra-700);
+}
+
+.cz-overview-actions a + a svg {
+  fill: currentColor;
+  width: 1em;
+}
+
+.cz-overview-copy .cz-overview-price {
+  font-size: 1rem;
+  margin-top: 1.3rem;
+}
+
+.cz-overview-price strong {
+  color: #153638;
+}
+
+.cz-overview-price span {
+  display: inline-block;
+  margin-left: 0.35em;
+}
+
+.cz-overview-price span::before {
+  content: '·';
+  margin-right: 0.6em;
+}
+
+.cz-villa {
+  position: relative;
+  container-type: inline-size;
+  perspective: 900px;
+  isolation: isolate;
+}
+
+.cz-villa img {
+  width: 94%;
+  margin-left: 6%;
+  filter: drop-shadow(0 1.8rem 1.1rem rgb(112 75 40 / 16%));
+}
+
+.cz-villa-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.cz-villa-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-size: 2.55cqi;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  padding: 1em 1.32em 1em 1em;
+  gap: 0.85em;
+  background: white;
+  border-radius: 1.2em;
+  box-shadow: 0 2px 6px #6630000a, 0 14px 36px #60381923;
+  transform-style: preserve-3d;
+  transform: translateZ(var(--depth)) scale(var(--correction));
+}
+
+.cz-villa-booking {
+  --depth: 36px;
+  --correction: .96;
+  left: 0;
+  top: 2%;
+}
+
+.cz-villa-checkin {
+  --depth: 54px;
+  --correction: .94;
+  right: 3%;
+  bottom: 6%;
+}
+
+.cz-villa-card strong {
+  display: block;
+  font-weight: 650;
+}
+
+.cz-villa-booking div span {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.89em;
+  color: #536868;
+}
+
+.cz-villa-icon {
+  display: grid;
+  place-items: center;
+  background: #ffede2;
+  color: #cd511c;
+  width: 3.05em;
+  height: 3.05em;
+  border-radius: 0.88em;
+  transform: translateZ(8px);
+}
+
+.cz-villa-icon svg {
+  width: 1.65em;
+  height: 1.65em;
+}
+
+.cz-villa-checkin .cz-villa-icon {
+  width: 2.1em;
+  height: 2.1em;
+  background: #118365;
+  color: white;
+  border-radius: 50%;
+  box-shadow: 0 2px #096851;
+}
+.cz-villa-checkin svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cz-villa-layer {
+    transform: rotateX(var(--cz-tilt-x)) rotateY(var(--cz-tilt-y));
+    transition: transform 320ms ease-out;
+  }
+  .cz-villa-card {
+    animation: cz-arrival 950ms cubic-bezier(.16,.84,.24,1.08) backwards;
+  }
+  .cz-villa-checkin {
+    animation-delay: 400ms;
+  }
+  .cz-villa-checkin .cz-villa-icon {
+    animation: cz-confirm 800ms 750ms ease-out backwards;
+  }
+  @keyframes cz-arrival {
+    from { opacity: 0; transform: translate3d(0, 1.8em, -60px) rotateX(-54deg); }
+  }
+  @keyframes cz-confirm {
+    from { transform: translateZ(8px) rotateY(-100deg) scale(0.5); }
+    65% { transform: translateZ(18px) rotateY(18deg) scale(1.12); }
+  }
+}
+
+.cz-overview-portals {
+  overflow: clip;
+  background: white;
+  padding: 2.35rem 5%;
+  text-align: center;
+  border-block: 1px solid #15363814;
+}
+
+.cz-overview-portals h2 {
+  color: #556968;
+  font-size: 0.97rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.cz-overview-portals ul {
+  max-width: 60rem;
+  margin: 1.45rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cz-overview-portals img {
+  object-fit: contain;
+  width: min(14vw, 8rem);
+  height: min(4vw, 2.6rem);
+}
+
+.cz-overview-portals li:nth-child(3) img { transform: scale(1.48); }
+
+.cz-overview-portals li:nth-child(2) img {
+  width: min(17vw, 10.5rem);
+}
+
+.cz-questions {
+  width: min(90%, 48rem);
+  margin-inline: auto;
+  padding-block: 4rem;
+}
+
+.cz-questions h2 {
+  font-size: clamp(2rem,4vw,2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cz-resources {
+  margin-top: 1rem;
+  border-bottom: 1px solid #15363822;
+}
+
+.cz-resources > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cz-resources > summary::-webkit-details-marker { display: none; }
+.cz-resources[open] > summary svg { transform: rotate(180deg); }
+.cz-resources > summary svg { width: 1.2rem; }
+.cz-ai-link { text-align: center; padding-bottom: 2rem; background: white; }
+
+@media (max-width: 62rem) {
+  .cz-overview-actions a { padding-inline: 1.1rem; min-height: 3rem; font-size: 0.94rem; }
+  .cz-overview-copy .cz-overview-price { font-size: 0.85rem; }
+  .cz-overview-copy > p { max-width: 94%; }
+  .cz-villa-card { font-size: 2.85cqi; }
+}
+
+@media (max-width: 48rem) {
+  .cz-overview {
+    background: radial-gradient(ellipse 80% 47% at 60% 82%, #ffebd4, transparent), #fffbf6;
+  }
+  .cz-overview-inner {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    padding-block: 3.25rem;
+    gap: 3rem;
+  }
+  .cz-overview h1 { font-size: min(11.45vw, 4rem); }
+  .cz-overview-copy > p {
+    margin: 1.25rem auto 0;
+    max-width: 26rem;
+    font-size: 1rem;
+    text-wrap: balance;
+  }
+  .cz-overview-actions {
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .cz-overview-actions a { padding-inline: 4vw; gap: 0.45rem; font-size: min(3.75vw, 1rem); }
+  .cz-overview-copy .cz-overview-price { margin-top: 1rem; font-size: min(3.52vw,0.94rem); }
+  .cz-villa { width: min(100%, 30rem); }
+  .cz-villa img { margin: auto; }
+  .cz-villa-card { font-size: max(10px, 3cqi); }
+  .cz-villa-booking { top: 2%; }
+  .cz-villa-checkin { bottom: 2%; }
+  .cz-overview-portals { padding-block: 1.75rem; }
+  .cz-overview-portals h2 { font-size: 0.9rem; }
+  .cz-overview-portals ul { flex-wrap: wrap; justify-content: center; gap: 1rem 5vw; }
+  .cz-overview-portals li img, .cz-overview-portals li:nth-child(2) img { width: min(26vw, 7rem); height: 1.7rem; }
+}

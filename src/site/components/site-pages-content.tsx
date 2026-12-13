@@ -1,5 +1,6 @@
 import {
   Calculator,
+  ChevronDown,
   CalendarClock,
   CalendarDays,
   Globe,
@@ -16,26 +17,21 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { CasaZenRing } from '@/components/brand/casazen-mark';
 import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH, type SeoFeaturedPage } from '@/features/public-seo/seo-paths';
 import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { AiDeskScene, HeroProofRow } from './ai-desk-scene';
 import { PricingSection } from './ai-sections';
 import { AreaPrism } from './area-prism';
-import { AutonomyCatalogue } from './autonomy-catalogue';
-import { DayDeck } from './day-deck';
 import { HomeSearch } from './home-search';
-import { ChannelsCatalogue } from './home-showcase';
-import { AiGyro } from './pms-ai-pillar';
+import { HomeHero } from './home-hero';
 import {
   BulletList,
   CardGrid,
-  Eyebrow,
   Faq,
   FeatureCard,
+  FeatureDetails,
   IconTile,
   PageHeader,
   PrimaryLink,
@@ -45,18 +41,6 @@ import {
   type Tint,
 } from './site-blocks';
 
-/**
- * Content of the pages of the public site. Every claim matches a feature that exists today, and the home shows it with
- * screens recorded from the app with example data: there are no customers, ratings or testimonials to quote, and none is invented.
- *
- * Access is still by invitation: there is no sign-up button, the call to action is "ask for an invitation", an e-mail to the configured
- * contact address (`InviteCta`). The public prices of the plans are the ones of `site-pricing.ts` (product owner, 2026-12-09).
- *
- * The home alternates its band tones (cream, ink, white, terra) so that no two neighbours share one. The copy is in `site.*` of
- * it.json and en.json.
- */
-
-/** "Ask for an invitation": an e-mail link when the contact address is configured, otherwise only the notice. */
 export function InviteCta({ legal, variant = 'primary' }: { legal: SiteLegal; variant?: 'primary' | 'secondary' }) {
   const { t } = useTranslation();
   const href = inviteHref(legal.email, t('site.invite.subject'));
@@ -70,7 +54,7 @@ const range = (count: number) => Array.from({ length: count }, (_, index) => ind
 function GuideLinks({ title, pages, text }: { title: string; pages: readonly SeoFeaturedPage[]; text: (comune: string) => string }) {
   return (
     <div>
-      <h4 className="text-base font-semibold text-ink-800">{title}</h4>
+      <h3 className="text-base font-semibold text-ink-800">{title}</h3>
       <ul className="mt-3 flex flex-wrap gap-2">
         {pages.map((page) => (
           <li key={page.path}>
@@ -92,41 +76,30 @@ const TEXT_LINK = 'inline-flex min-h-11 items-center text-terra-700 underline un
 function FaqBand() {
   const { t, i18n } = useTranslation();
   return (
-    <Section title={t('site.home.faq.title')} intro={t('site.home.faq.intro')} align="center">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <Faq items={homeFaq(t, i18n.language)} />
-        <aside aria-labelledby="guide-comuni-title" className="rounded-3xl bg-cream-100 p-6 sm:p-7">
-          <h3 id="guide-comuni-title" className="font-display text-2xl font-semibold tracking-tight text-ink-800">
-            {t('site.home.guides.title')}
-          </h3>
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-600">{t('site.home.guides.text')}</p>
-          <div className="mt-6 space-y-6">
-            <GuideLinks
-              title={t('site.home.guides.guidesTitle')}
-              pages={SEO_FEATURED_GUIDES}
-              text={(comune) => t('site.home.guides.guideLink', { comune })}
-            />
-            <GuideLinks
-              title={t('site.home.guides.taxTitle')}
-              pages={SEO_FEATURED_TAX_PAGES}
-              text={(comune) => t('site.home.guides.taxLink', { comune })}
-            />
-          </div>
-          <ul className="mt-5 flex flex-wrap gap-x-6 text-[0.95rem] font-semibold">
-            <li>
-              <a href={SEO_HUB_PATH} className={TEXT_LINK}>
-                {t('site.home.guides.cta')}
-              </a>
-            </li>
-            <li>
-              <a href={sitePageById('aiPms').path} className={TEXT_LINK}>
-                {t('site.aiPms.title')}
-              </a>
-            </li>
-          </ul>
-        </aside>
-      </div>
-    </Section>
+    <section className="cz-questions">
+      <h2>{t('site.home.faq.title')}</h2>
+      <Faq items={homeFaq(t, i18n.language)} />
+      <details className="cz-resources">
+        <summary id="guide-comuni-title">{t('site.home.guides.title')}<ChevronDown aria-hidden="true" /></summary>
+        <div className="space-y-5 py-5">
+          <GuideLinks
+            title={t('site.home.guides.guidesTitle')}
+            pages={SEO_FEATURED_GUIDES}
+            text={(comune) => t('site.home.guides.guideLink', { comune })}
+          />
+          <GuideLinks
+            title={t('site.home.guides.taxTitle')}
+            pages={SEO_FEATURED_TAX_PAGES}
+            text={(comune) => t('site.home.guides.taxLink', { comune })}
+          />
+          <a href={SEO_HUB_PATH} className={TEXT_LINK}>{t('site.home.guides.cta')}</a>
+        </div>
+      </details>
+      <details className="cz-resources">
+        <summary>{t('site.home.search.title')}<ChevronDown aria-hidden="true" /></summary>
+        <HomeSearch />
+      </details>
+    </section>
   );
 }
 
@@ -134,62 +107,28 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   return (
     <>
-      <section data-cz-hero className="relative overflow-hidden border-b border-ink-700/10 bg-cream-50">
-        <CasaZenRing size={640} className="pointer-events-none absolute -left-44 -top-60 opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-5 py-10 sm:gap-10 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10 lg:pt-16 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:gap-12 min-[80rem]:pb-28">
-          <div className="min-w-0 max-sm:contents">
-            <div className="max-sm:order-1">
-              <Eyebrow>{t('site.ai.hero.eyebrow')}</Eyebrow>
-              <h1 className="mt-5 text-balance font-display text-4xl font-semibold leading-[1.03] tracking-tight text-ink-800 sm:text-5xl xl:text-6xl">
-                <span className="block">{t('site.ai.hero.title1')}</span>
-                <span className="cz-ai-gradient block">{t('site.ai.hero.title2')}</span>
-              </h1>
-            </div>
-            <div className="max-sm:order-2">
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-600 max-sm:mt-0 sm:text-lg">{t('site.heroDesk.subtitle')}</p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <PrimaryLink href="#ai-al-lavoro">{t('site.ai.hero.ctaWatch')}</PrimaryLink>
-                <SecondaryLink href="#prezzi">{t('site.ai.hero.ctaPrices')}</SecondaryLink>
-              </div>
-              <HeroProofRow />
-            </div>
-          </div>
-          <div className="min-w-0 max-sm:order-3 min-[80rem]:-mr-12 min-[90rem]:-mr-24">
-            <AiDeskScene core={<AiGyro size={112} />} />
-          </div>
-        </div>
-      </section>
-
-      <div className="relative z-10 min-[80rem]:-mt-16">
-        <AreaPrism />
-      </div>
-
-      <DayDeck />
-
-      <AutonomyCatalogue />
-
-      <ChannelsCatalogue lead />
-
+      <HomeHero />
       <PricingSection legal={legal} />
-
+      <AreaPrism />
+      <div id="automazioni" className="cz-ai-link">
+        <a id="ai-al-lavoro" href={sitePageById('aiPms').path} className={TEXT_LINK}>{t('site.overview.ai')}</a>
+      </div>
       <FaqBand />
-
-      <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">
-        <div className="mx-auto max-w-6xl px-5 py-[var(--cz-section-gap)] sm:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-            <div className="max-w-2xl">
-              <h2 id="invito-title" className="text-balance font-display text-3xl font-semibold leading-tight tracking-tight text-ink-800 sm:text-4xl lg:text-5xl">
-                {t('site.home.finalCta.title')}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-ink-600 sm:text-lg">{t('site.home.finalCta.text')}</p>
+      {legal.email && (
+        <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">
+          <div className="mx-auto max-w-6xl px-5 py-[var(--cz-section-gap)] sm:py-16">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+              <div className="max-w-2xl">
+                <h2 id="invito-title" className="text-balance text-3xl font-bold leading-tight tracking-[-0.05em] text-ink-800 sm:text-4xl lg:text-[2.75rem]">
+                  {t('site.home.finalCta.title')}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-ink-600 sm:text-lg">{t('site.home.finalCta.text')}</p>
+              </div>
+              <InviteCta legal={legal} />
             </div>
-            <InviteCta legal={legal} />
           </div>
-          <div className="mt-8 sm:mt-10">
-            <HomeSearch />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
@@ -260,7 +199,10 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   return (
     <>
-      <PageHeader title={t('site.features.title')} intro={t('site.features.intro')} />
+      <PageHeader title={t('site.features.title')} intro={t('site.features.intro')}>
+        <PrimaryLink href="/#prezzi">{t('site.ai.hero.ctaPrices')}</PrimaryLink>
+        <SecondaryLink href={sitePageById('aiPms').path}>{t('site.overview.ai')}</SecondaryLink>
+      </PageHeader>
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-16">
         <CardGrid>
           {FEATURE_GROUPS.map((group) => (
@@ -273,7 +215,7 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
               heading="h2"
               extra
             >
-              <BulletList items={group.items.map((key) => t(key))} />
+              <FeatureDetails label={t('site.overview.details')} items={group.items.map((key) => t(key))} />
             </FeatureCard>
           ))}
         </CardGrid>
