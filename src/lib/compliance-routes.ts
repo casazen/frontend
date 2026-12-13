@@ -1,3 +1,4 @@
+import { arrivalActionsPath, verificationPath } from './arrival-routes';
 import { generatePath } from 'react-router-dom';
 import { getManifestEntry, type PermissionPredicate } from '@/config/route-manifest';
 import type { BookingTab } from '@/features/bookings/lib/booking-tabs';
@@ -176,13 +177,20 @@ function buildRoute(
 }
 
 export function complianceActionRoute(
-  item: Pick<ComplianceSummaryItem, 'action' | 'propertyId' | 'bookingId' | 'period'>,
+  item: Pick<ComplianceSummaryItem, 'action' | 'propertyId' | 'bookingId' | 'period' | 'reason'>,
   hasPermission?: PermissionPredicate,
 ): string | null {
   const target = Object.hasOwn(COMPLIANCE_ACTION_TARGETS, item.action) ? COMPLIANCE_ACTION_TARGETS[item.action] : undefined;
   if (!target || target.noPage) return null;
   const id = target.target === 'property' ? item.propertyId : item.bookingId;
   if (!id) return null;
+  if (item.action === 'VerifyIdentity') {
+    if (item.reason === 'operator_decision_required' && (!hasPermission || hasPermission('short-rent', 'verification.decision'))) {
+      return verificationPath(id);
+    }
+    if ((item.reason === 'identity_missing' || item.reason === 'selfie_awaited')
+      && (!hasPermission || hasPermission('short-rent', 'booking.read'))) return arrivalActionsPath(id);
+  }
   return (
     buildRoute(target.route, id, item, hasPermission) ??
     (target.fallback ? buildRoute(target.fallback, id, item, hasPermission) : null)

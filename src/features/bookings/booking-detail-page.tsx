@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { verificationPath } from '@/lib/arrival-routes';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { BedDouble, Building2, CalendarDays, ClipboardCheck, DoorOpen, History, Phone, MessageSquare, Pencil, Settings2, Smartphone, Wallet, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/layout/app-shell';
@@ -141,6 +142,10 @@ export function BookingDetailPage() {
     );
   }
 
+  if (arrivalActionsReady && session.data?.identityAction === 'operator' && hasPermission('short-rent', 'verification.decision')) {
+    return <Navigate to={verificationPath(booking.id)} replace />;
+  }
+
   const canWrite = hasPermission('short-rent', 'booking.write');
   const canOpenCheckInWizard = canWrite && hasPermission('short-rent', 'alloggiati.submit')
     && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
@@ -264,8 +269,8 @@ export function BookingDetailPage() {
                   <InfoCard
                     icon={Smartphone}
                     tone="info"
-                    title={t(focusArrival ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
-                    action={canOpenCheckInWizard && !focusArrival ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
+                    title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
+                    action={canOpenCheckInWizard && !arrivalActionsReady ? { label: t('booking.detailPage.openCheckInWizard'), href: checkInWizardPath(booking.id, true), testId: 'booking-open-checkin-wizard' } : undefined}
                   >
                     <CheckInLinkPanel
                       key={booking.id}
@@ -273,7 +278,7 @@ export function BookingDetailPage() {
                       bookingId={booking.id}
                       canWrite={canWrite}
                       useGuestPortal={flags.guestPortal}
-                      arrivalActions={focusArrival}
+                      arrivalActions={arrivalActionsReady}
                       identity={<BookingIdentityStatus bookingId={booking.id} guestName={guestName} />}
                       onShowGuestData={() => alloggiatiRef.current?.focus()}
                     >

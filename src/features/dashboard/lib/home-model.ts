@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { PermissionPredicate } from '@/config/route-manifest';
+import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
+import type { PendingVerification } from '@/types/verification.types';
 import { translateErrorCode } from '@/lib/api-errors';
 import { complianceActionRoute } from '@/lib/compliance-routes';
 import { getServiceCategoryLabel, getServiceRequestStatusLabel } from '@/lib/i18n-labels';
@@ -30,7 +32,7 @@ export type RowAction =
 export type TodayKind = 'arrivals' | 'departures' | 'cleaning' | 'jobs';
 
 export interface HomeRow {
-  arrivalFollowUp?: boolean;
+  identityPending?: boolean;
   taskType?: string;
   id: string;
   kind?: TodayKind;
@@ -193,7 +195,7 @@ function calendarConflictPath(item: DashboardTodoItem): string {
 
 function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): string {
   if (item.action === 'CompleteGuestCheckIn' && item.bookingId && hasPermission('short-rent', 'booking.read')) {
-    return `${bookingPath(item.bookingId)}?tab=guest${arrivalFollowUp(item) ? '&focus=arrival' : ''}`;
+    return arrivalActionsPath(item.bookingId);
   }
   if (item.action === 'ResolveCalendarConflict') return calendarConflictPath(item);
   if (isCockpitAction(item.action)) {
@@ -202,10 +204,6 @@ function todoPath(item: DashboardTodoItem, hasPermission: PermissionPredicate): 
   }
   if (item.bookingId) return item.action === 'ReviewFailedPayment' ? `${bookingPath(item.bookingId)}?tab=payment` : bookingPath(item.bookingId);
   return item.propertyId && item.action === 'ActivateProperty' ? `/app/short-rent/properties/${item.propertyId}` : SERVICES_PATH;
-}
-
-function arrivalFollowUp(item: DashboardTodoItem): boolean {
-  return (item.missing ?? []).some(m => m.code === 'guest_identity_pending_at_arrival' || m.code === 'guest_check_in_pending_at_arrival');
 }
 
 function missingText(item: DashboardTodoItem, t: TFunction): string | undefined {
@@ -243,6 +241,7 @@ export interface TodoOptions {
   canWrite: boolean;
   hasPermission: PermissionPredicate;
   threads?: readonly HomeThread[];
+  reviews?: readonly PendingVerification[];
 }
 
 function messageRow(thread: HomeThread, { t, locale }: Context): HomeRow {
@@ -281,12 +280,29 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
   const approvals = new Map(today.approvals.items.map((approval) => [approval.bookingId, approval]));
   const inScope = (propertyId: string | null) => !options.propertyId || propertyId === null || propertyId === options.propertyId;
 
+  const pending = (options.reviews ?? []).filter(review => inScope(review.propertyId));
+  const reviewIds = new Set(pending.map(review => review.bookingId));
+  const reviews = pending.map((review): HomeRow => {
+    const to = verificationPath(review.bookingId);
+    return {
+      id: `review-${review.bookingId}`,
+      taskType: 'IdentityVerification',
+      title: t('checkInFollowUp.identityPending'),
+      identityPending: true,
+      subject: review.guestName,
+      sub: review.propertyName,
+      checkInArrival: review.checkInDate.slice(0, 10),
+      to,
+      action: { kind: 'link', label: t('checkInFollowUp.openReview'), to },
+    };
+  });
+
   const items = today.todo.items
     .filter((item) => isTodoAction(item.action) && inScope(item.propertyId))
+    .filter(item => item.action !== 'CompleteGuestCheckIn' || !item.bookingId || !reviewIds.has(item.bookingId))
     .map((item, position): HomeRow => {
       const action = item.action as TodoAction;
       const to = todoPath(item, options.hasPermission);
-      const needsArrivalFollowUp = arrivalFollowUp(item);
       const approval = action === 'RespondToRequest' && item.bookingId ? approvals.get(item.bookingId) : undefined;
       const cinMissing = action === 'ActivateProperty' && (item.missing ?? []).some((m) => m.code.startsWith('activation_cin'));
       const conflict = action === 'ResolveCalendarConflict';
@@ -300,9 +316,8 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       return {
         taskType: action,
         id: `${action}-${conflict ? `${position}-` : ''}${item.bookingId ?? item.serviceRequestId ?? item.propertyId ?? item.label}`,
-        title: needsArrivalFollowUp ? t(item.missing?.some(m => m.code === 'guest_identity_pending_at_arrival')
-          ? 'checkInFollowUp.identityPending' : 'checkInFollowUp.incomplete') : t(`dashboard.todo.${action}.title`, { label: item.label }),
-        arrivalFollowUp: needsArrivalFollowUp,
+        title: t(`dashboard.todo.${action}.title`, { label: item.label }),
+        identityPending: item.missing?.some(m => m.code === 'guest_identity_pending_at_arrival'),
         checkInArrival: action === 'CompleteGuestCheckIn' && item.dueAt ? romeDateOf(item.dueAt) : undefined,
         subject: item.label,
         property: propertyName ? { id: approval?.propertyId ?? item.propertyId, name: propertyName } : undefined,
@@ -331,5 +346,5 @@ export function buildTodoRows(today: DashboardToday, feeds: readonly DashboardIc
       }),
     );
 
-  return [...items, ...messages, ...failing];
+  return [...reviews, ...items, ...messages, ...failing];
 }

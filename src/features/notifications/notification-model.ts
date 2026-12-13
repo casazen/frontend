@@ -5,6 +5,7 @@ import { swissLayerPath } from '@/features/compliance/swiss/swiss-layer-address'
 import { ticinoLayerPath } from '@/features/compliance/ticino/ticino-layer-address';
 import { closePath, defaultPeriod } from '@/features/owner-accounting/owner-accounting-model';
 import { ONBOARDING_PLAN_PATH } from '@/lib/onboarding-parts';
+import { arrivalActionsPath, verificationPath } from '@/lib/arrival-routes';
 import { romeDateOf, todayInRome } from '@/lib/stay-dates';
 
 interface NotificationKind {
@@ -41,8 +42,6 @@ const propertyLayerRoute =
 const ticinoRoute = propertyLayerRoute(ticinoLayerPath);
 const swissRoute = propertyLayerRoute(swissLayerPath);
 
-const VERIFICATIONS_ROUTE = '/app/short-rent/verifications';
-
 const ASSIST_QUEUE_ROUTE = '/app/admin/onboarding-assist';
 
 const DOMAIN_SETTINGS_ROUTE = '/app/short-rent/settings/domain';
@@ -67,10 +66,10 @@ const KINDS: Record<string, NotificationKind> = {
   'guest-message': { icon: MessageSquare, textKey: 'notifications.types.guestMessage', route: bookingTab('messages') },
   'guest-checkin-completed': { icon: UserCheck, textKey: 'notifications.types.guestCheckinCompleted', route: bookingTab('guest') },
   'booking-flow-step': { icon: CalendarClock, textKey: 'notifications.types.bookingFlowStep', route: bookingRoute },
-  'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: bookingTab('guest') },
+  'guest-data-missing': { icon: ClipboardCheck, textKey: 'notifications.types.guestDataMissing', route: arrivalActionsPath },
   'checkin-link-failed': { icon: AlertTriangle, textKey: 'notifications.types.checkinLinkFailed', route: bookingTab('guest') },
   'scheduled-message-issue': { icon: AlertTriangle, textKey: 'notifications.types.scheduledMessageIssue', route: bookingRoute },
-  'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: () => VERIFICATIONS_ROUTE },
+  'verification-required': { icon: ShieldCheck, textKey: 'notifications.types.verificationRequired', route: (id, _, can) => can && !can('short-rent', 'verification.decision') ? arrivalActionsPath(id) : verificationPath(id) },
   'assist-requested': { icon: LifeBuoy, textKey: 'notifications.types.assistRequested', route: () => ASSIST_QUEUE_ROUTE },
   'assist-reopened': { icon: LifeBuoy, textKey: 'notifications.types.assistReopened', route: () => ASSIST_QUEUE_ROUTE },
   'assist-verified': { icon: ShieldCheck, textKey: 'notifications.types.assistVerified', route: () => ONBOARDING_PLAN_PATH },

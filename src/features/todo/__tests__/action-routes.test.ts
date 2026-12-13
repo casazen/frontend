@@ -59,7 +59,7 @@ const EXPECTED: Record<R6Action, string> = {
   ReviewBooking: `/app/short-rent/bookings/${BOOKING_ID}`,
   StartCheckIn: `/app/short-rent/bookings/${BOOKING_ID}/check-in`,
   CompleteCheckOut: `/app/short-rent/bookings/${BOOKING_ID}/checkout`,
-  VerifyIdentity: '/app/short-rent/verifications',
+  VerifyIdentity: `/app/short-rent/verifications?booking=${BOOKING_ID}`,
   UploadAlloggiatiProof: '/app/short-rent/alloggiati',
   UploadIstatProof: '/app/short-rent/compliance',
   FixListingError: `/app/short-rent/properties/create?propertyId=${PROPERTY_ID}&step=channels`,
@@ -134,8 +134,8 @@ describe('ACTION_ROUTE_MAP (ADR-026-R6)', () => {
     const operator = permissions(['property.read', 'booking.read', 'verification.decision']);
     const item = { ...itemFor('VerifyIdentity'), reason };
 
-    expect(todoActionRoute(item, operator)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
-    expect(todoActionRoute({ ...item, reason: 'operator_decision_required' }, operator)).toBe('/app/short-rent/verifications');
+    expect(todoActionRoute(item, operator)).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
+    expect(todoActionRoute({ ...item, reason: 'operator_decision_required' }, operator)).toBe(`/app/short-rent/verifications?booking=${BOOKING_ID}`);
   });
 
   it('todoActionRoute_NoPageThePersonCanOpen_ReturnsNull', () => {
