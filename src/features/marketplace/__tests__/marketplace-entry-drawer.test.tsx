@@ -206,6 +206,10 @@ describe('MarketplaceEntryDrawer · the detail card (MKT-02)', () => {
     renderDrawer(`/app/short-rent/marketplace?propertyId=prop-1&entry=${kind}:${code}`);
 
     const action = within(await screen.findByRole('dialog')).getByTestId('marketplace-entry-action');
+    if (kind === 'Tool') {
+      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('tramite il channel manager');
+      expect(screen.getByTestId('marketplace-detail-what')).toHaveTextContent('scollegare il servizio');
+    }
     expect(action).toHaveTextContent(label);
     const url = new URL(action.getAttribute('href') ?? '', 'http://localhost');
     expect(url.pathname).toBe(path);

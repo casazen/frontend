@@ -14,6 +14,7 @@ export const groups = [
       'CompleteGuestCheckIn',
       'CheckInPending',
       'CheckInLinkToSend',
+      'CheckInArrivalFollowUp',
       'IdentityVerification',
     ],
   },

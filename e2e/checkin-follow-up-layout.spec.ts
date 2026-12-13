@@ -3,28 +3,41 @@ import { bookingId, guestName, mockArrivalJourney, property } from './helpers/ar
 import { demoUrl } from './helpers/demo-profile';
 import { todayInRome } from '../src/lib/stay-dates';
 
-test('opens the full-width check-in cards from the dashboard and keeps reporting details collapsed', async ({ page }) => {
+test('opens the reminder and agency check-in actions after a failed email and keeps reporting details collapsed', async ({ page }) => {
   await page.setViewportSize({ width: 1560, height: 990 });
   await mockArrivalJourney(page);
-  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: { showCheckInFollowUp: true, status: 'InCompilazione' } }));
-  await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true, checkInIdentityVerification: true } }));
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {
+    showCheckInFollowUp: true, status: 'InCompilazione', canIssueLink: true, emailStatus: 'Failed', emailError: 'rejected',
+  } }));
+  await page.route('**/api/public/features', route => route.fulfill({ json: {
+    checkInFollowUp: true, checkInIdentityVerification: true, guestPortal: true,
+  } }));
+  await page.route('**/api/bookings/*/guest-portal', route => route.fulfill({ json: {
+    url: 'https://guest.example.test/arrival', eligible: true,
+  } }));
   const empty = { count: 0, items: [] };
   const today = todayInRome();
   await page.route('**/api/dashboard/today**', route => route.fulfill({ json: {
     today, arrivals: empty, departures: empty, approvals: empty, services: empty,
     todo: { count: 1, items: [{ action: 'CompleteGuestCheckIn', label: guestName, dueAt: today + 'T09:00:00Z',
-      bookingId, propertyId: property.id, propertyName: property.name, missing: [], priority: 1, serviceRequestId: null }] },
+      bookingId, propertyId: property.id, propertyName: property.name,
+      missing: [{ code: 'guest_identity_pending_at_arrival', field: 'identity' }], priority: 1, serviceRequestId: null }] },
   } }));
   await page.route('**/api/bookings/*/checkin-wizard', route => route.fulfill({ json: {
     guests: [], booking: { declaredGuests: 2 }, issues: [{ code: 'guest_field_required', field: 'guests', blocking: true }],
   } }));
   await page.goto(demoUrl('/app/short-rent', 'short-stay'));
   await page.getByTestId('home-todo').locator('summary').filter({ hasText: 'Arrivi' }).click();
-  await expect(page.getByRole('heading', { name: 'Check-in incompleto' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Identità da verificare' })).toBeVisible();
+  await expect(page.getByTestId('home-todo').getByText('L’ospite deve ancora verificare l’identità', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('dashboard.png') });
-  await page.getByRole('link', { name: 'Apri prenotazione' }).click();
+  await page.getByRole('link', { name: 'Gestisci identità e accesso' }).click();
+  await expect(page).toHaveURL(/[?&]focus=arrival/);
+  await expect(page.getByTestId('booking-arrival-actions')).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Sollecito e verifica dell’identità' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Chat CasaZen' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Codice del lucchetto' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sollecita via email' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Completa il check-in dall’agenzia' })).toBeVisible();
   await expect(page.getByTestId('booking-alloggiati-card')).toBeHidden();
   await expect(page.getByRole('link', { name: 'Completa i dati manualmente' })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('booking.png') });
@@ -32,7 +45,46 @@ test('opens the full-width check-in cards from the dashboard and keeps reporting
   await expect(page.getByTestId('booking-alloggiati-card')).toBeVisible();
 });
 
-test('shows the classic check-in while the first reminder is queued', async ({ page }) => {
+test('offers the identity reminder and available access code after the form was submitted', async ({ page }) => {
+  await mockArrivalJourney(page);
+  await page.route('**/api/public/features', route => route.fulfill({ json: {
+    checkInFollowUp: true, checkInIdentityVerification: true, guestPortal: true,
+  } }));
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {
+    status: 'Completo', showCheckInFollowUp: true, identityAction: 'guest', arrivalCodeAvailable: true,
+  } }));
+  await page.route('**/api/bookings/*/checkin-wizard', route => route.fulfill({ json: {
+    guests: [], booking: { declaredGuests: 2 }, issues: [],
+  } }));
+  await page.route('**/api/bookings/*/access-code', route => route.fulfill({ json: { code: '8426' } }));
+
+  await page.goto(demoUrl('/app/short-rent/bookings/' + bookingId + '?tab=guest&focus=arrival', 'short-stay'));
+  await page.route('**/api/verification/*/request-photo', route => route.fulfill({ status: 204 }));
+  const reminder = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith(`/verification/${bookingId}/request-photo`));
+  await page.getByRole('button', { name: 'Sollecita la verifica' }).click();
+  await reminder;
+  await expect(page.getByRole('button', { name: 'Conferma la verifica' })).toBeDisabled();
+  await expect(page.getByText('8426', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mostra il codice' }).click();
+  await expect(page.getByText('8426', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Apri il check-in guidato' })).toHaveCount(0);
+});
+
+test('offers verification review when an operator must decide', async ({ page }) => {
+  await mockArrivalJourney(page);
+  await page.route('**/api/public/features', route => route.fulfill({ json: {
+    checkInFollowUp: true, checkInIdentityVerification: true,
+  } }));
+  await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {
+    status: 'Completo', showCheckInFollowUp: true, identityAction: 'operator',
+  } }));
+  await page.goto(demoUrl('/app/short-rent/bookings/' + bookingId + '?tab=guest&focus=arrival', 'short-stay'));
+  await expect(page.getByRole('link', { name: 'Apri le verifiche' })).toHaveAttribute('href', '/app/short-rent/verifications');
+  await expect(page.getByRole('button', { name: 'Sollecita la verifica' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Conferma e sblocca il codice' })).toHaveCount(0);
+});
+
+test('shows the classic check-in outside the follow-up window', async ({ page }) => {
   await mockArrivalJourney(page);
   await page.route('**/api/public/features', route => route.fulfill({ json: { checkInFollowUp: true } }));
   await page.route('**/api/bookings/*/checkin-session', route => route.fulfill({ json: {

@@ -21,6 +21,7 @@ interface TypeKeys {
 // files under the same names (`activity.todo.type.<Type>.title` and `.why`), or with the generic ones of `unknown` when it adds none.
 const TYPE_KEYS: Record<string, TypeKeys> = {
   CheckInPending: { titleKey: 'activity.todo.type.CheckInPending.title', whyKey: 'activity.todo.type.CheckInPending.why' },
+  CheckInArrivalFollowUp: { titleKey: 'activity.todo.type.CheckInArrivalFollowUp.title', whyKey: 'activity.todo.type.CheckInArrivalFollowUp.why' },
   CheckOutPending: { titleKey: 'activity.todo.type.CheckOutPending.title', whyKey: 'activity.todo.type.CheckOutPending.why' },
   AlloggiatiDeadline: { titleKey: 'activity.todo.type.AlloggiatiDeadline.title', whyKey: 'activity.todo.type.AlloggiatiDeadline.why' },
   IstatDeadline: { titleKey: 'activity.todo.type.IstatDeadline.title', whyKey: 'activity.todo.type.IstatDeadline.why' },

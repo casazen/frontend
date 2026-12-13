@@ -118,6 +118,24 @@ test.describe('Guest check-in portal', () => {
     await expect(page.getByTestId('guest-data-form')).toHaveCount(0);
   });
 
+  test('shows the arrival code in the guest portal while check-in is still open', async ({ page }) => {
+    const token = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+    const api = `**/api/public/guest-portal/${token}`;
+    await page.route(api, route => route.fulfill({ json: {
+      stay: { propertyName: 'Villa Test', checkIn: '2027-12-08', checkOut: '2027-12-10',
+        bookingCode: 'PORTAL-TEST', guests: 1, status: 'confirmed', isDirect: true },
+      branding: { name: 'Casa Test', primaryColor: '#1F3A3D' }, language: 'it', checkInCompleted: false,
+    } }));
+    await page.route(api + '/stay*', route => route.fulfill({ json: { accessCodeAvailable: true, checkInAvailable: true, guide: {} } }));
+    await page.route(api + '/access-code', route => route.fulfill({ json: { code: '4821' } }));
+
+    await page.goto(`/s/${token}?lang=it`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('link', { name: 'Fai il check-in' })).toBeVisible();
+    await page.getByRole('link', { name: 'Mostra il codice di accesso' }).click();
+    await page.getByRole('button', { name: 'Mostra il codice di accesso' }).click();
+    await expect(page.getByRole('region', { name: 'Codice di ingresso' }).getByRole('status')).toHaveText('4821');
+  });
+
   test('retries a temporary interruption and resumes from server data on a narrow phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     let available = false;

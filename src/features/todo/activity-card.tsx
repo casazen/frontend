@@ -248,6 +248,9 @@ export const ACTION_ROUTE_MAP = {
  *   rule are told and the regime is recorded (the page of the booking decides nothing); for an item that names no booking, the page of the booking is the fallback of its action.
  */
 const ROUTE_MAP_BY_TYPE = {
+  CheckInArrivalFollowUp: {
+    route: { path: '/app/short-rent/bookings/:id', target: 'entity', entityType: BOOKING, tab: 'guest', search: { focus: 'arrival' } },
+  },
   GuestInvoiceCorrectionRequested: {
     route: { path: '/app/short-rent/fiscal/documents', onlyFor: [FISCAL_DOCUMENT], entityParam: 'document' },
     fallback: { path: '/app/short-rent/fiscal' },
@@ -385,6 +388,7 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
   const { t, i18n } = useTranslation();
   const text = describeTodo(activity, { t, exists: (key) => i18n.exists(key), locale: i18n.language, propertyNames });
   const route = todoActionRoute(activity, hasPermission);
+  const arrivalFollowUp = activity.activityType === 'CheckInArrivalFollowUp';
   const Icon = Object.hasOwn(ACTION_ICONS, activity.action) ? ACTION_ICONS[activity.action as TodoAction] : ClipboardList;
   const cover = activity.propertyId && propertyPhotos ? (propertyPhotos.get(activity.propertyId) ?? []) : null;
 
@@ -438,8 +442,8 @@ export function TodoActivityCard({ activity, propertyNames, propertyPhotos, hasP
       {route ? (
         <div className="sm:col-start-2 sm:row-start-1 sm:row-span-3 sm:self-center">
           <Button asChild size="sm" variant={primary ? 'default' : 'outline'} className="min-h-11 md:min-h-0">
-            <Link to={route} aria-label={t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
-              {t('activity.todo.actions.doNow')}
+            <Link to={route} aria-label={arrivalFollowUp ? undefined : t('activity.todo.actions.doNowFor', { title: text.title })} data-testid="todo-do-now">
+              {t(arrivalFollowUp ? 'checkInFollowUp.manageAccess' : 'activity.todo.actions.doNow')}
             </Link>
           </Button>
         </div>

@@ -319,6 +319,12 @@ describe('ACTION_ROUTE_MAP: the check-in link of a portal booking', () => {
     expect(todoActionRoute(item, permissions(['booking.read']))).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
   });
 
+  it('opens the identity and access actions for an arrival follow-up', () => {
+    const followUp = { ...item, activityType: 'CheckInArrivalFollowUp' };
+    expect(todoActionRoute(followUp, permissions(['booking.read']))).toBe(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
+    expect(todoActionRoute(followUp, permissions(['property.read']))).toBeNull();
+  });
+
   it('todoActionRoute_CopyCheckInLink_NeverOffersAPageThePersonCannotOpenOrTheIdOfSomethingThatIsNotABooking', () => {
     expect(todoActionRoute(item, permissions(['property.read']))).toBeNull();
     expect(todoActionRoute({ ...item, entityType: 'Property' })).toBeNull();

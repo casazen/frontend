@@ -20,7 +20,7 @@ import { SupplierSearchBox } from './components/supplier-search-box';
 import { SuppliersError, SuppliersLoading } from './components/suppliers-state';
 import { countByCategory } from './lib/category-groups';
 import { splitMainChannels } from './lib/main-channels';
-import { CHANNEL_MANAGER_GROUP_IDS, channelManagerAvailable, findMarketplaceGroup } from './lib/marketplace-entry';
+import { INTEGRATION_GROUP_IDS, channelManagerAvailable, findMarketplaceGroup } from './lib/marketplace-entry';
 import { MARKETPLACE_QUERY_PARAM, MARKETPLACE_SEARCH_PATH, marketplaceHref } from './lib/marketplace-paths';
 import { useIntegrations, type Integration, type IntegrationId } from './lib/use-integrations';
 
@@ -46,7 +46,7 @@ type CatalogQuery = ReturnType<typeof useMarketplaceCatalog>;
 /**
  * Scopri (MKT-01, spec #466 and the design of the marketplace «like the App Store»): the first page of the marketplace, in groups one under the other:
  * the add-ons of the subscription (the organization's, bought here and added to what it already pays), Sales channels, Connected tools and
- * Channel manager functions (these three wait for the channel manager),
+ * Channel manager functions,
  * Home services (the categories of the services, each leading to its suppliers, as the page always had them) and Partners. Every card
  * but the categories comes from the catalog of the server, plus CasaZen's own integrations (the calendars and the card payments),
  * which the page has always shown. The search is at the top (Enter leads to the page of the search). Nothing that does not exist is
@@ -56,7 +56,12 @@ export function MarketplacePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const addons = useOrgAddons();
-  const groups = DISCOVERY_GROUPS.filter(({ id }) => id !== 'subscriptionAddons' || (addons.data?.length ?? 0) > 0);
+  const integrations = useIntegrations();
+  const groups = DISCOVERY_GROUPS.filter(({ id }) => {
+    if (id === 'subscriptionAddons') return (addons.data?.length ?? 0) > 0;
+    if (id === 'connectedTools') return integrations.some((item) => BUILT_IN_GROUP[item.id] === id);
+    return true;
+  });
 
   return (
     <MarketplaceFrame
@@ -80,7 +85,7 @@ export function MarketplacePage() {
         </nav>
         <div className="min-w-0 space-y-8">
           <SubscriptionAddonsGroup />
-          <ChannelManagerGroups />
+          <IntegrationGroups integrations={integrations} />
           <HomeServicesGroup />
           <PartnersGroup />
         </div>
@@ -118,13 +123,12 @@ function integrationCardProps(integration: Integration, t: TFunction) {
   };
 }
 
-function ChannelManagerGroups() {
+function IntegrationGroups({ integrations }: { integrations: Integration[] }) {
   const catalog = useMarketplaceCatalog(undefined);
-  const integrations = useIntegrations();
 
   return (
     <>
-      {CHANNEL_MANAGER_GROUP_IDS.map((id) => (
+      {INTEGRATION_GROUP_IDS.map((id) => (
         <CatalogGroup
           key={id}
           id={id}
@@ -143,13 +147,27 @@ interface CatalogGroupProps {
 }
 
 /**
- * A group that waits for the channel manager: CasaZen's own integrations, then the cards of the catalog. While the channel manager is
+ * Connected tools are native only. For the other groups: CasaZen's own integrations, then the cards of the catalog. While the channel manager is
  * not available or not connected the cards of the catalog are replaced by a sentence and the way to connect it. The sales channels show
  * the main ones at once and the others behind «Visualizza altri»: a channel that is active, pending or to fix is never hidden.
  */
 function CatalogGroup({ id, catalog, integrations }: CatalogGroupProps) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
+  const builtInCards = integrations.map((integration) => {
+    const { entry, testId, builtIn } = integrationCardProps(integration, t);
+    return <MarketplaceEntryCard key={`built-in-${integration.id}`} entry={entry} builtIn={builtIn} testId={testId} />;
+  });
+
+  // The catalog's connectedTools are Octorate portals. Only offer tools CasaZen manages directly.
+  if (id === 'connectedTools') {
+    return builtInCards.length ? (
+      <MarketplaceGroup id={id}>
+        <MarketplaceCards>{builtInCards}</MarketplaceCards>
+      </MarketplaceGroup>
+    ) : null;
+  }
+
   const data = catalog.data;
   const waiting = data !== undefined && !channelManagerAvailable(data);
   const entries = data && !waiting ? (findMarketplaceGroup(data, id)?.entries ?? []) : [];
@@ -157,10 +175,7 @@ function CatalogGroup({ id, catalog, integrations }: CatalogGroupProps) {
   const shown = showAll ? [...split.main, ...split.others] : split.main;
 
   const cards = [
-    ...integrations.map((integration) => {
-      const { entry, testId, builtIn } = integrationCardProps(integration, t);
-      return <MarketplaceEntryCard key={`built-in-${integration.id}`} entry={entry} builtIn={builtIn} testId={testId} />;
-    }),
+    ...builtInCards,
     ...shown.map((entry) => <MarketplaceEntryCard key={`${entry.kind}:${entry.code}`} entry={entry} />),
   ];
 

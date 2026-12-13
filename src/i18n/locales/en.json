@@ -153,7 +153,7 @@
     "failed": "Email delivery failed. Contact the guest.",
     "locked": "Locked",
     "instructions": "Complete the guest details and verify identity to unlock the code.",
-    "after": "After release, the code will be emailed and available in the guest portal.",
+    "after": "Once unlocked, you can view the code here. The code will also be available in the guest portal and emailed if the address can be used.",
     "todo": "To do",
     "arrival": "{{name}} · arriving {{date}}",
     "open": "Open booking",
@@ -164,11 +164,27 @@
     "missing": "Complete the missing details in guided check-in.",
     "review": "Complete the review in Verifications.",
     "noEmail": "Add an email address for the guest.",
-    "title": "Key safe code",
+    "title": "Complete check-in as the agency",
     "confirm": "I confirm that I have verified the guest’s identity.",
-    "release": "Release code and email guest",
+    "release": "Confirm and unlock code",
     "success": "Release confirmed. The code is available in the enabled guest portal and email delivery is being processed.",
-    "error": "Cannot release the code. Check guest details, identity review, email address and access requirements.",
+    "error": "Cannot unlock the code. Check guest details, identity review and access requirements.",
+    "noPropertyCode": "Set the property’s access code in Compliance.",
+    "accessHold": "The code stays locked until the tourist tax is paid.",
+    "showCode": "Show code",
+    "hideCode": "Hide code",
+    "copyCode": "Copy code",
+    "codeCopied": "Code copied.",
+    "copyFailed": "Could not copy the code.",
+    "codeUnavailable": "Could not display the access code.",
+    "sendReminder": "Send an email reminder",
+    "reminderQueued": "Reminder queued for sending.",
+    "identityPending": "Identity verification pending",
+    "manageAccess": "Manage identity and access",
+    "arrivalActions": "Reminder and identity verification",
+    "remindIdentity": "Send an identity reminder",
+    "arrivalCodeAvailable": "The code is available from check-in time.",
+    "confirmIdentity": "Confirm identity verification",
     "chat": "CasaZen chat",
     "call": "Call",
     "reminder": "Reminder sent on {{date}}"
@@ -1562,6 +1578,10 @@
         "CheckInPending": {
           "title": "Check-in to complete",
           "why": "The check-in of this stay is not complete yet."
+        },
+        "CheckInArrivalFollowUp": {
+          "title": "Check-in to complete after arrival",
+          "why": "Contact the guest to finish check-in and any outstanding identity verification."
         },
         "CheckOutPending": {
           "title": "Check-out to complete",
@@ -10629,6 +10649,8 @@
       "missing": {
         "calendarConflict": "Two stays or blocks on the same nights",
         "guestData": "Guest data are missing",
+        "guestIdentity": "The guest still needs to verify their identity",
+        "checkInUnsubmitted": "The guest still needs to complete check-in",
         "guestFields_one": "Data of {{count}} guest are missing",
         "guestFields_other": "Data of {{count}} guests are missing"
       },
@@ -17282,6 +17304,8 @@
       },
       "manage": "Manage",
       "activate": "Set up",
+      "externalStatus": "In CasaZen you can check the status of your connection to {{name}} through the channel manager.",
+      "externalActions": "With permission, you can disconnect the service and update login details where supported. Use {{name}} for its specific features.",
       "items": {
         "calendars": {
           "title": "Airbnb and Booking.com calendars",
@@ -17291,7 +17315,7 @@
         },
         "payments": {
           "title": "Card payments",
-          "summary": "Get paid by your guests by card, through Stripe.",
+          "summary": "Connect Stripe to accept card payments. In CasaZen you can check your verification status and open the Stripe dashboard.",
           "detail": "Card payments are on."
         }
       }
@@ -17364,7 +17388,7 @@
       },
       "connectChannels": "Connect your channels",
       "connectedTools": {
-        "description": "Tools that connect to your channel manager to do more, such as invoicing.",
+        "description": "Tools you can set up and manage directly in CasaZen.",
         "title": "Connected tools"
       },
       "empty": "There is nothing to show here for now.",
@@ -24358,6 +24382,7 @@
           "In Short-term rentals → Properties → Activation, choose your property. Link its Octorate accommodation or follow the setup managed by staff. CasaZen uses the API to check the accommodations it creates on Octorate. When a property is waiting for license verification, its details show the verified data and rooms found. If consent is needed, the super admin starts authorization in CasaZen. Octorate requires an end user with access to all of the agency’s accommodations.",
           "The link is complete when the page shows “Link complete”: CasaZen and Octorate are in sync, meaning accommodation and room are linked, availability is accepted by Octorate and Octorate bookings are imported into CasaZen; upcoming direct bookings already in CasaZen are sent to Octorate when the property is linked, with nothing for you to do. Until every step is done the page shows “Link in progress”. Messages and police and ISTAT reporting stay your choice and never hold the link back.",
           "Once the link is complete, you set up the OTA channels: in the “OTA channels” section of the activation page choose Booking.com, Airbnb or another available channel and press “Connect”. CasaZen configures the channel through Octorate and shows the status of each connection.",
+          "In “Connected tools” you can connect Stripe and check whether card payments are enabled.",
           "In the Marketplace, “Channel manager functions” are modules of your channel manager’s license: CasaZen does not switch them on. Press “Request” on the card, copy the text and send it to the channel manager: the request covers all linked properties, with no property to choose. The function stays “Requested” until it shows up in the license; those already on show as “Active” after the daily check.",
           "Connect an external calendar to the property using its iCal export link. Add a separate connection for each calendar.",
           "Check the last sync result and use manual sync when needed. Synchronisation is periodic: changes may not appear immediately on both platforms.",
@@ -24378,6 +24403,8 @@
           "To do opens the Guest tab while a selfie is pending. Open Verifications for identity checks that need an operator decision.",
           "Open Guests or a booking to review each participant’s details. Stays imported from external platforms may need additional guest information.",
           "When identity verification is on, the Online check-in tab of a booking shows “Guest identity” with the same status as the Compliance page: Compliant, In progress or To do. When a decision is needed, whoever may decide finds “Compare the photos” if photos were kept for the review, otherwise “Open the verifications”. In “Compare the photos” you see the document photo next to the selfies and choose “Accept”, “Reject” (with a reason) or “Request new photo”: the photos are deleted after your choice, and in any case within 48 hours. If the guest sent the form without verifying their identity, “Request new photo” sends them a new link for the document and the selfie.",
+          "If arrival is near and check-in is incomplete, open Online check-in in the booking and select Send an email reminder, or copy the link to contact the guest. If the feature is enabled and you have permission, complete the guest details and verify their identity. Under Complete check-in as the agency, confirm the verification, unlock the code and view it in the booking.",
+          "Once check-in time arrives, a booking with check-in or identity verification pending appears under Arrivals in To do. Select Manage identity and access to remind the guest, open an identity review awaiting staff, or manage the code, even after the form was submitted. Where scheduled delivery is enabled, the code goes out at check-in time. Contact the guest to finish identity verification and check-in and close the task.",
           "Share check-in links only with the intended recipient. Do not put identity documents, card information or other sensitive data in free-text messages.",
           "Authorised export and anonymisation actions are available on the guest record. Read the confirmation carefully: anonymisation changes personal information and is not simply archiving.",
           "If a guest is missing, check your organisation, property scope and permissions. Do not use another account to bypass access restrictions.",

@@ -11,7 +11,7 @@ import {
 } from './marketplace-paths';
 import { withReturnTo } from './return-to';
 
-export const CHANNEL_MANAGER_GROUP_IDS: readonly MarketplaceGroupId[] = ['salesChannels', 'connectedTools', 'channelManagerFunctions'];
+export const INTEGRATION_GROUP_IDS: readonly MarketplaceGroupId[] = ['salesChannels', 'connectedTools', 'channelManagerFunctions'];
 
 export function findMarketplaceGroup(catalog: MarketplaceCatalogResponse | undefined, id: MarketplaceGroupId): MarketplaceCatalogGroup | undefined {
   return catalog?.groups.find((group) => group.id === id);

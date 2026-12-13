@@ -21,7 +21,7 @@ import { useIntegrations } from './lib/use-integrations';
 const GRID = 'grid list-none gap-3 sm:grid-cols-2 xl:grid-cols-3';
 
 /**
- * Attivi (MKT-01, MKT-04, NF-54, NF-57): what the host has on, in one page: the integrations (the channels, the tools, the functions of the license and the partners the server lists,
+ * Attivi (MKT-01, MKT-04, NF-54, NF-57): what the host has on, in one page: the integrations (the channels, the functions of the license and the partners the server lists,
  * and CasaZen's own calendars and card payments) with where each stands, the health of the connections, and the CasaZen suppliers already asked for a job. With nothing on it says so
  * and leads to Scopri. A read that failed is said, never shown as an empty tab or as «all fine».
  */
@@ -55,7 +55,11 @@ function ActiveTab() {
   const healthItems = canReadHealth && !health.isError && health.data?.outcome === 'items' ? health.data.items : null;
   const activeData = active.isError ? undefined : active.data;
   const rows = useMemo(
-    () => (activeData ? buildActiveRows(activeData.integrations.filter((integration) => connectorOn || !goesThroughConnector(integration.kind)), healthItems) : []),
+    () => {
+      if (!activeData) return [];
+      const visible = activeData.integrations.filter(({ kind }) => kind !== 'Tool' && (connectorOn || !goesThroughConnector(kind)));
+      return buildActiveRows(visible, healthItems);
+    },
     [activeData, connectorOn, healthItems],
   );
   const providers = activeData?.providers ?? [];

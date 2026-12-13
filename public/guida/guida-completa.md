@@ -1315,7 +1315,7 @@ Funzionalità: Scollega; Cosa fa: Toglie un calendario e libera le sue date; Dov
 Funzionalità: Rigenera link; Cosa fa: Crea un nuovo link di esportazione e spegne il vecchio; Dove si trova: Scheda immobile › Calendari iCal; Chi può usarla: gestore, amministratore (permesso di modifica); Disponibilità: Disponibile; Come si usa: Rigenerare il link di esportazione
 Funzionalità: Collega i tuoi canali (Octorate); Cosa fa: Procedura guidata che collega il channel manager e abbina gli annunci agli immobili; Dove si trova: Si apre dall'attivazione degli immobili, dal Marketplace e dalla procedura «Aggiungi immobile»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Collegare Octorate a CasaZen
 Funzionalità: Abbinamento degli annunci; Cosa fa: Dice a quale immobile CasaZen corrisponde ogni annuncio; Dove si trova: Dentro «Collega i tuoi canali»; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Abbinare gli annunci ai tuoi immobili
-Funzionalità: Attiva un canale o uno strumento; Cosa fa: Collega un portale o uno strumento al tuo channel manager, immobile per immobile; Dove si trova: Marketplace › scheda › «Attiva»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Attivare un canale o uno strumento dal Marketplace
+Funzionalità: Attiva un canale; Cosa fa: Collega un portale al tuo channel manager, immobile per immobile; Dove si trova: Marketplace › scheda › «Attiva»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Attivare un canale dal Marketplace
 Funzionalità: Richiedi una funzione; Cosa fa: Prepara la richiesta di una funzione che fa parte della licenza del channel manager, una volta sola per tutti gli immobili collegati; Dove si trova: Marketplace › scheda › «Richiedi»; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Su attivazione; Come si usa: Richiedere una funzione del channel manager
 Funzionalità: Attiva un partner; Cosa fa: Ti accompagna sul sito di un'azienda esterna e registra l'attivazione; Dove si trova: Marketplace › scheda del partner; Chi può usarla: gestore, amministratore (permesso sui canali); Disponibilità: Disponibile; Come si usa: Attivare il servizio di un partner
 Funzionalità: OTA Sync; Cosa fa: Configurazione separata per piattaforma, disponibile secondo installazione e funzioni supportate; Dove si trova: Pagina OTA nel menu Immobili; Chi può usarla: gestore, amministratore; Disponibilità: Su attivazione; Come si usa: Usare la pagina OTA
@@ -1349,7 +1349,7 @@ Octorate al posto di iCal. Quando una casa ha un annuncio confermato su Octorate
 Abbinamento: un annuncio, un immobile. In CasaZen un immobile è una sola unità. Per ogni annuncio di Octorate dici a quale tuo immobile corrisponde e, se l'annuncio ha più camere, quale camera. CasaZen non scrive nulla su un immobile finché non confermi.
 Il Marketplace dei collegamenti. Il Marketplace ha quattro tipi di schede per i collegamenti (i fornitori di servizi sono spiegati in Marketplace dei servizi, interventi e fornitori fidati):
 - Add-on dell'abbonamento: una funzione di CasaZen che aggiungi a tutta l'organizzazione e il cui costo si somma all'abbonamento (vedi Aggiungere un add-on di CasaZen).
-- Attiva: un canale o uno strumento che CasaZen collega al tuo channel manager per te.
+- Attiva: un canale che CasaZen collega al tuo channel manager per te.
 - Richiedi: una funzione che fa parte della licenza del channel manager; CasaZen non può accenderla, ti prepara il testo della richiesta.
 - Partner: un servizio di un'azienda esterna: l'attivazione si fa sul suo sito, CasaZen ti accompagna e registra che l'hai fatta.
 Pagina OTA. Alcune installazioni mostrano anche il modulo «OTA Sync», con configurazioni specifiche per piattaforma. Per gli immobili gestiti tramite Octorate usa la scheda di attivazione dell’immobile.
@@ -1425,7 +1425,7 @@ Apri Affitti brevi › Immobili › Attivazione e seleziona l’appartamento. Se
 2. Collega la struttura Octorate. Se lo staff gestisce l’associazione, segui la preparazione dell’appartamento. CasaZen verifica automaticamente via API le strutture che crea su Octorate. Per ogni ID controlla l’accesso, la licenza e la camera. Se gestisci un tuo account Octorate, autorizza CasaZen, controlla gli annunci trovati e conferma l’abbinamento con l’immobile. Se ci sono più camere, scegli quella corrispondente.
 3. Controlla lo stato dell’appartamento. Quando l’associazione attende la licenza, la scheda mostra l’ultima verifica di accesso e, se disponibili, il piano, la scadenza, il limite di camere e il numero di camere trovate. Lo staff verifica con Octorate che la licenza consenta di proseguire. Se Octorate rifiuta l’accesso, lo staff controlla il passaggio interrotto. Se serve un nuovo consenso per l’agenzia, il super admin sceglie Autorizza l’accesso alle strutture nella console CasaZen. Su Octorate serve un utente finale con accesso a tutte le strutture dell’agenzia. Se compare «Solo gli utenti finali…», chiedi al referente Octorate quale profilo usare. Dopo il consenso CasaZen riprende la verifica. Nel frattempo puoi proseguire con un appartamento già collegato.
 4. Aspetta «Collegamento completato». La struttura è collegata quando CasaZen e Octorate sono sincronizzati. Nei «Passi del collegamento» CasaZen collega struttura e camera, invia la disponibilità (per le strutture preparate da CasaZen) e importa le prenotazioni di Octorate. Le prenotazioni dirette future già presenti in CasaZen vengono inviate a Octorate al momento del collegamento. Non devi fare nulla: finché i passi non sono completati la scheda mostra «Collegamento in corso».
-5. Configura i canali OTA. A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite Octorate. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi Attivare un canale o uno strumento dal Marketplace.
+5. Configura i canali OTA. A collegamento completato, nella sezione «Canali OTA» della scheda di attivazione apri il canale, per esempio Booking.com, e premi «Collega». CasaZen usa la struttura collegata per configurare il canale tramite Octorate. Se il canale richiede un consenso esterno, segui l’indicazione e torna alla procedura. Ogni canale ha il proprio esito. Vedi Attivare un canale dal Marketplace.
 
 #### Abbinare gli annunci ai tuoi immobili
 
@@ -1437,7 +1437,7 @@ Apri Affitti brevi › Immobili › Attivazione e seleziona l’appartamento. Se
 6. Prosegui con «Controlla e conferma» e poi «Conferma e concludi».
 Cosa succede: «Importa come nuovo immobile» crea la casa solo in CasaZen, inattiva e da controllare; sui canali non crea nulla. «Non è un mio immobile» lo esclude e non te lo propone più (puoi ripensarci). «Lo faccio dopo» lascia l'annuncio da confermare: finché non lo confermi, CasaZen non scrive su quell'immobile.
 
-#### Attivare un canale o uno strumento dal Marketplace
+#### Attivare un canale dal Marketplace
 
 Su attivazione. Serve che il channel manager sia collegato e che gli immobili siano già abbinati.
 1. Dal Marketplace apri la scheda del canale (per esempio un portale) e premi «Attiva». Si apre «Attiva …» con «Salva ed esci» a ogni passo.
@@ -2273,6 +2273,8 @@ Ti serve: il permesso di modificare «Prenotazioni e calendario»; una prenotazi
 3. Se preferisci mandarlo tu, premi «Genera link da copiare». Compare il link con la sua data di scadenza: copialo con il pulsante e mandalo all'ospite.
 4. Per ricordarlo a chi non ha compilato premi «Invia sollecito».
 Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il link vedi se l'email è «inviata», «in coda» o «non inviata» e perché (indirizzo mancante, rifiutato dal servizio email…). Il link si può mandare solo quando il check-in è aperto: altrimenti la scheda dice che per ora non si può emettere un nuovo link.
+Per un arrivo imminente con check-in incompleto, «Sollecita via email» rimanda il link all’ospite. Se l’indirizzo è stato rifiutato, usa «Copia link» per inoltrarlo nella chat della prenotazione. Se la funzione è attiva e hai i permessi, il riquadro «Completa il check-in dall’agenzia» è disponibile da due giorni prima dell’arrivo, anche se il primo o il secondo sollecito non è stato consegnato. Completa i dati mancanti e verifica l’identità dell’ospite, poi scegli «Conferma e sblocca il codice». Con «Mostra il codice» lo consulti nella prenotazione.
+Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in Da fare › Arrivi. Seleziona Gestisci identità e accesso per sollecitare l’ospite, aprire la verifica se è in attesa di un operatore e gestire il codice. Le azioni per l’identità restano disponibili anche se l’ospite ha già inviato il modulo. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di arrivo nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta affinché l’agenzia contatti l’ospite per completare l’identificazione e il check-in.
 
 #### Capire a che punto è il check-in online
 
@@ -6920,8 +6922,9 @@ Funzionalità: Richieste di assistenza degli affitti lunghi; Cosa fa: Stessa ges
 
 #### Che cosa c'è nel Marketplace
 
-Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» trovi cinque gruppi, che puoi raggiungere dai pulsanti in alto:
-- «Canali di vendita», «Strumenti collegati» e «Funzioni del channel manager»: servono a collegare i portali e il tuo channel manager. Sono spiegati in Canali, calendari e Octorate.
+Il Marketplace (Affitti brevi › Marketplace) ha due schede: «Scopri» e «Attivi». In «Scopri» usa i pulsanti in alto per raggiungere i gruppi disponibili.
+- «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
+- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in Canali, calendari e Octorate.
 - «Servizi per la casa»: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - «Partner»: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
@@ -7289,7 +7292,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - La vetrina del fornitore, pagina pubblica, prenotazioni e richieste su misura: la pagina pubblica di un fornitore.
 - Immobili: il comune e gli orari di check-in e check-out dell'immobile.
 - Prenotazioni e calendario: le pulizie dal soggiorno.
-- Canali, calendari e Octorate: gli altri gruppi del Marketplace (canali, strumenti, funzioni).
+- Canali, calendari e Octorate: gli altri gruppi del Marketplace (canali e funzioni).
 - Affitti lunghi: panoramica e immobili: gli interventi negli affitti lunghi.
 - Dominio, widget e plugin WordPress: Google Tag Manager sul tuo dominio.
 

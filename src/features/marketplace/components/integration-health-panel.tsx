@@ -168,6 +168,7 @@ function PropertyGroup({ group, mayFix }: { group: PropertyHealth; mayFix: (kind
 export function IntegrationHealthPanel({ query, mayFix }: IntegrationHealthPanelProps) {
   const { t } = useTranslation();
   const title = t('marketplace.health.title');
+  const items = query.data?.outcome === 'items' ? query.data.items.filter(({ kind }) => kind !== 'Tool') : [];
   let body;
 
   if (query.isError) {
@@ -191,14 +192,13 @@ export function IntegrationHealthPanel({ query, mayFix }: IntegrationHealthPanel
         {t('marketplace.health.notFound')}
       </p>
     );
-  } else if (query.data.items.length === 0) {
+  } else if (items.length === 0) {
     body = (
       <p className="text-sm text-muted-foreground" data-testid="marketplace-health-empty">
         {t('marketplace.health.empty')}
       </p>
     );
   } else {
-    const { items } = query.data;
     body = (
       <>
         <QuotaLine quota={quotaOf(items)} />

@@ -49,8 +49,9 @@ Da quel momento segui tutto dalla pagina dell'intervento: il fornitore accetta, 
 ## Come funziona
 
 ### Che cosa c'è nel Marketplace
-Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» trovi cinque gruppi, che puoi raggiungere dai pulsanti in alto:
-- «Canali di vendita», «Strumenti collegati» e «Funzioni del channel manager»: servono a collegare i portali e il tuo channel manager. Sono spiegati in [[canali-octorate]].
+Il **Marketplace** (**Affitti brevi › Marketplace**) ha due schede: «Scopri» e «Attivi». In «Scopri» usa i pulsanti in alto per raggiungere i gruppi disponibili.
+- «Strumenti collegati» ti permette di collegare Stripe e verificare lo stato degli incassi con carta.
+- «Canali di vendita» e «Funzioni del channel manager» sono spiegati in [[canali-octorate]].
 - **«Servizi per la casa»**: i fornitori CasaZen della tua zona per pulizie, manutenzione e altri lavori. È la parte di cui parla questa pagina.
 - **«Partner»**: servizi di aziende esterne. Non sono fornitori CasaZen: il lavoro si organizza con loro, sul loro sito. Controlla sempre che servano la tua zona.
 
@@ -401,7 +402,7 @@ Sì, se la tua organizzazione ha «Fornitori fidati»: invitalo con la sua e-mai
 - [[vetrina-fornitore]]: la pagina pubblica di un fornitore.
 - [[immobili]]: il comune e gli orari di check-in e check-out dell'immobile.
 - [[prenotazioni]]: le pulizie dal soggiorno.
-- [[canali-octorate]]: gli altri gruppi del Marketplace (canali, strumenti, funzioni).
+- [[canali-octorate]]: gli altri gruppi del Marketplace (canali e funzioni).
 - [[affitti-lunghi]]: gli interventi negli affitti lunghi.
 - [[dominio-incorpora]]: Google Tag Manager sul tuo dominio.
 

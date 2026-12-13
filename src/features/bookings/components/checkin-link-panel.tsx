@@ -49,6 +49,7 @@ interface CheckInLinkPanelProps {
   children?: ReactNode;
   useGuestPortal?: boolean;
   identity?: ReactNode;
+  arrivalActions?: boolean;
   onShowGuestData?: () => void;
 }
 
@@ -142,7 +143,7 @@ function DeliveryState({ delivery, line, link, copied, busy, onCopy }: DeliveryS
  * waiting for the chat, for the conversation or for the IP addresses, or failed, and offers «Copia link» to who may copy a link (`booking.write`). With the
  * connector off, or both flags off, it reads and shows nothing of it.
  */
-export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, onShowGuestData }: CheckInLinkPanelProps) {
+export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, useGuestPortal = false, identity, arrivalActions, onShowGuestData }: CheckInLinkPanelProps) {
   const { t, i18n } = useTranslation();
   const { flags } = useFeatureFlags();
   const { data: session, isLoading, isError, refetch } = useBookingCheckInSession(bookingId);
@@ -217,7 +218,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
 
   return (
     <div className="space-y-3" data-testid="checkin-link-panel">
-      <div className="flex flex-wrap items-center gap-2">
+      {!arrivalActions && <div className="flex flex-wrap items-center gap-2">
         {status ? (
           <Badge variant={STATUS_VARIANT[status] ?? 'secondary'} data-testid="checkin-session-badge">
             {getCheckInSessionStatusLabel(status, t)}
@@ -233,9 +234,9 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
             {t('checkin.link.expiresAt', { date: formatDateTime(session.expiresAt) })}
           </span>
         )}
-      </div>
+      </div>}
 
-      {completed && (
+      {completed && !arrivalActions && (
         <div className="space-y-1">
           <p className="text-sm text-foreground/75">
             {t(completedKey)}
@@ -268,7 +269,8 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
       ) : null}
       {session.reminderSentAt && session.sentAt && session.emailStatus === 'Sent' ? (
         <p className="text-sm text-muted-foreground">{t('checkInFollowUp.reminder', { date: formatDateTime(session.sentAt) })}</p>
-      ) : (!useGuestPortal || session.reminderSentAt) && showEmailState && <EmailState session={session} />}
+      ) : (!useGuestPortal || session.reminderSentAt || (session.showCheckInFollowUp && session.emailStatus === 'Failed'))
+        && showEmailState && <EmailState session={session} />}
       {status === 'Scaduto' && <p className="text-sm text-muted-foreground">{t('checkin.link.expired')}</p>}
       {flags.checkInFollowUp && arrivalDay && !completed && session.emailStatus === 'Sent' &&
         romeDateOf(session.reminderSentAt) === addDays(arrivalDay, -2) && todayInRome() < addDays(arrivalDay, -1) && (
@@ -315,7 +317,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
               data-testid="checkin-resend-button"
             >
               {resend.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-              {status ? t('checkin.resendLink') : t('checkin.link.sendByEmail')}
+              {session.showCheckInFollowUp ? t('checkInFollowUp.sendReminder') : t(status ? 'checkin.resendLink' : 'checkin.link.sendByEmail')}
             </Button>
             <Button
               variant="outline"
@@ -336,6 +338,7 @@ export function CheckInLinkPanel({ bookingId, arrivalDay, canWrite, children, us
       {useGuestPortal && canWrite && (session.canIssueLink || completed) && (
         <GuestPortalLinkPanel bookingId={bookingId} checkIn={{
           ready: completed || (hasLink && status !== 'Scaduto'),
+          reminder: session.showCheckInFollowUp && !completed,
           prepare: session.canIssueLink ? () => create.mutateAsync() : undefined,
         }} />
       )}
