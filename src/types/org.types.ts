@@ -37,13 +37,6 @@ export interface Entitlement {
   isAgency?: boolean;
 }
 
-export interface PlanCatalogEntry {
-  tier: PlanTier;
-  displayName: string;
-  maxProperties: number;
-  description: string;
-}
-
 /**
  * Who runs a booking site, as its footer shows it (DB-03b-a): only what the host entered, a member is null when empty, never an
  * empty string. The VAT number is the one of the fiscal profile, present only while the host declares it has one.

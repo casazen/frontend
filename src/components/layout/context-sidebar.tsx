@@ -73,7 +73,6 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
   const matchEntries = getNavMatchEntries(contextKey, permissionCheck, flags, canOpenPath);
   const counts = useNavCounts(matchEntries);
 
-
   return (
     <aside
       role="complementary"
@@ -116,7 +115,9 @@ export function ContextSidebar({ contextKey, organizationName = null }: ContextS
             label={collapsed ? t('nav.expand') : t('nav.collapse')}
             onToggle={toggleCollapsed}
           />
-
+          {!collapsed && area.footerKey && (
+            <p className="text-center text-xs tracking-wide text-muted-foreground">{t(area.footerKey)}</p>
+          )}
         </div>
       )}
     </aside>

@@ -3,10 +3,12 @@ import { AdminApi, type AdminOtaStatus } from '@/api/admin.api';
 
 const ADMIN_KEY = 'admin';
 
-export function useAdminStats() {
+export function useAdminOverview() {
   return useQuery({
-    queryKey: [ADMIN_KEY, 'stats'],
-    queryFn: () => AdminApi.getStats(),
+    queryKey: [ADMIN_KEY, 'overview'],
+    queryFn: () => AdminApi.getOverview(),
+    refetchOnMount: 'always',
+    gcTime: 0,
   });
 }
 

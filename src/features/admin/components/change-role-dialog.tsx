@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -67,10 +68,11 @@ export function ChangeRoleDialog({ user, open, onOpenChange }: ChangeRoleDialogP
 
   const seeding = !isError && initializedFor !== user?.id;
   const ready = !isLoading && !isError && !seeding;
+  const adminSelected = selected.has('Admin');
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={(next) => { if (!isPending) onOpenChange(next); }}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto [overflow-wrap:anywhere]">
         <DialogHeader>
           <DialogTitle>{t('admin.users.roleDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -97,23 +99,29 @@ export function ChangeRoleDialog({ user, open, onOpenChange }: ChangeRoleDialogP
                 <div key={role} className="flex items-center gap-2">
                   <Checkbox
                     id={`role-${role}`}
+                    disabled={isPending}
                     checked={selected.has(role)}
                     onCheckedChange={() => toggleRole(role)}
                   />
-                  <Label htmlFor={`role-${role}`} className="font-normal">
+                  <Label htmlFor={`role-${role}`} className="flex min-h-11 flex-1 items-center font-normal">
                     {getRoleLabel(role, t)}
                   </Label>
                 </div>
               ))}
             </div>
+            {data && adminSelected !== data.roles.includes('Admin') && (
+              <Alert variant="warning">
+                {adminSelected ? t('admin.users.grantAdmin') : t('admin.users.revokeAdmin')}
+              </Alert>
+            )}
             {selected.size === 0 && (
-              <p className="text-sm text-amber-600">{t('admin.users.roleDialog.noRolesWarning')}</p>
+              <Alert variant="warning">{t('admin.users.roleDialog.noRolesWarning')}</Alert>
             )}
           </div>
         )}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
             {t('admin.users.roleDialog.cancel')}
           </Button>
           <Button onClick={handleConfirm} disabled={!ready || isPending}>

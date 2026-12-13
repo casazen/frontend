@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expect, test } from './test';
 import { demoUrl, setDemoProfile } from './helpers/demo-profile';
-import { mockEmptyAdminStats } from './helpers/admin-stats';
+import { mockAdminOverview } from './helpers/admin-overview';
 import { mockSupplierConsoleApi } from './helpers/supplier-console-mock';
 import { pinE2eLocale } from './helpers/locale';
 
@@ -70,7 +70,7 @@ for (const width of [390, 1920]) {
   test(`workspace content uses the same gutters in each operating area at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await mockSupplierConsoleApi(page, { active: true });
-    await mockEmptyAdminStats(page);
+    await mockAdminOverview(page);
     for (const [path, profile] of [
       ['/app/long-rent/settings', 'long-term'],
       ['/app/admin', 'admin'],

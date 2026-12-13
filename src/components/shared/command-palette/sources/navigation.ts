@@ -10,6 +10,8 @@ import { splitKeywords } from './availability';
  * is found by its name. The keys are written out so that the i18n test finds a missing translation.
  */
 const PAGE_KEYWORDS: ReadonlyArray<{ navKey: string; keywordsKey: string }> = [
+  { navKey: 'nav.adminBilling', keywordsKey: 'commandPalette.keywords.adminBilling' },
+  { navKey: 'nav.adminWorkspaces', keywordsKey: 'commandPalette.keywords.adminWorkspaces' },
   { navKey: 'nav.alloggiati', keywordsKey: 'commandPalette.keywords.alloggiati' },
   { navKey: 'nav.bookings', keywordsKey: 'commandPalette.keywords.bookings' },
   { navKey: 'nav.calendar', keywordsKey: 'commandPalette.keywords.calendar' },

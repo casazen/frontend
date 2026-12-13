@@ -1,6 +1,8 @@
 import type { UserDetail } from '@/types';
 
 export function commercialModuleForPath(path: string): string | null {
+  // Staff reference data and platform billing are independent of a customer's purchased modules.
+  if (/^\/app\/admin(?:\/|$)/.test(path)) return null;
   if (/\/(?:integrations\/octorate|channels|ota)(?:\/|$)/.test(path)) return 'channels';
   if (/\/(?:settings\/(?:domain|embed|site-appearance|site-documents|payments)|vetrina)(?:\/|$)/.test(path)) return 'direct-booking';
   if (/\/compliance\/identification(?:\/|$)|\/verifications(?:\/|$)/.test(path)) return 'identification';

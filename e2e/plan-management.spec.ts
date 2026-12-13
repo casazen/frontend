@@ -1,9 +1,9 @@
 import { test, expect } from './test';
+import { mockAdminWorkspaces, workspace } from './helpers/admin-workspace-mock';
 import { demoUrl } from './helpers/demo-profile';
 import { completeOnboardingFromRentalChoice } from './helpers/onboarding';
 import { mockPropertiesApi } from './helpers/properties-api-mock';
 import {
-  mockAdminUpdateOrgPlan,
   mockBillingPlans,
   mockBillingSubscription,
   mockCurrentUserWithOrg,
@@ -82,79 +82,51 @@ test.describe('Plan management (#202 extension)', () => {
     await expect(page).toHaveURL(/\/settings\/plan/);
   });
 
-  for (const tier of PLAN_TIERS) {
-    test(`admin can set org plan to ${tier}`, async ({ page }) => {
-      await mockAdminUpdateOrgPlan(page);
+  test('staff opens the user’s primary workspace and confirms only an allowed plan change', async ({ page }) => {
+    await mockAdminWorkspaces(page);
+    const user = {
+      id: 'auth0|target-user', firstName: 'Mario', lastName: 'Rossi', role: 'PropertyOwner',
+      email: workspace.contactEmail, isActive: true, createdAt: workspace.createdAt,
+      orgId: workspace.id, orgName: workspace.name, planTier: workspace.effectiveTier,
+    };
+    await page.route(/\/api\/users(\?.*)?$/, (route) =>
+      route.fulfill({ json: { items: [user], totalCount: 1, page: 1, pageSize: 20 } }),
+    );
 
-      let patchedTier = '';
-      await page.route('**/api/admin/orgs/**/plan', async (route) => {
-        if (route.request().method() !== 'PATCH') {
-          await route.fallback();
-          return;
-        }
-        patchedTier = (route.request().postDataJSON() as { planTier?: string }).planTier ?? '';
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            orgId: 'org-target',
-            planTier: patchedTier,
-            limits: { maxProperties: 50 },
-            usage: { properties: 0 },
-            canAddProperty: true,
-          }),
-        });
-      });
-
-      await page.route(/\/api\/users(\?.*)?$/, async (route) => {
-        if (route.request().method() !== 'GET') {
-          await route.continue();
-          return;
-        }
-
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            items: [
-              {
-                id: 'auth0|target-user',
-                email: 'owner@example.com',
-                firstName: 'Mario',
-                lastName: 'Rossi',
-                role: 'PropertyOwner',
-                rentalType: 'ShortTerm',
-                isActive: true,
-                createdAt: '2026-01-01T00:00:00Z',
-                orgId: 'org-target',
-                orgName: 'Target Org',
-                planTier: 'Starter',
-              },
-            ],
-            totalCount: 1,
-            page: 1,
-            pageSize: 20,
-          }),
-        });
-      });
-
-      await page.goto(demoUrl(ADMIN_USERS_URL, 'admin'));
-
-      await expect(page.getByRole('heading', { name: 'Gestione Utenti' })).toBeVisible({ timeout: 15000 });
-      await page.getByRole('button', { name: 'Piano' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      const card = page.getByTestId(`plan-card-${tier}`);
-      if (tier === 'Starter') {
-        await expect(card.getByRole('button', { name: 'Piano attuale' })).toBeDisabled();
-        await page.keyboard.press('Escape');
-        return;
-      }
-
-      await card.getByRole('button', { name: 'Imposta piano' }).click();
-      await expect.poll(() => patchedTier).toBe(tier);
-      await expect(page.getByRole('dialog')).toBeHidden();
+    const changes: string[] = [];
+    await page.route(`**/api/admin/orgs/${workspace.id}/plan`, async (route) => {
+      expect(route.request().method()).toBe('PATCH');
+      changes.push(route.request().postDataJSON().planTier);
+      await route.fulfill({ json: { orgId: workspace.id, planTier: workspace.effectiveTier } });
     });
-  }
+
+    await page.goto(demoUrl(ADMIN_USERS_URL, 'admin'));
+    await page.getByRole('link', { name: workspace.name }).click();
+    await expect(page.getByTestId('admin-workspaces').getByRole('searchbox')).toHaveValue(workspace.id);
+    await page.getByRole('button', { name: 'Gestisci', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Pro', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('Scale', { exact: true })).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: 'Conferma cambio piano' });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole('combobox').selectOption('Starter');
+    expect(changes).toEqual([]);
+    await confirm.click();
+    await expect(dialog).toBeHidden();
+    expect(changes).toEqual(['Starter']);
+  });
+
+  test('staff cannot change plans managed by Stripe', async ({ page }) => {
+    await mockAdminWorkspaces(page, [{
+      ...workspace, paidTier: 'Pro', managedByStripe: true, subscriptionStatus: 'Active', availablePlanTiers: [],
+    }]);
+    await page.goto(demoUrl('/app/admin/workspaces', 'admin'));
+    await page.getByRole('button', { name: 'Gestisci', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/Stripe gestisce/)).toBeVisible();
+    await expect(dialog.getByRole('combobox')).toHaveCount(0);
+    await expect(dialog.getByRole('link', { name: 'Vedi utenti' })).toHaveAttribute('href', `/app/admin/users?orgId=${workspace.id}`);
+  });
 
   test('Starter plan limit blocks property create (regression AC12)', async ({ page }) => {
     await mockCurrentUserWithOrg(page, { name: 'Acme Stays', planTier: 'Starter' });

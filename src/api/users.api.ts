@@ -14,7 +14,8 @@ import type {
   SignupAttributionResult,
 } from '@/types';
 
-interface GetUsersParams {
+export interface GetUsersParams {
+  orgId?: string;
   page?: number;
   pageSize?: number;
   role?: string;

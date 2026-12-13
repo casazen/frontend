@@ -1,3 +1,4 @@
+import { mockAdminOverview } from './helpers/admin-overview';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './test';
 import { demoUrl } from './helpers/demo-profile';
@@ -278,25 +279,10 @@ test.describe('Mobile navigation (UI-04b)', () => {
     });
 
     test('the staff console has its four destinations in the bar and the rest in the sheet', async ({ page }) => {
-      await page.route('**/api/admin/stats', (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({
-            totalProperties: 0,
-            activeProperties: 0,
-            totalBookings: 0,
-            bookingsThisMonth: 0,
-            upcomingCheckIns: 0,
-            totalRevenue: 0,
-            cinCompliance: { total: 0, valid: 0, missing: 0, invalid: 0 },
-            otaSyncHealth: { synced: 0, failed: 0, neverSynced: 0 },
-          }),
-        }),
-      );
+      await mockAdminOverview(page);
       await page.goto(demoUrl('/app/admin', 'admin'), { waitUntil: 'domcontentloaded' });
 
-      await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Fornitori', 'Processi']);
+      await expect(bar(page).getByRole('link')).toHaveText(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
       await more(page).click();
       await expect(sheet(page).getByRole('link', { name: 'SEO & Contenuti' })).toBeVisible();
       await expect(sheet(page).getByRole('link', { name: 'Conformità' })).toBeVisible();

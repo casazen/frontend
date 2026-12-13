@@ -37,7 +37,7 @@ export function DeleteUserDialog({ user, open, onOpenChange }: DeleteUserDialogP
 
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogContent>
+      <DialogContent className="[overflow-wrap:anywhere]">
         <DialogHeader>
           <DialogTitle>{t('admin.users.deleteDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -52,7 +52,7 @@ export function DeleteUserDialog({ user, open, onOpenChange }: DeleteUserDialogP
             {user?.isActive ? <p className="mt-2">{t('userRemoval.alternative')}</p> : null}
           </Alert>
         ) : null}
-        <DialogFooter>
+        <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>
             {t('admin.users.deleteDialog.cancel')}
           </Button>

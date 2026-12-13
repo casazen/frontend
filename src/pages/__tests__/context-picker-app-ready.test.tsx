@@ -6,6 +6,8 @@ import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspa
 import { ContextPickerPage } from '../context-picker-page';
 
 vi.mock('@/hooks/use-empty-workspace-recovery', () => ({ useEmptyWorkspaceRecovery: () => false }));
+const roles = vi.hoisted(() => [] as string[]);
+vi.mock('@/hooks/use-user-roles', () => ({ useUserRoleState: () => ({ roles, isResolved: true }) }));
 const profile = vi.hoisted(() => ({ value: null as { orgId?: string | null; onboardingRequired?: boolean } | null }));
 vi.mock('@/queries/use-users', () => ({ useMe: () => ({ data: profile.value, isLoading: false }) }));
 
@@ -38,6 +40,7 @@ describe('the area picker carries the app-ready test id (UI-00)', () => {
   afterEach(() => {
     cleanup();
     profile.value = null;
+    roles.length = 0;
   });
 
   it('ContextPicker_SeveralAreas_IsTheAppReadyScreen', () => {
@@ -61,7 +64,16 @@ describe('the area picker carries the app-ready test id (UI-00)', () => {
     expect(screen.queryByTestId('app-ready')).not.toBeInTheDocument();
   });
 
-  it('offers host setup to an admin with no organization', () => {
+  it('opens the staff console directly for a platform admin without a customer organization', () => {
+    roles.push('Admin');
+    profile.value = { orgId: null, onboardingRequired: true };
+    renderPicker([context('admin', '/app/admin')]);
+    expect(screen.getByTestId('home')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('keeps host setup in the area picker for an admin with a separate host role', () => {
+    roles.push('Admin', 'PropertyOwner');
     profile.value = { orgId: null, onboardingRequired: true };
     renderPicker([context('admin', '/app/admin')]);
     expect(screen.getByRole('link', { name: /Attiva affitti brevi e lunghi/ })).toHaveAttribute('href', '/onboarding');
@@ -84,7 +96,7 @@ describe('the area picker names the areas as the area selector does', () => {
     const names = screen.getAllByRole('button').map((button) => button.querySelector('.font-semibold')?.textContent);
     expect(names).toEqual(['Affitti brevi', 'Amministrazione', 'Console staff']);
     expect(screen.getByRole('button', { name: /^Console staff/ })).toHaveTextContent(
-      'Utenti, fornitori, processi e controlli di conformità della piattaforma',
+      'Utenti, workspace, fatturazione e servizi di CasaZen',
     );
   });
 

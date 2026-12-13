@@ -150,7 +150,9 @@ export function AreaSwitcher({ contextKey, organizationName = null, collapsed = 
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{t(area.nameKey)}</span>
-                  <span className="block text-sm leading-snug text-muted-foreground">{t(area.descriptionKey)}</span>
+                  {contextKey !== 'admin' && (
+                    <span className="block text-sm leading-snug text-muted-foreground">{t(area.descriptionKey)}</span>
+                  )}
                 </span>
               </DropdownMenuRadioItem>
             );

@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
@@ -11,6 +12,7 @@ import { UserManagementTable } from '../components/user-management-table';
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/api/users.api', () => ({
   UsersApi: {
+    getUsers: vi.fn(),
     deactivateUser: vi.fn(),
     reactivateUser: vi.fn(),
     deleteRegisteredUser: vi.fn(),
@@ -44,17 +46,27 @@ function outcome(overrides: Partial<UserActivationResponse> = {}): UserActivatio
   };
 }
 
-function renderTable(users: UserSummary[]) {
+async function renderTable(users: UserSummary[], viewerId?: string, search = '') {
+  vi.mocked(UsersApi.getUsers).mockResolvedValue({ items: users, totalCount: users.length, page: 1, pageSize: 20 });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(
+  render(
     <QueryClientProvider client={client}>
-      <UserManagementTable users={users} isLoading={false} />
+      <MemoryRouter initialEntries={['/app/admin/users' + search]}>
+        <UserManagementTable viewerId={viewerId} />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
+  await screen.findByRole('table');
+}
+
+async function menuAction(name: string) {
+  const more = within(screen.getByRole('table')).getByRole('button', { name: i18n.t('listView.row.more', { name: 'Anna Attiva' }) });
+  fireEvent.keyDown(more, { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('menuitem', { name }));
 }
 
 async function deactivateThroughDialog() {
-  fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.deactivateAction') }));
+  await menuAction(i18n.t('admin.users.table.deactivateAction'));
   const dialog = await screen.findByRole('dialog');
   fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('admin.users.deactivateDialog.confirm') }));
 }
@@ -65,9 +77,23 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('filters the server directory by workspace and role and carries the correct workspace link', async () => {
+    await renderTable([{ ...active, orgId: 'org-1', orgName: 'Casa Test' }], undefined, '?orgId=org-1&f_role=Admin&f_isActive=false');
+    expect(UsersApi.getUsers).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-1', role: 'Admin', isActive: false }));
+    const table = within(screen.getByRole('table'));
+    expect(table.getByRole('link', { name: 'Casa Test' })).toHaveAttribute('href', '/app/admin/workspaces?q=org-1');
+    fireEvent.click(screen.getByRole('button', { name: /Rimuovi filtro workspace/ }));
+    await waitFor(() => expect(UsersApi.getUsers).toHaveBeenLastCalledWith(expect.objectContaining({ orgId: undefined, role: 'Admin' })));
+  });
+
+  it('hides destructive actions for the current admin', async () => {
+    await renderTable([active], active.id);
+    expect(within(screen.getByRole('table')).queryByRole('button', { name: /Anna Attiva/ })).not.toBeInTheDocument();
+  });
+
   it('deactivate_auth0Synced_showsSuccess', async () => {
     vi.mocked(UsersApi.deactivateUser).mockResolvedValue(outcome());
-    renderTable([active]);
+    await renderTable([active]);
 
     await deactivateThroughDialog();
 
@@ -80,7 +106,7 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
     vi.mocked(UsersApi.deactivateUser).mockResolvedValue(
       outcome({ auth0Synced: false, auth0SyncError: 'auth0_management_error' }),
     );
-    renderTable([active]);
+    await renderTable([active]);
 
     await deactivateThroughDialog();
 
@@ -94,10 +120,10 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
     vi.mocked(UsersApi.reactivateUser).mockResolvedValue(
       outcome({ id: 'auth0|inactive', isActive: true, rolesRestored: ['PropertyOwner'] }),
     );
-    renderTable([inactive]);
+    await renderTable([inactive]);
 
     expect(screen.queryByRole('button', { name: i18n.t('admin.users.table.deactivateAction') })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.reactivateAction') }));
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: i18n.t('admin.users.table.reactivateAction') }));
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith(i18n.t('toast.userReactivated')));
     expect(UsersApi.reactivateUser).toHaveBeenCalledWith('auth0|inactive');
@@ -107,9 +133,9 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
     vi.mocked(UsersApi.reactivateUser).mockResolvedValue(
       outcome({ id: 'auth0|inactive', isActive: true, auth0Synced: false, auth0SyncError: 'auth0_rate_limited' }),
     );
-    renderTable([inactive]);
+    await renderTable([inactive]);
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.reactivateAction') }));
+    fireEvent.click(within(screen.getByRole('table')).getByRole('button', { name: i18n.t('admin.users.table.reactivateAction') }));
 
     await waitFor(() =>
       expect(toast.warning).toHaveBeenCalledWith(i18n.t('toast.userReactivatedAuth0NotSynced')),
@@ -118,9 +144,9 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
 
   it('remove_confirmed_deletesTheAccount', async () => {
     vi.mocked(UsersApi.deleteRegisteredUser).mockResolvedValue(undefined);
-    renderTable([active]);
+    await renderTable([active]);
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.removeAction') }));
+    await menuAction(i18n.t('admin.users.table.removeAction'));
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('Anna Attiva');
     expect(dialog).toHaveTextContent('attivo@example.com');
@@ -135,9 +161,9 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
       status: 502, statusText: 'Bad Gateway', headers: {}, config: {} as never,
       data: { code: 'auth0_management_credentials_rejected' },
     }));
-    renderTable([active]);
+    await renderTable([active]);
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.removeAction') }));
+    await menuAction(i18n.t('admin.users.table.removeAction'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('admin.users.deleteDialog.confirm') }));
 
@@ -149,8 +175,8 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
 
   it('remove_whilePending_cannotDismissOrSubmitTwice', async () => {
     vi.mocked(UsersApi.deleteRegisteredUser).mockReturnValue(new Promise(() => {}));
-    renderTable([active]);
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.removeAction') }));
+    await renderTable([active]);
+    await menuAction(i18n.t('admin.users.table.removeAction'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('admin.users.deleteDialog.confirm') }));
     await waitFor(() => expect(within(dialog).getByRole('button', { name: i18n.t('admin.users.deleteDialog.removing') })).toBeDisabled());
@@ -160,9 +186,9 @@ describe('UserManagementTable deactivation and reactivation (PL-03)', () => {
   });
 
   it('remove_cancel_doesNotDelete', async () => {
-    renderTable([active]);
+    await renderTable([active]);
 
-    fireEvent.click(screen.getByRole('button', { name: i18n.t('admin.users.table.removeAction') }));
+    await menuAction(i18n.t('admin.users.table.removeAction'));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: i18n.t('admin.users.deleteDialog.cancel') }));
 

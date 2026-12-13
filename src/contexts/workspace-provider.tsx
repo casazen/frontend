@@ -38,7 +38,8 @@ function readStoredContext(): AppContextKey | null {
 }
 
 function isKnownContext(context: ContextBootstrapDto): boolean {
-  return AREA_ORDER.includes(context.contextKey);
+  return AREA_ORDER.includes(context.contextKey) &&
+    (context.contextKey !== 'admin' || context.roleKey === 'platform_admin');
 }
 
 function resolveActiveContext(
@@ -106,7 +107,9 @@ async function resolveContextsFromAuth(
       console.warn('[Workspace] Could not read roles from access token', tokenError);
     }
   }
-  return fallback;
+  // Only the authenticated /me/contexts response can open the staff console. An old ID
+  // token or a failed bootstrap must never restore staff access on the client.
+  return fallback.filter((context) => context.contextKey !== 'admin');
 }
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
@@ -119,12 +122,15 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
   const [contexts, setContexts] = useState<ContextBootstrapDto[]>([]);
   const [activeContext, setActiveContextState] = useState<AppContextKey | null>(readStoredContext);
-  const [isReady, setIsReady] = useState(false);
+  // Hide the previous account's routes immediately while a new identity or role set is loading.
+  const sessionKey = JSON.stringify([user && 'sub' in user ? user.sub : null, roleSignature]);
+  const [readySession, setReadySession] = useState<string | null>(null);
+  const isReady = readySession === sessionKey && (isDemoMode || (isAuthenticated && !authLoading));
 
   useEffect(() => {
     if (!isDemoMode && (authLoading || !isAuthenticated)) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- the areas of the previous sign-in must not stay ready while the session is loading or gone
-      setIsReady(false);
+      setReadySession(null);
       return;
     }
 
@@ -148,7 +154,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         if (resolved) {
           localStorage.setItem(ACTIVE_CONTEXT_STORAGE_KEY, resolved);
         }
-        setIsReady(true);
+        setReadySession(sessionKey);
         return;
       }
 
@@ -158,6 +164,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         let loaded = (bootstrap.contexts ?? []).filter(isKnownContext);
         if (loaded.length === 0) {
           loaded = await resolveContextsFromAuth(authUser, getAccessToken);
+          if (!mounted) return;
         }
         applyResolvedContext(loaded, bootstrap.lastUsedContextKey, setContexts, setActiveContextState);
         if (loaded.length > 0) {
@@ -171,10 +178,11 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         }
         console.warn('[Workspace] GET /api/me/contexts failed — using JWT fallback', error);
         const fallback = await resolveContextsFromAuth(authUser, getAccessToken);
+        if (!mounted) return;
         applyResolvedContext(fallback, readStoredContext(), setContexts, setActiveContextState);
       } finally {
         if (mounted) {
-          setIsReady(true);
+          setReadySession(sessionKey);
         }
       }
     };
@@ -183,7 +191,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     return () => {
       mounted = false;
     };
-  }, [authLoading, getAccessToken, isAuthenticated, roleSignature]);
+  }, [authLoading, getAccessToken, isAuthenticated, roleSignature, sessionKey]);
 
   const setActiveContext = useCallback(
     (contextKey: AppContextKey, navigateToDefault = true) => {

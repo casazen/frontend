@@ -138,6 +138,8 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getPrimaryNavEntries('admin', allowAll))).toEqual([
       '/app/admin',
       '/app/admin/users',
+      '/app/admin/workspaces',
+      '/app/admin/billing',
       '/app/admin/suppliers',
       '/app/admin/suppliers/invite',
       '/app/admin/seo',
@@ -148,10 +150,11 @@ describe('route-manifest main menu (UI-04a)', () => {
     expect(paths(getPrimaryNavEntries('admin', allowAll, staffFlags))).toEqual([
       '/app/admin',
       '/app/admin/users',
+      '/app/admin/workspaces',
+      '/app/admin/billing',
       '/app/admin/suppliers',
       '/app/admin/suppliers/invite',
       '/app/admin/onboarding-assist',
-      '/app/admin/activities',
       '/app/admin/seo',
       '/app/admin/cin',
       '/app/admin/jobs',
@@ -188,7 +191,7 @@ describe('route-manifest main menu (UI-04a)', () => {
     ['account', '/app/account/channel-commissions'],
     ['account', '/app/account/owner-close'],
     ['account', '/app/account/owners'],
-    ['admin', '/app/admin/activities'],
+    ['account', '/app/account/people/activities'],
   ];
 
   const MONEY_PAGES = [
@@ -458,9 +461,11 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
       '/app/account/owner-settlement',
       '/app/account/settlement-companies',
     ],
+    '/app/account/people': ['/app/account/people/activities'],
     '/app/admin/seo': ['/app/admin/marketing'],
     '/app/admin/suppliers': ['/app/admin/service-disputes'],
-    '/app/admin/jobs': ['/app/admin/property-preparation', '/app/admin/sdi-usage', '/app/admin/platform-invoices'],
+    '/app/admin/jobs': ['/app/admin/property-preparation'],
+    '/app/admin/billing': ['/app/admin/sdi-usage', '/app/admin/platform-invoices'],
     '/app/short-rent/crm/guests': ['/app/short-rent/crm/segments', '/app/short-rent/crm/campaigns', '/app/short-rent/crm/social', '/app/short-rent/crm/merge'],
     '/app/short-rent/bookings': ['/app/short-rent/guests', '/app/short-rent/reviews'],
     '/app/short-rent/compliance': [
@@ -970,8 +975,10 @@ describe('route-manifest nav helpers', () => {
     expect(paths(getNavChildren('/app/short-rent', without('property.read')))).not.toContain('/app/short-rent/activities');
     expect(paths(getNavChildren('/app/short-rent', allowAll))[0]).toBe('/app/short-rent/activities');
 
-    const staff = entryOf('/app/admin/activities');
-    expect(staff.context).toBe('admin');
+    expect(ROUTE_MANIFEST.some((entry) => entry.path === '/app/admin/activities')).toBe(false);
+    const staff = entryOf('/app/account/people/activities');
+    expect(staff.context).toBe('account');
+    expect(staff.orgBillingAdmin).toBe(true);
     expect(staff.navKey).toBe('nav.staffActivities');
     expect(staff.navCount).toBeUndefined();
   });
@@ -1078,7 +1085,7 @@ describe('route-manifest nav helpers', () => {
   it('gives a short name for the bar only to entries that are on the bar and have no counter', () => {
     const withShortName = ROUTE_MANIFEST.filter((entry) => entry.navBarKey);
 
-    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/supplier/services']);
+    expect(withShortName.map((entry) => entry.path)).toEqual(['/app/admin/billing', '/app/supplier/services']);
     for (const entry of withShortName) {
       expect(entry.navBottom, entry.path).toBeDefined();
       expect(entry.navCount, entry.path).toBeUndefined();
