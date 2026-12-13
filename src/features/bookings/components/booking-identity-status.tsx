@@ -12,8 +12,8 @@ import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { useBookingCheckInSession } from '@/queries/use-checkin';
 import { useIdentityEvidence, useRequestNewPhoto } from '@/queries/verification';
+import { verificationPath } from '@/lib/arrival-routes';
 
-const VERIFICATIONS_PATH = '/app/short-rent/verifications';
 const OPERATOR_DECISION = 'operator_decision_required';
 
 export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: string; guestName?: string }) {
@@ -80,7 +80,7 @@ export function BookingIdentityStatus({ bookingId, guestName }: { bookingId: str
       {awaitsDecision && photos ? <IdentityReviewAction bookingId={bookingId} guestName={guestName} /> : null}
       {awaitsDecision && !photos && !evidence.isLoading ? (
         <Button asChild variant="outline" size="sm" className="min-h-11 md:min-h-0">
-          <Link to={VERIFICATIONS_PATH} data-testid="booking-identity-open-verifications">
+          <Link to={verificationPath(bookingId)} data-testid="booking-identity-open-verifications">
             {t('checkin.link.identity.openVerifications')}
           </Link>
         </Button>

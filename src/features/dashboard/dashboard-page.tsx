@@ -10,6 +10,7 @@ import { FocusBlock } from '@/components/shared/calm';
 import { ErrorState } from '@/components/shared/error-state';
 import { SkeletonCard, SkeletonLine } from '@/components/ui/skeleton';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { usePendingVerifications } from '@/queries/verification';
 import { useRoutines } from '@/queries/routines';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -86,6 +87,8 @@ export function DashboardPage() {
   const showAllTodo = params.get('todo') === 'all';
 
   const today = useDashboardToday(canReadBookings);
+  const canReview = flags.checkInFollowUp && hasPermission('short-rent', 'verification.decision');
+  const reviews = usePendingVerifications(canReview);
   const overview = useDashboardOverview(overviewQueryFor(period, propertyId, askedCurrency), canReadBookings);
   const currencyChoice = offersCurrencyChoice(overview.data?.currencies) ? overview.data.currencies : null;
   const chosenCurrency = shownCurrency(askedCurrency, currencyChoice, overview.data?.currency ?? '');
@@ -116,8 +119,11 @@ export function DashboardPage() {
     [today.data, propertyId, canWrite, t, locale],
   );
   const todoRows = useMemo(
-    () => (today.data ? buildTodoRows(today.data, feedList, { propertyId, canWrite, hasPermission, threads: threadList }, { t, locale }) : []),
-    [today.data, feedList, threadList, propertyId, canWrite, hasPermission, t, locale],
+    () => (today.data ? buildTodoRows(today.data, feedList, {
+      propertyId, canWrite, hasPermission, threads: threadList,
+      reviews: canReview && Array.isArray(reviews.data) ? reviews.data : [],
+    }, { t, locale }) : []),
+    [today.data, feedList, threadList, canReview, reviews.data, propertyId, canWrite, hasPermission, t, locale],
   );
 
   const createBooking = canWrite
@@ -184,7 +190,7 @@ export function DashboardPage() {
             {today.data && !today.isError ? (
               (tasksFirst ? ['tasks', 'today'] : ['today', 'tasks']).map(section => section === 'today' ?
                 <TodayCard onFindIncomplete={flags.checkInFollowUp ? () => setQuery({ todo: 'checkin' }) : undefined} key="today" rows={todayRows} today={today.data} propertyId={propertyId} propertyPhotos={propertyPhotos} /> :
-                <TodoSection onlyCheckIn={flags.checkInFollowUp && params.get('todo') === 'checkin'} followUp={flags.checkInFollowUp} key="tasks" rows={todoRows} incomplete={threads.isError || (canReadProperties && feeds.isError)} loading={threads.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
+                <TodoSection onlyCheckIn={flags.checkInFollowUp && params.get('todo') === 'checkin'} followUp={flags.checkInFollowUp} key="tasks" rows={todoRows} incomplete={threads.isError || (canReview && reviews.isError) || (canReadProperties && feeds.isError)} loading={threads.isLoading || reviews.isLoading || (canReadProperties && feeds.isLoading)} showAll={showAllTodo} onToggleAll={() => setQuery({ todo: showAllTodo ? null : 'all' })} propertyPhotos={propertyPhotos} />
               )
             ) : today.isError ? (
               <div className="xl:col-span-2">

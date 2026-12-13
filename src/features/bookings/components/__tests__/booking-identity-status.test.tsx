@@ -215,7 +215,7 @@ describe('BookingIdentityStatus', () => {
     given(summaryWith(identity('Red', 'operator_decision_required')), 'Completo');
     renderStatus();
 
-    expect(await screen.findByRole('link', { name: 'Apri le verifiche' })).toHaveAttribute('href', '/app/short-rent/verifications');
+    expect(await screen.findByRole('link', { name: 'Apri le verifiche' })).toHaveAttribute('href', `/app/short-rent/verifications?booking=${BOOKING_ID}`);
     expect(screen.queryByTestId('booking-identity-hint')).not.toBeInTheDocument();
     expect(verificationApi.getEvidence).not.toHaveBeenCalled();
   });
