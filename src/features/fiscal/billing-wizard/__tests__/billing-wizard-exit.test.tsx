@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import * as api from '@/api/billing-setup.api';
+import { FISCAL_DOCUMENTS_PATH } from '../../documents/document-paths';
 import { BILLING_SETUP_PATH, FISCAL_PATH } from '../billing-wizard-ids';
 import { BillingWizardPage } from '../billing-wizard-page';
 import { previewOf, section, swissSetup } from './billing-fixtures';
@@ -45,8 +46,9 @@ vi.setConfig({ testTimeout: 30_000 });
 
 const WAIT = { timeout: 5000 };
 
-function renderWizard() {
+function renderWizard(enabledAddons = ['fiscal']) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: enabledAddons });
   return render(
     createElement(
       QueryClientProvider,
@@ -59,16 +61,17 @@ function renderWizard() {
           null,
           createElement(Route, { path: BILLING_SETUP_PATH, element: createElement(BillingWizardPage) }),
           createElement(Route, { path: FISCAL_PATH, element: createElement('div', { 'data-testid': 'fiscal-home' }) }),
+          createElement(Route, { path: FISCAL_DOCUMENTS_PATH, element: createElement('div', { 'data-testid': 'manual-documents' }) }),
         ),
       ),
     ),
   );
 }
 
-async function saveAndExit() {
+async function saveAndExit(destination = 'fiscal-home') {
   await waitFor(() => expect(screen.getByTestId('billing-save-exit')).toBeEnabled(), WAIT);
   fireEvent.click(screen.getByTestId('billing-save-exit'));
-  await screen.findByTestId('fiscal-home', undefined, WAIT);
+  await screen.findByTestId(destination, undefined, WAIT);
 }
 
 const write = (testId: string, value: string) => fireEvent.change(screen.getByTestId(testId), { target: { value } });
@@ -91,12 +94,15 @@ afterEach(() => {
 // «Salva ed esci» keeps what is valid and changed, and nothing else: so the word «Salvato» is for what is true. Part of the input that was left out (not valid) is told as left out,
 // and a draft that had nothing to send says there was nothing new, instead of the same «Salvato» for all of it.
 describe('«Salva ed esci» says what it kept (E11/F02/US01/T01)', () => {
-  it('SaveAndExit_AllThatWasWrittenIsValid_IsToldSavedAndOnlyTheChangedFieldIsSent', async () => {
-    renderWizard();
+  it.each([
+    { enabledAddons: ['fiscal'], destination: 'fiscal-home' },
+    { enabledAddons: [], destination: 'manual-documents' },
+  ])('saves the valid edit and returns to $destination for the workspace', async ({ enabledAddons, destination }) => {
+    renderWizard(enabledAddons);
     await waitFor(() => expect(screen.getByTestId('billing-legal-name')).toBeEnabled(), WAIT);
 
     write('billing-legal-name', 'Casa Lugano 2 SA');
-    await saveAndExit();
+    await saveAndExit(destination);
 
     expect(api.saveBillingSetupSection).toHaveBeenCalledTimes(1);
     expect(vi.mocked(api.saveBillingSetupSection).mock.calls[0]).toEqual(['issuer', { legalName: 'Casa Lugano 2 SA' }]);
