@@ -150,7 +150,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               )
             ) : null}
 
-            {canManage && request.status === 'Completato' ? (
+            {canManage && request.status === 'Completato' && request.paymentMode === 'Manual' ? (
               <div className="pt-1">
                 <Button
                   size="sm"

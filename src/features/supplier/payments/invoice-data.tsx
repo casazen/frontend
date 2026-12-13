@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,7 @@ export function InvoiceData() {
         <SkeletonLine lines={2} label={t('supplier.payments.invoice.loading')} />
       ) : null}
       {data?.orgId && flags.platformFiscalAutomation && <CommissionAddressForm key={data.orgId} orgId={data.orgId} />}
+      <Button asChild size="sm" variant="outline"><Link to="/app/supplier/settings?tab=fatturazione">{t('eInvoice.title')}</Link></Button>
     </PlainSection>
   );
 }

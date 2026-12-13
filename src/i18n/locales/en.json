@@ -81,7 +81,13 @@
       "guest_payout": "Guest order payout"
     }
   },
-  "taskGroups": {"arrivals": "Arrivals", "payments": "Payments", "compliance": "Compliance", "departures": "Departures", "other": "Other tasks"},
+  "taskGroups": {
+    "arrivals": "Arrivals",
+    "payments": "Payments",
+    "compliance": "Compliance",
+    "departures": "Departures",
+    "other": "Other tasks"
+  },
   "portalSetupDialog": {
     "stayOrders": "Orders for this stay",
     "approve": "Approve",
@@ -1158,7 +1164,7 @@
         "long": "Long-term rental",
         "short": "Short-term rental",
         "todo": "To complete",
-      "identityAwaitingGuest": "Waiting for guest identity check",
+        "identityAwaitingGuest": "Waiting for guest identity check",
         "todoHint": "They cannot receive bookings yet"
       },
       "columns": {
@@ -2291,7 +2297,7 @@
     },
     "serviceDisputes": {
       "title": "Service disputes",
-      "description": "The problems the customers of marketplace suppliers reported within a day of the service. CasaZen decides once the supplier has replied or its time ran out: the refund is at most the supplier's price, and CasaZen keeps the guarantee.",
+      "description": "Review reports and supplier replies. Decide before the deadline and check the refundable amount for each payment.",
       "filter": {
         "label": "Which disputes",
         "open": "To decide",
@@ -2365,7 +2371,18 @@
         "send": "Confirm the decision",
         "done": "Decision saved.",
         "error": "Could not save the decision."
-      }
+      },
+      "reply": "Supplier reply",
+      "balance": "Payment of {{amount}} · Refundable {{remaining}}",
+      "pay": "In favour of the supplier",
+      "full": "Refund remaining balance",
+      "amount": "Amount in euros",
+      "partial": "Partial refund",
+      "confirm": "Confirm your decision?",
+      "confirmRefund": "Stripe will receive a refund request for {{amount}} for the service from {{name}}. This decision is final.",
+      "confirmPay": "Payment to {{name}} resumes after the dispute window ends. This decision is final.",
+      "save": "Confirm decision",
+      "saved": "Decision recorded."
     },
     "integrations": {
       "description": "The state of the outside services the platform depends on, the functions switched on in this environment and the pages where the connections are managed.",
@@ -2410,6 +2427,31 @@
         "title": "Managing the connections",
         "description": "The pages of the console where the connections of the organizations are prepared and followed."
       }
+    },
+    "platformInvoices": {
+      "legacy": "Check past filings and obtain the preservation receipt from the original channel. This invoice is excluded from automatic resubmission.",
+      "title": "Invoices issued by CasaZen",
+      "note": "Subscriptions and commissions follow the SDI and preservation process regardless of the recipient’s billing add-on.",
+      "filter": "Filter by fiscal status",
+      "all": "All statuses",
+      "refresh": "Refresh list",
+      "error": "Could not load invoices.",
+      "empty": "No invoices match this filter.",
+      "review": "Tax review required",
+      "correct": "Review the rejection and correct the tax details. The system retries when the document changes.",
+      "retry": "Next check",
+      "receipt": "Preservation receipt",
+      "history": "Rejection history",
+      "prev": "Previous",
+      "next": "Next",
+      "pending": "Awaiting submission",
+      "failed": "Submission needs attention",
+      "submitted": "Submitted, awaiting SDI outcome",
+      "rejected": "Rejected by SDI",
+      "delivered": "Delivered, awaiting preservation",
+      "preserved": "Preserved",
+      "manual_required": "Legacy invoice to reconcile",
+      "manual_issued": "Legacy manual invoice"
     }
   },
   "agencyFinance": {
@@ -4638,7 +4680,7 @@
       },
       "state": {
         "connected": {
-          "body": "CasaZen sends the electronic invoices to the SDI and tells you when they are delivered or rejected.",
+          "body": "With the paid add-on and confirmed authorization, CasaZen sends invoices to SDI. Otherwise download the XML and manage submission and preservation yourself.",
           "title": "Connected to the SDI"
         },
         "waitingCredentials": {
@@ -7132,7 +7174,12 @@
     "updated": "Updated {{when}}"
   },
   "checkin": {
-    "guestActions": {"documentTitle": "Correct the document number", "documentText": "In the Document step, enter the number shown on the original document.", "identityTitle": "Complete your identity check", "identityText": "In the Identity check step, follow the instructions on screen."},
+    "guestActions": {
+      "documentTitle": "Correct the document number",
+      "documentText": "In the Document step, enter the number shown on the original document.",
+      "identityTitle": "Complete your identity check",
+      "identityText": "In the Identity check step, follow the instructions on screen."
+    },
     "access": {
       "code_disclosure": "This code is provided by the agency and may be the same for multiple stays. CasaZen does not create or revoke access codes.",
       "code_title": "Access code",
@@ -8614,7 +8661,6 @@
   "common": {
     "edit": "Edit",
     "cancel": "Cancel",
-    "edit": "Edit",
     "planLimitMessage": "You have reached your plan limit",
     "planUpgradeCta": "Upgrade to a higher plan",
     "save": "Save",
@@ -11521,7 +11567,12 @@
       "notFound": "We cannot find the documents of this booking, or you do not have access.",
       "open": "All fiscal documents",
       "title": "Fiscal documents",
-      "contains": "Contains:"
+      "contains": "Contains:",
+      "extra": "Add an extra service",
+      "extraHint": "Only for services sold directly to the guest by the host or agency. This increases the booking total and updates the draft document. Saving does not charge a card. Suppliers invoice their services separately.",
+      "extraDescription": "Service sold",
+      "extraGross": "Amount including VAT ({{currency}})",
+      "extraSave": "Add to total and prepare draft"
     },
     "correction": {
       "close": "Close",
@@ -16728,9 +16779,9 @@
         "title": "Confirm the final amount"
       },
       "inProgress": {
-        "body": "{{supplierStart}} is working on it. When it is finished, the payment is left.",
-        "bodySince": "{{supplierStart}} started the work: {{when}}. When it is finished, the payment is left.",
-        "then": "Next: the payment.",
+        "body": "{{supplierStart}} is working on it. You will receive a report once the job is complete.",
+        "bodySince": "{{supplierStart}} started the work: {{when}}. You will receive a report once the job is complete.",
+        "then": "You can report issues after completion.",
         "title": "The supplier is at work"
       },
       "kicker": "Next step",
@@ -16746,7 +16797,9 @@
         "bodyManualNoAmount": "When you have paid the supplier, mark it here. CasaZen does not make the payment: it only records that you did.",
         "bodyOnline": "The payment of {{amount}} is made here, by card, without leaving CasaZen.",
         "bodyOnlineNoAmount": "The payment is made here, by card, without leaving CasaZen.",
-        "title": "Work done: the payment is left"
+        "title": "Pay for the service with Stripe",
+        "received": "Payment status",
+        "follow": "Track payment and any disputes here."
       },
       "proposal": {
         "accept": "Accept the time",
@@ -18481,7 +18534,8 @@
     "marketingSettings": "Marketing",
     "adminIntegrations": "Integrations",
     "ownerSettlement": "Property settlement",
-    "settlementCompanies": "Companies and numbering"
+    "settlementCompanies": "Companies and numbering",
+    "organizationInvoices": "Issued invoices"
   },
   "notFound": {
     "title": "Page not found",
@@ -23318,7 +23372,9 @@
         "home": "Overview",
         "issuedDocuments": "Issued documents",
         "label": "Owner portal",
-        "messages": "Messages"
+        "messages": "Messages",
+        "platformInvoices": "CasaZen invoices",
+        "organizationInvoices": "Issued invoices"
       },
       "pageTitle": "Owner portal - CasaZen",
       "signOut": "Sign out",
@@ -24546,12 +24602,13 @@
           "In Suppliers, complete your profile and activation, set up services and availability and use the inbox to manage incoming requests.",
           "In Suppliers, open Settings to configure your business in one place: profile, external calendars, automatic answers to regular customers and payments; when online payments are on, your earnings are there too.",
           "In your profile, set where you work: comuni from the official list and, if the feature is on for your organization, a whole region or a zone within some km of a comune. A property in that region or within that distance finds you even when its comune is not among the ones you chose; the distance is measured from the property's position or, if it has none, from the centre of its comune. In the marketplace and guest portal setup, suppliers serving the municipality directly appear first, followed by radius matches with the nearest centre, then whole-region matches. The supplier ranking breaks ties.",
-          "Update your calendar and check conflicts before accepting work. The Suppliers iCal guide explains where to find external calendar links.",
+          "In Availability open Calendar sync and paste your external iCal link. Each timed appointment takes one place. To see jobs in your own calendar, create a private link and subscribe to it in Google, Apple or Outlook. CasaZen checks your calendar every 15 minutes. Your calendar may take longer. Check for conflicts before accepting a job.",
           "A suspended profile or incomplete activation may limit operations. Read the on-screen notice and contact the representative shown in the app.",
           "To request cleaning for a stay, open the booking and choose Request cleaning. Review the property, date and supplier. After submitting, open the request to check its status.",
-          "When you pay a marketplace supplier through CasaZen, the CasaZen guarantee is added to its price. CasaZen holds the payment for a day after the service: in the request choose All fine to pay the supplier at once, or Report a problem within that day. CasaZen decides the report and can refund all or part of the supplier’s price; CasaZen keeps the guarantee. Suppliers you invited yourself carry no guarantee.",
+          "When the marketplace supplier accepts, pay with Stripe in CasaZen. For a €200 supplier fee the commission is €20 and you pay €220. The supplier provides evidence after the service. You have one day to report a problem. Funds are released automatically if there is no dispute. Unlink the stay to book outside it.",
           "With your trusted suppliers (the ones you invited yourself) you can also write on WhatsApp: use Message on WhatsApp in the Supplier card of a job, in the job panel, in the ⋯ menu of the Jobs list or in the contacts of their page. With CasaZen marketplace suppliers you communicate only inside CasaZen, so they have no such button. The chat with that number opens in a new tab with a message already written: you send it yourself from WhatsApp or WhatsApp Business and then come back to CasaZen. The conversation stays in WhatsApp only, not in CasaZen, and does not change the request: times and amounts are confirmed with the request's buttons. The button appears only when there is a phone number; a number without an international prefix is taken as Italian.",
-          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange»."
+          "The automatic cleaning at check-out is created by a routine for the supplier set in the property page, under «Cleaning at check-out»: one of your trusted suppliers or a supplier of the CasaZen marketplace. Whoever cleans is always a supplier: even a member of your staff is registered as a supplier. The supplier works in the currency of the property (the agreed price, payments and commissions are in that currency and nothing is converted) and receives the request, which they must accept: until they accept it, the cleaning is not confirmed. If it is one of your trusted suppliers assigned to the property, who has switched on automatic acceptance and is free in their calendar at that time, the cleaning is accepted right away; a marketplace supplier must always answer. If the cleaning cannot be created, the stay stays in the to do list as «Cleaning to arrange».",
+          "In Settings, open Invoicing and save your tax details. To have CasaZen submit your documents to SDI and preserve them, activate the paid module and confirm your mandate. Download the XML for manual invoices and handle submission and preservation yourself. For rejected invoices, correct the details and retry. Check each document for its preservation receipt."
         ]
       },
       "troubleshooting": {
@@ -28211,14 +28268,15 @@
       "serviceUnavailable": "The supplier no longer offers this service: choose another one.",
       "slotRequired": "Choose one of the free times.",
       "slotTaken": "This time has just been taken: choose another one.",
-      "stayMismatch": "The stay you chose is not of this property: choose it again.",
+      "stayMismatch": "This stay is unavailable for this property. Choose another stay or select “Independent request”.",
       "supplierInactive": "This supplier is not available right now: choose another one.",
       "supplierOutsideComune": "This supplier does not work in the comune of the property: choose another one.",
       "supplierRequired": "Choose the supplier.",
       "timeInvalid": "The time you chose is not valid: choose another one.",
       "timePast": "That time has already passed: choose a later one.",
       "timeRequired": "Enter the start time.",
-      "urgencyRequired": "Choose how urgent it is."
+      "urgencyRequired": "Choose how urgent it is.",
+      "outsideStay": "Choose a time between arrival and departure days or select “Independent request” to unlink this stay."
     },
     "finish": "Send the request",
     "finishExternal": "I chose a partner",
@@ -28252,8 +28310,8 @@
       "houseOnly": "The house only, no stay",
       "notes": "Notes",
       "price": "Price",
-      "priceEstimate": "Estimate: {{price}}. When the work is done the supplier gives the final amount.",
-      "priceFrom": "{{price}}. The total depends on the work and the supplier gives it.",
+      "priceEstimate": "Estimated total {{price}} (supplier {{net}} + 10% CasaZen fee of {{fee}}).",
+      "priceFrom": "{{price}}, including the 10% CasaZen fee.",
       "priceQuote": "On quote. The supplier will send you the quote.",
       "priceTbd": "To be agreed with the supplier.",
       "sees": {
@@ -28277,7 +28335,8 @@
       "what": "What is needed",
       "when": "When",
       "where": "Where",
-      "who": "Who"
+      "who": "Who",
+      "priceBreakdown": "Supplier {{net}} + 10% CasaZen fee {{fee}}"
     },
     "service": {
       "legend": "Kind of work"
@@ -28342,8 +28401,8 @@
     "when": {
       "day": "Day of the work",
       "stay": "Link to a stay",
-      "stayHint": "Optional: without one, the request is about the house only.",
-      "stayNone": "No stay: the house only",
+      "stayHint": "Linking a stay limits the dates to the arrival and departure days and the days in between.",
+      "stayNone": "Independent request, no linked stay",
       "window": {
         "both": "That day the guests leave by {{from}} and the next ones arrive from {{to}}: for cleaning, {{from}}–{{to}} is the advised window.",
         "defaults": "Default hours: check-out by {{checkOut}}, check-in from {{checkIn}}.",
@@ -29485,7 +29544,9 @@
       "shortRent": "Short rentals",
       "longRent": "Long rentals",
       "ai": "AI PMS",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "platformInvoices": "CasaZen invoices",
+      "organizationInvoices": "Issued invoices"
     },
     "dayDeck": {
       "title": "A day with CasaZen AI",
@@ -30794,7 +30855,9 @@
       "homes": "Homes",
       "why": "Why book here",
       "zones": "Areas",
-      "faq": "Questions"
+      "faq": "Questions",
+      "platformInvoices": "CasaZen invoices",
+      "organizationInvoices": "Issued invoices"
     },
     "why": {
       "eyebrow": "Book with your host",
@@ -32010,7 +32073,7 @@
       "rate": {
         "free": "Until {{day}} CasaZen keeps no commission on online payments.",
         "none": "CasaZen keeps no commission on online payments.",
-        "normal": "CasaZen keeps {{percent}} % of online payments."
+        "normal": "CasaZen adds {{percent}} % to your net amount and retains that commission from the customer payment."
       },
       "state": {
         "in_review": "Under review by CasaZen",
@@ -32136,7 +32199,18 @@
           "overlap": "{{day}}: two bands cannot overlap."
         },
         "removeBand": "Remove band {{n}} of {{day}}",
-        "title": "Your working hours"
+        "title": "Your working hours",
+        "units": "Places",
+        "capacity": "{{day}}, band {{n}}: simultaneous bookings",
+        "capacityHelp": "Set the number of simultaneous jobs or packages for each time band, from 1 to 10. Each booking takes one place.",
+        "daily": "Maximum bookings per day",
+        "invalidDaily": "Enter 1 to 50 bookings per day.",
+        "invalidCapacity": "Enter 1 to 10 places per band.",
+        "remaining_one": "{{count}} place left",
+        "remaining_other": "{{count}} places left",
+        "check": "Check places by service",
+        "soldOut": "No times available for this service.",
+        "missingDuration": "No services with a duration."
       },
       "legend": {
         "events": "Jobs and commitments",
@@ -32206,7 +32280,7 @@
     },
     "workingHoursLabel": "Hours",
     "calendarSyncTitle": "Calendar Sync",
-    "calendarSyncDescription": "Choose how to manage your availability. Zero effort after initial setup.",
+    "calendarSyncDescription": "Connect both calendars with iCal. CasaZen checks your external calendar every 15 minutes. Each timed event takes one place and all-day events close the day.",
     "connectCalendar": "Connect calendar",
     "icalFeed": "Connect your calendar",
     "icalFeedHint": "Paste the iCal link of the calendar you already use: CasaZen reads its events.",
@@ -32572,8 +32646,8 @@
         "clientUnknown": "Not given",
         "fromHost": "CasaZen host",
         "fromShowcase": "From your site",
-        "net": "Net {{amount}} after the commission",
-        "price": "Price",
+        "net": "You receive {{amount}}",
+        "price": "Customer total",
         "priceTbd": "To be agreed",
         "quoteWaiting": "Quote waiting",
         "urgency": "Urgency: {{level}}",
@@ -32628,7 +32702,7 @@
       },
       "list": {
         "columns": {
-          "price": "Price",
+          "price": "Net amount",
           "request": "Request",
           "source": "Where from",
           "state": "State",
@@ -32683,7 +32757,7 @@
           "you": "The customer has to pay for the job and mark the request as paid.",
           "youOnline": "The customer pays online through CasaZen: we let you know as soon as it happens."
         },
-        "holdWindow": "The customer has already paid and CasaZen holds the payment. When you mark the job as done, the customer has some time to confirm that all is well or to report a problem; then the payment is released.",
+        "holdWindow": "The customer has paid. Completing the job starts the dispute window.",
         "inProgress": {
           "client": "Sees that the job is under way.",
           "then": "Next: the customer sees that you are done.",
@@ -32734,22 +32808,33 @@
           "then": "Next: once you accept you see the customer’s address and contact details.",
           "title": "Answer the request",
           "you": "Accept if you can do the job, otherwise decline it and say why.",
-          "youQuote": "Answer with a quote: if the customer approves it, the job is accepted. If you do not need one, accept without a quote; if you cannot do it, decline and say why."
+          "youQuote": "Send a quote to agree on the price before accepting the job."
         },
         "unknown": {
           "client": "Sees the request in their list.",
           "title": "Follow the request",
           "you": "This request is in a state the app does not know yet: reload the page."
-        }
+        },
+        "prepayment": {
+          "title": "Waiting for Stripe confirmation",
+          "you": "Wait for payment confirmation before starting work.",
+          "client": "Pays by card on CasaZen."
+        },
+        "retained": {
+          "title": "Payment held by CasaZen",
+          "you": "You will receive the net amount after the dispute window closes unless an issue is raised.",
+          "client": "Can report an issue during the dispute window."
+        },
+        "afterCompletion": "CasaZen automatically transfers your net earnings via Stripe when the dispute window closes. A dispute pauses the transfer until a decision is made."
       },
       "payment": {
-        "agreed": "Agreed price",
-        "amount": "Amount",
+        "agreed": "Agreed supplier fee",
+        "amount": "Customer total",
         "commission": "CasaZen commission",
         "how": "How it is paid",
         "inside": "Online, through CasaZen",
         "late": "The customer is late with the payment.",
-        "lines": "What the price is made of",
+        "lines": "Supplier fee breakdown",
         "net": "Net pay",
         "outside": "Outside CasaZen",
         "paidAt": "Paid on",
@@ -32777,7 +32862,7 @@
           "Authorized": "Amount blocked on the customer’s card",
           "Disputed": "In dispute: CasaZen keeps holding the payment",
           "Failed": "Payment failed",
-          "Held": "Paid by the customer: CasaZen holds the funds until the confirmation or the release",
+          "Held": "Payment received and held by CasaZen",
           "NeedsReview": "Being checked by CasaZen",
           "Paid": "Paid",
           "PartiallyRefunded": "Partly refunded",
@@ -32794,7 +32879,12 @@
         "hostSaleFeeRefund": "Commission adjustment on the refund",
         "subNet": "Net {{amount}}",
         "title": "Payment and pay",
-        "tooSoon": "You sent a reminder a short while ago: you can try again tomorrow."
+        "tooSoon": "You sent a reminder a short while ago: you can try again tomorrow.",
+        "saleInvoice": "Supplier invoice",
+        "feeInvoice": "CasaZen commission invoice",
+        "credits": "Credit notes",
+        "invoicePending": "In preparation",
+        "invoiceReview": "Billing needs attention. Check tax details and Stripe settings."
       },
       "phase": {
         "backupAccepted": "Backup accepted",
@@ -32838,17 +32928,17 @@
           "otherTime": "{{when}}: another time, not held until the customer accepts",
           "sameTime": "The one of the request",
           "sentAt": "Sent",
-          "total": "Total",
+          "total": "Your net amount",
           "when": "When"
         },
         "terms": {
           "deadlineHost": "The host answers when they can: there is no deadline.",
           "deadlineShowcase": "The customer has a limited time to answer: then the request closes.",
-          "limit": "If you ask for more than the total once the job is done (by over 20 %), the customer has to confirm the amount before paying."
+          "limit": "The customer pays your fee plus a 10% CasaZen commission. The amount is fixed once paid."
         },
         "title": "Send a quote",
         "titleEdit": "Change the quote",
-        "total": "Total",
+        "total": "Your net amount",
         "update": "Update the quote",
         "when": {
           "day": "Day",
@@ -32893,6 +32983,15 @@
       "views": {
         "today": "Today’s",
         "week": "Next 7 days"
+      },
+      "evidence": {
+        "attached": "Photo attached. A report is optional.",
+        "choice": "Enter at least 10 letters or digits or attach a work photo (JPEG, PNG or WebP, up to 10 MB).",
+        "early": "You can complete this job from {{when}} (Rome time).",
+        "error": "Upload failed. Check the image format and size and try again.",
+        "photo": "Work photo",
+        "report": "Work report",
+        "required": "Describe the work in at least 10 letters or digits."
       }
     },
     "register": {
@@ -33080,7 +33179,7 @@
         "Copy the ICS URL",
         "Paste it in the CasaZen iCal dialog"
       ],
-      "syncFrequencyNote": "CasaZen syncs iCal feeds every 15 minutes. Changes made on the external calendar will appear within 15 minutes."
+      "syncFrequencyNote": "CasaZen checks external calendars every 15 minutes. Choose Sync now to refresh appointments. To see CasaZen jobs in your calendar, create a private link and add a subscription by URL in your app. Your app controls the refresh interval."
     },
     "statusLabel": {
       "Pending": "Pending",
@@ -33281,7 +33380,7 @@
         },
         "price": {
           "amount": "Amount",
-          "amountHint": "It is the starting price: supplements are added if the job is bigger.",
+          "amountHint": "Enter your net amount. CasaZen adds 10% to the service total, including any extras.",
           "hourlyAmount": "Hourly rate",
           "hourlyUnit": "Paid per hour",
           "modeLegend": "How you charge",
@@ -33390,7 +33489,7 @@
       },
       "table": {
         "duration": "Duration",
-        "price": "Price",
+        "price": "Net amount",
         "service": "Service",
         "status": "State"
       },
@@ -34322,7 +34421,19 @@
       "marketLoading": "Loading the marketplace…",
       "marketLoadError": "Could not load the marketplace.",
       "marketEmpty": "No suppliers available at the moment."
-    }
+    },
+    "exportCalendar": "Show CasaZen jobs in your calendar",
+    "exportInstructions": "In Google Calendar, Outlook or Apple Calendar, subscribe to a calendar by URL. The private link shows dates and times of open jobs without customer details. Your external calendar controls how often it updates. Check both calendars before confirming a last-minute booking.",
+    "exportOnce": "Copy the private link now. It is shown only once.",
+    "exportCreate": "Create private link",
+    "exportRotate": "Replace private link",
+    "exportRevoke": "Revoke private link",
+    "exportRevoked": "Link revoked",
+    "exportCopy": "Copy link",
+    "exportCopied": "Link copied",
+    "exportCopyManually": "Select and copy the link manually.",
+    "exportConfirm": "The current link will stop working immediately. To keep receiving updates, subscribe again with a new link.",
+    "exportError": "Could not update the link. Try again."
   },
   "supplierShowcase": {
     "notFound": "Supplier not found",
@@ -34472,7 +34583,7 @@
         "blocked": "Amount blocked on your card: {{amount}}.",
         "chargeIfAccepted": "We charge it only if {{name}} accepts. If it refuses, does not answer in time or you cancel first, the block is released and you pay nothing.",
         "failed": "The card was not accepted. Check the details or try another card.",
-        "held": "CasaZen holds the amount until you confirm all is fine or the time to report a problem ends: after the job we tell you until when.",
+        "held": "CasaZen holds the payment until the dispute window ends. We will tell you the deadline once the job is completed.",
         "submit": "Block {{amount}} and continue",
         "until": "Confirm it by {{time}}: after that, the time is free again and the block is released.",
         "working": "One moment…"
@@ -34974,7 +35085,9 @@
       "label": "Site menu",
       "services": "Services",
       "works": "Work",
-      "zones": "Areas"
+      "zones": "Areas",
+      "platformInvoices": "CasaZen invoices",
+      "organizationInvoices": "Issued invoices"
     },
     "offline": "You are offline: this is the last saved version. You need a connection to check the times and book.",
     "paused": {
@@ -35094,7 +35207,7 @@
             "title": "No charge"
           },
           "held": {
-            "text": "{{amount}} are charged and held by CasaZen. {{name}} receives them when you confirm all is fine or when the time to report a problem ends.",
+            "text": "CasaZen has collected {{amount}}. If no dispute is open, {{name}} receives the automatic transfer when the dispute window ends.",
             "title": "Amount charged and held by CasaZen"
           },
           "refunded": {
@@ -35287,7 +35400,10 @@
       "total": "Estimated total",
       "urgentFact": "Also available as an urgent job",
       "urgentLine": "Urgent job",
-      "where": "Where is the work done? (optional)"
+      "where": "Where is the work done? (optional)",
+      "commission": "CasaZen fee (10%)",
+      "supplierPrice": "Supplier service",
+      "feeIncluded": "Includes the 10% CasaZen fee"
     },
     "services": {
       "all": "All services",
@@ -35350,6 +35466,25 @@
       "title": "Do we come to you?",
       "tooMany": "Too many requests in a short time: try again in a minute.",
       "unknown": "We cannot say for sure for {{place}}: send a request on measure."
+    },
+    "billing": {
+      "title": "Invoice details",
+      "hint": "The supplier will issue the invoice to the person named above and send it to their email address.",
+      "countryCode": "Country of residence",
+      "fiscalCode": "Italian tax code",
+      "foreignId": "Foreign tax ID",
+      "address": "Billing address",
+      "city": "City of residence",
+      "province": "Province or region",
+      "postalCode": "Billing postal code",
+      "errors": {
+        "fiscalCode": "Check the Italian tax code, including its check character.",
+        "foreignId": "Use 4 to 40 letters or digits.",
+        "address": "Enter your street and house number.",
+        "city": "Enter your city.",
+        "postalCode": "Check the postal code. Italian postal codes have five digits.",
+        "province": "Enter the two-letter province code."
+      }
     }
   },
   "swiss": {
@@ -36655,7 +36790,9 @@
       "contract": "Contract",
       "dues": "Payments",
       "documents": "Documents",
-      "maintenance": "Maintenance"
+      "maintenance": "Maintenance",
+      "platformInvoices": "CasaZen invoices",
+      "organizationInvoices": "Issued invoices"
     },
     "contract": {
       "term": "From {{from}} to {{to}}",
@@ -37635,7 +37772,7 @@
     "included": "Included in your plan",
     "extras": "What else do you need?",
     "extrasDescription": "Select useful add-ons. Your summary updates as you choose.",
-    "proRequired": "Extras are available from Pro. Choose Pro or Scale to enable them.",
+    "proRequired": "Paid electronic invoicing is available from Starter. Other extras require Pro or Scale.",
     "unavailable": "Not available to purchase yet",
     "loading": "Loading plans and features…",
     "catalogError": "We could not load the catalog. Retry for current pricing and availability.",
@@ -37797,9 +37934,9 @@
     "total": "Total",
     "guarantee": "CasaZen guarantee included",
     "refunded": "Refunded",
-    "beforePayment": "The total includes the CasaZen guarantee. After you pay, CasaZen holds the amount for one day: during that time you can report a problem.",
+    "beforePayment": "The total includes the CasaZen guarantee. You have one day after the service is completed to report any issues.",
     "heldUntil": "CasaZen holds the payment until {{when}}. Then the supplier receives it, unless you reported a problem.",
-    "refundRule": "A report can get you a refund of all or part of the supplier’s price. CasaZen keeps the guarantee.",
+    "refundRule": "You can request a full or partial refund. CasaZen reviews the dispute before releasing funds.",
     "released": "The supplier has received the payment.",
     "error": "The operation could not be completed. Please try again.",
     "confirmOk": {
@@ -37882,5 +38019,82 @@
     "guestStay": "Hi {{name}}, I'm writing about your stay at {{property}} from {{from}} to {{to}}.",
     "guestStayNoProperty": "Hi {{name}}, I'm writing about your stay from {{from}} to {{to}}.",
     "greeting": "Hi {{name}},"
+  },
+  "eInvoice": {
+    "organizationDescription": "Manage invoices and credit notes issued by your organization and check SDI outcomes.",
+    "previous": "Previous page",
+    "next": "Next page",
+    "tab": "Invoicing",
+    "title": "Electronic invoicing",
+    "manage": "Manage the add-on and authorization for your invoices",
+    "active": "Paid add-on active",
+    "inactive": "Paid add-on inactive",
+    "manual": "Your invoices are generated. Without an active add-on and authorization, download the XML files, submit them to SDI and arrange compliant digital preservation yourself.",
+    "automatic": "You authorized CasaZen to submit invoices to SDI and preserve them digitally. Check the outcome for each document.",
+    "platform": "CasaZen always handles SDI submission and preservation for its own invoices, including commission invoices.",
+    "consent": "I authorize CasaZen to submit invoices to SDI and arrange legally compliant digital preservation on my behalf.",
+    "grant": "Confirm authorization",
+    "revoke": "Revoke authorization",
+    "revokeHint": "You will need to handle SDI submission and preservation of new documents yourself. Revoking authorization leaves the add-on subscription active.",
+    "revoked": "Authorization revoked on {{date}}",
+    "granted": "Authorization granted on {{date}}",
+    "saveFirst": "Complete and save your tax profile before granting authorization.",
+    "profile": "Issuer tax details",
+    "profileHint": "Enter the Italian registered address and tax details used to issue invoices. If your VAT number changes, you will need to grant authorization again.",
+    "vatError": "Check the 11 digits of your Italian VAT number.",
+    "regimeError": "Only RF01 and RF19 are supported.",
+    "regimeHint": "Enter RF01 for ordinary VAT or RF19 for the flat-rate regime.",
+    "stamp": "Confirm only if authorized. It may be required for invoices subject to stamp duty.",
+    "code": "SDI recipient code",
+    "codeError": "Enter the seven letters or digits of the recipient code.",
+    "pec": "Certified email (PEC)",
+    "save": "Save tax profile",
+    "saved": "Tax profile saved",
+    "loadError": "Unable to load invoice details.",
+    "saveError": "Unable to save. Check the details and try again.",
+    "documents": "Invoices and credit notes",
+    "refresh": "Refresh statuses",
+    "empty": "No documents yet.",
+    "invoice": "Invoice",
+    "credit": "Credit note",
+    "manualDocument": "Manual handling",
+    "manualHint": "Download the XML and arrange SDI submission and compliant digital preservation.",
+    "xml": "Download XML",
+    "blocked": "Submission blocked",
+    "awaitingReceipt": "Preservation awaiting confirmation.",
+    "preserved": "Preservation confirmed",
+    "receipt": "Preservation receipt {{receipt}}",
+    "reason": "Error code {{code}}",
+    "correctHint": "Check the error code and correct the tax details before retrying.",
+    "correctCustomer": "Correct customer details",
+    "customerHint": "Re-enter all details confirmed by the customer. Once saved you can retry submission.",
+    "customerName": "Full name",
+    "customerEmail": "Customer email",
+    "customerSaved": "Details updated. You can now retry submission.",
+    "retry": "Retry submission",
+    "retryNeeds": "To retry, save your profile and check that the add-on and authorization are active.",
+    "retryHint": "Retry submitting document {{number}} with the updated details? Its status will update when the service responds.",
+    "actionError": "Action failed. Refresh the status before trying again."
+  },
+  "hostQuote": {
+    "title": "Quote for {{price}}",
+    "accept": "Accept quote",
+    "reject": "Decline quote",
+    "payment": "After accepting, pay with Stripe before the supplier can start."
+  },
+  "fiscalAddon": {
+    "waiting": "Waiting for Stripe confirmation…",
+    "loading": "Checking the price…",
+    "unavailable": "Online activation is unavailable for this account.",
+    "perUnit": "{{price}} per unit per month",
+    "monthly": "{{price}} per month",
+    "included": "Including VAT",
+    "excluded": "Excluding VAT",
+    "checkout": "Stripe will ask you to confirm the monthly subscription. Authorise delegation separately.",
+    "charge": "Confirming adds the service to your monthly subscription. Stripe may immediately charge the saved payment method for the remainder of this period. Authorise delegation separately.",
+    "confirm": "Confirm purchase",
+    "cancel": "Cancel",
+    "buy": "Enable electronic invoicing",
+    "error": "Purchase unconfirmed. Check your subscription before trying again."
   }
 }

@@ -54,7 +54,7 @@ export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier): Comme
     : (tier === 'Pro' || tier === 'Scale') && addon.ownerOffer ? { ...addon, ...addon.ownerOffer } : addon);
 }
 export const signupRentalType = (selection: CommercialSelection): RentalType => selection.rentalArea ?? (selection.profile === 'long-rent' ? 'LongTerm' : 'ShortTerm');
-export const allowsExtras = (tier: PlanTier) => tier !== 'Starter';
+export const allowsExtras = (tier: PlanTier, code?: string) => tier !== 'Starter' || code === 'fiscal' || code === 'sdi';
 export function applicableAddons(addons: CommercialAddon[], area: RentalType) {
   const context = area === 'LongTerm' ? 'long-rent' : 'short-rent';
   return addons.filter(addon => area === 'Both' || addon.context === 'all' || addon.context === context);

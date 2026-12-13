@@ -17,13 +17,11 @@ const COUNTRY_ICONS = { IT: Landmark, CH: Mountain } as const;
 export function IssuerStep() {
   const { t } = useTranslation();
   const {
-    register,
     control,
     setValue,
     formState: { errors },
   } = useFormContext<BillingWizardValues>();
   const country = useWatch({ control, name: 'countryCode' });
-  const swiss = country === 'CH';
 
   const choose = (code: BillingCountry) => setValue('countryCode', code, { shouldDirty: true, shouldValidate: errors.countryCode !== undefined });
 
@@ -52,6 +50,16 @@ export function IssuerStep() {
         <FormFieldError error={errors.countryCode} />
       </div>
 
+      <IssuerIdentityFields swiss={country === 'CH'} />
+    </>
+  );
+}
+
+export function IssuerIdentityFields({ swiss }: { swiss: boolean }) {
+  const { t } = useTranslation();
+  const { register, formState: { errors } } = useFormContext<BillingWizardValues>();
+  return (
+    <>
       <Field label={t('billingWizard.issuer.legalName.label')} hint={t('billingWizard.issuer.legalName.hint')} error={errors.legalName}>
         <Input autoComplete="organization" data-testid="billing-legal-name" {...register('legalName')} />
       </Field>

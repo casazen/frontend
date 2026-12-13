@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { AgendaCapacity } from './agenda-capacity';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { dayStateOf, formatBands, type WorkingDayView } from '../lib/supplier-agenda';
@@ -14,6 +16,7 @@ interface AgendaDayViewProps {
 export function AgendaDayView({ day, today, pending, busy, onToggle }: AgendaDayViewProps) {
   const { t } = useTranslation();
   const state = dayStateOf(day);
+  const [showCapacity, setShowCapacity] = useState(false);
   const toggleable =
     !pending && day.date >= today && day.bands.length > 0 && (state === 'open' || state === 'closed' || state === 'closedByCalendar');
   const reopens = state !== 'open';
@@ -36,6 +39,13 @@ export function AgendaDayView({ day, today, pending, busy, onToggle }: AgendaDay
           </Button>
         ) : null}
       </div>
+
+      {day.date >= today && (
+        <details onToggle={(event) => setShowCapacity(event.currentTarget.open)}>
+          <summary className="cursor-pointer text-sm font-medium">{t('supplier.agenda.hours.check')}</summary>
+          {showCapacity && <AgendaCapacity date={day.date} />}
+        </details>
+      )}
 
       {day.events.length > 0 ? (
         <ul role="list" data-testid={`availability-events-${day.date}`} className="divide-y divide-border border-y border-border">

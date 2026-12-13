@@ -195,14 +195,18 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
 
       type('service-name', 'Pulizia a fondo');
       type('service-summary', 'Come dopo una ristrutturazione.');
-      type('service-amount', '60');
+      type('service-amount', '200');
       fireEvent.change(screen.getByTestId('service-unit'), { target: { value: 'PerSquareMeter' } });
       fireEvent.change(screen.getByTestId('service-duration'), { target: { value: '180' } });
       fireEvent.click(within(screen.getByTestId('service-vat')).getByRole('switch'));
 
       await waitFor(() => expect(within(preview).getByTestId('service-preview-name')).toHaveTextContent('Pulizia a fondo'));
       expect(within(preview).getByTestId('service-preview-summary')).toHaveTextContent('Come dopo una ristrutturazione.');
-      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 60 € al m² · 3 h');
+      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 220 € al m² · 3 h');
+      const amounts = screen.getByTestId('supplier-price-breakdown');
+      expect(amounts).toHaveTextContent('200 €');
+      expect(amounts).toHaveTextContent('20 €');
+      expect(amounts).toHaveTextContent('220 €');
       expect(within(preview).getByTestId('service-preview-notes')).toHaveTextContent('2 supplementi');
       expect(within(preview).getByTestId('service-preview-notes')).not.toHaveTextContent('IVA');
       expect(preview.querySelector('img')).toHaveAttribute('src', 'https://cdn.example/a.jpg');

@@ -56,7 +56,7 @@ const OPEN_ITEM: SupplierServiceRequest = {
   price: { amountCents: 5000 },
 };
 
-const TAKEN_ITEM: SupplierServiceRequest = { ...OPEN_ITEM, id: 'r-taken', status: 'PresoInCarico', phase: 'scheduled', contactDisclosed: true };
+const TAKEN_ITEM: SupplierServiceRequest = { ...OPEN_ITEM, id: 'r-taken', status: 'PresoInCarico', phase: 'scheduled', contactDisclosed: true, paymentMode: 'Online', payment: { status: 'Held' } };
 const REJECTED_ITEM: SupplierServiceRequest = { ...OPEN_ITEM, id: 'r-rejected', status: 'Rifiutato', phase: 'rejected', rejectionReason: 'Non disponibile' };
 
 const COUNTS: SupplierInboxCounts = { toAnswer: 1, awaitingCustomer: 0, scheduled: 1, toCollect: 0, archive: 1, paymentsLate: 0 };

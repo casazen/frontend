@@ -94,13 +94,13 @@ export function hasNoPrice(request: Pick<SupplierServiceRequest, 'price'>): bool
  * only the server's (`payment.canRecordOffline`), also with online payments off.
  */
 export function actionsOf(
-  request: Pick<SupplierServiceRequest, 'phase' | 'status' | 'price' | 'payment'> & Partial<Pick<SupplierServiceRequest, 'backup'>>,
+  request: Pick<SupplierServiceRequest, 'phase' | 'status' | 'price' | 'payment' | 'paymentMode'> & Partial<Pick<SupplierServiceRequest, 'backup'>>,
   options: { onlinePayments?: boolean } = {},
 ): RequestPlan {
   switch (phaseOf(request)) {
     case 'toAnswer':
       return hasNoPrice(request)
-        ? { primary: 'quote', secondary: 'reject', more: ['take'] }
+        ? { primary: 'quote', secondary: 'reject', more: request.paymentMode === 'Manual' ? ['take'] : [] }
         : { primary: 'take', secondary: 'reject', more: ['quote'] };
     case 'backupWaiting':
       return { primary: 'acceptBackup', secondary: 'reject', more: [] };
@@ -111,14 +111,16 @@ export function actionsOf(
     case 'quotePending':
       return { more: ['editQuote', 'withdrawQuote'] };
     case 'scheduled':
+      if (request.paymentMode !== 'Manual' && request.payment?.status !== 'Held') return { more: ['cancel'] };
       return { primary: 'complete', secondary: 'cancel', more: [] };
     case 'inProgress':
+      if (request.paymentMode !== 'Manual' && request.payment?.status !== 'Held') return { more: [] };
       return { primary: 'complete', more: [] };
     case 'completed':
       return {
         more: [
           ...(options.onlinePayments && request.payment?.canRequest ? (['remindPayment'] as const) : []),
-          ...(request.payment?.canRecordOffline ? (['recordPayment'] as const) : []),
+          ...(request.paymentMode === 'Manual' && request.payment?.canRecordOffline ? (['recordPayment'] as const) : []),
         ],
       };
     default:

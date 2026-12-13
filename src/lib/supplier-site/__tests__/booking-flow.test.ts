@@ -26,6 +26,7 @@ const complete: BookingDraft = {
   startUtc: '2026-11-05T08:00:00.000Z',
   postalCode: '20900',
   address: ' Via Roma 1 ',
+  billing: { fiscalCode: 'RSSMRA85T10A562S', address: 'Via Lago 1', city: 'Como', postalCode: '22100', province: 'CO', countryCode: 'IT' },
   fullName: ' Anna Rossi ',
   email: ' anna@example.test ',
   phone: '+39 333 123 4567',
@@ -49,6 +50,7 @@ describe('the booking in five steps: what is sent to the server', () => {
       trap: '',
     });
 
+    expect(body.billing.address).toBe('Via Lago 1');
     expect(body.privacyAccepted).toBe(true);
     expect(body.privacyNoticeVersion).toBe('2026-11-v1');
     expect(body.website).toBe('');

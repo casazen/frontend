@@ -14,6 +14,8 @@ import { getServiceCategoryLabel } from '@/lib/i18n-labels';
 import { useServiceCategories } from '@/queries/use-service-categories';
 import { cn } from '@/lib/utils';
 import { SUPPLIER_SERVICE_WEEKDAYS, SUPPLIER_SUPPLEMENT_UNITS, type SupplierServiceWeekday } from '@/types/supplier-services';
+import { SupplierPriceBreakdown } from '../../components/supplier-price-breakdown';
+import { parseEuros } from '../lib/service-money';
 import { FIXED_PRICE_UNITS, type ServiceFormValues } from '../lib/service-form';
 import { formatDuration, formatNotice, priceUnitLabel, supplementUnitLabel, weekdayShort } from '../lib/service-labels';
 import { DURATION_CHOICES, NOTICE_CHOICES, SERVICE_LIMITS } from '../lib/service-limits';
@@ -222,6 +224,7 @@ export function PriceFields({ flat = false }: { flat?: boolean }) {
   const { register, control, formState } = useFormContext<ServiceFormValues>();
   const { errors } = formState;
   const mode = useWatch({ control, name: 'priceMode' });
+  const amount = useWatch({ control, name: 'amount' });
 
   return (
     <div className="min-w-0 space-y-6">
@@ -263,6 +266,7 @@ export function PriceFields({ flat = false }: { flat?: boolean }) {
         </div>
       )}
 
+      {mode !== 'quote' && <SupplierPriceBreakdown net={parseEuros(amount ?? '').cents} showNet />}
       <Controller
         control={control}
         name="pricesIncludeVat"

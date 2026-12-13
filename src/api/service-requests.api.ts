@@ -93,6 +93,12 @@ export async function acceptServiceRequestAsBackup(id: string): Promise<ServiceR
   return data;
 }
 
+export async function uploadServiceRequestPhoto(id: string, photo: File): Promise<void> {
+  const form = new FormData();
+  form.append('photos', photo);
+  await axios.post(`/service-requests/${id}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+}
+
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/complete`, { notes });
   return data;

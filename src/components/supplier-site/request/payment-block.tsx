@@ -74,6 +74,7 @@ export function PaymentBlock({ view, onWithdraw, pending }: PaymentBlockProps) {
           <div>
             <strong>{t(`${own}.${payment.status}.title`)}</strong>
             <p>{t(`${own}.${payment.status}.text`, { amount, name, refunded })}</p>
+            {payment.serviceInvoiceNumber ? <p>{t("supplier.requests.payment.saleInvoice")} · {payment.serviceInvoiceNumber}</p> : null}
             {payment.guaranteeCents ? (
               <p data-testid="supplier-request-guarantee">{t('serviceGuarantee.site.paid', { amount: siteMoney(payment.guaranteeCents) })}</p>
             ) : null}
