@@ -536,7 +536,7 @@ describe('ComplianceSummaryWidget traffic light', () => {
     renderWidget();
 
     fireEvent.click(await screen.findByTestId('compliance-summary-identity-link'));
-    expect(await screen.findByTestId('current-location')).toHaveTextContent('/app/short-rent/bookings/i1?tab=guest');
+    expect(await screen.findByTestId('current-location')).toHaveTextContent('/app/short-rent/bookings/i1?tab=guest&focus=arrival');
   });
 
   it('widget_TextsOfTheLights_AreAllInTheLocaleFilesAndHaveNoAccessibilityViolation', async () => {

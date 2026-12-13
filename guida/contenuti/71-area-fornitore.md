@@ -116,6 +116,8 @@ Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, all
 Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente», «Importo bloccato sulla carta del cliente», «Pagato dal cliente: CasaZen trattiene i fondi…», «Pagamento rilasciato», «In elaborazione», «Rimborsato» o «Rimborsato in parte», «In contestazione», «Il trasferimento non è ancora riuscito: CasaZen riprova», «In verifica da CasaZen».
 
 ### La commissione
+Quando è attiva la fatturazione elettronica di CasaZen, in **Impostazioni › Pagamenti** puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In **Impostazioni › Incassi** trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in **Account › Fatturazione e piano**. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
+
 Dove i pagamenti online sono attivi, in **Incassi** leggi la regola che vale per te, in una di queste forme: «Sui pagamenti online CasaZen trattiene il N %», «Fino al [giorno] CasaZen non trattiene commissione sui pagamenti online» (periodo gratuito) oppure «Sui pagamenti online CasaZen non trattiene commissione». Ogni lavoro mostra **Lordo**, **Commissione** e **Netto**. Nella richiesta leggi «Netto € … dopo la commissione». Sugli incassi registrati fuori da CasaZen la commissione non c'è («CasaZen non trattiene nessuna commissione su questo incasso»).
 
 ### Segnalazioni dei clienti

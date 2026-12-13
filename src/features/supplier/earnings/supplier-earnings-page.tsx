@@ -7,6 +7,8 @@ import { ListView } from '@/components/shared/list-view/list-view';
 import { useListState } from '@/components/shared/list-view/use-list-state';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { SupplierPlatformInvoices } from '@/features/platform-fiscal/platform-fiscal-page';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useListViewsScope } from '@/hooks/use-list-views-scope';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useSupplierCurrency } from '@/queries/supplier/use-profile';
@@ -21,6 +23,7 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function SupplierEarningsPage() {
   const { t, i18n } = useTranslation();
+  const { flags } = useFeatureFlags();
   const locale = i18n.language;
   const currency = useSupplierCurrency();
   const list = useSupplierEarningsList();
@@ -127,6 +130,7 @@ export function SupplierEarningsPage() {
         viewsScope={viewsScope}
         testId="supplier-earnings-list"
       />
+      {flags.platformFiscalAutomation && !clientId && <SupplierPlatformInvoices />}
     </div>
   );
 }

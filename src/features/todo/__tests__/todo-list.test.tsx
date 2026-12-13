@@ -194,7 +194,7 @@ describe('TodoListPage (NF-07, ADR-026)', () => {
 
     const [checkIn, , alloggiati] = cards();
     expect(within(alloggiati).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/alloggiati');
-    expect(within(checkIn).getByRole('link', { name: /^Fallo ora/ })).toHaveAttribute('href', '/app/short-rent/bookings/b-3/check-in');
+    expect(within(checkIn).getByRole('link', { name: 'Gestisci identità e accesso' })).toHaveAttribute('href', '/app/short-rent/bookings/b-3?tab=guest&focus=arrival');
   });
 
   it('TodoListPage_UnknownAction_CannotBeDismissedWithoutResolvingItsSource', () => {

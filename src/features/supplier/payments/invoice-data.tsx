@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { CommissionAddressForm } from './commission-address';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 
 const PROFILE_PATH = '/app/supplier/profile';
@@ -12,6 +14,7 @@ const PROFILE_PATH = '/app/supplier/profile';
  */
 export function InvoiceData() {
   const { t } = useTranslation();
+  const { flags } = useFeatureFlags();
   const { data, isLoading, isError, refetch } = useSupplierProfile();
   const notGiven = <span className="text-foreground/70">{t('supplier.payments.invoice.notGiven')}</span>;
 
@@ -40,6 +43,7 @@ export function InvoiceData() {
       ) : isLoading ? (
         <SkeletonLine lines={2} label={t('supplier.payments.invoice.loading')} />
       ) : null}
+      {data?.orgId && flags.platformFiscalAutomation && <CommissionAddressForm key={data.orgId} orgId={data.orgId} />}
     </PlainSection>
   );
 }

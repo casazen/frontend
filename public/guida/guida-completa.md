@@ -2274,7 +2274,7 @@ Ti serve: il permesso di modificare «Prenotazioni e calendario»; una prenotazi
 4. Per ricordarlo a chi non ha compilato premi «Invia sollecito».
 Un nuovo link sostituisce quello di prima, che smette di funzionare. Sotto il link vedi se l'email è «inviata», «in coda» o «non inviata» e perché (indirizzo mancante, rifiutato dal servizio email…). Il link si può mandare solo quando il check-in è aperto: altrimenti la scheda dice che per ora non si può emettere un nuovo link.
 Per un arrivo imminente con check-in incompleto, «Sollecita via email» rimanda il link all’ospite. Se l’indirizzo è stato rifiutato, usa «Copia link» per inoltrarlo nella chat della prenotazione. Se la funzione è attiva e hai i permessi, il riquadro «Completa il check-in dall’agenzia» è disponibile da due giorni prima dell’arrivo, anche se il primo o il secondo sollecito non è stato consegnato. Completa i dati mancanti e verifica l’identità dell’ospite, poi scegli «Conferma e sblocca il codice». Con «Mostra il codice» lo consulti nella prenotazione.
-Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in Da fare › Arrivi. Seleziona Gestisci identità e accesso per sollecitare l’ospite, aprire la verifica se è in attesa di un operatore e gestire il codice. Le azioni per l’identità restano disponibili anche se l’ospite ha già inviato il modulo. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di arrivo nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta affinché l’agenzia contatti l’ospite per completare l’identificazione e il check-in.
+Dall’orario di check-in, un soggiorno con identificazione o check-in in sospeso compare in Da fare › Arrivi. Se serve la decisione di un operatore, Apri la verifica mostra in Verifiche la sola prenotazione selezionata. Con Mostra tutte le verifiche torni alla coda completa. Se mancano il selfie o i dati, seleziona Gestisci identità e accesso per contattare l’ospite o avviare lo sblocco manuale. Le azioni per l’identità restano disponibili anche se l’ospite ha già inviato il modulo. Dove è attivo l’invio automatico del codice di ingresso, l’ospite lo riceve all’orario di check-in impostato per l’immobile nei canali disponibili e può consultarlo nel portale ospiti. L’attività resta aperta affinché l’agenzia contatti l’ospite per completare l’identificazione e il check-in.
 
 #### Capire a che punto è il check-in online
 
@@ -7409,6 +7409,7 @@ Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente
 
 #### La commissione
 
+Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
 Dove i pagamenti online sono attivi, in Incassi leggi la regola che vale per te, in una di queste forme: «Sui pagamenti online CasaZen trattiene il N %», «Fino al [giorno] CasaZen non trattiene commissione sui pagamenti online» (periodo gratuito) oppure «Sui pagamenti online CasaZen non trattiene commissione». Ogni lavoro mostra Lordo, Commissione e Netto. Nella richiesta leggi «Netto € … dopo la commissione». Sugli incassi registrati fuori da CasaZen la commissione non c'è («CasaZen non trattiene nessuna commissione su questo incasso»).
 
 #### Segnalazioni dei clienti
@@ -10176,7 +10177,8 @@ Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 #### Dove scarico le fatture dell'abbonamento?
 
-Dal portale di fatturazione di Stripe: «Apri il portale di pagamento sicuro» in Amministrazione › Fatturazione.
+In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
+L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Lo staff segue entrambi i percorsi in Amministrazione › Fatture CasaZen. Da Scarti SdI prende in carico il documento, verifica il codice di scarto e corregge il recapito, la partita IVA o il codice fiscale prima del nuovo invio. Nello storico restano le versioni dell’XML e gli esiti. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
 #### Ho più immobili di quelli del piano. Cosa succede?
 
