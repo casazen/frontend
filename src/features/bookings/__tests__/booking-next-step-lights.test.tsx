@@ -230,7 +230,7 @@ describe('BookingNextStep and the compliance lights of the stay', () => {
     expect(line).toHaveAttribute('data-action', 'VerifyIdentity');
     expect(within(line).getByRole('img', { name: "In corso: Aspettiamo il selfie dell'ospite prima dell'arrivo." })).toHaveTextContent('In corso');
     expect(line).toHaveTextContent("Identità dell'ospite");
-    expect(within(line).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=guest`);
+    expect(within(line).getByTestId('compliance-line-action')).toHaveAttribute('href', `/app/short-rent/bookings/${BOOKING_ID}?tab=guest&focus=arrival`);
     expect(within(line).getByTestId('compliance-line-action')).toHaveTextContent("Controlla l'identità");
   });
 
