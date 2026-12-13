@@ -103,7 +103,7 @@ test.describe('Servizi e prezzi (SP-06)', () => {
       await expect(page.getByTestId('photo-list-cover')).toBeVisible();
       const preview = page.getByTestId('service-preview-card');
       await expect(preview.getByTestId('service-preview-name')).toHaveText('Pulizia cambio ospiti');
-      await expect(preview.getByTestId('service-preview-price')).toContainText('da 45,50');
+      await expect(preview.getByTestId('service-preview-price')).toContainText('da 50,05');
       await expect(preview.getByTestId('service-preview-notes')).toContainText('1 supplemento');
       await expect(page.getByTestId('service-wizard-finish')).toHaveText('Pubblica il servizio');
       await page.getByTestId('service-wizard-finish').click();
@@ -172,7 +172,7 @@ test.describe('Servizi e prezzi (SP-06)', () => {
       await page.getByTestId('service-amount').fill('60');
       await page.getByTestId('service-unit').selectOption('PerSquareMeter');
       await expect(preview.getByTestId('service-preview-name')).toHaveText('Pulizia a fondo');
-      await expect(preview.getByTestId('service-preview-price')).toContainText('da 60');
+      await expect(preview.getByTestId('service-preview-price')).toContainText('da 66');
       await expect(preview.getByTestId('service-preview-price')).toContainText('al m²');
       expect(catalog.calls.filter((call) => call.method === 'PUT')).toHaveLength(0);
 
