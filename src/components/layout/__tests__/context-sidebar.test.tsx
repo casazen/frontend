@@ -99,6 +99,7 @@ describe('ContextSidebar (UI-04a)', () => {
     renderSidebar('admin', '/app/admin');
 
     expect(within(screen.getByTestId('area-header')).getByText('Console staff')).toBeInTheDocument();
+    expect(screen.getByText('CasaZen · Accesso riservato')).toBeInTheDocument();
     expect(screen.queryByText('v1.0.0 · Admin')).not.toBeInTheDocument();
   });
 

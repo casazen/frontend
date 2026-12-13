@@ -83,7 +83,8 @@ describe('BottomNav (UI-04b)', () => {
     it('BottomNav_EveryArea_KeepsToFourDestinationsAtMost', () => {
       arrange(['admin']);
       renderBar('admin');
-      expect(labels()).toEqual(['Cruscotto', 'Utenti', 'Fornitori', 'Processi']);
+      expect(labels()).toEqual(['Cruscotto', 'Utenti', 'Workspace', 'Fatture']);
+      expect(within(bar()).getByRole('link', { name: 'Fatturazione e SdI' })).toHaveAttribute('href', '/app/admin/billing');
       cleanup();
 
       arrange(['supplier']);

@@ -166,6 +166,9 @@ function OperationsCard() {
         <p className="text-sm text-muted-foreground">{t('admin.integrations.operations.description')}</p>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
+        <Button asChild variant="outline" size="sm">
+          <Link to="/app/admin?otaStatus=failed">{t('admin.dashboard.ota.title')}</Link>
+        </Button>
         {links.map((entry) => (
           <Button key={entry.path} asChild variant="outline" size="sm">
             <Link to={entry.path}>{getNavLabel(entry, t)}</Link>

@@ -22,13 +22,13 @@ export function DeactivateUserDialog({ user, open, onOpenChange }: DeactivateUse
   const { mutate: deactivate, isPending } = useDeactivateUser();
 
   function handleConfirm() {
-    if (!user) return;
+    if (!user || isPending) return;
     deactivate(user.id, { onSuccess: () => onOpenChange(false) });
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={(next) => { if (!isPending) onOpenChange(next); }}>
+      <DialogContent className="[overflow-wrap:anywhere]">
         <DialogHeader>
           <DialogTitle>{t('admin.users.deactivateDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -39,8 +39,8 @@ export function DeactivateUserDialog({ user, open, onOpenChange }: DeactivateUse
             })}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="gap-2">
+          <Button variant="outline" disabled={isPending} onClick={() => onOpenChange(false)}>
             {t('admin.users.deactivateDialog.cancel')}
           </Button>
           <Button variant="destructive" onClick={handleConfirm} disabled={isPending}>

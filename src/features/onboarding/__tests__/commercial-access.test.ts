@@ -14,6 +14,11 @@ describe('workspace subscription access', () => {
     }
   });
 
+  it('keeps staff reference data independent of the host compliance add-on', () => {
+    expect(commercialRouteAllowed(base, '/app/admin/compliance/tax-rates')).toBe(true);
+    expect(commercialRouteAllowed(base, '/app/short-rent/compliance/tax-rates')).toBe(false);
+  });
+
   it('preserves billing, personal profiles and the separate staff and supplier consoles', () => {
     for (const path of ['/app/account/billing?checkout=success', '/app/long-rent/settings/plan', '/app/short-rent/profile', '/app/admin/compliance/tax-rates', '/app/supplier/services']) {
       expect(commercialRouteAllowed(undefined, path)).toBe(true);

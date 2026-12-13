@@ -273,25 +273,3 @@ export async function mockBillingSubscription(
     });
   });
 }
-
-export async function mockAdminUpdateOrgPlan(page: Page): Promise<void> {
-  await page.route('**/api/admin/orgs/*/plan', async (route) => {
-    if (route.request().method() !== 'PATCH') {
-      await route.fallback();
-      return;
-    }
-
-    const payload = route.request().postDataJSON() as { planTier?: PlanTier };
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({
-        orgId: 'org-target',
-        planTier: payload.planTier ?? 'Pro',
-        limits: { maxProperties: 50 },
-        usage: { properties: 0 },
-        canAddProperty: true,
-      }),
-    });
-  });
-}

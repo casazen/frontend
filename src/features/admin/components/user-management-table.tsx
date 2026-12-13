@@ -1,146 +1,150 @@
-import { useState } from 'react';
-import { Monogram } from '@/components/shared/monogram';
+import { useMemo, useState } from 'react';
+import { Ban, ShieldCheck, Trash2, UserCheck, Users, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Monogram } from '@/components/shared/monogram';
+import { defineList } from '@/components/shared/list-view/define-list';
+import { ListView } from '@/components/shared/list-view/list-view';
+import { useListState } from '@/components/shared/list-view/use-list-state';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { StatusBadge } from '@/components/shared/status/status-badge';
 import { formatUserDisplayName } from '@/lib/user-display';
 import { ChangeRoleDialog } from './change-role-dialog';
-import { ChangeOrgPlanDialog } from './change-org-plan-dialog';
 import { DeactivateUserDialog } from './deactivate-user-dialog';
 import { DeleteUserDialog } from './delete-user-dialog';
-import type { UserSummary } from '@/types';
-import { getPlanTierLabel, getRoleLabel } from '@/lib/i18n-labels';
-import { formatDate } from '@/lib/utils';
-import { useReactivateUser } from '@/queries/use-users';
+import type { UserRole, UserSummary } from '@/types';
+import { getRoleLabel } from '@/lib/i18n-labels';
+import { formatRomeDateTime } from '@/lib/stay-dates';
+import { useReactivateUser, useUsers } from '@/queries/use-users';
 
-interface UserManagementTableProps {
-  users: UserSummary[];
-  isLoading: boolean;
-}
+const PAGE_SIZE = 20;
+const ROLES: UserRole[] = ['Admin', 'PropertyOwner', 'PropertyManager', 'Guest', 'Staff', 'LongTermLandlord', 'Supplier', 'None'];
 
-export function UserManagementTable({ users, isLoading }: UserManagementTableProps) {
-  const { t } = useTranslation();
+export function UserManagementTable({ viewerId }: { viewerId?: string }) {
+  const { t, i18n } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const orgId = params.get('orgId') || undefined;
   const [roleTarget, setRoleTarget] = useState<UserSummary | null>(null);
-  const [planTarget, setPlanTarget] = useState<UserSummary | null>(null);
   const [deactivateTarget, setDeactivateTarget] = useState<UserSummary | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserSummary | null>(null);
-  const { mutate: reactivate, isPending: isReactivating, variables: reactivatingId } = useReactivateUser();
+  const { mutate: reactivate, isPending: isReactivating } = useReactivateUser();
 
-  if (isLoading) {
-    return (
-      <div className="space-y-2">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </div>
-    );
+  const list = useMemo(() => defineList<UserSummary>({
+    key: 'admin-users',
+    title: t('admin.users.title'),
+    rowKey: (user) => user.id,
+    rowLabel: formatUserDisplayName,
+    search: { label: t('admin.users.searchPlaceholder'), placeholder: t('admin.users.searchPlaceholder') },
+    cardsUntil: 'xl',
+    csv: false,
+    filters: [
+      {
+        type: 'select', id: 'role', label: t('admin.users.table.role'), allLabel: t('admin.users.filter.allRoles'),
+        options: ROLES.map((value) => ({ value, label: getRoleLabel(value, t) })),
+      },
+      {
+        type: 'select', id: 'isActive', label: t('admin.users.table.status'), allLabel: t('admin.users.filter.allStatuses'),
+        options: [
+          { value: 'true', label: t('admin.users.filter.active') },
+          { value: 'false', label: t('admin.users.filter.inactive') },
+        ],
+      },
+    ],
+    columns: [
+      {
+        id: 'name', label: t('admin.users.table.name'), rowHeader: true, always: true, priority: 1,
+        render: (user) => {
+          const name = formatUserDisplayName(user);
+          return (
+            <span className="flex min-w-0 items-center gap-3">
+              <Monogram name={name} className="hidden size-9 rounded-full text-xs sm:flex" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                <span className="font-semibold">{name}</span>
+                {user.id === viewerId && <span className="ml-1 text-xs text-foreground/70">({t('admin.users.self')})</span>}
+                {user.email && user.email !== name && <span className="block text-sm font-normal text-foreground/70">{user.email}</span>}
+              </span>
+            </span>
+          );
+        },
+      },
+      {
+        id: 'role', label: t('admin.users.table.role'), default: true, priority: 2,
+        render: (user) => getRoleLabel(user.role, t),
+      },
+      {
+        id: 'workspace', label: t('admin.users.primaryWorkspace'), default: true, priority: 3,
+        render: (user) => user.orgId ? (
+          <Link className="inline-flex min-h-11 items-center text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline focus-visible:ring-2"
+            to={`/app/admin/workspaces?q=${encodeURIComponent(user.orgId)}`}>
+            {user.orgName || user.orgId}
+          </Link>
+        ) : t('admin.users.noWorkspace'),
+      },
+      {
+        id: 'isActive', label: t('admin.users.table.status'), default: true, cardStatus: true,
+        render: (user) => <StatusBadge kind="member" status={user.isActive ? 'Active' : 'Deactivated'} />,
+      },
+      {
+        id: 'createdAt', label: t('admin.users.table.createdAt'), default: true, priority: 4,
+        render: (user) => formatRomeDateTime(user.createdAt, i18n.language, { dateStyle: 'medium' }),
+      },
+    ],
+    primaryAction: (user) => user.isActive ? {
+      label: t('admin.users.table.roleAction'), icon: ShieldCheck, variant: 'soft', onSelect: () => setRoleTarget(user),
+    } : {
+      label: t('admin.users.table.reactivateAction'), icon: UserCheck, disabled: isReactivating, onSelect: () => reactivate(user.id),
+    },
+    menu: (user) => user.id === viewerId ? [] : [
+      ...(user.isActive ? [
+        { label: t('admin.users.table.deactivateAction'), icon: Ban, onSelect: () => setDeactivateTarget(user) },
+        'separator' as const,
+      ] : []),
+      { label: t('admin.users.table.removeAction'), icon: Trash2, danger: true, onSelect: () => setDeleteTarget(user) },
+    ],
+    empty: { icon: Users, title: t('admin.users.table.empty'), description: t('admin.users.emptyDescription') },
+  }), [t, i18n.language, viewerId, isReactivating, reactivate]);
+  const { state } = useListState(list);
+  const query = useUsers({
+    orgId,
+    search: state.q.trim() || undefined,
+    role: state.filters.role,
+    isActive: state.filters.isActive ? state.filters.isActive === 'true' : undefined,
+    page: state.page,
+    pageSize: PAGE_SIZE,
+  });
+
+  const orgName = query.data?.items.find((user) => user.orgId === orgId)?.orgName;
+
+  function clearWorkspace() {
+    const next = new URLSearchParams(params);
+    next.delete('orgId');
+    next.delete('page');
+    setParams(next);
   }
 
   return (
     <>
-      <div className="min-w-0 xl:overflow-x-auto">
-        <table aria-label={t('admin.users.title')} className="block w-full text-sm xl:table">
-          <thead className="max-xl:sr-only">
-            <tr className="border-b bg-surface-2 text-left text-xs text-foreground/80">
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.name')}</th>
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.email')}</th>
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.role')}</th>
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.plan')}</th>
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.status')}</th>
-              <th scope="col" className="px-2 py-3 pr-4 font-medium">{t('admin.users.table.createdAt')}</th>
-              <th scope="col" className="px-2 py-3 font-medium">{t('admin.users.table.actions')}</th>
-            </tr>
-          </thead>
-          <tbody className="grid gap-3 md:grid-cols-2 xl:table-row-group">
-            {users.map((user) => (
-              <tr key={user.id} className="grid min-w-0 grid-cols-2 items-start gap-3 rounded-xl border p-4 xl:table-row xl:border-x-0 xl:border-t-0 xl:p-0">
-                <th scope="row" className="col-span-2 text-left text-base font-semibold xl:px-2 xl:py-3 xl:text-sm">
-                  <span className="flex min-w-0 items-center gap-3">
-                    <Monogram name={formatUserDisplayName(user)} className="size-9 rounded-full text-xs" />
-                    <span className="min-w-0 break-words">{formatUserDisplayName(user)}</span>
-                  </span>
-                </th>
-                <td className="col-span-2 min-w-0 break-all text-foreground/75 xl:px-2 xl:py-3">{user.email || '—'}</td>
-                <td className="xl:px-2 xl:py-3">
-                  <span aria-hidden="true" className="mb-1 block text-xs text-foreground/70 xl:hidden">{t('admin.users.table.role')}</span>
-                  <Badge variant="outline">{getRoleLabel(user.role, t)}</Badge>
-                </td>
-                <td className="xl:px-2 xl:py-3">
-                  <span aria-hidden="true" className="mb-1 block text-xs text-foreground/70 xl:hidden">{t('admin.users.table.plan')}</span>
-                  <Badge variant="secondary">{user.planTier ? getPlanTierLabel(user.planTier, t) : '—'}</Badge>
-                </td>
-                <td className="xl:px-2 xl:py-3">
-                  <span aria-hidden="true" className="mb-1 block text-xs text-foreground/70 xl:hidden">{t('admin.users.table.status')}</span>
-                  <Badge variant={user.isActive ? 'success' : 'secondary'}>{t(user.isActive ? 'admin.users.table.active' : 'admin.users.table.inactive')}</Badge>
-                </td>
-                <td className="text-foreground/75 xl:px-2 xl:py-3">
-                  <span aria-hidden="true" className="mb-1 block text-xs xl:hidden">{t('admin.users.table.createdAt')}</span>
-                  {formatDate(user.createdAt)}
-                </td>
-                <td className="col-span-2 border-t pt-3 xl:border-0 xl:px-2 xl:py-3">
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setPlanTarget(user)}
-                      disabled={!user.orgId}
-                    >
-                      {t('admin.users.table.planAction')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setRoleTarget(user)}
-                    >
-                      {t('admin.users.table.roleAction')}
-                    </Button>
-                    {user.isActive ? (
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setDeactivateTarget(user)}
-                      >
-                        {t('admin.users.table.deactivateAction')}
-                      </Button>
-                    ) : (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => reactivate(user.id)}
-                        disabled={isReactivating && reactivatingId === user.id}
-                      >
-                        {t('admin.users.table.reactivateAction')}
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setDeleteTarget(user)}
-                    >
-                      {t('admin.users.table.removeAction')}
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-            {users.length === 0 && (
-              <tr>
-                <td colSpan={7} className="py-8 text-center text-muted-foreground">
-                  {t('admin.users.table.empty')}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <ChangeOrgPlanDialog
-        user={planTarget}
-        open={planTarget !== null}
-        onOpenChange={(open) => { if (!open) setPlanTarget(null); }}
+      {orgId && (
+        <Button variant="secondary" size="sm" className="max-w-full" onClick={clearWorkspace}>
+          <span className="truncate">{t('admin.workspaces.name')} · {orgName || orgId}</span>
+          <X aria-hidden="true" className="size-4 shrink-0" />
+          <span className="sr-only">{t('admin.users.removeWorkspace')}</span>
+        </Button>
+      )}
+      <ListView
+        list={list}
+        mode="server"
+        rows={query.data?.items ?? []}
+        totalCount={query.data?.totalCount}
+        pageSize={PAGE_SIZE}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        error={query.error}
+        errorTitle={t('admin.users.loadError')}
+        onRetry={() => void query.refetch()}
+        className="[&_nav]:flex-wrap"
+        testId="admin-users"
       />
-
       <ChangeRoleDialog
         user={roleTarget}
         open={roleTarget !== null}

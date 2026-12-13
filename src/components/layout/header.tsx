@@ -1,3 +1,6 @@
+import { CircleHelp, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { UserMenu } from '@/components/auth/user-menu';
 import { OrgBadge } from '@/components/org/org-badge';
 import { PHONE_QUERY, useMediaQuery } from '@/hooks/use-media-query';
@@ -16,18 +19,25 @@ interface HeaderProps {
 }
 
 export function Header({ search, notifications, help }: HeaderProps) {
+  const { t } = useTranslation();
   const { isReady } = useWorkspace();
   const shell = useAppShell();
   const isPhone = useMediaQuery(PHONE_QUERY);
 
   const phoneArea = isPhone ? shell?.contextKey : undefined;
+  const staff = shell?.contextKey === 'admin';
 
   return (
     <header
       data-testid={isReady ? 'app-ready' : undefined}
       className="safe-area-top sticky top-0 z-40 flex h-[var(--header-height)] items-center gap-1 border-b bg-card px-2 md:gap-3 md:px-6"
     >
-      {phoneArea ? <OrgBadge area={phoneArea} /> : null}
+      {staff ? (
+        <span className="flex min-w-0 flex-1 items-center gap-2 pl-2 font-semibold md:hidden">
+          <ShieldCheck className="size-5 shrink-0 text-primary" aria-hidden />
+          <span className="truncate">{t('areas.admin.name')}</span>
+        </span>
+      ) : phoneArea ? <OrgBadge area={phoneArea} /> : null}
       {search ? (
         <div data-testid="header-search" className="min-w-0 max-w-xl flex-[4] max-md:order-1 max-md:flex-none">
           {search}
@@ -36,8 +46,18 @@ export function Header({ search, notifications, help }: HeaderProps) {
       <div className="flex-1 max-md:hidden" />
       <div className="flex shrink-0 items-center gap-0 max-md:order-2 md:gap-2">
         {notifications}
-        {help}
-        {phoneArea ? null : <OrgBadge />}
+        {staff ? (
+          <Link to="/app/admin/help" aria-label={t('admin.guide.title')} title={t('admin.guide.title')}
+            className="flex size-11 items-center justify-center rounded-full hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+            <CircleHelp className="size-5" aria-hidden />
+          </Link>
+        ) : help}
+        {staff ? (
+          <span className="hidden items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-medium text-primary-text md:flex">
+            <ShieldCheck className="size-4" aria-hidden />
+            {t('admin.dashboard.role')}
+          </span>
+        ) : phoneArea ? null : <OrgBadge />}
         <UserMenu />
       </div>
     </header>

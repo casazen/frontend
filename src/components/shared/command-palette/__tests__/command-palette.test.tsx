@@ -53,6 +53,20 @@ describe('CommandPalette (UI-06)', () => {
     expect(shell.location()).toBe('/app/account/settings?portal=istat');
   });
 
+  it('keeps tenant search and settings out of the staff console for a user with several roles', async () => {
+    const search = vi.fn<RemoteCommandSource['search']>(async () => []);
+    await open(() => renderShell({
+      areas: ['admin', 'short-rent', 'account'],
+      hasPermission: () => true,
+      remoteSource: { debounceMs: 0, search },
+    }));
+    expect(box()).toHaveAttribute('placeholder', i18n.t('admin.dashboard.search'));
+    type('posti letto');
+    expect(screen.queryByRole('group', { name: i18n.t('accountSettings.title') })).not.toBeInTheDocument();
+    expect(await screen.findByTestId('command-palette-empty')).toHaveTextContent(i18n.t('admin.dashboard.searchHint'));
+    expect(search).not.toHaveBeenCalled();
+  });
+
   it('omits the agency settings index without agency settings permission', () => {
     renderShell({ areas: ['short-rent', 'account'], hasPermission: (_area, permission) => permission !== 'org.settings.manage' });
     ctrlK();

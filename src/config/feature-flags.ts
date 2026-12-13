@@ -123,7 +123,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * The agency plan (backend `AgencyTier`, ADR-010): owners' statements, wire transfers to the owners, withholding tax, internal staff
    * activities and trusted suppliers. Off until the product owner turns it on, and even then the backend answers only an org on the
    * Agency plan whose role holds the agency permission. While it is off the pages that read those endpoints («Ritenute d'acconto» and
-   * «Bonifici proprietari» of the administration, «Fornitori fidati» of short rents, «Rendiconti» and «Attività» of the staff console)
+   * «Bonifici proprietari» of the administration, «Fornitori fidati» of short rents, «Rendiconti» and «Attività» of the agency)
    * are in no menu and their addresses lead to the home of the area: before, they were shown to everyone and their first
    * read answered 403, which sent the whole app to the no-access page.
    */

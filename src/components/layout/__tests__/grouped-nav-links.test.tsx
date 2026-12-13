@@ -101,12 +101,13 @@ describe('GroupedNavLinks (UI-04a, UI-04b)', () => {
       expect(within(screen.getByRole('group', { name: 'Piattaforma' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
         'Cruscotto',
         'Utenti',
-        'Fornitori',
-        'Inviti',
+        'Workspace',
+        'Fatturazione e SdI',
       ]);
       expect(within(screen.getByRole('group', { name: 'Supporto' })).getAllByRole('link').map((item) => item.textContent)).toEqual([
+        'Fornitori',
+        'Inviti',
         'Richieste di aiuto',
-        'Attività',
       ]);
       expect(within(screen.getByRole('group', { name: 'Contenuti' })).getAllByRole('link').map((item) => item.textContent)).toEqual(['SEO & Contenuti']);
       expect(within(screen.getByRole('group', { name: 'Sistema' })).getAllByRole('link').map((item) => item.textContent)).toEqual([

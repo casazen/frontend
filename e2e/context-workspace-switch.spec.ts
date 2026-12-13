@@ -1,4 +1,4 @@
-import { mockEmptyAdminStats } from './helpers/admin-stats';
+import { mockAdminOverview } from './helpers/admin-overview';
 import { expect, test } from './test';
 import { demoUrl } from './helpers/demo-profile';
 import { mockLeasesApiEmpty } from './helpers/lease-api-mock';
@@ -72,9 +72,9 @@ test.describe('Context workspace switcher (#189)', () => {
   test('admin-only user lands in admin context', async ({ page }) => {
     // The dashboard of the console reads its numbers from the API: unanswered, the dev server answers with the page of the
     // app and the dashboard fails while the test looks at the menu (a race that made this test flaky).
-    await mockEmptyAdminStats(page);
+    await mockAdminOverview(page);
     await page.goto(demoUrl('/app/choose-context', 'admin'));
     await expect(page).toHaveURL(/\/app\/admin/);
-    await expect(page.getByRole('link', { name: 'Utenti' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Utenti', exact: true })).toBeVisible();
   });
 });

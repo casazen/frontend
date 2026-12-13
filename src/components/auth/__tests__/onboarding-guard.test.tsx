@@ -105,6 +105,7 @@ function renderGuard(path = '/app/short-rent/properties', guidedSetup = false) {
             <Route path="/account-inactive" element={<p data-testid="account-inactive-page">account disabled</p>} />
             <Route element={<OnboardingGuard />}>
               <Route path="/app/*" element={<WorkspaceProbe />} />
+              <Route path="/admin/*" element={<WorkspaceProbe />} />
             </Route>
           </Routes>
         </MemoryRouter>
@@ -289,6 +290,23 @@ describe('OnboardingGuard (PL-01)', () => {
     expect(screen.queryByTestId('onboarding-page')).not.toBeInTheDocument();
   });
 
+  it.each(['/app/admin', '/app/admin/workspaces', '/app/admin/billing', '/app/choose-context', '/admin/users'])(
+    'lets an admin reach %s despite a separate unpaid customer signup',
+    async (path) => {
+      mockAuth({ roles: ['PropertyOwner', 'Admin'] });
+      vi.mocked(UsersApi.getMe).mockResolvedValue(profile({ orgId: 'org-1', commercialSetupRequired: true }));
+      renderGuard(path);
+      expect(await screen.findByTestId('workspace')).toHaveTextContent(path);
+    },
+  );
+
+  it('still requires the customer setup on a host route of a multi-role admin', async () => {
+    mockAuth({ roles: ['PropertyOwner', 'Admin'] });
+    vi.mocked(UsersApi.getMe).mockResolvedValue(profile({ orgId: 'org-1', commercialSetupRequired: true }));
+    renderGuard('/app/short-rent');
+    expect(await screen.findByTestId('onboarding-page')).toBeInTheDocument();
+  });
+
   it('OnboardingGuard_AdminRoleOnlyInAccessToken_WaitsForRolesThenRendersAdminRoutes', async () => {
     let resolveRoles: (roles: string[]) => void = () => {};
     mockAuth({ tokenRoles: new Promise<string[]>((resolve) => (resolveRoles = resolve)) });
@@ -464,6 +482,15 @@ describe('OnboardingGuard supplier (SU-02)', () => {
 
     expect(await screen.findByTestId('claim-page')).toBeInTheDocument();
     expect(screen.queryByTestId('onboarding-page')).not.toBeInTheDocument();
+  });
+
+  it('keeps a pending supplier claim separate from an explicit staff link', async () => {
+    localStorage.setItem('cz-supplier-claim', JSON.stringify(pendingClaim));
+    mockAuth({ roles: ['Admin'] });
+    vi.mocked(UsersApi.getMe).mockResolvedValue(profile({ role: 'Admin' }));
+    renderGuard('/app/admin/billing');
+    expect(await screen.findByTestId('workspace')).toHaveTextContent('/app/admin/billing');
+    expect(localStorage.getItem('cz-supplier-claim')).toBeTruthy();
   });
 
   it('OnboardingGuard_ExpiredPendingClaim_IsDroppedAndOnboardingOpens', async () => {

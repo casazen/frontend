@@ -26,16 +26,11 @@ test.describe('Admin panel — auth-gate and shell', () => {
   });
 });
 
-test('admin reaches the filtered CIN and OTA records from their dashboard counts', async ({ page }) => {
+test('staff can still open the filtered CIN and channel reports', async ({ page }) => {
   test.setTimeout(90_000);
   await setDemoProfile(page, 'admin');
   await pinE2eLocale(page, 'it');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route('**/api/admin/stats', route => route.fulfill({ json: {
-    totalProperties: 42, activeProperties: 40, totalBookings: 150, bookingsThisMonth: 20,
-    upcomingCheckIns: 4, totalRevenue: 4000, cinCompliance: { total: 42, valid: 39, missing: 2, invalid: 1 },
-    otaSyncHealth: { synced: 10, failed: 21, neverSynced: 1 },
-  } }));
   await page.route('**/api/admin/cin-compliance?**', route => {
     const params = new URL(route.request().url()).searchParams;
     expect(params.get('cinStatus')).toBe('missing');
@@ -50,12 +45,10 @@ test('admin reaches the filtered CIN and OTA records from their dashboard counts
     return route.fulfill({ json: { items: [{ id: 'a', platform: 'Airbnb', propertyName: never ? 'Casa nuova' : `Casa in ritardo ${number}`,
       lastSyncAt: never ? null : '2026-11-18T12:00:00Z' }], totalCount: never ? 1 : 21, pageSize: 20, page: number } });
   });
-  await page.goto(demoUrl('/app/admin', 'admin'), { waitUntil: 'domcontentloaded' });
-  await page.getByRole('link', { name: /Mancanti 2/ }).click();
+  await page.goto(demoUrl('/app/admin/cin?cinStatus=missing', 'admin'), { waitUntil: 'domcontentloaded' });
   await expect(page.getByTestId('cin-status-filter')).toHaveValue('missing');
   await expect(page.getByText('Casa senza CIN')).toBeVisible();
-  await page.goBack();
-  await page.getByRole('link', { name: /In ritardo .*21/ }).click();
+  await page.goto(demoUrl('/app/admin?otaStatus=failed', 'admin'));
   await expect(page.getByRole('heading', { name: 'Casa in ritardo 1' })).toBeVisible();
   await page.getByRole('button', { name: 'Successiva' }).click();
   await expect(page.getByRole('heading', { name: 'Casa in ritardo 2' })).toBeVisible();
