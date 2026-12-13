@@ -25,20 +25,21 @@ interface PaymentPanelProps {
 export function PaymentPanel({ booking, returnUrl, error, onError, onSubmitted }: PaymentPanelProps) {
   const { t, i18n } = useTranslation();
   const { themeId, colorStyle } = useSiteAppearance();
+  const guarantee = booking.paymentOption === 'OnSite';
   const secret = booking.clientSecret || booking.setupIntentClientSecret || '';
 
   return (
     <div className="co-pay" data-testid="checkout-payment">
       <p className="co-pay__hold" role="status">
         <Clock aria-hidden />
-        <span>{t('publicCheckout.pay.hold')}</span>
+        <span>{guarantee ? t('publicCheckout.pay.saveCardNote') : t('publicCheckout.pay.hold')}</span>
       </p>
 
       {isDemoMode ? (
         <div className="space-y-4" data-testid="checkout-payment-step">
           <p className="text-sm text-[var(--cz-public-muted)]">{t('publicBooking.demoPaymentNote')}</p>
           <Button className="public-site-cta w-full border-0" onClick={() => onSubmitted('succeeded')}>
-            {t('publicBooking.payNow')}
+            {guarantee ? t('publicCheckout.pay.saveCard') : t('publicBooking.payNow')}
           </Button>
         </div>
       ) : secret ? (
@@ -47,6 +48,7 @@ export function PaymentPanel({ booking, returnUrl, error, onError, onSubmitted }
           stripeAccountId={booking.connectedAccountPublishableContext.stripeAccountId}
           clientSecret={secret}
           mode={booking.clientSecret ? 'payment' : 'setup'}
+          submitLabel={guarantee ? t('publicCheckout.pay.saveCard') : undefined}
           returnUrl={returnUrl}
           onSubmitted={onSubmitted}
           onError={onError}

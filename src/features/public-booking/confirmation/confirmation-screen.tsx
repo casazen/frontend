@@ -85,6 +85,7 @@ export function ConfirmationScreen({
   const times = stayTimes(property);
   const guests = outcome.numberOfAdults + outcome.numberOfChildren;
   const days = formatStayRangeLong(outcome.checkInDate, outcome.checkOutDate, locale);
+  const guarantee = outcome.paymentOption === 'OnSite';
   const deadline = outcome.expiresAt ? formatRomeDateTime(outcome.expiresAt, i18n.language) : '';
   const total = money(outcome.totalPrice, outcome.currency);
 
@@ -192,8 +193,9 @@ export function ConfirmationScreen({
     case 'processing':
       testId = 'checkout-outcome-processing';
       seal = 'clock';
-      title = t('publicBooking.outcome.processingTitle');
-      lead = pollingStopped ? t('publicBooking.outcome.processingSlowDescription') : t('publicBooking.outcome.processingDescription');
+      title = guarantee ? t('publicCheckout.pay.verifyingCard') : t('publicBooking.outcome.processingTitle');
+      lead = guarantee ? t('publicCheckout.pay.verifyingNote')
+        : pollingStopped ? t('publicBooking.outcome.processingSlowDescription') : t('publicBooking.outcome.processingDescription');
       actions = (
         <>
           {pollingStopped ? refreshAction(true) : <PollingNote />}
@@ -207,7 +209,10 @@ export function ConfirmationScreen({
       testId = view === 'failed' ? 'checkout-outcome-failed' : 'checkout-outcome-awaiting-payment';
       seal = 'card';
       title = view === 'failed' ? t('publicBooking.outcome.failedTitle') : t('publicBooking.outcome.awaitingPaymentTitle');
-      if (view === 'failed') {
+      if (guarantee) {
+        title = t('publicCheckout.pay.guaranteeTitle');
+        lead = deadline ? t('publicCheckout.pay.resumeNote', { time: deadline }) : t('publicCheckout.pay.saveCardNote');
+      } else if (view === 'failed') {
         lead = deadline ? t('publicBooking.outcome.failedDescription', { time: deadline }) : t('publicBooking.outcome.failedDescriptionNoTime');
       } else {
         lead = deadline
@@ -219,7 +224,7 @@ export function ConfirmationScreen({
           orgSlug={orgSlug}
           bookingId={outcome.bookingId}
           token={token}
-          label={view === 'failed' ? t('publicBooking.outcome.retryPayment') : t('publicBooking.outcome.completePayment')}
+          label={guarantee ? t('publicCheckout.pay.ctaGuarantee') : view === 'failed' ? t('publicBooking.outcome.retryPayment') : t('publicBooking.outcome.completePayment')}
           online={online}
           onSubmitted={onPaymentSubmitted}
           onUnavailable={onRefresh}
