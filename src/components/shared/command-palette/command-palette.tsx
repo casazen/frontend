@@ -141,11 +141,16 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const context = useCommandContext(contextKey);
+  const staff = contextKey === 'admin';
+  const placeholder = staff ? t('admin.dashboard.search') : t('commandPalette.placeholder');
   const registered = useRegisteredCommandSources();
   const settings = useAgencySettingsCommands();
-  const items = useMemo(() => [...buildCommandItems(context, registered), ...settings], [context, registered, settings]);
+  const items = useMemo(() => {
+    const commands = buildCommandItems(context, registered);
+    return staff ? commands : [...commands, ...settings];
+  }, [context, registered, settings, staff]);
   const prepared = useMemo(() => prepareCommands(items), [items]);
-  const remote = useRemoteCommands(query, remoteSource, context);
+  const remote = useRemoteCommands(query, staff ? undefined : remoteSource, context);
   const recentIds = useMemo(() => (userId ? readRecents({ userId, area: contextKey }) : []), [userId, contextKey]);
 
   const typed = query.trim() !== '';
@@ -247,8 +252,8 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
           aria-controls={hasRows ? listboxId : undefined}
           aria-activedescendant={activeDomId}
           aria-autocomplete="list"
-          aria-label={t('commandPalette.placeholder')}
-          placeholder={t('commandPalette.placeholder')}
+          aria-label={placeholder}
+          placeholder={placeholder}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="none"
@@ -309,9 +314,9 @@ function PaletteBody({ inputId, contextKey, userId, remoteSource, onChosen }: Pa
       ) : (
         <div data-testid="command-palette-empty" className="flex flex-col items-center gap-1 px-4 py-10 text-center">
           <p className="max-w-full break-words text-sm font-medium">
-            {typed ? t('commandPalette.noResults.title', { query: query.trim() }) : t('commandPalette.placeholder')}
+            {typed ? t('commandPalette.noResults.title', { query: query.trim() }) : placeholder}
           </p>
-          {typed ? <p className="text-sm text-foreground/70">{t('commandPalette.noResults.description')}</p> : null}
+          {typed ? <p className="text-sm text-foreground/70">{staff ? t('admin.dashboard.searchHint') : t('commandPalette.noResults.description')}</p> : null}
         </div>
       )}
 

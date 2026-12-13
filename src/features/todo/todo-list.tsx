@@ -27,7 +27,7 @@ const ACCOUNT = 'account';
  * object, by when and why, and "Fallo ora" opens the page where it is done; the list is read again after any write of the app, on the
  * window focus and every minute, so what the system closes by itself leaves it (ADR-026-R7). The server cuts the list at 50 items: from
  * there the page says "the first 50" and tells no total, and how many are urgent is the number of the menu (`/count` counts them all).
- * The staff page is `/app/admin/activities`.
+ * The staff page is `/app/account/people/activities`.
  */
 export function TodoListPage() {
   const { t, i18n } = useTranslation();

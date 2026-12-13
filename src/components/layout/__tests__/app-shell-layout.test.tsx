@@ -195,19 +195,26 @@ describe('AppShellLayout (UI-03)', () => {
     expect(screen.getByTestId('app-shell')).toHaveAttribute('data-context', contextKey);
     const heading = within(screen.getByRole('complementary')).getByTestId('area-header');
     expect(heading).toHaveTextContent(i18n.t(nameKey));
-    expect(heading).toHaveTextContent('Acme Stays');
+    if (contextKey === 'admin') {
+      expect(heading).not.toHaveTextContent('Acme Stays');
+      expect(screen.queryByTestId('org-badge')).not.toBeInTheDocument();
+      expect(screen.getByTestId('command-palette-trigger')).toHaveTextContent('Cerca nella console');
+    } else {
+      expect(heading).toHaveTextContent('Acme Stays');
+    }
   });
 
-  it('AppShellLayout_AdminArea_KeepsItsOwnFooterLabel', () => {
+  it('keeps staff navigation and help even when coming from agency settings', () => {
     renderInRouter(
-      <AppShellLayout contextKey="admin">
+      <AppShellLayout contextKey="admin" navigationContext="account">
         <p>pagina</p>
       </AppShellLayout>,
-      '/app/admin',
-      ['admin'],
+      '/app/admin?from=agency-settings',
+      ['admin', 'account'],
     );
 
-    expect(within(screen.getByRole('complementary')).queryByText(i18n.t('shell.adminFooter'))).not.toBeInTheDocument();
+    expect(within(screen.getByRole('complementary')).getByText(i18n.t('shell.adminFooter'))).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: i18n.t('admin.guide.title') })).toHaveAttribute('href', '/app/admin/help');
   });
 
   it('AppShellLayout_SupplierSuspended_ShowsTheSuspensionBannerInsideTheContent', () => {

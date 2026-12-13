@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgencyFinanceGate } from '@/components/finance/agency-finance-gate';
 import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -10,6 +11,15 @@ import { ActivityCard } from '@/components/activities/ActivityCard';
 import { useMyActivities } from '@/queries/internalActivities';
 
 export function StaffActivitiesPage() {
+  const { t } = useTranslation();
+  return (
+    <AgencyFinanceGate testId="agency-activities" title={t('activity.staff.title')} description={t('activity.staff.description')} loadingLabel={t('activity.staff.loading')}>
+      <AgencyActivities />
+    </AgencyFinanceGate>
+  );
+}
+
+function AgencyActivities() {
   const { t } = useTranslation();
   const { data: activities, isLoading, isError, error, refetch } = useMyActivities();
 
@@ -56,7 +66,7 @@ export function StaffActivitiesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('activity.staff.title')} description={t('activity.staff.description')} />
+      <PageHeader title={t('activity.staff.title')} description={t('activity.staff.description')} crumbs="auto" />
 
       <Card>
         <CardContent className="pt-6">

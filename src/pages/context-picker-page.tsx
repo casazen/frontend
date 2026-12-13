@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useWorkspace } from '@/hooks/use-workspace';
+import { useUserRoleState } from '@/hooks/use-user-roles';
+import { ROLE_LONG_TERM_LANDLORD, ROLE_PROPERTY_OWNER } from '@/lib/auth-roles';
 import { useEmptyWorkspaceRecovery } from '@/hooks/use-empty-workspace-recovery';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
@@ -16,9 +18,13 @@ export function ContextPickerPage() {
   const { contexts, isReady, setActiveContext } = useWorkspace();
   const { data: profile, isLoading: profileLoading } = useMe();
   const isRecovering = useEmptyWorkspaceRecovery(contexts.length, isReady);
-  const showHostSetup = !!profile && (!profile.orgId || profile.onboardingRequired === true);
+  const { roles, isResolved } = useUserRoleState();
+  const hasStaffArea = contexts.some((context) => context.contextKey === 'admin');
+  const hasHostRole = roles.includes(ROLE_PROPERTY_OWNER) || roles.includes(ROLE_LONG_TERM_LANDLORD);
+  const showHostSetup = !!profile && (!profile.orgId || profile.onboardingRequired === true) &&
+    (!hasStaffArea || hasHostRole || !!profile.rentalType);
 
-  if (!isReady || isRecovering || profileLoading) {
+  if (!isReady || isRecovering || profileLoading || (hasStaffArea && !isResolved)) {
     return <LoadingScreen message={t('shared.contextPicker.loading')} />;
   }
 

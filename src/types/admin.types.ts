@@ -1,25 +1,60 @@
-interface CinComplianceStats {
-  valid: number;
-  missing: number;
-  invalid: number;
-  total: number;
+import type { BillingSubscriptionStatus } from './billing.types';
+import type { PlanTier } from './org.types';
+
+// The directory returns enum names, while the shared subscription badge uses Stripe codes.
+export const SUBSCRIPTION_CODES = {
+  Active: 'active',
+  Trialing: 'trialing',
+  PastDue: 'past_due',
+  Incomplete: 'incomplete',
+  Unpaid: 'unpaid',
+  Canceled: 'canceled',
+  None: 'none',
+} as const satisfies Record<string, BillingSubscriptionStatus>;
+
+export interface AdminWorkspace {
+  id: string;
+  name: string;
+  slug: string;
+  orgType: 'Host' | 'Supplier';
+  isActive: boolean;
+  contactEmail: string | null;
+  createdAt: string;
+  activeMembers: number;
+  planTier: PlanTier;
+  paidTier: PlanTier;
+  effectiveTier: PlanTier;
+  availablePlanTiers: PlanTier[];
+  managedByStripe: boolean;
+  subscriptionStatus: keyof typeof SUBSCRIPTION_CODES;
+  currentPeriodEnd: string | null;
+  billingCountry: string | null;
+  invoiceCount: number;
 }
 
-interface OtaSyncHealth {
-  synced: number;
-  failed: number;
-  neverSynced: number;
-}
-
-export interface AdminStats {
-  totalProperties: number;
-  activeProperties: number;
-  totalBookings: number;
-  bookingsThisMonth: number;
-  upcomingCheckIns: number;
-  totalRevenue: number;
-  cinCompliance: CinComplianceStats;
-  otaSyncHealth: OtaSyncHealth;
+export interface AdminOverview {
+  totalUsers: number;
+  activeUsers: number;
+  totalWorkspaces: number;
+  activeWorkspaces: number;
+  activeSubscriptions: number;
+  trialingSubscriptions: number;
+  pastDueSubscriptions: number;
+  unpaidSubscriptions: number;
+  totalInvoices: number;
+  taxReview: number;
+  sdiManualRequired: number;
+  sdiQueued: number;
+  sdiReady: number;
+  sdiReview: number;
+  sdiRejected: number;
+  sdiDelivered: number;
+  sdiFailed: number;
+  sdiPending: number;
+  sdiSubmitted: number;
+  sdiManualIssued: number;
+  monthInvoices: number;
+  monthGrossEur: number;
 }
 
 export interface CinComplianceItem {

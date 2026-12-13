@@ -9992,7 +9992,8 @@ Se nome e indirizzo del sito sono ancora provvisori vedi «Scegli il nome e l'in
 
 #### Pagine di Amministrazione che non sono per gli utenti
 
-L'area «Console staff» (Cruscotto, Utenti, Fornitori, Inviti, Attività, SEO e Contenuti, Marketing, Conformità, Processi, Preparazione strutture, QR di invito e, in fondo, Impostazioni con Integrazioni, Ambiente demo, Configurazione AI, Tassa di Soggiorno, Dati normativi, Regioni ISTAT) è riservata al personale di CasaZen. Non serve a chi usa il prodotto e qui non è spiegata.
+La Console staff è riservata ai super amministratori di CasaZen. Da qui gestiscono gli utenti della piattaforma, i workspace e la fatturazione di CasaZen, compresi gli invii al Sistema di Interscambio. La guida dedicata è disponibile nella console.
+Se amministri un’agenzia con il piano Agency e la funzione è attiva, trovi le attività interne in Persone → Attività nell’area di amministrazione del tuo workspace.
 
 ### Come fare
 

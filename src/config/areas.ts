@@ -50,7 +50,7 @@ export const AREAS: Record<AppContextKey, AreaDefinition> = {
     key: 'admin',
     nameKey: 'areas.admin.name',
     descriptionKey: 'areas.admin.description',
-    icon: 'Settings',
+    icon: 'ShieldCheck',
     accent: 'admin',
     footerKey: 'shell.adminFooter',
   },

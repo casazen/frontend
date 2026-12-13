@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/client';
-import type { AdminStats, CinComplianceItem, JobStatus, Entitlement } from '@/types';
+import type { AdminOverview, CinComplianceItem, JobStatus, Entitlement } from '@/types';
 
 interface BackendPagedResult<T> {
   items: T[];
@@ -78,8 +78,8 @@ export interface SdiUsage {
 }
 
 export const AdminApi = {
-  getStats: (): Promise<AdminStats> =>
-    ApiClient.get<AdminStats>('/admin/stats'),
+  getOverview: (): Promise<AdminOverview> =>
+    ApiClient.get<AdminOverview>('/admin/overview'),
 
   getCinCompliance: (params?: CinComplianceQuery): Promise<CinCompliancePagedResult> =>
     ApiClient.get<BackendPagedResult<CinComplianceItem>>('/admin/cin-compliance', params).then(

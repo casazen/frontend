@@ -174,15 +174,15 @@ describe('route manifest: the staff queue of the assist requests (E10/F03/US03/T
   const assist = ROUTE_MANIFEST.find((candidate) => candidate.path === ASSIST_PATH);
   const staff = (_context: string, permission: string) => permission === 'admin.users.read';
 
-  it('RouteManifest_TheAssistQueue_IsTheFirstEntryOfSupportoOfTheStaffAreaBehindTheFlagAndAsksWhatTheOtherQueuePagesAsk', () => {
+  it('RouteManifest_TheAssistQueue_IsInSupportoOfTheStaffAreaBehindTheFlagAndAsksWhatTheOtherQueuePagesAsk', () => {
     expect(assist?.context).toBe('admin');
     expect(assist?.requiredPermissions).toEqual(['admin.users.read']);
     expect(assist?.featureFlag).toBe('octorateOnboarding');
     expect(assist?.navKey).toBe('nav.onboardingAssist');
     expect(assist?.navGroup).toBe('support');
     expect(assist?.navPlacement).toBe('primary');
-    expect(assist?.navOrder).toBe(4);
-    expect(assist?.icon).toBe('Wrench');
+    expect(assist?.navOrder).toBe(7);
+    expect(assist?.icon).toBe('HelpCircle');
     expect(assist?.icon && NAV_ICONS[assist.icon]).toBeDefined();
     expect(ONBOARDING_ROUTES.filter((route) => route.path === ASSIST_PATH)).toHaveLength(1);
   });

@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UsersApi } from '@/api/users.api';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { UsersApi, type GetUsersParams } from '@/api/users.api';
 import { OrgsApi } from '@/api/orgs.api';
 import type { RentalType, PlanTier, UserDetail, UserRole } from '@/types';
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
@@ -10,22 +10,22 @@ import { isDemoMode } from '@/config/demo.config';
 import { getDemoProfile } from '@/lib/demo-profile';
 
 const USERS_KEY = 'users';
+
+function refreshDirectory(queryClient: QueryClient) {
+  queryClient.invalidateQueries({ queryKey: [USERS_KEY] });
+  queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
+  queryClient.invalidateQueries({ queryKey: ['admin', 'workspaces'] });
+}
+
 const ME_KEY = 'me';
 
 export const ENTITLEMENT_QUERY_KEY = ['entitlement'] as const;
-
-interface GetUsersParams {
-  page?: number;
-  pageSize?: number;
-  role?: string;
-  isActive?: boolean;
-  search?: string;
-}
 
 export function useUsers(params?: GetUsersParams) {
   return useQuery({
     queryKey: [USERS_KEY, params],
     queryFn: () => UsersApi.getUsers(params ?? {}),
+    gcTime: 0,
   });
 }
 
@@ -83,9 +83,8 @@ export function useUpdateUserRoles() {
 
   return useMutation({
     mutationFn: ({ id, roles }: { id: string; roles: UserRole[] }) => UsersApi.updateRoles(id, roles),
-    onSuccess: (_result, { id }) => {
-      queryClient.invalidateQueries({ queryKey: [USERS_KEY] });
-      queryClient.invalidateQueries({ queryKey: [USERS_KEY, id, 'roles'] });
+    onSuccess: () => {
+      refreshDirectory(queryClient);
       toast.success(i18n.t('toast.roleUpdated'));
     },
     onError: (error) => {
@@ -132,7 +131,7 @@ export function useDeactivateUser() {
   return useMutation({
     mutationFn: (id: string) => UsersApi.deactivateUser(id),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [USERS_KEY] });
+      refreshDirectory(queryClient);
       // PL-03: the user is deactivated in CasaZen either way; Auth0 may still have to be updated by a retry.
       if (result?.auth0Synced === false) {
         toast.warning(i18n.t('toast.userDeactivatedAuth0NotSynced'));
@@ -152,7 +151,7 @@ export function useDeleteUser() {
   return useMutation({
     mutationFn: (id: string) => UsersApi.deleteRegisteredUser(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [USERS_KEY] });
+      refreshDirectory(queryClient);
       toast.success(i18n.t('toast.userRemoved'));
     },
     onError: (error) => {
@@ -167,7 +166,7 @@ export function useReactivateUser() {
   return useMutation({
     mutationFn: (id: string) => UsersApi.reactivateUser(id),
     onSuccess: (result) => {
-      queryClient.invalidateQueries({ queryKey: [USERS_KEY] });
+      refreshDirectory(queryClient);
       if (result?.auth0Synced === false) {
         toast.warning(i18n.t('toast.userReactivatedAuth0NotSynced'));
       } else {

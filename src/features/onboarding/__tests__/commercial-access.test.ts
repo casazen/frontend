@@ -3,6 +3,10 @@ import { buildDemoProfile } from '@/lib/demo-profile';
 import { commercialModuleForPath, commercialPartAllowed, commercialRouteAllowed } from '../commercial-access';
 const profile = { ...buildDemoProfile('short-stay'), commercialSignup: { profile: 'owner' as const, planTier: 'Pro' as const, rooms: 1, addons: ['channels'] }, commercialEnabledAddons: ['channels'] };
 describe('purchased modules and guided setup', () => {
+  it('keeps staff reference data independent of the host compliance add-on', () => {
+    expect(commercialRouteAllowed(profile, '/app/admin/compliance/tax-rates')).toBe(true);
+    expect(commercialRouteAllowed(profile, '/app/short-rent/compliance/tax-rates')).toBe(false);
+  });
   it('keeps the base workspace while exposing only purchased extra sections', () => {
     expect(commercialRouteAllowed(profile, '/app/short-rent/properties')).toBe(true);
     expect(commercialRouteAllowed(profile, '/app/short-rent/bookings')).toBe(true);

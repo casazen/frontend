@@ -81,10 +81,6 @@ export const platformFiscalApi = {
     }),
   closeMonth: (month: string) =>
     ApiClient.post<{ created: number }>(STAFF + '/months/' + encodeURIComponent(month) + '/close'),
-  manual: (id: string, reference: string) =>
-    ApiClient.post<void>('/admin/platform-invoices/' + encodeURIComponent(id) + '/sdi-manual-issued', {
-      reference,
-    }),
   xml: (scope: PlatformScope, id: string, revision?: number) =>
     ApiClient.getBlob(
       (registries[scope]) +

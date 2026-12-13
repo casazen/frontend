@@ -9,6 +9,7 @@ import { saveBlobAs } from '@/lib/file-download';
 import { todayInRome, utcStayDate } from '@/lib/stay-dates';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { SdiActionDialog } from '@/features/admin/components/sdi-action-dialog';
 
 const baseKey = ['platform-fiscal'] as const;
 const field = 'rounded-md border border-input bg-background px-3 py-2 text-sm';
@@ -48,9 +49,10 @@ function SaveXml({ scope, id, revision }: { scope: PlatformScope; id: string; re
     </span>
   );
 }
-function Detail({ id, close }: { id: string; close: () => void }) {
+export function PlatformFiscalDetail({ id, close }: { id: string; close?: () => void }) {
   const { t, i18n } = useTranslation();
   const cache = useQueryClient();
+  const [manual, setManual] = useState(false);
   const [input, setInput] = useState('');
   const [vatNumber, setVatNumber] = useState('');
   const [fiscalCode, setFiscalCode] = useState('');
@@ -61,26 +63,30 @@ function Detail({ id, close }: { id: string; close: () => void }) {
     gcTime: 0,
   });
   const action = useMutation({
-    mutationFn: (op: 'claim' | 'correct' | 'retry' | 'manual') =>
-      op === 'manual'
-        ? api.manual(id, input.trim())
-        : api.action(id, op, input.trim().toUpperCase(), vatNumber.trim(), fiscalCode.trim()),
+    mutationFn: (op: 'claim' | 'correct' | 'retry') =>
+      api.action(id, op, input.trim().toUpperCase(), vatNumber.trim(), fiscalCode.trim()),
     onSuccess: async () => {
       setInput('');
       setVatNumber('');
       setFiscalCode('');
-      await cache.invalidateQueries({ queryKey: baseKey });
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: baseKey }),
+        cache.invalidateQueries({ queryKey: ['admin', 'platform-invoices'] }),
+        cache.invalidateQueries({ queryKey: ['admin', 'overview'] }),
+      ]);
     },
   });
   const doc = detail.data?.invoice;
   return (
     <section className={section} aria-label={t('platformFiscal.detail')}>
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">{doc?.number || t('platformFiscal.detail')}</h2>
-        <Button variant="outline" onClick={close}>
-          {t('platformFiscal.close')}
-        </Button>
-      </div>
+      {close && (
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">{doc?.number || t('platformFiscal.detail')}</h2>
+          <Button variant="outline" onClick={close}>
+            {t('platformFiscal.close')}
+          </Button>
+        </div>
+      )}
       {detail.isError && <p role="alert">{t('platformFiscal.error')}</p>}
       {detail.isLoading && <p role="status">{t('platformFiscal.loading')}</p>}
       {doc && detail.data && (
@@ -88,20 +94,24 @@ function Detail({ id, close }: { id: string; close: () => void }) {
           <p>
             {doc.party} · {t('platformFiscal.' + doc.kind)} · {t('platformFiscal.states.' + doc.status)}
           </p>
-          <dl className="grid gap-2 sm:grid-cols-3">
-            {(
-              [
-                ['base', doc.net],
-                ['vat', doc.vat],
-                ['total', doc.total],
-              ] as const
-            ).map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-muted-foreground">{t('platformFiscal.' + label)}</dt>
-                <dd className="font-semibold">{money(value, doc.currency, i18n.language)}</dd>
-              </div>
-            ))}
-          </dl>
+          {doc.commissionAmount != null && !doc.total && ['review', 'queued'].includes(doc.status) ? (
+            <p>{t('admin.billing.pendingTotal')}</p>
+          ) : (
+            <dl className="grid gap-2 sm:grid-cols-3">
+              {(
+                [
+                  ['base', doc.net],
+                  ['vat', doc.vat],
+                  ['total', doc.total],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label}>
+                  <dt className="text-sm text-muted-foreground">{t('platformFiscal.' + label)}</dt>
+                  <dd className="font-semibold">{money(value, doc.currency, i18n.language)}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {doc.origin && (
             <p className="break-all text-sm">
               {t('platformFiscal.origin')} · {doc.origin}
@@ -175,29 +185,18 @@ function Detail({ id, close }: { id: string; close: () => void }) {
               {t('platformFiscal.retry')}
             </Button>
           )}
-          {!doc.automated && ['manual_required', 'failed'].includes(doc.status) && (
-            <form
-              className="space-y-2"
-              onSubmit={(ev) => {
-                ev.preventDefault();
-                action.mutate('manual');
-              }}
-            >
-              <label className="block" htmlFor="manual-ref">
-                {t('platformFiscal.externalRef')}
-              </label>
-              <input
-                id="manual-ref"
-                className={field}
-                maxLength={255}
-                required
-                value={input}
-                onChange={(ev) => setInput(ev.target.value)}
-              />{' '}
-              <Button type="submit" disabled={!input.trim() || action.isPending}>
-                {t('platformFiscal.manual')}
-              </Button>
-            </form>
+          {close && doc.automated === false && ['manual_required', 'failed'].includes(doc.status) && (
+            <>
+              <Button onClick={() => setManual(true)}>{t('platformFiscal.manual')}</Button>
+              {manual && (
+                <SdiActionDialog
+                  invoiceId={id}
+                  description={[doc.party, doc.number || doc.origin, money(doc.total, doc.currency, i18n.language)].join(' · ')}
+                  action="manual"
+                  onClose={() => setManual(false)}
+                />
+              )}
+            </>
           )}
           {action.isError && <p role="alert">{t('platformFiscal.actionError')}</p>}
           {detail.data.movements.length > 0 && (
@@ -252,7 +251,12 @@ function MonthlyClose() {
   const [month, setMonth] = useState(previousMonth);
   const close = useMutation({
     mutationFn: () => api.closeMonth(month),
-    onSuccess: () => cache.invalidateQueries({ queryKey: baseKey }),
+    onSuccess: () => Promise.all([
+      cache.invalidateQueries({ queryKey: baseKey }),
+      cache.invalidateQueries({ queryKey: ['admin', 'platform-invoices'] }),
+      cache.invalidateQueries({ queryKey: ['admin', 'overview'] }),
+      cache.invalidateQueries({ queryKey: ['admin', 'workspaces'] }),
+    ]),
   });
   return (
     <details className={section}>
@@ -409,7 +413,7 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
           </div>
         )}
       </section>
-      {staff && selected && <Detail key={selected} id={selected} close={() => setSelected(null)} />}
+      {staff && selected && <PlatformFiscalDetail key={selected} id={selected} close={() => setSelected(null)} />}
     </div>
   );
 }

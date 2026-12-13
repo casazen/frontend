@@ -84,6 +84,7 @@ import { MetaDataDeletionPage } from '@/features/legal/meta-data-deletion-page';
 import { LEGAL_DOCUMENT_PATHS, LEGAL_INDEX_PATH, LEGAL_META_DATA_DELETION_PATH, LEGAL_SUBPROCESSORS_PATH } from '@/features/legal/legal-paths';
 import { IcalHelpPage } from '@/features/supplier/ical-help-page';
 import { ProductGuidePage } from '@/features/help/product-guide-page';
+import { AdminGuidePage } from '@/features/admin/admin-guide-page';
 import { devRoutes } from './dev-routes';
 import { ownerPortalRoutes } from './ownerPortalRoutes';
 import { tenantAreaRoutes } from './tenantAreaRoutes';
@@ -119,7 +120,7 @@ function buildContextChildren(contextKey: AppContextKey): RouteObject[] {
     path: 'help',
     element: (
       <ContextRouteGuard contextKey={contextKey}>
-        <ProductGuidePage />
+        {contextKey === 'admin' ? <AdminGuidePage /> : <ProductGuidePage />}
       </ContextRouteGuard>
     ),
   });

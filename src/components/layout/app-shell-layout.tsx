@@ -49,11 +49,14 @@ interface AppShellLayoutProps {
  * minimum height is dynamic (`dvh`) so that the browser bars of a phone do not leave a gap. On desktop, a direct child
  * of `main` with `data-app-viewport` can use the remaining height under the header and scroll its own panes.
  */
-export function AppShellLayout({ contextKey, navigationContext = contextKey, children }: AppShellLayoutProps) {
+export function AppShellLayout({ contextKey, navigationContext: requestedNavigation, children }: AppShellLayoutProps) {
   const mainRef = useRef<HTMLElement>(null);
   const { org, user } = useCurrentUser();
-  const organizationName = org?.name ?? null;
-  const viewKey = user?.id ? JSON.stringify([user.id, org?.id ?? null, contextKey]) : undefined;
+  const staff = contextKey === 'admin';
+  const navigationContext = staff ? contextKey : requestedNavigation ?? contextKey;
+  const organizationName = staff ? null : org?.name ?? null;
+  const orgId = staff ? null : org?.id ?? null;
+  const viewKey = user?.id ? JSON.stringify([user.id, orgId, contextKey]) : undefined;
   const compact = useUiStore(state => viewKey ? state.workspaceViews[viewKey]?.compact : false);
   const shell = useMemo(() => ({ contextKey, viewKey }), [contextKey, viewKey]);
   const mobilePrimaryVisible = useUiStore((state) => state.mobilePrimaryVisible);
@@ -69,23 +72,23 @@ export function AppShellLayout({ contextKey, navigationContext = contextKey, chi
 
   return (
     <AppShellContext.Provider value={shell}>
-      <AskProvider area={contextKey} userId={user?.id ?? null} orgId={org?.id ?? null} orgName={organizationName}>
+      <AskProvider area={contextKey} userId={user?.id ?? null} orgId={orgId} orgName={organizationName}>
         <CommandPaletteProvider contextKey={navigationContext} userId={user?.id ?? null} remoteSource={PALETTE_REMOTE_SOURCE}>
           <SkipLink targetId={MAIN_CONTENT_ID} />
           <div className="flex min-h-dvh" data-testid="app-shell" data-context={contextKey} data-density={compact ? 'compact' : undefined}>
             <ContextSidebar contextKey={navigationContext} organizationName={organizationName} />
             <MoreSheet contextKey={navigationContext} organizationName={organizationName} />
             <div className="flex min-w-0 flex-1 flex-col lg:has-[>main>[data-app-viewport]]:h-dvh">
-              <DemoBanner />
+              {!staff && <DemoBanner />}
               <Header
                 search={(
                   <div className="flex items-center gap-1 md:gap-3">
-                    <CommandPaletteTrigger className="min-w-0 md:flex-1" />
-                    <AskCasaZenButton />
+                    <CommandPaletteTrigger staff={staff} className="min-w-0 md:flex-1" />
+                    {!staff && <AskCasaZenButton />}
                   </div>
                 )}
-                notifications={<NotificationBell />}
-                help={<GuideButton />}
+                notifications={!staff && <NotificationBell />}
+                help={!staff && <GuideButton />}
               />
               <main
                 id={MAIN_CONTENT_ID}
@@ -99,17 +102,17 @@ export function AppShellLayout({ contextKey, navigationContext = contextKey, chi
                 )}
               >
                 {contextKey === 'supplier' ? <SupplierSuspendedBanner /> : null}
-                <LegalConsentsNotice />
+                {!staff && <LegalConsentsNotice />}
                 {/* The way back from the Cassetto Compliance (CHK-15): puts the host back where they left and says «Bentornato». Nothing on the page otherwise. */}
-                <ComplianceDrawerReturn />
+                {!staff && <ComplianceDrawerReturn />}
                 {children}
               </main>
               <BottomNav contextKey={navigationContext} />
             </div>
           </div>
           <RouteFocus mainRef={mainRef} />
-          <DetailDrawerHost />
-          <AlertPopup />
+          {!staff && <DetailDrawerHost />}
+          {!staff && <AlertPopup />}
           {navigationContext === 'short-rent' ? <FirstRunWizard /> : null}
         </CommandPaletteProvider>
       </AskProvider>

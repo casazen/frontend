@@ -2,7 +2,6 @@ import { PageHeader } from '@/components/layout/page-header';
 import { PAGE_COLUMN, PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { ProfileInfo } from '@/features/profile/components/profile-info';
 import { ApiAccessTokenCard } from '@/features/profile/components/api-access-token-card';
-import { OperatorTypeSection } from '@/features/profile/components/operator-type-section';
 import { LoadingScreen } from '@/components/shared/loading-screen';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/hooks/use-auth';
@@ -46,7 +45,6 @@ export function AdminProfilePage() {
         <ProfileInfo user={profileUser} />
         <div className={PAGE_COLUMN}>
           {roles.includes(ROLE_ADMIN) ? <ApiAccessTokenCard /> : null}
-          <OperatorTypeSection />
         </div>
       </div>
     </div>
