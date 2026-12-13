@@ -88,6 +88,14 @@ export async function guestCompletesCheckIn(page: Page, link: string): Promise<v
   await page.locator('#guest-0-documentNumber').fill('CA12345AB');
   await chooseOfficialCode(page, 'guest-0-documentIssuePlaceName', 'ITALIA', /^ITALIA\b/i, undefined, seenCodes);
   await page.getByRole('button', { name: 'Conferma i dati e continua' }).click();
+  const operator = page.getByTestId('identity-operator-text');
+  const declineBiometrics = page.getByTestId('checkin-biometric-decline');
+  await expect(operator.or(declineBiometrics)).toBeVisible();
+  if (await declineBiometrics.isVisible()) await declineBiometrics.click();
+  await expect(operator).toBeVisible();
+  const next = page.getByTestId('checkin-next');
+  await expect(next).toBeEnabled();
+  await next.click();
   // An organization that offers the tourist tax online (its own setting, flag `touristTaxOnlinePayment`) has the step «Tassa di soggiorno» here, between the document and the invoice:
   // the guest goes on without paying (the organization does not ask for the tax before the lock code in this journey), so turning the setting on for the test organization breaks nothing.
   const taxStep = page.getByTestId('checkin-tourist-tax-step');
