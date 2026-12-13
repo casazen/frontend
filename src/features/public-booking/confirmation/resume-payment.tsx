@@ -41,6 +41,7 @@ export function ResumePayment({ orgSlug, bookingId, token, label, online, onSubm
           stripeAccountId={session.connectedAccountPublishableContext.stripeAccountId}
           clientSecret={clientSecret}
           mode={session.clientSecret ? 'payment' : 'setup'}
+          submitLabel={session.paymentOption === 'OnSite' && !session.clientSecret ? t('publicCheckout.pay.saveCard') : undefined}
           returnUrl={`${window.location.origin}${buildCheckoutOutcomePath(orgSlug, bookingId, token)}`}
           onSubmitted={(status) => {
             setPaymentError(null);

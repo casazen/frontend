@@ -75,7 +75,7 @@ export function PaymentRecovery({ payment }: { payment: Payment }) {
             {t('payment.recovery.remind')}
           </Button>
         </div>
-        {payment.method === 'CreditCard' && <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-4">
+        {(payment.method === 'CreditCard' || card || data.cardCheckFailed) && <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-4">
           <CreditCard aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1 basis-52">
             <h3 className="font-semibold">{t('payment.recovery.cardTitle')}</h3>

@@ -16,11 +16,11 @@ for (const width of [1440, 375]) {
     const url = `**/api/payments/${id}`;
     await page.route(url, route => route.fulfill({ json: {
       id, bookingId, createdAt, updatedAt: lastReminderQueuedAt ?? createdAt, lastReminderQueuedAt,
-      status, method: 'CreditCard', amount: 202, currency: 'EUR', stripePaymentIntentId: 'pi_test',
-      description: 'Payment link of a host booking', refundedAmount: 0,
+      status, method: width === 375 ? 'CashOnArrival' : 'CreditCard', amount: 202, currency: 'EUR', stripePaymentIntentId: width === 375 ? null : 'pi_test',
+      description: width === 375 ? 'Direct checkout - payment on site' : 'Payment link of a host booking', refundedAmount: 0,
     } }));
     await page.route(url + '/recovery', route => route.fulfill({ json: {
-      currency: 'EUR', reminder: 'link', recipient: 'ospite@example.test', card: { brand: 'visa', last4: '4242', reference: 'test-card' },
+      currency: 'EUR', reminder: width === 375 ? 'offline' : 'link', recipient: 'ospite@example.test', card: { brand: 'visa', last4: '4242', reference: 'test-card' },
       cardCheckFailed: false, lastReminderQueuedAt,
     } }));
     await page.route(url + '/recovery/reminder', route => {

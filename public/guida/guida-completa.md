@@ -3934,6 +3934,7 @@ Attenzione: se annulli tu una prenotazione pagata con carta, CasaZen rimborsa se
 ### Recuperare un pagamento aperto
 
 Apri il pagamento in Affitti brevi › Incassi. Con Invia sollecito controlla l’importo e l’indirizzo dell’ospite, poi conferma. Per i pagamenti online compatibili l’email contiene il link al saldo. La cronologia indica quando il sollecito viene messo in coda.
+Con il recupero crediti attivo, chi sceglie Paga in struttura sul tuo sito deve autorizzare e verificare una carta con Stripe. Alla prenotazione non viene addebitato il soggiorno. Dopo la conferma, registra gli importi ricevuti in struttura prima di riscuotere un eventuale saldo scaduto. Per esempio, su 202 € autorizzati e 50 € già incassati puoi richiedere al massimo 152 €. L’autorizzazione non garantisce che la banca accetterà il pagamento.
 Se la prenotazione ha una carta in garanzia utilizzabile, scegli Incassa da carta. Controlla l’importo e le ultime quattro cifre, poi conferma l’addebito. Se il pagamento è in elaborazione, attendi l’esito. Se la banca richiede l’autenticazione, invita l’ospite a completare il pagamento tramite il link disponibile.
 
 ### Funzionalità
@@ -3958,7 +3959,7 @@ Ci sono quattro modi, a seconda di come arriva la prenotazione.
 - Dal tuo sito di prenotazione. L'ospite paga online con la carta, con il pagamento sicuro di Stripe. Tutte e tre le opzioni richiedono Stripe «Attivo». L'ospite può scegliere tra:
    - Paga ora: paga subito tutto l'importo.
    - Paga alla scadenza: oggi non paga nulla. CasaZen salva la carta e addebita l'importo nel giorno in cui scade la cancellazione gratuita. Si può scegliere solo se quel giorno è ancora nel futuro; senza una politica di cancellazione quel giorno è 7 giorni prima dell'arrivo, quindi l'opzione c'è solo per arrivi a più di 7 giorni di distanza. Se l'addebito non riesce (per esempio la carta è scaduta o rifiutata), l'ospite riceve una e-mail con il link per pagare e tu un avviso; CasaZen riprova un numero limitato di volte e, se il pagamento non arriva in tempo, annulla da sola la prenotazione e libera le date (all'ospite non viene addebitato nulla).
-   - Paga in struttura: l'ospite non paga online. È una richiesta: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
+   - Paga in struttura: l'ospite non paga alla prenotazione. Con il recupero crediti attivo deve prima verificare una carta a garanzia. È una richiesta: l'ospite conferma il suo indirizzo e-mail, poi tu la accetti o la rifiuti. Se non rispondi, la richiesta scade (per impostazione predefinita dopo 24 ore) e non vale per soggiorni molto lunghi (per impostazione predefinita, oltre 30 notti). Quando l'ospite arriva e paga, l'incasso lo registri tu.
 - Prenotazione inserita da te. Nel passo «Pagamento» della nuova prenotazione scegli tra «Link di pagamento» (l'ospite riceve una e-mail e paga il saldo con la carta; l'incasso si registra da solo), «Bonifico» (l'ospite ti paga con un bonifico e quando arriva registri tu l'incasso) e «Paga in struttura» (registri tu l'incasso quando l'ospite paga).
 - Da un portale (Airbnb, Booking.com e simili). Il portale incassa per te. Non registrare l'incasso anche in CasaZen: lo conteresti due volte nei tuoi ricavi. CasaZen non te lo permette neppure: «Registra incasso» non accetta prenotazioni arrivate da un portale. Nel registro per periodo queste righe compaiono come «Dal canale» o «Incassato dal canale».
 - Bonifico dell'ospite. Per gli affitti brevi il bonifico lo registri a mano. Il collegamento automatico al conto bancario riguarda invece gli affitti lunghi: vedi Canoni, scadenze e inquilini.
@@ -4204,7 +4205,7 @@ Questa pagina somma i pagamenti «Completato» del periodo, con l'importo pieno 
 
 #### Flusso: ospite che chiede di pagare in struttura
 
-1. L'ospite sceglie «Paga in struttura» sul tuo sito (possibile solo con Stripe «Attivo») e conferma il suo indirizzo e-mail.
+1. L'ospite sceglie «Paga in struttura» sul tuo sito (possibile solo con Stripe «Attivo») e, con il recupero crediti attivo, autorizza la carta per il saldo indicato. Dopo la verifica di Stripe conferma il suo indirizzo e-mail.
 2. Tu ricevi la richiesta e la accetti o la rifiuti entro il termine (per impostazione predefinita 24 ore). Se non rispondi, scade. Per accettare la richiesta deve essere ancora in attesa e l'ospite deve aver confermato l'e-mail; se nel frattempo le date si sono occupate (per esempio dal calendario di un portale) puoi solo rifiutare (Prenotazioni e calendario).
 3. Se accetti, la prenotazione è confermata e l'ospite riceve la conferma con «paga in struttura». Se rifiuti, la prenotazione è annullata, le date tornano libere, l'ospite riceve una e-mail (con l'eventuale messaggio che gli scrivi) e non si muove nessun denaro, perché non era stato pagato nulla.
 4. Quando l'ospite paga all'arrivo, apri Incassi, trova la riga «Da incassare» e dal menu scegli «Registra incasso».
@@ -8316,7 +8317,7 @@ Cosa vede l'ospite se Stripe non è «Attivo». Apre il sito e, al momento di pr
 
 Opzione: Paga ora; Cosa succede: Addebito subito dell'intero importo con la carta. La prenotazione è confermata appena il pagamento va a buon fine; Cosa fai tu: Niente: la prenotazione compare già confermata
 Opzione: Paga alla scadenza; Cosa succede: Oggi non si addebita nulla: CasaZen salva la carta e addebita nel giorno in cui scade la cancellazione gratuita; Cosa fai tu: Niente. Disponibile solo se quel giorno è ancora nel futuro: vedi Come pagano gli ospiti
-Opzione: Paga in struttura; Cosa succede: È una richiesta: l'ospite conferma il suo indirizzo e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo; Cosa fai tu: Rispondi entro il termine (per impostazione predefinita 24 ore): Rispondere a una richiesta di prenotazione. Se non rispondi la richiesta scade e le date tornano libere
+Opzione: Paga in struttura; Cosa succede: È una richiesta: con il recupero crediti attivo l’ospite lascia una carta a garanzia. Conferma la sua e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo; Cosa fai tu: Rispondi entro il termine (per impostazione predefinita 24 ore): Rispondere a una richiesta di prenotazione. Se non rispondi la richiesta scade e le date tornano libere
 Dopo aver confermato i dati, le date restano riservate all'ospite per 30 minuti: se non completa il pagamento, tornano libere. Se l'ospite apre di nuovo la stessa prenotazione, il sito gli propone di riprenderla invece di crearne un'altra.
 Importi, commissioni di Stripe, rimborsi e stati dei pagamenti sono spiegati in Incassi e pagamenti: CasaZen non trattiene i tuoi incassi.
 
@@ -8421,9 +8422,9 @@ Per spiegarlo a un ospite o provarlo tu stesso (la versione scritta per l'ospite
 3. Preme «Prenota». Si apre il primo passo: conferma date e ospiti e sceglie «Prenotazione immediata» oppure «Su richiesta». Preme «Continua: i tuoi dati».
 4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento».
 5. Sceglie come pagare, spunta il consenso a termini e privacy e preme «Prenota e paga …» (oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
-6. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
 7. Alla fine vede «Prenotazione confermata!» e riceve l'e-mail.
-Per una richiesta «Paga in struttura» l'ospite deve prima aprire l'e-mail che riceve e premere «Conferma e invia la richiesta»: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
+Per una richiesta «Paga in struttura» con il recupero crediti attivo, Stripe deve verificare la carta prima dell’invio dell’e-mail. L’ospite deve aprire l'e-mail che riceve e premere «Conferma e invia la richiesta»: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
 
 #### Come l'ospite ritrova la sua prenotazione
 
@@ -8440,7 +8441,7 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. Ti se
 3. Premi «Prenota» e conferma date e ospiti. Scegli «Prenotazione immediata» (paghi online) oppure «Su richiesta» (chiedi di pagare in struttura, se l'host accetta). Premi «Continua: i tuoi dati».
 4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento».
 5. Scegli come pagare: «Paga ora», «Paga alla scadenza» (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita) oppure la richiesta «Paga in struttura». Spunta il consenso a termini e privacy e conferma.
-6. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. Hai 30 minuti dopo aver confermato i dati: poi le date tornano libere.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. Hai 30 minuti dopo aver confermato i dati: poi le date tornano libere.
 7. Alla fine vedi «Prenotazione confermata!» e ricevi un'e-mail con il codice prenotazione e il link per il check-in online. Con «Paga in struttura» apri prima l'e-mail e premi «Conferma e invia la richiesta»: solo allora la richiesta arriva all'host, che deve accettarla.
 
 #### Ritrovare la tua prenotazione dal sito dell'host (guida per l'ospite)
@@ -8467,7 +8468,7 @@ Il flusso visto dal lato di prenotazioni e incassi è anche in prenotazione dal 
 
 #### Flusso: richiesta «Paga in struttura»
 
-1. L'ospite invia la richiesta e riceve un'e-mail con il link di conferma.
+1. Con il recupero crediti attivo l'ospite autorizza la carta a garanzia. Solo dopo la verifica di Stripe riceve l'e-mail con il link di conferma.
 2. L'ospite apre il link e preme «Conferma e invia la richiesta»: ora la richiesta arriva a te.
 3. Tu accetti o rifiuti da Prenotazioni: Rispondere a una richiesta di prenotazione.
 4. Se accetti, l'ospite riceve la conferma e paga all'arrivo; l'incasso lo registri tu: ospite che chiede di pagare in struttura. Se rifiuti o non rispondi, le date tornano libere e l'ospite riceve un'e-mail.

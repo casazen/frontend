@@ -305,6 +305,31 @@ describe('CheckoutPage', () => {
     }
   });
 
+  it('requires explicit consent to the quoted on-site balance before collecting the guarantee card', async () => {
+    vi.mocked(publicBookingApi.quoteDirectBooking).mockResolvedValue({
+      ...quote, paymentOptions: { ...quote.paymentOptions, onSiteCardRequired: true },
+    });
+    vi.mocked(publicBookingApi.createDirectBooking).mockResolvedValue({
+      ...created, paymentOption: 'OnSite', clientSecret: '', setupIntentClientSecret: 'seti_test_secret',
+    });
+    renderCheckout();
+    fireEvent.click(await screen.findByRole('radio', { name: /Su richiesta/ }));
+    await goToDetails();
+    await fillDetailsAndGoToPayment();
+    fireEvent.click(field('data-consent'));
+    const submit = screen.getByTestId('checkout-submit');
+    expect(submit).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(submit);
+    expect(publicBookingApi.createDirectBooking).not.toHaveBeenCalled();
+    const cardConsent = screen.getByRole('checkbox', { name: /Autorizzo.*502,50/ });
+    fireEvent.click(cardConsent);
+    fireEvent.click(submit);
+    expect(await screen.findByTestId('checkout-payment')).toHaveTextContent(/Nessun addebito/);
+    expect(vi.mocked(publicBookingApi.createDirectBooking).mock.calls[0][0]).toMatchObject({
+      paymentOption: 'OnSite', onSiteGuaranteeAmount: 502.5, onSiteGuaranteeCurrency: 'EUR',
+    });
+  });
+
   it('CheckoutPage_WithoutTheConsent_DoesNotMakeTheBooking', async () => {
     renderCheckout();
     await goToDetails();

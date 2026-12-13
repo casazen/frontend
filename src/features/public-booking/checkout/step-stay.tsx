@@ -134,7 +134,9 @@ export function StepStay({ draft, onDraft, ages, onNext }: StepStayProps) {
             onChange={() => onDraft({ mode: 'request' })}
             icon={Mail}
             title={t('publicCheckout.stay.request.title')}
-            description={t('publicCheckout.stay.request.text', { host: hostLabel })}
+            description={quote.status === 'ready' && quote.quote.paymentOptions?.onSiteCardRequired
+              ? t('publicCheckout.pay.requestCard', { host: hostLabel })
+              : t('publicCheckout.stay.request.text', { host: hostLabel })}
           />
         </ChoiceGroup>
       </section>
