@@ -86,7 +86,7 @@ In alto, nella pagina «Sito di prenotazione», può comparire l'avviso **«Gli 
 |---|---|---|
 | **Paga ora** | Addebito subito dell'intero importo con la carta. La prenotazione è confermata appena il pagamento va a buon fine | Niente: la prenotazione compare già confermata |
 | **Paga alla scadenza** | Oggi non si addebita nulla: CasaZen salva la carta e addebita nel giorno in cui scade la cancellazione gratuita | Niente. Disponibile solo se quel giorno è ancora nel futuro: vedi [[incassi#come-pagano-gli-ospiti]] |
-| **Paga in struttura** | È una **richiesta**: l'ospite conferma il suo indirizzo e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo | Rispondi entro il termine (per impostazione predefinita 24 ore): [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]]. Se non rispondi la richiesta scade e le date tornano libere |
+| **Paga in struttura** | È una **richiesta**: con il recupero crediti attivo l’ospite lascia una carta a garanzia. Conferma la sua e-mail, poi tu accetti o rifiuti. Se accetti, paga all'arrivo | Rispondi entro il termine (per impostazione predefinita 24 ore): [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]]. Se non rispondi la richiesta scade e le date tornano libere |
 
 Dopo aver confermato i dati, le **date restano riservate all'ospite per 30 minuti**: se non completa il pagamento, tornano libere. Se l'ospite apre di nuovo la stessa prenotazione, il sito gli propone di riprenderla invece di crearne un'altra.
 
@@ -194,10 +194,10 @@ Per spiegarlo a un ospite o provarlo tu stesso (la versione scritta per l'ospite
 3. Preme **«Prenota»**. Si apre il primo passo: conferma date e ospiti e sceglie **«Prenotazione immediata»** oppure **«Su richiesta»**. Preme «Continua: i tuoi dati».
 4. Scrive nome, cognome, e-mail e telefono, e se vuole l'orario di arrivo. Preme «Continua: pagamento».
 5. Sceglie come pagare, spunta il consenso a **termini e privacy** e preme **«Prenota e paga …»** (oppure «Prenota: addebito il …», oppure «Invia la richiesta a …»).
-6. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisce i dati della carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né da te.
 7. Alla fine vede «Prenotazione confermata!» e riceve l'e-mail.
 
-Per una richiesta «Paga in struttura» l'ospite deve prima **aprire l'e-mail** che riceve e premere **«Conferma e invia la richiesta»**: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
+Per una richiesta «Paga in struttura» con il recupero crediti attivo, Stripe deve verificare la carta prima dell’invio dell’e-mail. L’ospite deve **aprire l'e-mail** che riceve e premere **«Conferma e invia la richiesta»**: solo allora la richiesta arriva a te. Se non lo fa nel tempo concesso, la richiesta si annulla da sola.
 
 ### Come l'ospite ritrova la sua prenotazione
 1. Apre il tuo sito e sceglie **«Le mie prenotazioni»**.
@@ -212,7 +212,7 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. **Ti 
 3. Premi «Prenota» e conferma date e ospiti. Scegli **«Prenotazione immediata»** (paghi online) oppure **«Su richiesta»** (chiedi di pagare in struttura, se l'host accetta). Premi «Continua: i tuoi dati».
 4. Scrivi nome, cognome, e-mail e, se vuoi, telefono e orario di arrivo. Premi «Continua: pagamento».
 5. Scegli come pagare: **«Paga ora»**, **«Paga alla scadenza»** (non paghi oggi: la carta viene addebitata il giorno in cui finisce la cancellazione gratuita) oppure la richiesta **«Paga in struttura»**. Spunta il consenso a termini e privacy e conferma.
-6. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. **Hai 30 minuti** dopo aver confermato i dati: poi le date tornano libere.
+6. Se scegli «Paga in struttura» e vedi «Carta a garanzia», devi autorizzare il saldo indicato e inserire la carta su Stripe. Oggi non paghi nulla. Se la prenotazione viene confermata e non paghi alla scadenza, la struttura potrà addebitare il saldo insoluto entro il limite autorizzato. Con «Paga ora» inserisci la carta nel modulo sicuro di Stripe: i dati della carta non passano da CasaZen né dall'host. **Hai 30 minuti** dopo aver confermato i dati: poi le date tornano libere.
 7. Alla fine vedi «Prenotazione confermata!» e ricevi un'e-mail con il **codice prenotazione** e il link per il check-in online. Con «Paga in struttura» apri prima l'e-mail e premi «Conferma e invia la richiesta»: solo allora la richiesta arriva all'host, che deve accettarla.
 
 ### Ritrovare la tua prenotazione dal sito dell'host (guida per l'ospite)
@@ -237,7 +237,7 @@ Questa guida è scritta per te se sei un ospite: non serve nessun account. **Ti 
 Il flusso visto dal lato di prenotazioni e incassi è anche in [[prenotazioni#flusso-prenotazione-dal-tuo-sito-dalla-richiesta-alla-recensione]] e [[incassi#flusso-prenotazione-dal-sito-pagamento-online-accredito]].
 
 ### Flusso: richiesta «Paga in struttura»
-1. L'ospite invia la richiesta e riceve un'e-mail con il link di conferma.
+1. Con il recupero crediti attivo l'ospite autorizza la carta a garanzia. Solo dopo la verifica di Stripe riceve l'e-mail con il link di conferma.
 2. L'ospite apre il link e preme «Conferma e invia la richiesta»: ora la richiesta arriva a te.
 3. Tu accetti o rifiuti da **Prenotazioni**: [[prenotazioni#rispondere-a-una-richiesta-di-prenotazione]].
 4. Se accetti, l'ospite riceve la conferma e paga all'arrivo; l'incasso lo registri tu: [[incassi#flusso-ospite-che-chiede-di-pagare-in-struttura]]. Se rifiuti o non rispondi, le date tornano libere e l'ospite riceve un'e-mail.

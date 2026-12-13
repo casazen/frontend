@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { isAxiosError } from 'axios';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, CalendarClock, CreditCard, Hourglass, Info, Lock, Mail, Receipt, Send, ShieldCheck, User, WifiOff } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { ChoiceCard, ChoiceGroup } from '@/components/ui/choice-card';
 import { useCreateDirectBooking } from '@/queries/use-public-booking';
 import { ConsentCheckbox } from '@/features/public-booking/components/consent-checkbox';
@@ -41,8 +43,7 @@ interface StepPaymentProps {
 /**
  * Step 3, «Pagamento» (DB-05): the data to check, how to pay (or what happens next for a request), the consent, and one button that says
  * what it does and for how much. Pressing it makes the booking (the hold of the dates starts here) and the Payment Element of Stripe
- * appears under the same summary, in the colors of the site, with its own button; then the guest lands on the outcome page. A request
- * takes no card: it goes straight to the outcome page that says it is not confirmed.
+ * appears under the same summary, in the colors of the site, with its own button; then the guest lands on the outcome page. On-site requests use a SetupIntent when the quote requires a guarantee.
  */
 export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEditDetails, onEditStay, booking, onBooked }: StepPaymentProps) {
   const { t, i18n } = useTranslation();
@@ -69,6 +70,11 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
   const extrasCents = checkoutExtraLines(offers, selections, draft.mode).reduce((sum, line) => sum + line.cents, 0);
   const total = ready ? formatPrice(quoteTotalCents(ready.quote) + extrasCents, currency, locale, t) : '';
   const request = draft.mode === 'request';
+  const requiresCard = request && paymentOptions?.onSiteCardRequired === true;
+  const [authorizedStay, setAuthorizedStay] = useState<string | null>(null);
+  const authorization = ready && requiresCard
+    ? [property.id, stay.checkIn, stay.checkOut, currency, quoteTotalCents(ready.quote)].join('|') : null;
+  const authorized = !!authorization && authorization === authorizedStay;
   const pay = !request && draft.pay === 'deadline' && deferredDate ? 'deadline' : 'now';
   const detailsOk = detailsSchema.safeParse(draft.details).success;
   const details = draft.details;
@@ -87,6 +93,7 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
   else if (hasChangedExtras) blocked = t('publicCheckout.extras.changed');
   else if (!detailsOk) blocked = t('publicCheckout.pay.missingDetails');
   else if (!draft.consent) blocked = t('publicCheckout.pay.needConsent');
+  else if (requiresCard && !authorized) blocked = t('publicCheckout.pay.needGuarantee');
   const canSubmit = blocked === null && !createBooking.isPending;
 
   const submit = async () => {
@@ -95,8 +102,8 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
     setError(null);
     setOwnPending(null);
     try {
-      const result = await createBooking.mutateAsync(
-        buildBookingPayload({
+      const result = await createBooking.mutateAsync({
+        ...buildBookingPayload({
           propertyId: property.id,
           checkIn: stay.checkIn,
           checkOut: stay.checkOut,
@@ -109,7 +116,11 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
           softOptInNoticeVersion: org.softOptInNoticeVersion,
           attribution: bookingAttributionOf(searchParams, document.referrer, window.location.origin, hasConsent('statistics')),
         }),
-      );
+        ...(requiresCard ? {
+          onSiteGuaranteeAmount: quoteTotalCents(ready.quote) / 100,
+          onSiteGuaranteeCurrency: currency,
+        } : {}),
+      });
       savePendingCheckout({
         bookingId: result.bookingId,
         token: result.checkoutToken,
@@ -118,13 +129,17 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
         checkIn: stay.checkIn,
         checkOut: stay.checkOut,
       });
-      if (result.paymentOption === 'OnSite') {
+      if (result.paymentOption === 'OnSite' && !result.setupIntentClientSecret) {
         goToOutcome(result, {});
         return;
       }
       onBooked(result);
     } catch (failure) {
       setError(getProblemMessage(failure, t) ?? t('publicBooking.checkoutError'));
+      if (isAxiosError(failure) && getProblemCode(failure.response?.data) === 'onsite_guarantee_required') {
+        setAuthorizedStay(null);
+        await queryClient.invalidateQueries({ queryKey: ['public-booking-quote'] });
+      }
       if (isAxiosError(failure) && getProblemCode(failure.response?.data) === 'guest_host_extra_unavailable') {
         onDraft({ extras: [], consent: false });
         setError(t('publicCheckout.extras.changed'));
@@ -151,12 +166,12 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
   }
 
   const label = request
-    ? t('publicCheckout.pay.ctaRequest', { host: hostLabel })
+    ? requiresCard ? t('publicCheckout.pay.ctaGuarantee') : t('publicCheckout.pay.ctaRequest', { host: hostLabel })
     : pay === 'deadline' && deferredDate
       ? t('publicCheckout.pay.ctaLater', { date: formatDayMonth(deferredDate, locale) })
       : t('publicCheckout.pay.ctaNow', { total });
   const after = request
-    ? t('publicCheckout.pay.afterRequest', { host: hostLabel })
+    ? requiresCard ? t('publicCheckout.pay.guaranteeNote') : t('publicCheckout.pay.afterRequest', { host: hostLabel })
     : pay === 'deadline' && deferredDate
       ? t('publicCheckout.pay.afterLater', { date: formatDayMonth(deferredDate, locale), total })
       : t('publicCheckout.pay.afterNow');
@@ -186,6 +201,15 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
         <section className="co-section" aria-labelledby="co-next-title">
           <h2 id="co-next-title">{t('publicCheckout.pay.nextTitle')}</h2>
           <ol className="co-next">
+            {requiresCard && (
+              <li>
+                <span className="co-next__n" aria-hidden="true"><CreditCard /></span>
+                <div>
+                  <strong>{t('publicCheckout.pay.guaranteeTitle')}</strong>
+                  <p>{t('publicCheckout.pay.guaranteeNote')}</p>
+                </div>
+              </li>
+            )}
             <li>
               <span className="co-next__n" aria-hidden="true">
                 <Mail />
@@ -279,6 +303,20 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
         </fieldset>
       )}
       <section className="co-section" aria-label={t('publicCheckout.pay.consentTitle')}>
+        {requiresCard && (
+          <div className="mb-3 flex items-start gap-3 rounded-md border p-4">
+            <Checkbox
+              id="onsite-card-consent"
+              required
+              checked={authorized}
+              disabled={createBooking.isPending}
+              onCheckedChange={(checked) => setAuthorizedStay(checked === true ? authorization : null)}
+            />
+            <Label htmlFor="onsite-card-consent" className="cursor-pointer text-sm leading-relaxed">
+              {t('publicCheckout.pay.guaranteeConsent', { host: hostLabel, total })}
+            </Label>
+          </div>
+        )}
         <ConsentCheckbox checked={draft.consent} onCheckedChange={(consent) => onDraft({ consent })} orgSlug={orgSlug} />
       </section>
 
@@ -315,7 +353,7 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
           onClick={() => void submit()}
           data-testid="checkout-submit"
         >
-          {request ? <Send aria-hidden /> : <Lock aria-hidden />}
+          {request && !requiresCard ? <Send aria-hidden /> : <Lock aria-hidden />}
           <span>{createBooking.isPending ? t('publicBooking.preparingPayment') : label}</span>
         </button>
         <p className="co-submit__after" id="co-pay-after" role="status">
@@ -325,7 +363,7 @@ export function StepPayment({ org, orgSlug, draft, onDraft, ages, onBack, onEdit
       </div>
 
       <ul className="co-trust" aria-label={t('publicCheckout.pay.trustTitle')}>
-        {request ? (
+        {request && !requiresCard ? (
           <li>
             <ShieldCheck aria-hidden />
             <span>{t('publicCheckout.pay.trustRequest', { host: hostLabel })}</span>

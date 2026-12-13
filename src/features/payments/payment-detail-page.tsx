@@ -117,7 +117,8 @@ export function PaymentDetailPage() {
                 <div className="py-3"><dt className="text-muted-foreground">{t('payment.detail.paymentMethod')}</dt>
                   <dd className="mt-1" data-testid="payment-detail-method"><PaymentMethodName method={payment.method} name={getPaymentMethodLabel(payment.method, t)} /></dd></div>
                 {payment.description && <div className="pt-3"><dt className="text-muted-foreground">{t('payment.detail.description')}</dt>
-                  <dd className="mt-1 break-words">{payment.description === 'Payment link of a host booking' ? t('payment.recovery.linkDescription') : payment.description}</dd></div>}
+                  <dd className="mt-1 break-words">{payment.description === 'Payment link of a host booking' ? t('payment.recovery.linkDescription')
+                    : payment.description === 'Direct checkout - payment on site' ? t('payment.recovery.onSiteDescription') : payment.description}</dd></div>}
               </dl>
             </Card>
             <Card className="p-5 sm:p-6">
