@@ -19,6 +19,7 @@ import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { useBillingPlans, useOpenBillingPortal } from '@/queries/use-billing';
 import { useCurrentUser, useEntitlement } from '@/queries/use-users';
 import { arePricesPending, pickShownTier, readPlanUsage, type PortalHandle } from './account-billing-model';
+import { CustomerPlatformInvoices } from '@/features/platform-fiscal/platform-fiscal-page';
 import { BillingDataSection } from './billing-data-section';
 import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
@@ -172,6 +173,7 @@ function AccountBillingBody() {
         crumbs="auto"
       />
       {content}
+      <CustomerPlatformInvoices orgKey={commercialProfile?.org?.id} />
     </div>
   );
 }
@@ -181,7 +183,7 @@ function AccountBillingBody() {
  * details of the invoices, in one page for the owner and the administrators. It is the plan page and the billing page of the rental
  * areas made one, with the same endpoints, checks and permissions (the billing administrator; anyone else is told whom to ask), and
  * the same return of Stripe's checkout and portal. One highlighted block (the plan with its use), the rest quiet; the plans, the
- * billing data and the meaning of the states open on request. The list of the invoices of CasaZen, the seats of each plan and the
+ * billing data and the meaning of the states open on request. The seats of each plan and the
  * closing of the account wait for their backend (see the report of the task).
  */
 export function AccountBillingPage() {
