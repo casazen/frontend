@@ -3,7 +3,13 @@ import { ApiClient } from './client';
 const STAFF = '/admin/platform-fiscal';
 const CUSTOMER = '/billing/invoices';
 
-export type PlatformScope = 'staff' | 'customer';
+const SUPPLIER = '/supplier/commission-invoices';
+const registries = { staff: STAFF, customer: CUSTOMER, supplier: SUPPLIER };
+export type PlatformScope = keyof typeof registries;
+export type CommissionAddress = Record<
+  'street' | 'civic' | 'postalCode' | 'city' | 'province' | 'country' | 'recipientCode' | 'pec' | 'fiscalCode',
+  string | null
+>;
 
 export interface PlatformBill {
   id: string;
@@ -51,8 +57,10 @@ interface Detail {
 }
 
 export const platformFiscalApi = {
+  address: () => ApiClient.get<CommissionAddress>(SUPPLIER + '/address'),
+  saveAddress: (data: CommissionAddress) => ApiClient.put<void>(SUPPLIER + '/address', data),
   list(scope: PlatformScope, page: number, kind: string, status: string) {
-    return ApiClient.get<{ items: PlatformBill[]; total: number }>(scope === 'staff' ? STAFF : CUSTOMER, {
+    return ApiClient.get<{ items: PlatformBill[]; total: number }>(registries[scope], {
       page,
       ...(kind && { kind }),
       ...(status && { status }),
@@ -79,7 +87,7 @@ export const platformFiscalApi = {
     }),
   xml: (scope: PlatformScope, id: string, revision?: number) =>
     ApiClient.getBlob(
-      (scope === 'staff' ? STAFF : CUSTOMER) +
+      (registries[scope]) +
         '/' +
         encodeURIComponent(id) +
         '/xml' +

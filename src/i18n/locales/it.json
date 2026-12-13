@@ -1,5 +1,10 @@
 {
   "platformFiscal": {
+    "supplierInvoices": "Fatture CasaZen per commissioni",
+    "supplierHint": "Qui trovi gli XML emessi da CasaZen per le tue commissioni. Carica i documenti per gli ospiti nella richiesta di servizio.",
+    "address": "Indirizzo di fatturazione e recapito SdI",
+    "addressError": "Controlla indirizzo, CAP e dati fiscali del fornitore.",
+    "saved": "Dati di fatturazione del fornitore salvati.",
     "version": "XML v{{revision}}",
     "prepared": "Preparato il {{time}}",
     "sent": "Inviato il {{time}}",
@@ -24432,7 +24437,7 @@
         "title": "Pagamenti e comunicazioni agli ospiti",
         "keywords": "stripe rimborsi incassi messaggi whatsapp",
         "steps": [
-          "In Account, apri Fatturazione e piano per scaricare gli XML delle fatture che CasaZen ha emesso per la tua organizzazione. Lo staff verifica abbonamenti, commissioni e scarti in Fatture CasaZen.",
+          "In Account, apri Fatturazione e piano per scaricare gli XML degli abbonamenti. Come fornitore, in Impostazioni apri Pagamenti per i dati fiscali e Incassi per le fatture delle commissioni. Lo staff verifica abbonamenti, commissioni e scarti in Fatture CasaZen.",
           "Apri Pagamenti o il dettaglio della prenotazione per controllare importi e stato. Distingui un pagamento in attesa da uno riuscito e verifica l’esito di un eventuale rimborso.",
           "Se il recupero crediti è attivo, apri un pagamento da incassare. Puoi inviare un sollecito all’indirizzo mostrato oppure addebitare la carta in garanzia quando disponibile. Controlla importo e destinatario o ultime quattro cifre prima di confermare.",
           "Se la prenotazione consente di preparare le istruzioni di arrivo, controlla la bozza, modificala e copiala in Messaggi. Per inviarla usa il flusso di Messaggi e verifica destinatario, canale e testo.",

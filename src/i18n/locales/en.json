@@ -1,5 +1,10 @@
 {
   "platformFiscal": {
+    "supplierInvoices": "CasaZen commission invoices",
+    "supplierHint": "Download XML files issued by CasaZen for your commissions. Upload guest documents in the service request.",
+    "address": "Billing address and SdI delivery",
+    "addressError": "Check the supplier address, postal code and tax details.",
+    "saved": "Supplier billing details saved.",
     "version": "XML v{{revision}}",
     "prepared": "Prepared {{time}}",
     "sent": "Submitted {{time}}",
@@ -24432,7 +24437,7 @@
         "title": "Payments and guest messages",
         "keywords": "stripe refunds revenue conversation whatsapp",
         "steps": [
-          "In Account, open Billing and plan to download XML files for invoices CasaZen issued to your organization. Staff track subscriptions, commissions and rejected files in CasaZen invoices.",
+          "In Account, open Billing and plan to download subscription invoices. In Supplier settings, open Payments for billing details and Earnings for commission invoices. Staff track subscriptions, commissions and rejected files in CasaZen invoices.",
           "Open Payments or the booking to check amounts and status. Distinguish pending from successful payments and verify any refund outcome.",
           "When payment recovery is enabled, open an outstanding payment. Send a reminder to the address shown or charge the guarantee card when available. Check the amount and the recipient or last four digits before confirming.",
           "When the booking offers arrival instructions, review and edit the draft, then copy it to Messages. To send it, use Messages and check the recipient, channel and text.",

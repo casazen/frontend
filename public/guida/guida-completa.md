@@ -7408,6 +7408,7 @@ Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente
 
 #### La commissione
 
+Quando è attiva la fatturazione elettronica di CasaZen, in Impostazioni › Pagamenti puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In Impostazioni › Incassi trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in Account › Fatturazione e piano. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.
 Dove i pagamenti online sono attivi, in Incassi leggi la regola che vale per te, in una di queste forme: «Sui pagamenti online CasaZen trattiene il N %», «Fino al [giorno] CasaZen non trattiene commissione sui pagamenti online» (periodo gratuito) oppure «Sui pagamenti online CasaZen non trattiene commissione». Ogni lavoro mostra Lordo, Commissione e Netto. Nella richiesta leggi «Netto € … dopo la commissione». Sugli incassi registrati fuori da CasaZen la commissione non c'è («CasaZen non trattiene nessuna commissione su questo incasso»).
 
 #### Segnalazioni dei clienti
@@ -10175,8 +10176,8 @@ Non è previsto: il passaggio della titolarità non fa ancora parte di CasaZen.
 
 #### Dove scarico le fatture dell'abbonamento?
 
-In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture emesse da CasaZen per la propria organizzazione. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
-L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Lo staff segue entrambi i percorsi in Amministrazione › Fatture CasaZen. Da Scarti SdI prende in carico il documento, verifica il codice di scarto e corregge il recapito prima del nuovo invio. Nello storico restano le versioni dell’XML e gli esiti. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
+In Account › Fatturazione e piano, i titolari e gli amministratori trovano le fatture di abbonamento emesse da CasaZen per la propria organizzazione. Le fatture delle commissioni si trovano in Fornitore › Impostazioni › Incassi. Quando la fatturazione elettronica CasaZen è attiva, puoi scaricare l’XML dopo la conferma di emissione dello SdI. Per i documenti di pagamento Stripe, seleziona Apri il portale di pagamento sicuro.
+L’abbonamento entra nel registro quando Stripe conferma il pagamento. Per le commissioni, CasaZen raggruppa i movimenti del mese chiuso per fornitore e valuta, tenendo conto dei rimborsi. Lo staff segue entrambi i percorsi in Amministrazione › Fatture CasaZen. Da Scarti SdI prende in carico il documento, verifica il codice di scarto e corregge il recapito, la partita IVA o il codice fiscale prima del nuovo invio. Nello storico restano le versioni dell’XML e gli esiti. Le fatture del tuo gestionale per ospiti e proprietari restano nell’area documenti fiscali e nella chiusura proprietari.
 
 #### Ho più immobili di quelli del piano. Cosa succede?
 

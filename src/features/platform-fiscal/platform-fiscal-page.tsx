@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { saveBlobAs } from '@/lib/file-download';
 import { todayInRome, utcStayDate } from '@/lib/stay-dates';
+import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 
 const baseKey = ['platform-fiscal'] as const;
@@ -57,6 +58,7 @@ function Detail({ id, close }: { id: string; close: () => void }) {
     queryKey: [...baseKey, 'detail', id],
     queryFn: () => api.detail(id),
     refetchInterval: 15000,
+    gcTime: 0,
   });
   const action = useMutation({
     mutationFn: (op: 'claim' | 'correct' | 'retry' | 'manual') =>
@@ -297,6 +299,8 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
     queryKey: [...baseKey, scope, orgKey, page, kind, status],
     queryFn: () => api.list(scope, page, kind, status),
     refetchInterval: staff ? 15000 : false,
+    gcTime: 0,
+    refetchOnMount: 'always',
   });
   function filter(k: string, s: string) {
     setKind(k);
@@ -310,8 +314,8 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
         <div className="min-w-0">
           <strong>{b.number || t('platformFiscal.' + b.kind)}</strong>
           <p className="break-all text-sm text-muted-foreground">
-            {staff ? b.party : 'CasaZen'} ·{' '}
-            {b.origin || new Date(b.createdAt).toLocaleDateString(i18n.language)}
+            {staff ? b.party : 'CasaZen'} · {t('platformFiscal.' + b.kind)} ·{' '}
+            {b.origin || b.issueDate || new Date(b.createdAt).toLocaleDateString(i18n.language)}
           </p>
         </div>
         <span className="text-sm">{t('platformFiscal.states.' + b.status)}</span>
@@ -327,7 +331,7 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
             {t('platformFiscal.open')}
           </Button>
         ) : (
-          b.automated && <SaveXml scope="customer" id={b.id} />
+          b.automated && <SaveXml scope={scope} id={b.id} />
         )}
       </li>
     );
@@ -337,8 +341,9 @@ function Registry({ scope, orgKey }: { scope: PlatformScope; orgKey?: string }) 
       <section className={section}>
         <h2 className="flex items-center gap-2 text-xl font-semibold">
           <FileText aria-hidden size={20} />
-          {t(staff ? 'platformFiscal.register' : 'platformFiscal.mine')}
+          {t(scope === 'supplier' ? 'platformFiscal.supplierInvoices' : staff ? 'platformFiscal.register' : 'platformFiscal.mine')}
         </h2>
+        {scope === 'supplier' && <p className="text-sm text-muted-foreground">{t('platformFiscal.supplierHint')}</p>}
         {staff && (
           <div className="flex flex-wrap gap-2">
             <select
@@ -418,6 +423,12 @@ export function PlatformFiscalPage() {
     </div>
   );
 }
+export function SupplierPlatformInvoices() {
+  const { data: supplier } = useSupplierProfile();
+  if (!supplier?.orgId) return null;
+  return <Registry scope="supplier" orgKey={supplier.orgId} key={supplier.orgId} />;
+}
+
 export function CustomerPlatformInvoices({ orgKey }: { orgKey?: string }) {
   const { flags } = useFeatureFlags();
   return flags.platformFiscalAutomation && orgKey ? (
