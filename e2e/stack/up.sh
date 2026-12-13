@@ -82,6 +82,7 @@ mkdir -p "$STACK_DIR/subscriptions"
 if [ -n "${E2E_BACKEND_CMD:-}" ]; then
   read -ra BACKEND_CMD <<< "$E2E_BACKEND_CMD"
 else
+  BACKEND_DIR="$(cd "$BACKEND_DIR" && pwd)"
   RUNNER="$FE_DIR/e2e/stack/backend"
   BUILD_ARGS=()
   if [ "${E2E_BACKEND_NO_BUILD:-0}" = "1" ]; then BUILD_ARGS+=(--no-dependencies); fi
