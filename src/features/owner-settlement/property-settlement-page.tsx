@@ -100,7 +100,7 @@ function PropertySettlementBody() {
               </Field>
               {propertyId ? (
                 <div className="space-y-10">
-                  <PropertySettlementEditor key={propertyId} propertyId={propertyId} />
+                  <PropertySettlementEditor properties={list} key={propertyId} propertyId={propertyId} />
                   <FixedRevenueSection propertyId={propertyId} />
                 </div>
               ) : (

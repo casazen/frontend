@@ -352,11 +352,12 @@ Non si annulla da qui. CasaZen non sa se la banca ha eseguito: lo segni tu. Il f
 ### Impostare la rendicontazione di un immobile
 **Ti serve:** essere titolare o amministratore, con il piano Agency.
 1. Apri **Amministrazione › Chiusura mensile › Rendicontazione immobili** e scegli l'immobile.
-2. In «Percentuale Property Manager» premi «+ Aggiungi» e compila canali, «Valido dal / al», «Data di riferimento», «Percentuale PM (%)» e le altre scelte della riga. Una riga per ogni periodo e gruppo di canali.
-3. Se servono, aggiungi le righe di «Ricavi per prenotazione», «Addebiti mensili automatici in percentuale - Proprietario» (l'ordine dell'elenco conta: usa le frecce su e giù) e «Commissioni canale per immobile».
-4. Premi «Salva». Si salva tutta la configurazione dell'immobile; se un campo non è valido, la pagina lo segnala e non salva niente.
+2. In «Percentuale Property Manager» scegli canali, periodo e percentuale con fino a quattro decimali. Puoi differenziare soggiorni brevi e lunghi con priorità, notti e compensi minimi o massimi. Attiva la ripartizione dei documenti per assegnare pulizie, extra pagati e tassa di soggiorno. Cedolare secca e «Separa commissioni nella ricevuta» restano annotazioni. Se scegli «Nessuno» per le commissioni, la commissione del portale resta fuori dal conto del proprietario.
 
-«Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. Cedolare secca, «Separa commissioni nella ricevuta», «Extra in» e «Tassa di soggiorno in» sono registrati per riferimento e per ora non cambiano il calcolo.
+3. Con **Copia da un altro immobile** aggiungi alla bozza le righe attive e future della sezione scelta. Controlla le date e la priorità, poi riattiva la ripartizione se necessario. Puoi annullare l’ultima copia. «Nascondi configurazioni per periodi passati» conserva lo storico.
+4. Per gli addebiti mensili scegli se calcolarli in modo indipendente o ridurre la base del soggiorno degli imponibili o dei totali lordi precedenti. Il lordo comprende l’IVA e le quote fisse. Cambia l’ordine con le frecce.
+5. Scarica la **Scheda delle regole in bozza** in PDF o CSV per controllare anche lo storico. Scegli il mese e premi **Calcola anteprima**. Controlla i movimenti per proprietario e valuta ed esporta un PDF o CSV. L’anteprima esclude ritenute, IVA di chiusura e pagamenti al proprietario. Per i mesi chiusi mostra solo una simulazione.
+6. Premi **Salva** per applicare le regole all’immobile. Un documento già emesso conserva la ripartizione delle voci.
 
 Nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell'immobile: un ricavo fisso con «IVA %» è addebitato al lordo dell'IVA, e conta nel conto del proprietario solo dopo «Approva».
 

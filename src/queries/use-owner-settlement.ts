@@ -40,6 +40,13 @@ export function usePropertySettlement(propertyId: string | undefined, enabled = 
   });
 }
 
+export function usePreviewPropertySettlement(propertyId: string) {
+  return useMutation({
+    mutationFn: ({period, settings}: {period: string; settings: PropertySettlementSettings}) =>
+      rethrowWithoutRequest(() => ownerSettlementApi.previewProperty(propertyId, period, settings)),
+  });
+}
+
 export function useSavePropertySettlement(propertyId: string) {
   const queryClient = useQueryClient();
   return useMutation({

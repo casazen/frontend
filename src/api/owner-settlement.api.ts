@@ -2,6 +2,7 @@ import axios from '@/lib/axios';
 import type {
   OwnerSettlementCompanies,
   PropertySettlementSettings,
+  PropertySettlementPreview,
   SettlementCompany,
   SettlementCompanyCommand,
   SettlementCounters,
@@ -16,6 +17,14 @@ const companyPath = (companyId: string) => `${ROOT}/companies/${encodeURICompone
 
 export const ownerSettlementApi = {
   getPropertySettings: (propertyId: string) => ApiClient.get<PropertySettlementSettings>(`${ROOT}/settlement/properties/${encodeURIComponent(propertyId)}`),
+
+  previewProperty: (propertyId: string, period: string, settings: PropertySettlementSettings) => {
+    const [year, month] = period.split('-').map(Number);
+    return ApiClient.post<PropertySettlementPreview>(
+      `${ROOT}/settlement/properties/${encodeURIComponent(propertyId)}/preview?year=${year}&month=${month}`,
+      settings,
+    );
+  },
 
   savePropertySettings: (propertyId: string, settings: PropertySettlementSettings) =>
     ApiClient.put<PropertySettlementSettings>(`${ROOT}/settlement/properties/${encodeURIComponent(propertyId)}`, settings),

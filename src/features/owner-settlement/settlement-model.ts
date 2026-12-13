@@ -25,7 +25,7 @@ export const ACCOUNT_MAX_LENGTH = 100;
 export const MAX_NUMBER_DIGITS = 9;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const PERCENT = /^\d{1,3}([.,]\d{1,3})?$/;
+const PERCENT = /^\d{1,3}([.,]\d{1,4})?$/;
 const AMOUNT = /^\d{1,6}([.,]\d{1,2})?$/;
 
 export type SettlementSection = 'rules' | 'revenueItems' | 'percentCharges' | 'channelCommissions';
@@ -41,6 +41,12 @@ export interface RuleDraft extends DraftRow {
   channels: SettlementChannel[];
   dateReference: SettlementDateReference;
   managerPercent: string;
+  priority: string;
+  minNights: string;
+  maxNights: string;
+  minimumFee: string;
+  maximumFee: string;
+  applyDocumentRouting: boolean;
   percentBase: ManagerPercentBase;
   deductChannelCommission: boolean;
   deductVat: boolean;
@@ -70,6 +76,7 @@ export interface RevenueItemDraft extends DraftRow {
 }
 
 export interface PercentChargeDraft extends DraftRow {
+  basis: NonNullable<PercentCharge['basis']>;
   description: string;
   percent: string;
   onStay: boolean;
@@ -115,6 +122,12 @@ export function draftOf(settings: PropertySettlementSettings): SettlementDraft {
       channels: [...rule.channels],
       validTo: rule.validTo ?? '',
       managerPercent: numberText(rule.managerPercent),
+      priority: numberText(rule.priority ?? 0),
+      minNights: numberText(rule.minNights),
+      maxNights: numberText(rule.maxNights),
+      minimumFee: numberText(rule.minimumFee),
+      maximumFee: numberText(rule.maximumFee),
+      applyDocumentRouting: rule.applyDocumentRouting ?? false,
       stayVatPercent: numberText(rule.stayVatPercent),
       channelCommissionVatPercent: numberText(rule.channelCommissionVatPercent),
     })),
@@ -131,6 +144,7 @@ export function draftOf(settings: PropertySettlementSettings): SettlementDraft {
       key: nextKey(),
       channels: [...charge.channels],
       validTo: charge.validTo ?? '',
+      basis: charge.basis ?? 'PreviousTaxable',
       percent: numberText(charge.percent),
       vatPercent: numberText(charge.vatPercent),
       amountPerBooking: numberText(charge.amountPerBooking),
@@ -154,6 +168,12 @@ export function newRule(validFrom: string): RuleDraft {
     validTo: '',
     dateReference: 'Departure',
     managerPercent: '',
+    priority: '0',
+    minNights: '',
+    maxNights: '',
+    minimumFee: '',
+    maximumFee: '',
+    applyDocumentRouting: false,
     percentBase: 'StayOnly',
     deductChannelCommission: true,
     deductVat: false,
@@ -195,6 +215,7 @@ export function newPercentCharge(validFrom: string): PercentChargeDraft {
     id: null,
     description: '',
     percent: '',
+    basis: 'PreviousTaxable',
     onStay: true,
     onCommissions: true,
     onCleaning: false,
@@ -248,6 +269,18 @@ function ruleErrors(rule: RuleDraft): RowErrors {
   const errors: RowErrors = {};
   periodErrors(rule, errors);
   channelErrors(rule.channels, errors);
+  if (!/^\d{1,3}$/.test(rule.priority.trim())) errors.priority = 'ownerSettlement.advanced.priorityError';
+  for (const field of ['minNights', 'maxNights'] as const) {
+    const value = rule[field].trim();
+    if (value && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 36500)) errors[field] = 'ownerSettlement.advanced.nightsError';
+  }
+  if (rule.maxNights.trim() && Number(rule.minNights) > Number(rule.maxNights)) errors.maxNights = 'ownerSettlement.advanced.rangeError';
+  for (const field of ['minimumFee', 'maximumFee'] as const) {
+    if (rule[field].trim() && parseAmount(rule[field]) === null) errors[field] = 'ownerSettlement.errors.amount';
+  }
+  const minimum = parseAmount(rule.minimumFee);
+  const maximum = parseAmount(rule.maximumFee);
+  if (minimum !== null && maximum !== null && minimum > maximum) errors.maximumFee = 'ownerSettlement.advanced.rangeError';
   percentError(rule.managerPercent, errors, 'managerPercent');
   percentError(rule.channelCommissionVatPercent, errors, 'channelCommissionVatPercent');
   if (rule.deductVat && rule.stayVatPercent.trim() === '') errors.stayVatPercent = 'ownerSettlement.errors.stayVatRequired';
@@ -276,6 +309,7 @@ function percentChargeErrors(charge: PercentChargeDraft): RowErrors {
   else if (description.length > DESCRIPTION_MAX_LENGTH) errors.description = 'ownerSettlement.errors.descriptionTooLong';
   percentError(charge.percent, errors, 'percent');
   percentError(charge.vatPercent, errors, 'vatPercent');
+  if (/[.,]\d{2}\d*[1-9]/.test(charge.vatPercent)) errors.vatPercent = 'ownerSettlement.advanced.vatError';
   const perBooking = charge.amountPerBooking.trim() === '' ? null : parseAmount(charge.amountPerBooking);
   if (charge.amountPerBooking.trim() !== '' && perBooking === null) errors.amountPerBooking = 'ownerSettlement.errors.amount';
   if (!charge.onStay && !charge.onCommissions && !charge.onCleaning && !(perBooking !== null && perBooking > 0)) errors.base = 'ownerSettlement.errors.chargeBase';
@@ -332,6 +366,11 @@ export function settingsOf(draft: SettlementDraft): PropertySettlementSettings {
   const rules: SettlementRule[] = draft.rules.map((row) => withoutKey(row)).map((rule) => ({
     ...rule,
     validTo: orNull(rule.validTo),
+    priority: Number(rule.priority),
+    minNights: rule.minNights.trim() ? Number(rule.minNights) : null,
+    maxNights: rule.maxNights.trim() ? Number(rule.maxNights) : null,
+    minimumFee: parseAmount(rule.minimumFee),
+    maximumFee: parseAmount(rule.maximumFee),
     managerPercent: percent(rule.managerPercent),
     stayVatPercent: rule.stayVatPercent.trim() === '' ? null : percent(rule.stayVatPercent),
     channelCommissionVatPercent: percent(rule.channelCommissionVatPercent),
