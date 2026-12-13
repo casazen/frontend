@@ -42,6 +42,7 @@ describe('workspace subscription access', () => {
     ['operations', '/app/short-rent/interventions/123'],
     ['fiscal', '/app/account/self-billing'],
     ['fiscal', '/app/account/owner-invoices'],
+    ['fiscal', '/app/account/owners/abc/financial'],
     ['fiscal', '/app/short-rent/accountant'],
     ['fiscal', '/app/short-rent/fiscal/reports'],
     ['fiscal', '/app/short-rent/fiscal'],
