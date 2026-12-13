@@ -34,6 +34,12 @@ export interface SettlementRule {
   validTo: string | null;
   dateReference: SettlementDateReference;
   managerPercent: number;
+  priority?: number;
+  minNights?: number | null;
+  maxNights?: number | null;
+  minimumFee?: number | null;
+  maximumFee?: number | null;
+  applyDocumentRouting?: boolean;
   percentBase: ManagerPercentBase;
   deductChannelCommission: boolean;
   deductVat: boolean;
@@ -65,7 +71,22 @@ export interface RevenueItem {
   validTo: string | null;
 }
 
+export const CHARGE_BASES = ['PreviousTaxable', 'Independent', 'PreviousTotal'] as const;
+
+export interface PropertySettlementPreview {
+  issues: string[];
+  groups: {
+    ownerId: string;
+    owner: string;
+    currency: string;
+    closed: boolean;
+    movement: number;
+    lines: { type: string; description: string | null; amount: number; informational: boolean }[];
+  }[];
+}
+
 export interface PercentCharge {
+  basis?: (typeof CHARGE_BASES)[number];
   id: string | null;
   description: string;
   percent: number;

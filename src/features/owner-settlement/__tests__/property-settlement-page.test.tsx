@@ -7,11 +7,15 @@ import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import type { OwnerPayout, PropertySettlementSettings, SettlementRule } from '@/types';
 import { PayoutSlip } from '@/features/owner-accounting/components/payout-slip';
+import { policySheet } from '../policy-sheet';
+import { draftOf, settingsOf } from '../settlement-model';
 import { PropertySettlementPage } from '../property-settlement-page';
+// Load the lazy tab during test collection so its initial transform does not consume the interaction timeout.
+import '../simulator/settlement-studio';
 
-const settlementApi = vi.hoisted(() => ({ get: vi.fn(), save: vi.fn(), slip: vi.fn() }));
+const settlementApi = vi.hoisted(() => ({ get: vi.fn(), preview: vi.fn(), save: vi.fn(), slip: vi.fn() }));
 vi.mock('@/api/owner-settlement.api', () => ({
-  ownerSettlementApi: { getPropertySettings: settlementApi.get, savePropertySettings: settlementApi.save, downloadPayoutSlip: settlementApi.slip },
+  ownerSettlementApi: { getPropertySettings: settlementApi.get, previewProperty: settlementApi.preview, savePropertySettings: settlementApi.save, downloadPayoutSlip: settlementApi.slip },
 }));
 const accountingApi = vi.hoisted(() => ({ listCharges: vi.fn() }));
 vi.mock('@/api/owner-accounting.api', async (importOriginal) => {
@@ -103,9 +107,64 @@ describe('the settlement of a property', () => {
     expect(field('settlement-commission-0-percent')).toHaveValue('14');
   });
 
+  it('exports localized rules including past channels and four decimals without internal keys', () => {
+    const draft = draftOf(SETTINGS);
+    draft.rules[0]!.managerPercent = '19,1037';
+    const sheet = policySheet(settingsOf(draft), 'Casa Demo', i18n.t.bind(i18n), 'it');
+    expect(sheet.rows).toContainEqual([text('ownerSettlement.fields.managerPercent'), '19,1037']);
+    expect(sheet.rows).toContainEqual([text('ownerSettlement.fields.validTo'), '2024-12-31']);
+    expect(JSON.stringify(sheet)).not.toMatch(/rule-1|commission-old|ownerSettlement[.]/);
+  });
+
+  it('previews a four-decimal draft by owner without saving and clears stale results', async () => {
+    settlementApi.preview.mockResolvedValue({
+      groups: [{ ownerId: 'owner', owner: 'Pat Bianchi', currency: 'CHF', movement: 808.96, lines: [], closed: true }],
+      issues: [],
+    });
+    renderPage();
+    await screen.findByTestId('settlement-form');
+    type('settlement-rule-0-percent', '19,1037');
+    type('settlement-rule-0-minNights', '7');
+    type('settlement-rule-0-maximumFee', '250,50');
+    type('settlement-rule-0-priority', '50');
+    fireEvent.click(field('preview-month'));
+    await screen.findByText(/Pat Bianchi/);
+    expect(settlementApi.preview).toHaveBeenCalledWith(PROPERTY, expect.stringMatching(/^\d{4}-\d{2}$/), expect.objectContaining({
+      rules: [expect.objectContaining({ managerPercent: 19.1037, priority: 50, minNights: 7, maximumFee: 250.5 })],
+    }));
+    expect(field('settlement-preview')).toHaveTextContent(text('ownerSettlement.preview.closed'));
+    type('settlement-rule-0-maxNights', '6');
+    expect(screen.queryByText(/Pat Bianchi/)).toBeNull();
+    fireEvent.click(field('preview-month'));
+    expect(settlementApi.preview).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(text('ownerSettlement.advanced.rangeError'))).toBeInTheDocument();
+    fireEvent.click(field('settlement-save'));
+    expect(settlementApi.save).not.toHaveBeenCalled();
+  });
+
+  it('appends a reusable section as new rows with routing disabled and supports undo', async () => {
+    propertiesApi.getAll.mockResolvedValue([{ id: PROPERTY, name: 'Casa Demo' }, { id: 'b', name: 'Casa B' }]);
+    settlementApi.get.mockImplementation((id: string) => Promise.resolve(id === PROPERTY ? SETTINGS :
+      { ...SETTINGS, rules: [{ ...RULE, managerPercent: 30, applyDocumentRouting: true, priority: 5 }] }));
+    settlementApi.preview.mockResolvedValue({ groups: [], issues: [] });
+    renderPage();
+    await screen.findByTestId('settlement-form');
+    type('template-property', 'b');
+    await waitFor(() => expect(field('copy-section')).toBeEnabled());
+    fireEvent.click(field('copy-section'));
+    expect(field('settlement-rule-1-percent')).toHaveValue('30');
+    fireEvent.click(field('preview-month'));
+    await waitFor(() => expect(settlementApi.preview).toHaveBeenCalled());
+    expect(settlementApi.preview.mock.calls[0]![2].rules[1]).toMatchObject({ id: null, priority: 5, applyDocumentRouting: false });
+    fireEvent.click(field('undo-copy'));
+    expect(screen.queryByTestId('settlement-rule-1')).toBeNull();
+    expect(field('settlement-rule-0-percent')).toHaveValue('20');
+    expect(settlementApi.save).not.toHaveBeenCalled();
+  });
+
   it('preserves the selected property, unsaved rule and simulated amounts across workspace tabs', async () => {
     renderPage('&view=simulator');
-    const model = await screen.findByLabelText(text('settlementStudio.model'));
+    const model = await screen.findByLabelText(text('settlementStudio.model'), {}, { timeout: 5000 });
     fireEvent.change(model, { target: { value: '1' } });
     const propertyTab = screen.getByRole('tab', { name: text('settlementStudio.propertyTab') });
     const studioTab = screen.getByRole('tab', { name: text('settlementStudio.studioTab') });
@@ -152,7 +211,7 @@ describe('the settlement of a property', () => {
     await waitFor(() => expect(settlementApi.save).toHaveBeenCalledTimes(1));
     const [propertyId, sent] = settlementApi.save.mock.calls[0]! as [string, PropertySettlementSettings];
     expect(propertyId).toBe(PROPERTY);
-    expect(sent.rules).toEqual([RULE]);
+    expect(sent.rules).toEqual([{ ...RULE, priority: 0, minNights: null, maxNights: null, minimumFee: null, maximumFee: null, applyDocumentRouting: false }]);
     expect(sent.channelCommissions).toEqual(SETTINGS.channelCommissions);
     expect(sent.revenueItems).toEqual([]);
     expect(sent.percentCharges).toHaveLength(1);

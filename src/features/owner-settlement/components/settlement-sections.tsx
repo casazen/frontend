@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import {
+  CHARGE_BASES,
   MANAGER_PERCENT_BASES,
   REVENUE_ITEM_FREQUENCIES,
   REVENUE_ITEM_GUEST_BASES,
@@ -67,6 +68,7 @@ export function SettlementSection({ id, title, description, empty, hiddenCount, 
   );
 }
 
+const TERM_FIELDS = ['priority', 'minNights', 'maxNights', 'minimumFee', 'maximumFee'] as const;
 const TARGET_FIELDS = ['cleaningIn', 'extrasIn', 'touristTaxIn', 'commissionsIn'] as const;
 
 function useTargetLabel() {
@@ -142,6 +144,22 @@ export function RuleRow({ row, index, past, errors, onChange, onRemove }: RowPro
         hint={t('ownerSettlement.rules.withholdingOnCommissionsHint')}
         testId={`${testId}-withholding`}
       />
+      <FullWidth>
+        <div className="space-y-3 rounded-lg bg-muted/40 p-4">
+          <h3 className="font-medium">{t('ownerSettlement.advanced.terms')}</h3>
+          <p className="text-sm text-muted-foreground">{t('ownerSettlement.advanced.termsHint')}</p>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {TERM_FIELDS.map((field) => (
+              <NumberField key={field} label={t(`ownerSettlement.advanced.${field}`)} value={row[field]} error={errors[field]}
+                onChange={(value) => onChange({ [field]: value })} optional={field !== 'priority'} testId={`${testId}-${field}`} />
+            ))}
+          </div>
+        </div>
+      </FullWidth>
+      <FullWidth>
+        <CheckboxField label={t('ownerSettlement.advanced.routing')} hint={t('ownerSettlement.advanced.routingHint')}
+          checked={row.applyDocumentRouting} onChange={(applyDocumentRouting) => onChange({ applyDocumentRouting })} testId={`${testId}-routing`} />
+      </FullWidth>
       <CheckboxField label={t('ownerSettlement.fields.cedolareSecca')} checked={row.cedolareSecca} onChange={(cedolareSecca) => onChange({ cedolareSecca })} testId={`${testId}-cedolare`} />
       <CheckboxField
         label={t('ownerSettlement.fields.splitFeesInReceipt')}
@@ -262,6 +280,15 @@ export function PercentChargeRow({ row, index, past, errors, onChange, onRemove,
           ) : null}
         </fieldset>
       </FullWidth>
+      <ChoiceField
+        label={t('ownerSettlement.advanced.basis')}
+        value={row.basis}
+        options={CHARGE_BASES}
+        labelOf={(value) => t(`ownerSettlement.advanced.${value}`)}
+        hint={t('ownerSettlement.advanced.basisHint')}
+        onChange={(basis) => onChange({ basis })}
+        testId={`${testId}-basis`}
+      />
       <CheckboxField
         label={t('ownerSettlement.fields.percentIncludesVat')}
         checked={row.percentIncludesVat}

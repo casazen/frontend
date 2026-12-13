@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Field } from '@/components/ui/field';
+import { Select } from '@/components/ui/select';
+import { SettlementPreview } from './settlement-preview';
 import { Switch } from '@/components/ui/switch';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { todayInRome } from '@/lib/stay-dates';
@@ -31,13 +34,19 @@ const SECTIONS: readonly SectionKey[] = ['rules', 'revenueItems', 'percentCharge
 
 const NO_ERRORS: DraftErrors = { rules: {}, revenueItems: {}, percentCharges: {}, channelCommissions: {} };
 
-export function PropertySettlementEditor({ propertyId }: { propertyId: string }) {
+interface EditorProps {
+  propertyId: string;
+  properties: { id: string; name: string }[];
+}
+
+export function PropertySettlementEditor({ propertyId, properties }: EditorProps) {
   const { t } = useTranslation();
   const settings = usePropertySettlement(propertyId);
 
   if (settings.isPending) return <SkeletonCard lines={4} label={t('ownerSettlement.loading')} />;
-  if (settings.isError) return <OwnerAccountingError error={settings.error} title={t('ownerSettlement.loadError')} onRetry={() => void settings.refetch()} />;
-  return <Editor propertyId={propertyId} saved={settings.data} />;
+  if (settings.isError)
+    return <OwnerAccountingError error={settings.error} title={t('ownerSettlement.loadError')} onRetry={() => void settings.refetch()} />;
+  return <Editor properties={properties} propertyId={propertyId} saved={settings.data} />;
 }
 
 function sectionOfField(field: string | undefined): SectionKey | null {
@@ -45,11 +54,33 @@ function sectionOfField(field: string | undefined): SectionKey | null {
   return SECTIONS.find((section) => section === root) ?? null;
 }
 
-function Editor({ propertyId, saved }: { propertyId: string; saved: PropertySettlementSettings }) {
+function Editor({ propertyId, properties, saved }: EditorProps & { saved: PropertySettlementSettings }) {
   const { t } = useTranslation();
   const save = useSavePropertySettlement(propertyId);
   const [today] = useState(() => todayInRome());
   const [draft, setDraft] = useState<SettlementDraft>(() => draftOf(saved));
+  const [sourceId, setSourceId] = useState('');
+  const [sectionToCopy, setSectionToCopy] = useState<SectionKey>('rules');
+  const source = usePropertySettlement(sourceId);
+  const candidates = useMemo(
+    () => (source.data ? draftOf(source.data)[sectionToCopy].filter((row) => !isPast(row, today)) : []),
+    [source.data, sectionToCopy, today],
+  );
+  const [copied, setCopied] = useState<{ section: SectionKey; keys: Set<string> } | null>(null);
+  const copySection = () => {
+    const rows = candidates.map((row) => ({ ...row, id: null, ...('applyDocumentRouting' in row && { applyDocumentRouting: false }) }));
+    setDraft({ ...draft, [sectionToCopy]: [...draft[sectionToCopy], ...rows] });
+    setCopied({ section: sectionToCopy, keys: new Set(rows.map((row) => row.key)) });
+    setSourceId('');
+    setFailure(null);
+    setShowErrors(true);
+  };
+  const undoCopy = () => {
+    if (!copied) return;
+    setDraft({ ...draft, [copied.section]: draft[copied.section].filter((row) => !copied.keys.has(row.key)) });
+    setCopied(null);
+    setFailure(null);
+  };
   const [hidePast, setHidePast] = useState(true);
   const [showErrors, setShowErrors] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -59,7 +90,10 @@ function Editor({ propertyId, saved }: { propertyId: string; saved: PropertySett
 
   const update = <K extends SectionKey>(section: K, key: string, patch: Partial<SettlementDraft[K][number]>) => {
     setFailure(null);
-    setDraft((current) => ({ ...current, [section]: (current[section] as SettlementDraft[K][number][]).map((row) => (row.key === key ? { ...row, ...patch } : row)) }));
+    setDraft((current) => ({
+      ...current,
+      [section]: (current[section] as SettlementDraft[K][number][]).map((row) => (row.key === key ? { ...row, ...patch } : row)),
+    }));
   };
   const remove = (section: SectionKey, key: string) => {
     setFailure(null);
@@ -80,10 +114,13 @@ function Editor({ propertyId, saved }: { propertyId: string; saved: PropertySett
       }
     });
   };
-  const move = (index: number, offset: -1 | 1) => setDraft((current) => ({ ...current, percentCharges: moveRow(current.percentCharges, index, offset) }));
+  const move = (index: number, offset: -1 | 1) =>
+    setDraft((current) => ({ ...current, percentCharges: moveRow(current.percentCharges, index, offset) }));
 
   const visible = <T extends { key: string; validTo: string }>(section: SectionKey, rows: readonly T[]) =>
-    rows.map((row, index) => ({ row, index, past: isPast(row, today) })).filter(({ row, past }) => !hidePast || !past || shownErrors[section][row.key] !== undefined);
+    rows
+      .map((row, index) => ({ row, index, past: isPast(row, today) }))
+      .filter(({ row, past }) => !hidePast || !past || shownErrors[section][row.key] !== undefined);
   const shown = {
     rules: visible('rules', draft.rules),
     revenueItems: visible('revenueItems', draft.revenueItems),
@@ -103,6 +140,7 @@ function Editor({ propertyId, saved }: { propertyId: string; saved: PropertySett
     try {
       const result = await save.mutateAsync(settingsOf(draft));
       setDraft(draftOf(result));
+      setCopied(null);
       setShowErrors(false);
       toast.success(t('ownerSettlement.saved'));
     } catch (error) {
@@ -114,6 +152,62 @@ function Editor({ propertyId, saved }: { propertyId: string; saved: PropertySett
 
   return (
     <form onSubmit={(event) => void onSubmit(event)} noValidate className="space-y-8" data-testid="settlement-form">
+      {properties.length > 1 && (
+        <details className="rounded-xl border bg-card p-4">
+          <summary className="cursor-pointer text-sm font-semibold">{t('ownerSettlement.template.title')}</summary>
+          <p className="my-3 text-sm text-muted-foreground">{t('ownerSettlement.template.hint')}</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t('ownerSettlement.template.source')} className="min-w-0 flex-[1_1_12rem]">
+              <Select value={sourceId} onChange={(e) => setSourceId(e.target.value)} data-testid="template-property">
+                <option value="">{t('ownerSettlement.chooseProperty')}</option>
+                {properties
+                  .filter((p) => p.id !== propertyId)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </Select>
+            </Field>
+            <Field label={t('ownerSettlement.template.section')} className="min-w-0 flex-[1_1_14rem]">
+              <Select value={sectionToCopy} onChange={(e) => setSectionToCopy(e.target.value as SectionKey)} data-testid="template-section">
+                {SECTIONS.map((section) => (
+                  <option key={section} value={section}>
+                    {t(`ownerSettlement.${section}.title`)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={copySection}
+              data-testid="copy-section"
+              disabled={!sourceId || !candidates.length || source.isFetching || source.isError || save.isPending}
+            >
+              {t('ownerSettlement.template.add', { count: candidates.length })}
+            </Button>
+          </div>
+          {sourceId && source.isError && (
+            <OwnerAccountingError error={source.error} title={t('ownerSettlement.loadError')} onRetry={() => void source.refetch()} />
+          )}
+          {copied && (
+            <Button className="mt-3" type="button" variant="outline" onClick={undoCopy} data-testid="undo-copy" disabled={save.isPending}>
+              {t('ownerSettlement.template.undo')}
+            </Button>
+          )}
+        </details>
+      )}
+      <SettlementPreview
+        propertyId={propertyId}
+        propertyName={properties.find((p) => p.id === propertyId)?.name ?? propertyId}
+        draft={draft}
+        valid={!hasErrors(errors)}
+        onInvalid={() => {
+          setShowErrors(true);
+          setFailure(t('ownerSettlement.errors.fixFields'));
+        }}
+      />
       <label className="flex items-center gap-3 text-sm font-medium">
         <Switch checked={hidePast} onCheckedChange={setHidePast} data-testid="settlement-hide-past" />
         {t('ownerSettlement.hidePast')}
