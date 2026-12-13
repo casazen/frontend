@@ -321,7 +321,7 @@ function ResolveForm({ dispute, busy, onResolve }: DisputeDetailProps) {
           </label>
           <Input id={amountId} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} className="max-w-40" data-testid="service-dispute-amount" />
           <p className="text-xs text-muted-foreground">
-            {t(dispute.guaranteed ? 'admin.serviceDisputes.resolve.amountHintGuarantee' : 'admin.serviceDisputes.resolve.amountHint', {
+            {t(dispute.guaranteed && dispute.refundableCents + dispute.refundedCents <= dispute.netCents ? 'admin.serviceDisputes.resolve.amountHintGuarantee' : 'admin.serviceDisputes.resolve.amountHint', {
               max: formatMoney(dispute.refundableCents, i18n.language),
             })}
           </p>

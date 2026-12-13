@@ -7,6 +7,7 @@ const ready: InquiryDraft = {
   ...EMPTY_INQUIRY_DRAFT,
   service: 'pulizia-vetri',
   message: '  Servono i vetri di un bilocale\r\ncon balcone.  ',
+  billing: { fiscalCode: 'RSSMRA85T10A562S', address: 'Via Lago 1', city: 'Como', postalCode: '22100', province: 'CO', countryCode: 'IT' },
   fullName: 'Anna Rossi',
   email: ' anna@example.test ',
   phone: '+39 333 1234567',
@@ -51,6 +52,7 @@ describe('the request on measure: what is ready to send', () => {
       trap: '',
     });
 
+    expect(body.billing.address).toBe('Via Lago 1');
     expect(body.message).toBe('Servono i vetri di un bilocale\ncon balcone.');
     expect(body.email).toBe('anna@example.test');
     expect(body).toMatchObject({ service: 'pulizia-vetri', comuneIstat: '015146', city: 'Milano', locale: 'en', privacyAccepted: true, privacyNoticeVersion: '2026-10', website: '' });

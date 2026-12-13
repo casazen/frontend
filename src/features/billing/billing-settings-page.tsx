@@ -1,3 +1,4 @@
+import { HostFiscalDelegation } from '@/features/fiscal/fiscal-delegation-panel';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, CreditCard, ContactRound } from 'lucide-react';
@@ -87,6 +88,7 @@ function ClassicBillingSettingsContent() {
       <div className={PAGE_COLUMNS}>
         <SubscriptionCard subscription={subscriptionQuery.data} effectiveTier={planTier} />
         <BillingProfileCard subscription={subscriptionQuery.data} />
+        <HostFiscalDelegation />
       </div>
     );
   };

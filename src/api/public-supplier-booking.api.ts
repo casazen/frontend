@@ -1,3 +1,4 @@
+import type { PrivateBilling } from '@/lib/supplier-site/private-billing';
 import { ApiClient } from './client';
 import type { PublicSupplierPriceUnit } from './public-supplier.api';
 
@@ -17,6 +18,7 @@ export interface PublicBookingBody {
   floor?: string;
   accessNotes?: string;
   fullName: string;
+  billing: PrivateBilling;
   email: string;
   phone: string;
   locale: 'it' | 'en';
@@ -195,6 +197,7 @@ export interface PublicBookingPayment {
   refundedCents: number;
   guaranteeCents?: number;
   releaseAtUtc?: string | null;
+  serviceInvoiceNumber?: string | null;
   releaseAtLocal?: string | null;
   dispute?: PublicBookingDispute | null;
 }

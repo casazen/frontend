@@ -65,6 +65,20 @@ beforeEach(async () => {
 afterEach(() => cleanup());
 
 describe('the states towards the SDI are the server\'s: «inviata» only after the server says so (E17/F03/US01/T02, NF-116)', () => {
+  it('shows preservation only when the server confirms the receipt and verification date', async () => {
+    read.mockResolvedValue(state({ status: 'delivered', canSubmit: false, canDeclare: false }));
+    const first = renderPanel();
+    expect(await pill()).toHaveAttribute('data-state', 'delivered');
+    expect(screen.queryByTestId('fiscal-document-preservation')).toBeNull();
+    first.unmount();
+
+    read.mockResolvedValue(state({
+      status: 'delivered', canSubmit: false, canDeclare: false, preservationReceipt: 'receipt-01', preservedAt: '2026-12-13T10:00:00Z',
+    }));
+    renderPanel();
+    expect(await screen.findByTestId('fiscal-document-preservation')).toHaveTextContent('receipt-01');
+  });
+
   it('submitVerdictOf_OnlyASubmissionThatTheServerConfirmsIsASuccess', () => {
     expect(submitVerdictOf(answer('Submitted', { status: 'submitted' }))).toBe('submitted');
     expect(submitVerdictOf(answer('Submitted', { status: 'to_send' }))).toBe('unconfirmed');

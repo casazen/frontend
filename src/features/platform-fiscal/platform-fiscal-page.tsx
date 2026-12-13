@@ -6,7 +6,7 @@ import { platformFiscalApi as api, type PlatformBill, type PlatformScope } from 
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { saveBlobAs } from '@/lib/file-download';
-import { todayInRome, utcStayDate } from '@/lib/stay-dates';
+import { formatRomeDateTime, todayInRome, utcStayDate } from '@/lib/stay-dates';
 import { useSupplierProfile } from '@/queries/supplier/use-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { SdiActionDialog } from '@/features/admin/components/sdi-action-dialog';
@@ -111,6 +111,12 @@ export function PlatformFiscalDetail({ id, close }: { id: string; close?: () => 
                 </div>
               ))}
             </dl>
+          )}
+          {doc.status === 'delivered' && doc.sdiPreservationReceipt?.trim() && doc.sdiPreservedAt && (
+            <p className="break-all text-sm">
+              {t('eInvoice.receipt', { receipt: doc.sdiPreservationReceipt })} ·{' '}
+              {formatRomeDateTime(doc.sdiPreservedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+            </p>
           )}
           {doc.origin && (
             <p className="break-all text-sm">

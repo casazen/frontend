@@ -75,7 +75,7 @@ export function readBookingDraft(slug: string, now: number = Date.now()): Bookin
 
 export function writeBookingDraft(slug: string, draft: BookingDraft, now: number = Date.now()): void {
   try {
-    window.localStorage.setItem(keyOf(slug), JSON.stringify({ v: FORMAT, savedAt: now, draft }));
+    window.localStorage.setItem(keyOf(slug), JSON.stringify({ v: FORMAT, savedAt: now, draft: { ...draft, billing: undefined } }));
   } catch {
     // Storage full or blocked (private mode): the booking works, it only does not survive a reload.
   }

@@ -228,7 +228,7 @@ export function buildWorkingDays(input: {
 }
 
 export function formatBands(bands: SupplierHoursBand[]): string {
-  return bands.map((band) => `${minutesToHm(band.startMinute)}–${minutesToHm(band.endMinute)}`).join(', ');
+  return bands.map((band) => `${minutesToHm(band.startMinute)}–${minutesToHm(band.endMinute)}${band.capacity != null ? ` × ${band.capacity}` : ''}`).join(', ');
 }
 
 export function dayStateOf(day: Pick<WorkingDayView, 'bands' | 'closed' | 'events'>): DayState {

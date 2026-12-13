@@ -49,7 +49,7 @@ export function readInquiryDraft(slug: string, now: number = Date.now()): Inquir
 
 export function writeInquiryDraft(slug: string, draft: InquiryDraft, now: number = Date.now()): void {
   try {
-    window.localStorage.setItem(keyOf(slug), JSON.stringify({ v: FORMAT, savedAt: now, draft }));
+    window.localStorage.setItem(keyOf(slug), JSON.stringify({ v: FORMAT, savedAt: now, draft: { ...draft, billing: undefined } }));
   } catch {
     // Storage full or blocked (private mode): the request works, it only does not survive a reload.
   }

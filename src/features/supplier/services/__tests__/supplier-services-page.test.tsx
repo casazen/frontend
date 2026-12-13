@@ -96,7 +96,7 @@ describe('SupplierServicesPage (SP-06, SP-SERV)', () => {
     renderPage();
 
     const table = within(await findTable());
-    expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Servizio', 'Prezzo', 'Durata', 'Stato', 'Azioni']);
+    expect(table.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Servizio', 'Compenso netto', 'Durata', 'Stato', 'Azioni']);
     expect(table.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
       'Pulizia cambio ospitiPulizie',
       'LavanderiaLavanderia',

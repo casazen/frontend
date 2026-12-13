@@ -93,6 +93,12 @@ export async function acceptServiceRequestAsBackup(id: string): Promise<ServiceR
   return data;
 }
 
+export async function uploadServiceRequestPhoto(id: string, photo: File): Promise<void> {
+  const form = new FormData();
+  form.append('photos', photo);
+  await axios.post(`/service-requests/${id}/photos`, form, { headers: { 'Content-Type': 'multipart/form-data' } });
+}
+
 export async function completeServiceRequest(id: string, notes?: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/service-requests/${id}/complete`, { notes });
   return data;
@@ -221,4 +227,10 @@ export async function createLongRentServiceRequest(payload: CreateLongRentServic
 export async function markLongRentServiceRequestPaid(id: string): Promise<ServiceRequest> {
   const { data } = await axios.post<ServiceRequest>(`/long-rent/service-requests/${id}/mark-paid`);
   return data;
+}
+
+export async function answerServiceRequestQuote(id: string, quoteSentAt: string, choice: 'accept' | 'reject', longRent: boolean): Promise<ServiceRequest> {
+  const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(id);
+  const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt });
+  return response.data;
 }

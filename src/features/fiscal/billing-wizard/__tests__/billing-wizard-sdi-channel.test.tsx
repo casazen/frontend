@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import * as api from '@/api/fiscal-documents.api';
@@ -21,7 +22,7 @@ const setting = (channel: SdiChannel) => ({ channel, changedAt: null, providerCo
 
 function renderStep(channelChoice: boolean) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  return render(createElement(QueryClientProvider, { client }, createElement(SdiStep, { agency: false, channelChoice })));
+  return render(createElement(MemoryRouter, null, createElement(QueryClientProvider, { client }, createElement(SdiStep, { agency: false, channelChoice }))));
 }
 
 beforeEach(async () => {

@@ -71,7 +71,6 @@ describe('useInterventionsList (SR-08)', () => {
     ['acceptProposal', "Accetta l'orario", 'acceptProposal'],
     ['confirmFinalAmount', "Conferma l'importo", 'confirmAmount'],
     ['pay', 'Paga', 'pay'],
-    ['markPaid', 'Segna pagato', 'markPaid'],
   ] as const)('useInterventionsList_%sFromTheServer_IsTheOneActionOfTheRow', (kind, label, step) => {
     const row = request({ hostAction: { kind } });
 
@@ -96,13 +95,13 @@ describe('useInterventionsList (SR-08)', () => {
     expect(listFor(MANAGER).primaryAction?.(request({ hostAction: { kind: 'respondToQuote' } }))).toBeNull();
   });
 
-  it('useInterventionsList_CollaboratorWithoutPropertyWrite_HasNoPayRemindOrAnswerButtonButMayMarkPaid', () => {
+  it('useInterventionsList_CollaboratorWithoutPropertyWrite_HasNoPayRemindOrAnswerButtonAndNoManualPayment', () => {
     const list = listFor(COLLABORATOR);
 
     for (const kind of ['remind', 'acceptProposal', 'confirmFinalAmount', 'pay'] as const) {
       expect(list.primaryAction?.(request({ hostAction: { kind } })), kind).toBeNull();
     }
-    expect(list.primaryAction?.(request({ hostAction: { kind: 'markPaid' } }))?.label).toBe('Segna pagato');
+    expect(list.primaryAction?.(request({ hostAction: { kind: 'markPaid' } }))).toBeNull();
   });
 
   it('useInterventionsList_PersonWhoOnlyReads_HasNoButtonAtAll', () => {

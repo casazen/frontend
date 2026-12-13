@@ -156,6 +156,7 @@ export interface PublicSupplierServiceDetail extends PublicSupplierService {
 }
 
 export interface PublicSlot {
+  remainingCapacity?: number;
   startUtc: string;
   endUtc: string;
   startLocal: string;

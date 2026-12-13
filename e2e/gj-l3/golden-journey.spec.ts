@@ -8,6 +8,7 @@ import {
   loginAs,
   oracleFor,
   romeDay,
+  sql,
   waitForMail,
   linkIn,
   type Oracle,
@@ -88,16 +89,6 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       ids.supplierOrgId = profile.orgId;
     });
 
-    await step('Platform admin publishes the supplier in the CasaZen marketplace', async () => {
-      await loginAs(actors.admin, stack, emails.admin);
-      await actors.admin.goto('/app/admin/suppliers');
-      const search = actors.admin.getByLabel('Fornitori nel marketplace CasaZen');
-      await search.fill(supplierName);
-      await search.press('Enter');
-      await actors.admin.getByRole('button', { name: 'Pubblica nel marketplace' }).click();
-      await expect(actors.admin.getByRole('button', { name: 'Rimuovi dal marketplace' })).toBeVisible();
-    });
-
     await step('Host onboards, creates the property and completes the activation wizard (publication)', async () => {
       await loginAs(host, stack, emails.host);
       await completeHostOnboarding(host);
@@ -107,6 +98,26 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       await host.goto('/app/short-rent/settings/organization');
       await expect(host.locator('#org-slug')).not.toHaveValue('', { timeout: 20_000 });
       ids.orgSlug = await host.locator('#org-slug').inputValue();
+    });
+
+    await step('The host has a private supplier relationship before the supplier joins the marketplace', async () => {
+      const me = await hostApi.get<{ orgId: string }>('/users/me');
+      expect(stack.dbName).toBe(process.env.E2E_DB_NAME ?? `gj_l3_${stack.runId}`);
+      for (const id of [me.orgId, ids.supplierOrgId, ids.propertyId]) expect(id).toMatch(/^[a-f0-9-]{36}$/i);
+      expect(sql(stack, `INSERT INTO "TrustedSuppliers"
+        ("Id","OrgId","SupplierOrgId","AssignedPropertyIds","Priority","VisibleInMarketplace","AutoAcceptEnabled","HostOrigin","CreatedAt")
+        VALUES (gen_random_uuid(), '${me.orgId}', '${ids.supplierOrgId}', ARRAY['${ids.propertyId}'::uuid], 1, false, false, true, now())`))
+        .toBe('INSERT 0 1');
+    });
+
+    await step('Platform admin publishes the supplier in the CasaZen marketplace', async () => {
+      await loginAs(actors.admin, stack, emails.admin);
+      await actors.admin.goto('/app/admin/suppliers');
+      const search = actors.admin.getByLabel('Fornitori nel marketplace CasaZen');
+      await search.fill(supplierName);
+      await search.press('Enter');
+      await actors.admin.getByRole('button', { name: 'Pubblica nel marketplace' }).click();
+      await expect(actors.admin.getByRole('button', { name: 'Rimuovi dal marketplace' })).toBeVisible();
     });
 
     await step('Host payments are ready (Stripe Connect account linked)', async () => {
@@ -217,7 +228,7 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       const list = Array.isArray(requests) ? requests : requests.items;
       expect(list, 'one cleaning request for this stay and supplier').toHaveLength(1);
       expect(list[0]).toMatchObject({
-        status: 'Richiesto', bookingId: ids.bookingId, supplierOrgId: ids.supplierOrgId, propertyId: ids.propertyId, category: 'cleaning',
+        status: 'Richiesto', paymentMode: 'Manual', bookingId: ids.bookingId, supplierOrgId: ids.supplierOrgId, propertyId: ids.propertyId, category: 'cleaning',
       });
       ids.serviceRequestId = list[0].id;
       await expect(host.getByTestId('wizard-done-primary')).toHaveAttribute('href', `/app/short-rent/interventions/${ids.serviceRequestId}`);
@@ -240,7 +251,23 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
 
     await step('F2: supplier completes; the host console shows Completato within 30 s', async () => {
       await host.goto(`/app/short-rent/bookings/${ids.bookingId}`);
-      await supplier.getByTestId(`complete-${ids.serviceRequestId}`).locator('visible=true').click();
+      const complete = supplier.getByTestId(`complete-${ids.serviceRequestId}`).locator('visible=true');
+      await complete.click();
+      const dialog = supplier.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByTestId('completion-confirm')).toHaveCount(0);
+      expect((await supplierApi.get<ServiceRequest>(`/service-requests/${ids.serviceRequestId}`)).status).toBe('PresoInCarico');
+
+      // Advance the scheduled slot in the disposable stack without bypassing the real completion API.
+      expect(ids.serviceRequestId).toMatch(/^[a-f0-9-]{36}$/i);
+      expect(sql(stack, `UPDATE "ServiceRequests"
+        SET "ScheduledStartUtc" = now() - interval '121 minutes', "ScheduledEndUtc" = now() - interval '1 minute'
+        WHERE "Id" = '${ids.serviceRequestId}' AND "SupplierOrgId" = '${ids.supplierOrgId}'`)).toBe('UPDATE 1');
+      await supplier.reload();
+      await complete.click();
+      await expect(dialog.getByTestId('completion-confirm')).toBeDisabled();
+      await dialog.getByRole('textbox').fill('Pulizia di fine soggiorno e cambio biancheria completati');
+      await dialog.getByTestId('completion-confirm').click();
       await expect(supplier.getByTestId(`complete-${ids.serviceRequestId}`)).toHaveCount(0, { timeout: 15_000 });
       await expect(async () => {
         await host.reload();
@@ -250,7 +277,7 @@ async function runGoldenJourney(browser: Browser, stack: StackEnv, request: impo
       }).toPass({ timeout: 30_000, intervals: [1_000, 2_000, 3_000] });
     });
 
-    await step('Host marks the supplier as paid', async () => {
+    await step('Host records settlement of the privately invited supplier', async () => {
       await host.getByTestId(`mark-paid-${ids.serviceRequestId}`).click();
       await host.getByTestId('mark-paid-confirm').click();
       await expect

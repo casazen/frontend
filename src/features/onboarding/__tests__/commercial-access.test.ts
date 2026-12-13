@@ -13,6 +13,8 @@ describe('purchased modules and guided setup', () => {
     expect(commercialRouteAllowed(profile, '/app/short-rent/channels')).toBe(true);
     expect(commercialRouteAllowed(profile, '/app/short-rent/interventions')).toBe(false);
     expect(commercialRouteAllowed(profile, '/app/short-rent/fiscal')).toBe(false);
+    expect(commercialRouteAllowed(profile, '/app/short-rent/fiscal/setup')).toBe(true);
+    expect(commercialRouteAllowed(profile, '/app/short-rent/fiscal/documents')).toBe(true);
     expect(commercialRouteAllowed(profile, '/app/short-rent/automations')).toBe(false);
     expect(commercialRouteAllowed({ ...profile, commercialEnabledAddons: ['ai'] }, '/app/short-rent/automations')).toBe(true);
     expect(commercialRouteAllowed(profile, '/app/short-rent/settings/ai')).toBe(true);

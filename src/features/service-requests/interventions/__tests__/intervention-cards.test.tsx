@@ -91,7 +91,7 @@ describe('the cards of an intervention (the page of the host)', () => {
     renderCards({ status: 'PresoInCarico', price: { amountCents: 12050, basis: 'quoted' }, paymentMode: 'Online' });
 
     const price = card('Prezzo');
-    expect(within(price).getByTestId('intervention-price-amount')).toHaveTextContent(/120,50/);
+    expect(within(price).getByTestId('intervention-price-amount')).toHaveTextContent(/132,55/);
     expect(within(price).getByText('preventivo')).toBeInTheDocument();
     expect(within(price).getByText('Online, in CasaZen')).toBeInTheDocument();
     expect(within(price).queryByTestId('intervention-price-tbd')).not.toBeInTheDocument();

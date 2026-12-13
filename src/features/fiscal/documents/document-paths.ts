@@ -1,3 +1,4 @@
+export const ACCOUNT_INVOICES_PATH = '/app/account/invoices';
 export const FISCAL_DOCUMENTS_PATH = '/app/short-rent/fiscal/documents';
 
 export function fiscalDocumentPath(documentId: string): string {

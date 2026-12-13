@@ -126,7 +126,10 @@ export function startsInThePast(day: string, time: string, now: Date = new Date(
  * is checked, not when the rules are made: a person who leaves the page open is judged by the time it is when they press «Continua».
  * The channel and the partners have none: the channel is always one of two, and a partner is only a link.
  */
-export function requestStepSchemas(clock: () => Date = () => new Date()): {
+export function requestStepSchemas(
+  clock: () => Date = () => new Date(),
+  lookupStay?: (propertyId: string, bookingId: string) => Pick<Booking, 'checkInDate' | 'checkOutDate' | 'status'> | undefined,
+): {
   property: StepSchema;
   service: StepSchema;
   proposals: StepSchema;
@@ -140,6 +143,7 @@ export function requestStepSchemas(clock: () => Date = () => new Date()): {
       .object({
         serviceId: z.string().min(1, 'requestWizard.errors.serviceRequired'),
         serviceMinutes: z.number().nullable(),
+        propertyId: z.string(),
         bookingId: z.string().optional(),
         day: z
           .string()
@@ -152,6 +156,19 @@ export function requestStepSchemas(clock: () => Date = () => new Date()): {
         notes: z.string().max(REQUEST_NOTES_MAX, 'requestWizard.errors.notesTooLong'),
       })
       .superRefine((values, context) => {
+        if (values.bookingId && lookupStay) {
+          const stay = lookupStay(values.propertyId, values.bookingId);
+          if (!stay || stay.status === 'Cancelled') {
+            context.addIssue({ code: 'custom', path: ['bookingId'], message: 'requestWizard.errors.stayMismatch' });
+          } else {
+            const start = startInstant(values.day, values.startTime);
+            const minutes = timedByHost(values) ? typedDuration(values) : values.serviceMinutes;
+            const lastDay = start && minutes ? romeWallClock(new Date(Date.parse(start) + minutes * 60_000 - 1))?.date : values.day;
+            if (values.day < stayDateOf(stay.checkInDate) || (lastDay && lastDay > stayDateOf(stay.checkOutDate))) {
+              context.addIssue({ code: 'custom', path: ['day'], message: 'requestWizard.errors.outsideStay' });
+            }
+          }
+        }
         if (values.serviceId === '') return;
         if (!CLOCK.test(values.startTime)) {
           context.addIssue({ code: 'custom', path: ['startTime'], message: isCatalogService(values.serviceId) && values.serviceMinutes !== null ? 'requestWizard.errors.slotRequired' : 'requestWizard.errors.timeRequired' });
@@ -290,6 +307,7 @@ export function proposedSchedule(window: TurnoverWindow | null): { startTime: st
 }
 
 export interface SlotChoice {
+  remainingCapacity?: number;
   time: string;
   endTime: string;
   startUtc: string;
@@ -301,8 +319,8 @@ export function slotsOfDay(slots: readonly HostSupplierSlot[], day: string): Slo
   for (const slot of slots) {
     const start = wallTimeOf(slot.startUtc);
     const end = wallTimeOf(slot.endUtc);
-    if (!start || !end || start.day !== day) continue;
-    choices.push({ time: start.time, endTime: end.day === start.day ? end.time : '24:00', startUtc: slot.startUtc, endUtc: slot.endUtc });
+    if (slot.remainingCapacity === 0 || !start || !end || start.day !== day) continue;
+    choices.push({ remainingCapacity: slot.remainingCapacity, time: start.time, endTime: end.day === start.day ? end.time : '24:00', startUtc: slot.startUtc, endUtc: slot.endUtc });
   }
   return choices.sort((a, b) => a.time.localeCompare(b.time));
 }
@@ -311,7 +329,7 @@ export function daysWithSlots(slots: readonly HostSupplierSlot[]): string[] {
   const days = new Set<string>();
   for (const slot of slots) {
     const start = wallTimeOf(slot.startUtc);
-    if (start) days.add(start.day);
+    if (start && slot.remainingCapacity !== 0) days.add(start.day);
   }
   return [...days].sort();
 }
@@ -345,6 +363,7 @@ export type RequestProblemKind =
   | 'supplierOutsideComune'
   | 'serviceUnavailable'
   | 'timeInvalid'
+  | 'outsideStay'
   | 'stayMismatch';
 
 export interface RequestProblem {
@@ -362,6 +381,7 @@ const PROBLEMS: Readonly<Record<string, RequestProblem>> = {
   supplier_service_not_found: { kind: 'serviceUnavailable', step: 'details' },
   service_request_service_category_mismatch: { kind: 'serviceUnavailable', step: 'details' },
   service_request_time_invalid: { kind: 'timeInvalid', step: 'details' },
+  service_request_outside_stay: { kind: 'outsideStay', step: 'details' },
   service_request_booking_mismatch: { kind: 'stayMismatch', step: 'details' },
   service_request_booking_not_allowed: { kind: 'stayMismatch', step: 'details' },
 };

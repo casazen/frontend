@@ -81,7 +81,13 @@
       "guest_payout": "Liquidazione ordine ospite"
     }
   },
-  "taskGroups": {"arrivals": "Arrivi", "payments": "Pagamenti", "compliance": "Adempimenti", "departures": "Partenze", "other": "Altre attività"},
+  "taskGroups": {
+    "arrivals": "Arrivi",
+    "payments": "Pagamenti",
+    "compliance": "Adempimenti",
+    "departures": "Partenze",
+    "other": "Altre attività"
+  },
   "portalSetupDialog": {
     "stayOrders": "Ordini del soggiorno",
     "approve": "Approva",
@@ -1158,7 +1164,7 @@
         "long": "Affitto lungo",
         "short": "Affitto breve",
         "todo": "Da completare",
-      "identityAwaitingGuest": "Identità in attesa dell’ospite",
+        "identityAwaitingGuest": "Identità in attesa dell’ospite",
         "todoHint": "Non possono ancora ricevere prenotazioni"
       },
       "columns": {
@@ -2439,7 +2445,7 @@
     },
     "serviceDisputes": {
       "title": "Contestazioni sui servizi",
-      "description": "I problemi segnalati dai clienti dei fornitori del marketplace entro un giorno dal servizio. CasaZen decide quando il fornitore ha risposto o il suo tempo è scaduto: il rimborso arriva al massimo al prezzo del fornitore, la garanzia resta a CasaZen.",
+      "description": "Esamina le segnalazioni e la risposta del fornitore. Decidi entro la scadenza indicata e verifica l’importo rimborsabile per ciascun pagamento.",
       "filter": {
         "label": "Quali contestazioni",
         "open": "Da decidere",
@@ -2513,7 +2519,18 @@
         "send": "Conferma la decisione",
         "done": "Decisione registrata.",
         "error": "Impossibile registrare la decisione."
-      }
+      },
+      "reply": "Risposta del fornitore",
+      "balance": "Pagamento di {{amount}} · Rimborsabile {{remaining}}",
+      "pay": "A favore del fornitore",
+      "full": "Rimborsa il saldo",
+      "amount": "Importo in euro",
+      "partial": "Rimborso parziale",
+      "confirm": "Confermi la decisione?",
+      "confirmRefund": "Per il servizio di {{name}}, Stripe riceverà una richiesta di rimborso di {{amount}}. La decisione è definitiva.",
+      "confirmPay": "Il pagamento a {{name}} riprenderà dopo il termine per le contestazioni. La decisione è definitiva.",
+      "save": "Conferma decisione",
+      "saved": "Decisione registrata."
     },
     "integrations": {
       "description": "Lo stato dei servizi esterni da cui dipende la piattaforma, le funzioni attive in questo ambiente e le pagine dove si gestiscono le connessioni.",
@@ -4786,7 +4803,7 @@
       },
       "state": {
         "connected": {
-          "body": "CasaZen invia le fatture elettroniche allo SDI e ti dice quando sono consegnate o scartate.",
+          "body": "Con il modulo a pagamento attivo e la delega confermata, CasaZen invia le fatture allo SDI. Altrimenti scarica l’XML e gestisci invio e conservazione.",
           "title": "Collegato allo SDI"
         },
         "waitingCredentials": {
@@ -7280,7 +7297,12 @@
     "updated": "Aggiornato {{when}}"
   },
   "checkin": {
-    "guestActions": {"documentTitle": "Correggi il numero del documento", "documentText": "Nel passaggio Documento, inserisci il numero che leggi sul documento originale.", "identityTitle": "Completa la verifica dell’identità", "identityText": "Nel passaggio Verifica dell’identità, segui le istruzioni sullo schermo."},
+    "guestActions": {
+      "documentTitle": "Correggi il numero del documento",
+      "documentText": "Nel passaggio Documento, inserisci il numero che leggi sul documento originale.",
+      "identityTitle": "Completa la verifica dell’identità",
+      "identityText": "Nel passaggio Verifica dell’identità, segui le istruzioni sullo schermo."
+    },
     "access": {
       "code_disclosure": "Questo codice è fornito dall'agenzia e può essere lo stesso per più soggiorni. CasaZen non crea né revoca i codici d'accesso.",
       "code_title": "Codice di accesso",
@@ -8764,7 +8786,6 @@
   "common": {
     "edit": "Modifica",
     "cancel": "Annulla",
-    "edit": "Modifica",
     "planLimitMessage": "Hai raggiunto il limite del tuo piano",
     "planUpgradeCta": "Passa a un piano superiore",
     "save": "Salva",
@@ -11671,7 +11692,12 @@
       "notFound": "Non troviamo i documenti di questa prenotazione, oppure non hai accesso.",
       "open": "Tutti i documenti fiscali",
       "title": "Documenti fiscali",
-      "contains": "Contiene:"
+      "contains": "Contiene:",
+      "extra": "Aggiungi un servizio extra",
+      "extraHint": "Solo per servizi venduti direttamente all’ospite dall’host o dall’agenzia. L’importo si aggiunge al totale e alla bozza fiscale. Il salvataggio non addebita la carta. I fornitori fatturano separatamente i propri servizi.",
+      "extraDescription": "Servizio venduto",
+      "extraGross": "Importo IVA inclusa ({{currency}})",
+      "extraSave": "Aggiungi al totale e prepara la bozza"
     },
     "correction": {
       "close": "Chiudi",
@@ -16878,9 +16904,9 @@
         "title": "Conferma l'importo finale"
       },
       "inProgress": {
-        "body": "{{supplierStart}} sta lavorando. Quando finisce, resta il pagamento.",
-        "bodySince": "{{supplierStart}} ha iniziato il lavoro: {{when}}. Quando finisce, resta il pagamento.",
-        "then": "Poi: il pagamento.",
+        "body": "{{supplierStart}} sta lavorando. Al termine riceverai il resoconto.",
+        "bodySince": "{{supplierStart}} ha iniziato il lavoro: {{when}}. Al termine riceverai il resoconto.",
+        "then": "Dopo il completamento puoi segnalare eventuali problemi.",
         "title": "Il fornitore è al lavoro"
       },
       "kicker": "Prossimo passo",
@@ -16896,7 +16922,9 @@
         "bodyManualNoAmount": "Quando hai pagato il fornitore, segnalo qui. CasaZen non effettua il pagamento: registra solo che l'hai fatto.",
         "bodyOnline": "Il pagamento di {{amount}} si fa qui, con la carta, senza uscire da CasaZen.",
         "bodyOnlineNoAmount": "Il pagamento si fa qui, con la carta, senza uscire da CasaZen.",
-        "title": "Lavoro fatto: resta il pagamento"
+        "title": "Paga il servizio con Stripe",
+        "received": "Stato del pagamento",
+        "follow": "Segui qui il pagamento e le eventuali contestazioni."
       },
       "proposal": {
         "accept": "Accetta l'orario",
@@ -18634,7 +18662,8 @@
     "settlementCompanies": "Società e numerazione",
     "adminBilling": "Fatturazione e SdI",
     "adminInvoices": "Fatture",
-    "adminWorkspaces": "Workspace"
+    "adminWorkspaces": "Workspace",
+    "organizationInvoices": "Fatture emesse"
   },
   "notFound": {
     "title": "Pagina non trovata",
@@ -24699,12 +24728,13 @@
           "Nell’area Fornitori completa il profilo e l’attivazione, configura servizi e disponibilità e consulta la posta in arrivo per gestire le richieste ricevute.",
           "Nell’area Fornitori apri Impostazioni per configurare l’attività in un solo posto: profilo, calendari esterni, risposte automatiche ai clienti abituali e pagamenti; se i pagamenti online sono attivi trovi lì anche i guadagni.",
           "Nel profilo indica dove lavori: i comuni dell’elenco ufficiale e, se la funzione è attiva per la tua organizzazione, una regione intera o una zona entro alcuni km da un comune. Un immobile che si trova nella regione o entro la distanza ti trova anche se il suo comune non è tra quelli scelti; la distanza si misura dalla posizione dell’immobile o, se manca, dal centro del suo comune. Nel marketplace e nella configurazione del portale ospiti, chi cerca un servizio vede prima chi serve direttamente il comune, poi i raggi dal centro più vicino e infine chi copre tutta la regione. A parità di vicinanza conta il punteggio del fornitore.",
-          "Aggiorna il calendario e verifica i conflitti prima di accettare un incarico. La guida iCal dell’area Fornitori spiega dove recuperare i link dai calendari esterni.",
+          "In Disponibilità apri Sincronizzazione calendario e incolla il link iCal esterno. Ogni appuntamento a orario occupa un posto. Per vedere gli interventi anche nella tua agenda, crea un link privato e usalo per abbonarti al calendario da Google, Apple o Outlook. CasaZen controlla il calendario ogni 15 minuti. Il tuo calendario può impiegare più tempo. Verifica i conflitti prima di accettare.",
           "Un profilo sospeso o un’attivazione incompleta può limitare le operazioni: leggi l’avviso mostrato e contatta il referente indicato nell’app.",
           "Per chiedere una pulizia per un soggiorno, apri la sua prenotazione e scegli «Richiedi le pulizie». Controlla immobile, data e fornitore nel riepilogo. Dopo l’invio apri la richiesta per seguirne lo stato.",
-          "Quando paghi tramite CasaZen un fornitore del marketplace, al suo prezzo si aggiunge la Garanzia CasaZen. CasaZen tiene il pagamento per un giorno dopo il servizio: nella richiesta scegli «Tutto a posto» per pagare subito il fornitore, oppure «Segnala un problema» entro quel giorno. CasaZen decide la segnalazione e può rimborsare tutto o parte del prezzo del fornitore; la garanzia resta a CasaZen. I fornitori che hai invitato tu non hanno la garanzia.",
+          "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
-          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere»."
+          "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
+          "In Impostazioni apri Fatturazione e salva i dati fiscali. Per affidare a CasaZen l’invio allo SDI e la conservazione, attiva il modulo a pagamento e conferma la delega. Per le fatture manuali scarica l’XML e provvedi personalmente. Se lo SDI scarta una fattura, correggi i dati e scegli Riprova invio. Verifica che ogni documento abbia un’attestazione di conservazione."
         ]
       },
       "troubleshooting": {
@@ -28364,14 +28394,15 @@
       "serviceUnavailable": "Il fornitore non offre più questo servizio: scegline un altro.",
       "slotRequired": "Scegli uno degli orari liberi.",
       "slotTaken": "Questo orario è appena stato preso: scegline un altro.",
-      "stayMismatch": "Il soggiorno scelto non è di questo immobile: sceglilo di nuovo.",
+      "stayMismatch": "Il soggiorno non è disponibile per questo immobile. Scegline un altro o seleziona «Richiesta libera».",
       "supplierInactive": "Questo fornitore al momento non è disponibile: scegline un altro.",
       "supplierOutsideComune": "Questo fornitore non lavora nel comune dell'immobile: scegline un altro.",
       "supplierRequired": "Scegli il fornitore.",
       "timeInvalid": "L'orario scelto non è valido: scegline un altro.",
       "timePast": "Quell'orario è già passato: scegline uno più tardi.",
       "timeRequired": "Scrivi l'ora di inizio.",
-      "urgencyRequired": "Scegli quanto è urgente."
+      "urgencyRequired": "Scegli quanto è urgente.",
+      "outsideStay": "Scegli un orario compreso tra il giorno di arrivo e quello di partenza, oppure seleziona «Richiesta libera» per scollegare il soggiorno."
     },
     "finish": "Invia la richiesta",
     "finishExternal": "Ho scelto un partner",
@@ -28405,8 +28436,8 @@
       "houseOnly": "Solo la casa, nessun soggiorno",
       "notes": "Note",
       "price": "Prezzo",
-      "priceEstimate": "Stima: {{price}}. A lavoro finito il fornitore indica l'importo definitivo.",
-      "priceFrom": "{{price}}. Il totale dipende dal lavoro e lo indica il fornitore.",
+      "priceEstimate": "Totale stimato {{price}} (fornitore {{net}} + commissione CasaZen del 10% pari a {{fee}}).",
+      "priceFrom": "{{price}}, inclusa la commissione CasaZen del 10%.",
       "priceQuote": "Su preventivo. Il fornitore ti manderà il preventivo.",
       "priceTbd": "Da concordare con il fornitore.",
       "sees": {
@@ -28430,7 +28461,8 @@
       "what": "Cosa serve",
       "when": "Quando",
       "where": "Dove",
-      "who": "Chi"
+      "who": "Chi",
+      "priceBreakdown": "Fornitore {{net}} + commissione CasaZen del 10% {{fee}}"
     },
     "service": {
       "legend": "Tipo di lavoro"
@@ -28495,8 +28527,8 @@
     "when": {
       "day": "Giorno del lavoro",
       "stay": "Collega a un soggiorno",
-      "stayHint": "Facoltativo: senza, la richiesta riguarda solo la casa.",
-      "stayNone": "Nessun soggiorno: solo la casa",
+      "stayHint": "Collegando un soggiorno puoi scegliere solo date comprese tra arrivo e partenza.",
+      "stayNone": "Richiesta libera, senza soggiorno",
       "window": {
         "both": "Quel giorno gli ospiti partono entro le {{from}} e i prossimi arrivano dalle {{to}}: per le pulizie conviene la fascia {{from}}–{{to}}.",
         "defaults": "Orari predefiniti: partenza entro le {{checkOut}}, arrivo dalle {{checkIn}}.",
@@ -32163,7 +32195,7 @@
       "rate": {
         "free": "Fino al {{day}} CasaZen non trattiene commissione sui pagamenti online.",
         "none": "Sui pagamenti online CasaZen non trattiene commissione.",
-        "normal": "Sui pagamenti online CasaZen trattiene il {{percent}} %."
+        "normal": "CasaZen aggiunge il {{percent}} % al tuo compenso netto e trattiene questa commissione sul totale pagato dal cliente."
       },
       "state": {
         "in_review": "In verifica da CasaZen",
@@ -32289,7 +32321,18 @@
           "overlap": "{{day}}: due fasce non possono sovrapporsi."
         },
         "removeBand": "Togli la fascia {{n}} di {{day}}",
-        "title": "I tuoi orari"
+        "title": "I tuoi orari",
+        "units": "Posti",
+        "capacity": "{{day}}, fascia {{n}}: posti contemporanei",
+        "capacityHelp": "Indica quanti interventi o pacchetti puoi vendere contemporaneamente per fascia, da 1 a 10. Ogni prenotazione occupa un posto.",
+        "daily": "Massimo di prenotazioni al giorno",
+        "invalidDaily": "Inserisci da 1 a 50 prenotazioni al giorno.",
+        "invalidCapacity": "Inserisci da 1 a 10 posti per fascia.",
+        "remaining_one": "{{count}} posto libero",
+        "remaining_other": "{{count}} posti liberi",
+        "check": "Verifica i posti per servizio",
+        "soldOut": "Nessun orario prenotabile per questo servizio.",
+        "missingDuration": "Nessun servizio con durata impostata."
       },
       "legend": {
         "events": "Lavori e impegni",
@@ -32359,7 +32402,7 @@
     },
     "workingHoursLabel": "Orario",
     "calendarSyncTitle": "Sincronizzazione Calendario",
-    "calendarSyncDescription": "Scegli come gestire la tua disponibilità. Zero sforzo dopo il setup iniziale.",
+    "calendarSyncDescription": "Collega entrambe le agende con iCal. CasaZen controlla il calendario esterno ogni 15 minuti. Ogni impegno a orario occupa un posto, gli eventi di giornata intera chiudono il giorno.",
     "connectCalendar": "Collega calendario",
     "icalFeed": "Collega il tuo calendario",
     "icalFeedHint": "Incolla il link iCal del calendario che usi già: CasaZen ne legge gli impegni.",
@@ -32725,8 +32768,8 @@
         "clientUnknown": "Non indicato",
         "fromHost": "Host di CasaZen",
         "fromShowcase": "Dal tuo sito",
-        "net": "Netto {{amount}} dopo la commissione",
-        "price": "Prezzo",
+        "net": "A te {{amount}}",
+        "price": "Totale cliente",
         "priceTbd": "Da concordare",
         "quoteWaiting": "Preventivo in attesa",
         "urgency": "Urgenza: {{level}}",
@@ -32781,7 +32824,7 @@
       },
       "list": {
         "columns": {
-          "price": "Prezzo",
+          "price": "Compenso netto",
           "request": "Richiesta",
           "source": "Provenienza",
           "state": "Stato",
@@ -32836,7 +32879,7 @@
           "you": "Il cliente deve pagare il lavoro e segnare la richiesta come pagata.",
           "youOnline": "Il cliente paga online da CasaZen: ti avvisiamo appena succede."
         },
-        "holdWindow": "Il cliente ha già pagato e CasaZen trattiene il pagamento. Quando segni il lavoro come completato, il cliente ha un po’ di tempo per confermare che va tutto bene o per segnalare un problema; poi il pagamento viene rilasciato.",
+        "holdWindow": "Il cliente ha già pagato. Quando completi il lavoro inizia il periodo per le contestazioni.",
         "inProgress": {
           "client": "Vede che l’intervento è in corso.",
           "then": "Poi: il cliente vede che hai finito.",
@@ -32887,22 +32930,33 @@
           "then": "Poi: dopo che accetti vedi indirizzo e contatti del cliente.",
           "title": "Rispondi alla richiesta",
           "you": "Accetta se puoi fare il lavoro, altrimenti rifiutalo e spiega il motivo.",
-          "youQuote": "Rispondi con un preventivo: se il cliente lo approva, il lavoro è accettato. Se non serve, accetta senza preventivo; se non puoi, rifiuta e spiega il motivo."
+          "youQuote": "Invia un preventivo per concordare il prezzo prima della presa in carico."
         },
         "unknown": {
           "client": "Vede la richiesta nel suo elenco.",
           "title": "Segui la richiesta",
           "you": "Questa richiesta è in uno stato che l’app non conosce ancora: aggiorna la pagina."
-        }
+        },
+        "prepayment": {
+          "title": "In attesa della conferma di Stripe",
+          "you": "Attendi la conferma del pagamento prima di iniziare il lavoro.",
+          "client": "Paga con carta su CasaZen."
+        },
+        "retained": {
+          "title": "Pagamento trattenuto da CasaZen",
+          "you": "Riceverai il netto alla scadenza del termine per le contestazioni, salvo segnalazioni.",
+          "client": "Può segnalare un problema entro il termine previsto."
+        },
+        "afterCompletion": "Alla scadenza del periodo per le contestazioni, CasaZen trasferisce automaticamente il compenso netto tramite Stripe. Una contestazione sospende il trasferimento fino alla decisione."
       },
       "payment": {
-        "agreed": "Prezzo concordato",
-        "amount": "Importo",
+        "agreed": "Compenso concordato",
+        "amount": "Totale cliente",
         "commission": "Commissione CasaZen",
         "how": "Come si paga",
         "inside": "Online, con CasaZen",
         "late": "Il cliente è in ritardo con il pagamento.",
-        "lines": "Voci del prezzo",
+        "lines": "Voci del compenso",
         "net": "Compenso netto",
         "outside": "Fuori da CasaZen",
         "paidAt": "Pagato il",
@@ -32930,7 +32984,7 @@
           "Authorized": "Importo bloccato sulla carta del cliente",
           "Disputed": "In contestazione: il pagamento resta trattenuto da CasaZen",
           "Failed": "Pagamento non riuscito",
-          "Held": "Pagato dal cliente: CasaZen trattiene i fondi fino alla conferma o al rilascio",
+          "Held": "Pagamento ricevuto e trattenuto da CasaZen",
           "NeedsReview": "In verifica da CasaZen",
           "Paid": "Pagato",
           "PartiallyRefunded": "Rimborsato in parte",
@@ -32947,7 +33001,12 @@
         "hostSaleFeeRefund": "Rettifica della commissione per il rimborso",
         "subNet": "Netto {{amount}}",
         "title": "Pagamento e compenso",
-        "tooSoon": "Hai già inviato un promemoria da poco: puoi riprovare domani."
+        "tooSoon": "Hai già inviato un promemoria da poco: puoi riprovare domani.",
+        "saleInvoice": "Fattura del fornitore",
+        "feeInvoice": "Fattura commissione CasaZen",
+        "credits": "Note di credito",
+        "invoicePending": "In preparazione",
+        "invoiceReview": "Fatturazione da verificare. Controlla i dati fiscali e la configurazione di Stripe."
       },
       "phase": {
         "backupAccepted": "Riserva accettata",
@@ -32991,17 +33050,17 @@
           "otherTime": "{{when}}: un altro orario, non riservato finché il cliente non accetta",
           "sameTime": "Quello della richiesta",
           "sentAt": "Inviato",
-          "total": "Totale",
+          "total": "Compenso netto",
           "when": "Quando"
         },
         "terms": {
           "deadlineHost": "L’host risponde quando può: non c’è un termine.",
           "deadlineShowcase": "Il cliente ha un tempo limitato per rispondere: poi la richiesta si chiude.",
-          "limit": "Se a lavoro finito chiedi più del totale (oltre il 20 %), il cliente deve confermare l’importo prima di pagare."
+          "limit": "Il cliente paga il tuo compenso più il 10% di commissione CasaZen. Dopo il pagamento il prezzo è fisso."
         },
         "title": "Invia un preventivo",
         "titleEdit": "Modifica il preventivo",
-        "total": "Totale",
+        "total": "Compenso netto",
         "update": "Aggiorna il preventivo",
         "when": {
           "day": "Giorno",
@@ -33046,6 +33105,15 @@
       "views": {
         "today": "Di oggi",
         "week": "Dei prossimi 7 giorni"
+      },
+      "evidence": {
+        "attached": "Foto allegata. Il resoconto è facoltativo.",
+        "choice": "Scrivi almeno 10 lettere o cifre oppure allega una foto del lavoro (JPEG, PNG o WebP, massimo 10 MB).",
+        "early": "Puoi completare il lavoro a partire dal {{when}} (ora italiana).",
+        "error": "Caricamento non riuscito. Controlla il formato e le dimensioni della foto e riprova.",
+        "photo": "Foto del lavoro",
+        "report": "Resoconto del lavoro",
+        "required": "Descrivi il lavoro svolto con almeno 10 lettere o cifre."
       }
     },
     "register": {
@@ -33233,7 +33301,7 @@
         "Copia l'URL ICS",
         "Incollalo nel dialog iCal di CasaZen"
       ],
-      "syncFrequencyNote": "CasaZen sincronizza i feed iCal ogni 15 minuti. Le modifiche sul calendario esterno saranno visibili entro 15 minuti."
+      "syncFrequencyNote": "CasaZen legge i calendari esterni ogni 15 minuti. Per aggiornare subito gli impegni scegli Sincronizza ora. Per vedere gli interventi di CasaZen nella tua agenda, crea un link privato e aggiungi un abbonamento tramite URL nella tua app. Sarà l’app a decidere quando aggiornarsi."
     },
     "statusLabel": {
       "Pending": "In attesa",
@@ -33434,7 +33502,7 @@
         },
         "price": {
           "amount": "Importo",
-          "amountHint": "È il prezzo di partenza: i supplementi si aggiungono se il lavoro è più grande.",
+          "amountHint": "Inserisci il tuo compenso netto. CasaZen aggiunge il 10% al totale del servizio, inclusi i supplementi.",
           "hourlyAmount": "Tariffa oraria",
           "hourlyUnit": "Si paga all’ora",
           "modeLegend": "Come fai pagare",
@@ -33543,7 +33611,7 @@
       },
       "table": {
         "duration": "Durata",
-        "price": "Prezzo",
+        "price": "Compenso netto",
         "service": "Servizio",
         "status": "Stato"
       },
@@ -34475,7 +34543,19 @@
       "marketLoading": "Caricamento del marketplace…",
       "marketLoadError": "Impossibile caricare il marketplace.",
       "marketEmpty": "Nessun fornitore disponibile al momento."
-    }
+    },
+    "exportCalendar": "Mostra gli interventi CasaZen nella tua agenda",
+    "exportInstructions": "In Google Calendar, Outlook o Apple Calendar scegli di abbonarti a un calendario tramite URL. Il link privato mostra date e orari degli interventi aperti senza dati dei clienti. Il calendario esterno decide quando aggiornarsi. Prima di confermare una prenotazione ravvicinata, verifica entrambi i calendari.",
+    "exportOnce": "Copia subito il link privato. Lo vedrai solo questa volta.",
+    "exportCreate": "Crea link privato",
+    "exportRotate": "Rigenera link privato",
+    "exportRevoke": "Revoca link privato",
+    "exportRevoked": "Link revocato",
+    "exportCopy": "Copia link",
+    "exportCopied": "Link copiato",
+    "exportCopyManually": "Seleziona e copia il link manualmente.",
+    "exportConfirm": "Il link attuale smetterà subito di funzionare. Per continuare a ricevere aggiornamenti dovrai abbonarti con un nuovo link.",
+    "exportError": "Impossibile aggiornare il link. Riprova."
   },
   "supplierShowcase": {
     "notFound": "Fornitore non trovato",
@@ -34625,7 +34705,7 @@
         "blocked": "Importo bloccato sulla carta: {{amount}}.",
         "chargeIfAccepted": "Lo addebitiamo soltanto se {{name}} accetta. Se rifiuta, non risponde in tempo o annulli prima, il blocco viene rilasciato e non paghi nulla.",
         "failed": "La carta non è stata accettata. Controlla i dati o prova con un’altra carta.",
-        "held": "CasaZen trattiene l’importo finché non confermi che è tutto a posto o finché non finisce il tempo per segnalare un problema: dopo il lavoro ti diciamo fino a quando.",
+        "held": "CasaZen trattiene l’importo fino alla scadenza del periodo per le contestazioni. Dopo il lavoro ti comunichiamo la scadenza.",
         "submit": "Blocca {{amount}} e continua",
         "until": "Confermalo entro le {{time}}: dopo, l’orario torna libero e il blocco viene rilasciato.",
         "working": "Un momento…"
@@ -35247,7 +35327,7 @@
             "title": "Nessun addebito"
           },
           "held": {
-            "text": "{{amount}} sono incassati e li trattiene CasaZen. {{name}} li riceve quando confermi che è tutto a posto o quando finisce il tempo per segnalare un problema.",
+            "text": "{{amount}} sono stati incassati e li trattiene CasaZen. Se non ci sono contestazioni, il compenso viene trasferito automaticamente a {{name}} alla scadenza del periodo per le segnalazioni.",
             "title": "Importo incassato e trattenuto da CasaZen"
           },
           "refunded": {
@@ -35440,7 +35520,10 @@
       "total": "Totale stimato",
       "urgentFact": "Disponibile anche con urgenza",
       "urgentLine": "Intervento urgente",
-      "where": "Dove si fa il lavoro? (facoltativo)"
+      "where": "Dove si fa il lavoro? (facoltativo)",
+      "commission": "Commissione CasaZen (10%)",
+      "supplierPrice": "Servizio del fornitore",
+      "feeIncluded": "Commissione CasaZen del 10% inclusa"
     },
     "services": {
       "all": "Tutti i servizi",
@@ -35503,6 +35586,25 @@
       "title": "Arriviamo da te?",
       "tooMany": "Troppe richieste in poco tempo: riprova tra un minuto.",
       "unknown": "Per {{place}} non possiamo dirlo con certezza: manda una richiesta su misura."
+    },
+    "billing": {
+      "title": "Dati per la fattura",
+      "hint": "Il fornitore emetterà la fattura a nome della persona indicata sopra e la invierà alla sua email.",
+      "countryCode": "Paese di residenza",
+      "fiscalCode": "Codice fiscale",
+      "foreignId": "Identificativo fiscale estero",
+      "address": "Indirizzo di fatturazione",
+      "city": "Città di residenza",
+      "province": "Provincia o regione",
+      "postalCode": "CAP di residenza",
+      "errors": {
+        "fiscalCode": "Verifica il codice fiscale, compreso il carattere di controllo.",
+        "foreignId": "Inserisci da 4 a 40 lettere o numeri.",
+        "address": "Inserisci la via e il numero civico.",
+        "city": "Inserisci la città.",
+        "postalCode": "Controlla il codice postale. In Italia deve avere cinque cifre.",
+        "province": "Inserisci la sigla di due lettere della provincia."
+      }
     }
   },
   "swiss": {
@@ -37788,7 +37890,7 @@
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
     "extrasDescription": "Seleziona gli add-on utili. Il riepilogo si aggiorna mentre scegli.",
-    "proRequired": "Gli extra sono disponibili da Pro in poi. Scegli Pro o Scale per attivarli.",
+    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Base. Gli altri extra richiedono Pro o Scale.",
     "unavailable": "Non ancora acquistabile",
     "loading": "Carichiamo piani e funzionalità…",
     "catalogError": "Non riusciamo a caricare il catalogo. Riprova per visualizzare prezzi e disponibilità aggiornati.",
@@ -37950,9 +38052,9 @@
     "total": "Totale",
     "guarantee": "Garanzia CasaZen compresa",
     "refunded": "Rimborsato",
-    "beforePayment": "Il totale comprende la garanzia CasaZen. Dopo il pagamento CasaZen trattiene l’importo per un giorno: in quel tempo puoi segnalare un problema.",
+    "beforePayment": "Il totale comprende la garanzia CasaZen. Dopo il completamento del servizio hai un giorno per segnalare eventuali problemi.",
     "heldUntil": "CasaZen trattiene il pagamento fino a {{when}}. Poi lo riceve il fornitore, se non hai segnalato un problema.",
-    "refundRule": "Con una segnalazione puoi ottenere il rimborso di tutto o di parte del prezzo del fornitore. La garanzia resta a CasaZen.",
+    "refundRule": "Puoi richiedere un rimborso totale o parziale. CasaZen valuta la contestazione prima di sbloccare il pagamento.",
     "released": "Il fornitore ha ricevuto il pagamento.",
     "error": "Non è stato possibile completare l’operazione. Riprova.",
     "confirmOk": {
@@ -38035,5 +38137,82 @@
     "guestStay": "Ciao {{name}}, ti scrivo per il tuo soggiorno a {{property}} dal {{from}} al {{to}}.",
     "guestStayNoProperty": "Ciao {{name}}, ti scrivo per il tuo soggiorno dal {{from}} al {{to}}.",
     "greeting": "Ciao {{name}},"
+  },
+  "eInvoice": {
+    "organizationDescription": "Gestisci i documenti emessi dalla tua organizzazione, le note di credito e gli esiti SDI.",
+    "previous": "Pagina precedente",
+    "next": "Pagina successiva",
+    "tab": "Fatturazione",
+    "title": "Fatturazione elettronica",
+    "manage": "Gestisci il modulo e la delega per le tue fatture",
+    "active": "Modulo a pagamento attivo",
+    "inactive": "Modulo a pagamento non attivo",
+    "manual": "Le tue fatture vengono generate. Senza modulo attivo e delega, devi scaricare gli XML, inviarli allo SDI e curarne la conservazione a norma.",
+    "automatic": "Hai autorizzato CasaZen a inviare le tue fatture allo SDI e a conservarle a norma. Controlla l’esito di ogni documento.",
+    "platform": "CasaZen gestisce sempre l’invio allo SDI e la conservazione delle proprie fatture, comprese quelle per le commissioni.",
+    "consent": "Delego CasaZen a trasmettere le fatture allo SDI e a curarne la conservazione digitale a norma per mio conto.",
+    "grant": "Conferma delega",
+    "revoke": "Revoca delega",
+    "revokeHint": "Dovrai gestire personalmente l’invio allo SDI e la conservazione dei nuovi documenti. La revoca lascia attivo l’abbonamento al modulo.",
+    "revoked": "Delega revocata il {{date}}",
+    "granted": "Delega conferita il {{date}}",
+    "saveFirst": "Completa e salva i dati fiscali prima di conferire la delega.",
+    "profile": "Dati fiscali dell’emittente",
+    "profileHint": "Inserisci la sede fiscale italiana e i dati con cui emetti le fatture. Se cambi partita IVA dovrai conferire una nuova delega.",
+    "vatError": "Controlla le 11 cifre della partita IVA.",
+    "regimeError": "Sono supportati solo RF01 e RF19.",
+    "regimeHint": "Inserisci RF01 per il regime ordinario o RF19 per il forfettario.",
+    "stamp": "Conferma solo se hai l’autorizzazione. Può essere necessaria per le fatture soggette a bollo.",
+    "code": "Codice destinatario SDI",
+    "codeError": "Inserisci le sette lettere o cifre del codice destinatario.",
+    "pec": "Indirizzo PEC",
+    "save": "Salva dati fiscali",
+    "saved": "Dati fiscali salvati",
+    "loadError": "Impossibile leggere i dati di fatturazione.",
+    "saveError": "Impossibile salvare. Verifica i dati e riprova.",
+    "documents": "Fatture e note di credito",
+    "refresh": "Aggiorna stati",
+    "empty": "Non ci sono ancora documenti.",
+    "invoice": "Fattura",
+    "credit": "Nota di credito",
+    "manualDocument": "Gestione manuale",
+    "manualHint": "Scarica l’XML e provvedi all’invio allo SDI e alla conservazione a norma.",
+    "xml": "Scarica XML",
+    "blocked": "Invio bloccato",
+    "awaitingReceipt": "Conservazione in attesa di conferma.",
+    "preserved": "Conservazione confermata",
+    "receipt": "Ricevuta di conservazione {{receipt}}",
+    "reason": "Codice errore {{code}}",
+    "correctHint": "Verifica il codice di errore e correggi i dati fiscali prima di riprovare.",
+    "correctCustomer": "Correggi dati cliente",
+    "customerHint": "Inserisci nuovamente tutti i dati confermati dal cliente. Dopo il salvataggio potrai ritentare l’invio.",
+    "customerName": "Nome e cognome",
+    "customerEmail": "Email del cliente",
+    "customerSaved": "Dati aggiornati. Ora puoi ritentare l’invio.",
+    "retry": "Riprova invio",
+    "retryNeeds": "Per riprovare, salva il profilo e verifica che modulo e delega siano attivi.",
+    "retryHint": "Vuoi riprovare l’invio del documento {{number}} con i dati aggiornati? Lo stato cambierà dopo la risposta del servizio.",
+    "actionError": "Operazione non riuscita. Aggiorna lo stato prima di riprovare."
+  },
+  "hostQuote": {
+    "title": "Preventivo di {{price}}",
+    "accept": "Accetta preventivo",
+    "reject": "Rifiuta preventivo",
+    "payment": "Dopo l’accettazione, paga con Stripe per consentire al fornitore di iniziare."
+  },
+  "fiscalAddon": {
+    "waiting": "Attendi la conferma di Stripe…",
+    "loading": "Verifica del prezzo…",
+    "unavailable": "L’attivazione online non è disponibile per questo account.",
+    "perUnit": "{{price}} al mese per unità",
+    "monthly": "{{price}} al mese",
+    "included": "IVA inclusa",
+    "excluded": "IVA esclusa",
+    "checkout": "Stripe ti chiederà di confermare l’abbonamento mensile. La delega va autorizzata separatamente.",
+    "charge": "Confermando aggiungi il servizio al tuo abbonamento mensile. Stripe può addebitare subito la quota del periodo residuo sul metodo di pagamento salvato. La delega va autorizzata separatamente.",
+    "confirm": "Conferma acquisto",
+    "cancel": "Annulla",
+    "buy": "Attiva la fatturazione elettronica",
+    "error": "Acquisto non confermato. Controlla l’abbonamento prima di riprovare."
   }
 }
