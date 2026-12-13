@@ -24706,7 +24706,8 @@
           "Piano e fatturazione sono gestiti dagli utenti autorizzati. Se manca un’azione o ricevi un accesso negato, chiedi all’amministratore di verificare ruolo, immobili assegnati e piano.",
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
-          "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente."
+          "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
+          "Per stimare un nuovo abbonamento, apri Piani e prezzi sul sito. In Confronto scegli il numero di immobili per vedere inclusioni e costi dei moduli. Il Calcolatore AI propone un piano e separa la spesa per il software dal valore del tempo recuperato. Controlla gli importi in Fatturazione prima di attivare i moduli."
         ]
       },
       "leases": {
@@ -29567,7 +29568,7 @@
         "name": "AI e automazioni",
         "line": "Automatizza messaggi, arrivi e pulizie.",
         "detail": "Scegli quali attività affidare agli agenti AI e provale su un soggiorno prima di attivarle.",
-        "plan": "AI inclusa nel piano Scale ({{scale}} al mese + IVA). Opzionale su Pro e Agency con credito mensile.",
+        "plan": "AI inclusa nel piano Scale ({{scale}} al mese + IVA). Su Pro costa {{ai}} al mese e su Agency {{agencyAi}} per immobile al mese, IVA esclusa.",
         "journey": {
           "arrival": {
             "when": "Prima dell’arrivo",
@@ -29593,13 +29594,13 @@
         "name": "Channel Manager",
         "line": "Sincronizza prezzi e disponibilità sui portali.",
         "detail": "Una prenotazione su Airbnb entra nel calendario e aggiorna le disponibilità sugli altri canali collegati. Da CasaZen invii tariffe, chiusure, soggiorni minimi, testi e foto ai portali supportati.",
-        "plan": "Incluso in Agency (da {{agency}} al mese + IVA). Su Pro e Scale paghi un canone più una quota per immobile."
+        "plan": "Incluso in Agency (da {{agency}} al mese + IVA). Su Pro e Scale costa {{channels}} al mese più {{unit}} per immobile, IVA esclusa."
       },
       "booking": {
         "name": "Booking Engine",
         "line": "Ricevi prenotazioni dirette dal tuo sito.",
         "detail": "Pubblica il sito con il tuo marchio e dominio oppure integra il motore di prenotazione nel sito che hai già. Gli ospiti scelgono le date, verificano il prezzo e confermano il soggiorno.",
-        "plan": "Incluso in Pro ({{pro}} al mese + IVA) e in Scale. Nessuna commissione CasaZen sulle prenotazioni dirette."
+        "plan": "Incluso in Pro ({{pro}} al mese + IVA), Scale e Agency. Nessuna commissione CasaZen sulle prenotazioni dirette."
       },
       "inbox": {
         "name": "Messaggi e recensioni",
@@ -29611,7 +29612,7 @@
         "name": "Check-in online",
         "line": "Raccogli i dati e verifica i documenti prima dell’arrivo.",
         "detail": "Invia un link all’ospite per il check-in. Con il suo consenso, l’AI legge il documento e completa i dati mancanti. I casi dubbi passano a una persona per la verifica.",
-        "plan": "L’identificazione degli ospiti è un modulo aggiuntivo."
+        "plan": "Identificazione da Pro a {{check}} per verifica. Con NFC si aggiungono {{nfc}} per verifica, IVA esclusa."
       },
       "guest": {
         "name": "Portale ospiti",
@@ -29629,31 +29630,31 @@
         "name": "Revenue Management",
         "line": "Valuta le tariffe suggerite dall’AI e monitora i ricavi.",
         "detail": "Confronta le tariffe e imposta regole stagionali. L’AI propone il prezzo per notte, le spese di pulizia e il soggiorno minimo, spiegandone i motivi. Scegli tu quali suggerimenti applicare.",
-        "plan": "Il modulo Prezzi e ricavi si paga a parte."
+        "plan": "Da Pro, {{revenue}} al mese. Su Agency, {{agencyRevenue}} per immobile al mese. IVA esclusa."
       },
       "crm": {
         "name": "CRM e marketing",
         "line": "Organizza i contatti e prepara campagne con l’AI.",
         "detail": "Seleziona i destinatari, descrivi l’offerta e controlla la bozza preparata dall’AI per email, newsletter o post. Decidi tu cosa inviare e quando.",
-        "plan": "Il modulo CRM e marketing si paga a parte."
+        "plan": "Da Pro, {{crm}} al mese. Su Agency, {{agencyCrm}} per immobile al mese. IVA esclusa."
       },
       "operations": {
         "name": "Pulizie e manutenzione",
         "line": "Coordina interventi e fornitori per ogni soggiorno.",
         "detail": "Programma le pulizie al check-out con un agente AI. Per una riparazione, descrivi il problema e valuta i fornitori suggeriti. Controlla lo stato di ogni richiesta fino alla chiusura.",
-        "plan": "Interventi e fornitori inclusi in Pro e Scale. Gli agenti richiedono il modulo AI."
+        "plan": "Interventi e fornitori inclusi in Pro, Scale e Agency. Gli agenti richiedono il modulo AI."
       },
       "compliance": {
         "name": "Adempimenti",
         "line": "Gestisci CIN, Alloggiati Web e imposta di soggiorno.",
         "detail": "Controlla il CIN, le scadenze e le ricevute della Questura. Con le credenziali e la delega richieste, CasaZen invia i dati ad Alloggiati Web. Calcola la tassa di soggiorno dove sono disponibili le regole del comune.",
-        "plan": "Controlli e scadenze inclusi in Pro e Scale."
+        "plan": "Controlli e scadenze inclusi in Pro, Scale e Agency."
       },
       "fiscal": {
         "name": "Fatturazione e fisco",
         "line": "Emetti fatture e ricevute e prepara i dati contabili.",
         "detail": "Gestisci i documenti fiscali delle prenotazioni e prepara il pacchetto mensile per il commercialista. Puoi attivare anche l’invio delle fatture elettroniche al Sistema di Interscambio.",
-        "plan": "Documenti fiscali e invio allo SDI sono moduli aggiuntivi."
+        "plan": "Documenti fiscali inclusi in Agency, {{fiscal}} al mese sugli altri piani. L’invio allo SDI richiede questo modulo e costa {{agencySdi}} per immobile al mese su Agency e {{sdi}} al mese sugli altri piani. IVA esclusa."
       },
       "owners": {
         "name": "Proprietari e rendiconti",
@@ -30585,15 +30586,13 @@
       "inviteSubject": "Richiesta di invito a CasaZen per il piano {{name}}",
       "agencyMinimum": "Minimo {{minimum}} al mese",
       "agencyRates": "Tariffe per immobile",
-      "agencyNote": "La tariffa mensile della tua fascia si applica a tutti gli immobili.",
+      "agencyNote": "Minimo di 10 immobili fatturati per il canone. La tariffa della fascia si applica a tutti gli immobili. Gli extra si pagano sugli immobili effettivi.",
       "upTo": "Fino a {{to}} immobili",
       "total": "{{minimum}} in totale",
       "band": "{{from}}–{{to}} immobili",
       "perUnit": "{{price}} per immobile",
       "from": "Da {{from}} immobili",
       "quote": "Su preventivo",
-      "modulesTitle": "Quali moduli si pagano a parte?",
-      "modulesText": "Gli agenti AI e l’assistente messaggi sono inclusi in Scale e opzionali su Pro e Agency. Il Channel Manager è incluso in Agency. Su Pro e Scale ha un canone e una quota per immobile. Da Pro puoi aggiungere identificazione degli ospiti, documenti fiscali, invio allo SDI, prezzi e ricavi, CRM e marketing. Vedi il costo prima di pagare.",
       "plans": {
         "starter": {
           "name": "Starter",
@@ -30612,9 +30611,91 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Channel Manager incluso. Proprietari, rendiconti, bonifici e utenti illimitati."
+          "feature": "Channel Manager, documenti fiscali e gestione dei proprietari con rendiconti e bonifici."
         }
       }
+    },
+    "calc": {
+      "views": {
+        "prezzi": "Piani",
+        "confronto": "Confronto",
+        "calcolatore": "Calcolatore AI"
+      },
+      "fields": {
+        "properties": "Immobili",
+        "bookings": "Soggiorni al mese",
+        "minutes": "Minuti risparmiati a soggiorno",
+        "hourly": "Valore di un’ora (€)",
+        "tools": "Software sostituiti (€ al mese)"
+      },
+      "features": {
+        "properties": "Limite immobili",
+        "seats": "Utenti",
+        "pms": "PMS e calendario",
+        "ical": "Calendari iCal",
+        "owners": "Mandati e rendiconti proprietari",
+        "ai": "Agenti AI e assistente messaggi",
+        "channels": "Channel Manager",
+        "booking": "Booking Engine",
+        "compliance": "Adempimenti",
+        "operations": "Pulizie e manutenzione",
+        "identification": "Identificazione ospiti",
+        "fiscal": "Documenti fiscali",
+        "sdi": "Invio fatture allo SDI",
+        "revenue": "Revenue Management",
+        "crm": "CRM e marketing"
+      },
+      "link": "Calcola quanto risparmi",
+      "choose": "Calcola il costo del piano {{name}}",
+      "simulate": "Calcola il costo",
+      "compare": "Confronta i piani",
+      "compareIntro": "Cambia il numero di immobili per vedere il canone e il costo mensile di ogni extra, IVA esclusa.",
+      "left": "Primo piano",
+      "right": "Secondo piano",
+      "monthly": "Canone mensile",
+      "included": "Incluso",
+      "no": "Non disponibile",
+      "limit": "{{amount}} · Oltre il limite",
+      "unlimited": "Senza limiti",
+      "perUnit": "{{amount}} per immobile",
+      "dependency": "Richiede Documenti fiscali",
+      "fineprint": "Nuovi contratti, IVA esclusa. Nessun costo di attivazione. Per Agency il canone parte da 10 immobili, gli extra si calcolano sugli immobili effettivi. Identificazione a consumo. Per AI, canali, prenotazioni dirette, adempimenti, identificazione, Revenue e CRM serve l’area Affitti brevi. Verifica gli importi al pagamento.",
+      "heading": "Quanto risparmi?",
+      "instructions": "Modifica l’esempio o descrivi la tua attività. L’AI suggerisce un piano e i moduli da provare.",
+      "reset": "Ripristina",
+      "sample": "Gestisco 5 immobili e 30 soggiorni al mese. Voglio automatizzare i messaggi e spendo 240 € al mese di software.",
+      "describe": "Descrivi gli immobili e i servizi che ti servono",
+      "suggest": "Compila con l’AI",
+      "suggested": "Controlla i suggerimenti. I campi che non hai specificato mantengono i valori precedenti.",
+      "unrecognized": "Indica il numero di immobili o un servizio, per esempio “4 appartamenti e prenotazioni dirette”.",
+      "plan": "Piano CasaZen",
+      "planName": "Piano {{name}}",
+      "selectExtras": "Moduli aggiuntivi ({{count}})",
+      "addAi": "Aggiungi l’AI per stimare il tempo risparmiato",
+      "starter": "Su Starter puoi aggiungere i moduli fiscali anche durante la registrazione. Per l’AI scegli Pro, Scale o Agency.",
+      "estimate": "La tua stima",
+      "year": "Anno",
+      "month": "Mese",
+      "price": "Costo CasaZen",
+      "cash": "Risparmio sul software",
+      "hours": "Tempo recuperato con l’AI",
+      "time": "{{hours}} ore",
+      "value": "Valore del tempo",
+      "benefit": "Beneficio netto stimato",
+      "explain": "Risparmio sul software più valore del tempo recuperato.",
+      "loss": "Il costo supera i risparmi stimati, anche contando il tempo recuperato.",
+      "monthlyNote": "Importi mensili, IVA esclusa. Il tempo recuperato è una stima personale.",
+      "annualNote": "Proiezione di 12 mesi uguali, IVA esclusa. Il tempo recuperato è una stima personale.",
+      "how": "Come funziona il calcolo?",
+      "formula": "Indica solo gli abbonamenti che elimineresti, al netto dell’IVA. Sottraiamo il costo di CasaZen da questa spesa. Se scegli l’AI, moltiplichiamo i soggiorni per i minuti che pensi di recuperare, dividiamo per 60 e applichiamo il tuo valore orario. Il risultato include il valore del tempo, che non è denaro incassato. Sono escluse commissioni di pagamento, ricariche AI e consumi extra. La descrizione viene analizzata sul dispositivo. I prezzi si riferiscono ai nuovi contratti. Verifica le condizioni al pagamento.",
+      "invalidUnits": "Inserisci un numero intero di immobili da 1 a 100.000.",
+      "overLimit": "{{name}} supporta fino a {{count}} immobili. Scegli un altro piano o riduci il numero.",
+      "quoteAgency": "Da 400 immobili il prezzo di Agency è su preventivo.",
+      "perCheck": "{{amount}} a verifica",
+      "nfc": "NFC +{{amount}} a verifica",
+      "checks": "Verifiche al mese ({{price}} ciascuna)",
+      "invalidChecks": "Indica quante verifiche prevedi ogni mese.",
+      "try": "Prova l’esempio con l’AI"
     },
     "aiPms": {
       "eyebrow": "PMS AI",
@@ -37964,7 +38045,7 @@
       "owner": {
         "title": "Proprietario privato",
         "text": "Gestisco gli immobili di mia proprietà.",
-        "hint": "Tariffe del piano · extra da Pro"
+        "hint": "Moduli fiscali da Starter · altri extra da Pro"
       },
       "supplier": {
         "title": "Fornitore di servizi",
@@ -38022,7 +38103,7 @@
     "included": "Incluso nel piano",
     "extras": "Di cosa hai bisogno in più?",
     "extrasDescription": "Seleziona gli add-on utili. Il riepilogo si aggiorna mentre scegli.",
-    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Base. Gli altri extra richiedono Pro o Scale.",
+    "proRequired": "La fatturazione elettronica è disponibile a pagamento già dal piano Starter. Gli altri extra richiedono Pro o Scale.",
     "unavailable": "Non ancora acquistabile",
     "loading": "Carichiamo piani e funzionalità…",
     "catalogError": "Non riusciamo a caricare il catalogo. Riprova per visualizzare prezzi e disponibilità aggiornati.",

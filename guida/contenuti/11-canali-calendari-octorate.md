@@ -196,7 +196,7 @@ Su attivazione. Alcune funzioni non le accende CasaZen: fanno parte della licenz
 Se la licenza mostra già la funzione attiva su un immobile, quell'immobile non viene toccato. Se una funzione non risulta più nella licenza, passa a «Da correggere» e puoi chiederla di nuovo con lo stesso testo.
 
 ### Aggiungere un add-on di CasaZen
-Gli add-on di CasaZen (per esempio ricavi, CRM, fatturazione elettronica) non sono per immobile: si aggiungono a tutta l'organizzazione. Serve un abbonamento attivo, il piano Pro o superiore e il permesso di gestire la fatturazione.
+Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal numero di immobili. Servono un abbonamento attivo e il permesso di gestire la fatturazione. Ricavi e CRM sono disponibili da Pro. I moduli fiscali sono disponibili anche su Starter. Trovi limiti e prezzi in [[account-team-piano]].
 1. Apri il Marketplace e, in «Add-on dell'abbonamento», trova la scheda dell'add-on: mostra lo stato («Attivo» o «Non attivo»), il costo mensile (quota fissa e quota per immobile) e, se non si può acquistare, il motivo.
 2. Premi «Aggiungi all'abbonamento». Prima di confermare vedi il riepilogo del costo, calcolato sul numero dei tuoi immobili.
 3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.

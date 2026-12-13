@@ -24706,7 +24706,8 @@
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
-          "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately."
+          "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
+          "To estimate a new subscription, open Plans and pricing on the website. In Compare, enter the number of properties to see what’s included and each add-on’s price. The AI calculator suggests a plan and separates software spending from the value of time saved. Check the amounts in Billing before you activate modules."
         ]
       },
       "leases": {
@@ -29567,7 +29568,7 @@
         "name": "AI and automation",
         "line": "Automate messages, arrivals and cleaning.",
         "detail": "Choose tasks for your AI agents and test them on a stay before turning them on.",
-        "plan": "AI is included in Scale ({{scale}} a month + VAT). Optional on Pro and Agency with a monthly credit.",
+        "plan": "AI is included in Scale ({{scale}} a month + VAT). The add-on costs {{ai}} a month on Pro or {{agencyAi}} per property a month on Agency, excluding VAT.",
         "journey": {
           "arrival": {
             "when": "Before arrival",
@@ -29593,13 +29594,13 @@
         "name": "Channel Manager",
         "line": "Sync prices and availability across channels.",
         "detail": "An Airbnb booking appears in your calendar and updates availability on the other connected channels. Send rates, closures, minimum stays, descriptions and photos to supported channels from CasaZen.",
-        "plan": "Included in Agency (from {{agency}} a month + VAT). Pro and Scale pay a monthly fee plus a charge per property."
+        "plan": "Included in Agency (from {{agency}} a month + VAT). On Pro and Scale, pay {{channels}} per month plus {{unit}} per property, excluding VAT."
       },
       "booking": {
         "name": "Booking Engine",
         "line": "Take direct bookings on your website.",
         "detail": "Publish a site with your brand and domain or embed the booking engine in your existing website. Guests select dates, check prices and confirm their stay.",
-        "plan": "Included in Pro ({{pro}} a month + VAT) and Scale. No CasaZen commission on direct bookings."
+        "plan": "Included in Pro ({{pro}} a month + VAT), Scale and Agency. No CasaZen commission on direct bookings."
       },
       "inbox": {
         "name": "Messaging and reviews",
@@ -29611,7 +29612,7 @@
         "name": "Online check-in",
         "line": "Collect information and verify IDs before arrival.",
         "detail": "Send guests a check-in link. With their consent, AI reads their ID and fills in missing details. Uncertain cases go to a person for review.",
-        "plan": "Guest identification is an add-on."
+        "plan": "ID checks start with Pro at {{check}} each. NFC costs an additional {{nfc}} per check, excluding VAT."
       },
       "guest": {
         "name": "Guest portal",
@@ -29629,31 +29630,31 @@
         "name": "Revenue Management",
         "line": "Review AI pricing suggestions and track revenue.",
         "detail": "Compare rates and set seasonal rules. AI suggests nightly rates, cleaning fees and minimum stays, explaining its recommendations. You choose which changes to apply.",
-        "plan": "Pricing and revenue is an add-on."
+        "plan": "From Pro, {{revenue}} per month. On Agency, {{agencyRevenue}} per property per month. VAT excluded."
       },
       "crm": {
         "name": "CRM and marketing",
         "line": "Organise contacts and draft campaigns with AI.",
         "detail": "Pick your audience, describe your offer and review an AI draft for an email, newsletter or social post. You decide what to send and when.",
-        "plan": "CRM and marketing is an add-on."
+        "plan": "From Pro, {{crm}} per month. On Agency, {{agencyCrm}} per property per month. VAT excluded."
       },
       "operations": {
         "name": "Cleaning and maintenance",
         "line": "Coordinate providers and jobs for each stay.",
         "detail": "An AI agent can schedule cleaning at checkout. For repairs, describe the issue and review suggested local providers. Track each job through completion.",
-        "plan": "Operations and providers are included in Pro and Scale. Agents require the AI module."
+        "plan": "Maintenance and suppliers are included in Pro, Scale and Agency. Agents require the AI module."
       },
       "compliance": {
         "name": "Italian compliance",
         "line": "Handle CIN, Alloggiati Web and tourist tax.",
         "detail": "Check your CIN, deadlines and police receipts. With the necessary credentials and authorisation, CasaZen sends guest data to Alloggiati Web. It calculates tourist tax where local rules are available.",
-        "plan": "Checks and deadlines are included in Pro and Scale."
+        "plan": "Checks and deadlines are included in Pro, Scale and Agency."
       },
       "fiscal": {
         "name": "Invoicing and taxes",
         "line": "Issue invoices and receipts and prepare tax records.",
         "detail": "Manage booking documents and prepare monthly files for your accountant. You can also enable electronic invoice submission through Italy’s SDI system.",
-        "plan": "Tax documents and SDI submission are add-ons."
+        "plan": "Tax documents are included in Agency and cost {{fiscal}} a month on other plans. SDI submission requires this module and costs {{agencySdi}} per property per month on Agency or {{sdi}} per month on the other plans. VAT excluded."
       },
       "owners": {
         "name": "Owners and statements",
@@ -30585,15 +30586,13 @@
       "inviteSubject": "Invitation request for the CasaZen {{name}} plan",
       "agencyMinimum": "{{minimum}} monthly minimum",
       "agencyRates": "Rates per property",
-      "agencyNote": "The monthly rate for your tier applies to all your properties.",
+      "agencyNote": "The base plan bills at least 10 properties. The rate for your band applies to all of them. Add-ons use the actual property count.",
       "upTo": "Up to {{to}} properties",
       "total": "{{minimum}} total",
       "band": "{{from}}–{{to}} properties",
       "perUnit": "{{price}} per property",
       "from": "{{from}}+ properties",
       "quote": "Custom quote",
-      "modulesTitle": "Which modules cost extra?",
-      "modulesText": "AI agents and the messaging assistant are included in Scale and optional on Pro and Agency. The Channel Manager is included in Agency. Pro and Scale pay a monthly fee plus a charge per property. From Pro, you can add guest identification, tax documents, SDI submission, pricing and revenue, CRM and marketing. See the price before paying.",
       "plans": {
         "starter": {
           "name": "Starter",
@@ -30612,9 +30611,91 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Includes Channel Manager, owner management, statements, payouts and unlimited users."
+          "feature": "Channel Manager, tax documents, owner statements and payouts."
         }
       }
+    },
+    "calc": {
+      "views": {
+        "prezzi": "Plans",
+        "confronto": "Compare",
+        "calcolatore": "AI calculator"
+      },
+      "fields": {
+        "properties": "Properties",
+        "bookings": "Stays per month",
+        "minutes": "Minutes saved per stay",
+        "hourly": "Value of an hour (€)",
+        "tools": "Tools replaced (€ per month)"
+      },
+      "features": {
+        "properties": "Property limit",
+        "seats": "Users",
+        "pms": "PMS and calendar",
+        "ical": "iCal sync",
+        "owners": "Owner agreements and statements",
+        "ai": "AI agents and messaging assistant",
+        "channels": "Channel Manager",
+        "booking": "Booking Engine",
+        "compliance": "Compliance",
+        "operations": "Cleaning and maintenance",
+        "identification": "Guest ID verification",
+        "fiscal": "Tax documents",
+        "sdi": "SDI invoice submission",
+        "revenue": "Revenue Management",
+        "crm": "CRM and marketing"
+      },
+      "link": "Calculate your savings",
+      "choose": "Estimate the cost of {{name}}",
+      "simulate": "Estimate cost",
+      "compare": "Compare plans",
+      "compareIntro": "Change your property count to see the plan price and the monthly cost of each add-on, excluding VAT.",
+      "left": "First plan",
+      "right": "Second plan",
+      "monthly": "Monthly fee",
+      "included": "Included",
+      "no": "Unavailable",
+      "limit": "{{amount}} · Over limit",
+      "unlimited": "Unlimited",
+      "perUnit": "{{amount}} per property",
+      "dependency": "Requires tax documents",
+      "fineprint": "New contracts, excluding VAT. No setup fee. Agency bills at least 10 properties for the plan and the actual number for add-ons. ID checks are charged per use. AI, channel management, direct bookings, compliance, ID checks, revenue management and CRM require short-term rentals. Confirm amounts at checkout.",
+      "heading": "Your savings",
+      "instructions": "Edit this example or describe your business. AI suggests a plan and modules to try.",
+      "reset": "Reset",
+      "sample": "I manage 5 properties and 30 stays a month. I want to automate messages and spend €240 a month on software.",
+      "describe": "Describe your properties and the services you need",
+      "suggest": "Fill in with AI",
+      "suggested": "Check the suggestions. Figures you did not specify keep their previous values.",
+      "unrecognized": "Enter a property count or service, for example “4 apartments and direct bookings”.",
+      "plan": "CasaZen plan",
+      "planName": "{{name}} plan",
+      "selectExtras": "Add-ons ({{count}})",
+      "addAi": "Add AI to estimate time saved",
+      "starter": "You can add the tax and invoicing modules to Starter during signup. Choose Pro, Scale or Agency to use AI.",
+      "estimate": "Your estimate",
+      "year": "Year",
+      "month": "Month",
+      "price": "CasaZen cost",
+      "cash": "Software savings",
+      "hours": "Time saved with AI",
+      "time": "{{hours}} hours",
+      "value": "Value of time",
+      "benefit": "Estimated net benefit",
+      "explain": "Software savings plus the value of time saved.",
+      "loss": "Cost exceeds estimated savings, even after including the value of time saved.",
+      "monthlyNote": "Monthly amounts exclude VAT. Time saved is your own estimate.",
+      "annualNote": "Projection based on 12 equal months, excluding VAT. Time saved is your own estimate.",
+      "how": "How is this calculated?",
+      "formula": "Include only subscriptions you would cancel, excluding VAT. We subtract the CasaZen cost from that amount. With AI selected, we multiply stays by the minutes you expect to save, divide by 60 and apply your hourly rate. The benefit includes the value of time, which is not cash income. Payment fees, AI top-ups and excess usage are excluded. Your description is analyzed on this device. Prices are for new contracts. Check terms at checkout.",
+      "invalidUnits": "Enter a whole number of properties from 1 to 100,000.",
+      "overLimit": "{{name}} supports up to {{count}} properties. Choose another plan or reduce the number.",
+      "quoteAgency": "Agency pricing for 400 or more properties requires a quote.",
+      "perCheck": "{{amount}} per check",
+      "nfc": "NFC +{{amount}} per check",
+      "checks": "Monthly checks ({{price}} each)",
+      "invalidChecks": "Enter how many ID checks you expect each month.",
+      "try": "Try the example with AI"
     },
     "aiPms": {
       "eyebrow": "AI PMS",
@@ -37964,7 +38045,7 @@
       "owner": {
         "title": "Private owner",
         "text": "I manage properties that I own.",
-        "hint": "Plan pricing · extras from Pro"
+        "hint": "Tax add-ons from Starter · other extras from Pro"
       },
       "supplier": {
         "title": "Service provider",

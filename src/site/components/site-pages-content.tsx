@@ -140,7 +140,7 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
   return (
     <>
       <PageHeader title={t('site.features.title')} intro={t('site.features.intro')}>
-        <PrimaryLink href="/#prezzi">{t('site.ai.hero.ctaPrices')}</PrimaryLink>
+        <PrimaryLink href="/#confronto">{t('site.calc.compare')}</PrimaryLink>
         <SecondaryLink href={sitePageById('aiPms').path}>{t('site.overview.ai')}</SecondaryLink>
       </PageHeader>
       <div className="mx-auto max-w-6xl px-5 py-14 sm:py-16">

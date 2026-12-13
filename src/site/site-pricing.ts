@@ -1,9 +1,4 @@
-/**
- * The prices of CasaZen shown by the public site: the public monthly amounts the product owner chose to publish on
- * 2026-12-09, excluding VAT, with the limits of the plans that the app enforces (`PlanCatalog` of the backend).
- * The app reads the amounts it charges from Stripe and from the billing configuration: when the price list changes, this file
- * changes with it. Pure module: the prerender, the JSON-LD of the head and the tests read it.
- */
+// Prerendering needs VAT-exclusive list prices without access to Stripe. Keep these aligned with billing and PlanCatalog.
 
 export type SitePlanId = 'starter' | 'pro' | 'scale' | 'agency';
 
@@ -30,7 +25,7 @@ export const AGENCY_BANDS: readonly { from: number; to: number; monthly: number 
   { from: 150, to: 399, monthly: 8.8 },
 ];
 
-export const AGENCY_MINIMUM_MONTHLY = 100;
+export const AGENCY_MINIMUM_MONTHLY = AGENCY_BANDS[0].from * AGENCY_BANDS[0].monthly;
 
 export const AGENCY_QUOTE_FROM = 400;
 
@@ -41,6 +36,7 @@ export const PRICE_CURRENCY = 'EUR';
  * the build and the page hydrated in the browser read the same (the ICU data of Node and of a browser may differ in the spaces).
  */
 export function formatEuro(amount: number, language: string): string {
+  if (amount < 0) return '−' + formatEuro(-amount, language);
   const english = language.startsWith('en');
   const whole = Number.isInteger(amount);
   const digits = whole ? String(amount) : amount.toFixed(2);
@@ -49,3 +45,13 @@ export function formatEuro(amount: number, language: string): string {
 }
 
 export const LOWEST_MONTHLY_PRICE = Math.min(...SITE_PLANS.filter((plan) => plan.id !== 'agency').map((plan) => plan.monthly));
+
+export const SITE_ADDON_RATES = {
+  ai: { monthly: 29, agencyPerProperty: 3.3 },
+  channels: { monthly: 19, perProperty: 4 },
+  identification: { perCheck: 0.75, nfcSupplement: 0.2 },
+  fiscal: { monthly: 9 },
+  sdi: { monthly: 12, agencyPerProperty: 1.1 },
+  revenue: { monthly: 19, agencyPerProperty: 2.2 },
+  crm: { monthly: 15, agencyPerProperty: 1.1 },
+} as const;

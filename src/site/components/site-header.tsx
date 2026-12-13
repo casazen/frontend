@@ -187,6 +187,8 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
                   <ChevronDown aria-hidden="true" className="cz-reach-chevron" />
                 </summary>
                 <ul className="cz-reach-drop">
+                  <li><a href="/#calcolatore" className="cz-reach-drop__link">{t('site.calc.views.calcolatore')}</a></li>
+                  <li><a href="/#confronto" className="cz-reach-drop__link">{t('site.calc.compare')}</a></li>
                   <li><a href={SEO_HUB_PATH} className="cz-reach-drop__link">{t('site.reach.nav.guides')}</a></li>
                   <li><a href={SEARCH_PATH} className="cz-reach-drop__link">{t('site.reach.nav.search')}</a></li>
                   <li><a href={sitePageById('about').path} className="cz-reach-drop__link">{t('site.nav.about')}</a></li>

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { INTEGRATION_GROUPS } from '../integrations-catalog';
 import { formatEuro, SITE_PLANS } from '../site-pricing';
@@ -30,6 +30,9 @@ export function HomeHero() {
               {' '}{t('site.overview.vat')} <span>{t('site.overview.limit', { properties: starter.properties })}</span>
               <br />{t('site.overview.tiers')}
             </p>
+            <a className="cz-saving-link" href="#calcolatore">
+              <Sparkles aria-hidden="true" size={17} />{t('site.calc.link')}
+            </a>
           </div>
           <ModuleMap link={preview.link} />
         </div>

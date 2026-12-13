@@ -17,7 +17,7 @@ function renderPricing(locale: SiteLocale, email: string | null) {
 describe('PricingSection', () => {
   it.each(['it', 'en'] as const)('shows fixed prices separately from the Agency minimum and unit rates in %s', (locale) => {
     const doc = renderPricing(locale, 'info@example.com');
-    const cards = doc.querySelectorAll('section > div > ul > li');
+    const cards = doc.querySelectorAll('.cz-plans > li');
     const fixed = SITE_PLANS.filter((plan) => plan.id !== 'agency');
     expect(cards).toHaveLength(fixed.length);
     fixed.forEach((plan, index) => {
@@ -40,7 +40,7 @@ describe('PricingSection', () => {
     const invites = doc.querySelectorAll('a[href^="mailto:info@example.com"]');
     expect(invites).toHaveLength(SITE_PLANS.length);
     for (const link of invites) {
-      const plan = link.parentElement!.querySelector('h3')!.textContent!;
+      const plan = link.closest('.cz-plan, .cz-agency')!.querySelector('h3')!.textContent!;
       expect(link.getAttribute('aria-label')).toContain(plan);
       expect(new URL(link.getAttribute('href')!).searchParams.get('subject')).toContain(plan);
     }
