@@ -93,7 +93,7 @@ describe('notification model', () => {
   it.each([
     ['new-booking', '/app/short-rent/bookings/b-1'],
     ['checkout-reminder', '/app/short-rent/bookings/b-1'],
-    ['guest-data-missing', '/app/short-rent/bookings/b-1?tab=guest'],
+    ['guest-data-missing', '/app/short-rent/bookings/b-1?tab=guest&focus=arrival'],
     ['guest-checkin-completed', '/app/short-rent/bookings/b-1?tab=guest'],
     ['checkin-link-failed', '/app/short-rent/bookings/b-1?tab=guest'],
     ['alloggiati-failed', '/app/short-rent/bookings/b-1?tab=alloggiati'],
@@ -217,7 +217,7 @@ describe('notification model', () => {
   });
 
   it('notificationRoute_VerificationRequired_OpensTheConsoleOfTheVerifications', () => {
-    expect(notificationRoute({ type: 'verification-required', entityId: 'b-1' }, 'short-rent')).toBe('/app/short-rent/verifications');
+    expect(notificationRoute({ type: 'verification-required', entityId: 'b-1' }, 'short-rent')).toBe('/app/short-rent/verifications?booking=b-1');
     expect(notificationKind('verification-required').textKey).toBe('notifications.types.verificationRequired');
   });
 
