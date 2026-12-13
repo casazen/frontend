@@ -54,6 +54,11 @@ describe('add-ons of the offer of 2026-12', () => {
     ], 'Agency');
     expect(withoutMissingRequirements(['sdi'], applicableAddons(agencyOffers, 'LongTerm'), 'Agency')).toEqual(['sdi']);
   });
+  it('does not charge a property supplement for a channel manager already included in the purchased plan', () => {
+    const owner: CommercialSelection = { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] };
+    const legacy = addonsForTier([{ ...catalog[2], includedInPlans: ['Pro'] }], 'Pro');
+    expect(commercialUnitPrice({ ...plan, tier: 'Pro' }, legacy, owner)).toBe(plan.priceMonthly);
+  });
   it('prices the channel manager with its fee and one property to start', () => {
     const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };
     expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(83);

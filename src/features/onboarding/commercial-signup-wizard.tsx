@@ -117,7 +117,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const canGoBack = currentStep === 'features' || (currentStep === 'summary' && !provisioned) ||
     (currentStep === 'payment' && !pendingPayment);
   const agencyValid = selection?.profile !== 'agency' || (!!selection.agencyName?.trim() && selection.agencyName.trim().length <= 200);
-  const pricingError = plans.isError || catalog.isError;
+  const pricingError = plans.isError || catalog.isError || (provisioned && subscription.isError);
   const loadingPrices = plans.isPending || catalog.isPending;
   const canPay = !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
 
@@ -294,7 +294,11 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
           <div className="min-w-0 space-y-6">
             {currentStep !== 'ready' && (pricingError ? <div role="alert" className="space-y-3 rounded-xl border bg-white p-5">
               <p>{t('commercial.catalogError')}</p>
-              <Button variant="outline" onClick={() => { void plans.refetch(); void catalog.refetch(); }}>{t('commercial.retry')}</Button>
+              <Button variant="outline" onClick={() => {
+                if (plans.isError) void plans.refetch();
+                if (catalog.isError) void catalog.refetch();
+                if (provisioned && subscription.isError) void subscription.refetch();
+              }}>{t('commercial.retry')}</Button>
             </div> : loadingPrices ? <p role="status">{t('commercial.loading')}</p> : null)}
             {currentStep === 'features' && <>
               <fieldset className="space-y-3">

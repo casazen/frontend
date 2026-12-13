@@ -51,7 +51,7 @@ export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier, metere
     includedInPlans: addon.agencyIncluded && addon.agencyPurchasable ? ['Agency'] : [],
   }));
   return catalog.map(addon => addon.includedInPlans?.includes(tier)
-    ? { ...addon, priceMonthly: 0, purchasable: true }
+    ? { ...addon, priceMonthly: 0, pricePerPropertyMonthly: null, purchasable: true }
     : (tier === 'Pro' || tier === 'Scale') && addon.ownerOffer ? { ...addon, ...addon.ownerOffer } : addon);
 }
 export const signupRentalType = (selection: CommercialSelection): RentalType => selection.rentalArea ?? (selection.profile === 'long-rent' ? 'LongTerm' : 'ShortTerm');

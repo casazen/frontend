@@ -47,13 +47,13 @@ export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesI
               <p className="font-medium">{t('marketplace.addons.price.included')}</p>
             ) : addon.priceMonthly !== null || addon.pricePerPropertyMonthly !== null ? (
               <>
-                {addon.priceMonthly !== null ? <p className="font-medium">{t('marketplace.addons.price.month', { amount: money(addon.priceMonthly) })}</p> : null}
+                {addon.priceMonthly !== null ? <p className="font-medium">{goToPlan ? money(addon.priceMonthly) + t('commercial.perRoomMonth') : t('marketplace.addons.price.month', { amount: money(addon.priceMonthly) })}</p> : null}
                 {addon.pricePerPropertyMonthly !== null ? (
                   <p className={addon.priceMonthly === null ? 'font-medium' : undefined}>
                     {t('marketplace.addons.price.perProperty', { amount: money(addon.pricePerPropertyMonthly) })}
                   </p>
                 ) : null}
-                <p className="text-foreground/70">{pricesIncludeVat != null && t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'marketplace.addons.price.tax')}</p>
+                {pricesIncludeVat != null && <p className="text-foreground/70">{t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'marketplace.addons.price.tax')}</p>}
               </>
             ) : (
               <p className="text-foreground/70">{t('marketplace.card.costUnknown')}</p>
