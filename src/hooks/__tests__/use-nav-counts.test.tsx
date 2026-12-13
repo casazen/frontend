@@ -11,6 +11,7 @@ import { fetchSupplierInboxCounts } from '@/services/supplier-api';
 import { ROUTE_MANIFEST, type RouteManifestEntry } from '@/config/route-manifest';
 import { useNavCounts } from '../use-nav-counts';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/payments.api', () => ({ paymentsApi: { countToCollect: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { counts: vi.fn() } }));
 vi.mock('@/api/compliance.api', () => ({ fetchComplianceSummary: vi.fn() }));

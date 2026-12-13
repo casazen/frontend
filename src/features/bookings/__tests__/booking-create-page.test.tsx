@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -100,8 +101,10 @@ function hostQuote(ageRules: boolean, status: DirectBookingQuote['touristTax']['
   } as DirectBookingQuote;
 }
 
-function renderPage(url = '/app/short-rent/bookings/new', options: { connector?: boolean } = {}) {
+function renderPage(url = '/app/short-rent/bookings/new', options: { connector?: boolean; addons?: string[] } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: options.addons ?? profile.commercialEnabledAddons });
   const flags = { ...DEFAULT_FEATURE_FLAGS, octorateConnector: options.connector ?? false };
   return {
     client,
@@ -475,6 +478,15 @@ describe('the payment step (NF-74)', { timeout: 20000 }, () => {
     await reachPayment();
 
     await waitFor(() => expect(screen.getByTestId('booking-payment-paymentLink')).toBeDisabled(), WAIT);
+  });
+
+  it('lets the base plan create a manual booking without offering an online payment link', async () => {
+    renderPage(undefined, { addons: [] });
+    await reachPayment();
+    expect(screen.queryByTestId('booking-payment-paymentLink')).not.toBeInTheDocument();
+    expect(screen.getByTestId('booking-payment-onSite')).toBeEnabled();
+    expect(screen.getByTestId('booking-payment-bankTransfer')).toBeEnabled();
+    expect(ConnectApi.getStatus).not.toHaveBeenCalled();
   });
 
   it('BookingCreatePage_PaymentLink_CallerWithoutPaymentWrite_IsDisabledAndTheAccountIsNotEvenAsked', async () => {

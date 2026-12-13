@@ -10,6 +10,7 @@ import type {
   CheckoutSessionResponse,
   OrgAddon,
   OrgAddonPurchase,
+  OrgAddonQuote,
   PortalSessionResponse,
 } from '@/types';
 
@@ -33,7 +34,8 @@ export const BillingApi = {
     return data as OrgAddon[];
   },
 
-  buyOrgAddon: (code: string): Promise<OrgAddonPurchase> => ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`),
+  buyOrgAddon: (code: string, quote: OrgAddonQuote): Promise<OrgAddonPurchase> =>
+    ApiClient.post<OrgAddonPurchase>(`/billing/addons/${encodeURIComponent(code)}`, quote),
 
   getAddonUsage: (): Promise<AddonUsage> => ApiClient.get<AddonUsage>('/billing/addon-usage'),
 

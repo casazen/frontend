@@ -9,6 +9,7 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useComplianceActivation } from '@/features/compliance/use-compliance';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
@@ -61,7 +62,8 @@ function LoadError({ error, onRetry }: { error: unknown; onRetry: () => void }) 
  */
 function ResumeWizard({ propertyId, stepNamed, prepareStructure }: { propertyId: string; stepNamed: boolean; prepareStructure: boolean }) {
   const { t } = useTranslation();
-  const connectorOn = useFeatureFlags().flags.octorateConnector && !prepareStructure;
+  const channelsEnabled = useCommercialModule('channels');
+  const connectorOn = useFeatureFlags().flags.octorateConnector && channelsEnabled && !prepareStructure;
   const property = useProperty(propertyId, { fresh: true });
   const activation = useComplianceActivation(stepNamed ? '' : propertyId);
   const shortRent = property.data !== undefined && property.data.rentalMode !== 'Long';

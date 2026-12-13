@@ -1,31 +1,53 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
+import { getErrorCode, redirectToStripe } from '@/features/billing/billing-utils';
 import { ConfirmationDialog } from '@/components/shared/confirmation-dialog';
 import { Alert } from '@/components/ui/alert';
 import { getProblemMessage } from '@/lib/api-errors';
-import { useBuyOrgAddon } from '@/queries/use-billing';
-import type { OrgAddon } from '@/types';
+import { ORG_ADDONS_QUERY_KEY, BILLING_SUBSCRIPTION_QUERY_KEY, useBuyOrgAddon } from '@/queries/use-billing';
+import type { BillingSubscription, OrgAddon, OrgAddonQuote } from '@/types';
 import { formatMoney, hasPrice, monthlyCostOf } from './addon-model';
 
 interface AddonPurchaseDialogProps {
   addon: OrgAddon;
   name: string;
-  properties: number;
+  subscription: BillingSubscription;
+  pricesIncludeVat?: boolean;
+  refreshing: boolean;
+  onProcessing: (code: string) => void;
   onClose: () => void;
 }
 
-export function AddonPurchaseDialog({ addon, name, properties, onClose }: AddonPurchaseDialogProps) {
+export function AddonPurchaseDialog({ addon, name, subscription, pricesIncludeVat, refreshing, onProcessing, onClose }: AddonPurchaseDialogProps) {
   const { t, i18n } = useTranslation();
   const buy = useBuyOrgAddon();
   const included = addon.includedInPlan;
-  const cost = monthlyCostOf(addon, properties);
+  const client = useQueryClient();
+  const propertyCount = subscription.billablePropertyCount;
+  const cost = monthlyCostOf(addon, propertyCount ?? 0);
+  const perProperty = (cost.perProperty ?? 0) > 0;
+  const knownQuantity = !perProperty || (propertyCount != null && Number.isInteger(propertyCount) && propertyCount > 0);
+  const quote: OrgAddonQuote = {
+    planTier: subscription.planTier, unitPriceMonthly: cost.base, quantity: 1, perUnitUsage: false,
+    ...(perProperty && cost.perProperty !== null && { propertyUnitPriceMonthly: cost.perProperty, propertyQuantity: cost.properties }),
+  };
   const money = (amount: number) => formatMoney(amount, addon.currency, i18n.language);
 
   const confirm = async () => {
-    await buy.mutateAsync(addon.code);
-    toast.success(t('marketplace.addons.dialog.done', { name }));
-    onClose();
+    const result = await buy.mutateAsync({ code: addon.code, quote }, {
+      onError: (error) => {
+        if (getErrorCode(error) === 'commercial_quote_changed') {
+          void client.invalidateQueries({ queryKey: ORG_ADDONS_QUERY_KEY });
+          void client.invalidateQueries({ queryKey: BILLING_SUBSCRIPTION_QUERY_KEY });
+        }
+      },
+    });
+    if (result.status === 'payment_required') {
+      redirectToStripe(result.paymentUrl);
+    } else {
+      onProcessing(addon.code);
+    }
   };
 
   return (
@@ -41,7 +63,7 @@ export function AddonPurchaseDialog({ addon, name, properties, onClose }: AddonP
       variant="default"
       cancelVariant="outline"
       isLoading={buy.isPending}
-      confirmDisabled={!included && !hasPrice(addon)}
+      confirmDisabled={refreshing || !knownQuantity || (!included && !hasPrice(addon))}
       onConfirm={confirm}
     >
       <div className="grid gap-3 text-sm" data-testid="addon-dialog-body">
@@ -68,9 +90,8 @@ export function AddonPurchaseDialog({ addon, name, properties, onClose }: AddonP
                 <dd>{money(cost.total)}</dd>
               </div>
             </dl>
-            <p className="text-foreground/80">{t('marketplace.addons.dialog.billing', { total: money(cost.total) })}</p>
+            <p className="text-foreground/80">{t('commercial.addonCharge', { price: money(cost.total) + t('commercial.monthSuffix'), tax: pricesIncludeVat == null ? '' : t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'commercial.taxNote') })}</p>
             {cost.perProperty !== null ? <p className="text-foreground/80">{t('marketplace.addons.dialog.perPropertyNote')}</p> : null}
-            <p className="text-foreground/70">{t('commercial.taxNote')}</p>
           </section>
         )}
         {buy.isPending ? (

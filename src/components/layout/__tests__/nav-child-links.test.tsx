@@ -6,6 +6,7 @@ import { ROUTE_MANIFEST } from '@/config/route-manifest';
 import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspace-context';
 import { NavChildLinks } from '../nav-child-links';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 function renderLinks(parentPath: string, hasPermission: WorkspaceContextValue['hasPermission'] = () => true) {
   const workspace: WorkspaceContextValue = {
     contexts: [],

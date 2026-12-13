@@ -11,6 +11,7 @@ import { periodName, reasonText } from '@/features/compliance/lib/compliance-lig
 import { hasLinesToShow, propertyLinesOf, viewOfLines } from '@/features/compliance/lib/compliance-lines';
 import { ComplianceUnavailable } from '@/features/compliance/components/compliance-unavailable';
 import { lightsCouldNotBeRead, lightsOf, useComplianceActivation, useComplianceLights } from '@/features/compliance/use-compliance';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { COMPLIANCE_ACTION_TARGETS, complianceActionRoute, isCurrentAddress } from '@/lib/compliance-routes';
 import { displayableMediaUrls } from '@/lib/media-url';
@@ -72,9 +73,10 @@ export function PropertyNextStep({ property, status, canWrite, canReadBookings, 
   // The lights of the property's compliance items (the police send, the tourist tax, ISTAT: NF-52, AC-NF52-9) come from the summary of the adempimenti:
   // only for a property that works (the others are about their activation), and only for whoever may read the bookings (the API asks that: a bare 403
   // on a GET takes the user to «nessun accesso»).
-  const wantsLights = canReadBookings && (status === 'Active' || status === 'Paused');
+  const compliance = useCommercialModule('compliance');
+  const wantsLights = compliance && canReadBookings && (status === 'Active' || status === 'Paused');
   const lights = useComplianceLights(wantsLights);
-  const summary = lightsOf(lights);
+  const summary = wantsLights ? lightsOf(lights) : undefined;
   const lightsFailed = wantsLights && lightsCouldNotBeRead(lights);
   const lines = useMemo(() => (summary ? propertyLinesOf(summary, property.id) : []), [summary, property.id]);
   const facts = { status, cinStatus: property.cinStatus, country: property.country, photoCount: displayableMediaUrls(property.photoUrls).length, canWrite };

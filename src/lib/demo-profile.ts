@@ -47,6 +47,10 @@ export function buildDemoProfile(persona: ExtendedDemoProfile): UserDetail {
     createdAt: DEMO_TIMESTAMP,
     updatedAt: DEMO_TIMESTAMP,
     onboardingCompletedAt: onboarded ? DEMO_TIMESTAMP : null,
+    workspaceSubscriptionActive: org === DEMO_HOST_ORG,
+    commercialEnabledAddons: org === DEMO_HOST_ORG
+      ? ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'revenue', 'crm']
+      : [],
     orgId: org?.id ?? null,
     org,
   };

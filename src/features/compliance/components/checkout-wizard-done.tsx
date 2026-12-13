@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Clock, type LucideIcon } from 'lucide-react';
 import { WizardDone } from '@/components/shared/wizard/wizard-done';
 import { guestDataCompletionPath } from '@/features/bookings/lib/stay-actions';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import type { CheckoutResultTone, CheckoutWizardCompleteResult } from '@/types/compliance.types';
 import { NEXT_STEP_KEYS, checkoutNextStepOf, checkoutResultLines, swissNotificationStateOf } from '../lib/checkout-result';
@@ -38,6 +39,9 @@ export function CheckoutDone({
   channelManager: boolean;
 }) {
   const { t } = useTranslation();
+  const compliance = useCommercialModule('compliance');
+  const operations = useCommercialModule('operations');
+  const channels = useCommercialModule('channels');
   const connectorOn = useFeatureFlags().flags.octorateConnector;
 
   const workspace = useContext(WorkspaceContext);
@@ -46,11 +50,13 @@ export function CheckoutDone({
     : !result.serviceRequestId && result.wizard.cleaning.choice === 'Request' && workspace?.hasPermission('short-rent', 'servicerequest.write')
       ? { to: requestInterventionPath(result.wizard.stay.propertyId, { bookingId, type: result.wizard.cleaning.category ?? 'cleaning' }), label: t('requestWizard.housekeeping.request') }
       : undefined;
-  const lines = checkoutResultLines(result, connectorOn && channelManager, t);
+  const lines = checkoutResultLines(result, channels && connectorOn && channelManager, t).filter(line =>
+    (operations || line.element !== 'cleaning') && (compliance || (line.element !== 'alloggiati' && line.element !== 'guestNotification')),
+  );
   const next = checkoutNextStepOf({
-    alloggiatiSent: result.wizard.alloggiati.sent,
+    alloggiatiSent: !compliance || result.wizard.alloggiati.sent,
     propertyReady: result.propertyReady,
-    swissNotification: swissNotificationStateOf(result.wizard),
+    swissNotification: compliance ? swissNotificationStateOf(result.wizard) : null,
   });
 
   return (
@@ -61,10 +67,10 @@ export function CheckoutDone({
         line.tone === 'done' ? { text: line.text } : { text: line.text, icon: TONE_ICON[line.tone], tone: line.tone },
       )}
       primary={{ label: t('compliance.checkout.backToBooking'), to: `/app/short-rent/bookings/${bookingId}` }}
-      secondary={{ label: t('compliance.checkout.done.compliance'), to: '/app/short-rent/compliance' }}
+      secondary={compliance ? { label: t('compliance.checkout.done.compliance'), to: '/app/short-rent/compliance' } : undefined}
     >
       <div className="space-y-4" data-testid="checkout-done-details">
-        {cleaningLink && (
+        {operations && cleaningLink && (
           <Link to={cleaningLink.to} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4" data-testid="checkout-done-cleaning">
             {cleaningLink.label}
           </Link>

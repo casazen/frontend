@@ -48,6 +48,7 @@ const GENERIC_FORBIDDEN_CODES = new Set(['forbidden', 'access_denied']);
 export const ONBOARDING_REQUIRED_CODE = 'onboarding_required';
 
 let authHandlers: ApiAuthHandlers | null = null;
+let subscriptionAccessHandler: (() => void) | null = null;
 let forbiddenHandler: (() => void) | null = null;
 let accountInactiveHandler: (() => void) | null = null;
 let onboardingRequiredHandler: (() => void) | null = null;
@@ -55,6 +56,11 @@ let reloginRequested = false;
 
 export function setApiAuthHandlers(handlers: ApiAuthHandlers | null): void {
   authHandlers = handlers;
+}
+
+/** Refresh the workspace profile after a subscription or module has changed outside the current session. */
+export function setApiSubscriptionAccessHandler(handler: (() => void) | null): void {
+  subscriptionAccessHandler = handler;
 }
 
 export function setApiForbiddenHandler(handler: (() => void) | null): void {
@@ -153,6 +159,10 @@ export function handleAccountStateForbidden(data: unknown): boolean {
   }
   if (code === ONBOARDING_REQUIRED_CODE) {
     onboardingRequiredHandler?.();
+    return true;
+  }
+  if (code === 'subscription_required' || code === 'commercial_module_required') {
+    subscriptionAccessHandler?.();
     return true;
   }
   return false;

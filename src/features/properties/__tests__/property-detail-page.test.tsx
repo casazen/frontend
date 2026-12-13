@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -159,6 +160,7 @@ function pageElement(queryClient: QueryClient, otaPartnerApi: boolean, search: s
 
 function renderPage(otaPartnerApi = false, search = '', crmMarketing = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(pageElement(queryClient, otaPartnerApi, search, crmMarketing));
   const again = () => view.rerender(pageElement(queryClient, otaPartnerApi, search, crmMarketing));
   return { ...view, again };

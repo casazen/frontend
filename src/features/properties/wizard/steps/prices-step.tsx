@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +44,7 @@ function TouristTaxNote({ propertyId, city }: { propertyId: string; city: string
 }
 
 export function PricesStep({ form, propertyId }: PricesStepProps) {
+  const revenue = useCommercialModule('revenue');
   const { t } = useTranslation();
   const { register, formState } = form;
   const property = useProperty(propertyId);
@@ -51,7 +53,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
 
   return (
     <>
-      <AiPriceCard form={form} propertyId={propertyId} currency={currency} />
+      {revenue && <AiPriceCard form={form} propertyId={propertyId} currency={currency} />}
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">
         <Field label={t('priceEstimate.rateLabel', { currency })} hint={t('propertyWizard.prices.rate.hint')} error={formState.errors.nightlyRate}>
@@ -80,7 +82,7 @@ export function PricesStep({ form, propertyId }: PricesStepProps) {
         )}
       />
 
-      <StayDiscountsEditor form={form} />
+      {revenue && <StayDiscountsEditor form={form} />}
 
       {flags.staySupplements ? <StaySupplementsEditor form={form} currency={currency} /> : null}
 

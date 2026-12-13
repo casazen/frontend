@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,9 @@ function NewBookingWizard({ propertyId, lead }: { propertyId?: string; lead?: Ch
   const queryClient = useQueryClient();
   const createBooking = useCreateManualBooking();
   const { hasPermission } = useWorkspace();
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const channels = useCommercialModule('channels');
+  const directBooking = useCommercialModule('direct-booking');
+  const connectorOn = useFeatureFlags().flags.octorateConnector && channels;
   const [defaults] = useState(() => {
     const initial = emptyNewBooking(propertyId);
     if (lead) initial.guest = { name: lead.name.startsWith('•••') || lead.name === lead.phone ? '' : lead.name, phone: lead.phone, email: '' };
@@ -85,7 +88,7 @@ function NewBookingWizard({ propertyId, lead }: { propertyId?: string; lead?: Ch
   // read they may not make would send them to the page of no access. While it is not known the link is offered, and the API, which checks before it writes anything,
   // has the last word.
   const canWritePayments = hasPermission('short-rent', 'payment.write');
-  const accountReady = usePaymentLinkAccountReady(canWritePayments && hasPermission('short-rent', 'payment.read'));
+  const accountReady = usePaymentLinkAccountReady(directBooking && canWritePayments && hasPermission('short-rent', 'payment.read'));
 
   const checkStay = async (values: NewBookingValues) => {
     setProblem(null);
@@ -125,7 +128,7 @@ function NewBookingWizard({ propertyId, lead }: { propertyId?: string; lead?: Ch
   };
 
   const stepsFor = (values: NewBookingValues): WizardStep<NewBookingValues>[] => {
-    const linkBlock = paymentLinkBlockOf({ canWritePayments, accountReady, agreed: agreedTotal(values) });
+    const linkBlock = !directBooking ? 'module' : paymentLinkBlockOf({ canWritePayments, accountReady, agreed: agreedTotal(values) });
     return [
       {
         id: NEW_BOOKING_STEP.stay,

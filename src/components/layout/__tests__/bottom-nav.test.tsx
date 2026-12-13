@@ -8,6 +8,7 @@ import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
 import { useUiStore } from '@/store/ui-store';
 import { BottomNav } from '../bottom-nav';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: vi.fn() }));
 

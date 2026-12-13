@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
@@ -176,6 +177,7 @@ function Arrived() {
 
 function renderAt(path: string, element: ReactNode, { agencyTier = true, client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }) } = {}) {
   const flags = { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: true, octorateConnector: true, agencyTier };
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   const view = render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags, isLoading: false }}>

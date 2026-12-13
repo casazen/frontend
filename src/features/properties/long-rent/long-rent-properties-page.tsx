@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +25,7 @@ export function LongRentPropertiesPage() {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const viewsScope = useListViewsScope();
+  const operations = useCommercialModule('operations');
   const canReadLease = hasPermission('long-rent', 'lease.read');
   const { rows, isLoading, isError, error, refetch, leasesKnown, leasesFailed, refetchLeases } = useLongRentPropertyRows({ fresh: true, canReadLeases: canReadLease });
   const canWrite = hasPermission('long-rent', 'property.write');
@@ -35,7 +37,7 @@ export function LongRentPropertiesPage() {
     canCreateLease: hasPermission('long-rent', 'lease.create'),
     canReadLease,
     leasesKnown,
-    onRequest: setRequestFor,
+    onRequest: operations ? setRequestFor : undefined,
   });
 
   return (
@@ -73,7 +75,8 @@ export function LongRentPropertiesPage() {
         testId="long-rent-properties-list"
       />
 
-      {requestFor ? (
+      {operations && requestFor ? (
+        // Mounted when asked, so it starts from nothing every time; once made, the page of the new request is the way on (as from Interventi).
         <ServiceRequestForm
           propertyId={requestFor}
           context="long-rent"

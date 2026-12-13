@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import type { NavCountKey, RouteManifestEntry } from '@/config/route-manifest';
 import { useComplianceFineCount } from '@/features/compliance/use-compliance';
 import { useActivityCount } from '@/queries/internalActivities';
@@ -9,7 +10,8 @@ import { useSupplierInboxCounts } from '@/queries/supplier/use-inbox';
 export type NavCounts = Partial<Record<NavCountKey, number>>;
 
 export function useNavCounts(entries: readonly RouteManifestEntry[]): NavCounts {
-  const wantsBookingRequests = entries.some((entry) => entry.navCount === 'bookingRequests');
+  const directBooking = useCommercialModule('direct-booking');
+  const wantsBookingRequests = directBooking && entries.some((entry) => entry.navCount === 'bookingRequests');
   const wantsSupplierRequests = entries.some((entry) => entry.navCount === 'supplierRequests');
   const wantsCompliance = entries.some((entry) => entry.navCount === 'compliance');
   const wantsActivities = entries.some((entry) => entry.navCount === 'activities');

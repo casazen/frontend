@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -145,6 +146,7 @@ function renderPage(
   client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }),
   flags: Partial<FeatureFlags> = {},
 ) {
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(
     createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },

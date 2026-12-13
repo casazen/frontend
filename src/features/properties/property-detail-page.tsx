@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -86,6 +87,9 @@ export function PropertyDetailPage() {
   const detail = usePropertyDetail(id, { fresh: true });
   const record = useProperty(id, { fresh: true });
   const { org } = useCurrentUser();
+  const operations = useCommercialModule('operations');
+  const directBooking = useCommercialModule('direct-booking');
+  const compliance = useCommercialModule('compliance');
   const updateCin = useUpdatePropertyCin();
   const pauseProperty = usePauseProperty();
   const activateProperty = useActivateProperty();
@@ -153,7 +157,7 @@ export function PropertyDetailPage() {
   const canCreateBooking = hasPermission('short-rent', 'booking.write');
   const busy = pauseProperty.isPending || activateProperty.isPending || deleteProperty.isPending;
   const publicPath =
-    org?.slug && isPropertyPublishable({ isActive: record.data.isActive, isPaused: property.isPaused, complianceStatus: record.data.complianceStatus ?? undefined })
+    directBooking && org?.slug && isPropertyPublishable({ isActive: record.data.isActive, isPaused: property.isPaused, complianceStatus: record.data.complianceStatus ?? undefined })
       ? buildPropertyBookingPath(org.slug, record.data)
       : null;
 
@@ -163,7 +167,7 @@ export function PropertyDetailPage() {
     ...(canCreateBooking
       ? [{ label: t('property.detail.newBooking'), icon: Plus, to: propertyNewBookingPath(property.id), testId: 'property-new-booking-menu' }]
       : []),
-    ...(canReadBookings
+    ...(operations && canReadBookings
       ? [{ label: t('property.list.actions.requestService'), icon: Wrench, to: propertyServiceRequestPath(property.id), testId: 'property-request-service' }]
       : []),
     ...modeChangeItems,
@@ -224,7 +228,7 @@ export function PropertyDetailPage() {
                 reactivating={activateProperty.isPending}
               />
               <PropertyOverviewTab property={property} canWrite={canWrite} publicPath={publicPath}>
-                <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />
+                {compliance && <ConnectionHealthPanel propertyId={property.id} timeZone={property.timezone} />}
                 {crmEnabled && canWrite ? <WelcomeQrCard propertyId={property.id} propertyName={property.name} /> : null}
               </PropertyOverviewTab>
             </div>

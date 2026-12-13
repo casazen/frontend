@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useEffect, useRef, useState } from 'react';
 import { verificationPath } from '@/lib/arrival-routes';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
@@ -83,13 +84,16 @@ export function BookingDetailPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { data: booking, isLoading, isError, error, refetch } = useBooking(id!, { fresh: true });
-  const hasMessages = booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking, flags.guestPortal);
+  const directBooking = useCommercialModule('direct-booking');
+  const identification = useCommercialModule('identification');
+  const compliance = useCommercialModule('compliance');
+  const hasMessages = directBooking && booking !== undefined && hasPermission('short-rent', 'booking.read') && bookingHasMessages(booking, flags.guestPortal);
   const unreadMessages = useBookingThread(id!, hasMessages).data?.unreadCount ?? 0;
   const hasPortal = flags.guestPortal && hasPermission('short-rent', 'booking.write')
     && booking !== undefined && ['Confirmed', 'CheckedIn', 'CheckedOut'].includes(booking.status);
-  const hiddenTab = (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
+  const hiddenTab = (requestedTab === 'guest' && !identification && !compliance) || (requestedTab === 'messages' && !hasMessages) || (requestedTab === 'portal' && !hasPortal);
   const activeTab: BookingPanel = hiddenTab ? 'details' : requestedTab;
-  const session = useBookingCheckInSession(flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
+  const session = useBookingCheckInSession(identification && flags.checkInFollowUp && activeTab === 'guest' ? id ?? '' : '');
   const showMessages = activeTab === 'messages';
 
   // The links of the arrival and of the cockpit ask for Alloggiati Web (`?tab=alloggiati`): Documenti opens at its section.
@@ -147,7 +151,7 @@ export function BookingDetailPage() {
   }
 
   const canWrite = hasPermission('short-rent', 'booking.write');
-  const canOpenCheckInWizard = canWrite && hasPermission('short-rent', 'alloggiati.submit')
+  const canOpenCheckInWizard = identification && canWrite && hasPermission('short-rent', 'alloggiati.submit')
     && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
   const pendingManual = booking.status === 'Pending' && booking.source === 'Manual';
   const canConfirm = canWrite && (pendingManual || (booking.status === 'Pending' && booking.onSiteRequestState === 'AwaitingHostApproval'));
@@ -202,7 +206,7 @@ export function BookingDetailPage() {
           },
         ]
       : []),
-    { value: 'guest', icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' },
+    ...(identification || compliance ? [{ value: 'guest' as const, icon: ClipboardCheck, label: t('booking.detailPage.checkInOnline'), testId: 'booking-tab-guest' }] : []),
     { value: 'payment', icon: Wallet, label: t('booking.detailPage.tabs.payment'), testId: 'booking-tab-payment' },
     { value: 'history', icon: History, label: t('booking.detailPage.tabs.history'), testId: 'booking-tab-history' },
     ...(activeTab === 'portal' ? [{ value: 'portal' as const, icon: DoorOpen, label: t('guestPortal.host.title'), testId: 'booking-tab-portal' }] : []),
@@ -266,7 +270,7 @@ export function BookingDetailPage() {
               <div ref={arrivalRef} tabIndex={focusArrival ? -1 : undefined} data-testid="booking-arrival-actions"
                 className="grid min-w-0 items-start gap-4 pt-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
                 <div className="min-w-0 space-y-4">
-                  <InfoCard
+                  {identification && <InfoCard
                     icon={Smartphone}
                     tone="info"
                     title={t(arrivalActionsReady ? 'checkInFollowUp.arrivalActions' : 'booking.detailPage.checkInOnline')}
@@ -301,17 +305,17 @@ export function BookingDetailPage() {
                       <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
-                  </InfoCard>
-                  <BookingComplianceSection booking={booking} />
+                  </InfoCard>}
+                  {compliance && <BookingComplianceSection booking={booking} />}
                 </div>
                 <div className="min-w-0 space-y-4">
                   {canReleaseCheckIn && <ManualCheckInRelease key={booking.id} bookingId={booking.id} />}
-                  <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
+                  {compliance && <details open={!followUpTab || scrollToAlloggiati} key={String(followUpTab && !scrollToAlloggiati)}>
                     <summary className={followUpTab ? 'cursor-pointer py-3 text-sm text-muted-foreground' : 'hidden'}>{t('checkInFollowUp.details')}</summary>
                     <div ref={alloggiatiRef} tabIndex={-1} className="scroll-mt-6 rounded-xl" data-testid="booking-alloggiati-card">
                       <BookingGuestNotificationCard booking={booking} />
                     </div>
-                  </details>
+                  </details>}
                 </div>
               </div>
             </div>

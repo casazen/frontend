@@ -12,6 +12,7 @@ import { LongRentPropertiesPage } from '../long-rent-properties-page';
 
 const access = vi.hoisted(() => ({ writeProperties: true }));
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/features/onboarding/components/long-rent-guide', () => ({ LongRentGuide: () => null }));
 vi.mock('@/queries/use-properties');
 vi.mock('@/queries/use-leases');

@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Banknote, BrushCleaning, Building2, CalendarClock, CheckCircle2, CircleOff, Clock, ExternalLink, Globe, History, Info, NotebookPen, Pencil, ScrollText, Share2, ShieldCheck, Sparkles } from 'lucide-react';
@@ -33,7 +34,8 @@ const LONG_DESCRIPTION = 320;
 export function PropertyOverviewTab({ property, canWrite, publicPath, children }: PropertyOverviewTabProps) {
   const { t } = useTranslation();
   // The listing on the channels is told only where the channel manager is connected: its endpoints answer 404 otherwise.
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const channels = useCommercialModule('channels');
+  const connectorOn = useFeatureFlags().flags.octorateConnector && channels;
 
   return (
     <div className="@container min-w-0">
@@ -148,13 +150,15 @@ function PropertyPricing({ property }: { property: PropertyDetailDto }) {
   const { t } = useTranslation();
   const suggestions = property.pricingAdapterSummary;
 
+  const revenue = useCommercialModule('revenue');
+
   return (
     <InfoCard
       id={PRICING_SECTION_ID}
       className="scroll-mt-6"
       icon={Banknote}
       title={t('property.detail.sections.pricing')}
-      action={{ label: t('property.detail.managePricing'), href: propertyPricingPath(property.id), testId: 'property-manage-pricing' }}
+      action={revenue ? { label: t('property.detail.managePricing'), href: propertyPricingPath(property.id), testId: 'property-manage-pricing' } : undefined}
     >
       <div className="min-w-0 rounded-xl bg-gradient-to-br from-primary-soft to-warning-soft px-4 py-3">
         <p className="text-sm text-foreground/75">{t('property.info.nightlyRate')}</p>
@@ -164,7 +168,7 @@ function PropertyPricing({ property }: { property: PropertyDetailDto }) {
         <PriceFigure icon={BrushCleaning} label={t('property.info.cleaning')} value={formatCurrency(property.cleaningFee, property.currency)} />
         <PriceFigure icon={ShieldCheck} label={t('property.info.deposit')} value={formatCurrency(property.damageDeposit, property.currency)} />
       </dl>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
+      {revenue && <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border pt-3">
         <span className="flex items-center gap-1.5 text-sm">
           <Sparkles aria-hidden="true" className="size-4 shrink-0 text-warning-foreground" />
           {t('property.pricing.title')}
@@ -176,8 +180,8 @@ function PropertyPricing({ property }: { property: PropertyDetailDto }) {
         ) : (
           <StatusPill icon={CircleOff}>{t('property.pricing.off')}</StatusPill>
         )}
-      </div>
-      {suggestions.isEnabled ? (
+      </div>}
+      {revenue && suggestions.isEnabled ? (
         <IconFacts layout="inline">
           <IconFact icon={History} label={t('property.pricing.lastAdaptation')}>
             {suggestions.lastAdaptedAt ? formatDateTime(suggestions.lastAdaptedAt) : '—'}

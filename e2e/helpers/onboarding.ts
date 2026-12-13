@@ -12,6 +12,7 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
     id: 'demo|onboarding', email: 'host@example.test', firstName: 'Demo', lastName: 'Host', role: 'PropertyOwner',
     isActive: true, orgId: created ? 'org-test' : null, org: created ? { id: 'org-test', name: 'Demo', slug: 'demo', planTier: 'Starter' } : null,
     rentalType: created ? rentalType : null, onboardingCompletedAt: created ? '2026-11-01T00:00:00Z' : null,
+    workspaceSubscriptionActive: created && confirmed,
     consentsAccepted: created, hasProperties: false, commercialSetupRequired: created && !confirmed, commercialSignup: selection,
   } }));
   await page.route('**/api/users/onboarding', route => {

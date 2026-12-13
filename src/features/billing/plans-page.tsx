@@ -12,6 +12,8 @@ import { useWorkspace } from '@/hooks/use-workspace';
 import { ACCOUNT_BILLING_PATH, toBillingReturnPath } from '@/lib/billing-routes';
 import { getPlanTierLabel } from '@/lib/i18n-labels';
 import { needsOrgSetup } from '@/lib/onboarding';
+import { AccountBillingPage } from '@/features/account/billing/account-billing-page';
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { hasAccountBillingPage, isOrgBillingAdmin } from '@/lib/org-billing-admin';
 import { cn } from '@/lib/utils';
 import {
@@ -62,8 +64,10 @@ export function PlansPage() {
 export function PlansPageContent() {
   const { contexts } = useWorkspace();
   const { search } = useLocation();
+  const profile = useCommercialProfile();
 
   if (hasAccountBillingPage(contexts)) return <Navigate to={{ pathname: ACCOUNT_BILLING_PATH, search }} replace />;
+  if (isOrgBillingAdmin(contexts) && profile?.workspaceSubscriptionActive !== undefined) return <AccountBillingPage />;
   return <ClassicPlansPageContent />;
 }
 

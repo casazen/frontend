@@ -12,7 +12,7 @@ import { ownerOnboardingApi } from '@/api/owner-onboarding.api';
 import { getBillingSetup } from '@/api/billing-setup.api';
 import { propertySenderApi } from '@/api/property-sender.api';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
-import { commercialRouteAllowed } from '@/features/onboarding/commercial-access';
+import { commercialRouteAllowed, hasCommercialModule } from '@/features/onboarding/commercial-access';
 import { billingIdentityComplete, senderChoiceSaved } from './property-setup-model';
 import { BillingSetupStep } from './steps/billing-setup-step';
 import { ComplianceSetupStep } from './steps/compliance-setup-step';
@@ -176,8 +176,10 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const { t } = useTranslation();
   // The channels step exists only where the channel manager is connected (its flag): the endpoints it reads answer 404 otherwise.
   const { flags } = useFeatureFlags();
-  const connectorOn = flags.octorateConnector;
   const commercial = useCommercialProfile();
+  const connectorOn = flags.octorateConnector && commercialRouteAllowed(commercial, '/app/short-rent/ota');
+  const directBooking = hasCommercialModule(commercial, 'direct-booking');
+  const revenue = hasCommercialModule(commercial, 'revenue');
   const complianceOn = commercialRouteAllowed(commercial, '/app/short-rent/compliance');
   const billingOn = flags.fiscalDocumentIssuance && commercialRouteAllowed(commercial, '/app/short-rent/fiscal');
   const navigate = useNavigate();
@@ -275,7 +277,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const saveDescriptions = async (values: PropertyWizardValues) => {
     if (!propertyId) return;
     await saveProperty.mutateAsync({ id: propertyId, data: descriptionsUpdatePayload(values) });
-    if (!textDraftsChanged(savedTexts.current, values.texts)) return;
+    if ((!directBooking && !hasCommercialModule(commercial, 'channels')) || !textDraftsChanged(savedTexts.current, values.texts)) return;
     await saveTextsMutation.mutateAsync({ propertyId, drafts: values.texts });
     savedTexts.current = structuredClone(values.texts);
   };
@@ -300,6 +302,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
   const savePrices = async (values: PropertyWizardValues) => {
     if (!propertyId) return;
     await saveProperty.mutateAsync({ id: propertyId, data: pricesUpdatePayload(values) });
+    if (!revenue) return;
     const discounts = stayDiscountTiers(values.stayDiscounts);
     const signature = JSON.stringify(discounts);
     if (signature === savedDiscounts.current) return;
@@ -340,6 +343,7 @@ export function PropertyWizard({ property, listing = EMPTY_LISTING_SEED, onlySte
     setRefused(null);
     for (const action of finishActions(stage, values.publishedOnSite, storedVisibility.current)) {
       if (action === 'visibility') {
+        if (!directBooking) continue;
         await saveProperty.mutateAsync({ id: propertyId, data: visibilityUpdatePayload(values.publishedOnSite) });
         storedVisibility.current = values.publishedOnSite;
       } else {

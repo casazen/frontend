@@ -26,6 +26,7 @@ const { flags, createMock, saveMock, saveTextsMock, ownerReadinessMock, entitlem
   },
 }));
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/owner-onboarding.api', () => ({ ownerOnboardingApi: { getReadiness: ownerReadinessMock } }));
 vi.mock('../steps/owner-step', () => ({ OwnerStep: ({ canAssign }: { canAssign: boolean }) => <div>{canAssign ? 'Owner assignment' : 'Owner check'}</div> }));
 vi.mock('../steps/finish-step', () => ({ FinishStep: () => null }));

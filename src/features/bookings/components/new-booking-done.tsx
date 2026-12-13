@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Copy, Link2, Loader2, Mail, RotateCw, Send, Wallet, type LucideIcon } from 'lucide-react';
@@ -167,6 +168,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
   const [link, setLink] = useState<IssuedLink | null>(() => (booking.paymentLinkUrl ? { url: booking.paymentLinkUrl, emailSent: null } : null));
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const paymentLink = useCreatePaymentLink();
+  const directBooking = useCommercialModule('direct-booking');
   const canWritePayments = hasPermission('short-rent', 'payment.write');
   const payment = paymentLineOf({ arrangement: values.paymentArrangement, portal: portal !== null, hasLink: link !== null });
   const makeLink = () =>
@@ -242,7 +244,7 @@ export function NewBookingDone({ result, values }: { result: NewBookingResult; v
           busy={busy}
           working={paymentLink.isPending}
           failure={paymentLink.isError ? (getProblemMessage(paymentLink.error, t) ?? t('booking.create.done.paymentLink.sendFailed')) : null}
-          canSend={canWritePayments}
+          canSend={directBooking && canWritePayments}
           onCopy={() => void copyLink()}
           onSend={makeLink}
         />

@@ -12,10 +12,10 @@ import {
 import { getProblemMessage } from '@/lib/api-errors';
 import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
 import { ENTITLEMENT_QUERY_KEY } from '@/queries/use-users';
-import type { BillingProfileRequest, BillingSubscription, CheckoutSessionRequest } from '@/types';
+import type { BillingProfileRequest, BillingSubscription, CheckoutSessionRequest, OrgAddonQuote } from '@/types';
 
 export const BILLING_PLANS_QUERY_KEY = ['billing', 'plans'] as const;
-const BILLING_SUBSCRIPTION_QUERY_KEY = ['billing', 'subscription'] as const;
+export const BILLING_SUBSCRIPTION_QUERY_KEY = ['billing', 'subscription'] as const;
 
 export function useBillingPlans(enabled = true) {
   return useQuery({
@@ -112,7 +112,7 @@ export function useBuyOrgAddon() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (code: string) => BillingApi.buyOrgAddon(code),
+    mutationFn: ({ code, quote }: { code: string; quote: OrgAddonQuote }) => BillingApi.buyOrgAddon(code, quote),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['billing'] });
       void queryClient.invalidateQueries({ queryKey: ME_QUERY_KEY });

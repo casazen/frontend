@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -57,6 +58,7 @@ function Where() {
 
 function renderWith(node: React.ReactNode, at = '/app/short-rent', octorateOnboarding = true, ask: AskContextValue | null = null) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding, octorateConnector: true }, isLoading: false }}>

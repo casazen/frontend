@@ -10,6 +10,7 @@ import { ALLOGGIATI_KEY } from '@/queries/use-alloggiati';
 import type { AlloggiatiStatusDto } from '@/types/alloggiati.types';
 import { GuestDataNotice } from '../guest-data-notice';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 
 const BOOKING_ID = 'b-1';

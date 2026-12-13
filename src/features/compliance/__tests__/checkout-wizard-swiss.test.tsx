@@ -15,6 +15,7 @@ import type { Booking } from '@/types';
 import type { CheckoutGuestNotification, CheckoutWizardState } from '@/types/compliance.types';
 import { CheckoutWizardPage } from '../checkout-wizard';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }));
 vi.mock('@/queries/use-users', () => ({ useCurrentUser: () => ({ user: { id: 'user-1' }, org: { id: 'org-1' } }) }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { getById: vi.fn() } }));

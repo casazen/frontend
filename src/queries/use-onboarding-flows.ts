@@ -32,9 +32,9 @@ export function useFlowProperties(flow: OnboardingFlowKey | undefined, params: F
   });
 }
 
-export function useFlowMatrix(params: Omit<FlowPropertiesQuery, 'state'>, options?: { enabled?: boolean }) {
+export function useFlowMatrix(params: Omit<FlowPropertiesQuery, 'state'>, options?: { enabled?: boolean; flows?: OnboardingFlowKey[] }) {
   return useQueries({
-    queries: ONBOARDING_FLOW_KEYS.map((flow) => ({
+    queries: (options?.flows ?? ONBOARDING_FLOW_KEYS).map((flow) => ({
       queryKey: [...ONBOARDING_FLOWS_KEY, flow, params],
       queryFn: () => onboardingApi.getFlowProperties(flow, params),
       enabled: options?.enabled ?? true,

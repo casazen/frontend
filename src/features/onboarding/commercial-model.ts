@@ -36,16 +36,17 @@ export function withoutDependents(addons: string[], removed: string, catalog: Co
 }
 
 /** A plan or area change can drop a module another add-on still needs: SDI sends do not stay without fiscal documents. */
-export function withoutMissingRequirements(addons: string[], catalog: CommercialAddon[]): string[] {
-  const selected = new Set(addons);
+export function withoutMissingRequirements(addons: string[], catalog: CommercialAddon[], tier: PlanTier): string[] {
+  const included = catalog.filter(addon => addon.includedInPlans?.includes(tier)).map(addon => addon.code);
+  const selected = new Set([...addons, ...included]);
   const kept = addons.filter(code => (catalog.find(addon => addon.code === code)?.requires ?? []).every(required => selected.has(required)));
-  return kept.length === addons.length ? addons : withoutMissingRequirements(kept, catalog);
+  return kept.length === addons.length ? addons : withoutMissingRequirements(kept, catalog, tier);
 }
-export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier): CommercialAddon[] {
+export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier, meteredAgency = true): CommercialAddon[] {
   if (tier === 'Agency') return catalog.map(addon => ({
     ...addon,
-    purchasable: addon.agencyPurchasable === true,
-    priceMonthly: addon.agencyIncluded ? 0 : addon.agencyPriceMonthly ?? null,
+    purchasable: !addon.agencyIncluded && !meteredAgency ? addon.purchasable : addon.agencyPurchasable === true,
+    priceMonthly: addon.agencyIncluded ? 0 : meteredAgency ? addon.agencyPriceMonthly ?? null : addon.priceMonthly,
     pricePerPropertyMonthly: null,
     includedInPlans: addon.agencyIncluded && addon.agencyPurchasable ? ['Agency'] : [],
   }));

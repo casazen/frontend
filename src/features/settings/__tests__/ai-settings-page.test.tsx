@@ -7,7 +7,7 @@ import { AiSettingsPage } from '../ai-settings-page';
 
 const access = vi.hoisted(() => ({ addons: [] as string[], accountBilling: false }));
 vi.mock('@/hooks/use-commercial-profile', () => ({
-  useCommercialProfile: () => ({ commercialSignup: true, commercialEnabledAddons: access.addons }),
+  useCommercialProfile: () => ({ workspaceSubscriptionActive: true, commercialEnabledAddons: access.addons }),
 }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { routines: true, messageAssistant: true } }) }));
 vi.mock('@/hooks/use-workspace', () => ({

@@ -19,6 +19,7 @@ import {
 import { OnboardingSummaryPage } from '../onboarding-summary-page';
 import { COLLABORATOR, OWNER, problemError } from './onboarding-fixtures';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/onboarding.api', () => ({
   onboardingApi: { getStatus: vi.fn(), getFlowProperties: vi.fn(), bulkProgress: vi.fn(), activateFlow: vi.fn(), runTest: vi.fn() },
 }));
