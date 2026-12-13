@@ -66,7 +66,7 @@ describe('the ranking of the suppliers (SP-REL): what the host sees', () => {
     expect(chips.map((chip) => chip.textContent)).toEqual(['Pulizie', 'Lavanderia']);
     chips.forEach((chip) => expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true'));
     const facts = within(screen.getByTestId('marketplace-supplier-facts')).getAllByRole('listitem');
-    expect(facts.map((fact) => fact.textContent)).toEqual([expect.stringContaining('35'), 'Risposta in ~30 minuti']);
+    expect(facts.map((fact) => fact.textContent)).toEqual([expect.stringContaining('38,50'), 'Risposta in ~30 minuti']);
   });
 
   it('useSupplierFilters_TheListStartsFromTheRanking_AndTheOtherOrdersAreOneChoiceAway', () => {

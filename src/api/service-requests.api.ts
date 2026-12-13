@@ -228,3 +228,9 @@ export async function markLongRentServiceRequestPaid(id: string): Promise<Servic
   const { data } = await axios.post<ServiceRequest>(`/long-rent/service-requests/${id}/mark-paid`);
   return data;
 }
+
+export async function answerServiceRequestQuote(id: string, quoteSentAt: string, choice: 'accept' | 'reject', longRent: boolean): Promise<ServiceRequest> {
+  const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(id);
+  const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt });
+  return response.data;
+}

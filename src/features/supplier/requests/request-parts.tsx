@@ -281,7 +281,7 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
   const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
   const net = request.payment?.netCents ?? supplierPrice;
-  const price = request.payment?.amountCents ?? (net == null || request.paymentMode === 'Manual' ? net : grossCents(net));
+  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.paymentMode === 'Manual' ? net : grossCents(net));
   const place = request.postalCode ? `${request.city} (${request.postalCode})` : request.city;
   const showcase = request.source === 'showcase';
 

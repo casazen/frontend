@@ -255,7 +255,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
         if (phone) entries.push({ id: 'call', label: t('supplier.requests.action.call'), icon: Phone, href: telHref(phone), testId: `call-${request.id}` });
 
         if (phase === 'toAnswer') {
-          if (!isInquiry(request)) {
+          if (!isInquiry(request) && (!hasNoPrice(request) || request.paymentMode === 'Manual')) {
             entries.push(
               { id: 'quote', label: t('supplier.requests.action.quote'), icon: FileText, onSelect: () => askQuote(request), disabled: suspended || busy, testId: `quote-${request.id}` },
               'separator',

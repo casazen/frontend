@@ -4,7 +4,7 @@ import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { getProblemMessage } from '@/lib/api-errors';
-import axios from '@/lib/axios';
+import { answerServiceRequestQuote } from '@/api/service-requests.api';
 import type { ServiceRequest, ServiceRequestQuote } from '@/types/service-request';
 import { HostPriceBreakdown } from './host-price-breakdown';
 import { priceText, whenText } from './long-rent/long-rent-request-model';
@@ -20,11 +20,7 @@ export function HostQuote({ request, quote, canManage, longRent = false }: Props
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const answer = useMutation({
-    mutationFn: async (choice: 'accept' | 'reject') => {
-      const path = (longRent ? '/long-rent' : '') + '/service-requests/' + encodeURIComponent(request.id);
-      const response = await axios.post<ServiceRequest>(path + '/quote/' + choice, { quoteSentAt: quote.sentAt });
-      return response.data;
-    },
+    mutationFn: (choice: 'accept' | 'reject') => answerServiceRequestQuote(request.id, quote.sentAt, choice, longRent),
     onSuccess: updated => {
       client.setQueryData(['service-requests', longRent ? 'long-rent' : 'host', 'detail', request.id], updated);
     },

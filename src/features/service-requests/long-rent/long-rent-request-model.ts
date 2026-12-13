@@ -97,12 +97,16 @@ export function notesSnippet(notes: string | null | undefined, maxLength = 90): 
   return sentence.length > maxLength ? `${sentence.slice(0, maxLength - 1).trimEnd()}…` : sentence;
 }
 
-type HostPrice = Pick<ServiceRequest, 'price' | 'paymentAmountCents' | 'quote' | 'paymentMode'>;
+type HostPrice = Pick<ServiceRequest, 'price' | 'paymentAmountCents' | 'quote' | 'paymentMode' | 'supplierContact' | 'status'>;
 
 /** Prefer the actual Stripe total. Only supplier quotes and catalog amounts need the fee. */
+export function isTrustedPrice(request: HostPrice) {
+  return request.supplierContact?.hostOrigin ?? (request.status !== 'Richiesto' && request.paymentMode === 'Manual');
+}
+
 export function hostAmountCents(request: HostPrice): number | null {
   const net = request.quote?.totalCents ?? request.price?.amountCents;
-  return request.paymentAmountCents ?? (net == null || request.paymentMode === 'Manual' ? net ?? null : grossCents(net));
+  return request.paymentAmountCents ?? (net == null || isTrustedPrice(request) ? net ?? null : grossCents(net));
 }
 
 export function priceText(request: HostPrice, locale: string): string | null {

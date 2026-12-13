@@ -71,13 +71,13 @@ function CatalogProblem({ error }: { error: unknown }) {
   );
 }
 
-function serviceDescription(service: HostSupplierService, t: TFunction, language: string): string {
+function serviceDescription(service: HostSupplierService, t: TFunction, language: string, trusted: boolean): string {
   const duration = service.durationMinutes === null ? t('requestWizard.who.noDuration') : formatWorkDuration(service.durationMinutes, t);
-  const price = formatPrice({ ...service, priceFromCents: service.priceFromCents == null ? null : grossCents(service.priceFromCents) }, t, language);
+  const price = formatPrice({ ...service, priceFromCents: service.priceFromCents == null ? null : trusted ? service.priceFromCents : grossCents(service.priceFromCents) }, t, language);
   return `${duration} · ${price}`;
 }
 
-function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
+function ServiceChoices({ window, trusted }: { window: TurnoverWindow | null; trusted: boolean }) {
   const { t, i18n } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [supplierOrgId, propertyId, category, serviceId, serviceName] = useWatch({
@@ -137,7 +137,7 @@ function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
             onChange={() => (serviceId === service.id ? undefined : applyService(service))}
             media={<ServiceCover name={service.name} category={service.category} photo={service.photoUrl} />}
             title={service.name}
-            description={serviceDescription(service, t, i18n.language)}
+            description={serviceDescription(service, t, i18n.language, trusted)}
             data-testid={`request-service-${service.id}`}
           />
         ))}
@@ -369,7 +369,7 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
       ) : null}
 
       <PlainSection title={t('requestWizard.details.service')}>
-        <ServiceChoices window={window} />
+        <ServiceChoices window={window} trusted={suppliers.data?.items.find(s => s.orgId === supplierOrgId)?.hostOrigin === true} />
       </PlainSection>
 
       <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
@@ -457,8 +457,9 @@ function endTime(start: string, minutes: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-function priceLine(values: RequestValues, t: TFunction, language: string): string {
+function priceLine(values: RequestValues, t: TFunction, language: string, trusted: boolean): string {
   if (!isCatalogService(values.serviceId)) return t('requestWizard.review.priceTbd');
+  if (trusted && values.serviceEstimateCents !== null) return formatMoney(values.serviceEstimateCents, language);
   if (values.serviceEstimateCents !== null) return t('requestWizard.review.priceEstimate', {
     price: formatMoney(grossCents(values.serviceEstimateCents), language),
     net: formatMoney(values.serviceEstimateCents, language),
@@ -467,7 +468,7 @@ function priceLine(values: RequestValues, t: TFunction, language: string): strin
   if (values.serviceRequiresQuote) return t('requestWizard.review.priceQuote');
   if (values.servicePriceFromCents !== null) {
     return t('requestWizard.review.priceFrom', {
-      price: formatPrice({ requiresQuote: false, priceFromCents: grossCents(values.servicePriceFromCents), priceUnit: values.servicePriceUnit as HostSupplierService['priceUnit'] }, t, language),
+      price: formatPrice({ requiresQuote: false, priceFromCents: trusted ? values.servicePriceFromCents : grossCents(values.servicePriceFromCents), priceUnit: values.servicePriceUnit as HostSupplierService['priceUnit'] }, t, language),
     });
   }
   return t('requestWizard.review.priceTbd');
@@ -505,6 +506,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const values = useWatch({ control }) as RequestValues;
   const properties = useProperties({ mode: 'short' });
   const { stays } = useUpcomingStays(values.propertyId, linkedStay);
+  const supplier = useSuppliersByProperty(values.propertyId, values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
 
   const property = (Array.isArray(properties.data) ? properties.data : []).find((candidate) => candidate.id === values.propertyId);
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
@@ -544,7 +546,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
       value: stay ? stayOptionLabel(stay, t, i18n.language) : t('requestWizard.review.houseOnly'),
       stepId: 'details',
     },
-    { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language) },
+    { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language, supplier?.hostOrigin === true) },
   ];
 
   return (
