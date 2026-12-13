@@ -80,7 +80,11 @@ CF_ARGS=(
 # CI builds the backend first (E2E_BACKEND_NO_BUILD=1); locally `dotnet run` builds when needed.
 NO_BUILD=""; [ "${E2E_BACKEND_NO_BUILD:-0}" = "1" ] && NO_BUILD="--no-build"
 BACKEND_CMD="${E2E_BACKEND_CMD:-dotnet run --project $BACKEND_DIR/Casazen.Web -c Release --no-launch-profile $NO_BUILD}"
+# The official-source allowlist rejects local URLs before any HTTP request. This exercises the missing-index fallback
+# without keeping the test email and webhook workers waiting for live MEF downloads.
 env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:$API_PORT" \
+  "OfficialReferenceData__MefNuovaAtCatalogUrl=http://localhost:$MAIL_PORT/__mef/catalog" \
+  "OfficialReferenceData__MefNuovaAtCsvUrl=http://localhost:$MAIL_PORT/__mef/index.csv" \
   "ConnectionStrings__DefaultConnection=$CONN" \
   "Stripe__WebhookSecret=${STRIPE_TEST_WEBHOOK_SECRET:-whsec_e2e_commercial_signup_secret}" \
   "Billing__Prices__Starter=price_e2e_starter" "Billing__Display__Starter__PriceMonthly=10" \

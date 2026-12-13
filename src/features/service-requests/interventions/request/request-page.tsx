@@ -13,7 +13,8 @@ import { LoadingScreen } from '@/components/shared/loading-screen';
 import { WizardShell, type WizardStep } from '@/components/shared/wizard/wizard-shell';
 import { PROPERTY_CREATE_PATH } from '@/features/properties/properties-paths';
 import { cn } from '@/lib/utils';
-import { useBooking } from '@/queries/use-bookings';
+import type { Booking } from '@/types';
+import { BOOKINGS_KEY, useBooking } from '@/queries/use-bookings';
 import { HOST_SUPPLIER_SLOTS_KEY } from '@/queries/use-host-supplier-catalog';
 import { useProperties } from '@/queries/use-properties';
 import { useServiceCategories } from '@/queries/use-service-categories';
@@ -73,7 +74,9 @@ function RequestWizard() {
   const create = useCreateIntervention();
   const [refusal, setRefusal] = useState<string | null>(null);
   const [checkAfterFailure, setCheckAfterFailure] = useState<string | null>(null);
-  const schemas = useMemo(() => requestStepSchemas(), []);
+  const schemas = useMemo(() => requestStepSchemas(undefined, (propertyId, bookingId) =>
+    queryClient.getQueryData<Booking[]>([BOOKINGS_KEY, { propertyId }])?.find((stay) => stay.id === bookingId) ?? queryClient.getQueryData<Booking>([BOOKINGS_KEY, bookingId]),
+  ), [queryClient]);
   const channel = channelOf(search);
 
   const changeChannel = useCallback<ChangeChannel>(

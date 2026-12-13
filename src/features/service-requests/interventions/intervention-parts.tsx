@@ -1,3 +1,4 @@
+import { HostPriceBreakdown } from '../host-price-breakdown';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +58,7 @@ export function InterventionFacts({ request, compact = false }: { request: Servi
           <>
             {price}
             {basisKey ? <span className="text-foreground/70"> · {t(basisKey)}</span> : null}
+            <HostPriceBreakdown request={request} />
           </>
         ) : (
           t('longRentRequests.detail.priceTbd')
@@ -159,7 +161,7 @@ function WorkPhotoButton({ photo, index, count, onOpen }: { photo: ServiceReques
   );
 }
 
-export function InterventionPhotos({ request }: { request: ServiceRequest }) {
+export function InterventionPhotos({ request }: { request: Pick<ServiceRequest, 'workPhotos' | 'serviceName' | 'category'> }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<string | null>(null);
   const photos = request.workPhotos ?? [];

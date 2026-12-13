@@ -81,7 +81,7 @@ export function SupplierServices({ supplier }: { supplier: SupplierPicker }) {
         id: service.id, testId: `marketplace-service-${service.id}`, name: service.name, category: getServiceCategoryLabel(service.category, t),
         seller: supplier.legalName, photo: service.photoUrl, summary: service.summary,
         price: service.priceFromCents == null ? null : service.priceFromCents / 100,
-        priceLabel: [servicePriceLabel(service, t, i18n.language), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),
+        priceLabel: [servicePriceLabel(service, t, i18n.language, supplier.hostOrigin), service.durationMinutes ? formatWorkDuration(service.durationMinutes, t) : null].filter(Boolean).join(' · '),
       }))} />
     </PlainSection>
   );

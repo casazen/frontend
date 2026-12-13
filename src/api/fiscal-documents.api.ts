@@ -460,6 +460,8 @@ function sdiStateFrom(value: unknown): FiscalDocumentSdiState | null {
     typeof value.canCorrect !== 'boolean' ||
     !isOptionalText(value.errorCode) ||
     !isOptionalText(value.reason) ||
+    !isOptionalText(value.preservationReceipt) ||
+    !isOptionalText(value.preservedAt) ||
     !isOptionalText(value.statusUpdatedAt)
   ) {
     return null;
@@ -474,6 +476,10 @@ function sdiStateFrom(value: unknown): FiscalDocumentSdiState | null {
     canSubmit: value.canSubmit,
     canDeclare: value.canDeclare,
     canCorrect: value.canCorrect,
+    ...(value.preservationReceipt && value.preservedAt ? {
+      preservationReceipt: textOf(value.preservationReceipt),
+      preservedAt: textOf(value.preservedAt),
+    } : {}),
   };
 }
 

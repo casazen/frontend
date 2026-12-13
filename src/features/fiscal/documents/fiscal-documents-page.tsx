@@ -108,11 +108,11 @@ function ExportActions({ blocked, pending, format, onExport }: ExportActionsProp
  * actions of the state of each document, a box on every draft and the bulk issue: «Seleziona tutte le bozze del periodo» ticks the drafts of the filters, «Emetti selezionate» asks for a confirmation
  * and then says what came of every document, never that all went well when one did not. Without either of the two nothing that changes a document is drawn.
  */
-export function FiscalDocumentsPage() {
+export function FiscalDocumentsPage({ administration }: { administration?: React.ReactNode } = {}) {
   const [params] = useSearchParams();
   const bookingId = params.get('bookingId') || undefined;
   // A different booking starts with its own page, open document and draft selection.
-  return <FiscalDocumentsList key={bookingId ?? ''} bookingId={bookingId} />;
+  return <FiscalDocumentsList administration={administration} key={bookingId ?? ''} bookingId={bookingId} />;
 }
 
 function OtherRegisters() {
@@ -134,7 +134,7 @@ function OtherRegisters() {
   </nav>;
 }
 
-function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
+function FiscalDocumentsList({ bookingId, administration }: { bookingId?: string; administration?: React.ReactNode }) {
   const { t } = useTranslation();
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
@@ -294,8 +294,8 @@ function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
     <AppShell>
       <div className="space-y-6" data-testid="fiscal-documents-page">
         <PageHeader
-          title={t('fiscalDocuments.list.title')}
-          description={t(bookingId ? 'fiscalDocuments.list.bookingDescription' : 'fiscalDocuments.list.description')}
+          title={t(administration ? 'nav.organizationInvoices' : 'fiscalDocuments.list.title')}
+          description={t(administration ? 'eInvoice.organizationDescription' : bookingId ? 'fiscalDocuments.list.bookingDescription' : 'fiscalDocuments.list.description')}
           crumbs="auto"
           action={
             refused ? undefined : (
@@ -309,6 +309,7 @@ function FiscalDocumentsList({ bookingId }: { bookingId?: string }) {
           }
         />
 
+        {administration}
         {refused ? (
           // The server refused (or the person may not read payments): told here, in words, with no retry and no list. The shared client does not move the person to the no-access page.
           <p className="rounded-xl border border-border bg-card px-6 py-8 text-center text-sm text-foreground/70" data-testid="fiscal-documents-forbidden">

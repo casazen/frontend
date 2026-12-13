@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { HostFiscalDelegation } from '@/features/fiscal/fiscal-delegation-panel';
 import { useTranslation } from 'react-i18next';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { PageHeader } from '@/components/layout/page-header';
@@ -156,6 +157,7 @@ function AccountBillingBody() {
               onAlreadySubscribed={() => void subscriptionQuery.refetch()}
               showModulesNote={!!signup}
             />
+            <HostFiscalDelegation />
             <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
             <SubscriptionStates status={subscription.status} />
             {commercialProfile?.commercialSignup && <div className="space-y-3 py-5"><h2 className="font-semibold">{t('commercial.rentalAreas')}</h2>{commercialProfile.commercialSignup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}<p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p><Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button></div>}

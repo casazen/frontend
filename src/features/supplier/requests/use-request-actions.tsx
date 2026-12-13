@@ -15,6 +15,7 @@ import {
 import { useSupplierSuspended } from '@/queries/supplier/use-profile';
 import type { SupplierServiceRequest } from '@/types/service-request';
 import { RejectServiceRequestDialog } from '../components/reject-service-request-dialog';
+import { CompleteDialog } from './complete-dialog';
 import { QuoteSheet } from './quote-sheet';
 import { RecordPaymentDialog } from './record-payment-dialog';
 
@@ -27,7 +28,7 @@ export interface RequestActions {
   remindingId: string | null;
   take: (id: string) => void;
   acceptBackup: (id: string) => void;
-  complete: (id: string) => void;
+  complete: (request: SupplierServiceRequest) => void;
   askReject: (id: string) => void;
   askCancel: (id: string) => void;
   askQuote: (request: SupplierServiceRequest) => void;
@@ -38,6 +39,7 @@ export interface RequestActions {
 }
 
 type Asking =
+  | { kind: 'complete'; request: SupplierServiceRequest }
   | { kind: 'reject'; id: string }
   | { kind: 'cancel'; id: string }
   | { kind: 'withdrawQuote'; id: string }
@@ -65,11 +67,10 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
   const [asking, setAsking] = useState<Asking | null>(null);
   const { mutate: mutateTake } = take;
   const { mutate: mutateAcceptBackup } = acceptBackup;
-  const { mutate: mutateComplete } = complete;
   const { mutate: mutateRemind } = remind;
   const takeRequest = useCallback((id: string) => mutateTake(id, { onError: onChanged }), [mutateTake, onChanged]);
   const acceptBackupRequest = useCallback((id: string) => mutateAcceptBackup(id, { onError: onChanged }), [mutateAcceptBackup, onChanged]);
-  const completeRequest = useCallback((id: string) => mutateComplete({ id }, { onError: onChanged }), [mutateComplete, onChanged]);
+  const completeRequest = useCallback((request: SupplierServiceRequest) => setAsking({ kind: 'complete', request }), []);
   const remindPayment = useCallback((id: string) => mutateRemind(id, { onError: onChanged }), [mutateRemind, onChanged]);
   const askReject = useCallback((id: string) => setAsking({ kind: 'reject', id }), []);
   const askCancel = useCallback((id: string) => setAsking({ kind: 'cancel', id }), []);
@@ -79,7 +80,18 @@ export function useRequestActions(onChanged?: () => void): RequestActions {
   const close = () => setAsking(null);
 
   let dialog: ReactNode = null;
-  if (asking?.kind === 'reject') {
+  if (asking?.kind === 'complete') {
+    const { request } = asking;
+    dialog = (
+      <CompleteDialog
+        key={request.id}
+        request={request}
+        isPending={complete.isPending}
+        onCancel={close}
+        onConfirm={(notes) => complete.mutate({ id: request.id, notes }, { onSuccess: close, onError: onChanged })}
+      />
+    );
+  } else if (asking?.kind === 'reject') {
     const { id } = asking;
     dialog = (
       <RejectServiceRequestDialog

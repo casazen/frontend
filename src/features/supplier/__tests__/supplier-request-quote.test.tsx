@@ -180,15 +180,20 @@ describe('the quote of the supplier (SP-04b, SP-08d): what is sent', () => {
 
   it('RequestPlan_EachPhase_OffersTheRightThingsAndPaymentActionsFollowTheServerAndTheFlag', () => {
     const unpriced = { phase: 'to_answer', status: 'Richiesto' as const, price: {} };
-    expect(actionsOf(unpriced)).toEqual({ primary: 'quote', secondary: 'reject', more: ['take'] });
+    expect(actionsOf(unpriced)).toEqual({ primary: 'quote', secondary: 'reject', more: [] });
+    expect(actionsOf({ ...unpriced, paymentMode: 'Manual' }).more).toEqual(['take']);
     expect(actionsOf({ ...unpriced, price: { amountCents: 5000 } })).toEqual({ primary: 'take', secondary: 'reject', more: ['quote'] });
     expect(actionsOf({ phase: 'quote_pending', status: 'Richiesto' })).toEqual({ more: ['editQuote', 'withdrawQuote'] });
 
-    const completed = { phase: 'completed', status: 'Completato' as const, payment: { canRequest: true, canRecordOffline: true } };
-    expect(actionsOf(completed, { onlinePayments: true }).more).toEqual(['remindPayment', 'recordPayment']);
-    expect(actionsOf(completed, { onlinePayments: false }).more).toEqual(['recordPayment']);
-    expect(actionsOf({ ...completed, payment: { canRequest: false, canRecordOffline: true } }, { onlinePayments: true }).more).toEqual(['recordPayment']);
-    expect(actionsOf({ ...completed, payment: { canRequest: false, canRecordOffline: false } }, { onlinePayments: true }).more).toEqual([]);
+    const accepted = { status: 'PresoInCarico' as const, paymentMode: 'Online' };
+    expect(actionsOf(accepted).primary).toBeUndefined();
+    expect(actionsOf({ ...accepted, payment: { status: 'Requested' } }).primary).toBeUndefined();
+    expect(actionsOf({ ...accepted, payment: { status: 'Held' } }).primary).toBe('complete');
+    const completed = { phase: 'completed', status: 'Completato' as const, paymentMode: 'Online', payment: { canRequest: true, canRecordOffline: true } };
+    expect(actionsOf(completed, { onlinePayments: true }).more).toEqual(['remindPayment']);
+    expect(actionsOf(completed, { onlinePayments: false }).more).toEqual([]);
+    expect(actionsOf(completed).more).toEqual([]);
+    expect(actionsOf({ ...completed, payment: { canRequest: false, canRecordOffline: true } }, { onlinePayments: true }).more).toEqual([]);
   });
 });
 
@@ -211,10 +216,8 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     const quote = await screen.findByTestId('supplier-request-quote');
     const focus = screen.getByTestId('supplier-request-now');
     expect(within(focus).getByTestId('supplier-request-reject')).toBeInTheDocument();
-    expect(within(screen.getByTestId('supplier-request-more-actions')).getByTestId('supplier-request-take')).toHaveTextContent('Accetta senza preventivo');
-    expect(within(screen.getByTestId('supplier-request-more-actions')).queryByTestId('supplier-request-reject')).not.toBeInTheDocument();
     fireEvent.click(quote);
-    expect(screen.getByTestId('supplier-request-take')).toHaveTextContent('Accetta senza preventivo');
+    expect(screen.queryByTestId('supplier-request-take')).not.toBeInTheDocument();
     const sheet = await screen.findByTestId('quote-sheet');
 
     fireEvent.click(within(sheet).getByTestId('quote-submit'));
@@ -230,6 +233,8 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     fireEvent.change(secondAmount, { target: { value: '20' } });
     fireEvent.change(within(sheet).getByTestId('quote-note'), { target: { value: 'Materiali inclusi' } });
     expect(within(sheet).getByTestId('quote-total')).toHaveTextContent('100,50 €');
+    expect(within(sheet).getByTestId('supplier-price-breakdown')).toHaveTextContent('10,05 €');
+    expect(within(sheet).getByTestId('supplier-price-breakdown')).toHaveTextContent('110,55 €');
     expect(within(sheet).getByTestId('quote-same-time')).toHaveTextContent('Resta l’orario della richiesta');
 
     fireEvent.click(within(sheet).getByTestId('quote-submit'));
@@ -284,29 +289,19 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     await waitFor(() => expect(requestsApi.withdrawServiceRequestQuote).toHaveBeenCalledWith(ID));
   });
 
-  it('SupplierRequestDetailPage_PaymentReceivedOutsideCasaZen_NeedsAReasonOnlyForAJobPaidInCasaZen', async () => {
-    supplierApi.fetchSupplierInboxItem.mockResolvedValue(COMPLETED_ONLINE);
-    const { unmount } = renderPage();
+  it.each(['Online', 'Unknown'])('never offers an offline payment for %s requests even with a stale response', async paymentMode => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, paymentMode });
+    renderPage();
+    await screen.findByTestId('supplier-request-now');
+    expect(screen.queryByTestId('supplier-request-record-payment')).not.toBeInTheDocument();
+    expect(requestsApi.recordOfflineServiceRequestPayment).not.toHaveBeenCalled();
+  });
 
-    fireEvent.click(await screen.findByTestId('supplier-request-record-payment'));
-    let dialog = await screen.findByRole('dialog');
-    expect(dialog).toHaveTextContent('nessuna commissione');
-    expect(dialog).toHaveTextContent('Non si può annullare');
-    const confirm = within(dialog).getByRole('button', { name: 'Registra l’incasso' });
-    expect(confirm).toBeDisabled();
-    fireEvent.change(within(dialog).getByTestId('record-payment-reason'), { target: { value: '   ' } });
-    expect(confirm).toBeDisabled();
-    fireEvent.change(within(dialog).getByTestId('record-payment-reason'), { target: { value: '  Bonifico del cliente  ' } });
-    expect(confirm).toBeEnabled();
-    fireEvent.click(confirm);
-    await waitFor(() => expect(requestsApi.recordOfflineServiceRequestPayment).toHaveBeenCalledWith(ID, 'Bonifico del cliente'));
-    unmount();
-
-    requestsApi.recordOfflineServiceRequestPayment.mockClear();
+  it('allows a trusted supplier to record an explicitly authorized manual settlement', async () => {
     supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...COMPLETED_ONLINE, paymentMode: 'Manual' });
     renderPage();
     fireEvent.click(await screen.findByTestId('supplier-request-record-payment'));
-    dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Registra l’incasso' }));
     await waitFor(() => expect(requestsApi.recordOfflineServiceRequestPayment).toHaveBeenCalledWith(ID, undefined));
   });
@@ -315,7 +310,8 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     supplierApi.fetchSupplierInboxItem.mockResolvedValue(COMPLETED_ONLINE);
     const { unmount } = renderPage({ onlinePayments: false });
 
-    await screen.findByTestId('supplier-request-record-payment');
+    await screen.findByTestId('supplier-request-now');
+    expect(screen.queryByTestId('supplier-request-record-payment')).not.toBeInTheDocument();
     expect(screen.queryByTestId('supplier-request-remind-payment')).not.toBeInTheDocument();
     unmount();
 
@@ -342,6 +338,24 @@ describe('SupplierRequestDetailPage: quote and payment (SP-04b, SP-08d)', () => 
     } else {
       expect(screen.queryByTestId('supplier-request-payment-commission')).not.toBeInTheDocument();
     }
+  });
+
+  it('shows the supplier and commission invoices separately for the €200 excursion', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({
+      ...COMPLETED_ONLINE,
+      payment: {
+        status: 'Released', amountCents: 22000, commissionPercent: 10, commissionCents: 2000, netCents: 20000,
+        serviceInvoiceNumber: 'TOUR-32', commissionInvoiceNumber: 'CZ-14', billingRequiresAttention: false,
+      },
+    });
+    renderPage();
+    const panel = await screen.findByTestId('supplier-request-payment');
+    expect(panel).toHaveTextContent('TOUR-32');
+    expect(panel).toHaveTextContent('CZ-14');
+    expect(screen.getByTestId('supplier-request-payment-commission')).toHaveTextContent('20 € (10 %)');
+    expect(screen.getByTestId('supplier-request-payment-net')).toHaveTextContent('200 €');
+    expect(screen.getByTestId('supplier-request-payment-amount')).toHaveTextContent('220 €');
+    expect(screen.getByTestId('supplier-request-price')).toHaveTextContent('220 €');
   });
 
   it('SupplierRequestDetailPage_PaymentPanel_ShowsTheFiguresOfTheServerAsTheyCome', async () => {

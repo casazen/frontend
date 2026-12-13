@@ -18,6 +18,7 @@ export function useBookingSlots(slug: string, serviceSlug: string | null, urgent
       publicSupplierApi.getSlots(slug, { service: serviceSlug as string, days: urgent ? URGENT_WINDOW_DAYS : SLOT_WINDOW_DAYS, urgent: urgent || undefined }),
     enabled: enabled && !!slug && !!serviceSlug,
     staleTime: SLOTS_STALE_MS,
+    refetchInterval: SLOTS_STALE_MS,
     retry: false,
   });
 }

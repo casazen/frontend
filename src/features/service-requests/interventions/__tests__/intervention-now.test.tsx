@@ -63,6 +63,16 @@ describe('InterventionNow (SR-08)', () => {
     expect(steps.pay).toHaveBeenCalledWith(BASE);
   });
 
+  it('shows the 10% fee on top of a €200 supplier price before payment', () => {
+    renderBlock({ ...BASE, price: { amountCents: 20000 } }, MANAGER);
+    expect(screen.getByRole('button', { name: /^Paga/ })).toHaveTextContent('220 €');
+  });
+
+  it('uses the exact Stripe amount without adding a second fee', () => {
+    renderBlock({ ...BASE, paymentAmountCents: 22000 }, MANAGER);
+    expect(screen.getByRole('button', { name: /^Paga/ })).toHaveTextContent('220 €');
+  });
+
   it('InterventionNow_PayWithoutPropertyWrite_ShowsNoPaymentButtonOnlyTheWayBackToTheList', () => {
     renderBlock(BASE, COLLABORATOR);
 
@@ -70,12 +80,12 @@ describe('InterventionNow (SR-08)', () => {
     expect(screen.getByRole('link', { name: 'Tutti gli interventi' })).toHaveAttribute('href', '/app/short-rent/interventions');
   });
 
-  it('InterventionNow_PaidOutsideCasaZen_IsMarkedPaidByWhoMayRequest', () => {
-    const request = { ...BASE, hostAction: { kind: 'markPaid' }, paymentMode: 'Manual' };
+  it('InterventionNow_PaidOutsideCasaZen_NeverOffersManualSettlement', () => {
+    const request = { ...BASE, hostAction: { kind: 'markPaid' }, paymentMode: 'Online' };
     renderBlock(request, COLLABORATOR);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Segna come pagato' }));
-    expect(steps.markPaid).toHaveBeenCalledWith(request);
+    expect(screen.queryByRole('button', { name: 'Segna come pagato' })).not.toBeInTheDocument();
+    expect(steps.markPaid).not.toHaveBeenCalled();
   });
 
   it('InterventionNow_FinishedJobWithAmountAboveTheQuote_AsksToConfirmItBeforeAnyPayment', () => {

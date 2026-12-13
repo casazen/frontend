@@ -1,3 +1,4 @@
+import { grossCents } from '@/lib/supplier-pricing';
 import type { TFunction } from 'i18next';
 import { formatPrice } from '@/features/supplier/services/lib/service-labels';
 import { formatWorkDuration } from '@/lib/work-duration';
@@ -7,9 +8,10 @@ export function servicePriceLabel(
   service: Pick<SupplierPickerService, 'priceFromCents' | 'priceUnit'>,
   t: TFunction,
   locale: string,
+  trusted = false,
 ): string {
   return formatPrice(
-    { requiresQuote: service.priceFromCents === null, priceFromCents: service.priceFromCents, priceUnit: service.priceUnit },
+    { requiresQuote: service.priceFromCents === null, priceFromCents: service.priceFromCents == null ? null : trusted ? service.priceFromCents : grossCents(service.priceFromCents), priceUnit: service.priceUnit },
     t,
     locale,
   );
@@ -18,7 +20,7 @@ export function servicePriceLabel(
 export function supplierPriceLabel(supplier: SupplierPicker, t: TFunction, locale: string): string | null {
   if (supplier.priceFromCents == null || !supplier.priceFromUnit) return null;
   return formatPrice(
-    { requiresQuote: false, priceFromCents: supplier.priceFromCents, priceUnit: supplier.priceFromUnit },
+    { requiresQuote: false, priceFromCents: supplier.hostOrigin ? supplier.priceFromCents : grossCents(supplier.priceFromCents), priceUnit: supplier.priceFromUnit },
     t,
     locale,
   );

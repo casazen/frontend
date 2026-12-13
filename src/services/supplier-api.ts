@@ -1,4 +1,5 @@
 import { ApiClient } from '@/api/client';
+import { apiConfig } from '@/config/api.config';
 import type {
   AcceptSupplierRequestsResponse,
   ActivationStatus,
@@ -119,8 +120,8 @@ export async function fetchSupplierHours(): Promise<SupplierHoursResponse> {
   return ApiClient.get<SupplierHoursResponse>('/supplier/availability/hours');
 }
 
-export async function saveSupplierHours(days: SupplierAgendaHoursDay[]): Promise<SupplierHoursResponse> {
-  return ApiClient.put<SupplierHoursResponse>('/supplier/availability/hours', { days });
+export async function saveSupplierHours(days: SupplierAgendaHoursDay[], maxJobsPerDay?: number): Promise<SupplierHoursResponse> {
+  return ApiClient.put<SupplierHoursResponse>('/supplier/availability/hours', { days, maxJobsPerDay });
 }
 
 export async function fetchSupplierAgendaCalendar(from: string, to: string): Promise<SupplierAgendaCalendar> {
@@ -239,6 +240,17 @@ export async function fetchSupplierChecklist(): Promise<SupplierChecklist> {
 
 export async function fetchCalendarSyncStatus(): Promise<CalendarSyncStatus> {
   return ApiClient.get<CalendarSyncStatus>('/supplier/calendar/status');
+}
+
+export async function rotateSupplierCalendarExport(): Promise<string> {
+  const { token } = await ApiClient.post<{ token: string }>('/supplier/calendar/export');
+  const url = new URL(apiConfig.baseURL.replace(/\/$/, '') + '/public/ical/supplier.ics', window.location.origin);
+  url.searchParams.set('token', token);
+  return url.href;
+}
+
+export async function revokeSupplierCalendarExport(): Promise<void> {
+  await ApiClient.delete('/supplier/calendar/export');
 }
 
 export async function setIcalFeed(icalFeedUrl: string): Promise<CalendarSyncStatus> {

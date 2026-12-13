@@ -28,11 +28,6 @@ interface HostGuaranteePanelProps {
   canAct: boolean;
 }
 
-/**
- * CasaZen's guarantee on a job of a marketplace supplier, as the host sees it: what it paid and the guarantee in it, until when CasaZen holds the
- * money, and «Tutto a posto» or «Segnala un problema» while that time runs. A dispute gives back at most the supplier's price: CasaZen keeps the
- * guarantee. Nothing shows for a job with no payment inside CasaZen.
- */
 export function HostGuaranteePanel({ context, request, canAct }: HostGuaranteePanelProps) {
   const { t, i18n } = useTranslation();
   const settled = request.status === 'Completato' || request.status === 'Pagato';

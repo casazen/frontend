@@ -1,3 +1,4 @@
+import { PrivateBillingFields } from '../booking/private-billing-fields';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -252,6 +253,8 @@ export function InquiryForm() {
                 <span>{t('supplierSite.inquiry.form.privacy')}</span>
               </p>
             </section>
+
+            <PrivateBillingFields value={draft.billing} onChange={(billing) => change({ billing })} showErrors={Boolean(shown.billing)} />
 
             <div className="vb-consent">
               <label className="vb-check" htmlFor={consentId}>

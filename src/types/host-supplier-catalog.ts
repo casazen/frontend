@@ -18,6 +18,7 @@ export interface HostSupplierServicesResponse {
 }
 
 export interface HostSupplierSlot {
+  remainingCapacity?: number;
   startUtc: string;
   endUtc: string;
 }

@@ -191,6 +191,7 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
 function StateBlock({ state, language }: { state: FiscalDocumentSdiState; language: string }) {
   const { t } = useTranslation();
   const day = romeDateOf(state.statusUpdatedAt);
+  const preservedDay = romeDateOf(state.preservedAt);
   const words = sdiStateOf({ sdiStatus: state.status, sdiErrorCode: state.errorCode });
   const refused = state.status === 'rejected';
   const showReason = refused || (state.status === 'to_send' && state.errorCode !== null);
@@ -205,6 +206,11 @@ function StateBlock({ state, language }: { state: FiscalDocumentSdiState; langua
           </span>
         ) : null}
       </div>
+      {state.status === 'delivered' && state.preservationReceipt?.trim() && preservedDay ? (
+        <p data-testid="fiscal-document-preservation" className="break-words text-sm">
+          {t('eInvoice.receipt', { receipt: state.preservationReceipt })} · {formatDocumentDay(preservedDay, language)}
+        </p>
+      ) : null}
       {showReason ? (
         <Alert variant={refused ? 'danger' : 'warning'} title={t(refused ? 'fiscalDocuments.sdi.reason.rejectedTitle' : 'fiscalDocuments.sdi.reason.refusedTitle')} data-testid="fiscal-document-sdi-reason">
           <span className="block break-words">{state.reason ?? t('fiscalDocuments.sdi.reason.unknown')}</span>

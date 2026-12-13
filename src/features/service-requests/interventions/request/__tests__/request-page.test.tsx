@@ -175,6 +175,7 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
 
     await stepIs('proposals');
     await reachSummary();
+    expect(screen.getByText(/Totale stimato 66\s*€.*fornitore 60\s*€.*10%.*6\s*€/)).toBeInTheDocument();
     expect(screen.getByTestId('request-supplier-sees')).toHaveTextContent('Non vede mai i dati dei tuoi ospiti');
     fireEvent.click(screen.getByTestId('request-finish'));
 
@@ -193,8 +194,8 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     expect(await screen.findByTestId('wizard-done-primary', undefined, WAIT)).toHaveAttribute('href', '/app/short-rent/interventions/sr-1');
   });
 
-  it('keeps the addressed departure when it is past or beyond the first page of stays', async () => {
-    vi.mocked(bookingsApi.getById).mockResolvedValue({ ...stay, checkOutDate: '2026-09-15T00:00:00Z' } as Booking);
+  it('keeps the addressed departure beyond the first page of stays', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue({ ...stay, checkInDate: '2026-09-24T00:00:00Z' } as Booking);
     vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-linked', status: 'PresoInCarico' } as ServiceRequest);
     renderPage(`propertyId=${PROPERTY_ID}&bookingId=${STAY_ID}&type=cleaning&date=2026-09-25`);
     expect(await screen.findByTestId('cleaning-brief', undefined, WAIT)).toHaveTextContent('Soggiorno collegato');
@@ -216,6 +217,30 @@ describe('RequestInterventionPage (SR-08b)', { timeout: 30000 }, () => {
     renderPage('step=fatto');
     expect(await screen.findByText(i18n.t('requestWizard.housekeeping.verifyTitle'), undefined, WAIT)).toBeInTheDocument();
     expect(createServiceRequest).not.toHaveBeenCalled();
+  });
+
+  it('limits the scheduled date to the linked stay and lets the host explicitly unlink to book later', async () => {
+    vi.mocked(bookingsApi.getById).mockResolvedValue(stay);
+    vi.mocked(bookingsApi.getAll).mockResolvedValue([stay] as never);
+    vi.mocked(createServiceRequest).mockResolvedValue({ id: 'sr-free', status: 'Richiesto' } as ServiceRequest);
+    renderPage(`propertyId=${PROPERTY_ID}&type=cleaning&date=2026-09-29&bookingId=${STAY_ID}`);
+    fireEvent.click(await screen.findByTestId(`request-supplier-${SUPPLIER_ID}`, undefined, WAIT));
+    next();
+    await screen.findByTestId('request-outside-stay', undefined, WAIT);
+    expect(screen.getByTestId('request-day')).toHaveAttribute('min', '2026-09-26');
+    expect(screen.getByTestId('request-day')).toHaveAttribute('max', '2026-09-28');
+    expect(screen.queryByTestId('request-slot-10:00')).toBeNull();
+    next();
+    await stepIs('details');
+    fireEvent.change(screen.getByTestId('request-stay'), { target: { value: '' } });
+    fireEvent.click(await screen.findByTestId('request-slot-10:00', undefined, WAIT));
+    next();
+    await screen.findByTestId('request-supplier-sees', undefined, WAIT);
+    fireEvent.click(screen.getByTestId('request-finish'));
+    await waitFor(() => expect(createServiceRequest).toHaveBeenCalledTimes(1), WAIT);
+    const sent = vi.mocked(createServiceRequest).mock.calls[0][0];
+    expect(sent.bookingId).toBeUndefined();
+    expect(sent.scheduledStartUtc).toBe('2026-09-29T08:00:00.000Z');
   });
 
   it('RequestInterventionPage_AStayIsOnlyALink_ChosenAtTheEnd', async () => {

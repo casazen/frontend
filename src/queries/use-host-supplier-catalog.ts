@@ -23,6 +23,7 @@ export function useHostSupplierSlots(supplierOrgId: string, serviceId: string, p
     gcTime: 60_000,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
     retry: false,
   });
 }

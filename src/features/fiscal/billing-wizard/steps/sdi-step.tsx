@@ -1,3 +1,8 @@
+import { Link } from 'react-router-dom';
+import { useContext } from 'react';
+import { WorkspaceContext } from '@/contexts/workspace-context';
+import { ACCOUNT_INVOICES_PATH } from '@/features/fiscal/documents/document-paths';
+import { billingPagePath } from '@/lib/billing-routes';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Hourglass, Upload } from 'lucide-react';
@@ -41,6 +46,9 @@ function RegistrationBadge({ state }: { state: string }) {
  */
 export function SdiStep({ agency, channelChoice = false }: SdiStepProps) {
   const { t } = useTranslation();
+  const workspace = useContext(WorkspaceContext);
+  const managementPath = workspace?.hasPermission('account', 'org.billing.manage')
+    ? ACCOUNT_INVOICES_PATH : billingPagePath('short-rent');
   const issuers = useSdiIssuers(true);
   const channel = useSdiChannel(channelChoice);
   const owners = useOwnerNames(agency);
@@ -63,6 +71,9 @@ export function SdiStep({ agency, channelChoice = false }: SdiStepProps) {
 
   return (
     <>
+      <Link to={managementPath} className="text-sm font-medium underline underline-offset-4">
+        {t('eInvoice.manage')}
+      </Link>
       <p className="text-sm text-foreground/80">{t(channelChoice ? 'billingWizard.sdi.introChoice' : 'billingWizard.sdi.intro')}</p>
 
       {channelChoice && channel.data ? <ChannelChoice setting={channel.data} /> : null}

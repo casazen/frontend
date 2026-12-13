@@ -28,6 +28,8 @@ export interface PlatformBill {
   problem: string | null;
   assigned: boolean;
   automated: boolean;
+  sdiPreservedAt?: string | null;
+  sdiPreservationReceipt?: string | null;
 }
 
 interface Attempt {

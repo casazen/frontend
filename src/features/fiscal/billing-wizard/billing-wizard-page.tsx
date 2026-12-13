@@ -34,6 +34,8 @@ import {
   useSaveTaxIdentity,
 } from '@/queries/use-billing-setup';
 import { useProperties } from '@/queries/use-properties';
+import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { FISCAL_DOCUMENTS_PATH } from '../documents/document-paths';
 import { useCurrentUser } from '@/queries/use-users';
 import type { BillingSetup } from '@/types';
 import { ApplyBillingProblems } from './billing-problems';
@@ -177,7 +179,10 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
   const issuerValues = sectionOf(setup, 'issuer')?.values;
   const ownersWithoutMandate = missingItemsOf(setup).find((item) => item.key === 'owners_without_mandate')?.count ?? 0;
   const year = Number(today.slice(0, 4));
-  const home = flags.octorateOnboarding ? { to: ONBOARDING_PLAN_PATH, label: t('billingWizard.done.toPlan') } : { to: FISCAL_PATH, label: t('billingWizard.done.toFiscal') };
+  const routeAllowed = useCommercialRouteAccess();
+  const home = !routeAllowed(FISCAL_PATH)
+    ? { to: FISCAL_DOCUMENTS_PATH, label: t('eInvoice.documents') }
+    : flags.octorateOnboarding ? { to: ONBOARDING_PLAN_PATH, label: t('billingWizard.done.toPlan') } : { to: FISCAL_PATH, label: t('billingWizard.done.toFiscal') };
 
   /**
    * A write that may start the waiver of the recharge of the portal commissions (the settings of the portal accounts, the bulk write of the holders). It is sent WITHOUT the acknowledgement of the

@@ -12,13 +12,14 @@ export type InquiryFailure =
   | { kind: 'rateLimited'; retryAfterSeconds?: number }
   | { kind: 'other' };
 
-const FIELD_OF: Record<string, InquiryField> = { message: 'message', city: 'comune', comuneIstat: 'comune', fullName: 'fullName', email: 'email', phone: 'phone' };
+/** The field names of the server, as the page calls them. */
+const FIELD_OF: Record<string, InquiryField> = { billing: 'billing', message: 'message', city: 'comune', comuneIstat: 'comune', fullName: 'fullName', email: 'email', phone: 'phone' };
 
 function fieldsOf(data: unknown): InquiryField[] {
   if (typeof data !== 'object' || data === null) return [];
   const fields = (data as { fields?: unknown }).fields;
   if (!Array.isArray(fields)) return [];
-  const named = fields.flatMap((field) => (typeof field === 'string' && FIELD_OF[field] ? [FIELD_OF[field]] : []));
+  const named = fields.map((field) => typeof field === 'string' && field.startsWith('billing.') ? 'billing' : field).flatMap((field) => (typeof field === 'string' && FIELD_OF[field] ? [FIELD_OF[field]] : []));
   return [...new Set(named)];
 }
 

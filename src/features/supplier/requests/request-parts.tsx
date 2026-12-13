@@ -8,8 +8,10 @@ import { StatusBadge } from '@/components/shared/status/status-badge';
 import { Timeline, type TimelineEvent, type TimelineTone } from '@/components/shared/timeline/timeline';
 import { Button } from '@/components/ui/button';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { InterventionPhotos } from '@/features/service-requests/interventions/intervention-parts';
 import { categoryIcon } from '@/features/marketplace/lib/category-icons';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { grossCents } from '@/lib/supplier-pricing';
 import { formatRomeDateTime, formatStayDate } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { formatWorkDuration } from '@/lib/work-duration';
@@ -90,8 +92,11 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
   const { flags } = useFeatureFlags();
   const phase = phaseOf(request);
   const plan = actionsOf(request, { onlinePayments: isFeatureEnabled(flags, 'supplierOnlinePayments') });
-  const base = phase === 'scheduled' && request.autoAccepted ? 'supplier.requests.now.scheduledAuto' : `supplier.requests.now.${phase}`;
-  const online = phase === 'completed' && request.paymentMode === 'Online';
+  const pending = request.paymentMode !== 'Manual' && (phase === 'scheduled' || phase === 'inProgress') && request.payment?.status !== 'Held';
+  const retained = phase === 'completed' && request.payment?.status === 'Held';
+  const state = pending ? 'prepayment' : retained ? 'retained' : phase === 'scheduled' && request.autoAccepted ? 'scheduledAuto' : phase;
+  const base = `supplier.requests.now.${state}`;
+  const online = !retained && phase === 'completed' && request.paymentMode === 'Online';
   const quoteFirst = plan.primary === 'quote';
   const toConfirm = phase === 'completed' && Boolean(request.payment?.needsAmountConfirmation || request.price?.needsCustomerConfirmation);
   const reason = reasonText(phase === 'rejected' ? request.rejectionReason : request.cancellationReason, t);
@@ -121,10 +126,12 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
         };
       case 'reject':
         return { label: t('supplier.requests.action.reject'), onClick: () => actions.askReject(id), disabled: blocked, testId: 'supplier-request-reject' };
+      case 'recordPayment':
+        return { label: t('supplier.requests.action.recordPayment'), onClick: () => actions.askRecordPayment(request), disabled: blocked, testId: 'supplier-request-record-payment' };
       case 'complete':
         return {
           label: t('supplier.requests.action.complete'),
-          onClick: () => actions.complete(id),
+          onClick: () => actions.complete(request),
           loading: actions.completingId === id,
           disabled: actions.suspended || (actions.busy && actions.completingId !== id),
           testId: 'supplier-request-complete',
@@ -145,8 +152,6 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
           disabled: actions.suspended || (actions.busy && actions.remindingId !== id),
           testId: 'supplier-request-remind-payment',
         };
-      case 'recordPayment':
-        return { label: t('supplier.requests.action.recordPayment'), onClick: () => actions.askRecordPayment(request), disabled: blocked, testId: 'supplier-request-record-payment' };
     }
   };
 
@@ -203,6 +208,16 @@ function StandardRequestNow({ request, actions }: { request: SupplierServiceRequ
       {t('supplier.requests.suspendedHint')}
     </p>
   ) : null;
+
+  const settlement = request.payment?.status;
+  if (phase === 'completed' && settlement && ['Held', 'Disputed', 'TransferFailed', 'Released', 'Refunded', 'PartiallyRefunded'].includes(settlement)) {
+    return (
+      <PlainSection title={t('supplier.requests.now.quietTitle')} data-testid="supplier-request-now">
+        <p className="font-medium">{t(`supplier.requests.payment.status.${settlement}`)}</p>
+        {settlement === 'Held' && <p>{t('supplier.requests.now.afterCompletion')}</p>}
+      </PlainSection>
+    );
+  }
 
   if (!plan.primary) {
     return (
@@ -264,8 +279,9 @@ export function RequestFacts({ request, compact = false, withDetails = false }: 
   const when = requestWhen(request, i18n.language, true);
   const over = phase === 'rejected' || phase === 'cancelled';
   const quote = phase === 'quotePending' ? (request.quote ?? null) : null;
-  const price = quote ? quote.totalCents : (request.price?.amountCents ?? null);
-  const net = request.payment?.netCents ?? null;
+  const supplierPrice = quote ? quote.totalCents : (request.price?.amountCents ?? null);
+  const net = request.payment?.netCents ?? supplierPrice;
+  const price = request.payment?.hostDocuments?.grossCents ?? request.payment?.amountCents ?? (net == null || request.paymentMode === 'Manual' ? net : grossCents(net));
   const place = request.postalCode ? `${request.city} (${request.postalCode})` : request.city;
   const showcase = request.source === 'showcase';
 
@@ -371,7 +387,13 @@ function JobGroup({ request, open }: { request: SupplierServiceRequest; open: bo
             <span className="whitespace-pre-line">{request.notes}</span>
           </Row>
         ) : null}
+        {request.completionNotes && (
+          <Row label={t('supplier.requests.evidence.report')}>
+            <span className="whitespace-pre-line">{request.completionNotes}</span>
+          </Row>
+        )}
       </dl>
+      <InterventionPhotos request={request} />
       {!request.stay && request.rentalContext === 'LongRent' ? <p className="text-foreground/70">{t('supplier.requests.job.longRent')}</p> : null}
     </MoreGroup>
   );
@@ -470,6 +492,16 @@ function PaymentGroup({ request }: { request: SupplierServiceRequest }) {
         ) : null}
         {gross && <Row label={t(plan ? 'supplier.requests.payment.hostSale' : 'supplier.requests.payment.amount')} testId="supplier-request-payment-amount">{gross}</Row>}
         {plan && plan.refundedCents > 0 && <Row label={t('supplier.requests.payment.hostSaleRefund')}>{money(plan.refundedCents)}</Row>}
+        {payment.billingRequiresAttention != null ? (
+          <>
+            <Row label={t('supplier.requests.payment.saleInvoice')}>
+              {payment.serviceInvoiceNumber ?? t('supplier.requests.payment.invoicePending')}
+            </Row>
+            {payment.commissionInvoiceNumber ? <Row label={t('supplier.requests.payment.feeInvoice')}>{payment.commissionInvoiceNumber}</Row> : null}
+            {payment.creditNoteCount ? <Row label={t('supplier.requests.payment.credits')}>{payment.creditNoteCount}</Row> : null}
+            {payment.billingRequiresAttention ? <div role="alert" className="text-destructive">{t('supplier.requests.payment.invoiceReview')}</div> : null}
+          </>
+        ) : null}
         {commission ? (
           <Row label={t(plan ? 'supplier.requests.payment.hostSaleCommission' : 'supplier.requests.payment.commission')} testId="supplier-request-payment-commission">
             {payment.commissionPercent ? `${commission} (${payment.commissionPercent} %)` : commission}

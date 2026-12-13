@@ -1,3 +1,4 @@
+import { PrivateBillingFields } from '../booking/private-billing-fields';
 import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
@@ -83,6 +84,8 @@ export function StepDetails({ draft, onChange, consent, onConsent, trap, onTrap,
           </p>
         ) : null}
       </section>
+
+      <PrivateBillingFields value={draft.billing} onChange={(billing) => onChange({ billing })} showErrors={Boolean(problems.billing)} />
 
       <div className="vb-consent">
         <label className="vb-check" htmlFor={consentId}>
