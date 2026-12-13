@@ -10,6 +10,8 @@ import { PayoutSlip } from '@/features/owner-accounting/components/payout-slip';
 import { policySheet } from '../policy-sheet';
 import { draftOf, settingsOf } from '../settlement-model';
 import { PropertySettlementPage } from '../property-settlement-page';
+// Load the lazy tab during test collection so its initial transform does not consume the interaction timeout.
+import '../simulator/settlement-studio';
 
 const settlementApi = vi.hoisted(() => ({ get: vi.fn(), preview: vi.fn(), save: vi.fn(), slip: vi.fn() }));
 vi.mock('@/api/owner-settlement.api', () => ({
