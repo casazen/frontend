@@ -635,6 +635,6 @@ describe('Account invoice administration', () => {
     expect(await tableRows()).toHaveLength(1);
     expect(await screen.findByTestId('fiscal-delegation')).toHaveTextContent(i18n.t('eInvoice.automatic'));
     expect(fiscalDelegationApi.read).toHaveBeenCalledWith(false);
-    expect(screen.queryByText(i18n.t('admin.platformInvoices.title'))).not.toBeInTheDocument();
+    expect(screen.queryByText(i18n.t('platformFiscal.title'))).not.toBeInTheDocument();
   });
 });

@@ -2427,31 +2427,6 @@
         "title": "Managing the connections",
         "description": "The pages of the console where the connections of the organizations are prepared and followed."
       }
-    },
-    "platformInvoices": {
-      "legacy": "Check past filings and obtain the preservation receipt from the original channel. This invoice is excluded from automatic resubmission.",
-      "title": "Invoices issued by CasaZen",
-      "note": "Subscriptions and commissions follow the SDI and preservation process regardless of the recipient’s billing add-on.",
-      "filter": "Filter by fiscal status",
-      "all": "All statuses",
-      "refresh": "Refresh list",
-      "error": "Could not load invoices.",
-      "empty": "No invoices match this filter.",
-      "review": "Tax review required",
-      "correct": "Review the rejection and correct the tax details. The system retries when the document changes.",
-      "retry": "Next check",
-      "receipt": "Preservation receipt",
-      "history": "Rejection history",
-      "prev": "Previous",
-      "next": "Next",
-      "pending": "Awaiting submission",
-      "failed": "Submission needs attention",
-      "submitted": "Submitted, awaiting SDI outcome",
-      "rejected": "Rejected by SDI",
-      "delivered": "Delivered, awaiting preservation",
-      "preserved": "Preserved",
-      "manual_required": "Legacy invoice to reconcile",
-      "manual_issued": "Legacy manual invoice"
     }
   },
   "agencyFinance": {
@@ -23372,9 +23347,7 @@
         "home": "Overview",
         "issuedDocuments": "Issued documents",
         "label": "Owner portal",
-        "messages": "Messages",
-        "platformInvoices": "CasaZen invoices",
-        "organizationInvoices": "Issued invoices"
+        "messages": "Messages"
       },
       "pageTitle": "Owner portal - CasaZen",
       "signOut": "Sign out",
@@ -29544,9 +29517,7 @@
       "shortRent": "Short rentals",
       "longRent": "Long rentals",
       "ai": "AI PMS",
-      "pricing": "Pricing",
-      "platformInvoices": "CasaZen invoices",
-      "organizationInvoices": "Issued invoices"
+      "pricing": "Pricing"
     },
     "dayDeck": {
       "title": "A day with CasaZen AI",
@@ -30855,9 +30826,7 @@
       "homes": "Homes",
       "why": "Why book here",
       "zones": "Areas",
-      "faq": "Questions",
-      "platformInvoices": "CasaZen invoices",
-      "organizationInvoices": "Issued invoices"
+      "faq": "Questions"
     },
     "why": {
       "eyebrow": "Book with your host",
@@ -35085,9 +35054,7 @@
       "label": "Site menu",
       "services": "Services",
       "works": "Work",
-      "zones": "Areas",
-      "platformInvoices": "CasaZen invoices",
-      "organizationInvoices": "Issued invoices"
+      "zones": "Areas"
     },
     "offline": "You are offline: this is the last saved version. You need a connection to check the times and book.",
     "paused": {
@@ -36790,9 +36757,7 @@
       "contract": "Contract",
       "dues": "Payments",
       "documents": "Documents",
-      "maintenance": "Maintenance",
-      "platformInvoices": "CasaZen invoices",
-      "organizationInvoices": "Issued invoices"
+      "maintenance": "Maintenance"
     },
     "contract": {
       "term": "From {{from}} to {{to}}",

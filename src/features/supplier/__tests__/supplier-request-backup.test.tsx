@@ -110,7 +110,7 @@ describe('a request the supplier has as a backup (SP-BKP): the model', () => {
     expect(actionsOf({ ...priced, backup: backup('accepted') })).toEqual({ more: ['reject'] });
     expect(actionsOf({ ...priced, backup: backup('active') })).toEqual({ primary: 'take', secondary: 'reject', more: [] });
     expect(actionsOf({ ...base, backup: backup('active') })).toEqual({ primary: 'take', secondary: 'reject', more: [] });
-    expect(actionsOf({ ...base })).toEqual({ primary: 'quote', secondary: 'reject', more: ['take'] });
+    expect(actionsOf({ ...base })).toEqual({ primary: 'quote', secondary: 'reject', more: [] });
   });
 
   it('respondByText_ABackup_SaysUntilWhenThePrimaryHasTheJob_OrByWhenTheJobIsFree', () => {

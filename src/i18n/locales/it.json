@@ -2427,31 +2427,6 @@
         "title": "Gestione delle connessioni",
         "description": "Le pagine della console dove si preparano e si seguono le connessioni delle organizzazioni."
       }
-    },
-    "platformInvoices": {
-      "legacy": "Verifica lo storico degli invii e recupera la ricevuta di conservazione dal canale usato in origine. Questa fattura è esclusa dai reinvii automatici.",
-      "title": "Fatture emesse da CasaZen",
-      "note": "Abbonamenti e commissioni seguono il ciclo SDI e conservazione anche se il destinatario non ha attivato il servizio fiscale.",
-      "filter": "Filtra per stato fiscale",
-      "all": "Tutti gli stati",
-      "refresh": "Aggiorna elenco",
-      "error": "Impossibile caricare le fatture.",
-      "empty": "Nessuna fattura per questo filtro.",
-      "review": "Verifica fiscale necessaria",
-      "correct": "Controlla lo scarto e correggi i dati fiscali. Il sistema riprova dopo la modifica del documento.",
-      "retry": "Prossima verifica",
-      "receipt": "Ricevuta di conservazione",
-      "history": "Storico scarti",
-      "prev": "Precedente",
-      "next": "Successiva",
-      "pending": "In attesa di invio",
-      "failed": "Invio da verificare",
-      "submitted": "Inviata, in attesa di esito SDI",
-      "rejected": "Scartata dallo SDI",
-      "delivered": "Consegnata, in attesa di conservazione",
-      "preserved": "Conservata",
-      "manual_required": "Storico da riconciliare",
-      "manual_issued": "Storico con emissione manuale"
     }
   },
   "agencyFinance": {
@@ -23372,9 +23347,7 @@
         "home": "Panoramica",
         "issuedDocuments": "Documenti emessi",
         "label": "Portale proprietari",
-        "messages": "Messaggi",
-        "platformInvoices": "Fatture CasaZen",
-        "organizationInvoices": "Fatture emesse"
+        "messages": "Messaggi"
       },
       "pageTitle": "Portale proprietari - CasaZen",
       "signOut": "Esci",
@@ -24608,7 +24581,7 @@
           "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-          "In Impostazioni apri Fatturazione e salva i dati fiscali. Per affidare a CasaZen l’invio allo SDI e la conservazione, attiva il modulo a pagamento e conferma la delega. Per le fatture manuali scarica l’XML e provvedi personalmente. Se lo SDI scarta una fattura, correggi i dati e scegli Riprova invio. Controlla la ricevuta di conservazione per ogni documento."
+          "In Impostazioni apri Fatturazione e salva i dati fiscali. Per affidare a CasaZen l’invio allo SDI e la conservazione, attiva il modulo a pagamento e conferma la delega. Per le fatture manuali scarica l’XML e provvedi personalmente. Se lo SDI scarta una fattura, correggi i dati e scegli Riprova invio. Verifica che ogni documento abbia un’attestazione di conservazione."
         ]
       },
       "troubleshooting": {
@@ -29544,9 +29517,7 @@
       "shortRent": "Affitti brevi",
       "longRent": "Affitti lunghi",
       "ai": "PMS AI",
-      "pricing": "Prezzi",
-      "platformInvoices": "Fatture CasaZen",
-      "organizationInvoices": "Fatture emesse"
+      "pricing": "Prezzi"
     },
     "dayDeck": {
       "title": "Una giornata con CasaZen AI",
@@ -30855,9 +30826,7 @@
       "homes": "Le case",
       "why": "Perché prenotare qui",
       "zones": "Zone",
-      "faq": "Domande frequenti",
-      "platformInvoices": "Fatture CasaZen",
-      "organizationInvoices": "Fatture emesse"
+      "faq": "Domande frequenti"
     },
     "why": {
       "eyebrow": "Prenota con chi ti ospita",
@@ -35085,9 +35054,7 @@
       "label": "Menu del sito",
       "services": "Servizi",
       "works": "Lavori",
-      "zones": "Zone",
-      "platformInvoices": "Fatture CasaZen",
-      "organizationInvoices": "Fatture emesse"
+      "zones": "Zone"
     },
     "offline": "Sei offline: vedi l'ultima versione salvata. Per verificare gli orari e prenotare serve la connessione.",
     "paused": {
@@ -36790,9 +36757,7 @@
       "contract": "Contratto",
       "dues": "Pagamenti",
       "documents": "Documenti",
-      "maintenance": "Manutenzione",
-      "platformInvoices": "Fatture CasaZen",
-      "organizationInvoices": "Fatture emesse"
+      "maintenance": "Manutenzione"
     },
     "contract": {
       "term": "Dal {{from}} al {{to}}",
