@@ -31,18 +31,32 @@ describe('workspace subscription access', () => {
     ['channels', '/app/short-rent/channels'],
     ['direct-booking', '/app/short-rent/settings/embed'],
     ['direct-booking', '/app/short-rent/settings/domain'],
+    ['direct-booking', '/app/short-rent/settings/site-appearance'],
+    ['direct-booking', '/app/short-rent/settings/site-documents'],
+    ['direct-booking', '/app/short-rent/settings/payments'],
+    ['direct-booking', '/app/short-rent/vetrina'],
     ['identification', '/app/short-rent/bookings/abc/check-in'],
     ['compliance', '/app/short-rent/alloggiati'],
     ['ai', '/app/short-rent/automations'],
     ['ai', '/app/short-rent/settings/assistant'],
     ['operations', '/app/short-rent/interventions/123'],
     ['fiscal', '/app/account/self-billing'],
+    ['fiscal', '/app/account/owner-invoices'],
+    ['fiscal', '/app/short-rent/accountant'],
+    ['fiscal', '/app/short-rent/fiscal/reports'],
+    ['fiscal', '/app/short-rent/fiscal'],
     ['revenue', '/app/short-rent/properties/42/pricing?from=sheet'],
     ['crm', '/app/short-rent/crm/guests'],
     ['crm', '/app/short-rent/settings/marketing'],
   ])('opens %s only when the backend grants it', (code, path) => {
     expect(commercialRouteAllowed(base, path)).toBe(false);
     expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: [code] }, path)).toBe(true);
+  });
+
+  it.each(['setup', 'issuer', 'documents', 'documents/123'])('opens the manual fiscal route %s only for an active workspace', (suffix) => {
+    const path = `/app/short-rent/fiscal/${suffix}`;
+    expect(commercialRouteAllowed(base, path)).toBe(true);
+    expect(commercialRouteAllowed({ ...base, workspaceSubscriptionActive: false }, path)).toBe(false);
   });
 
   it('checks add-ons on deep links to guided setup and their items', () => {

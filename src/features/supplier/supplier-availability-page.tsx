@@ -41,7 +41,7 @@ export function SupplierAvailabilityPage() {
   const conflictsQuery = useSupplierConflicts();
   const hoursQuery = useSupplierHours();
   const freeEventsQuery = usePendingFreeEvents();
-  const syncQuery = useCalendarSyncStatus();
+  const syncQuery = useCalendarSyncStatus(true);
   const updateAvailability = useUpdateSupplierAvailability();
 
   const agenda = agendaQuery.data;

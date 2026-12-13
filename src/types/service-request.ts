@@ -45,6 +45,8 @@ export interface ServiceRequest {
   respondBy?: string | null;
   startedAt?: string | null;
   price?: ServiceRequestPrice;
+  quote?: ServiceRequestQuote | null;
+  paymentAmountCents?: number | null;
   cancelledAt?: string | null;
   cancelledBy?: string | null;
   cancellationReason?: string | null;
@@ -53,6 +55,9 @@ export interface ServiceRequest {
   proposal?: ServiceRequestProposal | null;
   lastRemindedAt?: string | null;
   paymentMode?: string;
+  paymentStatus?: string | null;
+  releaseAtUtc?: string | null;
+  serviceInvoiceNumber?: string | null;
   workPhotos?: ServiceRequestWorkPhoto[];
 
   propertyCity?: string | null;
@@ -248,9 +253,16 @@ interface SupplierRequestPayment {
   needsAmountConfirmation?: boolean;
   canRequest?: boolean;
   canRecordOffline?: boolean;
+  serviceInvoiceNumber?: string | null;
+  commissionInvoiceNumber?: string | null;
+  billingRequiresAttention?: boolean | null;
+  creditNoteCount?: number | null;
 }
 
 export interface SupplierServiceRequest {
+  allowsPhotoInsteadOfReport?: boolean;
+  workPhotos?: ServiceRequestWorkPhoto[];
+  completionNotes?: string | null;
   id: string;
   rentalContext: ServiceRequestRentalContext | 'Showcase';
   status: ServiceRequestStatus;

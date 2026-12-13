@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BrandLogo } from '@/components/shared/brand-logo';
+import { CalendarExport } from './components/calendar-export';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -190,6 +191,7 @@ export function SupplierCalendarSyncPage() {
         </Alert>
       )}
 
+      <CalendarExport enabled={!!syncStatus?.exportEnabled} />
       <Dialog open={showIcalDialog} onOpenChange={setShowIcalDialog}>
         <DialogContent className="max-w-md">
           <DialogHeader>

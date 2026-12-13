@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { delegationKey } from '@/queries/use-fiscal-delegation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { CHECKOUT_CONFIRM_POLL_MS, CHECKOUT_CONFIRM_TIMEOUT_MS, isPaidStatus } from '@/features/billing/billing-utils';
@@ -43,6 +44,9 @@ export function SubscriptionAddonsGroup() {
   }, [pendingCode, timedOut, activated]);
   useEffect(() => {
     if (!activated || !pendingCode) return;
+    if (pendingCode === 'fiscal' || pendingCode === 'sdi') {
+      void client.invalidateQueries({ queryKey: delegationKey(false) });
+    }
     toast.success(t('marketplace.addons.dialog.done', { name: t(`commercial.addons.${pendingCode}.title`) }));
     void Promise.all([
       client.invalidateQueries({ queryKey: ME_QUERY_KEY }),

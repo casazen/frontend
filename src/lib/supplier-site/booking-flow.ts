@@ -1,3 +1,4 @@
+import { billingValid, normalizeBilling, type PrivateBilling } from './private-billing';
 import type { PublicSlot, PublicSupplierService, PublicSupplierServiceDetail } from '@/api/public-supplier.api';
 import type { PublicBookingBody } from '@/api/public-supplier-booking.api';
 import type { BookingParams } from './booking-params';
@@ -28,6 +29,7 @@ export interface BookingDraft {
   floor: string;
   accessNotes: string;
   fullName: string;
+  billing?: PrivateBilling;
   email: string;
   phone: string;
 }
@@ -65,7 +67,8 @@ export type BookingStep = (typeof BOOKING_STEPS)[number];
 
 export const BOOKING_LIMITS = { address: 200, floor: 60, accessNotes: 500, fullName: 100, email: 254, phoneMinDigits: 6, phoneMaxDigits: 15 } as const;
 
-export type DetailsField = 'address' | 'postalCode' | 'floor' | 'accessNotes' | 'fullName' | 'email' | 'phone' | 'consent';
+/** What can be wrong with a field of the last step: the word the person reads is `supplierSite.booking.problems.<field>.<problem>`. */
+export type DetailsField = 'address' | 'postalCode' | 'floor' | 'accessNotes' | 'fullName' | 'email' | 'phone' | 'billing' | 'consent';
 export type FieldProblem = 'required' | 'invalid' | 'tooLong';
 export type DetailsProblems = Partial<Record<DetailsField, FieldProblem>>;
 
@@ -117,6 +120,7 @@ export function validateDetails(draft: BookingDraft, consent: boolean): DetailsP
   const phone = phoneProblem(draft.phone);
   if (phone) problems.phone = phone;
 
+  if (!billingValid(draft.billing)) problems.billing = 'invalid';
   if (!consent) problems.consent = 'required';
   return problems;
 }
@@ -216,6 +220,7 @@ export function toBookingBody(input: BookingBodyInput): PublicBookingBody {
     ...(floor ? { floor } : {}),
     ...(accessNotes ? { accessNotes } : {}),
     fullName: draft.fullName.trim(),
+    billing: normalizeBilling(draft.billing),
     email: draft.email.trim(),
     phone: draft.phone.trim(),
     locale: input.locale.toLowerCase().startsWith('en') ? 'en' : 'it',

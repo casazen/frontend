@@ -17,6 +17,14 @@ const typed: InquiryDraft = {
 afterEach(() => window.localStorage.clear());
 
 describe('the draft of a request on measure on the device (privacy)', () => {
+  it('never persists tax data to this device', () => {
+    writeInquiryDraft('rossi', { ...typed, billing: {
+      fiscalCode: 'RSSMRA85T10A562S', address: 'Via Lago 1', city: 'Como', postalCode: '22100', province: 'CO', countryCode: 'IT',
+    } }, NOW);
+    expect(JSON.stringify(window.localStorage)).not.toContain('RSSMRA85T10A562S');
+    expect(readInquiryDraft('rossi', NOW)?.billing).toBeUndefined();
+  });
+
   it('writeThenRead_SameSupplier_GivesBackWhatWasTyped', () => {
     writeInquiryDraft('rossi', typed, NOW);
 

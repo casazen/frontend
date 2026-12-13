@@ -51,3 +51,12 @@ it('closes the selected completed month and shows the number of invoices created
   expect(await screen.findByText(i18n.t('platformFiscal.created', { count: 2 }))).toBeInTheDocument();
   expect(api.closeMonth).toHaveBeenCalledWith('2025-11');
 });
+
+it('shows confirmed preservation in the staff registry', async () => {
+  const invoice = { ...bill, status: 'delivered', problem: null, sdiPreservedAt: '2026-12-13T10:00:00Z', sdiPreservationReceipt: 'test-receipt' };
+  vi.mocked(api.list).mockResolvedValue({ items: [invoice], total: 1 });
+  vi.mocked(api.detail).mockResolvedValue({ invoice, attempts: [], movements: [], assignedToMe: false });
+  show();
+  fireEvent.click(await screen.findByText(i18n.t('platformFiscal.open')));
+  expect(await screen.findByText(/test-receipt/)).toBeInTheDocument();
+});

@@ -1,3 +1,4 @@
+import { grossCents } from '@/lib/supplier-pricing';
 import type { TFunction } from 'i18next';
 import type { TimelineEvent, TimelineTone } from '@/components/shared/timeline/timeline';
 import { requestWhen } from '@/features/supplier/requests/request-model';
@@ -25,6 +26,7 @@ export type HostPhase =
   | 'scheduled'
   | 'inProgress'
   | 'confirmAmount'
+  | 'retained'
   | 'payOnline'
   | 'payManual'
   | 'paid'
@@ -32,17 +34,18 @@ export type HostPhase =
   | 'cancelled'
   | 'unknown';
 
-export function hostPhaseOf(request: Pick<ServiceRequest, 'status' | 'proposal' | 'price' | 'paymentMode'>): HostPhase {
+export function hostPhaseOf(request: Pick<ServiceRequest, 'status' | 'proposal' | 'price' | 'paymentMode' | 'paymentStatus'>): HostPhase {
   switch (request.status) {
     case 'Richiesto':
       return request.proposal ? 'proposal' : 'waiting';
     case 'PresoInCarico':
-      return 'scheduled';
+      return request.paymentStatus === 'Requested' || request.paymentStatus === 'Failed' ? 'payOnline' : 'scheduled';
     case 'InCorso':
       return 'inProgress';
     case 'Completato':
+      if (request.paymentStatus && !['Requested', 'Failed'].includes(request.paymentStatus)) return 'retained';
       if (request.price?.needsCustomerConfirmation) return 'confirmAmount';
-      return request.paymentMode === 'Online' ? 'payOnline' : 'payManual';
+      return request.paymentMode === 'Online' ? 'payOnline' : request.paymentMode === 'Manual' ? 'payManual' : 'unknown';
     case 'Pagato':
       return 'paid';
     case 'Rifiutato':
@@ -94,8 +97,20 @@ export function notesSnippet(notes: string | null | undefined, maxLength = 90): 
   return sentence.length > maxLength ? `${sentence.slice(0, maxLength - 1).trimEnd()}…` : sentence;
 }
 
-export function priceText(request: Pick<ServiceRequest, 'price'>, locale: string): string | null {
-  const cents = request.price?.amountCents;
+type HostPrice = Pick<ServiceRequest, 'price' | 'paymentAmountCents' | 'quote' | 'paymentMode' | 'supplierContact' | 'status'>;
+
+/** Prefer the actual Stripe total. Only supplier quotes and catalog amounts need the fee. */
+export function isTrustedPrice(request: HostPrice) {
+  return request.supplierContact?.hostOrigin ?? (request.status !== 'Richiesto' && request.paymentMode === 'Manual');
+}
+
+export function hostAmountCents(request: HostPrice): number | null {
+  const net = request.quote?.totalCents ?? request.price?.amountCents;
+  return request.paymentAmountCents ?? (net == null || isTrustedPrice(request) ? net ?? null : grossCents(net));
+}
+
+export function priceText(request: HostPrice, locale: string): string | null {
+  const cents = hostAmountCents(request);
   return cents === null || cents === undefined ? null : formatMoney(cents, locale, request.price?.currency);
 }
 

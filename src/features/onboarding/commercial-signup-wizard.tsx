@@ -179,11 +179,11 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   function choosePlan(tier: BillingPlan['tier']) {
     if (!selection) return;
     const nextAddons = applicableAddons(addonsForTier(catalog.data ?? [], tier, meteredAgency), rentalArea);
-    const kept = allowsExtras(tier) ? selection.addons.filter(code => {
+    const kept = selection.addons.filter(code => {
       const next = nextAddons.find(addon => addon.code === code);
-      if (!next?.purchasable || next.priceMonthly === null) return false;
+      if (!allowsExtras(tier, code) || !next?.purchasable || next.priceMonthly === null) return false;
       return !next.includedInPlans?.includes(selection.planTier) || next.includedInPlans.includes(tier);
-    }) : [];
+    });
     setSelection({ ...selection, planTier: tier, addons: withoutMissingRequirements(kept, nextAddons, tier) });
   }
 
@@ -338,10 +338,12 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                 {!allowsExtras(selection.planTier) && <p className="flex gap-2 rounded-xl bg-[#efe8dc] p-4 text-sm"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t('commercial.proRequired')}</p>}
                 <div className="grid gap-3 sm:grid-cols-2">{optionalAddons.map(addon => {
                   const selected = selection.addons.includes(addon.code);
-                  const disabled = !selected && (!allowsExtras(selection.planTier) || !addon.purchasable || addon.priceMonthly === null);
+                  const missingRequirement = addon.requires?.some(code => !addons.some(required =>
+                    required.code === code && allowsExtras(selection.planTier, code) && required.purchasable && required.priceMonthly != null));
+                  const disabled = !selected && (!allowsExtras(selection.planTier, addon.code) || !addon.purchasable || addon.priceMonthly === null || missingRequirement);
                   return <label key={addon.code} className={`flex gap-3 rounded-xl border bg-white p-5 ${disabled ? 'opacity-70' : 'cursor-pointer hover:border-[#1f3a3d]'} ${selected ? 'ring-1 ring-[#1f3a3d]' : ''}`}>
                     <input type="checkbox" disabled={disabled} checked={selected} onChange={event => setSelection({ ...selection, addons: event.target.checked ? withRequiredAddons([...selection.addons, addon.code], addons) : withoutDependents(selection.addons, addon.code, addons) })} className="mt-1 size-4 shrink-0 accent-[#1f3a3d]" />
-                    <span className="space-y-1"><span className="block text-sm font-semibold">{t(`commercial.addons.${addon.code}.title`)}</span><span className="block text-xs leading-relaxed text-muted-foreground">{t(`commercial.addons.${addon.code}.text`, { count: addon.includedMonthlySends ?? 0 })}</span>{!!addon.requires?.length && <span className="block text-xs text-muted-foreground">{t('commercial.requiresFiscal')}</span>}{allowsExtras(selection.planTier) && <span className="block pt-1 text-xs font-medium">{addon.priceMonthly === null ? t('commercial.pricePending') : !addon.purchasable ? t('commercial.unavailable') : `${money(addon.priceMonthly, addon.currency)}${t(selection.profile === 'agency' ? 'commercial.perRoomMonth' : 'commercial.monthSuffix')}`}{!isAgency && addon.purchasable && addon.pricePerPropertyMonthly != null && <span className="block">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}{t('commercial.perPropertyMonth')}</span>}</span>}</span>
+                    <span className="space-y-1"><span className="block text-sm font-semibold">{t(`commercial.addons.${addon.code}.title`)}</span><span className="block text-xs leading-relaxed text-muted-foreground">{t(`commercial.addons.${addon.code}.text`, { count: addon.includedMonthlySends ?? 0 })}</span>{!!addon.requires?.length && <span className="block text-xs text-muted-foreground">{t('commercial.requiresFiscal')}</span>}{allowsExtras(selection.planTier, addon.code) && <span className="block pt-1 text-xs font-medium">{addon.priceMonthly === null ? t('commercial.pricePending') : !addon.purchasable ? t('commercial.unavailable') : `${money(addon.priceMonthly, addon.currency)}${t(selection.profile === 'agency' ? 'commercial.perRoomMonth' : 'commercial.monthSuffix')}`}{!isAgency && addon.purchasable && addon.pricePerPropertyMonthly != null && <span className="block">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}{t('commercial.perPropertyMonth')}</span>}</span>}</span>
                   </label>;
                 })}</div>
               </section>

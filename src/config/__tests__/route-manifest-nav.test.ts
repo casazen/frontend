@@ -1286,3 +1286,17 @@ describe('route-manifest CRM entries behind the crmMarketing flag (E07/F06/US03/
     expect(modules.map((module) => module.default.name)).toEqual(['CampaignViewerPage', 'GroupDetailPage', 'SocialPage', 'MetaCallbackPage']);
   });
 });
+
+describe('Invoice management by issuer', () => {
+  const flags = { fiscalDocumentIssuance: true, platformFiscalAutomation: true };
+  const host: PermissionPredicate = (ctx, p) => ctx === 'account' && [ORG_BILLING_ADMIN_PERMISSION, 'org.billing.manage'].includes(p);
+  const staff: PermissionPredicate = (ctx, p) => ctx === 'admin' && p === 'admin.jobs.read';
+  it('keeps CasaZen invoices in the staff console', () => {
+    expect(paths(getNavMatchEntries('admin', staff, flags))).toContain('/app/admin/platform-invoices');
+    expect(paths(getNavMatchEntries('admin', host, flags))).not.toContain('/app/admin/platform-invoices');
+  });
+  it('keeps the organization invoices in account administration', () => {
+    expect(paths(getPrimaryNavEntries('account', host, flags))).toContain('/app/account/invoices');
+    expect(paths(getPrimaryNavEntries('account', staff, flags))).not.toContain('/app/account/invoices');
+  });
+});

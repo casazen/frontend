@@ -55,7 +55,7 @@ export function addonsForTier(catalog: CommercialAddon[], tier: PlanTier, metere
     : (tier === 'Pro' || tier === 'Scale') && addon.ownerOffer ? { ...addon, ...addon.ownerOffer } : addon);
 }
 export const signupRentalType = (selection: CommercialSelection): RentalType => selection.rentalArea ?? (selection.profile === 'long-rent' ? 'LongTerm' : 'ShortTerm');
-export const allowsExtras = (tier: PlanTier) => tier !== 'Starter';
+export const allowsExtras = (tier: PlanTier, code?: string) => tier !== 'Starter' || code === 'fiscal' || code === 'sdi';
 export function applicableAddons(addons: CommercialAddon[], area: RentalType) {
   const context = area === 'LongTerm' ? 'long-rent' : 'short-rent';
   return addons.filter(addon => area === 'Both' || addon.context === 'all' || addon.context === context);
@@ -63,10 +63,11 @@ export function applicableAddons(addons: CommercialAddon[], area: RentalType) {
 /** Unknown display prices never become a zero euro promise. Stripe remains authoritative. */
 export function commercialUnitPrice(plan: BillingPlan | undefined, addons: CommercialAddon[], selection: CommercialSelection): number | null {
   if (!plan || !plan.purchasable || plan.priceMonthly <= 0) return null;
+  if (withoutMissingRequirements(selection.addons, addons, selection.planTier).length !== selection.addons.length) return null;
   let total = plan.priceMonthly;
   for (const code of selection.addons) {
     const addon = addons.find(item => item.code === code);
-    if (!addon?.purchasable || addon.priceMonthly === null || addon.currency !== plan.currency) return null;
+    if (!allowsExtras(selection.planTier, code) || !addon?.purchasable || addon.priceMonthly === null || addon.currency !== plan.currency) return null;
     total += addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0);
   }
   return total;

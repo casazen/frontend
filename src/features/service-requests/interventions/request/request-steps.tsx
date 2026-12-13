@@ -1,5 +1,6 @@
 import { ServiceCover } from '@/components/shared/service-catalog/service-cover';
 import type { Booking } from '@/types';
+import { commissionCents, grossCents } from '@/lib/supplier-pricing';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { isAxiosError } from 'axios';
 import type { TFunction } from 'i18next';
@@ -18,13 +19,14 @@ import { Select } from '@/components/ui/select';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled } from '@/config/feature-flags';
+import { stayDateOf } from '@/features/bookings/lib/booking-price';
 import { stayOptionLabel } from '@/features/service-requests/lib/stays';
 import { formatPrice } from '@/features/supplier/services/lib/service-labels';
 import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { getHttpStatus, getProblemCode } from '@/lib/api-errors';
 import { getServiceCategoryLabel } from '@/lib/i18n-labels';
-import { formatStayDate, todayInRome } from '@/lib/stay-dates';
+import { formatStayDate, romeWallClock, todayInRome } from '@/lib/stay-dates';
 import { formatWorkDuration } from '@/lib/work-duration';
 import { useHostSupplierServices, useHostSupplierSlots } from '@/queries/use-host-supplier-catalog';
 import { useProperties } from '@/queries/use-properties';
@@ -69,13 +71,13 @@ function CatalogProblem({ error }: { error: unknown }) {
   );
 }
 
-function serviceDescription(service: HostSupplierService, t: TFunction, language: string): string {
+function serviceDescription(service: HostSupplierService, t: TFunction, language: string, trusted: boolean): string {
   const duration = service.durationMinutes === null ? t('requestWizard.who.noDuration') : formatWorkDuration(service.durationMinutes, t);
-  const price = formatPrice(service, t, language);
+  const price = formatPrice({ ...service, priceFromCents: service.priceFromCents == null ? null : trusted ? service.priceFromCents : grossCents(service.priceFromCents) }, t, language);
   return `${duration} · ${price}`;
 }
 
-function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
+function ServiceChoices({ window, trusted }: { window: TurnoverWindow | null; trusted: boolean }) {
   const { t, i18n } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [supplierOrgId, propertyId, category, serviceId, serviceName] = useWatch({
@@ -135,7 +137,7 @@ function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
             onChange={() => (serviceId === service.id ? undefined : applyService(service))}
             media={<ServiceCover name={service.name} category={service.category} photo={service.photoUrl} />}
             title={service.name}
-            description={serviceDescription(service, t, i18n.language)}
+            description={serviceDescription(service, t, i18n.language, trusted)}
             data-testid={`request-service-${service.id}`}
           />
         ))}
@@ -154,7 +156,7 @@ function ServiceChoices({ window }: { window: TurnoverWindow | null }) {
   );
 }
 
-function SlotChoices({ window }: { window: TurnoverWindow | null }) {
+function SlotChoices({ window, stay }: { window: TurnoverWindow | null; stay?: Booking }) {
   const { t, i18n } = useTranslation();
   const { control, setValue, formState } = useFormContext<RequestValues>();
   const [supplierOrgId, serviceId, propertyId, day, startTime] = useWatch({
@@ -164,12 +166,20 @@ function SlotChoices({ window }: { window: TurnoverWindow | null }) {
   const slots = useHostSupplierSlots(supplierOrgId, serviceId, propertyId, day, true);
   const [showEvery, setShowEvery] = useState(false);
 
-  const free = useMemo(() => slotsOfDay(slots.data?.slots ?? [], day), [slots.data, day]);
+  const eligible = useMemo(() => (slots.data?.slots ?? []).filter(slot => {
+    if (slot.remainingCapacity === 0) return false;
+    if (!stay) return true;
+    const first = romeWallClock(slot.startUtc)?.date;
+    const last = romeWallClock(new Date(Date.parse(slot.endUtc) - 1))?.date;
+    return first && last && first >= stayDateOf(stay.checkInDate) && last <= stayDateOf(stay.checkOutDate);
+  }), [slots.data, stay]);
+
+  const free = useMemo(() => slotsOfDay(eligible, day), [eligible, day]);
   const advised = useMemo(() => slotsInWindow(free, window), [free, window]);
   const selectedOutsideWindow = Boolean(startTime) && free.some(slot => slot.time === startTime) && !advised.some(slot => slot.time === startTime);
   const filtered = window !== null && advised.length > 0 && !showEvery && !selectedOutsideWindow;
   const shown = filtered ? advised : free;
-  const nearby = useMemo(() => daysWithSlots(slots.data?.slots ?? []).filter((candidate) => candidate > day).slice(0, 4), [slots.data, day]);
+  const nearby = useMemo(() => daysWithSlots(eligible).filter((candidate) => candidate > day).slice(0, 4), [eligible, day]);
   const dayText = formatStayDate(day, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' });
 
   useEffect(() => {
@@ -229,7 +239,9 @@ function SlotChoices({ window }: { window: TurnoverWindow | null }) {
               key={slot.startUtc}
               type="button"
               aria-pressed={startTime === slot.time}
-              aria-label={t('requestWizard.who.slot', { from: slot.time, to: slot.endTime })}
+              aria-label={[t('requestWizard.who.slot', { from: slot.time, to: slot.endTime }),
+                slot.remainingCapacity != null ? t('supplier.agenda.hours.remaining', { count: slot.remainingCapacity }) : null,
+              ].filter(Boolean).join(', ')}
               onClick={() => pick(slot.time)}
               data-testid={`request-slot-${slot.time}`}
               className={
@@ -239,6 +251,9 @@ function SlotChoices({ window }: { window: TurnoverWindow | null }) {
               }
             >
               {slot.time}
+              {slot.remainingCapacity != null && (
+                <span className="block text-xs">{t('supplier.agenda.hours.remaining', { count: slot.remainingCapacity })}</span>
+              )}
               <span className="block text-xs font-normal opacity-80" aria-hidden="true">
                 {t('requestWizard.who.until', { to: slot.endTime })}
               </span>
@@ -301,10 +316,10 @@ function CustomTime() {
   );
 }
 
-function TimeChoices({ window }: { window: TurnoverWindow | null }) {
+function TimeChoices({ window, stay }: { window: TurnoverWindow | null; stay?: Booking }) {
   const { control } = useFormContext<RequestValues>();
   const [serviceId, serviceMinutes] = useWatch({ control, name: ['serviceId', 'serviceMinutes'] });
-  return timedByHost({ serviceId, serviceMinutes }) ? <CustomTime /> : <SlotChoices window={window} />;
+  return timedByHost({ serviceId, serviceMinutes }) ? <CustomTime /> : <SlotChoices window={window} stay={stay} />;
 }
 
 export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => void; linkedStay?: Booking }) {
@@ -324,6 +339,11 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
     ? turnoverWindow(day, stays, { checkOutBy, checkInFrom })
     : null, [category, day, stays, checkOutBy, checkInFrom]);
   const stayField = register('bookingId');
+  const bookingId = useWatch({ control, name: 'bookingId' });
+  const linked = stays.find((candidate) => candidate.id === bookingId);
+  const today = todayInRome();
+  const minDay = linked && stayDateOf(linked.checkInDate) > today ? stayDateOf(linked.checkInDate) : today;
+  const maxDay = linked ? stayDateOf(linked.checkOutDate) : undefined;
   const notAvailable = supplierOrgId !== '' && suppliers.isSuccess && !suppliers.data.items.some((supplier) => supplier.orgId === supplierOrgId);
 
   useEffect(() => {
@@ -349,14 +369,35 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
       ) : null}
 
       <PlainSection title={t('requestWizard.details.service')}>
-        <ServiceChoices window={window} />
+        <ServiceChoices window={window} trusted={suppliers.data?.items.find(s => s.orgId === supplierOrgId)?.hostOrigin === true} />
       </PlainSection>
+
+      <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
+        <Select
+          data-testid="request-stay"
+          {...stayField}
+          onChange={(event) => {
+            void stayField.onChange(event);
+            const stay = stays.find((candidate) => candidate.id === event.target.value);
+            // Default to the departure day for turnover work.
+            if (stay) setValue('day', dayForStay(stay.checkOutDate), { shouldDirty: true });
+          }}
+        >
+          <option value="">{t('requestWizard.when.stayNone')}</option>
+          {bookingId && !linked ? <option value={bookingId} disabled>{t('requestWizard.errors.stayMismatch')}</option> : null}
+          {stays.map((stay) => (
+            <option key={stay.id} value={stay.id}>
+              {stayOptionLabel(stay, t, i18n.language)}
+            </option>
+          ))}
+        </Select>
+      </Field>
 
       {supplierOrgId !== '' && serviceId !== '' ? (
         <PlainSection title={t('requestWizard.details.when')}>
           <div className="space-y-4">
             <Field label={t('requestWizard.when.day')} error={formState.errors.day}>
-              <Input type="date" min={todayInRome()} data-testid="request-day" {...register('day')} />
+              <Input type="date" min={minDay} max={maxDay} data-testid="request-day" {...register('day')} />
             </Field>
             {window ? (
               <p className="flex items-start gap-2 rounded-md bg-muted p-3 text-sm" data-testid="request-window">
@@ -366,7 +407,11 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
                 </span>
               </p>
             ) : null}
-            <TimeChoices window={window} />
+            {bookingId && !linked ? (
+              <Alert variant="warning">{t('requestWizard.errors.stayMismatch')}</Alert>
+            ) : maxDay && (day < minDay || day > maxDay) ? (
+              <Alert variant="warning" data-testid="request-outside-stay">{t('requestWizard.errors.outsideStay')}</Alert>
+            ) : <TimeChoices window={window} stay={linked} />}
           </div>
         </PlainSection>
       ) : null}
@@ -401,26 +446,6 @@ export function DetailsStep({ goTo, linkedStay }: { goTo: (stepId: string) => vo
       >
         <Textarea rows={4} maxLength={REQUEST_NOTES_MAX} data-testid="request-notes" {...register('notes')} />
       </Field>
-
-      <Field label={t('requestWizard.when.stay')} hint={t('requestWizard.when.stayHint')} optional error={formState.errors.bookingId}>
-        <Select
-          data-testid="request-stay"
-          {...stayField}
-          onChange={(event) => {
-            void stayField.onChange(event);
-            const stay = stays.find((candidate) => candidate.id === event.target.value);
-            // The work is on the day the guests leave, unless the host says otherwise above.
-            if (stay) setValue('day', dayForStay(stay.checkOutDate), { shouldDirty: true });
-          }}
-        >
-          <option value="">{t('requestWizard.when.stayNone')}</option>
-          {stays.map((stay) => (
-            <option key={stay.id} value={stay.id}>
-              {stayOptionLabel(stay, t, i18n.language)}
-            </option>
-          ))}
-        </Select>
-      </Field>
     </div>
   );
 }
@@ -432,13 +457,18 @@ function endTime(start: string, minutes: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
-function priceLine(values: RequestValues, t: TFunction, language: string): string {
+function priceLine(values: RequestValues, t: TFunction, language: string, trusted: boolean): string {
   if (!isCatalogService(values.serviceId)) return t('requestWizard.review.priceTbd');
-  if (values.serviceEstimateCents !== null) return t('requestWizard.review.priceEstimate', { price: formatMoney(values.serviceEstimateCents, language) });
+  if (trusted && values.serviceEstimateCents !== null) return formatMoney(values.serviceEstimateCents, language);
+  if (values.serviceEstimateCents !== null) return t('requestWizard.review.priceEstimate', {
+    price: formatMoney(grossCents(values.serviceEstimateCents), language),
+    net: formatMoney(values.serviceEstimateCents, language),
+    fee: formatMoney(commissionCents(values.serviceEstimateCents), language),
+  });
   if (values.serviceRequiresQuote) return t('requestWizard.review.priceQuote');
   if (values.servicePriceFromCents !== null) {
     return t('requestWizard.review.priceFrom', {
-      price: formatPrice({ requiresQuote: false, priceFromCents: values.servicePriceFromCents, priceUnit: values.servicePriceUnit as HostSupplierService['priceUnit'] }, t, language),
+      price: formatPrice({ requiresQuote: false, priceFromCents: trusted ? values.servicePriceFromCents : grossCents(values.servicePriceFromCents), priceUnit: values.servicePriceUnit as HostSupplierService['priceUnit'] }, t, language),
     });
   }
   return t('requestWizard.review.priceTbd');
@@ -476,6 +506,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
   const values = useWatch({ control }) as RequestValues;
   const properties = useProperties({ mode: 'short' });
   const { stays } = useUpcomingStays(values.propertyId, linkedStay);
+  const supplier = useSuppliersByProperty(values.propertyId, values.category).data?.items.find(s => s.orgId === values.supplierOrgId);
 
   const property = (Array.isArray(properties.data) ? properties.data : []).find((candidate) => candidate.id === values.propertyId);
   const stay = stays.find((candidate) => candidate.id === values.bookingId);
@@ -515,7 +546,7 @@ export function ReviewStep({ linkedStay }: { linkedStay?: Booking }) {
       value: stay ? stayOptionLabel(stay, t, i18n.language) : t('requestWizard.review.houseOnly'),
       stepId: 'details',
     },
-    { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language) },
+    { id: 'price', label: t('requestWizard.review.price'), value: priceLine(values, t, i18n.language, supplier?.hostOrigin === true) },
   ];
 
   return (

@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { AxiosError, type AxiosResponse } from 'axios';
 import i18n from '@/i18n/config';
+import { delegationKey } from '@/queries/use-fiscal-delegation';
 import type { OrgAddon } from '@/types';
 import { SubscriptionAddonsGroup } from '../addons/subscription-addons-group';
 
@@ -49,8 +50,7 @@ const ADDONS: OrgAddon[] = [
   { ...base, code: 'ai', state: 'unavailable', reason: 'plan_too_low' },
 ];
 
-function renderGroup() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+function renderGroup(client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })) {
   return render(
     <QueryClientProvider client={client}>
       <I18nextProvider i18n={i18n}>
@@ -130,6 +130,29 @@ describe('SubscriptionAddonsGroup', () => {
     await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith(paymentUrl));
     expect(toast.success).not.toHaveBeenCalled();
     expect(screen.getByTestId('marketplace-addon-revenue-status')).toHaveTextContent('Non attivo');
+  });
+
+  it('carries the Starter quote from the Marketplace to purchase and shows the SDI prerequisite', async () => {
+    api.getSubscription.mockResolvedValue({ planTier: 'Starter', status: 'active', enabledAddons: [] });
+    api.getOrgAddons.mockResolvedValue([
+      { ...base, code: 'fiscal', priceMonthly: 5 },
+      { ...base, code: 'sdi', state: 'unavailable', reason: 'requires_other', requires: ['fiscal'] },
+      { ...base, code: 'revenue', state: 'unavailable', reason: 'plan_too_low' },
+    ]);
+    api.buyOrgAddon.mockResolvedValue({ status: 'processing' });
+    const client = new QueryClient();
+    client.setQueryData(delegationKey(false), {});
+    renderGroup(client);
+
+    fireEvent.click(await screen.findByTestId('marketplace-addon-fiscal-action'));
+    expect(screen.getByTestId('marketplace-addon-sdi-reason')).toHaveTextContent('Documenti fiscali');
+    expect(screen.queryByTestId('marketplace-addon-revenue-action')).toBeNull();
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: "Aggiungi all'abbonamento" }));
+    await waitFor(() => expect(api.buyOrgAddon).toHaveBeenCalledWith('fiscal', { planTier: 'Starter', unitPriceMonthly: 5, quantity: 1, perUnitUsage: false }));
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(client.getQueryState(delegationKey(false))?.isInvalidated).toBe(false);
+    api.getSubscription.mockResolvedValue({ planTier: 'Starter', status: 'active', enabledAddons: ['fiscal'] });
+    await waitFor(() => expect(client.getQueryState(delegationKey(false))?.isInvalidated).toBe(true));
   });
 
   it('sends an agency to its plan to review the agency pricing before purchase', async () => {

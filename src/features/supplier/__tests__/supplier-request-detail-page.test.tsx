@@ -16,6 +16,7 @@ const supplierApi = vi.hoisted(() => ({ fetchSupplierInboxItem: vi.fn(), fetchSu
 const requestsApi = vi.hoisted(() => ({
   takeServiceRequest: vi.fn(),
   completeServiceRequest: vi.fn(),
+  uploadServiceRequestPhoto: vi.fn(),
   rejectServiceRequest: vi.fn(),
 }));
 
@@ -44,6 +45,7 @@ const NEW_REQUEST: SupplierServiceRequestDetail = {
   id: ID,
   rentalContext: 'ShortRent',
   status: 'Richiesto',
+  price: { amountCents: 20_000, basis: 'estimated' },
   category: 'cleaning',
   urgency: 'High',
   notes: 'Cambio biancheria per 4 persone',
@@ -68,6 +70,8 @@ const NEW_REQUEST: SupplierServiceRequestDetail = {
 const TAKEN_REQUEST: SupplierServiceRequestDetail = {
   ...NEW_REQUEST,
   status: 'PresoInCarico',
+  paymentMode: 'Online',
+  payment: { status: 'Held', amountCents: 22_000, commissionCents: 2_000, netCents: 20_000 },
   takenAt: '2026-09-24T23:30:00Z',
   address: 'Via dei Fori Imperiali 12',
   contactDisclosed: true,
@@ -181,6 +185,49 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     expect(screen.getByTestId('supplier-request-client').querySelector('[data-monogram]')).toBeNull();
   });
 
+  it('does not submit a future excursion, even from the quick completion action', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'excursions', scheduledEnd: '2099-12-15T12:00:00Z' });
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('2099');
+    expect(screen.queryByTestId('completion-confirm')).not.toBeInTheDocument();
+    expect(requestsApi.completeServiceRequest).not.toHaveBeenCalled();
+  });
+
+  it('requires an excursion report and sends the trimmed text', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, category: 'excursions', scheduledEnd: '2021-12-15T12:00:00Z' });
+    requestsApi.completeServiceRequest.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    const confirm = await screen.findByTestId('completion-confirm');
+    const notes = within(screen.getByRole('dialog')).getByRole('textbox');
+    fireEvent.change(notes, { target: { value: '..........' } });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(notes, { target: { value: '  Escursione conclusa  ' } });
+    fireEvent.click(confirm);
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, 'Escursione conclusa'));
+  });
+
+  it('waits for the private work photo before completing a cleaning job', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, allowsPhotoInsteadOfReport: true });
+    requestsApi.uploadServiceRequestPhoto.mockRejectedValueOnce(new Error('upload failed')).mockResolvedValueOnce(undefined);
+    requestsApi.completeServiceRequest.mockResolvedValue({});
+    renderPage();
+
+    fireEvent.click(await screen.findByTestId('supplier-request-complete'));
+    const dialog = await screen.findByRole('dialog');
+    const photo = new File(['photo'], 'work.jpg', { type: 'image/jpeg' });
+    fireEvent.change(dialog.querySelector('input[type="file"]')!, { target: { files: [photo] } });
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await within(dialog).findByRole('alert');
+    expect(requestsApi.completeServiceRequest).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, undefined));
+    expect(requestsApi.uploadServiceRequestPhoto).toHaveBeenCalledWith(ID, photo);
+  });
+
   describe('in a browser outside Italy', () => {
     withBrowserTimeZone('America/New_York');
 
@@ -219,7 +266,10 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
       .mockResolvedValue({ ...TAKEN_REQUEST, status: 'Completato' });
     renderPage();
     fireEvent.click(await screen.findByTestId('supplier-request-complete'));
-    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, undefined));
+    const report = within(await screen.findByRole('dialog')).getByRole('textbox');
+    fireEvent.change(report, { target: { value: 'Pulizia e cambio biancheria' } });
+    fireEvent.click(screen.getByTestId('completion-confirm'));
+    await waitFor(() => expect(requestsApi.completeServiceRequest).toHaveBeenCalledWith(ID, 'Pulizia e cambio biancheria'));
     await waitFor(() => expect(screen.queryByTestId('supplier-request-complete')).not.toBeInTheDocument());
   });
 

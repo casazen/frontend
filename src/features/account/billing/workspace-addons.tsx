@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { delegationKey } from '@/queries/use-fiscal-delegation';
 import { useTranslation } from 'react-i18next';
 import { BillingApi } from '@/api/billing.api';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
@@ -60,6 +61,9 @@ export function WorkspaceAddons({ subscription, rentalType, pricesIncludeVat }: 
   useEffect(() => {
     if (!pendingCode) return;
     if (!waiting) {
+      if (pendingCode === 'fiscal' || pendingCode === 'sdi') {
+        void client.invalidateQueries({ queryKey: delegationKey(false) });
+      }
       void client.invalidateQueries({ queryKey: ME_QUERY_KEY }).then(() => {
         // A later removal of the module is a new subscription state, not a pending purchase.
         setPendingCode(code => code === pendingCode ? undefined : code);
@@ -89,7 +93,7 @@ export function WorkspaceAddons({ subscription, rentalType, pricesIncludeVat }: 
   };
   const modules = applicableAddons(addonsForTier(catalog.data ?? [], tier, metered), rentalType);
   const canPurchase = (addon: CommercialAddon) =>
-    !enabled.includes(addon.code) && !addon.includedInPlans?.includes(tier) && allowsExtras(tier)
+    !enabled.includes(addon.code) && !addon.includedInPlans?.includes(tier) && allowsExtras(tier, addon.code)
     && (addon.requires ?? []).every(required => enabled.includes(required))
     && (!(addon.pricePerPropertyMonthly && addon.pricePerPropertyMonthly > 0) || (properties ?? 0) > 0)
     && addon.purchasable && addon.priceMonthly != null && addon.priceMonthly > 0 && (metered || (quantity ?? 0) > 0)

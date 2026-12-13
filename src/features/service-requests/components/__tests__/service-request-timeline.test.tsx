@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { toast } from 'sonner';
 import i18n from '@/i18n/config';
 import { romeWallTimeToUtc } from '@/lib/stay-dates';
 import type { ServiceRequest, ServiceRequestHistoryEntry } from '@/types/service-request';
@@ -126,10 +125,6 @@ function renderTimeline(props: Partial<React.ComponentProps<typeof ServiceReques
       </QueryClientProvider>
     </I18nextProvider>,
   );
-}
-
-function problem(status: number, code: string, detail: string) {
-  return Object.assign(new Error(detail), { isAxiosError: true, response: { status, data: { code, detail } } });
 }
 
 function toggleClosed() {
@@ -430,65 +425,8 @@ describe('ServiceRequestTimeline (SU-09, A4-28)', () => {
     expect(drawer.open).not.toHaveBeenCalled();
     expect(screen.getByTestId('location')).toHaveTextContent('/app/long-rent/service-requests/sr-1');
   });
-
-  it('ServiceRequestTimeline_MarkPaid_AsksForConfirmationBeforeCallingTheApi', async () => {
-    renderTimeline({ requests: [COMPLETED] });
-
-    fireEvent.click(screen.getByTestId('mark-paid-sr-1'));
-
-    const dialog = await screen.findByTestId('mark-paid-dialog');
-    expect(api.markServiceRequestPaid).not.toHaveBeenCalled();
-    expect(dialog).toHaveTextContent('Pulizie Express Srl');
-    expect(dialog).toHaveTextContent('Pulizie');
-    expect(dialog).toHaveTextContent('CasaZen non effettua il pagamento');
-    expect(within(dialog).getByTestId('mark-paid-warning')).toHaveTextContent('non si può annullare');
-
-    fireEvent.click(within(dialog).getByTestId('mark-paid-confirm'));
-
-    await waitFor(() => expect(api.markServiceRequestPaid).toHaveBeenCalledTimes(1));
-    expect(api.markServiceRequestPaid).toHaveBeenCalledWith('sr-1');
-    expect(api.markLongRentServiceRequestPaid).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByTestId('mark-paid-dialog')).not.toBeInTheDocument());
-    expect(toast.success).toHaveBeenCalledWith('Segnato come pagato');
-  });
-
-  it('ServiceRequestTimeline_MarkPaidCancelled_CallsNothingAndKeepsTheButton', async () => {
-    renderTimeline({ requests: [COMPLETED] });
-    fireEvent.click(screen.getByTestId('mark-paid-sr-1'));
-
-    fireEvent.click(await screen.findByTestId('mark-paid-cancel'));
-
-    await waitFor(() => expect(screen.queryByTestId('mark-paid-dialog')).not.toBeInTheDocument());
-    expect(api.markServiceRequestPaid).not.toHaveBeenCalled();
-    expect(screen.getByTestId('mark-paid-sr-1')).toBeEnabled();
-  });
-
-  it('ServiceRequestTimeline_MarkPaidLongRent_ConfirmsThenUsesTheLongRentApi', async () => {
-    renderTimeline({ requests: [{ ...COMPLETED, rentalContext: 'LongRent', bookingId: null }], context: 'long-rent' });
-
-    fireEvent.click(screen.getByTestId('mark-paid-sr-1'));
-    expect(api.markLongRentServiceRequestPaid).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByTestId('mark-paid-confirm'));
-
-    await waitFor(() => expect(api.markLongRentServiceRequestPaid).toHaveBeenCalledWith('sr-1'));
-    expect(api.markServiceRequestPaid).not.toHaveBeenCalled();
-  });
-
-  it('ServiceRequestTimeline_MarkPaidRefused_ShowsTheServerMessageAndKeepsTheDialogOpenForARetry', async () => {
-    api.markServiceRequestPaid.mockRejectedValue(
-      problem(422, 'service_request_invalid_transition', 'La richiesta non può essere segnata come pagata.'),
-    );
-    renderTimeline({ requests: [COMPLETED] });
-    fireEvent.click(screen.getByTestId('mark-paid-sr-1'));
-
-    fireEvent.click(await screen.findByTestId('mark-paid-confirm'));
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('La richiesta non può essere segnata come pagata.'));
-    expect(screen.getByTestId('mark-paid-dialog')).toBeInTheDocument();
-    expect(toast.success).not.toHaveBeenCalled();
-  });
-
   it.each([
+    ['Completato', COMPLETED],
     ['Richiesto', BASE],
     ['Pagato', PAID],
     ['Rifiutato', REJECTED],

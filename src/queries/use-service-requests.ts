@@ -93,6 +93,12 @@ export function useLongRentServiceRequests(propertyId?: string) {
 
 const PAYMENT_POLL_MS = 4000;
 
+// The request remains scheduled after Stripe has collected the money. Only the payment changes to Held.
+function awaitingPayment(request?: ServiceRequest) {
+  return request && (request.status === 'PresoInCarico' || request.status === 'Completato')
+    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
+}
+
 export function useAllLongRentServiceRequests(view?: ServiceRequestHostView) {
   return useQuery({
     queryKey: [SERVICE_REQUESTS_KEY, 'long-rent', 'all', view ?? 'all'],
@@ -107,7 +113,7 @@ export function useLongRentServiceRequest(id: string, options: { poll?: boolean 
     queryFn: () => fetchLongRentServiceRequest(id),
     enabled: id !== '',
     refetchOnMount: 'always',
-    refetchInterval: (query) => (options.poll && query.state.data?.status !== 'Pagato' ? PAYMENT_POLL_MS : false),
+    refetchInterval: (query) => (options.poll && awaitingPayment(query.state.data) ? PAYMENT_POLL_MS : false),
   });
 }
 
@@ -200,7 +206,7 @@ export function useIntervention(id: string, options: { poll?: boolean } = {}) {
     queryFn: () => fetchIntervention(id),
     enabled: id !== '',
     refetchOnMount: 'always',
-    refetchInterval: (query) => (options.poll && query.state.data?.status !== 'Pagato' ? PAYMENT_POLL_MS : false),
+    refetchInterval: (query) => (options.poll && awaitingPayment(query.state.data) ? PAYMENT_POLL_MS : false),
   });
 }
 

@@ -1,3 +1,4 @@
+import { billingValid, normalizeBilling, type PrivateBilling } from './private-billing';
 import type { PublicInquiryBody } from '@/api/public-supplier-inquiry.api';
 import { emailProblem, fullNameProblem, phoneProblem, type DraftComune, type FieldProblem } from './booking-flow';
 
@@ -6,6 +7,7 @@ export interface InquiryDraft {
   comune?: DraftComune | null;
   message: string;
   fullName: string;
+  billing?: PrivateBilling;
   email: string;
   phone: string;
 }
@@ -14,7 +16,8 @@ export const EMPTY_INQUIRY_DRAFT: InquiryDraft = { service: null, message: '', f
 
 export const INQUIRY_LIMITS = { messageMin: 10, messageMax: 1000 } as const;
 
-export type InquiryField = 'message' | 'comune' | 'fullName' | 'email' | 'phone' | 'consent';
+export type InquiryField = 'message' | 'comune' | 'fullName' | 'email' | 'phone' | 'billing' | 'consent';
+/** `tooShort`: fewer than ten characters, or no letter or digit in them. */
 export type InquiryProblem = FieldProblem | 'tooShort';
 export type InquiryProblems = Partial<Record<InquiryField, InquiryProblem>>;
 
@@ -38,6 +41,7 @@ export function validateInquiry(draft: InquiryDraft, hasComune: boolean, consent
   if (email) problems.email = email;
   const phone = phoneProblem(draft.phone);
   if (phone) problems.phone = phone;
+  if (!billingValid(draft.billing)) problems.billing = 'invalid';
   if (!consent) problems.consent = 'required';
   return problems;
 }
@@ -60,6 +64,7 @@ export function toInquiryBody(input: InquiryBodyInput): PublicInquiryBody {
     city: comune.name,
     message: normalizedMessage(draft.message),
     fullName: draft.fullName.trim(),
+    billing: normalizeBilling(draft.billing),
     email: draft.email.trim(),
     phone: draft.phone.trim(),
     locale: input.locale.toLowerCase().startsWith('en') ? 'en' : 'it',

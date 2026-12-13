@@ -89,8 +89,12 @@ else
   dotnet build "$RUNNER/GoldenJourney.Backend.csproj" -c Release "-p:E2EBackendDir=$BACKEND_DIR" "${BUILD_ARGS[@]}"
   BACKEND_CMD=(dotnet "$RUNNER/bin/Release/net10.0/GoldenJourney.Backend.dll" "$API_PORT" "$STACK_DIR/subscriptions")
 fi
+# The official-source allowlist rejects local URLs before any HTTP request. This exercises the missing-index fallback
+# without keeping the test email and webhook workers waiting for live MEF downloads.
 env ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="http://localhost:$API_PORT" \
   "ASPNETCORE_TEST_CONTENTROOT_CASAZEN_WEB=$BACKEND_DIR/Casazen.Web" \
+  "OfficialReferenceData__MefNuovaAtCatalogUrl=http://localhost:$MAIL_PORT/__mef/catalog" \
+  "OfficialReferenceData__MefNuovaAtCsvUrl=http://localhost:$MAIL_PORT/__mef/index.csv" \
   "ConnectionStrings__DefaultConnection=$CONN" \
   "Stripe__WebhookSecret=${STRIPE_TEST_WEBHOOK_SECRET:-whsec_e2e_commercial_signup_secret}" \
   "Billing__Prices__Starter=price_e2e_starter" "Billing__Display__Starter__PriceMonthly=10" \

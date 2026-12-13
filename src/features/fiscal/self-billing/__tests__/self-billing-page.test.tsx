@@ -9,6 +9,7 @@ import * as fiscalApi from '@/api/fiscal-documents.api';
 import * as api from '@/api/self-billing.api';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import type { FiscalDocumentSdiState, SelfBillingDetail, SelfBillingGeneration, SelfBillingListItem } from '@/types';
 import { SelfBillingPage } from '../self-billing-page';
 
@@ -123,6 +124,8 @@ const generation = (overrides: Partial<SelfBillingGeneration> = {}): SelfBilling
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { retry: false } } });
+  client.setQueryDefaults(['me'], { gcTime: Infinity });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(SelfBillingPage))));
 }
 

@@ -50,15 +50,16 @@ function DetailSkeleton({ label }: { label: string }) {
 
 interface InterventionDetailProps {
   request: ServiceRequest;
+  actions: ReturnType<typeof useInterventionActions>;
   returned: 'sent' | 'failed' | null;
 }
 
-function InterventionDetail({ request, returned }: InterventionDetailProps) {
+function InterventionDetail({ request, returned, actions }: InterventionDetailProps) {
   const { t, i18n } = useTranslation();
   const permissions = useHostPermissions();
-  const actions = useInterventionActions();
   const paymentSent = actions.paymentSent || returned === 'sent';
-  const awaitingStripe = paymentSent && request.status === 'Completato';
+  const awaitingStripe = paymentSent && (request.status === 'PresoInCarico' || request.status === 'Completato')
+    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
 
   const title = requestTitle(request, t);
   const when = whenText(request, i18n.language, t, true);
@@ -101,7 +102,8 @@ function InterventionDetail({ request, returned }: InterventionDetailProps) {
         </Alert>
       ) : null}
 
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={paymentSent} />
+      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
+      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={awaitingStripe} />
 
       <HostGuaranteePanel context="short-rent" request={request} canAct={permissions.canRequest} />
 
@@ -136,7 +138,8 @@ function InterventionPage({ id }: { id: string }) {
   const [searchParams] = useSearchParams();
   const [outcome] = useState(() => clientStatusFromRedirect(searchParams.get('redirect_status')));
   const returned = outcome === 'succeeded' || outcome === 'processing' ? 'sent' : outcome === 'failed' ? 'failed' : null;
-  const { data: request, isLoading, isError, error, refetch } = useIntervention(id, { poll: returned === 'sent' });
+  const actions = useInterventionActions();
+  const { data: request, isLoading, isError, error, refetch } = useIntervention(id, { poll: actions.paymentSent || returned === 'sent' });
 
   if (isLoading) return <DetailSkeleton label={t('interventions.detail.loading')} />;
 
@@ -163,5 +166,5 @@ function InterventionPage({ id }: { id: string }) {
     );
   }
 
-  return <InterventionDetail request={request} returned={returned} />;
+  return <InterventionDetail request={request} returned={returned} actions={actions} />;
 }

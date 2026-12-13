@@ -1,3 +1,4 @@
+import { HostPriceBreakdown } from '../host-price-breakdown';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,6 +26,7 @@ import type { ServicePaymentSession, ServiceRequest } from '@/types/service-requ
 import { MarkPaidDialog } from '../components/mark-paid-dialog';
 import { ServiceRequestForm } from '../components/service-request-form';
 import { HostGuaranteePanel } from '../guarantee/host-guarantee-panel';
+import { InterventionPhotos } from '../interventions/intervention-parts';
 import { CancelLongRentRequestDialog } from './cancel-long-rent-request-dialog';
 import { RequestNextStep } from './long-rent-request-next-step';
 import { canCancelRequest, historyEvents, PRICE_BASIS_KEYS, priceText, whenText } from './long-rent-request-model';
@@ -81,12 +83,13 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   const markPaid = useMarkLongRentServiceRequestPaid();
   const createSession = useCreateLongRentPaymentSession();
   const [session, setSession] = useState<ServicePaymentSession | null>(null);
-  const awaitingStripe = paymentSent && request.status === 'Completato';
+  const awaitingStripe = paymentSent && (request.status === 'PresoInCarico' || request.status === 'Completato')
+    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
 
   const title = requestTitle(request, t);
   const when = whenText(request, language, t, true);
   const price = priceText(request, language);
-  const basis = request.price?.basis;
+  const basis = request.quote ? 'quoted' : request.price?.basis;
   const basisKey = basis && Object.prototype.hasOwnProperty.call(PRICE_BASIS_KEYS, basis) ? PRICE_BASIS_KEYS[basis] : null;
   const paymentMode = PAYMENT_MODE_KNOWN.has(request.status) && request.paymentMode ? PAYMENT_MODE_KEYS[request.paymentMode] : undefined;
   const urgency = URGENCY_KEYS[request.urgency];
@@ -124,6 +127,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
         </Alert>
       ) : null}
 
+      {request.serviceInvoiceNumber ? <p>{t('supplier.requests.payment.saleInvoice')} · {request.serviceInvoiceNumber}</p> : null}
       <RequestNextStep
         request={request}
         canManage={canManage}
@@ -152,6 +156,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
                 <>
                   {price}
                   {basisKey ? <span className="text-foreground/70"> · {t(basisKey)}</span> : null}
+                  <HostPriceBreakdown request={request} />
                 </>
               ) : (
                 t('longRentRequests.detail.priceTbd')
@@ -169,6 +174,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
               </Fact>
             ) : null}
           </Facts>
+          <InterventionPhotos request={request} />
         </PlainSection>
 
         <details className="group min-w-0 rounded-2xl border border-border bg-card px-4 py-2" data-testid="long-rent-request-more">

@@ -1,3 +1,4 @@
+import { SupplierPriceBreakdown } from '../components/supplier-price-breakdown';
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -127,6 +128,7 @@ export function QuoteLinesFields({
             {formatMoney(total, i18n.language, currency)}
           </strong>
         </p>
+        <SupplierPriceBreakdown currency={currency} net={total} />
         {tried && problems.total ? (
           <p role="alert" className="text-sm font-medium text-danger-foreground">
             {t(`${T}.errors.${problems.total}`)}

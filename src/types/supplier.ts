@@ -136,6 +136,7 @@ type SupplierWeekday =
   | 'Sunday';
 
 export interface SupplierHoursBand {
+  capacity?: number | null;
   startMinute: number;
   endMinute: number;
 }
@@ -146,6 +147,7 @@ export interface SupplierAgendaHoursDay {
 }
 
 export interface SupplierHoursResponse {
+  maxJobsPerDay?: number;
   days: SupplierAgendaHoursDay[];
   configuredAt?: string | null;
 }
@@ -247,6 +249,7 @@ export interface SupplierConflictsResponse {
 type SupplierCalendarSyncState = 'None' | 'Syncing' | 'Success' | 'Failure';
 
 export interface CalendarSyncStatus {
+  exportEnabled?: boolean;
   calendarSyncType: string;
   icalFeedUrl?: string | null;
   calendarLastSyncAt?: string | null;

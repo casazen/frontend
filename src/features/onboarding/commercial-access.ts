@@ -30,6 +30,7 @@ export function commercialModuleForPath(path: string): string | null {
   if (/\/automations(?:\/|$)/.test(path)) return 'ai';
   if (/\/settings\/assistant(?:\/|$)/.test(path)) return 'ai';
   if (/\/(?:interventions|service-requests|trusted-suppliers|marketplace\/(?:suppliers|partners)|leases\/[^/]+\/manutenzione)(?:\/|$)/.test(path)) return 'operations';
+  if (/^\/app\/short-rent\/fiscal\/(?:setup|issuer|documents)(?:\/|$|[?#])/.test(path)) return null;
   if (/\/(?:fiscal|accountant|owner-invoices|self-billing|withholding)(?:\/|$)/.test(path)) return 'fiscal';
   if (/\/(?:properties\/[^/]+\/pricing|payments\/revenue|reports)(?:\/|$)/.test(path)) return 'revenue';
   if (/\/(?:crm|settings\/marketing)(?:\/|$)/.test(path)) return 'crm';
