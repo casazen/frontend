@@ -71,6 +71,22 @@ describe('commercial profile and configuration', () => {
     expect(screen.getByRole('checkbox', { name: /Non ancora acquistabile/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /3,00/ })).toBeEnabled();
   });
+  it('keeps Starter checkout available when the catalog includes guest identification', async () => {
+    vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
+      { code: 'identification', context: 'short-rent', priceMonthly: null, currency: 'EUR', purchasable: false, includedInPlans: ['Starter', 'Pro', 'Scale'] },
+    ]);
+    start();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    expect(await screen.findByText('Identificazione ospiti', { selector: 'li' })).toBeVisible();
+    expect(screen.queryByRole('checkbox', { name: /Identificazione ospiti/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
+    expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
+      commercialSignup: expect.objectContaining({ planTier: 'Starter', addons: ['identification'] }),
+    }));
+    expect(await screen.findByRole('button', { name: 'Vai al pagamento sicuro' })).toBeEnabled();
+  });
   it('keeps SDI and its paid fiscal prerequisite on Starter while removing other extras', async () => {
     vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
       { code: 'fiscal', context: 'all', priceMonthly: 5, currency: 'EUR', purchasable: true, ownerOffer: { priceMonthly: 7, purchasable: true } },

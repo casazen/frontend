@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Minus } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { access, ADDONS, addonCost, baseCost, EXAMPLE, LIMITS, validField, type AddonId } from '../site-estimate';
+import { access, ADDONS, addonCost, baseCost, MAX_APARTMENTS, validUnits, type AddonId } from '../site-estimate';
 import { AGENCY_QUOTE_FROM, formatEuro, SITE_ADDON_RATES, SITE_PLANS, type SitePlanId } from '../site-pricing';
 
 type ComparisonProps = {
   units: number;
   onUnits: (units: number) => void;
-  onCalculate: (plan: SitePlanId) => void;
 };
 
 type Row = AddonId | 'pms' | 'ical' | 'owners';
@@ -23,16 +22,7 @@ function Availability({ plan, item, units }: Pick<ComparisonProps, 'units'> & { 
   if (status === 'included') return included;
   if (status === 'unavailable') return no;
   if (plan === 'agency' && units >= AGENCY_QUOTE_FROM) return <span>{t('site.pricing.quote')}</span>;
-  if (item === 'identification') {
-    const { perCheck, nfcSupplement } = SITE_ADDON_RATES.identification;
-    return (
-      <span className="cz-addon-rate">
-        {t('site.calc.perCheck', { amount: euro(perCheck) })}
-        <small>{t('site.calc.nfc', { amount: euro(nfcSupplement) })}</small>
-      </span>
-    );
-  }
-  const cost = addonCost({ ...EXAMPLE, plan, properties: units }, item);
+  const cost = addonCost(plan, units, item);
   if (cost === null) return <span>—</span>;
   const tariff = SITE_ADDON_RATES[item as keyof typeof SITE_ADDON_RATES];
   const unitRate = plan === 'agency' && 'agencyPerProperty' in tariff ? tariff.agencyPerProperty :
@@ -52,10 +42,10 @@ function Availability({ plan, item, units }: Pick<ComparisonProps, 'units'> & { 
 const CAPACITY = ['properties', 'seats'] as const;
 const ROWS: Row[] = ['pms', 'ical', 'owners', ...ADDONS];
 
-export function PlanComparison({ units, onUnits, onCalculate }: ComparisonProps) {
+export function PlanComparison({ units, onUnits }: ComparisonProps) {
   const { t, i18n } = useTranslation();
   const [pair, setPair] = useState<SitePlanId[]>(['pro', 'scale']);
-  const valid = validField('properties', units);
+  const valid = validUnits(units);
   const choose = (index: number, plan: SitePlanId) => {
     const next = [...pair];
     if (pair.includes(plan)) next[1 - index] = pair[index];
@@ -71,7 +61,7 @@ export function PlanComparison({ units, onUnits, onCalculate }: ComparisonProps)
           <p>{t('site.calc.compareIntro')}</p>
         </div>
         <label>{t('site.calc.fields.properties')}
-          <input type="number" inputMode="numeric" min={LIMITS.properties[0]} max={LIMITS.properties[1]}
+          <input type="number" inputMode="numeric" min={1} max={MAX_APARTMENTS}
             value={Number.isFinite(units) ? units : ''} onChange={event => onUnits(event.target.valueAsNumber)} aria-invalid={!valid} />
         </label>
       </div>
@@ -94,9 +84,7 @@ export function PlanComparison({ units, onUnits, onCalculate }: ComparisonProps)
               const amount = baseCost(id, units);
               return (
                 <th scope="col" key={id} data-slot={pair.indexOf(id)}>
-                  <button type="button" onClick={() => onCalculate(id)} aria-label={t('site.calc.choose', { name: names(id) })}>
-                    {names(id)}<ArrowRight size={14} aria-hidden="true" />
-                  </button>
+                  {names(id)}
                   <span>{amount !== null ? formatEuro(amount, i18n.language) : !valid ? '—' :
                     id === 'agency' ? t('site.pricing.quote') : t('site.calc.limit', { amount: formatEuro(monthly, i18n.language) })}</span>
                 </th>
@@ -117,6 +105,7 @@ export function PlanComparison({ units, onUnits, onCalculate }: ComparisonProps)
             <tr key={id} data-highlight={id === 'ai' || undefined}>
               <th scope="row">
                 {t(`site.calc.features.${id}`)}
+                {id === 'identification' && <small>{t('site.calc.native')}</small>}
                 {id === 'sdi' && <small>{t('site.calc.dependency')}</small>}
               </th>
               {SITE_PLANS.map(plan => (

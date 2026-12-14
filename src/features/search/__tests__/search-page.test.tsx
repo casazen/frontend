@@ -111,6 +111,31 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
     vi.clearAllMocks();
   });
 
+  it('uses listed destinations for shortcuts and carries the stay to the new location', async () => {
+    vi.mocked(publicSiteSearchApi.getPlatformDestinations).mockResolvedValue([
+      { id: 'camogli', comune: 'Camogli', label: 'Camogli', count: 2 },
+      { id: 'como', comune: 'Como', label: 'Como', count: 0 },
+    ]);
+    renderSearch('/search?where=Roma&checkin=2030-07-01&checkout=2030-07-05&guests=3');
+
+    const places = await screen.findByRole('navigation', { name: 'Destinazioni con alloggi' });
+    expect(within(places).getByRole('link', { name: 'Camogli' })).toHaveAttribute(
+      'href', '/search?where=camogli&checkin=2030-07-01&checkout=2030-07-05&guests=3',
+    );
+    expect(within(places).queryByRole('link', { name: 'Como' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('keeps published guides visible when there are no homes to promote', async () => {
+    vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([]));
+    renderSearch();
+
+    expect(await screen.findByTestId('search-no-results')).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Destinazioni con alloggi' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Affitti brevi a Como' })).toHaveAttribute('href', '/p/affitti-brevi/lombardia/como');
+    expect(screen.getByRole('link', { name: 'Tutte le guide' })).toHaveAttribute('href', '/p/affitti-brevi');
+  });
+
   it('SearchPage_Results_LinkEachHomeToTheSiteOfItsHostAndNameTheHost', async () => {
     vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(
       result([card(), card({ id: 'p-2', slug: null, name: 'Baita Verde', orgSlug: 'casa-monti', hostName: 'Casa Monti' })]),

@@ -24,47 +24,36 @@ describe('Price tools', () => {
     expect(cells[3].textContent).toBe(i18n.t('site.calc.included'));
     expect(cells[1].textContent).toContain('39');
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '10' } });
-    expect(cells[2].textContent).toContain('59');
+    expect(cells[1].textContent).toContain('59');
+    expect(cells[2].textContent).toBe(i18n.t('site.calc.included'));
+    const checks = screen.getByText(i18n.t('site.calc.features.identification'), { selector: 'th' }).closest('tr')!;
+    expect(within(checks).getAllByText(i18n.t('site.calc.included'))).toHaveLength(4);
     expect(container.textContent).not.toContain('site.calc.');
   });
 
-  it('fills recognized values, adds required fiscal documents and computes a twelve-month projection', () => {
-    const { container } = show('calcolatore');
-    const total = () => container.querySelector('.cz-amount strong')!.textContent;
-    expect(total()).toContain('199');
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Gestisco 7 immobili. Voglio automatizzare i messaggi.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Compila con l’AI' }));
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('pro');
-    expect((screen.getByLabelText('Immobili') as HTMLInputElement).value).toBe('7');
-    expect(total()).toContain('108');
-    fireEvent.click(screen.getByLabelText('Invio fatture allo SDI'));
-    expect((screen.getByLabelText('Documenti fiscali') as HTMLInputElement).checked).toBe(true);
-    expect(total()).toContain('129');
-    fireEvent.click(screen.getByRole('button', { name: 'Anno' }));
-    expect(total()).toContain('1548');
-    fireEvent.click(screen.getByLabelText('Documenti fiscali'));
-    expect((screen.getByLabelText('Invio fatture allo SDI') as HTMLInputElement).checked).toBe(false);
-    expect(total()).toContain('1296');
+  it.each(['it', 'en'] as const)('only asks for apartments and distinguishes mandates in %s', lng => {
+    const { container } = show('calcolatore', lng);
+    expect(container.querySelectorAll('input,select,textarea')).toHaveLength(1);
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '260' } });
+    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Scale');
+    expect(container.querySelector('.cz-recommend strong')?.textContent).toContain('199');
+    expect(container.querySelector('.cz-saving-amount')?.textContent).toContain(lng === 'it' ? '9.161' : '9,161');
+    expect(container.querySelector('.cz-mandates')?.textContent).toContain(lng === 'it' ? '2.288' : '2,288');
+    expect(container.textContent).not.toMatch(/site\.calc|NaN|{{/);
   });
 
-  it('respects explicitly requested seat counts when suggesting a plan', () => {
-    show('calcolatore');
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Gestisco 2 immobili e servono 12 utenti.' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Compila con l’AI' }));
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('scale');
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: '2 immobili, 4 utenti' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Compila con l’AI' }));
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('pro');
-  });
-
-  it('keeps an over-capacity plan or custom quote from displaying invented savings', () => {
-    const { container } = show('calcolatore', 'en');
-    const plan = screen.getByRole('combobox');
-    fireEvent.change(plan, { target: { value: 'starter' } });
-    expect(container.querySelector('.cz-amount strong')?.textContent).toBe('—');
-    fireEvent.change(plan, { target: { value: 'agency' } });
-    fireEvent.change(screen.getByLabelText('Properties'), { target: { value: '400' } });
-    expect(container.querySelector('.cz-benefit strong')?.textContent).toBe('—');
-    expect(container.querySelector('.cz-price-alert')?.textContent).toContain('400');
+  it('updates on either stepper, handles quote-only portfolios and suppresses estimates for invalid inputs', () => {
+    const { container, i18n } = show('calcolatore');
+    const units = screen.getByRole('spinbutton');
+    fireEvent.change(units, { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('site.calc.more') }));
+    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Pro');
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('site.calc.less') }));
+    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Starter');
+    fireEvent.change(units, { target: { value: '400' } });
+    expect(container.querySelector('.cz-mandates')?.textContent).toContain('preventivo');
+    fireEvent.change(units, { target: { value: '' } });
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(container.querySelector('.cz-saving-amount')?.textContent).toBe('—');
   });
 });

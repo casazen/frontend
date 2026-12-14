@@ -59,6 +59,18 @@ describe('add-ons of the offer of 2026-12', () => {
     const legacy = addonsForTier([{ ...catalog[2], includedInPlans: ['Pro'] }], 'Pro');
     expect(commercialUnitPrice({ ...plan, tier: 'Pro' }, legacy, owner)).toBe(plan.priceMonthly);
   });
+  it('respects the selected catalog for included channels and never unlocks optional modules on Starter', () => {
+    const channels = { ...catalog[2], includedInPlans: ['Scale' as const] };
+    const quote = (tier: 'Pro' | 'Scale', included = [channels]) =>
+      commercialUnitPrice({ ...plan, tier }, addonsForTier(included, tier), { profile: 'owner', planTier: tier, rooms: 1, addons: ['channels'] });
+    expect(quote('Scale')).toBe(plan.priceMonthly);
+    expect(quote('Pro')).toBe(plan.priceMonthly + 53);
+    expect(quote('Scale', [{ ...channels, includedInPlans: [] }])).toBe(plan.priceMonthly + 53);
+    const starter: CommercialSelection = { profile: 'owner', planTier: 'Starter', rooms: 1, addons: ['identification'] };
+    const identification = { ...catalog[2], code: 'identification' };
+    expect(commercialUnitPrice({ ...plan, tier: 'Starter' }, [identification], starter)).toBeNull();
+    expect(commercialUnitPrice({ ...plan, tier: 'Starter' }, [], starter)).toBeNull();
+  });
   it('prices the channel manager with its fee and one property to start', () => {
     const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };
     expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(83);

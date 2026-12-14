@@ -633,80 +633,6 @@
   font-size: 0.8125rem;
 }
 
-/* Anchors on a page with the table of contents stop exactly under both sticky bars: any more and a strip of the band above shows. */
-html:has(.cz-pillar-toc) {
-  scroll-padding-top: calc(var(--cz-header-h, 4.5rem) + var(--cz-pillar-toc-h));
-}
-
-:root {
-  --cz-pillar-toc-h: 3.5rem;
-}
-
-.cz-pillar-toc {
-  position: sticky;
-  top: var(--cz-header-h, 4.5rem);
-  z-index: 20;
-  border-block: 1px solid rgb(31 58 61 / 0.1);
-  background: rgb(253 250 246 / 0.92);
-  backdrop-filter: blur(10px);
-}
-
-.cz-pillar-toc__list {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 72rem;
-  height: calc(var(--cz-pillar-toc-h) - 2px);
-  margin: 0 auto;
-  padding: 0 1.25rem;
-  overflow-x: auto;
-  list-style: none;
-  scroll-padding-inline: 1.5rem;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  mask-image: linear-gradient(90deg, transparent 0, #000 1.25rem, #000 calc(100% - 1.25rem), transparent 100%);
-}
-
-.cz-pillar-toc__list::-webkit-scrollbar {
-  display: none;
-}
-
-.cz-pillar-toc__list > li {
-  flex-shrink: 0;
-  scroll-snap-align: start;
-}
-
-.cz-pillar-toc__chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.25rem;
-  padding: 0 0.95rem;
-  border: 1px solid rgb(31 58 61 / 0.16);
-  border-radius: 999px;
-  background: #ffffff;
-  color: var(--ink-700);
-  font-size: 0.875rem;
-  font-weight: 550;
-  white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-}
-
-.cz-pillar-toc__chip:hover {
-  border-color: var(--terra-300);
-  color: var(--ink-800);
-}
-
-.cz-pillar-toc__chip:focus-visible {
-  outline: 2px solid var(--terra-700);
-  outline-offset: 2px;
-}
-
-.cz-pillar-toc__chip[aria-current] {
-  border-color: var(--ink-800);
-  background: var(--ink-800);
-  color: #ffffff;
-}
-
 /* Dark between the white comparison and the cream prices, so that no two neighbouring bands share a tone. */
 .cz-pillar-limits {
   position: relative;
@@ -941,15 +867,8 @@ html:has(.cz-pillar-toc) {
 
   .cz-pillar-summary__card,
   .cz-pillar-guard,
-  .cz-pillar-toc__chip,
   .cz-pillar-limit__icon {
     border: 1px solid CanvasText;
   }
 
-  .cz-pillar-toc__chip[aria-current] {
-    border-color: Highlight;
-    background: Highlight;
-    color: HighlightText;
-    forced-color-adjust: none;
-  }
 }

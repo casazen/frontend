@@ -4,12 +4,12 @@ import { act } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
-import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@/test/axe';
 import { tabTo } from '@/test/keyboard';
 import { createSiteI18n, type SiteLocale } from '../site-i18n';
-import { AiGyro, AiLimits, PillarHeroVisual, PillarSummary, PillarToc } from '../components/pms-ai-pillar';
+import { AiGyro, AiLimits, PillarHeroVisual, PillarSummary } from '../components/pms-ai-pillar';
 
 const SUBPROCESSORS = '/legal/sub-responsabili';
 
@@ -22,8 +22,6 @@ const TEXTS = {
     summaryLabel: 'In breve',
     term: 'PMS AI',
     updated: 'Aggiornato il 9 dicembre 2026',
-    tocLabel: 'Indice della pagina',
-    toc: ["Cos'è", 'Prova', 'Le 12 attività', 'Differenze', 'Cosa non fa', 'Prezzi', 'Domande'],
     limitsTitle: "Cosa l'AI di CasaZen non fa",
     firstLimit: 'Non invia i dati degli ospiti senza la tua delega',
     dataTitle: 'Dati degli ospiti e controllo',
@@ -37,8 +35,6 @@ const TEXTS = {
     summaryLabel: 'In short',
     term: 'AI PMS',
     updated: 'Updated on 9 December 2026',
-    tocLabel: 'Page contents',
-    toc: ['What it is', 'Try it', 'The 12 tasks', 'Differences', 'What it does not do', 'Pricing', 'Questions'],
     limitsTitle: 'What CasaZen AI does not do',
     firstLimit: "It does not send guests' data without your delegation",
     dataTitle: 'Guest data and control',
@@ -47,7 +43,6 @@ const TEXTS = {
 } as const;
 
 const LANGS = ['it', 'en'] as const;
-const ANCHORS = ['cosa-e', 'prova', 'automazioni', 'differenze', 'limiti', 'prezzi', 'domande'];
 
 function Pillar({ lng = 'it' }: { lng?: SiteLocale }) {
   return (
@@ -55,7 +50,6 @@ function Pillar({ lng = 'it' }: { lng?: SiteLocale }) {
       <main>
         <PillarHeroVisual />
         <PillarSummary />
-        <PillarToc />
         <AiLimits subprocessorsHref={SUBPROCESSORS} />
         <AiGyro />
       </main>
@@ -69,53 +63,8 @@ function serverDom(element: JSX.Element): HTMLElement {
   return root;
 }
 
-type Observed = () => void;
-
-let observed: Observed | null = null;
-let rootMargin = '';
-
-class FakeIntersectionObserver {
-  constructor(callback: Observed, options?: IntersectionObserverInit) {
-    observed = callback;
-    rootMargin = options?.rootMargin ?? '';
-  }
-
-  observe() {}
-
-  disconnect() {}
-}
-
-const sharedObserver = globalThis.IntersectionObserver;
-
-// The sections the links point to, with a top that a test moves to stand for the scroll position.
-function sectionsAt(tops: Record<string, number>, tag: 'section' | 'h2' = 'section') {
-  for (const id of ANCHORS) {
-    const element = document.createElement(tag);
-    element.id = id;
-    element.getBoundingClientRect = () => ({ top: tops[id] ?? 2000 }) as DOMRect;
-    document.body.appendChild(element);
-  }
-}
-
-function scrollTo(tops: Record<string, number>) {
-  for (const id of ANCHORS) {
-    const element = document.getElementById(id)!;
-    element.getBoundingClientRect = () => ({ top: tops[id] ?? 2000 }) as DOMRect;
-  }
-  act(() => observed?.());
-}
-
-const currentLinks = () => [...document.querySelectorAll('nav a[aria-current]')].map((link) => link.getAttribute('href'));
-
-beforeEach(() => {
-  observed = null;
-  rootMargin = '';
-  globalThis.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
-});
-
 afterEach(() => {
   document.body.innerHTML = '';
-  globalThis.IntersectionObserver = sharedObserver;
   vi.restoreAllMocks();
 });
 
@@ -210,89 +159,6 @@ describe('PillarSummary («In breve»)', () => {
   });
 });
 
-describe('PillarToc', () => {
-  it.each(LANGS)('render_%s_linksTheSevenSectionsInOrder', (lng) => {
-    render(<Pillar lng={lng} />);
-    const nav = screen.getByRole('navigation', { name: TEXTS[lng].tocLabel });
-    const links = within(nav).getAllByRole('link');
-
-    expect(links).toHaveLength(7);
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(ANCHORS.map((id) => `#${id}`));
-    expect(links.map((link) => link.textContent)).toEqual(TEXTS[lng].toc);
-  });
-
-  it('scroll_marksTheLastSectionWhoseTopPassedTheBar', () => {
-    sectionsAt({});
-    render(<Pillar />);
-
-    expect(rootMargin).toMatch(/^-\d+px 0px -\d+px 0px$/);
-    expect(currentLinks()).toEqual([]);
-
-    scrollTo({ 'cosa-e': -900, prova: -200, automazioni: 10 });
-    expect(currentLinks()).toEqual(['#automazioni']);
-    expect(screen.getByRole('link', { name: 'Le 12 attività' }).getAttribute('aria-current')).toBe('true');
-
-    scrollTo({ 'cosa-e': -900, prova: 300 });
-    expect(currentLinks()).toEqual(['#cosa-e']);
-
-    scrollTo({});
-    expect(currentLinks()).toEqual([]);
-  });
-
-  it('scroll_withTheIdsOnHeadings_marksTheLastHeadingAboveTheLine', () => {
-    sectionsAt({}, 'h2');
-    render(<Pillar />);
-
-    scrollTo({ 'cosa-e': -3000, prova: -2400, automazioni: -1500, differenze: -600, limiti: -40, prezzi: 500 });
-    expect(currentLinks()).toEqual(['#limiti']);
-  });
-
-  it('scroll_whenTheChipsOverflow_bringsTheCurrentOneIntoView', () => {
-    sectionsAt({});
-    render(<Pillar />);
-    const list = document.querySelector<HTMLElement>('nav ol')!;
-    Object.defineProperty(list, 'scrollWidth', { configurable: true, value: 900 });
-    Object.defineProperty(list, 'clientWidth', { configurable: true, value: 350 });
-    const scroll = vi.fn();
-    list.scrollTo = scroll as typeof list.scrollTo;
-
-    scrollTo({ 'cosa-e': -2000, prova: -1000, automazioni: -500, differenze: -100, limiti: 0 });
-
-    expect(scroll).toHaveBeenCalledTimes(1);
-    expect(scroll.mock.calls[0][0]).toMatchObject({ behavior: 'smooth' });
-  });
-
-  it('render_withoutIntersectionObserverOrTargets_leavesThePlainLinks', () => {
-    globalThis.IntersectionObserver = undefined as unknown as typeof IntersectionObserver;
-    sectionsAt({ 'cosa-e': -100 });
-    render(<Pillar />);
-    expect(currentLinks()).toEqual([]);
-
-    cleanup();
-    document.body.innerHTML = '';
-    globalThis.IntersectionObserver = FakeIntersectionObserver as unknown as typeof IntersectionObserver;
-    render(
-      <I18nextProvider i18n={createSiteI18n('it')}>
-        <PillarToc />
-      </I18nextProvider>,
-    );
-    expect(observed).toBeNull();
-    expect(screen.getAllByRole('link')).toHaveLength(7);
-  });
-
-  it('keyboard_reachesTheSevenChipsThenTheSubprocessorsLinkInReadingOrder', () => {
-    render(<Pillar />);
-    const focusable = [...document.querySelectorAll<HTMLElement>('a[href], button, input, [tabindex]')];
-
-    expect(focusable.map((element) => element.textContent)).toEqual([...TEXTS.it.toc, TEXTS.it.subprocessors]);
-    for (const element of focusable) {
-      expect(element.getAttribute('tabindex')).toBeNull();
-      tabTo(element);
-      expect(document.activeElement).toBe(element);
-    }
-  });
-});
-
 describe('AiLimits («Cosa l\'AI di CasaZen non fa»)', () => {
   it.each(LANGS)('render_%s_listsFiveLimitsAndTheGuestDataWithOneLinkToTheSubprocessors', (lng) => {
     render(<Pillar lng={lng} />);
@@ -308,6 +174,8 @@ describe('AiLimits («Cosa l\'AI di CasaZen non fa»)', () => {
     expect(links).toHaveLength(1);
     expect(links[0].getAttribute('href')).toBe(SUBPROCESSORS);
     expect(links[0].textContent).toBe(TEXTS[lng].subprocessors);
+    tabTo(links[0]);
+    expect(document.activeElement).toBe(links[0]);
   });
 
   it.each(LANGS)('render_%s_sendsAlloggiatiOnlyOnTheHostsDelegationAndNeverRepliesWithoutApproval', (lng) => {
@@ -331,7 +199,7 @@ describe('server HTML', () => {
     const root = serverDom(<Pillar />);
 
     expect(root.querySelectorAll('figure ol > li')).toHaveLength(4);
-    expect([...root.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([...ANCHORS.map((id) => `#${id}`), SUBPROCESSORS]);
+    expect([...root.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([SUBPROCESSORS]);
     expect(root.querySelector('[aria-current], [hidden], [data-state]')).toBeNull();
     expect(root.querySelector('.cz-pillar-board')?.getAttribute('data-play')).toBe('');
     expect([...root.querySelectorAll('.cz-pillar-layer')].map((layer) => layer.getAttribute('style'))).toEqual([
@@ -343,7 +211,6 @@ describe('server HTML', () => {
   });
 
   it('hydrate_matchesTheServerHtml', async () => {
-    sectionsAt({ 'cosa-e': -100 });
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     const container = document.createElement('div');
     container.innerHTML = renderToString(<Pillar />);
@@ -363,7 +230,7 @@ describe('server HTML', () => {
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
-    expect(currentLinks()).toEqual(['#cosa-e']);
+    expect(container.querySelector('nav')).toBeNull();
   });
 
   it('accessibility_hasNoAxeViolations', async () => {

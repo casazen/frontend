@@ -1,4 +1,6 @@
 import {
+  ArrowRight,
+  BookOpen,
   ChevronDown,
   CalendarClock,
   Inbox,
@@ -11,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH, type SeoFeaturedPage } from '@/features/public-seo/seo-paths';
+import { SEO_FEATURED_GUIDES, SEO_FEATURED_TAX_PAGES, SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { homeFaq } from '../site-faq';
 import { sitePageById } from '../site-pages';
 import type { SiteLegal } from '../site-config';
@@ -46,27 +48,31 @@ export function InviteCta({ legal, variant = 'primary' }: { legal: SiteLegal; va
 
 const range = (count: number) => Array.from({ length: count }, (_, index) => index + 1);
 
-function GuideLinks({ title, pages, text }: { title: string; pages: readonly SeoFeaturedPage[]; text: (comune: string) => string }) {
+function LocalGuides() {
+  const { t } = useTranslation();
   return (
-    <div>
-      <h3 className="text-base font-semibold text-ink-800">{title}</h3>
-      <ul className="mt-3 flex flex-wrap gap-2">
-        {pages.map((page) => (
-          <li key={page.path}>
-            <a
-              href={page.path}
-              className="inline-flex min-h-11 items-center rounded-full border border-ink-700/15 bg-white px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:border-terra-500 hover:text-terra-800"
-            >
-              {text(page.comune)}
-            </a>
+    <section id="guide" className="cz-local-guides" aria-labelledby="guide-comuni-title">
+      <div>
+        <h2 id="guide-comuni-title">{t('site.home.guides.title')}</h2>
+        <p>{t('site.home.guides.text')}</p>
+        <a href={SEO_HUB_PATH} className="cz-guide-index">{t('site.home.guides.cta')} <ArrowRight size={17} aria-hidden="true" /></a>
+      </div>
+      <ul>
+        {SEO_FEATURED_GUIDES.map(({ comune, path }) => (
+          <li key={path}>
+            <a href={path}><BookOpen aria-hidden="true" />{t('site.home.guides.guideLink', { comune })}<ArrowRight aria-hidden="true" /></a>
+          </li>
+        ))}
+        {SEO_FEATURED_TAX_PAGES.map(({ comune, path }) => (
+          <li key={path}>
+            <a href={path}><Landmark aria-hidden="true" />{t('site.home.guides.taxLink', { comune })}<ArrowRight aria-hidden="true" /></a>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
-const TEXT_LINK = 'inline-flex min-h-11 items-center text-terra-700 underline underline-offset-4 hover:text-terra-800';
 
 function FaqBand() {
   const { t, i18n } = useTranslation();
@@ -74,26 +80,6 @@ function FaqBand() {
     <section className="cz-questions">
       <h2>{t('site.home.faq.title')}</h2>
       <Faq items={homeFaq(t, i18n.language)} />
-      <details className="cz-resources">
-        <summary id="guide-comuni-title">{t('site.home.guides.title')}<ChevronDown aria-hidden="true" /></summary>
-        <div className="space-y-5 py-5">
-          <GuideLinks
-            title={t('site.home.guides.guidesTitle')}
-            pages={SEO_FEATURED_GUIDES}
-            text={(comune) => t('site.home.guides.guideLink', { comune })}
-          />
-          <GuideLinks
-            title={t('site.home.guides.taxTitle')}
-            pages={SEO_FEATURED_TAX_PAGES}
-            text={(comune) => t('site.home.guides.taxLink', { comune })}
-          />
-          <a href={SEO_HUB_PATH} className={TEXT_LINK}>{t('site.home.guides.cta')}</a>
-        </div>
-      </details>
-      <details className="cz-resources">
-        <summary>{t('site.home.search.title')}<ChevronDown aria-hidden="true" /></summary>
-        <HomeSearch />
-      </details>
     </section>
   );
 }
@@ -102,9 +88,11 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   return (
     <>
+      <HomeSearch />
       <HomeHero />
       <PricingSection legal={legal} />
       <AreaPrism />
+      <LocalGuides />
       <FaqBand />
       {legal.email && (
         <section id="invito" aria-labelledby="invito-title" className="bg-terra-100">

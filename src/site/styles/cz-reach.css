@@ -2,7 +2,7 @@
  * Header, Menu sheet and mobile invite bar of the public site (`components/site-header.tsx`).
  *
  * The nav is written once: a `popover` that the Menu button opens as a sheet on narrow screens, forced inline by the rules
- * below on wide ones, so every link (one /search, one /pms-ai) exists once in the page. Without Popover API support the nav
+ * below on wide ones, with the search link always next to the logo. Without Popover API support the nav
  * stays in the flow under the logo and the Menu button is hidden.
  *
  * 64rem is the width at which logo, links, language, call to action and Accedi fit on one row in Italian and English;
@@ -14,7 +14,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --cz-header-h: 5rem;
+    --cz-header-h: 4.5rem;
   }
 }
 
@@ -125,16 +125,25 @@
   background-color: #fff;
 }
 
-.cz-reach-quick {
-  display: flex;
-  flex: none;
+.cz-reach-search {
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  min-height: 2.75rem;
+  gap: .5rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  background: var(--terra-100);
+  color: var(--terra-800);
+  flex: none;
+  font-weight: 650;
+  font-size: .9375rem;
+  text-decoration: none;
+  transition: background-color 150ms ease;
 }
 
-.cz-reach-quick .cz-reach-pill {
-  padding: 0 0.875rem;
-  font-size: 0.875rem;
+.cz-reach-search:hover {
+  background: var(--terra-200);
 }
 
 @media (max-width: 479px) {
@@ -146,9 +155,9 @@
     font-size: 1.25rem !important;
   }
 
-  .cz-reach-quick .cz-reach-pill {
-    font-size: 0.8rem;
-    padding: 0 0.75rem;
+  .cz-reach-search {
+    font-size: .875rem;
+    padding-inline: .75rem;
   }
 }
 
@@ -287,6 +296,13 @@
   height: 1.125rem;
 }
 
+.cz-reach-drop__icon--overview,
+.cz-reach-drop__icon--features {
+  background-color: var(--ink-50);
+  color: var(--ink-700);
+}
+
+.cz-reach-drop__icon--ai,
 .cz-reach-drop__icon--shortRent {
   background-color: var(--terra-100);
   color: var(--terra-800);
@@ -300,6 +316,13 @@
 .cz-reach-drop__icon--suppliers {
   background-color: var(--salvia-100);
   color: var(--salvia-800);
+}
+
+.cz-reach-drop__demo {
+  margin-top: .35rem;
+  justify-content: center;
+  color: var(--terra-800);
+  font-weight: 650;
 }
 
 .cz-reach-actions {
@@ -432,8 +455,7 @@
     min-height: var(--cz-header-h);
   }
   .cz-reach-menu-btn,
-  .cz-reach-close,
-  .cz-reach-quick {
+  .cz-reach-close {
     display: none;
   }
   .cz-reach-nav {
@@ -489,7 +511,7 @@
     color: inherit;
   }
 
-  .cz-reach-quick,
+  .cz-reach-menu-btn,
   .cz-reach-close {
     display: none;
   }
@@ -554,8 +576,14 @@
 
   .cz-reach-lang,
   .cz-reach-login {
-    padding: 0 0.625rem;
+    padding: 0 .5rem;
+    font-size: .875rem;
     color: var(--ink-600);
+  }
+
+  .cz-reach-actions .cz-reach-pill {
+    font-size: .875rem;
+    padding-inline: 1rem;
   }
 
   .cz-reach-cta {
@@ -690,17 +718,9 @@
 }
 
 @media (max-width: 767.98px) {
-  body:has(.cz-reach-bar[data-show]):not(:has(.cz-pillar-toc)) main {
+  body:has(.cz-reach-bar[data-show]) main {
     padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
-}
-
-/*
- * A page with the sticky table of contents (/pms-ai) already has two bars on top, and the header keeps its invite button: a third
- * bar at the bottom would leave a phone three quarters of its screen.
- */
-body:has(.cz-pillar-toc) .cz-reach-bar {
-  display: none;
 }
 
 @media (min-width: 768px) {

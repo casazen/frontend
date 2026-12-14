@@ -33,6 +33,7 @@ export async function completeCommercialSignup(
   const profileCard = page.getByTestId('signup-profile-owner');
   await expect(legacyHeading.or(profileCard)).toBeVisible({ timeout: 30_000 });
   const legacy = await legacyHeading.isVisible();
+  let includedIdentification = false;
   if (legacy) {
     await provisionLegacyCommercialSignup(page, profile);
   } else {
@@ -44,7 +45,14 @@ export async function completeCommercialSignup(
         await expect(page.getByText(name, { exact: true })).toBeVisible();
       }
     }
-    if (guestIdentification) await page.getByRole('checkbox', { name: /Identificazione ospiti/i }).check();
+    if (guestIdentification) {
+      const extra = page.getByRole('checkbox', { name: /Identificazione ospiti/i });
+      const native = page.getByRole('listitem').filter({ hasText: /^Identificazione ospiti$/i });
+      await expect(native.or(extra)).toBeVisible();
+      includedIdentification = await native.isVisible();
+      if (includedIdentification) await expect(extra).toHaveCount(0);
+      else await extra.check();
+    }
     await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
     await page.getByRole('button', { name: 'Continua al pagamento' }).click();
     await acceptConsents(page);
@@ -63,7 +71,11 @@ export async function completeCommercialSignup(
   const prices = [s.planTier === 'Starter' ? 'price_e2e_starter' : 'price_e2e_pro'];
   if (guestIdentification) {
     expect(s.addons).toContain('identification');
-    prices.push('price_e2e_identification');
+    const billing = await page.request.get(`${stack.apiUrl}/billing/subscription`, { headers });
+    expect(billing.ok()).toBeTruthy();
+    const { commercialCatalog } = await billing.json() as { commercialCatalog: number };
+    expect(includedIdentification).toBe(commercialCatalog >= 3);
+    if (!includedIdentification) prices.push('price_e2e_identification');
   }
   const subscription = {
     id: `sub_gj_${randomUUID()}`, object: 'subscription', status: 'active', customer: `cus_${randomUUID()}`,

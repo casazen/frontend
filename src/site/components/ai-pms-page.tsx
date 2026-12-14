@@ -10,7 +10,7 @@ import { AiDeskScene, HeroProofRow } from './ai-desk-scene';
 import { PricingSection } from './ai-sections';
 import { AssistantSandbox } from './assistant-sandbox';
 import { AutonomyCatalogue } from './autonomy-catalogue';
-import { AiGyro, AiLimits, PillarHeroVisual, PillarSummary, PillarToc } from './pms-ai-pillar';
+import { AiGyro, AiLimits, PillarHeroVisual, PillarSummary } from './pms-ai-pillar';
 import { InviteCta } from './site-pages-content';
 import { Compare, Eyebrow, Faq, PrimaryLink, SecondaryLink, Section } from './site-blocks';
 
@@ -45,7 +45,6 @@ export function AiPmsPage({ legal }: { legal: SiteLegal }) {
       </section>
 
       <PillarSummary />
-      <PillarToc />
 
       <Section id="cosa-e" title={t('site.aiPms.whatTitle')}>
         <div className="max-w-[var(--cz-reading-width)] space-y-4 text-base leading-relaxed text-ink-600 sm:text-lg">

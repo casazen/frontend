@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type CSSProperties } from 'react';
+import { useId, useRef, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowUpRight,
@@ -248,95 +248,6 @@ export function PillarSummary() {
         </p>
       </div>
     </aside>
-  );
-}
-
-const TOC: readonly { id: string; key: string }[] = [
-  { id: 'cosa-e', key: 'what' },
-  { id: 'prova', key: 'try' },
-  { id: 'automazioni', key: 'tasks' },
-  { id: 'differenze', key: 'differences' },
-  { id: 'limiti', key: 'limits' },
-  { id: 'prezzi', key: 'pricing' },
-  { id: 'domande', key: 'questions' },
-];
-
-/**
- * The chips of the page's sections, pinned under the header. Which one is current is written on the link by an observer, never kept
- * in React state, so the server HTML and the first client render are the same and scrolling renders nothing.
- */
-export function PillarToc() {
-  const { t } = useTranslation();
-  const nav = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = nav.current;
-    const scroller = root?.querySelector<HTMLElement>('ol');
-    if (!root || !scroller || typeof IntersectionObserver === 'undefined') return;
-    const targets = TOC.map(({ id }) => document.getElementById(id)).filter((target): target is HTMLElement => target !== null);
-    if (targets.length === 0) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let current: string | null = null;
-    let line = 0;
-    let observer: IntersectionObserver | null = null;
-    let frame = 0;
-
-    const mark = (id: string | null) => {
-      if (id === current) return;
-      current = id;
-      for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
-        if (link.getAttribute('href') !== `#${id}`) {
-          link.removeAttribute('aria-current');
-          continue;
-        }
-        link.setAttribute('aria-current', 'true');
-        if (scroller.scrollWidth > scroller.clientWidth) {
-          scroller.scrollTo({ left: link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2, behavior: reduced ? 'auto' : 'smooth' });
-        }
-      }
-    };
-
-    // The current section is the last one whose top has passed a line just under the bar. The observer only says when a target
-    // crosses that line, so it works the same whether the ids are on whole sections or on their headings.
-    const update = () => {
-      const passed = targets.filter((target) => target.getBoundingClientRect().top <= line);
-      mark(passed.length > 0 ? passed[passed.length - 1].id : null);
-    };
-
-    const observe = () => {
-      observer?.disconnect();
-      line = Math.round(root.getBoundingClientRect().height + (parseFloat(getComputedStyle(root).top) || 0) + 24);
-      observer = new IntersectionObserver(update, { rootMargin: `-${line}px 0px -${Math.max(0, window.innerHeight - line - 1)}px 0px` });
-      for (const target of targets) observer.observe(target);
-      update();
-    };
-
-    const resize = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(observe);
-    };
-
-    observe();
-    window.addEventListener('resize', resize);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('resize', resize);
-      observer?.disconnect();
-    };
-  }, []);
-
-  return (
-    <nav ref={nav} aria-label={t('site.pillar.toc.label')} className="cz-pillar-toc">
-      <ol className="cz-pillar-toc__list">
-        {TOC.map(({ id, key }) => (
-          <li key={id}>
-            <a href={`#${id}`} className="cz-pillar-toc__chip">
-              {t(`site.pillar.toc.items.${key}`)}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }
 

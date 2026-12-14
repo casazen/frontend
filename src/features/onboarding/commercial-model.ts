@@ -67,6 +67,7 @@ export function commercialUnitPrice(plan: BillingPlan | undefined, addons: Comme
   let total = plan.priceMonthly;
   for (const code of selection.addons) {
     const addon = addons.find(item => item.code === code);
+    if (addon?.includedInPlans?.includes(selection.planTier)) continue;
     if (!allowsExtras(selection.planTier, code) || !addon?.purchasable || addon.priceMonthly === null || addon.currency !== plan.currency) return null;
     total += addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0);
   }

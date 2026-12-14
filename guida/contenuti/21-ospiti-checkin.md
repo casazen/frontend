@@ -6,7 +6,7 @@ ordine: 21
 riassunto: L'anagrafica degli ospiti e il check-in online: come l'ospite compila i suoi dati e i documenti con un link, come segui lo stato, come completi tu i dati mancanti con il check-in guidato e cosa fa (e cosa non fa) «Conferma e invia» verso la Questura.
 chi: [gestore, amministratore, ospite]
 dove: Affitti brevi › Prenotazioni › Ospiti · scheda «Check-in online» di una prenotazione
-parole_chiave: [ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
+parole_chiave: [identificazione ospiti, NFC, ospiti, anagrafica, check-in online, check-in guidato, link, sollecito, documento, carta d'identità, passaporto, Questura, polizia, schedina, Alloggiati, no-show, tassa di soggiorno, privacy, GDPR, QR, codice serratura, verifica identità, selfie, ospite non ha fatto il check-in, consenso marketing, cancellare dati ospite]
 copre: [/app/short-rent/guests, /app/short-rent/guests/:id, /app/short-rent/bookings/:id/check-in, /checkin/:token, /checkin/porta/:doorToken]
 stato: disponibile
 fonte_codice: [frontend/src/features/guests/guests-page.tsx, frontend/src/features/guests/guests-list.ts, frontend/src/features/guests/guest-detail-page.tsx, frontend/src/features/guests/components/gdpr-tab.tsx, frontend/src/features/bookings/components/checkin-link-panel.tsx, frontend/src/features/checkin/checkin-page.tsx, frontend/src/features/checkin/wizard/checkin-wizard.tsx, frontend/src/features/checkin/wizard/steps/send-step.tsx, frontend/src/features/checkin/wizard/steps/checkin-wizard-done.tsx, backend/Casazen.Web/Controllers/BookingCheckInLinkController.cs, backend/Casazen.Web/Controllers/PublicGuestCheckInController.cs, backend/Casazen.Web/Controllers/GdprController.cs, backend/Casazen.Web/Controllers/GuestsController.cs, backend/Casazen.Infrastructure/Services/GuestCheckInAccessRules.cs, backend/Casazen.Infrastructure/Services/CheckInWizardService.cs, backend/Casazen.Infrastructure/Services/AccessCodeService.cs, backend/Casazen.Core/Options/GuestCheckInOptions.cs, backend/Casazen.Core/Regulatory/CheckInReadinessRules.cs]
@@ -185,7 +185,7 @@ Il consenso al marketing lo può dare solo l'ospite, dal check-in online. Tu puo
 Lo «Storico di informativa e consensi» mostra tutto quello che è successo, con la fonte (ospite, tu, regola di conservazione).
 
 ### Attivare la verifica automatica dell'identità
-**Ti serve:** un account con il ruolo amministratore e un piano che include l'identificazione degli ospiti.
+Per configurare il servizio serve il ruolo di amministratore. Tutti i piani per affitti brevi includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica. Il servizio deve essere attivo e l’ospite deve dare il consenso. Per leggere il chip tramite NFC occorrono un dispositivo e un documento compatibili.
 
 1. Vai in **Impostazioni › AI** e accendi **«Confronto del volto con il documento»**. Se resta spento, a verificare è sempre una persona.
 2. Nella sezione **«Segmenti della verifica»** premi **«Aggiungi un segmento»**. Scegli la **Struttura** (o «Tutte le strutture»), il **Tipo di documento** e il **Browser dell'ospite**, poi premi **«Aggiungi il segmento»**. Un segmento nuovo parte sempre in **Osservazione**.

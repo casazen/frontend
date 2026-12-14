@@ -64,6 +64,7 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
   const { t, i18n } = useTranslation();
   const embed = useEmbed();
   const platform = scope.kind === 'platform';
+  const ResultsHeading = platform && !embed ? 'h2' : 'h1';
   const slug = scope.kind === 'org' ? scope.slug : '';
   const locale = siteLocale(i18n.language);
   const [address] = useSearchParams();
@@ -170,9 +171,9 @@ export function SearchResultsPage({ scope = PLATFORM_SCOPE }: { scope?: SearchSc
         {showList ? (
           <div className="sr-main" aria-busy={stays.isPlaceholderData || undefined} data-stale={stays.isPlaceholderData || undefined}>
             <header className="sr-head" aria-live="polite">
-              <h1 id="page-title" tabIndex={-1}>
+              <ResultsHeading id="page-title" tabIndex={-1}>
                 {title}
-              </h1>
+              </ResultsHeading>
               <p className="sr-head__sub">{sub}</p>
             </header>
             <ActiveFilterChips filters={search.filters} facets={facets} onChange={(filters) => setSearch({ filters })} />

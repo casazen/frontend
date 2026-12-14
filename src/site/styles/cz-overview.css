@@ -21,7 +21,7 @@
   padding-block: clamp(3.75rem, 5vw, 4.5rem);
 }
 
-.cz-overview h1 {
+.cz-overview h2 {
   font-size: min(5.45vw, 4.55rem);
   font-weight: 700;
   letter-spacing: -0.058em;
@@ -192,7 +192,7 @@
     padding-block: 2.5rem 1rem;
     gap: 1.75rem;
   }
-  .cz-overview h1 { font-size: min(10.55vw, 4rem); }
+  .cz-overview h2 { font-size: min(10.55vw, 4rem); }
   .cz-overview-copy > p {
     margin: 1.25rem auto 0;
     max-width: 26rem;

@@ -24,7 +24,7 @@ const NAV: { id: SitePageId; key: string }[] = [
   { id: 'about', key: 'site.nav.about' },
 ];
 
-const INVITE_BAR_PAGES: ReadonlySet<SitePageId> = new Set(['aiPms', 'shortRent', 'longRent']);
+const INVITE_BAR_PAGES: ReadonlySet<SitePageId> = new Set(['shortRent', 'longRent']);
 
 const PRICING_HREF = '/#prezzi';
 
@@ -51,6 +51,9 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
           <div>
             <p className="font-semibold text-white">{t('site.footer.productTitle')}</p>
             <ul className="mt-3 space-y-2">
+              <li>
+                <a href="/#gestionale" className={FOOTER_LINK}>{t('site.reach.nav.overview')}</a>
+              </li>
               {NAV.map((item) => (
                 <li key={item.id}>
                   <a href={sitePageById(item.id).path} className={FOOTER_LINK}>
@@ -77,6 +80,12 @@ export function SiteLayout({ current, legal, year, showLogin, children }: SiteLa
                 <a href={SEARCH_PATH} className={FOOTER_LINK}>
                   {t('site.footer.search')}
                 </a>
+              </li>
+              <li>
+                <a href="/#calcolatore" className={FOOTER_LINK}>{t('site.calc.link')}</a>
+              </li>
+              <li>
+                <a href="/#confronto" className={FOOTER_LINK}>{t('site.calc.compare')}</a>
               </li>
             </ul>
           </div>

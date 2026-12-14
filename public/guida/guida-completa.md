@@ -172,7 +172,7 @@ Nelle tabelle «Funzionalità» la colonna «Disponibilità» ha tre valori:
 - In arrivo: la funzione non c'è ancora. Non si può chiedere né attivare.
 Come si accende una funzione «su attivazione». Dipende dalla funzione; la pagina che la spiega dice quale caso vale.
 1. La accende CasaZen. Per esempio le routine AI, il CRM e le campagne, l'assistente per i messaggi, il pacchetto per il commercialista, l'emissione dei documenti fiscali, il portale ospiti e l'incorporamento nel tuo sito. Non c'è un'impostazione per farlo da te: la chiedi all'assistenza.
-2. Serve anche un modulo nel tuo piano. Alcune funzioni fanno parte di un modulo («AI: agenti e assistente messaggi», «CRM e Marketing», «Documenti fiscali», «Invio fatture allo SDI», «Identificazione ospiti», «Prezzi e ricavi»…). Lo vedi in Amministrazione › Fatturazione, riquadro «Stato dei moduli» («Attivo» o «Disattivo»). Se una pagina ne richiede uno che non hai vedi «Aggiungi questo modulo al tuo piano», con «Gestisci piano e moduli» se sei amministratore. Quali moduli include ogni piano: Piano, limiti e moduli.
+2. Serve anche un modulo nel tuo piano. Alcune funzioni fanno parte di un modulo («AI: agenti e assistente messaggi», «CRM e Marketing», «Documenti fiscali», «Invio fatture allo SDI», «Prezzi e ricavi»…). Lo vedi in Amministrazione › Fatturazione, riquadro «Stato dei moduli» («Attivo» o «Disattivo»). Se una pagina ne richiede uno che non hai vedi «Aggiungi questo modulo al tuo piano», con «Gestisci piano e moduli» se sei amministratore. Quali moduli include ogni piano: Piano, limiti e moduli.
 3. La configuri tu, quando è disponibile. Alcune funzioni, una volta disponibili, vanno anche impostate da te (per esempio «Assistente acceso» in Impostazioni › AI).
 Non confonderla con altre «attivazioni»: l'attivazione di un immobile (stato «Attivo») è la conferma finale che rende la casa prenotabile; «Attiva» nel percorso «Inizia con CasaZen» accende i flussi pronti; «Cosa manca nell'attivazione» è l'elenco di ciò che manca a un proprietario. Le fai tu e non c'entrano con «Su attivazione».
 Come vedi se una funzione è accesa. Se la voce di menu o la scheda c'è, la funzione è accesa. Se manca, controlla se la riga del manuale dice «Su attivazione» e guarda lo «Stato dei moduli».
@@ -631,7 +631,7 @@ Riservatezza.
 Impostazioni › AI raccoglie ciò che usa l'intelligenza artificiale. Serve poter modificare gli immobili. Trovi:
 - Routine AI («Apri le routine», «Sfoglia i modelli»): «Organizza il lavoro sugli arrivi e le partenze. Scegli cosa avvia una routine, controlla le azioni e provala prima di attivarla». Esempio: «Al check-out › Richiedi la pulizia dell'immobile». Se il tuo piano non include il modulo, vedi «Il modulo non è attivo per la tua organizzazione» e, per l'amministratore, «Gestisci piano e moduli». Vedi Routine AI, ospiti e marketing.
 - Assistente («Rivedi le regole per le risposte agli ospiti», «Apri le impostazioni»): compare solo se l'assistente per i messaggi è attivo per te (su attivazione).
-- Confronto del volto con il documento (se il tuo piano include l'identificazione degli ospiti): se è accesa, l'ospite scatta un selfie e un programma lo confronta con la foto del documento; se è spenta, a verificare è sempre una persona. Imposti la «Soglia di accettazione» (da quel valore in su il volto è accettato da solo, sotto decide l'operatore) e i «Tentativi dell'ospite» (da 1 a 5; dopo questi tentativi passa a un operatore). Finché non salvi valgono i valori predefiniti; salvando, diventano quelli della tua organizzazione.
+- Confronto del volto con il documento. Se il servizio è attivo e l’ospite acconsente, il sistema confronta il selfie con la foto del documento. Se disattivi il confronto, la verifica spetta a una persona. Imposta la «Soglia di accettazione» e i «Tentativi dell’ospite» (da 1 a 5). Sotto la soglia o esauriti i tentativi interviene un operatore. Salva le modifiche per applicarle alla tua organizzazione. Per abilitare l’approvazione automatica vedi Attivare la verifica automatica dell'identità.
 - Le impostazioni del fornitore AI e dei modelli sono della piattaforma e le gestisce il personale CasaZen: non le vedi.
 Nota: un testo scritto dall'AI è sempre una bozza da rivedere: dove lo vedi trovi l'etichetta «Contenuto generato con AI».
 
@@ -2334,7 +2334,7 @@ Lo «Storico di informativa e consensi» mostra tutto quello che è successo, co
 
 #### Attivare la verifica automatica dell'identità
 
-Ti serve: un account con il ruolo amministratore e un piano che include l'identificazione degli ospiti.
+Per configurare il servizio serve il ruolo di amministratore. Tutti i piani per affitti brevi includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica. Il servizio deve essere attivo e l’ospite deve dare il consenso. Per leggere il chip tramite NFC occorrono un dispositivo e un documento compatibili.
 1. Vai in Impostazioni › AI e accendi «Confronto del volto con il documento». Se resta spento, a verificare è sempre una persona.
 2. Nella sezione «Segmenti della verifica» premi «Aggiungi un segmento». Scegli la Struttura (o «Tutte le strutture»), il Tipo di documento e il Browser dell'ospite, poi premi «Aggiungi il segmento». Un segmento nuovo parte sempre in Osservazione.
 3. Controlla lo stato del segmento. «Qualificato» vuol dire che gli amministratori di CasaZen hanno qualificato quella combinazione. La qualificazione non si fa da questa pagina.
@@ -9091,15 +9091,16 @@ Sezione: Sito e portali · Si trova in: Pagine pubbliche (senza accesso) · sito
 
 Oltre al tuo sito di prenotazione (Sito di prenotazione), CasaZen ha pagine pubbliche sue, che si aprono senza fare il login: il sito che presenta CasaZen (pagina iniziale, affitti brevi, affitti lunghi, funzionalità, fornitori, chi siamo), la ricerca delle case degli host, le guide per comune con il calcolo dell'imposta di soggiorno, i documenti legali e alcune pagine di servizio per gli ospiti (benvenuto, iscrizione alle offerte).
 Queste pagine le pubblica CasaZen. Tu controlli le tue case e il tuo sito: le trovano poi nella ricerca e, dove c'è, nelle guide del loro comune. Questa pagina spiega cosa sono, cosa puoi farci e cosa trovano i motori di ricerca.
-Se non conosci CasaZen: apri l'indirizzo principale, leggi le pagine di presentazione e prova una demo con dati di esempio, senza creare un account («Vedi gli arrivi di oggi», «Controlla un contratto»). Per entrare serve un invito: premi «Richiedi un invito» (Come si entra: invito o registrazione).
-Se vuoi prenotare una casa: usa «Cerca una casa» sul sito di CasaZen, senza account (Cercare una casa dal sito di CasaZen).
+Se gestisci immobili, apri Gestionale per esplorare i moduli e le automazioni. In Prezzi puoi confrontare i piani e stimare il risparmio potenziale indicando quanti appartamenti gestisci (Confrontare i piani e stimare il risparmio).
+Se cerchi un alloggio, compila il modulo nella pagina iniziale oppure apri Cerca casa (/search). Non serve un account. Vedi Cercare una casa dal sito di CasaZen.
 
 ### Funzionalità
 
 Funzionalità: Sito di presentazione di CasaZen; Cosa fa: Spiega CasaZen a host, proprietari e fornitori e porta alla richiesta di invito; Dove si trova: Indirizzo principale di CasaZen e le sue pagine; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
-Funzionalità: Demo senza account; Cosa fa: Due prove guidate con dati di esempio: gli arrivi del giorno e un contratto; Dove si trova: Pagina iniziale e pagine «Affitti brevi» e «Affitti lunghi»; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
-Funzionalità: Cerca una casa; Cosa fa: Cerca le case libere di tutti gli host CasaZen e porta al loro sito per prenotare; Dove si trova: Barra «Cerca una casa» e pagina di ricerca; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Cercare una casa dal sito di CasaZen
-Funzionalità: Guide per comune; Cosa fa: Spiega per ogni comune CIN, Alloggiati Web e imposta di soggiorno con le fonti ufficiali; Dove si trova: «Guide per gli affitti brevi»; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Leggere la guida del tuo comune
+Funzionalità: Demo senza account; Cosa fa: Permette di provare il gestionale con dati di esempio; Dove si trova: «Prova la demo» nell’intestazione o in «Gestionale»; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
+Funzionalità: Prezzi e confronto; Cosa fa: Indica quanto costa il piano e quali moduli include; Dove si trova: Menu «Prezzi»; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
+Funzionalità: Cerca casa; Cosa fa: Mostra le case disponibili e porta al sito dell’host per prenotare; Dove si trova: Pagina iniziale o «Cerca casa» (/search); Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Cercare una casa dal sito di CasaZen
+Funzionalità: Guide per comune; Cosa fa: Spiega per ogni comune CIN, Alloggiati Web e imposta di soggiorno con le fonti ufficiali; Dove si trova: Menu «Guide»; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Leggere la guida del tuo comune
 Funzionalità: Calcolo della tassa di soggiorno; Cosa fa: Stima la tassa di un soggiorno per un comune; Dove si trova: Pagina «Tassa di soggiorno» del comune; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Calcolare la tassa di soggiorno di un comune
 Funzionalità: Pagina pubblica di una casa e del sito; Cosa fa: La scheda della casa e la pagina iniziale del tuo sito; Dove si trova: Il tuo sito di prenotazione; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Sito di prenotazione
 Funzionalità: Documenti legali di CasaZen; Cosa fa: Termini di servizio, informativa privacy, accordo sul trattamento dei dati ed elenco dei sub-responsabili; Dove si trova: «Documenti legali» nel piè di pagina; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Leggere i documenti legali di CasaZen
@@ -9110,14 +9111,16 @@ Funzionalità: Pagine di servizio per gli ospiti; Cosa fa: Benvenuto dopo un QR,
 #### Le pagine del sito di CasaZen
 
 Sono pagine di presentazione, in italiano e inglese (il menu cambia lingua). Si aprono dall'indirizzo principale di CasaZen e non dal sito di un host: sul sito o sul dominio di un host le stesse pagine non ci sono.
-Pagina: Pagina iniziale; Cosa racconta: Il messaggio «Affitti in regola. Prenotazioni dirette. Zero commissioni CasaZen.», come funziona, adempimenti, sito di prenotazione, fornitori, guide per comune, domande frequenti e la ricerca delle case
+Pagina: Pagina iniziale; Cosa racconta: Modulo di ricerca di un alloggio, panoramica del gestionale per gli host e prezzi
 Pagina: Affitti brevi; Cosa racconta: CIN, Alloggiati Web, imposta di soggiorno, calendario, sito di prenotazione diretta e collegamento ai canali come Booking.com, Airbnb, Vrbo ed Expedia
 Pagina: Affitti lunghi; Cosa racconta: Contratti 4+4, 3+2 e transitori, canoni con Stripe, promemoria di registrazione e cedolare secca
-Pagina: Funzionalità; Cosa racconta: Tutto quello che CasaZen fa oggi, spiegato senza giri di parole
+Pagina: Moduli; Cosa racconta: Le funzioni del gestionale, dal PMS al Channel Manager, e il piano a cui appartengono
+Pagina: AI e automazioni; Cosa racconta: Attività che puoi delegare, esempi e controlli
+Pagina: Prezzi; Cosa racconta: Canoni, confronto dei moduli e stima del risparmio in base agli appartamenti
 Pagina: Per i fornitori; Cosa racconta: Come lavorare con gli host della zona: scegliere categorie e comuni e ricevere le richieste
 Pagina: Chi siamo; Cosa racconta: Come lavora CasaZen, i dati societari e i contatti
 Come si entra. Per ora l'accesso a CasaZen è su invito: il sito lo dice («CasaZen è in fase di avvio: per ora l'accesso è solo su invito») e offre «Richiedi un invito», che apre un'e-mail già compilata da inviare a CasaZen. Il pulsante c'è solo se il sito ha un indirizzo di contatto. Sul sito vero non c'è il pulsante «Accedi»: chi ha già un account apre l'indirizzo di accesso (l'indirizzo di CasaZen seguito da /login); «Accedi» compare solo nelle versioni di prova del sito. I passi per entrare sono in Come si entra: invito o registrazione.
-Provare senza account. Nella pagina iniziale e nelle pagine «Affitti brevi» e «Affitti lunghi» ci sono due demo con dati di esempio: «Vedi gli arrivi di oggi» e «Controlla un contratto». Non creano un account e non toccano dati veri.
+Provare senza account. Premi «Prova la demo» nell’intestazione o nel menu «Gestionale». La demo usa dati di esempio.
 
 #### Cosa pubblica CasaZen e cosa controlli tu
 
@@ -9130,7 +9133,7 @@ Non puoi modificare le guide per comune né i calcolatori: sono contenuti di Cas
 
 #### Cerca una casa
 
-La ricerca pubblica elenca le case libere di tutti gli host CasaZen, con il prezzo dell'intero soggiorno, e porta al sito dell'host per prenotare. Compare nella pagina iniziale di CasaZen (Dove, Arrivo, Partenza, Ospiti) e ha una pagina sua. Solo le case pubblicate compaiono (Quando una casa compare sul sito); le pagine dei risultati con una ricerca non vengono indicizzate.
+Il modulo di ricerca è visibile nella pagina iniziale. Puoi anche aprire Cerca casa (/search) senza accedere. Con le date del soggiorno vedi le disponibilità e i prezzi degli alloggi pubblicati dagli host (Quando una casa compare sul sito). Per prenotare prosegui sul sito dell’host. I motori di ricerca non indicizzano le pagine dei risultati.
 
 #### Le guide per comune e la tassa di soggiorno
 
@@ -9164,7 +9167,7 @@ Come prepari QR, pubblici e campagne: Routine AI, ospiti e marketing.
 #### Leggere la guida del tuo comune
 
 Ti serve: niente account; il nome del comune. Va bene dal telefono.
-1. Apri Guide per gli affitti brevi dal piè di pagina del sito di CasaZen (/p/affitti-brevi).
+1. Apri Guide nel menu del sito di CasaZen (/p/affitti-brevi).
 2. Sotto «Guide per comune» scegli il tuo comune.
 3. Leggi la guida e controlla la data di aggiornamento.
 4. Per verificare importi e regole, usa sempre le fonti ufficiali che la guida cita e il sito del Comune.
@@ -9182,18 +9185,19 @@ Il risultato è una stima: non è un conteggio ufficiale.
 
 #### Cercare una casa dal sito di CasaZen
 
-Ti serve: niente account: bastano il luogo, le date e il numero di ospiti. Va bene anche dal telefono.
-1. Apri il sito di CasaZen. Nella pagina iniziale scrivi Dove, Arrivo, Partenza e Ospiti e premi «Cerca una casa».
-2. Vedi le case libere con il prezzo dell'intero soggiorno. Apri quella che ti interessa.
-3. Premi «Vedi e prenota» (o apri la scheda): vai al sito dell'host, dove scegli le date, paghi e ricevi la conferma (Come prenota un ospite dal tuo sito).
+Puoi cercare dal telefono o dal computer, senza creare un account.
+1. Nella pagina iniziale compila Destinazione, Arrivo, Partenza e Ospiti, poi premi Cerca. Puoi anche aprire Cerca casa (/search) nell’intestazione.
+2. Confronta le case disponibili e il prezzo dell’intero soggiorno.
+3. Apri la scheda per andare al sito dell’host, dove scegli le date, paghi e ricevi la conferma (Come prenota un ospite dal tuo sito).
 Se non trovi nulla, cambia le date o il luogo: compaiono solo le case pubblicate e libere in quei giorni.
 
 #### Le pagine del sito di CasaZen
 
 Ti serve: solo un browser, anche del telefono: nessun account.
-1. Apri l'indirizzo principale di CasaZen: vedi la pagina iniziale.
-2. Dal menu scegli Funzionalità, Per i fornitori, Guide, Chi siamo o Soluzioni (Affitti brevi, Affitti lunghi).
-3. Con «Richiedi un invito» chiedi l'accesso (per ora è su invito). Dove c'è il pulsante «Accedi» (versioni di prova) vai al login.
+1. Apri la pagina iniziale di CasaZen. Sotto il modulo di ricerca, Scopri il gestionale con AI porta alla sezione per gli host.
+2. Apri Gestionale per esplorare i moduli, l’AI e le automazioni, gli affitti brevi o lunghi e i servizi per i fornitori. Sul telefono apri prima Menu.
+3. Per consultare le guide comunali scegli Guide. Per conoscere i canoni o confrontare i moduli scegli Prezzi.
+4. Con «Richiedi un invito» chiedi l’accesso. Dove compare «Accedi» puoi entrare con il tuo account.
 
 #### Leggere i documenti legali di CasaZen
 
@@ -9215,7 +9219,7 @@ Ti serve: solo un browser, anche del telefono: nessun account.
 
 - Le guide e i calcolatori sono informazioni generali, non consulenza legale: l'host resta responsabile degli adempimenti.
 - Le guide e i documenti legali sono solo in italiano.
-- Il calcolatore dà una stima con le tariffe registrate in CasaZen: verifica sempre sul sito del Comune.
+- Per la stima della tassa di soggiorno controlla le tariffe sul sito del Comune. Per la stima dell’abbonamento controlla canone, limiti ed extra in Prezzi.
 - Solo le case pubblicate compaiono nella ricerca e nelle guide.
 - Le pagine con segreti o dati di una prenotazione non sono indicizzate.
 - Le pagine di servizio degli ospiti (benvenuto, conferma e annullamento iscrizione) non richiedono l'accesso.
@@ -9245,11 +9249,11 @@ In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritt
 
 #### Voglio prenotare una casa vacanza: dove vado?
 
-Apri il sito di CasaZen e usa «Cerca una casa»: scrivi dove vuoi andare, le date e quanti siete. Non serve un account. Scegli una casa e premi «Vedi e prenota»: prenoti dal sito dell'host (Cercare una casa dal sito di CasaZen).
+Apri Cerca casa oppure usa il modulo in pagina iniziale. Inserisci la destinazione, le date e il numero di ospiti. Scegli una casa e completa la prenotazione sul sito dell’host (Cercare una casa dal sito di CasaZen).
 
 #### Posso provare CasaZen senza creare un account?
 
-Sì: nella pagina iniziale e nelle pagine «Affitti brevi» e «Affitti lunghi» ci sono due demo con dati di esempio («Vedi gli arrivi di oggi» e «Controlla un contratto»). Non creano un account e non toccano dati veri.
+Sì. Apri «Prova la demo» nell’intestazione o nel menu «Gestionale» per esplorare il gestionale con dati di esempio.
 
 #### Il sito dice «solo su invito»: come entro?
 
@@ -9262,7 +9266,8 @@ Sul sito vero di CasaZen il pulsante «Accedi» non c'è: chi ha già un account
 ### Glossario
 
 - Guida per comune: pagina di CasaZen che spiega gli adempimenti di un comune.
-- Calcolatore: pagina che stima la tassa di soggiorno di un comune.
+- Calcolatore della tassa di soggiorno. Stima l’imposta dovuta nel comune scelto.
+- Calcolatore dei piani. Stima il canone e il valore del tempo che potresti recuperare, in base al numero di appartamenti.
 - Sitemap: l'elenco delle pagine che CasaZen segnala ai motori di ricerca.
 - Sub-responsabile: un fornitore che tratta dati personali per conto di CasaZen.
 - Benvenuto: la pagina del QR stampato per una casa.
@@ -9868,7 +9873,7 @@ Funzionalità: «Cosa vede» una persona; Cosa fa: Anteprima di menu e permessi,
 Funzionalità: Aree e immobili assegnati; Cosa fa: Limita dove lavora ogni persona; Dove si trova: Persone › «Aree e immobili»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare aree e immobili di una persona
 Funzionalità: Disattivare e riattivare; Cosa fa: Toglie e ridà l'accesso senza cancellare nulla; Dove si trova: Persone › «Disattiva» / «Riattiva»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Disattivare e riattivare una persona
 Funzionalità: Immobili dell'account; Cosa fa: Vista unica degli immobili in affitto breve e lungo, con responsabile e stato; Dove si trova: Amministrazione › Immobili; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Assegnare il responsabile di un immobile
-Funzionalità: Confronto e Calcolatore AI; Cosa fa: Confronta inclusioni ed extra e stima costi e risparmio; Dove si trova: Sito CasaZen › Piani e prezzi; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
+Funzionalità: Confronto e calcolatore; Cosa fa: Mostra canoni, moduli e risparmio potenziale per il numero di appartamenti; Dove si trova: Sito CasaZen › Prezzi; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
 Funzionalità: Piano e limiti; Cosa fa: Piano scelto, immobili e posti usati, confronto piani; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare piano
 Funzionalità: Moduli e aree attive; Cosa fa: Funzioni extra e aree di gestione del piano; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Piano, limiti e moduli
 Funzionalità: Utilizzo dei moduli; Cosa fa: Credito AI del mese con ricarica, invii allo SDI del mese; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Piano, limiti e moduli
@@ -9934,12 +9939,13 @@ Piano: Agency; Canone mensile: da 110 €; Immobili: da 400 su preventivo; Perso
 Agency conta a fine mese le unità vendibili attive almeno un giorno. Applica la stessa tariffa a tutte le unità, con un minimo di 10 × 11 € per il canone. Fino a 49 immobili paghi 11 € per immobile, da 50 a 149 paghi 9,90 €, da 150 a 399 paghi 8,80 €. Gli extra seguono il numero reale di immobili.
 Pro, Scale e Agency includono Booking Engine, adempimenti, interventi e fornitori. Su Starter puoi scegliere Documenti fiscali e Invio fatture allo SDI già durante la registrazione, se disponibili nel catalogo. AI, Channel Manager, Booking Engine, adempimenti automatici, identificazione, prezzi e ricavi e CRM richiedono l’area Affitti brevi. Nella tabella «—» indica un modulo non disponibile.
 Modulo: Agenti AI e assistente messaggi; Starter: —; Pro: 29 €; Scale: incluso; Agency: 3,30 € per immobile
-Modulo: Channel Manager; Starter: —; Pro: 19 € + 4 € per immobile; Scale: 19 € + 4 € per immobile; Agency: incluso
+Modulo: Channel Manager; Starter: —; Pro: 19 € + 4 € per immobile; Scale: incluso; Agency: incluso
+Modulo: Identificazione ospiti e NFC; Starter: inclusi; Pro: inclusi; Scale: inclusi; Agency: inclusi
 Modulo: Documenti fiscali; Starter: 9 €; Pro: 9 €; Scale: 9 €; Agency: inclusi
 Modulo: Invio fatture allo SDI; Starter: 12 €; Pro: 12 €; Scale: 12 €; Agency: 1,10 € per immobile
 Modulo: Prezzi e ricavi; Starter: —; Pro: 19 €; Scale: 19 €; Agency: 2,20 € per immobile
 Modulo: CRM e marketing; Starter: —; Pro: 15 €; Scale: 15 €; Agency: 1,10 € per immobile
-- Identificazione ospiti su Pro, Scale e Agency si paga a consumo. Ogni verifica costa 0,75 € più 0,20 € se usi NFC. Per includere la spesa nella stima seleziona il modulo e indica il numero di verifiche mensili.
+- Identificazione ospiti e lettura NFC fanno parte di tutti i piani per affitti brevi, senza costi per verifica. Servono il servizio attivo e il consenso dell’ospite. Per la lettura NFC occorrono un documento e un dispositivo compatibili. Vedi Attivare la verifica automatica dell'identità.
 - Invio fatture allo SDI richiede «Documenti fiscali». Oltre gli invii mensili inclusi paghi a consumo.
 - AI comprende un credito mensile. Il credito residuo e le ricariche scadono a fine mese.
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
@@ -10092,10 +10098,11 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 
 #### Confrontare i piani e stimare il risparmio
 
-1. Sul sito CasaZen apri Piani e prezzi › Confronto e inserisci il numero di immobili. Controlla cosa include ciascun piano e quanto costa ogni extra. Sul telefono puoi scegliere due piani da affiancare.
-2. Apri Calcolatore AI. Modifica l'esempio oppure descrivi la tua attività e premi «Compila con l’AI». Verifica il piano suggerito, i moduli e i valori rimasti dall'esempio.
-3. Indica solo il costo mensile dei software che elimineresti, IVA esclusa. Con il modulo AI inserisci i soggiorni mensili, i minuti che pensi di recuperare per soggiorno e il valore di un'ora.
-4. Leggi «Risparmio sul software», la differenza tra la spesa eliminata e il costo di CasaZen. Il «Beneficio netto stimato» aggiunge il valore del tempo recuperato. Solo la prima cifra misura il risparmio monetario. «Anno» moltiplica la stima mensile per 12.
+1. Sul sito CasaZen apri Prezzi › Calcolatore. Inserisci il numero di appartamenti o usa i pulsanti + e −.
+2. Leggi il canone mensile più basso per quella capienza. Per i tuoi immobili il calcolo usa Starter da 1 a 3 appartamenti, Pro da 4 a 50 e Scale da 51 in poi. Se gestisci per altri proprietari, guarda il canone Agency indicato a parte.
+3. Apri Come si calcola? per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
+4. In Confronto verifica il limite di utenti, i servizi inclusi e il prezzo di ogni extra. Il calcolatore non aggiunge moduli a pagamento. Sul telefono puoi affiancare due piani.
+Esempio con 260 appartamenti. Per immobili propri il canone Scale è 199 € al mese. Su 1.560 soggiorni il tempo recuperato nell’esempio è di 390 ore, pari a 9.360 €. Tolto il canone, il risparmio potenziale è di 9.161 € al mese. Per la gestione conto terzi il canone Agency è di 2.288 € (260 × 8,80 €). I due canoni sono alternativi, IVA esclusa.
 
 #### Cambiare piano
 

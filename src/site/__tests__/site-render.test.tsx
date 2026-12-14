@@ -181,7 +181,8 @@ describe('public site render (SEO-VETRINA)', () => {
     for (const lng of ['it', 'en'] as const) {
       const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
       const bands = [
-        doc.querySelector('main [data-cz-hero]'),
+        doc.querySelector('main form[role="search"]'),
+        doc.querySelector('main #gestionale[data-cz-hero]'),
         doc.querySelector('main #moduli'),
         doc.querySelector('main #integrazioni'),
         doc.querySelector('main #prezzi'),
@@ -195,7 +196,9 @@ describe('public site render (SEO-VETRINA)', () => {
         expect(order & Node.DOCUMENT_POSITION_FOLLOWING, `${lng} band ${index}`).toBeTruthy();
       }
       expect(doc.querySelector('#come-funziona'), lng).toBeNull();
-      expect(doc.querySelector('details:not([open]) form[role="search"][action="/search"]'), lng).not.toBeNull();
+      expect(doc.querySelector('form[role="search"][action="/search"]')?.closest('details'), lng).toBeNull();
+      expect(doc.querySelector('#guide-comuni-title')?.closest('details'), lng).toBeNull();
+      expect(doc.querySelectorAll('#guide li a'), lng).toHaveLength(6);
       expect(doc.querySelector('aside.cz-reach-bar'), lng).toBeNull();
     }
   });
@@ -208,16 +211,17 @@ describe('public site render (SEO-VETRINA)', () => {
     }
   });
 
-  it('render_aiPms_isThePillarWithATocWhoseTargetsExistAndTenQuestions', () => {
+  it('render_aiPms_keepsDeepLinksAndTenQuestionsWithoutAnotherStickyMenu', () => {
     for (const lng of ['it', 'en'] as const) {
       const doc = new DOMParser().parseFromString(render('aiPms', LEGAL, lng), 'text/html');
-      const links = Array.from(doc.querySelectorAll('nav.cz-pillar-toc a'), (link) => link.getAttribute('href') ?? '');
-      expect(links, lng).toEqual(['#cosa-e', '#prova', '#automazioni', '#differenze', '#limiti', '#prezzi', '#domande']);
-      for (const href of links) expect(doc.getElementById(href.slice(1)), `${lng} ${href}`).not.toBeNull();
+      expect(doc.querySelector('main > nav'), lng).toBeNull();
+      for (const id of ['cosa-e', 'prova', 'automazioni', 'differenze', 'limiti', 'prezzi', 'domande', 'confronto', 'calcolatore']) {
+        expect(doc.getElementById(id), `${lng} #${id}`).not.toBeNull();
+      }
       expect(doc.querySelectorAll('#domande details'), lng).toHaveLength(10);
       expect(doc.querySelectorAll('#automazioni h3[id^="ai-"]'), lng).toHaveLength(12);
       expect(doc.querySelector('main .cz-pillar-hero'), lng).not.toBeNull();
-      expect(doc.querySelector('main > .cz-pillar-toc, main > nav.cz-pillar-toc'), lng).not.toBeNull();
+      expect(doc.querySelector('aside.cz-reach-bar'), lng).toBeNull();
     }
   });
 
@@ -285,7 +289,7 @@ describe('public site render (SEO-VETRINA)', () => {
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
-    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'powered by AI.' : 'AI PMS for short and long-term rentals');
+    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'home away from home.' : 'AI PMS for short and long-term rentals');
   });
 
   it.each(SITE_PAGES.map((page) => page.id))('hydrate_%s_matchesTheStaticHtml', async (page) => {
