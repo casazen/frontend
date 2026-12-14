@@ -65,7 +65,8 @@
 .cz-savings p { font-size: .92rem; color: #e0efea; line-height: 1.52; }
 .cz-savings .cz-saved-hours { margin-top: 1.25rem; display: flex; gap: .6rem; align-items: center; border-block: 1px solid #ffffff38; padding-block: 1.1rem; font-weight: 580; color: white; }
 .cz-saved-hours svg { flex: none; }
-.cz-savings summary { min-height: 44px; justify-content: space-between; font-size: .9rem; margin-block: .3rem; }
+.cz-pricing .cz-savings summary { color: #ffca9f; min-height: 44px; justify-content: space-between; font-size: .9rem; margin-block: .3rem; }
+.cz-pricing .cz-savings summary:hover { color: white; }
 .cz-savings p.cz-fine { color: #c2dbd6; font-size: .84rem; }
 .cz-savings details[open] { margin-bottom: .8rem; }
 .cz-mandates { grid-column: 1/-1; text-align: center; padding: .3rem .6rem .85rem; text-wrap: balance; }

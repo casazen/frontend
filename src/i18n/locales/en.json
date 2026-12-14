@@ -30691,7 +30691,7 @@
         "scale": "Unlimited apartments. Includes AI agents and the Channel Manager."
       },
       "benefit": "Estimated monthly savings",
-      "afterFee": "Value of time saved after the {{fee}} plan fee.",
+      "afterFee": "Value of time saved after the {{fee}} plan fee (excluding VAT).",
       "hours": "{{hours}} hours saved across {{stays}} stays",
       "illustration": "Short-term rental example based on {{staysPerApartment}} stays per apartment per month, {{minutesPerStay}} minutes saved per stay and {{hourly}} per hour.",
       "how": "How is this calculated?",

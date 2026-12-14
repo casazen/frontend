@@ -30691,7 +30691,7 @@
         "scale": "Senza limiti di appartamenti. Include gli agenti AI e il Channel Manager."
       },
       "benefit": "Risparmio mensile stimato",
-      "afterFee": "Valore del tempo recuperato, già al netto del canone di {{fee}}.",
+      "afterFee": "Valore del tempo recuperato, già al netto del canone di {{fee}} (IVA esclusa).",
       "hours": "{{hours}} ore recuperate su {{stays}} soggiorni",
       "illustration": "Esempio per affitti brevi con {{staysPerApartment}} soggiorni al mese per casa, {{minutesPerStay}} minuti recuperati a soggiorno e {{hourly}} all’ora.",
       "how": "Come si calcola?",
