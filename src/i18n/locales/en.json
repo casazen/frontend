@@ -24433,12 +24433,7 @@
     "portal": {
       "title": "Where would you like to stay?",
       "direct": "Choose a holiday home and book directly with the host.",
-      "places": "Destinations with holiday homes",
-      "management": "For hosts",
-      "guides": "Short-term rental guides",
-      "allGuides": "All guides",
-      "localGuide": "Short-term rentals in {{comune}}",
-      "tax": "Tourist tax in {{comune}}"
+      "places": "Destinations with holiday homes"
     },
     "card": {
       "host": "Book with {{host}}"
@@ -24725,7 +24720,7 @@
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
-          "Open Pricing on the website and enter just the number of apartments in the calculator. It shows the lowest base fee for that number of apartments, without add-ons, and the Agency fee for managing properties on behalf of others. Use Compare to check seats, included services and add-on prices.",
+          "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the lowest base fee for that number of apartments, without add-ons, and the Agency fee for managing properties on behalf of others. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
           "For short rentals, all plans include guest identification and NFC reading at no charge per check, where available and with the guest’s consent. Scale and Agency include Channel Manager. On Pro, it costs €19 a month plus €4 per property, excluding VAT."
         ]
@@ -29581,7 +29576,8 @@
       "directory": "CasaZen modules",
       "compare": "Compare all features",
       "close": "Close",
-      "tiers": "AI included in Scale, optional on Pro and Agency."
+      "tiers": "AI included in Scale, optional on Pro and Agency.",
+      "calculate": "Calculate price"
     },
     "modules": {
       "ai": {
@@ -29733,8 +29729,8 @@
     },
     "meta": {
       "home": {
-        "title": "CasaZen | Holiday rentals and AI software for hosts",
-        "description": "Find holiday homes and book directly with hosts. Manage your rentals with the CasaZen AI PMS and Channel Manager. Read local rental guides."
+        "title": "CasaZen | AI property management for short and long-term rentals",
+        "description": "Manage reservations, guests, channels and cleaning with the CasaZen PMS. Explore AI automation, compare plans and calculate the price for your properties."
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
@@ -30079,22 +30075,6 @@
       "finalCta": {
         "title": "Want to try CasaZen?",
         "text": "For now you can only join by invitation. Write to us and we will get back to you."
-      },
-      "search": {
-        "checkin": "Check-in",
-        "checkout": "Check-out",
-        "guests": "Guests",
-        "guestsCount_one": "{{count}} guest",
-        "guestsCount_other": "{{count}} guests",
-        "submit": "Search",
-        "text": "Find a place to stay and book directly with your host.",
-        "title": "Find your next",
-        "where": "Destination",
-        "wherePlaceholder": "Where are you going?",
-        "accent": "home away from home.",
-        "host": "Hosting guests?",
-        "discover": "Explore our AI property manager",
-        "all": "Explore all stays"
       },
       "channels": {
         "title": "Connects to Booking.com, Airbnb, Vrbo, Expedia and many more channels",
@@ -30520,7 +30500,7 @@
       "nav": {
         "label": "Main menu",
         "home": "CasaZen, home page",
-        "solutions": "For hosts",
+        "solutions": "Product",
         "overview": "CasaZen for hosts",
         "shortRent": "Short rentals",
         "longRent": "Long rentals",
@@ -30534,7 +30514,9 @@
         "switchLanguage": "Italiano",
         "switchLanguageLabel": "Switch to Italian",
         "menu": "Menu",
-        "closeMenu": "Close menu"
+        "closeMenu": "Close menu",
+        "areas": "CasaZen sites",
+        "management": "For hosts"
       },
       "cta": {
         "demo": "Try the demo",

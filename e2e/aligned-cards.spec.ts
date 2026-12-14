@@ -286,6 +286,9 @@ test.describe('Aligned cards', () => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto('/p/affitti-brevi/lombardia/como');
 
+      const stays = page.getByTestId('featured-properties');
+      await expect(stays).toHaveJSProperty('open', false);
+      await stays.locator('summary').click();
       const cards = page.getByTestId('featured-property');
       await expect(cards).toHaveCount(3);
       const each = (selector: string) => [0, 1, 2].map((index) => cards.nth(index).locator(selector).first());

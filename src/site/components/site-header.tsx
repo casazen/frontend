@@ -1,6 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Globe, House, LayoutGrid, Menu, Monitor, Search, Sparkles, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Globe, House, LayoutGrid, Menu, Sparkles, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { SiteSwitcher } from '@/components/site-switcher';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LOCALE_STORAGE_KEY } from '@/i18n/locale-storage';
@@ -9,7 +10,7 @@ import type { TourArea } from '@/lib/guided-demo/scenario';
 import { tourEntry } from '@/lib/guided-demo/session';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { SEARCH_PATH, sitePageById, type SitePageId } from '../site-pages';
+import { sitePageById, type SitePageId } from '../site-pages';
 
 const MENU_ID = 'cz-reach-menu';
 const DEMO_TIP_ID = 'cz-reach-tip-demo';
@@ -43,7 +44,9 @@ function popoverOpen(element: HTMLElement): boolean {
   }
 }
 
-function demoArea(current: SitePageId): TourArea {
+type HeaderPage = SitePageId | 'guides' | 'other';
+
+function demoArea(current: HeaderPage): TourArea {
   return current === 'longRent' ? 'long' : 'short';
 }
 
@@ -56,7 +59,7 @@ function DemoLink({ area, className, describedBy }: { area: TourArea; className:
   );
 }
 
-export function SiteHeader({ current, legal, showLogin }: { current: SitePageId; legal: SiteLegal; showLogin: boolean }) {
+export function SiteHeader({ current, legal, showLogin }: { current: HeaderPage; legal: SiteLegal; showLogin: boolean }) {
   const { t, i18n } = useTranslation();
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -145,10 +148,7 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
           <CasaZenLogo size={32} collapsed className="cz-reach-logo__mark" />
         </a>
 
-        <a href={SEARCH_PATH} className="cz-reach-search">
-          <Search aria-hidden="true" size={18} />
-          {t('site.reach.nav.search')}
-        </a>
+        <SiteSwitcher active="management" />
 
         <nav ref={navRef} id={MENU_ID} popover="auto" aria-label={t('site.reach.nav.label')} className="cz-reach-nav">
           <ul className="cz-reach-links">
@@ -159,14 +159,6 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
                   <ChevronDown aria-hidden="true" className="cz-reach-chevron" />
                 </summary>
                 <ul className="cz-reach-drop">
-                  <li>
-                    <a href="/#gestionale" className="cz-reach-drop__link">
-                      <span aria-hidden="true" className="cz-reach-drop__icon cz-reach-drop__icon--overview">
-                        <Monitor strokeWidth={1.75} />
-                      </span>
-                      {t('site.reach.nav.overview')}
-                    </a>
-                  </li>
                   {SOLUTIONS.map(({ id, key, icon: Icon }) => (
                     <li key={id}>
                       <a href={sitePageById(id).path} aria-current={current === id ? 'page' : undefined} className="cz-reach-drop__link">
@@ -187,7 +179,7 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
               </a>
             </li>
             <li>
-              <a href={SEO_HUB_PATH} className="cz-reach-link">
+              <a href={SEO_HUB_PATH} aria-current={current === 'guides' ? 'page' : undefined} className="cz-reach-link">
                 {t('site.reach.nav.guides')}
               </a>
             </li>

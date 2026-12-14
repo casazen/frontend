@@ -25,15 +25,30 @@ describe('BrandHeader', () => {
     cleanup();
   });
 
-  it.each(['/search', '/p/affitti-brevi', '/p/affitti-brevi/lombardia/como', '/p/tassa-soggiorno/como'])(
-    'keeps the rental search, local guides and host area one click away on %s',
+  it.each(['/search', '/search/?where=Como'])('keeps %s focused on travellers', (path) => {
+    renderHeader(path);
+
+    expect(screen.getByRole('link', { name: i18n.t('site.nav.home') })).toHaveAttribute('href', '/search');
+    expect(screen.getByRole('link', { name: 'Cerca casa' })).toHaveAttribute('aria-current', 'location');
+    expect(screen.getByRole('link', { name: 'Gestionale' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Guide', hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Prezzi', hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Accedi', hidden: true })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Prova la demo', hidden: true })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: i18n.t('site.reach.nav.switchLanguageLabel') })).toBeVisible();
+  });
+
+  it.each(['/p/affitti-brevi', '/p/affitti-brevi/lombardia/como', '/p/tassa-soggiorno/como'])(
+    'uses the management navigation for the host guide at %s',
     (path) => {
       renderHeader(path);
 
+      expect(screen.getByRole('link', { name: i18n.t('site.nav.home') })).toHaveAttribute('href', '/');
       expect(screen.getByRole('link', { name: 'Cerca casa' })).toHaveAttribute('href', '/search');
-      expect(screen.getByRole('link', { name: 'Guide' })).toHaveAttribute('href', '/p/affitti-brevi');
-      expect(screen.getByRole('link', { name: 'Gestionale' })).toHaveAttribute('href', '/#gestionale');
-      expect(screen.queryByRole('link', { name: i18n.t('site.nav.features') })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Gestionale' })).toHaveAttribute('aria-current', 'location');
+      expect(screen.getByRole('link', { name: 'Guide', hidden: true })).toHaveAttribute('aria-current', 'page');
+      expect(screen.getByRole('link', { name: 'Guide', hidden: true })).toHaveAttribute('href', '/p/affitti-brevi');
+      expect(screen.getByRole('link', { name: 'Prezzi', hidden: true })).toHaveAttribute('href', '/#prezzi');
     },
   );
 
@@ -42,7 +57,7 @@ describe('BrandHeader', () => {
 
     renderHeader();
 
-    expect(screen.getByRole('link', { name: i18n.t('site.nav.login') })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: i18n.t('site.nav.login'), hidden: true })).toHaveAttribute('href', '/login');
   });
 
   it('BrandHeader_ProductionBuild_HasNoWayInToTheAppButKeepsTheSearch', () => {
@@ -50,7 +65,7 @@ describe('BrandHeader', () => {
 
     renderHeader();
 
-    expect(screen.queryByRole('link', { name: i18n.t('site.nav.login') })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: i18n.t('publicSite.explore') })).toHaveAttribute('href', '/search');
+    expect(screen.queryByRole('link', { name: i18n.t('site.nav.login'), hidden: true })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: i18n.t('site.reach.nav.search') })).toHaveAttribute('href', '/search');
   });
 });

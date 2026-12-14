@@ -1,7 +1,7 @@
 .cz-pricing { position: relative; }
 .cz-tool-target { position: absolute; top: 0; }
 .cz-pricing button { cursor: pointer; }
-.cz-saving-link, .cz-price-views, .cz-price-views button {
+.cz-price-views, .cz-price-views button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11,7 +11,6 @@
   font-weight: 600;
   color: var(--terra-700);
 }
-.cz-saving-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .cz-price-views {
   display: flex;
   padding: .3rem;

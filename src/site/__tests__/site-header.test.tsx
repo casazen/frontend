@@ -92,7 +92,7 @@ function intersect(target: Element | null, isIntersecting: boolean) {
 }
 
 const bar = () => document.querySelector('aside') as HTMLElement;
-const nav = () => document.querySelector('header nav') as HTMLElement;
+const nav = () => document.querySelector('header nav#cz-reach-menu') as HTMLElement;
 
 const sharedObserver = globalThis.IntersectionObserver;
 
@@ -116,18 +116,19 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const header = root.querySelector('header')!;
     const html = root.innerHTML;
 
-    expect(header.querySelectorAll('nav')).toHaveLength(1);
-    expect(header.querySelector('nav')?.getAttribute('aria-label')).toBe(texts.nav);
+    expect(header.querySelectorAll('nav')).toHaveLength(2);
+    expect(header.querySelector('nav.cz-reach-nav')?.getAttribute('aria-label')).toBe(texts.nav);
     expect(header.querySelector('a[href="/pms-ai"]')?.textContent).toBe(texts.ai);
     expect(header.querySelectorAll('a[href="/pms-ai"]')).toHaveLength(1);
     expect(header.querySelectorAll('a[href="/#prezzi"]')).toHaveLength(1);
     expect(header.querySelectorAll('a[href="/search"]')).toHaveLength(1);
-    const search = header.querySelector('.cz-reach-row > a[href="/search"]');
+    const search = header.querySelector('.cz-switcher a[href="/search"]');
     expect(search?.textContent).toBe(lng === 'it' ? 'Cerca casa' : 'Find a home');
     expect(search?.closest('[popover], details')).toBeNull();
     expect(header.querySelectorAll('details')).toHaveLength(1);
-    expect(header.querySelector('summary')?.textContent).toBe(lng === 'it' ? 'Gestionale' : 'For hosts');
-    expect(header.querySelector('details a[href="/#gestionale"]')).not.toBeNull();
+    expect(header.querySelector('.cz-switcher a[aria-current="location"][href="/"]')?.textContent).toBe(lng === 'it' ? 'Gestionale' : 'For hosts');
+    expect(header.querySelector('summary')?.textContent).toBe(lng === 'it' ? 'Prodotto' : 'Product');
+    expect(header.querySelector('details a[href="/#gestionale"]')).toBeNull();
     expect(header.querySelector('details a[href="/pms-ai"]')).not.toBeNull();
     expect(header.querySelector('details a[href="/funzionalita"]')).not.toBeNull();
     expect(header.querySelectorAll('.cz-reach-links > li')).toHaveLength(3);
@@ -163,7 +164,7 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const texts = TEXTS[lng];
 
     expect(root.innerHTML).not.toContain('mailto:');
-    expect(root.querySelector('header nav')?.textContent).toContain(texts.inviteOnly);
+    expect(root.querySelector('header nav#cz-reach-menu')?.textContent).toContain(texts.inviteOnly);
     expect(root.querySelector('aside p')?.textContent).toBe(texts.inviteOnly);
     expect(within(root.querySelector('aside')!).getAllByRole('link').map((link) => link.textContent)).toEqual([texts.demo]);
     expect(within(root.querySelector('header')!).getAllByRole('link', { name: texts.demo, ...IN_NAV })).toHaveLength(1);

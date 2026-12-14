@@ -76,10 +76,10 @@ export function TouristTaxCalculatorPage() {
         rates={page.touristTaxRates ?? []}
       />
 
-      <FeaturedProperties comuneSlug={page.comuneSlug} comuneName={page.comuneName} />
-
       {page.cta && <SeoCtaBlock cta={page.cta} comuneName={page.comuneName} comuneSlug={page.comuneSlug} />}
       <SeoDisclaimerFooter lastRefreshedAt={page.lastRefreshedAt} aiGenerated={page.aiGenerated} />
+
+      <FeaturedProperties comuneSlug={page.comuneSlug} comuneName={page.comuneName} />
     </div>
   );
 }

@@ -47,13 +47,13 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(html).toContain('© 2026 CasaZen');
   });
 
-  it('render_home_offersTheSearchOfHomesAsANativeFormAndLinksItInHeaderAndFooter', () => {
-    for (const lng of ['it', 'en'] as const) {
-      const html = render('home', LEGAL, lng);
-      expect(html, lng).toMatch(/<form[^>]*action="\/search"[^>]*method="get"|<form[^>]*method="get"[^>]*action="\/search"/);
-      for (const name of ['where', 'checkin', 'checkout', 'guests']) expect(html, `${lng} ${name}`).toContain(`name="${name}"`);
-      expect(html.match(/href="\/search"/g), lng).toHaveLength(2);
-    }
+  it.each(['it', 'en'] as const)('render_home_%s_keepsPropertySearchOnTheSeparatePortal', lng => {
+    const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
+    expect(doc.querySelector('main h1')?.closest('#gestionale')).not.toBeNull();
+    expect(doc.querySelector('main form[role="search"], main a[href="/search"]')).toBeNull();
+    expect(doc.querySelector('header .cz-switcher a[href="/search"]')).not.toBeNull();
+    expect(doc.querySelector('footer a[href="/search"]')).not.toBeNull();
+    expect(doc.querySelector('main #gestionale a[href="#calcolatore"]')).not.toBeNull();
   });
 
   it.each(SITE_PAGES.filter((page) => page.id !== 'home').map((page) => page.id))('render_%s_linksTheSearchOfHomesInHeaderAndFooter', (page) => {
@@ -181,10 +181,9 @@ describe('public site render (SEO-VETRINA)', () => {
     for (const lng of ['it', 'en'] as const) {
       const doc = new DOMParser().parseFromString(render('home', LEGAL, lng), 'text/html');
       const bands = [
-        doc.querySelector('main form[role="search"]'),
         doc.querySelector('main #gestionale[data-cz-hero]'),
-        doc.querySelector('main #moduli'),
         doc.querySelector('main #integrazioni'),
+        doc.querySelector('main #moduli'),
         doc.querySelector('main #prezzi'),
         doc.querySelector('main .cz-prism-band'),
         doc.querySelector('main #guide-comuni-title'),
@@ -196,7 +195,6 @@ describe('public site render (SEO-VETRINA)', () => {
         expect(order & Node.DOCUMENT_POSITION_FOLLOWING, `${lng} band ${index}`).toBeTruthy();
       }
       expect(doc.querySelector('#come-funziona'), lng).toBeNull();
-      expect(doc.querySelector('form[role="search"][action="/search"]')?.closest('details'), lng).toBeNull();
       expect(doc.querySelector('#guide-comuni-title')?.closest('details'), lng).toBeNull();
       expect(doc.querySelectorAll('#guide li a'), lng).toHaveLength(6);
       expect(doc.querySelector('aside.cz-reach-bar'), lng).toBeNull();
@@ -289,7 +287,7 @@ describe('public site render (SEO-VETRINA)', () => {
 
     expect(recoverable).not.toHaveBeenCalled();
     expect(errors).not.toHaveBeenCalled();
-    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'home away from home.' : 'AI PMS for short and long-term rentals');
+    expect(container.querySelector('h1')?.textContent).toContain(page === 'home' ? 'powered by AI.' : 'AI PMS for short and long-term rentals');
   });
 
   it.each(SITE_PAGES.map((page) => page.id))('hydrate_%s_matchesTheStaticHtml', async (page) => {
