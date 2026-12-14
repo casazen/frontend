@@ -15,7 +15,7 @@ vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: () => ({ hasPermission: (_context: string, permission: string) => permission !== 'booking.read' || permissions.read }),
 }));
 
-const BOOKING = { id: 'b-1', guest: { firstName: 'Sofia', lastName: 'Marino' } } as unknown as Booking;
+const BOOKING = { id: 'b-1', source: 'Direct', guest: { firstName: 'Sofia', lastName: 'Marino' } } as unknown as Booking;
 
 function thread(unreadCount: number): HostThread {
   return {
@@ -103,7 +103,8 @@ describe('BookingMessagesSection: the way to the page of the messages', () => {
     renderSection();
 
     const link = await screen.findByTestId('booking-messages-hub-link');
-    expect(link).toHaveTextContent("Scrivi all'ospite");
+    expect(link).toHaveTextContent('Apri nell’hub messaggi');
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(link).toHaveAttribute('href', '/app/short-rent/messages?view=all&booking=b-1');
   });
 

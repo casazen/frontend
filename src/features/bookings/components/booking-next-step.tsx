@@ -178,7 +178,7 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
           title: t('booking.next.arrivalAutomatic.title', { guest }),
           body: t('booking.next.arrivalAutomatic.body', { date: arrival }),
           primary: toBookings,
-          secondary: canWrite ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : undefined,
+          secondary: canWrite && !viewingCheckIn ? { label: t('booking.arrival.action'), onClick: onArrival, testId: 'open-register-arrival' } : undefined,
         };
       case 'departureAutomatic':
         return {
@@ -292,15 +292,16 @@ export function BookingNextStep({ booking, canWrite, viewingCheckIn, useGuestPor
     view.body
   );
 
-  if (viewingCheckIn && !canWrite && step.kind === 'registerArrival') {
+  if (viewingCheckIn && step.kind === 'arrivalAutomatic') {
     return (
       <section className="space-y-1 text-sm" data-testid="booking-next-step" data-next-step={step.kind}>
-        <h2 className="font-semibold">{t('booking.next.heading')}</h2>
-        <p className="text-sm">{t('dashboard.today.readOnlyArrival')}</p>
-        {hasLinesToShow(lineView) && <ComplianceLines lines={lines} label={t('compliance.lines.ofStay')} hasPermission={hasPermission} greens="each" />}
+        <h2 className="font-semibold">{view.title}</h2>
+        <div>{body}</div>
       </section>
     );
   }
+
+  if (viewingCheckIn) return null;
 
   const requiresComplianceAction = step.kind === 'sendAlloggiati' || (step.kind === 'compliance' && step.line?.state === 'red');
   const directAction = view.primary === toBookings ? null : view.primary;

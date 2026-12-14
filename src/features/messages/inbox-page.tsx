@@ -1,4 +1,7 @@
-import { Link } from 'react-router-dom';
+import { ASSISTANT_SETTINGS_PATH } from '@/features/assistant/lib/assistant-routes';
+import { useState } from 'react';
+import { useMessageHubThreads } from '@/queries/use-message-hub';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ORG_BILLING_ADMIN_PERMISSION } from '@/lib/org-billing-admin';
@@ -11,6 +14,26 @@ import { StartWhatsAppChat } from './components/start-whatsapp-chat';
 import { ChatAvailabilityBanner } from './components/chat-availability-banner';
 import { ContactOptionsPanel } from './components/contact-options-panel';
 import { InboxPane } from './components/inbox-pane';
+
+function AssistantSuggestion() {
+  const { t } = useTranslation();
+  const [dismissed, setDismissed] = useState(false);
+  const [params] = useSearchParams();
+  const visible = !dismissed && !params.has('booking') && ['all', 'toRespond', null].includes(params.get('view'));
+  const pending = useMessageHubThreads({ needsReply: true, pageSize: 1 }, visible);
+  const count = pending.data?.totalCount ?? 0;
+  if (!visible || pending.isError || count < 5) return null;
+
+  return (
+    <aside className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 p-3 text-sm">
+      <p className="min-w-0 flex-1 basis-64">{t('booking.messages.aiSuggestion', { count })}</p>
+      <Button asChild size="sm">
+        <Link to={ASSISTANT_SETTINGS_PATH + "?tab=situations"}>{t('booking.messages.configureAssistant')}</Link>
+      </Button>
+      <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>{t('booking.messages.dismissSuggestion')}</Button>
+    </aside>
+  );
+}
 
 /**
  * `/app/short-rent/messages`: every conversation with the guests in one list, the ones of the channels and the direct ones (NF-61).
@@ -36,6 +59,7 @@ export function InboxPage() {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const canWrite = hasPermission('short-rent', 'booking.write');
+  const canConfigureAssistant = canWrite && flags.messageAssistant && hasPermission('short-rent', ORG_BILLING_ADMIN_PERMISSION) && hasPermission('short-rent', 'property.write');
 
   return (
     <AppShell>
@@ -47,6 +71,7 @@ export function InboxPage() {
           {flags.whatsAppHub && canWrite && <StartWhatsAppChat />}
         </div>} />
         <ChatAvailabilityBanner />
+        {canConfigureAssistant && <AssistantSuggestion />}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border bg-card" data-testid="messages-workspace">
           <InboxPane canWrite={canWrite} noConversation={(state) => (state.bookingId ? <ContactOptionsPanel bookingId={state.bookingId} canWrite={canWrite} /> : null)} />
         </div>

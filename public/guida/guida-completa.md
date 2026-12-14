@@ -1090,7 +1090,7 @@ Nota: se l'elenco non si carica vedi «Impossibile caricare gli immobili»: prem
 Subito dopo la registrazione CasaZen ti mostra un modulo breve, «Aggiungi il tuo primo immobile». Ti serve: il nome che vuoi dare alla casa, il Paese (Italia o Svizzera), il suo indirizzo con numero civico, il comune (in Svizzera la località), il numero massimo di ospiti e il prezzo per notte.
 1. Scrivi il nome in «Come si chiama?», per esempio «Appartamento Duomo».
 2. Scegli il «Paese». Per una casa in Italia scegli il «Comune» dall'elenco; per una casa in Svizzera scegli la località da «CAP e località (elenco ufficiale)»: il CAP si compila da solo. Poi scrivi l'«Indirizzo» (via e numero civico, per esempio «Via Roma 123») e, se manca, il «CAP».
-3. Scrivi «Ospiti max» (quante persone al massimo) e «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
+3. In «Ospiti max» scrivi la capienza o usa i pulsanti − e + per scegliere da 1 a 100 persone. Inserisci il «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
 4. Premi «Crea immobile e continua». L'immobile viene creato e CasaZen ti guida a completare il resto (foto, CIN, pagamenti) un passo alla volta.
 5. Se preferisci inserire tutto subito, premi «Preferisco inserire tutti i dettagli ora»: si apre la procedura completa.
 Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'elenco ufficiale), «Scegli la località svizzera dall'elenco» (per una casa in Svizzera la località va scelta dall'elenco ufficiale) ed «Esiste già un immobile con questo indirizzo» (se sono appartamenti diversi dello stesso edificio, indica l'interno o la scala).
@@ -1982,7 +1982,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza. Con le impostazioni iniziali lo fa CasaZen alla fine del giorno di arrivo. Se vuoi farlo tu:
 1. Apri la prenotazione (stato «Confermata»).
-2. Premi «Registra arrivo» sulla riga o nella scheda e conferma.
+2. Se hai scelto «In automatico», la scheda mostra quando CasaZen registrerà l’arrivo. Non devi confermare nulla. Se hai scelto «Lo fai tu», premi «Registra arrivo» e conferma.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. Se l'ospite non arriva, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» (Segnare che l'ospite non è arrivato): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali (Regime fiscale e documenti fiscali).
 
@@ -2496,6 +2496,7 @@ Premendo un modello il testo entra nella casella: lo leggi e lo cambi prima di i
 #### L'assistente messaggi con l'AI
 
 Su attivazione (Cosa significa «Su attivazione»?). È un componente dell'offerta (modulo «AI: agenti e assistente messaggi»; chi ha acquistato prima lo vede come «Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: Account, persone, ruoli e piano).
+Con almeno cinque conversazioni in attesa di risposta, gli amministratori abilitati possono scegliere «Configura l’assistente» nell’hub per aprire «Situazioni».
 Cosa fa. Quando arriva un messaggio di un ospite, l'assistente può preparare una bozza di risposta, usando le informazioni della tua casa. La bozza compare nella conversazione e nella coda «Da approvare» del Cruscotto (Cruscotto, Da fare, notifiche e assistente). Non parte mai da sola: finché non premi «Approva e invia» non viene inviato nulla. L'ospite non viene avvisato che la bozza è stata scritta da un'intelligenza artificiale: l'avviso resta in CasaZen.
 Cosa decide chi. Per ogni «situazione» (cancellazione o rimborso, orario di check-in, come arrivare, richiesta di sconto, arrivo anticipato o check-out in ritardo, emergenza, richiesta di fattura, guasto o problema, rumore, parcheggio, animali, Wi-Fi, ringraziamento, reclamo, altro) scegli una di due modalità:
 - «Prepara una bozza»: l'assistente scrive una bozza che aspetta la tua approvazione.
@@ -2545,7 +2546,7 @@ Il messaggio non si può cancellare dopo l'invio. Se l'ospite ha scritto in un'a
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotazione confermata.
 1. Apri la prenotazione dall'elenco Prenotazioni.
-2. Se il soggiorno è del tuo sito e confermato, apri la scheda «Messaggi» e scrivi nel campo «Scrivi un messaggio…»: l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
+2. Nella scheda «Messaggi» puoi leggere la conversazione. Per rispondere scegli «Apri nell’hub messaggi». Trovi solo le chat della prenotazione. Se scrivi per un soggiorno confermato del tuo sito, l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
 3. Se il soggiorno è di un portale, apri Messaggi limitato a quella prenotazione. Se non c'è ancora una conversazione, la pagina «Scrivi all'ospite» ti dice come raggiungerlo: se il portale non ha una chat, premi «Scrivi per e-mail» e scrivi attraverso CasaZen, senza vedere né conservare l'indirizzo dell'ospite.
 4. Se compare «Per questa prenotazione CasaZen non ha un modo per scrivere all'ospite», trovi il motivo (annuncio non collegato, collegamento ai canali non attivo, conversazione chiusa): sistemalo oppure scrivi dal portale.
 

@@ -2,7 +2,7 @@ import { useForm, useWatch, type Control, type UseFormSetValue } from 'react-hoo
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Minus, Plus } from 'lucide-react';
 import { FIELD_COLUMNS } from '@/components/layout/page-columns';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -92,6 +92,12 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
   const comuneIstatCode = watch('comuneIstatCode') || null;
   const swissMunicipalityCode = watch('swissMunicipalityCode') || null;
   const country = watch('country');
+  const guests = watch('maxGuests');
+  const guestLabel = t('property.form.maxGuests');
+  const changeGuests = (delta: number) => {
+    const next = Number.isFinite(guests) ? Math.trunc(guests) + delta : 1;
+    setValue('maxGuests', Math.max(1, Math.min(100, next)), { shouldDirty: true, shouldValidate: true });
+  };
   const swiss = country === 'CH';
 
   // A place chosen for one country says nothing of the other: changing country asks for it again.
@@ -130,7 +136,7 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate className="space-y-6" data-testid="quick-property-form">
-      <Card className="rounded-2xl">
+      <Card className="rounded-2xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
         <CardContent className="@container pt-6">
           <div className={FIELD_COLUMNS}>
             <div className="min-w-0 space-y-5">
@@ -189,8 +195,20 @@ export function QuickPropertyForm({ variant, onSubmit, isLoading, disabled, onFu
               {shortStay && (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="maxGuests">{t('property.form.maxGuests')}</Label>
-                    <Input id="maxGuests" type="number" min={1} {...register('maxGuests', { valueAsNumber: true })} disabled={disabled} />
+                    <Label htmlFor="maxGuests">{guestLabel}</Label>
+                    <div className="flex items-center gap-2">
+                      <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 rounded-full motion-safe:transition-transform motion-safe:active:scale-90"
+                        aria-label={t('qty.decrease', { label: guestLabel })} disabled={disabled || guests <= 1} onClick={() => changeGuests(-1)}>
+                        <Minus aria-hidden="true" />
+                      </Button>
+                      <Input id="maxGuests" type="number" min={1} max={100} inputMode="numeric"
+                        className="min-w-0 text-center font-semibold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                        {...register('maxGuests', { valueAsNumber: true })} disabled={disabled} />
+                      <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 rounded-full motion-safe:transition-transform motion-safe:active:scale-90"
+                        aria-label={t('qty.increase', { label: guestLabel })} disabled={disabled || guests >= 100} onClick={() => changeGuests(1)}>
+                        <Plus aria-hidden="true" />
+                      </Button>
+                    </div>
                     <FormFieldError error={errors.maxGuests} />
                   </div>
                   <div className="space-y-2">
