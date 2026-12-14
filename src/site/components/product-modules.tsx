@@ -51,7 +51,7 @@ export function ModuleText({ id }: { id: ModuleId }) {
   };
   return (
     <>
-      <div>
+      <div className="cz-module-body">
         <p>{t(`site.modules.${id}.detail`)}</p>
         {id === 'ai' && <AutomationExample />}
       </div>

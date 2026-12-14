@@ -157,8 +157,8 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
                 heading="h2"
                 extraRows={3}
               >
-                <div className="cz-module-body sm:contents">
-                  <ModuleText id={id} />
+                <ModuleText id={id} />
+                <div>
                   {items && (
                     <details className="cz-resources">
                       <summary>{t('site.overview.details')}<ChevronDown aria-hidden="true" /></summary>
