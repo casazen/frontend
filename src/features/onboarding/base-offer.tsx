@@ -50,13 +50,13 @@ export function BaseOffer({ plan, back }: { plan: SitePlanId; back: () => void }
     <Button variant="outline" onClick={() => { setCopied(false); if (review) setReview(false); else back(); }}>{t('commercial.back')}</Button>
     <h1 className="text-3xl font-semibold">{title}</h1>
     <p>{rate}</p>
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      {!review && <section className="space-y-5 rounded-2xl border bg-card p-5">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+      {!review && <section className="min-w-0 space-y-5 rounded-2xl border bg-card p-5">
         {agency && <label className="block text-sm font-medium">{t('commercial.agency.name')}
-          <input required maxLength={200} className="mt-2 block min-h-11 w-full rounded-lg border px-3 text-base" value={name} onChange={e => setName(e.target.value)} />
+          <input required maxLength={200} className="mt-2 block min-h-11 w-full min-w-0 rounded-lg border px-3 text-base" value={name} onChange={e => setName(e.target.value)} />
         </label>}
         <label className="block text-sm font-medium">{t('commercial.labels.area')}
-          <select className="mt-2 block min-h-11 w-full rounded-lg border px-3 text-base" value={area} onChange={e => setArea(e.target.value)}>
+          <select className="mt-2 block min-h-11 w-full min-w-0 rounded-lg border px-3 text-base" value={area} onChange={e => setArea(e.target.value)}>
             {AREAS.map(key => <option key={key} value={key}>{t(`commercial.${key}`)}</option>)}
           </select>
         </label>
@@ -73,7 +73,7 @@ export function BaseOffer({ plan, back }: { plan: SitePlanId; back: () => void }
           <Quantity label={t('commercial.sdiPacks') + ' · ' + euro(MODULES.sdi.refill)} value={blocks} change={setBlocks} />
         </>}
       </section>}
-      <aside className="space-y-5 rounded-2xl border bg-card p-6 shadow-sm lg:sticky lg:top-8">
+      <aside className="min-w-0 space-y-5 rounded-2xl border bg-card p-6 shadow-sm lg:sticky lg:top-8">
         <h2 className="text-xl font-semibold">{t('commercial.orderSummary')}</h2>
         <p className="break-words">{name && name + ' · '}{t(`commercial.${area}`)}</p>
         <dl aria-live="polite">{lines.map(([label, amount]) => <div key={label} className="flex justify-between gap-3 border-b py-3 text-sm last:text-lg last:font-semibold">
@@ -84,8 +84,8 @@ export function BaseOffer({ plan, back }: { plan: SitePlanId; back: () => void }
         {review ? <>
           {supportConfig.email && <a className="block underline" href={`mailto:${supportConfig.email}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(summary)}`}>{t('commercial.send')}</a>}
           <textarea className="w-full rounded-lg border p-3 text-sm" aria-label={t('commercial.orderSummary')} readOnly rows={7} value={summary} onFocus={e => e.target.select()} />
-          <Button onClick={async () => { try { await navigator.clipboard.writeText(summary); setCopied(true); } catch { document.querySelector('textarea[readonly]')?.scrollIntoView(); } }}>{t(copied ? 'commercial.copied' : 'commercial.copy')}</Button>
-        </> : <Button disabled={!price || (agency && !name.trim())} onClick={() => setReview(true)}>{t('commercial.request')}</Button>}
+          <Button className="h-auto min-h-11 max-w-full whitespace-normal" onClick={async () => { try { await navigator.clipboard.writeText(summary); setCopied(true); } catch { document.querySelector('textarea[readonly]')?.scrollIntoView(); } }}>{t(copied ? 'commercial.copied' : 'commercial.copy')}</Button>
+        </> : <Button className="h-auto min-h-11 max-w-full whitespace-normal" disabled={!price || (agency && !name.trim())} onClick={() => setReview(true)}>{t('commercial.request')}</Button>}
       </aside>
     </div>
   </main>;
