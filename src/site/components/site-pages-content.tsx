@@ -155,8 +155,9 @@ export function FeaturesPage({ legal }: { legal: SiteLegal }) {
                 icon={MODULES[id].icon}
                 tint={MODULES[id].tint}
                 heading="h2"
+                extraRows={3}
               >
-                <div className="cz-module-body">
+                <div className="cz-module-body sm:contents">
                   <ModuleText id={id} />
                   {items && (
                     <details className="cz-resources">

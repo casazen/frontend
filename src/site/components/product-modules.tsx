@@ -51,8 +51,10 @@ export function ModuleText({ id }: { id: ModuleId }) {
   };
   return (
     <>
-      <p>{t(`site.modules.${id}.detail`)}</p>
-      {id === 'ai' && <AutomationExample />}
+      <div>
+        <p>{t(`site.modules.${id}.detail`)}</p>
+        {id === 'ai' && <AutomationExample />}
+      </div>
       <p className="cz-module-plan">
         <CircleCheck aria-hidden="true" size={18} />
         {t(`site.modules.${id}.plan`, prices)}
