@@ -2,7 +2,7 @@ import { ArrowRight, ChevronRight, CircleCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { MODULES, MODULE_IDS, type ModuleId } from '../site-modules';
 import { sitePageById } from '../site-pages';
-import { AGENCY_MINIMUM_MONTHLY, formatEuro, SITE_ADDON_RATES, SITE_PLANS } from '../site-pricing';
+import { formatEuro, MODULES as RATES, SITE_PLANS } from '../site-pricing';
 import type { Preview } from './use-module-preview';
 import { useTilt } from './use-tilt';
 
@@ -39,14 +39,9 @@ function AutomationExample() {
 export function ModuleText({ id }: { id: ModuleId }) {
   const { t, i18n } = useTranslation();
   const euro = (value: number) => formatEuro(value, i18n.language);
-  const fees = SITE_ADDON_RATES;
   const prices = {
-    ...Object.fromEntries(SITE_PLANS.map(plan => [plan.id, euro(plan.id === 'agency' ? AGENCY_MINIMUM_MONTHLY : plan.monthly)])),
-    ai: euro(fees.ai.monthly), agencyAi: euro(fees.ai.agencyPerProperty),
-    channels: euro(fees.channels.monthly), unit: euro(fees.channels.perProperty),
-    revenue: euro(fees.revenue.monthly), agencyRevenue: euro(fees.revenue.agencyPerProperty),
-    crm: euro(fees.crm.monthly), agencyCrm: euro(fees.crm.agencyPerProperty),
-    fiscal: euro(fees.fiscal.monthly), sdi: euro(fees.sdi.monthly), agencySdi: euro(fees.sdi.agencyPerProperty),
+    ...Object.fromEntries(SITE_PLANS.map(plan => [plan.id, euro(plan.monthly)])),
+    ai: euro(RATES.ai.monthly), sdi: euro(RATES.sdi.monthly),
   };
   return (
     <>

@@ -310,3 +310,9 @@
 .cz-all-in strong { font-size: 1.3rem; color: #14604f; }
 .cz-compare-plans tfoot { background: #eaf7f1; color: #105545; }
 .cz-compare-plans tfoot :is(th,td) { font-weight: 700; }
+.cz-pricing .cz-host-offer { background: white; border: 1px solid var(--price-border); }
+.cz-agency .cz-base-sum { font-size: 1.45rem; font-weight: 700; color: #14604f; }
+.cz-agency h4 { font-weight: 650; }
+.cz-agency .cz-plan-features { padding: 0; margin: .7rem 0 0; }
+.cz-agency .cz-all-in { margin-top: .7rem; border-top: 1px solid #efdbc9; }
+.cz-compare-plans :is(th,td), .cz-all-in strong { overflow-wrap: anywhere; white-space: normal; }

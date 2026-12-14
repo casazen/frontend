@@ -24,8 +24,11 @@ vi.mock('@/api/commercial-signup.api', () => ({ CommercialSignupApi: { getCatalo
   { code: 'channels', context: 'short-rent', priceMonthly: 3, currency: 'EUR', purchasable: true, agencyIncluded: true, agencyPurchasable: true },
   { code: 'ai', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
 ]) } }));
-function start(profile?: UserDetail) {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
+function start(profile?: UserDetail, previous = true) {
+  const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
+  const previousOffer = screen.queryByTestId('previous-offer');
+  if (previous && previousOffer) fireEvent.click(previousOffer);
+  return view;
 }
 afterEach(cleanup);
 describe('commercial profile and configuration', () => {
@@ -256,5 +259,27 @@ describe('commercial profile and configuration', () => {
     }));
     expect(await screen.findByRole('combobox', { name: 'Paese' })).toBeVisible();
     expect(refreshAccessToken).not.toHaveBeenCalled();
+  });
+});
+
+describe('Base offers for new signups', () => {
+  it('prices Host with no tier ceiling and preserves the quote on review', () => {
+    start(undefined, false);
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '51' } });
+    expect(screen.getAllByText(/212/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Prepara la richiesta/ }));
+    expect(screen.getByRole('textbox').textContent).toContain('212');
+  });
+  it('reproduces the documented Agency example with optional recharges', () => {
+    start(undefined, false);
+    fireEvent.click(screen.getByTestId('signup-profile-agency'));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '260' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /AI operativa/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Ricariche/ }), { target: { value: '8' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Blocchi/ }), { target: { value: '5' } });
+    expect(screen.getByText(/3.732,40/)).toBeVisible();
+    expect(screen.queryByText(/Starter|Scale/)).toBeNull();
   });
 });

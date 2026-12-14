@@ -1,48 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { access, ADDONS, addonCost, baseCost, estimate } from '../site-estimate';
-import { SITE_PLANS } from '../site-pricing';
+import { baseCost, estimate, quote } from '../site-estimate';
 
-describe('Apartment count and new CasaZen contracts', () => {
-  it.each([[1, 110], [9, 110], [10, 110], [49, 539], [50, 495], [149, 1475.1], [150, 1320], [399, 3511.2], [400, null]])(
-    'bills the whole Agency portfolio of %i at the correct volume rate', (n, expected) => {
-      expect(baseCost('agency', n!)).toBe(expected);
-      expect(estimate(n!)?.agency).toBe(expected);
-    },
-  );
-
-  it.each([0, -1, 1.5, NaN, Infinity, 100001])('never quotes invalid apartment counts (%i)', n => {
+describe('Commercial list 3.1', () => {
+  it.each([1, 3, 4, 10, 25, 49, 50, 51, 149, 150, 260, 399, 400, 100000])('has no legacy bands at %i units', n => {
+    expect(baseCost('agency', n)).toBe(n * 14);
+    expect(baseCost('host', n)).toBe(12 + (n - 1) * 4);
+    expect(estimate(n)?.value).toBe(n * 36);
+  });
+  it.each([-1, 0, 1.2, 100001, NaN, Infinity])('rejects invalid quantity %s', n => {
+    expect(quote('host', n)).toBeNull();
     expect(estimate(n)).toBeNull();
-    expect(baseCost('scale', n)).toBeNull();
   });
-
-  it.each([[1, 'starter', 29], [3, 'starter', 29], [4, 'pro', 79], [50, 'pro', 79], [51, 'scale', 199], [400, 'scale', 199]] as const)(
-    'chooses the lowest compatible base price for %i own apartments', (units, id, monthly) => {
-      expect(estimate(units)?.plan).toMatchObject({ id, monthly });
-    },
-  );
-
-  it('scales the workload as well as the quote and never adds paid extras automatically', () => {
-    expect(estimate(260)).toMatchObject({ plan: { id: 'scale', monthly: 199 }, agency: 2288, stays: 1560, hours: 390, value: 9360, savings: 9161 });
-    expect(estimate(5)).toMatchObject({ stays: 30, hours: 7.5, value: 180, savings: 101 });
-  });
-
-  it('includes identification on every plan and only uses the 10-apartment minimum for Agency base', () => {
-    for (const plan of SITE_PLANS) {
-      expect(access(plan.id, 'identification')).toBe('included');
-      expect(addonCost(plan.id, 1, 'identification')).toBe(0);
-    }
-    expect(addonCost('agency', 3, 'ai')).toBe(9.9);
-    expect(addonCost('agency', 400, 'crm')).toBeNull();
-  });
-
-  it('shows optional modules separately and prices channels only on Pro', () => {
-    expect(ADDONS.filter(i => access('starter', i) === 'extra')).toEqual(['fiscal', 'sdi']);
-    expect(addonCost('starter', 1, 'channels')).toBeNull();
-    expect(addonCost('pro', 8, 'channels')).toBe(51);
-    expect(addonCost('scale', 260, 'channels')).toBe(0);
-    expect(addonCost('agency', 260, 'channels')).toBe(0);
-    expect(addonCost('scale', 260, 'ai')).toBe(0);
-    expect(addonCost('pro', 8, 'ai')).toBe(29);
-    expect(addonCost('starter', 2, 'sdi')).toBe(12);
+  it('bills AI per organisation and SDI per VAT number', () => {
+    expect(quote('host', 1)).toEqual({ base: 12, ai: 9, sdi: 14.9, total: 35.9 });
+    expect(quote('agency', 10, true, 2)?.total).toBe(178.8);
+    expect(quote('agency', 25, false, 0)?.total).toBe(350);
+    expect(quote('agency', 25, true, 1, 2, 1)?.total).toBe(388.8);
+    expect(quote('agency', 260, true, 1, 8, 5)?.total).toBe(3732.4);
+    expect(quote('agency', 260, true, 1, -1)).toBeNull();
   });
 });

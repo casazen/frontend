@@ -21,6 +21,9 @@ import { markSignupAttributionReady, syncSignupAttribution } from '@/lib/signup-
 import { BillingProfileForm } from '@/features/billing/components/billing-profile-form';
 import { toBillingProfileRequest } from '@/features/billing/billing-profile.schema';
 
+import { EXTRA_HOME, SITE_PLANS } from '@/site/site-pricing';
+import { BaseOffer } from './base-offer';
+
 const PROFILES = [
   { id: 'agency', icon: Building2 }, { id: 'owner', icon: Home },
   { id: 'supplier', icon: Wrench },
@@ -49,6 +52,8 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const profileOrgId = profile?.orgId ?? null;
   const scope = useMemo(() => profileId ? { userId: profileId, orgId: profileOrgId } : null, [profileId, profileOrgId]);
   const [restored] = useState(() => scope && !existing ? readCommercialDraft(scope) : null);
+  const [offer, setOffer] = useState<'agency' | 'host' | null>(null);
+  const [previous, setPrevious] = useState(Boolean(restored || existing));
   const [paused, setPaused] = useState<null | 'saved' | 'memory'>(null);
   const [showRestored, setShowRestored] = useState(Boolean(restored));
   const [nameError, setNameError] = useState(false);
@@ -155,6 +160,10 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
 
   function chooseProfile(value: SignupProfile) {
     if (value === 'supplier') { navigate('/register'); return; }
+    if (!previous && (value === 'owner' || value === 'agency')) {
+      setOffer(value === 'owner' ? 'host' : 'agency');
+      return;
+    }
     if (selection?.profile !== value) {
       setRoomEstimate('1');
       setSelection({ profile: value, rentalArea: 'ShortTerm', planTier: value === 'agency' ? 'Agency' : 'Starter', rooms: 1, addons: [] });
@@ -243,6 +252,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     <p>{t(plan?.pricesIncludeVat ? 'commercial.agency.minimumVatIncluded' : 'commercial.agency.minimum', { amount: money(agencyBaseEstimate(tariff, 0) ?? tariff.minimum), threshold: tariff.quoteFrom })}</p>
     {!!tariff.minimumUnits && <p>{t('commercial.agency.minimumUnits', { count: tariff.minimumUnits })}</p>}
   </div>;
+  if (offer) return <BaseOffer plan={offer} back={() => setOffer(null)} />;
   return (
     <main className="min-h-dvh bg-[#f6f4f0] text-[#1f3a3d]" data-testid="commercial-signup">
       <header className="border-b border-[#1f3a3d]/10 bg-white/70">
@@ -276,7 +286,8 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
         </Button>}
         <div className="mb-6 max-w-3xl space-y-3">
           <h1 id="commercial-title" tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl">{t(isAgency && consenting ? 'commercial.agency.consents' : `commercial.headings.${headingKey}`)}</h1>
-          <p className="text-base leading-relaxed text-muted-foreground">{t(descriptionKey)}</p>
+          <p className="text-base leading-relaxed text-muted-foreground">{t(!previous && currentStep === 'profile' ? 'commercial.pendingList' : descriptionKey)}</p>
+          {previous && !provisioned && <p className="text-sm">{t('commercial.previousNote')}</p>}
           {showRestored && <p role="status" className="text-sm font-medium">{t('commercial.restored')}</p>}
           {!provisioned && !existing && (currentStep === 'features' || currentStep === 'summary') &&
             <Button type="button" variant="link" disabled={busy} className="min-h-11 px-0" onClick={pause}>{t('commercial.pause')}</Button>}
@@ -287,11 +298,14 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {PROFILES.map(({ id, icon: Icon }) => <button key={id} type="button" onClick={() => chooseProfile(id)} data-testid={`signup-profile-${id}`} className="group flex min-w-0 flex-col items-start gap-4 rounded-2xl border border-input bg-card p-5 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:p-6">
               <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#edf2ef]"><Icon className="size-6" aria-hidden="true" /></span>
-              <span className="flex-1 space-y-2"><span className="block text-xl font-semibold">{t(`commercial.profiles.${id}.title`)}</span><span className="block text-sm leading-relaxed text-muted-foreground">{t(`commercial.profiles.${id}.text`)}</span><span className="block pt-1 text-xs font-medium text-[#b34d25]">{t(`commercial.profiles.${id}.hint`)}</span></span>
+              <span className="flex-1 space-y-2"><span className="block text-xl font-semibold">{t(`commercial.profiles.${id}.title`)}</span><span className="block text-sm leading-relaxed text-muted-foreground">{t(`commercial.profiles.${id}.text`)}</span><span className="block pt-1 text-xs font-medium text-[#b34d25]">{!previous && id !== 'supplier' ? t(id === 'agency' ? 'site.pricing.rateNote' : 'site.pricing.hostRate', { price: money(SITE_PLANS[0].monthly), first: money(SITE_PLANS[1].monthly), extra: money(EXTRA_HOME) }) : t(`commercial.profiles.${id}.hint`)}</span></span>
               <ArrowRight className="mt-1 size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </button>)}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{t('commercial.invitationOnly')}</p>
+          <Button variant="link" data-testid="previous-offer" onClick={() => setPrevious(!previous)}>
+            {t(previous ? 'commercial.back' : 'commercial.previous')}
+          </Button>
         </>}
 
         {selection && currentStep !== 'profile' && <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">

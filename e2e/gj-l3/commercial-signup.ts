@@ -37,6 +37,7 @@ export async function completeCommercialSignup(
   if (legacy) {
     await provisionLegacyCommercialSignup(page, profile);
   } else {
+    await page.getByTestId('previous-offer').click();
     await profileCard.click();
     if (profile === 'long-rent') await page.locator('input[name="rental-area"][value="LongTerm"]').check();
     await page.getByRole('button', { name: /^Pro\b/ }).click();

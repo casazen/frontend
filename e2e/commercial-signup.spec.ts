@@ -14,6 +14,7 @@ test('three profiles, Starter lock and per-unit agency summary on desktop and mo
   await page.goto(demoUrl('/onboarding', 'onboarding'));
   await expect(page.getByTestId('commercial-signup')).toBeVisible();
   await expect(page.getByTestId(/^signup-profile-/)).toHaveCount(3);
+  await page.getByTestId('previous-offer').click();
   await page.getByTestId('signup-profile-owner').click();
   await expect(page.getByRole('radio')).toHaveCount(3);
   await expect(page.getByRole('checkbox').first()).toBeDisabled();
@@ -52,6 +53,7 @@ test('checkout request carries the chosen modules independently of the room esti
   });
   await page.route('https://checkout.stripe.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Sandbox checkout placeholder</p>' }));
   await page.goto(demoUrl('/onboarding', 'onboarding'));
+  await page.getByTestId('previous-offer').click();
   await page.getByTestId('signup-profile-agency').click();
   await page.getByRole('radio', { name: 'Affitti brevi e lunghi' }).check();
   await page.locator('#signup-agency-name').fill('Demo Agency');
@@ -84,6 +86,7 @@ test('pause and resume agency setup on a phone without accepting legal documents
   await page.route('**/api/billing/checkout-session', route => { writes++; return route.abort(); });
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto(demoUrl('/onboarding', 'onboarding'));
+  await page.getByTestId('previous-offer').click();
   await page.getByTestId('signup-profile-agency').click();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
   const name = page.getByLabel('Nome dell’agenzia');
@@ -110,4 +113,25 @@ test('pause and resume agency setup on a phone without accepting legal documents
   await expect(consents.getByRole('checkbox').first()).not.toBeChecked();
   await expect(consents.getByRole('status')).toContainText('0 su 4');
   expect(writes).toBe(0);
+});
+
+test('new Agency and Host estimates stay separate from payment under earlier terms', async ({ page }) => {
+  let writes = 0;
+  await page.route('**/api/billing/checkout-session', route => { writes++; return route.abort(); });
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto(demoUrl('/onboarding', 'onboarding'));
+  await page.getByTestId('signup-profile-agency').click();
+  await page.getByRole('textbox').fill('Demo Agency');
+  await page.getByRole('spinbutton').fill('25');
+  await page.getByRole('checkbox', { name: /AI operativa/ }).check();
+  await page.getByRole('checkbox', { name: /SDI/ }).check();
+  await page.getByRole('spinbutton', { name: /Ricariche/ }).fill('2');
+  await page.getByRole('spinbutton', { name: /Blocchi/ }).fill('1');
+  await expect(page.getByText(/388,80/)).toBeVisible();
+  await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await page.getByTestId('signup-profile-owner').click();
+  await page.getByRole('spinbutton').fill('10');
+  await expect(page.getByTestId('base-offer').locator('dd').last()).toContainText('48');
+  expect(writes).toEqual(0);
 });

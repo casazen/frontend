@@ -1,6 +1,5 @@
-import { addonCost, baseCost } from '@/site/site-estimate';
 import { describe, expect, it } from 'vitest';
-import { addonsForTier, agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection, type CommercialAddon } from '../commercial-model';
+import { addonsForTier, agencyBaseEstimate, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection } from '../commercial-model';
 import type { BillingPlan } from '@/types';
 const plan: BillingPlan = { tier: 'Agency', displayName: 'Agency', priceMonthly: 12, currency: 'EUR', unitAllowance: -1, features: [], purchasable: true };
 const addons = [{ code: 'channels', context: 'short-rent' as const, priceMonthly: 3, currency: 'EUR', purchasable: true }];
@@ -75,22 +74,5 @@ describe('add-ons of the offer of 2026-12', () => {
   it('prices the channel manager with its fee and one property to start', () => {
     const pro: BillingPlan = { ...plan, tier: 'Pro', priceMonthly: 30 };
     expect(commercialUnitPrice(pro, catalog, { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] })).toBe(83);
-  });
-});
-
-describe('published monthly prices for new customers', () => {
-  it('uses the effective minimum and applies volume bands to all units', () => {
-    const tariff = { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400,
-      bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] };
-    for (const n of [1, 9, 10, 49, 50, 149, 150, 260, 399, 400]) {
-      const price = agencyBaseEstimate(tariff, n);
-      expect(price === null ? null : Math.round(price * 100) / 100).toBe(baseCost('agency', n));
-    }
-  });
-  it('matches the advertised Pro price with Channel Manager for ten properties', () => {
-    const channels: CommercialAddon = { code: 'channels', context: 'short-rent', priceMonthly: 19, pricePerPropertyMonthly: 4, currency: 'EUR', purchasable: true };
-    const amount = commercialUnitPrice({ ...plan, tier: 'Pro', priceMonthly: 79 }, [channels],
-      { profile: 'owner', planTier: 'Pro', rooms: 1, addons: ['channels'] }, 10);
-    expect(amount).toBe(baseCost('pro', 10)! + addonCost('pro', 10, 'channels')!);
   });
 });
