@@ -22654,6 +22654,13 @@
     }
   },
   "ownerMandate": {
+    "representation": {
+      "label": "Representation",
+      "unknown": "To verify",
+      "WithRepresentation": "With representation",
+      "WithoutRepresentation": "Without representation",
+      "hint": "Check the clause in the signed agreement. This choice records the terms and leaves tax calculations unchanged."
+    },
     "base": {
       "GrossExclTouristTax": "takings of the stay without the tourist tax (cleaning included)",
       "GrossExclTouristTaxAndCleaning": "takings of the stay without the tourist tax and without the cleaning"
@@ -24691,6 +24698,7 @@
           "Press «Save»: the whole setup of the property is saved. «Hide setups of past periods» only hides the rows that have already ended, which stay saved. Invalid fields are shown before saving.",
           "On the same page, «Fixed revenue» lists the charges to the owner of the property. A monthly fixed revenue with «VAT %» is charged including VAT, and a charge counts in the owner's account only after «Approve».",
           "In Month-end close › Companies and numbering you find the organization and can add other companies with their data, the logo (PNG or JPEG up to 1 MB), the format of the invoice number and, for each year, the next slip and the next invoice, to go on with the numbering of the software used before. A number already used cannot be used again.",
+          "If you see the Representation field, check the signed agreement and select With representation or Without representation for the new version. If unsure, leave To verify selected. This choice does not change invoices or withholding.",
           "On the owner's page (Owners › owner › Mandate) choose «Company that issues the slip» and «Company that issues the invoice»; «Organization» is the starting choice.",
           "When you record a payment to the owner, the slip takes the next number of its company. In the list of the payments of the statement you find «Slip no.» and «Download slip» (PDF in the language of the app). Downloading the slip does not make the transfer.",
           "In the owner's tax rule, with the withholding, you can choose to round the withholding for each stay, as in the slip.",

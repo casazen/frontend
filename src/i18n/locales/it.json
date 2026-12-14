@@ -22654,6 +22654,13 @@
     }
   },
   "ownerMandate": {
+    "representation": {
+      "label": "Rappresentanza",
+      "unknown": "Da verificare",
+      "WithRepresentation": "Con rappresentanza",
+      "WithoutRepresentation": "Senza rappresentanza",
+      "hint": "Verifica la clausola nel contratto firmato. Questa scelta documenta il mandato e lascia invariati i calcoli fiscali."
+    },
     "base": {
       "GrossExclTouristTax": "incasso del soggiorno senza imposta di soggiorno (pulizie incluse)",
       "GrossExclTouristTaxAndCleaning": "incasso del soggiorno senza imposta di soggiorno e senza pulizie"
@@ -24691,6 +24698,7 @@
           "Premi «Salva»: si salva tutta la configurazione dell’immobile. «Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. I campi non validi sono segnalati prima del salvataggio.",
           "Sempre nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell’immobile. Un ricavo fisso mensile con «IVA %» è addebitato al lordo dell’IVA, e un addebito conta nel conto del proprietario solo dopo «Approva».",
           "In Chiusura mensile › Società e numerazione trovi l’organizzazione e puoi aggiungere altre società con i loro dati, il logo (PNG o JPEG fino a 1 MB), il formato del numero delle fatture e, per ogni anno, la prossima distinta e la prossima fattura, per continuare la numerazione del programma usato prima. Un numero già usato non si può riutilizzare.",
+          "Se vedi il campo «Rappresentanza», confronta il contratto firmato e scegli «Con rappresentanza» o «Senza rappresentanza» per la nuova versione. Nel dubbio lascia «Da verificare». La scelta non cambia le fatture o le ritenute.",
           "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",

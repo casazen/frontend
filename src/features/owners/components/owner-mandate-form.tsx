@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, BedDouble, CalendarRange, ChevronDown, Download, FileSignature, Lock, Percent, Plus, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { isFeatureEnabled } from '@/config/feature-flags';
+import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dropzone } from '@/components/ui/dropzone';
@@ -107,6 +109,10 @@ export function OwnerMandateSection({ ownerId, currency, canManage }: OwnerManda
   );
 }
 
+function useRepresentationEnabled() {
+  return isFeatureEnabled(useFeatureFlags().flags, 'ownerMandateRepresentation');
+}
+
 interface MandateRowProps {
   mandate: OwnerMandate;
   currency: string | null;
@@ -124,6 +130,7 @@ function useMandateTerms(mandate: OwnerMandate, currency: string | null) {
 }
 
 function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps & { canManage: boolean }) {
+  const showRepresentation = useRepresentationEnabled();
   const { t } = useTranslation();
   const { range, commission, fee } = useMandateTerms(mandate, currency);
   const [downloading, setDownloading] = useState(false);
@@ -155,6 +162,7 @@ function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps
         ))}
       </MetricRow>
       <FactGrid>
+        {showRepresentation && <Fact label={t('ownerMandate.representation.label')} value={t(`ownerMandate.representation.${mandate.representation ?? 'unknown'}`)} wide />}
         <Fact label={t('ownerMandate.fields.commissionBase')} value={t(`ownerMandate.base.${mandate.commissionBase}`)} wide />
         <Fact label={t('ownerMandate.fields.passthroughPaymentFees')} value={mandate.passthroughPaymentFees ? t('ownerMandate.version.feesOwnerShort') : t('ownerMandate.version.feesAgencyShort')} />
         <Fact label={t('ownerMandate.fields.documentReference')} value={mandate.hasDocument ? <StateChip tone="success">{t('ownerMandate.version.documentPresent')}</StateChip> : t('ownerMandate.version.documentMissing')} />
@@ -170,6 +178,7 @@ function CurrentMandate({ mandate, currency, today, canManage }: MandateRowProps
 }
 
 function OtherMandate({ mandate, currency, today }: MandateRowProps) {
+  const showRepresentation = useRepresentationEnabled();
   const { t } = useTranslation();
   const { range, commission } = useMandateTerms(mandate, currency);
   const inForce = mandateCovers(mandate, today);
@@ -179,6 +188,7 @@ function OtherMandate({ mandate, currency, today }: MandateRowProps) {
       <CalendarRange aria-hidden="true" className="size-4 shrink-0 text-foreground/70" />
       <span className="min-w-0 break-words font-medium">{range}</span>
       <span className="min-w-0 break-words text-foreground/70">{commission}</span>
+      {showRepresentation && <span>{t(`ownerMandate.representation.${mandate.representation ?? 'unknown'}`)}</span>}
       <StateChip tone={upcoming ? 'info' : 'neutral'} className="ms-auto">
         {upcoming ? t('ownerMandate.version.upcoming') : t('ownerMandate.version.ended')}
       </StateChip>
@@ -187,6 +197,7 @@ function OtherMandate({ mandate, currency, today }: MandateRowProps) {
 }
 
 interface FormState {
+  representation: NonNullable<OwnerMandate['representation']> | '';
   validFrom: string;
   commissionPercent: string;
   commissionBase: CommissionBase;
@@ -207,6 +218,7 @@ function initial(from: OwnerMandate | null, latestStart: string | null): FormSta
   const today = todayInRome();
   const earliest = latestStart === null ? today : addDays(latestStart, 1);
   return {
+    representation: '',
     validFrom: today >= earliest ? today : earliest,
     commissionPercent: from ? asField(from.commissionPercent) : '',
     commissionBase: from?.commissionBase ?? 'GrossExclTouristTax',
@@ -235,6 +247,7 @@ interface MandateDialogProps {
 
 /** A new version of the mandate: the commission and its base, whether it holds the VAT, the flat fees of a stay, who bears the card fees, and where the signed mandate is. */
 function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: MandateDialogProps) {
+  const showRepresentation = useRepresentationEnabled();
   const { t, i18n } = useTranslation();
   const { date } = useOwnerFormat();
   const save = useCreateOwnerMandate(ownerId);
@@ -328,6 +341,7 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
     if (!valid || percent === null) return;
     setError(null);
     const command: OwnerMandateCommand = {
+      ...(showRepresentation && form.representation ? { representation: form.representation } : {}),
       validFrom: form.validFrom,
       commissionPercent: percent,
       commissionBase: form.commissionBase,
@@ -381,6 +395,20 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
       >
         <Input type="date" value={form.validFrom} onChange={(event) => set({ validFrom: event.target.value })} data-testid="mandate-valid-from" />
       </Field>
+
+      {showRepresentation && (
+        <Field label={t('ownerMandate.representation.label')} hint={t('ownerMandate.representation.hint')}>
+          <Select
+            data-testid="mandate-representation"
+            value={form.representation}
+            onChange={(event) => set({ representation: event.target.value as FormState['representation'] })}
+          >
+            <option value="">{t('ownerMandate.representation.unknown')}</option>
+            <option value="WithRepresentation">{t('ownerMandate.representation.WithRepresentation')}</option>
+            <option value="WithoutRepresentation">{t('ownerMandate.representation.WithoutRepresentation')}</option>
+          </Select>
+        </Field>
+      )}
 
       <fieldset className="grid gap-4 rounded-md border border-border p-3">
         <legend className="px-1 text-sm font-medium">{t('ownerMandate.dialog.commission')}</legend>
@@ -436,6 +464,7 @@ function MandateDialog({ open, onOpenChange, ownerId, currency, versions }: Mand
         <dl className="grid gap-4 sm:grid-cols-2">
           {[
             [t('ownerMandate.fields.validFrom'), date(form.validFrom)],
+            ...(showRepresentation ? [[t('ownerMandate.representation.label'), t(`ownerMandate.representation.${form.representation || 'unknown'}`)]] : []),
             [t('ownerMandate.fields.commissionPercent'), form.commissionPercent + '%'],
             [t('ownerMandate.fields.commissionBase'), t(`ownerMandate.base.${form.commissionBase}`)],
             [t('ownerMandate.fields.commissionIncludesVat'), t(form.commissionIncludesVat ? 'ownerMandate.vat.included' : 'ownerMandate.vat.excluded')],

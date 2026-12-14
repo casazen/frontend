@@ -557,6 +557,7 @@ type CommissionTreatment = 'Deductible' | 'NotDeductible';
  * owner (`null`: none). `hasDocument` only says the signed mandate is on file: the reference itself is never returned.
  */
 export interface OwnerMandate {
+  representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   id: string;
   ownerId: string;
   ownershipId: string | null;
@@ -577,6 +578,7 @@ export interface OwnerMandate {
 }
 
 export interface OwnerMandateCommand {
+  representation?: 'WithRepresentation' | 'WithoutRepresentation' | null;
   validFrom: string;
   commissionPercent: number;
   commissionBase: CommissionBase;

@@ -9,6 +9,9 @@ import { OWNER_ID, policy, profile } from '@/features/owner-accounting/__tests__
 import type { OwnerAddress, OwnerMandate } from '@/types';
 import { OwnerFinancialProfilePage } from '../owner-financial-profile-page';
 
+const flags = vi.hoisted(() => ({ ownerMandateRepresentation: false }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags }) }));
+
 const api = vi.hoisted(() => ({
   listOwners: vi.fn(),
   getOnboardingReadiness: vi.fn(),
@@ -81,6 +84,7 @@ const address = (overrides: Partial<OwnerAddress> = {}): OwnerAddress => ({
 });
 
 beforeEach(async () => {
+  flags.ownerMandateRepresentation = false;
   vi.resetAllMocks();
   workspace.contexts = [{ contextKey: 'account', roleKey: 'org_admin' }];
   await i18n.changeLanguage('it');
@@ -96,6 +100,8 @@ afterEach(() => cleanup());
 describe('the mandate and the billing address of an owner (E13/F02/US01/T01)', () => {
   it('reads the optional signed PDF first, requires review and saves the file only on confirmation', async () => {
     api.listFiscalProfiles.mockResolvedValue([profile({ masked: false, settlementCurrency: 'CHF' })]);
+    flags.ownerMandateRepresentation = true;
+    api.listMandates.mockResolvedValue([mandate({ representation: 'WithRepresentation' })]);
     api.readMandateDocument.mockResolvedValue({ validFrom: null, commissionPercent: 17.5, commissionBase: null, commissionIncludesVat: true, cleaningFlatRate: 42, linenFlatRate: null, passthroughPaymentFees: null, currency: 'CHF' });
     api.createMandateWithDocument.mockResolvedValue(mandate({ documentUploaded: true, hasDocument: true }));
     renderPage();
@@ -107,15 +113,19 @@ describe('the mandate and the billing address of an owner (E13/F02/US01/T01)', (
     fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
     await waitFor(() => expect(api.readMandateDocument).toHaveBeenCalledWith(OWNER_ID, file, expect.any(AbortSignal)));
     expect(await within(dialog).findByTestId('mandate-percent')).toHaveValue('17,50');
+    const representation = within(dialog).getByTestId('mandate-representation');
+    expect(representation).toHaveValue('');
+    fireEvent.change(representation, { target: { value: 'WithoutRepresentation' } });
     expect(api.createMandateWithDocument).not.toHaveBeenCalled();
     fireEvent.change(within(dialog).getByTestId('mandate-percent'), { target: { value: '18' } });
     fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
     expect(within(dialog).getByTestId('mandate-cleaning')).toHaveValue('42,00');
     fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
     expect(within(dialog).getByTestId('mandate-review')).toHaveTextContent('mandato.pdf');
+    expect(within(dialog).getByTestId('mandate-review')).toHaveTextContent('Senza rappresentanza');
     expect(api.createMandateWithDocument).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
-    await waitFor(() => expect(api.createMandateWithDocument).toHaveBeenCalledWith(OWNER_ID, expect.objectContaining({ commissionPercent: 18, cleaningFlatRate: 42 }), file));
+    await waitFor(() => expect(api.createMandateWithDocument).toHaveBeenCalledWith(OWNER_ID, expect.objectContaining({ representation: 'WithoutRepresentation', commissionPercent: 18, cleaningFlatRate: 42 }), file));
     expect(api.createMandate).not.toHaveBeenCalled();
   });
 
@@ -130,6 +140,7 @@ describe('the mandate and the billing address of an owner (E13/F02/US01/T01)', (
     fireEvent.change(within(dialog).getByTestId('mandate-upload-input'), { target: { files: [file] } });
     fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
     expect(await within(dialog).findByText(text('ownerMandate.wizard.readUnavailable'))).toBeInTheDocument();
+    expect(within(dialog).queryByTestId('mandate-representation')).toBeNull();
     expect(within(dialog).getByTestId('mandate-percent')).toHaveValue('20,00');
     for (let step = 1; step <= 3; step++) fireEvent.click(within(dialog).getByTestId('mandate-dialog-submit'));
     await waitFor(() => expect(api.createMandateWithDocument).toHaveBeenCalledWith(OWNER_ID, expect.anything(), file));
@@ -171,8 +182,9 @@ describe('the mandate and the billing address of an owner (E13/F02/US01/T01)', (
 
   it('OwnerMandate_TheVersionInForceHasTheTermsInEvidence_AndTheOthersStayInAList', async () => {
     api.listFiscalProfiles.mockResolvedValue([profile({ masked: false, settlementCurrency: 'EUR' })]);
+    flags.ownerMandateRepresentation = true;
     api.listMandates.mockResolvedValue([
-      mandate({ id: 'c1000000-0000-4000-8000-000000000002', validFrom: '2025-01-01', commissionPercent: 22, linenFlatRate: 15, hasDocument: true }),
+      mandate({ representation: 'WithRepresentation', id: 'c1000000-0000-4000-8000-000000000002', validFrom: '2025-01-01', commissionPercent: 22, linenFlatRate: 15, hasDocument: true }),
       mandate({ validFrom: '2024-01-01', validTo: '2024-12-31', commissionPercent: 18 }),
     ]);
     renderPage();
@@ -181,6 +193,8 @@ describe('the mandate and the billing address of an owner (E13/F02/US01/T01)', (
     const versions = await within(section).findByTestId('owner-mandate-versions');
     const rows = within(versions).getAllByTestId('owner-mandate-version');
     expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('Con rappresentanza');
+    expect(rows[1]).toHaveTextContent('Da verificare');
     expect(rows[0]).toHaveAttribute('data-in-force', 'true');
     expect(within(rows[0]).getByTestId('owner-mandate-terms')).toHaveTextContent('22%');
     expect(within(rows[0]).getByTestId('owner-mandate-terms')).toHaveTextContent('15,00');
