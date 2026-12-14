@@ -24724,7 +24724,7 @@
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
-          "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the lowest base fee for that number of apartments, without add-ons, and the Agency fee for managing properties on behalf of others. Use Compare to check seats, included services and add-on prices.",
+          "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
           "For short rentals, all plans include guest identification and NFC reading at no charge per check, where available and with the guest’s consent. Scale and Agency include Channel Manager. On Pro, it costs €19 a month plus €4 per property, excluding VAT."
         ]
@@ -29765,52 +29765,71 @@
       "title": "What do you manage?",
       "intro": "Choose an activity to see how it works.",
       "live": "Now showing: {{area}}",
-      "caption": "Screens recorded from the app with sample data. The app is shown in Italian.",
+      "caption": "Illustrative previews with sample data.",
       "demoNote": "Demo with sample data, no account needed.",
       "short": {
         "title": "Short-term rentals",
         "pill": "Short-term",
         "line": "holiday homes, B&Bs, apartments",
-        "screen": "Short-term · Dashboard",
-        "alt": "The short-term rentals dashboard: today's arrivals with their check-in status and the operational priorities with their deadlines",
+        "screen": "Calendar",
+        "alt": "June calendar with four bookings for three homes and scheduled arrival messages",
         "fact1": "4 AI agents ready to switch on: cleaning at check-out, arrival instructions, review request, document reminders",
         "fact2": "Alloggiati Web: 6- and 24-hour deadlines under control, data sent and police receipts kept",
         "fact3": "Your own booking site, with 0% CasaZen commission",
-        "more": "Explore short-term rentals"
+        "more": "Explore short-term rentals",
+        "heading": "Bookings",
+        "badge": "4 stays",
+        "note": "Arrival instructions scheduled"
       },
       "long": {
         "title": "Long-term rentals",
         "pill": "Long-term",
         "line": "4+4, 3+2 and transitional leases",
-        "screen": "Long-term · Lease",
-        "alt": "A 4+4 open-market lease with cedolare secca: the parties, the financial terms, the duration and the registration deadline",
+        "screen": "Rent",
+        "alt": "Casa Aurora, 4+4 lease. All six rent payments received from January to June.",
         "fact1": "4+4, 3+2 and transitional leases",
         "fact2": "Rent paid online with Stripe or marked as paid, with e-mail reminders",
         "fact3": "Contract registration (RLI) on your delegation, cedolare secca or ordinary regime",
-        "more": "Explore long-term rentals"
+        "more": "Explore long-term rentals",
+        "heading": "Casa Aurora",
+        "badge": "4+4 lease",
+        "note": "Next payment · 5 July"
       },
       "agency": {
         "title": "Agency or property manager",
         "pill": "Agency",
         "line": "owners' homes, mandates and statements",
-        "screen": "Agency · Mandate",
-        "alt": "An owner's mandate prefilled by the AI, to be checked before saving: commission, base, VAT and the cleaning and linen fees",
+        "screen": "Statements",
+        "alt": "June report for 12 homes. 86% occupancy, 24 stays and 9 of 12 statements ready.",
         "fact1": "Banded price per property: the more properties, the lower the price",
         "fact2": "The AI reads the signed mandate and prefills commission, base, VAT and the cleaning and linen fee",
         "fact3": "Local suppliers, with the status and history of every request",
-        "more": "See Agency prices"
+        "more": "See Agency prices",
+        "heading": "Portfolio",
+        "badge": "12 properties",
+        "note": "9 of 12 statements ready"
       },
       "supplier": {
         "title": "Supplier",
         "pill": "Supplier",
         "line": "cleaning, maintenance, laundry",
-        "screen": "Supplier area · Requests",
-        "alt": "The requests received by a cleaning company, with the reply deadline and the status of each job",
+        "screen": "Schedule",
+        "alt": "Cleaning completed at 9, laundry at 11 and delivery at 14.",
         "fact1": "Requests from hosts in your area, followed to the end",
         "fact2": "A public showcase page for your services",
         "fact3": "Cleaning, maintenance, plumbing, laundry, linen, check-in and more",
-        "more": "For suppliers"
-      }
+        "more": "For suppliers",
+        "heading": "Today’s jobs",
+        "badge": "3 jobs",
+        "note": "Cleaning",
+        "laundry": "Laundry",
+        "delivery": "Delivery"
+      },
+      "months": "Jan Feb Mar Apr May Jun",
+      "period": "June",
+      "paid": "Rent collected",
+      "occupancy": "Occupancy",
+      "stays": "Stays"
     },
     "nav": {
       "home": "CasaZen, home page",
@@ -30622,9 +30641,14 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "For property managers. Includes channels, tax documents and owner statements."
+          "feature": "For third-party management. Includes Pro features, Channel Manager, tax documents, owner agreements and statements."
         }
-      }
+      },
+      "base": "Included in the plan",
+      "extras": "Optional extras · monthly",
+      "agencyExtras": "Optional extras · per property per month",
+      "sdiTotal": "SDI requires Tax documents. Together they cost {{amount}} per month.",
+      "starterTotal": "Starter with both extras costs {{total}} per month. AI and Channel Manager require Pro or higher."
     },
     "calc": {
       "views": {
@@ -30654,7 +30678,7 @@
       },
       "link": "Estimate your savings",
       "compare": "Compare plans",
-      "compareIntro": "Enter your apartment count to see the total price for each optional add-on.",
+      "compareIntro": "Agency for third-party management. Starter, Pro and Scale for your own properties. Extras show monthly totals across all apartments.",
       "left": "First plan",
       "right": "Second plan",
       "monthly": "Monthly fee",
@@ -30682,9 +30706,14 @@
       "illustration": "Short-term rental example based on {{staysPerApartment}} stays per apartment per month, {{minutesPerStay}} minutes saved per stay and {{hourly}} per hour.",
       "how": "How is this calculated?",
       "formula": "We compare manual collection of guest details and check-in with online check-in. The time saved is valued at {{value}} per month. Subtracting the {{fee}} fee gives {{net}}. Actual savings depend on stays and how you use the time. Prices exclude VAT and optional add-ons.",
-      "agency": "Managing for other owners?",
-      "agencyFee": "Agency is {{fee}} per month with owner agreements and statements.",
-      "quoteAgency": "Agency pricing for 400 or more properties requires a quote."
+      "agency": "For agencies and property managers",
+      "quoteAgency": "Agency pricing for 400 or more properties requires a quote.",
+      "agencyRate": "{{count}} × {{price}} per property · excluding VAT",
+      "minimum": "The {{count}}-property minimum applies to the base fee only.",
+      "agencyBenefit": "Estimated monthly savings with Agency",
+      "timeValue": "Monthly value of time saved",
+      "beforeQuote": "Gross value before your custom Agency fee.",
+      "below": "Before the {{fee}} Agency fee. In this example, another {{gap}} is needed to cover the monthly cost."
     },
     "aiPms": {
       "eyebrow": "AI PMS",

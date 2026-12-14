@@ -238,3 +238,44 @@
     gap: 0.5rem;
   }
 }
+
+.cz-plan h4, .cz-extras h4 {
+  font-size: .94rem;
+  font-weight: 660;
+  letter-spacing: -.015em;
+}
+.cz-plan > h4 { color: #116249; margin-top: 1.4rem; }
+.cz-plan .cz-plan-features { padding: 0; border: 0; margin: .8rem 0 1.3rem; }
+.cz-extras {
+  background: #fff6ed;
+  border: 1px solid #f4dfcb;
+  padding: 1rem;
+  border-radius: 1rem;
+  color: #263e40;
+  grid-column: 1/-1;
+}
+.cz-extras h4, .cz-extras strong { color: #943a13; }
+.cz-extras ul { margin-top: .6rem; }
+.cz-extras li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .2rem .65rem;
+  padding-block: .6rem;
+  font-size: .9rem;
+  line-height: 1.35;
+  border-top: 1px solid #eadbcd;
+}
+.cz-extras strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cz-extras small { grid-column: 1/-1; text-align: right; color: #943a13; font-size: .84rem; }
+.cz-extras p { font-size: .84rem; margin-top: .55rem; line-height: 1.5; }
+.cz-plan .cz-extras + a { margin-top: 1rem; }
+@media (min-width: 62rem) {
+  .cz-agency .cz-extras ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+  .cz-plan .cz-plan-features { min-height: 9rem; align-content: start; }
+}
+
+.cz-pricing .cz-agency { border: 2px solid #21735e; background: #f4fbf8; }
+.cz-agency h3 { font-size: 1.7rem; font-weight: 700; }
+.cz-agency summary strong { font-size: 1.3rem; }
+.cz-compare-plans th[data-plan=agency] { background: #14604f; }
+.cz-compare-plans td[data-plan=agency] { background: #eaf7f1; }

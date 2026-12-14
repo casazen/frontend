@@ -4,63 +4,40 @@ import { ArrowRight, Building2, Check, House, Sun, Wrench, type LucideIcon } fro
 import type { TourArea } from '@/lib/guided-demo/scenario';
 import { sitePageById } from '../site-pages';
 import { TourEntry } from './demo-tour';
-import { ShotCrop, type ShotRect } from './shot-crop';
+import { AreaPreview } from './area-preview';
 import { SecondaryLink } from './site-blocks';
 import { useTilt } from './use-tilt';
 
-type AreaId = 'short' | 'long' | 'agency' | 'supplier';
+export type AreaId = 'short' | 'long' | 'agency' | 'supplier';
 
 interface AreaFace {
   id: AreaId;
   icon: LucideIcon;
-  src: string;
-  wide: ShotRect;
-  narrow: ShotRect;
-  // The phone's crop of the supplier list stops between the «Quando» and «Dove» columns: the cut rows fade out instead of ending on a hard edge.
-  narrowFade?: 'right';
   more: string;
   tour?: TourArea;
 }
 
-const SHOT = { w: 1600, h: 1000 };
-
-// Each crop is at most about 1.6 source pixels per CSS pixel of the screen in the face (632 px on a desktop, 327 px on a 390 px
-// phone), so the text of the app stays readable: a phone gets a tighter crop of the same file, not the whole screen made smaller.
-// Every edge falls on a gutter of the app (between cards, columns or table rows), never through a word.
 const FACES: readonly AreaFace[] = [
   {
     id: 'short',
     icon: Sun,
-    src: '/site/ai/cockpit.webp',
-    wide: { x: 304, y: 182, w: 752, h: 470 },
-    narrow: { x: 1090, y: 400, w: 480, h: 360 },
     more: sitePageById('shortRent').path,
     tour: 'short',
   },
   {
     id: 'long',
     icon: House,
-    src: '/site/ai/long-lease.webp',
-    wide: { x: 940, y: 500, w: 650, h: 406 },
-    narrow: { x: 956, y: 531, w: 560, h: 420 },
     more: sitePageById('longRent').path,
     tour: 'long',
   },
   {
     id: 'agency',
     icon: Building2,
-    src: '/site/ai/mandate.webp',
-    wide: { x: 530, y: 140, w: 530, h: 331 },
-    narrow: { x: 530, y: 186, w: 530, h: 398 },
     more: '#prezzi',
   },
   {
     id: 'supplier',
     icon: Wrench,
-    src: '/site/ai/supplier-requests.webp',
-    wide: { x: 316, y: 362, w: 750, h: 469 },
-    narrow: { x: 326, y: 342, w: 520, h: 390 },
-    narrowFade: 'right',
     more: sitePageById('suppliers').path,
   },
 ];
@@ -75,10 +52,6 @@ function faceIndex(area: AreaId): number {
 function shortestStep(from: AreaId, to: AreaId): number {
   const forward = (faceIndex(to) - faceIndex(from) + FACES.length) % FACES.length;
   return forward > FACES.length / 2 ? forward - FACES.length : forward;
-}
-
-function narrowCrop({ x, y, w, h }: ShotRect): CSSProperties {
-  return { '--n-cx': x / SHOT.w, '--n-cy': y / SHOT.h, '--n-cw': w / SHOT.w, '--n-ch': h / SHOT.h } as CSSProperties;
 }
 
 export function AreaPrism() {
@@ -151,9 +124,7 @@ export function AreaPrism() {
                           <span className="cz-prism__dots" />
                           <span className="cz-prism__label">{t(`site.areas.${face.id}.screen`)}</span>
                         </div>
-                        <div className="cz-prism__screen" style={narrowCrop(face.narrow)} data-narrow-fade={face.narrowFade}>
-                          <ShotCrop src={face.src} crop={face.wide} source={SHOT} alt={shown ? t(`site.areas.${face.id}.alt`) : ''} />
-                        </div>
+                        <AreaPreview area={face.id} />
                       </div>
                     );
                   })}
