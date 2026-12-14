@@ -30641,7 +30641,7 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "For third-party management. Includes Pro features, Channel Manager, tax documents, owner agreements and statements."
+          "feature": "PMS, calendar, Booking Engine, check-in, Channel Manager, compliance, cleaning, maintenance, tax documents, owner agreements and statements."
         }
       },
       "base": "Included in the plan",
@@ -30677,8 +30677,17 @@
         "crm": "CRM and marketing"
       },
       "link": "Estimate your savings",
-      "compare": "Compare plans",
-      "compareIntro": "Agency for third-party management. Starter, Pro and Scale for your own properties. Extras show monthly totals across all apartments.",
+      "agencyTitle": "Agency · Managing for owners",
+      "agencyIntro": "For agencies and property managers managing homes on behalf of owners.",
+      "toHost": "Renting your own homes? See Host plans",
+      "hostTitle": "Host · Your own properties",
+      "hostIntro": "For hosts renting their own homes, without owner agreements or statements.",
+      "ownHomes": "Homes you own",
+      "allIn": "Monthly total with all extras",
+      "over": "Over limit",
+      "seeExtras": "View Agency rates and extras",
+      "compare": "Compare Host plans",
+      "compareIntro": "Extras are calculated across all the homes you own.",
       "left": "First plan",
       "right": "Second plan",
       "monthly": "Monthly fee",
@@ -30689,7 +30698,7 @@
       "perUnit": "{{amount}} per property",
       "dependency": "Requires tax documents",
       "invalidUnits": "Enter a whole number from 1 to 100,000.",
-      "fineprint": "Monthly prices for new contracts, excluding VAT. No setup fee. The Agency minimum of 10 apartments applies only to the base fee. Guest ID checks require short-term rentals, service availability and guest consent.",
+      "fineprint": "Monthly prices for new contracts, excluding VAT. No setup fee. Guest ID checks require short-term rentals, service availability and guest consent.",
       "native": "Guest ID checks included, including NFC",
       "heading": "How many apartments do you manage?",
       "less": "One fewer apartment",

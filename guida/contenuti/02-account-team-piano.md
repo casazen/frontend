@@ -258,10 +258,10 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 2. Per eliminare apri il menu dell'immobile e scegli «Elimina l'immobile». Leggi cosa succede, scrivi ELIMINA e conferma.
 
 ### Confrontare i piani e stimare il risparmio
-1. Sul sito CasaZen apri **Prezzi › Calcolatore**. Inserisci il numero di appartamenti o usa i pulsanti **+** e **−**.
-2. Il primo risultato è **Agency** per la gestione conto terzi. Vedi la tariffa per immobile e il canone, con un minimo di 10 immobili. Da 400 serve un preventivo. Per gli immobili propri trovi anche **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi.
+1. Sul sito CasaZen apri **Prezzi**. Inserisci il numero di appartamenti o usa i pulsanti **+** e **−**.
+2. Il primo risultato è **Agency** per la gestione conto terzi. Vedi la tariffa per immobile e il canone, con un minimo di 10 immobili. Da 400 serve un preventivo. Nella sezione Host inserisci separatamente il numero di case di proprietà per vedere il piano consigliato tra **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi.
 3. Apri **Come si calcola?** per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone Agency. Se il valore non copre il canone o serve un preventivo, vedi il valore lordo del tempo. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
-4. In **Confronto** verifica il limite di utenti, i servizi inclusi e il prezzo di ogni extra. Il calcolatore non aggiunge moduli a pagamento. Sul telefono puoi affiancare due piani.
+4. In fondo a ogni offerta trovi il totale mensile con tutti gli extra disponibili. Con 10 appartamenti Agency costa 110 € di canone e 77 € di extra, per un totale di 187 € IVA esclusa. La stima del risparmio considera solo il canone. In **Confronta i piani Host** puoi confrontare i piani per le case di proprietà.
 
 **Esempio con 260 appartamenti.** Agency costa 2.288 € al mese (260 × 8,80 €). Il tempo stimato vale 9.360 €. Dopo il canone rimangono 7.072 € di beneficio potenziale. Per immobili propri Scale costa 199 € al mese. Canoni alternativi, IVA esclusa.
 
