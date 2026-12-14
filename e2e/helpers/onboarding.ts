@@ -36,6 +36,7 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
     return route.fulfill({ json: { checkoutUrl: 'https://checkout.stripe.com/c/test-commercial' } });
   });
   await page.route('https://checkout.stripe.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Stripe test checkout</p>' }));
+  await page.getByTestId('previous-offer').click();
   await page.getByTestId('signup-profile-owner').click();
   await page.locator(`input[name="rental-area"][value="${rentalType}"]`).check();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();

@@ -29569,7 +29569,7 @@
       "channels": "Connect your booking sites with the Channel Manager",
       "monthly": "{{price}} a month",
       "vat": "+ VAT",
-      "limit": "Up to {{properties}} properties",
+      "limit": "then {{price}} per extra property",
       "from": "From",
       "resources": "Resources",
       "day": "A day with AI",
@@ -29580,7 +29580,7 @@
       "directory": "CasaZen modules",
       "compare": "Compare all features",
       "close": "Close",
-      "tiers": "AI included in Scale, optional on Pro and Agency.",
+      "tiers": "Optional AI for Host and Agency.",
       "calculate": "Calculate price"
     },
     "modules": {
@@ -29588,7 +29588,7 @@
         "name": "AI and automation",
         "line": "Automate messages, arrivals and cleaning.",
         "detail": "Choose tasks for your AI agents and test them on a stay before turning them on.",
-        "plan": "AI is included in Scale ({{scale}} a month + VAT). The add-on costs {{ai}} a month on Pro or {{agencyAi}} per property a month on Agency, excluding VAT.",
+        "plan": "Optional operational AI for Host and Agency. {{ai}} per organisation per month with 2 million tokens, excluding VAT.",
         "journey": {
           "arrival": {
             "when": "Before arrival",
@@ -29608,25 +29608,25 @@
         "name": "PMS",
         "line": "One calendar for properties, guests and reservations.",
         "detail": "See arrivals, departures and open tasks for each property in the PMS calendar. Open a booking to view guest contacts, documents and stay details.",
-        "plan": "Included from Starter ({{starter}} a month + VAT) with iCal calendar sync."
+        "plan": "Included in Host Base from {{host}} per month and Agency Base at {{agency}} per active apartment, excluding VAT."
       },
       "channels": {
         "name": "Channel Manager",
         "line": "Sync prices and availability across channels.",
         "detail": "An Airbnb booking appears in your calendar and updates availability on the other connected channels. Send rates, closures, minimum stays, descriptions and photos to supported channels from CasaZen.",
-        "plan": "Included in Scale and Agency (from {{agency}} per month). On Pro, pay {{channels}} per month plus {{unit}} per apartment. VAT excluded."
+        "plan": "Included in Host Base from {{host}} per month and Agency Base at {{agency}} per active apartment, excluding VAT."
       },
       "booking": {
         "name": "Booking Engine",
         "line": "Take direct bookings on your website.",
         "detail": "Publish a site with your brand and domain or embed the booking engine in your existing website. Guests select dates, check prices and confirm their stay.",
-        "plan": "Included in Pro ({{pro}} a month + VAT), Scale and Agency. No CasaZen commission on direct bookings."
+        "plan": "Included in Host Base from {{host}} per month and Agency Base at {{agency}} per active apartment, excluding VAT."
       },
       "inbox": {
         "name": "Messaging and reviews",
         "line": "AI drafts replies in your guest’s language.",
         "detail": "Manage conversations and reviews from connected channels. Review suggested replies before sending them. You can also enable automatic answers to common questions in guest chat using your house guide.",
-        "plan": "The AI assistant is included in Scale and optional on Pro and Agency."
+        "plan": "Optional operational AI for Host and Agency. {{ai}} per organisation per month with 2 million tokens, excluding VAT."
       },
       "checkin": {
         "name": "Online check-in",
@@ -29650,31 +29650,31 @@
         "name": "Revenue Management",
         "line": "Review AI pricing suggestions and track revenue.",
         "detail": "Compare rates and set seasonal rules. AI suggests nightly rates, cleaning fees and minimum stays, explaining its recommendations. You choose which changes to apply.",
-        "plan": "From Pro, {{revenue}} per month. On Agency, {{agencyRevenue}} per property per month. VAT excluded."
+        "plan": "Check availability with CasaZen. No separate price published."
       },
       "crm": {
         "name": "CRM and marketing",
         "line": "Organise contacts and draft campaigns with AI.",
         "detail": "Pick your audience, describe your offer and review an AI draft for an email, newsletter or social post. You decide what to send and when.",
-        "plan": "From Pro, {{crm}} per month. On Agency, {{agencyCrm}} per property per month. VAT excluded."
+        "plan": "Check availability with CasaZen. No separate price published."
       },
       "operations": {
         "name": "Cleaning and maintenance",
         "line": "Coordinate providers and jobs for each stay.",
         "detail": "An AI agent can schedule cleaning at checkout. For repairs, describe the issue and review suggested local providers. Track each job through completion.",
-        "plan": "Maintenance and suppliers are included in Pro, Scale and Agency. Agents require the AI module."
+        "plan": "Included in Base where supported."
       },
       "compliance": {
         "name": "Italian compliance",
         "line": "Handle CIN, Alloggiati Web and tourist tax.",
         "detail": "Check your CIN, deadlines and police receipts. With the necessary credentials and authorisation, CasaZen sends guest data to Alloggiati Web. It calculates tourist tax where local rules are available.",
-        "plan": "Checks and deadlines are included in Pro, Scale and Agency."
+        "plan": "Included in Base where supported."
       },
       "fiscal": {
         "name": "Invoicing and taxes",
         "line": "Issue invoices and receipts and prepare tax records.",
         "detail": "Manage booking documents and prepare monthly files for your accountant. You can also enable electronic invoice submission through Italy’s SDI system.",
-        "plan": "Tax documents are included in Agency and cost {{fiscal}} a month on other plans. SDI submission requires this module and costs {{agencySdi}} per property per month on Agency or {{sdi}} per month on the other plans. VAT excluded."
+        "plan": "Preparation included. SDI and archiving pending validation, {{sdi}} per month per VAT ID for 50 invoices, excluding VAT."
       },
       "owners": {
         "name": "Owners and statements",
@@ -30609,120 +30609,54 @@
       "title": "Plans and pricing",
       "intro": "Monthly prices exclude VAT. CasaZen takes no commission on direct bookings. Stripe fees still apply.",
       "perMonth": "/ month",
-      "popular": "Up to 50 homes",
-      "capacity": "Up to {{properties}} properties and {{seats}} users",
-      "unlimited": "Unlimited properties and users",
       "inviteLabel": "Ask for an invitation to {{name}}",
       "inviteSubject": "Invitation request for the CasaZen {{name}} plan",
-      "agencyMinimum": "{{minimum}} monthly minimum",
-      "agencyRates": "Rates per property",
-      "agencyNote": "The base plan bills at least 10 properties. The rate for your band applies to all of them. Add-ons use the actual property count.",
-      "upTo": "Up to {{to}} properties",
-      "total": "{{minimum}} total",
-      "band": "{{from}}–{{to}} properties",
-      "perUnit": "{{price}} per property",
-      "from": "{{from}}+ properties",
-      "quote": "Custom quote",
-      "plans": {
-        "starter": {
-          "name": "Starter",
-          "feature": "Calendar, reservations and iCal",
-          "extra": "Online check-in and guest identification included"
-        },
-        "pro": {
-          "name": "Pro",
-          "feature": "Starter + Booking Engine",
-          "extra": "Compliance, service requests and suppliers"
-        },
-        "scale": {
-          "name": "Scale",
-          "feature": "Everything in Pro",
-          "extra": "AI Agents, messaging assistant and Channel Manager"
-        },
-        "agency": {
-          "name": "Agency",
-          "feature": "PMS, calendar, Booking Engine, check-in, Channel Manager, compliance, cleaning, maintenance, tax documents, owner agreements and statements."
-        }
+      "agency": "Agency Base",
+      "host": "Host Base",
+      "base": "Included in Base",
+      "baseFee": "Base fee",
+      "rateNote": "{{price}} per active apartment per month.",
+      "hostRate": "{{first}} for the first property and {{extra}} for each additional property per month.",
+      "units_one": "{{count}} property",
+      "units_other": "{{count}} properties",
+      "benefits": {
+        "channels": "Calendar, iCal, Channel Manager and Booking Engine",
+        "guest": "Check-in, local identification and supported compliance tasks",
+        "operations": "Short- and long-term rental management",
+        "tax": "Tax document preparation",
+        "owners": "Team, owner portal and multi-property statements"
       },
-      "base": "Included in the plan",
-      "extras": "Optional extras · monthly",
-      "agencyExtras": "Optional extras · per property per month",
-      "sdiTotal": "SDI requires Tax documents. Together they cost {{amount}} per month.",
-      "starterTotal": "Starter with both extras costs {{total}} per month. AI and Channel Manager require Pro or higher."
+      "extras": "Optional monthly modules",
+      "ai": "Operational AI · 2 million tokens per organisation",
+      "sdi": "SDI and archiving · 50 invoices per VAT ID, pending validation",
+      "exclusions": "Optional top-ups are separate. {{ai}} per million tokens and {{sdi}} per 50 extra invoices. SDI counts sent and received invoices. Activation is pending validation. You can keep your invoicing provider. RLI is charged separately per filing, excluding taxes and stamp duty. You pay your WhatsApp provider directly."
     },
     "calc": {
-      "views": {
-        "prezzi": "Plans",
-        "confronto": "Compare",
-        "calcolatore": "Calculator"
-      },
-      "fields": {
-        "properties": "Apartments"
-      },
-      "features": {
-        "properties": "Property limit",
-        "seats": "Users",
-        "pms": "PMS and calendar",
-        "ical": "iCal sync",
-        "owners": "Owner agreements and statements",
-        "ai": "AI agents and messaging assistant",
-        "channels": "Channel Manager",
-        "booking": "Booking Engine",
-        "compliance": "Compliance",
-        "operations": "Cleaning and maintenance",
-        "identification": "Guest ID verification",
-        "fiscal": "Tax documents",
-        "sdi": "SDI invoice submission",
-        "revenue": "Revenue Management",
-        "crm": "CRM and marketing"
-      },
       "link": "Estimate your savings",
+      "heading": "How many apartments do you manage?",
       "agencyTitle": "Agency · Managing for owners",
       "agencyIntro": "For agencies and property managers managing homes on behalf of owners.",
-      "toHost": "Renting your own homes? See Host plans",
       "hostTitle": "Host · Your own properties",
       "hostIntro": "For hosts renting their own homes, without owner agreements or statements.",
       "ownHomes": "Homes you own",
-      "allIn": "Monthly total with all extras",
-      "over": "Over limit",
+      "less": "One fewer apartment",
+      "more": "One more apartment",
+      "invalidUnits": "Enter a whole number from 1 to 100,000.",
+      "agencyRate": "{{count}} × {{price}} per active apartment · excluding VAT",
+      "native": "Guest ID checks included, including NFC",
       "seeExtras": "View Agency rates and extras",
-      "compare": "Compare Host plans",
-      "compareIntro": "Extras are calculated across all the homes you own.",
-      "left": "First plan",
-      "right": "Second plan",
+      "agencyBenefit": "Estimated monthly savings with Agency",
+      "afterFee": "Value of time saved after the {{fee}} plan fee (excluding VAT).",
+      "hours": "{{hours}} hours saved across {{stays}} stays",
+      "how": "How is this calculated?",
+      "formula": "We compare manual collection of guest details and check-in with online check-in. The time saved is valued at {{value}} per month. Subtracting the {{fee}} fee gives {{net}}. Actual savings depend on stays and how you use the time. Prices exclude VAT and optional add-ons.",
+      "illustration": "Short-term rental example based on {{staysPerApartment}} stays per apartment per month, {{minutesPerStay}} minutes saved per stay and {{hourly}} per hour.",
       "monthly": "Monthly fee",
       "included": "Included",
       "no": "Unavailable",
-      "limit": "{{amount}} · Over limit",
-      "unlimited": "Unlimited",
-      "perUnit": "{{amount}} per property",
-      "dependency": "Requires tax documents",
-      "invalidUnits": "Enter a whole number from 1 to 100,000.",
-      "fineprint": "Monthly prices for new contracts, excluding VAT. No setup fee. Guest ID checks require short-term rentals, service availability and guest consent.",
-      "native": "Guest ID checks included, including NFC",
-      "heading": "How many apartments do you manage?",
-      "less": "One fewer apartment",
-      "more": "One more apartment",
-      "best": "Recommended plan for your own properties",
-      "why": {
-        "starter": "Up to 3 apartments. Calendar, bookings and online check-in.",
-        "pro": "Up to 50 apartments. Direct bookings, compliance and cleaning management.",
-        "scale": "Unlimited apartments. Includes AI agents and the Channel Manager."
-      },
-      "benefit": "Estimated monthly savings",
-      "afterFee": "Value of time saved after the {{fee}} plan fee (excluding VAT).",
-      "hours": "{{hours}} hours saved across {{stays}} stays",
-      "illustration": "Short-term rental example based on {{staysPerApartment}} stays per apartment per month, {{minutesPerStay}} minutes saved per stay and {{hourly}} per hour.",
-      "how": "How is this calculated?",
-      "formula": "We compare manual collection of guest details and check-in with online check-in. The time saved is valued at {{value}} per month. Subtracting the {{fee}} fee gives {{net}}. Actual savings depend on stays and how you use the time. Prices exclude VAT and optional add-ons.",
-      "agency": "For agencies and property managers",
-      "quoteAgency": "Agency pricing for 400 or more properties requires a quote.",
-      "agencyRate": "{{count}} × {{price}} per property · excluding VAT",
-      "minimum": "The {{count}}-property minimum applies to the base fee only.",
-      "agencyBenefit": "Estimated monthly savings with Agency",
-      "timeValue": "Monthly value of time saved",
-      "beforeQuote": "Gross value before your custom Agency fee.",
-      "below": "Before the {{fee}} Agency fee. In this example, another {{gap}} is needed to cover the monthly cost."
+      "toHost": "Renting your own homes? See Host Base",
+      "compare": "Compare monthly costs",
+      "allIn": "Monthly total with AI and SDI · 1 VAT ID"
     },
     "aiPms": {
       "eyebrow": "AI PMS",
@@ -30757,9 +30691,9 @@
       "q5": "How is guest data handled?",
       "a5": "Before the AI is asked, CasaZen removes the personal data that is not needed, and access codes and Wi-Fi never go through the AI. At check-in the ID is read with the AI only if the guest consents. The service providers are listed on the sub-processors page.",
       "q6": "How much does it cost?",
-      "a6": "Plans start at {{price}} per month, excluding VAT. The AI module is included in the Scale plan and can be added to the Pro and Agency plans. You will find all the prices on this page.",
+      "a6": "Host Base starts at {{price}} per month. Agency Base costs €14 per active apartment per month. VAT excluded.",
       "q7": "Is the AI module included in the price?",
-      "a7": "It is included in the Scale plan. On the Pro and Agency plans you add it as a module, and you see its price in the app before you pay.",
+      "a7": "AI is optional for Host and Agency at €9 per organisation per month including 2 million tokens.",
       "q8": "Can I try an agent before switching it on?",
       "a8": "Yes: in test mode you see what it would do on a real booking, without anything being sent. Then you switch it on, and every run ends up in the log.",
       "q9": "What is the difference between an agent and the message assistant?",
@@ -38065,14 +37999,14 @@
     },
     "profiles": {
       "agency": {
-        "title": "Agency / Property manager",
+        "title": "Agency · Property manager",
         "text": "I manage properties on behalf of other owners.",
-        "hint": "Create a new agency · billed per room"
+        "hint": "Per active unit, including owner agreements and statements"
       },
       "owner": {
-        "title": "Private owner",
+        "title": "Host · Your own properties",
         "text": "I manage properties that I own.",
-        "hint": "Tax add-ons from Starter · other extras from Pro"
+        "hint": "Starter, Pro or Scale based on your apartment count"
       },
       "supplier": {
         "title": "Service provider",
@@ -38088,7 +38022,7 @@
     "chooseRentalArea": "Which rentals do you manage?",
     "bothAreas": "Short- and long-term rentals",
     "pricePending": "Price not configured",
-    "perRoomMonth": " / room / month",
+    "perRoomMonth": " / unit / month",
     "perMonth": "per month, excluding tax",
     "perMonthVatIncluded": "per month, VAT included",
     "monthSuffix": " / month",
@@ -38099,15 +38033,15 @@
     "agency": {
       "band": "{{from}}–{{to}} units",
       "title": "Calculate your monthly estimate",
-      "explanation": "Use the expected room count for this estimate. At month end, each sellable unit active on at least one day of the UTC calendar month is billed once, including units subsequently removed or reactivated.",
-      "rooms": "Expected rooms",
+      "explanation": "Count apartments or separately bookable rooms. Each unit active for at least one day in the month (UTC) counts once. The same rate applies to all units.",
+      "rooms": "Expected bookable units",
       "count_one": "{{count}} billable room",
       "count_other": "{{count}} billable rooms",
-      "estimateCount_one": "{{count}} estimated room",
-      "estimateCount_other": "{{count}} estimated rooms",
+      "estimateCount_one": "{{count}} expected unit",
+      "estimateCount_other": "{{count}} expected units",
       "estimate": "Cost estimate",
       "total": "Estimated monthly total",
-      "enterRooms": "Enter between 0 and 10,000 rooms",
+      "enterRooms": "Enter 0 to 10,000 units",
       "create": "Create your agency",
       "name": "Agency name",
       "admin": "We will create a new agency with this name. As its owner and administrator, you can invite collaborators and manage access. Members join your agency by invitation only.",
@@ -38124,7 +38058,7 @@
       "check": "Check activation",
       "canceled": "Activation interrupted. You can resume it here.",
       "tax": "Excluding tax. Stripe calculates taxes on the invoice.",
-      "minimumUnits": "The Agency plan is billed for at least {{count}} properties, even if you manage fewer.",
+      "minimumUnits": "The {{count}}-unit minimum applies only to the base fee. Extras use the actual unit count.",
       "roomsHint": "Minimum billed: {{count}} properties."
     },
     "included": "Included in your plan",
@@ -38252,7 +38186,26 @@
     "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan.",
     "perPropertyMonth": " / property / month",
     "plusPerProperty": "+ {{amount}} per property",
-    "requiresFiscal": "Requires “Fiscal documents”: we add it too."
+    "requiresFiscal": "Requires “Fiscal documents”: we add it too.",
+    "hostHomes": "Apartments you own",
+    "hostHint": "This estimate uses the apartments entered. At checkout the variable Channel Manager fee depends on registered properties, with a minimum of one.",
+    "hostInvalid": "Enter a whole number from 1 to 100,000.",
+    "hostLimit": "This plan has too few properties. Choose a larger plan.",
+    "hostEstimate": "Estimated monthly cost for {{count}} apartments",
+    "nativeId": "Check-in and guest identification including NFC, with no per-check charge",
+    "mandates": "Owner agreements and statements",
+    "previous": "I have an invitation under earlier terms",
+    "previousNote": "Earlier invitation offer. Prices and modules follow your invitation terms.",
+    "request": "Prepare activation request",
+    "copy": "Copy summary",
+    "send": "Open email request",
+    "copied": "Summary copied",
+    "pendingList": "Reference prices exclude VAT. Activation is by invitation. Send your summary to your CasaZen contact to confirm terms. No charge at this stage.",
+    "sdiPreview": "Estimate SDI and archiving · activation pending validation",
+    "vatCount": "VAT IDs",
+    "aiPacks": "Extra million-token packs",
+    "sdiPacks": "Extra packs of 50 invoices",
+    "invalidQuote": "Check quantities. Enter whole numbers and at least one property."
   },
   "complianceJurisdiction": {
     "foreignTitle": "Requirements in the property’s country",

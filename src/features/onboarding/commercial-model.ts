@@ -61,7 +61,7 @@ export function applicableAddons(addons: CommercialAddon[], area: RentalType) {
   return addons.filter(addon => area === 'Both' || addon.context === 'all' || addon.context === context);
 }
 /** Unknown display prices never become a zero euro promise. Stripe remains authoritative. */
-export function commercialUnitPrice(plan: BillingPlan | undefined, addons: CommercialAddon[], selection: CommercialSelection): number | null {
+export function commercialUnitPrice(plan: BillingPlan | undefined, addons: CommercialAddon[], selection: CommercialSelection, properties = 1): number | null {
   if (!plan || !plan.purchasable || plan.priceMonthly <= 0) return null;
   if (withoutMissingRequirements(selection.addons, addons, selection.planTier).length !== selection.addons.length) return null;
   let total = plan.priceMonthly;
@@ -69,7 +69,7 @@ export function commercialUnitPrice(plan: BillingPlan | undefined, addons: Comme
     const addon = addons.find(item => item.code === code);
     if (addon?.includedInPlans?.includes(selection.planTier)) continue;
     if (!allowsExtras(selection.planTier, code) || !addon?.purchasable || addon.priceMonthly === null || addon.currency !== plan.currency) return null;
-    total += addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0);
+    total += addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0) * properties;
   }
   return total;
 }

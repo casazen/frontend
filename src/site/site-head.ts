@@ -70,7 +70,7 @@ export function buildWebSiteJsonLd(origin: string): Record<string, unknown> {
  * none to declare, and none is invented.
  */
 export function buildSoftwareApplicationJsonLd(origin: string | null, description: string): Record<string, unknown> {
-  const monthly = SITE_PLANS.filter((plan) => plan.id !== 'agency').map((plan) => plan.monthly);
+  const monthly = SITE_PLANS.map((plan) => plan.monthly);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',

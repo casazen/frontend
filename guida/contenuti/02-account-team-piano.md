@@ -86,32 +86,21 @@ Non ci sono ancora ruoli personalizzati, permessi diversi per ogni immobile e pa
 Il piano ha un numero di **posti** (le persone). Occupano un posto le persone attive e gli inviti in attesa, **anche il Contabile**. Chi è disattivato non occupa posti. Un invito occupa il posto finché non viene accettato o scade; se lo annulli, il posto si libera.
 
 ### Piano, limiti e moduli
-Il sito mostra questi prezzi mensili per i nuovi contratti, IVA esclusa. Non sono previste commissioni di attivazione. Prima di confermare, verifica disponibilità e importi nel catalogo e al pagamento. Se hai già un abbonamento, controlla le tue condizioni in **Amministrazione › Fatturazione**.
+Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 
-| Piano | Canone mensile | Immobili | Persone (posti) |
-|---|---|---|---|
-| Starter | 29 € | fino a 3 | 2 |
-| Pro | 79 € | fino a 50 | 10 |
-| Scale | 199 € | illimitati | illimitate |
-| Agency | da 110 € | da 400 su preventivo | illimitate |
+| Piano | Canone | Cosa comprende |
+|---|---|---|
+| Host Base | 12 € per il primo immobile, 4 € per ogni altro | Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali |
+| Agency Base | 14 € per appartamento attivo | Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile |
 
-**Agency** conta a fine mese le unità vendibili attive almeno un giorno. Applica la stessa tariffa a tutte le unità, con un minimo di 10 × 11 € per il canone. Fino a 49 immobili paghi 11 € per immobile, da 50 a 149 paghi 9,90 €, da 150 a 399 paghi 8,80 €. Gli extra seguono il numero reale di immobili.
+| Modulo facoltativo | Canone e quota mensile | Ricarica |
+|---|---|---|
+| AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
+| SDI e conservazione | 14,90 € per partita IVA con 50 fatture emesse e ricevute | 8,90 € per 50 fatture |
 
-**Pro, Scale e Agency** includono Booking Engine, adempimenti, interventi e fornitori. Su **Starter** puoi scegliere Documenti fiscali e Invio fatture allo SDI già durante la registrazione, se disponibili nel catalogo. AI, Channel Manager, Booking Engine, adempimenti automatici, identificazione, prezzi e ricavi e CRM richiedono l’area Affitti brevi. Nella tabella «—» indica un modulo non disponibile.
+Quando finisce il credito AI puoi continuare a usare il Base. L’attivazione dello SDI è in verifica. Puoi usare il tuo servizio di fatturazione. Gli invii volontari oltre quota richiedono una ricarica. Ricezione ed esiti dei documenti già presi in carico proseguono. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 
-| Modulo | Starter | Pro | Scale | Agency |
-|---|---|---|---|---|
-| Agenti AI e assistente messaggi | — | 29 € | incluso | 3,30 € per immobile |
-| Channel Manager | — | 19 € + 4 € per immobile | incluso | incluso |
-| Identificazione ospiti e NFC | inclusi | inclusi | inclusi | inclusi |
-| Documenti fiscali | 9 € | 9 € | 9 € | inclusi |
-| Invio fatture allo SDI | 12 € | 12 € | 12 € | 1,10 € per immobile |
-| Prezzi e ricavi | — | 19 € | 19 € | 2,20 € per immobile |
-| CRM e marketing | — | 15 € | 15 € | 1,10 € per immobile |
-
-- **Identificazione ospiti e lettura NFC** fanno parte di tutti i piani per affitti brevi, senza costi per verifica. Servono il servizio attivo e il consenso dell’ospite. Per la lettura NFC occorrono un documento e un dispositivo compatibili. Vedi [[ospiti-checkin#attivare-la-verifica-automatica-dell-identita]].
-- **Invio fatture allo SDI** richiede «Documenti fiscali». Oltre gli invii mensili inclusi paghi a consumo.
-- **AI** comprende un credito mensile. Il credito residuo e le ricariche scadono a fine mese.
+**Per i contratti già attivi**
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
 - Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
 - Chi gestisce il piano può aprire «Gestisci piano e moduli» e aggiungere affitti brevi o lunghi da «Gestisci le aree attive».
@@ -259,11 +248,11 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 
 ### Confrontare i piani e stimare il risparmio
 1. Sul sito CasaZen apri **Prezzi**. Inserisci il numero di appartamenti o usa i pulsanti **+** e **−**.
-2. Il primo risultato è **Agency** per la gestione conto terzi. Vedi la tariffa per immobile e il canone, con un minimo di 10 immobili. Da 400 serve un preventivo. Nella sezione Host inserisci separatamente il numero di case di proprietà per vedere il piano consigliato tra **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi.
-3. Apri **Come si calcola?** per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone Agency. Se il valore non copre il canone o serve un preventivo, vedi il valore lordo del tempo. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
-4. In fondo a ogni offerta trovi il totale mensile con tutti gli extra disponibili. Con 10 appartamenti Agency costa 110 € di canone e 77 € di extra, per un totale di 187 € IVA esclusa. La stima del risparmio considera solo il canone. In **Confronta i piani Host** puoi confrontare i piani per le case di proprietà.
+2. Verifica il canone Agency e il risparmio potenziale. L’esempio usa 6 soggiorni mensili per appartamento, 15 minuti risparmiati a soggiorno e 24 € all’ora. Il valore del tempo recuperato meno il canone Base è una stima, senza moduli facoltativi.
+3. Per le case di proprietà, inserisci separatamente il numero di immobili in Host Base.
+4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.
 
-**Esempio con 260 appartamenti.** Agency costa 2.288 € al mese (260 × 8,80 €). Il tempo stimato vale 9.360 €. Dopo il canone rimangono 7.072 € di beneficio potenziale. Per immobili propri Scale costa 199 € al mese. Canoni alternativi, IVA esclusa.
+**Esempio con 260 appartamenti.** Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.732,40 € (3.640 € + 33 € + 59,40 €).
 
 ### Cambiare piano
 Serve essere amministratore dell'organizzazione.
@@ -324,8 +313,8 @@ Per chiudere l'account o far cancellare i dati devi scrivere all'assistenza: non
 ## Regole e limiti
 - Piano e fatturazione sono dell'**amministratore dell'organizzazione**. Organizzazione e persone dipendono dal permesso di gestire persone/impostazioni.
 - **Inviti**: validità 7 giorni, promemoria dopo 3 giorni; occupano un posto fino all'accettazione o alla scadenza. Solo il titolare nomina un amministratore.
-- **Posti**: persone attive più inviti in attesa; il Contabile conta; i disattivati no. Limiti di base: Starter 2, Pro 10, Scale e Agency illimitati.
-- **Immobili inclusi**: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
+- **Posti**: persone attive più inviti in attesa; il Contabile conta; i disattivati no. Limiti dei vecchi contratti: Starter 2, Pro 10, Scale e Agency illimitati.
+- **Immobili inclusi nei vecchi contratti**: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
 - **Il titolare** non si cambia né si disattiva; nessuno cambia il proprio ruolo da Persone.
 - **Cambio di ruolo**: vale entro un minuto. **Disattivazione**: vale dalla richiesta successiva.
 - **Consiglia CasaZen**: numero massimo di inviti al giorno (lo vedi nella pagina).

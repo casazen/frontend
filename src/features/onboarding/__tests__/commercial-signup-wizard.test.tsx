@@ -15,7 +15,7 @@ vi.mock('../components/consents-step', () => ({
 }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ refreshAccessToken }) }));
 vi.mock('@/queries/use-billing', () => ({
-  useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: 3, features: ['Calendario'], purchasable: true })) }),
+  useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: tier === 'Starter' ? 3 : tier === 'Pro' ? 50 : -1, features: ['Calendario'], purchasable: true })) }),
   useBillingSubscription: () => ({ data: { status: 'none' } }),
   useOpenBillingPortal: () => ({ mutate: vi.fn() }),
   useStartCheckout: () => ({ mutate: checkout }),
@@ -24,8 +24,11 @@ vi.mock('@/api/commercial-signup.api', () => ({ CommercialSignupApi: { getCatalo
   { code: 'channels', context: 'short-rent', priceMonthly: 3, currency: 'EUR', purchasable: true, agencyIncluded: true, agencyPurchasable: true },
   { code: 'ai', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
 ]) } }));
-function start(profile?: UserDetail) {
-  return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
+function start(profile?: UserDetail, previous = true) {
+  const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
+  const previousOffer = screen.queryByTestId('previous-offer');
+  if (previous && previousOffer) fireEvent.click(previousOffer);
+  return view;
 }
 afterEach(cleanup);
 describe('commercial profile and configuration', () => {
@@ -77,7 +80,7 @@ describe('commercial profile and configuration', () => {
     ]);
     start();
     fireEvent.click(screen.getByTestId('signup-profile-owner'));
-    expect(await screen.findByText('Identificazione ospiti', { selector: 'li' })).toBeVisible();
+    expect(await screen.findByText(/identificazione ospiti.*NFC/i, { selector: 'li' })).toBeVisible();
     expect(screen.queryByRole('checkbox', { name: /Identificazione ospiti/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
     fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
@@ -217,12 +220,31 @@ describe('commercial profile and configuration', () => {
     sessionStorage.clear();
   });
 
+  it('recommends the Host tier and counts the channel fee once plus each property', async () => {
+    vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
+      { code: 'channels', context: 'short-rent', priceMonthly: 19, pricePerPropertyMonthly: 4, currency: 'EUR', purchasable: true, includedInPlans: ['Scale'] },
+    ]);
+    start();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    const homes = screen.getByRole('spinbutton');
+    fireEvent.change(homes, { target: { value: '10' } });
+    expect(screen.getByRole('button', { name: /^Pro/ })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Channel manager/ }));
+    expect(screen.getByText(/59,00/)).toBeVisible();
+    expect(screen.getByText(/79,00/)).toBeVisible(); // Mock base 20 + 19 + 4 × 10
+    fireEvent.change(homes, { target: { value: '51' } });
+    expect(screen.getByRole('button', { name: /^Scale/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByRole('checkbox', { name: /Channel manager/ })).toBeNull();
+    fireEvent.change(homes, { target: { value: '' } });
+    expect(screen.getByRole('button', { name: 'Vai al riepilogo' })).toBeDisabled();
+  });
   it('updates the estimate for three rooms without changing the commercial selection', async () => {
     start(); fireEvent.click(screen.getByTestId('signup-profile-agency'));
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome dell’agenzia' }), { target: { value: 'Nuova Agenzia' } });
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '3' } });
     expect(await screen.findByText('Sincronizzazione automatica con i portali OTA', { selector: 'li' })).toBeVisible();
-    expect(screen.getByText('3 camere ipotizzate')).toBeVisible();
+    expect(screen.queryByText(/Minimo mensile.*100,00/)).toBeNull();
+    expect(screen.getByText('3 unità previste')).toBeVisible();
     expect(screen.getAllByText(/110,00/).at(-1)).toBeVisible();
     expect(screen.getByText('Minimo fatturato: 10 immobili.')).toBeVisible();
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '' } });
@@ -237,5 +259,27 @@ describe('commercial profile and configuration', () => {
     }));
     expect(await screen.findByRole('combobox', { name: 'Paese' })).toBeVisible();
     expect(refreshAccessToken).not.toHaveBeenCalled();
+  });
+});
+
+describe('Base offers for new signups', () => {
+  it('prices Host with no tier ceiling and preserves the quote on review', () => {
+    start(undefined, false);
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '51' } });
+    expect(screen.getAllByText(/212/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Prepara la richiesta/ }));
+    expect(screen.getByRole('textbox').textContent).toContain('212');
+  });
+  it('reproduces the documented Agency example with optional recharges', () => {
+    start(undefined, false);
+    fireEvent.click(screen.getByTestId('signup-profile-agency'));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '260' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /AI operativa/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Ricariche/ }), { target: { value: '8' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Blocchi/ }), { target: { value: '5' } });
+    expect(screen.getByText(/3.732,40/)).toBeVisible();
+    expect(screen.queryByText(/Starter|Scale/)).toBeNull();
   });
 });

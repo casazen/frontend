@@ -1,12 +1,12 @@
 import { ArrowRight, Check, ChevronDown, Clock3, Minus, Plus, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { estimate, EXAMPLE_ACTIVITY, MAX_APARTMENTS } from '../site-estimate';
-import { AGENCY_BANDS, formatEuro } from '../site-pricing';
+import { SITE_PLANS, formatEuro } from '../site-pricing';
 
 export function SavingsCalculator({ units, onUnits }: { units: number; onUnits: (units: number) => void }) {
   const { t, i18n } = useTranslation();
   const result = estimate(units);
-  const count = Math.max(AGENCY_BANDS[0].from, units);
+  const count = units;
   const fee = result?.agency ?? null;
   const net = result && fee !== null ? result.value - fee : null;
   const euro = (n: number) => formatEuro(n, i18n.language);
@@ -32,11 +32,10 @@ export function SavingsCalculator({ units, onUnits }: { units: number; onUnits: 
           <div className="cz-recommend">
             <p>{t('site.pricing.base')}</p>
             <div>
-              <h3>{t('site.pricing.plans.agency.name')}</h3>
+              <h3>{t('site.pricing.agency')}</h3>
               {fee !== null && <span><strong>{euro(fee)}</strong> {t('site.pricing.perMonth')}</span>}
             </div>
-            <p>{fee === null ? t('site.calc.quoteAgency') : t('site.calc.agencyRate', { count, price: euro(fee / count) })}</p>
-            {units < count && <p>{t('site.calc.minimum', { count })}</p>}
+            <p>{t('site.calc.agencyRate', { count, price: euro(SITE_PLANS[0].monthly) })}</p>
             <p><Check size={17} aria-hidden="true" />{t('site.calc.native')}</p>
             <button type="button" onClick={() => { window.location.hash = 'agency-extra'; }}>
               {t('site.calc.seeExtras')} <ArrowRight size={16} aria-hidden="true" />
@@ -45,12 +44,10 @@ export function SavingsCalculator({ units, onUnits }: { units: number; onUnits: 
         )}
       </div>
       <div className="cz-savings" aria-live="polite" aria-atomic="true">
-        <h3><Sparkles size={21} aria-hidden="true" />{t(net === null || net <= 0 ? 'site.calc.timeValue' : 'site.calc.agencyBenefit')}</h3>
+        <h3><Sparkles size={21} aria-hidden="true" />{t('site.calc.agencyBenefit')}</h3>
         <strong className="cz-saving-amount">{result ? euro(net !== null && net > 0 ? net : result.value) : '—'}</strong>
         {result && <>
-          <p>{fee === null ? t('site.calc.beforeQuote') : net !== null && net <= 0
-            ? t('site.calc.below', { fee: euro(fee), gap: euro(-net) })
-            : t('site.calc.afterFee', { fee: euro(fee) })}</p>
+          <p>{t('site.calc.afterFee', { fee: euro(result.agency) })}</p>
           <p className="cz-saved-hours"><Clock3 size={20} aria-hidden="true" />
             {t('site.calc.hours', { hours: number(result.hours), stays: number(result.stays) })}
           </p>

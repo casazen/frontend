@@ -59,18 +59,11 @@ Non hai un invito? Puoi ottenerlo in due modi (passi in «Ottenere un invito a C
 
 #### La configurazione guidata (nuova attività)
 
-Dopo la registrazione la pagina si chiama «Come vuoi usare CasaZen?» e ha cinque passaggi: Il tuo profilo, Piano e funzionalità, Riepilogo, Pagamento, Inizia. Sopra c'è la barra «Il tuo percorso»; su telefono vedi «Passaggio 2 di 5». I documenti legali non sono un passaggio a parte: li confermi tra il Riepilogo e il Pagamento (punto 3).
-1. Il tuo profilo. Scegli una di tre carte:
-   - «Agenzia / Property manager»: gestisci strutture e appartamenti per conto di altri proprietari. Crei una nuova agenzia e paghi per camera.
-   - «Proprietario privato»: gestisci gli immobili di tua proprietà. Puoi aggiungere i moduli fiscali da Starter e gli altri extra da Pro.
-   - «Fornitore di servizi»: offri pulizie, manutenzione, check-in o altri servizi. Ti porta alla registrazione dei fornitori, che può essere aperta oppure solo su invito (vedi «Come si entra: invito o registrazione» e Area Fornitori, richieste, agenda, servizi e incassi).
-2. Piano e funzionalità. Rispondi a «Quali affitti vuoi gestire?»: «Affitti brevi», «Affitti lungo termine» o «Affitti brevi e lunghi». Poi scegli il piano (nome, prezzo, numero di immobili inclusi) e gli extra disponibili per quel piano. Le funzioni di base sono incluse. A destra vedi il riepilogo dei costi che si aggiorna mentre scegli.
-3. Riepilogo e documenti. Controlli profilo, area attiva, piano ed extra. Sotto il «Totale mensile» c'è scritto se il prezzo è «IVA esclusa» o «IVA inclusa». «Nulla si attiva prima della conferma del pagamento». Poi premi «Continua al pagamento» (per l'agenzia «Continua all'attivazione») e, prima di pagare, leggi e confermi i documenti legali: Termini di Servizio, Informativa Privacy, accordo sul trattamento dei dati (DPA) e la presa visione dell'elenco dei sub-responsabili. Sono obbligatori. C'è una conferma facoltativa per ricevere aggiornamenti e novità. Ogni documento ha il pulsante «Leggi il documento»; se il testo non è ancora pubblicato vedi «testo in preparazione». I documenti sono pubblici, senza accesso, nelle pagine «Documenti legali» (Termini di Servizio, Informativa Privacy, Data Processing Agreement e «Sub-responsabili del trattamento»), disponibili solo in italiano, con numero di versione e data di entrata in vigore.
-4. Pagamento. Inserisci Paese di fatturazione ed eventuale Partita IVA, poi «Vai al pagamento sicuro»: il pagamento avviene su Stripe, CasaZen non vede i dati della carta. L'accesso si attiva solo dopo la conferma del pagamento. Se torni da Stripe e la conferma non è ancora arrivata, vedi «Stiamo verificando il pagamento» e il pulsante «Verifica il pagamento».
-5. Inizia. Quando il pagamento è confermato premi «Entra e inizia la configurazione». Se non hai ancora immobili vieni portato a «Aggiungi il tuo primo immobile».
-Agenzia. Scegli l'area, scrivi il nome dell'agenzia (obbligatorio) e le camere previste per avere una stima. L'addebito è a fine mese, sulle unità effettivamente attive per almeno un giorno nel mese, con un minimo mensile; oltre una certa soglia di unità c'è un preventivo personalizzato. Tu sei titolare e amministratore: le altre persone entrano solo su invito, da Amministrazione › Persone (vedi «Titolare, amministratore e gli altri ruoli»).
-Quanto paghi e quando. Prima di pagare vedi il riepilogo con piano, extra e «Totale mensile», e sotto la scritta «IVA esclusa» o «IVA inclusa». Il pagamento è con carta, su Stripe. Finché non confermi il pagamento non si attiva nulla. Nelle schermate della registrazione non c'è l'indicazione di un periodo di prova gratuito: l'importo che vedi nel riepilogo è quello del piano scelto. Dopo la registrazione piano, carta e fatture si gestiscono in Amministrazione › Fatturazione (Cambiare piano).
-Nota: se in Fatturazione e piano vedi l'avviso «Accesso aperto», l'app dice che per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo, ma che i pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi (ti avvisano prima). Lo trovi spiegato in Piano, limiti e moduli.
+1. Scegli Agency se gestisci appartamenti di altri proprietari o Host se affitti immobili tuoi. Per pulizie e manutenzioni scegli Fornitore di servizi per aprire la registrazione dedicata.
+2. Indica l’area di attività e il numero di immobili. Per Agency inserisci anche il nome dell’agenzia. Host Base costa 12 € per il primo immobile e 4 € per ogni altro. Agency Base costa 14 € per appartamento attivo. I canoni sono mensili, IVA esclusa.
+3. Controlla le funzioni incluse. Puoi stimare l’AI operativa per organizzazione e simulare SDI e conservazione per partita IVA. Le ricariche sono facoltative. Trovi i dettagli in Piano, limiti e moduli.
+4. Scegli Prepara la richiesta di attivazione. Copia il riepilogo per il referente CasaZen oppure apri la richiesta via email se disponibile. L’invio è a tua cura. La simulazione non attiva un abbonamento. La vendita e l’attivazione dello SDI richiedono la verifica dei servizi.
+Inviti alle condizioni precedenti. Se hai già ricevuto un’offerta con il vecchio listino, scegli Ho un invito con le condizioni precedenti. Segui il riepilogo dell’offerta, leggi i documenti e conferma i consensi prima di passare al pagamento. Per gli abbonamenti esistenti valgono le condizioni sottoscritte.
 
 #### La configurazione per chi ha già un account
 
@@ -162,7 +155,7 @@ Ogni persona di un'organizzazione ha uno dei cinque ruoli (tabella completa in R
 - Property manager: gestisce immobili, prenotazioni, contratti, incassi e fornitori; niente piano e fatture.
 - Collaboratore: lavora ogni giorno sugli immobili che gli assegni (arrivi, ospiti, interventi); vede i prezzi ma non li cambia e non vede gli incassi.
 - Contabile: sola lettura su prenotazioni, incassi, contratti, canoni e fatture; è il ruolo adatto al commercialista.
-Quando una pagina del manuale dice «serve essere amministratore», vale anche per il titolare. Se hai creato tu l'account sei il titolare e hai già tutti i permessi: le frasi «serve il permesso di…» riguardano le altre persone del team. Non confondere il ruolo «Property manager» con il profilo «Agenzia / Property manager» della registrazione: il profilo dice come usi CasaZen, il ruolo dice cosa può fare una persona.
+Quando una pagina del manuale dice «serve essere amministratore», vale anche per il titolare. Se hai creato tu l'account sei il titolare e hai già tutti i permessi: le frasi «serve il permesso di…» riguardano le altre persone del team. Non confondere il ruolo «Property manager» con il profilo «Agency · Agenzia o property manager» della registrazione: il profilo dice come usi CasaZen, il ruolo dice cosa può fare una persona.
 
 #### Cosa significa «Su attivazione»?
 
@@ -205,7 +198,7 @@ Suggerimento: prima di cominciare tieni pronti: l'e-mail con cui entrerai e una 
 2. Scegli la voce per registrarti, inserisci email e password e conferma.
 3. Apri la email di conferma che ti arriva e premi il link. Vedi «Email confermata».
 4. Premi «Accedi». Appare «Come vuoi usare CasaZen?».
-5. Scegli la carta del tuo profilo: «Agenzia / Property manager» oppure «Proprietario privato». Se offri servizi, scegli «Fornitore di servizi» (vedi Area Fornitori, richieste, agenda, servizi e incassi).
+5. Scegli la carta del tuo profilo: «Agency · Agenzia o property manager» oppure «Host · Immobili di proprietà». Se offri servizi, scegli «Fornitore di servizi» (vedi Area Fornitori, richieste, agenda, servizi e incassi).
 6. In «Quali affitti vuoi gestire?» scegli l'area. Per un'agenzia scrivi anche il nome e le camere previste.
 7. Scegli il piano e gli eventuali extra, poi premi «Vai al riepilogo».
 8. Controlla il riepilogo e premi «Continua al pagamento» (agenzia: «Continua all'attivazione»).
@@ -450,7 +443,7 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 - Titolare: chi ha creato l'organizzazione; uno solo, non si può togliere né disattivare e oggi non si può cambiare. Ha tutti i permessi dell'amministratore e nomina gli amministratori. Occupa un posto del piano.
 - Amministratore: persona con tutti i permessi sull'organizzazione, tranne la nomina o la modifica di altri amministratori (solo il titolare).
 - Collaboratore: ruolo di chi lavora ogni giorno sugli immobili assegnati: vede i prezzi ma non li cambia e non vede gli incassi. Non è un modo generico per dire «persona del team».
-- Property manager: come ruolo, chi gestisce immobili, prenotazioni, contratti, incassi e fornitori senza toccare piano e fatture; come profilo della registrazione («Agenzia / Property manager»), chi gestisce case per conto di altri.
+- Property manager: come ruolo, chi gestisce immobili, prenotazioni, contratti, incassi e fornitori senza toccare piano e fatture; come profilo della registrazione («Agency · Agenzia o property manager»), chi gestisce case per conto di altri.
 - Contabile: ruolo di sola lettura su prenotazioni, incassi, contratti, canoni e fatture, adatto al commercialista.
 - Su attivazione: funzione non accesa di partenza: la accende CasaZen, oppure serve un modulo del piano. Se non la vedi non è un errore. Vedi «Cosa significa «Su attivazione»?».
 - In arrivo: funzione che non c'è ancora; non si può chiedere né attivare.
@@ -9934,23 +9927,13 @@ Il piano ha un numero di posti (le persone). Occupano un posto le persone attive
 
 #### Piano, limiti e moduli
 
-Il sito mostra questi prezzi mensili per i nuovi contratti, IVA esclusa. Non sono previste commissioni di attivazione. Prima di confermare, verifica disponibilità e importi nel catalogo e al pagamento. Se hai già un abbonamento, controlla le tue condizioni in Amministrazione › Fatturazione.
-Piano: Starter; Canone mensile: 29 €; Immobili: fino a 3; Persone (posti): 2
-Piano: Pro; Canone mensile: 79 €; Immobili: fino a 50; Persone (posti): 10
-Piano: Scale; Canone mensile: 199 €; Immobili: illimitati; Persone (posti): illimitate
-Piano: Agency; Canone mensile: da 110 €; Immobili: da 400 su preventivo; Persone (posti): illimitate
-Agency conta a fine mese le unità vendibili attive almeno un giorno. Applica la stessa tariffa a tutte le unità, con un minimo di 10 × 11 € per il canone. Fino a 49 immobili paghi 11 € per immobile, da 50 a 149 paghi 9,90 €, da 150 a 399 paghi 8,80 €. Gli extra seguono il numero reale di immobili.
-Pro, Scale e Agency includono Booking Engine, adempimenti, interventi e fornitori. Su Starter puoi scegliere Documenti fiscali e Invio fatture allo SDI già durante la registrazione, se disponibili nel catalogo. AI, Channel Manager, Booking Engine, adempimenti automatici, identificazione, prezzi e ricavi e CRM richiedono l’area Affitti brevi. Nella tabella «—» indica un modulo non disponibile.
-Modulo: Agenti AI e assistente messaggi; Starter: —; Pro: 29 €; Scale: incluso; Agency: 3,30 € per immobile
-Modulo: Channel Manager; Starter: —; Pro: 19 € + 4 € per immobile; Scale: incluso; Agency: incluso
-Modulo: Identificazione ospiti e NFC; Starter: inclusi; Pro: inclusi; Scale: inclusi; Agency: inclusi
-Modulo: Documenti fiscali; Starter: 9 €; Pro: 9 €; Scale: 9 €; Agency: inclusi
-Modulo: Invio fatture allo SDI; Starter: 12 €; Pro: 12 €; Scale: 12 €; Agency: 1,10 € per immobile
-Modulo: Prezzi e ricavi; Starter: —; Pro: 19 €; Scale: 19 €; Agency: 2,20 € per immobile
-Modulo: CRM e marketing; Starter: —; Pro: 15 €; Scale: 15 €; Agency: 1,10 € per immobile
-- Identificazione ospiti e lettura NFC fanno parte di tutti i piani per affitti brevi, senza costi per verifica. Servono il servizio attivo e il consenso dell’ospite. Per la lettura NFC occorrono un documento e un dispositivo compatibili. Vedi Attivare la verifica automatica dell'identità.
-- Invio fatture allo SDI richiede «Documenti fiscali». Oltre gli invii mensili inclusi paghi a consumo.
-- AI comprende un credito mensile. Il credito residuo e le ricariche scadono a fine mese.
+Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
+Piano: Host Base; Canone: 12 € per il primo immobile, 4 € per ogni altro; Cosa comprende: Calendario, iCal, Channel Manager, Booking Engine, check-in e identificazione locale, adempimenti supportati, affitti brevi e lunghi, preparazione dei documenti fiscali
+Piano: Agency Base; Canone: 14 € per appartamento attivo; Cosa comprende: Funzioni Base, gestione del team, portale proprietari e rendicontazione multi-immobile
+Modulo facoltativo: AI operativa; Canone e quota mensile: 9 € per organizzazione con 2 milioni di token; Ricarica: 3 € per 1 milione di token
+Modulo facoltativo: SDI e conservazione; Canone e quota mensile: 14,90 € per partita IVA con 50 fatture emesse e ricevute; Ricarica: 8,90 € per 50 fatture
+Quando finisce il credito AI puoi continuare a usare il Base. L’attivazione dello SDI è in verifica. Puoi usare il tuo servizio di fatturazione. Gli invii volontari oltre quota richiedono una ricarica. Ricezione ed esiti dei documenti già presi in carico proseguono. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
+Per i contratti già attivi
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
 - Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
 - Chi gestisce il piano può aprire «Gestisci piano e moduli» e aggiungere affitti brevi o lunghi da «Gestisci le aree attive».
@@ -10102,10 +10085,10 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 #### Confrontare i piani e stimare il risparmio
 
 1. Sul sito CasaZen apri Prezzi. Inserisci il numero di appartamenti o usa i pulsanti + e −.
-2. Il primo risultato è Agency per la gestione conto terzi. Vedi la tariffa per immobile e il canone, con un minimo di 10 immobili. Da 400 serve un preventivo. Nella sezione Host inserisci separatamente il numero di case di proprietà per vedere il piano consigliato tra Starter da 1 a 3 appartamenti, Pro da 4 a 50 e Scale da 51 in poi.
-3. Apri Come si calcola? per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone Agency. Se il valore non copre il canone o serve un preventivo, vedi il valore lordo del tempo. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
-4. In fondo a ogni offerta trovi il totale mensile con tutti gli extra disponibili. Con 10 appartamenti Agency costa 110 € di canone e 77 € di extra, per un totale di 187 € IVA esclusa. La stima del risparmio considera solo il canone. In Confronta i piani Host puoi confrontare i piani per le case di proprietà.
-Esempio con 260 appartamenti. Agency costa 2.288 € al mese (260 × 8,80 €). Il tempo stimato vale 9.360 €. Dopo il canone rimangono 7.072 € di beneficio potenziale. Per immobili propri Scale costa 199 € al mese. Canoni alternativi, IVA esclusa.
+2. Verifica il canone Agency e il risparmio potenziale. L’esempio usa 6 soggiorni mensili per appartamento, 15 minuti risparmiati a soggiorno e 24 € all’ora. Il valore del tempo recuperato meno il canone Base è una stima, senza moduli facoltativi.
+3. Per le case di proprietà, inserisci separatamente il numero di immobili in Host Base.
+4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.
+Esempio con 260 appartamenti. Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.732,40 € (3.640 € + 33 € + 59,40 €).
 
 #### Cambiare piano
 
@@ -10175,8 +10158,8 @@ Per chiudere l'account o far cancellare i dati devi scrivere all'assistenza: non
 
 - Piano e fatturazione sono dell'amministratore dell'organizzazione. Organizzazione e persone dipendono dal permesso di gestire persone/impostazioni.
 - Inviti: validità 7 giorni, promemoria dopo 3 giorni; occupano un posto fino all'accettazione o alla scadenza. Solo il titolare nomina un amministratore.
-- Posti: persone attive più inviti in attesa; il Contabile conta; i disattivati no. Limiti di base: Starter 2, Pro 10, Scale e Agency illimitati.
-- Immobili inclusi: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
+- Posti: persone attive più inviti in attesa; il Contabile conta; i disattivati no. Limiti dei vecchi contratti: Starter 2, Pro 10, Scale e Agency illimitati.
+- Immobili inclusi nei vecchi contratti: Starter fino a 3, Pro fino a 50, Scale e Agency illimitati.
 - Il titolare non si cambia né si disattiva; nessuno cambia il proprio ruolo da Persone.
 - Cambio di ruolo: vale entro un minuto. Disattivazione: vale dalla richiesta successiva.
 - Consiglia CasaZen: numero massimo di inviti al giorno (lo vedi nella pagina).

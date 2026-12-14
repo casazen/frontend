@@ -115,9 +115,9 @@ describe('buildSiteHead (SEO-VETRINA)', () => {
       offers: {
         '@type': 'AggregateOffer',
         priceCurrency: 'EUR',
-        lowPrice: 29,
-        highPrice: 199,
-        offerCount: 3,
+        lowPrice: 12,
+        highPrice: 14,
+        offerCount: 2,
         priceSpecification: { '@type': 'UnitPriceSpecification', valueAddedTaxIncluded: false, unitText: 'MONTH' },
       },
     });
