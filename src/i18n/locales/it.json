@@ -30648,7 +30648,10 @@
       "extras": "Extra facoltativi · al mese",
       "agencyExtras": "Extra facoltativi · per immobile al mese",
       "sdiTotal": "Lo SDI richiede Documenti fiscali. Insieme costano {{amount}} al mese.",
-      "starterTotal": "Starter con entrambi gli extra costa {{total}} al mese. Per AI e Channel Manager serve almeno Pro."
+      "starterTotal": "Starter con entrambi gli extra costa {{total}} al mese. Per AI e Channel Manager serve almeno Pro.",
+      "rateNote": "Per gli affitti brevi ogni appartamento o camera vendibile separatamente conta una volta se attivo almeno un giorno nel mese. Gli extra seguono le unità effettive.",
+      "exclusions": "Canoni mensili IVA esclusa. Ricariche AI, invii SDI oltre la quota inclusa e commissioni di pagamento sono a parte.",
+      "breakdown": "Canone {{base}} + extra {{extras}}"
     },
     "calc": {
       "views": {
@@ -38065,14 +38068,14 @@
     },
     "profiles": {
       "agency": {
-        "title": "Agenzia / Property manager",
+        "title": "Agency · Agenzia o property manager",
         "text": "Gestisco strutture e appartamenti per conto di altri proprietari.",
-        "hint": "Crea una nuova agenzia · paghi per camera"
+        "hint": "Canone per unità attiva, mandati e rendiconti inclusi"
       },
       "owner": {
-        "title": "Proprietario privato",
+        "title": "Host · Immobili di proprietà",
         "text": "Gestisco gli immobili di mia proprietà.",
-        "hint": "Moduli fiscali da Starter · altri extra da Pro"
+        "hint": "Starter, Pro o Scale in base agli appartamenti"
       },
       "supplier": {
         "title": "Fornitore di servizi",
@@ -38088,7 +38091,7 @@
     "chooseRentalArea": "Quali affitti vuoi gestire?",
     "bothAreas": "Affitti brevi e lunghi",
     "pricePending": "Prezzo da configurare",
-    "perRoomMonth": " / camera / mese",
+    "perRoomMonth": " / unità / mese",
     "perMonth": "al mese, IVA esclusa",
     "perMonthVatIncluded": "al mese, IVA inclusa",
     "monthSuffix": " / mese",
@@ -38099,15 +38102,15 @@
     "agency": {
       "band": "{{from}}–{{to}} unità",
       "title": "Calcola la tua stima mensile",
-      "explanation": "Il prospetto usa le camere previste. A fine mese verrà fatturata una volta ogni unità vendibile attiva per almeno un giorno nel mese (UTC), anche se in seguito rimossa o riattivata.",
-      "rooms": "Camere previste",
+      "explanation": "Conta gli appartamenti o le camere vendibili separatamente. Ogni unità attiva almeno un giorno nel mese (UTC) si conta una sola volta. La fascia si applica a tutte le unità.",
+      "rooms": "Unità vendibili previste",
       "count_one": "{{count}} camera fatturata",
       "count_other": "{{count}} camere fatturate",
-      "estimateCount_one": "{{count}} camera ipotizzata",
-      "estimateCount_other": "{{count}} camere ipotizzate",
+      "estimateCount_one": "{{count}} unità prevista",
+      "estimateCount_other": "{{count}} unità previste",
       "estimate": "Prospetto dei costi",
       "total": "Stima mensile",
-      "enterRooms": "Inserisci da 0 a 10.000 camere",
+      "enterRooms": "Inserisci da 0 a 10.000 unità",
       "create": "Crea la tua agenzia",
       "name": "Nome dell’agenzia",
       "admin": "Creeremo una nuova agenzia con questo nome. Ne sarai titolare e amministratore: potrai invitare i collaboratori e gestirne gli accessi. Si entra nella tua agenzia solo su invito.",
@@ -38124,7 +38127,7 @@
       "check": "Verifica l’attivazione",
       "canceled": "Attivazione interrotta. Puoi riprenderla da qui.",
       "tax": "IVA esclusa. Stripe calcola le imposte in fattura.",
-      "minimumUnits": "Il piano Agency si fattura per almeno {{count}} immobili, anche se ne gestisci meno.",
+      "minimumUnits": "Il minimo di {{count}} unità vale solo per il canone. Gli extra si pagano sulle unità effettive.",
       "roomsHint": "Minimo fatturato: {{count}} immobili."
     },
     "included": "Incluso nel piano",
@@ -38252,7 +38255,14 @@
     "invitationOnly": "Devi entrare in un’agenzia esistente? Apri il link di invito ricevuto dall’amministratore. Non occorre creare una nuova agenzia o acquistare un piano personale.",
     "perPropertyMonth": " / immobile / mese",
     "plusPerProperty": "+ {{amount}} per immobile",
-    "requiresFiscal": "Richiede «Documenti fiscali»: lo aggiungiamo insieme."
+    "requiresFiscal": "Richiede «Documenti fiscali»: lo aggiungiamo insieme.",
+    "hostHomes": "Appartamenti di proprietà",
+    "hostHint": "La stima usa gli appartamenti indicati. Al pagamento la quota variabile del Channel Manager dipende dagli immobili effettivamente registrati, con un minimo di uno.",
+    "hostInvalid": "Inserisci un numero intero di appartamenti tra 1 e 100.000.",
+    "hostLimit": "Superi il limite di questo piano. Scegli un piano con più immobili.",
+    "hostEstimate": "Stima mensile per {{count}} appartamenti",
+    "nativeId": "Check-in e identificazione ospiti, anche NFC, senza costi per verifica",
+    "mandates": "Mandati e rendiconti proprietari"
   },
   "complianceJurisdiction": {
     "foreignTitle": "Adempimenti del paese della struttura",

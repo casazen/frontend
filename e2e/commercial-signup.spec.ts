@@ -1,7 +1,7 @@
 import { test, expect } from './test';
 import { demoUrl } from './helpers/demo-profile';
 import { completeOnboardingConsents } from './helpers/onboarding';
-const plans = ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: tier === 'Scale' || tier === 'Agency' ? -1 : 3, features: ['Archivio documenti'], purchasable: true }));
+const plans = ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: tier === 'Scale' || tier === 'Agency' ? -1 : 3, features: ['Archivio documenti'], purchasable: true }));
 test.setTimeout(120_000);
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/billing/plans', route => route.fulfill({ json: plans }));
@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
     { code: 'ai-agents', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
   ] }));
 });
-test('three profiles, Starter lock and per-room agency summary on desktop and mobile', async ({ page }) => {
+test('three profiles, Starter lock and per-unit agency summary on desktop and mobile', async ({ page }) => {
   await page.goto(demoUrl('/onboarding', 'onboarding'));
   await expect(page.getByTestId('commercial-signup')).toBeVisible();
   await expect(page.getByTestId(/^signup-profile-/)).toHaveCount(3);
@@ -25,8 +25,8 @@ test('three profiles, Starter lock and per-room agency summary on desktop and mo
   await page.getByRole('spinbutton').fill('3');
   await expect(page.getByText('Sincronizzazione automatica con i portali OTA', { exact: true })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: /Canali e distribuzione/ })).toHaveCount(0);
-  await expect(page.getByText('3 camere ipotizzate')).toBeVisible();
-  await expect(page.getByText(/100,00/, { exact: false }).last()).toBeVisible();
+  await expect(page.getByText('3 unità previste')).toBeVisible();
+  await expect(page.getByText(/110,00/, { exact: false }).last()).toBeVisible();
   await page.getByRole('button', { name: 'Vai al riepilogo' }).click();
   await expect(page.getByRole('heading', { name: 'La tua configurazione' })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

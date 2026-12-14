@@ -97,19 +97,23 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     ...(rentalArea !== 'LongTerm' && selection?.planTier === 'Starter' ? [t('commercial.icalSync')] : []),
     ...(rentalArea !== 'ShortTerm' ? [t('commercial.baseLong')] : []),
     t('commercial.baseCommon'),
+    ...(isAgency ? [t('commercial.mandates')] : []),
     ...(plan?.features ?? []),
     ...includedAddons.flatMap(addon => addon.code === 'channels'
       ? [t('commercial.otaSync'), t('commercial.otaContentSync'), t('commercial.otaMessaging')]
-      : [t(`commercial.addons.${addon.code}.title`)]),
+      : [addon.code === 'identification' ? t('commercial.nativeId') : t(`commercial.addons.${addon.code}.title`)]),
   ];
   const showEstimate = currentStep !== 'ready' && (!isAgency || (!provisioned && (step === 'features' || step === 'summary')));
-  const estimateQuantity = isAgency ? Number(roomEstimate) : 1;
-  const validEstimate = roomEstimate !== '' && Number.isSafeInteger(estimateQuantity) && estimateQuantity >= 0 && estimateQuantity <= 10000;
-  const unitTotal = selection ? commercialUnitPrice(plan, addons, selection) : null;
+  const estimatingHost = selection?.profile === 'owner' && !provisioned;
+  const estimateQuantity = isAgency || estimatingHost ? Number(roomEstimate) : 1;
+  const properties = estimatingHost ? estimateQuantity : Math.max(1, subscription.data?.billablePropertyCount ?? 1);
+  const overLimit = estimatingHost && plan && plan.unitAllowance >= 0 && properties > plan.unitAllowance;
+  const validEstimate = Number.isSafeInteger(estimateQuantity) && (isAgency ? roomEstimate !== '' && estimateQuantity >= 0 && estimateQuantity <= 10000 : estimateQuantity >= 1 && estimateQuantity <= 100000);
+  const unitTotal = selection ? commercialUnitPrice(plan, addons, selection, properties) : null;
   const baseEstimate = isAgency ? agencyBaseEstimate(plan?.agencyTariff, estimateQuantity) : plan?.priceMonthly ?? null;
   const customQuote = isAgency && !!plan?.agencyTariff && estimateQuantity >= plan.agencyTariff.quoteFrom;
-  const total = plan && baseEstimate !== null && unitTotal !== null && validEstimate
-    ? baseEstimate + (unitTotal - plan.priceMonthly) * estimateQuantity : null;
+  const total = plan && baseEstimate !== null && unitTotal !== null && validEstimate && !overLimit
+    ? baseEstimate + (unitTotal - plan.priceMonthly) * (isAgency ? estimateQuantity : 1) : null;
   const activationLabel = t(isAgency ? 'commercial.agency.continue' : 'commercial.continuePayment');
   const money = (amount: number, currency = plan?.currency ?? 'EUR') => new Intl.NumberFormat(i18n.language, { style: 'currency', currency }).format(amount);
   const priceText = (item: BillingPlan) => item.priceMonthly > 0 ? money(item.priceMonthly, item.currency) : t('commercial.pricePending');
@@ -119,7 +123,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const agencyValid = selection?.profile !== 'agency' || (!!selection.agencyName?.trim() && selection.agencyName.trim().length <= 200);
   const pricingError = plans.isError || catalog.isError || (provisioned && subscription.isError);
   const loadingPrices = plans.isPending || catalog.isPending;
-  const canPay = !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
+  const canPay = !overLimit && (!estimatingHost || validEstimate) && !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
 
   useEffect(() => {
     document.getElementById('commercial-title')?.focus();
@@ -233,10 +237,10 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const tariff = isAgency && meteredAgency ? plan?.agencyTariff : null;
   const agencyRates = tariff && <div className="space-y-2 text-sm">
     <dl className="space-y-1">{tariff.bands.map((band, i) => <div key={band.upTo} className="flex justify-between gap-4">
-      <dt>{t('commercial.agency.band', { from: i === 0 ? 0 : tariff.bands[i - 1].upTo + 1, to: band.upTo })}</dt>
+      <dt>{t('commercial.agency.band', { from: i === 0 ? tariff.minimumUnits ?? 0 : tariff.bands[i - 1].upTo + 1, to: band.upTo })}</dt>
       <dd>{money(band.unitPrice)}{t('commercial.perRoomMonth')}</dd>
     </div>)}</dl>
-    <p>{t(plan?.pricesIncludeVat ? 'commercial.agency.minimumVatIncluded' : 'commercial.agency.minimum', { amount: money(tariff.minimum), threshold: tariff.quoteFrom })}</p>
+    <p>{t(plan?.pricesIncludeVat ? 'commercial.agency.minimumVatIncluded' : 'commercial.agency.minimum', { amount: money(agencyBaseEstimate(tariff, 0) ?? tariff.minimum), threshold: tariff.quoteFrom })}</p>
     {!!tariff.minimumUnits && <p>{t('commercial.agency.minimumUnits', { count: tariff.minimumUnits })}</p>}
   </div>;
   return (
@@ -322,7 +326,22 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                 {agencyRates}
               </section> : <section className="space-y-3">
                 <h2 className="text-lg font-semibold">{t('commercial.choosePlan')}</h2>
-                <div className="grid gap-3 sm:grid-cols-3">{(plans.data ?? []).filter(item => item.tier !== 'Agency').map(item => <button type="button" key={item.tier} onClick={() => choosePlan(item.tier)} aria-pressed={item.tier === selection.planTier} className={`min-h-36 rounded-xl border-2 bg-white p-4 text-left ${item.tier === selection.planTier ? 'border-[#1f3a3d]' : 'border-transparent shadow-sm'}`}>
+                {estimatingHost && <>
+                  <label className="block text-sm font-medium">{t('commercial.hostHomes')}
+                    <input type="number" min={1} max={100000} inputMode="numeric" value={roomEstimate}
+                      aria-invalid={!validEstimate} className="mt-2 block min-h-11 w-32 rounded-lg border bg-background px-3 text-base"
+                      onChange={event => {
+                        setRoomEstimate(event.target.value);
+                        const count = event.target.valueAsNumber;
+                        if (!Number.isSafeInteger(count) || count < 1 || !plans.data) return;
+                        const recommended = plans.data.filter(item => item.tier !== 'Agency' && (item.unitAllowance < 0 || item.unitAllowance >= count))
+                          .sort((a, b) => (a.unitAllowance < 0 ? Infinity : a.unitAllowance) - (b.unitAllowance < 0 ? Infinity : b.unitAllowance))[0];
+                        if (recommended && selection.planTier !== recommended.tier && (selection.addons.length === 0 || (plan && plan.unitAllowance >= 0 && count > plan.unitAllowance))) choosePlan(recommended.tier);
+                      }} />
+                  </label>
+                  {(!validEstimate || overLimit) && <p role="alert" className="text-sm text-destructive">{t(overLimit ? 'commercial.hostLimit' : 'commercial.hostInvalid')}</p>}
+                </>}
+                <div className="grid gap-3 sm:grid-cols-3">{(plans.data ?? []).filter(item => item.tier !== 'Agency').map(item => <button type="button" key={item.tier} disabled={estimatingHost && item.unitAllowance >= 0 && properties > item.unitAllowance} onClick={() => choosePlan(item.tier)} aria-pressed={item.tier === selection.planTier} className={`min-h-36 disabled:opacity-50 rounded-xl border-2 bg-white p-4 text-left ${item.tier === selection.planTier ? 'border-[#1f3a3d]' : 'border-transparent shadow-sm'}`}>
                   <span className="flex items-center justify-between gap-2 font-semibold">{item.displayName}{item.tier === selection.planTier && <Check className="size-4" aria-hidden="true" />}</span>
                   <span className="mt-3 block text-lg font-semibold">{priceText(item)}</span><span className="block text-xs text-muted-foreground">{t(item.pricesIncludeVat ? 'commercial.perMonthVatIncluded' : 'commercial.perMonth')}</span>
                   <span className="mt-2 block text-xs text-muted-foreground">{item.unitAllowance < 0 ? t('commercial.unlimited') : t('commercial.properties', { count: item.unitAllowance })}</span>
@@ -347,7 +366,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                   </label>;
                 })}</div>
               </section>
-              <div className="flex justify-end gap-3"><Button onClick={review} disabled={!plan || plans.isError || catalog.isPending || catalog.isError}>{t('commercial.review')}<ArrowRight className="size-4" /></Button></div>
+              <div className="flex justify-end gap-3"><Button onClick={review} disabled={overLimit || (estimatingHost && !validEstimate) || !plan || plans.isError || catalog.isPending || catalog.isError}>{t('commercial.review')}<ArrowRight className="size-4" /></Button></div>
             </>}
 
             {currentStep === 'summary' && (!consenting ? <section className="space-y-5 rounded-2xl border bg-white p-6">
@@ -383,12 +402,13 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t(isAgency ? 'commercial.agency.estimate' : 'commercial.orderSummary')}</p>
             <h2 className="text-xl font-semibold">{plan?.displayName ?? selection.planTier}</h2>
             <p className="text-sm text-muted-foreground">{t(RENTAL_AREA_LABEL[rentalArea])}</p>
+            {estimatingHost && selectedExtras.some(code => addons.find(a => a.code === code)?.pricePerPropertyMonthly) && <p className="text-sm">{t('commercial.hostHint')}</p>}
             {isAgency && validEstimate && <p className="rounded-lg bg-[#edf2ef] p-3 text-sm">{t('commercial.agency.estimateCount', { count: estimateQuantity })}</p>}
             {validEstimate && !customQuote && <ul className="space-y-3 text-sm"><li className="flex justify-between gap-2"><span>{t('commercial.basePlan')}</span><span>{plan && plan.priceMonthly > 0 && baseEstimate !== null ? money(baseEstimate) : t('commercial.pricePending')}</span></li>{selectedExtras.map(code => {
               const addon = addons.find(item => item.code === code);
-              return <li key={code} className="flex justify-between gap-2"><span>{t(`commercial.addons.${code}.title`)}{!isAgency && addon?.pricePerPropertyMonthly != null && <span className="block text-xs text-muted-foreground">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}</span>}</span><span className="shrink-0">{addon?.priceMonthly != null ? money(isAgency ? addon.priceMonthly * estimateQuantity : addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0), addon.currency) : t('commercial.pricePending')}</span></li>;
+              return <li key={code} className="flex justify-between gap-2"><span>{t(`commercial.addons.${code}.title`)}{!isAgency && addon?.pricePerPropertyMonthly != null && <span className="block text-xs text-muted-foreground">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}</span>}</span><span className="shrink-0">{addon?.priceMonthly != null ? money(isAgency ? addon.priceMonthly * estimateQuantity : addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0) * properties, addon.currency) : t('commercial.pricePending')}</span></li>;
             })}</ul>}
-            <div className="border-t pt-4" aria-live="polite"><p className="text-sm">{t(isAgency ? 'commercial.agency.total' : 'commercial.total')}</p><p className="mt-2 text-3xl font-semibold">{total === null ? <span className="text-lg">{t(customQuote ? 'commercial.agency.customQuote' : validEstimate ? 'commercial.pricePending' : 'commercial.agency.enterRooms')}</span> : money(total)}</p><p className="mt-1 text-xs text-muted-foreground">{t(plan?.pricesIncludeVat ? 'commercial.taxIncluded' : isAgency ? 'commercial.agency.tax' : 'commercial.taxNote')}</p></div>
+            <div className="border-t pt-4" aria-live="polite"><p className="text-sm">{estimatingHost && validEstimate && properties > 1 ? t('commercial.hostEstimate', { count: properties }) : t(isAgency ? 'commercial.agency.total' : 'commercial.total')}</p><p className="mt-2 text-3xl font-semibold">{total === null ? <span className="text-lg">{t(customQuote ? 'commercial.agency.customQuote' : overLimit ? 'commercial.hostLimit' : validEstimate ? 'commercial.pricePending' : isAgency ? 'commercial.agency.enterRooms' : 'commercial.hostInvalid')}</span> : money(total)}</p><p className="mt-1 text-xs text-muted-foreground">{t(plan?.pricesIncludeVat ? 'commercial.taxIncluded' : isAgency ? 'commercial.agency.tax' : 'commercial.taxNote')}</p></div>
             <p className="text-xs leading-relaxed text-muted-foreground">{t('commercial.changeLater')}</p>
           </aside>}
         </div>}

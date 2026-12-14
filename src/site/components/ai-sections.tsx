@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, SITE_ADDON_RATES, formatEuro, type SitePlanId, type SitePlan } from '../site-pricing';
-import { access, ADDONS, estimate, MAX_APARTMENTS } from '../site-estimate';
+import { access, ADDONS, baseCost, fullCost, estimate, MAX_APARTMENTS } from '../site-estimate';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { FullPrice, PlanComparison } from './plan-comparison';
@@ -24,6 +24,8 @@ function PlanExtras({ plan, units }: { plan: SitePlanId; units: number }) {
   const { t, i18n } = useTranslation();
   const euro = (n: number) => formatEuro(n, i18n.language);
   const extras = ADDONS.filter(id => access(plan, id) === 'extra');
+  const base = baseCost(plan, units);
+  const total = fullCost(plan, units);
   const fiscal = SITE_ADDON_RATES.fiscal.monthly + SITE_ADDON_RATES.sdi.monthly;
 
   return (
@@ -43,6 +45,9 @@ function PlanExtras({ plan, units }: { plan: SitePlanId; units: number }) {
         })}
       </ul>
       {plan !== 'agency' && <p>{t('site.pricing.sdiTotal', { amount: euro(fiscal) })}</p>}
+      {base !== null && total !== null && <p>{t('site.pricing.breakdown', {
+        base: euro(base), extras: euro(Math.round((total - base) * 100) / 100),
+      })}</p>}
       <div className="cz-all-in">
         <span>{t('site.calc.allIn')}</span>
         <strong><FullPrice plan={plan} units={units} /></strong>
@@ -95,6 +100,7 @@ function AgencyPlan({ legal, units }: { legal: SiteLegal; units: number }) {
         <h3>{name}</h3>
         <strong>{t('site.pricing.base')}</strong>
         <p>{t('site.pricing.plans.agency.feature')}</p>
+        <p>{t('site.pricing.rateNote')}</p>
       </div>
       <details>
         <summary>
@@ -164,6 +170,7 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
         <ul className="cz-plans">
           {FIXED_PLANS.map(plan => <PlanCard key={plan.id} plan={plan} legal={legal} units={homes} />)}
         </ul>
+        <p className="cz-pricing-note">{t('site.pricing.exclusions')}</p>
         <PlanComparison units={homes} onUnits={setHomes} />
         {!legal.email && <p className="cz-pricing-note">{t('site.invite.notice')}</p>}
       </div>

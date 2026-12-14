@@ -76,15 +76,17 @@ Sul sito pubblico CasaZen si presenta così: «CasaZen è in fase di avvio: per 
 Dopo la registrazione la pagina si chiama «Come vuoi usare CasaZen?» e ha cinque passaggi: **Il tuo profilo**, **Piano e funzionalità**, **Riepilogo**, **Pagamento**, **Inizia**. Sopra c'è la barra «Il tuo percorso»; su telefono vedi «Passaggio 2 di 5». I documenti legali non sono un passaggio a parte: li confermi tra il Riepilogo e il Pagamento (punto 3).
 
 1. **Il tuo profilo.** Scegli una di tre carte:
-   - «Agenzia / Property manager»: gestisci strutture e appartamenti per conto di altri proprietari. Crei una nuova agenzia e paghi per camera.
-   - «Proprietario privato»: gestisci gli immobili di tua proprietà. Puoi aggiungere i moduli fiscali da Starter e gli altri extra da Pro.
+   - «Agency · Agenzia o property manager»: gestisci strutture e appartamenti per conto di altri proprietari. Il canone dipende dalle unità vendibili attive. Mandati e rendiconti sono inclusi.
+   - «Host · Immobili di proprietà»: gestisci gli immobili di tua proprietà. Puoi aggiungere i moduli fiscali da Starter e gli altri extra da Pro.
    - «Fornitore di servizi»: offri pulizie, manutenzione, check-in o altri servizi. Ti porta alla registrazione dei fornitori, che può essere aperta oppure solo su invito (vedi «Come si entra: invito o registrazione» e [[area-fornitore]]).
 2. **Piano e funzionalità.** Rispondi a «Quali affitti vuoi gestire?»: «Affitti brevi», «Affitti lungo termine» o «Affitti brevi e lunghi». Poi scegli il piano (nome, prezzo, numero di immobili inclusi) e gli extra disponibili per quel piano. Le funzioni di base sono incluse. A destra vedi il riepilogo dei costi che si aggiorna mentre scegli.
 3. **Riepilogo e documenti.** Controlli profilo, area attiva, piano ed extra. Sotto il «Totale mensile» c'è scritto se il prezzo è «IVA esclusa» o «IVA inclusa». «Nulla si attiva prima della conferma del pagamento». Poi premi «Continua al pagamento» (per l'agenzia «Continua all'attivazione») e, **prima di pagare**, leggi e confermi i documenti legali: Termini di Servizio, Informativa Privacy, accordo sul trattamento dei dati (DPA) e la presa visione dell'elenco dei sub-responsabili. Sono obbligatori. C'è una conferma facoltativa per ricevere aggiornamenti e novità. Ogni documento ha il pulsante «Leggi il documento»; se il testo non è ancora pubblicato vedi «testo in preparazione». I documenti sono pubblici, senza accesso, nelle pagine «Documenti legali» (Termini di Servizio, Informativa Privacy, Data Processing Agreement e «Sub-responsabili del trattamento»), disponibili solo in italiano, con numero di versione e data di entrata in vigore.
 4. **Pagamento.** Inserisci Paese di fatturazione ed eventuale Partita IVA, poi «Vai al pagamento sicuro»: il pagamento avviene su Stripe, CasaZen non vede i dati della carta. L'accesso si attiva solo dopo la conferma del pagamento. Se torni da Stripe e la conferma non è ancora arrivata, vedi «Stiamo verificando il pagamento» e il pulsante «Verifica il pagamento».
 5. **Inizia.** Quando il pagamento è confermato premi «Entra e inizia la configurazione». Se non hai ancora immobili vieni portato a «Aggiungi il tuo primo immobile».
 
-**Agenzia.** Scegli l'area, scrivi il nome dell'agenzia (obbligatorio) e le camere previste per avere una stima. L'addebito è a fine mese, sulle unità effettivamente attive per almeno un giorno nel mese, con un minimo mensile; oltre una certa soglia di unità c'è un preventivo personalizzato. Tu sei titolare e amministratore: le altre persone entrano solo su invito, da **Amministrazione › Persone** (vedi «Titolare, amministratore e gli altri ruoli»).
+**Host.** Inserisci il numero di appartamenti. CasaZen propone Starter fino a 3 immobili (29 € al mese), Pro da 4 a 50 (79 €) e Scale da 51 (199 €). Puoi scegliere un piano superiore. Su Pro il Channel Manager aggiunge 19 € al mese più 4 € per immobile. Con 10 appartamenti la stima è 79 € + 59 € = 138 € IVA esclusa. Al pagamento la quota variabile dipende dagli immobili registrati, con un minimo di uno. Scale include Channel Manager e AI.
+
+**Agency.** Scrivi il nome dell’agenzia e indica gli appartamenti o le camere vendibili separatamente. Ogni unità attiva almeno un giorno nel mese conta una volta. Il canone minimo è 110 € al mese IVA esclusa per i nuovi contratti. Gli extra si calcolano sulle unità effettive. Da 400 unità serve un preventivo. Le fasce e i prezzi dei moduli sono in [[account-team-piano#piano-limiti-e-moduli]]. Tu sei titolare e amministratore: le altre persone entrano solo su invito, da **Amministrazione › Persone** (vedi «Titolare, amministratore e gli altri ruoli»).
 
 **Quanto paghi e quando.** Prima di pagare vedi il riepilogo con piano, extra e «Totale mensile», e sotto la scritta «IVA esclusa» o «IVA inclusa». Il pagamento è con carta, su Stripe. Finché non confermi il pagamento non si attiva nulla. Nelle schermate della registrazione non c'è l'indicazione di un periodo di prova gratuito: l'importo che vedi nel riepilogo è quello del piano scelto. Dopo la registrazione piano, carta e fatture si gestiscono in **Amministrazione › Fatturazione** ([[account-team-piano#cambiare-piano]]).
 
@@ -187,7 +189,7 @@ Ogni persona di un'organizzazione ha **uno dei cinque ruoli** (tabella completa 
 - **Collaboratore**: lavora ogni giorno sugli immobili che gli assegni (arrivi, ospiti, interventi); vede i prezzi ma non li cambia e non vede gli incassi.
 - **Contabile**: sola lettura su prenotazioni, incassi, contratti, canoni e fatture; è il ruolo adatto al commercialista.
 
-Quando una pagina del manuale dice «serve essere amministratore», vale anche per il titolare. Se hai creato tu l'account sei il titolare e hai già tutti i permessi: le frasi «serve il permesso di…» riguardano le altre persone del team. Non confondere il ruolo «Property manager» con il profilo «Agenzia / Property manager» della registrazione: il profilo dice come usi CasaZen, il ruolo dice cosa può fare una persona.
+Quando una pagina del manuale dice «serve essere amministratore», vale anche per il titolare. Se hai creato tu l'account sei il titolare e hai già tutti i permessi: le frasi «serve il permesso di…» riguardano le altre persone del team. Non confondere il ruolo «Property manager» con il profilo «Agency · Agenzia o property manager» della registrazione: il profilo dice come usi CasaZen, il ruolo dice cosa può fare una persona.
 
 ### Cosa significa «Su attivazione»?
 Nelle tabelle «Funzionalità» la colonna «Disponibilità» ha tre valori:
@@ -233,7 +235,7 @@ Il pulsante **Guida** (in alto a destra; su schermi stretti è l'icona della bus
 2. Scegli la voce per registrarti, inserisci email e password e conferma.
 3. Apri la email di conferma che ti arriva e premi il link. Vedi «Email confermata».
 4. Premi «Accedi». Appare «Come vuoi usare CasaZen?».
-5. Scegli la carta del tuo profilo: «Agenzia / Property manager» oppure «Proprietario privato». Se offri servizi, scegli «Fornitore di servizi» (vedi [[area-fornitore]]).
+5. Scegli la carta del tuo profilo: «Agency · Agenzia o property manager» oppure «Host · Immobili di proprietà». Se offri servizi, scegli «Fornitore di servizi» (vedi [[area-fornitore]]).
 6. In «Quali affitti vuoi gestire?» scegli l'area. Per un'agenzia scrivi anche il nome e le camere previste.
 7. Scegli il piano e gli eventuali extra, poi premi «Vai al riepilogo».
 8. Controlla il riepilogo e premi «Continua al pagamento» (agenzia: «Continua all'attivazione»).
@@ -450,7 +452,7 @@ Il titolare è uno solo (chi ha creato l'organizzazione), non si può togliere n
 - **Titolare**: chi ha creato l'organizzazione; uno solo, non si può togliere né disattivare e oggi non si può cambiare. Ha tutti i permessi dell'amministratore e nomina gli amministratori. Occupa un posto del piano.
 - **Amministratore**: persona con tutti i permessi sull'organizzazione, tranne la nomina o la modifica di altri amministratori (solo il titolare).
 - **Collaboratore**: ruolo di chi lavora ogni giorno sugli immobili assegnati: vede i prezzi ma non li cambia e non vede gli incassi. Non è un modo generico per dire «persona del team».
-- **Property manager**: come ruolo, chi gestisce immobili, prenotazioni, contratti, incassi e fornitori senza toccare piano e fatture; come profilo della registrazione («Agenzia / Property manager»), chi gestisce case per conto di altri.
+- **Property manager**: come ruolo, chi gestisce immobili, prenotazioni, contratti, incassi e fornitori senza toccare piano e fatture; come profilo della registrazione («Agency · Agenzia o property manager»), chi gestisce case per conto di altri.
 - **Contabile**: ruolo di sola lettura su prenotazioni, incassi, contratti, canoni e fatture, adatto al commercialista.
 - **Su attivazione**: funzione non accesa di partenza: la accende CasaZen, oppure serve un modulo del piano. Se non la vedi non è un errore. Vedi «Cosa significa «Su attivazione»?».
 - **In arrivo**: funzione che non c'è ancora; non si può chiedere né attivare.

@@ -30648,7 +30648,10 @@
       "extras": "Optional extras · monthly",
       "agencyExtras": "Optional extras · per property per month",
       "sdiTotal": "SDI requires Tax documents. Together they cost {{amount}} per month.",
-      "starterTotal": "Starter with both extras costs {{total}} per month. AI and Channel Manager require Pro or higher."
+      "starterTotal": "Starter with both extras costs {{total}} per month. AI and Channel Manager require Pro or higher.",
+      "rateNote": "Each separately bookable apartment or room active for at least one day in a month counts once. Extras use actual units.",
+      "exclusions": "Monthly fees exclude VAT. AI top-ups, extra SDI submissions and payment processing fees are separate.",
+      "breakdown": "Base {{base}} + extras {{extras}}"
     },
     "calc": {
       "views": {
@@ -38065,14 +38068,14 @@
     },
     "profiles": {
       "agency": {
-        "title": "Agency / Property manager",
+        "title": "Agency · Property manager",
         "text": "I manage properties on behalf of other owners.",
-        "hint": "Create a new agency · billed per room"
+        "hint": "Per active unit, including owner agreements and statements"
       },
       "owner": {
-        "title": "Private owner",
+        "title": "Host · Your own properties",
         "text": "I manage properties that I own.",
-        "hint": "Tax add-ons from Starter · other extras from Pro"
+        "hint": "Starter, Pro or Scale based on your apartment count"
       },
       "supplier": {
         "title": "Service provider",
@@ -38088,7 +38091,7 @@
     "chooseRentalArea": "Which rentals do you manage?",
     "bothAreas": "Short- and long-term rentals",
     "pricePending": "Price not configured",
-    "perRoomMonth": " / room / month",
+    "perRoomMonth": " / unit / month",
     "perMonth": "per month, excluding tax",
     "perMonthVatIncluded": "per month, VAT included",
     "monthSuffix": " / month",
@@ -38099,15 +38102,15 @@
     "agency": {
       "band": "{{from}}–{{to}} units",
       "title": "Calculate your monthly estimate",
-      "explanation": "Use the expected room count for this estimate. At month end, each sellable unit active on at least one day of the UTC calendar month is billed once, including units subsequently removed or reactivated.",
-      "rooms": "Expected rooms",
+      "explanation": "Count apartments or separately bookable rooms. Each unit active for at least one day in the month (UTC) counts once. The same rate applies to all units.",
+      "rooms": "Expected bookable units",
       "count_one": "{{count}} billable room",
       "count_other": "{{count}} billable rooms",
-      "estimateCount_one": "{{count}} estimated room",
-      "estimateCount_other": "{{count}} estimated rooms",
+      "estimateCount_one": "{{count}} expected unit",
+      "estimateCount_other": "{{count}} expected units",
       "estimate": "Cost estimate",
       "total": "Estimated monthly total",
-      "enterRooms": "Enter between 0 and 10,000 rooms",
+      "enterRooms": "Enter 0 to 10,000 units",
       "create": "Create your agency",
       "name": "Agency name",
       "admin": "We will create a new agency with this name. As its owner and administrator, you can invite collaborators and manage access. Members join your agency by invitation only.",
@@ -38124,7 +38127,7 @@
       "check": "Check activation",
       "canceled": "Activation interrupted. You can resume it here.",
       "tax": "Excluding tax. Stripe calculates taxes on the invoice.",
-      "minimumUnits": "The Agency plan is billed for at least {{count}} properties, even if you manage fewer.",
+      "minimumUnits": "The {{count}}-unit minimum applies only to the base fee. Extras use the actual unit count.",
       "roomsHint": "Minimum billed: {{count}} properties."
     },
     "included": "Included in your plan",
@@ -38252,7 +38255,14 @@
     "invitationOnly": "Joining an existing agency? Open the invitation link from its administrator. You do not need to create an agency or buy a personal plan.",
     "perPropertyMonth": " / property / month",
     "plusPerProperty": "+ {{amount}} per property",
-    "requiresFiscal": "Requires “Fiscal documents”: we add it too."
+    "requiresFiscal": "Requires “Fiscal documents”: we add it too.",
+    "hostHomes": "Apartments you own",
+    "hostHint": "This estimate uses the apartments entered. At checkout the variable Channel Manager fee depends on registered properties, with a minimum of one.",
+    "hostInvalid": "Enter a whole number from 1 to 100,000.",
+    "hostLimit": "This plan has too few properties. Choose a larger plan.",
+    "hostEstimate": "Estimated monthly cost for {{count}} apartments",
+    "nativeId": "Check-in and guest identification including NFC, with no per-check charge",
+    "mandates": "Owner agreements and statements"
   },
   "complianceJurisdiction": {
     "foreignTitle": "Requirements in the property’s country",
