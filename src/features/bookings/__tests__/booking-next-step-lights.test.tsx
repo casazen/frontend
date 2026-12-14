@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -72,8 +73,10 @@ const item = (action: ComplianceCockpitAction, light: ComplianceSummaryItem['lig
 });
 const section = (...items: ComplianceSummaryItem[]) => ({ count: items.length, items });
 
-function renderStep(booking = stay('CheckedOut'), canWrite = true) {
+function renderStep(booking = stay('CheckedOut'), canWrite = true, addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     createElement(
       QueryClientProvider,
@@ -101,6 +104,15 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.useRealTimers();
   cleanup();
+});
+
+it('keeps the booking available without reading optional check-in or compliance data', () => {
+  renderStep({ ...stay('Confirmed'), checkInDate: '2027-01-02T00:00:00Z', checkOutDate: '2027-01-04T00:00:00Z' }, true, []);
+  expect(screen.getByTestId('booking-guidance-trigger')).toBeVisible();
+  expect(fetchComplianceSummary).not.toHaveBeenCalled();
+  expect(useBookingCheckInSession).toHaveBeenCalledWith('');
+  expect(useAlloggiatiStatus).toHaveBeenCalledWith(BOOKING_ID, false);
+  expect(useAlloggiatiStatus).not.toHaveBeenCalledWith(BOOKING_ID, true);
 });
 
 describe('BookingNextStep of a stay in Switzerland', () => {

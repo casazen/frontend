@@ -22,12 +22,12 @@ const doc: SupplierFiscalDocument = {
   amountCents: 22000, status: 'manual', issuedAt: '2026-12-01T10:00:00Z',
 };
 
-async function mount(supplier = true) {
+async function mount(supplier = true, insideDocuments = false) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   // Start with a known issuer, as when returning to the panel after the profile was saved.
   if (supplier) client.setQueryData(['supplier', 'invoicing', 'profile'], profile);
   render(<QueryClientProvider client={client}><MemoryRouter>
-    {supplier ? <SupplierInvoicingPanel /> : <FiscalDelegationPanel />}
+    {supplier ? <SupplierInvoicingPanel /> : <FiscalDelegationPanel insideDocuments={insideDocuments} />}
   </MemoryRouter></QueryClientProvider>);
   await screen.findByText(/Modulo a pagamento (non )?attivo/, {}, { timeout: 8000 });
 }
@@ -44,6 +44,13 @@ describe('supplier and host electronic invoicing', () => {
     vi.spyOn(api, 'downloadXml').mockResolvedValue(undefined);
   });
   afterEach(() => vi.restoreAllMocks());
+
+  it('opens the workspace plan to purchase host modules from the manual documents page', async () => {
+    vi.mocked(api.read).mockResolvedValue(inactive);
+    await mount(false, true);
+    expect(screen.getByRole('link', { name: i18n.t('commercial.managePlan') })).toHaveAttribute('href', '/app/account/billing');
+    expect(screen.queryByTestId('addon')).not.toBeInTheDocument();
+  });
 
   it('offers the addon and a manual XML without enabling submission', async () => {
     vi.mocked(api.read).mockResolvedValue(inactive);

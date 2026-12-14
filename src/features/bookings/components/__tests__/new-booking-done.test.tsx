@@ -62,9 +62,14 @@ function renderDone(options: {
   booking?: Partial<ManualBooking>;
   values?: Partial<NewBookingValues>;
   connector?: boolean;
+  enabledAddons?: string[];
   client?: QueryClient;
 } = {}) {
   const client = options.client ?? new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], {
+    workspaceSubscriptionActive: true,
+    commercialEnabledAddons: options.enabledAddons ?? ['channels', 'direct-booking'],
+  });
   const result: NewBookingResult = {
     booking: { id: 'booking-1', propertyId: 'property-1', status: 'Confirmed', ...options.booking } as ManualBooking,
     channelManager: options.channelManager === undefined ? false : options.channelManager,
@@ -105,6 +110,14 @@ describe('the result of the new booking, one line for each part', () => {
 
     expect(queryLine()).not.toBeInTheDocument();
     expect(bookingsApi.getById).not.toHaveBeenCalled();
+  });
+
+  it('skips channel synchronization and payment link purchases when the workspace has neither add-on', () => {
+    renderDone({ channelManager: true, enabledAddons: [], values: { paymentArrangement: 'paymentLink' } });
+
+    expect(bookingsApi.getById).not.toHaveBeenCalled();
+    expect(queryLine()).not.toBeInTheDocument();
+    expect(screen.queryByTestId('booking-done-payment-send')).not.toBeInTheDocument();
   });
 
   it('NewBookingDone_CallerWhoMayNotReadTheBooking_AsksNothing', () => {

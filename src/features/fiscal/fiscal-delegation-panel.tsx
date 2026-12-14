@@ -11,6 +11,7 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { ChoiceCard } from '@/components/ui/choice-card';
 import { SkeletonLine } from '@/components/ui/skeleton';
+import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 import { FiscalAddon } from '@/features/billing/components/fiscal-addon';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useWorkspace } from '@/hooks/use-workspace';
@@ -59,7 +60,10 @@ export function FiscalDelegationPanel({ supplier = false, profileReady = true, i
         <Alert variant={state.canSubmit ? 'success' : 'info'} title={t(state.addonActive ? 'eInvoice.active' : 'eInvoice.inactive')}>
           {t(state.canSubmit ? 'eInvoice.automatic' : 'eInvoice.manual')}
         </Alert>
-        {!state.addonActive && <FiscalAddon supplier={supplier} onActivated={() => { void query.refetch(); }} />}
+        {!state.addonActive && supplier && <FiscalAddon onActivated={() => { void query.refetch(); }} />}
+        {!state.addonActive && !supplier && insideDocuments && (
+          <Button asChild size="sm" variant="outline"><Link to={ACCOUNT_BILLING_PATH}>{t('commercial.managePlan')}</Link></Button>
+        )}
         {!supplier && (
           <div className="flex flex-wrap gap-3">
             <Button asChild size="sm" variant="outline"><Link to={BILLING_SETUP_PATH}>{t('eInvoice.profile')}</Link></Button>

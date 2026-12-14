@@ -29,6 +29,8 @@ export interface UserSummary {
 }
 
 export interface UserDetail extends UserSummary {
+  /** Effective access to the host workspace, shared by all members and resolved by the billing service. */
+  workspaceSubscriptionActive?: boolean;
   commercialSetupRequired?: boolean;
   commercialEnabledAddons?: string[];
   commercialSignup?: import('@/features/onboarding/commercial-model').CommercialSelection | null;

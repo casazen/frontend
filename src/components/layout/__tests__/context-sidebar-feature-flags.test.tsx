@@ -7,6 +7,7 @@ import { ContextSidebar } from '../context-sidebar';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
 import { DEFAULT_FEATURE_FLAGS } from '@/config/feature-flags';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({
   useWorkspace: vi.fn(),
 }));

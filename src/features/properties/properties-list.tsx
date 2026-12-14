@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BedDouble, Building2, CalendarDays, CircleCheck, Euro, Expand, Pause, Pencil, Power, Trash2, Wrench } from 'lucide-react';
@@ -54,6 +55,7 @@ export interface PropertiesListOptions {
  * bookings of the month, the host's own switch for the site), so they are not here and not made up.
  */
 export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries = null, channelsKnown = true }: PropertiesListOptions) {
+  const operations = useCommercialModule('operations');
   const { t, i18n } = useTranslation();
   const language = i18n.language;
 
@@ -115,7 +117,7 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
     };
 
     const requestService = (property: Property): ListRowAction | null =>
-      canReadBookings
+      operations && canReadBookings
         ? {
             id: 'request',
             label: t('property.list.actions.requestService'),
@@ -277,5 +279,5 @@ export function usePropertiesList({ canWrite, canReadBookings, busy, onPause, on
       noResults: { title: t('property.list.noResults.title'), description: t('property.list.noResults.description') },
       countLabel: (count) => t('property.list.count', { count }),
     });
-  }, [t, language, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown]);
+  }, [t, language, operations, canWrite, canReadBookings, busy, onPause, onActivate, onDelete, channelSummaries, channelsKnown]);
 }

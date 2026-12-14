@@ -11,11 +11,14 @@ const reasonKey = (reason: string) => reason.replace(/_(\w)/g, (_, letter: strin
 interface AddonCardProps {
   addon: OrgAddon;
   mayBuy: boolean;
+  disabled?: boolean;
+  goToPlan?: boolean;
+  pricesIncludeVat?: boolean;
   planPath: string | null;
   onChoose: (addon: OrgAddon) => void;
 }
 
-export function AddonCard({ addon, mayBuy, planPath, onChoose }: AddonCardProps) {
+export function AddonCard({ addon, mayBuy, planPath, disabled, goToPlan, pricesIncludeVat, onChoose }: AddonCardProps) {
   const { t, i18n } = useTranslation();
   const name = t(`commercial.addons.${addon.code}.title`);
   const money = (amount: number) => formatMoney(amount, addon.currency, i18n.language);
@@ -44,13 +47,13 @@ export function AddonCard({ addon, mayBuy, planPath, onChoose }: AddonCardProps)
               <p className="font-medium">{t('marketplace.addons.price.included')}</p>
             ) : addon.priceMonthly !== null || addon.pricePerPropertyMonthly !== null ? (
               <>
-                {addon.priceMonthly !== null ? <p className="font-medium">{t('marketplace.addons.price.month', { amount: money(addon.priceMonthly) })}</p> : null}
+                {addon.priceMonthly !== null ? <p className="font-medium">{goToPlan ? money(addon.priceMonthly) + t('commercial.perRoomMonth') : t('marketplace.addons.price.month', { amount: money(addon.priceMonthly) })}</p> : null}
                 {addon.pricePerPropertyMonthly !== null ? (
                   <p className={addon.priceMonthly === null ? 'font-medium' : undefined}>
                     {t('marketplace.addons.price.perProperty', { amount: money(addon.pricePerPropertyMonthly) })}
                   </p>
                 ) : null}
-                <p className="text-foreground/70">{t('marketplace.addons.price.tax')}</p>
+                {pricesIncludeVat != null && <p className="text-foreground/70">{t(pricesIncludeVat ? 'commercial.compareNoteVatIncluded' : 'marketplace.addons.price.tax')}</p>}
               </>
             ) : (
               <p className="text-foreground/70">{t('marketplace.card.costUnknown')}</p>
@@ -70,12 +73,12 @@ export function AddonCard({ addon, mayBuy, planPath, onChoose }: AddonCardProps)
         </div>
       </div>
       <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-3">
-        {available && mayBuy ? (
-          <Button type="button" size="sm" onClick={() => onChoose(addon)} aria-label={t(addon.includedInPlan ? 'marketplace.addons.action.turnOnAria' : 'marketplace.addons.action.addAria', { name })} data-testid={`${testId}-action`}>
+        {available && mayBuy && !goToPlan ? (
+          <Button type="button" size="sm" disabled={disabled} onClick={() => onChoose(addon)} aria-label={t(addon.includedInPlan ? 'marketplace.addons.action.turnOnAria' : 'marketplace.addons.action.addAria', { name })} data-testid={`${testId}-action`}>
             {t(addon.includedInPlan ? 'marketplace.addons.action.turnOn' : 'marketplace.addons.action.add')}
           </Button>
         ) : null}
-        {addon.state === 'unavailable' && planPath && addon.reason !== 'not_offered' ? (
+        {(addon.state === 'unavailable' || (available && goToPlan && mayBuy)) && planPath && addon.reason !== 'not_offered' ? (
           <Button asChild variant="outline" size="sm">
             <Link to={planPath} aria-label={t('marketplace.addons.action.goToPlanAria', { name })} data-testid={`${testId}-plan`}>
               {t('marketplace.addons.action.goToPlan')}

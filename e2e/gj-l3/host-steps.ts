@@ -25,7 +25,7 @@ export async function pickComune(page: Page, inputSelector: string, name: string
 }
 
 export async function completeHostOnboarding(page: Page): Promise<void> {
-  await completeCommercialSignup(page, 'owner');
+  await completeCommercialSignup(page, 'owner', { guestIdentification: true });
   await expect(page).toHaveURL(/\/app\/short-rent/, { timeout: 30_000 });
 }
 

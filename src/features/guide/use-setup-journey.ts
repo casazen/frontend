@@ -1,3 +1,4 @@
+import { hasCommercialModule } from '@/features/onboarding/commercial-access';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,7 +82,7 @@ export function useSetupJourney(options: { enabled?: boolean } = {}): { journey:
     }
 
     if (status.isPending) return { journey: null, pending: useChecklist };
-    const checklist = normalizeSteps(status.data).filter(step => !commercial?.commercialSignup || !['payments', 'sitePublished'].includes(step.key) || commercial.commercialEnabledAddons?.includes('direct-booking') === true);
+    const checklist = normalizeSteps(status.data).filter(step => !['payments', 'sitePublished'].includes(step.key) || hasCommercialModule(commercial, 'direct-booking'));
     const nextStep = nextActionableStep(checklist);
     if (checklist.length === 0 || !nextStep) return { journey: null, pending: false };
 

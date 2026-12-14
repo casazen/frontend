@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Building2, FilePlus2, Pencil, Files, FileSignature, Wallet, Wrench, ClipboardList, Info } from 'lucide-react';
@@ -61,6 +62,7 @@ function PropertyDetailSkeleton({ label }: { label: string }) {
  * has none of the three sections that read them.
  */
 export function LongRentPropertyDetailPage() {
+  const operations = useCommercialModule('operations');
   const { t } = useTranslation();
   const { id = '' } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
@@ -116,7 +118,7 @@ export function LongRentPropertyDetailPage() {
     ...(modeChangeItems.length > 0 ? [{ separator: true as const }, ...modeChangeItems] : []),
   ];
 
-  const panels = longRentPropertyPanels(canReadLeases);
+  const panels = longRentPropertyPanels(canReadLeases).filter(value => operations || (value !== 'requests' && value !== 'maintenance'));
   const panel = longRentPropertyPanelOf(searchParams.get('tab'), panels);
   const tabs: TabItem<LongRentPropertyPanel>[] = panels.map((value) => ({
     value,

@@ -71,7 +71,7 @@ it('keeps the payment confirmation open when the profile changes before workspac
     onboardingRequired: false, consentsAccepted: true, onboardingCompletedAt: '2026-11-17',
     commercialSetupRequired: true, commercialSignup: { profile: 'owner', rentalArea: 'LongTerm', planTier: 'Starter', rooms: 1, addons: [] },
   } as UserDetail;
-  const settled = { ...initial, commercialSetupRequired: false };
+  const settled = { ...initial, commercialSetupRequired: false, workspaceSubscriptionActive: true };
   vi.mocked(UsersApi.getMe).mockResolvedValue(initial);
   vi.mocked(contextsApi.getContexts)
     .mockRejectedValueOnce({ response: { status: 403 } })
@@ -98,7 +98,7 @@ it('shows the commercial enter step when checkout=success lands after commercial
   const settled = {
     id: 'auth0|new-host', orgId: 'org-1', isActive: true, rentalType: 'ShortTerm', hasProperties: false,
     onboardingRequired: false, consentsAccepted: true, onboardingCompletedAt: '2026-11-17',
-    commercialSetupRequired: false, commercialSignup: { profile: 'owner', rentalArea: 'ShortTerm', planTier: 'Pro', rooms: 1, addons: [] },
+    commercialSetupRequired: false, workspaceSubscriptionActive: true, commercialSignup: { profile: 'owner', rentalArea: 'ShortTerm', planTier: 'Pro', rooms: 1, addons: [] },
   } as UserDetail;
   vi.mocked(UsersApi.getMe).mockResolvedValue(settled);
   vi.mocked(contextsApi.getContexts).mockResolvedValue({

@@ -8,6 +8,7 @@ import { onboardingApi } from '@/api/onboarding.api';
 import { ONBOARDING_FLOW_KEYS, type BulkProgress, type OnboardingPrerequisiteKey } from '@/types/onboarding.types';
 import { ActivationDialog } from '../components/activation-dialog';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/onboarding.api', () => ({
   onboardingApi: { bulkProgress: vi.fn(), getFlowProperties: vi.fn(), activateFlow: vi.fn() },
 }));

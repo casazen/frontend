@@ -9,6 +9,7 @@ import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { isFeatureEnabled, type FeatureFlags } from '@/config/feature-flags';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getHttpStatus, getProblemMessage } from '@/lib/api-errors';
 import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
@@ -74,7 +75,8 @@ interface SdiPanelBodyProps {
 function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: SdiPanelBodyProps) {
   const { t, i18n } = useTranslation();
   const query = useDocumentSdi(document.id, scope);
-  const channel = useSdiChannel(channelChoice);
+  const delegatedSending = useCommercialModule('sdi');
+  const channel = useSdiChannel(channelChoice && delegatedSending);
   const ownChannel = channelChoice && channel.data?.channel === 'Own';
   const submit = useSubmitDocumentSdi();
   const busy = useDocumentsBusy({ documentIds: [document.id] });
@@ -87,6 +89,7 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
   const name = documentNameOf(t, document);
 
   const send = async () => {
+    if (!delegatedSending) return;
     setAnswered(null);
     try {
       const result = await submit.mutateAsync({ documentId: document.id, scope });
@@ -133,7 +136,7 @@ function SdiPanelBody({ document, scope, canAct, channelChoice, onCorrect }: Sdi
         {answered !== null && answered.status === state.status ? <VerdictNote verdict={answered.verdict} reason={state.reason} /> : null}
         {canAct ? (
           <div className="flex flex-wrap items-center gap-2" data-testid="fiscal-document-sdi-actions">
-            {state.canSubmit && !ownChannel ? (
+            {state.canSubmit && delegatedSending && !ownChannel ? (
               <Button
                 type="button"
                 size="sm"

@@ -11,6 +11,7 @@ const { flags, listingStatus } = vi.hoisted(() => ({
   listingStatus: { data: undefined as unknown, isError: false, isLoading: false },
 }));
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/components/layout/app-shell', () => ({ AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('@/components/layout/page-header', () => ({ PageHeader: () => null }));
 vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags, isLoading: false }) }));

@@ -71,6 +71,31 @@ describe('commercial profile and configuration', () => {
     expect(screen.getByRole('checkbox', { name: /Non ancora acquistabile/ })).toBeDisabled();
     expect(screen.getByRole('checkbox', { name: /3,00/ })).toBeEnabled();
   });
+  it('keeps SDI and its paid fiscal prerequisite on Starter while removing other extras', async () => {
+    vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
+      { code: 'fiscal', context: 'all', priceMonthly: 5, currency: 'EUR', purchasable: true, ownerOffer: { priceMonthly: 7, purchasable: true } },
+      { code: 'sdi', context: 'all', priceMonthly: 4, currency: 'EUR', purchasable: true, requires: ['fiscal'] },
+      { code: 'channels', context: 'short-rent', priceMonthly: 15, currency: 'EUR', purchasable: true },
+    ]);
+    start();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    const sdi = await screen.findByRole('checkbox', { name: /^Invio fatture allo SDI/ });
+    fireEvent.click(sdi);
+    expect(screen.getByRole('checkbox', { name: /^Documenti fiscali/ })).toBeChecked();
+    expect(screen.getByText(/29,00/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /Pro/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Channel manager/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Starter/ }));
+    expect(sdi).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Channel manager/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Channel manager/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Vai al riepilogo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continua al pagamento' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Conferma consensi' }));
+    expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
+      commercialSignup: expect.objectContaining({ planTier: 'Starter', addons: ['sdi', 'fiscal'] }),
+    }));
+  });
   it('adds included and separately priced modules to the same owner plan', async () => {
     vi.mocked(CommercialSignupApi.getCatalog).mockResolvedValueOnce([
       { code: 'channels', context: 'short-rent', priceMonthly: null, currency: 'EUR', purchasable: false, includedInPlans: ['Pro', 'Scale'] },

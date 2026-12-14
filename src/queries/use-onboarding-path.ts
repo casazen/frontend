@@ -27,7 +27,7 @@ export function useOnboardingPathEnabled(): boolean {
   const { flags } = useFeatureFlags();
   const { contexts } = useWorkspace();
   const commercial = useCommercialProfile();
-  return flags.octorateOnboarding && isOrgBillingAdmin(contexts) && (!commercial?.commercialSignup || commercial.commercialEnabledAddons?.includes('channels') === true);
+  return flags.octorateOnboarding && isOrgBillingAdmin(contexts) && commercial?.workspaceSubscriptionActive === true;
 }
 
 export interface VisibleOnboardingPath {

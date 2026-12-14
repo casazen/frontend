@@ -100,10 +100,10 @@ function PlanRow({ plan, action, properties, showUnavailableHint, portal, onChoo
         ) : null}
         {action === 'unavailable' ? (
           <>
+            {showUnavailableHint ? <p className="text-sm text-foreground/70">{t('billing.plans.unavailableHint')}</p> : null}
             <Button type="button" variant="outline" className={WRAPPING_BUTTON} disabled>
               {t('billing.plans.unavailable')}
             </Button>
-            {showUnavailableHint ? <p className="text-sm text-foreground/70">{t('billing.plans.unavailableHint')}</p> : null}
           </>
         ) : null}
       </div>

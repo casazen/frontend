@@ -4,6 +4,7 @@ import { createElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { messageHubApi } from '@/api/message-hub.api';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import { FeatureFlagsContext } from '@/contexts/feature-flags-context';
@@ -26,8 +27,9 @@ function listing(propertyName: string, status: MessageChannelStatusItem['status'
   return { propertyId: `00000000-0000-4000-8000-00000000000${index}`, propertyName, status, lastCheckedAt: '2026-11-14T08:00:00Z' };
 }
 
-function renderInbox(flags: Partial<FeatureFlags> = { octorateConnector: true }) {
+function renderInbox(flags: Partial<FeatureFlags> = { octorateConnector: true }, addons = ['channels']) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], { ...buildDemoProfile('short-stay'), commercialEnabledAddons: addons });
   const value = { flags: { ...DEFAULT_FEATURE_FLAGS, ...flags }, isLoading: false };
   const view = render(
     <QueryClientProvider client={client}>
@@ -140,6 +142,13 @@ describe('InboxPage: the listings whose chat is not active yet (E23/F01/US02, NF
       await client.invalidateQueries({ queryKey: [MESSAGE_HUB_QUERY, 'channel-status'] });
     });
     expect(await screen.findByTestId('chat-availability-banner')).toBeInTheDocument();
+  });
+
+  it('keeps the inbox available without reading channel status when channels are not subscribed', async () => {
+    renderInbox({ octorateConnector: true }, []);
+    expect(await screen.findByText('Non ci sono ancora conversazioni')).toBeInTheDocument();
+    expect(messageHubApi.getChannelStatus).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('chat-availability-banner')).not.toBeInTheDocument();
   });
 
   it('InboxPage_NoConnectionToTheChannels_AsksNothingOfTheChatsAndShowsNoBanner', async () => {

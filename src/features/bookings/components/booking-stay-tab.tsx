@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, Brush, Building2, CalendarPlus, ClipboardList, Flag, LogIn, LogOut, Mail, MapPin, MessageSquare, Moon, Phone, RefreshCw, Share2, Ticket, UsersRound, Wrench, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -39,7 +40,10 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
   const { flags } = useFeatureFlags();
   const canReadProperty = hasPermission('short-rent', 'property.read');
   const property = useProperty(canReadProperty ? booking.propertyId : '').data;
-  const serviceRequests = useServiceRequests({ bookingId: booking.id, pageSize: 50 });
+  // The stay's own requests (D2), with the same query as the app's booking screen.
+  const directBooking = useCommercialModule('direct-booking');
+  const operations = useCommercialModule('operations');
+  const serviceRequests = useServiceRequests(operations ? { bookingId: booking.id, pageSize: 50 } : undefined);
   const canManageSupplierRequests = hasPermission('short-rent', 'property.write');
   const canRequestSupplier = hasPermission('short-rent', 'servicerequest.write') && booking.status !== 'Cancelled';
   const cleaningAction = canRequestSupplier ? (
@@ -67,7 +71,8 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
   const [params] = useSearchParams();
   const checkInParams = new URLSearchParams(params);
   checkInParams.set('tab', 'guest');
-  const reviewCheckIn = booking.status === 'Confirmed' || booking.status === 'CheckedIn';
+  const guestActions = useCommercialModule('identification', 'compliance');
+  const reviewCheckIn = guestActions && (booking.status === 'Confirmed' || booking.status === 'CheckedIn');
 
   const guestName = [guest?.firstName, guest?.lastName].filter(Boolean).join(' ') || t('compliance.checkout.guestFallback');
   const country = guest?.country && /^[a-z]{2}$/i.test(guest.country)
@@ -228,8 +233,8 @@ export function BookingStayTab({ booking }: BookingStayTabProps) {
         </div>
 
         <div className="min-w-0 space-y-4 empty:hidden @4xl:col-start-1 @4xl:row-start-2">
-          <BookingReviewsSection booking={booking} canWrite={canWrite} />
-          {emptyRequests && !cleaningAction ? null : (
+          {directBooking && <BookingReviewsSection booking={booking} canWrite={canWrite} />}
+          {!operations || (emptyRequests && !cleaningAction) ? null : (
             <ServiceRequestsCard
               icon={ClipboardList}
               compact={false}

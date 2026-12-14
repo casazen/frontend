@@ -34,7 +34,7 @@ import {
   useSaveTaxIdentity,
 } from '@/queries/use-billing-setup';
 import { useProperties } from '@/queries/use-properties';
-import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
+import { useCommercialModule, useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
 import { FISCAL_DOCUMENTS_PATH } from '../documents/document-paths';
 import { useCurrentUser } from '@/queries/use-users';
 import type { BillingSetup } from '@/types';
@@ -119,6 +119,8 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
   const { hasPermission } = useWorkspace();
   const { flags } = useFeatureFlags();
   const { org } = useCurrentUser();
+  const fiscalAutomation = useCommercialModule('fiscal');
+  const allowedIssuance = (values: BillingWizardValues) => fiscalAutomation || !values.autoIssueGuestDocuments ? values : { ...values, autoIssueGuestDocuments: false };
 
   const canWrite = hasPermission('short-rent', 'property.write');
   const access = useBillingAccess(canWrite);
@@ -251,7 +253,7 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
         }
         return { sent };
       }
-      const step = stepSave(id, values, { draft, onRecord, initial: baseline });
+      const step = stepSave(id, allowedIssuance(values), { draft, onRecord, initial: baseline });
       if (step && Object.keys(step.request).length > 0) {
         await save.mutateAsync(step);
         sent = true;
@@ -342,7 +344,7 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
           render: () => frame(id, <MandateStep currency={currencyOfCountry(values.countryCode)} ownersWithoutMandate={ownersWithoutMandate} apply={apply} busy={saving || leaving} />),
         };
       case BILLING_STEPS.issuing:
-        return { ...base, render: () => frame(id, <IssuingStep />) };
+        return { ...base, render: () => frame(id, <IssuingStep canAutomate={fiscalAutomation} />) };
       case BILLING_STEPS.italy:
         return { ...base, schema: checked(italyStepSchema), render: () => frame(id, <ItalyStep />) };
       case BILLING_STEPS.ownerIssuers:
@@ -377,7 +379,7 @@ function BillingWizard({ setup, agency }: BillingWizardProps) {
             const current = form.getValues();
             return frame(
               id,
-              <SummaryStep setup={setup} values={current} steps={stepIdsFor(current.countryCode, agency, accountantOn, italian)} preview={preview} accountant={accountantSettings} />,
+              <SummaryStep setup={setup} values={allowedIssuance(current)} steps={stepIdsFor(current.countryCode, agency, accountantOn, italian)} preview={preview} accountant={accountantSettings} />,
             );
           },
         };

@@ -9,6 +9,7 @@ import { UI_STORE_STORAGE_KEY, useUiStore } from '@/store/ui-store';
 import { stubViewportWidth } from '@/test/viewport';
 import { ContextSidebar } from '../context-sidebar';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: vi.fn() }));
 

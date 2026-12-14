@@ -24,6 +24,9 @@ export interface BillingPlan {
 
 export interface BillingSubscription {
   roomQuantity?: number;
+  usesMeteredAgencyBilling?: boolean;
+  commercialCatalog?: number;
+  billablePropertyCount?: number;
   enabledAddons?: string[];
   planTier: PlanTier;
   status: BillingSubscriptionStatus;
@@ -102,7 +105,15 @@ export interface OrgAddon {
   includedMonthlySends: number | null;
 }
 
-export interface OrgAddonPurchase {
-  code: string;
-  enabledAddons: string[];
+export interface OrgAddonQuote {
+  planTier: PlanTier;
+  unitPriceMonthly: number;
+  quantity: number | null;
+  perUnitUsage: boolean;
+  propertyUnitPriceMonthly?: number;
+  propertyQuantity?: number;
 }
+
+export type OrgAddonPurchase =
+  | { status: 'processing' | 'already_active' }
+  | { status: 'payment_required'; paymentUrl: string };

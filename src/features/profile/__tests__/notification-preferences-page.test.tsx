@@ -426,7 +426,9 @@ describe('NotificationPreferencesPage (E05/F03/US02, NF-65)', () => {
     });
 
     it('render_IsTheSecondTabOfTheProfile', async () => {
-      renderPage();
+      const client = appLikeClient();
+      client.setQueryData(['me'], { workspaceSubscriptionActive: true, commercialEnabledAddons: [] });
+      renderPage(client);
 
       const tabs = within(screen.getByRole('navigation', { name: 'Sezioni di Profilo' })).getAllByRole('link');
       expect(tabs.map((tab) => [tab.textContent, tab.getAttribute('href')])).toEqual([

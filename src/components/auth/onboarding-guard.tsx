@@ -77,7 +77,8 @@ export function OnboardingGuard() {
   // An onboarded host without properties starts with guided setup when available, or first-property creation otherwise.
   if (
     isAuthenticated &&
-    profile?.rentalType &&
+    profile?.workspaceSubscriptionActive === true &&
+    profile.rentalType &&
     needsFirstProperty(user, profile, roles, location.pathname)
   ) {
     if (flagsLoading) return <LoadingScreen message={t('shared.loading.defaultMessage')} />;

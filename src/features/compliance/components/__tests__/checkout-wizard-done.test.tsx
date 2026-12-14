@@ -15,6 +15,7 @@ import type { CheckoutWizardCompleteResult, CheckoutWizardState } from '@/types/
 import { channelManagerLinked } from '../../lib/checkout-result';
 import { CheckoutDone } from '../checkout-wizard-done';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/api/bookings.api', () => ({
   asBookingPage: vi.fn(),
   bookingsApi: { getById: vi.fn(), retryOctorateSync: vi.fn() },

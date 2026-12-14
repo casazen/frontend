@@ -4,6 +4,7 @@ import i18n from '@/i18n/config';
 import { CommandPaletteTrigger } from '../command-palette-trigger';
 import { renderShell } from './palette-harness';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ user: { id: 'u1' }, logout: vi.fn() }) }));
 
 const NAME = 'Cerca ospiti, prenotazioni, fatture, immobili, pagine…';

@@ -12,6 +12,8 @@ import type { LeaseSummary, Property, PropertyDocumentDto } from '@/types';
 import { LongRentPropertiesPage } from '../long-rent-properties-page';
 import { LongRentPropertyDetailPage } from '../long-rent-property-detail-page';
 
+// The first-steps guide has its own tests and reads other endpoints.
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/features/onboarding/components/long-rent-guide', () => ({ LongRentGuide: () => null }));
 vi.mock('@/features/condominium/condominium-management', () => ({
   CondominiumManagement: ({ propertyId }: { propertyId: string }) => <section data-testid="condominium-management" data-property-id={propertyId} />,

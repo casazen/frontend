@@ -52,7 +52,7 @@ export function PaymentStep({ linkBlock }: PaymentStepProps) {
   return (
     <div className="flex flex-col gap-3" data-testid="booking-payment-step">
       <ChoiceGroup legend={t('booking.create.payment.legend')} minCardWidth={14}>
-        {CARDS.map(({ arrangement, icon, titleKey, descriptionKey }) => {
+        {CARDS.filter(card => card.arrangement !== 'paymentLink' || linkBlock !== 'module').map(({ arrangement, icon, titleKey, descriptionKey }) => {
           const blocked = arrangement === 'paymentLink' && linkBlock !== null;
           return (
             <ChoiceCard

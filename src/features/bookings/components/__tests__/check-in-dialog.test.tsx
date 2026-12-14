@@ -13,6 +13,7 @@ import type { Booking } from '@/types';
 import type { AlloggiatiStatusDto, GuestNotificationKind } from '@/types/alloggiati.types';
 import { CheckInDialog } from '../check-in-dialog';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), warning: vi.fn(), error: vi.fn() } }));
 vi.mock('@/api/alloggiati.api', () => ({ alloggiatiApi: { getStatus: vi.fn() } }));
 vi.mock('@/api/bookings.api', () => ({ bookingsApi: { checkIn: vi.fn() } }));

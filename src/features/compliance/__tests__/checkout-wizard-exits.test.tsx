@@ -21,6 +21,7 @@ import type { CheckoutWizardState } from '@/types/compliance.types';
 import { CheckoutWizardPage } from '../checkout-wizard';
 
 const guestsEditor = vi.hoisted(() => vi.fn());
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/features/checkin/wizard/steps/guests-step', () => ({
   GuestsEditor: (props: { bookingId: string }) => {
     guestsEditor(props);

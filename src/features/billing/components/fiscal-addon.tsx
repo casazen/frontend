@@ -12,10 +12,10 @@ interface Offer {
   version: string;
 }
 
-export function FiscalAddon({ supplier, onActivated }: { supplier: boolean; onActivated: () => void }) {
+export function FiscalAddon({ onActivated }: { onActivated: () => void }) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
-  const path = supplier ? '/supplier/billing/fiscal-addon' : '/billing/fiscal-addon';
+  const path = '/supplier/billing/fiscal-addon';
   const [confirm, setConfirm] = useState<string>();
   const [waiting, setWaiting] = useState(() => new URLSearchParams(window.location.search).get('checkout') === 'success');
   const refresh = useRef(onActivated);
@@ -61,7 +61,7 @@ export function FiscalAddon({ supplier, onActivated }: { supplier: boolean; onAc
       <p className="font-medium">{t(offer.perUnit ? 'fiscalAddon.perUnit' : 'fiscalAddon.monthly', { price })} · {t(offer.includesVat ? 'fiscalAddon.included' : 'fiscalAddon.excluded')}</p>
       {confirm === offer.version ? (
         <>
-          <p>{t(supplier ? 'fiscalAddon.checkout' : 'fiscalAddon.charge')}</p>
+          <p>{t('fiscalAddon.checkout')}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" disabled={activation.isPending} onClick={() => activation.mutate(offer.version)}>{t('fiscalAddon.confirm')}</Button>
             <Button type="button" variant="outline" disabled={activation.isPending} onClick={() => setConfirm(undefined)}>{t('fiscalAddon.cancel')}</Button>

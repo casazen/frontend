@@ -63,7 +63,6 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const plans = useBillingPlans(step !== 'profile');
-  const catalog = useQuery({ queryKey: ['billing', 'commercial-catalog'], queryFn: CommercialSignupApi.getCatalog, enabled: step !== 'profile' });
   const checkout = useStartCheckout();
   const portal = useOpenBillingPortal('/onboarding');
   const subscription = useBillingSubscription({
@@ -71,16 +70,25 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     pollInterval: data => step === 'payment' && params.get('checkout') === 'success' && data?.status !== 'active' && data?.status !== 'trialing' ? 2500 : false,
   });
   const hasSubscription = subscription.data && !['none', 'canceled'].includes(subscription.data.status);
+  const catalogVersion = provisioned ? subscription.data?.commercialCatalog : undefined;
+  const catalog = useQuery({
+    queryKey: ['billing', 'commercial-catalog', catalogVersion ?? 'current'],
+    queryFn: () => catalogVersion == null ? CommercialSignupApi.getCatalog() : CommercialSignupApi.getSubscriptionCatalog(catalogVersion),
+    enabled: step !== 'profile' && (!provisioned || !!subscription.data),
+  });
+  const meteredAgency = !hasSubscription || subscription.data?.usesMeteredAgencyBilling !== false;
   const paid = subscription.data?.status === 'active' || subscription.data?.status === 'trialing';
   const currentStep = paid ? 'ready' : step;
   const listedPlan = plans.data?.find(item => item.tier === selection?.planTier);
-  const plan = listedPlan?.tier === 'Agency' ? {
-    ...listedPlan, priceMonthly: listedPlan.agencyTariff?.bands[0]?.unitPrice ?? 0,
+  const plan = listedPlan?.tier === 'Agency' && meteredAgency ? {
+    ...listedPlan,
+    agencyTariff: listedPlan.agencyTariff && catalogVersion === 1 ? { ...listedPlan.agencyTariff, minimumUnits: 0 } : listedPlan.agencyTariff,
+    priceMonthly: listedPlan.agencyTariff?.bands[0]?.unitPrice ?? 0,
     purchasable: listedPlan.agencyTariff?.purchasable === true,
   } : listedPlan;
   const rentalArea = selection ? signupRentalType(selection) : 'ShortTerm';
   const isAgency = selection?.profile === 'agency';
-  const addons = applicableAddons(addonsForTier(catalog.data ?? [], selection?.planTier ?? 'Starter'), rentalArea);
+  const addons = applicableAddons(addonsForTier(catalog.data ?? [], selection?.planTier ?? 'Starter', meteredAgency), rentalArea);
   const includedAddons = addons.filter(addon => selection && addon.includedInPlans?.includes(selection.planTier));
   const optionalAddons = addons.filter(addon => !includedAddons.includes(addon));
   const selectedExtras = selection?.addons.filter(code => !includedAddons.some(addon => addon.code === code)) ?? [];
@@ -109,7 +117,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const canGoBack = currentStep === 'features' || (currentStep === 'summary' && !provisioned) ||
     (currentStep === 'payment' && !pendingPayment);
   const agencyValid = selection?.profile !== 'agency' || (!!selection.agencyName?.trim() && selection.agencyName.trim().length <= 200);
-  const pricingError = plans.isError || catalog.isError;
+  const pricingError = plans.isError || catalog.isError || (provisioned && subscription.isError);
   const loadingPrices = plans.isPending || catalog.isPending;
   const canPay = !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
 
@@ -163,20 +171,20 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
 
   function chooseRentalArea(area: RentalType) {
     if (!selection) return;
-    const eligible = applicableAddons(catalog.data ?? [], area);
+    const eligible = applicableAddons(addonsForTier(catalog.data ?? [], selection.planTier, meteredAgency), area);
     const kept = selection.addons.filter(code => eligible.some(addon => addon.code === code));
-    setSelection({ ...selection, rentalArea: area, addons: withoutMissingRequirements(kept, eligible) });
+    setSelection({ ...selection, rentalArea: area, addons: withoutMissingRequirements(kept, eligible, selection.planTier) });
   }
 
   function choosePlan(tier: BillingPlan['tier']) {
     if (!selection) return;
-    const nextAddons = addonsForTier(catalog.data ?? [], tier);
+    const nextAddons = applicableAddons(addonsForTier(catalog.data ?? [], tier, meteredAgency), rentalArea);
     const kept = selection.addons.filter(code => {
       const next = nextAddons.find(addon => addon.code === code);
       if (!allowsExtras(tier, code) || !next?.purchasable || next.priceMonthly === null) return false;
       return !next.includedInPlans?.includes(selection.planTier) || next.includedInPlans.includes(tier);
     });
-    setSelection({ ...selection, planTier: tier, addons: withoutMissingRequirements(kept, nextAddons) });
+    setSelection({ ...selection, planTier: tier, addons: withoutMissingRequirements(kept, nextAddons, tier) });
   }
 
   async function provision(consents: OnboardingConsentsPayload) {
@@ -206,6 +214,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     setBusy(true); setError(null);
     try {
       const target = await confirmWorkspaceAccess(client, me => {
+        if (me.workspaceSubscriptionActive !== true) throw new Error(PAYMENT_REQUIRED);
         const area = me.commercialSignup ? signupRentalType(me.commercialSignup) : me.rentalType ?? rentalArea;
         return me.hasProperties === false ? getFirstPropertyRoute(area) : getHomeRouteForRentalType(area);
       });
@@ -221,7 +230,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const headingKey = consenting ? 'consents' : currentStep;
   const descriptionKey = isAgency && ['consents', 'summary', 'payment', 'ready'].includes(headingKey)
     ? 'commercial.agency.setupDescription' : `commercial.descriptions.${headingKey}`;
-  const tariff = isAgency ? plan?.agencyTariff : null;
+  const tariff = isAgency && meteredAgency ? plan?.agencyTariff : null;
   const agencyRates = tariff && <div className="space-y-2 text-sm">
     <dl className="space-y-1">{tariff.bands.map((band, i) => <div key={band.upTo} className="flex justify-between gap-4">
       <dt>{t('commercial.agency.band', { from: i === 0 ? 0 : tariff.bands[i - 1].upTo + 1, to: band.upTo })}</dt>
@@ -285,7 +294,11 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
           <div className="min-w-0 space-y-6">
             {currentStep !== 'ready' && (pricingError ? <div role="alert" className="space-y-3 rounded-xl border bg-white p-5">
               <p>{t('commercial.catalogError')}</p>
-              <Button variant="outline" onClick={() => { void plans.refetch(); void catalog.refetch(); }}>{t('commercial.retry')}</Button>
+              <Button variant="outline" onClick={() => {
+                if (plans.isError) void plans.refetch();
+                if (catalog.isError) void catalog.refetch();
+                if (provisioned && subscription.isError) void subscription.refetch();
+              }}>{t('commercial.retry')}</Button>
             </div> : loadingPrices ? <p role="status">{t('commercial.loading')}</p> : null)}
             {currentStep === 'features' && <>
               <fieldset className="space-y-3">
@@ -325,7 +338,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                 {!allowsExtras(selection.planTier) && <p className="flex gap-2 rounded-xl bg-[#efe8dc] p-4 text-sm"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t('commercial.proRequired')}</p>}
                 <div className="grid gap-3 sm:grid-cols-2">{optionalAddons.map(addon => {
                   const selected = selection.addons.includes(addon.code);
-                  const disabled = !selected && (!allowsExtras(selection.planTier, addon.code) || !addon.purchasable || addon.priceMonthly === null);
+                  const missingRequirement = addon.requires?.some(code => !addons.some(required =>
+                    required.code === code && allowsExtras(selection.planTier, code) && required.purchasable && required.priceMonthly != null));
+                  const disabled = !selected && (!allowsExtras(selection.planTier, addon.code) || !addon.purchasable || addon.priceMonthly === null || missingRequirement);
                   return <label key={addon.code} className={`flex gap-3 rounded-xl border bg-white p-5 ${disabled ? 'opacity-70' : 'cursor-pointer hover:border-[#1f3a3d]'} ${selected ? 'ring-1 ring-[#1f3a3d]' : ''}`}>
                     <input type="checkbox" disabled={disabled} checked={selected} onChange={event => setSelection({ ...selection, addons: event.target.checked ? withRequiredAddons([...selection.addons, addon.code], addons) : withoutDependents(selection.addons, addon.code, addons) })} className="mt-1 size-4 shrink-0 accent-[#1f3a3d]" />
                     <span className="space-y-1"><span className="block text-sm font-semibold">{t(`commercial.addons.${addon.code}.title`)}</span><span className="block text-xs leading-relaxed text-muted-foreground">{t(`commercial.addons.${addon.code}.text`, { count: addon.includedMonthlySends ?? 0 })}</span>{!!addon.requires?.length && <span className="block text-xs text-muted-foreground">{t('commercial.requiresFiscal')}</span>}{allowsExtras(selection.planTier, addon.code) && <span className="block pt-1 text-xs font-medium">{addon.priceMonthly === null ? t('commercial.pricePending') : !addon.purchasable ? t('commercial.unavailable') : `${money(addon.priceMonthly, addon.currency)}${t(selection.profile === 'agency' ? 'commercial.perRoomMonth' : 'commercial.monthSuffix')}`}{!isAgency && addon.purchasable && addon.pricePerPropertyMonthly != null && <span className="block">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}{t('commercial.perPropertyMonth')}</span>}</span>}</span>

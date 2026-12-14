@@ -1,9 +1,7 @@
 import { useRef, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { HostFiscalDelegation } from '@/features/fiscal/fiscal-delegation-panel';
 import { useTranslation } from 'react-i18next';
-import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { PageHeader } from '@/components/layout/page-header';
 import { PAGE_MAIN_ASIDE } from '@/components/layout/page-columns';
 import { PlainSection } from '@/components/shared/calm';
@@ -11,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { SkeletonCard } from '@/components/ui/skeleton';
 import { BrandLogo } from '@/components/shared/brand-logo';
 import { BillingAdminRequired } from '@/features/billing/components/billing-admin-required';
-import { applicableAddons, signupRentalType } from '@/features/onboarding/commercial-model';
+import { signupRentalType } from '@/features/onboarding/commercial-model';
 import { useWorkspace } from '@/hooks/use-workspace';
 import { getProblemMessage } from '@/lib/api-errors';
 import { toBillingReturnPath } from '@/lib/billing-routes';
@@ -26,21 +24,18 @@ import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
 import { PlanCompare } from './plan-compare';
 import { PlanFocus } from './plan-focus';
+import { WorkspaceAddons } from './workspace-addons';
 import { SubscriptionStates } from './subscription-states';
 import { useAccountSubscription } from './use-account-subscription';
 
 function AccountBillingBody() {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const { planTier, user: commercialProfile, isLoading: profileLoading } = useCurrentUser();
   const entitlementQuery = useEntitlement();
   const plansQuery = useBillingPlans();
   const signup = commercialProfile?.commercialSignup;
-  const { data: catalog } = useQuery({
-    queryKey: ['billing', 'commercial-catalog'],
-    queryFn: CommercialSignupApi.getCatalog,
-    enabled: !!signup,
-  });
   const { subscriptionQuery, checkoutReturn, timedOut } = useAccountSubscription();
   const portalMutation = useOpenBillingPortal(toBillingReturnPath(pathname));
   const compareRef = useRef<HTMLDetailsElement>(null);
@@ -48,18 +43,12 @@ function AccountBillingBody() {
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
 
   const subscription = subscriptionQuery.data;
+  const reactivate = !!signup && (subscription?.status === 'none' || subscription?.status === 'canceled');
   const entitlement = entitlementQuery.data;
   const usage = readPlanUsage(entitlement);
   const openAccess = entitlement?.openAccess === true;
   const tier = subscription ? pickShownTier(openAccess, subscription, planTier) : null;
   const pricesPending = subscription ? arePricesPending(plansQuery.data, subscription.status) : false;
-  const modules = signup && catalog
-    ? applicableAddons(catalog, commercialProfile?.rentalType ?? signupRentalType(signup))
-    : [];
-  const activeModules = subscription && ['active', 'trialing', 'past_due'].includes(subscription.status)
-    ? subscription.enabledAddons ?? commercialProfile?.commercialEnabledAddons ?? []
-    : [];
-
   const openPlans = () => {
     const section = compareRef.current;
     if (!section) return;
@@ -105,7 +94,7 @@ function AccountBillingBody() {
               usage={usage}
               openAccess={openAccess}
               pricesPending={pricesPending}
-              onOpenPlans={openPlans}
+              onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={portal}
             />
 
@@ -132,22 +121,16 @@ function AccountBillingBody() {
               </div>
             </PlainSection>
             {signup && <AddonUsageSection returnPath={toBillingReturnPath(pathname)} />}
-            {modules.length > 0 && (
-              <PlainSection title={t('commercial.moduleStatus')}>
-                <dl className="space-y-2 text-sm">
-                  {modules.map(module => (
-                    <div key={module.code} className="flex justify-between gap-4">
-                      <dt>{t(`commercial.addons.${module.code}.title`)}</dt>
-                      <dd>{t(activeModules.includes(module.code) ? 'commercial.moduleActive' : 'commercial.moduleInactive')}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </PlainSection>
-            )}
+            {commercialProfile?.workspaceSubscriptionActive && <WorkspaceAddons
+              key={commercialProfile.org?.id}
+              subscription={subscription}
+              rentalType={commercialProfile.rentalType ?? (signup ? signupRentalType(signup) : 'Both')}
+              pricesIncludeVat={plansQuery.data?.find(plan => plan.tier === tier)?.pricesIncludeVat === true}
+            />}
           </div>
 
           <div className="min-w-0 border-b border-border">
-            <PlanCompare
+            {!reactivate && <PlanCompare
               detailsRef={compareRef}
               plansQuery={plansQuery}
               subscription={subscription}
@@ -156,8 +139,8 @@ function AccountBillingBody() {
               portal={portal}
               onAlreadySubscribed={() => void subscriptionQuery.refetch()}
               showModulesNote={!!signup}
-            />
-            <HostFiscalDelegation />
+            />}
+            {commercialProfile?.workspaceSubscriptionActive && <HostFiscalDelegation />}
             <BillingDataSection subscription={subscription} reveal={new URLSearchParams(search).get('section') === 'billing'} />
             <SubscriptionStates status={subscription.status} />
             {commercialProfile?.commercialSignup && <div className="space-y-3 py-5"><h2 className="font-semibold">{t('commercial.rentalAreas')}</h2>{commercialProfile.commercialSignup.profile === 'agency' && <p className="text-sm">{t('commercial.agency.count', { count: subscription.roomQuantity ?? 0 })}</p>}<p className="text-sm text-muted-foreground">{t('commercial.manageAreasText')}</p><Button asChild variant="outline"><Link to="/onboarding?mode=edit">{t('commercial.manageAreas')}</Link></Button></div>}

@@ -43,6 +43,7 @@ export function useMe() {
     queryKey: [ME_KEY],
     queryFn: fetchMe,
     refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 }
 

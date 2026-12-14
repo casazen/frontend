@@ -9,7 +9,7 @@ import type { BillingWizardValues } from '../billing-wizard-schema';
  * a choice). Whether the documents are issued by themselves, or wait for the host's confirmation, and whether the issued document is sent to the guest by e-mail are the two
  * answers of the step. Both are saved with the step, even when they are «no», and that is what confirms the step.
  */
-export function IssuingStep() {
+export function IssuingStep({ canAutomate }: { canAutomate: boolean }) {
   const { t } = useTranslation();
   const { control, setValue } = useFormContext<BillingWizardValues>();
   const auto = useWatch({ control, name: 'autoIssueGuestDocuments' });
@@ -23,11 +23,12 @@ export function IssuingStep() {
       <ChoiceGroup legend={t('billingWizard.issuing.legend')} legendVisible minCardWidth={16}>
         <ChoiceCard
           type="checkbox"
-          checked={auto}
+          disabled={!canAutomate}
+          checked={canAutomate && auto}
           onChange={(event) => setValue('autoIssueGuestDocuments', event.target.checked, { shouldDirty: true })}
           icon={Zap}
           title={t('billingWizard.issuing.auto.title')}
-          description={t(auto ? 'billingWizard.issuing.auto.on' : 'billingWizard.issuing.auto.off')}
+          description={t(canAutomate && auto ? 'billingWizard.issuing.auto.on' : 'billingWizard.issuing.auto.off')}
           data-testid="billing-auto-issue"
         />
         <ChoiceCard

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import * as api from '@/api/fiscal-documents.api';
 import { DEFAULT_FEATURE_FLAGS, type FeatureFlags } from '@/config/feature-flags';
 import i18n from '@/i18n/config';
+import { buildDemoProfile } from '@/lib/demo-profile';
 import type { FiscalDocumentSdiState, SdiSubmitResult } from '@/types';
 import { DocumentSdiPanel } from '../document-sdi-panel';
 import { submitVerdictOf } from '../document-model';
@@ -46,6 +47,7 @@ function failure(status: number | undefined, body?: unknown): AxiosError {
 
 function renderPanel() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  client.setQueryData(['me'], buildDemoProfile('short-stay'));
   return render(createElement(QueryClientProvider, { client }, createElement(DocumentSdiPanel, { document: DOCUMENT, flags, canWrite: true, onCorrect: vi.fn() })));
 }
 

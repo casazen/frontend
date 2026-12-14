@@ -23,13 +23,13 @@ describe('Paid electronic invoicing', () => {
     expect(allowsExtras('Starter', 'operations')).toBe(false);
   });
 
-  it.each([true, false])('requires explicit purchase and never self-grants access for supplier=%s', async supplier => {
-    const path = supplier ? '/supplier/billing/fiscal-addon' : '/billing/fiscal-addon';
+  it('requires explicit supplier purchase and waits for confirmation', async () => {
+    const path = '/supplier/billing/fiscal-addon';
     const onActivated = vi.fn();
     vi.mocked(axios.get).mockResolvedValue({ data: { offer: { priceMonthly: 9, includesVat: true, perUnit: false, version: 'v1' } } });
     vi.mocked(axios.post).mockResolvedValue({ data: { url: 'https://checkout.stripe.com/example' } });
     render(<QueryClientProvider client={new QueryClient()}><I18nextProvider i18n={i18n}>
-      <FiscalAddon supplier={supplier} onActivated={onActivated} />
+      <FiscalAddon onActivated={onActivated} />
     </I18nextProvider></QueryClientProvider>);
     const buy = await screen.findByRole('button', { name: 'Attiva la fatturazione elettronica' });
     expect(axios.get).toHaveBeenCalledWith(path);

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useAlloggiatiStatus } from '@/queries/use-alloggiati';
 import { guestDataCompletionPath } from '../lib/stay-actions';
 import { isSwissNotification } from '../lib/swiss-stay-notice';
@@ -33,10 +34,14 @@ type GuestDataNoticeProps = GuestDataNoticeLinkProps | GuestDataNoticeInlineProp
 export function GuestDataNotice(props: GuestDataNoticeProps) {
   const { bookingId, enabled = true } = props;
   const { t } = useTranslation();
-  const { data: status, isLoading, isError } = useAlloggiatiStatus(bookingId, enabled, props.inline ? { refetchOnMount: 'always' } : {});
+  const compliance = useCommercialModule('compliance');
+  const identification = useCommercialModule('identification');
+  const { data: status, isLoading, isError } = useAlloggiatiStatus(bookingId, enabled && compliance, props.inline ? { refetchOnMount: 'always' } : {});
+
+  if (!compliance) return null;
 
   const completeLabel = t('booking.arrival.completeGuestData');
-  const completeAction = props.inline ? (
+  const completeAction = props.inline && !identification ? null : props.inline ? (
     <Button
       type="button"
       variant="link"

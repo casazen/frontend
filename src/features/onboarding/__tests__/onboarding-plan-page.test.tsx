@@ -1,3 +1,4 @@
+import { buildDemoProfile } from '@/lib/demo-profile';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createElement } from 'react';
@@ -55,7 +56,7 @@ function Arrived() {
 function renderPage(hash = '', { octorateConnector = true } = {}) {
   const flags = { ...DEFAULT_FEATURE_FLAGS, octorateOnboarding: true, octorateConnector };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  client.setQueryData(['me'], { id: 'person', orgId: 'org', org: { id: 'org' } });
+  client.setQueryData(['me'], { ...buildDemoProfile('short-stay'), id: 'person', orgId: 'org', org: { id: 'org' } });
   const result = render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>

@@ -56,12 +56,9 @@ test.describe('Plan management (#202 extension)', () => {
 
       await page.goto(demoUrl(PLAN_SETTINGS_URL, 'short-stay'));
 
-      await expect(page.getByTestId('plan-usage-summary')).toBeVisible();
+      await expect(page.getByTestId('account-billing-properties')).toBeVisible();
+      await page.getByTestId('account-billing-compare').locator('summary').click();
       const card = page.getByTestId(`plan-card-${tier}`);
-      if (tier === 'Starter') {
-        await expect(card.getByRole('button', { name: 'Piano attuale' })).toBeDisabled();
-        return;
-      }
 
       await card.getByRole('button', { name: 'Scegli piano' }).click();
       const dialog = page.getByTestId('checkout-dialog');

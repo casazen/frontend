@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -85,7 +86,8 @@ export function PropertiesPage() {
   const [cleanersOpen, setCleanersOpen] = useState(false);
   const canSetCleaners = canWrite && routinesOn;
   // The state of each property on the channels (E02/F03/US01/T04): only where the channel manager is connected, the endpoint answers 404 otherwise.
-  const connectorOn = useFeatureFlags().flags.octorateConnector;
+  const channels = useCommercialModule('channels');
+  const connectorOn = useFeatureFlags().flags.octorateConnector && channels;
   const summaries = useListingStatusSummary(connectorOn);
   const channelSummaries = useMemo(
     () => (connectorOn ? new Map((summaries.data ?? []).map((summary) => [summary.propertyId, summary])) : null),

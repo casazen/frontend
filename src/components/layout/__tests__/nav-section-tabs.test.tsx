@@ -9,6 +9,7 @@ import { WorkspaceContext, type WorkspaceContextValue } from '@/contexts/workspa
 import { NavSectionTabs } from '../nav-section-tabs';
 import { PageHeader } from '../page-header';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 interface Options {
   hasPermission?: WorkspaceContextValue['hasPermission'];
   flags?: Partial<FeatureFlags>;

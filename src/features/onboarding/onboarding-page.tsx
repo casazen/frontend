@@ -68,7 +68,7 @@ function OnboardingRoute({ profile }: { profile: UserDetail | undefined }) {
   const roles = useUserRoles();
   const [startedInPayment] = useState(profile?.commercialSetupRequired === true);
   const returningFromCheckout =
-    params.get('checkout') === 'success' && !!profile?.commercialSignup && !needsConsentRenewal(profile);
+    (params.get('checkout') === 'success' || params.get('mode') === 'reactivate') && !!profile?.commercialSignup && !needsConsentRenewal(profile);
   const commercial =
     profile?.commercialSetupRequired === true ||
     returningFromCheckout ||

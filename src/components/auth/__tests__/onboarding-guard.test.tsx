@@ -117,7 +117,13 @@ function renderGuard(path = '/app/short-rent/properties', guidedSetup = false) {
 describe('OnboardingGuard (PL-01)', () => {
   it('opens guided setup for a new short-term host and allows its pages to load', async () => {
     mockAuth({ roles: ['PropertyOwner'] });
-    vi.mocked(UsersApi.getMe).mockResolvedValue(profile({ orgId: 'org-1', onboardingCompletedAt: '2026-06-16T12:00:00Z', rentalType: 'ShortTerm', hasProperties: false }));
+    vi.mocked(UsersApi.getMe).mockResolvedValue(profile({
+      orgId: 'org-1',
+      onboardingCompletedAt: '2026-06-16T12:00:00Z',
+      rentalType: 'ShortTerm',
+      hasProperties: false,
+      workspaceSubscriptionActive: true,
+    }));
     renderGuard('/app/short-rent', true);
     expect(await screen.findByTestId('workspace')).toHaveTextContent('/app/short-rent/onboarding');
   });
@@ -153,6 +159,7 @@ describe('OnboardingGuard (PL-01)', () => {
         onboardingRequired: false,
         consentsAccepted: true,
         hasProperties: false,
+        workspaceSubscriptionActive: true,
       }),
     );
 
@@ -171,6 +178,7 @@ describe('OnboardingGuard (PL-01)', () => {
         onboardingCompletedAt: '2026-06-16T12:00:00Z',
         onboardingRequired: false,
         hasProperties: false,
+        workspaceSubscriptionActive: true,
       }),
     );
 
@@ -189,6 +197,7 @@ describe('OnboardingGuard (PL-01)', () => {
         onboardingRequired: false,
         consentsAccepted: true,
         hasProperties: false,
+        workspaceSubscriptionActive: true,
       }),
     );
 
@@ -211,6 +220,7 @@ describe('OnboardingGuard (PL-01)', () => {
         onboardingRequired: false,
         consentsAccepted: true,
         hasProperties: false,
+        workspaceSubscriptionActive: true,
       }),
     );
     const search = new URLSearchParams({
@@ -250,6 +260,7 @@ describe('OnboardingGuard (PL-01)', () => {
         onboardingCompletedAt: '2026-06-16T12:00:00Z',
         onboardingRequired: false,
         hasProperties: false,
+        workspaceSubscriptionActive: true,
       }),
     );
 

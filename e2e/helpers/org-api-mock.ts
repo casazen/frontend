@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import type { PlanTier, RentalType, UserRole } from '../../src/types';
 
+const hostSubscription = {
+  workspaceSubscriptionActive: true,
+  commercialEnabledAddons: ['channels', 'direct-booking', 'compliance', 'identification', 'ai', 'operations', 'fiscal', 'sdi', 'revenue', 'crm'],
+};
+
 export const DEMO_ORG = {
   id: 'org-e2e-0001',
   name: 'Acme Stays',
@@ -68,6 +73,7 @@ function buildDemoMeBody(profile: string) {
     createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-01-01T00:00:00Z',
     onboardingCompletedAt: '2026-01-01T00:00:00Z',
+    ...hostSubscription,
     orgId: DEMO_ORG.id,
     org: DEMO_ORG,
   };
@@ -148,6 +154,7 @@ export async function mockCurrentUserWithOrg(page: Page, options: MockOrgOptions
         phoneNumber: null,
         updatedAt: '2026-01-01T00:00:00Z',
         onboardingCompletedAt: '2026-01-01T00:00:00Z',
+        ...hostSubscription,
         orgId: org.id,
         org,
       }),

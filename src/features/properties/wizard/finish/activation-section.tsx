@@ -1,3 +1,4 @@
+import { useCommercialModule } from '@/hooks/use-commercial-profile';
 import type { UseFormReturn } from 'react-hook-form';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -34,6 +35,7 @@ export function ActivationSection({
   onRemindersChange,
 }: ActivationSectionProps) {
   const { t } = useTranslation();
+  const directBooking = useCommercialModule('direct-booking');
   const decidable = stage === 'ready' || stage === 'active';
 
   return (
@@ -42,7 +44,7 @@ export function ActivationSection({
         {t('propertyWizard.last.activation.title')}
       </h3>
 
-      <Controller
+      {directBooking && <Controller
         control={form.control}
         name="publishedOnSite"
         render={({ field }) => (
@@ -69,7 +71,7 @@ export function ActivationSection({
             />
           </div>
         )}
-      />
+      />}
 
       {stage === 'ready' ? (
         <div className="space-y-2 border-t pt-4">

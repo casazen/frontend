@@ -9,6 +9,7 @@ import { useUiStore } from '@/store/ui-store';
 import { stubViewportWidth } from '@/test/viewport';
 import { MoreSheet } from '../more-sheet';
 
+vi.mock('@/hooks/use-commercial-profile', () => import('@/test/subscribed-workspace'));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: vi.fn() }));
 vi.mock('@/hooks/use-nav-counts', () => ({ useNavCounts: vi.fn() }));
 vi.mock('@/hooks/use-auth', () => ({ useAuth: vi.fn() }));

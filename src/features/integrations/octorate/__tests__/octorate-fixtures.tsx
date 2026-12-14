@@ -113,7 +113,12 @@ function LocationProbe() {
 /** The wizard on its own route, with the pages it can lead to marked. */
 export function renderWizard(url: string = OCTORATE_CONNECT_PATH) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  client.setQueryData(['me'], { id: SCOPE.userId, org: { id: SCOPE.orgId } });
+  client.setQueryData(['me'], {
+    id: SCOPE.userId,
+    org: { id: SCOPE.orgId },
+    workspaceSubscriptionActive: true,
+    commercialEnabledAddons: ['channels'],
+  });
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>

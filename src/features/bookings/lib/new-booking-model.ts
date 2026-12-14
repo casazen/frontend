@@ -201,9 +201,10 @@ export function agreedTotal(values: Pick<NewBookingValues, 'totalPrice'>): numbe
  * Why the payment link cannot be chosen now: the caller may not take payments on the property (`payment.write`, the API answers 403 otherwise), the
  * organization has no Stripe account ready to take them (422 `payment_link_unavailable`), or the host agreed a total of zero, so there is nothing to pay.
  */
-export type PaymentLinkBlock = 'permission' | 'account' | 'nothingToPay';
+export type PaymentLinkBlock = 'module' | 'permission' | 'account' | 'nothingToPay';
 
 export const PAYMENT_LINK_BLOCK_KEYS: Readonly<Record<PaymentLinkBlock, string>> = {
+  module: 'commercial.moduleRequiredText',
   permission: 'booking.create.payment.reason.permission',
   account: 'booking.create.payment.reason.account',
   nothingToPay: 'booking.create.payment.reason.nothingToPay',
