@@ -8,12 +8,12 @@ import { messageHubApi } from '@/api/message-hub.api';
 import type { MessageHubPage, MessageHubThread } from '@/types';
 import { InboxPage } from '../inbox-page';
 
-const state = vi.hoisted(() => ({ properties: [] as Array<{ id: string; name: string }> }));
+const state = vi.hoisted(() => ({ assistant: false, properties: [] as Array<{ id: string; name: string }> }));
 
 vi.mock('@/api/message-hub.api', () => ({
   messageHubApi: { whatsAppSenders: vi.fn().mockResolvedValue([]), startWhatsApp: vi.fn(), list: vi.fn(), unread: vi.fn(), getContactOptions: vi.fn(), startConversation: vi.fn() },
 }));
-vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { whatsAppHub: true } }) }));
+vi.mock('@/hooks/use-feature-flags', () => ({ useFeatureFlags: () => ({ flags: { messageAssistant: state.assistant, whatsAppHub: true } }) }));
 vi.mock('@/hooks/use-workspace', () => ({ useWorkspace: () => ({ hasPermission: () => true }) }));
 vi.mock('@/queries/use-properties', () => ({ useProperties: () => ({ data: state.properties }) }));
 vi.mock('@/components/layout/app-shell', () => ({
@@ -66,12 +66,23 @@ const lastFilters = () => vi.mocked(messageHubApi.list).mock.calls.at(-1)?.[0];
 describe('InboxPage (NF-61)', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
+    state.assistant = false;
     state.properties = [];
     vi.mocked(messageHubApi.list).mockResolvedValue(PAGE);
     vi.mocked(messageHubApi.unread).mockResolvedValue({ items: [] });
     await i18n.changeLanguage('it');
   });
   afterEach(() => cleanup());
+
+  it('offers assistant settings for five pending replies and lets the admin dismiss the suggestion', async () => {
+    state.assistant = true;
+    vi.mocked(messageHubApi.list).mockImplementation(async (filters) => filters?.needsReply ? { ...PAGE, totalCount: 5 } : PAGE);
+    renderInbox();
+    const link = await screen.findByRole('link', { name: 'Configura l’assistente' });
+    expect(link).toHaveAttribute('href', '/app/short-rent/settings/assistant?tab=situations');
+    fireEvent.click(screen.getByRole('button', { name: 'Più tardi' }));
+    expect(link).not.toBeInTheDocument();
+  });
 
   it('InboxPage_Opens_OnAllChatsAndAsksTheListWithTheOtaConversationsIncluded', async () => {
     renderInbox();

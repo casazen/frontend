@@ -58,6 +58,8 @@ Premendo un modello il testo entra nella casella: lo leggi e lo cambi prima di i
 ### L'assistente messaggi con l'AI
 **Su attivazione** ([[per-iniziare#cosa-significa-su-attivazione]]). È un componente dell'offerta (modulo «AI: agenti e assistente messaggi»; chi ha acquistato prima lo vede come «Assistente AI per i messaggi»): se non è attivo per la tua organizzazione, la pagina «Assistente» non compare. Il titolare o chi gestisce il piano può aggiungerlo da Amministrazione («Gestisci piano e moduli»: [[account-team-piano]]).
 
+Con almeno cinque conversazioni in attesa di risposta, gli amministratori abilitati possono scegliere «Configura l’assistente» nell’hub per aprire «Situazioni».
+
 **Cosa fa.** Quando arriva un messaggio di un ospite, l'assistente può preparare una **bozza** di risposta, usando le informazioni della tua casa. La bozza compare nella conversazione e nella coda «Da approvare» del Cruscotto ([[cruscotto-notifiche-assistente]]). **Non parte mai da sola**: finché non premi «Approva e invia» non viene inviato nulla. L'ospite non viene avvisato che la bozza è stata scritta da un'intelligenza artificiale: l'avviso resta in CasaZen.
 
 **Cosa decide chi.** Per ogni «situazione» (cancellazione o rimborso, orario di check-in, come arrivare, richiesta di sconto, arrivo anticipato o check-out in ritardo, emergenza, richiesta di fattura, guasto o problema, rumore, parcheggio, animali, Wi-Fi, ringraziamento, reclamo, altro) scegli una di due modalità:
@@ -108,7 +110,7 @@ Il messaggio non si può cancellare dopo l'invio. Se l'ospite ha scritto in un'a
 ### Scrivere per primo a un ospite
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario» e una prenotazione confermata.
 1. Apri la prenotazione dall'elenco **Prenotazioni**.
-2. Se il soggiorno è del tuo sito e confermato, apri la scheda «Messaggi» e scrivi nel campo «Scrivi un messaggio…»: l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
+2. Nella scheda «Messaggi» puoi leggere la conversazione. Per rispondere scegli «Apri nell’hub messaggi». Trovi solo le chat della prenotazione. Se scrivi per un soggiorno confermato del tuo sito, l'ospite riceve un'email che lo avvisa (senza il testo) e legge il messaggio nell'area della sua prenotazione.
 3. Se il soggiorno è di un portale, apri **Messaggi** limitato a quella prenotazione. Se non c'è ancora una conversazione, la pagina «Scrivi all'ospite» ti dice come raggiungerlo: se il portale non ha una chat, premi «Scrivi per e-mail» e scrivi attraverso CasaZen, senza vedere né conservare l'indirizzo dell'ospite.
 4. Se compare «Per questa prenotazione CasaZen non ha un modo per scrivere all'ospite», trovi il motivo (annuncio non collegato, collegamento ai canali non attivo, conversazione chiusa): sistemalo oppure scrivi dal portale.
 
