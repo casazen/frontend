@@ -21,7 +21,6 @@ import { inviteHref } from '../site-links';
 import { PricingSection } from './ai-sections';
 import { MODULES, MODULE_IDS, type ModuleId } from '../site-modules';
 import { AreaPrism } from './area-prism';
-import { HomeSearch } from './home-search';
 import { HomeHero } from './home-hero';
 import { ModuleText } from './product-modules';
 import {
@@ -88,7 +87,6 @@ export function HomePage({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   return (
     <>
-      <HomeSearch />
       <HomeHero />
       <PricingSection legal={legal} />
       <AreaPrism />

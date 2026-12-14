@@ -126,14 +126,13 @@ describe('SearchPage (SEARCH-GLOBAL): the public search across all the booking s
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('keeps published guides visible when there are no homes to promote', async () => {
+  it('keeps the empty state for travellers free of tax and regulatory guides', async () => {
     vi.mocked(publicSiteSearchApi.getPlatformStays).mockResolvedValue(result([]));
     renderSearch();
 
     expect(await screen.findByTestId('search-no-results')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Destinazioni con alloggi' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Affitti brevi a Como' })).toHaveAttribute('href', '/p/affitti-brevi/lombardia/como');
-    expect(screen.getByRole('link', { name: 'Tutte le guide' })).toHaveAttribute('href', '/p/affitti-brevi');
+    expect(document.querySelector('a[href^="/p/"]')).toBeNull();
   });
 
   it('SearchPage_Results_LinkEachHomeToTheSiteOfItsHostAndNameTheHost', async () => {

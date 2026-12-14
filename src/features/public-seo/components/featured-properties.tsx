@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BedDouble, Home, Loader2, Users } from 'lucide-react';
+import { BedDouble, ChevronDown, Home, Loader2, Search, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AlignedCard } from '@/components/ui/card';
 import { useFeaturedProperties } from '@/queries/use-public-seo';
@@ -71,10 +71,14 @@ export function FeaturedProperties({ comuneSlug, comuneName }: FeaturedPropertie
   const { data, isLoading, isError, error, refetch, isFetching } = useFeaturedProperties(comuneSlug);
 
   return (
-    <section className="my-8 space-y-4" aria-labelledby="featured-properties-heading" data-testid="featured-properties">
-      <h2 id="featured-properties-heading" className="text-xl font-semibold">
-        {t('publicSeo.featured.title', { comuneName })}
-      </h2>
+    <details className="group my-8 space-y-4 border-t border-current/15 pt-4" data-testid="featured-properties">
+      <summary className="cursor-pointer list-none rounded-md hover:underline focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+        <h2 className="flex min-h-12 items-center gap-3 font-semibold">
+          <Search size={18} aria-hidden="true" />
+          {t('publicSeo.featured.title', { comuneName })}
+          <ChevronDown size={18} aria-hidden="true" className="ml-auto group-open:rotate-180" />
+        </h2>
+      </summary>
 
       {isLoading ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="featured-properties-loading" aria-busy="true">
@@ -99,6 +103,6 @@ export function FeaturedProperties({ comuneSlug, comuneName }: FeaturedPropertie
           ))}
         </ul>
       )}
-    </section>
+    </details>
   );
 }

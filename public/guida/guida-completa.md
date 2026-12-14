@@ -9089,18 +9089,18 @@ Sezione: Sito e portali · Si trova in: Pagine pubbliche (senza accesso) · sito
 
 ### In breve
 
-Oltre al tuo sito di prenotazione (Sito di prenotazione), CasaZen ha pagine pubbliche sue, che si aprono senza fare il login: il sito che presenta CasaZen (pagina iniziale, affitti brevi, affitti lunghi, funzionalità, fornitori, chi siamo), la ricerca delle case degli host, le guide per comune con il calcolo dell'imposta di soggiorno, i documenti legali e alcune pagine di servizio per gli ospiti (benvenuto, iscrizione alle offerte).
-Queste pagine le pubblica CasaZen. Tu controlli le tue case e il tuo sito: le trovano poi nella ricerca e, dove c'è, nelle guide del loro comune. Questa pagina spiega cosa sono, cosa puoi farci e cosa trovano i motori di ricerca.
-Se gestisci immobili, apri Gestionale per esplorare i moduli e le automazioni. In Prezzi puoi confrontare i piani e stimare il risparmio potenziale indicando quanti appartamenti gestisci (Confrontare i piani e stimare il risparmio).
-Se cerchi un alloggio, compila il modulo nella pagina iniziale oppure apri Cerca casa (/search). Non serve un account. Vedi Cercare una casa dal sito di CasaZen.
+Nella parte alta del sito di CasaZen puoi passare da Gestionale a Cerca casa e viceversa. Puoi visitare entrambe le aree senza creare un account.
+- Gestionale (/) è la pagina iniziale per host, proprietari e fornitori. In Prodotto scopri i moduli e le automazioni. In Prezzi confronti i piani e stimi il risparmio in base al numero di appartamenti (Confrontare i piani e stimare il risparmio). In Guide trovi le regole del tuo comune e il calcolo della tassa di soggiorno.
+- Cerca casa (/search) è il portale per chi viaggia. Scegli la destinazione, le date e gli ospiti, poi confronta gli alloggi e prenota sul sito dell’host. Vedi Cercare una casa dal sito di CasaZen.
+Se sei un host, scegli quali case pubblicare sul tuo Sito di prenotazione. Quelle pubblicate possono comparire anche su Cerca casa e nelle guide del loro comune.
 
 ### Funzionalità
 
-Funzionalità: Sito di presentazione di CasaZen; Cosa fa: Spiega CasaZen a host, proprietari e fornitori e porta alla richiesta di invito; Dove si trova: Indirizzo principale di CasaZen e le sue pagine; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
-Funzionalità: Demo senza account; Cosa fa: Permette di provare il gestionale con dati di esempio; Dove si trova: «Prova la demo» nell’intestazione o in «Gestionale»; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
-Funzionalità: Prezzi e confronto; Cosa fa: Indica quanto costa il piano e quali moduli include; Dove si trova: Menu «Prezzi»; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
-Funzionalità: Cerca casa; Cosa fa: Mostra le case disponibili e porta al sito dell’host per prenotare; Dove si trova: Pagina iniziale o «Cerca casa» (/search); Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Cercare una casa dal sito di CasaZen
-Funzionalità: Guide per comune; Cosa fa: Spiega per ogni comune CIN, Alloggiati Web e imposta di soggiorno con le fonti ufficiali; Dove si trova: Menu «Guide»; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Leggere la guida del tuo comune
+Funzionalità: Gestionale; Cosa fa: Presenta i moduli e le automazioni per host, proprietari e fornitori; Dove si trova: Pagina iniziale di CasaZen (/); Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
+Funzionalità: Demo senza account; Cosa fa: Permette di provare il gestionale con dati di esempio; Dove si trova: Gestionale › Prova la demo; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Le pagine del sito di CasaZen
+Funzionalità: Prezzi e confronto; Cosa fa: Indica quanto costa il piano e quali moduli include; Dove si trova: Gestionale › Prezzi; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
+Funzionalità: Cerca casa; Cosa fa: Mostra le case disponibili e porta al sito dell’host per prenotare; Dove si trova: «Cerca casa» (/search); Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Cercare una casa dal sito di CasaZen
+Funzionalità: Guide per comune; Cosa fa: Spiega per ogni comune CIN, Alloggiati Web e imposta di soggiorno con le fonti ufficiali; Dove si trova: Gestionale › Guide; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Leggere la guida del tuo comune
 Funzionalità: Calcolo della tassa di soggiorno; Cosa fa: Stima la tassa di un soggiorno per un comune; Dove si trova: Pagina «Tassa di soggiorno» del comune; Chi può usarla: gestore, ospite; Disponibilità: Disponibile; Come si usa: Calcolare la tassa di soggiorno di un comune
 Funzionalità: Pagina pubblica di una casa e del sito; Cosa fa: La scheda della casa e la pagina iniziale del tuo sito; Dove si trova: Il tuo sito di prenotazione; Chi può usarla: ospite; Disponibilità: Disponibile; Come si usa: Sito di prenotazione
 Funzionalità: Documenti legali di CasaZen; Cosa fa: Termini di servizio, informativa privacy, accordo sul trattamento dei dati ed elenco dei sub-responsabili; Dove si trova: «Documenti legali» nel piè di pagina; Chi può usarla: chiunque; Disponibilità: Disponibile; Come si usa: Leggere i documenti legali di CasaZen
@@ -9110,17 +9110,18 @@ Funzionalità: Pagine di servizio per gli ospiti; Cosa fa: Benvenuto dopo un QR,
 
 #### Le pagine del sito di CasaZen
 
-Sono pagine di presentazione, in italiano e inglese (il menu cambia lingua). Si aprono dall'indirizzo principale di CasaZen e non dal sito di un host: sul sito o sul dominio di un host le stesse pagine non ci sono.
-Pagina: Pagina iniziale; Cosa racconta: Modulo di ricerca di un alloggio, panoramica del gestionale per gli host e prezzi
+Nell’area Gestionale trovi le pagine di presentazione di CasaZen. Puoi scegliere tra italiano e inglese nell’intestazione. Ogni host ha anche il proprio sito per le prenotazioni dirette.
+Pagina: Pagina iniziale; Cosa racconta: Come funziona il gestionale per gli affitti, quali attività puoi automatizzare con l’AI e quanto costa CasaZen
 Pagina: Affitti brevi; Cosa racconta: CIN, Alloggiati Web, imposta di soggiorno, calendario, sito di prenotazione diretta e collegamento ai canali come Booking.com, Airbnb, Vrbo ed Expedia
 Pagina: Affitti lunghi; Cosa racconta: Contratti 4+4, 3+2 e transitori, canoni con Stripe, promemoria di registrazione e cedolare secca
 Pagina: Moduli; Cosa racconta: Le funzioni del gestionale, dal PMS al Channel Manager, e il piano a cui appartengono
 Pagina: AI e automazioni; Cosa racconta: Attività che puoi delegare, esempi e controlli
 Pagina: Prezzi; Cosa racconta: Canoni, confronto dei moduli e stima del risparmio in base agli appartamenti
+Pagina: Guide; Cosa racconta: Regole per gli affitti brevi e calcolo della tassa di soggiorno per comune
 Pagina: Per i fornitori; Cosa racconta: Come lavorare con gli host della zona: scegliere categorie e comuni e ricevere le richieste
 Pagina: Chi siamo; Cosa racconta: Come lavora CasaZen, i dati societari e i contatti
-Come si entra. Per ora l'accesso a CasaZen è su invito: il sito lo dice («CasaZen è in fase di avvio: per ora l'accesso è solo su invito») e offre «Richiedi un invito», che apre un'e-mail già compilata da inviare a CasaZen. Il pulsante c'è solo se il sito ha un indirizzo di contatto. Sul sito vero non c'è il pulsante «Accedi»: chi ha già un account apre l'indirizzo di accesso (l'indirizzo di CasaZen seguito da /login); «Accedi» compare solo nelle versioni di prova del sito. I passi per entrare sono in Come si entra: invito o registrazione.
-Provare senza account. Premi «Prova la demo» nell’intestazione o nel menu «Gestionale». La demo usa dati di esempio.
+Come si entra. L’accesso al gestionale è su invito. Se vedi Richiedi un invito, selezionalo per aprire un’e-mail già compilata da inviare a CasaZen. Se hai un account, apri il link di accesso che hai ricevuto o aggiungi /login all’indirizzo di CasaZen. Il pulsante Accedi compare solo nelle versioni di prova. Vedi Come si entra: invito o registrazione.
+Provare senza account. In Gestionale scegli Prova la demo nell’intestazione o nel menu Prodotto. La demo usa dati di esempio.
 
 #### Cosa pubblica CasaZen e cosa controlli tu
 
@@ -9133,12 +9134,12 @@ Non puoi modificare le guide per comune né i calcolatori: sono contenuti di Cas
 
 #### Cerca una casa
 
-Il modulo di ricerca è visibile nella pagina iniziale. Puoi anche aprire Cerca casa (/search) senza accedere. Con le date del soggiorno vedi le disponibilità e i prezzi degli alloggi pubblicati dagli host (Quando una casa compare sul sito). Per prenotare prosegui sul sito dell’host. I motori di ricerca non indicizzano le pagine dei risultati.
+In Cerca casa (/search) puoi sfogliare gli alloggi pubblicati dagli host (Quando una casa compare sul sito). Senza date vedi prezzi indicativi. Scegli arrivo e partenza per verificare la disponibilità e il prezzo del soggiorno. Per prenotare, apri la scheda della casa e prosegui sul sito dell’host.
 
 #### Le guide per comune e la tassa di soggiorno
 
 - «Guide per gli affitti brevi» è l'elenco delle guide: una per ogni comune pubblicato, divise in «Guide per comune» e «Calcolo della tassa di soggiorno».
-- Ogni guida spiega, con le fonti ufficiali, come mettersi in regola con CIN, Alloggiati Web e imposta di soggiorno in quel comune (per la Lombardia anche CIR e flussi turistici). Mostra la data dell'ultimo aggiornamento e dice che il testo è solo in italiano, perché le norme sono italiane. In fondo propone «Prova CasaZen a …» con «Pubblica la tua casa» e l'elenco «Case disponibili a …»: le case pubblicate di quel comune, con «Vedi e prenota».
+- Ogni guida spiega, con le fonti ufficiali, come mettersi in regola con CIN, Alloggiati Web e imposta di soggiorno in quel comune (per la Lombardia anche CIR e flussi turistici). Mostra la data dell'ultimo aggiornamento e dice che il testo è solo in italiano, perché le norme sono italiane. In fondo propone «Prova CasaZen a …» con «Pubblica la tua casa» e, in una sezione separata, «Case disponibili a …». Aprila per vedere gli alloggi del comune e il pulsante «Vedi e prenota».
 - Ogni calcolatore della tassa di soggiorno chiede la categoria dell'alloggio, il prezzo di una notte (senza pulizie e altri servizi), la durata e gli ospiti con l'età dei minori, e mostra la tassa stimata. È una stima con le tariffe registrate in CasaZen: verifica esenzioni e aggiornamenti sul sito del Comune. Se la tariffa del comune non c'è ancora, la pagina lo dice («Tariffa non ancora disponibile») e non calcola.
 Come CasaZen usa queste regole dentro l'app: Imposta di soggiorno, archivio documenti e check-out, Adempimenti: Alloggiati Web, ISTAT e attivazione degli immobili.
 
@@ -9149,8 +9150,8 @@ Non sono i documenti del tuo sito: quelli (informativa privacy e termini di pren
 
 #### Cosa viene trovato dai motori di ricerca
 
-- Si possono trovare: la pagina iniziale e le pagine del sito di CasaZen, le guide per comune e i calcolatori, la pagina iniziale del sito di prenotazione di ogni host e le pagine delle sue case pubblicate. Ogni sito di prenotazione con almeno una casa pubblicata compare nelle mappe del sito (sitemap).
-- Non si trovano: l'app dopo il login, le pagine di check-in e il portale ospite, la pagina di benvenuto del QR, il login, i risultati di ricerca, «Le mie prenotazioni», le pagine di conferma, di cancellazione e di richiesta, il checkout e le pagine di pagamento e dei documenti. Sono pagine di una persona o di una prenotazione in corso.
+- I motori di ricerca possono mostrare le pagine di Gestionale, le guide e i calcolatori per comune, il portale Cerca casa senza filtri e le pagine pubbliche dei singoli host. Ogni sito di prenotazione con almeno una casa pubblicata compare nelle mappe del sito (sitemap).
+- CasaZen chiede ai motori di ricerca di escludere i risultati con filtri o date, le pagine di accesso e dell’app, il check-in, il portale ospite, il benvenuto via QR, «Le mie prenotazioni», le richieste, le conferme, le cancellazioni, i pagamenti e i documenti.
 - Per ogni sito e per ogni casa, titolo e descrizione che compaiono nei motori di ricerca e quando condividi il link vengono da te: il titolo del sito è «Nome — Prenota direttamente», e per la descrizione si usa lo slogan del sito (primi 155 caratteri) oppure, per una casa, la descrizione della casa. Scrivere bene lo slogan (Personalizzare l'aspetto del sito) e la descrizione di una casa (Immobili) aiuta a farti trovare.
 - Un ambiente di prova o di test di CasaZen non è indicizzato per niente.
 
@@ -9167,7 +9168,7 @@ Come prepari QR, pubblici e campagne: Routine AI, ospiti e marketing.
 #### Leggere la guida del tuo comune
 
 Ti serve: niente account; il nome del comune. Va bene dal telefono.
-1. Apri Guide nel menu del sito di CasaZen (/p/affitti-brevi).
+1. Scegli Gestionale, poi Guide (/p/affitti-brevi).
 2. Sotto «Guide per comune» scegli il tuo comune.
 3. Leggi la guida e controlla la data di aggiornamento.
 4. Per verificare importi e regole, usa sempre le fonti ufficiali che la guida cita e il sito del Comune.
@@ -9186,16 +9187,17 @@ Il risultato è una stima: non è un conteggio ufficiale.
 #### Cercare una casa dal sito di CasaZen
 
 Puoi cercare dal telefono o dal computer, senza creare un account.
-1. Nella pagina iniziale compila Destinazione, Arrivo, Partenza e Ospiti, poi premi Cerca. Puoi anche aprire Cerca casa (/search) nell’intestazione.
-2. Confronta le case disponibili e il prezzo dell’intero soggiorno.
-3. Apri la scheda per andare al sito dell’host, dove scegli le date, paghi e ricevi la conferma (Come prenota un ospite dal tuo sito).
-Se non trovi nulla, cambia le date o il luogo: compaiono solo le case pubblicate e libere in quei giorni.
+1. Scegli Cerca casa (/search) in alto. Sul telefono tocca la barra di ricerca per aprire le opzioni.
+2. In Dove scegli la destinazione, in Quando indica arrivo e partenza e in Chi indica il numero di ospiti.
+3. Premi Cerca sul computer o Cerca disponibilità sul telefono. Usa i filtri per restringere i risultati e confronta il prezzo dell’intero soggiorno.
+4. Apri la scheda della casa e completa la prenotazione sul sito dell’host (Come prenota un ospite dal tuo sito).
+Se non trovi un alloggio, prova altre date, cambia destinazione o rimuovi un filtro.
 
 #### Le pagine del sito di CasaZen
 
-Ti serve: solo un browser, anche del telefono: nessun account.
-1. Apri la pagina iniziale di CasaZen. Sotto il modulo di ricerca, Scopri il gestionale con AI porta alla sezione per gli host.
-2. Apri Gestionale per esplorare i moduli, l’AI e le automazioni, gli affitti brevi o lunghi e i servizi per i fornitori. Sul telefono apri prima Menu.
+Puoi esplorare il gestionale anche senza un account.
+1. Apri la pagina iniziale di CasaZen. Se sei nel portale degli alloggi, scegli Gestionale in alto.
+2. Apri Prodotto per esplorare i moduli, l’AI e le automazioni, gli affitti brevi o lunghi e i servizi per i fornitori. Sul telefono apri prima Menu.
 3. Per consultare le guide comunali scegli Guide. Per conoscere i canoni o confrontare i moduli scegli Prezzi.
 4. Con «Richiedi un invito» chiedi l’accesso. Dove compare «Accedi» puoi entrare con il tuo account.
 
@@ -9210,7 +9212,7 @@ Ti serve: solo un browser, anche del telefono: nessun account.
 #### Flusso: dal comune alla prenotazione di una casa
 
 1. Un host o un ospite cerca «affitti brevi» di un comune: trova la guida del comune.
-2. CasaZen mostra nella guida le case pubblicate di quel comune («Case disponibili a …»).
+2. L’ospite apre «Case disponibili a …» in fondo alla guida per vedere le case pubblicate in quel comune.
 3. L'ospite apre una casa e arriva al sito dell'host.
 4. L'ospite prenota: Sito di prenotazione.
 5. L'host riceve la prenotazione: Prenotazioni e calendario.
@@ -9249,11 +9251,11 @@ In fondo al tuo sito di prenotazione, voce «Informativa privacy»: l'hai scritt
 
 #### Voglio prenotare una casa vacanza: dove vado?
 
-Apri Cerca casa oppure usa il modulo in pagina iniziale. Inserisci la destinazione, le date e il numero di ospiti. Scegli una casa e completa la prenotazione sul sito dell’host (Cercare una casa dal sito di CasaZen).
+Scegli Cerca casa in alto. Indica la destinazione, le date e il numero di ospiti. Scegli un alloggio e completa la prenotazione sul sito dell’host (Cercare una casa dal sito di CasaZen).
 
 #### Posso provare CasaZen senza creare un account?
 
-Sì. Apri «Prova la demo» nell’intestazione o nel menu «Gestionale» per esplorare il gestionale con dati di esempio.
+Sì. Scegli Gestionale e apri Prova la demo nell’intestazione o nel menu Prodotto per esplorare CasaZen con dati di esempio.
 
 #### Il sito dice «solo su invito»: come entro?
 

@@ -53,7 +53,7 @@
 - [Sito di prenotazione](/guida/sito-prenotazione.html): Il sito pubblico dove i tuoi ospiti vedono le case, scelgono le date, pagano con la carta e prenotano senza commissioni. Cosa serve prima di condividerlo (Stripe, documenti privacy e termini), come lo controlli e lo personalizzi, e cosa vede e riceve l'ospite.
 - [Dominio, widget e plugin WordPress](/guida/dominio-incorpora.html): Come dare al tuo sito di prenotazione un indirizzo tuo (sottodominio o dominio personalizzato), come metterlo dentro il sito che hai già con i widget da incollare o con il plugin per WordPress, e cosa passa dal tuo dominio. Ti serve? Non per cominciare.
 - [Portale ospite](/guida/portale-ospite.html): La pagina personale che ogni ospite riceve per il suo soggiorno: check-in online, guida della casa, servizi, chat, pagamenti, documenti e recensione, in cinque lingue. Come la prepari, come mandi il link, cosa vede l'ospite e quando, e cosa vedi tu delle sue azioni.
-- [Sito pubblico di CasaZen, cercare una casa, guide per comune, demo e documenti legali](/guida/pagine-pubbliche.html): Le pagine che chiunque può aprire senza accedere: il sito di presentazione di CasaZen, la ricerca delle case, le guide per comune e il calcolo della tassa di soggiorno, i documenti legali e le pagine di servizio degli ospiti. Cosa pubblica CasaZen, cosa controlli tu e cosa trovano i motori di ricerca.
+- [Sito pubblico di CasaZen, cercare una casa, guide per comune, demo e documenti legali](/guida/pagine-pubbliche.html): Scegli Gestionale per scoprire i moduli, i prezzi e le guide per comune. Scegli Cerca casa per trovare un alloggio e prenotare direttamente con l’host. Scopri anche come consultare i documenti legali e quali pagine compaiono sui motori di ricerca.
 
 ## App mobile
 

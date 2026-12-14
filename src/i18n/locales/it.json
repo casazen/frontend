@@ -24433,12 +24433,7 @@
     "portal": {
       "title": "Dove vuoi soggiornare?",
       "direct": "Scegli la tua casa vacanze e prenota direttamente con l’host.",
-      "places": "Destinazioni con alloggi",
-      "management": "Gestionale",
-      "guides": "Guide agli affitti brevi",
-      "allGuides": "Tutte le guide",
-      "localGuide": "Affitti brevi a {{comune}}",
-      "tax": "Imposta di soggiorno a {{comune}}"
+      "places": "Destinazioni con alloggi"
     },
     "card": {
       "host": "Prenoti con {{host}}"
@@ -24725,7 +24720,7 @@
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
-          "Sul sito apri «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi il canone più basso per quella capienza, senza extra, e il canone Agency per la gestione conto terzi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
+          "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi il canone più basso per quella capienza, senza extra, e il canone Agency per la gestione conto terzi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
           "Per gli affitti brevi, tutti i piani includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica, dove il servizio è attivo e con il consenso dell’ospite. Il Channel Manager è incluso in Scale e Agency. Su Pro costa 19 € al mese più 4 € per immobile, IVA esclusa."
         ]
@@ -29566,7 +29561,7 @@
       },
       "title": "Il PMS per affitti",
       "accent": "con l’AI al centro.",
-      "intro": "Gestisci affitti brevi e lunghi in un solo calendario. L’AI prepara le risposte agli ospiti e organizza le pulizie al check-out.",
+      "intro": "Con CasaZen gestisci affitti brevi e lunghi in un solo calendario. L’AI prepara le risposte agli ospiti e organizza le pulizie al check-out.",
       "channels": "Collega i tuoi portali con il Channel Manager",
       "monthly": "{{price}} al mese",
       "vat": "+ IVA",
@@ -29581,7 +29576,8 @@
       "directory": "I moduli di CasaZen",
       "compare": "Confronta tutte le funzionalità",
       "close": "Chiudi",
-      "tiers": "AI inclusa in Scale, opzionale su Pro e Agency."
+      "tiers": "AI inclusa in Scale, opzionale su Pro e Agency.",
+      "calculate": "Calcola il prezzo"
     },
     "modules": {
       "ai": {
@@ -29733,8 +29729,8 @@
     },
     "meta": {
       "home": {
-        "title": "CasaZen | Case in affitto e gestionale AI per host",
-        "description": "Trova case vacanze e prenota direttamente con gli host. Gestisci i tuoi affitti con il PMS CasaZen, l’AI e il Channel Manager. Consulta le guide per comune."
+        "title": "CasaZen | Gestionale per affitti brevi e lunghi con AI",
+        "description": "Gestisci prenotazioni, ospiti, canali e pulizie con il PMS CasaZen. Scopri le automazioni AI, confronta i piani e calcola il prezzo per i tuoi appartamenti."
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
@@ -30079,22 +30075,6 @@
       "finalCta": {
         "title": "Vuoi provare CasaZen?",
         "text": "Per ora si entra solo su invito. Scrivici e ti ricontattiamo."
-      },
-      "search": {
-        "checkin": "Arrivo",
-        "checkout": "Partenza",
-        "guests": "Ospiti",
-        "guestsCount_one": "{{count}} ospite",
-        "guestsCount_other": "{{count}} ospiti",
-        "submit": "Cerca",
-        "text": "Scegli il tuo soggiorno e prenota direttamente con chi ti ospita.",
-        "title": "Trova la tua casa",
-        "where": "Destinazione",
-        "wherePlaceholder": "Dove vuoi andare?",
-        "accent": "lontano da casa.",
-        "host": "Gestisci appartamenti?",
-        "discover": "Scopri il gestionale con AI",
-        "all": "Esplora tutte le case"
       },
       "channels": {
         "title": "Si collega a Booking.com, Airbnb, Vrbo, Expedia e a molti altri canali",
@@ -30520,7 +30500,7 @@
       "nav": {
         "label": "Menu principale",
         "home": "CasaZen, pagina iniziale",
-        "solutions": "Gestionale",
+        "solutions": "Prodotto",
         "overview": "CasaZen per host",
         "shortRent": "Affitti brevi",
         "longRent": "Affitti lunghi",
@@ -30534,7 +30514,9 @@
         "switchLanguage": "English",
         "switchLanguageLabel": "Passa all'inglese",
         "menu": "Menu",
-        "closeMenu": "Chiudi il menu"
+        "closeMenu": "Chiudi il menu",
+        "areas": "Siti CasaZen",
+        "management": "Gestionale"
       },
       "cta": {
         "demo": "Prova la demo",
