@@ -1090,7 +1090,7 @@ Nota: se l'elenco non si carica vedi «Impossibile caricare gli immobili»: prem
 Subito dopo la registrazione CasaZen ti mostra un modulo breve, «Aggiungi il tuo primo immobile». Ti serve: il nome che vuoi dare alla casa, il Paese (Italia o Svizzera), il suo indirizzo con numero civico, il comune (in Svizzera la località), il numero massimo di ospiti e il prezzo per notte.
 1. Scrivi il nome in «Come si chiama?», per esempio «Appartamento Duomo».
 2. Scegli il «Paese». Per una casa in Italia scegli il «Comune» dall'elenco; per una casa in Svizzera scegli la località da «CAP e località (elenco ufficiale)»: il CAP si compila da solo. Poi scrivi l'«Indirizzo» (via e numero civico, per esempio «Via Roma 123») e, se manca, il «CAP».
-3. Scrivi «Ospiti max» (quante persone al massimo) e «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
+3. In «Ospiti max» scrivi la capienza o usa i pulsanti − e + per scegliere da 1 a 100 persone. Inserisci il «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
 4. Premi «Crea immobile e continua». L'immobile viene creato e CasaZen ti guida a completare il resto (foto, CIN, pagamenti) un passo alla volta.
 5. Se preferisci inserire tutto subito, premi «Preferisco inserire tutti i dettagli ora»: si apre la procedura completa.
 Errori frequenti: «Scegli il comune dall'elenco» (il comune va scelto dall'elenco ufficiale), «Scegli la località svizzera dall'elenco» (per una casa in Svizzera la località va scelta dall'elenco ufficiale) ed «Esiste già un immobile con questo indirizzo» (se sono appartamenti diversi dello stesso edificio, indica l'interno o la scala).
@@ -1982,7 +1982,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 
 Ti serve: il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza. Con le impostazioni iniziali lo fa CasaZen alla fine del giorno di arrivo. Se vuoi farlo tu:
 1. Apri la prenotazione (stato «Confermata»).
-2. Premi «Registra arrivo» sulla riga o nella scheda e conferma.
+2. Se hai scelto «In automatico», la scheda mostra quando CasaZen registrerà l’arrivo. Non devi confermare nulla. Se hai scelto «Lo fai tu», premi «Registra arrivo» e conferma.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. Se l'ospite non arriva, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» (Segnare che l'ospite non è arrivato): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali (Regime fiscale e documenti fiscali).
 

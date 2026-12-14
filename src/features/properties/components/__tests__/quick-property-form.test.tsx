@@ -44,6 +44,19 @@ describe('QuickPropertyForm', () => {
   });
   afterEach(cleanup);
 
+  it('keeps typed capacity and guest controls in sync without submitting', () => {
+    const { onSubmit } = renderForm('short-rent');
+    const more = screen.getByRole('button', { name: /Aumenta/i });
+    const less = screen.getByRole('button', { name: /Diminuisci/i });
+    fireEvent.click(less);
+    expect(less).toBeDisabled();
+    fill('maxGuests', '99');
+    fireEvent.click(more);
+    expect(document.getElementById('maxGuests')).toHaveValue(100);
+    expect(more).toBeDisabled();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('shortRent_SendsOnlyWhatTheApiNeedsWithTheSameDefaultsAsTheFullForm', async () => {
     const { onSubmit } = renderForm('short-rent');
 

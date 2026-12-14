@@ -159,7 +159,7 @@ Una richiesta compare in «Da confermare» solo dopo che l'ospite ha confermato 
 ### Registrare l'arrivo di un ospite
 **Ti serve:** il permesso di modificare «Prenotazioni e calendario» e una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza. Con le impostazioni iniziali lo fa CasaZen alla fine del giorno di arrivo. Se vuoi farlo tu:
 1. Apri la prenotazione (stato «Confermata»).
-2. Premi «Registra arrivo» sulla riga o nella scheda e conferma.
+2. Se hai scelto «In automatico», la scheda mostra quando CasaZen registrerà l’arrivo. Non devi confermare nulla. Se hai scelto «Lo fai tu», premi «Registra arrivo» e conferma.
 3. CasaZen ti dice se i dati degli ospiti per Alloggiati Web sono completi (per un immobile in Svizzera, quelli per la notifica alla polizia del cantone). Se mancano puoi registrare l'arrivo lo stesso e completarli subito dopo con «Completa i dati degli ospiti» (per modificare i dati degli ospiti serve il permesso di inviare i dati degli ospiti, lo stesso di Alloggiati Web).
 
 La prenotazione passa a «Check-in effettuato». Se registri l'arrivo dopo il giorno previsto, il termine per Alloggiati Web resta calcolato dal giorno di check-in; in Svizzera resta da fare la notifica degli ospiti del giorno di check-in. **Se l'ospite non arriva**, segnalalo il giorno stesso dal check-in guidato con «L'ospite non è arrivato» ([[ospiti-checkin#segnare-che-l-ospite-non-e-arrivato]]): una volta registrato l'arrivo (da te o da CasaZen a fine giornata) non si può più segnare, e il soggiorno prosegue come uno normale anche per i documenti fiscali ([[fisco-documenti]]).

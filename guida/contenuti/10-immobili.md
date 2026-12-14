@@ -86,7 +86,7 @@ La **scheda di sicurezza** (estintori e rilevatori) è un tuo obbligo di legge, 
 Subito dopo la registrazione CasaZen ti mostra un modulo breve, «Aggiungi il tuo primo immobile». **Ti serve:** il nome che vuoi dare alla casa, il Paese (Italia o Svizzera), il suo indirizzo con numero civico, il comune (in Svizzera la località), il numero massimo di ospiti e il prezzo per notte.
 1. Scrivi il nome in «Come si chiama?», per esempio «Appartamento Duomo».
 2. Scegli il «Paese». Per una casa in Italia scegli il «Comune» dall'elenco; per una casa in Svizzera scegli la località da «CAP e località (elenco ufficiale)»: il CAP si compila da solo. Poi scrivi l'«Indirizzo» (via e numero civico, per esempio «Via Roma 123») e, se manca, il «CAP».
-3. Scrivi «Ospiti max» (quante persone al massimo) e «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
+3. In «Ospiti max» scrivi la capienza o usa i pulsanti − e + per scegliere da 1 a 100 persone. Inserisci il «Prezzo per notte» (in euro per una casa in Italia, in franchi svizzeri per una casa in Svizzera). I campi con l'asterisco (*) sono obbligatori. Il prezzo potrai cambiarlo in ogni momento e aggiungere tariffe stagionali.
 4. Premi «Crea immobile e continua». L'immobile viene creato e CasaZen ti guida a completare il resto (foto, CIN, pagamenti) un passo alla volta.
 5. Se preferisci inserire tutto subito, premi «Preferisco inserire tutti i dettagli ora»: si apre la procedura completa.
 

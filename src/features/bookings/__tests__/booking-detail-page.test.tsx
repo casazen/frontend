@@ -484,6 +484,19 @@ describe('BookingDetailPage', { timeout: 20000 }, () => {
     expect(await screen.findByTestId('open-checkout-wizard', undefined, WAIT)).toBeInTheDocument();
   });
 
+  it('explains automatic arrivals without asking the host to register them', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['org-settings', 'booking-flow'], { arrivalMode: 'Automatic' });
+    vi.mocked(bookingsApi.getById).mockResolvedValue(booking({
+      status: 'Confirmed', checkInDate: stayDay(0), checkOutDate: stayDay(2),
+    }));
+    renderPage(`/app/short-rent/bookings/${BOOKING_ID}?tab=guest`, client);
+    const step = await screen.findByTestId('booking-next-step', undefined, WAIT);
+    expect(step).toHaveAttribute('data-next-step', 'arrivalAutomatic');
+    expect(within(step).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(step).queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('BookingDetailPage_ConfirmedStayRegisteredLate_RegistersTheArrivalAndWarnsAboutMissingGuestData', async () => {
     const stay = { checkInDate: stayDay(-1), checkOutDate: stayDay(2) };
     vi.mocked(bookingsApi.getById)

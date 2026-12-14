@@ -9,7 +9,6 @@ import { PageHeader } from '@/components/layout/page-header';
 import type { PageHeaderMenuItem } from '@/components/layout/page-header-actions';
 import { InfoCard, PlainSection } from '@/components/shared/calm';
 import { DemoTourContact } from '@/components/shared/demo-tour-contact';
-import { AskArrivalInstructionsButton } from '@/features/assistant/ask/ask-trigger';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ErrorState } from '@/components/shared/error-state';
 import { Monogram } from '@/components/shared/monogram';
@@ -302,10 +301,10 @@ export function BookingDetailPage() {
                           <WhatsAppButton phone={booking.guest?.phone} size="sm" />
                         </div>
                       )}
-                      <AskArrivalInstructionsButton propertyId={booking.propertyId} />
                       <DemoTourContact />
                     </CheckInLinkPanel>
                   </InfoCard>}
+                  {canCheckIn && nextStep}
                   {compliance && <BookingComplianceSection booking={booking} />}
                 </div>
                 <div className="min-w-0 space-y-4">
