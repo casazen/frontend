@@ -59,6 +59,7 @@ export type FeatureFlagKey =
   | 'askActions'
   | 'staySupplements'
   | 'paymentRecovery'
+  | 'ownerMandateRepresentation'
   | 'ownerSettlementRules'
   | 'checkInSoftOptIn';
 
@@ -373,6 +374,7 @@ export const DEFAULT_FEATURE_FLAGS: FeatureFlags = {
    * VAT of a fixed monthly charge, the rounding of the withholding per stay and the payment slip of a payout. While it is off none of it is drawn, nothing asks
    * the server and the backend answers 404 to every one of those endpoints.
    */
+  ownerMandateRepresentation: false,
   ownerSettlementRules: false,
   paymentRecovery: false,
   /**
