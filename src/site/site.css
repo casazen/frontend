@@ -24,6 +24,10 @@
 @import "./styles/cz-sbx.css";
 @import "./styles/cz-pillar.css";
 @import "./styles/cz-reach.css";
+@import "./styles/cz-pricing.css";
+@import "./styles/cz-calculator.css";
+@import "./styles/cz-overview.css";
+@import "./styles/cz-modules.css";
 @source "./";
 
 @theme inline {
@@ -104,7 +108,7 @@ html {
 }
 
 /*
- * On phones a few long lists (plans, booking-site examples, channel categories) become one row that scrolls sideways with snap,
+ * On phones a few long lists (booking-site examples, channel categories) become one row that scrolls sideways with snap,
  * the next item peeking in, so the page stays short. From 640 px they are the normal grid or wrapping row again.
  */
 @media (max-width: 639px) {
@@ -127,78 +131,6 @@ html {
 
   .cz-snap-row > li {
     width: 84%;
-  }
-
-  /* A view() timeline inside a sideways scroller has no vertical progress: the cards are shown as they are. */
-  .cz-snap-row > .cz-reveal {
-    animation: none;
-  }
-}
-
-/*
- * Depth of the pricing cards (`components/ai-sections.tsx`): CSS transforms only. The pointer writes `--cz-tilt-x` and
- * `--cz-tilt-y` (`use-tilt.ts`); the scroll reveals the cards where the browser supports scroll-driven animations. Under
- * `prefers-reduced-motion` nothing moves. The 3D of the other bands lives in their own stylesheets under `styles/`.
- */
-.cz-ai-gradient {
-  color: var(--terra-700);
-}
-
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .cz-ai-gradient {
-    /* terra-700 (6.1 on cream) to ametista-800 (8.9): both pass AA for large text at every point of the gradient. */
-    background-image: linear-gradient(100deg, var(--terra-700) 10%, var(--terra-800) 45%, var(--ametista-800) 95%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-@media (forced-colors: active) {
-  .cz-ai-gradient {
-    background: none;
-    color: CanvasText;
-  }
-}
-
-.cz-3d-tilt {
-  --cz-tilt-x: 0deg;
-  --cz-tilt-y: 0deg;
-  perspective: 900px;
-}
-
-.cz-3d-tilt__body {
-  transform: rotateX(var(--cz-tilt-x)) rotateY(var(--cz-tilt-y));
-  transition: transform 250ms ease-out;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .cz-reveal {
-      animation: cz-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-
-  /* Without scroll-driven animations (Firefox, Safari before 26) the same rise plays once, when the card comes into view (`use-play-on-view.ts`). */
-  @supports not (animation-timeline: view()) {
-    .cz-reveal[data-play] {
-      animation: cz-reveal 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-    }
-  }
-
-  @keyframes cz-reveal {
-    from {
-      opacity: 0;
-      transform: perspective(900px) translateY(2.5rem) rotateX(14deg);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cz-3d-tilt__body {
-    transition: none;
   }
 }
 

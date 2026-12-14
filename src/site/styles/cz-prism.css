@@ -7,7 +7,7 @@
 .cz-prism-band {
   position: relative;
   overflow-x: clip;
-  background: var(--cream-100);
+  background: #fff;
 }
 
 .cz-prism-band [data-area='short'] {
@@ -57,10 +57,9 @@
 .cz-prism-title {
   margin: 0;
   color: var(--ink-800);
-  font-family: var(--cz-font-display);
-  font-size: var(--cz-band-h2);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(2rem,4vw,2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
   line-height: 1.1;
   text-wrap: balance;
 }
@@ -577,29 +576,6 @@
 
   .cz-prism-note {
     flex-basis: auto;
-  }
-}
-
-/*
- * From 80rem there is room for a white card pulled 4rem over the hero (site-pages-content.tsx): only the card overlaps it, the
- * band's colour starts below. The card is 75rem wide with 2.75rem of padding, so its content starts on the same edge as the
- * 72rem container of the other bands.
- */
-@media (min-width: 80rem) {
-  .cz-prism-band {
-    padding-bottom: 5rem;
-    background: linear-gradient(to bottom, transparent 4rem, var(--cream-100) 4rem);
-  }
-
-  .cz-prism-card {
-    max-width: 75rem;
-    padding: 3rem 2.75rem;
-    border-radius: 2rem;
-    background: #fff;
-    box-shadow:
-      0 0 0 1px rgb(23 44 46 / 0.06),
-      0 48px 96px -56px rgb(23 44 46 / 0.5),
-      0 16px 32px -24px rgb(23 44 46 / 0.2);
   }
 }
 

@@ -600,7 +600,7 @@ test.describe('Aligned cards', () => {
   });
 
   test.describe('Public site (src/site)', () => {
-    async function openSitePage(page: Page, id: 'home' | 'features' | 'suppliers'): Promise<void> {
+    async function openSitePage(page: Page, id: 'home' | 'shortRent' | 'features' | 'suppliers'): Promise<void> {
       await page.route('**/__site/*', async (route) => {
         const url = new URL(route.request().url());
         const response = await route.fetch({ url: new URL('/site.html', url).toString() });
@@ -634,28 +634,26 @@ test.describe('Aligned cards', () => {
       await expectAligned(firstRow, 'card', 'bottom');
     });
 
-    test('the cards of the features page start their lists at the same height', async ({ page }) => {
+    test('all modules show plan terms and align their prices and expandable lists by row', async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openSitePage(page, 'features');
 
       const cards = page.locator('div.grid > div:has(> h2)');
-      await expect(cards).toHaveCount(7);
-      // The first row: the text of the first card is made long and the one of the third short (on how many lines the copy wraps
-      // depends on the font), so that the lists below them can only line up if the cards are rows of the same grid.
-      const firstRow = [0, 1, 2].map((index) => cards.nth(index));
-      await setText(firstRow[0].locator('p').first(), 'Un testo lungo, scritto apposta per occupare più righe di quello della terza scheda e di quello della seconda.');
-      await setText(firstRow[2].locator('p').first(), 'Breve.');
-      expect(await linesOf(firstRow[0].locator('p').first())).toBeGreaterThan(await linesOf(firstRow[2].locator('p').first()));
+      await expect(cards).toHaveCount(16);
+      await expect(cards.locator('.cz-module-plan')).toHaveCount(16);
+      await expect(cards.locator('details.cz-resources')).toHaveCount(7);
+      const row = ['crm', 'operations', 'compliance'].map((id) => page.locator(`div.grid > #${id}`));
+      const description = row.map((card) => card.locator('p').first());
+      await setText(description[0], 'Un testo lungo, scritto apposta per occupare più righe di quello della terza scheda e di quello della seconda.');
+      await setText(description[2], 'Breve.');
+      expect(await linesOf(description[0])).toBeGreaterThan(await linesOf(description[2]));
 
-      await expectAligned(
-        firstRow.map((card) => card.locator('ul')),
-        'list',
-      );
-      await expectAligned(
-        firstRow.map((card) => card),
-        'card',
-        'bottom',
-      );
+      const expandable = row.slice(1);
+      for (const card of expandable) await card.locator('summary').click();
+      await expectAligned(row.map((card) => card.locator('.cz-module-plan')), 'plan terms');
+      await expectAligned(expandable.map((card) => card.locator('summary')), 'details');
+      await expectAligned(expandable.map((card) => card.locator('ul')), 'list');
+      await expectAligned(row, 'card', 'bottom');
     });
 
     test('three cards are three across from a tablet', async ({ page }) => {

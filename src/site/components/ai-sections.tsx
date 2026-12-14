@@ -1,122 +1,176 @@
-import { Building2, Check, Sparkles } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { ArrowRight, Check, ChevronDown, Columns3, LayoutGrid, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
+import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan, type SitePlanId } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { Section } from './site-blocks';
-import { usePlayOnView } from './use-play-on-view';
-import { useTilt } from './use-tilt';
+import { changePlan, EXAMPLE, type Scenario } from '../site-estimate';
+import { PlanComparison } from './plan-comparison';
+import { SavingsCalculator } from './savings-calculator';
 
-const PLAN_POINTS = ['point1', 'point2', 'point3'] as const;
+const FIXED_PLANS = SITE_PLANS.filter((plan) => plan.id !== 'agency');
 
-function TiltCard({ children, className = '' }: { children: ReactNode; className?: string }) {
-  const ref = useTilt<HTMLDivElement>(6);
+function PlanInvite({ legal, name }: { legal: SiteLegal; name: string }) {
+  const { t } = useTranslation();
+  const href = inviteHref(legal.email, t('site.pricing.inviteSubject', { name }));
+  return href ? (
+    <a className="cz-pricing-invite" href={href} aria-label={t('site.pricing.inviteLabel', { name })}>
+      {t('site.invite.cta')}
+    </a>
+  ) : null;
+}
+
+interface PlanProps {
+  legal: SiteLegal;
+  onCalculate: (plan: SitePlanId) => void;
+}
+
+function PlanAction({ legal, plan, onCalculate }: PlanProps & { plan: SitePlanId }) {
+  const { t } = useTranslation();
+  const name = t(`site.pricing.plans.${plan}.name`);
   return (
-    <div ref={ref} className={`cz-3d-tilt ${className}`}>
-      <div className="cz-3d-tilt__body h-full">{children}</div>
+    <>
+      <button className="cz-choose-plan" type="button" onClick={() => onCalculate(plan)} aria-label={t('site.calc.choose', { name })}>
+        {t('site.calc.simulate')} <ArrowRight size={16} aria-hidden="true" />
+      </button>
+      <PlanInvite legal={legal} name={name} />
+    </>
+  );
+}
+
+function PlanCard({ plan, legal, onCalculate }: PlanProps & { plan: SitePlan }) {
+  const { t, i18n } = useTranslation();
+  const name = t(`site.pricing.plans.${plan.id}.name`);
+  const features = [
+    plan.properties === null
+      ? t('site.pricing.unlimited')
+      : t('site.pricing.capacity', { properties: plan.properties, seats: plan.seats }),
+    t(`site.pricing.plans.${plan.id}.feature`),
+    t(`site.pricing.plans.${plan.id}.extra`),
+  ];
+
+  return (
+    <li className="cz-plan" data-featured={plan.featured}>
+      <div className="cz-plan-name">
+        <h3>{name}</h3>
+        {plan.featured && <span>{t('site.pricing.popular')}</span>}
+      </div>
+      <p className="cz-plan-price">
+        <strong>{formatEuro(plan.monthly, i18n.language)}</strong> {t('site.pricing.perMonth')}
+      </p>
+      <ul className="cz-plan-features">
+        {features.map((feature) => (
+          <li key={feature}>
+            <Check aria-hidden="true" size={18} strokeWidth={2.5} />
+            {feature}
+          </li>
+        ))}
+      </ul>
+      <PlanAction legal={legal} plan={plan.id} onCalculate={onCalculate} />
+    </li>
+  );
+}
+
+function AgencyPlan({ legal, onCalculate }: PlanProps) {
+  const { t, i18n } = useTranslation();
+  const name = t('site.pricing.plans.agency.name');
+  const minimum = formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language);
+  return (
+    <div className="cz-agency">
+      <div>
+        <h3>{name}</h3>
+        <p>{t('site.pricing.plans.agency.feature')}</p>
+      </div>
+      <details>
+        <summary>
+          <span>
+            <strong>{t('site.pricing.agencyMinimum', { minimum })}</strong>
+            <span>{t('site.pricing.agencyRates')}</span>
+          </span>
+          <ChevronDown aria-hidden="true" size={18} />
+        </summary>
+        <dl>
+          <div>
+            <dt>{t('site.pricing.upTo', { to: AGENCY_BANDS[0].from - 1 })}</dt>
+            <dd>{t('site.pricing.total', { minimum })}</dd>
+          </div>
+          {AGENCY_BANDS.map((band) => (
+            <div key={band.from}>
+              <dt>{t('site.pricing.band', { from: band.from, to: band.to })}</dt>
+              <dd>{t('site.pricing.perUnit', { price: formatEuro(band.monthly, i18n.language) })}</dd>
+            </div>
+          ))}
+          <div>
+            <dt>{t('site.pricing.from', { from: AGENCY_QUOTE_FROM })}</dt>
+            <dd>{t('site.pricing.quote')}</dd>
+          </div>
+        </dl>
+        <p>{t('site.pricing.agencyNote')}</p>
+      </details>
+      <div className="cz-agency-actions"><PlanAction plan="agency" legal={legal} onCalculate={onCalculate} /></div>
     </div>
   );
 }
 
-function PlanPrice({ plan }: { plan: SitePlan }) {
-  const { t, i18n } = useTranslation();
-  return (
-    <p className="mt-4 flex flex-wrap items-baseline gap-x-1.5">
-      {plan.id === 'agency' ? <span className="text-sm font-medium text-ink-500">{t('site.pricing.from')}</span> : null}
-      <span className="whitespace-nowrap font-display text-4xl font-semibold tracking-tight text-ink-800 lining-nums">{formatEuro(plan.monthly, i18n.language)}</span>
-      <span className="text-sm text-ink-500">{t(plan.id === 'agency' ? 'site.pricing.perUnitMonth' : 'site.pricing.perMonth')}</span>
-    </p>
-  );
+const VIEWS = { prezzi: LayoutGrid, confronto: Columns3, calcolatore: Sparkles } as const;
+type PricingView = keyof typeof VIEWS;
+const subscribe = (notify: () => void) => {
+  window.addEventListener('hashchange', notify);
+  return () => window.removeEventListener('hashchange', notify);
+};
+
+function currentView(): PricingView {
+  if (location.hash === '#confronto') return 'confronto';
+  if (location.hash === '#calcolatore') return 'calcolatore';
+  return 'prezzi';
 }
 
 export function PricingSection({ legal }: { legal: SiteLegal }) {
-  const { t, i18n } = useTranslation();
-  const href = inviteHref(legal.email, t('site.invite.subject'));
-  const plans = useRef<HTMLUListElement>(null);
-  usePlayOnView(plans, '.cz-reveal');
+  const { t } = useTranslation();
+  const active = useSyncExternalStore(subscribe, currentView, () => 'prezzi' as const);
+  const [scenario, setScenario] = useState<Scenario>(EXAMPLE);
+  const showTools = active !== 'prezzi';
+
+  function calculate(plan: SitePlanId) {
+    setScenario(previous => changePlan(previous === EXAMPLE && plan === 'starter'
+      ? { ...previous, properties: 1 } : previous, plan));
+    window.location.hash = 'calcolatore';
+    document.querySelector<HTMLButtonElement>('[data-view="calcolatore"]')?.focus({ preventScroll: true });
+  }
+
   return (
-    <div id="prezzi">
-      <Section title={t('site.pricing.title')} intro={t('site.pricing.intro')} tone="cream">
-        <ul ref={plans} className="cz-snap-row grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {SITE_PLANS.map((plan) => (
-            <li key={plan.id} className="cz-reveal" data-play="">
-              <TiltCard className="h-full">
-                <div
-                  className={`relative flex h-full flex-col rounded-[var(--cz-radius-panel)] border p-[var(--cz-panel-padding)] shadow-soft ${
-                    plan.featured ? 'border-terra-600 bg-white ring-2 ring-terra-600/30' : 'border-ink-700/15 bg-white'
-                  }`}
-                >
-                  <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-2xl font-semibold text-ink-800">{t(`site.pricing.plans.${plan.id}.name`)}</h3>
-                    {plan.featured ? (
-                      <span className="rounded-full bg-terra-600 px-2.5 py-1 text-xs font-semibold text-white">{t('site.pricing.popular')}</span>
-                    ) : null}
-                    {plan.aiIncluded ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-ametista-100 px-2.5 py-1 text-xs font-semibold text-ametista-800">
-                        <Sparkles aria-hidden="true" className="size-3.5" />
-                        {t('site.pricing.aiIncluded')}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-500">{t(`site.pricing.plans.${plan.id}.text`)}</p>
-                  <PlanPrice plan={plan} />
-                  <ul className="mt-5 space-y-2.5 text-[0.95rem] text-ink-600">
-                    {PLAN_POINTS.map((point) => (
-                      <li key={point} className="flex gap-2.5">
-                        <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terra-600" strokeWidth={2.5} />
-                        <span>{t(`site.pricing.plans.${plan.id}.${point}`, { quote: AGENCY_QUOTE_FROM })}</span>
-                      </li>
-                    ))}
-                    {plan.id === 'agency' ? (
-                      <li className="flex gap-2.5 lining-nums">
-                        <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-terra-600" strokeWidth={2.5} />
-                        <span>{t('site.pricing.agencyMinimum', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language) })}</span>
-                      </li>
-                    ) : null}
-                  </ul>
-                  <div className="mt-auto pt-6">
-                    {href ? (
-                      <a
-                        href={href}
-                        className={`inline-flex w-full items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terra-700 ${
-                          plan.featured ? 'border border-transparent bg-terra-600 text-white hover:bg-terra-800' : 'border border-ink-700/25 bg-white text-ink-800 hover:border-ink-700/60'
-                        }`}
-                      >
-                        {t('site.invite.cta')}
-                      </a>
-                    ) : null}
-                  </div>
-                </div>
-              </TiltCard>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <div className="rounded-2xl border border-ink-700/10 bg-white p-5">
-            <h3 className="flex items-center gap-2 font-semibold text-ink-800">
-              <Building2 aria-hidden="true" className="size-5 text-terra-600" />
-              {t('site.pricing.modulesTitle')}
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-500">{t('site.pricing.modulesText')}</p>
-          </div>
-          <ul className="space-y-2 text-sm leading-relaxed text-ink-500">
-            <li>{t('site.pricing.noteVat')}</li>
-            <li>
-              {t('site.pricing.noteAgency', { minimum: formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language), quote: AGENCY_QUOTE_FROM })}
-              <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 lining-nums">
-                {AGENCY_BANDS.map((band) => (
-                  <div key={band.from} className="flex gap-1">
-                    <dt>{t('site.pricing.band', { from: band.from, to: band.to })}</dt>
-                    <dd className="font-semibold text-ink-800">{formatEuro(band.monthly, i18n.language)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-            <li>{t('site.pricing.noteCommission')}</li>
-          </ul>
+    <section className="cz-pricing" id="prezzi" aria-labelledby="prezzi-title" data-cz-reach-stop="">
+      <span className="cz-tool-target" id="calcolatore" />
+      <span className="cz-tool-target" id="confronto" />
+      <div className="cz-pricing-inner">
+        <h2 id="prezzi-title">{t('site.pricing.title')}</h2>
+        <div className="cz-price-views" role="group" aria-labelledby="prezzi-title">
+          {(Object.keys(VIEWS) as PricingView[]).map(view => {
+            const Icon = VIEWS[view];
+            return (
+              <button key={view} type="button" data-view={view} aria-pressed={view === active}
+                onClick={() => { window.location.hash = view; }}>
+                <Icon size={18} aria-hidden="true" />{t(`site.calc.views.${view}`)}
+              </button>
+            );
+          })}
         </div>
-      </Section>
-    </div>
+        <div hidden={showTools}>
+          <p className="cz-pricing-note">{t('site.pricing.intro')}</p>
+          <ul className="cz-plans">
+            {FIXED_PLANS.map((plan) => <PlanCard key={plan.id} plan={plan} legal={legal} onCalculate={calculate} />)}
+          </ul>
+          <AgencyPlan legal={legal} onCalculate={calculate} />
+        </div>
+        {active === 'confronto' && (
+          <PlanComparison units={scenario.properties} onCalculate={calculate}
+            onUnits={properties => setScenario(previous => ({ ...previous, properties }))} />
+        )}
+        {active === 'calcolatore' && (
+          <SavingsCalculator scenario={scenario} update={setScenario} legal={legal} />
+        )}
+        {!legal.email && <p className="cz-pricing-note">{t('site.invite.notice')}</p>}
+      </div>
+    </section>
   );
 }

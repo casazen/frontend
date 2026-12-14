@@ -62,9 +62,9 @@ Non hai un invito? Puoi ottenerlo in due modi (passi in «Ottenere un invito a C
 Dopo la registrazione la pagina si chiama «Come vuoi usare CasaZen?» e ha cinque passaggi: Il tuo profilo, Piano e funzionalità, Riepilogo, Pagamento, Inizia. Sopra c'è la barra «Il tuo percorso»; su telefono vedi «Passaggio 2 di 5». I documenti legali non sono un passaggio a parte: li confermi tra il Riepilogo e il Pagamento (punto 3).
 1. Il tuo profilo. Scegli una di tre carte:
    - «Agenzia / Property manager»: gestisci strutture e appartamenti per conto di altri proprietari. Crei una nuova agenzia e paghi per camera.
-   - «Proprietario privato»: gestisci gli immobili di tua proprietà. Tariffe del piano, extra da Pro.
+   - «Proprietario privato»: gestisci gli immobili di tua proprietà. Puoi aggiungere i moduli fiscali da Starter e gli altri extra da Pro.
    - «Fornitore di servizi»: offri pulizie, manutenzione, check-in o altri servizi. Ti porta alla registrazione dei fornitori, che può essere aperta oppure solo su invito (vedi «Come si entra: invito o registrazione» e Area Fornitori, richieste, agenda, servizi e incassi).
-2. Piano e funzionalità. Rispondi a «Quali affitti vuoi gestire?»: «Affitti brevi», «Affitti lungo termine» o «Affitti brevi e lunghi». Poi scegli il piano (nome, prezzo, numero di immobili inclusi) e, dal piano Pro in su, gli extra. Le funzioni di base sono incluse. A destra vedi il riepilogo dei costi che si aggiorna mentre scegli.
+2. Piano e funzionalità. Rispondi a «Quali affitti vuoi gestire?»: «Affitti brevi», «Affitti lungo termine» o «Affitti brevi e lunghi». Poi scegli il piano (nome, prezzo, numero di immobili inclusi) e gli extra disponibili per quel piano. Le funzioni di base sono incluse. A destra vedi il riepilogo dei costi che si aggiorna mentre scegli.
 3. Riepilogo e documenti. Controlli profilo, area attiva, piano ed extra. Sotto il «Totale mensile» c'è scritto se il prezzo è «IVA esclusa» o «IVA inclusa». «Nulla si attiva prima della conferma del pagamento». Poi premi «Continua al pagamento» (per l'agenzia «Continua all'attivazione») e, prima di pagare, leggi e confermi i documenti legali: Termini di Servizio, Informativa Privacy, accordo sul trattamento dei dati (DPA) e la presa visione dell'elenco dei sub-responsabili. Sono obbligatori. C'è una conferma facoltativa per ricevere aggiornamenti e novità. Ogni documento ha il pulsante «Leggi il documento»; se il testo non è ancora pubblicato vedi «testo in preparazione». I documenti sono pubblici, senza accesso, nelle pagine «Documenti legali» (Termini di Servizio, Informativa Privacy, Data Processing Agreement e «Sub-responsabili del trattamento»), disponibili solo in italiano, con numero di versione e data di entrata in vigore.
 4. Pagamento. Inserisci Paese di fatturazione ed eventuale Partita IVA, poi «Vai al pagamento sicuro»: il pagamento avviene su Stripe, CasaZen non vede i dati della carta. L'accesso si attiva solo dopo la conferma del pagamento. Se torni da Stripe e la conferma non è ancora arrivata, vedi «Stiamo verificando il pagamento» e il pulsante «Verifica il pagamento».
 5. Inizia. Quando il pagamento è confermato premi «Entra e inizia la configurazione». Se non hai ancora immobili vieni portato a «Aggiungi il tuo primo immobile».
@@ -1460,7 +1460,7 @@ Se la licenza mostra già la funzione attiva su un immobile, quell'immobile non 
 
 #### Aggiungere un add-on di CasaZen
 
-Gli add-on di CasaZen (per esempio ricavi, CRM, fatturazione elettronica) non sono per immobile: si aggiungono a tutta l'organizzazione. Serve un abbonamento attivo, il piano Pro o superiore e il permesso di gestire la fatturazione.
+Gli add-on si attivano per tutta l'organizzazione. Il prezzo può dipendere dal numero di immobili. Servono un abbonamento attivo e il permesso di gestire la fatturazione. Ricavi e CRM sono disponibili da Pro. I moduli fiscali sono disponibili anche su Starter. Trovi limiti e prezzi in Account, persone, ruoli e piano.
 1. Apri il Marketplace e, in «Add-on dell'abbonamento», trova la scheda dell'add-on: mostra lo stato («Attivo» o «Non attivo»), il costo mensile (quota fissa e quota per immobile) e, se non si può acquistare, il motivo.
 2. Premi «Aggiungi all'abbonamento». Prima di confermare vedi il riepilogo del costo, calcolato sul numero dei tuoi immobili.
 3. Il costo mensile si somma al tuo abbonamento; per il periodo in corso paghi la parte proporzionale ai giorni rimasti, addebitata nella prossima fattura. L'importo è IVA esclusa.
@@ -9868,6 +9868,7 @@ Funzionalità: «Cosa vede» una persona; Cosa fa: Anteprima di menu e permessi,
 Funzionalità: Aree e immobili assegnati; Cosa fa: Limita dove lavora ogni persona; Dove si trova: Persone › «Aree e immobili»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare aree e immobili di una persona
 Funzionalità: Disattivare e riattivare; Cosa fa: Toglie e ridà l'accesso senza cancellare nulla; Dove si trova: Persone › «Disattiva» / «Riattiva»; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Disattivare e riattivare una persona
 Funzionalità: Immobili dell'account; Cosa fa: Vista unica degli immobili in affitto breve e lungo, con responsabile e stato; Dove si trova: Amministrazione › Immobili; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Assegnare il responsabile di un immobile
+Funzionalità: Confronto e Calcolatore AI; Cosa fa: Confronta inclusioni ed extra e stima costi e risparmio; Dove si trova: Sito CasaZen › Piani e prezzi; Chi può usarla: tutti; Disponibilità: Disponibile; Come si usa: Confrontare i piani e stimare il risparmio
 Funzionalità: Piano e limiti; Cosa fa: Piano scelto, immobili e posti usati, confronto piani; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Cambiare piano
 Funzionalità: Moduli e aree attive; Cosa fa: Funzioni extra e aree di gestione del piano; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Disponibile; Come si usa: Piano, limiti e moduli
 Funzionalità: Utilizzo dei moduli; Cosa fa: Credito AI del mese con ricarica, invii allo SDI del mese; Dove si trova: Amministrazione › Fatturazione; Chi può usarla: amministratore; Disponibilità: Su attivazione; Come si usa: Piano, limiti e moduli
@@ -9925,17 +9926,25 @@ Il piano ha un numero di posti (le persone). Occupano un posto le persone attive
 
 #### Piano, limiti e moduli
 
-I piani sono Starter, Pro, Scale e Agency.
-Piano: Starter; Immobili inclusi: fino a 3; Persone (posti): 2
-Piano: Pro; Immobili inclusi: fino a 50; Persone (posti): 10
-Piano: Scale; Immobili inclusi: illimitati; Persone (posti): illimitate
-Piano: Agency; Immobili inclusi: illimitati; Persone (posti): illimitate, si paga per camera
-Sono i limiti di base; la pagina «Fatturazione e piano» mostra sempre quelli reali della tua organizzazione («Immobili: X di Y», «Persone: X di Y»).
-- Se superi i limiti dell'immobile, non perdi nulla: gli immobili restano tutti, ma non puoi aggiungerne finché non rientri.
-- Moduli. Le funzioni a pagamento sono moduli: «Channel manager», «Prenotazioni dirette», «Adempimenti automatici», «Identificazione ospiti», «AI: agenti e assistente messaggi», «Interventi e fornitori», «Documenti fiscali», «Invio fatture allo SDI», «Prezzi e ricavi», «CRM e Marketing». Il Channel manager non è incluso in nessun piano: ha un canone mensile più un importo per ogni immobile. Il modulo AI riunisce agenti e assistente per i messaggi, è incluso in Scale e dà ogni mese un credito di utilizzo che non si accumula al mese dopo; se lo esaurisci puoi comprare una ricarica, valida fino a fine mese. Invio fatture allo SDI richiede «Documenti fiscali» e comprende un numero di invii al mese; gli invii in più si pagano a parte. Chi ha acquistato prima di questi cambi tiene i moduli e le inclusioni che aveva. Con la registrazione guidata il piano Starter non include nessun modulo: i moduli si aggiungono dal piano Pro in poi, e sotto «Confronta i piani» la pagina te lo ricorda (con i nomi «Adempimenti automatici», «Prenotazioni dirette», «Channel manager», «Interventi e fornitori») e dice che, senza il modulo, restano bloccati tra l'altro Alloggiati Web e ISTAT automatici, Stripe Connect, aspetto e dominio del sito, canali e interventi. Se una pagina richiede un modulo che non hai, vedi «Aggiungi questo modulo al tuo piano» con «Gestisci piano e moduli» (per chi è amministratore) o la richiesta di rivolgersi all'amministratore.
-- Aree di gestione. Aggiungere gli affitti brevi o le locazioni di lungo periodo alla tua attività è una scelta riservata al gestore del piano («Gestisci le aree attive»).
-- Agency. Si paga per camera, a fine mese, sulle unità vendibili attive almeno un giorno nel mese, con un minimo di 10 immobili fatturati (la registrazione lo ricorda con «Minimo fatturato: 10 immobili.»); da una certa soglia di unità serve un preventivo. I moduli pagati per immobile seguono invece il numero reale.
-- Prezzi. Sono quelli che vedi nella pagina, con IVA esclusa o inclusa come indicato. Un piano non ancora acquistabile mostra «Prezzo in definizione» e non si può scegliere.
+Il sito mostra questi prezzi mensili per i nuovi contratti, IVA esclusa. Non sono previste commissioni di attivazione. Prima di confermare, verifica disponibilità e importi nel catalogo e al pagamento. Se hai già un abbonamento, controlla le tue condizioni in Amministrazione › Fatturazione.
+Piano: Starter; Canone mensile: 29 €; Immobili: fino a 3; Persone (posti): 2
+Piano: Pro; Canone mensile: 79 €; Immobili: fino a 50; Persone (posti): 10
+Piano: Scale; Canone mensile: 199 €; Immobili: illimitati; Persone (posti): illimitate
+Piano: Agency; Canone mensile: da 110 €; Immobili: da 400 su preventivo; Persone (posti): illimitate
+Agency conta a fine mese le unità vendibili attive almeno un giorno. Applica la stessa tariffa a tutte le unità, con un minimo di 10 × 11 € per il canone. Fino a 49 immobili paghi 11 € per immobile, da 50 a 149 paghi 9,90 €, da 150 a 399 paghi 8,80 €. Gli extra seguono il numero reale di immobili.
+Pro, Scale e Agency includono Booking Engine, adempimenti, interventi e fornitori. Su Starter puoi scegliere Documenti fiscali e Invio fatture allo SDI già durante la registrazione, se disponibili nel catalogo. AI, Channel Manager, Booking Engine, adempimenti automatici, identificazione, prezzi e ricavi e CRM richiedono l’area Affitti brevi. Nella tabella «—» indica un modulo non disponibile.
+Modulo: Agenti AI e assistente messaggi; Starter: —; Pro: 29 €; Scale: incluso; Agency: 3,30 € per immobile
+Modulo: Channel Manager; Starter: —; Pro: 19 € + 4 € per immobile; Scale: 19 € + 4 € per immobile; Agency: incluso
+Modulo: Documenti fiscali; Starter: 9 €; Pro: 9 €; Scale: 9 €; Agency: inclusi
+Modulo: Invio fatture allo SDI; Starter: 12 €; Pro: 12 €; Scale: 12 €; Agency: 1,10 € per immobile
+Modulo: Prezzi e ricavi; Starter: —; Pro: 19 €; Scale: 19 €; Agency: 2,20 € per immobile
+Modulo: CRM e marketing; Starter: —; Pro: 15 €; Scale: 15 €; Agency: 1,10 € per immobile
+- Identificazione ospiti su Pro, Scale e Agency si paga a consumo. Ogni verifica costa 0,75 € più 0,20 € se usi NFC. Per includere la spesa nella stima seleziona il modulo e indica il numero di verifiche mensili.
+- Invio fatture allo SDI richiede «Documenti fiscali». Oltre gli invii mensili inclusi paghi a consumo.
+- AI comprende un credito mensile. Il credito residuo e le ricariche scadono a fine mese.
+- Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
+- Per controllare posti e immobili già usati, apri «Fatturazione e piano». Se una funzione è bloccata, segui «Gestisci piano e moduli» oppure chiedi all'amministratore. Un piano con «Prezzo in definizione» non è ancora acquistabile.
+- Chi gestisce il piano può aprire «Gestisci piano e moduli» e aggiungere affitti brevi o lunghi da «Gestisci le aree attive».
 - Accesso aperto. Se vedi questo avviso, per ora immobili, persone e dominio personalizzato seguono un piano più alto del tuo. I pagamenti non cambiano: un abbonamento già attivo continua a essere addebitato, un piano scelto ora si paga da subito e i moduli a pagamento restano quelli che hai acquistato. Quando l'accesso aperto finirà valgono i limiti del piano che paghi; CasaZen ti avvisa prima. Se i prezzi dei piani sono ancora in definizione, l'avviso lo dice: per ora i piani non si possono acquistare.
 
 #### Fatturazione dell'abbonamento
@@ -10080,6 +10089,13 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 
 1. Per aggiungere premi «Aggiungi un immobile» e scegli «Affitto breve» (serve il CIN) o «Affitto lungo» (contratti, canoni e scadenze). Si apre il modulo della sezione scelta (Immobili).
 2. Per eliminare apri il menu dell'immobile e scegli «Elimina l'immobile». Leggi cosa succede, scrivi ELIMINA e conferma.
+
+#### Confrontare i piani e stimare il risparmio
+
+1. Sul sito CasaZen apri Piani e prezzi › Confronto e inserisci il numero di immobili. Controlla cosa include ciascun piano e quanto costa ogni extra. Sul telefono puoi scegliere due piani da affiancare.
+2. Apri Calcolatore AI. Modifica l'esempio oppure descrivi la tua attività e premi «Compila con l’AI». Verifica il piano suggerito, i moduli e i valori rimasti dall'esempio.
+3. Indica solo il costo mensile dei software che elimineresti, IVA esclusa. Con il modulo AI inserisci i soggiorni mensili, i minuti che pensi di recuperare per soggiorno e il valore di un'ora.
+4. Leggi «Risparmio sul software», la differenza tra la spesa eliminata e il costo di CasaZen. Il «Beneficio netto stimato» aggiunge il valore del tempo recuperato. Solo la prima cifra misura il risparmio monetario. «Anno» moltiplica la stima mensile per 12.
 
 #### Cambiare piano
 

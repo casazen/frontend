@@ -24,8 +24,8 @@ const MAILTO = {
 const IN_NAV = { hidden: true } as const;
 
 const TEXTS = {
-  it: { ai: 'PMS AI', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
-  en: { ai: 'AI PMS', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
+  it: { ai: 'AI e automazioni', invite: 'Richiedi un invito', demo: 'Prova la demo', menu: 'Menu', close: 'Chiudi il menu', nav: 'Menu principale', bar: 'Azioni rapide', barText: 'Su invito · 0% di commissioni CasaZen', inviteOnly: 'Accesso su invito', language: 'English' },
+  en: { ai: 'AI and automation', invite: 'Request an invite', demo: 'Try the demo', menu: 'Menu', close: 'Close menu', nav: 'Main menu', bar: 'Quick actions', barText: 'Invite only · 0% CasaZen commission', inviteOnly: 'Invite-only access', language: 'Italiano' },
 } as const;
 
 interface PageProps {
@@ -126,7 +126,7 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
       expect(header.querySelectorAll(`nav a[href="${path}"]`), path).toHaveLength(1);
     }
     expect(within(header).getAllByRole('link', { name: texts.invite, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual([MAILTO[lng], MAILTO[lng]]);
-    expect(within(header).getAllByRole('link', { name: texts.demo, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual(['/affitti-brevi#demo', '/affitti-brevi#demo']);
+    expect(within(header).getAllByRole('link', { name: texts.demo, ...IN_NAV }).map((link) => link.getAttribute('href'))).toEqual(['/affitti-brevi#demo']);
     expect(header.querySelector('.cz-reach-lang')?.textContent).toContain(texts.language);
     expect(header.querySelector('.cz-reach-menu-btn')?.textContent).toBe(texts.menu);
     expect(header.querySelector('.cz-reach-close')?.textContent).toBe(texts.close);
@@ -163,7 +163,7 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
 
   it('render_onTheLongRentPage_offersTheLongRentDemoAndMarksSolutions', () => {
     const header = serverDom({ current: 'longRent' }).querySelector('header')!;
-    expect(header.querySelector('.cz-reach-actions a.cz-reach-pill--ghost')?.getAttribute('href')).toBe('/affitti-lunghi#demo');
+    expect(header.querySelector('.cz-reach-drop a[href$="#demo"]')?.getAttribute('href')).toBe('/affitti-lunghi#demo');
     expect(header.querySelector('summary')?.hasAttribute('data-current')).toBe(true);
     expect(header.querySelector('a[href="/affitti-lunghi"]')?.getAttribute('aria-current')).toBe('page');
   });
@@ -245,7 +245,12 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
     const link = within(menu).getByRole('link', { name: 'Prezzi', ...IN_NAV });
     link.addEventListener('click', (event) => event.preventDefault());
 
+    const resources = menu.querySelectorAll('details')[1];
+    resources.open = true;
+    fireEvent.pointerDown(menu.querySelector('.cz-reach-lang')!);
+    expect(resources.open).toBe(true);
     fireEvent.click(link);
+    expect(resources.open).toBe(false);
     expect(hide).toHaveBeenCalledTimes(1);
   });
 
@@ -338,10 +343,10 @@ describe('SiteHeader and InviteBar (site-header-invite)', () => {
 
   it('styles_keepTheHeaderHeightTokensAndAnimateOnlyWithoutAReducedMotionPreference', () => {
     const css = readFileSync(join(process.cwd(), 'src/site/styles/cz-reach.css'), 'utf8');
-    expect(css).toMatch(/--cz-header-h:\s*3\.5rem/);
-    expect(css).toMatch(/--cz-header-h:\s*4\.25rem/);
+    expect(css).toMatch(/--cz-header-h:\s*4rem/);
+    expect(css).toMatch(/--cz-header-h:\s*5rem/);
     expect(css).toMatch(/\.cz-reach-nav\[popover\][^{]*\{[^}]*position:\s*static/);
-    expect(css).toMatch(/min-width:\s*75rem/);
+    expect(css).toMatch(/min-width:\s*64rem/);
     expect(css).not.toMatch(/\binfinite\b/);
   });
 });
