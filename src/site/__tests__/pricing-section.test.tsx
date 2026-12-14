@@ -51,6 +51,6 @@ describe('PricingSection', () => {
       expect(link.getAttribute('aria-label')).toContain(plan);
       expect(new URL(link.getAttribute('href')!).searchParams.get('subject')).toContain(plan);
     }
-    expect(renderPricing(locale, null).querySelector('a')).toBeNull();
+    expect(renderPricing(locale, null).querySelector('a[href^="mailto:"]')).toBeNull();
   });
 });

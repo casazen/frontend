@@ -1,31 +1,5 @@
 .cz-pricing { position: relative; }
-.cz-tool-target { position: absolute; top: 0; }
 .cz-pricing button { cursor: pointer; }
-.cz-price-views, .cz-price-views button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  font-size: .94rem;
-  min-height: 2.75rem;
-  font-weight: 600;
-  color: var(--terra-700);
-}
-.cz-price-views {
-  display: flex;
-  padding: .3rem;
-  width: fit-content;
-  margin: 1.65rem auto 1.5rem;
-  background: #eaf0ed;
-  border-radius: 2rem;
-  gap: .15rem;
-}
-.cz-price-views button { border-radius: 2rem; color: #234345; padding: 0 1.35rem; letter-spacing: -.015em; }
-.cz-price-views button:hover { background: #fff; }
-.cz-price-views button[aria-pressed=true] { color: white; background: #153638; }
-.cz-price-views button[data-view=calcolatore] svg { color: var(--terra-700); }
-.cz-price-views button[data-view=calcolatore][aria-pressed=true] svg { color: #ffb685; }
-.cz-agency-actions { display: grid; align-self: center; }
 .cz-calculator, .cz-compare-plans {
   margin-inline: auto;
   border: 1px solid var(--price-border);
@@ -37,7 +11,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
-  max-width: 62rem;
+  max-width: 100%;
   padding: .75rem;
 }
 .cz-calc-entry, .cz-savings { padding: clamp(1.5rem,3vw,2.5rem); min-width: 0; }
@@ -50,7 +24,7 @@
 .cz-quantity button:hover { background: #d9e9e0; }
 .cz-quantity button:disabled { opacity: .52; cursor: default; }
 .cz-recommend { margin-top: 1.6rem; }
-.cz-recommend p, .cz-mandates, .cz-calc-foot, .cz-compare-controls p { font-size: .93rem; line-height: 1.55; color: var(--price-muted); }
+.cz-recommend p, .cz-calc-foot, .cz-compare-controls p { font-size: .93rem; line-height: 1.55; color: var(--price-muted); }
 .cz-recommend > div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; margin: .35rem 0 .6rem; }
 .cz-recommend h3, .cz-recommend strong { font-size: 1.85rem; font-weight: 670; letter-spacing: -.045em; }
 .cz-recommend p:has(svg) { display: flex; align-items: center; gap: .35rem; color: #0e6a51; margin-top: .65rem; font-weight: 550; }
@@ -68,8 +42,6 @@
 .cz-pricing .cz-savings summary:hover { color: white; }
 .cz-savings p.cz-fine { color: #c2dbd6; font-size: .84rem; }
 .cz-savings details[open] { margin-bottom: .8rem; }
-.cz-mandates { grid-column: 1/-1; text-align: center; padding: .3rem .6rem .85rem; text-wrap: balance; }
-.cz-mandates strong { color: #153638; }
 .cz-compare-controls { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .cz-compare-controls p { margin-top: .4rem; }
 .cz-mobile-plans { grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -82,7 +54,6 @@
  .cz-savings { padding: 1.3rem; }
  .cz-recommend { margin-top: 1.2rem; }
  .cz-recommend h3, .cz-recommend strong { font-size: 1.55rem; }
- .cz-mandates { font-size: .88rem; }
 }
 .cz-compare-controls { padding: 1.6rem; }
 .cz-compare-controls p { max-width: 44rem; }
@@ -136,13 +107,6 @@
   .cz-compare-plans th:first-child { width: auto; padding-left: .65rem; justify-items: start; }
   .cz-compare-plans thead span, .cz-compare-plans small { font-size: .76rem; }
   .cz-yes, .cz-no { font-size: .8rem; }
-  .cz-compare-plans tbody, .cz-compare-plans table { display: block; }
+  .cz-compare-plans tfoot, .cz-compare-plans tbody, .cz-compare-plans table { display: block; }
   .cz-compare-plans > .cz-calc-foot { padding: 1rem; }
-  .cz-price-views button { padding-inline: .95rem; font-size: .88rem; }
-}
-@media (max-width: 35rem) {
-  .cz-price-views { width: 100%; border-radius: 1rem; margin-block: 1.25rem; }
-  .cz-price-views button { padding: .5rem .3rem; border-radius: .8rem; flex: 1 1 auto; font-size: clamp(.74rem,3.4vw,.91rem); }
-  .cz-price-views svg { display: none; }
-  .cz-price-views button[data-view=calcolatore] svg { display: block; width: 15px; }
 }

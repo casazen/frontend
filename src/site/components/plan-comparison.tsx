@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, Minus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { access, ADDONS, addonCost, baseCost, MAX_APARTMENTS, validUnits, type AddonId } from '../site-estimate';
+import { access, ADDONS, addonCost, baseCost, fullCost, MAX_APARTMENTS, validUnits, type AddonId } from '../site-estimate';
 import { AGENCY_QUOTE_FROM, formatEuro, SITE_ADDON_RATES, SITE_PLANS, type SitePlanId } from '../site-pricing';
 
 type ComparisonProps = {
@@ -39,13 +39,21 @@ function Availability({ plan, item, units }: Pick<ComparisonProps, 'units'> & { 
   );
 }
 
-const plans = [...SITE_PLANS].sort((a, b) => Number(b.id === 'agency') - Number(a.id === 'agency'));
+export function FullPrice({ plan, units }: { plan: SitePlanId; units: number }) {
+  const { t, i18n } = useTranslation();
+  const total = fullCost(plan, units);
+  if (!validUnits(units)) return <>—</>;
+  if (total === null) return <>{t(plan === 'agency' ? 'site.pricing.quote' : 'site.calc.over')}</>;
+  return <>{formatEuro(total, i18n.language)}</>;
+}
+
+const plans = SITE_PLANS.filter(p => p.id !== 'agency');
 const CAPACITY = ['properties', 'seats'] as const;
 const ROWS: Row[] = ['pms', 'ical', 'owners', ...ADDONS];
 
 export function PlanComparison({ units, onUnits }: ComparisonProps) {
   const { t, i18n } = useTranslation();
-  const [pair, setPair] = useState<SitePlanId[]>(['agency', 'scale']);
+  const [pair, setPair] = useState<SitePlanId[]>(['starter', 'pro']);
   const valid = validUnits(units);
   const choose = (index: number, plan: SitePlanId) => {
     const next = [...pair];
@@ -55,7 +63,7 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
   };
   const names = (id: SitePlanId) => t(`site.pricing.plans.${id}.name`);
   return (
-    <div className="cz-compare-plans">
+    <div className="cz-compare-plans" id="confronto">
       <div className="cz-compare-controls">
         <div>
           <h3>{t('site.calc.compare')}</h3>
@@ -117,6 +125,14 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
             </tr>
           ))}
         </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{t('site.calc.allIn')}</th>
+            {plans.map(({ id }) => (
+              <td key={id} data-slot={pair.indexOf(id)}><FullPrice plan={id} units={units} /></td>
+            ))}
+          </tr>
+        </tfoot>
       </table>
       <p className="cz-calc-foot">{t('site.calc.fineprint')}</p>
     </div>

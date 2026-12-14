@@ -30641,7 +30641,7 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Per chi gestisce case di terzi. Include le funzioni di Pro, Channel Manager, documenti fiscali, mandati e rendiconti proprietari."
+          "feature": "PMS, calendario, Booking Engine, check-in, Channel Manager, adempimenti, pulizie, manutenzione, documenti fiscali, mandati e rendiconti proprietari."
         }
       },
       "base": "Incluso nel canone",
@@ -30677,8 +30677,17 @@
         "crm": "CRM e marketing"
       },
       "link": "Calcola quanto risparmi",
-      "compare": "Confronta i piani",
-      "compareIntro": "Agency per la gestione conto terzi. Starter, Pro e Scale per immobili propri. Gli extra indicano il totale mensile per tutti gli appartamenti.",
+      "agencyTitle": "Agency · Gestione conto terzi",
+      "agencyIntro": "Per agenzie e property manager che gestiscono immobili di altri proprietari.",
+      "toHost": "Affitti case tue? Vai ai piani Host",
+      "hostTitle": "Host · Immobili di proprietà",
+      "hostIntro": "Per chi affitta le proprie case, senza mandati né rendiconti a terzi.",
+      "ownHomes": "Appartamenti di proprietà",
+      "allIn": "Totale mensile con tutti gli extra",
+      "over": "Oltre il limite",
+      "seeExtras": "Vedi tariffe e moduli Agency",
+      "compare": "Confronta i piani Host",
+      "compareIntro": "Gli extra sono calcolati su tutti gli appartamenti di proprietà.",
       "left": "Primo piano",
       "right": "Secondo piano",
       "monthly": "Canone mensile",
@@ -30689,7 +30698,7 @@
       "perUnit": "{{amount}} per immobile",
       "dependency": "Richiede Documenti fiscali",
       "invalidUnits": "Inserisci un numero intero da 1 a 100.000.",
-      "fineprint": "Prezzi mensili per i nuovi contratti, IVA esclusa. Attivazione gratuita. Su Agency il minimo di 10 appartamenti vale solo per il canone. Per l’identificazione servono gli affitti brevi, il servizio attivo e il consenso dell’ospite.",
+      "fineprint": "Prezzi mensili per i nuovi contratti, IVA esclusa. Attivazione gratuita. Per l’identificazione servono gli affitti brevi, il servizio attivo e il consenso dell’ospite.",
       "native": "Identificazione ospiti inclusa, anche con NFC",
       "heading": "Quanti appartamenti gestisci?",
       "less": "Un appartamento in meno",

@@ -30,17 +30,16 @@ export function SavingsCalculator({ units, onUnits }: { units: number; onUnits: 
         {!result && <p role="alert">{t('site.calc.invalidUnits')}</p>}
         {result && (
           <div className="cz-recommend">
-            <p>{t('site.calc.agency')}</p>
+            <p>{t('site.pricing.base')}</p>
             <div>
               <h3>{t('site.pricing.plans.agency.name')}</h3>
               {fee !== null && <span><strong>{euro(fee)}</strong> {t('site.pricing.perMonth')}</span>}
             </div>
             <p>{fee === null ? t('site.calc.quoteAgency') : t('site.calc.agencyRate', { count, price: euro(fee / count) })}</p>
             {units < count && <p>{t('site.calc.minimum', { count })}</p>}
-            <p>{t('site.pricing.plans.agency.feature')}</p>
             <p><Check size={17} aria-hidden="true" />{t('site.calc.native')}</p>
-            <button type="button" onClick={() => { window.location.hash = 'confronto'; }}>
-              {t('site.calc.compare')} <ArrowRight size={16} aria-hidden="true" />
+            <button type="button" onClick={() => { window.location.hash = 'agency-extra'; }}>
+              {t('site.calc.seeExtras')} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         )}
@@ -63,10 +62,6 @@ export function SavingsCalculator({ units, onUnits }: { units: number; onUnits: 
           <p className="cz-fine">{t('site.calc.illustration', { staysPerApartment, minutesPerStay, hourly: euro(hourlyValue) })}</p>
         </>}
       </div>
-      {result && <p className="cz-mandates">
-        <strong>{t('site.calc.best')} · {t(`site.pricing.plans.${result.plan.id}.name`)} {euro(result.plan.monthly)} {t('site.pricing.perMonth')}</strong>{' '}
-        {t(`site.calc.why.${result.plan.id}`)}
-      </p>}
     </div>
   );
 }

@@ -56,3 +56,15 @@ export function estimate(units: number) {
     agency: baseCost('agency', units),
   };
 }
+
+export function fullCost(plan: SitePlanId, units: number) {
+  let total = baseCost(plan, units);
+  if (total === null) return null;
+  for (const item of ADDONS) {
+    if (access(plan, item) !== 'extra') continue;
+    const cost = addonCost(plan, units, item);
+    if (cost === null) return null;
+    total += cost;
+  }
+  return money(total);
+}
