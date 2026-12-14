@@ -24,6 +24,13 @@ describe('PricingSection', () => {
       expect(cards[index].textContent).toContain(formatEuro(plan.monthly, locale));
       expect(cards[index].querySelector('details')).toBeNull();
     });
+    const supplements = [...doc.querySelectorAll('.cz-plan .cz-extras'), doc.querySelector('.cz-agency .cz-extras')!];
+    expect(supplements.map(section => section.querySelectorAll('li').length)).toEqual([2, 6, 4, 4]);
+    for (const fee of [9, 12, 21, 50]) expect(supplements[0].textContent).toContain(formatEuro(fee, locale));
+    expect(supplements[1].textContent).toContain(formatEuro(19, locale));
+    expect(supplements[1].textContent).toContain(formatEuro(4, locale));
+    expect(supplements[2].textContent).not.toContain('Channel Manager');
+    expect(supplements[3].textContent).toContain(formatEuro(3.3, locale));
     const details = doc.querySelector('dl')!.closest('details')!;
     expect(details.querySelector('summary')?.textContent).toContain(formatEuro(AGENCY_MINIMUM_MONTHLY, locale));
     for (const [index, band] of AGENCY_BANDS.entries()) {

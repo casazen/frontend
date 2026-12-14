@@ -1,5 +1,5 @@
 /*
- * «Cosa gestisci?» (components/area-prism.tsx). Four real screens are the faces of one prism: the radio the visitor checks turns
+ * «Cosa gestisci?» (components/area-prism.tsx). Four illustrated previews are the faces of one prism: the radio the visitor checks turns
  * the prism to the face of that area. The faces meet edge to edge round a square, so at rest the front one is flat and readable
  * and in the turn the two visible faces read as the corner of a solid object. The resting style is the final state: reduced
  * motion only drops the transitions, and the server HTML already shows the first face.
@@ -530,18 +530,6 @@
     font-size: 0.6875rem;
   }
 
-  /* ShotCrop writes the wide crop inline; on a phone the face shows the tighter crop its wrapper holds in --n-*. */
-  .cz-prism__screen > .cz-crop {
-    --cx: var(--n-cx) !important;
-    --cy: var(--n-cy) !important;
-    --cw: var(--n-cw) !important;
-    --ch: var(--n-ch) !important;
-    aspect-ratio: 4 / 3 !important;
-  }
-
-  .cz-prism__screen[data-narrow-fade='right'] > .cz-crop {
-    mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent);
-  }
 }
 
 @media (min-width: 64rem) {
@@ -695,3 +683,55 @@
     forced-color-adjust: none;
   }
 }
+
+.cz-prism__screen { flex: 1; container-type: inline-size; }
+.cz-sample {
+  --tint: #fff1e4;
+  --tone: #a13a14;
+  height: 100%;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  color: #173c3d;
+  font-size: 3cqw;
+  line-height: 1.2;
+  text-align: left;
+  font-weight: 520;
+}
+[data-area=long] .cz-sample { --tint: #edf4ff; --tone: #2558ae; }
+[data-area=agency] .cz-sample { --tint: #f3efff; --tone: #6742ae; }
+.cz-sample-cover {
+  background-size: cover;
+  background-position: center 56%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 5%;
+  height: 33%;
+  color: white;
+}
+[data-area=agency] .cz-sample-cover { background-position: 10% 82%; background-size: 160%; }
+.cz-sample-cover strong { font-size: 5.4cqw; letter-spacing: -.04em; }
+.cz-sample-cover span { background: white; color: #173c3d; padding: .5em .8em; border-radius: 3em; font-weight: 650; }
+.cz-sample svg { width: 1.2em; height: 1.2em; }
+.cz-sample-note { display: flex; gap: .6em; align-items: center; padding: .7em 5%; margin-top: auto; background: var(--tint); color: var(--tone); }
+.cz-week,.cz-rents,.cz-report,.cz-jobs { margin: 0 5%; flex: 1; display: grid; align-items: center; }
+.cz-week { grid-template-columns: 23% repeat(7,1fr); padding-block: 2%; }
+.cz-week span { text-align: center; }
+.cz-week i { font-style: normal; padding: .25em .8em; font-size: .94em; border-radius: .45em; }
+.cz-week i:nth-of-type(1) { grid-area: 2 / 2 / 3 / 5; background: #ffdfc2; color: #873008; }
+.cz-week i:nth-of-type(2) { grid-area: 2 / 6 / 3 / 9; background: #d7eee3; }
+.cz-week i:nth-of-type(3) { grid-area: 3 / 4 / 4 / 8; background: #dce8ff; }
+.cz-week i:nth-of-type(4) { grid-area: 4 / 3 / 5 / 6; background: #ede4ff; }
+.cz-rents { grid-template-columns: repeat(6,1fr); gap: .5em; padding: 3% 0; }
+.cz-rents strong { grid-column: 1/-1; font-size: 1.25em; }
+.cz-rents span { display: grid; justify-items: center; gap: .4em; border-radius: .65em; padding-block: .7em; background: #e1f6ed; color: #086049; }
+.cz-report { grid-template-columns: 31% 25% 1fr; }
+.cz-report strong { display: block; font-size: 2.35em; letter-spacing: -.06em; margin-top: .2em; }
+.cz-report div { display: flex; align-items: end; height: 68%; gap: 5%; }
+.cz-report i { background: #c9baf0; flex: 1; border-radius: .25em .25em 0 0; }
+.cz-report i:last-child { background: var(--tone); }
+.cz-jobs { font-size: 1.08em; align-items: stretch; }
+.cz-jobs > div { display: flex; gap: .8em; align-items: center; border-bottom: 1px solid #deebe7; }
+.cz-jobs svg { color: #137855; }
+.cz-jobs span { margin-left: auto; color: #456264; }

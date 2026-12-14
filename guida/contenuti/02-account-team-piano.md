@@ -259,11 +259,11 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 
 ### Confrontare i piani e stimare il risparmio
 1. Sul sito CasaZen apri **Prezzi › Calcolatore**. Inserisci il numero di appartamenti o usa i pulsanti **+** e **−**.
-2. Leggi il canone mensile più basso per quella capienza. Per i tuoi immobili il calcolo usa **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi. Se gestisci per altri proprietari, guarda il canone **Agency** indicato a parte.
-3. Apri **Come si calcola?** per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
+2. Il primo risultato è **Agency** per la gestione conto terzi. Vedi la tariffa per immobile e il canone, con un minimo di 10 immobili. Da 400 serve un preventivo. Per gli immobili propri trovi anche **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi.
+3. Apri **Come si calcola?** per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone Agency. Se il valore non copre il canone o serve un preventivo, vedi il valore lordo del tempo. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
 4. In **Confronto** verifica il limite di utenti, i servizi inclusi e il prezzo di ogni extra. Il calcolatore non aggiunge moduli a pagamento. Sul telefono puoi affiancare due piani.
 
-**Esempio con 260 appartamenti.** Per immobili propri il canone Scale è 199 € al mese. Su 1.560 soggiorni il tempo recuperato nell’esempio è di 390 ore, pari a 9.360 €. Tolto il canone, il risparmio potenziale è di 9.161 € al mese. Per la gestione conto terzi il canone Agency è di 2.288 € (260 × 8,80 €). I due canoni sono alternativi, IVA esclusa.
+**Esempio con 260 appartamenti.** Agency costa 2.288 € al mese (260 × 8,80 €). Il tempo stimato vale 9.360 €. Dopo il canone rimangono 7.072 € di beneficio potenziale. Per immobili propri Scale costa 199 € al mese. Canoni alternativi, IVA esclusa.
 
 ### Cambiare piano
 Serve essere amministratore dell'organizzazione.

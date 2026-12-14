@@ -20,12 +20,12 @@ describe('Price tools', () => {
     const { container, i18n } = show('confronto', lng);
     const row = screen.getByText(i18n.t('site.calc.features.channels'), { selector: 'th' }).closest('tr')!;
     const cells = within(row).getAllByRole('cell');
-    expect(cells[0].textContent).toBe(i18n.t('site.calc.no'));
+    expect(cells[1].textContent).toBe(i18n.t('site.calc.no'));
+    expect(cells[0].textContent).toBe(i18n.t('site.calc.included'));
+    expect(cells[2].textContent).toContain('59');
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '20' } });
+    expect(cells[2].textContent).toContain('99');
     expect(cells[3].textContent).toBe(i18n.t('site.calc.included'));
-    expect(cells[1].textContent).toContain('39');
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '10' } });
-    expect(cells[1].textContent).toContain('59');
-    expect(cells[2].textContent).toBe(i18n.t('site.calc.included'));
     const checks = screen.getByText(i18n.t('site.calc.features.identification'), { selector: 'th' }).closest('tr')!;
     expect(within(checks).getAllByText(i18n.t('site.calc.included'))).toHaveLength(4);
     expect(container.textContent).not.toContain('site.calc.');
@@ -35,10 +35,10 @@ describe('Price tools', () => {
     const { container } = show('calcolatore', lng);
     expect(container.querySelectorAll('input,select,textarea')).toHaveLength(1);
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '260' } });
-    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Scale');
-    expect(container.querySelector('.cz-recommend strong')?.textContent).toContain('199');
-    expect(container.querySelector('.cz-saving-amount')?.textContent).toContain(lng === 'it' ? '9.161' : '9,161');
-    expect(container.querySelector('.cz-mandates')?.textContent).toContain(lng === 'it' ? '2.288' : '2,288');
+    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Agency');
+    expect(container.querySelector('.cz-recommend strong')?.textContent).toContain(lng === 'it' ? '2.288' : '2,288');
+    expect(container.querySelector('.cz-saving-amount')?.textContent).toContain(lng === 'it' ? '7.072' : '7,072');
+    expect(container.querySelector('.cz-mandates')?.textContent).toContain('199');
     expect(container.textContent).not.toMatch(/site\.calc|NaN|{{/);
   });
 
@@ -47,11 +47,11 @@ describe('Price tools', () => {
     const units = screen.getByRole('spinbutton');
     fireEvent.change(units, { target: { value: '3' } });
     fireEvent.click(screen.getByRole('button', { name: i18n.t('site.calc.more') }));
-    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Pro');
+    expect(container.querySelector('.cz-mandates')?.textContent).toContain('Pro');
     fireEvent.click(screen.getByRole('button', { name: i18n.t('site.calc.less') }));
-    expect(container.querySelector('.cz-recommend h3')?.textContent).toBe('Starter');
+    expect(container.querySelector('.cz-mandates')?.textContent).toContain('Starter');
     fireEvent.change(units, { target: { value: '400' } });
-    expect(container.querySelector('.cz-mandates')?.textContent).toContain('preventivo');
+    expect(container.querySelector('.cz-recommend')?.textContent).toContain('preventivo');
     fireEvent.change(units, { target: { value: '' } });
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(container.querySelector('.cz-saving-amount')?.textContent).toBe('—');

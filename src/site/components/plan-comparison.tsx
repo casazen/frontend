@@ -39,12 +39,13 @@ function Availability({ plan, item, units }: Pick<ComparisonProps, 'units'> & { 
   );
 }
 
+const plans = [...SITE_PLANS].sort((a, b) => Number(b.id === 'agency') - Number(a.id === 'agency'));
 const CAPACITY = ['properties', 'seats'] as const;
 const ROWS: Row[] = ['pms', 'ical', 'owners', ...ADDONS];
 
 export function PlanComparison({ units, onUnits }: ComparisonProps) {
   const { t, i18n } = useTranslation();
-  const [pair, setPair] = useState<SitePlanId[]>(['pro', 'scale']);
+  const [pair, setPair] = useState<SitePlanId[]>(['agency', 'scale']);
   const valid = validUnits(units);
   const choose = (index: number, plan: SitePlanId) => {
     const next = [...pair];
@@ -70,7 +71,7 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
         {pair.map((id, index) => (
           <label key={index}>{t(index ? 'site.calc.right' : 'site.calc.left')}
             <select value={id} onChange={e => choose(index, e.target.value as SitePlanId)}>
-              {SITE_PLANS.map(p => <option key={p.id} value={p.id}>{names(p.id)}</option>)}
+              {plans.map(p => <option key={p.id} value={p.id}>{names(p.id)}</option>)}
             </select>
           </label>
         ))}
@@ -80,10 +81,10 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
         <thead>
           <tr>
             <th scope="col">{t('site.calc.monthly')}</th>
-            {SITE_PLANS.map(({ id, monthly }) => {
+            {plans.map(({ id, monthly }) => {
               const amount = baseCost(id, units);
               return (
-                <th scope="col" key={id} data-slot={pair.indexOf(id)}>
+                <th scope="col" key={id} data-plan={id} data-slot={pair.indexOf(id)}>
                   {names(id)}
                   <span>{amount !== null ? formatEuro(amount, i18n.language) : !valid ? '—' :
                     id === 'agency' ? t('site.pricing.quote') : t('site.calc.limit', { amount: formatEuro(monthly, i18n.language) })}</span>
@@ -96,8 +97,8 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
           {CAPACITY.map(field => (
             <tr key={field}>
               <th scope="row">{t(`site.calc.features.${field}`)}</th>
-              {SITE_PLANS.map(p => (
-                <td key={p.id} data-slot={pair.indexOf(p.id)}>{p[field] ?? t('site.calc.unlimited')}</td>
+              {plans.map(p => (
+                <td key={p.id} data-plan={p.id} data-slot={pair.indexOf(p.id)}>{p[field] ?? t('site.calc.unlimited')}</td>
               ))}
             </tr>
           ))}
@@ -108,8 +109,8 @@ export function PlanComparison({ units, onUnits }: ComparisonProps) {
                 {id === 'identification' && <small>{t('site.calc.native')}</small>}
                 {id === 'sdi' && <small>{t('site.calc.dependency')}</small>}
               </th>
-              {SITE_PLANS.map(plan => (
-                <td key={plan.id} data-slot={pair.indexOf(plan.id)}>
+              {plans.map(plan => (
+                <td key={plan.id} data-plan={plan.id} data-slot={pair.indexOf(plan.id)}>
                   <Availability item={id} plan={plan.id} units={units} />
                 </td>
               ))}

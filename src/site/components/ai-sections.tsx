@@ -1,7 +1,8 @@
 import { useState, useSyncExternalStore } from 'react';
 import { Check, ChevronDown, Columns3, LayoutGrid, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
+import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, SITE_ADDON_RATES, formatEuro, type SitePlanId, type SitePlan } from '../site-pricing';
+import { access, ADDONS } from '../site-estimate';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
 import { PlanComparison } from './plan-comparison';
@@ -19,6 +20,34 @@ function PlanInvite({ legal, name }: { legal: SiteLegal; name: string }) {
   ) : null;
 }
 
+function PlanExtras({ plan }: { plan: SitePlanId }) {
+  const { t, i18n } = useTranslation();
+  const euro = (n: number) => formatEuro(n, i18n.language);
+  const extras = ADDONS.filter(id => access(plan, id) === 'extra');
+  const fiscal = SITE_ADDON_RATES.fiscal.monthly + SITE_ADDON_RATES.sdi.monthly;
+  const base = SITE_PLANS.find(p => p.id === plan)!.monthly;
+  return (
+    <div className="cz-extras">
+      <h4>{t(plan === 'agency' ? 'site.pricing.agencyExtras' : 'site.pricing.extras')}</h4>
+      <ul>
+        {extras.map(id => {
+          const rate = SITE_ADDON_RATES[id as keyof typeof SITE_ADDON_RATES];
+          const price = plan === 'agency' && 'agencyPerProperty' in rate ? rate.agencyPerProperty : rate.monthly;
+          return (
+            <li key={id}>
+              <span>{t(`site.calc.features.${id}`)}</span>
+              <strong>+ {euro(price)}</strong>
+              {'perProperty' in rate && <small>+ {t('site.calc.perUnit', { amount: euro(rate.perProperty) })}</small>}
+            </li>
+          );
+        })}
+      </ul>
+      {plan !== 'agency' && <p>{t('site.pricing.sdiTotal', { amount: euro(fiscal) })}</p>}
+      {plan === 'starter' && <p>{t('site.pricing.starterTotal', { total: euro(base + fiscal) })}</p>}
+    </div>
+  );
+}
+
 function PlanCard({ plan, legal }: { plan: SitePlan; legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   const name = t(`site.pricing.plans.${plan.id}.name`);
@@ -31,14 +60,14 @@ function PlanCard({ plan, legal }: { plan: SitePlan; legal: SiteLegal }) {
   ];
 
   return (
-    <li className="cz-plan" data-featured={plan.featured}>
+    <li className="cz-plan">
       <div className="cz-plan-name">
         <h3>{name}</h3>
-        {plan.featured && <span>{t('site.pricing.popular')}</span>}
       </div>
       <p className="cz-plan-price">
         <strong>{formatEuro(plan.monthly, i18n.language)}</strong> {t('site.pricing.perMonth')}
       </p>
+      <h4>{t('site.pricing.base')}</h4>
       <ul className="cz-plan-features">
         {features.map((feature) => (
           <li key={feature}>
@@ -47,6 +76,7 @@ function PlanCard({ plan, legal }: { plan: SitePlan; legal: SiteLegal }) {
           </li>
         ))}
       </ul>
+      <PlanExtras plan={plan.id} />
       <PlanInvite legal={legal} name={name} />
     </li>
   );
@@ -89,6 +119,7 @@ function AgencyPlan({ legal }: { legal: SiteLegal }) {
         <p>{t('site.pricing.agencyNote')}</p>
       </details>
       <div className="cz-agency-actions"><PlanInvite legal={legal} name={name} /></div>
+      <PlanExtras plan="agency" />
     </div>
   );
 }
@@ -109,7 +140,7 @@ function currentView(): PricingView {
 export function PricingSection({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   const active = useSyncExternalStore(subscribe, currentView, () => 'prezzi' as const);
-  const [units, setUnits] = useState(5);
+  const [units, setUnits] = useState(10);
   const showTools = active !== 'prezzi';
 
   return (
@@ -131,10 +162,10 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
         </div>
         <div hidden={showTools}>
           <p className="cz-pricing-note">{t('site.pricing.intro')}</p>
+          <AgencyPlan legal={legal} />
           <ul className="cz-plans">
             {FIXED_PLANS.map((plan) => <PlanCard key={plan.id} plan={plan} legal={legal} />)}
           </ul>
-          <AgencyPlan legal={legal} />
         </div>
         {active === 'confronto' && (
           <PlanComparison units={units} onUnits={setUnits} />

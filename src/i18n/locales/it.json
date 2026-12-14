@@ -24724,7 +24724,7 @@
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
-          "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi il canone più basso per quella capienza, senza extra, e il canone Agency per la gestione conto terzi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
+          "Sul sito scegli «Gestionale», poi «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi prima il canone Agency e il risparmio stimato per la gestione conto terzi, poi il piano per immobili propri. Gli extra sono esclusi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
           "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
           "Per gli affitti brevi, tutti i piani includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica, dove il servizio è attivo e con il consenso dell’ospite. Il Channel Manager è incluso in Scale e Agency. Su Pro costa 19 € al mese più 4 € per immobile, IVA esclusa."
         ]
@@ -29765,52 +29765,71 @@
       "title": "Cosa gestisci?",
       "intro": "Scegli un’attività per vedere come funziona.",
       "live": "Stai guardando: {{area}}",
-      "caption": "Schermate registrate dall'app con dati di esempio.",
+      "caption": "Anteprime illustrative con dati di esempio.",
       "demoNote": "Demo con dati di esempio, senza account.",
       "short": {
         "title": "Affitti brevi",
         "pill": "Affitti brevi",
         "line": "case vacanza, B&B, appartamenti",
-        "screen": "Affitti brevi · Cruscotto",
-        "alt": "Il Cruscotto degli affitti brevi: gli arrivi di oggi con lo stato del check-in e le priorità operative con le loro scadenze",
+        "screen": "Calendario",
+        "alt": "Calendario di giugno con quattro prenotazioni per tre case e messaggi di arrivo programmati",
         "fact1": "4 agenti AI pronti da attivare: pulizia al check-out, istruzioni d'arrivo, richiesta di recensione, promemoria dei documenti",
         "fact2": "Alloggiati Web: scadenze di 6 e 24 ore sotto controllo, invio dei dati e ricevute della Questura",
         "fact3": "Il tuo sito di prenotazione, con 0% di commissioni CasaZen",
-        "more": "Scopri gli affitti brevi"
+        "more": "Scopri gli affitti brevi",
+        "heading": "Prenotazioni",
+        "badge": "4 soggiorni",
+        "note": "Istruzioni di arrivo programmate"
       },
       "long": {
         "title": "Affitti lunghi",
         "pill": "Affitti lunghi",
         "line": "contratti 4+4, 3+2 e transitori",
-        "screen": "Affitti lunghi · Contratto",
-        "alt": "Un contratto 4+4 a canone libero con cedolare secca: le parti, le condizioni economiche, la durata e la scadenza della registrazione",
+        "screen": "Canoni",
+        "alt": "Casa Aurora, contratto 4+4. Sei canoni su sei incassati da gennaio a giugno.",
         "fact1": "Contratti 4+4, 3+2 e transitori",
         "fact2": "Canoni pagati online con Stripe o segnati come pagati, con promemoria via e-mail",
         "fact3": "Registrazione del contratto (RLI) con la tua delega, cedolare secca o regime ordinario",
-        "more": "Scopri gli affitti lunghi"
+        "more": "Scopri gli affitti lunghi",
+        "heading": "Casa Aurora",
+        "badge": "Contratto 4+4",
+        "note": "Prossima scadenza · 5 luglio"
       },
       "agency": {
         "title": "Agenzia o property manager",
         "pill": "Agenzia",
         "line": "immobili di proprietari, mandati e rendiconti",
-        "screen": "Agenzia · Mandato",
-        "alt": "Il mandato di un proprietario precompilato dall'AI, da controllare prima di salvare: provvigione, base, IVA e forfait di pulizie e biancheria",
+        "screen": "Rendiconti",
+        "alt": "Rendiconto di giugno per 12 immobili. Occupazione 86%, 24 soggiorni e 9 rendiconti su 12 pronti.",
         "fact1": "Prezzo per immobile a fasce: con più immobili il prezzo scende",
         "fact2": "L'AI legge il mandato firmato e precompila commissioni, base, IVA e forfait pulizie e biancheria",
         "fact3": "Fornitori della zona, con stato e storico di ogni richiesta",
-        "more": "Vedi i prezzi Agency"
+        "more": "Vedi i prezzi Agency",
+        "heading": "Portafoglio",
+        "badge": "12 immobili",
+        "note": "9 rendiconti su 12 pronti"
       },
       "supplier": {
         "title": "Fornitore",
         "pill": "Fornitore",
         "line": "pulizie, manutenzione, lavanderia",
-        "screen": "Area fornitore · Richieste",
-        "alt": "Le richieste ricevute da un'impresa di pulizie, con la scadenza per rispondere e lo stato di ogni lavoro",
+        "screen": "Agenda",
+        "alt": "Agenda di oggi. Pulizia completata alle 9, lavanderia alle 11 e consegna alle 14.",
         "fact1": "Le richieste degli host della tua zona, seguite fino alla fine",
         "fact2": "Una pagina vetrina pubblica con i tuoi servizi",
         "fact3": "Pulizie, manutenzione, idraulica, lavanderia, biancheria, check-in e altro",
-        "more": "Per i fornitori"
-      }
+        "more": "Per i fornitori",
+        "heading": "Lavori di oggi",
+        "badge": "3 interventi",
+        "note": "Pulizie",
+        "laundry": "Lavanderia",
+        "delivery": "Consegna"
+      },
+      "months": "Gen Feb Mar Apr Mag Giu",
+      "period": "Giugno",
+      "paid": "Canoni incassati",
+      "occupancy": "Occupazione",
+      "stays": "Soggiorni"
     },
     "nav": {
       "home": "CasaZen, pagina iniziale",
@@ -30622,9 +30641,14 @@
         },
         "agency": {
           "name": "Agency",
-          "feature": "Per conto terzi. Include canali, documenti fiscali e rendiconti proprietari."
+          "feature": "Per chi gestisce case di terzi. Include le funzioni di Pro, Channel Manager, documenti fiscali, mandati e rendiconti proprietari."
         }
-      }
+      },
+      "base": "Incluso nel canone",
+      "extras": "Extra facoltativi · al mese",
+      "agencyExtras": "Extra facoltativi · per immobile al mese",
+      "sdiTotal": "Lo SDI richiede Documenti fiscali. Insieme costano {{amount}} al mese.",
+      "starterTotal": "Starter con entrambi gli extra costa {{total}} al mese. Per AI e Channel Manager serve almeno Pro."
     },
     "calc": {
       "views": {
@@ -30654,7 +30678,7 @@
       },
       "link": "Calcola quanto risparmi",
       "compare": "Confronta i piani",
-      "compareIntro": "Indica quanti appartamenti gestisci. I prezzi degli extra si aggiornano per tutte le tue case.",
+      "compareIntro": "Agency per la gestione conto terzi. Starter, Pro e Scale per immobili propri. Gli extra indicano il totale mensile per tutti gli appartamenti.",
       "left": "Primo piano",
       "right": "Secondo piano",
       "monthly": "Canone mensile",
@@ -30682,9 +30706,14 @@
       "illustration": "Esempio per affitti brevi con {{staysPerApartment}} soggiorni al mese per casa, {{minutesPerStay}} minuti recuperati a soggiorno e {{hourly}} all’ora.",
       "how": "Come si calcola?",
       "formula": "Confrontiamo il lavoro manuale di raccolta dati e check-in con la gestione online. Il tempo vale {{value}} al mese. Sottraendo {{fee}} di canone si ottengono {{net}}. È una simulazione. Il risparmio effettivo dipende dai soggiorni e da come usi il tempo. Prezzi IVA esclusa, senza extra opzionali.",
-      "agency": "Gestisci per conto terzi?",
-      "agencyFee": "Agency costa {{fee}} al mese con mandati e rendiconti proprietari.",
-      "quoteAgency": "Da 400 immobili il prezzo di Agency è su preventivo."
+      "agency": "Per agenzie e property manager",
+      "quoteAgency": "Da 400 immobili il prezzo di Agency è su preventivo.",
+      "agencyRate": "{{count}} × {{price}} per immobile · IVA esclusa",
+      "minimum": "Il minimo di {{count}} immobili vale solo per il canone.",
+      "agencyBenefit": "Risparmio mensile stimato con Agency",
+      "timeValue": "Valore mensile del tempo recuperato",
+      "beforeQuote": "Importo lordo. Il canone Agency è su preventivo.",
+      "below": "Prima del canone Agency di {{fee}}. In questa simulazione mancano {{gap}} per coprire il costo mensile."
     },
     "aiPms": {
       "eyebrow": "PMS AI",
