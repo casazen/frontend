@@ -1,10 +1,9 @@
 import { useState, useSyncExternalStore } from 'react';
-import { ArrowRight, Check, ChevronDown, Columns3, LayoutGrid, Sparkles } from 'lucide-react';
+import { Check, ChevronDown, Columns3, LayoutGrid, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan, type SitePlanId } from '../site-pricing';
+import { AGENCY_BANDS, AGENCY_MINIMUM_MONTHLY, AGENCY_QUOTE_FROM, SITE_PLANS, formatEuro, type SitePlan } from '../site-pricing';
 import type { SiteLegal } from '../site-config';
 import { inviteHref } from '../site-links';
-import { changePlan, EXAMPLE, type Scenario } from '../site-estimate';
 import { PlanComparison } from './plan-comparison';
 import { SavingsCalculator } from './savings-calculator';
 
@@ -20,25 +19,7 @@ function PlanInvite({ legal, name }: { legal: SiteLegal; name: string }) {
   ) : null;
 }
 
-interface PlanProps {
-  legal: SiteLegal;
-  onCalculate: (plan: SitePlanId) => void;
-}
-
-function PlanAction({ legal, plan, onCalculate }: PlanProps & { plan: SitePlanId }) {
-  const { t } = useTranslation();
-  const name = t(`site.pricing.plans.${plan}.name`);
-  return (
-    <>
-      <button className="cz-choose-plan" type="button" onClick={() => onCalculate(plan)} aria-label={t('site.calc.choose', { name })}>
-        {t('site.calc.simulate')} <ArrowRight size={16} aria-hidden="true" />
-      </button>
-      <PlanInvite legal={legal} name={name} />
-    </>
-  );
-}
-
-function PlanCard({ plan, legal, onCalculate }: PlanProps & { plan: SitePlan }) {
+function PlanCard({ plan, legal }: { plan: SitePlan; legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   const name = t(`site.pricing.plans.${plan.id}.name`);
   const features = [
@@ -66,12 +47,12 @@ function PlanCard({ plan, legal, onCalculate }: PlanProps & { plan: SitePlan }) 
           </li>
         ))}
       </ul>
-      <PlanAction legal={legal} plan={plan.id} onCalculate={onCalculate} />
+      <PlanInvite legal={legal} name={name} />
     </li>
   );
 }
 
-function AgencyPlan({ legal, onCalculate }: PlanProps) {
+function AgencyPlan({ legal }: { legal: SiteLegal }) {
   const { t, i18n } = useTranslation();
   const name = t('site.pricing.plans.agency.name');
   const minimum = formatEuro(AGENCY_MINIMUM_MONTHLY, i18n.language);
@@ -107,7 +88,7 @@ function AgencyPlan({ legal, onCalculate }: PlanProps) {
         </dl>
         <p>{t('site.pricing.agencyNote')}</p>
       </details>
-      <div className="cz-agency-actions"><PlanAction plan="agency" legal={legal} onCalculate={onCalculate} /></div>
+      <div className="cz-agency-actions"><PlanInvite legal={legal} name={name} /></div>
     </div>
   );
 }
@@ -128,15 +109,8 @@ function currentView(): PricingView {
 export function PricingSection({ legal }: { legal: SiteLegal }) {
   const { t } = useTranslation();
   const active = useSyncExternalStore(subscribe, currentView, () => 'prezzi' as const);
-  const [scenario, setScenario] = useState<Scenario>(EXAMPLE);
+  const [units, setUnits] = useState(5);
   const showTools = active !== 'prezzi';
-
-  function calculate(plan: SitePlanId) {
-    setScenario(previous => changePlan(previous === EXAMPLE && plan === 'starter'
-      ? { ...previous, properties: 1 } : previous, plan));
-    window.location.hash = 'calcolatore';
-    document.querySelector<HTMLButtonElement>('[data-view="calcolatore"]')?.focus({ preventScroll: true });
-  }
 
   return (
     <section className="cz-pricing" id="prezzi" aria-labelledby="prezzi-title" data-cz-reach-stop="">
@@ -158,16 +132,15 @@ export function PricingSection({ legal }: { legal: SiteLegal }) {
         <div hidden={showTools}>
           <p className="cz-pricing-note">{t('site.pricing.intro')}</p>
           <ul className="cz-plans">
-            {FIXED_PLANS.map((plan) => <PlanCard key={plan.id} plan={plan} legal={legal} onCalculate={calculate} />)}
+            {FIXED_PLANS.map((plan) => <PlanCard key={plan.id} plan={plan} legal={legal} />)}
           </ul>
-          <AgencyPlan legal={legal} onCalculate={calculate} />
+          <AgencyPlan legal={legal} />
         </div>
         {active === 'confronto' && (
-          <PlanComparison units={scenario.properties} onCalculate={calculate}
-            onUnits={properties => setScenario(previous => ({ ...previous, properties }))} />
+          <PlanComparison units={units} onUnits={setUnits} />
         )}
         {active === 'calcolatore' && (
-          <SavingsCalculator scenario={scenario} update={setScenario} legal={legal} />
+          <SavingsCalculator units={units} onUnits={setUnits} />
         )}
         {!legal.email && <p className="cz-pricing-note">{t('site.invite.notice')}</p>}
       </div>

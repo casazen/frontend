@@ -119,10 +119,6 @@ interface PlanCompareProps {
   usage: PlanUsage;
   portal: PortalHandle;
   onAlreadySubscribed: () => void;
-  /**
-   * Tells that, with the guided registration, Starter has no module (INC-23): only for an org that registered that way, since the
-   * others are not held back by the modules.
-   */
   showModulesNote?: boolean;
 }
 

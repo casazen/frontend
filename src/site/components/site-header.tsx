@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Globe, House, Menu, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Globe, House, LayoutGrid, Menu, Monitor, Search, Sparkles, Sun, Wrench, X, type LucideIcon } from 'lucide-react';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { SEO_HUB_PATH } from '@/features/public-seo/seo-paths';
 import { LOCALE_STORAGE_KEY } from '@/i18n/locale-storage';
@@ -20,6 +20,8 @@ const LANGUAGE_HINT_ID = 'cz-reach-lang-hint';
 const INLINE_NAV_QUERY = '(min-width: 64rem)';
 
 const SOLUTIONS: readonly { id: SitePageId; key: string; icon: LucideIcon }[] = [
+  { id: 'features', key: 'features', icon: LayoutGrid },
+  { id: 'aiPms', key: 'ai', icon: Sparkles },
   { id: 'shortRent', key: 'shortRent', icon: Sun },
   { id: 'longRent', key: 'longRent', icon: House },
   { id: 'suppliers', key: 'suppliers', icon: Wrench },
@@ -139,19 +141,32 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
     <header ref={headerRef} className="cz-reach-header">
       <div className="cz-reach-row">
         <a href="/" aria-label={t('site.reach.nav.home')} className="cz-reach-logo">
-          <CasaZenLogo size={40} className="cz-reach-logo__full" />
+          <CasaZenLogo size={35} className="cz-reach-logo__full" />
           <CasaZenLogo size={32} collapsed className="cz-reach-logo__mark" />
+        </a>
+
+        <a href={SEARCH_PATH} className="cz-reach-search">
+          <Search aria-hidden="true" size={18} />
+          {t('site.reach.nav.search')}
         </a>
 
         <nav ref={navRef} id={MENU_ID} popover="auto" aria-label={t('site.reach.nav.label')} className="cz-reach-nav">
           <ul className="cz-reach-links">
             <li>
-              <details className="cz-reach-solutions" name="site-menu">
+              <details className="cz-reach-solutions">
                 <summary className="cz-reach-link" data-current={solutionsCurrent || undefined}>
                   {t('site.reach.nav.solutions')}
                   <ChevronDown aria-hidden="true" className="cz-reach-chevron" />
                 </summary>
                 <ul className="cz-reach-drop">
+                  <li>
+                    <a href="/#gestionale" className="cz-reach-drop__link">
+                      <span aria-hidden="true" className="cz-reach-drop__icon cz-reach-drop__icon--overview">
+                        <Monitor strokeWidth={1.75} />
+                      </span>
+                      {t('site.reach.nav.overview')}
+                    </a>
+                  </li>
                   {SOLUTIONS.map(({ id, key, icon: Icon }) => (
                     <li key={id}>
                       <a href={sitePageById(id).path} aria-current={current === id ? 'page' : undefined} className="cz-reach-drop__link">
@@ -162,18 +177,9 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
                       </a>
                     </li>
                   ))}
+                  {invite && <li><DemoLink area={area} className="cz-reach-drop__link cz-reach-drop__demo" /></li>}
                 </ul>
               </details>
-            </li>
-            <li>
-              <a href={sitePageById('features').path} aria-current={current === 'features' ? 'page' : undefined} className="cz-reach-link">
-                {t('site.reach.nav.features')}
-              </a>
-            </li>
-            <li>
-              <a href={sitePageById('aiPms').path} aria-current={current === 'aiPms' ? 'page' : undefined} className="cz-reach-link">
-                {t('site.reach.nav.ai')}
-              </a>
             </li>
             <li>
               <a href={PRICING_HREF} className="cz-reach-link">
@@ -181,20 +187,9 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
               </a>
             </li>
             <li>
-              <details className="cz-reach-solutions" name="site-menu">
-                <summary className="cz-reach-link">
-                  {t('site.overview.resources')}
-                  <ChevronDown aria-hidden="true" className="cz-reach-chevron" />
-                </summary>
-                <ul className="cz-reach-drop">
-                  <li><a href="/#calcolatore" className="cz-reach-drop__link">{t('site.calc.views.calcolatore')}</a></li>
-                  <li><a href="/#confronto" className="cz-reach-drop__link">{t('site.calc.compare')}</a></li>
-                  <li><a href={SEO_HUB_PATH} className="cz-reach-drop__link">{t('site.reach.nav.guides')}</a></li>
-                  <li><a href={SEARCH_PATH} className="cz-reach-drop__link">{t('site.reach.nav.search')}</a></li>
-                  <li><a href={sitePageById('about').path} className="cz-reach-drop__link">{t('site.nav.about')}</a></li>
-                  {invite && <li><DemoLink area={area} className="cz-reach-drop__link" /></li>}
-                </ul>
-              </details>
+              <a href={SEO_HUB_PATH} className="cz-reach-link">
+                {t('site.reach.nav.guides')}
+              </a>
             </li>
           </ul>
 
@@ -232,20 +227,11 @@ export function SiteHeader({ current, legal, showLogin }: { current: SitePageId;
           </div>
         </nav>
 
-        <div className="cz-reach-quick">
-          {invite ? (
-            <a href={invite} className="cz-reach-pill cz-reach-pill--primary" aria-describedby={INVITE_TIP_ID}>
-              {t('site.reach.cta.invite')}
-            </a>
-          ) : (
-            <DemoLink area={area} className="cz-reach-pill cz-reach-pill--primary" describedBy={DEMO_TIP_ID} />
-          )}
-          <button type="button" popoverTarget={MENU_ID} className="cz-reach-menu-btn">
-            <Menu aria-hidden="true" className="cz-reach-menu-btn__open" />
-            <X aria-hidden="true" className="cz-reach-menu-btn__close" />
-            <span className="sr-only">{t('site.reach.nav.menu')}</span>
-          </button>
-        </div>
+        <button type="button" popoverTarget={MENU_ID} className="cz-reach-menu-btn">
+          <Menu aria-hidden="true" className="cz-reach-menu-btn__open" />
+          <X aria-hidden="true" className="cz-reach-menu-btn__close" />
+          <span className="sr-only">{t('site.reach.nav.menu')}</span>
+        </button>
       </div>
     </header>
   );

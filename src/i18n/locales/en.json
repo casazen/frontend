@@ -1036,7 +1036,7 @@
   "accountBilling": {
     "compare": {
       "current": "Your plan",
-      "modulesNote": "With the guided registration, the Starter plan includes no modules (for example {{modules}}): they can be added from the Pro plan onwards. Without the module, among other things, automatic Alloggiati Web and ISTAT, Stripe Connect, the site look and domain, channels and interventions stay locked.",
+      "modulesNote": "On Starter, you can add fiscal documents and send invoices through SDI. You need Pro or higher for {{modules}}. Automatic Alloggiati Web and ISTAT submissions, Stripe Connect, channel management and maintenance requests require the corresponding modules.",
       "note": "Prices exclude VAT. With an active subscription the change is confirmed in the Stripe portal.",
       "overLimit_one": "You have {{count}} property and the plan includes {{allowance}}: it stays, but you will not be able to add more until you are back within the limit.",
       "overLimit_other": "You have {{count}} properties and the plan includes {{allowance}}: they all stay, but you will not be able to add more until you are back within the limit.",
@@ -24430,6 +24430,16 @@
     "upToProperties_other": "Up to {{count}} properties"
   },
   "platformSearch": {
+    "portal": {
+      "title": "Where would you like to stay?",
+      "direct": "Choose a holiday home and book directly with the host.",
+      "places": "Destinations with holiday homes",
+      "management": "For hosts",
+      "guides": "Short-term rental guides",
+      "allGuides": "All guides",
+      "localGuide": "Short-term rentals in {{comune}}",
+      "tax": "Tourist tax in {{comune}}"
+    },
     "card": {
       "host": "Book with {{host}}"
     },
@@ -24460,7 +24470,7 @@
       "title": "Find a home for your holiday | CasaZen"
     },
     "title": {
-      "homes": "Find a home for your holiday"
+      "homes": "Holiday homes"
     }
   },
   "pricing": {
@@ -24715,7 +24725,9 @@
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
           "Find a setting under Administration › Settings or with Ctrl+K. Search by name, field or abbreviation, such as PEC, iCal or bed capacity. Find agency details and access, properties, booking website, payments, settlement rules, compliance, channels, bookings and communications. Available settings depend on enabled areas, modules and permissions. Open a category title to browse its settings. In a detail view, move between settings using the side navigation or the mobile selector. Under Institutional portals, select a property to view its regional service, configure ISTAT credentials and update capacity.",
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
-          "To estimate a new subscription, open Plans and pricing on the website. In Compare, enter the number of properties to see what’s included and each add-on’s price. The AI calculator suggests a plan and separates software spending from the value of time saved. Check the amounts in Billing before you activate modules."
+          "Open Pricing on the website and enter just the number of apartments in the calculator. It shows the lowest base fee for that number of apartments, without add-ons, and the Agency fee for managing properties on behalf of others. Use Compare to check seats, included services and add-on prices.",
+          "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
+          "For short rentals, all plans include guest identification and NFC reading at no charge per check, where available and with the guest’s consent. Scale and Agency include Channel Manager. On Pro, it costs €19 a month plus €4 per property, excluding VAT."
         ]
       },
       "leases": {
@@ -29602,7 +29614,7 @@
         "name": "Channel Manager",
         "line": "Sync prices and availability across channels.",
         "detail": "An Airbnb booking appears in your calendar and updates availability on the other connected channels. Send rates, closures, minimum stays, descriptions and photos to supported channels from CasaZen.",
-        "plan": "Included in Agency (from {{agency}} a month + VAT). On Pro and Scale, pay {{channels}} per month plus {{unit}} per property, excluding VAT."
+        "plan": "Included in Scale and Agency (from {{agency}} per month). On Pro, pay {{channels}} per month plus {{unit}} per apartment. VAT excluded."
       },
       "booking": {
         "name": "Booking Engine",
@@ -29620,7 +29632,7 @@
         "name": "Online check-in",
         "line": "Collect information and verify IDs before arrival.",
         "detail": "Send guests a check-in link. With their consent, AI reads their ID and fills in missing details. Uncertain cases go to a person for review.",
-        "plan": "ID checks start with Pro at {{check}} each. NFC costs an additional {{nfc}} per check, excluding VAT."
+        "plan": "Guest identification is included on every short-term rental plan, with no per-check or NFC fee. Service must be enabled and the guest must consent."
       },
       "guest": {
         "name": "Guest portal",
@@ -29721,8 +29733,8 @@
     },
     "meta": {
       "home": {
-        "title": "CasaZen | AI PMS for short and long-term rentals",
-        "description": "The property management system with artificial intelligence for short and long-term rentals: replies to guests in their language, AI agents for cleaning and arrivals, listings, pricing, online check-in and compliance prepared for you by the AI. Zero commission on direct bookings."
+        "title": "CasaZen | Holiday rentals and AI software for hosts",
+        "description": "Find holiday homes and book directly with hosts. Manage your rentals with the CasaZen AI PMS and Channel Manager. Read local rental guides."
       },
       "features": {
         "title": "Features: compliance, calendar and direct bookings | CasaZen",
@@ -30032,10 +30044,10 @@
         "point4": "Search-engine-ready pages, with structured data for every property"
       },
       "guides": {
-        "title": "Free guides per comune",
-        "text": "For each comune we explain CIN, Alloggiati Web and the tourist tax with the official sources; for Lombardy also the CIR and the tourist flow reporting on Ross1000. Every guide is reviewed by a person before it is published.",
-        "cta": "Go to the guides",
-        "guidesTitle": "Short-term rentals: guide by comune",
+        "title": "Guides for hosts",
+        "text": "From registration codes to tourist tax, check short-term rental rules for your area.",
+        "cta": "Browse all guides",
+        "guidesTitle": "Short-term rentals by town",
         "taxTitle": "Tourist tax",
         "guideLink": "Short-term rentals in {{comune}}",
         "taxLink": "Tourist tax in {{comune}}"
@@ -30074,11 +30086,15 @@
         "guests": "Guests",
         "guestsCount_one": "{{count}} guest",
         "guestsCount_other": "{{count}} guests",
-        "submit": "Search homes",
-        "text": "Choose where and when: see the free homes of CasaZen's hosts with the price of the whole stay, and book directly with them.",
-        "title": "Looking for a home for your holiday?",
-        "where": "Where",
-        "wherePlaceholder": "City or area"
+        "submit": "Search",
+        "text": "Find a place to stay and book directly with your host.",
+        "title": "Find your next",
+        "where": "Destination",
+        "wherePlaceholder": "Where are you going?",
+        "accent": "home away from home.",
+        "host": "Hosting guests?",
+        "discover": "Explore our AI property manager",
+        "all": "Explore all stays"
       },
       "channels": {
         "title": "Connects to Booking.com, Airbnb, Vrbo, Expedia and many more channels",
@@ -30504,7 +30520,8 @@
       "nav": {
         "label": "Main menu",
         "home": "CasaZen, home page",
-        "solutions": "Solutions",
+        "solutions": "For hosts",
+        "overview": "CasaZen for hosts",
         "shortRent": "Short rentals",
         "longRent": "Long rentals",
         "suppliers": "For suppliers",
@@ -30587,7 +30604,7 @@
       "title": "Plans and pricing",
       "intro": "Monthly prices exclude VAT. CasaZen takes no commission on direct bookings. Stripe fees still apply.",
       "perMonth": "/ month",
-      "popular": "Recommended",
+      "popular": "Up to 50 homes",
       "capacity": "Up to {{properties}} properties and {{seats}} users",
       "unlimited": "Unlimited properties and users",
       "inviteLabel": "Ask for an invitation to {{name}}",
@@ -30605,7 +30622,7 @@
         "starter": {
           "name": "Starter",
           "feature": "Calendar, reservations and iCal",
-          "extra": "Guest management"
+          "extra": "Online check-in and guest identification included"
         },
         "pro": {
           "name": "Pro",
@@ -30615,11 +30632,11 @@
         "scale": {
           "name": "Scale",
           "feature": "Everything in Pro",
-          "extra": "AI Agents and messaging assistant"
+          "extra": "AI Agents, messaging assistant and Channel Manager"
         },
         "agency": {
           "name": "Agency",
-          "feature": "Channel Manager, tax documents, owner statements and payouts."
+          "feature": "For property managers. Includes channels, tax documents and owner statements."
         }
       }
     },
@@ -30627,14 +30644,10 @@
       "views": {
         "prezzi": "Plans",
         "confronto": "Compare",
-        "calcolatore": "AI calculator"
+        "calcolatore": "Calculator"
       },
       "fields": {
-        "properties": "Properties",
-        "bookings": "Stays per month",
-        "minutes": "Minutes saved per stay",
-        "hourly": "Value of an hour (€)",
-        "tools": "Tools replaced (€ per month)"
+        "properties": "Apartments"
       },
       "features": {
         "properties": "Property limit",
@@ -30653,11 +30666,9 @@
         "revenue": "Revenue Management",
         "crm": "CRM and marketing"
       },
-      "link": "Calculate your savings",
-      "choose": "Estimate the cost of {{name}}",
-      "simulate": "Estimate cost",
+      "link": "Estimate your savings",
       "compare": "Compare plans",
-      "compareIntro": "Change your property count to see the plan price and the monthly cost of each add-on, excluding VAT.",
+      "compareIntro": "Enter your apartment count to see the total price for each optional add-on.",
       "left": "First plan",
       "right": "Second plan",
       "monthly": "Monthly fee",
@@ -30667,43 +30678,27 @@
       "unlimited": "Unlimited",
       "perUnit": "{{amount}} per property",
       "dependency": "Requires tax documents",
-      "fineprint": "New contracts, excluding VAT. No setup fee. Agency bills at least 10 properties for the plan and the actual number for add-ons. ID checks are charged per use. AI, channel management, direct bookings, compliance, ID checks, revenue management and CRM require short-term rentals. Confirm amounts at checkout.",
-      "heading": "Your savings",
-      "instructions": "Edit this example or describe your business. AI suggests a plan and modules to try.",
-      "reset": "Reset",
-      "sample": "I manage 5 properties and 30 stays a month. I want to automate messages and spend €240 a month on software.",
-      "describe": "Describe your properties and the services you need",
-      "suggest": "Fill in with AI",
-      "suggested": "Check the suggestions. Figures you did not specify keep their previous values.",
-      "unrecognized": "Enter a property count or service, for example “4 apartments and direct bookings”.",
-      "plan": "CasaZen plan",
-      "planName": "{{name}} plan",
-      "selectExtras": "Add-ons ({{count}})",
-      "addAi": "Add AI to estimate time saved",
-      "starter": "You can add the tax and invoicing modules to Starter during signup. Choose Pro, Scale or Agency to use AI.",
-      "estimate": "Your estimate",
-      "year": "Year",
-      "month": "Month",
-      "price": "CasaZen cost",
-      "cash": "Software savings",
-      "hours": "Time saved with AI",
-      "time": "{{hours}} hours",
-      "value": "Value of time",
-      "benefit": "Estimated net benefit",
-      "explain": "Software savings plus the value of time saved.",
-      "loss": "Cost exceeds estimated savings, even after including the value of time saved.",
-      "monthlyNote": "Monthly amounts exclude VAT. Time saved is your own estimate.",
-      "annualNote": "Projection based on 12 equal months, excluding VAT. Time saved is your own estimate.",
+      "invalidUnits": "Enter a whole number from 1 to 100,000.",
+      "fineprint": "Monthly prices for new contracts, excluding VAT. No setup fee. The Agency minimum of 10 apartments applies only to the base fee. Guest ID checks require short-term rentals, service availability and guest consent.",
+      "native": "Guest ID checks included, including NFC",
+      "heading": "How many apartments do you manage?",
+      "less": "One fewer apartment",
+      "more": "One more apartment",
+      "best": "Recommended plan for your own properties",
+      "why": {
+        "starter": "Up to 3 apartments. Calendar, bookings and online check-in.",
+        "pro": "Up to 50 apartments. Direct bookings, compliance and cleaning management.",
+        "scale": "Unlimited apartments. Includes AI agents and the Channel Manager."
+      },
+      "benefit": "Estimated monthly savings",
+      "afterFee": "Value of time saved after the {{fee}} plan fee.",
+      "hours": "{{hours}} hours saved across {{stays}} stays",
+      "illustration": "Short-term rental example based on {{staysPerApartment}} stays per apartment per month, {{minutesPerStay}} minutes saved per stay and {{hourly}} per hour.",
       "how": "How is this calculated?",
-      "formula": "Include only subscriptions you would cancel, excluding VAT. We subtract the CasaZen cost from that amount. With AI selected, we multiply stays by the minutes you expect to save, divide by 60 and apply your hourly rate. The benefit includes the value of time, which is not cash income. Payment fees, AI top-ups and excess usage are excluded. Your description is analyzed on this device. Prices are for new contracts. Check terms at checkout.",
-      "invalidUnits": "Enter a whole number of properties from 1 to 100,000.",
-      "overLimit": "{{name}} supports up to {{count}} properties. Choose another plan or reduce the number.",
-      "quoteAgency": "Agency pricing for 400 or more properties requires a quote.",
-      "perCheck": "{{amount}} per check",
-      "nfc": "NFC +{{amount}} per check",
-      "checks": "Monthly checks ({{price}} each)",
-      "invalidChecks": "Enter how many ID checks you expect each month.",
-      "try": "Try the example with AI"
+      "formula": "We compare manual collection of guest details and check-in with online check-in. The time saved is valued at {{value}} per month. Subtracting the {{fee}} fee gives {{net}}. Actual savings depend on stays and how you use the time. Prices exclude VAT and optional add-ons.",
+      "agency": "Managing for other owners?",
+      "agencyFee": "Agency is {{fee}} per month with owner agreements and statements.",
+      "quoteAgency": "Agency pricing for 400 or more properties requires a quote."
     },
     "aiPms": {
       "eyebrow": "AI PMS",

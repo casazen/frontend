@@ -6,7 +6,7 @@ ordine: 2
 riassunto: Come gestire la tua organizzazione: dati e impostazioni, persone e inviti, ruoli e permessi, immobili dell'account, piano, limiti, fatturazione dell'abbonamento, «Consiglia CasaZen», profilo e notifiche.
 chi: [amministratore, gestore, commercialista]
 dove: Amministrazione › Home, Persone, Immobili, Fatturazione, Impostazioni · Impostazioni (Affitti brevi e lunghi) · Profilo
-parole_chiave: [calcolatore AI, confronto piani, risparmio, credito AI, ricarica, invii SDI, channel manager, organizzazione, persone, invito, ruoli, permessi, posti, piano, fatturazione, abbonamento, Stripe, consiglia, referral, profilo, notifiche, immobili, responsabile]
+parole_chiave: [calcolatore, appartamenti, confronto piani, risparmio potenziale, identificazione ospiti, NFC, credito AI, ricarica, invii SDI, channel manager, organizzazione, persone, invito, ruoli, permessi, posti, piano, fatturazione, abbonamento, Stripe, consiglia, referral, profilo, notifiche, immobili, responsabile]
 copre: [/app/short-rent/settings, /app/short-rent/settings/organization, /app/short-rent/settings/invitations, /app/short-rent/settings/plan, /app/short-rent/settings/billing, /app/short-rent/profile, /app/short-rent/profile/notifications, /app/long-rent/settings, /app/long-rent/settings/organization, /app/long-rent/settings/invitations, /app/long-rent/settings/plan, /app/long-rent/settings/billing, /app/long-rent/profile, /app/account, /app/account/people, /app/account/people/invite, /app/account/people/roles, /app/account/people/:key/preview, /app/account/properties, /app/account/billing, /app/account/settings, /app/account/profile, /app/admin (non-utente), /app/admin/users (non-utente), /app/admin/suppliers (non-utente), /app/admin/suppliers/invite (non-utente), /app/account/people/activities, /app/admin/workspaces (non-utente), /app/admin/billing (non-utente), /app/admin/platform-invoices (non-utente), /app/admin/sdi-usage (non-utente), /app/admin/seo (non-utente), /app/admin/marketing (non-utente), /app/admin/cin (non-utente), /app/admin/compliance/tax-rates (non-utente), /app/admin/compliance/ltr-reference-data (non-utente), /app/admin/compliance/istat-regions (non-utente), /app/admin/jobs (non-utente), /app/admin/ai (non-utente), /app/admin/demo (non-utente), /app/admin/property-preparation (non-utente), /app/admin/profile (non-utente), /app/admin/invite-qr (non-utente), /app/admin/ai/playground (non-utente), /app/admin/settings (non-utente), /app/admin/integrations (non-utente)]
 stato: disponibile
 fonte_codice: [frontend/src/features/account/account-home-page.tsx, frontend/src/features/account/account-settings-page.tsx, frontend/src/features/account/billing/account-billing-page.tsx, frontend/src/features/account/properties/account-properties-page.tsx, frontend/src/features/team/people-page.tsx, frontend/src/features/team/invite/invite-page.tsx, frontend/src/features/team/roles-page.tsx, frontend/src/features/team/person-preview-page.tsx, frontend/src/features/billing/plans-page.tsx, frontend/src/features/billing/billing-settings-page.tsx, frontend/src/features/settings/organization/organization-settings-page.tsx, frontend/src/features/invites/host-invites-page.tsx, frontend/src/features/profile/profile-page.tsx, frontend/src/features/profile/notification-preferences-page.tsx, backend/Casazen.Core/Services/PlanCatalog.cs, backend/Casazen.Core/OrgTeam/OrgCapabilityCatalog.cs, backend/Casazen.Core/OrgTeam/OrgInvitationRules.cs]
@@ -26,7 +26,7 @@ Qui gestisci chi lavora con te, cosa può fare, quanto paghi e come ti avvisa Ca
 | Aree e immobili assegnati | Limita dove lavora ogni persona | Persone › «Aree e immobili» | amministratore | Disponibile | Cambiare aree e immobili di una persona |
 | Disattivare e riattivare | Toglie e ridà l'accesso senza cancellare nulla | Persone › «Disattiva» / «Riattiva» | amministratore | Disponibile | Disattivare e riattivare una persona |
 | Immobili dell'account | Vista unica degli immobili in affitto breve e lungo, con responsabile e stato | Amministrazione › Immobili | amministratore | Disponibile | Assegnare il responsabile di un immobile |
-| Confronto e Calcolatore AI | Confronta inclusioni ed extra e stima costi e risparmio | Sito CasaZen › Piani e prezzi | tutti | Disponibile | Confrontare i piani e stimare il risparmio |
+| Confronto e calcolatore | Mostra canoni, moduli e risparmio potenziale per il numero di appartamenti | Sito CasaZen › Prezzi | tutti | Disponibile | Confrontare i piani e stimare il risparmio |
 | Piano e limiti | Piano scelto, immobili e posti usati, confronto piani | Amministrazione › Fatturazione | amministratore | Disponibile | Cambiare piano |
 | Moduli e aree attive | Funzioni extra e aree di gestione del piano | Amministrazione › Fatturazione | amministratore | Disponibile | Piano, limiti e moduli |
 | Utilizzo dei moduli | Credito AI del mese con ricarica, invii allo SDI del mese | Amministrazione › Fatturazione | amministratore | Su attivazione | Piano, limiti e moduli |
@@ -102,13 +102,14 @@ Il sito mostra questi prezzi mensili per i nuovi contratti, IVA esclusa. Non son
 | Modulo | Starter | Pro | Scale | Agency |
 |---|---|---|---|---|
 | Agenti AI e assistente messaggi | — | 29 € | incluso | 3,30 € per immobile |
-| Channel Manager | — | 19 € + 4 € per immobile | 19 € + 4 € per immobile | incluso |
+| Channel Manager | — | 19 € + 4 € per immobile | incluso | incluso |
+| Identificazione ospiti e NFC | inclusi | inclusi | inclusi | inclusi |
 | Documenti fiscali | 9 € | 9 € | 9 € | inclusi |
 | Invio fatture allo SDI | 12 € | 12 € | 12 € | 1,10 € per immobile |
 | Prezzi e ricavi | — | 19 € | 19 € | 2,20 € per immobile |
 | CRM e marketing | — | 15 € | 15 € | 1,10 € per immobile |
 
-- **Identificazione ospiti** su Pro, Scale e Agency si paga a consumo. Ogni verifica costa 0,75 € più 0,20 € se usi NFC. Per includere la spesa nella stima seleziona il modulo e indica il numero di verifiche mensili.
+- **Identificazione ospiti e lettura NFC** fanno parte di tutti i piani per affitti brevi, senza costi per verifica. Servono il servizio attivo e il consenso dell’ospite. Per la lettura NFC occorrono un documento e un dispositivo compatibili. Vedi [[ospiti-checkin#attivare-la-verifica-automatica-dell-identita]].
 - **Invio fatture allo SDI** richiede «Documenti fiscali». Oltre gli invii mensili inclusi paghi a consumo.
 - **AI** comprende un credito mensile. Il credito residuo e le ricariche scadono a fine mese.
 - Se superi il limite di immobili, conservi quelli già inseriti. Per aggiungerne altri devi rientrare nel limite o cambiare piano.
@@ -257,10 +258,12 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 2. Per eliminare apri il menu dell'immobile e scegli «Elimina l'immobile». Leggi cosa succede, scrivi ELIMINA e conferma.
 
 ### Confrontare i piani e stimare il risparmio
-1. Sul sito CasaZen apri **Piani e prezzi › Confronto** e inserisci il numero di immobili. Controlla cosa include ciascun piano e quanto costa ogni extra. Sul telefono puoi scegliere due piani da affiancare.
-2. Apri **Calcolatore AI**. Modifica l'esempio oppure descrivi la tua attività e premi «Compila con l’AI». Verifica il piano suggerito, i moduli e i valori rimasti dall'esempio.
-3. Indica solo il costo mensile dei software che elimineresti, IVA esclusa. Con il modulo AI inserisci i soggiorni mensili, i minuti che pensi di recuperare per soggiorno e il valore di un'ora.
-4. Leggi «Risparmio sul software», la differenza tra la spesa eliminata e il costo di CasaZen. Il «Beneficio netto stimato» aggiunge il valore del tempo recuperato. Solo la prima cifra misura il risparmio monetario. «Anno» moltiplica la stima mensile per 12.
+1. Sul sito CasaZen apri **Prezzi › Calcolatore**. Inserisci il numero di appartamenti o usa i pulsanti **+** e **−**.
+2. Leggi il canone mensile più basso per quella capienza. Per i tuoi immobili il calcolo usa **Starter** da 1 a 3 appartamenti, **Pro** da 4 a 50 e **Scale** da 51 in poi. Se gestisci per altri proprietari, guarda il canone **Agency** indicato a parte.
+3. Apri **Come si calcola?** per leggere le ipotesi del risparmio mensile stimato sulla raccolta dati e sul check-in. L’esempio usa 6 soggiorni al mese per appartamento e 15 minuti recuperati per soggiorno. A 24 € l’ora il tempo vale 36 € per appartamento al mese. Da questo valore il calcolatore sottrae il canone. La stima dipende dal tempo che recuperi davvero e non dà diritto a uno sconto.
+4. In **Confronto** verifica il limite di utenti, i servizi inclusi e il prezzo di ogni extra. Il calcolatore non aggiunge moduli a pagamento. Sul telefono puoi affiancare due piani.
+
+**Esempio con 260 appartamenti.** Per immobili propri il canone Scale è 199 € al mese. Su 1.560 soggiorni il tempo recuperato nell’esempio è di 390 ore, pari a 9.360 €. Tolto il canone, il risparmio potenziale è di 9.161 € al mese. Per la gestione conto terzi il canone Agency è di 2.288 € (260 × 8,80 €). I due canoni sono alternativi, IVA esclusa.
 
 ### Cambiare piano
 Serve essere amministratore dell'organizzazione.

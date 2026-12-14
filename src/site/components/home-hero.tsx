@@ -16,10 +16,10 @@ export function HomeHero() {
   const preview = useModulePreview();
   return (
     <>
-      <section data-cz-hero className="cz-overview">
+      <section id="gestionale" data-cz-hero className="cz-overview">
         <div className="cz-overview-inner">
           <div className="cz-overview-copy">
-            <h1>{t('site.overview.title')} <em>{t('site.overview.accent')}</em></h1>
+            <h2>{t('site.overview.title')} <em>{t('site.overview.accent')}</em></h2>
             <p>{t('site.overview.intro')}</p>
             <div className="cz-overview-actions">
               <a href="#moduli">{t('site.overview.explore')}<ArrowDown aria-hidden="true" /></a>

@@ -40,7 +40,9 @@ export function formatEuro(amount: number, language: string): string {
   const english = language.startsWith('en');
   const whole = Number.isInteger(amount);
   const digits = whole ? String(amount) : amount.toFixed(2);
-  const number = english ? digits : digits.replace('.', ',');
+  const [integer, fraction] = digits.split('.');
+  const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, english ? ',' : '.');
+  const number = fraction ? grouped + (english ? '.' : ',') + fraction : grouped;
   return english ? `€${number}` : `€\u00a0${number}`;
 }
 
@@ -49,7 +51,6 @@ export const LOWEST_MONTHLY_PRICE = Math.min(...SITE_PLANS.filter((plan) => plan
 export const SITE_ADDON_RATES = {
   ai: { monthly: 29, agencyPerProperty: 3.3 },
   channels: { monthly: 19, perProperty: 4 },
-  identification: { perCheck: 0.75, nfcSupplement: 0.2 },
   fiscal: { monthly: 9 },
   sdi: { monthly: 12, agencyPerProperty: 1.1 },
   revenue: { monthly: 19, agencyPerProperty: 2.2 },

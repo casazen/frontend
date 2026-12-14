@@ -68,6 +68,7 @@ export function SearchToolbar({ scope, state, facets, destinations, favoritesCou
           calendar={calendar}
           maxGuests={maxGuests}
           showDestination={platform || options.length > 1}
+          destinationFirst={platform && !embed}
           onSearch={onSearch}
         />
       </div>

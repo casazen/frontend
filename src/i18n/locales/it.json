@@ -1036,7 +1036,7 @@
   "accountBilling": {
     "compare": {
       "current": "Il tuo piano",
-      "modulesNote": "Con la registrazione guidata, il piano Starter non include nessun modulo (per esempio {{modules}}): si aggiungono dal piano Pro in poi. Senza il modulo restano bloccati, tra l'altro, Alloggiati Web e ISTAT automatici, Stripe Connect, aspetto e dominio del sito, canali e interventi.",
+      "modulesNote": "Su Starter puoi aggiungere Documenti fiscali e Invio fatture allo SDI. Per i moduli {{modules}} serve almeno il piano Pro. Senza i relativi moduli non puoi attivare gli invii automatici ad Alloggiati Web e ISTAT, Stripe Connect o la gestione dei canali e degli interventi.",
       "note": "Prezzi IVA esclusa. Con un abbonamento attivo il cambio si conferma sul portale di Stripe.",
       "overLimit_one": "Hai {{count}} immobile e il piano ne include {{allowance}}: resta, ma non potrai aggiungerne finché non rientri.",
       "overLimit_other": "Hai {{count}} immobili e il piano ne include {{allowance}}: restano tutti, ma non potrai aggiungerne finché non rientri.",
@@ -24430,6 +24430,16 @@
     "upToProperties_other": "Fino a {{count}} proprietà"
   },
   "platformSearch": {
+    "portal": {
+      "title": "Dove vuoi soggiornare?",
+      "direct": "Scegli la tua casa vacanze e prenota direttamente con l’host.",
+      "places": "Destinazioni con alloggi",
+      "management": "Gestionale",
+      "guides": "Guide agli affitti brevi",
+      "allGuides": "Tutte le guide",
+      "localGuide": "Affitti brevi a {{comune}}",
+      "tax": "Imposta di soggiorno a {{comune}}"
+    },
     "card": {
       "host": "Prenoti con {{host}}"
     },
@@ -24460,7 +24470,7 @@
       "title": "Cerca una casa per le vacanze | CasaZen"
     },
     "title": {
-      "homes": "Trova una casa per le tue vacanze"
+      "homes": "Case vacanze"
     }
   },
   "pricing": {
@@ -24715,7 +24725,9 @@
           "Nel Marketplace, in «Add-on dell’abbonamento», aggiungi le funzioni di CasaZen a tutta l’organizzazione, non a un singolo immobile. Prima di confermare vedi il costo mensile (quota fissa e per immobile): viene sommato al tuo abbonamento e l’importo del periodo in corso è proporzionale ai giorni rimasti, addebitato nella prossima fattura. Serve un abbonamento attivo e il permesso di gestire la fatturazione; la rimozione di un add-on si fa dal portale di fatturazione.",
           "Cerca la configurazione in Amministrazione › Impostazioni oppure con Ctrl+K. Puoi usare il nome della voce, un campo o una sigla, per esempio PEC, iCal o posti letto. Trovi dati e accessi dell’agenzia, immobili, sito, incassi, regole di liquidazione, adempimenti, canali, prenotazioni e comunicazione. Le voci disponibili dipendono dalle aree, dai moduli e dai permessi attivi. Apri il titolo di una categoria per vedere le sue voci. Nel dettaglio cambia configurazione con l’indice laterale o il selettore su mobile. In Portali istituzionali scegli l’immobile per consultare il servizio regionale, impostare le credenziali ISTAT e aggiornare la capienza.",
           "Per il pilota concorda con il responsabile quali immobili e collaboratori abilitare. La guida descrive le funzioni disponibili; gli accordi economici con i proprietari vanno verificati separatamente.",
-          "Per stimare un nuovo abbonamento, apri Piani e prezzi sul sito. In Confronto scegli il numero di immobili per vedere inclusioni e costi dei moduli. Il Calcolatore AI propone un piano e separa la spesa per il software dal valore del tempo recuperato. Controlla gli importi in Fatturazione prima di attivare i moduli."
+          "Sul sito apri «Prezzi» e inserisci nel calcolatore solo il numero di appartamenti. Vedi il canone più basso per quella capienza, senza extra, e il canone Agency per la gestione conto terzi. In «Confronto» controlla i posti, i servizi inclusi e il costo dei singoli moduli.",
+          "Il risparmio potenziale mensile sul lavoro manuale usa un esempio di 6 soggiorni per appartamento e 15 minuti recuperati per soggiorno, a 24 € l’ora. Dal valore del tempo il calcolatore sottrae il canone. La stima non dà diritto a uno sconto.",
+          "Per gli affitti brevi, tutti i piani includono l’identificazione degli ospiti e la lettura NFC senza costi per verifica, dove il servizio è attivo e con il consenso dell’ospite. Il Channel Manager è incluso in Scale e Agency. Su Pro costa 19 € al mese più 4 € per immobile, IVA esclusa."
         ]
       },
       "leases": {
@@ -29554,7 +29566,7 @@
       },
       "title": "Il PMS per affitti",
       "accent": "con l’AI al centro.",
-      "intro": "CasaZen è il gestionale per host e property manager di affitti brevi e lunghi in Italia. L’AI prepara le risposte agli ospiti e gli agenti organizzano le pulizie al check-out.",
+      "intro": "Gestisci affitti brevi e lunghi in un solo calendario. L’AI prepara le risposte agli ospiti e organizza le pulizie al check-out.",
       "channels": "Collega i tuoi portali con il Channel Manager",
       "monthly": "{{price}} al mese",
       "vat": "+ IVA",
@@ -29602,7 +29614,7 @@
         "name": "Channel Manager",
         "line": "Sincronizza prezzi e disponibilità sui portali.",
         "detail": "Una prenotazione su Airbnb entra nel calendario e aggiorna le disponibilità sugli altri canali collegati. Da CasaZen invii tariffe, chiusure, soggiorni minimi, testi e foto ai portali supportati.",
-        "plan": "Incluso in Agency (da {{agency}} al mese + IVA). Su Pro e Scale costa {{channels}} al mese più {{unit}} per immobile, IVA esclusa."
+        "plan": "Incluso in Scale e in Agency (da {{agency}} al mese). Su Pro costa {{channels}} al mese più {{unit}} per appartamento. IVA esclusa."
       },
       "booking": {
         "name": "Booking Engine",
@@ -29620,7 +29632,7 @@
         "name": "Check-in online",
         "line": "Raccogli i dati e verifica i documenti prima dell’arrivo.",
         "detail": "Invia un link all’ospite per il check-in. Con il suo consenso, l’AI legge il documento e completa i dati mancanti. I casi dubbi passano a una persona per la verifica.",
-        "plan": "Identificazione da Pro a {{check}} per verifica. Con NFC si aggiungono {{nfc}} per verifica, IVA esclusa."
+        "plan": "Identificazione ospiti inclusa in tutti i piani per affitti brevi, senza costi per verifica o NFC. Servono il servizio attivo e il consenso dell’ospite."
       },
       "guest": {
         "name": "Portale ospiti",
@@ -29721,8 +29733,8 @@
     },
     "meta": {
       "home": {
-        "title": "CasaZen | PMS AI per affitti brevi e lunghi",
-        "description": "Il PMS con intelligenza artificiale per affitti brevi e lunghi: risposte agli ospiti nella loro lingua, agenti AI per pulizie e arrivi, annunci, prezzi, check-in online e adempimenti che l'AI prepara per te. Zero commissioni sulle prenotazioni dirette."
+        "title": "CasaZen | Case in affitto e gestionale AI per host",
+        "description": "Trova case vacanze e prenota direttamente con gli host. Gestisci i tuoi affitti con il PMS CasaZen, l’AI e il Channel Manager. Consulta le guide per comune."
       },
       "features": {
         "title": "Funzionalità: adempimenti, calendario e prenotazioni dirette | CasaZen",
@@ -30032,10 +30044,10 @@
         "point4": "Pagine pronte per i motori di ricerca, con i dati strutturati di ogni alloggio"
       },
       "guides": {
-        "title": "Guide gratuite per comune",
-        "text": "Per ogni comune spieghiamo CIN, Alloggiati Web e imposta di soggiorno con le fonti ufficiali; per la Lombardia anche il CIR e la comunicazione dei flussi turistici su Ross1000. Ogni guida è rivista da una persona prima della pubblicazione.",
-        "cta": "Vai alle guide",
-        "guidesTitle": "Affitti brevi: guida per comune",
+        "title": "Guide per chi affitta",
+        "text": "Dal CIN all’imposta di soggiorno, le regole per gli affitti brevi nel tuo comune.",
+        "cta": "Tutte le guide",
+        "guidesTitle": "Affitti brevi per comune",
         "taxTitle": "Tassa di soggiorno",
         "guideLink": "Affitti brevi a {{comune}}",
         "taxLink": "Tassa di soggiorno a {{comune}}"
@@ -30074,11 +30086,15 @@
         "guests": "Ospiti",
         "guestsCount_one": "{{count}} ospite",
         "guestsCount_other": "{{count}} ospiti",
-        "submit": "Cerca una casa",
-        "text": "Scegli dove e quando: vedi le case libere degli host di CasaZen, con il prezzo di tutto il soggiorno, e prenoti direttamente da loro.",
-        "title": "Cerchi una casa per le vacanze?",
-        "where": "Dove",
-        "wherePlaceholder": "Città o zona"
+        "submit": "Cerca",
+        "text": "Scegli il tuo soggiorno e prenota direttamente con chi ti ospita.",
+        "title": "Trova la tua casa",
+        "where": "Destinazione",
+        "wherePlaceholder": "Dove vuoi andare?",
+        "accent": "lontano da casa.",
+        "host": "Gestisci appartamenti?",
+        "discover": "Scopri il gestionale con AI",
+        "all": "Esplora tutte le case"
       },
       "channels": {
         "title": "Si collega a Booking.com, Airbnb, Vrbo, Expedia e a molti altri canali",
@@ -30504,7 +30520,8 @@
       "nav": {
         "label": "Menu principale",
         "home": "CasaZen, pagina iniziale",
-        "solutions": "Soluzioni",
+        "solutions": "Gestionale",
+        "overview": "CasaZen per host",
         "shortRent": "Affitti brevi",
         "longRent": "Affitti lunghi",
         "suppliers": "Per i fornitori",
@@ -30587,7 +30604,7 @@
       "title": "Piani e prezzi",
       "intro": "Prezzi mensili, IVA esclusa. Nessuna commissione CasaZen sulle prenotazioni dirette. Restano le tariffe di Stripe.",
       "perMonth": "/ mese",
-      "popular": "Consigliato",
+      "popular": "Fino a 50 case",
       "capacity": "Fino a {{properties}} immobili e {{seats}} utenti",
       "unlimited": "Immobili e utenti illimitati",
       "inviteLabel": "Richiedi un invito per {{name}}",
@@ -30605,7 +30622,7 @@
         "starter": {
           "name": "Starter",
           "feature": "Calendario, prenotazioni e iCal",
-          "extra": "Gestione degli ospiti"
+          "extra": "Check-in e identificazione ospiti inclusi"
         },
         "pro": {
           "name": "Pro",
@@ -30615,11 +30632,11 @@
         "scale": {
           "name": "Scale",
           "feature": "Tutte le funzioni di Pro",
-          "extra": "AI Agents e assistente messaggi"
+          "extra": "AI Agents, assistente messaggi e Channel Manager"
         },
         "agency": {
           "name": "Agency",
-          "feature": "Channel Manager, documenti fiscali e gestione dei proprietari con rendiconti e bonifici."
+          "feature": "Per conto terzi. Include canali, documenti fiscali e rendiconti proprietari."
         }
       }
     },
@@ -30627,14 +30644,10 @@
       "views": {
         "prezzi": "Piani",
         "confronto": "Confronto",
-        "calcolatore": "Calcolatore AI"
+        "calcolatore": "Calcolatore"
       },
       "fields": {
-        "properties": "Immobili",
-        "bookings": "Soggiorni al mese",
-        "minutes": "Minuti risparmiati a soggiorno",
-        "hourly": "Valore di un’ora (€)",
-        "tools": "Software sostituiti (€ al mese)"
+        "properties": "Appartamenti"
       },
       "features": {
         "properties": "Limite immobili",
@@ -30654,10 +30667,8 @@
         "crm": "CRM e marketing"
       },
       "link": "Calcola quanto risparmi",
-      "choose": "Calcola il costo del piano {{name}}",
-      "simulate": "Calcola il costo",
       "compare": "Confronta i piani",
-      "compareIntro": "Cambia il numero di immobili per vedere il canone e il costo mensile di ogni extra, IVA esclusa.",
+      "compareIntro": "Indica quanti appartamenti gestisci. I prezzi degli extra si aggiornano per tutte le tue case.",
       "left": "Primo piano",
       "right": "Secondo piano",
       "monthly": "Canone mensile",
@@ -30667,43 +30678,27 @@
       "unlimited": "Senza limiti",
       "perUnit": "{{amount}} per immobile",
       "dependency": "Richiede Documenti fiscali",
-      "fineprint": "Nuovi contratti, IVA esclusa. Nessun costo di attivazione. Per Agency il canone parte da 10 immobili, gli extra si calcolano sugli immobili effettivi. Identificazione a consumo. Per AI, canali, prenotazioni dirette, adempimenti, identificazione, Revenue e CRM serve l’area Affitti brevi. Verifica gli importi al pagamento.",
-      "heading": "Quanto risparmi?",
-      "instructions": "Modifica l’esempio o descrivi la tua attività. L’AI suggerisce un piano e i moduli da provare.",
-      "reset": "Ripristina",
-      "sample": "Gestisco 5 immobili e 30 soggiorni al mese. Voglio automatizzare i messaggi e spendo 240 € al mese di software.",
-      "describe": "Descrivi gli immobili e i servizi che ti servono",
-      "suggest": "Compila con l’AI",
-      "suggested": "Controlla i suggerimenti. I campi che non hai specificato mantengono i valori precedenti.",
-      "unrecognized": "Indica il numero di immobili o un servizio, per esempio “4 appartamenti e prenotazioni dirette”.",
-      "plan": "Piano CasaZen",
-      "planName": "Piano {{name}}",
-      "selectExtras": "Moduli aggiuntivi ({{count}})",
-      "addAi": "Aggiungi l’AI per stimare il tempo risparmiato",
-      "starter": "Su Starter puoi aggiungere i moduli fiscali anche durante la registrazione. Per l’AI scegli Pro, Scale o Agency.",
-      "estimate": "La tua stima",
-      "year": "Anno",
-      "month": "Mese",
-      "price": "Costo CasaZen",
-      "cash": "Risparmio sul software",
-      "hours": "Tempo recuperato con l’AI",
-      "time": "{{hours}} ore",
-      "value": "Valore del tempo",
-      "benefit": "Beneficio netto stimato",
-      "explain": "Risparmio sul software più valore del tempo recuperato.",
-      "loss": "Il costo supera i risparmi stimati, anche contando il tempo recuperato.",
-      "monthlyNote": "Importi mensili, IVA esclusa. Il tempo recuperato è una stima personale.",
-      "annualNote": "Proiezione di 12 mesi uguali, IVA esclusa. Il tempo recuperato è una stima personale.",
-      "how": "Come funziona il calcolo?",
-      "formula": "Indica solo gli abbonamenti che elimineresti, al netto dell’IVA. Sottraiamo il costo di CasaZen da questa spesa. Se scegli l’AI, moltiplichiamo i soggiorni per i minuti che pensi di recuperare, dividiamo per 60 e applichiamo il tuo valore orario. Il risultato include il valore del tempo, che non è denaro incassato. Sono escluse commissioni di pagamento, ricariche AI e consumi extra. La descrizione viene analizzata sul dispositivo. I prezzi si riferiscono ai nuovi contratti. Verifica le condizioni al pagamento.",
-      "invalidUnits": "Inserisci un numero intero di immobili da 1 a 100.000.",
-      "overLimit": "{{name}} supporta fino a {{count}} immobili. Scegli un altro piano o riduci il numero.",
-      "quoteAgency": "Da 400 immobili il prezzo di Agency è su preventivo.",
-      "perCheck": "{{amount}} a verifica",
-      "nfc": "NFC +{{amount}} a verifica",
-      "checks": "Verifiche al mese ({{price}} ciascuna)",
-      "invalidChecks": "Indica quante verifiche prevedi ogni mese.",
-      "try": "Prova l’esempio con l’AI"
+      "invalidUnits": "Inserisci un numero intero da 1 a 100.000.",
+      "fineprint": "Prezzi mensili per i nuovi contratti, IVA esclusa. Attivazione gratuita. Su Agency il minimo di 10 appartamenti vale solo per il canone. Per l’identificazione servono gli affitti brevi, il servizio attivo e il consenso dell’ospite.",
+      "native": "Identificazione ospiti inclusa, anche con NFC",
+      "heading": "Quanti appartamenti gestisci?",
+      "less": "Un appartamento in meno",
+      "more": "Un appartamento in più",
+      "best": "Piano consigliato per i tuoi immobili",
+      "why": {
+        "starter": "Fino a 3 appartamenti. Calendario, prenotazioni e check-in online.",
+        "pro": "Fino a 50 appartamenti. Prenotazioni dirette, adempimenti e gestione delle pulizie.",
+        "scale": "Senza limiti di appartamenti. Include gli agenti AI e il Channel Manager."
+      },
+      "benefit": "Risparmio mensile stimato",
+      "afterFee": "Valore del tempo recuperato, già al netto del canone di {{fee}}.",
+      "hours": "{{hours}} ore recuperate su {{stays}} soggiorni",
+      "illustration": "Esempio per affitti brevi con {{staysPerApartment}} soggiorni al mese per casa, {{minutesPerStay}} minuti recuperati a soggiorno e {{hourly}} all’ora.",
+      "how": "Come si calcola?",
+      "formula": "Confrontiamo il lavoro manuale di raccolta dati e check-in con la gestione online. Il tempo vale {{value}} al mese. Sottraendo {{fee}} di canone si ottengono {{net}}. È una simulazione. Il risparmio effettivo dipende dai soggiorni e da come usi il tempo. Prezzi IVA esclusa, senza extra opzionali.",
+      "agency": "Gestisci per conto terzi?",
+      "agencyFee": "Agency costa {{fee}} al mese con mandati e rendiconti proprietari.",
+      "quoteAgency": "Da 400 immobili il prezzo di Agency è su preventivo."
     },
     "aiPms": {
       "eyebrow": "PMS AI",

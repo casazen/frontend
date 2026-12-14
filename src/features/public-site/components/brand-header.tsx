@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search } from 'lucide-react';
+import { LogIn, Search } from 'lucide-react';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { showLoginEntryPoints } from '@/config/login-entry';
 import { supportConfig } from '@/config/support.config';
@@ -17,6 +17,33 @@ const SITE_NAV: { id: SitePageId; key: string }[] = [
   { id: 'about', key: 'site.nav.about' },
 ];
 
+function PortalHeader({ search }: { search: boolean }) {
+  const { t } = useTranslation();
+  const nav = 'inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-1.5 font-semibold text-[var(--cz-brand-ink)] hover:underline aria-[current=page]:bg-[var(--cz-brand-ink-soft)] sm:px-4';
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-[var(--cz-public-border)] bg-[var(--cz-brand-paper)]" data-testid="brand-header">
+      <nav aria-label={t('site.nav.main')} className="mx-auto flex max-w-[1200px] items-center justify-between gap-1 px-2 py-2 text-xs sm:gap-4 sm:px-4 sm:py-3 sm:text-sm">
+        <a href="/" aria-label={t('site.nav.home')} className="flex min-h-11 min-w-10 items-center rounded-lg sm:mr-4">
+          <CasaZenLogo size={32} className="max-sm:[&>span]:hidden" />
+        </a>
+        <Link to="/search" aria-current={search ? 'page' : undefined} className={nav}>
+          <Search className="hidden size-4 sm:block" aria-hidden="true" />
+          {t('publicSite.explore')}
+        </Link>
+        <Link to={SEO_HUB_PATH} aria-current={search ? undefined : 'page'} className={nav}>{t('site.nav.guides')}</Link>
+        <a href="/#gestionale" className={`${nav} sm:ml-auto`}>{t('platformSearch.portal.management')}</a>
+        {showLoginEntryPoints(import.meta.env.VITE_PUBLIC_SITE_URL) && (
+          <a href="/login" className="flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[var(--cz-brand-ink)] font-semibold text-white hover:bg-[var(--cz-brand-ink-hover)] sm:px-5">
+            <LogIn className="size-4 sm:hidden" aria-hidden="true" />
+            <span className="max-sm:sr-only">{t('site.nav.login')}</span>
+          </a>
+        )}
+      </nav>
+    </header>
+  );
+}
+
 const NAV_LINK = 'text-[var(--cz-public-muted)] hover:text-[var(--cz-public-text)]';
 
 /**
@@ -31,6 +58,11 @@ const NAV_LINK = 'text-[var(--cz-public-muted)] hover:text-[var(--cz-public-text
  */
 export function BrandHeader() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const search = pathname === '/search' || pathname === '/search/';
+  if (search || pathname === SEO_HUB_PATH || pathname.startsWith(SEO_HUB_PATH + '/') || pathname.startsWith('/p/tassa-soggiorno/')) {
+    return <PortalHeader search={search} />;
+  }
   const inviteLink = inviteHref(supportConfig.email, t('site.invite.subject'));
 
   return (

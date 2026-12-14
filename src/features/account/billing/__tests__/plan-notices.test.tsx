@@ -70,12 +70,12 @@ describe('the plan page', () => {
     expect(notice).toHaveTextContent('paid modules stay the ones you bought');
   });
 
-  it('PlanCompare_GuidedRegistration_SaysThatStarterHasNoModulesAndWhichFeaturesStayLocked', () => {
+  it('PlanCompare_GuidedRegistration_DistinguishesFiscalExtrasFromLockedModules', () => {
     renderCompare(true);
 
     const note = screen.getByTestId('account-billing-modules-note');
-    expect(note).toHaveTextContent('Starter non include nessun modulo');
-    expect(note).toHaveTextContent('dal piano Pro in poi');
+    expect(note).toHaveTextContent('Su Starter puoi aggiungere Documenti fiscali e Invio fatture allo SDI');
+    expect(note).toHaveTextContent('almeno il piano Pro');
     for (const code of ['compliance', 'direct-booking', 'channels', 'operations']) {
       expect(note).toHaveTextContent(i18n.t(`commercial.addons.${code}.title`));
     }

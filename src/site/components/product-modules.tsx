@@ -44,7 +44,6 @@ export function ModuleText({ id }: { id: ModuleId }) {
     ...Object.fromEntries(SITE_PLANS.map(plan => [plan.id, euro(plan.id === 'agency' ? AGENCY_MINIMUM_MONTHLY : plan.monthly)])),
     ai: euro(fees.ai.monthly), agencyAi: euro(fees.ai.agencyPerProperty),
     channels: euro(fees.channels.monthly), unit: euro(fees.channels.perProperty),
-    check: euro(fees.identification.perCheck), nfc: euro(fees.identification.nfcSupplement),
     revenue: euro(fees.revenue.monthly), agencyRevenue: euro(fees.revenue.agencyPerProperty),
     crm: euro(fees.crm.monthly), agencyCrm: euro(fees.crm.agencyPerProperty),
     fiscal: euro(fees.fiscal.monthly), sdi: euro(fees.sdi.monthly), agencySdi: euro(fees.sdi.agencyPerProperty),

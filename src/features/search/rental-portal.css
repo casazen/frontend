@@ -1,0 +1,122 @@
+.rental-portal {
+  --rental-gap: clamp(1.25rem, 4vw, 3rem);
+}
+
+.rental-hero {
+  color: white;
+  padding: var(--rental-gap) var(--rental-gap) 4.4rem;
+  border-radius: var(--cz-public-radius-xl);
+  background: linear-gradient(95deg, rgb(10 39 40 / 70%), rgb(10 39 40 / 45%) 43%, transparent 90%),
+    var(--cz-brand-ink) url('/site/lago-di-como.webp') center 53% / cover;
+}
+
+.rental-portal .rental-hero h1 {
+  margin: 0;
+  max-width: 22ch;
+  font-size: clamp(2rem, 4.7vw, 3.75rem);
+  line-height: 1.09;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.rental-hero p {
+  max-width: 50ch;
+  margin-block: .7rem .5rem;
+  font-size: clamp(.94rem, 1.8vw, 1.1rem);
+  text-wrap: pretty;
+}
+
+.rental-places,
+.rental-guides,
+.rental-guides a {
+  display: flex;
+  align-items: center;
+}
+
+.rental-places {
+  gap: .25rem .8rem;
+  flex-wrap: wrap;
+  font-size: .9rem;
+}
+
+.rental-places a,
+.rental-guides a {
+  min-height: 2.75rem;
+  font-weight: 580;
+  text-underline-offset: .25rem;
+}
+
+.rental-places a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 55%);
+}
+
+.rental-places a:is(:hover,[aria-current]) {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+
+.rental-portal .rental-places a:focus-visible {
+  outline-color: white;
+}
+
+.rental-portal .sr-bar {
+  margin-top: -2.6rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.rental-portal .sr-bar__stay { margin-inline: var(--rental-gap); }
+.rental-portal .sr-sort { max-width: 100%; }
+
+.rental-portal .sr-head h2,
+.rental-guides h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.rental-portal #page-title { scroll-margin-top: 6rem; }
+
+.rental-guides {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  border-top: 1px solid var(--cz-public-border);
+  padding-block: 2rem;
+}
+
+.rental-guides > a { gap: .4rem; color: var(--cz-public-primary-text); }
+.rental-guides ul {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  column-gap: 1.25rem;
+}
+
+.rental-guides a:hover { text-decoration: underline; }
+
+@media (max-width: 48rem) {
+  .rental-hero {
+    padding-bottom: 3.25rem;
+    background-image: linear-gradient(95deg, rgb(10 39 40 / 80%), rgb(10 39 40 / 35%)), url('/site/lago-di-como.webp');
+  }
+  .rental-places { gap: 0 .65rem; font-size: .82rem; }
+  .rental-portal .sr-bar { margin-top: -2rem; gap: 1rem; margin-bottom: 1rem; }
+  .rental-portal .sr-bar__stay { margin-inline: .9rem; }
+  .rental-portal .stay-search-m { gap: .5rem; padding-inline-start: 1rem; }
+  .rental-portal .stay-search-m__text small { white-space: normal; }
+  .rental-portal .stay-search-m__text strong { font-size: .93rem; }
+}
+
+@media (max-width: 23rem) {
+  .rental-portal .stay-search-m > svg { display: none; }
+  .rental-portal .stay-search-m__go { padding-inline: .8rem; }
+  .rental-portal .stay-search-m__text small { font-size: .78rem; }
+}

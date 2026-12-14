@@ -1,7 +1,7 @@
 .cz-pricing { position: relative; }
 .cz-tool-target { position: absolute; top: 0; }
 .cz-pricing button { cursor: pointer; }
-.cz-saving-link, .cz-choose-plan, .cz-reset, .cz-price-views, .cz-price-views button, .cz-ai-entry button {
+.cz-saving-link, .cz-price-views, .cz-price-views button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11,7 +11,7 @@
   font-weight: 600;
   color: var(--terra-700);
 }
-.cz-saving-link:hover, .cz-choose-plan:hover, .cz-reset:hover { text-decoration: underline; text-underline-offset: .2em; }
+.cz-saving-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .cz-price-views {
   display: flex;
   padding: .3rem;
@@ -26,7 +26,6 @@
 .cz-price-views button[aria-pressed=true] { color: white; background: #153638; }
 .cz-price-views button[data-view=calcolatore] svg { color: var(--terra-700); }
 .cz-price-views button[data-view=calcolatore][aria-pressed=true] svg { color: #ffb685; }
-.cz-plan .cz-choose-plan { margin-top: auto; }
 .cz-agency-actions { display: grid; align-self: center; }
 .cz-calculator, .cz-compare-plans {
   margin-inline: auto;
@@ -36,127 +35,55 @@
   box-shadow: 0 .8rem 2rem rgb(18 59 59 / .035);
 }
 .cz-calculator {
-  max-width: 67rem;
-  padding: .65rem;
   display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 1.3fr) minmax(21rem, 1fr);
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  max-width: 62rem;
+  padding: .75rem;
 }
-.cz-inputs { padding: clamp(1rem, 2.25vw, 2.5rem); }
-.cz-calc-heading, .cz-balance-top, .cz-compare-controls, .cz-balance dl div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .7rem;
+.cz-calc-entry, .cz-savings { padding: clamp(1.5rem,3vw,2.5rem); min-width: 0; }
+.cz-calc-entry > label { font-size: clamp(1.25rem,2vw,1.55rem); font-weight: 650; line-height: 1.25; letter-spacing: -.04em; }
+.cz-quantity { margin-top: 1.2rem; padding: .5rem; display: flex; align-items: center; border: 1px solid #b7ceca; border-radius: 1rem; }
+.cz-quantity:focus-within { outline: 2px solid #bb4214; outline-offset: 2px; }
+.cz-quantity input { text-align: center; font-size: 2rem; letter-spacing: -.05em; font-weight: 650; width: 100%; min-width: 0; appearance: textfield; }
+.cz-quantity input::-webkit-inner-spin-button, .cz-quantity input::-webkit-outer-spin-button { appearance: none; }
+.cz-quantity button { background: #eff5f2; border-radius: .7rem; width: 2.9rem; height: 2.9rem; display: grid; place-items: center; flex: none; }
+.cz-quantity button:hover { background: #d9e9e0; }
+.cz-quantity button:disabled { opacity: .52; cursor: default; }
+.cz-recommend { margin-top: 1.6rem; }
+.cz-recommend p, .cz-mandates, .cz-calc-foot, .cz-compare-controls p { font-size: .93rem; line-height: 1.55; color: var(--price-muted); }
+.cz-recommend > div { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; margin: .35rem 0 .6rem; }
+.cz-recommend h3, .cz-recommend strong { font-size: 1.85rem; font-weight: 670; letter-spacing: -.045em; }
+.cz-recommend p:has(svg) { display: flex; align-items: center; gap: .35rem; color: #0e6a51; margin-top: .65rem; font-weight: 550; }
+.cz-recommend svg { flex: none; }
+.cz-recommend button { display: inline-flex; align-items: center; font-weight: 600; gap: .5rem; color: var(--terra-700); min-height: 44px; margin-top: .45rem; }
+.cz-calc-entry [role=alert] { color: #943b13; margin-top: .75rem; }
+.cz-savings { display: flex; flex-direction: column; justify-content: center; border-radius: 1.1rem; background: radial-gradient(ellipse at top right, #235050, transparent 80%), #123637; color: white; }
+.cz-savings h3 { display: flex; align-items: center; gap: .55rem; font-size: 1.15rem; letter-spacing: -.02em; font-weight: 540; }
+.cz-savings h3 svg { color: #ffbf8e; flex: none; }
+.cz-saving-amount { margin-block: .8rem .6rem; font-size: clamp(2.35rem,4vw,3.5rem); font-weight: 620; line-height: 1.1; letter-spacing: -.05em; color: #c5f2db; overflow-wrap: anywhere; }
+.cz-savings p { font-size: .92rem; color: #e0efea; line-height: 1.52; }
+.cz-savings .cz-saved-hours { margin-top: 1.25rem; display: flex; gap: .6rem; align-items: center; border-block: 1px solid #ffffff38; padding-block: 1.1rem; font-weight: 580; color: white; }
+.cz-saved-hours svg { flex: none; }
+.cz-savings summary { min-height: 44px; justify-content: space-between; font-size: .9rem; margin-block: .3rem; }
+.cz-savings p.cz-fine { color: #c2dbd6; font-size: .84rem; }
+.cz-savings details[open] { margin-bottom: .8rem; }
+.cz-mandates { grid-column: 1/-1; text-align: center; padding: .3rem .6rem .85rem; text-wrap: balance; }
+.cz-mandates strong { color: #153638; }
+.cz-compare-controls { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.cz-compare-controls p { margin-top: .4rem; }
+.cz-mobile-plans { grid-template-columns: 1fr 1fr; gap: 1rem; }
+.cz-mobile-plans label, .cz-compare-controls label { display: flex; flex-direction: column; gap: .4rem; font-size: .9rem; font-weight: 550; }
+.cz-compare-plans :is(input,select) { padding: .6rem .75rem; color: #153638; border-radius: .7rem; border: 1px solid #bececc; font-size: 1rem; min-height: 2.85rem; width: 100%; }
+.cz-compare-plans small { display: block; font-size: .8rem; font-weight: 400; color: var(--price-muted); }
+@media (max-width: 52rem) {
+ .cz-calculator { grid-template-columns: 1fr; max-width: 36rem; gap: .75rem; padding: .55rem; }
+ .cz-calc-entry { padding: 1rem .7rem 0; }
+ .cz-savings { padding: 1.3rem; }
+ .cz-recommend { margin-top: 1.2rem; }
+ .cz-recommend h3, .cz-recommend strong { font-size: 1.55rem; }
+ .cz-mandates { font-size: .88rem; }
 }
-.cz-calc-heading h3, .cz-compare-controls h3 { font-size: clamp(1.35rem, 2.1vw, 1.65rem); }
-.cz-reset { color: #466563; font-size: .85rem; flex-shrink: 0; }
-.cz-calc-foot, .cz-compare-controls p, .cz-calc-feedback {
-  font-size: .91rem;
-  color: var(--price-muted);
-  line-height: 1.55;
-  margin-block: .35rem;
-}
-.cz-calc-feedback { color: #875021; }
-.cz-ai-entry {
-  display: grid;
-  gap: .25rem;
-  margin-block: 1.25rem;
-  padding: .875rem;
-  background: #fff9f3;
-  border-radius: 1rem;
-  border: 1px solid #ebc7aa;
-}
-.cz-ai-entry textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 3.2em;
-  line-height: 1.55;
-  font-size: .94rem;
-  color: #153638;
-}
-.cz-ai-entry textarea::placeholder { color: #6d726b; }
-.cz-ai-entry button {
-  justify-self: end;
-  font-size: .87rem;
-  color: white;
-  background: var(--terra-600);
-  padding-inline: 1.1rem;
-  border-radius: 1.5rem;
-}
-.cz-ai-entry button:hover { background: var(--terra-700); }
-
-.cz-calc-grid, .cz-mobile-plans { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .95rem 1rem; }
-.cz-calc-field, .cz-compare-controls label, .cz-mobile-plans label {
-  display: flex;
-  justify-content: end;
-  flex-direction: column;
-  gap: .35rem;
-  font-weight: 550;
-  font-size: .86rem;
-  letter-spacing: -.012em;
-  color: #375858;
-}
-.cz-pricing :is(input[type=number],select) {
-  font-size: 1rem;
-  font-weight: 550;
-  color: #153638;
-  border-radius: .7rem;
-  border: 1px solid #bececc;
-  padding: .55rem .85rem;
-  background-color: white;
-  min-height: 2.85rem;
-  width: 100%;
-}
-.cz-pricing :is(input,textarea,select,button):focus-visible {
-  outline: 3px solid #cf602f;
-  outline-offset: 3px;
-}
-.cz-pricing input:disabled { color: #677b7b; background: #f0f3f2; border-color: #e5e9e9; }
-.cz-pricing input:is([aria-invalid=true],:invalid) { border-color: #b72321; }
-.cz-calculator details { margin-top: .55rem; }
-.cz-picker summary, .cz-calc-help summary { justify-content: space-between; width: 100%; }
-.cz-calc-help summary { color: var(--price-muted); font-weight: 500; font-size: .875rem; }
-.cz-picker-item { border-top: 1px solid #e6eceb; padding-block: .3rem; }
-.cz-picker-item > label { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-size: .9rem; }
-.cz-picker-item > label:first-child { cursor: pointer; }
-.cz-picker-item small, .cz-compare-plans small { display: block; font-size: .8rem; font-weight: 400; color: var(--price-muted); }
-.cz-picker-item strong { margin-left: auto; color: var(--terra-700); font-size: .87rem; font-weight: 600; text-align: right; }
-.cz-picker input[type=checkbox] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: #0c7467; }
-
-.cz-balance {
-  position: sticky;
-  top: calc(var(--cz-header-h) + 1rem);
-  border-radius: 1.1rem;
-  padding: clamp(1.25rem, 2.4vw, 2rem);
-  background: radial-gradient(ellipse at 92% 8%, #235050, transparent 70%), #123637;
-  color: white;
-  font-variant-numeric: tabular-nums;
-}
-.cz-balance h3 { font-size: 1.25rem; font-weight: 580; }
-.cz-balance-top > div { background: #0a2b2cb3; border-radius: 2rem; padding: .2rem; display: flex; }
-.cz-balance-top button { border-radius: 2rem; padding: .6rem .8rem; font-weight: 600; font-size: .85rem; }
-.cz-balance-top [aria-pressed=true] { background: white; color: #153638; }
-.cz-balance > p, .cz-benefit p { font-size: .84rem; line-height: 1.55; margin-top: .85rem; color: #d3e2e1; }
-.cz-amount { margin-top: 1.35rem; color: #d2e7e3; font-size: .95rem; }
-.cz-amount strong, .cz-benefit strong {
-  display: block;
-  line-height: 1.2;
-  font-size: clamp(2.1rem, 3.9vw, 3.1rem);
-  letter-spacing: -.05em;
-  color: white;
-  font-weight: 620;
-  overflow-wrap: anywhere;
-}
-.cz-balance dl { display: grid; gap: .7rem; margin-block: 1.2rem; font-size: .92rem; color: #d3e2e1; }
-.cz-balance dd { color: white; text-align: right; font-weight: 600; overflow-wrap: anywhere; }
-.cz-saving-details { border-top: 1px solid #ffffff36; padding-top: 1.15rem; }
-.cz-benefit { background: #cef0db; border-radius: 1rem; color: #124143; padding: 1.2rem; font-size: .95rem; font-weight: 550; }
-.cz-benefit[data-negative] { background: #ffe2cc; color: #7c3114; }
-.cz-benefit strong { color: inherit; margin-top: .25rem; font-size: clamp(1.9rem, 3vw, 2.5rem); }
-.cz-benefit p { color: inherit; margin-top: .35rem; font-weight: 400; }
-.cz-price-alert { color: #ffcfad; font-size: .94rem; }
-.cz-balance .cz-pricing-invite { margin-top: 1rem; color: #153638; background: white; }
 .cz-compare-controls { padding: 1.6rem; }
 .cz-compare-controls p { max-width: 44rem; }
 .cz-compare-controls label { width: 8rem; flex-shrink: 0; }
@@ -182,8 +109,6 @@
   z-index: 1;
   padding-block: .55rem .9rem;
 }
-.cz-compare-plans thead button { display: inline-flex; align-items: center; gap: .2rem; min-height: 2.75rem; }
-.cz-compare-plans thead button:hover { text-decoration: underline; text-underline-offset: .25em; }
 .cz-compare-plans thead span { display: block; color: #c9efda; font-size: .91rem; }
 .cz-compare-plans tbody tr[data-highlight] { background: #fff7ee; }
 .cz-compare-plans tbody tr[data-highlight] th { color: var(--terra-700); font-weight: 650; }
@@ -193,8 +118,6 @@
 .cz-addon-rate { font-size: .94rem; font-weight: 600; color: var(--terra-700); }
 .cz-compare-plans > .cz-calc-foot { padding: 1.1rem 1.6rem; border-top: 1px solid var(--price-border); margin: 0; }
 @media (max-width: 60rem) {
-  .cz-calculator { grid-template-columns: minmax(0,1fr); max-width: 41rem; }
-  .cz-balance { position: static; }
   .cz-compare-plans table { font-size: .86rem; }
   .cz-no svg { display: none; }
 }
@@ -216,51 +139,10 @@
   .cz-compare-plans tbody, .cz-compare-plans table { display: block; }
   .cz-compare-plans > .cz-calc-foot { padding: 1rem; }
   .cz-price-views button { padding-inline: .95rem; font-size: .88rem; }
-  .cz-ai-entry textarea { font-size: 1rem; min-height: 6rem; }
 }
 @media (max-width: 35rem) {
   .cz-price-views { width: 100%; border-radius: 1rem; margin-block: 1.25rem; }
   .cz-price-views button { padding: .5rem .3rem; border-radius: .8rem; flex: 1 1 auto; font-size: clamp(.74rem,3.4vw,.91rem); }
   .cz-price-views svg { display: none; }
   .cz-price-views button[data-view=calcolatore] svg { display: block; width: 15px; }
-  .cz-calc-heading, .cz-balance-top { flex-wrap: wrap; gap: 0 .5rem; }
-  .cz-calc-grid { gap: .85rem .65rem; }
-  .cz-inputs { padding: .75rem .4rem; }
-  .cz-balance { padding: 1rem; }
-  .cz-balance dl { font-size: .86rem; }
-  .cz-calc-field { font-size: .82rem; }
-  .cz-calculator { border-radius: 1.25rem; }
-  .cz-ai-entry { padding: .72rem; }
-
-  .cz-pricing { padding-block: 2.4rem; }
-}
-@media (max-width: 23rem) {
-  .cz-compare-plans :is(th,td) { font-size: .79rem; }
-  .cz-yes svg, .cz-price-views button[data-view=calcolatore] svg { display: none; }
-  .cz-balance-top h3 { font-size: 1rem; }
-  .cz-balance-top button { padding-inline: .55rem; }
-}
-
-.cz-checks { margin: .25rem 0 .75rem; background: #f2f7f5; padding: .8rem; border-radius: .75rem; }
-.cz-checks label { display: flex; align-items: center; gap: .75rem; font-size: .88rem; min-height: 2.75rem; cursor: pointer; }
-.cz-checks input[type=number] { max-width: 6rem; margin-left: auto; }
-.cz-calc-feedback strong { display: block; color: #153638; font-weight: 600; }
-.cz-quick-total { display: none; }
-@media (max-width: 60rem) {
-  .cz-quick-total {
-    display: flex;
-    text-align: left;
-    width: 100%;
-    justify-content: space-between;
-    align-items: center;
-    gap: .5rem;
-    color: #deefeb;
-    background: #153638;
-    padding: .9rem 1rem;
-    border-radius: 1rem;
-    font-size: .8rem;
-    margin-bottom: 1rem;
-  }
-  .cz-quick-total strong { display: block; font-size: 1.2rem; font-weight: 600; color: white; }
-  .cz-quick-total span + span strong { color: #a7ebc7; }
 }
