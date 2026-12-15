@@ -20,7 +20,7 @@ describe('PricingSection', () => {
     const text = doc.body.textContent;
     expect(text).not.toMatch(/Starter|Scale|\bPro\b|{{|site\./);
     expect(doc.querySelectorAll('.cz-agency')).toHaveLength(2);
-    for (const n of [12, 14, 4, 9, 14.9, 3, 8.9, 163.9, 35.9]) expect(text).toContain(formatEuro(n, locale));
+    for (const n of [12, 14, 4, 9, 16.9, 3, 12.9, 165.9, 37.9]) expect(text).toContain(formatEuro(n, locale));
   });
 
   it.each(['it', 'en'] as const)('identifies the requested plan only for configured invitation links in %s', (locale) => {

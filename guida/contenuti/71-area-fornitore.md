@@ -6,9 +6,9 @@ sezione: Fornitori e marketplace
 ordine: 71
 riassunto: Come un fornitore (pulizie, idraulico, elettricista…) attiva il profilo, riceve e accetta le richieste dei gestori, tiene l'agenda, scrive servizi e prezzi, conosce i suoi clienti e si fa pagare.
 chi: [fornitore]
-dove: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Impostazioni, Profilo)
-parole_chiave: [fornitore, registrarsi, iscrizione, invito, senza invito, attivazione, primo lavoro, richieste, preventivo, accettare, rifiutare, riserva, agenda, orari, iCal, servizi e prezzi, clienti, incassi, commissione, Stripe, partita IVA, verificato, profilo, ragione sociale, termini di servizio]
-copre: [/app/supplier/dashboard, /app/supplier/inbox, /app/supplier/inbox/:id, /app/supplier/availability, /app/supplier/calendar, /app/supplier/services, /app/supplier/services/new, /app/supplier/services/:id, /app/supplier/clients, /app/supplier/settings, /app/supplier/earnings, /app/supplier/profile, /app/supplier/help/ical, /app/supplier/activation, /register, /register/claim]
+dove: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Fatture, Impostazioni, Profilo)
+parole_chiave: [fornitore, registrarsi, iscrizione, invito, senza invito, attivazione, primo lavoro, richieste, preventivo, accettare, rifiutare, riserva, agenda, orari, iCal, servizi e prezzi, clienti, incassi, commissione, Stripe, partita IVA, verificato, profilo, ragione sociale, termini di servizio, fatture, XML, abbonamento, SdI, note di credito]
+copre: [/app/supplier/dashboard, /app/supplier/inbox, /app/supplier/inbox/:id, /app/supplier/availability, /app/supplier/calendar, /app/supplier/services, /app/supplier/services/new, /app/supplier/services/:id, /app/supplier/clients, /app/supplier/settings, /app/supplier/earnings, /app/supplier/profile, /app/supplier/help/ical, /app/supplier/activation, /register, /register/claim, /app/supplier/invoices]
 stato: disponibile
 fonte_codice: [frontend/src/features/supplier/supplier-dashboard-page.tsx, frontend/src/features/supplier/supplier-inbox-page.tsx, frontend/src/features/supplier/supplier-request-detail-page.tsx, frontend/src/features/supplier/requests/request-parts.tsx, frontend/src/features/supplier/requests/use-request-actions.tsx, frontend/src/features/supplier/supplier-availability-page.tsx, frontend/src/features/supplier/supplier-calendar-sync-page.tsx, frontend/src/features/supplier/ical-help-page.tsx, frontend/src/features/supplier/services/supplier-services-page.tsx, frontend/src/features/supplier/services/supplier-service-wizard-page.tsx, frontend/src/features/supplier/services/supplier-service-detail-page.tsx, frontend/src/features/supplier/clients/supplier-clients-page.tsx, frontend/src/features/supplier/earnings/supplier-earnings-page.tsx, frontend/src/features/supplier/settings/supplier-settings-page.tsx, frontend/src/features/supplier/settings/auto-accept-section.tsx, frontend/src/features/supplier/supplier-profile-page.tsx, frontend/src/features/supplier/supplier-activation-page.tsx, frontend/src/pages/supplier-register-page.tsx, frontend/src/pages/supplier-claim-page.tsx, backend/Casazen.Core/Options/ServiceRequestOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs, backend/Casazen.Core/Entities/Enums/SupplierStatus.cs]
 ---
@@ -114,6 +114,18 @@ Il modo di pagamento di una richiesta è uno solo e lo vedi nella richiesta, all
 - **«Fuori da CasaZen»**: il cliente ti paga come vi siete accordati e **segna** lui la richiesta come pagata, oppure la segni tu con «Ho incassato fuori da CasaZen».
 
 Gli stati del pagamento online che leggi nella richiesta: «Richiesto al cliente», «Importo bloccato sulla carta del cliente», «Pagato dal cliente: CasaZen trattiene i fondi…», «Pagamento rilasciato», «In elaborazione», «Rimborsato» o «Rimborsato in parte», «In contestazione», «Il trasferimento non è ancora riuscito: CasaZen riprova», «In verifica da CasaZen».
+
+### Le tue fatture
+
+Alla fine dell’attivazione puoi scegliere di aprire **Impostazioni › Fatturazione**. La scelta apre la configurazione senza acquisti. Salva i dati fiscali dell’emittente italiano e verifica la partita IVA. Senza il modulo puoi scaricare l’XML delle fatture dei servizi e gestire l’invio allo SdI e la conservazione con il tuo servizio.
+
+Con **Free e Smart** puoi esportare gli XML disponibili. Per inviare da CasaZen scegli **Business** con 20 documenti al mese a 12,90 € oppure **Pro** con 50 documenti al mese a 18,90 €. Il canone del piano comprende una partita IVA. I prezzi sono IVA esclusa. Se ti servono altri 50 documenti, la ricarica da 12,90 € vale fino a fine mese, secondo il calendario italiano.
+
+Quando il servizio è disponibile, controlla il piano e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri **Gestisci abbonamento** e prosegui su Stripe.
+
+Con il modulo attivo trovi **Fatture** nel menu. In **Servizi CasaZen** segui i documenti degli ordini. In **Fatture libere** puoi fatturare anche senza un ordine. Premi **Nuova fattura**, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
+
+Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere **Crea nota di credito**. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SdI da sola non attesta la conservazione.
 
 ### La commissione
 Quando è attiva la fatturazione elettronica di CasaZen, in **Impostazioni › Pagamenti** puoi completare indirizzo e recapito SdI. Ragione sociale e partita IVA vengono dal profilo del fornitore. In **Impostazioni › Incassi** trovi l’XML delle commissioni emesse da CasaZen dopo la chiusura del mese, per valuta. Se sei anche gestore, gli abbonamenti dell’organizzazione sono in **Account › Fatturazione e piano**. I documenti che rilasci agli ospiti vanno caricati nel singolo ordine.

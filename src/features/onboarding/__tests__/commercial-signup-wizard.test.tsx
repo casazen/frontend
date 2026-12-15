@@ -36,7 +36,10 @@ describe('commercial profile and configuration', () => {
     start();
     expect(screen.getAllByTestId(/^signup-profile-/)).toHaveLength(3);
     expect(screen.queryByText('Entrambi')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('signup-profile-supplier'));
+    const supplier = screen.getByTestId('signup-profile-supplier');
+    expect(supplier).toHaveTextContent(/Free.*Smart.*6,90.*Business.*12,90.*20 fatture.*Pro.*18,90.*50 fatture/);
+    expect(supplier).not.toHaveTextContent('16,90');
+    fireEvent.click(supplier);
     expect(await screen.findByText('Supplier registration')).toBeVisible();
   });
   it('chooses rental areas independently and clears incompatible extras', async () => {
@@ -279,7 +282,7 @@ describe('Base offers for new signups', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
     fireEvent.change(screen.getByRole('spinbutton', { name: /Ricariche/ }), { target: { value: '8' } });
     fireEvent.change(screen.getByRole('spinbutton', { name: /Blocchi/ }), { target: { value: '5' } });
-    expect(screen.getByText(/3.732,40/)).toBeVisible();
+    expect(screen.getByText(/3.754,40/)).toBeVisible();
     expect(screen.queryByText(/Starter|Scale/)).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-// Commercial list 3.1. Amounts exclude VAT. No Stripe identifiers belong in the public bundle.
+// Commercial list 3.6. Amounts exclude VAT. No Stripe identifiers belong in the public bundle.
 export const SITE_PLANS = [
   { id: 'agency', monthly: 14 },
   { id: 'host', monthly: 12 },
@@ -8,8 +8,15 @@ export const LOWEST_MONTHLY_PRICE = SITE_PLANS[1].monthly;
 export const EXTRA_HOME = 4;
 export const MODULES = {
   ai: { monthly: 9, included: 2, refill: 3 },
-  sdi: { monthly: 14.9, included: 50, refill: 8.9 },
+  sdi: { monthly: 16.9, included: 50, refill: 12.9 },
 } as const;
+
+export const SUPPLIER_PLANS = [
+  { id: 'free', monthly: 0, invoices: 0 },
+  { id: 'smart', monthly: 6.9, invoices: 0 },
+  { id: 'business', monthly: 12.9, invoices: 20 },
+  { id: 'pro', monthly: 18.9, invoices: 50 },
+] as const;
 
 export const PRICE_CURRENCY = 'EUR';
 

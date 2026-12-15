@@ -23,7 +23,7 @@ export function CustomerCorrection({ doc, onClose }: { doc: SupplierFiscalDocume
   async function submit(event: FormEvent) {
     event.preventDefault();
     setTried(true);
-    if (!billingValid(billing) || !fullName.trim() || busy) return;
+    if (!doc.requestId || !billingValid(billing) || !fullName.trim() || busy) return;
     setBusy(true);
     setError(null);
     try {

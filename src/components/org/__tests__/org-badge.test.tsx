@@ -85,6 +85,14 @@ describe('OrgBadge (#202 AC11)', () => {
 });
 
 describe('OrgBadge plan link per shell', () => {
+  it('keeps supplier billing separate from a rental workspace on the same account', () => {
+    mockOrg('Starter');
+    renderInShell('/app/supplier/invoices', ['short-rent', 'supplier']);
+    expect(screen.getByTestId('org-badge')).toHaveAttribute('href', '/app/supplier/settings?tab=fatturazione');
+    expect(screen.queryByTestId('plan-badge')).not.toBeInTheDocument();
+    expect(screen.queryByText('Acme Stays')).not.toBeInTheDocument();
+  });
+
   it('OrgBadge_InTheLongRentShell_LinksToTheLongRentPlanPage', () => {
     mockOrg();
 

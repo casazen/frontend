@@ -127,7 +127,7 @@ test('new Agency and Host estimates stay separate from payment under earlier ter
   await page.getByRole('checkbox', { name: /SDI/ }).check();
   await page.getByRole('spinbutton', { name: /Ricariche/ }).fill('2');
   await page.getByRole('spinbutton', { name: /Blocchi/ }).fill('1');
-  await expect(page.getByText(/388,80/)).toBeVisible();
+  await expect(page.getByText(/394,80/)).toBeVisible();
   await expect(page.locator('body')).toHaveJSProperty('scrollWidth', 320);
   await page.getByRole('button', { name: 'Indietro' }).click();
   await page.getByTestId('signup-profile-owner').click();
