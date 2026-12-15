@@ -68,6 +68,25 @@ describe('InterventionNow (SR-08)', () => {
     expect(screen.getByRole('button', { name: /^Paga/ })).toHaveTextContent('220 €');
   });
 
+  it('requests authorization before a supplier can take a fixed price job', () => {
+    const request: ServiceRequest = { ...BASE, status: 'Richiesto', requiresPrepayment: true, price: { amountCents: 20000 } };
+    renderBlock(request, MANAGER);
+    fireEvent.click(screen.getByRole('button', { name: /Autorizza 220\s*€/ }));
+    expect(steps.pay).toHaveBeenCalledWith(request);
+  });
+
+  it('requires authorization before the host can accept a new date', () => {
+    const request: ServiceRequest = {
+      ...BASE, status: 'Richiesto', requiresPrepayment: true, hostAction: { kind: 'acceptProposal' },
+      proposal: { startUtc: '2027-07-01T10:00:00Z', endUtc: '2027-07-01T12:00:00Z', proposedAt: BASE.createdAt },
+    };
+    renderBlock(request, MANAGER);
+    expect(screen.queryByRole('button', { name: /Accetta/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Autorizza/ }));
+    expect(steps.pay).toHaveBeenCalledWith(request);
+    expect(steps.acceptProposal).not.toHaveBeenCalled();
+  });
+
   it('uses the exact Stripe amount without adding a second fee', () => {
     renderBlock({ ...BASE, paymentAmountCents: 22000 }, MANAGER);
     expect(screen.getByRole('button', { name: /^Paga/ })).toHaveTextContent('220 €');

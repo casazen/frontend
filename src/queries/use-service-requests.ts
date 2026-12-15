@@ -1,3 +1,4 @@
+import { awaitingStripe as awaitingPayment } from '@/features/service-requests/prepayment';
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   acceptLongRentProposal,
@@ -92,12 +93,6 @@ export function useLongRentServiceRequests(propertyId?: string) {
 }
 
 const PAYMENT_POLL_MS = 4000;
-
-// The request remains scheduled after Stripe has collected the money. Only the payment changes to Held.
-function awaitingPayment(request?: ServiceRequest) {
-  return request && (request.status === 'PresoInCarico' || request.status === 'Completato')
-    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
-}
 
 export function useAllLongRentServiceRequests(view?: ServiceRequestHostView) {
   return useQuery({

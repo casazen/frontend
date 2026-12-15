@@ -93,34 +93,46 @@ export function hasNoPrice(request: Pick<SupplierServiceRequest, 'price'>): bool
  * server, `SupplierOnlinePayments`) and the server's own word (`payment.canRequest`); recording a payment received outside CasaZen needs
  * only the server's (`payment.canRecordOffline`), also with online payments off.
  */
+export function allowsManualPayment(request: Pick<SupplierServiceRequest, 'requiresPrepayment' | 'paymentMode'>) {
+  return !request.requiresPrepayment && request.paymentMode === 'Manual';
+}
+
+export function awaitingAuthorization(request: Pick<SupplierServiceRequest, 'requiresPrepayment' | 'payment'>): boolean {
+  return request.requiresPrepayment === true && request.payment?.status !== 'Authorized';
+}
+
 export function actionsOf(
-  request: Pick<SupplierServiceRequest, 'phase' | 'status' | 'price' | 'payment' | 'paymentMode'> & Partial<Pick<SupplierServiceRequest, 'backup'>>,
+  request: Pick<SupplierServiceRequest, 'phase' | 'status' | 'price' | 'payment' | 'paymentMode' | 'requiresPrepayment'> & Partial<Pick<SupplierServiceRequest, 'backup'>>,
   options: { onlinePayments?: boolean } = {},
 ): RequestPlan {
   switch (phaseOf(request)) {
     case 'toAnswer':
+      if (awaitingAuthorization(request)) return hasNoPrice(request)
+        ? { primary: 'quote', secondary: 'reject', more: [] }
+        : { more: ['quote', 'reject'] };
       return hasNoPrice(request)
-        ? { primary: 'quote', secondary: 'reject', more: request.paymentMode === 'Manual' ? ['take'] : [] }
+        ? { primary: 'quote', secondary: 'reject', more: allowsManualPayment(request) ? ['take'] : [] }
         : { primary: 'take', secondary: 'reject', more: ['quote'] };
     case 'backupWaiting':
       return { primary: 'acceptBackup', secondary: 'reject', more: [] };
     case 'backupAccepted':
       return { more: ['reject'] };
     case 'backupActive':
+      if (awaitingAuthorization(request)) return { more: ['reject'] };
       return { primary: 'take', secondary: 'reject', more: [] };
     case 'quotePending':
       return { more: ['editQuote', 'withdrawQuote'] };
     case 'scheduled':
-      if (request.paymentMode !== 'Manual' && request.payment?.status !== 'Held') return { more: ['cancel'] };
+      if (!allowsManualPayment(request) && request.payment?.status !== 'Held') return { more: ['cancel'] };
       return { primary: 'complete', secondary: 'cancel', more: [] };
     case 'inProgress':
-      if (request.paymentMode !== 'Manual' && request.payment?.status !== 'Held') return { more: [] };
+      if (!allowsManualPayment(request) && request.payment?.status !== 'Held') return { more: [] };
       return { primary: 'complete', more: [] };
     case 'completed':
       return {
         more: [
           ...(options.onlinePayments && request.payment?.canRequest ? (['remindPayment'] as const) : []),
-          ...(request.paymentMode === 'Manual' && request.payment?.canRecordOffline ? (['recordPayment'] as const) : []),
+          ...(allowsManualPayment(request) && request.payment?.canRecordOffline ? (['recordPayment'] as const) : []),
         ],
       };
     default:
@@ -236,9 +248,9 @@ export function mapHref(request: Pick<SupplierServiceRequest, 'address' | 'posta
  * waits for the primary supplier is not taken: the job is not its yet, it has its own button on the request. Nor is a request on measure
  * of the showcase (SP-10b): it has no time and no price, and is answered with an offer, never taken as it is (422 `supplier_inquiry_needs_offer`).
  */
-export function canBulkAccept(request: PhaseSource & Partial<Pick<SupplierServiceRequest, 'kind'>>): boolean {
+export function canBulkAccept(request: PhaseSource & Partial<Pick<SupplierServiceRequest, 'kind' | 'payment' | 'requiresPrepayment'>>): boolean {
   const phase = phaseOf(request);
-  return request.kind !== 'Custom' && (phase === 'toAnswer' || phase === 'backupActive');
+  return !awaitingAuthorization(request) && request.kind !== 'Custom' && (phase === 'toAnswer' || phase === 'backupActive');
 }
 
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

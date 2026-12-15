@@ -117,7 +117,7 @@ describe('public site render (SEO-VETRINA)', () => {
       for (const name of ["Host Base", "Agency Base"]) expect(text, `${page} ${lng}`).toContain(name);
     }
     expect(render(page)).toContain('€\u00a012');
-    expect(render(page, LEGAL, 'en')).toContain('€14.90');
+    expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
   it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features').map((page) => page.id))('render_%s_showsNoPrices', (page) => {

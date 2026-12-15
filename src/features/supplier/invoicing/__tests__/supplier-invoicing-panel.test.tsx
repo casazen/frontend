@@ -7,6 +7,7 @@ import { FiscalDelegationPanel } from '@/features/fiscal/fiscal-delegation-panel
 import i18n from '@/i18n/config';
 import { SupplierInvoicingPanel } from '../supplier-invoicing-panel';
 
+vi.mock('@/features/billing/components/sdi-quota', () => ({ SdiQuotaPanel: () => <div data-testid="balance" /> }));
 vi.mock('@/features/billing/components/fiscal-addon', () => ({ FiscalAddon: () => <div data-testid="addon" /> }));
 
 const profile = {
@@ -49,7 +50,7 @@ describe('supplier and host electronic invoicing', () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
     await mount(false, true);
     expect(screen.getByRole('link', { name: i18n.t('commercial.managePlan') })).toHaveAttribute('href', '/app/account/billing');
-    expect(screen.queryByTestId('addon')).not.toBeInTheDocument();
+    expect(screen.getByTestId('addon')).toBeInTheDocument();
   });
 
   it('offers the addon and a manual XML without enabling submission', async () => {
@@ -65,8 +66,9 @@ describe('supplier and host electronic invoicing', () => {
   });
 
   it.each([true, false])('requires explicit consent and confirms revocation (supplier=%s)', async supplier => {
-    await mount(supplier);
+    await mount(supplier, !supplier);
     const grant = await screen.findByRole('button', { name: 'Conferma delega' });
+    expect(screen.getByTestId('balance')).toBeInTheDocument();
     expect(grant).toBeDisabled();
     fireEvent.click(screen.getByTestId('fiscal-consent'));
     expect(api.save).not.toHaveBeenCalled();

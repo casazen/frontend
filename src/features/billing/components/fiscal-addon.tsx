@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import axios from '@/lib/axios';
+import { MODULES } from '@/site/site-pricing';
 import { redirectToStripe } from '../billing-utils';
 
 interface Offer {
@@ -12,10 +13,10 @@ interface Offer {
   version: string;
 }
 
-export function FiscalAddon({ onActivated }: { onActivated: () => void }) {
+export function FiscalAddon({ supplier = true, onActivated }: { supplier?: boolean; onActivated: () => void }) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
-  const path = '/supplier/billing/fiscal-addon';
+  const path = supplier ? '/supplier/billing/fiscal-addon' : '/billing/fiscal-addon';
   const [confirm, setConfirm] = useState<string>();
   const [waiting, setWaiting] = useState(() => new URLSearchParams(window.location.search).get('checkout') === 'success');
   const refresh = useRef(onActivated);
@@ -55,13 +56,19 @@ export function FiscalAddon({ onActivated }: { onActivated: () => void }) {
   if (query.isPending) return <p role="status">{t('fiscalAddon.loading')}</p>;
   const offer = query.data;
   if (!offer || query.isError) return <p>{t('fiscalAddon.unavailable')}</p>;
-  const price = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' }).format(offer.priceMonthly);
+  const formatter = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR' });
+  const price = formatter.format(offer.priceMonthly);
+  const listed = offer.priceMonthly === MODULES.sdi.monthly && !offer.perUnit && !offer.includesVat;
   return (
     <div className="space-y-2">
-      <p className="font-medium">{t(offer.perUnit ? 'fiscalAddon.perUnit' : 'fiscalAddon.monthly', { price })} · {t(offer.includesVat ? 'fiscalAddon.included' : 'fiscalAddon.excluded')}</p>
+      <p className="font-medium">
+        {listed ? t('sdiQuota.monthly', { price, included: MODULES.sdi.included }) : t(offer.perUnit ? 'fiscalAddon.perUnit' : 'fiscalAddon.monthly', { price })}
+        {' · '}{t(offer.includesVat ? 'fiscalAddon.included' : 'fiscalAddon.excluded')}
+      </p>
+      {listed && <p>{t('sdiQuota.offer', { count: MODULES.sdi.included, price: formatter.format(MODULES.sdi.refill) })}</p>}
       {confirm === offer.version ? (
         <>
-          <p>{t('fiscalAddon.checkout')}</p>
+          <p>{t(supplier ? 'fiscalAddon.checkout' : 'fiscalAddon.charge')}</p>
           <div className="flex flex-wrap gap-2">
             <Button type="button" disabled={activation.isPending} onClick={() => activation.mutate(offer.version)}>{t('fiscalAddon.confirm')}</Button>
             <Button type="button" variant="outline" disabled={activation.isPending} onClick={() => setConfirm(undefined)}>{t('fiscalAddon.cancel')}</Button>

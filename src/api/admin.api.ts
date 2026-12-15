@@ -1,3 +1,4 @@
+import type { SdiQuota } from '@/types/billing.types';
 import { ApiClient } from '@/api/client';
 import type { AdminOverview, CinComplianceItem, JobStatus, Entitlement } from '@/types';
 
@@ -60,6 +61,7 @@ export interface DemoResetResult {
 
 /** The files sent to the SDI intermediary in a month for one organization (`GET api/admin/sdi-usage`): each is billed by the intermediary, a refused one too. */
 export interface SdiOrgUsage {
+  quota?: SdiQuota | null;
   orgId: string;
   orgName: string;
   /** `CasaZen` or `Own`, as the organization has it now. */

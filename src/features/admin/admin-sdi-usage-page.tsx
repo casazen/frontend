@@ -84,7 +84,8 @@ export function AdminSdiUsagePage() {
                       <th className="pb-2 pr-4 font-medium">{t('admin.sdiUsage.table.channel')}</th>
                       <th className="pb-2 pr-4 text-right font-medium">{t('admin.sdiUsage.table.attempts')}</th>
                       <th className="pb-2 pr-4 text-right font-medium">{t('admin.sdiUsage.table.accepted')}</th>
-                      <th className="pb-2 text-right font-medium">{t('admin.sdiUsage.table.refused')}</th>
+                      <th className="pb-2 pr-4 text-right font-medium">{t('admin.sdiUsage.table.refused')}</th>
+                      <th className="pb-2 font-medium">{t('sdiQuota.balance')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -101,12 +102,22 @@ export function AdminSdiUsagePage() {
                         </td>
                         <td className="py-3 pr-4 text-right tabular-nums">{row.attempts}</td>
                         <td className="py-3 pr-4 text-right tabular-nums">{row.accepted}</td>
-                        <td className="py-3 text-right tabular-nums">{row.refused}</td>
+                        <td className="py-3 pr-4 text-right tabular-nums">{row.refused}</td>
+                        <td className="min-w-52 py-3 tabular-nums">
+                          {row.quota ? (
+                            <>
+                              <p className="font-medium">{t(row.quota.active ? 'sdiQuota.active' : 'sdiQuota.inactive')} · {t('sdiQuota.available', { remaining: row.quota.remaining })}</p>
+                              <p>{t('sdiQuota.used', { sent: row.quota.sent, received: row.quota.received })}</p>
+                              <p>{t('sdiQuota.credits', { credits: row.quota.topUpCredits })}</p>
+                              {row.quota.excess > 0 && <p>{t('sdiQuota.excess', { excess: row.quota.excess })}</p>}
+                            </>
+                          ) : '—'}
+                        </td>
                       </tr>
                     ))}
                     {usage.data.organizations.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-muted-foreground">
+                        <td colSpan={6} className="py-8 text-center text-muted-foreground">
                           {t('admin.sdiUsage.empty')}
                         </td>
                       </tr>

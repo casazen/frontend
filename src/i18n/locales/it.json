@@ -38418,5 +38418,28 @@
     "cancel": "Annulla",
     "buy": "Attiva la fatturazione elettronica",
     "error": "Acquisto non confermato. Controlla l’abbonamento prima di riprovare."
+  },
+  "serviceAuthorization": {
+    "documents": "Prospetto della vendita",
+    "documentNote": "Gli importi includono l’eventuale IVA. Il prospetto riepiloga la vendita e le commissioni.",
+    "transfer": "Importo trasferito al fornitore",
+    "completed": "Lavoro completato. Apri i dettagli per verificare il pagamento su Stripe o segnalare un problema.",
+    "title": "Autorizza il pagamento",
+    "authorize": "Autorizza {{amount}}",
+    "fixed": "Autorizza l’importo su Stripe. Il fornitore potrà accettare dopo la conferma della banca. L’addebito avviene quando accetta.",
+    "proposal": "Autorizza l’importo su Stripe, poi conferma il nuovo orario per procedere con l’addebito.",
+    "quote": "Autorizza il totale su Stripe. Potrai poi accettare il preventivo e confermare l’addebito.",
+    "ready": "Importo autorizzato. L’accettazione conferma l’addebito.",
+    "dialog": "Stripe blocca l’importo sulla carta. L’addebito avviene solo all’accettazione. CasaZen attende la fine del periodo di contestazione prima di trasferire il compenso.",
+    "waiting": "In attesa dell’autorizzazione del cliente",
+    "waitNote": "Puoi accettare dopo la conferma di Stripe. Se il prezzo cambia, invia prima un preventivo.",
+    "authorized": "Importo autorizzato. L’addebito avverrà quando il fornitore accetterà.",
+    "cardFee": "Costo di elaborazione Stripe a carico del fornitore",
+    "report": "Resoconto del servizio",
+    "evidence": "Inserisci almeno 10 lettere o cifre per documentare il lavoro svolto.",
+    "complete": "Completa servizio",
+    "testBilling": "Aggiungi i dati di fatturazione di prova",
+    "live": "Pagamento con Stripe",
+    "simulated": "Simulazione"
   }
 }

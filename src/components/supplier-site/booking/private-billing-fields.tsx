@@ -5,15 +5,16 @@ import { billingErrors, EMPTY_BILLING, type PrivateBilling } from '@/lib/supplie
 import { BookingField } from './booking-field';
 
 interface Props {
+  language?: string;
   value?: PrivateBilling;
   onChange: (value: PrivateBilling) => void;
   showErrors: boolean;
 }
 
-export function PrivateBillingFields({ value = EMPTY_BILLING, onChange, showErrors }: Props) {
+export function PrivateBillingFields({ language, value = EMPTY_BILLING, onChange, showErrors }: Props) {
   const title = useId();
-  const { t, i18n } = useTranslation();
-  const countries = useMemo(() => getCountryOptions(i18n.language), [i18n.language]);
+  const { t, i18n } = useTranslation(undefined, { lng: language });
+  const countries = useMemo(() => getCountryOptions(language ?? i18n.language), [language, i18n.language]);
   const errors = billingErrors(value);
   const italy = value.countryCode === 'IT';
   const field = (name: keyof PrivateBilling, maxLength: number, autoComplete = 'off') => (

@@ -1,3 +1,4 @@
+import { needsAuthorization } from '../prepayment';
 import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -93,6 +94,9 @@ export function useInterventionsList({ steps, busy, permissions, properties, sup
     const coverOf = new Map(properties.map((property) => [property.id, displayableMediaUrls(property.photoUrls)]));
 
     const primaryOf = (request: ServiceRequest): ListRowAction | null => {
+      if (canManage && needsAuthorization(request) && (request.quote || request.proposal || request.price?.amountCents)) {
+        return { id: 'authorize', label: t('serviceAuthorization.title'), icon: CreditCard, href: interventionPath(request.id) };
+      }
       const kind = hostActionKind(request);
       const may = (action: string) => mayDo(action, { canManage, canRequest });
 

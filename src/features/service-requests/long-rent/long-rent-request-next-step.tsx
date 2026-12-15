@@ -1,3 +1,5 @@
+import { needsAuthorization } from '../prepayment';
+import { HostAuthorization } from '../host-authorization';
 import { HostQuote } from '../host-quote';
 import { grossCents } from '@/lib/supplier-pricing';
 import type { ReactNode } from 'react';
@@ -68,7 +70,10 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
 
   const phase = hostPhaseOf(request);
   if (request.status === 'Richiesto' && request.quote) {
-    return <HostQuote key={request.quote.sentAt} request={request} quote={request.quote} canManage={canManage} longRent />;
+    return <HostQuote onPay={onPay} paying={paying} key={request.quote.sentAt} request={request} quote={request.quote} canManage={canManage} longRent />;
+  }
+  if (needsAuthorization(request) && (request.proposal || hostAmountCents(request))) {
+    return <HostAuthorization request={request} canManage={canManage} onPay={onPay} busy={paying} onReject={() => reject.mutate(request.id)} />;
   }
   const names = supplierRef(request, t);
   const when = whenText(request, language, t, true);
@@ -104,7 +109,7 @@ export function RequestNextStep({ request, canManage, onPay, paying, onMarkPaid,
       title: t('longRentRequests.next.waiting.title', names),
       body: (
         <>
-          <span className="block">{t('longRentRequests.next.waiting.body')}</span>
+          <span className="block">{t(request.requiresPrepayment && request.paymentStatus === 'Authorized' ? 'serviceAuthorization.authorized' : 'longRentRequests.next.waiting.body')}</span>
           {by ? <span className="mt-1 block">{t('longRentRequests.next.waiting.respondBy', { when: by })}</span> : null}
           {reminded ? <span className="mt-1 block text-foreground/70">{t('longRentRequests.next.waiting.reminded', { when: reminded })}</span> : null}
         </>

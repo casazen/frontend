@@ -38418,5 +38418,28 @@
     "cancel": "Cancel",
     "buy": "Enable electronic invoicing",
     "error": "Purchase unconfirmed. Check your subscription before trying again."
+  },
+  "serviceAuthorization": {
+    "documents": "Sale breakdown",
+    "documentNote": "Amounts include any applicable VAT. This summary covers the sale and commission.",
+    "transfer": "Amount transferred to the supplier",
+    "completed": "Work completed. Open the details to check your Stripe payment or report a problem.",
+    "title": "Authorize payment",
+    "authorize": "Authorize {{amount}}",
+    "fixed": "Authorize the amount through Stripe. The supplier can accept once the bank confirms the authorization. Your card is charged on acceptance.",
+    "proposal": "Authorize the amount through Stripe, then confirm the new time to proceed with the charge.",
+    "quote": "Authorize the total through Stripe. You can then accept the quote and confirm the charge.",
+    "ready": "Amount authorized. Accepting confirms the charge.",
+    "dialog": "Stripe reserves the amount on your card. You are charged only upon acceptance. CasaZen waits for the dispute period to end before transferring the payout.",
+    "waiting": "Waiting for the customer to authorize",
+    "waitNote": "You can accept after Stripe confirms the authorization. Send a quote first if the price changes.",
+    "authorized": "Amount authorized. Your card will be charged when the supplier accepts.",
+    "cardFee": "Stripe processing fee charged to the supplier",
+    "report": "Service report",
+    "evidence": "Enter at least 10 letters or digits to document the work.",
+    "complete": "Complete service",
+    "testBilling": "Add test billing details",
+    "live": "Stripe payment",
+    "simulated": "Simulation"
   }
 }

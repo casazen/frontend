@@ -98,7 +98,6 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
   return (
     <section className="grid gap-4 rounded-lg border bg-card p-4">
       <h2 className="font-semibold">Servizi e ordini ospiti</h2>
-      {scope.role !== 'host' && <p>Ambiente di test per gli ordini ospiti.</p>}
       {scope.role === 'host' && <>
         <ConfigureOffer endpoint={endpoint} offers={query.data.offers}
           busy={change.isPending} save={(id, commissionBasisPoints, enabled) =>
@@ -126,10 +125,10 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
         return (
           <article className="grid gap-2 rounded-lg border p-3" key={order.id} id={`guest-order-${order.id}`} tabIndex={-1}>
             <h3 className="font-semibold">{order.serviceName} · {order.supplierName}</h3>
-            <p>{orderStatus(order.state)} · {orderMoney(order.totalCents, undefined, order.currency)} · {order.stripeSandbox ? 'Stripe sandbox' : 'Simulazione'}</p>
+            <p>{orderStatus(order.state, i18n.language, order.stripeLive)} · {orderMoney(order.totalCents, undefined, order.currency)} · {order.stripeLive ? t('serviceAuthorization.live') : order.stripeSandbox ? 'Stripe sandbox' : t('serviceAuthorization.simulated')}</p>
             <p>{new Date(order.requestedFor).toLocaleString('it-IT', { timeZone: 'Europe/Rome' })}</p>
             {order.documentPlan && <details>
-              <summary className="min-h-11 cursor-pointer py-3 font-medium">{t('supplier.documentPlan.title')}</summary>
+              <summary className="min-h-11 cursor-pointer py-3 font-medium">{t(order.stripeLive ? 'serviceAuthorization.documents' : 'supplier.documentPlan.title')}</summary>
               <dl className="grid gap-2">
                 <div><dt>{t('supplier.documentPlan.sale', { seller: order.supplierName })}</dt>
                   <dd>{orderMoney(order.documentPlan.guestGrossCents, i18n.language, order.currency)}</dd></div>
@@ -142,8 +141,13 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
                     <dd>{orderMoney(order.documentPlan.commission.refundedCents, i18n.language, order.currency)}</dd></div>}
                 </>}
               </dl>
-              <p className="text-sm">{t('supplier.documentPlan.note')}</p>
+              <p className="text-sm">{t(order.stripeLive ? 'serviceAuthorization.documentNote' : 'supplier.documentPlan.note')}</p>
             </details>}
+            {order.completionReport && <p>{t('serviceAuthorization.report')} · {order.completionReport}</p>}
+            {scope.role === 'supplier' && order.payout?.cardFeeCents != null && <p>{t('serviceAuthorization.cardFee')} · {orderMoney(order.payout.cardFeeCents, i18n.language, order.currency)}</p>}
+            {scope.role === 'supplier' && order.payout?.supplierTransferred && order.payout.supplierTransferCents != null && (
+              <p>{t('serviceAuthorization.transfer')} · {orderMoney(order.payout.supplierTransferCents, i18n.language, order.currency)}</p>
+            )}
             {order.requestNote && <p>Note: {order.requestNote}</p>}
             {order.complaint && <p>Segnalazione: {order.complaint}</p>}
             {order.supplierReply && <p>Risposta fornitore: {order.supplierReply}</p>}
@@ -152,7 +156,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
               <p role="status">{t('supplier.adjustments.' + order.refundStatus)} · {orderMoney(order.refundRequestedCents ?? order.refundCents, undefined, order.currency)}</p>}
             {order.bankDisputeStatus && <p>{t(`supplier.adjustments.bank_${order.bankDisputeStatus}`)}</p>}
             {scope.role === 'supplier' && <>
-              {order.stripeSandbox && ['Accepted', 'Completed', 'Disputed', 'Resolved', 'Released'].includes(order.state) &&
+              {(order.stripeLive || order.stripeSandbox) && ['Accepted', 'Completed', 'Disputed', 'Resolved', 'Released'].includes(order.state) &&
                 <SupplierOrderFiles orderId={order.id} />}
               {order.state === 'PendingQuote' && <ActionForm amountLabel="Prezzo in euro" button="Invia preventivo" busy={change.isPending}
                 send={(priceCents) => transition('quote', { priceCents })} />}
@@ -160,7 +164,7 @@ export function GuestSupplierOperations({ scope }: { scope: Scope }) {
                 {['Authorized', 'CardSaved'].includes(order.state) && <Button disabled={change.isPending} onClick={() => transition('accept')}>Accetta ordine</Button>}
                 {['PendingQuote', 'Quoted', 'Authorized', 'CardSaved', 'PaymentFailed', 'PaymentActionRequired'].includes(order.state) && <Button variant="outline"
                   disabled={change.isPending} onClick={() => transition('decline')}>Rifiuta ordine</Button>}
-                {order.state === 'Accepted' && <Button disabled={change.isPending} onClick={() => transition('complete')}>Completa servizio</Button>}
+                {order.state === 'Accepted' && <CompletionReport order={order} busy={change.isPending} submit={text => transition('complete', { text })} />}
               </div>
               {disputable && !order.supplierReply && <ActionForm textLabel="Risposta alla segnalazione" button="Invia risposta"
                 busy={change.isPending} send={(_, text) => transition('reply', { text })} />}
@@ -363,4 +367,30 @@ export function MarketplaceSettings() {
     </div>)}
     {publish.isError && <p role="alert">Impossibile aggiornare il marketplace.</p>}
   </div>;
+}
+
+function CompletionReport({ order, busy, submit }: { order: GuestSupplierOrder; busy: boolean; submit: (text: string) => void }) {
+  const { t, i18n } = useTranslation();
+  const [text, setText] = useState('');
+  const [now, setNow] = useState(Date.now);
+  const end = Date.parse(order.scheduledEndUtc ?? order.requestedFor);
+  useEffect(() => {
+    if (!Number.isFinite(end) || end <= now) return;
+    const timeout = window.setTimeout(() => setNow(Date.now()), Math.min(end - now, 2_147_483_647));
+    return () => window.clearTimeout(timeout);
+  }, [end, now]);
+  if (!Number.isFinite(end)) return <p role="alert">{t('serviceRequest.actionFailed')}</p>;
+  if (end > now) return <p>{t('supplier.requests.evidence.early', {
+    when: new Date(end).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Rome' }),
+  })}</p>;
+  const valid = (text.match(/[\p{L}\p{Nd}]/gu)?.length ?? 0) >= 10;
+  return <form className="grid gap-2" onSubmit={event => {
+    event.preventDefault();
+    if (valid && !busy) submit(text.trim());
+  }}>
+    <label>{t('serviceAuthorization.report')}<Textarea required disabled={busy} maxLength={2000}
+      value={text} onChange={event => setText(event.target.value)} /></label>
+    <p className="text-sm">{t('serviceAuthorization.evidence')}</p>
+    <Button type="submit" disabled={busy || !valid}>{t('serviceAuthorization.complete')}</Button>
+  </form>;
 }

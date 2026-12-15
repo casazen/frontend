@@ -1,3 +1,4 @@
+import { SdiBalance } from '@/features/billing/components/sdi-quota';
 import { useTranslation } from 'react-i18next';
 import { PlainSection } from '@/components/shared/calm';
 import { Button } from '@/components/ui/button';
@@ -82,7 +83,9 @@ export function AddonUsageSection({ returnPath }: { returnPath?: string }) {
       <div className="space-y-6">
         <p className="text-sm text-muted-foreground">{t('addonUsage.description')}</p>
         {usage.data.ai && <AiCredit credit={usage.data.ai} returnPath={returnPath} />}
-        {usage.data.sdi && <SdiSends sends={usage.data.sdi} />}
+        {usage.data.sdi && ('remaining' in usage.data.sdi
+          ? <SdiBalance quota={usage.data.sdi} key={usage.data.sdi.period} />
+          : <SdiSends sends={usage.data.sdi} />)}
       </div>
     </PlainSection>
   );

@@ -17,6 +17,7 @@ type ServiceRequestRentalContext = 'ShortRent' | 'LongRent';
 export type ServiceRequestContextKey = 'short-rent' | 'long-rent';
 
 export interface ServiceRequest {
+  requiresPrepayment?: boolean;
   id: string;
   orgId: string;
   bookingId?: string | null;
@@ -260,6 +261,7 @@ interface SupplierRequestPayment {
 }
 
 export interface SupplierServiceRequest {
+  requiresPrepayment?: boolean;
   allowsPhotoInsteadOfReport?: boolean;
   workPhotos?: ServiceRequestWorkPhoto[];
   completionNotes?: string | null;

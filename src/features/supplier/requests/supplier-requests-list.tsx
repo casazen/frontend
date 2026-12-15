@@ -11,7 +11,7 @@ import type { SupplierInboxCounts, SupplierInboxParams, SupplierInboxSource, Sup
 import { CategoryMark } from '@/features/marketplace/components/category-mark';
 import { isInquiry } from '../inquiry/inquiry-model';
 import { PriceCell, RequestWho, SourceCell, WhenCell, WhereCell } from './request-cells';
-import { hasNoPrice, isBackup, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
+import { allowsManualPayment, awaitingAuthorization, hasNoPrice, isBackup, mapHref, phaseOf, REQUEST_DRAWER_KIND, requestPath, requestTitle, requestWhen, telHref } from './request-model';
 import { RequestStateBadge } from './request-parts';
 import { requestStateText } from './request-state';
 import type { RequestActions } from './use-request-actions';
@@ -92,10 +92,11 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           ? { id: 'answer', label: t('supplier.inquiry.action.answer'), icon: MessageSquare, href: requestPath(request.id), testId: `answer-${request.id}` }
           : null;
       }
-      if (phase === 'toAnswer' && hasNoPrice(request) && request.paymentMode !== 'Manual') {
+      if (phase === 'toAnswer' && hasNoPrice(request) && !allowsManualPayment(request)) {
         return { id: 'quote', label: t('supplier.requests.action.quote'), icon: FileText, onSelect: () => askQuote(request), disabled: suspended || busy, testId: `quote-${request.id}` };
       }
       if (phase === 'toAnswer' || phase === 'backupActive') {
+        if (awaitingAuthorization(request)) return { id: 'await-authorization', label: t('serviceAuthorization.waiting'), icon: ExternalLink, href: requestPath(request.id) };
         return { id: 'take', label: t('supplier.requests.action.take'), icon: Check, onSelect: () => take(request.id), disabled: suspended || busy, testId: `take-${request.id}` };
       }
       if (phase === 'backupWaiting') {
@@ -108,7 +109,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
           testId: `accept-backup-${request.id}`,
         };
       }
-      if ((phase === 'scheduled' || phase === 'inProgress') && (request.paymentMode === 'Manual' || request.payment?.status === 'Held')) {
+      if ((phase === 'scheduled' || phase === 'inProgress') && (allowsManualPayment(request) || request.payment?.status === 'Held')) {
         return { id: 'complete', label: t('supplier.requests.action.completeShort'), icon: CheckCircle2, onSelect: () => complete(request), disabled: suspended || busy, testId: `complete-${request.id}` };
       }
       if (phase === 'completed' && onlinePayments && request.payment?.canRequest) {
@@ -255,7 +256,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
         if (phone) entries.push({ id: 'call', label: t('supplier.requests.action.call'), icon: Phone, href: telHref(phone), testId: `call-${request.id}` });
 
         if (phase === 'toAnswer') {
-          if (!isInquiry(request) && (!hasNoPrice(request) || request.paymentMode === 'Manual')) {
+          if (!isInquiry(request) && (!hasNoPrice(request) || allowsManualPayment(request))) {
             entries.push(
               { id: 'quote', label: t('supplier.requests.action.quote'), icon: FileText, onSelect: () => askQuote(request), disabled: suspended || busy, testId: `quote-${request.id}` },
               'separator',
@@ -272,7 +273,7 @@ export function useSupplierRequestsList(actions: RequestActions, options: Reques
             { id: 'withdraw-quote', label: t('supplier.requests.action.withdrawQuote'), icon: Undo2, onSelect: () => askWithdrawQuote(request.id), disabled: suspended || busy, testId: `withdraw-quote-${request.id}` },
           );
         }
-        if (phase === 'completed' && request.paymentMode === 'Manual' && request.payment?.canRecordOffline) {
+        if (phase === 'completed' && allowsManualPayment(request) && request.payment?.canRecordOffline) {
           entries.push({
             id: 'record-payment',
             label: t('supplier.requests.action.recordPayment'),

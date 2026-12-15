@@ -19,6 +19,7 @@ import { document, importedDocument } from './document-fixtures';
 
 const env = vi.hoisted(() => ({ permissions: new Set<string>(), flags: {} as Record<string, boolean> }));
 
+vi.mock('@/features/billing/components/sdi-quota', () => ({ SdiQuotaPanel: () => null }));
 vi.mock('@/api/fiscal-delegation.api', () => ({ fiscalDelegationApi: { read: vi.fn() } }));
 vi.mock('@/api/fiscal-documents.api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/api/fiscal-documents.api')>();

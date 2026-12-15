@@ -26,7 +26,8 @@ beforeEach(async () => {
     attempts: 3,
     accepted: 2,
     organizations: [
-      { orgId: 'o1', orgName: 'TEST Agenzia', channel: 'CasaZen', attempts: 3, accepted: 2, refused: 1 },
+      { orgId: 'o1', orgName: 'TEST Agenzia', channel: 'CasaZen', attempts: 3, accepted: 2, refused: 1,
+        quota: { period: '2027-01-01', sent: 2, received: 5, remaining: 43, topUpCredits: 0, included: 50, excess: 0, topUpCents: 1290, topUpSize: 50, includesVat: false, canTopUp: false, active: true, priceMonthly: 16.9 } },
       { orgId: 'o2', orgName: 'TEST Host', channel: 'CasaZen', attempts: 0, accepted: 0, refused: 0 },
     ],
   });
@@ -44,6 +45,9 @@ describe('«Consumi SDI» of the staff console (decision of 2026-12-04)', () => 
     const rows = await screen.findAllByTestId('sdi-usage-row');
     expect(AdminApi.getSdiUsage).toHaveBeenCalledWith(2027, 1);
     expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent('43 fatture disponibili');
+    expect(rows[0]).toHaveTextContent('2 emesse · 5 ricevute');
+    expect(within(rows[0]).queryByRole('button')).toBeNull();
     expect(within(rows[0]).getByText('TEST Agenzia')).toBeInTheDocument();
     expect(rows[0]).toHaveTextContent(i18n.t('admin.sdiUsage.channel.CasaZen'));
     expect(screen.getByTestId('sdi-usage-total')).toHaveTextContent(i18n.t('admin.sdiUsage.total', { attempts: 3, accepted: 2 }));

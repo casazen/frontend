@@ -1,3 +1,4 @@
+import { awaitingStripe as pendingPayment } from '../prepayment';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -58,8 +59,7 @@ function InterventionDetail({ request, returned, actions }: InterventionDetailPr
   const { t, i18n } = useTranslation();
   const permissions = useHostPermissions();
   const paymentSent = actions.paymentSent || returned === 'sent';
-  const awaitingStripe = paymentSent && (request.status === 'PresoInCarico' || request.status === 'Completato')
-    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
+  const awaitingStripe = paymentSent && pendingPayment(request);
 
   const title = requestTitle(request, t);
   const when = whenText(request, i18n.language, t, true);

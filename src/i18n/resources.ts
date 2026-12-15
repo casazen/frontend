@@ -1,3 +1,4 @@
+import { sdiQuotaMessages } from './sdi-quota-messages';
 import serviceCatalogEs from './locales/service-catalog.es.json';
 import serviceCatalogFr from './locales/service-catalog.fr.json';
 import serviceCatalogDe from './locales/service-catalog.de.json';
@@ -41,6 +42,7 @@ export const APP_RESOURCES = {
   de: { catalog: serviceCatalogDe },
   it: { catalog: it.serviceCatalog, translation: {
     ...onboardingAccessIt,
+    sdiQuota: sdiQuotaMessages.it,
     ask: askMessages.it,
     ...it,
     marketingStudio: marketingIt,
@@ -68,6 +70,7 @@ export const APP_RESOURCES = {
   } },
   en: { catalog: en.serviceCatalog, translation: {
     ...onboardingAccessEn,
+    sdiQuota: sdiQuotaMessages.en,
     ask: askMessages.en,
     ...en,
     marketingStudio: marketingEn,

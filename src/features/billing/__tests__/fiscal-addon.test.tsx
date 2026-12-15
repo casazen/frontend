@@ -42,3 +42,21 @@ describe('Paid electronic invoicing', () => {
     expect(onActivated).not.toHaveBeenCalled();
   });
 });
+
+it('quotes the VAT-number package in the host administration before charging', async () => {
+  await i18n.changeLanguage('it');
+  vi.clearAllMocks();
+  vi.mocked(axios.get).mockResolvedValue({ data: { offer: { priceMonthly: 16.9, includesVat: false, perUnit: false, version: 'v3' } } });
+  vi.mocked(axios.post).mockResolvedValue({ data: { url: null } });
+  render(<QueryClientProvider client={new QueryClient()}><I18nextProvider i18n={i18n}>
+    <FiscalAddon supplier={false} onActivated={vi.fn()} />
+  </I18nextProvider></QueryClientProvider>);
+  fireEvent.click(await screen.findByRole('button', { name: i18n.t('fiscalAddon.buy') }));
+  expect(screen.getByText(/16,90.*partita IVA.*50 fatture incluse/)).toBeVisible();
+  expect(screen.getByText(/Ricarica facoltativa di 50 fatture a 12,90/)).toBeVisible();
+  expect(screen.getByText(i18n.t('fiscalAddon.charge'))).toBeVisible();
+  expect(axios.post).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('fiscalAddon.confirm') }));
+  expect(await screen.findByText(i18n.t('fiscalAddon.waiting'))).toBeVisible();
+  expect(axios.post).toHaveBeenCalledWith('/billing/fiscal-addon', { version: 'v3' });
+});

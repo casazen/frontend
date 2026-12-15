@@ -11,6 +11,7 @@ import { formatRomeDateTime, romeDateOf, todayInRome } from '@/lib/stay-dates';
 import { useMarkLongRentServiceRequestPaid, useMarkServiceRequestPaid } from '@/queries/use-service-requests';
 import type { ServiceRequest, ServiceRequestContextKey } from '@/types/service-request';
 import { interventionPath } from '../interventions/paths';
+import { needsAuthorization } from '../prepayment';
 import { hasReplacement, suppliersThatRejected, WAITING_HINT_KEYS } from '../lib/request-history';
 import { lastStep } from '../lib/request-list';
 import { cancellationReasonText, isClosedRequest, whenText } from '../long-rent/long-rent-request-model';
@@ -69,7 +70,11 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
   const category = getServiceCategoryLabel(request.category, t);
   const replaced = request.status === 'Rifiutato' && hasReplacement(request, requests);
   const supplier = request.supplierName?.trim();
-  const waitingKey = WAITING_HINT_KEYS[request.status];
+  const waitingKey = request.status === 'Completato' && (request.requiresPrepayment || request.paymentMode === 'Online')
+    ? 'serviceAuthorization.completed'
+    : needsAuthorization(request) && (request.quote || request.price?.amountCents)
+      ? 'serviceAuthorization.title'
+      : WAITING_HINT_KEYS[request.status];
 
   const when = whenText(request, i18n.language, t);
   const whenLine = [when.day, when.time].filter(Boolean).join(' · ');
@@ -150,7 +155,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
               )
             ) : null}
 
-            {canManage && request.status === 'Completato' && request.paymentMode === 'Manual' ? (
+            {canManage && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (
               <div className="pt-1">
                 <Button
                   size="sm"
@@ -183,7 +188,7 @@ export function ServiceRequestRow({ request, requests, context, showStay, showPr
         <StatusBadge kind="request" status={request.status} className="shrink-0" />
       </div>
 
-      {confirmingPaid && request.status === 'Completato' ? (
+      {confirmingPaid && request.status === 'Completato' && !request.requiresPrepayment && request.paymentMode === 'Manual' ? (
         <MarkPaidDialog
           supplierName={request.supplierName}
           category={category}
