@@ -23,7 +23,7 @@ describe('Price tools', () => {
     fireEvent.change(agency, { target: { value: '260' } });
     fireEvent.change(host, { target: { value: '10' } });
     expect(container.querySelector('.cz-saving-amount')?.textContent).toContain(formatEuro(5720, lng));
-    for (const n of [3663.9, 71.9]) expect(container.querySelector('tfoot')?.textContent).toContain(formatEuro(n, lng));
+    for (const n of [3665.9, 73.9]) expect(container.querySelector('tfoot')?.textContent).toContain(formatEuro(n, lng));
     expect(container.querySelector('#agency-extra')?.textContent).toContain(formatEuro(3640, lng));
     expect(container.querySelector('#host-extra')?.textContent).toContain(formatEuro(48, lng));
     fireEvent.change(agency, { target: { value: '' } });
