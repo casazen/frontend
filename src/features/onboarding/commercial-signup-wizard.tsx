@@ -40,6 +40,7 @@ const STEPS = ['profile', 'features', 'summary', 'payment', 'ready'] as const;
 type Step = typeof STEPS[number];
 type CheckoutEdits = { rooms?: string; vatCount?: string; addons?: string[] };
 const MAX_CHECKOUT_QUANTITY = 10_000;
+const BASE_EXTRAS = ['ai', 'sdi'] as const;
 
 export function CommercialSignupWizard({ profile }: { profile: UserDetail | undefined }) {
   const scopeKey = JSON.stringify([profile?.id, profile?.orgId, Boolean(profile?.commercialSignup)]);
@@ -430,7 +431,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
                     value={roomText} aria-invalid={!validRooms} onChange={event => editCheckout({ rooms: event.target.value })} />
                 </label>
                 {minimumRooms > 1 && <p className="text-sm text-muted-foreground">{t('commercial.minimumSlots', { count: minimumRooms })}</p>}
-                {(['ai', 'sdi'] as const).map(code => {
+                {BASE_EXTRAS.map(code => {
                   const checked = checkoutAddons.includes(code);
                   const available = profile?.base31Purchasable?.includes(code);
                   return <label key={code} className="flex min-h-11 items-center gap-3 text-sm">

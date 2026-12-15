@@ -39,6 +39,7 @@ function buildDemoMeBody(profile: string) {
   if (profile === 'onboarding') {
     return {
       id: 'auth0|demo-onboarding',
+      previousOfferEligible: true,
       email: 'demo@casazen.com',
       firstName: 'Demo',
       lastName: 'User',

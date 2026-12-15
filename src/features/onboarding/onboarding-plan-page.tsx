@@ -153,6 +153,9 @@ export function OnboardingPlanPage() {
   const panel = 'min-w-0 rounded-xl border bg-card';
   const mainTask = 'order-1 lg:col-start-1 lg:row-start-1 lg:row-span-3';
   const planReady = plan.isSuccess && parts.length > 0;
+  const showMarketingSetup = flags.crmMarketing && hasPermission('short-rent', 'marketing.manage') &&
+    commercialRouteAllowed(commercial, '/app/short-rent/crm/campaigns');
+  const showGuestPortalSetup = flags.guestPortal && hasPermission('short-rent', 'guestportal.manage');
 
   let content: ReactNode;
   if (plan.isLoading) {
@@ -262,8 +265,8 @@ export function OnboardingPlanPage() {
           {planReady && needs.length > 0 && <div className="order-3 lg:col-start-2 lg:row-start-2"><OnboardingNeedsPanel needs={needs} /></div>}
           {!senderPrimary && senderPanel}
           {planReady ? showOutline && content : <div className="order-5 lg:col-span-2">{content}</div>}
-          {flags.crmMarketing && hasPermission('short-rent', 'marketing.manage') && commercialRouteAllowed(commercial,'/app/short-rent/crm/campaigns') && <MarketingSetupEntry/>}
-          {flags.guestPortal && hasPermission('short-rent', 'guestportal.manage') && <GuestPortalSetupEntry />}
+          {showMarketingSetup && <MarketingSetupEntry />}
+          {showGuestPortalSetup && <GuestPortalSetupEntry />}
         </div>
       </div>
 
