@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, FilePenLine, FileText, Plus, RefreshCw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AdminBillingApi, SDI_STATUSES, type PlatformInvoice } from '@/api/admin-billing.api';
 import { PlatformIssuanceApi } from '@/api/platform-issuance.api';
 import { PageHeader } from '@/components/layout/page-header';
@@ -70,7 +70,12 @@ export function AdminBillingPage() {
           id: 'fiscalDate', label: t('admin.billing.fiscalDate'),
           render: (row) => row.fiscalDate ? formatStayDate(row.fiscalDate, i18n.language, { dateStyle: 'medium' }) : '—',
         },
-        { id: 'workspace', label: t('admin.billing.workspace'), default: true, render: (row) => row.orgName, className: '[overflow-wrap:anywhere]' },
+        { id: 'workspace', label: t('admin.billing.workspace'), default: true, render: (row) => (
+          <Link className="text-primary underline-offset-4 hover:underline focus-visible:ring-2"
+            to={`/app/admin/workspaces?q=${encodeURIComponent(row.orgId)}`}>
+            {row.orgName}<span className="block text-xs text-foreground/70">{row.orgId?.slice(0, 8)}</span>
+          </Link>
+        ), className: '[overflow-wrap:anywhere]' },
         { id: 'createdAt', label: t('admin.billing.date'), default: true, render: (row) => formatRomeDateTime(row.createdAt, i18n.language, { dateStyle: 'medium' }) },
         { id: 'net', label: t('admin.billing.net'), align: 'end', render: (row) => amount(row, row.amountExVat) },
         { id: 'vat', label: t('admin.billing.vat'), align: 'end', render: (row) => amount(row, row.vatAmount) },

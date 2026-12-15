@@ -100,6 +100,22 @@ describe('AdminWorkspacesPage', () => {
     await i18n.changeLanguage('it');
   });
 
+  it('flags an active agency without access separately from an unsubscribed supplier', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({
+      items: [
+        { ...workspace, isAgency: true, activeMembers: 0, subscriptionStatus: 'Active' },
+        { ...workspace, id: 'org-2', orgType: 'Supplier', activeMembers: 0, subscriptionStatus: 'None' },
+      ], totalCount: 2, page: 1, pageSize: 20,
+    });
+    render(<QueryClientProvider client={client}><MemoryRouter><AdminWorkspacesPage /></MemoryRouter></QueryClientProvider>);
+    const table = within(await screen.findByRole('table'));
+    expect(table.getByText(/Agency ·/)).toBeVisible();
+    expect(table.getByText(/Fornitore ·/)).toBeVisible();
+    expect(table.getByText(i18n.t('admin.workspaces.noMembers'))).toBeVisible();
+    get.mockRestore();
+  });
+
   it('sends the directory filters to the server and links each row to that workspace’s invoices', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const get = vi.spyOn(ApiClient, 'get').mockResolvedValue({

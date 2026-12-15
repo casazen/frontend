@@ -13,6 +13,7 @@ export const SUBSCRIPTION_CODES = {
 } as const satisfies Record<string, BillingSubscriptionStatus>;
 
 export interface AdminWorkspace {
+  isAgency?: boolean;
   id: string;
   name: string;
   slug: string;

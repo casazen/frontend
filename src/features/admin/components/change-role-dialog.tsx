@@ -104,7 +104,7 @@ export function ChangeRoleDialog({ user, open, onOpenChange }: ChangeRoleDialogP
                     onCheckedChange={() => toggleRole(role)}
                   />
                   <Label htmlFor={`role-${role}`} className="flex min-h-11 flex-1 items-center font-normal">
-                    {getRoleLabel(role, t)}
+                    {role === 'Admin' ? t('admin.users.directory.SuperAdmin') : getRoleLabel(role, t)}
                   </Label>
                 </div>
               ))}

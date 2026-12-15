@@ -12,13 +12,15 @@ import { formatUserDisplayName } from '@/lib/user-display';
 import { ChangeRoleDialog } from './change-role-dialog';
 import { DeactivateUserDialog } from './deactivate-user-dialog';
 import { DeleteUserDialog } from './delete-user-dialog';
+import { Badge } from '@/components/ui/badge';
+import { DIRECTORY_ROLES } from '@/types/users.types';
 import type { UserRole, UserSummary } from '@/types';
 import { getRoleLabel } from '@/lib/i18n-labels';
 import { formatRomeDateTime } from '@/lib/stay-dates';
 import { useReactivateUser, useUsers } from '@/queries/use-users';
 
 const PAGE_SIZE = 20;
-const ROLES: UserRole[] = ['Admin', 'PropertyOwner', 'PropertyManager', 'Guest', 'Staff', 'LongTermLandlord', 'Supplier', 'None'];
+const ROLES: UserRole[] = ['PropertyManager', 'Guest', 'Staff', 'LongTermLandlord'];
 
 export function UserManagementTable({ viewerId }: { viewerId?: string }) {
   const { t, i18n } = useTranslation();
@@ -40,7 +42,10 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
     filters: [
       {
         type: 'select', id: 'role', label: t('admin.users.table.role'), allLabel: t('admin.users.filter.allRoles'),
-        options: ROLES.map((value) => ({ value, label: getRoleLabel(value, t) })),
+        options: [
+          ...DIRECTORY_ROLES.map((value) => ({ value: value === 'SuperAdmin' ? 'Admin' : value, label: t(`admin.users.directory.${value}`) })),
+          ...ROLES.map((value) => ({ value, label: getRoleLabel(value, t) })),
+        ],
       },
       {
         type: 'select', id: 'isActive', label: t('admin.users.table.status'), allLabel: t('admin.users.filter.allStatuses'),
@@ -69,7 +74,15 @@ export function UserManagementTable({ viewerId }: { viewerId?: string }) {
       },
       {
         id: 'role', label: t('admin.users.table.role'), default: true, priority: 2,
-        render: (user) => getRoleLabel(user.role, t),
+        render: (user) => {
+          const labels = (user.directoryRoles ?? []).map((role) => t(`admin.users.directory.${role}`));
+          if (ROLES.includes(user.role) || !labels.length) {
+            labels.push(user.role === 'Admin' ? t('admin.users.directory.SuperAdmin') : getRoleLabel(user.role, t));
+          }
+          return <span className="flex flex-wrap gap-1">
+            {labels.map((label) => <Badge key={label} variant="outline">{label}</Badge>)}
+          </span>;
+        },
       },
       {
         id: 'workspace', label: t('admin.users.primaryWorkspace'), default: true, priority: 3,

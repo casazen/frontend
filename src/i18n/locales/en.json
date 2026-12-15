@@ -2174,7 +2174,7 @@
     },
     "guide": {
       "title": "Staff console guide",
-      "users": "Search by name or email. Check the workspace and roles before changing access. To temporarily block access, choose Deactivate in the user menu.",
+      "users": "Host and Agency indicate workspace type. Owner and Admin apply to the workspace. Super admin manages the platform. Users can also be suppliers.",
       "workspaces": "Find the workspace and open Manage. Check its plan and subscription status. Contract restrictions apply to Stripe-managed subscriptions.",
       "billing": "In Billing and SdI, open a payment or select New invoice. Complete the details, save the draft and check the preview. In test mode you can simulate a submission. Manage the issuer and Openapi in Settings › CasaZen invoicing. For Openapi legal storage, verify the service for the VAT number and confirm the deposit from the issued invoice details.",
       "failed": "When the outcome is uncertain, select Find on Openapi before trying again. For a rejection, review the reason and correct the draft. If delivery fails, notify the customer.",
@@ -2496,6 +2496,14 @@
       "description": "Manage user roles and access to CasaZen.",
       "searchPlaceholder": "Search by name or email",
       "loadError": "Could not load users. Try again later.",
+      "directory": {
+        "Supplier": "Supplier",
+        "Agency": "Agency",
+        "Host": "Host",
+        "WorkspaceAdmin": "Admin",
+        "SuperAdmin": "Super admin",
+        "WorkspaceOwner": "Owner"
+      },
       "filter": {
         "allRoles": "All roles",
         "allStatuses": "All statuses",
@@ -2504,7 +2512,7 @@
       },
       "table": {
         "name": "User",
-        "role": "Primary role",
+        "role": "Roles",
         "status": "Status",
         "createdAt": "Registered on",
         "roleAction": "Manage roles",
@@ -2552,6 +2560,8 @@
       "description": "Review subscriptions, plans and access for each CasaZen workspace.",
       "search": "Search by name, email, slug or ID",
       "name": "Workspace",
+      "checkActivation": "Check activation",
+      "noMembers": "No active members · check access",
       "plan": "Stored plan",
       "subscription": "Subscription",
       "members": "Active members",

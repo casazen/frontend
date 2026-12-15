@@ -2174,7 +2174,7 @@
     },
     "guide": {
       "title": "Guida alla console staff",
-      "users": "Cerca per nome o email. Controlla il workspace e i ruoli prima di modificare gli accessi. Per un blocco reversibile scegli Disattiva dal menu utente.",
+      "users": "Host e Agency indicano il tipo di workspace. Proprietario e Admin si riferiscono al workspace. Super admin gestisce la piattaforma. Un utente può anche essere Fornitore.",
       "workspaces": "Cerca il workspace e apri Gestisci. Verifica il piano e lo stato dell’abbonamento. Per gli abbonamenti gestiti da Stripe si applicano i vincoli del contratto.",
       "billing": "In Fatturazione e SdI apri un incasso o scegli Nuova fattura. Completa i dati, salva la bozza e verifica l’anteprima. In ambiente di prova puoi simulare l’invio. Gestisci emittente e Openapi in Impostazioni › Fatturazione CasaZen. Per la conservazione Openapi, verifica il servizio per la partita IVA e conferma il deposito dal dettaglio della fattura emessa.",
       "failed": "Se l’esito è incerto, scegli Cerca invio su Openapi prima di riprovare. Per uno scarto verifica il motivo e correggi la bozza. In caso di mancata consegna avvisa il cliente.",
@@ -2496,6 +2496,14 @@
       "description": "Gestisci i ruoli e l’accesso degli utenti a CasaZen.",
       "searchPlaceholder": "Cerca per nome o email",
       "loadError": "Impossibile caricare gli utenti. Riprova più tardi.",
+      "directory": {
+        "Supplier": "Fornitore",
+        "Agency": "Agency",
+        "Host": "Host",
+        "WorkspaceAdmin": "Admin",
+        "SuperAdmin": "Super admin",
+        "WorkspaceOwner": "Proprietario"
+      },
       "filter": {
         "allRoles": "Tutti i ruoli",
         "allStatuses": "Tutti gli stati",
@@ -2504,7 +2512,7 @@
       },
       "table": {
         "name": "Utente",
-        "role": "Ruolo principale",
+        "role": "Ruoli",
         "status": "Stato",
         "createdAt": "Registrato il",
         "roleAction": "Gestisci ruoli",
@@ -2552,6 +2560,8 @@
       "description": "Verifica abbonamenti, piani e accessi per ogni workspace di CasaZen.",
       "search": "Cerca per nome, email, slug o ID",
       "name": "Workspace",
+      "checkActivation": "Verifica attivazione",
+      "noMembers": "Nessun membro attivo · verifica accesso",
       "plan": "Piano registrato",
       "subscription": "Abbonamento",
       "members": "Membri attivi",
