@@ -1,4 +1,5 @@
 import type { PlatformInvoice } from '@/api/admin-billing.api';
+import type { PlatformBill } from '@/api/platform-fiscal.api';
 import { formatCurrency } from '@/lib/utils';
 
 export function invoiceNumber(invoice: PlatformInvoice) {
@@ -14,4 +15,55 @@ export function invoiceMoney(invoice: PlatformInvoice, locale: string, amount = 
   return invoice.currency && /^[a-z]{3}$/i.test(invoice.currency)
     ? formatCurrency(amount, invoice.currency, locale)
     : amount.toLocaleString(locale, { minimumFractionDigits: 2 });
+}
+
+export function invoiceKind(kind: string | null | undefined) {
+  switch (kind) {
+    case 'manual': return 'direct';
+    case 'commission':
+    case 'credit':
+      return kind;
+    default:
+      return 'subscription';
+  }
+}
+
+export function canPrepare(invoice: PlatformInvoice | PlatformBill) {
+  const overview = 'sdiStatus' in invoice;
+  const status = overview ? invoice.sdiStatus : invoice.status;
+  const number = overview ? invoice.fiscalNumber : invoice.number;
+  const problem = overview ? invoice.sdiError : invoice.problem;
+  if (status === 'failed' && invoice.dispatchState === 'failed' && problem === 'openapi_invalid_xml') {
+    return !overview || !invoice.sdiTransmissionId;
+  }
+  if (invoice.dispatchState && invoice.dispatchState !== 'rejected') return false;
+  if (status === 'rejected') return Boolean(number);
+  if (status === 'review' && invoice.hasDraft) return true;
+  if (overview && invoice.sdiTransmissionId) return false;
+  if (status === 'ready') return !invoice.hasDraft && problem === 'provider_unconfigured';
+  return !number && (['review', 'manual_required', 'pending', 'queued'].includes(status)
+    || (status === 'failed' && !invoice.hasDraft && !invoice.dispatchState));
+}
+
+export function invoiceStep(invoice: PlatformInvoice) {
+  if (invoice.sdiStatus === 'rejected') return 'rejection';
+  if (!canPrepare(invoice)) {
+    if (invoice.dispatchState === 'uncertain' || invoice.sdiStatus === 'submitted') return 'outcome';
+    if (invoice.sdiStatus === 'failed') return 'inspect';
+    if (invoice.hasReceipt || invoice.sdiStatus === 'delivered') return 'documents';
+    return 'details';
+  }
+  if (invoice.taxReviewReason) return 'tax';
+  if (invoice.hasDraft) return 'resume';
+  if (!invoice.customerCountry || (!invoice.vatId && !invoice.fiscalCode)) return 'complete';
+  return 'prepare';
+}
+
+export function invoiceStatus(invoice: PlatformInvoice | PlatformBill) {
+  const status = 'sdiStatus' in invoice ? invoice.sdiStatus : invoice.status;
+  const state = invoice.dispatchState;
+  if (state === 'uncertain' || state === 'non_delivery' || state === 'sending') return state;
+  if (invoice.approvedSandbox && status === 'delivered') return 'simulated';
+  if (invoice.hasDraft && status === 'review') return 'draft';
+  return status;
 }

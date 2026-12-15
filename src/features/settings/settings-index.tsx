@@ -28,7 +28,10 @@ export function SettingsIndex() {
   const [personalizing, setPersonalizing] = useState(false);
   const propertySettings = shell?.contextKey === 'short-rent' && hasPermission('short-rent', 'property.read') && canOpen('/app/short-rent/properties');
   const propertyOptions = propertySettings ? propertySettingsOptions(t, query, hasPermission('short-rent', 'property.write') && canOpen('/app/short-rent/properties/create')) : [];
-  const visible = groupSettingsEntries(entries, query, t);
+  const descriptions = new Map([
+    ['/app/admin/settings/invoicing', t('admin.fiscalSettings.search')],
+  ]);
+  const visible = groupSettingsEntries(entries, query, t, undefined, descriptions);
   return (
     <div className="workspace-page space-y-8">
       <PageHeader title={t('nav.settings')} action={shell?.viewKey && (
@@ -44,7 +47,7 @@ export function SettingsIndex() {
       {propertyOptions.length > 0 && <PropertySettingsLinks options={propertyOptions} searching={Boolean(query.trim())} />}
       {query.trim() && !propertyOptions.length && !visible.length && <p role="status">{t('workspaceView.noMatches')}</p>}
       {!propertySettings && entries.length === 0 && <p>{t('nav.settingsGroups.empty')}</p>}
-      <SettingsLinkGroups groups={visible} />
+      <SettingsLinkGroups groups={visible} descriptions={descriptions} />
     </div>
   );
 }
