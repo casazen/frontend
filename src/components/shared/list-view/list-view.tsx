@@ -203,10 +203,15 @@ export function ListView<Row>({
     return card(row);
   };
 
+  const primaryOf = (row: Row) => list.primaryAction?.(row, canOpen ? () => {
+    const from = document.activeElement;
+    openRow(row, from instanceof HTMLElement ? from : null);
+  } : undefined);
+
   const menuOf = (row: Row): readonly ListMenuEntry[] => {
     const entries = [...(list.menu?.(row) ?? [])];
     const swipe = list.swipe?.(row);
-    const primary = list.primaryAction?.(row);
+    const primary = primaryOf(row);
     const extra = [swipe?.right, swipe?.left]
       .filter((action): action is ListSwipeAction => Boolean(action))
       .map(swipeToRowAction)
@@ -343,7 +348,7 @@ export function ListView<Row>({
       />
     );
   } else if (isBoard) {
-    content = <ListBoardView list={list} rows={shown} card={cardForBoard} menu={menuOf} onMove={(row, to) => void moveCard(row, to)} dragEnabled={!isPhone} />;
+    content = <ListBoardView list={list} rows={shown} card={cardForBoard} primaryOf={primaryOf} menu={menuOf} onMove={(row, to) => void moveCard(row, to)} dragEnabled={!isPhone} />;
   } else {
     content = (
       <DataView<Row>
@@ -368,7 +373,7 @@ export function ListView<Row>({
         cardSelectable={selectMode}
         rowActions={
           hasRowActions
-            ? (row) => <ListRowActions primary={list.primaryAction?.(row)} menu={menuOf(row)} name={list.rowLabel(row)} />
+            ? (row) => <ListRowActions primary={primaryOf(row)} menu={menuOf(row)} name={list.rowLabel(row)} />
             : undefined
         }
         rowClassName={(row) => {
@@ -381,7 +386,7 @@ export function ListView<Row>({
         renderCard={(row) => {
           const swipe = list.swipe?.(row);
           const built = card(row);
-          const primary = hasRowActions ? list.primaryAction?.(row) : null;
+          const primary = hasRowActions ? primaryOf(row) : null;
           const menu = hasRowActions ? menuOf(row) : [];
           const hasMenu = menu.some((entry) => entry !== 'separator');
           const actions = <ListRowActions primary={primary} menu={menu} name={list.rowLabel(row)} card />;

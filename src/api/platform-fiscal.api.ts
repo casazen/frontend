@@ -28,6 +28,11 @@ export interface PlatformBill {
   problem: string | null;
   assigned: boolean;
   automated: boolean;
+  hasDraft?: boolean;
+  creditForId?: string | null;
+  dispatchState?: string | null;
+  hasReceipt?: boolean;
+  approvedSandbox?: boolean | null;
   sdiPreservedAt?: string | null;
   sdiPreservationReceipt?: string | null;
 }

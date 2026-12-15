@@ -441,6 +441,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     ],
     '/app/admin/settings': [
       '/app/admin/integrations',
+      '/app/admin/settings/invoicing',
       '/app/admin/demo',
       '/app/admin/ai',
       '/app/admin/compliance/tax-rates',
@@ -1001,6 +1002,16 @@ describe('route-manifest nav helpers', () => {
     // The old /admin/cin URL is the admin audit: no other entry may claim it (the host CIN page used to).
     const claimants = ROUTE_MANIFEST.filter((e) => e.legacyPaths?.includes('/admin/cin')).map((e) => e.path);
     expect(claimants).toEqual(['/app/admin/cin']);
+  });
+
+  it('offers platform invoicing configuration only in staff settings with the fiscal feature and permission', () => {
+    const path = '/app/admin/settings/invoicing';
+    const flags = { platformFiscalAutomation: true };
+    expect(paths(getNavChildren('/app/admin/settings', allowAll, flags))).toContain(path);
+    expect(paths(getNavChildren('/app/admin/settings', without('admin.jobs.read'), flags))).not.toContain(path);
+    expect(paths(getNavChildren('/app/admin/settings', allowAll, {}))).not.toContain(path);
+    expect(paths(getNavChildren('/app/admin/billing', allowAll, flags))).not.toContain(path);
+    expect(paths(getVisibleNavEntries('admin', allowAll, flags))).not.toContain(path);
   });
 
   it('puts the regulatory tables of the staff console in its settings, with the integrations, the demo and the AI', () => {

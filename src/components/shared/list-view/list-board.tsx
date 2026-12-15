@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { ListCardBody, type BuiltCard } from './list-card';
 import { ListMenuEntries, ListPrimaryAction } from './list-row-actions';
 import { useBoardDrag } from './use-board-drag';
-import type { ListBoardColumn, ListDefinition, ListMenuEntry } from './list-types';
+import type { ListBoardColumn, ListDefinition, ListMenuEntry, ListRowAction } from './list-types';
 
 const TONE_ICON: Record<NonNullable<ListBoardColumn<unknown>['tone']>, string> = {
   neutral: 'text-foreground/70',
@@ -20,12 +20,13 @@ interface ListBoardViewProps<Row> {
   list: ListDefinition<Row>;
   rows: readonly Row[];
   card: (row: Row) => BuiltCard;
+  primaryOf: (row: Row) => ListRowAction | null | undefined;
   menu: (row: Row) => readonly ListMenuEntry[];
   onMove: (row: Row, to: string) => void;
   dragEnabled?: boolean;
 }
 
-export function ListBoardView<Row>({ list, rows, card, menu, onMove, dragEnabled = true }: ListBoardViewProps<Row>) {
+export function ListBoardView<Row>({ list, rows, card, primaryOf, menu, onMove, dragEnabled = true }: ListBoardViewProps<Row>) {
   const { t } = useTranslation();
   const baseId = useId();
   const boardRef = useRef<HTMLDivElement>(null);
@@ -82,7 +83,7 @@ export function ListBoardView<Row>({ list, rows, card, menu, onMove, dragEnabled
                   const key = list.rowKey(row);
                   const built = card(row);
                   const others = board.columns.filter((other) => other.id !== column.id);
-                  const primary = list.primaryAction?.(row);
+                  const primary = primaryOf(row);
                   const extra = menu(row);
                   return (
                     <li

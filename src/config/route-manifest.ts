@@ -2006,6 +2006,18 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/settings/settings-index')).SettingsIndex }),
   },
   {
+    path: '/app/admin/settings/invoicing',
+    context: 'admin',
+    requiredPermissions: ['admin.jobs.read'],
+    featureFlag: 'platformFiscalAutomation',
+    navKey: 'nav.adminFiscalSettings',
+    navParent: '/app/admin/settings',
+    navOrder: 15,
+    settingsGroup: 'platform',
+    icon: 'Receipt',
+    component: async () => ({ default: (await import('@/features/admin/admin-fiscal-settings-page')).AdminFiscalSettingsPage }),
+  },
+  {
     path: '/app/admin/integrations',
     context: 'admin',
     requiredPermissions: ['admin.stats.read'],
