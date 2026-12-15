@@ -16,7 +16,7 @@ vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 const returnPath = '/app/account/billing';
 const quota: SdiQuotaUsage = {
   vatNumber: '01234567890', period: '2027-01-01', sent: 38, received: 12, included: 50,
-  topUpDocuments: 0, remaining: 0, topUpAvailable: true, topUpSize: 50, topUpEurCents: 890,
+  topUpDocuments: 0, remaining: 0, topUpAvailable: true, topUpSize: 50, topUpEurCents: 1290,
 };
 
 function show(data?: AddonUsage) {
@@ -79,7 +79,7 @@ describe('AddonUsageSection', () => {
     expect(secondRow.getByRole('meter')).toHaveAttribute('aria-valuemax', '100');
     expect(secondRow.getByText(/50 su 100/)).toBeVisible();
     expect(secondRow.queryByRole('status')).toBeNull();
-    fireEvent.click(secondRow.getByRole('button', { name: /50 fatture a 8,90\s*€.*01234567891/ }));
+    fireEvent.click(secondRow.getByRole('button', { name: /50 fatture a 12,90\s*€.*01234567891/ }));
     await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://checkout.stripe.com/test'));
     expect(ApiClient.post).toHaveBeenCalledExactlyOnceWith('/billing/sdi-credit/top-up', { vatNumber: second.vatNumber, returnPath });
     expect(secondRow.getByText(/50 su 100/)).toBeVisible();

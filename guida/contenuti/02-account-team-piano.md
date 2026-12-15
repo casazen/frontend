@@ -86,7 +86,7 @@ Non ci sono ancora ruoli personalizzati, permessi diversi per ogni immobile e pa
 Il piano stabilisce quanti **posti** hai per il team. Contano le persone attive, **anche il Contabile**, e gli inviti in attesa. Quando una persona accetta, usa il posto già riservato. Il posto torna libero se disattivi la persona, annulli l’invito o lo lasci scadere.
 
 ### Piano, limiti e moduli
-Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
+Il listino 3.3 riporta canoni mensili IVA esclusa. L’attivazione è su invito. Chi ha già un contratto mantiene le proprie condizioni.
 
 | Piano | Canone | Cosa comprende |
 |---|---|---|
@@ -96,9 +96,9 @@ Il listino 3.1 riporta canoni mensili IVA esclusa. L’attivazione è su invito.
 | Modulo facoltativo | Canone e quota mensile | Ricarica |
 |---|---|---|
 | AI operativa | 9 € per organizzazione con 2 milioni di token | 3 € per 1 milione di token |
-| SDI e conservazione | 14,90 € per partita IVA con 50 fatture emesse e ricevute | 8,90 € per 50 fatture |
+| SDI e conservazione | 16,90 € per partita IVA con 50 fatture emesse e ricevute | 12,90 € per 50 fatture |
 
-Con Host Base e Agency Base, se il modulo è disponibile, apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». L’AI ha un solo canone per organizzazione, indipendentemente dagli immobili. Per lo SDI indica il numero totale di partite IVA e controlla il canone mensile prima di confermare. Se hai già attivato il modulo, scegli «Aumenta le partite IVA» e inserisci il nuovo totale. Per passare da una a tre partite IVA inserisci 3. Dopo la conferma di Stripe, il canone SDI per tre partite IVA è 44,70 € al mese, IVA esclusa.
+Con Host Base e Agency Base, se il modulo è disponibile, apri **Amministrazione › Fatturazione e piano › Stato dei moduli** e scegli «Attiva add-on». L’AI ha un solo canone per organizzazione, indipendentemente dagli immobili. Per lo SDI indica il numero totale di partite IVA e controlla il canone mensile prima di confermare. Se hai già attivato il modulo, scegli «Aumenta le partite IVA» e inserisci il nuovo totale. Per passare da una a tre partite IVA inserisci 3. Dopo la conferma di Stripe, il canone SDI per tre partite IVA è 50,70 € al mese, IVA esclusa.
 
 Quando finisce il credito AI puoi continuare a usare il Base. L’attivazione dello SDI è in verifica. Puoi usare il tuo servizio di fatturazione. Gli invii volontari oltre quota richiedono una ricarica. Ricezione ed esiti dei documenti già presi in carico proseguono. RLI si paga per pratica, con imposte e bollo separati. WhatsApp è a carico del cliente. CasaZen non applica commissioni proprie sulle prenotazioni dirette. Chi incassa paga le commissioni del suo conto Stripe.
 
@@ -257,7 +257,7 @@ Per riattivare premi «Riattiva»: torna con la password di prima e gli stessi p
 3. Per le case di proprietà, inserisci separatamente il numero di immobili in Host Base.
 4. In fondo a ciascuna offerta vedi il totale con AI e SDI per una partita IVA, senza ricariche.
 
-**Esempio con 260 appartamenti.** Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.732,40 € (3.640 € + 33 € + 59,40 €).
+**Esempio con 260 appartamenti.** Agency Base costa 3.640 € al mese. Il risparmio potenziale è 5.720 €. Con 10 milioni di token e 300 fatture per una partita IVA, il costo del mese diventa 3.754,40 € (3.640 € + 33 € + 81,40 €).
 
 ### Cambiare piano
 Serve essere amministratore dell'organizzazione.

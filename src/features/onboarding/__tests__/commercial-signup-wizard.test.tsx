@@ -280,7 +280,7 @@ describe('Base offers for new signups', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
     fireEvent.change(screen.getByRole('spinbutton', { name: /Ricariche/ }), { target: { value: '8' } });
     fireEvent.change(screen.getByRole('spinbutton', { name: /Blocchi/ }), { target: { value: '5' } });
-    expect(screen.getByText(/3.732,40/)).toBeVisible();
+    expect(screen.getByText(/3.754,40/)).toBeVisible();
     expect(screen.queryByText(/Starter|Scale/)).toBeNull();
   });
 });
@@ -312,7 +312,7 @@ describe('Base checkout', () => {
       expect(pay).toBeDisabled();
     }
     fireEvent.change(vats, { target: { value: '2' } });
-    expect(screen.getByTestId('base-checkout-summary')).toHaveTextContent('58,80');
+    expect(screen.getByTestId('base-checkout-summary')).toHaveTextContent('62,80');
     expect(screen.queryByTestId('signup-profile-owner')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(checkout).not.toHaveBeenCalled();
@@ -386,7 +386,7 @@ describe('Base checkout', () => {
     expect(screen.queryByRole('button', { name: /Continua al pagamento/ })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Prepara la richiesta/ })).toBeVisible();
   });
-  it.each([['owner', 'Starter', '54,80'], ['agency', 'Agency', '66,80']])(
+  it.each([['owner', 'Starter', '58,80'], ['agency', 'Agency', '70,80']])(
     '%s preserves area, properties, VAT count and exact amount after consent',
     async (kind, tier, price) => {
       start(profile, false);

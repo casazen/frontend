@@ -31,7 +31,7 @@ beforeEach(() => vi.resetAllMocks());
 afterEach(cleanup);
 
 describe('workspace add-ons', () => {
-  it.each(['Starter', 'Agency'] as const)('Base 3.1 %s bills AI once for the whole workspace', async planTier => {
+  it.each(['Starter', 'Agency'] as const)('Base 3.3 %s bills AI once for the whole workspace', async planTier => {
     vi.mocked(CommercialSignupApi.getSubscriptionCatalog).mockResolvedValueOnce([
       { code: 'ai', context: 'all', priceMonthly: 9, currency: 'EUR', purchasable: true },
       { code: 'channels', context: 'short-rent', priceMonthly: null, currency: 'EUR', purchasable: false, includedInPlans: ['Starter', 'Agency'] },
@@ -51,9 +51,9 @@ describe('workspace add-ons', () => {
     expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/ai', { planTier, unitPriceMonthly: 9, quantity: 1, perUnitUsage: false });
   });
 
-  it.each(['Starter', 'Agency'] as const)('Base 3.1 %s sells SDI per VAT number without an extra fiscal purchase', async planTier => {
+  it.each(['Starter', 'Agency'] as const)('Base 3.3 %s sells SDI per VAT number without an extra fiscal purchase', async planTier => {
     vi.mocked(CommercialSignupApi.getSubscriptionCatalog).mockResolvedValueOnce([
-      { code: 'sdi', context: 'all', priceMonthly: 14.9, currency: 'EUR', purchasable: true },
+      { code: 'sdi', context: 'all', priceMonthly: 16.9, currency: 'EUR', purchasable: true },
     ]);
     vi.mocked(ApiClient.post).mockResolvedValue({ status: 'processing' });
     const plan = { ...subscription, commercialCatalog: 4, planTier, roomQuantity: 250, enabledAddons: [], vatCount: 0 };
@@ -71,11 +71,11 @@ describe('workspace add-ons', () => {
     fireEvent.change(count, { target: { value: '10000' } });
     expect(confirm).toBeEnabled();
     fireEvent.change(count, { target: { value: '3' } });
-    expect(dialog).toHaveTextContent(/44[.,]70/);
+    expect(dialog).toHaveTextContent(/50[.,]70/);
     expect(ApiClient.post).not.toHaveBeenCalled();
     fireEvent.click(confirm);
     await screen.findByText(i18n.t('commercial.addonProcessing'));
-    expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/sdi', { planTier, unitPriceMonthly: 14.9, quantity: 3, perUnitUsage: false });
+    expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/sdi', { planTier, unitPriceMonthly: 16.9, quantity: 3, perUnitUsage: false });
     updatePlan({ ...plan, enabledAddons: ['sdi'], vatCount: 3 });
     expect(await screen.findByText(i18n.t('commercial.coveredVats', { count: 3 }))).toBeVisible();
     expect(screen.queryByText(i18n.t('commercial.addonProcessing'))).not.toBeInTheDocument();
@@ -83,7 +83,7 @@ describe('workspace add-ons', () => {
 
   it('waits for the increased SDI quantity before refreshing the credit and delegation', async () => {
     vi.mocked(CommercialSignupApi.getSubscriptionCatalog).mockResolvedValueOnce([
-      { code: 'sdi', context: 'all', priceMonthly: 14.9, currency: 'EUR', purchasable: true },
+      { code: 'sdi', context: 'all', priceMonthly: 16.9, currency: 'EUR', purchasable: true },
     ]);
     vi.mocked(ApiClient.post).mockResolvedValue({ status: 'processing' });
     const client = new QueryClient();
@@ -102,7 +102,7 @@ describe('workspace add-ons', () => {
     fireEvent.change(count, { target: { value: '4' } });
     fireEvent.click(confirm);
     await screen.findByText(i18n.t('commercial.addonProcessing'));
-    expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/sdi', { planTier: 'Agency', unitPriceMonthly: 14.9, quantity: 4, perUnitUsage: false });
+    expect(ApiClient.post).toHaveBeenCalledWith('/billing/addons/sdi', { planTier: 'Agency', unitPriceMonthly: 16.9, quantity: 4, perUnitUsage: false });
     updatePlan({ ...plan, vatCount: 3 });
     expect(screen.getByText(i18n.t('commercial.addonProcessing'))).toBeVisible();
     expect(screen.getByRole('button', increase)).toBeDisabled();
