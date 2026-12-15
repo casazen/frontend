@@ -23024,6 +23024,36 @@
     }
   },
   "ownerMandate": {
+    "scope": {
+      "cleaning": "Addebito pulizie",
+      "actualCost": "Costo effettivo. Il forfait si applica al personale interno se manca il costo.",
+      "until": "Ultimo giorno di validità",
+      "untilHint": "Lascia vuoto per mantenere il mandato fino alla versione successiva o alla fine della quota. Dopo la scadenza tornano a valere le regole del canale e il mandato generale, se presenti.",
+      "untilError": "La scadenza deve rientrare nel periodo di proprietà e non precedere la decorrenza.",
+      "label": "Ambito del mandato",
+      "general": "Mandato generale del proprietario",
+      "fallback": "Il mandato generale copre le quote senza mandato specifico. Per la provvigione, una regola di canale attiva prevale sul mandato generale.",
+      "priority": "La provvigione del mandato specifico firmato prevale sulla regola di canale solo per questa quota. La ripartizione delle commissioni del portale resta invariata.",
+      "unavailable": "La quota non è più disponibile. Scegli un altro ambito.",
+      "other": "Sono presenti mandati specifici. Consulta le singole quote in Impostazioni → Mandati e rappresentanza.",
+      "empty": "Nessun mandato specifico per questa quota. Si applicano le regole del canale e il mandato generale, se presenti.",
+      "ended": "Periodo di proprietà terminato. Lo storico resta consultabile.",
+      "review": "{{property}} · quota {{share}}%. Verifica tutte le condizioni del mandato specifico. Questa versione sostituisce le condizioni generali solo per la quota selezionata.",
+      "document": "Allega il mandato firmato in PDF oppure indica il suo indirizzo HTTPS.",
+      "outside": "Scegli una decorrenza compresa nel periodo di proprietà."
+    },
+    "clause": {
+      "owner": "Proprietario",
+      "choose": "Scegli un proprietario",
+      "empty": "Aggiungi un proprietario per configurare il primo mandato.",
+      "settings": "Mandati e rappresentanza",
+      "suggested": "Pagina {{page}} del PDF · «{{excerpt}}». Confronta la proposta con il contratto firmato.",
+      "confirm": "Ho controllato la clausola e confermo la rappresentanza proposta.",
+      "missing": "Non è stata individuata una clausola esplicita. Controlla il contratto.",
+      "ambiguous": "La clausola non è univoca. Verifica il testo prima di scegliere.",
+      "conflict": "Il PDF contiene clausole contrastanti. Verifica quale si applica.",
+      "unavailable": "Lettura incompleta. Controlla manualmente il contratto."
+    },
     "representation": {
       "label": "Rappresentanza",
       "unknown": "Da verificare",
@@ -25073,7 +25103,7 @@
           "Premi «Salva»: si salva tutta la configurazione dell’immobile. «Nascondi configurazioni per periodi passati» nasconde solo le righe già scadute, che restano salvate. I campi non validi sono segnalati prima del salvataggio.",
           "Sempre nella stessa pagina, «Ricavi fissi» elenca gli addebiti al proprietario dell’immobile. Un ricavo fisso mensile con «IVA %» è addebitato al lordo dell’IVA, e un addebito conta nel conto del proprietario solo dopo «Approva».",
           "In Chiusura mensile › Società e numerazione trovi l’organizzazione e puoi aggiungere altre società con i loro dati, il logo (PNG o JPEG fino a 1 MB), il formato del numero delle fatture e, per ogni anno, la prossima distinta e la prossima fattura, per continuare la numerazione del programma usato prima. Un numero già usato non si può riutilizzare.",
-          "Se vedi il campo «Rappresentanza», confronta il contratto firmato e scegli «Con rappresentanza» o «Senza rappresentanza» per la nuova versione. Nel dubbio lascia «Da verificare». La scelta non cambia le fatture o le ritenute.",
+          "In Impostazioni → Mandati e rappresentanza scegli il proprietario e poi il mandato generale o la quota di un immobile. Per una quota allega il PDF firmato o indica il collegamento HTTPS. Controlla tutte le condizioni e le date. La provvigione del mandato specifico prevale su quella del canale solo per questa quota. La ripartizione dei costi del portale resta invariata. Dopo l’ultimo giorno di validità tornano a valere la regola del canale e, in sua assenza, il mandato generale. Se CasaZen propone un valore dal PDF, controlla il passaggio nella pagina indicata e conferma il suggerimento oppure modifica la scelta. Se vedi il campo «Rappresentanza», confronta il contratto firmato e scegli «Con rappresentanza» o «Senza rappresentanza» per la nuova versione. Nel dubbio lascia «Da verificare». La scelta non cambia le fatture o le ritenute.",
           "Nella scheda del proprietario (Proprietari › proprietario › Mandato) scegli «Società che emette la distinta» e «Società che emette la fattura»; «Organizzazione» è la scelta di partenza.",
           "Quando registri un pagamento al proprietario, la distinta prende il numero successivo della sua società. Nell’elenco dei pagamenti del rendiconto trovi «Distinta n.» e «Scarica distinta» (PDF nella lingua dell’app). Scaricare la distinta non esegue il bonifico.",
           "Nella regola fiscale del proprietario, con la ritenuta, puoi scegliere di arrotondare la ritenuta per singolo soggiorno, come nella distinta.",
