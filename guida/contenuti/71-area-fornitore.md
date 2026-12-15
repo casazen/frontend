@@ -150,7 +150,9 @@ Con **Free e Smart** puoi esportare gli XML disponibili. Per inviare da CasaZen 
 
 Quando il servizio è disponibile, controlla il piano e completa il pagamento su Stripe. Attendi la conferma in CasaZen. Conferma la delega e collega la partita IVA. In questa stessa pagina puoi controllare i consumi, acquistare una ricarica o revocare la delega. La revoca lascia attivo l’abbonamento. Per gestirlo apri **Gestisci abbonamento** e prosegui su Stripe.
 
-Con il modulo attivo trovi **Fatture** nel menu. In **Servizi CasaZen** segui i documenti degli ordini. In **Fatture libere** puoi fatturare anche senza un ordine. Premi **Nuova fattura**, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
+Nel menu trovi **Fatture** con tutti i piani e **Impostazioni** in fondo. Apri **Richieste** e seleziona un lavoro pagato. In **Fatturazione** controlla numero, importo e stato della fattura collegata. Usa **Scarica XML** quando disponibile. Se il documento è scartato e l’invio è abilitato, correggi i dati consentiti e conferma il nuovo invio. Se manca il documento, verifica l’archivio prima di emettere un’altra fattura.
+
+Con il modulo attivo, in **Servizi CasaZen** segui i documenti degli ordini. In **Fatture libere** puoi fatturare anche senza un ordine. Premi **Nuova fattura**, inserisci cliente, indirizzo e recapito, poi data e righe. Verifica imponibile, IVA, bollo e totale nell’anteprima. Conferma l’invio solo dopo aver verificato il documento. Le simulazioni in ambiente di prova non hanno valore fiscale.
 
 Controlla gli esiti e correggi gli eventuali scarti. Per una fattura libera consegnata puoi scegliere **Crea nota di credito**. Gestisci la conservazione a norma con il tuo servizio. La consegna allo SdI da sola non attesta la conservazione.
 

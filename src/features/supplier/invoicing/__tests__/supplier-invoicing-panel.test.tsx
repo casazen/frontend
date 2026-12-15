@@ -8,6 +8,7 @@ import i18n from '@/i18n/config';
 import { PHONE_QUERY } from '@/hooks/use-media-query';
 import { WorkspaceSdiApi } from '@/api/workspace-sdi.api';
 import { supplierInvoicesApi } from '@/api/supplier-invoices.api';
+import { RequestInvoice } from '../request-invoice';
 import { SupplierInvoicesPage } from '../supplier-invoices-page';
 import { SupplierInvoicingPanel } from '../supplier-invoicing-panel';
 
@@ -125,6 +126,23 @@ describe('supplier and host electronic invoicing', () => {
     await waitFor(() => expect(api.saveProfile).toHaveBeenCalledWith(expect.objectContaining({ legalName: 'Rossi SRL', virtualStampConfirmed: true })));
     expect(await screen.findByTestId('fiscal-consent')).not.toBeChecked();
     expect(api.save).not.toHaveBeenCalled();
+  });
+
+  it('requires confirmation to retry the rejected invoice linked to a paid job', async () => {
+    vi.mocked(api.read).mockResolvedValue(delegated);
+    vi.mocked(WorkspaceSdiApi.status).mockResolvedValue(status(true));
+    vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [
+      { ...doc, status: 'rejected', errorCode: '00404', canCorrectCustomer: true },
+    ] });
+    const client = new QueryClient();
+    render(<QueryClientProvider client={client}><MemoryRouter>
+      <RequestInvoice request={{ id: 'r1' }} />
+    </MemoryRouter></QueryClientProvider>);
+    expect(await screen.findByText('Correggi dati cliente')).toBeVisible();
+    fireEvent.click(screen.getByText('Riprova invio'));
+    expect(api.retry).not.toHaveBeenCalled();
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Riprova invio' }));
+    await waitFor(() => expect(api.retry).toHaveBeenCalledWith('d1'));
   });
 
   it('keeps SDI delivery distinct from preservation and confirms retry of a rejected document', async () => {

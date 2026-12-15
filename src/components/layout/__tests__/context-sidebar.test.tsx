@@ -163,6 +163,8 @@ describe('ContextSidebar (UI-04a)', () => {
     arrange(['supplier']);
     vi.mocked(useNavCounts).mockReturnValue({ supplierRequests: 3 });
     renderSidebar('supplier', '/app/supplier/dashboard');
+    expect(screen.getByRole('link', { name: 'Fatture' })).toHaveAttribute('href', '/app/supplier/invoices');
+    expect(within(screen.getByTestId('nav-footer')).getByRole('link', { name: 'Impostazioni' })).toHaveAttribute('href', '/app/supplier/settings');
 
     expect(within(screen.getByRole('link', { name: /Richieste/ })).getByTestId('nav-count')).toHaveTextContent('3');
   });

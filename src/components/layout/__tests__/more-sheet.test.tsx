@@ -192,7 +192,7 @@ describe('MoreSheet (UI-04b)', () => {
       expect(heading).toHaveTextContent('Portale fornitori');
       expect(heading).toHaveTextContent('Casa Rossi Srl');
       expect(within(sheet()).queryByTestId('area-switcher')).not.toBeInTheDocument();
-      expect(tiles(sheet())).toEqual(['Vetrina', 'Clienti', 'Guida iCal']);
+      expect(tiles(sheet())).toEqual(['Vetrina', 'Clienti', 'Fatture', 'Guida iCal', 'Impostazioni']);
     });
 
     it('MoreSheet_SeveralAreas_HasTheAreaSwitcher', () => {

@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import type { LucideIcon } from 'lucide-react';
+import { fiscalDelegationApi } from '@/api/fiscal-delegation.api';
 import i18n from '@/i18n/config';
 import { withBrowserTimeZone } from '@/test/clock';
 import type { SupplierServiceRequestDetail } from '@/types/service-request';
@@ -126,6 +127,28 @@ describe('SupplierRequestDetailPage (SU-08, SP-08c)', () => {
     supplierApi.fetchSupplierInboxItem.mockResolvedValue(NEW_REQUEST);
     supplierApi.fetchSupplierProfile.mockResolvedValue(PROFILE);
     await i18n.changeLanguage('it');
+  });
+
+  it('only offers the linked XML for a paid request without delegated submission', async () => {
+    supplierApi.fetchSupplierInboxItem.mockResolvedValue({ ...TAKEN_REQUEST, status: 'Pagato' });
+    vi.spyOn(fiscalDelegationApi, 'read').mockResolvedValue({ addonActive: false, delegated: false, canSubmit: false });
+    const doc = { id: 'one', requestId: ID, number: 'TEST-01', kind: 'invoice', status: 'manual', amountCents: 22000,
+      issuedAt: '2026-12-01T10:00:00Z', canCorrectCustomer: false } as const;
+    const documents = vi.spyOn(fiscalDelegationApi, 'documents').mockResolvedValue({
+      items: [doc, { ...doc, id: 'two', requestId: 'other', number: 'TEST-02' }], hasNext: false,
+    });
+    const download = vi.spyOn(fiscalDelegationApi, 'downloadXml').mockResolvedValue(undefined);
+    renderPage();
+    const xml = await screen.findByRole('button', { name: 'Scarica XML' });
+    expect(documents).toHaveBeenCalledWith(1, ID);
+    expect(screen.queryByText(/TEST-02/)).toBeNull();
+    expect(screen.getByText(/TEST-01/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Impostazioni fatturazione' })).toHaveAttribute('href', '/app/supplier/settings?tab=fatturazione');
+    expect(screen.queryByText('Non devi fare altro.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Nuova fattura' })).toBeNull();
+    fireEvent.click(xml);
+    await waitFor(() => expect(download).toHaveBeenCalledWith('one'));
+    vi.restoreAllMocks();
   });
 
   it('SupplierRequestDetailPage_BeforeTake_ShowsComuneZoneAndDayButNotAddressNorHostContact', async () => {

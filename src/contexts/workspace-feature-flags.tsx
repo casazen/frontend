@@ -3,7 +3,6 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { FeatureFlagsContext } from './feature-flags-context';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
-import { useFiscalDelegation } from '@/queries/use-fiscal-delegation';
 import { hasCommercialModule } from '@/features/onboarding/commercial-access';
 
 export function WorkspaceFeatureFlags({ area, children }: { area: AppContextKey; children: ReactNode }) {
@@ -43,16 +42,5 @@ export function WorkspaceFeatureFlags({ area, children }: { area: AppContextKey;
       },
     };
   }, [area, deployment, profile]);
-  if (area === 'supplier') return <SupplierFlags>{children}</SupplierFlags>;
-  return <FeatureFlagsContext.Provider value={effective}>{children}</FeatureFlagsContext.Provider>;
-}
-
-function SupplierFlags({ children }: { children: ReactNode }) {
-  const deployment = useFeatureFlags();
-  const delegation = useFiscalDelegation(true);
-  const supplierInvoicing = delegation.isSuccess && delegation.isFetchedAfterMount && delegation.data.addonActive;
-  const effective = useMemo(() => ({
-    ...deployment, flags: { ...deployment.flags, supplierInvoicing },
-  }), [deployment, supplierInvoicing]);
   return <FeatureFlagsContext.Provider value={effective}>{children}</FeatureFlagsContext.Provider>;
 }

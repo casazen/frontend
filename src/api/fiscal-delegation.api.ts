@@ -45,8 +45,8 @@ export const fiscalDelegationApi = {
   save: (supplier: boolean, delegated: boolean) => ApiClient.put<FiscalDelegation>(delegationPath(supplier), { delegated }),
   profile: () => ApiClient.get<SupplierFiscalProfile>(profilePath),
   saveProfile: (data: SupplierFiscalProfile) => ApiClient.put<SupplierFiscalProfile>(profilePath, data),
-  async documents(page: number) {
-    const { data, headers } = await axios.get<SupplierFiscalDocument[]>(documentsPath, { params: { page } });
+  async documents(page: number, requestId?: string) {
+    const { data, headers } = await axios.get<SupplierFiscalDocument[]>(documentsPath, { params: { page, requestId } });
     return { items: data, hasNext: headers['x-has-next'] === 'true' };
   },
   correctCustomer: (requestId: string, body: { documentId: string; fullName: string; email: string; billing: PrivateBilling }) =>

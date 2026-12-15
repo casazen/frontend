@@ -19205,7 +19205,7 @@
     "supplierClients": "Clienti",
     "supplierEarnings": "Incassi",
     "supplierAi": "Assistente AI",
-    "supplierSettings": "Risposte e pagamenti",
+    "supplierSettings": "Impostazioni",
     "users": "Utenti",
     "jobs": "Processi",
     "suppliers": "Fornitori",
@@ -25441,7 +25441,7 @@
           "Quando il fornitore del marketplace accetta, paga con Stripe in CasaZen. Per un compenso di 200 € la commissione è 20 € e paghi 220 €. Dopo il servizio il fornitore allega il giustificativo richiesto. Hai un giorno per segnalare un problema. In assenza di contestazioni il pagamento viene rilasciato automaticamente. Per prenotare oltre il soggiorno, scollegalo dalla richiesta.",
           "Con i tuoi fornitori di fiducia (quelli che hai invitato tu) puoi scrivere anche su WhatsApp: usa «Scrivi su WhatsApp» nella scheda «Fornitore» dell'intervento, nel riquadro dell'intervento, nel menu «⋯» dell'elenco Interventi o nei contatti della sua scheda. Con i fornitori del marketplace CasaZen si comunica solo dentro CasaZen, quindi per loro il pulsante non c'è. Si apre in una nuova scheda la chat con quel numero, con un messaggio già pronto: lo invii tu da WhatsApp o WhatsApp Business e poi torni a CasaZen. La conversazione resta solo in WhatsApp, non in CasaZen, e non cambia la richiesta: orari e importi si confermano con i pulsanti della richiesta. Il pulsante compare solo se c'è un numero di telefono; un numero senza prefisso internazionale è considerato italiano.",
           "La pulizia automatica al check-out la crea una routine per il fornitore impostato nella scheda dell’immobile, in «Pulizie al check-out»: uno dei tuoi fornitori di fiducia o un fornitore del marketplace CasaZen. Chi pulisce è sempre un fornitore: anche una persona del tuo staff va registrata come fornitore. Il fornitore lavora nella valuta dell’immobile (prezzo concordato, pagamenti e commissioni sono in quella valuta e nulla viene convertito) e riceve la richiesta, che deve accettare: finché non la accetta, la pulizia non è confermata. Se è un tuo fornitore di fiducia assegnato all’immobile, ha attivato l’accettazione automatica e a quell’ora è libero nella sua agenda, la pulizia risulta subito accettata; un fornitore del marketplace deve sempre rispondere. Se la pulizia non si può creare, il soggiorno resta tra le attività da fare come «Pulizia da richiedere».",
-          "Apri Impostazioni › Fatturazione e salva i dati fiscali. Senza modulo scarica gli XML delle fatture dei servizi e gestisci invio e conservazione. Per inviare da CasaZen acquista il modulo, attendi la conferma del pagamento, poi conferma la delega e collega la partita IVA. In Fatture verifica gli esiti e correggi gli scarti. Con Nuova fattura puoi fatturare anche senza un ordine. Compila cliente e righe, verifica l’anteprima e conferma l’invio. Gestisci la conservazione con il tuo servizio."
+          "Nel menu del fornitore trovi Fatture e, in fondo, Impostazioni. Apri Impostazioni › Fatturazione e salva i dati fiscali. Apri una richiesta pagata per verificare la fattura associata e scaricare l’XML quando disponibile. Con il servizio di invio attivo, puoi correggere i dati consentiti e confermare un nuovo invio in caso di scarto. Per le vendite senza ordine usa Nuova fattura in Fatture. Senza modulo, gestisci l’invio degli XML con il tuo servizio. Verifica sempre la conservazione a norma."
         ]
       },
       "troubleshooting": {
@@ -33780,7 +33780,7 @@
         "paid": {
           "client": "Ha pagato il lavoro.",
           "title": "Lavoro pagato",
-          "you": "Non devi fare altro."
+          "you": "Controlla lo stato della fattura nel dettaglio della richiesta."
         },
         "proposalPending": {
           "client": "Vede il nuovo orario e può accettarlo.",
@@ -39194,6 +39194,8 @@
     "payment": "Dopo l’accettazione, paga con Stripe per consentire al fornitore di iniziare."
   },
   "supplierInvoices": {
+    "noLinked": "Nessuna fattura collegata a questa richiesta. Prima di emetterne una, verifica l’archivio Fatture.",
+    "numberOnly": "Fattura {{number}}. Il documento non è ancora disponibile qui.",
     "sameTotal": "Mantieni data e totale della fattura originale. Correggi i dati prima del nuovo invio.",
     "archive": "Archivio XML delle fatture libere",
     "signup": "Inizia con Free e confronta i piani",

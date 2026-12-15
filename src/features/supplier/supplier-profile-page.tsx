@@ -1,6 +1,7 @@
 import { ContactRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavChildLinks } from '@/components/layout/nav-child-links';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { PAGE_COLUMNS_WIDE } from '@/components/layout/page-columns';
 import { ErrorState } from '@/components/shared/error-state';
@@ -48,7 +49,7 @@ export function SupplierProfilePage() {
 
   return (
     <div className="w-full min-w-0 space-y-8" data-testid="supplier-profile-page">
-      <ServicePageHeader action={<NavChildLinks parentPath="/app/supplier/profile" />} icon={ContactRound} media={face} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
+      <ServicePageHeader action={<Button variant="outline" asChild><Link to="/app/supplier/settings">{t('nav.supplierSettings')}</Link></Button>} icon={ContactRound} media={face} title={t('supplier.profileTitle')} description={t('supplier.profileDescription')} crumbs="auto" />
       <ProfileFocus
         profile={profile}
         activation={activation.data}

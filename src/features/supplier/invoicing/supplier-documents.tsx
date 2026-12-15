@@ -31,6 +31,8 @@ function DocumentState({ doc }: { doc: SupplierFiscalDocument }) {
 interface Props {
   canSubmit: boolean;
   free?: boolean;
+  requestId?: string;
+  emptyMessage?: string;
   onEdit?: (target: SupplierDraftTarget) => void;
 }
 
@@ -112,32 +114,35 @@ function DocumentRow({ doc, canSubmit, refresh, free, onEdit }: Props & { doc: S
   );
 }
 
-export function SupplierDocuments({ canSubmit, free = false, onEdit }: Props) {
+export function SupplierDocuments({ canSubmit, free = false, onEdit, requestId, emptyMessage }: Props) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const client = useQueryClient();
   const query = useQuery({
-    queryKey: [...supplierDocumentsKey, free ? 'free' : 'services', page],
-    queryFn: () => free ? supplierInvoicesApi.list(page) : fiscalDelegationApi.documents(page),
+    queryKey: [...supplierDocumentsKey, free ? 'free' : 'services', page, requestId],
+    queryFn: () => free ? supplierInvoicesApi.list(page) : requestId ? fiscalDelegationApi.documents(page, requestId) : fiscalDelegationApi.documents(page),
     refetchOnMount: 'always',
     refetchInterval: (read) => read.state.data?.items.some(d => ['pending', 'submitted'].includes(d.status)) ? 30_000 : false,
     gcTime: 0,
     retry: false,
   });
+  const documents = query.data?.items;
+  const visible = requestId && Array.isArray(documents) ? documents.filter(doc => doc.requestId === requestId) : documents;
   const refresh = () => {
+    if (requestId) void client.invalidateQueries({ queryKey: ['supplier', 'inbox', 'item', requestId] });
     void client.invalidateQueries({ queryKey: supplierDocumentsKey });
     void client.invalidateQueries({ queryKey: workspaceSdiKey(true) });
     void client.invalidateQueries({ queryKey: delegationKey(true) });
   };
   const hasNext = query.data?.hasNext;
   return (
-    <PlainSection title={t('eInvoice.documents')} actionLabel={t('eInvoice.refresh')} onAction={refresh}>
+    <PlainSection title={t(requestId ? 'eInvoice.tab' : 'eInvoice.documents')} actionLabel={t('eInvoice.refresh')} onAction={refresh}>
       {query.isPending ? <SkeletonLine lines={3} label={t('eInvoice.documents')} />
-        : query.isError || !query.data || !Array.isArray(query.data.items) ? <ErrorState title={t('eInvoice.loadError')} error={query.error} onRetry={refresh} />
-        : query.data.items.length === 0 ? <p className="text-sm">{t('eInvoice.empty')}</p>
+        : query.isError || !Array.isArray(visible) ? <ErrorState title={t('eInvoice.loadError')} error={query.error} onRetry={refresh} />
+        : visible.length === 0 ? <p className="text-sm">{emptyMessage ?? t('eInvoice.empty')}</p>
         : (
           <ul className="divide-y divide-border" aria-busy={query.isFetching}>
-            {query.data.items.map(doc => <DocumentRow key={doc.id} doc={doc} canSubmit={canSubmit} free={free} onEdit={onEdit} refresh={refresh} />)}
+            {visible.map(doc => <DocumentRow key={doc.id} doc={doc} canSubmit={canSubmit} free={free} onEdit={onEdit} refresh={refresh} />)}
           </ul>
         )}
       {(page > 1 || hasNext) && (

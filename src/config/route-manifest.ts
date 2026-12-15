@@ -73,7 +73,6 @@ export interface RouteManifestEntry {
   requiredPermissions: string[];
   permissionMode?: 'any';
   navKey?: string;
-  navEntitlement?: 'supplierInvoicing';
   navTabKey?: string;
   navLabel?: string;
   navGroup?: NavGroup;
@@ -2091,15 +2090,11 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/supplier/supplier-profile-page')).SupplierProfilePage }),
   },
   {
-    // The settings of the supplier (SP-16c-c): "Risposte" (the automatic acceptance of the regular customers) and "Pagamenti" (the account
-    // on Stripe, SP-16c-b), the last of the seven entries of the menu (SP-D1). Its address is the one the server sends the supplier back to
-    // from Stripe (`?stripe_return=1`, `?stripe_refresh=1`: `PublicSiteLinks`, SP-14), so it is never renamed. No `featureFlag`: while online
-    // payments are off on the server the "Pagamenti" tab says so (the account endpoints answer 404) and offers nothing.
     path: '/app/supplier/settings',
     context: 'supplier',
     requiredPermissions: [],
     navKey: 'nav.supplierSettings',
-    navParent: '/app/supplier/profile',
+    navPlacement: 'footer',
     navOrder: 2,
     icon: 'Settings',
     component: async () => ({ default: (await import('@/features/supplier/settings/supplier-settings-page')).SupplierSettingsPage }),
@@ -2200,7 +2195,6 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     path: '/app/supplier/invoices',
     context: 'supplier',
     requiredPermissions: [],
-    navEntitlement: 'supplierInvoicing',
     navKey: 'nav.supplierInvoices',
     navGroup: 'activity',
     navPlacement: 'primary',
@@ -2236,7 +2230,6 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
 export type PermissionPredicate = (contextKey: AppContextKey, permission: string) => boolean;
 
 export function isEntryFeatureEnabled(entry: RouteManifestEntry, features?: Partial<FeatureFlags>): boolean {
-  if (entry.navEntitlement && !features?.[entry.navEntitlement]) return false;
   return isFeatureRuleEnabled(features, entry.featureFlag);
 }
 

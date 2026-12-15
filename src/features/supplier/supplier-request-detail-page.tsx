@@ -12,7 +12,8 @@ import { useSupplierInboxItem } from '@/queries/supplier/use-inbox';
 import { RequestDispute } from './inquiry/dispute-block';
 import { isInquiry } from './inquiry/inquiry-model';
 import { InquiryMessages } from './inquiry/inquiry-messages';
-import { INBOX_PATH, requestTitle } from './requests/request-model';
+import { RequestInvoice } from './invoicing/request-invoice';
+import { INBOX_PATH, phaseOf, requestTitle } from './requests/request-model';
 import { RequestDetails, RequestFacts, RequestNow } from './requests/request-parts';
 import { useRequestActions } from './requests/use-request-actions';
 
@@ -70,6 +71,7 @@ export function SupplierRequestDetailPage() {
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(18rem,2fr)] xl:items-start">
         <div className="min-w-0 space-y-5">
           <RequestNow request={request} actions={actions} />
+          {phaseOf(request) === 'paid' && <RequestInvoice key={request.id} request={request} />}
           <RequestDispute request={request} suspended={actions.suspended} />
           {isInquiry(request) ? <InquiryMessages request={request} actions={actions} /> : null}
         </div>
