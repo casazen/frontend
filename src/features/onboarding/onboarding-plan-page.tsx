@@ -1,6 +1,6 @@
 import { MarketingSetupEntry } from '@/features/marketing/setup-entry';
 import { useCommercialProfile } from '@/hooks/use-commercial-profile';
-import { commercialPartAllowed, commercialRouteAllowed } from './commercial-access';
+import { commercialPartAllowed, commercialRouteAllowed, hasCommercialModule } from './commercial-access';
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -65,15 +65,16 @@ export function OnboardingPlanPage() {
   // otherwise nothing of it is drawn or read.
   const showOwnerStep = flags.agencyTier && isAdmin;
   const plan = useOnboardingPlan();
-  const sender = useOrgComplianceSender(isAdmin);
-  const senderMissing = isAdmin && sender.data?.sender === null && !sender.isError;
-  const senderPrimary = isAdmin && (sender.isPending || senderMissing);
+  const commercial = useCommercialProfile();
+  const showSender = isAdmin && hasCommercialModule(commercial, 'compliance');
+  const sender = useOrgComplianceSender(showSender);
+  const senderMissing = showSender && sender.data?.sender === null && !sender.isError;
+  const senderPrimary = showSender && (sender.isPending || senderMissing);
   const flowSummaries = useFlowSummaries({ enabled: isAdmin });
   const exit = useExitPart();
   const adminNoteId = useId();
   const [deferring, setDeferring] = useState<Deferring | null>(null);
 
-  const commercial = useCommercialProfile();
   const userId = commercial?.id;
   const orgId = commercial?.org?.id ?? commercial?.orgId;
   const parts = useMemo(() => knownParts(plan.data).filter(part => partAppliesToOrg(part) && commercialPartAllowed(commercial, part.code)), [plan.data, commercial]);
@@ -96,7 +97,7 @@ export function OnboardingPlanPage() {
   const home = getDefaultRoute('short-rent');
 
   useEffect(() => {
-    if (!hash || plan.isPending || plan.isError || (isAdmin && sender.isPending)) return;
+    if (!hash || plan.isPending || plan.isError || (showSender && sender.isPending)) return;
     const scope = JSON.stringify([userId, orgId, hash]);
     if (handledAnchor.current === scope) return;
     const requestedId = hash === '#mittente' && senderMissing ? 'mittente' : requestedAvailable ? `passo-${requestedAvailable.code}` : null;
@@ -109,7 +110,7 @@ export function OnboardingPlanPage() {
       target.focus();
       target.scrollIntoView?.({ block: 'nearest' });
     }
-  }, [hash, plan.isPending, plan.isError, isAdmin, sender.isPending, senderMissing, requestedAvailable, featured, userId, orgId]);
+  }, [hash, plan.isPending, plan.isError, showSender, sender.isPending, senderMissing, requestedAvailable, featured, userId, orgId]);
 
   useEffect(() => {
     if (!focusAfterSenderSave.current || senderPrimary || plan.isPending) return;
@@ -123,7 +124,7 @@ export function OnboardingPlanPage() {
   function goHome() {
     const resume = requestedAvailable?.code ?? (senderMissing ? 'mittente' : focus?.code);
     if (isAdmin && resume) savePlanResume(userId, orgId, resume);
-    else if (isAdmin && plan.isSuccess && sender.isSuccess) clearPlanResume(userId, orgId);
+    else if (isAdmin && plan.isSuccess && (!showSender || sender.isSuccess)) clearPlanResume(userId, orgId);
     navigate(home);
   }
 
@@ -210,7 +211,7 @@ export function OnboardingPlanPage() {
     );
   }
 
-  const senderPanel = isAdmin && (
+  const senderPanel = showSender && (
     <div key="sender" id="mittente" tabIndex={-1} className={cn(panel, 'scroll-mt-5 outline-none focus-visible:ring-2 focus-visible:ring-ring',
       senderPrimary ? `${mainTask} p-4 shadow-sm sm:p-6` : 'order-4 p-4 lg:col-start-2 lg:row-start-3')} data-testid="onboarding-plan-sender">
       <OrgSenderPreference onFirstSaved={() => { focusAfterSenderSave.current = true; }} />

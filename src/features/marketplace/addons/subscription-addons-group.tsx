@@ -9,8 +9,10 @@ import { ME_QUERY_KEY } from '@/lib/onboarding-gate';
 import { useTranslation } from 'react-i18next';
 import { SkeletonLine } from '@/components/ui/skeleton';
 import { usePlanPagePath } from '@/hooks/use-billing-context';
+import { useCommercialProfile } from '@/hooks/use-commercial-profile';
 import { useWorkspace } from '@/hooks/use-workspace';
-import { isOrgBillingAdmin } from '@/lib/org-billing-admin';
+import { hasAccountBillingPage, isOrgBillingAdmin } from '@/lib/org-billing-admin';
+import { ACCOUNT_BILLING_PATH } from '@/lib/billing-routes';
 import { ORG_ADDONS_QUERY_KEY, useBillingPlans, useBillingSubscription, useOrgAddons } from '@/queries/use-billing';
 import { MarketplaceCards, MarketplaceGroup, MarketplaceGroupError } from '../components/marketplace-group';
 import { AddonCard } from './addon-card';
@@ -20,6 +22,7 @@ export function SubscriptionAddonsGroup() {
   const { t } = useTranslation();
   const addons = useOrgAddons();
   const { contexts } = useWorkspace();
+  const profile = useCommercialProfile();
   const planPath = usePlanPagePath();
   const client = useQueryClient();
   const [chosenCode, setChosenCode] = useState<string>();
@@ -32,6 +35,9 @@ export function SubscriptionAddonsGroup() {
     pollInterval: data => pendingCode && !data?.enabledAddons?.includes(pendingCode) && !timedOut ? CHECKOUT_CONFIRM_POLL_MS : false,
   });
   const activated = !!pendingCode && subscription.data?.enabledAddons?.includes(pendingCode) === true;
+  const base31 = (subscription.data?.commercialCatalog ?? profile?.commercialCatalog) === 4;
+  const goToPlan = base31 || subscription.data?.planTier === 'Agency';
+  const billingPath = base31 && hasAccountBillingPage(contexts) ? ACCOUNT_BILLING_PATH : planPath;
   const pricesIncludeVat = plans.data?.[0]?.pricesIncludeVat;
   const offers = addons.data?.map(addon => subscription.data?.enabledAddons?.includes(addon.code)
     ? { ...addon, state: 'active' as const, reason: null }
@@ -66,9 +72,9 @@ export function SubscriptionAddonsGroup() {
       ) : (
         <MarketplaceCards>
           {offers.map((addon) => (
-            <AddonCard key={addon.code} addon={addon} mayBuy={mayManage} planPath={planPath}
+            <AddonCard key={addon.code} addon={addon} mayBuy={mayManage} planPath={billingPath}
               pricesIncludeVat={pricesIncludeVat}
-              goToPlan={subscription.data?.planTier === 'Agency'}
+              goToPlan={goToPlan} base31={base31}
               disabled={!!pendingCode || !subscription.data || !isPaidStatus(subscription.data.status) ||
                 ((addon.pricePerPropertyMonthly ?? 0) > 0 && !subscription.data.billablePropertyCount)}
               onChoose={offer => setChosenCode(offer.code)} />
@@ -80,7 +86,7 @@ export function SubscriptionAddonsGroup() {
         setTimedOut(false);
         void subscription.refetch();
       }}>{t('commercial.checkPayment')}</Button>}
-      {chosen && subscription.data && subscription.data.planTier !== 'Agency' ? (
+      {chosen && subscription.data && !goToPlan ? (
         <AddonPurchaseDialog
           key={chosen.code}
           addon={chosen}

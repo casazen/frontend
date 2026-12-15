@@ -1314,7 +1314,7 @@
       "istat": "Regional credentials and tourism reporting.",
       "tax": "Reports for the municipality and property.",
       "roles": "Permissions granted by each role.",
-      "people": "Access for people working at the agency.",
+      "people": "Team members’ access.",
       "invite": "Invite someone to join the team.",
       "channels": "Connections to booking channels and calendars.",
       "owner-settlement": "Settlement rules for each property.",
@@ -1884,8 +1884,7 @@
       "create": "Send invitation and generate QR",
       "expires": "Personal invitation valid until {{date}}.",
       "qrTitle": "Create your agency on CasaZen",
-      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator.",
-      "privateTeam": "Only agency administrators can invite collaborators."
+      "personalQr": "Personal QR for the invited email only. The recipient creates a new agency and becomes its administrator."
     },
     "dashboard": {
       "title": "CasaZen overview",
@@ -24583,10 +24582,13 @@
         "title": "Getting started and work areas",
         "keywords": "login organisation agency pilot",
         "steps": [
-          "If invited, open the invitation with the recipient account. If setting up your own business, choose your role, area and plan before confirming the legal documents and proceeding to billing.",
-          "Use “Pause setup” while choosing your plan or reviewing your choices. Saved choices remain in this tab for 24 hours. Reloading restores the saved step and you confirm the documents again.",
-          "When Start with CasaZen is available, the administrator can open the plan from the Short stays home. For Italian properties, choose who submits guest data and review the summary before confirming. The plan shows the next task. You can leave and return from Home.",
-          "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Available areas and actions depend on your role and assigned properties.",
+          "To set up your business, choose Host Base for properties you own or Agency Base for those you manage for others. Select short-term rentals, long-term rentals or both. Enter the number of properties and, for Agency, the agency name.",
+          "Review your estimate. You can add operational AI per organisation and SDI with archiving per VAT number. You can buy top-ups once the relevant module is active.",
+          "When the selected services and prices are available, review the documents, confirm your consents and pay through Stripe. Your plan starts once payment is confirmed. If you see “Prepare activation request”, send the summary to your CasaZen contact. Sending a request incurs no charge.",
+          "Only authorised accounts see “I have an invitation under earlier terms”. On this path you can choose “Pause setup” while selecting or reviewing your plan. Your choices remain in this tab for 24 hours. If you reload the page, confirm the documents again.",
+          "To join a team, open the invitation with the email address that received it. You use the organisation’s plan. When you see “Legal documents updated”, read the new versions and confirm your consents. Your role, assigned properties and plan stay the same.",
+          "Administrators can open Start with CasaZen from the Short stays home when available. With compliance enabled they can choose who submits guest data. The Base plan includes preparing fiscal documents. Return to Home to resume your next task.",
+          "Choose Short-term rentals, Long-term rentals, Administration or Suppliers. Access depends on your role, assigned properties and active modules. You can use a linked supplier profile while Host activation is pending.",
           "The Short-term rentals menu shows bookings awaiting confirmation, unread messages and payments to collect beside their respective entries. The bell shows how many notifications you still have to read.",
           "Check the area and organization at the top. On a phone, open More to switch areas. On a computer, use the sidebar selector. Choose Search to find the pages, guests, bookings (also by their code), fiscal documents (by their number), properties and manual topics you can access.",
           "Ask CasaZen tells you where to do something, with the menu path and a button to get there, and opens accessible pages by name. It also explains what CasaZen does in areas such as iCal calendars, Alloggiati, tourist tax, online payments, contracts, jobs, CIN, photos and prices. When the feature is on, it offers to prepare some texts (house guide sections, automatic chat replies, house rules, listing title and description) and some guest extras: it saves them only when you press “Approve and save” (extras stay unpublished until you publish them); with “Not right” you can ask it to try again or do it yourself. In short-term rentals, ask which arrivals today have incomplete check-in. To read the manual, use the Guide search. The demo uses sample records.",
@@ -24718,7 +24720,7 @@
         "title": "Organisation, people and permissions",
         "keywords": "agency administration invitations plan billing settings configuration",
         "steps": [
-          "In Administration, review organisation members and invite collaborators if authorised. Assign the role and property scope needed for their work.",
+          "If authorised, open Administration › People to invite a collaborator and assign their role, areas and properties. Host Base includes two seats, one for the owner and one for a collaborator. A pending invitation reserves a seat until accepted, revoked or expired.",
           "The recipient must accept a pending invitation before access becomes available. Check the invitation status and email address.",
           "Authorised users manage the plan and billing. If an action is missing or access is denied, ask an administrator to check your role, assigned properties and plan.",
           "In the Marketplace, under “Subscription add-ons”, you add CasaZen functions to the whole organisation, not to a single property. Before you confirm you see the monthly cost (flat and per property): it is added to your subscription and the amount for the current period is prorated for the days left, charged on the next invoice. You need an active subscription and the permission to manage billing; an add-on is removed from the billing portal.",
@@ -24726,7 +24728,7 @@
           "For the pilot, agree which properties and collaborators to enable with your organisation manager. This guide covers available features; owner settlement arrangements must be checked separately.",
           "On the website, choose For hosts, then Pricing and enter just the number of apartments in the calculator. It shows the Agency fee and estimated savings for third-party management first, followed by the plan for your own properties. Add-ons are excluded. Use Compare to check seats, included services and add-on prices.",
           "The monthly estimate assumes 6 stays per apartment and 15 minutes of manual work saved per stay at €24 an hour. The calculator subtracts the plan fee from the value of this time. Potential savings do not reduce your bill.",
-          "For short rentals, all plans include guest identification and NFC reading at no charge per check, where available and with the guest’s consent. Scale and Agency include Channel Manager. On Pro, it costs €19 a month plus €4 per property, excluding VAT."
+          "For short-term rentals, Host Base and Agency Base include Channel Manager and direct bookings. Guest identification and NFC reading are available where the service is enabled and with the guest’s consent. For earlier offers, check your agreed terms."
         ]
       },
       "leases": {
@@ -36333,9 +36335,9 @@
     },
     "invitationsUnavailable": "We could not read the invitations: the list shows only the people who are already in the team.",
     "invite": {
-      "areasLoadError": "We couldn’t load the agency’s active areas.",
+      "areasLoadError": "We couldn’t load the workspace’s active areas.",
       "backToPeople": "Back to People",
-      "areasUnavailable": "At least one active agency area is required to send an invitation.",
+      "areasUnavailable": "The workspace needs at least one active area to send an invitation.",
       "cta": "Invite",
       "done": {
         "account": "The invited person chooses their own password: you never see it. On entering they accept the Terms, the Privacy notice and the DPA again.",
@@ -36348,7 +36350,7 @@
         "emailFailedTitle": "The email did not go out",
         "expires": "The invitation lasts 7 days, until {{date}}. After 3 days we send a reminder.",
         "expiresGeneric": "The invitation lasts 7 days. After 3 days we send a reminder.",
-        "seat": "The invitation takes a seat of the plan until it is accepted or expires.",
+        "seat": "A seat is reserved for this person. If you cancel the invitation or the link expires, the seat becomes available again.",
         "seeInvited": "See the invitations",
         "title": "Invitation sent to {{name}}",
         "titleCreated": "Invitation created for {{name}}",
@@ -36388,13 +36390,13 @@
       "role": {
         "compare": "Compare the roles in a table",
         "legend": "Role",
-        "noneAssignable": "Your account has no roles it can assign. Ask an agency administrator to send the invitation.",
+        "noneAssignable": "Your account has no roles it can assign. Ask a workspace administrator to send the invitation.",
         "loadError": "We cannot read the roles you can give."
       },
       "seats": {
-        "left_one": "{{count}} seat free out of {{max}}. An invitation takes a seat until it expires or is accepted.",
-        "left_other": "{{count}} seats free out of {{max}}. An invitation takes a seat until it expires or is accepted.",
-        "noneText": "Deactivate someone who no longer works with you or move to a plan with more seats. If you send the invitation anyway, the system refuses it.",
+        "left_one": "{{count}} seat free out of {{max}}. Each pending invitation reserves a seat.",
+        "left_other": "{{count}} seats free out of {{max}}. Each pending invitation reserves a seat.",
+        "noneText": "Cancel a pending invitation, deactivate someone who no longer works with you or choose a plan with more seats.",
         "noneTitle": "You have used all the seats of the plan",
         "plan": "See the plan",
         "unlimited": "Your plan has no limit on seats."
@@ -36478,7 +36480,7 @@
       "areasLegend": "Which areas?",
       "chosenCount_one": "{{count}} property chosen",
       "chosenCount_other": "{{count}} properties chosen",
-      "fullAccessText": "They see every active agency area and its properties. To limit them, choose another role.",
+      "fullAccessText": "They see all active workspace areas and their properties. To limit access, choose another role.",
       "fullAccessTitle": "An administrator sees everything",
       "longRentHint": "Contracts, tenants and rents.",
       "noAreaChosen": "Choose at least one area first.",
@@ -38108,6 +38110,20 @@
     "activateAddon": "Activate add-on",
     "propertyAddonMonthlyPrice": "{{base}} + {{unit}} × {{count}} properties = {{total}} per month",
     "licensedMonthlyPrice": "{{unit}} × {{count}} rooms = {{total}} per month",
+    "pricePerOrg": "{{price}} per month per organization",
+    "baseModuleInfo": {
+      "channels": "Connect booking channels and sync availability, prices, content and bookings.",
+      "ai": "Use the assistant for messaging and day-to-day operations. Each organization gets 2 million tokens per month.",
+      "sdi": "Send, receive and archive electronic invoices. Includes {{count}} invoices per month per VAT number."
+    },
+    "pricePerVat": "{{price}} per month per VAT number",
+    "sdiMonthlyPrice_one": "{{unit}} per month for one VAT number",
+    "sdiMonthlyPrice_other": "{{unit}} × {{count}} VAT numbers = {{total}} per month",
+    "coveredVats_one": "{{count}} VAT number covered by this module",
+    "coveredVats_other": "{{count}} VAT numbers covered by this module",
+    "totalVats": "Total number of VAT numbers for SDI",
+    "increaseVatCount": "Add VAT numbers",
+    "vatRange": "Enter a whole number from {{min}} to {{max}}, including VAT numbers already covered.",
     "confirmAddon": "Activate {{name}}?",
     "addonCharge": "The recurring price is {{price}}. Stripe will bill the amount due for the current period to the workspace payment method. {{tax}}",
     "addonProcessing": "Waiting for confirmation from Stripe.",
@@ -38200,6 +38216,16 @@
     "copy": "Copy summary",
     "send": "Open email request",
     "copied": "Summary copied",
+    "currentBase": "{{count}} properties · Base {{price}} per month excluding VAT",
+    "propertySlots": "Properties on your subscription",
+    "editCheckout": "Review properties and modules",
+    "removeUnavailable": "This module is no longer available. Deselect it to continue.",
+    "checkoutQuantities": "Enter whole numbers from 1 to 10,000 and include all active properties.",
+    "minimumSlots": "Minimum {{count}}. To reduce the number of properties, pause those you no longer manage.",
+    "changeSlots": "Update properties",
+    "confirmSlots": "The Base fee for {{count}} properties will be {{price}} per month excluding VAT. Add-ons stay the same. Stripe calculates the adjustment for the current period.",
+    "baseCheckout": "Monthly subscription excluding VAT. After accepting the terms you can review billing details and pay with Stripe.",
+    "topUpsAfter": "You can buy top-ups after activation. Set top-ups to zero to continue with the subscription or send your full request.",
     "pendingList": "Reference prices exclude VAT. Activation is by invitation. Send your summary to your CasaZen contact to confirm terms. No charge at this stage.",
     "sdiPreview": "Estimate SDI and archiving · activation pending validation",
     "vatCount": "VAT IDs",
@@ -38317,6 +38343,7 @@
       "renewal": "The credit renews on the first day of each month; unused tokens, top-ups included, do not carry over to the next month.",
       "exhausted": "Credit used up: AI agents and the messaging assistant resume with a top-up or with next month's renewal.",
       "buy": "Buy {{tokens}} tokens",
+      "buyPriced": "Buy {{tokens}} tokens for {{price}} + VAT",
       "buying": "Opening payment…",
       "unavailable": "Top-ups are not available yet."
     },
@@ -38326,6 +38353,18 @@
       "included": "{{included}} included in the add-on",
       "excess": "{{excess}} beyond the threshold, billed separately",
       "within": "You are within the included sends."
+    },
+    "sdiQuotas": {
+      "title": "SDI invoices by VAT number",
+      "empty": "No invoices have been issued or received this month.",
+      "vat": "VAT number {{vatNumber}}",
+      "counts": "Issued {{sent}} · Received {{received}}",
+      "available": "Invoices available {{remaining}} of {{total}}",
+      "topUps": "Top-ups added {{documents}} invoices to this month's allowance.",
+      "exhausted": "You’ve used your allowance. To send more invoices, top up or wait for the monthly renewal. You’ll still receive invoices and updates on previous submissions.",
+      "buy": "Add {{documents}} invoices for {{price}} + VAT",
+      "buying": "Opening payment…",
+      "unavailable": "SDI top-ups are unavailable for this VAT number."
     },
     "error": "Could not load the usage."
   },

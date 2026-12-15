@@ -24,6 +24,7 @@ export interface BillingPlan {
 
 export interface BillingSubscription {
   roomQuantity?: number;
+  vatCount?: number;
   usesMeteredAgencyBilling?: boolean;
   commercialCatalog?: number;
   billablePropertyCount?: number;
@@ -74,6 +75,7 @@ export interface AiCreditUsage {
   remainingTokens: number;
   topUpSize: number;
   topUpAvailable: boolean;
+  topUpEurCents?: number | null;
 }
 
 export interface SdiSendsUsage {
@@ -83,9 +85,23 @@ export interface SdiSendsUsage {
   excess: number;
 }
 
+export interface SdiQuotaUsage {
+  vatNumber: string;
+  period: string;
+  sent: number;
+  received: number;
+  included: number;
+  topUpDocuments: number;
+  remaining: number;
+  topUpAvailable: boolean;
+  topUpSize: number;
+  topUpEurCents: number;
+}
+
 export interface AddonUsage {
   ai: AiCreditUsage | null;
   sdi: SdiSendsUsage | null;
+  sdiQuotas?: SdiQuotaUsage[] | null;
 }
 
 export type OrgAddonState = 'active' | 'available' | 'unavailable';

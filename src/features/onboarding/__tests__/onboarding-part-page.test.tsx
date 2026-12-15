@@ -64,9 +64,10 @@ function Arrived() {
   return <p data-testid="arrived">{`${location.pathname}${location.search}`}</p>;
 }
 
-function renderPage(entry: string, features: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}) {
+function renderPage(entry: string, features: Partial<typeof DEFAULT_FEATURE_FLAGS> = {}, addons?: string[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  client.setQueryData(['me'], buildDemoProfile('short-stay'));
+  const profile = buildDemoProfile('short-stay');
+  client.setQueryData(['me'], { ...profile, commercialEnabledAddons: addons ?? profile.commercialEnabledAddons });
   return render(
     <I18nextProvider i18n={i18n}>
       <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, ...features }, isLoading: false }}>
@@ -127,6 +128,15 @@ describe('OnboardingPartPage, one part of the plan (E10/F03/US02/T02)', () => {
     expect(screen.getByTestId('onboarding-part-progress')).toHaveTextContent(i18n.t('onboardingPlan.progress', { done: 2, total: 5 }));
     // «Riprendi» opens the wizard «Fatturazione» at the step the item belongs to, in the same tab.
     expect(screen.getByTestId('part-launch-primary')).toHaveAttribute('href', '/app/short-rent/fiscal/setup?step=numbering');
+  });
+
+  it('lets an active Base customer set up manual fiscal documents without querying the paid Documents flow', async () => {
+    vi.mocked(onboardingApi.getPlan).mockResolvedValue(plan({
+      fiscalDocuments: { state: 'open', reason: 'issuer_missing', total: 1, launchTarget: 'fiscal' },
+    }));
+    renderPage('/app/short-rent/onboarding/parts/fiscalDocuments', { fiscalDocumentIssuance: true }, []);
+    expect(await screen.findByTestId('part-launch-primary')).toHaveAttribute('href', '/app/short-rent/fiscal/setup');
+    expect(onboardingApi.getFlowProperties).not.toHaveBeenCalled();
   });
 
   it('OnboardingPartPage_FatturazionePartWithTheIssuanceOff_SaysNotYetAvailableAndHasNoButtonToTheWizard', async () => {

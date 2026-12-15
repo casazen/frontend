@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@/i18n/config';
@@ -8,6 +8,7 @@ import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { UsersApi } from '@/api/users.api';
 import { CommercialSignupWizard } from '../commercial-signup-wizard';
 const checkout = vi.fn();
+const subscription = { status: 'none', billablePropertyCount: 0, billingCountry: 'IT' };
 const refreshAccessToken = vi.fn();
 vi.mock('@/api/users.api', () => ({ UsersApi: { postOnboarding: vi.fn(async () => ({ orgProvisioned: false, rolesSynced: true })) } }));
 vi.mock('../components/consents-step', () => ({
@@ -16,7 +17,7 @@ vi.mock('../components/consents-step', () => ({
 vi.mock('@/hooks/use-auth', () => ({ useAuth: () => ({ refreshAccessToken }) }));
 vi.mock('@/queries/use-billing', () => ({
   useBillingPlans: () => ({ data: ['Starter', 'Pro', 'Scale', 'Agency'].map(tier => ({ tier, displayName: tier, priceMonthly: tier === 'Agency' ? 11 : 20, agencyTariff: tier === 'Agency' ? { purchasable: true, minimum: 100, minimumUnits: 10, quoteFrom: 400, bands: [{ upTo: 49, unitPrice: 11 }, { upTo: 149, unitPrice: 9.9 }, { upTo: 399, unitPrice: 8.8 }] } : null, currency: 'EUR', unitAllowance: tier === 'Starter' ? 3 : tier === 'Pro' ? 50 : -1, features: ['Calendario'], purchasable: true })) }),
-  useBillingSubscription: () => ({ data: { status: 'none' } }),
+  useBillingSubscription: () => ({ data: subscription }),
   useOpenBillingPortal: () => ({ mutate: vi.fn() }),
   useStartCheckout: () => ({ mutate: checkout }),
 }));
@@ -25,7 +26,7 @@ vi.mock('@/api/commercial-signup.api', () => ({ CommercialSignupApi: { getCatalo
   { code: 'ai', context: 'short-rent', priceMonthly: 2, currency: 'EUR', purchasable: true, agencyPurchasable: true, agencyPriceMonthly: 2 },
 ]) } }));
 function start(profile?: UserDetail, previous = true) {
-  const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={profile} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
+  const view = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Routes><Route path="/" element={<CommercialSignupWizard profile={{ previousOfferEligible: true, ...profile } as UserDetail} />} /><Route path="/register" element={<p>Supplier registration</p>} /></Routes></MemoryRouter></QueryClientProvider>);
   const previousOffer = screen.queryByTestId('previous-offer');
   if (previous && previousOffer) fireEvent.click(previousOffer);
   return view;
@@ -282,4 +283,127 @@ describe('Base offers for new signups', () => {
     expect(screen.getByText(/3.732,40/)).toBeVisible();
     expect(screen.queryByText(/Starter|Scale/)).toBeNull();
   });
+});
+
+describe('Base checkout', () => {
+  const profile = {
+    id: 'auth0|new-subscription', previousOfferEligible: false,
+    base31Purchasable: ['host', 'extra-home', 'agency', 'ai', 'sdi'],
+  } as UserDetail;
+  afterEach(() => {
+    subscription.status = 'none';
+    subscription.billablePropertyCount = 0;
+  });
+
+  it('updates a registered Host draft only at checkout without creating the workspace again', async () => {
+    checkout.mockClear();
+    vi.mocked(UsersApi.postOnboarding).mockClear();
+    const saved: NonNullable<UserDetail['commercialSignup']> = {
+      catalog: 4, profile: 'owner', planTier: 'Starter', rentalArea: 'LongTerm', rooms: 1, addons: [],
+    };
+    start({ ...profile, orgId: 'host', commercialSignup: saved }, false);
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Immobili in abbonamento' }), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('checkbox', { name: /AI operativa/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
+    const vats = screen.getByRole('spinbutton', { name: 'Partite IVA' });
+    const pay = screen.getByRole('button', { name: /Vai al pagamento sicuro/ });
+    for (const value of ['', '0', '1.5', '10001']) {
+      fireEvent.change(vats, { target: { value } });
+      expect(pay).toBeDisabled();
+    }
+    fireEvent.change(vats, { target: { value: '2' } });
+    expect(screen.getByTestId('base-checkout-summary')).toHaveTextContent('58,80');
+    expect(screen.queryByTestId('signup-profile-owner')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(checkout).not.toHaveBeenCalled();
+    fireEvent.click(pay);
+    await waitFor(() => expect(checkout).toHaveBeenCalledTimes(1));
+    expect(checkout.mock.calls[0][0]).toEqual({
+      planTier: 'Starter', billingCountry: 'IT', returnPath: '/onboarding',
+      commercialSignup: { ...saved, rooms: 3, addons: ['ai', 'sdi'], vatCount: 2 },
+    });
+    expect(saved).toMatchObject({ rooms: 1, addons: [] });
+    expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('reactivates an agency with at least its billable properties and lets it drop unavailable modules', async () => {
+    checkout.mockClear();
+    vi.mocked(UsersApi.postOnboarding).mockClear();
+    subscription.status = 'canceled';
+    subscription.billablePropertyCount = 6;
+    const saved: NonNullable<UserDetail['commercialSignup']> = {
+      catalog: 4, profile: 'agency', planTier: 'Agency', rentalArea: 'Both', agencyName: 'Test agency',
+      rooms: 2, addons: ['ai', 'sdi'], vatCount: 3,
+    };
+    start({ ...profile, orgId: 'agency', commercialSignup: saved, base31Purchasable: ['agency'] }, false);
+    const rooms = screen.getByRole('spinbutton', { name: 'Immobili in abbonamento' });
+    const pay = screen.getByRole('button', { name: /Vai al pagamento sicuro/ });
+    expect(rooms).toHaveValue(6);
+    expect(rooms).toHaveAttribute('min', '6');
+    expect(pay).toBeDisabled();
+    for (const name of [/AI operativa/, /SDI/]) {
+      const extra = screen.getByRole('checkbox', { name });
+      expect(extra).toBeChecked();
+      expect(extra).toBeEnabled();
+      fireEvent.click(extra);
+      expect(extra).toBeDisabled();
+    }
+    expect(screen.queryByRole('spinbutton', { name: 'Partite IVA' })).toBeNull();
+    expect(screen.getByTestId('base-checkout-summary')).toHaveTextContent('Test agency');
+    expect(screen.getByTestId('base-checkout-summary')).toHaveTextContent('84,00');
+    for (const value of ['5', '6.5', '10001']) {
+      fireEvent.change(rooms, { target: { value } });
+      expect(pay).toBeDisabled();
+    }
+    fireEvent.change(rooms, { target: { value: '8' } });
+    expect(pay).toBeEnabled();
+    fireEvent.click(pay);
+    await waitFor(() => expect(checkout).toHaveBeenCalledTimes(1));
+    expect(checkout.mock.calls[0][0].commercialSignup).toEqual({ ...saved, rooms: 8, addons: [], vatCount: 0 });
+    expect(UsersApi.postOnboarding).not.toHaveBeenCalled();
+  });
+
+  it('keeps an existing subscription awaiting payment on the billing portal flow', () => {
+    subscription.status = 'incomplete';
+    start({ ...profile, orgId: 'unpaid', commercialSignup: {
+      catalog: 4, profile: 'owner', planTier: 'Starter', rooms: 1, addons: [],
+    } }, false);
+    expect(screen.queryByRole('spinbutton', { name: 'Immobili in abbonamento' })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.getByRole('button', { name: /Gestisci o completa il pagamento/ })).toBeEnabled();
+  });
+  it('only shows previous terms to eligible users', () => {
+    start(profile, false);
+    expect(screen.queryByTestId('previous-offer')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2' } });
+    expect(screen.getByRole('button', { name: /Continua al pagamento/ })).toBeVisible();
+  });
+  it('does not silently remove an unavailable extra to proceed with checkout', () => {
+    start({ ...profile, base31Purchasable: ['host'] }, false);
+    fireEvent.click(screen.getByTestId('signup-profile-owner'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
+    expect(screen.queryByRole('button', { name: /Continua al pagamento/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Prepara la richiesta/ })).toBeVisible();
+  });
+  it.each([['owner', 'Starter', '54,80'], ['agency', 'Agency', '66,80']])(
+    '%s preserves area, properties, VAT count and exact amount after consent',
+    async (kind, tier, price) => {
+      start(profile, false);
+      fireEvent.click(screen.getByTestId('signup-profile-' + kind));
+      if (kind === 'agency') fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Test agency' } });
+      fireEvent.change(screen.getByRole('combobox'), { target: { value: 'bothAreas' } });
+      fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('checkbox', { name: /AI operativa/ }));
+      fireEvent.click(screen.getByRole('checkbox', { name: /SDI/ }));
+      fireEvent.change(screen.getByRole('spinbutton', { name: /partite IVA/i }), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('button', { name: /Continua al pagamento/ }));
+      fireEvent.click(screen.getByRole('button', { name: /Conferma consensi/ }));
+      expect(UsersApi.postOnboarding).toHaveBeenLastCalledWith(expect.objectContaining({
+        rentalType: 'Both',
+        commercialSignup: expect.objectContaining({ profile: kind, planTier: tier, rooms: 2, catalog: 4, vatCount: 2, addons: ['ai', 'sdi'] }),
+      }));
+      expect(await screen.findByTestId('base-checkout-summary')).toHaveTextContent(price);
+    },
+  );
 });

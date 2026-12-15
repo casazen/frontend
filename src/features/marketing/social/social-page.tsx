@@ -29,6 +29,7 @@ import { Label } from '@/components/ui/label';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureFlags } from '@/hooks/use-feature-flags';
+import { metaPlatform, useDirectPublishingOnly } from './use-direct-publishing';
 import { addDays, endOfMonth, formatRomeDateTime, romeDateOf, romeWallClock, romeWallTimeToUtc, startOfMonth, startOfWeek, todayInRome } from '@/lib/stay-dates';
 import { cn } from '@/lib/utils';
 import { useMarketingAssets } from '@/queries/marketing-assets';
@@ -84,6 +85,7 @@ function wizardFrom(value: string | null): SocialWizardKind | null {
 export function SocialPage() {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
+  const direct = useDirectPublishingOnly();
   const [search, setSearch] = useSearchParams();
   const [wizard, setWizard] = useState<SocialWizardKind | null>(() => wizardFrom(search.get('new')));
   // `?studio=` opens a content by its address: the Facebook login of a «Pubblica» comes back to it.
@@ -137,9 +139,9 @@ export function SocialPage() {
       <PageHeader
         icon={Share2}
         title={t('nav.crmSocial')}
-        description={t('marketingSocial.page.intro')}
+        description={t(direct ? 'marketingSocial.page.directIntro' : 'marketingSocial.page.intro')}
         primary={{ label: t('marketingSocial.page.newPost'), icon: Plus, onClick: () => openWizard('post'), testId: 'social-new-post' }}
-        secondary={[{ label: t('marketingSocial.page.newAd'), icon: Megaphone, onClick: () => openWizard('ad'), testId: 'social-new-ad' }]}
+        secondary={direct ? [] : [{ label: t('marketingSocial.page.newAd'), icon: Megaphone, onClick: () => openWizard('ad'), testId: 'social-new-ad' }]}
       />
       {flags.marketingSocialPublishing ? <SocialAccountsCard variant="full" /> : null}
 
@@ -171,7 +173,7 @@ export function SocialPage() {
         <FilterChips
           label={t('marketingSocial.filters.platformLabel')}
           value={platform}
-          options={[{ value: 'all', label: t('marketingSocial.filters.allPlatforms') }, ...socialPlatforms.map((value) => ({ value, label: t(`marketingStudio.channels.${value}`) }))]}
+          options={[{ value: 'all', label: t('marketingSocial.filters.allPlatforms') }, ...socialPlatforms.filter(value => !direct || metaPlatform(value)).map((value) => ({ value, label: t(`marketingStudio.channels.${value}`) }))]}
           onChange={setPlatform}
           testId="social-platform-filter"
         />
@@ -208,7 +210,7 @@ export function SocialPage() {
         )}
       </section>
 
-      {ads.length > 0 ? <AdsSection ads={ads} /> : null}
+      {!direct && ads.length > 0 ? <AdsSection ads={ads} /> : null}
 
       <SocialPostWizard open={wizard !== null} initialKind={wizard ?? 'post'} onOpenChange={(open) => !open && closeWizard()} />
       <ContentStudioDialog assetId={studioId} propertyName={studioProperty} onOpenChange={(open) => !open && closeStudio()} />
@@ -248,10 +250,11 @@ function FilterChips({ label, value, options, onChange, testId }: FilterChipsPro
 
 function EmptyPosts({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation();
+  const direct = useDirectPublishingOnly();
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card p-8 text-center" data-testid="social-posts-empty">
       <Share2 aria-hidden="true" className="size-8 text-foreground/60" />
-      <p className="max-w-sm text-foreground/80">{t('marketingSocial.page.empty')}</p>
+      <p className="max-w-sm text-foreground/80">{t(direct ? 'marketingSocial.page.directEmpty' : 'marketingSocial.page.empty')}</p>
       <Button type="button" variant="soft" onClick={onCreate}>
         <Plus aria-hidden="true" className="size-4" />
         {t('marketingSocial.page.newPost')}

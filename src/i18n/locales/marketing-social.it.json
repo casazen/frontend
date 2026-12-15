@@ -1,5 +1,7 @@
 {
   "page": {
+    "directIntro": "Pubblica su Facebook e Instagram o scegli quando far uscire i tuoi post.",
+    "directEmpty": "Scrivi il tuo primo post, scegli le foto e controlla l’anteprima prima di pubblicare.",
     "intro": "Prepara i post per Instagram, Facebook e LinkedIn, guarda quando escono e sistema quelli che non sono partiti.",
     "newPost": "Nuovo post",
     "newAd": "Nuovo annuncio",
@@ -48,6 +50,13 @@
     "callToAction": "Invito all'azione",
     "keywords": "Parole chiave",
     "link": "Link"
+  },
+  "direct": {
+    "where": "Scegli Facebook o Instagram e la casa da mostrare.",
+    "topic": "Scrivi il testo che vuoi pubblicare. Potrai rivederlo e aggiungere foto nel prossimo passaggio.",
+    "text": "Testo del post",
+    "placeholder": "Scrivi qui il tuo post",
+    "preview": "Vai all’anteprima"
   },
   "wizard": {
     "titlePost": "Nuovo post",

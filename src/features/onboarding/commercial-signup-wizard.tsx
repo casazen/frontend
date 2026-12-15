@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Building2, Check, Home, LockKeyhole, ShieldCheck, Sparkles, Wrench } from 'lucide-react';
 import { CasaZenLogo } from '@/components/brand/casazen-mark';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { UsersApi } from '@/api/users.api';
 import { CommercialSignupApi } from '@/api/commercial-signup.api';
 import { useBillingPlans, useBillingSubscription, useOpenBillingPortal, useStartCheckout } from '@/queries/use-billing';
@@ -15,13 +16,14 @@ import { getFirstPropertyRoute, getHomeRouteForRentalType, getStaleConsentDocume
 import type { BillingPlan, RentalType, UserDetail } from '@/types';
 import type { OnboardingConsentsPayload } from '@/types/onboarding.types';
 import { ConsentsStep } from './components/consents-step';
-import { addonsForTier, agencyBaseEstimate, allowsExtras, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection, type SignupProfile } from './commercial-model';
+import { addonsForTier, availableForCheckout, agencyBaseEstimate, allowsExtras, applicableAddons, commercialUnitPrice, signupRentalType, withoutDependents, withoutMissingRequirements, withRequiredAddons, type CommercialSelection, type SignupProfile } from './commercial-model';
 import { useReloadLegalDocuments } from '@/queries/use-legal';
 import { markSignupAttributionReady, syncSignupAttribution } from '@/lib/signup-attribution';
 import { BillingProfileForm } from '@/features/billing/components/billing-profile-form';
 import { toBillingProfileRequest } from '@/features/billing/billing-profile.schema';
 
-import { EXTRA_HOME, SITE_PLANS } from '@/site/site-pricing';
+import { EXTRA_HOME, MODULES, SITE_PLANS } from '@/site/site-pricing';
+import { quote } from '@/site/site-estimate';
 import { BaseOffer } from './base-offer';
 
 const PROFILES = [
@@ -36,6 +38,8 @@ const RENTAL_AREA_LABEL = {
 const RENTAL_AREAS = ['ShortTerm', 'LongTerm', 'Both'] as const;
 const STEPS = ['profile', 'features', 'summary', 'payment', 'ready'] as const;
 type Step = typeof STEPS[number];
+type CheckoutEdits = { rooms?: string; vatCount?: string; addons?: string[] };
+const MAX_CHECKOUT_QUANTITY = 10_000;
 
 export function CommercialSignupWizard({ profile }: { profile: UserDetail | undefined }) {
   const scopeKey = JSON.stringify([profile?.id, profile?.orgId, Boolean(profile?.commercialSignup)]);
@@ -51,7 +55,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const profileId = profile?.id;
   const profileOrgId = profile?.orgId ?? null;
   const scope = useMemo(() => profileId ? { userId: profileId, orgId: profileOrgId } : null, [profileId, profileOrgId]);
-  const [restored] = useState(() => scope && !existing ? readCommercialDraft(scope) : null);
+  const [restored] = useState(() => profile?.previousOfferEligible === true && scope && !existing ? readCommercialDraft(scope) : null);
   const [offer, setOffer] = useState<'agency' | 'host' | null>(null);
   const [previous, setPrevious] = useState(Boolean(restored || existing));
   const [paused, setPaused] = useState<null | 'saved' | 'memory'>(null);
@@ -59,6 +63,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const [nameError, setNameError] = useState(false);
   const agencyNameInput = useRef<HTMLInputElement>(null);
   const [selection, setSelection] = useState<CommercialSelection | null>(existing ?? restored?.values.selection ?? null);
+  const [edits, setEdits] = useState<CheckoutEdits>({});
   const [roomEstimate, setRoomEstimate] = useState(restored?.values.roomEstimate ?? '1');
   const [step, setStep] = useState<Step>(existing ? 'payment' : restored?.step ?? 'profile');
   const [consenting, setConsenting] = useState(false);
@@ -67,7 +72,8 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const [provisioned, setProvisioned] = useState(!!profile?.orgId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const plans = useBillingPlans(step !== 'profile');
+  const base31 = selection?.catalog === 4;
+  const plans = useBillingPlans(!base31 && step !== 'profile');
   const checkout = useStartCheckout();
   const portal = useOpenBillingPortal('/onboarding');
   const subscription = useBillingSubscription({
@@ -79,9 +85,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const catalog = useQuery({
     queryKey: ['billing', 'commercial-catalog', catalogVersion ?? 'current'],
     queryFn: () => catalogVersion == null ? CommercialSignupApi.getCatalog() : CommercialSignupApi.getSubscriptionCatalog(catalogVersion),
-    enabled: step !== 'profile' && (!provisioned || !!subscription.data),
+    enabled: !base31 && step !== 'profile' && (!provisioned || !!subscription.data),
   });
-  const meteredAgency = !hasSubscription || subscription.data?.usesMeteredAgencyBilling !== false;
+  const meteredAgency = !base31 && (!hasSubscription || subscription.data?.usesMeteredAgencyBilling !== false);
   const paid = subscription.data?.status === 'active' || subscription.data?.status === 'trialing';
   const currentStep = paid ? 'ready' : step;
   const listedPlan = plans.data?.find(item => item.tier === selection?.planTier);
@@ -108,7 +114,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
       ? [t('commercial.otaSync'), t('commercial.otaContentSync'), t('commercial.otaMessaging')]
       : [addon.code === 'identification' ? t('commercial.nativeId') : t(`commercial.addons.${addon.code}.title`)]),
   ];
-  const showEstimate = currentStep !== 'ready' && (!isAgency || (!provisioned && (step === 'features' || step === 'summary')));
+  const showEstimate = !base31 && currentStep !== 'ready' && (!isAgency || (!provisioned && (step === 'features' || step === 'summary')));
   const estimatingHost = selection?.profile === 'owner' && !provisioned;
   const estimateQuantity = isAgency || estimatingHost ? Number(roomEstimate) : 1;
   const properties = estimatingHost ? estimateQuantity : Math.max(1, subscription.data?.billablePropertyCount ?? 1);
@@ -124,11 +130,31 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   const priceText = (item: BillingPlan) => item.priceMonthly > 0 ? money(item.priceMonthly, item.currency) : t('commercial.pricePending');
   const pendingPayment = params.get('checkout') === 'success' && !paid;
   const canGoBack = currentStep === 'features' || (currentStep === 'summary' && !provisioned) ||
-    (currentStep === 'payment' && !pendingPayment);
+    (currentStep === 'payment' && !pendingPayment && !base31);
   const agencyValid = selection?.profile !== 'agency' || (!!selection.agencyName?.trim() && selection.agencyName.trim().length <= 200);
   const pricingError = plans.isError || catalog.isError || (provisioned && subscription.isError);
-  const loadingPrices = plans.isPending || catalog.isPending;
-  const canPay = !overLimit && (!estimatingHost || validEstimate) && !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
+  const loadingPrices = !base31 && (plans.isPending || catalog.isPending);
+  const canEditBase = base31 && currentStep === 'payment' && !!subscription.data && !subscription.isError && !hasSubscription && !pendingPayment;
+  const minimumRooms = canEditBase ? Math.max(1, subscription.data?.billablePropertyCount ?? 0) : 1;
+  const roomText = edits.rooms ?? String(Math.max(minimumRooms, selection?.rooms ?? 1));
+  const vatText = edits.vatCount ?? String(Math.max(1, selection?.vatCount ?? 0));
+  const checkoutAddons = edits.addons ?? selection?.addons ?? [];
+  const withSdi = checkoutAddons.includes('sdi');
+  const validRooms = /^\d+$/.test(roomText) && Number(roomText) >= minimumRooms && Number(roomText) <= MAX_CHECKOUT_QUANTITY;
+  const validVats = !withSdi || (/^\d+$/.test(vatText) && Number(vatText) >= 1 && Number(vatText) <= MAX_CHECKOUT_QUANTITY);
+  const checkoutBase = base31 ? {
+    ...selection, rooms: Number(roomText), addons: checkoutAddons, vatCount: withSdi ? Number(vatText) : 0,
+  } : null;
+  const baseQuote = checkoutBase && validRooms && validVats
+    ? quote(isAgency ? 'agency' : 'host', checkoutBase.rooms, checkoutAddons.includes('ai'), checkoutBase.vatCount) : null;
+  const canPay = checkoutBase
+    ? canEditBase && !!baseQuote && availableForCheckout(checkoutBase, profile?.base31Purchasable)
+    : !overLimit && (!estimatingHost || validEstimate) && !pricingError && !loadingPrices && (!isAgency || !!plan?.agencyTariff) && unitTotal !== null && agencyValid && !!plan?.purchasable && selection?.addons.every(code => addons.some(a => a.code === code && a.purchasable)) === true;
+
+  function editCheckout(change: CheckoutEdits) {
+    setError(null);
+    setEdits(current => ({ ...current, ...change }));
+  }
 
   useEffect(() => {
     document.getElementById('commercial-title')?.focus();
@@ -200,12 +226,14 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     setSelection({ ...selection, planTier: tier, addons: withoutMissingRequirements(kept, nextAddons, tier) });
   }
 
-  async function provision(consents: OnboardingConsentsPayload) {
-    if (!selection) return;
-    const signup = { ...selection, addons: [...selectedExtras, ...includedAddons.map(addon => addon.code)] };
+  async function provision(consents: OnboardingConsentsPayload, base?: CommercialSelection) {
+    if (!base && !profile?.previousOfferEligible) return;
+    const signup = base ?? (selection && { ...selection, addons: [...selectedExtras, ...includedAddons.map(addon => addon.code)] });
+    if (!signup) return;
     setBusy(true); setError(null);
     try {
-      const result = await UsersApi.postOnboarding({ rentalType: rentalArea, commercialSignup: signup, consents });
+      const result = await UsersApi.postOnboarding({ rentalType: signupRentalType(signup), commercialSignup: signup, consents });
+      setOffer(null);
       setSelection(signup);
       if (scope) clearCommercialDraft(scope);
       if (result.orgProvisioned) { markSignupAttributionReady(); await syncSignupAttribution(); }
@@ -228,7 +256,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     try {
       const target = await confirmWorkspaceAccess(client, me => {
         if (me.workspaceSubscriptionActive !== true) throw new Error(PAYMENT_REQUIRED);
-        const area = me.commercialSignup ? signupRentalType(me.commercialSignup) : me.rentalType ?? rentalArea;
+        const area = me.rentalType ?? (me.commercialSignup ? signupRentalType(me.commercialSignup) : rentalArea);
         return me.hasProperties === false ? getFirstPropertyRoute(area) : getHomeRouteForRentalType(area);
       });
       navigate(target, { replace: true });
@@ -241,7 +269,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
   }
 
   const headingKey = consenting ? 'consents' : currentStep;
-  const descriptionKey = isAgency && ['consents', 'summary', 'payment', 'ready'].includes(headingKey)
+  const descriptionKey = !base31 && isAgency && ['consents', 'summary', 'payment', 'ready'].includes(headingKey)
     ? 'commercial.agency.setupDescription' : `commercial.descriptions.${headingKey}`;
   const tariff = isAgency && meteredAgency ? plan?.agencyTariff : null;
   const agencyRates = tariff && <div className="space-y-2 text-sm">
@@ -252,7 +280,8 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
     <p>{t(plan?.pricesIncludeVat ? 'commercial.agency.minimumVatIncluded' : 'commercial.agency.minimum', { amount: money(agencyBaseEstimate(tariff, 0) ?? tariff.minimum), threshold: tariff.quoteFrom })}</p>
     {!!tariff.minimumUnits && <p>{t('commercial.agency.minimumUnits', { count: tariff.minimumUnits })}</p>}
   </div>;
-  if (offer) return <BaseOffer plan={offer} back={() => setOffer(null)} />;
+  if (offer) return <BaseOffer plan={offer} available={profile?.base31Purchasable} back={() => { setError(null); setOffer(null); }}
+    busy={busy} error={error} attempt={consentsAttempt} confirm={(signup, payload) => void provision(payload, signup)} />;
   return (
     <main className="min-h-dvh bg-[#f6f4f0] text-[#1f3a3d]" data-testid="commercial-signup">
       <header className="border-b border-[#1f3a3d]/10 bg-white/70">
@@ -286,7 +315,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
         </Button>}
         <div className="mb-6 max-w-3xl space-y-3">
           <h1 id="commercial-title" tabIndex={-1} className="text-3xl font-semibold tracking-tight outline-none sm:text-4xl">{t(isAgency && consenting ? 'commercial.agency.consents' : `commercial.headings.${headingKey}`)}</h1>
-          <p className="text-base leading-relaxed text-muted-foreground">{t(!previous && currentStep === 'profile' ? 'commercial.pendingList' : descriptionKey)}</p>
+          <p className="text-base leading-relaxed text-muted-foreground">{t(!previous && currentStep === 'profile' ? profile?.base31Purchasable?.length ? 'commercial.baseCheckout' : 'commercial.pendingList' : descriptionKey)}</p>
           {previous && !provisioned && <p className="text-sm">{t('commercial.previousNote')}</p>}
           {showRestored && <p role="status" className="text-sm font-medium">{t('commercial.restored')}</p>}
           {!provisioned && !existing && (currentStep === 'features' || currentStep === 'summary') &&
@@ -303,9 +332,9 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
             </button>)}
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{t('commercial.invitationOnly')}</p>
-          <Button variant="link" data-testid="previous-offer" onClick={() => setPrevious(!previous)}>
+          {profile?.previousOfferEligible && <Button variant="link" data-testid="previous-offer" onClick={() => setPrevious(!previous)}>
             {t(previous ? 'commercial.back' : 'commercial.previous')}
-          </Button>
+          </Button>}
         </>}
 
         {selection && currentStep !== 'profile' && <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -393,15 +422,53 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
             </section> : <ConsentsStep key={consentsAttempt} onBack={() => setConsenting(false)} onContinue={payload => void provision(payload)} isLoading={busy} continueLabel={activationLabel} />)}
 
             {(currentStep === 'payment' || (currentStep === 'summary' && provisioned)) && <section hidden={currentStep !== 'payment'} className="space-y-5 rounded-2xl border bg-white p-6">
+              {canEditBase && <fieldset className="space-y-3" disabled={busy || checkout.isPending || checkout.isSuccess}>
+                <legend className="font-semibold">{t('commercial.editCheckout')}</legend>
+                <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  {t('commercial.propertySlots')}
+                  <Input type="number" inputMode="numeric" className="w-28" required min={minimumRooms} max={MAX_CHECKOUT_QUANTITY}
+                    value={roomText} aria-invalid={!validRooms} onChange={event => editCheckout({ rooms: event.target.value })} />
+                </label>
+                {minimumRooms > 1 && <p className="text-sm text-muted-foreground">{t('commercial.minimumSlots', { count: minimumRooms })}</p>}
+                {(['ai', 'sdi'] as const).map(code => {
+                  const checked = checkoutAddons.includes(code);
+                  const available = profile?.base31Purchasable?.includes(code);
+                  return <label key={code} className="flex min-h-11 items-center gap-3 text-sm">
+                    <input type="checkbox" checked={checked} disabled={!checked && !available} onChange={event => editCheckout({
+                      addons: event.target.checked ? [...checkoutAddons, code] : checkoutAddons.filter(item => item !== code),
+                    })} />
+                    <span>{t(`site.pricing.${code}`)} · {t(code === 'ai' ? 'commercial.pricePerOrg' : 'commercial.pricePerVat', { price: money(MODULES[code].monthly) })}
+                      {!available && <span className="block text-muted-foreground">{t(checked ? 'commercial.removeUnavailable' : 'commercial.unavailable')}</span>}
+                    </span>
+                  </label>;
+                })}
+                {withSdi && <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  {t('commercial.vatCount')}
+                  <Input type="number" inputMode="numeric" className="w-28" required min={1} max={MAX_CHECKOUT_QUANTITY}
+                    value={vatText} aria-invalid={!validVats} onChange={event => editCheckout({ vatCount: event.target.value })} />
+                </label>}
+                {(!validRooms || !validVats) && <p role="alert" className="text-sm text-destructive">{t('commercial.checkoutQuantities')}</p>}
+              </fieldset>}
+              {baseQuote && checkoutBase && <div className="space-y-2 rounded-xl bg-muted/40 p-4" aria-live="polite" data-testid="base-checkout-summary">
+                <h2 className="font-semibold">{t(isAgency ? 'site.pricing.agency' : 'site.pricing.host')} · {t('site.pricing.units', { count: checkoutBase.rooms })}</h2>
+                {selection.agencyName && <p>{selection.agencyName}</p>}
+                <p>{t(RENTAL_AREA_LABEL[rentalArea])}</p>
+                <p>{t('site.pricing.base')} · {money(baseQuote.base)}</p>
+                {baseQuote.ai > 0 && <p>{t('site.pricing.ai')} · {money(baseQuote.ai)}</p>}
+                {baseQuote.sdi > 0 && <p>{t('site.pricing.sdi')} × {checkoutBase.vatCount} · {money(baseQuote.sdi)}</p>}
+                <p className="font-semibold">{t('commercial.total')} · {money(baseQuote.total)}</p>
+                <p className="text-sm">{t('commercial.baseCheckout')}</p>
+              </div>}
               {agencyRates}
-              {pendingPayment ? <div role="status" className="space-y-4"><ShieldCheck className="size-10 text-[#467b67]" aria-hidden="true" /><h2 className="text-lg font-semibold">{t(isAgency ? 'commercial.agency.pending' : 'commercial.paymentPending')}</h2><p className="text-sm text-muted-foreground">{t(isAgency ? 'commercial.agency.setupDescription' : 'commercial.paymentPendingText')}</p><Button variant="outline" onClick={() => void subscription.refetch()}>{t(isAgency ? 'commercial.agency.check' : 'commercial.checkPayment')}</Button></div> : <>
-                {params.get('checkout') === 'cancel' && <p role="status" className="rounded-xl bg-[#efe8dc] p-4 text-sm">{t(isAgency ? 'commercial.agency.canceled' : 'commercial.paymentCanceled')}</p>}
-                <BillingProfileForm idPrefix="signup" defaultValues={{ billingCountry: subscription.data?.billingCountry ?? '', vatId: subscription.data?.vatId ?? '' }} submitLabel={t(isAgency ? 'commercial.agency.setup' : 'commercial.pay')} pendingLabel={t('commercial.redirecting')} isPending={checkout.isPending || checkout.isSuccess || !!hasSubscription || !canPay} onSubmit={values => {
-                  checkout.mutate({ planTier: selection.planTier, commercialSignup: selection, returnPath: '/onboarding', ...toBillingProfileRequest(values) }, { onError: err => setError(getProblemMessage(err, t) ?? t('commercial.failed')) });
+              {pendingPayment ? <div role="status" className="space-y-4"><ShieldCheck className="size-10 text-[#467b67]" aria-hidden="true" /><h2 className="text-lg font-semibold">{t(isAgency && !base31 ? 'commercial.agency.pending' : 'commercial.paymentPending')}</h2><p className="text-sm text-muted-foreground">{t(isAgency && !base31 ? 'commercial.agency.setupDescription' : 'commercial.paymentPendingText')}</p><Button variant="outline" onClick={() => void subscription.refetch()}>{t(isAgency && !base31 ? 'commercial.agency.check' : 'commercial.checkPayment')}</Button></div> : <>
+                {params.get('checkout') === 'cancel' && <p role="status" className="rounded-xl bg-[#efe8dc] p-4 text-sm">{t(isAgency && !base31 ? 'commercial.agency.canceled' : 'commercial.paymentCanceled')}</p>}
+                <BillingProfileForm idPrefix="signup" defaultValues={{ billingCountry: subscription.data?.billingCountry ?? '', vatId: subscription.data?.vatId ?? '' }} submitLabel={t(isAgency && !base31 ? 'commercial.agency.setup' : 'commercial.pay')} pendingLabel={t('commercial.redirecting')} isPending={checkout.isPending || checkout.isSuccess || !!hasSubscription || (!base31 && !canPay)} submitDisabled={base31 && !canPay} onSubmit={values => {
+                  if (base31 && (!canPay || checkout.isPending || checkout.isSuccess)) return;
+                  checkout.mutate({ planTier: selection.planTier, commercialSignup: checkoutBase ?? selection, returnPath: '/onboarding', ...toBillingProfileRequest(values) }, { onError: err => setError(getProblemMessage(err, t) ?? t('commercial.failed')) });
                 }} />
                 {hasSubscription && <Button variant="outline" loading={portal.isPending} onClick={() => portal.mutate()}>{t('commercial.resumePayment')}</Button>}
-                {!canPay && !pricingError && !loadingPrices && <p role="status" className="text-sm text-muted-foreground">{t('commercial.notPurchasable')}</p>}
-                <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t(isAgency ? 'commercial.agency.setupDescription' : 'commercial.stripeNotice')}</p>
+                {!canPay && !pricingError && !loadingPrices && (!base31 || (canEditBase && baseQuote)) && <p role="status" className="text-sm text-muted-foreground">{t('commercial.notPurchasable')}</p>}
+                <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><LockKeyhole className="size-4 shrink-0" aria-hidden="true" />{t(isAgency && !base31 ? 'commercial.agency.setupDescription' : 'commercial.stripeNotice')}</p>
               </>}
               {subscription.isError && <p role="alert" className="text-sm text-destructive">{t('commercial.subscriptionError')}</p>}
             </section>}
@@ -412,8 +479,8 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
               <Button loading={busy} onClick={() => void enter()}>{t('commercial.enter')}<ArrowRight className="size-4" /></Button>
             </section>}
           </div>
-          {showEstimate && <aside aria-label={t(isAgency ? 'commercial.agency.estimate' : 'commercial.orderSummary')} className={`${currentStep === 'summary' || currentStep === 'payment' ? 'order-first lg:order-last' : ''} space-y-5 rounded-2xl border border-[#1f3a3d]/15 bg-white p-6 shadow-sm lg:sticky lg:top-6`}>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t(isAgency ? 'commercial.agency.estimate' : 'commercial.orderSummary')}</p>
+          {showEstimate && <aside aria-label={t(isAgency && !base31 ? 'commercial.agency.estimate' : 'commercial.orderSummary')} className={`${currentStep === 'summary' || currentStep === 'payment' ? 'order-first lg:order-last' : ''} space-y-5 rounded-2xl border border-[#1f3a3d]/15 bg-white p-6 shadow-sm lg:sticky lg:top-6`}>
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{t(isAgency && !base31 ? 'commercial.agency.estimate' : 'commercial.orderSummary')}</p>
             <h2 className="text-xl font-semibold">{plan?.displayName ?? selection.planTier}</h2>
             <p className="text-sm text-muted-foreground">{t(RENTAL_AREA_LABEL[rentalArea])}</p>
             {estimatingHost && selectedExtras.some(code => addons.find(a => a.code === code)?.pricePerPropertyMonthly) && <p className="text-sm">{t('commercial.hostHint')}</p>}
@@ -422,7 +489,7 @@ function SignupFlow({ profile }: { profile: UserDetail | undefined }) {
               const addon = addons.find(item => item.code === code);
               return <li key={code} className="flex justify-between gap-2"><span>{t(`commercial.addons.${code}.title`)}{!isAgency && addon?.pricePerPropertyMonthly != null && <span className="block text-xs text-muted-foreground">{t('commercial.plusPerProperty', { amount: money(addon.pricePerPropertyMonthly, addon.currency) })}</span>}</span><span className="shrink-0">{addon?.priceMonthly != null ? money(isAgency ? addon.priceMonthly * estimateQuantity : addon.priceMonthly + (addon.pricePerPropertyMonthly ?? 0) * properties, addon.currency) : t('commercial.pricePending')}</span></li>;
             })}</ul>}
-            <div className="border-t pt-4" aria-live="polite"><p className="text-sm">{estimatingHost && validEstimate && properties > 1 ? t('commercial.hostEstimate', { count: properties }) : t(isAgency ? 'commercial.agency.total' : 'commercial.total')}</p><p className="mt-2 text-3xl font-semibold">{total === null ? <span className="text-lg">{t(customQuote ? 'commercial.agency.customQuote' : overLimit ? 'commercial.hostLimit' : validEstimate ? 'commercial.pricePending' : isAgency ? 'commercial.agency.enterRooms' : 'commercial.hostInvalid')}</span> : money(total)}</p><p className="mt-1 text-xs text-muted-foreground">{t(plan?.pricesIncludeVat ? 'commercial.taxIncluded' : isAgency ? 'commercial.agency.tax' : 'commercial.taxNote')}</p></div>
+            <div className="border-t pt-4" aria-live="polite"><p className="text-sm">{estimatingHost && validEstimate && properties > 1 ? t('commercial.hostEstimate', { count: properties }) : t(isAgency && !base31 ? 'commercial.agency.total' : 'commercial.total')}</p><p className="mt-2 text-3xl font-semibold">{total === null ? <span className="text-lg">{t(customQuote ? 'commercial.agency.customQuote' : overLimit ? 'commercial.hostLimit' : validEstimate ? 'commercial.pricePending' : isAgency ? 'commercial.agency.enterRooms' : 'commercial.hostInvalid')}</span> : money(total)}</p><p className="mt-1 text-xs text-muted-foreground">{t(plan?.pricesIncludeVat ? 'commercial.taxIncluded' : isAgency ? 'commercial.agency.tax' : 'commercial.taxNote')}</p></div>
             <p className="text-xs leading-relaxed text-muted-foreground">{t('commercial.changeLater')}</p>
           </aside>}
         </div>}
