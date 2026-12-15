@@ -163,6 +163,44 @@ describe('SubscriptionAddonsGroup', () => {
     expect(screen.queryByTestId('marketplace-addon-revenue-action')).toBeNull();
   });
 
+  it.each(['Starter', 'Agency'])('routes Base 3.3 %s extras to billing with the correct units', async planTier => {
+    workspace.contexts = [{ contextKey: 'account', roleKey: 'org_owner' }];
+    api.getSubscription.mockResolvedValue({ planTier, commercialCatalog: 4, status: 'active', enabledAddons: ['channels'] });
+    api.getOrgAddons.mockResolvedValue([
+      { ...base, code: 'ai', priceMonthly: 9 },
+      { ...base, code: 'sdi', priceMonthly: 16.9, includedMonthlySends: 50 },
+      { ...base, code: 'channels', priceMonthly: null, includedInPlan: true, state: 'active' },
+    ]);
+    renderGroup();
+    expect(await screen.findByTestId('marketplace-addon-ai-plan')).toHaveAttribute('href', '/app/account/billing');
+    expect(screen.getByTestId('marketplace-addon-sdi-plan')).toHaveAttribute('href', '/app/account/billing');
+    expect(screen.getByTestId('marketplace-addon-ai-price')).toHaveTextContent(/9,00\s€ al mese per organizzazione/);
+    expect(screen.getByTestId('marketplace-addon-sdi-price')).toHaveTextContent(/16,90\s€ al mese per partita IVA/);
+    expect(screen.getByTestId('marketplace-addon-sdi')).toHaveTextContent('50 fatture al mese per partita IVA');
+    expect(screen.getByTestId('marketplace-addon-sdi')).not.toHaveTextContent('Per tutta l\'organizzazione');
+    expect(screen.getByTestId('marketplace-addon-channels')).not.toHaveTextContent('per ogni immobile');
+    expect(screen.queryByTestId('marketplace-addon-ai-action')).toBeNull();
+    expect(screen.queryByTestId('marketplace-addon-sdi-action')).toBeNull();
+    expect(api.buyOrgAddon).not.toHaveBeenCalled();
+  });
+
+  it('lets billing admins manage active Base SDI and keeps the pricing visible to collaborators without subscription access', async () => {
+    api.getSubscription.mockResolvedValue({ planTier: 'Starter', commercialCatalog: 4, status: 'active', enabledAddons: ['sdi'] });
+    api.getOrgAddons.mockResolvedValue([{ ...base, code: 'sdi', state: 'active', priceMonthly: 16.9, includedMonthlySends: 50 }]);
+    const owner = renderGroup();
+    expect(await screen.findByTestId('marketplace-addon-sdi-plan')).toHaveAttribute('href', '/app/short-rent/settings/plan');
+    owner.unmount();
+    api.getSubscription.mockClear();
+    workspace.contexts = [{ contextKey: 'short-rent', roleKey: 'collaborator' }];
+    const client = new QueryClient();
+    client.setQueryData(['me'], { commercialCatalog: 4 });
+    renderGroup(client);
+    expect(await screen.findByTestId('marketplace-addon-sdi-price')).toHaveTextContent('per partita IVA');
+    expect(screen.queryByTestId('marketplace-addon-sdi-plan')).toBeNull();
+    expect(screen.queryByTestId('marketplace-addon-sdi-action')).toBeNull();
+    expect(api.getSubscription).not.toHaveBeenCalled();
+  });
+
   it('turns on an add-on the plan includes without talking about a price', async () => {
     api.buyOrgAddon.mockResolvedValue({ status: 'already_active' });
     renderGroup();

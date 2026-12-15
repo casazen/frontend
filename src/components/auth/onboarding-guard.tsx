@@ -9,6 +9,7 @@ import {
   getFirstPropertyRoute,
   isLinkedSupplier,
   isProfileLoadFailure,
+  lacksCurrentConsents,
   needsFirstProperty,
   needsOnboarding,
 } from '@/lib/onboarding';
@@ -62,14 +63,18 @@ export function OnboardingGuard() {
   // still requires the server's platform_admin context and the page's permissions.
   const isPlatformAdmin = roles.includes(ROLE_ADMIN);
   const inStaffConsole = isPlatformAdmin && /^\/(?:app\/)?admin(?:\/|$)/.test(location.pathname);
-  const choosingArea = isPlatformAdmin && (location.pathname === '/app/choose-context' || location.pathname === '/');
+  const linkedSupplier = isLinkedSupplier(profile);
+  const inSupplierArea = linkedSupplier && /^\/(?:app\/)?supplier(?:\/|$)/.test(location.pathname);
+  const choosingArea = (isPlatformAdmin || linkedSupplier) && (location.pathname === '/app/choose-context' || location.pathname === '/');
+  const hostArea = /^\/app\/(?:short-rent|long-rent|account)(?:\/|$)/.test(location.pathname);
 
   if (isAuthenticated && !inStaffConsole && !isLinkedSupplier(profile) && readPendingSupplierClaim()) {
     return <Navigate to={SUPPLIER_CLAIM_PATH} replace />;
   }
 
-  if (isAuthenticated && !inStaffConsole && !choosingArea &&
-    (profile?.commercialSetupRequired === true || needsOnboarding(user, profile, roles))) {
+  if (isAuthenticated && !inStaffConsole && !inSupplierArea && !choosingArea &&
+    (profile?.commercialSetupRequired === true || (linkedSupplier && hostArea && lacksCurrentConsents(profile)) ||
+      needsOnboarding(user, profile, roles))) {
     const from = `${location.pathname}${searchWithoutOAuthCallback(location.pathname, location.search)}`;
     return <Navigate to="/onboarding" replace state={{ from }} />;
   }

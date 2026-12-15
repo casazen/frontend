@@ -165,6 +165,8 @@ export const marketingStudioApi = {
       { timeout: 120000 },
     ),
   generate: (brief: ContentBrief) => ApiClient.post<GeneratedContent>(studio + '/generate', brief, { timeout: 120000 }),
+  createPost: (draft: Pick<ContentBrief, 'propertyId' | 'subjectKind' | 'channel' | 'brief'>) =>
+    ApiClient.post<GeneratedContent>(studio + '/social', draft),
   previewImport: (file: File) => {
     const data = new FormData();
     data.append('file', file);

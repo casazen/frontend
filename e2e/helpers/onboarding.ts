@@ -9,7 +9,7 @@ export async function completeOnboardingFromRentalChoice(page: Page, rentalButto
   await page.route('**/api/billing/plans', route => route.fulfill({ json: [{ tier: 'Starter', displayName: 'Starter', priceMonthly: 20, currency: 'EUR', unitAllowance: 3, features: [], purchasable: true }] }));
   await page.route('**/api/billing/commercial-catalog', route => route.fulfill({ json: [] }));
   await page.route('**/api/users/me', route => route.fulfill({ json: {
-    id: 'demo|onboarding', email: 'host@example.test', firstName: 'Demo', lastName: 'Host', role: 'PropertyOwner',
+    id: 'demo|onboarding', previousOfferEligible: true, email: 'host@example.test', firstName: 'Demo', lastName: 'Host', role: 'PropertyOwner',
     isActive: true, orgId: created ? 'org-test' : null, org: created ? { id: 'org-test', name: 'Demo', slug: 'demo', planTier: 'Starter' } : null,
     rentalType: created ? rentalType : null, onboardingCompletedAt: created ? '2026-11-01T00:00:00Z' : null,
     workspaceSubscriptionActive: created && confirmed,

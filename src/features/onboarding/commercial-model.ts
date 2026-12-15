@@ -2,6 +2,8 @@ import type { BillingPlan, PlanTier, RentalType } from '@/types';
 
 export type SignupProfile = 'agency' | 'owner' | 'supplier' | 'long-rent';
 export interface CommercialSelection {
+  catalog?: number;
+  vatCount?: number;
   profile: Exclude<SignupProfile, 'supplier'>;
   planTier: PlanTier;
   rentalArea?: RentalType;
@@ -79,4 +81,11 @@ export function agencyBaseEstimate(tariff: BillingPlan['agencyTariff'], units: n
   const billed = Math.max(units, tariff.minimumUnits ?? 0);
   const band = tariff.bands.find(band => billed <= band.upTo);
   return band ? Math.max(tariff.minimum, billed * band.unitPrice) : null;
+}
+
+export function availableForCheckout(selection: CommercialSelection, available: string[] = []) {
+  const agency = selection.profile === 'agency';
+  return selection.catalog === 4 && selection.rooms > 0 && selection.rooms <= 10000 &&
+    available.includes(agency ? 'agency' : 'host') && (agency || selection.rooms === 1 || available.includes('extra-home')) &&
+    selection.addons.every(code => available.includes(code)) && (selection.vatCount ?? 0) <= 10000;
 }

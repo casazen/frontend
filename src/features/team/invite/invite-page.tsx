@@ -1,5 +1,4 @@
 import { UserRoundPlus } from 'lucide-react';
-import { useMe } from '@/queries/use-users';
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -47,7 +46,6 @@ function SeatLimitWay() {
 
 function InviteWizard() {
   const { t, i18n } = useTranslation();
-  const { data: profile } = useMe();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const assistantInvite = (useLocation().state as { invite?: { name?: unknown; email?: unknown } } | null)?.invite;
@@ -89,9 +87,6 @@ function InviteWizard() {
     },
     [searchParams, accountLanguage, i18n.language, properties, availableAreas, assistantInvite],
   );
-  if (profile?.org?.isAgency === false) {
-    return <Alert action={<BackToPeople />}>{t('admin.staffInvite.privateTeam')}</Alert>;
-  }
   if (members.isPending || waitingForProperties || waitingForSettings) return <LoadingScreen message={t('team.invite.loading')} className="h-auto flex-1" />;
 
   if (members.isError) {
@@ -108,6 +103,7 @@ function InviteWizard() {
     return <Alert variant="warning" action={<BackToPeople />}>{t('team.invite.areasUnavailable')}</Alert>;
   }
 
+  const noSeats = members.data?.seats?.canInvite === false;
   const steps: WizardStep<InviteValues>[] = [
     {
       id: 'who',
@@ -115,6 +111,7 @@ function InviteWizard() {
       title: t('team.invite.steps.who.title'),
       purpose: t('team.invite.steps.who.purpose'),
       schema: schemas.who,
+      nextDisabled: noSeats,
       render: () => <WhoStep />,
     },
     {
@@ -139,6 +136,7 @@ function InviteWizard() {
       label: t('team.invite.steps.review.label'),
       title: t('team.invite.steps.review.title'),
       purpose: t('team.invite.steps.review.purpose'),
+      nextDisabled: noSeats,
       render: () => <ReviewStep availableAreas={availableAreas} />,
     },
   ];

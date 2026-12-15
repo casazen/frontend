@@ -35,7 +35,7 @@ test('three profiles, Starter lock and per-unit agency summary on desktop and mo
 });
 
 test('checkout request carries the chosen modules independently of the room estimate; a success URL alone never grants access', async ({ page }) => {
-  let currentProfile: Record<string, unknown> = { id: 'demo|onboarding', email: 'demo@example.test', firstName: 'Demo', lastName: 'User', role: 'None', rentalType: null, isActive: true, orgId: null, org: null, onboardingCompletedAt: null };
+  let currentProfile: Record<string, unknown> = { id: 'demo|onboarding', previousOfferEligible: true, email: 'demo@example.test', firstName: 'Demo', lastName: 'User', role: 'None', rentalType: null, isActive: true, orgId: null, org: null, onboardingCompletedAt: null };
   let selection: unknown;
   let checkoutRequests = 0;
   await page.route('**/api/users/me', route => route.fulfill({ json: currentProfile }));
@@ -135,3 +135,55 @@ test('new Agency and Host estimates stay separate from payment under earlier ter
   await expect(page.getByTestId('base-offer').locator('dd').last()).toContainText('48');
   expect(writes).toEqual(0);
 });
+
+for (const profile of ['owner', 'agency'] as const) {
+  test(`Base 3.3 ${profile} can review extras and change the quantity before paying`, async ({ page }) => {
+    const agency = profile === 'agency';
+    const planTier = agency ? 'Agency' : 'Starter';
+    let selection: unknown;
+    let checkouts = 0;
+    await page.route('**/api/users/me', route => route.fulfill({ json: {
+      id: 'demo|onboarding', email: 'demo@example.test', firstName: 'Demo', lastName: 'Host',
+      role: selection ? 'PropertyOwner' : 'None', rentalType: selection ? 'ShortTerm' : null,
+      isActive: true, orgId: selection ? 'base-org' : null, org: selection ? { id: 'base-org', planTier } : null,
+      onboardingCompletedAt: selection ? '2026-12-01T10:00:00Z' : null, consentsAccepted: !!selection,
+      previousOfferEligible: false, base31Purchasable: ['host', 'extra-home', 'agency', 'ai', 'sdi'],
+      workspaceSubscriptionActive: false, commercialSetupRequired: !!selection, commercialSignup: selection,
+    } }));
+    await page.route('**/api/users/onboarding', route => {
+      selection = route.request().postDataJSON().commercialSignup;
+      expect(selection).toMatchObject({ catalog: 4, profile, planTier, rooms: 3, addons: ['ai'] });
+      return route.fulfill({ json: { orgId: 'base-org', orgProvisioned: true, rentalType: 'ShortTerm', rolesAssigned: ['PropertyOwner'], rolesSynced: true } });
+    });
+    await page.route('**/api/billing/subscription', route => route.fulfill({ json: {
+      status: 'none', planTier, commercialCatalog: 4, billablePropertyCount: 0, billingCountry: null, vatId: null,
+    } }));
+    await page.route('**/api/billing/checkout-session', route => {
+      checkouts++;
+      expect(route.request().postDataJSON()).toMatchObject({
+        planTier, billingCountry: 'IT', commercialSignup: { catalog: 4, profile, rooms: 4, addons: [], vatCount: 0 },
+      });
+      return route.fulfill({ json: { checkoutUrl: 'https://checkout.stripe.com/c/test-base' } });
+    });
+    await page.route('https://checkout.stripe.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Checkout</p>' }));
+    await page.goto(demoUrl('/onboarding', 'onboarding'));
+    await expect(page.getByTestId('commercial-signup')).toBeVisible();
+    await expect(page.getByTestId('previous-offer')).toHaveCount(0);
+    await page.getByTestId(`signup-profile-${profile}`).click();
+    if (agency) await page.getByRole('textbox').fill('Demo Agency');
+    await page.getByRole('spinbutton').fill('3');
+    await page.getByRole('checkbox', { name: /AI operativa/ }).check();
+    await page.getByRole('button', { name: 'Continua al pagamento' }).click();
+    await completeOnboardingConsents(page);
+    const summary = page.getByTestId('base-checkout-summary');
+    await expect(summary).toContainText(agency ? '51,00' : '29,00');
+    await page.getByLabel('Immobili in abbonamento').fill('4');
+    await page.getByRole('checkbox', { name: /AI operativa/ }).uncheck();
+    await expect(summary).toContainText(agency ? '56,00' : '24,00');
+    expect(checkouts).toBe(0);
+    await page.locator('#signup-billing-country').selectOption('IT');
+    await page.getByRole('button', { name: 'Vai al pagamento sicuro' }).click();
+    await expect(page).toHaveURL(/checkout.stripe.com/);
+    expect(checkouts).toBe(1);
+  });
+}

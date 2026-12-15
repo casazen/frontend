@@ -32,7 +32,11 @@ export interface UserDetail extends UserSummary {
   /** Effective access to the host workspace, shared by all members and resolved by the billing service. */
   workspaceSubscriptionActive?: boolean;
   commercialSetupRequired?: boolean;
+  commercialCatalog?: number;
   commercialEnabledAddons?: string[];
+  previousOfferEligible?: boolean;
+  base31Purchasable?: string[];
+  separateSdi?: boolean;
   commercialSignup?: import('@/features/onboarding/commercial-model').CommercialSelection | null;
   phoneNumber?: string;
   updatedAt: string;

@@ -36,6 +36,7 @@ import { ContentStudioDialog } from '../studio/content-studio';
 import { SocialPostPreview } from '../studio/social-post-preview';
 import { SocialPublishPanel } from '../studio/social-publish-panel';
 import { publicCopy } from './public-copy';
+import { useDirectPublishingOnly } from './use-direct-publishing';
 
 export type SocialWizardKind = 'post' | 'ad';
 
@@ -64,12 +65,13 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
   const { t } = useTranslation();
   const client = useQueryClient();
   const { flags } = useFeatureFlags();
+  const direct = useDirectPublishingOnly();
   const properties = useProperties({ mode: 'short' });
   const options = useMemo(() => (properties.data ?? []).map(propertyOption), [properties.data]);
   const allowAll = useAllHomesAllowed(options.length);
   const allowNoHome = useNoHomeAllowed(options.length);
   const [step, setStep] = useState<Step>('where');
-  const [channel, setChannel] = useState<SocialAdChannel>(initialKind === 'ad' ? 'meta-ads' : 'instagram');
+  const [channel, setChannel] = useState<SocialAdChannel>(!direct && initialKind === 'ad' ? 'meta-ads' : 'instagram');
   const [chosenPlace, setPlace] = useState('');
   const place = chosenPlace || (options.length === 1 ? options[0].id : '');
   const [brief, setBrief] = useState('');
@@ -90,8 +92,9 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
   });
 
   const generate = useMutation({
-    mutationFn: () =>
-      marketingStudioApi.generate({
+    mutationFn: () => direct
+      ? marketingStudioApi.createPost({ propertyId: apiPropertyId(place), subjectKind: apiSubject(place), channel, brief: brief.trim() })
+      : marketingStudioApi.generate({
         propertyId: apiPropertyId(place),
         subjectKind: apiSubject(place),
         channel,
@@ -156,11 +159,11 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
       ? { label: t('marketingHub.layer.continue'), onClick: () => setStep('topic'), disabled: placeMissing }
       : step === 'topic'
         ? {
-            label: t(ad ? 'marketingStudio.socialEditor.generateAd' : 'marketingStudio.socialEditor.generatePost'),
+            label: t(direct ? 'marketingSocial.direct.preview' : ad ? 'marketingStudio.socialEditor.generateAd' : 'marketingStudio.socialEditor.generatePost'),
             onClick: () => generate.mutate(),
             disabled: topicMissing,
             loading: generate.isPending,
-            icon: <Sparkles aria-hidden="true" className="size-4" />,
+            icon: direct ? undefined : <Sparkles aria-hidden="true" className="size-4" />,
           }
         : step === 'preview'
           ? {
@@ -180,8 +183,8 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
         title={t(ad ? 'marketingSocial.wizard.titleAd' : 'marketingSocial.wizard.titlePost')}
         steps={steps}
         stepIndex={stepIndex}
-        heading={t(`marketingSocial.wizard.${step}.heading`)}
-        purpose={t(`marketingSocial.wizard.${step}.purpose`)}
+        heading={direct && step === 'topic' ? t('marketingSocial.direct.text') : t(`marketingSocial.wizard.${step}.heading`)}
+        purpose={direct && (step === 'topic' || step === 'where') ? t(`marketingSocial.direct.${step}`) : t(`marketingSocial.wizard.${step}.purpose`)}
         busy={busy}
         onBack={back}
         next={next}
@@ -191,7 +194,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
           <div className="space-y-7">
             <section className="space-y-3">
               <h3 className="font-semibold">{t('marketingStudio.socialEditor.channelTitle')}</h3>
-              <SocialChannelPicker value={channel} onChange={setChannel} />
+              <SocialChannelPicker value={channel} onChange={setChannel} metaOnly={direct} />
             </section>
             <section className="space-y-3">
               <h3 className="font-semibold">{t('marketingStudio.socialEditor.propertyTitle')}</h3>
@@ -233,7 +236,7 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
 
         {step === 'topic' ? (
           <fieldset disabled={busy} className="m-0 min-w-0 space-y-6 border-0 p-0">
-            <EventFinder
+            {!direct && <EventFinder
               key={place}
               propertyId={place}
               selected={event}
@@ -241,10 +244,10 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
               disabled={busy}
               onSelect={(found) => chooseEvent(found, null)}
               onManual={(manual) => chooseEvent(null, manual)}
-            />
+            />}
             <section className="space-y-3">
-              <h3 className="font-semibold">{t('marketingStudio.socialEditor.briefTitle')}</h3>
-              <p className="text-sm text-foreground/70">{t('marketingStudio.socialEditor.briefHint')}</p>
+              <h3 className="font-semibold">{t(direct ? 'marketingSocial.direct.text' : 'marketingStudio.socialEditor.briefTitle')}</h3>
+              {!direct && <p className="text-sm text-foreground/70">{t('marketingStudio.socialEditor.briefHint')}</p>}
               {eventName ? (
                 <p className="inline-flex max-w-full items-center gap-2 rounded-full bg-info-soft py-1 pl-3 pr-1 text-sm font-medium text-info-foreground" data-testid="social-wizard-event">
                   <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
@@ -260,17 +263,17 @@ function WizardBody({ initialKind, onOpenChange, onCreated }: { initialKind: Soc
                 </p>
               ) : null}
               <Textarea
-                aria-label={t('marketingStudio.socialEditor.briefTitle')}
+                aria-label={t(direct ? 'marketingSocial.direct.text' : 'marketingStudio.socialEditor.briefTitle')}
                 rows={4}
                 maxLength={2000}
                 value={brief}
-                placeholder={t('marketingStudio.socialEditor.briefPlaceholder')}
+                placeholder={t(direct ? 'marketingSocial.direct.placeholder' : 'marketingStudio.socialEditor.briefPlaceholder')}
                 onChange={(change) => setBrief(change.target.value)}
                 data-testid="social-wizard-brief"
               />
-              {topicMissing ? <p className="text-sm text-foreground/70">{t('marketingStudio.socialEditor.missingBrief')}</p> : null}
+              {topicMissing && !direct ? <p className="text-sm text-foreground/70">{t('marketingStudio.socialEditor.missingBrief')}</p> : null}
             </section>
-            {generate.isPending ? (
+            {generate.isPending && !direct ? (
               <div role="status" className="space-y-3 rounded-2xl bg-primary-soft/60 p-4">
                 <p className="text-sm font-medium">{t('marketingStudio.socialEditor.generatingHint')}</p>
                 <Skeleton className="h-24 w-full rounded-xl" />

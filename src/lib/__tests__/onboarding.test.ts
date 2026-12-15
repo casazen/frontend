@@ -12,7 +12,6 @@ import {
   isLinkedSupplier,
   isProfileLoadFailure,
   lacksCurrentConsents,
-  needsConsentRenewal,
   needsFirstProperty,
   needsOnboarding,
   needsOrgSetup,
@@ -70,20 +69,19 @@ describe('onboarding helpers', () => {
     expect(needsOnboarding({ roles: ['PropertyOwner'] }, done)).toBe(false);
   });
 
-  it('needsConsentRenewal_OnlyForACompletedOnboardingWithOldConsents (PL-02)', () => {
+  it('requires renewal for completed onboarding with outdated consents', () => {
     const onboarded = { orgId: 'org-1', onboardingCompletedAt: '2026-06-16T12:00:00Z', rentalType: 'ShortTerm' as const };
-    expect(needsConsentRenewal({ ...onboarded, consentsAccepted: false })).toBe(true);
-    expect(needsConsentRenewal({ ...onboarded, consentsAccepted: true })).toBe(false);
-    expect(needsConsentRenewal(onboarded)).toBe(false);
-    expect(needsConsentRenewal({ ...onboarded, onboardingCompletedAt: null, consentsAccepted: false })).toBe(false);
-    expect(needsConsentRenewal({ ...onboarded, orgId: null, consentsAccepted: false })).toBe(false);
-    expect(needsConsentRenewal(null)).toBe(false);
+    expect(lacksCurrentConsents({ ...onboarded, consentsAccepted: false })).toBe(true);
+    expect(lacksCurrentConsents({ ...onboarded, consentsAccepted: true })).toBe(false);
+    expect(lacksCurrentConsents(onboarded)).toBe(false);
+    expect(lacksCurrentConsents({ ...onboarded, onboardingCompletedAt: null, consentsAccepted: false })).toBe(false);
+    expect(lacksCurrentConsents({ ...onboarded, orgId: null, consentsAccepted: false })).toBe(false);
+    expect(lacksCurrentConsents(null)).toBe(false);
   });
 
   it('lacksCurrentConsents_WithOrgAndCompletedOnboarding_IgnoresTheRentalType', () => {
     const noType = { orgId: 'org-1', onboardingCompletedAt: '2026-06-16T12:00:00Z', rentalType: null };
     expect(lacksCurrentConsents({ ...noType, consentsAccepted: false })).toBe(true);
-    expect(needsConsentRenewal({ ...noType, consentsAccepted: false })).toBe(false);
     expect(lacksCurrentConsents({ ...noType, consentsAccepted: true })).toBe(false);
     expect(lacksCurrentConsents(noType)).toBe(false);
     expect(lacksCurrentConsents({ ...noType, orgId: null, consentsAccepted: false })).toBe(false);
