@@ -5,11 +5,13 @@ import { adChannels, socialPostChannels, type SocialAdChannel } from '@/api/mark
 import { TILE_PRESS_FEEDBACK } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { ChannelLogo } from './channel-logos';
+import { metaPlatform } from './social/use-direct-publishing';
 
 interface SocialChannelPickerProps {
   value: SocialAdChannel;
   onChange: (channel: SocialAdChannel) => void;
   disabled?: boolean;
+  metaOnly?: boolean;
 }
 
 const GROUPS: ReadonlyArray<{ id: 'socialGroup' | 'adsGroup'; icon: LucideIcon; channels: readonly SocialAdChannel[] }> = [
@@ -18,19 +20,19 @@ const GROUPS: ReadonlyArray<{ id: 'socialGroup' | 'adsGroup'; icon: LucideIcon; 
 ];
 
 // The radios of both groups share one name, so the arrow keys move from the social channels to the adverts and back.
-export function SocialChannelPicker({ value, onChange, disabled = false }: SocialChannelPickerProps) {
+export function SocialChannelPicker({ value, onChange, disabled = false, metaOnly = false }: SocialChannelPickerProps) {
   const { t } = useTranslation();
   const name = useId();
   return (
     <div className="space-y-5" data-testid="social-channel-picker">
-      {GROUPS.map((group) => (
+      {GROUPS.filter(group => !metaOnly || group.id === 'socialGroup').map((group) => (
         <fieldset key={group.id} className="m-0 min-w-0 border-0 p-0" disabled={disabled}>
           <legend className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-foreground/80">
             <group.icon aria-hidden="true" className="size-4 shrink-0" />
             {t(`marketingStudio.socialEditor.${group.id}`)}
           </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {group.channels.map((channel) => (
+            {group.channels.filter(channel => !metaOnly || metaPlatform(channel)).map((channel) => (
               <label
                 key={channel}
                 className={cn(

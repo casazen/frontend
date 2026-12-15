@@ -19,10 +19,12 @@ import { getHttpStatus } from '@/lib/api-errors';
 import { isValidFiscalCode, isValidNumericFiscalCode, normalizeFiscalCode } from '@/lib/fiscal-code';
 import { cn } from '@/lib/utils';
 import { OpenapiActivationDialog } from './components/openapi-activation-dialog';
+import { OpenapiStoragePanel } from './components/openapi-storage-panel';
 
 const setupKey = ['platform-issuance', 'settings'] as const;
 const selectClass = 'min-h-11 w-full rounded-md border bg-card px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm';
 const activatable = ['openapi_issuer_missing', 'openapi_customer_invoice_disabled'];
+type Action = 'test' | 'activate' | 'storageTest' | 'storageActivate' | 'reload';
 
 type Values = Omit<PlatformSettings, 'commissionVatPercent' | 'commissionIncludesVat' | 'lastNumber'> & {
   lastNumber: string;
@@ -54,11 +56,11 @@ function issueField(error: unknown, values: Values): keyof Values | null {
 
 function SetupStatus({ setup }: { setup: PlatformSetup }) {
   const { t } = useTranslation();
-  const sending = setup.settings.enabled && setup.channelReady;
+  const sending = setup.settings.enabled && setup.channelReady && (setup.sandbox || setup.preservationReady);
   const checks = [
     { label: t('admin.fiscalSettings.issuer'), ready: setup.issuerReady, target: 'issuer' },
     { label: t('admin.fiscalSettings.connection'), ready: setup.channelReady, target: 'connection' },
-    { label: t('admin.fiscalSettings.preservation'), ready: setup.settings.preservation === 'external', target: 'dispatch' },
+    { label: t('admin.fiscalSettings.preservation'), ready: setup.preservationReady, target: 'dispatch' },
     { label: t('admin.fiscalSettings.sending'), ready: sending, target: 'platform-enable-description',
       status: t(sending ? 'admin.fiscalSettings.enabled' : 'admin.fiscalSettings.paused') },
   ];
@@ -88,59 +90,75 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
   const client = useQueryClient();
   const form = useForm<Values>({ defaultValues: formValues(setup.settings) });
   const { register, control, formState: { errors, isDirty, isSubmitting } } = form;
-  const [vat, token, clearToken, preservation, enabled] = useWatch({
-    control, name: ['vatNumber', 'token', 'clearToken', 'preservation', 'enabled'],
+  const [vat, token, clearToken, preservation, enabled, version] = useWatch({
+    control, name: ['vatNumber', 'token', 'clearToken', 'preservation', 'enabled', 'version'],
   });
   const issuerIncomplete = useWatch({ control, name: ['legalName', 'vatNumber', 'regime', 'street', 'postal', 'city', 'province'] })
     .some(field => !field.trim());
   const [result, setResult] = useState<PlatformConnection | null>(null);
-  const [activating, setActivating] = useState(false);
-  const [running, setRunning] = useState<'test' | 'activate' | 'reload' | null>(null);
-  const [notice, setNotice] = useState<'saveError' | 'conflict' | 'reloadError' | 'saved' | null>(null);
+  const [storageResult, setStorageResult] = useState<(PlatformConnection & { tested: boolean }) | null>(null);
+  const [activating, setActivating] = useState<'activate' | 'storageActivate' | null>(null);
+  const [running, setRunning] = useState<Action | null>(null);
+  const [feedback, setNotice] = useState<'saveError' | 'conflict' | 'reloadError' | 'saved' | null>(null);
+  const notice = version !== setup.settings.version && !running ? 'conflict' : feedback;
   const busy = !!running || isSubmitting;
   const identityChanged = !!token.trim() || clearToken || normalizedVat(vat) !== normalizedVat(setup.settings.vatNumber);
   const channelDisabled = setup.problems.includes('channel_disabled');
-  const canSend = !identityChanged && !issuerIncomplete && setup.issuerReady && setup.channelReady && (setup.sandbox || preservation === 'external');
+  const preservationReady = preservation === 'external' ||
+    (preservation === 'openapi' && setup.settings.preservation === 'openapi' && setup.preservationReady);
+  const canSend = !identityChanged && !issuerIncomplete && setup.issuerReady && setup.channelReady && (setup.sandbox || preservationReady);
   const canTest = !channelDisabled && setup.hasToken && setup.issuerReady && !isDirty && !setup.problems.includes('environment_changed');
+  const canTestStorage = canTest && setup.channelReady && setup.settings.preservation === 'openapi';
   const stale = notice === 'conflict' || notice === 'reloadError';
 
   function accept(next: PlatformSetup) {
     form.reset(formValues(next.settings));
     client.setQueryData(setupKey, next);
-    for (const queryKey of [['admin', 'platform-health'], ['admin', 'platform-invoices'], ['platform-fiscal']]) {
+    for (const queryKey of [['admin', 'platform-health'], ['admin', 'platform-invoices'], ['admin', 'workspace-sdi', 'settings'], ['platform-fiscal']]) {
       void client.invalidateQueries({ queryKey });
     }
     void client.invalidateQueries({ queryKey: ['platform-issuance'], predicate: query => query.queryKey[1] !== 'settings' });
   }
 
-  async function check(action: 'test' | 'activate' | 'reload', email?: string) {
+  async function check(action: Action, email = '') {
+    const storage = action === 'storageTest' || action === 'storageActivate';
+    if (busy || (action !== 'reload' && (stale || !(storage ? canTestStorage : canTest)))) return;
     setRunning(action);
     setResult(null);
+    setStorageResult(null);
     setNotice(null);
+    let response: PlatformConnection | undefined;
     try {
-      if (action !== 'reload') {
-        const response = action === 'activate'
-          ? await PlatformIssuanceApi.activate({ email: email!, version: setup.settings.version, confirm: true })
-          : await PlatformIssuanceApi.testConnection();
-        setResult(response.ok && action === 'activate' ? { ok: true, code: 'activated' } : response);
+      switch (action) {
+        case 'test': response = await PlatformIssuanceApi.testConnection(); break;
+        case 'activate': response = await PlatformIssuanceApi.activate({ email, version, confirm: true }); break;
+        case 'storageTest': response = await PlatformIssuanceApi.testStorage({ version }); break;
+        case 'storageActivate': response = await PlatformIssuanceApi.activateStorage({ email, version, confirm: true }); break;
       }
     } catch (error) {
       if (getHttpStatus(error) === 409) setNotice('conflict');
-      else setResult({ ok: false, code: getHttpStatus(error) === 422 && action === 'activate' ? 'invalidEmail' : 'openapi_unavailable' });
+      else {
+        const invalidEmail = getHttpStatus(error) === 422 && !!email;
+        const failure = storage ? action === 'storageActivate' ? 'storage_uncertain' : 'storage_unavailable' : 'openapi_unavailable';
+        response = { ok: false, code: invalidEmail ? 'invalidEmail' : failure };
+      }
     } finally {
       try {
         accept(await refresh());
+        if (response && storage) setStorageResult({ ...response, tested: action === 'storageTest' });
+        else if (response) setResult(response.ok && action === 'activate' ? { ok: true, code: 'activated' } : response);
       } catch {
         setNotice('reloadError');
       }
       setRunning(null);
-      setActivating(false);
+      setActivating(null);
     }
   }
 
   const save = form.handleSubmit(async (values) => {
     if (busy || stale) return;
     setResult(null);
+    setStorageResult(null);
     setNotice(null);
     const { token, clearToken, ...fields } = values;
     const settings: PlatformSettings = {
@@ -277,7 +295,7 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
               </Button>
               {result && !isDirty && (
                 <Alert variant={result.ok ? 'success' : 'warning'} action={!result.ok && activatable.includes(result.code) && (
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => setActivating(true)}>{t('admin.fiscalSettings.activate')}</Button>
+                  <Button type="button" variant="outline" className="min-h-11" disabled={!canTest} onClick={() => setActivating('activate')}>{t('admin.fiscalSettings.activate')}</Button>
                 )}>
                   {t(`admin.fiscalSettings.results.${result.code}`, { defaultValue: t('admin.fiscalSettings.results.openapi_unavailable') })}
                 </Alert>
@@ -285,12 +303,21 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
             </Card>
             <Card id="dispatch" tabIndex={-1} className="scroll-mt-24 space-y-4 p-4 sm:p-6">
               <h2 className="flex items-center gap-2 text-lg font-semibold"><Send aria-hidden="true" className="size-5 text-primary-text" />{t('admin.fiscalSettings.dispatch')}</h2>
-              <Field label={t('admin.fiscalSettings.preservation')} error={errors.preservation} hint={t('admin.fiscalSettings.preservationHint')}>
+              <Field label={t('admin.fiscalSettings.preservation')} error={errors.preservation}
+                hint={t(preservation === 'external' ? 'admin.fiscalSettings.externalHint' : 'admin.fiscalSettings.preservationHint')}>
                 <select className={selectClass} {...register('preservation')}>
                   <option value="none">{t('admin.fiscalSettings.noPreservation')}</option>
                   <option value="external">{t('admin.fiscalSettings.external')}</option>
+                  <option value="openapi">{t('admin.fiscalSettings.storage.option')}</option>
                 </select>
               </Field>
+              {preservation === 'openapi' ? (
+                <OpenapiStoragePanel setup={setup} dirty={isDirty} canTest={canTestStorage} result={storageResult}
+                  testing={running === 'storageTest'} onTest={() => void check('storageTest')}
+                  onActivate={() => setActivating('storageActivate')} />
+              ) : setup.settings.preservation === 'openapi' && (
+                <Alert variant="warning">{t('admin.fiscalSettings.storage.renewal')}</Alert>
+              )}
               <div className="space-y-2 border-t pt-3">
                 <div className="flex min-h-11 items-center justify-between gap-4">
                   <label htmlFor="platform-enable" className="flex min-h-11 flex-1 cursor-pointer items-center text-sm font-medium">
@@ -300,7 +327,7 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
                     onCheckedChange={value => form.setValue('enabled', value, { shouldDirty: true })} />
                 </div>
                 <p id="platform-enable-description" tabIndex={-1} className="scroll-mt-40 text-sm text-muted-foreground">
-                  {t(identityChanged ? 'admin.fiscalSettings.retest' : !setup.sandbox && preservation !== 'external' ? 'admin.fiscalSettings.preservationRequired'
+                  {t(identityChanged ? 'admin.fiscalSettings.retest' : !setup.sandbox && !preservationReady ? 'admin.fiscalSettings.preservationRequired'
                     : !canSend ? 'admin.fiscalSettings.testRequired' : 'admin.fiscalSettings.enableHint')}
                 </p>
               </div>
@@ -322,7 +349,8 @@ function FiscalSettingsForm({ setup, refresh }: { setup: PlatformSetup; refresh:
           </Button>
         </div>
       </form>
-      {activating && <OpenapiActivationDialog setup={setup} busy={running === 'activate'} onClose={() => setActivating(false)} onConfirm={email => void check('activate', email)} />}
+      {activating && !stale && <OpenapiActivationDialog setup={setup} storage={activating === 'storageActivate'}
+        busy={busy} onClose={() => setActivating(null)} onConfirm={email => void check(activating, email)} />}
     </>
   );
 }

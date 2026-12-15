@@ -12,6 +12,7 @@ export function AdminGuidePage() {
     { title: t('nav.adminBilling'), description: t('admin.guide.billing'), path: '/app/admin/billing' },
     { title: t('admin.dashboard.failed'), description: t('admin.guide.failed'), path: '/app/admin/billing?chip=failed' },
     { title: t('admin.dashboard.taxReview'), description: t('admin.guide.review'), path: '/app/admin/billing?f_taxReview=true' },
+    { title: t('nav.adminIntegrations'), description: t('admin.guide.integrations'), path: '/app/admin/integrations' },
     { title: t('nav.jobs'), description: t('admin.guide.jobs'), path: '/app/admin/jobs' },
   ];
 

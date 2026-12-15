@@ -23,6 +23,7 @@ import { BillingDataSection } from './billing-data-section';
 import { AddonUsageSection } from './addon-usage-section';
 import { CheckoutReturnNote } from './checkout-return-note';
 import { PlanCompare } from './plan-compare';
+import { BasePlan } from './base-plan';
 import { PlanFocus } from './plan-focus';
 import { WorkspaceAddons } from './workspace-addons';
 import { SubscriptionStates } from './subscription-states';
@@ -43,6 +44,7 @@ function AccountBillingBody() {
   const portal: PortalHandle = { open: () => portalMutation.mutate(), pending: portalMutation.isPending };
 
   const subscription = subscriptionQuery.data;
+  const base31 = subscription?.commercialCatalog === 4;
   const reactivate = !!signup && (subscription?.status === 'none' || subscription?.status === 'canceled');
   const entitlement = entitlementQuery.data;
   const usage = readPlanUsage(entitlement);
@@ -88,7 +90,12 @@ function AccountBillingBody() {
 
         <div className={PAGE_MAIN_ASIDE}>
           <div className="min-w-0 space-y-8">
-            <PlanFocus
+            {base31 ? <BasePlan key={JSON.stringify([commercialProfile?.orgId, subscription.roomQuantity])}
+              subscription={subscription}
+              editable={!!commercialProfile?.base31Purchasable?.includes(subscription.planTier === 'Agency' ? 'agency' : 'extra-home')
+                && (subscription.status === 'active' || subscription.status === 'trialing')}
+              onReactivate={reactivate ? () => navigate('/onboarding?mode=reactivate') : undefined}
+            /> : <PlanFocus
               subscription={subscription}
               tier={tier}
               usage={usage}
@@ -96,7 +103,7 @@ function AccountBillingBody() {
               pricesPending={pricesPending}
               onOpenPlans={reactivate ? () => navigate('/onboarding?mode=reactivate') : openPlans}
               portal={portal}
-            />
+            />}
 
             <PlainSection title={t('accountBilling.payment.title')} data-testid="account-billing-payment">
               <div className="space-y-3">
@@ -125,12 +132,12 @@ function AccountBillingBody() {
               key={commercialProfile.org?.id}
               subscription={subscription}
               rentalType={commercialProfile.rentalType ?? (signup ? signupRentalType(signup) : 'Both')}
-              pricesIncludeVat={plansQuery.data?.find(plan => plan.tier === tier)?.pricesIncludeVat === true}
+              pricesIncludeVat={!base31 && plansQuery.data?.find(plan => plan.tier === tier)?.pricesIncludeVat === true}
             />}
           </div>
 
           <div className="min-w-0 border-b border-border">
-            {!reactivate && <PlanCompare
+            {!base31 && !reactivate && commercialProfile?.previousOfferEligible !== false && <PlanCompare
               detailsRef={compareRef}
               plansQuery={plansQuery}
               subscription={subscription}
@@ -154,7 +161,7 @@ function AccountBillingBody() {
     <div className="space-y-6" data-testid="account-billing-page">
       <PageHeader
         title={t('accountBilling.title')}
-        description={tier ? t('accountBilling.description', { plan: getPlanTierLabel(tier, t) }) : t('accountBilling.descriptionGeneric')}
+        description={tier ? t('accountBilling.description', { plan: base31 ? t(signup?.profile === 'agency' ? 'site.pricing.agency' : 'site.pricing.host') : getPlanTierLabel(tier, t) }) : t('accountBilling.descriptionGeneric')}
         crumbs="auto"
       />
       {content}

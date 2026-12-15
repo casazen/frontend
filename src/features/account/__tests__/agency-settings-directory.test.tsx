@@ -10,12 +10,13 @@ import type { AppContextKey } from '@/config/route-manifest';
 import { AgencySettingsDetail } from '../agency-settings-detail';
 import { AgencySettingsDirectory } from '../agency-settings-directory';
 
-const access = vi.hoisted(() => ({ areas: [] as AppContextKey[], permission: vi.fn() }));
+const access = vi.hoisted(() => ({ admin: false, areas: [] as AppContextKey[], permission: vi.fn() }));
 vi.mock('@/hooks/use-workspace', () => ({
-  useWorkspace: () => ({ contexts: access.areas.map(contextKey => ({ contextKey })), hasPermission: access.permission }),
+  useWorkspace: () => ({ contexts: access.areas.map(contextKey => ({ contextKey, roleKey: access.admin ? 'org_admin' : 'member' })), hasPermission: access.permission }),
 }));
 
-function open(areas: AppContextKey[], embed: boolean, path?: string) {
+function open(areas: AppContextKey[], embed: boolean, path?: string, admin = false, mandates = false) {
+  access.admin = admin;
   access.areas = areas;
   const client = new QueryClient();
   client.setQueryData(['me'], {
@@ -25,7 +26,7 @@ function open(areas: AppContextKey[], embed: boolean, path?: string) {
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={client}>
-        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, siteEmbed: embed, guestPortal: true }, isLoading: false }}>
+        <FeatureFlagsContext.Provider value={{ flags: { ...DEFAULT_FEATURE_FLAGS, agencyTier: true, ownerMandateRepresentation: mandates, siteEmbed: embed, guestPortal: true }, isLoading: false }}>
           <MemoryRouter initialEntries={[path ?? '/app/account/settings']}>
             {path ? <AgencySettingsDetail><span data-testid="editor" /></AgencySettingsDetail> : <AgencySettingsDirectory />}
           </MemoryRouter>
@@ -38,6 +39,12 @@ const paths = () => screen.getAllByRole('link').map(link => link.getAttribute('h
 
 describe('AgencySettingsDirectory', () => {
   afterEach(cleanup);
+
+  it.each([[true, true], [true, false], [false, true]])('checks mandate visibility for admin=%s and flag=%s', (admin, enabled) => {
+    access.permission.mockReturnValue(true);
+    const view = open(['account', 'short-rent'], true, undefined, admin, enabled);
+    expect(view.container.querySelectorAll('a[href="/app/account/settings?section=mandates"]')).toHaveLength(admin && enabled ? 1 : 0);
+  });
 
   it('collects permitted rental and agency settings once and filters the directory by name', () => {
     access.permission.mockReturnValue(true);

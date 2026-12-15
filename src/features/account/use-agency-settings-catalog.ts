@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { TFunction } from 'i18next';
 import type { WorkspaceContextValue } from '@/contexts/workspace-context';
-import type { FeatureFlags } from '@/config/feature-flags';
+import { isFeatureEnabled, type FeatureFlags } from '@/config/feature-flags';
 import { useTranslation } from 'react-i18next';
 import { getManifestEntry, getNavChildren, isEntryAvailable, type RouteManifestEntry, type SettingsGroup } from '@/config/route-manifest';
 import { useCommercialRouteAccess } from '@/hooks/use-commercial-profile';
@@ -36,7 +36,7 @@ const topicOf: Record<string, SettingsGroup> = {
   'nav.billingSetup': 'money',
 };
 
-const sectionGroups: Record<string, SettingsGroup> = { company: 'workspace', payments: 'money', billing: 'money', privacy: 'workspace' } as const;
+const sectionGroups: Record<string, SettingsGroup> = { company: 'workspace', payments: 'money', mandates: 'money', billing: 'money', privacy: 'workspace' } as const;
 
 export function useAgencySettingsCatalog() {
   const { t } = useTranslation();
@@ -46,11 +46,18 @@ export function useAgencySettingsCatalog() {
   return useMemo(() => buildCatalog(t, { contexts, hasPermission }, flags, canOpen), [t, contexts, hasPermission, flags, canOpen]);
 }
 
+export function canOpenMandates({ contexts, hasPermission }: Pick<WorkspaceContextValue, 'contexts' | 'hasPermission'>, flags: FeatureFlags, canOpen: (path: string) => boolean) {
+  const financial = getManifestEntry('/app/account/owners/:ownerId/financial');
+  return !!financial && isOrgBillingAdmin(contexts) && isFeatureEnabled(flags, 'ownerMandateRepresentation')
+    && isEntryAvailable(financial, hasPermission, flags, canOpen);
+}
+
 function buildCatalog(t: TFunction, reach: Pick<WorkspaceContextValue, 'contexts' | 'hasPermission'>, flags: FeatureFlags, canOpen: (path: string) => boolean) {
   const { contexts, hasPermission } = reach;
   const showPayments = canOpen('/app/short-rent/settings/payments') && reachableEntry(['/app/short-rent/settings/payments'], reach);
   const sections = [
     { id: 'company', label: t('nav.organization') },
+    ...(canOpenMandates(reach, flags, canOpen) ? [{ id: 'mandates', label: t('ownerMandate.clause.settings') }] : []),
     ...(showPayments ? [{ id: 'payments', label: t('settings.connectPaymentsTitle') }] : []),
     ...(reachableEntry(['/app/account/billing'], reach) ? [{ id: 'billing', label: t('accountSettings.billing.title') }] : []),
     ...(isOrgBillingAdmin(contexts) ? [{ id: 'privacy', label: t('accountSettings.privacy.title') }] : []),

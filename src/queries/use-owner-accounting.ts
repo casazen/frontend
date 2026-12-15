@@ -55,6 +55,15 @@ export function useOwnerNames(enabled = true) {
   return useQuery({ queryKey: ownerAccountingKeys.owners, queryFn: () => ownerAccountingApi.listOwners(), enabled, refetchOnMount: 'always' as const, staleTime: 30_000 });
 }
 
+export function useMandateOwnerships(ownerId: string | undefined) {
+  return useQuery({
+    queryKey: [OWNER_ACCOUNTING_KEY, 'mandate-ownerships', ownerId],
+    queryFn: () => ownerAccountingApi.listMandateOwnerships(ownerId ?? ''),
+    enabled: Boolean(ownerId),
+    refetchOnMount: 'always',
+  });
+}
+
 export function useOwnerMandates(ownerId: string | undefined, enabled = true) {
   return useQuery({
     queryKey: ownerAccountingKeys.mandates(ownerId ?? ''),

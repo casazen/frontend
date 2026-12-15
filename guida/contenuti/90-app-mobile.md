@@ -9,7 +9,7 @@ dove: App CasaZen sul telefono
 parole_chiave: [app, app mobile, telefono, iPhone, Android, installare, scaricare l'app, App Store, Google Play, store, accesso, notifiche push, offline, senza connessione, fotocamera, permessi, check-out rapido, richieste fornitore, area fornitore, area inquilino, cerca e prenota, manutenzione, cambiare area, eliminare l'account, in arrivo]
 copre: [mobile:index, mobile:login, mobile:(tabs)/calendar, mobile:(tabs)/compliance, mobile:(tabs)/properties, mobile:(tabs)/profile, mobile:bookings/:id, mobile:bookings/:id/service-request, mobile:bookings/:id/checkout, mobile:(guest)/search, mobile:(guest)/trips, mobile:(guest)/settings, mobile:stay/:orgSlug/:property, mobile:book/:orgSlug/:property, mobile:trips/:id, mobile:(supplier)/today, mobile:(supplier)/requests, mobile:(supplier)/agenda, mobile:(supplier)/account, mobile:supplier/requests/:id, mobile:(tenant)/home, mobile:(tenant)/dues, mobile:(tenant)/documents, mobile:(tenant)/maintenance, mobile:(tenant)/me, mobile:tenant/dues/:id, mobile:tenant/maintenance/new, mobile:tenant/maintenance/:id, mobile:+native-intent (non-utente)]
 stato: in-arrivo
-fonte_codice: [mobile/app.json, mobile/app.config.ts, mobile/eas.json, mobile/package.json, mobile/app/(guest)/trips.tsx, mobile/app/(guest)/settings.tsx, mobile/app/trips/[id].tsx, mobile/app/_layout.tsx, mobile/app/index.tsx, mobile/app/login.tsx, mobile/app/(tabs)/_layout.tsx, mobile/app/(tabs)/compliance.tsx, mobile/app/(tabs)/properties.tsx, mobile/app/(guest)/_layout.tsx, mobile/app/(guest)/search.tsx, mobile/app/(supplier)/_layout.tsx, mobile/app/(tenant)/_layout.tsx, mobile/app/(tenant)/home.tsx, mobile/app/bookings, mobile/app/supplier/requests, mobile/app/tenant, mobile/src/i18n/locales/it.ts, mobile/src/i18n/index.ts, mobile/src/auth/area.ts, mobile/src/auth/host-access.ts, mobile/src/profile/AccountPanel.tsx, mobile/src/notifications/PushHandler.tsx, mobile/src/notifications/PushSettingsCard.tsx, mobile/src/notifications/notification-routes.ts, mobile/src/bookings/stay-actions.ts, mobile/src/bookings/booking-compliance.ts, mobile/src/bookings/checkout-summary.ts, mobile/src/calendar/HostCalendar.tsx, mobile/src/compliance/compliance-summary.ts, mobile/src/properties/share-link.ts, mobile/src/supplier/supplier-request.ts, mobile/src/supplier/photos.ts, mobile/src/service-requests/supplier-choice.ts, backend/Casazen.Core/Services/PushRoutes.cs, backend/Casazen.Core/Services/IPushNotificationService.cs, backend/Casazen.Infrastructure/Push/InAppNotificationPushDecorator.cs, backend/Casazen.Web/Controllers/ServiceRequestsController.cs, backend/docs/runbooks/mobile-release.md, frontend/src/i18n/locales/it.json]
+fonte_codice: [mobile/app.json, mobile/app.config.ts, mobile/eas.json, mobile/package.json, mobile/app/(guest)/trips.tsx, mobile/app/(guest)/settings.tsx, mobile/app/trips/[id].tsx, mobile/app/_layout.tsx, mobile/app/index.tsx, mobile/app/login.tsx, mobile/app/(tabs)/_layout.tsx, mobile/app/(tabs)/compliance.tsx, mobile/app/(tabs)/properties.tsx, mobile/app/(guest)/_layout.tsx, mobile/app/(guest)/search.tsx, mobile/app/(supplier)/_layout.tsx, mobile/app/(tenant)/_layout.tsx, mobile/app/(tenant)/home.tsx, mobile/app/bookings, mobile/app/supplier/requests, mobile/app/tenant, mobile/src/i18n/locales/it.ts, mobile/src/i18n/index.ts, mobile/src/auth/area.ts, mobile/src/auth/host-access.ts, mobile/src/auth/HostAccessGate.tsx, mobile/src/auth/use-booking-write.ts, mobile/src/offline/query-persistence.ts, mobile/src/profile/AccountPanel.tsx, mobile/src/notifications/PushHandler.tsx, mobile/src/notifications/PushSettingsCard.tsx, mobile/src/notifications/notification-routes.ts, mobile/src/bookings/stay-actions.ts, mobile/src/bookings/booking-compliance.ts, mobile/src/bookings/checkout-summary.ts, mobile/src/calendar/HostCalendar.tsx, mobile/src/compliance/compliance-summary.ts, mobile/src/properties/share-link.ts, mobile/src/supplier/supplier-request.ts, mobile/src/supplier/photos.ts, mobile/src/service-requests/supplier-choice.ts, backend/Casazen.Core/Services/PushRoutes.cs, backend/Casazen.Core/Services/IPushNotificationService.cs, backend/Casazen.Infrastructure/Push/InAppNotificationPushDecorator.cs, backend/Casazen.Web/Controllers/ServiceRequestsController.cs, backend/docs/runbooks/mobile-release.md, frontend/src/i18n/locales/it.json]
 ---
 
 ## In breve
@@ -24,7 +24,9 @@ Dal telefono fai le cose di ogni giorno. Il gestore controlla calendario, arrivi
 **Ti serve** (se hai la versione di prova): un iPhone con iOS 16.4 o successivo oppure un telefono Android 7.0 o successivo, internet e il tuo account CasaZen, lo stesso del sito. **Per partire:** apri l'app. Sei un gestore, un fornitore o un inquilino? Premi «Sei un host o un fornitore? Accedi». Sei un ospite? Usa «Cerca» e, quando vuoi prenotare, accedi.
 
 ## Funzionalità
-La colonna «Disponibilità» dice se la funzione c'è già nell'app. L'app stessa non è ancora negli store (vedi «Lingua, requisiti e installazione»).
+La colonna «Disponibilità» indica quali funzioni esistono nella versione di prova. L’app non è ancora negli store.
+
+**Per i gestori Host e Agency** serve un abbonamento attivo per il workspace. Le operazioni disponibili dipendono anche dai moduli abilitati e dai permessi del tuo ruolo sugli immobili. Se vedi «Funzione non disponibile», leggi il nome del modulo e chiedi a chi amministra il workspace di controllare il piano sul sito ([[account-team-piano]]).
 
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |
 |---|---|---|---|---|---|
@@ -107,7 +109,9 @@ L'app ha bisogno di internet per funzionare. Senza connessione:
 - le azioni falliscono subito con «Connessione assente. Riprova quando sei online.» L'app **non mette niente in coda per dopo**: quello che hai provato a fare non è stato fatto;
 - quando la connessione torna, le schermate aperte si aggiornano da sole.
 
-Se riapri l'app da zero senza rete, trovi ancora l'elenco delle tue case (nome, città, stato e se sono attive). **Calendario, prenotazioni, richieste dei fornitori e dati degli ospiti non vengono salvati sul telefono**: spariscono quando chiudi l'app. I pochi dati salvati vengono cancellati dopo 7 giorni e quando fai «Esci».
+**Quando riavvii l’app**, serve una connessione per verificare l’abbonamento del workspace prima di aprire l’area gestore, anche se sul telefono è rimasto l’elenco delle case. Torna online e premi «Riprova».
+
+Calendario, prenotazioni, richieste dei fornitori e dati degli ospiti spariscono quando chiudi l’app. I pochi dati salvati vengono cancellati dopo 7 giorni o quando fai «Esci».
 
 **Bozze.** Per ora nessuna schermata dell'app salva bozze: se esci da un modulo a metà, quello che hai scritto non viene tenuto.
 
@@ -163,7 +167,9 @@ Se chiudi il browser prima di finire, resti sulla schermata di accesso e puoi ri
 
 > **Nota:** «Auth0» è il nome del servizio di accesso: la pagina che si apre è quella del tuo account CasaZen. L'inquilino entra dalla stessa porta: l'app lo porta nella sua area se riconosce un accesso al contratto.
 
-**Primo accesso come gestore.** Se l'account non è ancora attivato vedi «Completa l'attivazione sul sito»: premi «Apri il sito», scegli il tipo di attività e accetta Termini di servizio, Informativa privacy e DPA. Torna nell'app e premi «Ho completato, riprova». Lo stesso avviene quando i documenti legali vengono aggiornati («Abbiamo aggiornato i documenti legali: accettali sul sito per continuare a usare l'app»).
+**Primo accesso come gestore.** Se vedi «Completa l'attivazione sul sito», premi «Apri il sito». Completa i dati della tua attività e accetta Termini di servizio, Informativa privacy e DPA. Quando i documenti vengono aggiornati, torna sul sito per rinnovare i consensi.
+
+**Se vedi «Abbonamento da attivare»**, premi «Apri il sito». Se amministri il workspace, scegli il piano e i moduli e completa il pagamento sul sito. Se hai ricevuto un invito, contatta chi amministra il workspace. L’abbonamento vale per tutto il team. Dopo la conferma dell’attivazione, torna nell’app e premi «Ho completato, riprova».
 
 ### Accedere o registrarsi come ospite
 Per chi: ospite.
@@ -233,7 +239,7 @@ Per chi: gestore.
 
 ### Registrare un arrivo
 Per chi: gestore.
-**Ti serve:** una prenotazione «Confermata» e il giorno di arrivo (o un giorno successivo, fino alla partenza).
+Per registrare un arrivo devi poter modificare le prenotazioni dell’immobile. Il Collaboratore e il Contabile possono consultare le prenotazioni a cui hanno accesso. I pulsanti «Registra arrivo» e «Check-out rapido» sono riservati a chi può modificarle ([[account-team-piano#ruoli-e-permessi]]).
 1. Apri la prenotazione.
 2. Premi «Registra arrivo». Il pulsante c'è solo per una prenotazione «Confermata», dal giorno di arrivo fino al giorno di partenza (secondo l'ora italiana).
 3. Alla domanda «Confermi che l'ospite è arrivato nella struttura?» premi «Conferma».
@@ -256,7 +262,7 @@ Cosa succede dopo: l'ospite riceve il link e compila i suoi dati (vedi [[ospiti-
 
 ### Chiedere un intervento a un fornitore dall'app
 Per chi: gestore.
-**Ti serve:** una prenotazione non annullata, il permesso di richiedere interventi e almeno un fornitore attivo nel comune della casa. Per un guasto urgente non aspettare: CasaZen non è un pronto intervento, chiama subito un tecnico ([[marketplace#richiedere-un-intervento]]).
+Servono il modulo «Interventi e fornitori», una prenotazione non annullata, il permesso di richiedere interventi e almeno un fornitore attivo nel comune della casa. Per un guasto urgente chiama subito un tecnico ([[marketplace#richiedere-un-intervento]]).
 1. Apri la prenotazione (non annullata) e premi «Richiedi fornitore».
 2. Scegli la «Categoria», per esempio «Pulizie» o «Manutenzione».
 3. Scegli il «Fornitore» tra quelli attivi nel comune della casa (vedi «Opera a»). L'app non ne sceglie uno per te. Se non ce ne sono vedi «Nessun fornitore attivo per questa categoria nel comune dell'immobile.»
@@ -277,7 +283,7 @@ Cosa succede dopo: la richiesta passa a «Pagato» e il fornitore viene avvisato
 
 ### Fare il check-out rapido
 Per chi: gestore.
-**Ti serve:** una prenotazione «Check-in effettuato» (oppure «Confermata» con l'arrivo ancora da registrare), dal giorno di arrivo.
+Per chiudere il soggiorno serve il permesso di modificare la prenotazione. Se hai accesso in sola lettura, puoi comunque consultare il riepilogo di un soggiorno già chiuso.
 1. Apri la prenotazione e premi «Check-out rapido». Il pulsante compare dal giorno di arrivo, per una prenotazione «Check-in effettuato» o «Confermata» senza arrivo registrato. Puoi arrivarci anche da «Adempimenti» (voce di «Check-out in scadenza») o dalla notifica di check-out.
 2. Se l'arrivo non era stato registrato vedi «Arrivo non registrato». Se l'ospite è arrivato, premi «Registra arrivo e procedi» e conferma.
 3. Leggi «Riepilogo check-out»: ogni passo ha il suo stato («Fatto», «Da completare», «Da fare», «Obbligatorio»). Vedi anche «Alloggiati Web» e «Pulizie».
@@ -291,7 +297,7 @@ Cosa succede dopo: la prenotazione passa a «Check-out effettuato». Se non hai 
 
 ### Controllare gli adempimenti dal telefono
 Per chi: gestore.
-**Ti serve:** l'accesso da gestore.
+Il modulo «Adempimenti» deve essere attivo nel workspace.
 1. Apri la scheda «Adempimenti» («Panoramica compliance»).
 2. Leggi le cinque sezioni, ognuna con il suo numero: «Immobili in attesa di attivazione», «Check-in ospiti incompleti», «Check-out in scadenza», «Errori Alloggiati» e «Alloggiati da inviare manualmente».
 3. Tocca una voce. Una prenotazione apre il suo dettaglio o il check-out rapido. Una casa da attivare apre il sito (la freccia ↗ lo indica), perché l'attivazione si fa sul sito.
@@ -302,7 +308,7 @@ Per chi: gestore.
 
 ### Condividere il link di prenotazione di una casa
 Per chi: gestore.
-**Ti serve:** una casa attiva, non in pausa, con il sito di prenotazione configurato.
+Servono il modulo «Prenotazioni dirette» e una casa attiva, non in pausa, con il sito di prenotazione configurato.
 1. Apri la scheda «Proprietà» (sul sito le case si chiamano «Immobili»).
 2. Sulla casa premi «Condividi link»: si apre il menu di condivisione del telefono con il link alla pagina di prenotazione.
 3. Se il pulsante è spento, leggi il motivo sotto la casa: il sito di prenotazione non è configurato, la casa non è pubblicata (deve essere attiva, non in pausa e con «Compliance: Attivo») oppure non si riesce a leggere il profilo (tira giù per riprovare).
@@ -513,7 +519,7 @@ Cosa succede dopo: questo telefono smette di ricevere le notifiche del tuo accou
 ## Regole e limiti
 - **Stessi dati, stesse regole del sito.** L'app e il sito usano lo stesso account e gli stessi dati. Le azioni seguono il ruolo e i permessi del tuo account: se non puoi farne una, l'app mostra l'errore.
 - **Serve internet.** Nessuna azione viene messa in coda per dopo. Calendario, prenotazioni, richieste e dati degli ospiti non restano sul telefono quando chiudi l'app. Nessuna schermata salva bozze.
-- **Registra arrivo:** solo per una prenotazione «Confermata», dal giorno di arrivo al giorno di partenza (ora italiana).
+- Per **registrare un arrivo** o fare il **check-out rapido** devi poter modificare la prenotazione. Puoi registrare l’arrivo di un ospite con prenotazione «Confermata» dal giorno di arrivo al giorno di partenza (ora italiana).
 - **Check-out rapido:** si apre dal giorno di arrivo. L'unica cosa obbligatoria è confermare la partenza. Un check-out anticipato chiede una conferma in più.
 - **Link di check-in:** un nuovo link sostituisce il precedente. Disponibile per prenotazioni confermate o in corso, finché i dati degli ospiti non sono completi.
 - **Richiesta fornitore:** non per prenotazioni annullate; il fornitore si sceglie tra quelli attivi nel comune della casa; le note arrivano a 1.000 caratteri. Non si annulla né si modifica dall'app.
@@ -524,7 +530,7 @@ Cosa succede dopo: questo telefono smette di ricevere le notifiche del tuo accou
 - **Fornitore:** al massimo sei foto per lavoro; un preventivo ha da 1 a 20 voci; «Chiedi il pagamento» si può fare una volta al giorno; «Annulla il lavoro» solo prima di iniziare; ogni giorno ha al massimo tre fasce orarie; indirizzo, note e contatti dell'host si vedono solo dopo l'accettazione.
 - **Inquilino:** fino a quattro foto per una richiesta di manutenzione e una per la ricevuta, solo dalla galleria. La dichiarazione di bonifico non segna la scadenza come pagata. L'area si apre solo con un accesso al contratto valido.
 - **Notifiche:** servono un telefono vero, l'accesso fatto e il permesso. I messaggi con gli ospiti e le approvazioni non hanno una schermata nell'app. Gli ospiti non ricevono notifiche dall'app.
-- **Dati sul telefono:** solo l'elenco delle case, lo stato dei calendari collegati, le categorie dei servizi e l'esito dell'attivazione, per al massimo 7 giorni; cancellati con «Esci».
+- Sul telefono restano per un massimo di 7 giorni l’elenco delle case, lo stato dei calendari collegati, le categorie dei servizi e alcuni dati del profilo. «Esci» li cancella. A ogni riavvio l’app controlla online l’abbonamento e i moduli del workspace.
 - **Orientamento e lingua:** solo in verticale; italiano, o inglese se il telefono è in inglese.
 
 ## Domande frequenti
@@ -542,7 +548,7 @@ No. Il sito funziona dal browser del telefono e fa tutto, anche ciò che l'app n
 Con lo stesso del sito. Gli ospiti possono crearne uno dall'app con «Accedi o registrati».
 
 ### Perché l'app mi chiede di attivare l'account sul sito?
-Perché un account da gestore si attiva sul sito: scegli il tipo di attività e accetta Termini di servizio, Informativa privacy e DPA. Poi torna nell'app e premi «Ho completato, riprova».
+Sul sito completi i dati e i consensi del tuo account. Per lavorare come gestore serve anche un abbonamento attivo del workspace. Se fai parte di un team, chiedi la verifica a chi lo amministra. Quando l’attivazione è confermata, torna nell’app e premi «Ho completato, riprova».
 
 ### Posso creare una prenotazione dall'app?
 No, solo sul sito. Dall'app il gestore vede le prenotazioni nel «Calendario».
@@ -551,7 +557,7 @@ No, solo sul sito. Dall'app il gestore vede le prenotazioni nel «Calendario».
 No. L'app non ha una schermata dei messaggi. Se ricevi un avviso su un messaggio, si apre la prenotazione collegata. Per rispondere usa il sito.
 
 ### Posso usare l'app senza connessione?
-Solo per guardare i dati già caricati. Le azioni richiedono internet e non vengono messe in coda.
+Se perdi la connessione mentre usi l’app, puoi consultare i dati già caricati. Dopo un riavvio serve internet per accedere all’area gestore, anche per vedere l’elenco delle case. Le azioni richiedono internet e non vengono messe in coda.
 
 ### Perché non vedo il calendario di una casa?
 Se non hai case vedi «Nessuna proprietà. Aggiungila dal sito.» Se hai più case scegli quella giusta in alto. Se vedi «Impossibile caricare il calendario.», premi «Riprova».

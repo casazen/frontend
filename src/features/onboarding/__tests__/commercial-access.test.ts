@@ -4,6 +4,19 @@ import { commercialPartAllowed, commercialRouteAllowed } from '../commercial-acc
 const base = { workspaceSubscriptionActive: true, commercialEnabledAddons: [] };
 
 describe('workspace subscription access', () => {
+  it('limits direct publishing to the social page and Meta callback and keeps CRM plans working', () => {
+    const profile = { ...base, commercialEnabledAddons: ['social'] };
+    for (const path of ['/app/short-rent/crm/social', '/app/short-rent/crm/social/meta-callback?state=test']) {
+      expect(commercialRouteAllowed(profile, path)).toBe(true);
+      expect(commercialRouteAllowed({ ...base, commercialEnabledAddons: ['crm'] }, path)).toBe(true);
+      expect(commercialRouteAllowed(base, path)).toBe(false);
+      expect(commercialRouteAllowed({ ...profile, workspaceSubscriptionActive: false }, path)).toBe(false);
+    }
+    for (const path of ['/app/short-rent/crm/guests', '/app/short-rent/crm/campaigns', '/app/short-rent/settings/marketing']) {
+      expect(commercialRouteAllowed(profile, path)).toBe(false);
+    }
+  });
+
   it('requires an active subscription for every host workspace, including those created before commercial signup', () => {
     for (const profile of [undefined, {}, { workspaceSubscriptionActive: false, commercialEnabledAddons: ['fiscal'] }]) {
       expect(commercialRouteAllowed(profile, '/app/short-rent')).toBe(false);
