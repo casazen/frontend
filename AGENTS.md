@@ -3,6 +3,13 @@
 > Verificato il 2026-11-27 su `develop@498fb224`. Letto da tutti gli agenti (Claude Code tramite `CLAUDE.md`, Cursor, Codex).
 > **Questo repository è PUBBLICO** (`casazen/frontend`): niente segreti, niente documenti riservati (business plan, listino, pareri legali o fiscali, dati personali o di clienti). Le variabili `VITE_*` finiscono nel bundle del browser: mai segreti.
 
+## Console staff e fatturazione CasaZen
+
+- La console staff è riservata al super admin della piattaforma. Separa i documenti emessi da CasaZen dalle attività e dalle fatture dei workspace cliente.
+- Per le fatture elettroniche di CasaZen usa **Openapi Invoice Italia**. Verifica il contratto su [Openapi](https://console.openapi.com/oas/it/invoice.openapi.json). In dev usa esclusivamente la sandbox. Tieni dati di prova e destinatari fiscali reali separati.
+- **Tutte le configurazioni applicative si gestiscono da Impostazioni** dell’area competente. Nella pagina operativa mostra lo stato e un collegamento. Per la piattaforma usa **Impostazioni → Fatturazione CasaZen** per emittente, serie, IVA, credenziali, verifiche del canale, interruttore degli invii e conservazione. Mantieni credenziali cifrate sul server, senza mai restituire il valore salvato.
+- Quando intervieni su pannelli e moduli, usa UI UX Pro Max in continuità con i componenti CasaZen. Verifica tastiera, schermi stretti, errori inline e conferma delle operazioni fiscali. Aggiorna guida, documentazione tecnica e test insieme al codice.
+
 ## Il progetto in breve
 
 Webapp React per immobili, prenotazioni, ospiti, adempimenti, affitti lunghi e richieste ai fornitori; contiene anche il sito pubblico/vetrina (prerender), le pagine di prenotazione diretta, il portale ospite e il plugin WordPress (`integrations/wordpress/casazen/`). Backend: `casazen/backend` (API .NET, pubblico); app mobile: `casazen/mobile` (privato). Stack: React 19, TypeScript 5.9, Vite 8, React Router 7, TanStack Query 5, Zustand 5, Tailwind 4, Radix UI, Auth0, i18next, Vitest, Playwright (versioni esatte in `package.json`).
