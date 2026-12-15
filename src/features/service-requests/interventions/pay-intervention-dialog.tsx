@@ -9,6 +9,7 @@ import type { ServicePaymentSession } from '@/types/service-request';
 interface PayInterventionDialogProps {
   /** What Stripe.js needs to pay (`POST …/payment-session`): a credential, used here and never kept. */
   session: ServicePaymentSession;
+  authorize?: boolean;
   supplierName?: string | null;
   returnUrl: string;
   onClose: () => void;
@@ -22,7 +23,7 @@ interface PayInterventionDialogProps {
  * with funds held by CasaZen only changes the session). The amount and who is paid are said in the window. The request is marked paid
  * only when the backend says so, after Stripe confirms to it.
  */
-export function PayInterventionDialog({ session, supplierName, returnUrl, onClose, onSubmitted }: PayInterventionDialogProps) {
+export function PayInterventionDialog({ session, authorize, supplierName, returnUrl, onClose, onSubmitted }: PayInterventionDialogProps) {
   const { t, i18n } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const amount = formatMoney(session.amountCents, i18n.language, session.currency);
@@ -31,12 +32,12 @@ export function PayInterventionDialog({ session, supplierName, returnUrl, onClos
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto" data-testid="intervention-pay-dialog">
         <DialogHeader>
-          <DialogTitle>{t('interventions.pay.title')}</DialogTitle>
-          <DialogDescription>
+          <DialogTitle>{t(authorize ? 'serviceAuthorization.title' : 'interventions.pay.title')}</DialogTitle>
+          <DialogDescription>{authorize ? t('serviceAuthorization.dialog') : <>
             {supplierName?.trim()
               ? t('interventions.pay.description', { amount, supplier: supplierName.trim() })
               : t('interventions.pay.descriptionNoSupplier', { amount })}
-          </DialogDescription>
+          </>}</DialogDescription>
         </DialogHeader>
 
         {error ? (
@@ -47,6 +48,7 @@ export function PayInterventionDialog({ session, supplierName, returnUrl, onClos
 
         <StripeIntentPayment
           mode="payment"
+          submitLabel={authorize ? t('serviceAuthorization.authorize', { amount: formatMoney(session.amountCents, i18n.language, session.currency) }) : undefined}
           publishableKey={session.publishableKey}
           stripeAccountId={session.stripeAccountId}
           clientSecret={session.clientSecret}
@@ -61,7 +63,7 @@ export function PayInterventionDialog({ session, supplierName, returnUrl, onClos
           }}
           onError={setError}
         />
-        <p className="text-sm text-foreground/70">{t('interventions.pay.notice')}</p>
+        {!authorize && <p className="text-sm text-foreground/70">{t('interventions.pay.notice')}</p>}
       </DialogContent>
     </Dialog>
   );

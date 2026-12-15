@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n/config';
@@ -48,56 +48,28 @@ describe('Paid electronic invoicing', () => {
     expect(onActivated).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['business', 'Business', /12,90.*20 documenti inclusi/],
-    ['pro', 'Pro', /18,90.*50 documenti inclusi/],
-  ] as const)('checks out only the explicitly confirmed supplier plan %s', async (code, label, amount) => {
+  it('routes inactive suppliers to the only plan checkout even if an old offer is cached', async () => {
     vi.mocked(axios.get).mockResolvedValue({ data: {
       active: false, available: true, sandbox: true, issuerProfileId: 'issuer-1', monthlyPrice: 16.9,
       topUpPrice: 12.9, monthlyDocuments: 50, topUpDocuments: 50, version: 'v3',
-      plans: [
-        { code: 'business', monthlyPrice: 12.9, monthlyDocuments: 20, available: true },
-        { code: 'pro', monthlyPrice: 18.9, monthlyDocuments: 50, available: true },
-      ],
+      plans: [{ code: 'business', monthlyPrice: 12.9, monthlyDocuments: 20, available: true }],
     } });
-    vi.mocked(axios.post).mockResolvedValue({ data: { url: 'https://checkout.stripe.com/example' } });
-    render(<QueryClientProvider client={new QueryClient()}><FiscalAddon supplier onActivated={vi.fn()} issuerProfileId="issuer-1" /></QueryClientProvider>);
-    const card = within(await screen.findByRole('region', { name: label }));
-    expect(card.getByText(amount)).toBeVisible();
-    expect(screen.queryByText(/16,90/)).toBeNull();
-    expect(screen.getAllByRole('button', { name: /^Scegli / })).toHaveLength(2);
-    fireEvent.click(card.getByRole('button', { name: 'Scegli ' + label }));
-    const dialog = within(await screen.findByRole('dialog'));
-    expect(dialog.getByText(amount)).toBeVisible();
-    expect(axios.post).not.toHaveBeenCalled();
-    fireEvent.click(dialog.getByRole('button', { name: 'Conferma acquisto' }));
-    await waitFor(() => expect(axios.post).toHaveBeenCalledWith('/supplier/billing/sdi-module/checkout', {
-      version: 'v3', issuerProfileId: 'issuer-1', kind: 'subscription', plan: code,
-    }, undefined));
-    await waitFor(() => expect(redirectToStripe).toHaveBeenCalledWith('https://checkout.stripe.com/example'));
-  });
-
-  it('disables unavailable plans and closes confirmation when the server changes the supplier offer', async () => {
-    const offer = {
-      active: false, available: true, sandbox: true, issuerProfileId: 'issuer-1', monthlyPrice: 16.9,
-      topUpPrice: 12.9, monthlyDocuments: 50, topUpDocuments: 50, version: 'v3',
-      plans: [
-        { code: 'business', monthlyPrice: 13.9, monthlyDocuments: 22, available: false },
-        { code: 'pro', monthlyPrice: 19.9, monthlyDocuments: 60, available: true },
-      ],
-    };
-    vi.mocked(axios.get).mockResolvedValue({ data: offer });
-    const client = new QueryClient();
-    render(<QueryClientProvider client={client}><FiscalAddon supplier onActivated={vi.fn()} /></QueryClientProvider>);
-    const buy = await screen.findByRole('button', { name: 'Scegli Pro' });
-    expect(screen.queryByRole('button', { name: 'Scegli Business' })).toBeNull();
-    expect(screen.getByText(/19,90.*60 documenti/)).toBeVisible();
-    fireEvent.click(buy);
-    await screen.findByRole('dialog');
-    client.setQueryData(['billing', 'sdi-module', true, null], { ...offer, plans: [] });
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    render(<QueryClientProvider client={new QueryClient()}><FiscalAddon supplier onActivated={vi.fn()} /></QueryClientProvider>);
+    expect(await screen.findByRole('link', { name: i18n.t('supplierPlan.view') })).toHaveAttribute('href', '/app/supplier/settings?tab=piano');
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText(/16,90/)).toBeNull();
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  it.each([['business', 20], ['pro', 50]] as const)('shows SDI included with %s and no separate monthly charge', async (activePlan, monthlyDocuments) => {
+    vi.mocked(axios.get).mockResolvedValue({ data: {
+      active: true, available: true, activePlan, issuerProfileId: 'issuer-1', monthlyPrice: 0,
+      monthlyDocuments, topUpPrice: 12.9, topUpDocuments: 50, version: 'v3',
+    } });
+    render(<QueryClientProvider client={new QueryClient()}><FiscalAddon supplier onActivated={vi.fn()} /></QueryClientProvider>);
+    expect(await screen.findByText(i18n.t('supplierPlan.included', { count: monthlyDocuments }))).toBeVisible();
+    expect(screen.getByText(/12,90.*IVA esclusa/)).toBeVisible();
+    expect(screen.queryByText(/0,00/)).toBeNull();
     expect(axios.post).not.toHaveBeenCalled();
   });
 

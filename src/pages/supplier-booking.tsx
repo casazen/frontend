@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarX } from 'lucide-react';
 import { ShowcaseBookingGate } from '@/components/supplier-site/booking-gate';
@@ -29,5 +29,6 @@ function BookingsClosed({ slug }: { slug: string }) {
 
 export function SupplierBookingPage() {
   const { model } = useSupplierSite();
+  if (model.inquiryOnly) return <Navigate replace to={supplierSitePaths.inquiry(model.slug)} />;
   return <ShowcaseBookingGate>{model.bookingsOpen ? <BookingWizard /> : <BookingsClosed slug={model.slug} />}</ShowcaseBookingGate>;
 }

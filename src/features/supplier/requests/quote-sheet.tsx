@@ -54,7 +54,7 @@ export function QuoteSheet({
         </DialogHeader>
 
         <form onSubmit={submit} className="grid gap-5" noValidate>
-          <QuoteLinesFields form={form} setForm={setForm} problems={problems} tried={tried} />
+          <QuoteLinesFields direct={showcase} form={form} setForm={setForm} problems={problems} tried={tried} />
 
           <section className="space-y-2 rounded-xl border border-border p-4" aria-labelledby="quote-when-title" data-testid="quote-when">
             <h3 id="quote-when-title" className="text-sm font-semibold">

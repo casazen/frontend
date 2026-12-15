@@ -107,6 +107,7 @@ describe('vercel.json routing', () => {
       ['/book/villa-rossi', '/api/seo?kind=org&orgSlug=villa-rossi'],
       ['/book/villa-rossi/property/casa-mare', '/api/seo?kind=property&orgSlug=villa-rossi&propertySlugOrId=casa-mare'],
       ['/fornitori/pulizie-roma', '/api/seo?kind=supplier&slug=pulizie-roma'],
+      ['/fornitori/pulizie-roma/sito', '/api/seo?kind=supplier&slug=pulizie-roma'],
       ['/p/affitti-brevi', '/api/seo?kind=hub'],
       ['/p/affitti-brevi/lombardia/como', '/api/seo?kind=guide&region=lombardia&comune=como'],
       ['/p/tassa-soggiorno/como', '/api/seo?kind=tourist-tax&comune=como'],

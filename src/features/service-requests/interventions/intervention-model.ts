@@ -79,9 +79,9 @@ export function currentInterventionsSearch(address: URLSearchParams): URLSearchP
   return next;
 }
 
-export function hostActionKind(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode'>): HostActionKind {
+export function hostActionKind(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>): HostActionKind {
   const kind = request.hostAction?.kind;
-  if (kind === 'markPaid' && request.paymentMode !== 'Manual') return 'none';
+  if (kind === 'markPaid' && (request.requiresPrepayment || request.paymentMode !== 'Manual')) return 'none';
   switch (kind) {
     case 'remind':
     case 'acceptProposal':
@@ -99,7 +99,7 @@ export function canDo(request: Pick<ServiceRequest, 'availableActions'>, action:
   return request.availableActions?.includes(action) ?? false;
 }
 
-export function waitsForHost(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode'>): boolean {
+export function waitsForHost(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>): boolean {
   const kind = hostActionKind(request);
   return kind === 'acceptProposal' || kind === 'confirmFinalAmount' || kind === 'pay' || kind === 'markPaid';
 }
@@ -219,7 +219,7 @@ export function noteBlocks(notes: string | null | undefined): NoteBlock[] {
   return blocks;
 }
 
-export function remindWaitText(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode'>, t: TFunction, now: number = Date.now()): string | null {
+export function remindWaitText(request: Pick<ServiceRequest, 'hostAction' | 'paymentMode' | 'requiresPrepayment'>, t: TFunction, now: number = Date.now()): string | null {
   const at = request.hostAction?.remindAvailableAt;
   if (!at) return null;
   const ms = Date.parse(at) - now;

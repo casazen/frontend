@@ -159,8 +159,14 @@ export function BookingWizard() {
   }
 
   const slotsQuery = useBookingSlots(slug, serviceSlug, urgent, serviceSlug !== null);
-  const days = useMemo(() => slotsQuery.data?.days ?? [], [slotsQuery.data]);
-  const chosenSlotFree = draft.startUtc !== null && days.some((day) => day.slots.some((slot) => slot.startUtc === draft.startUtc));
+  const days = useMemo(() => (slotsQuery.data?.days ?? []).map(day => ({
+    ...day,
+    slots: day.available ? day.slots.filter(slot => (slot.remainingCapacity ?? 1) > 0) : [],
+  })), [slotsQuery.data]);
+  // Stripe and widget redirects can normalize UTC strings to include milliseconds.
+  const selectedStart = Date.parse(draft.startUtc ?? '');
+  const selectedSlot = days.flatMap(day => day.slots).find(slot => Date.parse(slot.startUtc) === selectedStart);
+  const chosenSlotFree = !!selectedSlot && !slotsQuery.isError;
 
   const detailsProblems = validateDetails(draft, consent);
   const done: Record<BookingStep, boolean> = {
@@ -353,7 +359,7 @@ export function BookingWizard() {
         serviceSlug={serviceSlug ?? ''}
         comuneIstat={comune?.istatCode ?? null}
         slots={{ isLoading: slotsQuery.isLoading, isError: slotsQuery.isError, days, onRetry: () => void slotsQuery.refetch() }}
-        chosen={chosenSlotFree ? draft.startUtc : null}
+        chosen={chosenSlotFree ? selectedSlot?.startUtc ?? null : null}
         onChoose={(startUtc) => {
           update({ startUtc });
           setNotice(null);

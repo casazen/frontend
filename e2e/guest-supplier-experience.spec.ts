@@ -76,6 +76,7 @@ test('a guest and supplier agree a quote and complete an experience in separate 
           break;
         case 'complete':
           expect(orders[0].state).toBe('Accepted');
+          expect(body.text).toBe('Giro in barca completato');
           orders[0].state = 'Completed';
           break;
         default: throw new Error('Unexpected supplier action ' + body.action);
@@ -112,7 +113,10 @@ test('a guest and supplier agree a quote and complete an experience in separate 
     await expect(guestOrder).toContainText('Amount authorized');
 
     await expect(supplierOrder.getByRole('button', { name: 'Accetta ordine' })).toBeVisible(refresh);
+    await supplier.clock.setFixedTime(new Date('2027-07-02T11:30:00Z'));
     await supplierOrder.getByRole('button', { name: 'Accetta ordine' }).click();
+    await expect(supplierOrder.getByRole('button', { name: 'Completa servizio' })).toBeDisabled();
+    await supplierOrder.getByLabel('Resoconto del servizio').fill('Giro in barca completato');
     await supplierOrder.getByRole('button', { name: 'Completa servizio' }).click();
     await expect(supplierOrder).toContainText('Servizio completato');
     await expect(guestOrder).toContainText('Service completed', refresh);

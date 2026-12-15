@@ -32,6 +32,10 @@ export interface GuestSupplierOrder {
   guaranteed?: boolean;
   maxRefundCents?: number;
   stripeSandbox?: boolean;
+  stripeLive?: boolean;
+  scheduledEndUtc?: string | null;
+  completionReport?: string | null;
+  payout?: { cardFeeCents?: number | null; supplierTransferCents?: number; supplierTransferred?: boolean } | null;
   stripeDeferred?: boolean;
   requestNote: string | null;
   complaint: string | null;
@@ -42,9 +46,9 @@ export interface GuestSupplierOrder {
 export const GUEST_ORDER_REFRESH_MS = 15_000;
 
 export function orderNeedsUpdates(order: GuestSupplierOrder): boolean {
-  return ['PendingQuote', 'Quoted', 'Authorized', 'CardSaved', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing', 'Accepted', 'Disputed'].includes(order.state);
+  return order.refundStatus === 'processing' || ['PendingQuote', 'Quoted', 'Authorized', 'CardSaved', 'PaymentActionRequired', 'PaymentFailed', 'PaymentProcessing', 'Accepted', 'Disputed'].includes(order.state);
 }
 
-export const orderStatus = (state: string, language = 'it') => supplierOrderState(state, language);
+export const orderStatus = (state: string, language = 'it', live = false) => supplierOrderState(live && state === 'CardSaved' ? 'saved' : state, language);
 export const orderMoney = (cents: number, language = 'it', currency?: string | null) =>
   new Intl.NumberFormat(language, { style: 'currency', currency: currencyOr(currency) }).format(cents / 100);

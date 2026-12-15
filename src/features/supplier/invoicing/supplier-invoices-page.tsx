@@ -11,6 +11,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { ServicePageHeader } from '@/features/supplier/components/service-page-header';
 import { supplierProfileKey, useFiscalDelegation } from '@/queries/use-fiscal-delegation';
 import { useWorkspaceSdi } from '@/queries/use-workspace-sdi';
+import { SupplierDeadlines } from './supplier-deadlines';
 import { SupplierDocuments, SupplierXmlArchive } from './supplier-documents';
 import { SupplierDraftDialog, type SupplierDraftTarget } from './supplier-draft-dialog';
 
@@ -68,6 +69,7 @@ function Invoices({ canSubmit }: { canSubmit: boolean }) {
       ]} className="space-y-4">
         <SupplierDocuments key={free ? 'free' : 'services'} free={free} canSubmit={enabled} onEdit={setTarget} />
       </Tabs>
+      {!free && <SupplierDeadlines />}
       {enabled && target && <SupplierDraftDialog target={target} issuer={issuer.name} regime={regime}
         onClose={() => setTarget(undefined)} onIssued={() => { setTarget(undefined); navigate('?tab=libere'); }} />}
     </div>

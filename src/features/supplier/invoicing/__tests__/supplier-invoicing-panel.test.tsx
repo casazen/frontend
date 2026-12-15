@@ -11,6 +11,8 @@ import { supplierInvoicesApi } from '@/api/supplier-invoices.api';
 import { SupplierInvoicesPage } from '../supplier-invoices-page';
 import { SupplierInvoicingPanel } from '../supplier-invoicing-panel';
 
+vi.mock('@/queries/supplier/use-plan', () => ({ useSupplierPlan: () => ({ data: { business: true, plan: 'Business' }, isSuccess: true }) }));
+vi.mock('../supplier-deadlines', () => ({ SupplierDeadlines: () => null }));
 vi.mock('@/features/billing/components/fiscal-addon', () => ({ FiscalAddon: () => <div data-testid="addon" />, SupplierBillingPortal: () => <div data-testid="portal" /> }));
 
 const profile = {

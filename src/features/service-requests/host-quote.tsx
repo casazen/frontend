@@ -6,6 +6,7 @@ import { formatMoney } from '@/features/supplier/services/lib/service-money';
 import { getProblemMessage } from '@/lib/api-errors';
 import { answerServiceRequestQuote } from '@/api/service-requests.api';
 import type { ServiceRequest, ServiceRequestQuote } from '@/types/service-request';
+import { needsAuthorization } from './prepayment';
 import { HostPriceBreakdown } from './host-price-breakdown';
 import { priceText, whenText } from './long-rent/long-rent-request-model';
 
@@ -14,9 +15,11 @@ interface Props {
   quote: ServiceRequestQuote;
   canManage: boolean;
   longRent?: boolean;
+  onPay?: () => void;
+  paying?: boolean;
 }
 
-export function HostQuote({ request, quote, canManage, longRent = false }: Props) {
+export function HostQuote({ request, quote, canManage, longRent = false, onPay, paying = false }: Props) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
   const answer = useMutation({
@@ -26,6 +29,8 @@ export function HostQuote({ request, quote, canManage, longRent = false }: Props
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['service-requests'] }),
   });
+  const authorize = needsAuthorization(request);
+  const busy = answer.isPending || paying || request.paymentStatus === 'Processing';
   const when = whenText(quote.scheduledStart ? quote : request, i18n.language, t, true);
   return (
     <PlainSection title={t('hostQuote.title', { price: priceText(request, i18n.language) })}>
@@ -42,10 +47,12 @@ export function HostQuote({ request, quote, canManage, longRent = false }: Props
       {quote.note && <p className="whitespace-pre-wrap">{quote.note}</p>}
       {canManage && (
         <>
-          <p>{t('hostQuote.payment')}</p>
+          {request.requiresPrepayment && <p>{t(authorize ? 'serviceAuthorization.quote' : 'serviceAuthorization.ready')}</p>}
           <div className="flex flex-wrap gap-2">
-            <Button type="button" disabled={answer.isPending} onClick={() => answer.mutate('accept')}>{t('hostQuote.accept')}</Button>
-            <Button type="button" variant="outline" disabled={answer.isPending} onClick={() => answer.mutate('reject')}>{t('hostQuote.reject')}</Button>
+            {authorize ? (
+              <Button type="button" disabled={busy || !onPay} onClick={onPay}>{t('serviceAuthorization.authorize', { amount: priceText(request, i18n.language) })}</Button>
+            ) : <Button type="button" disabled={busy} onClick={() => answer.mutate('accept')}>{t('hostQuote.accept')}</Button>}
+            <Button type="button" variant="outline" disabled={busy} onClick={() => answer.mutate('reject')}>{t('hostQuote.reject')}</Button>
           </div>
           {answer.isError && <p role="alert">{getProblemMessage(answer.error, t) ?? t('serviceRequest.actionFailed')}</p>}
         </>

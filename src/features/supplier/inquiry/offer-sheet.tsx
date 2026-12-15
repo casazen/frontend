@@ -69,6 +69,7 @@ export function OfferSheet({
 
         <form onSubmit={(event) => void submit(event)} className="grid gap-5" noValidate>
           <QuoteLinesFields
+            direct
             form={form.quote}
             setForm={(update) => changeQuote((current) => (typeof update === 'function' ? update(current) : update))}
             problems={problems.quote}

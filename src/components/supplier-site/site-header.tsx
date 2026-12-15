@@ -23,7 +23,7 @@ function Brand({ model }: { model: SiteModel }) {
   const { t } = useTranslation();
   const { logo, name } = model;
   return (
-    <Link to={supplierSitePaths.home(model.slug)} className="vz-brand" aria-label={t('supplierSite.header.home', { name })}>
+    <Link to={model.siteEnabled ? supplierSitePaths.site(model.slug) : supplierSitePaths.home(model.slug)} className="vz-brand" aria-label={t('supplierSite.header.home', { name })}>
       {logo.mode === 'image' && logo.url ? (
         <img className="vz-brand__img" src={logo.url} alt="" height={40} />
       ) : logo.mode === 'text' ? (

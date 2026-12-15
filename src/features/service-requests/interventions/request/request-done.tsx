@@ -57,18 +57,19 @@ export function RequestDone({ sent, values, stayId }: RequestDoneProps) {
 
   const supplier = sent.supplierName.trim() || sent.request.supplierName?.trim() || values.supplierName.trim();
   const pending = sent.request.status === 'Richiesto';
+  const authorize = pending && sent.request.requiresPrepayment && sent.request.price?.amountCents;
   const respondBy = pending ? instantToCome(sent.request.respondBy) : null;
 
   return (
     <div data-testid="request-done">
       <WizardDone
         title={supplier ? t('requestWizard.done.title', { supplier }) : t('requestWizard.done.titleGeneric')}
-        description={t('requestWizard.done.description')}
+        description={t(authorize ? 'serviceAuthorization.fixed' : 'requestWizard.done.description')}
         whatNext={[
           { text: pending ? t('requestWizard.done.answers') : t('requestWizard.housekeeping.status', { status: getServiceRequestStatusLabel(sent.request.status, t) }), icon: ListChecks },
           ...(respondBy ? [{ text: t('requestWizard.done.respondBy', { when: formatRomeDateTime(respondBy, i18n.language, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }), icon: Clock }] : []),
         ]}
-        primary={{ label: t('requestWizard.done.see'), to: interventionPath(sent.request.id) }}
+        primary={{ label: t(authorize ? 'serviceAuthorization.title' : 'requestWizard.done.see'), to: interventionPath(sent.request.id) }}
         secondary={backToStay ?? another}
       />
     </div>

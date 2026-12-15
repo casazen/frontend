@@ -95,6 +95,7 @@ export function useInterventionActions(): InterventionActions {
 
       {payment ? (
         <PayInterventionDialog
+          authorize={payment.request.status === 'Richiesto' && payment.request.requiresPrepayment}
           session={payment.session}
           supplierName={payment.request.supplierName}
           returnUrl={window.location.href}

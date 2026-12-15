@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { awaitingStripe } from '../prepayment';
 import { useTranslation } from 'react-i18next';
 import { XCircle } from 'lucide-react';
 import type { DetailContentProps, DetailTitleProps } from '@/components/shared/detail-drawer/detail-registry';
@@ -72,7 +73,7 @@ export function InterventionDrawerContent({ id }: DetailContentProps) {
         </div>
       </div>
 
-      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent} />
+      <InterventionNow request={request} steps={actions.steps} busy={actions.busy} permissions={permissions} paymentSent={actions.paymentSent && awaitingStripe(request)} />
 
       {request.group ? (
         <section aria-labelledby="intervention-drawer-group" className="space-y-3" data-testid="intervention-drawer-group">

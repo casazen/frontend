@@ -9,7 +9,7 @@ import type { PublicSupplierService, SupplierShowcaseDto } from '@/api/public-su
 import { SupplierSiteShell } from '@/components/supplier-site/supplier-site-shell';
 import { LegacySupplierShowcaseRedirect, SupplierShowcasePage } from '../supplier-showcase';
 
-const api = vi.hoisted(() => ({ getShowcase: vi.fn(), quote: vi.fn() }));
+const api = vi.hoisted(() => ({ getSite: vi.fn(), getShowcase: vi.fn(), quote: vi.fn() }));
 vi.mock('@/api/public-supplier.api', () => ({ publicSupplierApi: api }));
 
 vi.mock('@/queries/use-comuni', () => ({
@@ -70,6 +70,7 @@ function renderAt(path: string) {
           <Routes>
             <Route path="/fornitori/:slug" element={<SupplierSiteShell />}>
               <Route index element={<SupplierShowcasePage />} />
+              <Route path="sito" element={<SupplierShowcasePage />} />
             </Route>
             <Route path="/s/:slug" element={<LegacySupplierShowcaseRedirect />} />
           </Routes>
@@ -88,6 +89,25 @@ describe('SupplierShowcasePage: public showcase /fornitori/:slug (SU-13, A4-16, 
     await i18n.changeLanguage('it');
   });
   afterEach(cleanup);
+
+  it('keeps the Free catalogue and direct enquiry open without exposing scheduled booking', async () => {
+    api.getShowcase.mockResolvedValue({ ...SHOWCASE, services: [SERVICE], siteEnabled: false, bookingEnabled: false, bookingsOpen: true });
+    renderAt('/fornitori/pulizie-roma');
+    await screen.findByTestId('supplier-showcase-name', {}, { timeout: 15000 });
+    expect(document.querySelector('a[href="/fornitori/pulizie-roma/preventivo"]')).toBeVisible();
+    expect(document.querySelector('a[href*="/prenota"]')).toBeNull();
+    expect(screen.queryByTestId('supplier-site-finder')).toBeNull();
+    expect(robots()).toContain('noindex');
+  });
+
+  it('loads the published standalone website from the gated endpoint with a canonical URL', async () => {
+    api.getSite.mockResolvedValue({ ...SHOWCASE, services: [SERVICE], siteEnabled: true, bookingEnabled: true, bookingsOpen: true });
+    renderAt('/fornitori/pulizie-roma/sito');
+    await screen.findByTestId('supplier-site-finder');
+    expect(api.getSite).toHaveBeenCalledWith('pulizie-roma');
+    expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', window.location.origin + '/fornitori/pulizie-roma/sito');
+  });
+
 
   it('shows the supplier with translated categories, the comuni, the bio, only a displayable photo and the days', async () => {
     api.getShowcase.mockResolvedValue(SHOWCASE);

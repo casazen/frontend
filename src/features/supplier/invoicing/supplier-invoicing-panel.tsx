@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { workspaceSdiKey } from '@/queries/use-workspace-sdi';
 import { PAGE_COLUMNS } from '@/components/layout/page-columns';
 import { delegationKey, supplierProfileKey, useFiscalDelegation } from '@/queries/use-fiscal-delegation';
+import { useSupplierPlan } from '@/queries/supplier/use-plan';
 import { SupplierBillingPortal } from '@/features/billing/components/fiscal-addon';
 import { FiscalDelegationPanel } from '@/features/fiscal/fiscal-delegation-panel';
 import { compactIdentifier, PARTITA_IVA } from '@/features/fiscal/tax-profile-changes';
@@ -123,6 +124,7 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
 export function SupplierInvoicingPanel() {
   const { t } = useTranslation();
   const delegation = useFiscalDelegation(true);
+  const plan = useSupplierPlan();
   const profile = useQuery({ queryKey: supplierProfileKey, queryFn: fiscalDelegationApi.profile, gcTime: 0, retry: false });
   const active = delegation.isSuccess && delegation.isFetchedAfterMount && delegation.data.addonActive;
   return (
@@ -130,7 +132,9 @@ export function SupplierInvoicingPanel() {
       {active ? (
         <div className="flex flex-wrap gap-3">
           <Button asChild className="min-h-11"><Link to="/app/supplier/invoices">{t('supplierInvoices.open')}</Link></Button>
-          <SupplierBillingPortal />
+          {plan.data?.business ? (
+            <Button asChild variant="outline"><Link to="/app/supplier/settings?tab=piano">{t('supplierPlan.current')} · {plan.data.plan}</Link></Button>
+          ) : plan.isSuccess && <SupplierBillingPortal />}
         </div>
       ) : delegation.isFetchedAfterMount && <SupplierXmlArchive />}
       {profile.isPending ? <SkeletonLine lines={5} label={t('eInvoice.profile')} />

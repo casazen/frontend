@@ -491,7 +491,7 @@ describe('route-manifest pages that hang from a menu entry (UI-04a)', () => {
     '/app/short-rent/profile': ['/app/short-rent/profile/notifications', '/app/short-rent/settings'],
     '/app/long-rent/profile': ['/app/long-rent/settings'],
     '/app/supplier/profile': ['/app/supplier/settings'],
-    '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings'],
+    '/app/supplier/settings': ['/app/supplier/calendar', '/app/supplier/earnings', '/app/supplier/ai'],
   };
   const EVERY_FLAG: Partial<FeatureFlags> = {
     otaPartnerApi: true,
@@ -1124,7 +1124,7 @@ describe('route-manifest nav helpers', () => {
   });
 
   it('puts the profile and the iCal calendar of the supplier in its settings', () => {
-    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/calendar']);
+    expect(paths(getNavChildren('/app/supplier/settings', allowAll))).toEqual(['/app/supplier/calendar', '/app/supplier/ai']);
     expect(paths(getNavChildren('/app/supplier/availability', allowAll))).toEqual([]);
     expect(paths(getVisibleNavEntries('supplier', allowAll))).not.toContain('/app/supplier/calendar');
   });

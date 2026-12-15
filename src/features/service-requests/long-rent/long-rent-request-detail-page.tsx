@@ -1,3 +1,4 @@
+import { awaitingStripe as pendingPayment } from '../prepayment';
 import { HostPriceBreakdown } from '../host-price-breakdown';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -83,8 +84,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
   const markPaid = useMarkLongRentServiceRequestPaid();
   const createSession = useCreateLongRentPaymentSession();
   const [session, setSession] = useState<ServicePaymentSession | null>(null);
-  const awaitingStripe = paymentSent && (request.status === 'PresoInCarico' || request.status === 'Completato')
-    && (!request.paymentStatus || request.paymentStatus === 'Requested' || request.paymentStatus === 'Processing');
+  const awaitingStripe = paymentSent && pendingPayment(request);
 
   const title = requestTitle(request, t);
   const when = whenText(request, language, t, true);
@@ -241,6 +241,7 @@ function RequestDetail({ request, canManage, paymentSent, onPaymentSent }: Reque
 
       {session ? (
         <PayLongRentRequestDialog
+          authorize={request.status === 'Richiesto' && request.requiresPrepayment}
           session={session}
           returnUrl={window.location.href}
           onClose={() => setSession(null)}

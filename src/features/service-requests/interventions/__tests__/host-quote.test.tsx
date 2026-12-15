@@ -12,11 +12,11 @@ vi.mock('@/lib/axios', () => ({ default: { post: vi.fn() } }));
 const quote = { sentAt: '2026-12-12T10:00:00Z', totalCents: 20000, lines: [{ label: 'Escursione', amountCents: 20000 }] };
 const request = { id: 'trip', status: 'Richiesto', price: { amountCents: 8000 }, quote } as ServiceRequest;
 
-async function show(longRent: boolean, canManage: boolean) {
+async function show(longRent: boolean, canManage: boolean, current = request, onPay?: () => void) {
   await i18n.changeLanguage('it');
   const client = new QueryClient();
   render(<I18nextProvider i18n={i18n}><QueryClientProvider client={client}>
-    <HostQuote request={request} quote={quote} canManage={canManage} longRent={longRent} />
+    <HostQuote request={current} onPay={onPay} quote={quote} canManage={canManage} longRent={longRent} />
   </QueryClientProvider></I18nextProvider>);
   return client;
 }
@@ -39,4 +39,17 @@ describe('Host quote', () => {
     expect(screen.getByText(/Preventivo di 220\s*€/)).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
   });
+});
+
+it.each([true, false])('requires authorization for a CasaZen quote for longRent=%s', async longRent => {
+  const pay = vi.fn();
+  await show(longRent, true, { ...request, requiresPrepayment: true }, pay);
+  expect(screen.queryByRole('button', { name: 'Accetta preventivo' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: /Autorizza 220\s*€/ }));
+  expect(pay).toHaveBeenCalledOnce();
+});
+
+it('allows a previously authorized quote to be accepted', async () => {
+  await show(false, true, { ...request, requiresPrepayment: true, paymentStatus: 'Authorized' });
+  expect(screen.getByRole('button', { name: 'Accetta preventivo' })).toBeEnabled();
 });

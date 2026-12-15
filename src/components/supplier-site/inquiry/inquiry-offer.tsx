@@ -30,6 +30,7 @@ export function InquiryOffer({ offer, stale }: { offer: PublicBookingOffer; stal
           </li>
         ) : null}
       </ul>
+      {offer.guaranteeCents === 0 && <p className="vf-offer__note">{t('supplierChannels.noFee')}</p>}
       <p className="vf-offer__total">
         <span>{t('supplierSite.request.quote.total')}</span>
         <strong>{money(payableOf(offer))}</strong>

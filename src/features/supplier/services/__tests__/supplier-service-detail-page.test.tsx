@@ -202,7 +202,8 @@ describe('SupplierServiceDetailPage (SP-06)', () => {
 
       await waitFor(() => expect(within(preview).getByTestId('service-preview-name')).toHaveTextContent('Pulizia a fondo'));
       expect(within(preview).getByTestId('service-preview-summary')).toHaveTextContent('Come dopo una ristrutturazione.');
-      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 220 € al m² · 3 h');
+      expect(within(preview).getByTestId('service-preview-price').textContent?.replace(/\s/g, ' ')).toContain('da 200 € al m² · 3 h');
+      expect(screen.getByText(/Prezzo diretto con commissione CasaZen 0%/)).toBeVisible();
       const amounts = screen.getByTestId('supplier-price-breakdown');
       expect(amounts).toHaveTextContent('200 €');
       expect(amounts).toHaveTextContent('20 €');
