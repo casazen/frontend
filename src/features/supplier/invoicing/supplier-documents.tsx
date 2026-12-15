@@ -60,7 +60,7 @@ function DocumentRow({ doc, canRetry, refresh }: { doc: SupplierFiscalDocument; 
         </div>
         <DocumentState doc={doc} />
       </div>
-      {doc.status === 'manual' && (
+      {(doc.status === 'manual' || doc.canDownloadXml) && (
         <>
           <p>{t('eInvoice.manualHint')}</p>
           <Button size="sm" variant="outline" loading={busy} onClick={() => void act('download')}>{t('eInvoice.xml')}</Button>

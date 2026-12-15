@@ -17,7 +17,9 @@ export function QuoteLinesFields({
   setForm,
   problems,
   tried,
+  direct,
 }: {
+  direct?: boolean;
   form: QuoteForm;
   setForm: Dispatch<SetStateAction<QuoteForm>>;
   problems: QuoteProblems;
@@ -128,7 +130,7 @@ export function QuoteLinesFields({
             {formatMoney(total, i18n.language, currency)}
           </strong>
         </p>
-        <SupplierPriceBreakdown currency={currency} net={total} />
+        <SupplierPriceBreakdown direct={direct} currency={currency} net={total} />
         {tried && problems.total ? (
           <p role="alert" className="text-sm font-medium text-danger-foreground">
             {t(`${T}.errors.${problems.total}`)}

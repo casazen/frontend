@@ -7306,6 +7306,12 @@ L'area Fornitori è lo spazio di chi offre servizi alle case dei gestori: pulizi
 Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: Registrarsi come fornitore senza invito), attivi il profilo (cinque passi), imposti orari e servizi e, se vuoi, pubblichi la vetrina. Solo così i gestori della tua zona possono scegliere con te un orario libero: l'ordine completo è in Ricevere il primo lavoro. Ogni richiesta ha un tempo per la risposta: tu accetti, rifiuti o mandi un preventivo. A lavoro finito segni «Completato» e, dove i pagamenti online sono attivi, ti fai pagare dentro CasaZen.
 Da telefono: l'area Fornitori si usa anche dal browser del telefono. L'app «CasaZen» per telefono (in arrivo) copre richieste, lavori, foto, pagamento e orari; il resto resta sul sito (App mobile CasaZen).
 
+### Assistente AI
+
+Da Smart puoi attivare AI operativa in Impostazioni → Piano. In Impostazioni → Assistente AI scegli il tipo di testo, la lingua ed eventualmente un servizio o una richiesta. Per un preventivo, indica importi, valuta e condizioni. Evita dati personali e codici di accesso.
+Scegli Genera bozza, correggi il testo e controlla prezzi e condizioni. Spunta la conferma e usa Copia testo approvato per riportarlo nel sito, nella scheda servizio o nel messaggio. La bozza resta nella pagina fino a quando la chiudi. Nessun contenuto viene inviato o pubblicato automaticamente.
+Il team condivide 2 milioni di token mensili per 9 € più IVA. Puoi aggiungere un milione di token per 3 € più IVA tramite Stripe. Il saldo si aggiorna alla conferma del pagamento. A fine mese UTC il credito residuo scade, incluse le ricariche. Anche senza credito o con l’assistente indisponibile, restano attivi il sito, le prenotazioni e la gestione manuale.
+
 ### Funzionalità
 
 Funzionalità: Registrazione su invito; Cosa fa: Crea il tuo profilo fornitore dal link ricevuto per e-mail; Dove si trova: Link dell'invito; Chi può usarla: fornitore; Disponibilità: Disponibile; Come si usa: Registrarsi con un invito

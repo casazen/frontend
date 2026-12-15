@@ -22,6 +22,7 @@ export interface SupplierFiscalDocument {
   id: string;
   requestId: string;
   canCorrectCustomer: boolean;
+  canDownloadXml?: boolean;
   number?: string | null;
   kind: 'invoice' | 'credit';
   amountCents: number;

@@ -8,6 +8,7 @@ import i18n from '@/i18n/config';
 import { SupplierInvoicingPanel } from '../supplier-invoicing-panel';
 
 vi.mock('@/features/billing/components/sdi-quota', () => ({ SdiQuotaPanel: () => <div data-testid="balance" /> }));
+vi.mock('../supplier-deadlines', () => ({ SupplierDeadlines: () => null }));
 vi.mock('@/features/billing/components/fiscal-addon', () => ({ FiscalAddon: () => <div data-testid="addon" /> }));
 
 const profile = {
@@ -57,7 +58,8 @@ describe('supplier and host electronic invoicing', () => {
     vi.mocked(api.read).mockResolvedValue(inactive);
     vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [doc, { ...doc, id: 'd2', status: 'blocked' }] });
     await mount();
-    expect(await screen.findByTestId('addon')).toBeInTheDocument();
+    expect(screen.queryByTestId('addon')).toBeNull();
+    expect(screen.getByRole('link', { name: i18n.t('supplierPlan.view') })).toHaveAttribute('href', '/app/supplier/settings?tab=piano');
     expect(screen.queryByTestId('fiscal-consent')).toBeNull();
     fireEvent.click(await screen.findByText('Scarica XML'));
     expect(api.downloadXml).toHaveBeenCalledWith('d1');
@@ -78,6 +80,15 @@ describe('supplier and host electronic invoicing', () => {
     expect(api.save).toHaveBeenCalledTimes(1);
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Revoca delega' }));
     await waitFor(() => expect(api.save).toHaveBeenCalledWith(supplier, false));
+  });
+
+  it('keeps the XML available after a downgrade without permitting SDI submission', async () => {
+    vi.mocked(api.read).mockResolvedValue(inactive);
+    vi.mocked(api.documents).mockResolvedValue({ hasNext: false, items: [{ ...doc, status: 'rejected', canDownloadXml: true }] });
+    await mount();
+    fireEvent.click(await screen.findByText('Scarica XML'));
+    expect(api.downloadXml).toHaveBeenCalledWith('d1');
+    expect(screen.getByRole('button', { name: 'Riprova invio' })).toBeDisabled();
   });
 
   it('follows server pagination even if the current payments have no documents', async () => {

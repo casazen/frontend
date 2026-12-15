@@ -61,7 +61,10 @@ export function FiscalDelegationPanel({ supplier = false, profileReady = true, i
         <Alert variant={state.canSubmit ? 'success' : 'info'} title={t(state.addonActive ? 'eInvoice.active' : 'eInvoice.inactive')}>
           {t(state.canSubmit ? 'eInvoice.automatic' : 'eInvoice.manual')}
         </Alert>
-        {!state.addonActive && (supplier || insideDocuments) && <FiscalAddon supplier={supplier} onActivated={() => { void query.refetch(); }} />}
+        {!state.addonActive && !supplier && insideDocuments && <FiscalAddon supplier={false} onActivated={() => { void query.refetch(); }} />}
+        {!state.addonActive && supplier && (
+          <Button asChild size="sm" variant="outline"><Link to="/app/supplier/settings?tab=piano">{t('supplierPlan.view')}</Link></Button>
+        )}
         {state.addonActive && (supplier || insideDocuments) && <SdiQuotaPanel supplier={supplier} />}
         {!state.addonActive && !supplier && insideDocuments && (
           <Button asChild size="sm" variant="outline"><Link to={ACCOUNT_BILLING_PATH}>{t('commercial.managePlan')}</Link></Button>

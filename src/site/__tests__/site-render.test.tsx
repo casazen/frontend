@@ -120,7 +120,7 @@ describe('public site render (SEO-VETRINA)', () => {
     expect(render(page, LEGAL, 'en')).toContain('€16.90');
   });
 
-  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
+  it.each(SITE_PAGES.filter((page) => page.id !== 'home' && page.id !== 'aiPms' && page.id !== 'features' && page.id !== 'suppliers').map((page) => page.id))('render_%s_showsNoPrices', (page) => {
     for (const lng of ['it', 'en'] as const) {
       expect(render(page, LEGAL, lng), `${page} ${lng}`).not.toMatch(/€|\bStarter\b|\bScale\b/);
     }
@@ -259,6 +259,12 @@ describe('public site render (SEO-VETRINA)', () => {
     const html = render('suppliers');
     expect(html).toContain('Richiedi un invito');
     expect(html).not.toContain('Registrati come fornitore');
+    expect(html).toContain('Piani per fornitori');
+    for (const lng of ['it', 'en'] as const) {
+      const text = new DOMParser().parseFromString(render('suppliers', LEGAL, lng), 'text/html').body.textContent;
+      for (const price of [0, 6.9, 12.9, 18.9, 15.9, 21.9, 27.9]) expect(text).toContain(formatEuro(price, lng));
+      expect(text).not.toMatch(/\bStarter\b|\bScale\b/);
+    }
   });
 
   it.each(['home', 'aiPms'] as const)('hydrate_%s_withEnglishStored_switchesLanguageOnlyAfterHydration', async (page) => {

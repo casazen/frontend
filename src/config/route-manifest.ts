@@ -2048,6 +2048,17 @@ export const ROUTE_MANIFEST: RouteManifestEntry[] = [
     component: async () => ({ default: (await import('@/features/supplier/supplier-dashboard-page')).SupplierDashboardPage }),
   },
   {
+    path: '/app/supplier/ai',
+    context: 'supplier',
+    requiredPermissions: [],
+    navParent: '/app/supplier/settings',
+    navOrder: 4,
+    settingsGroup: 'communication',
+    navKey: 'nav.supplierAi',
+    icon: 'Sparkles',
+    component: async () => ({ default: (await import('@/features/supplier/ai/supplier-ai-page')).SupplierAiPage }),
+  },
+  {
     path: '/app/supplier/calendar',
     context: 'supplier',
     requiredPermissions: [],

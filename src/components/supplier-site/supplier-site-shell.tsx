@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Outlet, useMatch, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, Outlet, useMatch, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
@@ -9,6 +9,7 @@ import { SUPPLIER_SHOWCASE_BASE_PATH } from '@/features/supplier/lib/showcase-pa
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useSeoMeta, truncateDescription } from '@/lib/seo-meta';
 import { applyServiceOrder, buildSiteModel } from '@/lib/supplier-site/site-model';
+import { supplierSitePaths } from '@/lib/supplier-site/site-paths';
 import { siteThemeProps } from '@/lib/supplier-site/style-config';
 import '@/styles/supplier-site.css';
 import { SupplierSiteContext, type SupplierSiteContextValue } from './site-context';
@@ -30,12 +31,15 @@ const SHOWCASE_STALE_MS = 30_000;
 export function SupplierSiteShell() {
   const { t } = useTranslation();
   const { slug = '' } = useParams<{ slug: string }>();
-  const onHome = useMatch({ path: `${SUPPLIER_SHOWCASE_BASE_PATH}/:slug`, end: true }) !== null;
+  const standalone = useMatch({ path: `${SUPPLIER_SHOWCASE_BASE_PATH}/:slug/sito`, end: true }) !== null;
+  const profile = useMatch({ path: `${SUPPLIER_SHOWCASE_BASE_PATH}/:slug`, end: true }) !== null;
+  const onHome = standalone || profile;
   const online = useOnlineStatus();
 
   const { data, isLoading, isError, error, refetch } = useQuery<SupplierShowcaseDto>({
-    queryKey: ['supplier-showcase', slug],
-    queryFn: () => publicSupplierApi.getShowcase(slug),
+    queryKey: [standalone ? 'supplier-website' : 'supplier-showcase', slug],
+    queryFn: () => standalone ? publicSupplierApi.getSite(slug) : publicSupplierApi.getShowcase(slug),
+    retry: false,
     enabled: !!slug,
     staleTime: SHOWCASE_STALE_MS,
   });
@@ -107,10 +111,15 @@ export function SupplierSiteShell() {
     }
   }
 
-  // Indexable as it always was; `noindex` only for a showcase that does not exist or fails to load, for the preview of a draft and for
-  // the private pages of the booking.
-  // No canonical, no Open Graph, no structured data (decision D11).
-  useSeoMeta({ title, description, noindex: isError || preview || onBooking || onInquiry || onCustomerArea });
+  const publishedSite = showcase?.siteEnabled === true;
+  const canonical = publishedSite && !preview && onHome ? new URL(supplierSitePaths.site(slug), window.location.origin).href : undefined;
+  useSeoMeta({
+    title, description, canonicalUrl: canonical, imageUrl: canonical ? model?.coverUrl : undefined,
+    noindex: isError || preview || onBooking || onInquiry || onCustomerArea || showcase?.siteEnabled === false || (profile && publishedSite),
+  });
+  if (standalone && (notFound || showcase?.siteEnabled === false)) {
+    return <Navigate to={supplierSitePaths.home(slug)} replace />;
+  }
 
   if (!slug || isLoading) {
     return (

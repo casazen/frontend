@@ -290,6 +290,11 @@ export const appRoutes: RouteObject[] = [
       { path: ':propertySlugOrId', element: <LegacyPropertyBookingRedirect /> },
     ],
   },
+  {
+    path: '/embed/fornitori/:slug/prenota',
+    handle: NOT_REDESIGNED_ROUTE_HANDLE,
+    lazy: async () => ({ Component: (await import('@/features/embed/supplier-widget')).SupplierWidget }),
+  },
   ...buildEmbedRoutes('platform'),
   {
     element: <PublicSiteShell mode="default" />,
@@ -313,6 +318,7 @@ export const appRoutes: RouteObject[] = [
     handle: NOT_REDESIGNED_ROUTE_HANDLE,
     children: [
       { index: true, element: <SupplierShowcasePage /> },
+      { path: 'sito', element: <SupplierShowcasePage /> },
       { path: 'servizi', element: <SupplierServicesPage /> },
       { path: 'servizi/:serviceSlug', element: <SupplierServicePage /> },
       { path: 'chi-siamo', element: <SupplierAboutPage /> },

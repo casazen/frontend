@@ -64,7 +64,9 @@ export function SdiBalance({ quota, supplier = false }: { quota: SdiQuota; suppl
         <h3 className="font-semibold">{t('sdiQuota.title')} · {month}</h3>
         <span>{t(quota.active ? 'sdiQuota.active' : 'sdiQuota.inactive')}</span>
       </div>
-      <p>{t('sdiQuota.monthly', { price: money.format(quota.priceMonthly), included: quota.included })} · {tax}</p>
+      {supplier && quota.priceMonthly === 0
+        ? <p>{t('supplierPlan.included', { count: quota.included })}</p>
+        : <p>{t('sdiQuota.monthly', { price: money.format(quota.priceMonthly), included: quota.included })} · {tax}</p>}
       <p>{t('sdiQuota.used', { sent: quota.sent, received: quota.received })} · {t('sdiQuota.credits', { credits: quota.topUpCredits })}</p>
       <p className="font-semibold" aria-live="polite">{t('sdiQuota.available', { remaining: quota.remaining })}</p>
       {quota.active && quota.remaining === 0 && <p role="status">{t('sdiQuota.empty')}</p>}

@@ -96,6 +96,8 @@ export interface SupplierShowcaseDto {
   content?: PublicShowcaseContent;
   paused?: boolean;
   bookingsOpen?: boolean;
+  bookingEnabled?: boolean;
+  siteEnabled?: boolean;
   trust?: PublicSupplierTrust;
   respondWithinMinutes?: number | null;
   acceptsOnlinePayments?: boolean;
@@ -178,6 +180,12 @@ export interface PublicSlotsResponse {
 }
 
 export const publicSupplierApi = {
+  getSite: (slug: string) =>
+    ApiClient.get<SupplierShowcaseDto>(`/public/suppliers/${encodeURIComponent(slug)}/site`, undefined, { public: true }),
+
+  authorizeWidget: (slug: string, origin: string, signal?: AbortSignal) =>
+    ApiClient.get<{ allowed: boolean }>(`/public/suppliers/${encodeURIComponent(slug)}/widget`, { origin }, { public: true, signal }),
+
   getShowcase: (slug: string) =>
     ApiClient.get<SupplierShowcaseDto>(`/public/suppliers/${encodeURIComponent(slug)}`, undefined, {
       public: true,

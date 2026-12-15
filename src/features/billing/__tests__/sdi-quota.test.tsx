@@ -42,6 +42,13 @@ describe('SDI credits per VAT number', () => {
     expect(screen.getByText('0 fatture disponibili')).toBeVisible();
   });
 
+  it('includes 20 invoices with Business without a separate monthly fee', async () => {
+    vi.mocked(ApiClient.get).mockResolvedValue({ ...quota, included: 20, priceMonthly: 0 });
+    show(true);
+    expect(await screen.findByText('20 fatture al mese incluse nel piano')).toBeVisible();
+    expect(screen.queryByText(/al mese per partita IVA/)).toBeNull();
+  });
+
   it('does not sell credits if the backend disables top-ups', async () => {
     vi.mocked(ApiClient.get).mockResolvedValue({ ...quota, canTopUp: false });
     show(true);

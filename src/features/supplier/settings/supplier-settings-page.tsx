@@ -14,12 +14,14 @@ import { cn } from '@/lib/utils';
 import { SupplierPaymentsPanel } from '../payments/supplier-payments-page';
 import { PAYMENTS_TAB, stripeMarkOf } from '../payments/payments-model';
 import { SupplierInvoicingPanel } from '../invoicing/supplier-invoicing-panel';
+import { SupplierSitePanel } from '../showcase/supplier-site-panel';
+import { SupplierPlanPanel } from './supplier-plan-panel';
 import { AutoAcceptSection } from './auto-accept-section';
 
 const SETTINGS_PATH = '/app/supplier/settings';
 const ANSWERS_TAB = 'risposte';
 const INVOICING_TAB = 'fatturazione';
-type SettingsTab = typeof ANSWERS_TAB | typeof PAYMENTS_TAB | typeof INVOICING_TAB;
+type SettingsTab = 'piano' | 'sito' | typeof ANSWERS_TAB | typeof PAYMENTS_TAB | typeof INVOICING_TAB;
 
 /**
  * The settings of the supplier (SP-16c-c), the one place where the supplier area is configured: the pages that hang from it in the route
@@ -40,11 +42,13 @@ export function SupplierSettingsPage() {
     flags,
   );
   const active: SettingsTab =
-    requested === ANSWERS_TAB || requested === PAYMENTS_TAB || requested === INVOICING_TAB ? requested : stripeMarkOf(searchParams) !== null ? PAYMENTS_TAB : ANSWERS_TAB;
+    requested === 'piano' || requested === 'sito' || requested === ANSWERS_TAB || requested === PAYMENTS_TAB || requested === INVOICING_TAB ? requested : stripeMarkOf(searchParams) !== null ? PAYMENTS_TAB : ANSWERS_TAB;
 
   const items: TabItem<SettingsTab>[] = [
     { value: ANSWERS_TAB, label: t('supplier.settings.tabs.answers'), testId: 'supplier-settings-tab-answers' },
     { value: PAYMENTS_TAB, label: t('supplier.settings.tabs.payments'), testId: 'supplier-settings-tab-payments' },
+    { value: 'piano', label: t('supplierPlan.tab'), testId: 'supplier-settings-tab-plan' },
+    { value: 'sito', label: t('supplierPlan.site'), testId: 'supplier-settings-tab-site' },
     { value: INVOICING_TAB, label: t('eInvoice.tab'), testId: 'supplier-settings-tab-invoicing' },
   ];
 
@@ -65,7 +69,7 @@ export function SupplierSettingsPage() {
         selectTestId="supplier-settings-tab-select"
         className="space-y-6"
       >
-        {active === INVOICING_TAB ? <SupplierInvoicingPanel /> : active === PAYMENTS_TAB ? <SupplierPaymentsPanel /> : <AutoAcceptSection />}
+        {active === 'piano' ? <SupplierPlanPanel /> : active === 'sito' ? <SupplierSitePanel /> : active === INVOICING_TAB ? <SupplierInvoicingPanel /> : active === PAYMENTS_TAB ? <SupplierPaymentsPanel /> : <AutoAcceptSection />}
       </Tabs>
     </div>
   );

@@ -1,3 +1,4 @@
+import { SupplierPlans } from './supplier-plans';
 import {
   ArrowRight,
   BookOpen,
@@ -216,6 +217,7 @@ export function SuppliersPage({ legal }: { legal: SiteLegal }) {
           <FeatureCard icon={Store} tint="savoia" title={t('site.suppliers.showcaseTitle')} text={t('site.suppliers.showcaseText')} />
         </CardGrid>
       </Section>
+      <Section title={t('site.suppliers.plans.title')}><SupplierPlans /></Section>
       <Section title={t('site.suppliers.faqTitle')} tone="cream">
         <Faq
           items={range(4).map((n) => ({

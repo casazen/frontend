@@ -8,7 +8,7 @@ riassunto: Come un fornitore (pulizie, idraulico, elettricista…) attiva il pro
 chi: [fornitore]
 dove: Area Fornitori (Dashboard, Richieste, Disponibilità, Servizi e prezzi, Clienti, Impostazioni, Profilo)
 parole_chiave: [fornitore, registrarsi, iscrizione, invito, senza invito, attivazione, primo lavoro, richieste, preventivo, accettare, rifiutare, riserva, agenda, orari, iCal, servizi e prezzi, clienti, incassi, commissione, Stripe, partita IVA, verificato, profilo, ragione sociale, termini di servizio]
-copre: [/app/supplier/dashboard, /app/supplier/inbox, /app/supplier/inbox/:id, /app/supplier/availability, /app/supplier/calendar, /app/supplier/services, /app/supplier/services/new, /app/supplier/services/:id, /app/supplier/clients, /app/supplier/settings, /app/supplier/earnings, /app/supplier/profile, /app/supplier/help/ical, /app/supplier/activation, /register, /register/claim]
+copre: [/app/supplier/ai, /app/supplier/dashboard, /app/supplier/inbox, /app/supplier/inbox/:id, /app/supplier/availability, /app/supplier/calendar, /app/supplier/services, /app/supplier/services/new, /app/supplier/services/:id, /app/supplier/clients, /app/supplier/settings, /app/supplier/earnings, /app/supplier/profile, /app/supplier/help/ical, /app/supplier/activation, /register, /register/claim]
 stato: disponibile
 fonte_codice: [frontend/src/features/supplier/supplier-dashboard-page.tsx, frontend/src/features/supplier/supplier-inbox-page.tsx, frontend/src/features/supplier/supplier-request-detail-page.tsx, frontend/src/features/supplier/requests/request-parts.tsx, frontend/src/features/supplier/requests/use-request-actions.tsx, frontend/src/features/supplier/supplier-availability-page.tsx, frontend/src/features/supplier/supplier-calendar-sync-page.tsx, frontend/src/features/supplier/ical-help-page.tsx, frontend/src/features/supplier/services/supplier-services-page.tsx, frontend/src/features/supplier/services/supplier-service-wizard-page.tsx, frontend/src/features/supplier/services/supplier-service-detail-page.tsx, frontend/src/features/supplier/clients/supplier-clients-page.tsx, frontend/src/features/supplier/earnings/supplier-earnings-page.tsx, frontend/src/features/supplier/settings/supplier-settings-page.tsx, frontend/src/features/supplier/settings/auto-accept-section.tsx, frontend/src/features/supplier/supplier-profile-page.tsx, frontend/src/features/supplier/supplier-activation-page.tsx, frontend/src/pages/supplier-register-page.tsx, frontend/src/pages/supplier-claim-page.tsx, backend/Casazen.Core/Options/ServiceRequestOptions.cs, backend/Casazen.Core/Options/SupplierPaymentsOptions.cs, backend/Casazen.Core/Entities/Enums/SupplierStatus.cs]
 ---
@@ -19,6 +19,14 @@ L'**area Fornitori** è lo spazio di chi offre servizi alle case dei gestori: pu
 Il giro tipico è: ti registri (con un invito oppure, dove è aperta, da solo: [[area-fornitore#registrarsi-come-fornitore-senza-invito]]), **attivi il profilo** (cinque passi), imposti **orari** e **servizi** e, se vuoi, pubblichi la **vetrina**. Solo così i gestori della tua zona possono scegliere con te un orario libero: l'ordine completo è in [[area-fornitore#ricevere-il-primo-lavoro]]. Ogni richiesta ha un tempo per la risposta: tu accetti, rifiuti o mandi un preventivo. A lavoro finito segni «Completato» e, dove i pagamenti online sono attivi, ti fai pagare dentro CasaZen.
 
 **Da telefono:** l'area Fornitori si usa anche dal browser del telefono. L'app «CasaZen» per telefono (in arrivo) copre richieste, lavori, foto, pagamento e orari; il resto resta sul sito ([[app-mobile]]).
+
+## Assistente AI
+
+Da Smart puoi attivare **AI operativa** in **Impostazioni → Piano**. In **Impostazioni → Assistente AI** scegli il tipo di testo, la lingua ed eventualmente un servizio o una richiesta. Per un preventivo, indica importi, valuta e condizioni. Evita dati personali e codici di accesso.
+
+Scegli **Genera bozza**, correggi il testo e controlla prezzi e condizioni. Spunta la conferma e usa **Copia testo approvato** per riportarlo nel sito, nella scheda servizio o nel messaggio. La bozza resta nella pagina fino a quando la chiudi. Nessun contenuto viene inviato o pubblicato automaticamente.
+
+Il team condivide 2 milioni di token mensili per 9 € più IVA. Puoi aggiungere un milione di token per 3 € più IVA tramite Stripe. Il saldo si aggiorna alla conferma del pagamento. A fine mese UTC il credito residuo scade, incluse le ricariche. Anche senza credito o con l’assistente indisponibile, restano attivi il sito, le prenotazioni e la gestione manuale.
 
 ## Funzionalità
 | Funzionalità | Cosa fa | Dove si trova | Chi può usarla | Disponibilità | Come si usa |

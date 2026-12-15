@@ -19,6 +19,7 @@ import { FiscalDelegationPanel } from '@/features/fiscal/fiscal-delegation-panel
 import { compactIdentifier, PARTITA_IVA } from '@/features/fiscal/tax-profile-changes';
 import { getProblemMessage } from '@/lib/api-errors';
 import { isValidFiscalCode, normalizeFiscalCode } from '@/lib/fiscal-code';
+import { SupplierDeadlines } from './supplier-deadlines';
 import { SupplierDocuments } from './supplier-documents';
 
 const profileKey = ['supplier', 'invoicing', 'profile'] as const;
@@ -115,6 +116,7 @@ function InvoicingForm({ profile }: { profile: SupplierFiscalProfile }) {
       {/** A changed VAT number identifies a new issuer and requires fresh, unchecked consent. */}
       <FiscalDelegationPanel key={profile.vatNumber} supplier profileReady={ready} />
       <SupplierDocuments profileReady={ready} />
+      <SupplierDeadlines />
     </div>
   );
 }
